@@ -31,13 +31,16 @@ export function invalidScheduleFields(draft: ScheduleSwapDraft, today: string) {
 
 export const scheduleSwapArgs = (classId:string,draft:ScheduleSwapDraft)=>({p_class:classId,p_from:draft.from,p_weekdays:[...draft.weekdays].sort(),p_time:draft.time,p_minutes:Number(draft.minutes),p_teacher:draft.teacher,p_room:draft.room||null,p_count:draft.countMode==='keep'?null:Number(draft.count),p_share_room:draft.share,p_mixed_pay:draft.mixed||null,p_reason:draft.reason.trim()});
 export type ScheduleSwapArgs = ReturnType<typeof scheduleSwapArgs>;
+export type SchedulePayMetadata={kind:string;pay_kind:string;course_levels:string[];round_number:number|null;base_pay?:{amount:number;eligible:boolean;reasons:string[]}};
 export type ScheduleSwapPreview = {
  class_id:string;from:string;count:number;
- cancelled:{id:string;starts_at:string;ends_at:string;teacher_id:string;room_id:string|null}[];
- meetings:{starts_at:string;minutes:number;teacher_id:string;room_id:string|null;share_room:boolean;mixed_pay:string|null}[];
+ metadata_source:'preserved'|'class-default';replacement_metadata:SchedulePayMetadata;
+ cancelled:({id:string;starts_at:string;ends_at:string;teacher_id:string;room_id:string|null}&SchedulePayMetadata)[];
+ meetings:({starts_at:string;minutes:number;teacher_id:string;room_id:string|null;share_room:boolean;mixed_pay:string|null}&SchedulePayMetadata)[];
  skipped:{id:string;starts_at:string;reason:string}[];
  issues:{row?:number;id?:string;reason:string}[];warnings:BatchWarning[];
 };
+const validMetadata=(value:SchedulePayMetadata)=>!!value&&typeof value.kind==='string'&&['private','group','weekly','intensive','intro','makeup','catchup'].includes(value.kind)&&['regular','IL','CUD'].includes(value.pay_kind)&&Array.isArray(value.course_levels)&&value.course_levels.every(level=>typeof level==='string')&&(value.round_number===null||(Number.isInteger(value.round_number)&&value.round_number>0));
 export function parseScheduleSwapPreview(value:unknown,args:ScheduleSwapArgs):ScheduleSwapPreview {
  const p=value as ScheduleSwapPreview;
  if(!p||p.class_id!==args.p_class||p.from!==args.p_from||!Array.isArray(p.cancelled)||!Array.isArray(p.meetings)||!Number.isSafeInteger(p.count)||p.count<0||!Array.isArray(p.skipped)||!Array.isArray(p.issues)||!Array.isArray(p.warnings)||(!p.issues.length&&p.count!==p.meetings.length))throw Error('preview');
@@ -45,6 +48,8 @@ export function parseScheduleSwapPreview(value:unknown,args:ScheduleSwapArgs):Sc
  for(const row of [...p.cancelled,...p.skipped]){if(!row||typeof row.id!=='string'||ids.has(row.id)||!Number.isFinite(Date.parse(row.starts_at)))throw Error('preview');ids.add(row.id);}
  if(p.cancelled.some(row=>!Number.isFinite(Date.parse(row.ends_at))||Date.parse(row.ends_at)<=Date.parse(row.starts_at)||typeof row.teacher_id!=='string')||p.skipped.some(row=>typeof row.reason!=='string'))throw Error('preview');
  if(p.meetings.some(row=>!row||!Number.isFinite(Date.parse(row.starts_at))||row.minutes!==args.p_minutes||row.teacher_id!==args.p_teacher||row.room_id!==args.p_room)||p.issues.some(i=>!i||typeof i.reason!=='string'))throw Error('preview');
+ if(!['preserved','class-default'].includes(p.metadata_source)||!validMetadata(p.replacement_metadata)||p.cancelled.some(row=>!validMetadata(row))||p.meetings.some(row=>!validMetadata(row)))throw Error('metadata');
+ if([...p.cancelled,...p.meetings].some(row=>!row.base_pay||!Number.isFinite(row.base_pay.amount)||row.base_pay.amount<0||typeof row.base_pay.eligible!=='boolean'||!Array.isArray(row.base_pay.reasons)||row.base_pay.reasons.some(reason=>typeof reason!=='string')))throw Error('pay');
  parseBatchPreview({rows:p.meetings.map(()=>({})),issues:[],warnings:p.warnings,settings:{}},p.meetings.length);
  return p;
 }

@@ -1,3 +1,4 @@
+import { hasClassTeacherAccess } from './classTeacherAccess';
 import { adminRefinementEn } from '../../i18n/adminRefinement.en';
 import { adminRefinementTh } from '../../i18n/adminRefinement.th';
 import { useEffect, useState } from 'react';
@@ -29,7 +30,7 @@ export function OperationsHome({ admin = false }: { admin?: boolean }) {
   if (query.isPending) return <section className="ops-page"><p role="status">{t.loading}</p></section>;
   if (query.isError) return <section className="ops-page"><p role="alert">{t.loadError}</p><button onClick={()=>void query.refetch()}>{t.retry}</button></section>;
   const data=query.data; const sessions=workspaceSessions(data.sessions,auth.session?.user.id,admin);
-  const classes=data.classes.filter(c=>admin || (c.teacher_id===auth.session?.user.id && ['active','paused'].includes(c.status)));
+  const classes=data.classes.filter(c=>admin || (hasClassTeacherAccess(c, auth.session?.user.id) && ['active','paused'].includes(c.status)));
   const live=liveSchool(data,now); const pending=data.teaching_logs.filter(l=>l.status==='submitted' && (admin || l.author_id===auth.session?.user.id)).length;
   const missing=reportsToWrite(data.sessions,data.teaching_logs,auth.session?.user.id,now).length;
   const today=bangkokToday(new Date(now));

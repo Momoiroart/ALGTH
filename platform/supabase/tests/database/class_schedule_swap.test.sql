@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select no_plan();
+select plan(56);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e166000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.day(n int,t text default '09:00') returns timestamptz language sql stable as $$ select ((public.bangkok_date(now())+n)::text||' '||t||'+07')::timestamptz $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
@@ -93,13 +93,13 @@ select throws_ok($$select pg_temp.save(406,19,130,1,(select p from plans where l
 select pg_temp.as_user(pg_temp.k(3));
 select throws_ok($$select pg_temp.preview(10,10)$$,'42501','Admin required','teacher cannot perform schedule replacement');
 reset role;
--- Generator's original-start guard must ignore a moved THEN cancelled session too.
+-- Ordinary generation still respects an administrator's cancellation, including moved original starts.
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,status,cancel_reason)
  values(pg_temp.k(220),pg_temp.k(1),pg_temp.k(19),pg_temp.k(3),pg_temp.day(1201),pg_temp.day(1201,'10:00'),'cancelled','Synthetic cancellation');
 insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
  values(pg_temp.k(1),pg_temp.k(2),'session.rescheduled','sessions',pg_temp.k(220)::text,jsonb_build_object('from',pg_temp.day(1200),'to',pg_temp.day(1201)));
 update public.classes set weekly_pattern=jsonb_build_array(jsonb_build_object('day',extract(isodow from public.bangkok_date(now())+1200)::int,'start','09:00','minutes',60)) where id=pg_temp.k(19);
-select is(public.generate_class_sessions_record(pg_temp.k(2),pg_temp.k(19),public.bangkok_date(now())+1200,public.bangkok_date(now())+1200,'weekly',null,'{}','{}',false)->>'created','1','generator reuses original slot of moved then cancelled meeting');
+select is(public.generate_class_sessions_record(pg_temp.k(2),pg_temp.k(19),public.bangkok_date(now())+1200,public.bangkok_date(now())+1200,'weekly',null,'{}','{}',false)->>'created','0','generator does not resurrect a moved then cancelled meeting');
 -- Class date bounds produce an explicit issue instead of silently reducing the requested count.
 update public.classes set ends_on=public.bangkok_date(now())+130 where id=pg_temp.k(19);
 select pg_temp.as_user(pg_temp.k(2));
@@ -119,6 +119,45 @@ insert into public.pay_periods(org_id,start_date,end_date,payday,locked_by,locke
  select pg_temp.k(1),start_date,end_date,payday,pg_temp.k(2),now() from public.pay_period_for(public.bangkok_date(pg_temp.day(2400)));
 select pg_temp.as_user(pg_temp.k(2));
 select is(pg_temp.preview(16,2400)#>>'{skipped,0,reason}','locked','locked pay period meeting remains protected');
+reset role;
+
+-- Replacement preserves pay inputs and original round rather than class defaults.
+insert into public.classes(id,org_id,name,teacher_id,status,branch)
+ select pg_temp.k(n),pg_temp.k(1),'Synthetic pay-preservation '||n,pg_temp.k(3),'active','Samyan' from generate_series(30,33) n;
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,pay_kind,course_levels,round_number) values
+ (pg_temp.k(500),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(2600),pg_temp.day(2600,'10:00'),'intensive','IL','{}',3),
+ (pg_temp.k(501),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),pg_temp.day(2610),pg_temp.day(2610,'10:00'),'private','regular',array['python'],3),
+ (pg_temp.k(502),pg_temp.k(1),pg_temp.k(32),pg_temp.k(3),pg_temp.day(2620),pg_temp.day(2620,'10:00'),'weekly','regular',array['python'],null),
+ (pg_temp.k(503),pg_temp.k(1),pg_temp.k(33),pg_temp.k(3),pg_temp.day(2630),pg_temp.day(2630,'10:00'),'weekly','regular',array['python'],3),
+ (pg_temp.k(504),pg_temp.k(1),pg_temp.k(33),pg_temp.k(3),pg_temp.day(2631),pg_temp.day(2631,'10:00'),'intensive','IL','{}',3);
+insert into public.class_operations_details(org_id,class_id,current_round)
+ select pg_temp.k(1),pg_temp.k(n),4 from generate_series(30,33) n;
+insert into public.pay_rates(org_id,pay_kind,course_level,amount,per_minutes,valid_from,confirmed_by,confirmed_at) values
+ (pg_temp.k(1),'IL','',600,60,public.bangkok_date(now()),pg_temp.k(2),now()),
+ (pg_temp.k(1),'regular','python',450,60,public.bangkok_date(now()),pg_temp.k(2),now());
+select pg_temp.as_user(pg_temp.k(2));
+insert into plans values('il-preserved',pg_temp.preview(30,2600)),('regular-preserved',pg_temp.preview(31,2610)),('null-round',pg_temp.preview(32,2620)),('heterogeneous',pg_temp.preview(33,2630));
+select is((select p#>>'{metadata_source}' from plans where label='il-preserved'),'preserved','existing meeting inputs take priority');
+select is((select p#>>'{meetings,0,pay_kind}' from plans where label='il-preserved'),'IL','IL is explicit in replacement preview');
+select is((select p#>>'{meetings,0,kind}' from plans where label='il-preserved'),'intensive','custom meeting kind preserved');
+select is((select p#>>'{meetings,0,round_number}' from plans where label='il-preserved'),'3','original round three shown despite current round four');
+select is((select (p#>>'{meetings,0,base_pay,amount}')::numeric from plans where label='il-preserved'),600::numeric,'replacement base estimate uses preserved IL rate');
+select is((select p#>'{cancelled,0,base_pay}'=p#>'{meetings,0,base_pay}' from plans where label='il-preserved'),true,'same duration/date tariff preserves base estimate');
+select lives_ok($$select pg_temp.save(430,30,2600,null,(select p from plans where label='il-preserved'))$$,'IL replacement saves');
+select is((select kind||':'||pay_kind||':'||round_number from public.sessions where class_id=pg_temp.k(30) and status='scheduled'),'intensive:IL:3','stored IL kind and round preserved');
+select lives_ok($$select pg_temp.save(431,31,2610,null,(select p from plans where label='regular-preserved'))$$,'regular replacement without catalog saves');
+select is((select course_levels from public.sessions where class_id=pg_temp.k(31) and status='scheduled'),array['python'],'regular levels survive without catalog');
+select is((select (p#>>'{meetings,0,base_pay,amount}')::numeric from plans where label='regular-preserved'),450::numeric,'regular rate does not become no-rate');
+select lives_ok($$select pg_temp.save(432,32,2620,null,(select p from plans where label='null-round'))$$,'unnumbered original replacement saves');
+select ok((select round_number is null and round_meeting_number is null from public.sessions where class_id=pg_temp.k(32) and status='scheduled'),'legacy unnumbered meeting remains unnumbered despite current round four');
+select ok(exists(select 1 from plans,jsonb_array_elements(p->'issues') x where label='heterogeneous' and x->>'reason'='heterogeneous-meeting-metadata'),'mixed pay/kind inputs require separate requests');
+select is((select jsonb_array_length(p->'meetings') from plans where label='heterogeneous'),0,'heterogeneous request creates no proposed replacements');
+select throws_ok($$select pg_temp.save(433,33,2630,null,(select p from plans where label='heterogeneous'))$$,'23P01','Schedule swap has conflicts','heterogeneous save cannot silently normalize pay');
+select is((select count(*) from public.sessions where class_id=pg_temp.k(33) and status='scheduled'),2::bigint,'heterogeneous failure rolls back both cancellations');
+reset role;
+update public.sessions set kind='weekly',pay_kind='regular',course_levels=array['python'],round_number=4 where id=pg_temp.k(504);
+select pg_temp.as_user(pg_temp.k(2));
+select ok(exists(select 1 from jsonb_array_elements(pg_temp.preview(33,2630)->'issues') x where x->>'reason'='heterogeneous-meeting-metadata'),'same pay inputs but different rounds are also blocked');
 reset role;
 select * from finish();
 rollback;

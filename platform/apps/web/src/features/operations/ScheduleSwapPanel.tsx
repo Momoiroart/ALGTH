@@ -7,11 +7,12 @@ import {irregularBookingTh} from '../../i18n/irregular-booking.th';
 import {bangkokToday,formatBangkok,formatMeetingSpan} from './domain';
 import {bookingWarningText} from './bookingWarningText';
 import {isDefiniteBatchFailure} from './irregularBookingModel';
-import {invalidateCalendarQueries,rpc,type OpsData,type Row} from './useOps';
-import {invalidScheduleFields,scheduleSwapArgs,parseScheduleSwapPreview,validScheduleSwapReceipt,type ScheduleSwapDraft,type ScheduleSwapPreview,type ScheduleSwapArgs} from './scheduleSwapModel';
+import {invalidateCalendarQueries,rpc,useOpsCopy,type OpsData,type Row} from './useOps';
+import {invalidScheduleFields,scheduleSwapArgs,parseScheduleSwapPreview,validScheduleSwapReceipt,type ScheduleSwapDraft,type ScheduleSwapPreview,type ScheduleSwapArgs,type SchedulePayMetadata} from './scheduleSwapModel';
 
 export function ScheduleSwapPanel({session,data,disabled,onSaved,onLocked}:{session:Row;data:OpsData;disabled:boolean;onSaved:()=>void;onLocked:(locked:boolean)=>void}) {
  const {locale}=useAuth(),copy=locale==='en'?scheduleSwapEn:scheduleSwapTh,booking=locale==='en'?irregularBookingEn:irregularBookingTh;
+ const ops=useOpsCopy();
  const id=useId(),query=useQueryClient(),feedback=useRef<HTMLDivElement>(null),guard=useRef(false),attempt=useRef<Record<string,unknown>|null>(null);
  const [draft,setDraft]=useState<ScheduleSwapDraft>({from:bangkokToday(),weekdays:[],time:'',minutes:'90',teacher:String(session.teacher_id??''),room:String(session.room_id??''),countMode:'keep',count:'',share:false,mixed:'',reason:''});
  const [busy,setBusy]=useState<'check'|'save'|null>(null),[error,setError]=useState(''),[invalid,setInvalid]=useState<(keyof ScheduleSwapDraft)[]>([]),[uncertain,setUncertain]=useState(false),[ack,setAck]=useState(false);
@@ -44,6 +45,7 @@ export function ScheduleSwapPanel({session,data,disabled,onSaved,onLocked}:{sess
  const target={minHeight:44},locked=disabled||!!busy||uncertain||!!prepared;
  const fieldProps=(field:keyof ScheduleSwapDraft)=>({id:`${id}-${field}`,'aria-invalid':invalid.includes(field),'aria-describedby':invalid.includes(field)?`${id}-error`:undefined});
  const labels:Partial<Record<keyof ScheduleSwapDraft,string>>={from:copy.from,weekdays:copy.days,time:copy.time,minutes:copy.minutes,teacher:copy.teacher,room:copy.room,count:copy.count,reason:copy.reason};
+ const payDetails=(row:SchedulePayMetadata)=><dl><dt>{copy.meetingKind}</dt><dd>{(ops.kinds as Record<string,string>)[row.kind]??row.kind}</dd><dt>{copy.payKind}</dt><dd>{(ops.payKinds as Record<string,string>)[row.pay_kind]??row.pay_kind}</dd><dt>{copy.levels}</dt><dd>{row.course_levels.length?row.course_levels.join(', '):copy.noLevels}</dd><dt>{copy.round}</dt><dd>{row.round_number??copy.noRound}</dd>{row.base_pay&&<><dt>{copy.basePay}</dt><dd>{new Intl.NumberFormat(locale==='en'?'en-GB':'th-TH',{style:'currency',currency:'THB'}).format(row.base_pay.amount)}{!row.base_pay.eligible&&<p>{copy.payUnavailable}</p>}</dd></>}</dl>;
  const issueText=(reason:string)=>copy.reasons[reason]??(booking.issues as Record<string,string>)[reason]??copy.blocked;
  return <section className="session-edit ops-panel" aria-labelledby={`${id}-title`} aria-busy={!!busy}>
   <h3 id={`${id}-title`}>{copy.title}</h3><p>{copy.help}</p><p>{copy.preserved}</p>
@@ -60,8 +62,8 @@ export function ScheduleSwapPanel({session,data,disabled,onSaved,onLocked}:{sess
    <fieldset><legend>{copy.countMode}</legend>{(['keep','explicit'] as const).map(mode=><label key={mode} className="ops-check" style={target}><input type="radio" name="swapCountMode" checked={draft.countMode===mode} onChange={()=>update('countMode',mode)}/>{copy[mode]}</label>)}{draft.countMode==='explicit'&&<label className="ops-field">{copy.count}<input {...fieldProps('count')} name="swapCount" type="number" min={1} max={500} value={draft.count} onChange={e=>update('count',e.target.value)} style={target}/></label>}</fieldset>
    <label className="ops-field">{copy.reason}<textarea {...fieldProps('reason')} name="swapReason" value={draft.reason} maxLength={500} aria-describedby={`${id}-reason-help`} onChange={e=>update('reason',e.target.value)} style={target}/><small id={`${id}-reason-help`}>{copy.reasonHelp}</small></label>
   </fieldset>
-  {prepared&&<section aria-live="polite"><h4>{copy.old(prepared.preview.cancelled.length)}</h4>{!prepared.preview.cancelled.length&&<p>{copy.noOld}</p>}<ul>{prepared.preview.cancelled.map(row=><li key={row.id}>{formatMeetingSpan(row.starts_at,row.ends_at,locale,true)} · {person(row.teacher_id)} · {roomName(row.room_id)}</li>)}</ul>
-   <h4>{copy.proposed(prepared.preview.meetings.length)}</h4>{!prepared.preview.meetings.length&&<p>{copy.noNew}</p>}<ol>{prepared.preview.meetings.map((row,i)=><li key={i}>{formatMeetingSpan(row.starts_at,new Date(Date.parse(row.starts_at)+row.minutes*60000).toISOString(),locale,true)} · {person(row.teacher_id)} · {roomName(row.room_id)}</li>)}</ol>
+  {prepared&&<section aria-live="polite"><h4>{copy.payInputs}</h4><p>{prepared.preview.metadata_source==='preserved'?copy.payPreserved:copy.payDefault}</p><p>{copy.payNote}</p><p>{copy.basePayHelp}</p><h4>{copy.old(prepared.preview.cancelled.length)}</h4>{!prepared.preview.cancelled.length&&<p>{copy.noOld}</p>}<ul>{prepared.preview.cancelled.map(row=><li key={row.id}>{formatMeetingSpan(row.starts_at,row.ends_at,locale,true)} · {person(row.teacher_id)} · {roomName(row.room_id)}{payDetails(row)}</li>)}</ul>
+   <h4>{copy.proposed(prepared.preview.meetings.length)}</h4>{!prepared.preview.meetings.length&&<p>{copy.noNew}</p>}<ol>{prepared.preview.meetings.map((row,i)=><li key={i}>{formatMeetingSpan(row.starts_at,new Date(Date.parse(row.starts_at)+row.minutes*60000).toISOString(),locale,true)} · {person(row.teacher_id)} · {roomName(row.room_id)}{payDetails(row)}</li>)}</ol>
    {!!prepared.preview.skipped.length&&<><h4>{copy.skipped(prepared.preview.skipped.length)}</h4><ul>{prepared.preview.skipped.map(row=><li key={row.id}>{formatBangkok(row.starts_at,locale)} · {issueText(row.reason)}</li>)}</ul></>}
    {!!prepared.preview.issues.length&&<div role="alert"><h4>{copy.blocked}</h4><ul>{prepared.preview.issues.map((issue,i)=><li key={i}>{issue.row&&prepared.preview.meetings[issue.row-1]?`${formatBangkok(prepared.preview.meetings[issue.row-1].starts_at,locale)}: `:''}{issueText(issue.reason)}</li>)}</ul></div>}
    {!!prepared.preview.warnings.length&&<><h4>{copy.warnings}</h4><ul>{prepared.preview.warnings.map((w,i)=><li key={i}>{bookingWarningText(w,data,locale)}</li>)}</ul></>}

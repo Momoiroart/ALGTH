@@ -1,3 +1,4 @@
+import { hasClassTeacherAccess } from './classTeacherAccess';
 import type { AccessCourse, AccessSnapshot, BulkTarget } from './bulkLessonAccess';
 import type { OpsData } from './useOps';
 
@@ -24,10 +25,10 @@ export function bulkFailure(reason: unknown): BulkFailure {
 export function bulkAuthorityKey(data: OpsData, classId: string, actor: BulkActor): string | null {
   const c = data.classes.find(row => row.id === classId && row.org_id === actor.orgId);
   if (!actor.active || !actor.id || !actor.orgId || !c || c.declined_at || c.learning_platform === 'algonova') return null;
-  if (!actor.roles.includes('admin') && !(actor.roles.includes('teacher') && c.teacher_id === actor.id
+  if (!actor.roles.includes('admin') && !(actor.roles.includes('teacher') && hasClassTeacherAccess(c, actor.id)
     && ['active', 'paused'].includes(c.status) && c.needs_admin_review !== true)) return null;
   return JSON.stringify([actor.id, actor.orgId, [...actor.roles].sort(), classId, c.teacher_id,
-    c.status, c.needs_admin_review, c.learning_platform]);
+    c.status, c.needs_admin_review, c.learning_platform, c.class_target_teacher_id, c.previous_teacher_id, c.teacher_effective_from]);
 }
 
 /** Draw the id once, at confirmation. Resends must pass this same frozen request. */

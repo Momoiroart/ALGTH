@@ -1,3 +1,4 @@
+import { presentClassTeacher } from './classTeacherAccess';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -46,6 +47,7 @@ async function loadCalendarBase(client: Awaited<ReturnType<typeof getSupabaseCli
     data.profiles.push(...await readAllRows<Row>(() => client.from('profiles').select('id,display_name,status').in('id', ids), uuidKeys('id')));
   }
   if (roles.includes('admin')) data.ops_settings = await readOpsSettings(client);
+  data.classes = data.classes.map(row => presentClassTeacher(row));
   return data;
 }
 
@@ -85,7 +87,7 @@ export function useCalendarData(month: string, weekDate?: string) {
   const data = useMemo(() => {
     if (!metadata.data) return undefined;
     const classes = new Map(metadata.data.classes.map(row => [row.id, row]));
-    for (const row of meetings.data?.classes ?? []) if (!classes.has(row.id)) classes.set(row.id, row);
+    for (const row of meetings.data?.classes ?? []) if (!classes.has(row.id)) classes.set(row.id, presentClassTeacher(row));
     const profiles = new Map(metadata.data.profiles.map(row => [row.id, row]));
     for (const row of meetings.data?.profiles ?? []) profiles.set(row.id, row);
     return { ...metadata.data, classes: [...classes.values()], profiles: [...profiles.values()], sessions: meetings.isError ? [] : meetings.data?.sessions ?? [] };

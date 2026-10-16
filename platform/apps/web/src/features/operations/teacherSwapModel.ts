@@ -1,5 +1,8 @@
 import { parseBatchPreview, type BatchPreview, type BatchWarning } from './irregularBookingModel';
 export type TeacherSwapArgs = { p_class:string;p_from:string;p_teacher:string };
+export function needsTeacherSwapAction(row:{starts_at:string;reason:string},now=Date.now()) {
+  return Date.parse(row.starts_at)>now&&['locked','protected','group-protected'].includes(row.reason);
+}
 export type TeacherSwapPreview = { class_id:string;from:string;old_teacher:string|null;new_teacher:string;count:number;
   plans:{id:string;before:{starts_at:string;ends_at:string;teacher:string;room:string|null};preview:BatchPreview | {issues:{reason:string}[];warnings:BatchWarning[]}}[];
   skipped:{id:string;starts_at:string;reason:string}[];issues:{id:string;reason:string}[];warnings:BatchWarning[] };

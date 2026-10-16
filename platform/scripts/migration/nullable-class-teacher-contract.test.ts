@@ -45,14 +45,14 @@ describe('nullable class teacher migration (static contract, not DB evidence)', 
     // The one function redefined: assert_class_teachers_valid, which pgTAP calls again on any database (review, 4 Oct).
     expect([...migration.matchAll(/create (?:or replace )?function public\.([a-z_]+)/g)].map(match => match[1])).toEqual(['assert_class_teachers_valid']);
     const before = strip(read('20260930010000_ops_first_core.sql')).match(/create function public\.assert_class_teachers_valid\(\)[\s\S]*?\$\$;/)![0];
-    const after = latest('assert_class_teachers_valid');
+    const after = migration.match(/create or replace function public\.assert_class_teachers_valid\(\)[\s\S]*?\$\$;/)![0];
     expect(after.replace('create or replace function', 'create function').replace(" and c.teacher_id is not null and not exists(", ' and not exists(')).toBe(before);
     expect(migration).toContain('revoke all on function public.assert_class_teachers_valid() from public, anon, authenticated, service_role;');
     expect(migration).not.toMatch(/insert into|update public\.|delete from|truncate|grant |policy|set not null|constraint|create trigger/i);
   });
 
   it('is the only nullability change of the column, and nothing later makes it NOT NULL again or drops its school key', () => {
-    expect([...all.matchAll(/alter table (?:only )?public\.classes[^;]*teacher_id[^;]*;/g)].map(match => match[0]))
+    expect([...all.matchAll(/alter table (?:only )?public\.classes[^;]*alter column teacher_id[^;]*;/g)].map(match => match[0]))
       .toEqual(['alter table public.classes alter column teacher_id drop not null;']);
     expect(all).not.toMatch(/alter column teacher_id set not null/);
     const foundation = strip(read('20260926010000_foundation.sql'));
@@ -81,9 +81,19 @@ describe('nullable class teacher migration (static contract, not DB evidence)', 
     ]);
   });
 
-  it('grants nothing through a NULL teacher: every access check compares the column with the caller for equality', () => {
+  it('grants nothing through NULL teachers and binds date-effective access to the active same-school caller', () => {
     const teaches = latest('teaches_class');
-    expect(teaches).toContain("c.teacher_id=auth.uid() and c.status in ('active','paused')");
+    expect(teaches).toContain('public.class_teacher_access_internal(p_class,auth.uid())');
+    expect(teaches).toContain('c.org_id=public.current_org()');
+    const access=latest('class_teacher_access_internal');
+    expect(access).toContain("p.org_id=c.org_id and p.status='active'");
+    expect(access).toContain("r.role='teacher'");
+    expect(access).toContain("c.status in ('active','paused')");
+    expect(access).toContain('p_actor=c.teacher_id');
+    expect(access).toContain('c.teacher_effective_from>public.bangkok_date(now()) and p_actor=c.previous_teacher_id');
+    expect(access).not.toMatch(/coalesce|is not distinct/);
+    expect(all).toContain('revoke all on function public.class_teacher_access_internal(uuid,uuid) from public,anon,authenticated,service_role;');
+    expect(all).toContain('grant execute on function public.class_teacher_access(uuid,uuid) to service_role;');
     expect(teaches).not.toMatch(/coalesce|is null|is not distinct/);
     expect(latest('teacher_manages_roster')).toContain('select public.teaches_class(p_class) and exists(');
     for (const helper of ['can_view_class', 'can_view_student', 'can_view_course', 'can_view_lesson', 'can_read_operational_class']) {
@@ -97,24 +107,25 @@ describe('nullable class teacher migration (static contract, not DB evidence)', 
     const classRead = policies.filter(policy => policy.startsWith('create policy class_read on public.classes')).at(-1) ?? '';
     expect(classRead.replace(/\s+/g, ' ')).toContain(
       "public.can_view_class(id) or (declined_at is not null and teacher_id = auth.uid() and public.has_role('teacher'))");
-    expect(latest('accept_parent_token')).toContain('join public.classes c on c.org_id=p.org_id and c.teacher_id=p.id');
+    expect(latest('accept_parent_token')).toContain('join public.classes c on c.org_id=p.org_id and public.class_teacher_access(c.id,p.id)');
     const handler = readFileSync(new URL('../../supabase/functions/_shared/handler.mjs', import.meta.url), 'utf8');
-    expect(handler).toContain(".eq('teacher_id',user.id)");
+    expect(handler).toContain("client.rpc('class_teacher_access',{p_class:membership.class_id,p_actor:user.id})");
   });
 
   it('refuses a booking from a teacherless class default before any meeting is inserted (operations, as they stand)', () => {
     ordered(latest('schedule_sessions'), [
-      't:=coalesce(p_teacher,c.teacher_id);',
+      't:=coalesce(p_teacher,public.effective_class_teacher(c.id,public.bangkok_date(p_first_start)));',
       "where r.user_id=t and r.org_id=c.org_id and r.role='teacher' and p.status='active') then raise exception 'Teacher unavailable' using errcode='22023';",
       'insert into public.sessions',
     ]);
     ordered(latest('generate_class_sessions_record'), [
-      "where r.user_id=c.teacher_id and r.org_id=c.org_id and r.role='teacher' and p.status='active') then raise exception 'Teacher unavailable' using errcode='22023';",
+      'v_teacher:=public.effective_class_teacher(c.id,d);',
+      "where r.user_id=v_teacher and r.org_id=c.org_id and r.role='teacher' and p.status='active') then raise exception 'Teacher unavailable' using errcode='22023';",
       'insert into public.sessions',
     ]);
     for (const extra of ['create_unscheduled_session', 'schedule_extra_session']) {
       ordered(latest(extra), [
-        "if c.id is null or c.teacher_id is distinct from me then raise exception 'Class access denied' using errcode='42501';",
+        "if c.id is null or not public.class_teacher_access_internal(c.id,me) then raise exception 'Class access denied' using errcode='42501';",
         'insert into public.sessions',
       ]);
     }
@@ -128,7 +139,9 @@ describe('nullable class teacher migration (static contract, not DB evidence)', 
     // The preflight runs once inside 20260930010000; from this file on it counts only a set teacher that may not teach.
     const calls = files.filter(file => strip(read(file)).includes('select public.assert_class_teachers_valid();'));
     expect(calls).toEqual(['20260930010000_ops_first_core.sql']);
-    expect(latest('assert_class_teachers_valid')).toContain("where c.status<>'archived' and c.teacher_id is not null and not exists(");
+    expect(latest('assert_class_teachers_valid')).toContain("where c.status<>'archived' and assigned.teacher is not null and not exists(");
+    expect(latest('assert_class_teachers_valid')).toContain('array[c.teacher_id,case when c.teacher_effective_from>public.bangkok_date(now()) then c.previous_teacher_id end]');
+    expect(latest('assert_class_teachers_valid')).toContain("p.id=assigned.teacher and p.org_id=c.org_id and p.status in ('active','frozen')");
   });
 
   // Review, 4 Oct: three-valued logic is how a NULL teacher would slip through (not (NULL = me) is NULL, so a

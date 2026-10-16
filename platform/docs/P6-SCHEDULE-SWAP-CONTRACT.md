@@ -15,13 +15,14 @@ All argument names are required; nullable arguments must be explicit null. Weekd
 `{class_id,from,class_snapshot,cancelled,meetings,skipped,settings,issues,warnings,count,reason,weekly_pattern}`
 
 - `cancelled`: complete original session snapshots (including id/starts_at/ends_at/teacher_id/room_id).
-- `meetings`: starts_at/ends_at/minutes/teacher_id/room_id/share_room, optional mixed_pay, effective catalog pay_kind/course_levels. Newly generated IDs are not in the preview.
+- `meetings`: starts_at/ends_at/minutes/teacher_id/room_id/share_room, optional mixed_pay, preserved kind/pay_kind/course_levels/round_number and base_pay estimate. Newly generated IDs are not in the preview.
 - `skipped`: `{id,starts_at,reason,before}`. Reasons reported (any report including draft), past, cancelled, locked, group-protected. Full before snapshot guards stale changes. Audited crossing-highest groups are conservatively protected.
 - `settings`: ordered complete existing booking helper plans, echoed unchanged with all revisions and mixed-member snapshots.
 - `issues` and `warnings`: existing booking details with globally numbered 1-based row; operation-wide issues have no row. Additional issues no-eligible-meetings, too-many-meetings, insufficient-dates, class-conflict, group-protected.
+- `metadata_source`: preserved or class-default; `replacement_metadata` contains kind, pay_kind, course_levels and round_number. Every old and proposed row displays those settings and its `base_pay` estimate. The estimate uses one present pupil, taught status, no English/TA bonus and no mixed-class adjustment; it is not the final payout. Nullable rate metadata is preserved unchanged.
 - `count`: desired replacement count, even if class date bounds prevent enough dates (then issue blocks save).
 
-Dates begin at max(from,class.starts_on), skip elapsed times today and stop at class.ends_on; they do not silently skip conflicts. A live protected meeting of this class overlapping a proposed time is a blocking class-conflict even with a different teacher or room. All new meetings use weekly kind, current round, and current catalog pay defaults (regular if no default). Shared-room/mixed approval uses existing booking guards. Highest grouping cannot reprice protected peers; separate approval leaves peers untouched.
+Dates begin at max(from,class.starts_on), skip elapsed times today and stop at class.ends_on; they do not silently skip conflicts. A live protected meeting of this class overlapping a proposed time is a blocking class-conflict even with a different teacher or room. Eligible old meetings must share kind, pay_kind, course_levels and round_number. Their replacements retain these inputs, including an unassigned round. A heterogeneous-meeting-metadata issue blocks incompatible groups and asks the admin to split them. Only when no meeting is replaced do class defaults apply (weekly kind and current round). Shared-room/mixed approval uses existing booking guards. Highest grouping cannot reprice protected peers; separate approval leaves peers untouched.
 
 Save returns `{class_id,cancelled_ids,session_ids,count}`. Request receipt is immutable, including expected-preview digest and warning acknowledgement. Retry exact request after uncertain network outcome. A stale snapshot raises 40001; conflicts 23P01; missing acknowledgement 22023; role failures 42501.
 
@@ -31,7 +32,7 @@ The same code cancels eligible old meetings and invokes the existing booking RPC
 
 Cancellation goes through `cancel_session`, so P3 named cancellation history works when integrated, without duplicate events. The operation emits `class.schedule_replaced` with cancelled/new IDs, pattern before/after, replacement teacher and reason.
 
-The supposed cancelled-time uniqueness blocker was the generator's application check, not an index: both current-start and original-moved-start guards now ignore cancelled sessions while retaining active moved-slot protection. Legacy booking receipts remain 1?60; only P5 and this operation have scoped extensions.
+The ordinary generator retains its existing cancelled-start and moved-start skip rules: an explicitly cancelled lesson is never recreated by regeneration. P6 directly cancels and books through the atomic replacement RPC; it does not modify that generator rule. Legacy booking receipts remain 1?60; only P5 and this operation have scoped extensions.
 
 ## Verification boundary
 

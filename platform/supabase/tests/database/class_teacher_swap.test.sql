@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select no_plan();
+select plan(68);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e165000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.at_day(n int,clock_time text default '09:00') returns timestamptz language sql stable as $$
  select ((public.bangkok_date(now())+n)::text||' '||clock_time||'+07')::timestamptz $$;
@@ -96,6 +96,65 @@ insert into swap_plans values('protected',public.preview_class_teacher_swap(pg_t
 select is((select p#>>'{skipped,0,reason}' from swap_plans where label='protected'),'group-protected','reported mixed peer is protected');
 select lives_ok($$select public.save_class_teacher_swap(pg_temp.k(413),pg_temp.k(17),public.bangkok_date(now()),pg_temp.k(4),(select p from swap_plans where label='protected'),true)$$,'protected-only class still changes default teacher');
 select is((select teacher_id from public.sessions where id=pg_temp.k(230)),pg_temp.k(3),'protected mixed meeting not reassigned');
+reset role;
+-- Future effective date: both teachers prepare/access now, defaults follow each meeting date.
+insert into public.classes(id,org_id,name,teacher_id,status,branch) values(pg_temp.k(19),pg_temp.k(1),'Synthetic future handover',pg_temp.k(3),'active','Samyan');
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values
+ (pg_temp.k(240),pg_temp.k(1),pg_temp.k(19),pg_temp.k(3),pg_temp.at_day(2),pg_temp.at_day(2,'10:00')),
+ (pg_temp.k(241),pg_temp.k(1),pg_temp.k(19),pg_temp.k(3),pg_temp.at_day(6),pg_temp.at_day(6,'10:00'));
+select pg_temp.as_user(pg_temp.k(2));
+insert into swap_plans values('future',public.preview_class_teacher_swap(pg_temp.k(19),public.bangkok_date(now())+5,pg_temp.k(4)));
+select public.save_class_teacher_swap(pg_temp.k(420),pg_temp.k(19),public.bangkok_date(now())+5,pg_temp.k(4),(select p from swap_plans where label='future'),true);
+select is((select previous_teacher_id from public.classes where id=pg_temp.k(19)),pg_temp.k(3),'future swap retains previous teacher');
+select is((select teacher_effective_from from public.classes where id=pg_temp.k(19)),public.bangkok_date(now())+5,'effective Bangkok day is stored');
+select is((select teacher_id from public.sessions where id=pg_temp.k(240)),pg_temp.k(3),'pre-date meeting stays with old teacher');
+select is((select teacher_id from public.sessions where id=pg_temp.k(241)),pg_temp.k(4),'post-date meeting is prepared with new teacher');
+select throws_ok($$select public.preview_class_teacher_swap(pg_temp.k(19),public.bangkok_date(now())+7,pg_temp.k(4))$$,'22023','Pending teacher swap has another date','second different future date cannot erase intermediate teacher');
+select lives_ok($$select public.preview_class_teacher_swap(pg_temp.k(19),public.bangkok_date(now())+5,pg_temp.k(4))$$,'same-date pending plan can be checked again');
+select pg_temp.as_user(pg_temp.k(3));
+select ok(public.teaches_class(pg_temp.k(19)),'old teacher retains class access before date');
+select ok(public.teacher_manages_roster(pg_temp.k(19)),'old teacher retains confirmed roster management before date');
+select pg_temp.as_user(pg_temp.k(4));
+select ok(public.teaches_class(pg_temp.k(19)),'new teacher gets preparation access immediately');
+select ok(public.teacher_manages_roster(pg_temp.k(19)),'new teacher can prepare confirmed roster');
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select * from public.schedule_sessions(pg_temp.k(19),null,null,pg_temp.at_day(1,'14:00'),60,2,'weekly','regular','{}')$$,'default multiweek booking spans handover');
+select is((select teacher_id from public.sessions where class_id=pg_temp.k(19) and starts_at=pg_temp.at_day(1,'14:00')),pg_temp.k(3),'default booking before date uses old teacher');
+select is((select teacher_id from public.sessions where class_id=pg_temp.k(19) and starts_at=pg_temp.at_day(8,'14:00')),pg_temp.k(4),'default booking after date uses new teacher');
+reset role;
+select is(public.effective_class_teacher(pg_temp.k(19)),pg_temp.k(3),'current effective teacher is old before date');
+select is(public.effective_class_teacher(pg_temp.k(19),public.bangkok_date(now())+5),pg_temp.k(4),'effective teacher changes on date without a job');
+select ok(public.class_teacher_access(pg_temp.k(19),pg_temp.k(3)),'service access permits old teacher before date');
+select ok(public.class_teacher_access(pg_temp.k(19),pg_temp.k(4)),'service access permits preparing teacher');
+select ok(not public.class_teacher_access(pg_temp.k(19),pg_temp.k(6)),'service access rejects other-school teacher');
+select ok(not public.class_teacher_access(pg_temp.k(19),pg_temp.k(5)),'service access rejects frozen teacher');
+update public.classes set weekly_pattern=jsonb_build_array(jsonb_build_object('day',extract(isodow from public.bangkok_date(now())+1)::integer,'start','15:00','minutes',60)) where id=pg_temp.k(19);
+select is(public.generate_class_sessions_record(pg_temp.k(2),pg_temp.k(19),public.bangkok_date(now())+1,public.bangkok_date(now())+8,'weekly','regular','{}','{}',false)->>'created','2','service generator spans handover');
+select is((select teacher_id from public.sessions where class_id=pg_temp.k(19) and starts_at=pg_temp.at_day(1,'15:00')),pg_temp.k(3),'generator before date uses old teacher');
+select is((select teacher_id from public.sessions where class_id=pg_temp.k(19) and starts_at=pg_temp.at_day(8,'15:00')),pg_temp.k(4),'generator after date uses new teacher');
+-- Advance only the synthetic effective boundary to today, exercising read-time behavior without clock overrides.
+update public.classes set teacher_effective_from=public.bangkok_date(now()) where id=pg_temp.k(19);
+select is(public.effective_class_teacher(pg_temp.k(19)),pg_temp.k(4),'effective teacher switches at boundary');
+select ok(not public.class_teacher_access(pg_temp.k(19),pg_temp.k(3)),'service access removes old teacher on date');
+select pg_temp.as_user(pg_temp.k(3));
+select ok(not public.teaches_class(pg_temp.k(19)),'old teacher loses class access on date even with remaining old protected meetings');
+select throws_ok($$select public.create_unscheduled_session(pg_temp.k(19),now()-interval '1 hour',30,null)$$,'42501','Class access denied','old teacher cannot create retrospective meetings after handover');
+select pg_temp.as_user(pg_temp.k(4));
+select ok(public.teaches_class(pg_temp.k(19)),'new teacher retains access on date');
+reset role;
+-- Edge membership authority stays narrower than urgent-class teaching access.
+update public.classes set needs_admin_review=true where id=pg_temp.k(19);
+select ok(not public.class_teacher_access(pg_temp.k(19),pg_temp.k(4)),'service student management rejects pending-review classes');
+update public.classes set needs_admin_review=false,status='archived' where id=pg_temp.k(19);
+select ok(not public.class_teacher_access(pg_temp.k(19),pg_temp.k(4)),'service student management rejects archived classes');
+update public.classes set needs_admin_review=true,declined_at=now(),declined_by=pg_temp.k(2),decline_reason='Synthetic declined fixture' where id=pg_temp.k(19);
+select ok(not public.class_teacher_access(pg_temp.k(19),pg_temp.k(4)),'service student management rejects declined classes');
+select ok(not has_function_privilege('authenticated','public.class_teacher_access(uuid,uuid)','EXECUTE'),'browser cannot impersonate actor through service helper');
+select ok(has_function_privilege('service_role','public.class_teacher_access(uuid,uuid)','EXECUTE'),'verified Edge actor can use service helper');
+-- Specific invalid-room cause survives preview instead of an unexplained generic conflict.
+update public.rooms set active=false where id=pg_temp.k(20);
+select pg_temp.as_user(pg_temp.k(2));
+select ok(exists(select 1 from jsonb_array_elements(public.preview_class_teacher_swap(pg_temp.k(11),public.bangkok_date(now()),pg_temp.k(3))->'issues') i where i->>'reason'='room-unavailable'),'inactive room has actionable cause');
 reset role;
 select * from finish();
 rollback;

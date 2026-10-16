@@ -63,8 +63,12 @@ export function createHandler(action, client, settings) {
      const memberships=checked(await client.from('class_members').select('class_id').eq('student_id',studentId).eq('org_id',actor.org_id));
      // The service-role client bypasses RLS, so a pending urgent class must
      // never grant account control, even if an admin has added its pupils.
-     const classes=checked(await client.from('classes').select('id').eq('org_id',actor.org_id).eq('teacher_id',user.id).eq('needs_admin_review',false).in('status',['active','paused']));
-     requireValue(classes.some(c=>memberships.some(m=>m.class_id===c.id)),403,'student_access_denied');
+     let allowed=false;
+     for(const membership of memberships){
+      const access=checked(await client.rpc('class_teacher_access',{p_class:membership.class_id,p_actor:user.id}));
+      if(access===true){allowed=true;break;}
+     }
+     requireValue(allowed,403,'student_access_denied');
     }
     // K17: only an active pupil gets a new password or a parent link. Checked after
     // authorization, so a caller without access still sees 403, not the status.

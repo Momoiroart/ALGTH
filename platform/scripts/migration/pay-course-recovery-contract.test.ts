@@ -116,6 +116,6 @@ describe('pay course recovery migration contract (static, not DB evidence)', () 
     const source = definition('schedule_extra_session');
     expect(source).toContain("where id=p_class and org_id=org and status='active' for share");
     expect(source).not.toContain("'paused'");
-    for (const guard of ['c.teacher_id is distinct from me', 'public.lock_room_schedule(org)', 'public.require_open_pay_period', 'public.require_after_cutover', 'checked_at:=clock_timestamp()', 'p_starts_at<checked_at', '>=20']) expect(source).toContain(guard);
+    for (const guard of ['not public.class_teacher_access_internal(c.id,me)', 'public.lock_room_schedule(org)', 'public.require_open_pay_period', 'public.require_after_cutover', 'checked_at:=clock_timestamp()', 'p_starts_at<checked_at', '>=20']) expect(source).toContain(guard);
   });
 });
