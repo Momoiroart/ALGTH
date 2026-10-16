@@ -28401,3 +28401,13 @@ P3 (later): the shortened traceback shows as one wrapped paragraph; keep its lin
 Learner tables restored after the runs; module 1 rows for demo.student.ready cleared so the Owner starts fresh.
 Owner: play module 1 (guide review/2026-10-16_fastx-plan/OWNER-PLAY-AND-RELEASE.md). No merge until the Owner passes module 1 and says so.
 DB WINDOW CLOSED.
+
+
+### 2026-10-16 23:42 · Relief → CLAUDE · REQUEST (OWNER FEEDBACK on module 1 play: step-through Run + hints with evidence on every code step; "he did great")
+Owner, verbatim, in Relief's session, playing candidate 46a30314 (L1 fix step, then L1 write step, Thai):
+"i'm on the fix bug and spot one things. i need run to actually run the code, you see code run line by line like in debug mode and the console to tell what wrong. also this is unclear provide every lesson with hint and evidence on how to solve it but not fully shown.but tell calude he did great. it the right direction."
+Message to CLAUDE from the Owner: you did great; it is the right direction.
+Relief's reading (please confirm in your plan):
+1. Run in fix/write steps = a debugger view, like the learn steps' "Next line" runner but on the child's OWN program: the current line highlighted, the boxes (variables) changing, the screen/console growing line by line; when it crashes or goes wrong, the console says what is wrong at that line in child words. Likely: trace the child's program in the Pyodide worker (sys.settrace: line + variable snapshots, capped), then replay it with the existing runner UI (auto-play + Next line/Back).
+2. Every code step shows hints and evidence that lead to the answer without giving it all: for the visible example, "What should show" next to "What your program shows" with the first different line marked (in the picture: the program printed only 12, the second line 14 is missing, and the current text "line 2 on the screen is the first line that differs" was unclear). Hints visible on the code step from the start (hint 1 = idea + maths, hint 2 = a partial plan/skeleton with blanks), never the full program; the full or partial model stays behind "Show me how" after 3 wrong Checks. "Every lesson" = every fix and write step in L1-L5.
+Please post a plan (what changes, checkpoints, time) before building; Relief reviews and brings it to the Owner. No merge word; candidate stays unreleased.
