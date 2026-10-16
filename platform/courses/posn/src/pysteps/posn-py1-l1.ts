@@ -124,7 +124,8 @@ export const posnPy1L1: PyStepsLesson = {
         math: [
           { en: 'input() always gives text; int() turns the text into a whole number', th: 'input() ให้ค่าเป็นข้อความเสมอ int() เปลี่ยนข้อความเป็นจำนวนเต็ม' },
           { en: 'text + number is a TypeError; number + number adds', th: 'ข้อความ + ตัวเลข เกิด TypeError ตัวเลข + ตัวเลข คือการบวก' },
-          { en: 'total = coins + gift, left = total − 5', th: 'เหรียญทั้งหมด = เหรียญที่มี + เหรียญที่เพื่อนให้, เหรียญที่เหลือ = เหรียญทั้งหมด − 5' },
+          { en: 'total = coins + gift', th: 'เหรียญทั้งหมด = เหรียญที่มี + เหรียญที่เพื่อนให้' },
+          { en: 'left = total − 5', th: 'เหรียญที่เหลือ = เหรียญทั้งหมด − 5' },
         ],
       },
       ask: { kind: 'code', mode: 'fix', showHow: 'partial',

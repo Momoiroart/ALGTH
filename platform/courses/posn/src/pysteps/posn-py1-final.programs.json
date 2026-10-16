@@ -1,3 +1,3 @@
 {
- "challenge": {"code": "a = 2\nb = 3\nc = 4\nx = a + c *2 **a**b\nprint(x)\n"}
+ "challenge": {"code": "a=2\nb=3\nc=4\nx = a + c *2 **a**b\nprint(x)\n"}
 }

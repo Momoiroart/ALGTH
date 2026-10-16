@@ -48,8 +48,11 @@ export const posnPy1Final: PyStepsLesson = {
         { en: 'p ** q ** r = p ** (q ** r)', th: 'p ** q ** r = p ** (q ** r)' },
         { en: 'a + c * (power) = a + (c × power)', th: 'a + c * (เลขยกกำลัง) = a + (c × เลขยกกำลัง)' },
       ] },
-    { en: 'a = 2, b = 3, c = 4. One line each:', th: 'a = 2, b = 3, c = 4 ทีละบรรทัด:',
+    { en: 'The boxes first, then the work, one line each:', th: 'ดูค่าในกล่องก่อน แล้วคิดทีละบรรทัด:',
       math: [
+        { en: 'a = 2', th: 'a = 2' },
+        { en: 'b = 3', th: 'b = 3' },
+        { en: 'c = 4', th: 'c = 4' },
         { en: '2 **a**b = 2 ** (a ** b)', th: '2 **a**b = 2 ** (a ** b)' },
         { en: 'a ** b = 2 ** 3 = 8', th: 'a ** b = 2 ** 3 = 8' },
         { en: '2 ** 8 = 256', th: '2 ** 8 = 256' },
