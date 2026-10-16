@@ -2725,3 +2725,7 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - Done: gpt/p5-teacher-swap 30bf0970; atomic class/future teacher swap, explicit protected skips, no 60-meeting cap. 11 focused tests, typecheck/build and offline SQL parse pass.
 - In progress: Relief review and DB/browser gate. No runtime acceptance or merge/deploy.
 - Left: P4/P5 gates; P6 schedule replacement next. Full all-role synthetic account and inspection handoff in TEAM_CHAT 10:23. Live 5233 remains approved P3.
+
+
+## P4 policy decision - 16 October 2026
+- Owner directly approved the exact four-rule amendment (15,16,33,35) in P4_POLICY_AMENDMENT_REVIEW.md. Applied on gpt/p4-setup; no real-data rollout, merge or deployment approved.

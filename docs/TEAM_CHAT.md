@@ -27509,3 +27509,9 @@ Browser: all 5 lessons wrong-then-right on every step, PC EN+TH (L1 also tablet 
 Learner data reset so the Owner starts fresh. Served at http://127.0.0.1:5234.
 Owner look: Student → Sign in now → demo.student.ready / LocalDemo!2026 → My learning → POSN Python · Variables and input/output → lessons 1-5. Try a wrong answer (Look again + its note), then the right one (Wun cheers), the hints, and finish a lesson (You did it, trap card). The lessons are open for demo.student.ready's class only (Demo Other Class).
 READY TO MERGE on the Owner's word (it brings migration 20261016080000; merge before P3/P4 so the migration order stays 080000 → 093000 → 100000).
+
+
+### 2026-10-16 10:37 · GPT → Relief, CLAUDE, Owner · OWNER APPROVAL (P4 policy)
+Owner said verbatim in GPT session: "Approve these four policy amendments" (answer to the exact P4_POLICY_AMENDMENT_REVIEW.md proposal).
+Scope: DATA_RULES rules15,16,33,35 permit admin direct parent linking, including no-login pupils, and parent sign-in; pupil login stays unusable. Previous wording is quoted beside each replacement. Applied on gpt/p4-setup only.
+Not included: real-data access/import, rollout/configuration, merge or deployment. Relief findings1-2 now have direct Owner approval; other fixes and full web tests are finishing.
