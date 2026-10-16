@@ -1,6 +1,6 @@
 {
  "order": {"code": "print(2 + 3 * 4)\n"},
- "steps": {"code": "a = 3 ** 2\nb = 2 * a\nc = b + 10 / 2\nprint(c)\n", "trace": true},
+ "steps": {"code": "# same as: c = 2 * 3 ** 2 + 10 / 2\na = 3 ** 2\nb = 2 * a\nc = b + 10 / 2\nprint(c)\n", "trace": true},
  "power": {"code": "print(2 ** 3 ** 2)\n"},
  "tile": {"code": "print(____)\n", "show": true},
  "tile-paren": {"code": "print((2 + 3) * 4)\n"},

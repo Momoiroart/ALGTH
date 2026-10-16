@@ -15,6 +15,10 @@
 --                        staff read it like lesson_progress.
 --   check_lesson_step    the step check: the answer is normalised (CRLF -> LF, trailing newlines dropped; spaces are
 --                        kept, they are part of printed output) and its hash compared with the key.
+--                        From the 2nd try on a step a wrong answer also gets a rescue (Relief's clarity list 16 Oct
+--                        §4), never a right answer: a choice step with several right ids (right_ids) counts the
+--                        child's own ticks {right, wrongIds (the child's ticks that are wrong), missing}; a console step
+--                        (right_lines: the normalised right output by line) names {line (1-based first mismatch), lines}.
 --   validate_learning_result  byte for byte as 20260926020000, plus one line: a lesson's gate steps must be answered
 --                        right on the server before its result can pass. Lessons with no step keys (every C and Luau
 --                        lesson) are unchanged. record_lesson_run and complete_lesson both read it, so a crafted
@@ -27,6 +31,8 @@ create table public.lesson_step_keys(
  points integer not null default 0 check(points between 0 and 20),
  gate boolean not null default false,
  runs jsonb not null default '{}'::jsonb check(jsonb_typeof(runs)='object' and octet_length(runs::text)<=16384),
+ right_ids text[] not null default '{}' check(cardinality(right_ids)<=20),
+ right_lines text[] not null default '{}' check(cardinality(right_lines)<=200),
  primary key(lesson_id,step));
 alter table public.lesson_step_keys enable row level security;
 revoke all on public.lesson_step_keys from public,anon,authenticated;
@@ -59,7 +65,7 @@ revoke all on function public.normalize_step_answer(text) from public,anon;
 grant execute on function public.normalize_step_answer(text) to authenticated;
 
 create function public.check_lesson_step(p_lesson_id uuid,p_step text,p_answer text) returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
-declare l public.lessons;k public.lesson_step_keys;a public.lesson_step_answers;ok boolean;had boolean;begin l:=public.require_learning_lesson(p_lesson_id);
+declare l public.lessons;k public.lesson_step_keys;a public.lesson_step_answers;ok boolean;had boolean;picks text[];given text[];rescue jsonb;begin l:=public.require_learning_lesson(p_lesson_id);
  if p_answer is null or octet_length(p_answer)>4000 then raise exception 'Invalid answer' using errcode='22023';end if;
  select * into k from public.lesson_step_keys where lesson_id=l.id and step=p_step;
  if not found then raise exception 'Unknown step' using errcode='22023';end if;
@@ -73,7 +79,21 @@ declare l public.lessons;k public.lesson_step_keys;a public.lesson_step_answers;
    correct_at=coalesce(excluded.correct_at,lesson_step_answers.correct_at),updated_at=now()
   returning * into a;
  -- awarded: the points this answer paid (only a first clean answer pays, once).
- return jsonb_build_object('correct',ok,'awarded',case when ok and not had then a.points else 0 end,'tries',a.tries,'run',coalesce(k.runs->p_answer,k.runs->'*'));end $$;
+ -- rescue: a wrong answer from the 2nd try on, in counts and line numbers only (never a right option id or line).
+ if not ok and a.tries>=2 then
+  if cardinality(k.right_ids)>1 then
+   picks:=array(select distinct x from unnest(string_to_array(p_answer,',')) x where x<>'');
+   rescue:=jsonb_build_object('right',(select count(*) from unnest(picks) x where x=any(k.right_ids)),
+    'wrongIds',coalesce((select jsonb_agg(x order by x) from unnest(picks) x where not x=any(k.right_ids)),'[]'::jsonb),
+    'missing',(select count(*) from unnest(k.right_ids) r where not r=any(picks)));
+  elsif cardinality(k.right_lines)>0 then
+   given:=string_to_array(public.normalize_step_answer(p_answer),E'\n');
+   rescue:=jsonb_build_object('line',(select min(n) from generate_series(1,greatest(cardinality(given),cardinality(k.right_lines))) n where given[n] is distinct from k.right_lines[n]),
+    'lines',cardinality(k.right_lines));
+  end if;
+ end if;
+ return jsonb_build_object('correct',ok,'awarded',case when ok and not had then a.points else 0 end,'tries',a.tries,'run',coalesce(k.runs->p_answer,k.runs->'*'))
+  ||case when rescue is null then '{}'::jsonb else jsonb_build_object('rescue',rescue) end;end $$;
 revoke all on function public.check_lesson_step(uuid,text,text) from public,anon;
 grant execute on function public.check_lesson_step(uuid,text,text) to authenticated;
 

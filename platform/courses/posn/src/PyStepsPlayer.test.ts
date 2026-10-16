@@ -1,8 +1,13 @@
-import { createElement } from 'react';
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { PyStepsPlayer } from './PyStepsPlayer.tsx';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mathPieces, PyStepsPlayer, reachedPhase, type StepVerdict } from './PyStepsPlayer.tsx';
+import { differingLines } from './components/ChoiceCard.tsx';
+import { pyCopy } from './pysteps/copy.ts';
+import { pyAnswerIntros } from './pysteps/intros.ts';
 import { posnPy1L1 } from './pysteps/posn-py1-l1.ts';
+import type { PyStep, PyStepsLesson } from './pysteps/types.ts';
 
 // fastx phase 1: the step player opens on the predict step, shows the program and the options with no right answer
 // marked, and after a pass shows the recap, the trap card and the notebook.
@@ -12,7 +17,7 @@ describe('the Python step player', () => {
   it('opens on the predict step with its program and every option, none judged', () => {
     const page = render();
     expect(page).toContain('Step 1 of 5 · Predict');
-    expect(page).not.toContain('of 7');
+    expect(page).toContain(`Step 1 of ${posnPy1L1.steps.length}`);
     expect(page).toContain('print(a + b)');
     for (const option of ['12', '57', '5 7']) expect(page).toContain(`>${option}</code>`);
     expect(page).not.toContain('py-note');
@@ -28,5 +33,169 @@ describe('the Python step player', () => {
     expect(page).toContain('ให้ค่าเป็นข้อความเสมอ');
     expect(page).toContain('trace-trap-tiles');
     expect(page).toContain('trace-notebook');
+  });
+});
+
+// The clarity pass (Relief's list 16 Oct) on a small synthetic lesson, so the lesson files can change under it.
+const note = (text: string) => ({ en: `note ${text}`, th: `note ${text}` });
+const choice = (id: string, phase: PyStep['phase'], extra: Partial<PyStep> = {}): PyStep => ({
+  id, phase, points: 1, prompt: { en: `prompt ${id}`, th: `prompt ${id}` },
+  ask: { kind: 'choice', mode: 'output', options: ['a', 'b'].map(option => ({ id: option, text: { en: `${id}-${option}`, th: `${id}-${option}` }, note: note(`${id}-${option}`) })) }, ...extra,
+});
+const ticks: PyStep['ask'] = { kind: 'choice', mode: 'true', many: true, count: 2, options: ['a', 'b', 'c', 'd'].map(option => ({ id: option, text: { en: `sentence ${option}`, th: `sentence ${option}` }, note: note(option) })) };
+const lesson: PyStepsLesson = {
+  ...posnPy1L1, id: 'clarity-test',
+  steps: [
+    choice('guess', 'predict', { intro: 'AT-1' }),
+    choice('learn1', 'learn', { ask: ticks, hint: { en: 'Look at the quotes.', th: 'ดูเครื่องหมายคำพูด' } }),
+    choice('practise1', 'practise'),
+    choice('learn2', 'learn', { ask: ticks }),
+    { ...choice('last', 'challenge'), ask: { kind: 'console' } },
+  ],
+};
+const right = (...ids: string[]) => JSON.stringify({ v: 1, answers: Object.fromEntries(ids.map(id => [id, { answer: 'a', correct: true, awarded: 0 }])) });
+const t = pyCopy.en;
+
+describe('the clarity pass', () => {
+  it('the bar shows the furthest phase reached: a second Learn step after Practise keeps Practise, with the step counter', () => {
+    expect(lesson.steps.map((_, at) => reachedPhase(lesson, at))).toEqual([0, 1, 2, 2, 3]);
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess', 'learn1', 'practise1') }));
+    expect(page).toContain('Step 3 of 5 · Practise');
+    expect(page).toContain('Step 4 of 5');
+    expect(page).toContain('>Learn</h2>');
+  });
+  it('an answer-type intro shows until the learner has met it, then only a "Show the intro again" button', () => {
+    const title = pyAnswerIntros.find(intro => intro.id === 'AT-1')!.title.en;
+    expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en' }))).toContain(title);
+    const again = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify({ v: 1, answers: {}, seen: ['AT-1'] }) }));
+    expect(again).not.toContain(title);
+    expect(again).toContain(t.introAgain);
+  });
+  it('the console step shows the reminder once per lesson and a two-line placeholder', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess', 'learn1', 'practise1', 'learn2') }));
+    expect(page).toContain(t.remind);
+    expect(page).toContain('placeholder="line 1\nline 2"');
+    const seen = JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] });
+    expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: seen }))).not.toContain(t.remind);
+  });
+  it('a pick-the-program step highlights only the lines that differ', () => {
+    expect([...differingLines(['n = 1\ns = s + k\nprint(s)', 'n = 1\ns = k\nprint(s)'])]).toEqual([1]);
+  });
+  it('a hint\'s maths keeps each expression in one chip', () => {
+    expect(mathPieces('square root of y = y ** (1/2)')).toEqual([{ text: 'square', code: false }, { text: 'root', code: false }, { text: 'of', code: false }, { text: 'y = y ** (1/2)', code: true }]);
+    expect(mathPieces('รากที่สองของ y = y ** (1/2)').at(-1)).toEqual({ text: 'y = y ** (1/2)', code: true });
+    expect(mathPieces('s = 1/1² + 1/2² + … + 1/1000² ≈ 1.6439')).toEqual([{ text: 's = 1/1² + 1/2² + … + 1/1000² ≈ 1.6439', code: true }]);
+    expect(mathPieces('6*s**(1/2) ≈ 7.69: neither').slice(0, 2)).toEqual([{ text: '6*s**(1/2) ≈ 7.69', code: true }, { text: ':', code: false }]);
+  });
+});
+
+// Interaction: the real player mounts into a few fake nodes (no DOM library, as in answer-after-pass.test.ts) and a
+// control is used by calling the handler React gave it.
+class Node {
+  childNodes: Node[] = []; parentNode: Node | null = null; nodeValue: string | null = null;
+  attributes: Record<string, string> = {}; style = { setProperty() {}, removeProperty() {} } as Record<string, unknown>;
+  open = false; scrollLeft = 0; clientLeft = 0; offsetHeight = 0; readonly namespaceURI = 'http://www.w3.org/1999/xhtml';
+  constructor(readonly nodeType: number, readonly nodeName: string, readonly ownerDocument: Doc | null) {}
+  get tagName() { return this.nodeName; }
+  get firstChild() { return this.childNodes[0] ?? null; }
+  get lastChild() { return this.childNodes[this.childNodes.length - 1] ?? null; }
+  get nextSibling() { const siblings = this.parentNode?.childNodes; return siblings ? siblings[siblings.indexOf(this) + 1] ?? null : null; }
+  appendChild(child: Node) { return this.insertBefore(child, null); }
+  insertBefore(child: Node, before: Node | null) {
+    child.parentNode?.removeChild(child);
+    const at = before ? this.childNodes.indexOf(before) : -1;
+    if (at < 0) this.childNodes.push(child); else this.childNodes.splice(at, 0, child);
+    child.parentNode = this; return child;
+  }
+  removeChild(child: Node) { this.childNodes.splice(this.childNodes.indexOf(child), 1); child.parentNode = null; return child; }
+  setAttribute(name: string, value: unknown) { this.attributes[name] = String(value); }
+  removeAttribute(name: string) { delete this.attributes[name]; }
+  getAttribute(name: string) { return this.attributes[name] ?? null; }
+  addEventListener() {} removeEventListener() {} focus() {} blur() {} scrollIntoView() {}
+  querySelector() { return null; } closest() { return null; }
+  getBoundingClientRect() { return { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }; }
+  get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map(child => child.textContent).join(''); }
+  set textContent(text: string) {
+    for (const child of [...this.childNodes]) this.removeChild(child);
+    if (text) { const node = new Node(3, '#text', this.ownerDocument); node.nodeValue = String(text); this.appendChild(node); }
+  }
+  all(): Node[] { return this.childNodes.flatMap(child => [child, ...child.all()]); }
+}
+class Doc extends Node {
+  constructor() { super(9, '#document', null); }
+  createElement(tag: string) { return new Node(1, tag.toUpperCase(), this); }
+  createElementNS(_ns: string, tag: string) { return this.createElement(tag); }
+  createTextNode(text: string) { const node = new Node(3, '#text', this); node.nodeValue = text; return node; }
+}
+const reactProps = (node: Node) => {
+  const key = Object.keys(node).find(name => name.startsWith('__reactProps$'));
+  if (!key) throw new Error('React has not rendered props on this node');
+  return (node as unknown as Record<string, Record<string, (...args: unknown[]) => unknown>>)[key]!;
+};
+
+let root: Root | undefined; let page: Node;
+beforeEach(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null });
+  vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
+  vi.stubGlobal('requestAnimationFrame', () => 0); vi.stubGlobal('cancelAnimationFrame', () => {});
+  page = new Doc().createElement('div');
+  root = createRoot(page as unknown as HTMLElement);
+});
+afterEach(async () => { await act(async () => { root?.unmount(); }); root = undefined; vi.unstubAllGlobals(); });
+
+const mount = async (props: Partial<Parameters<typeof PyStepsPlayer>[0]>) => {
+  await act(async () => { root!.render(createElement(PyStepsPlayer, { lesson, locale: 'en', ...props })); });
+};
+const button = (text: string) => {
+  const found = page.all().find(node => node.nodeName === 'BUTTON' && node.textContent === text);
+  if (!found) throw new Error(`no button "${text}"`);
+  return found;
+};
+const press = async (node: Node) => { await act(async () => { await reactProps(node).onClick?.(); }); };
+const tick = async (option: string) => {
+  const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent === `sentence ${option}`)!;
+  await act(async () => { reactProps(box).onChange?.(); });
+};
+const text = () => page.textContent;
+
+describe('the clarity pass, used', () => {
+  it('a tick-many step: no notes on the 1st wrong try; from the 2nd the server\'s counts, the notes of the wrong ticks only, and the step hint', async () => {
+    const replies: StepVerdict[] = [
+      { correct: false, awarded: 0, tries: 1 },
+      { correct: false, awarded: 0, tries: 2, rescue: { right: 1, wrongIds: ['b'], missing: 1 } },
+    ];
+    const asked: [string, string][] = [];
+    await mount({ initialCode: right('guess'), onCheckStep: async (step, answer) => { asked.push([step, answer]); return replies.shift()!; } });
+    await tick('a'); await tick('b');
+    await press(button(t.check));
+    expect(text()).toContain(t.look);
+    expect(text()).not.toContain('note b');
+    expect(text()).not.toContain(t.rescueTitle);
+    await press(button(t.check));
+    expect(asked).toEqual([['learn1', 'a,b'], ['learn1', 'a,b']]);
+    expect(text()).toContain('1 ticks are right, 2 need another look');
+    expect(text()).toContain('note b');
+    expect(text()).not.toContain('note a');
+    expect(text()).toContain('Look at the quotes.');
+  });
+  it('a console step from the 2nd wrong try names the first wrong line and the screen\'s line count when it differs', async () => {
+    const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { line: 2, lines: 3 } }];
+    await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
+    const box = page.all().find(node => node.nodeName === 'TEXTAREA')!;
+    await act(async () => { reactProps(box).onChange?.({ target: { value: 'x\ny' } }); });
+    await press(button(t.check)); await press(button(t.check));
+    expect(text()).toContain('Line 2 is not right yet');
+    expect(text()).toContain('The screen shows 3 lines');
+  });
+  it('an answer-type intro is remembered in the saved draft once the learner presses Got it', async () => {
+    const saves: string[] = [];
+    await mount({ onProgress: value => { saves.push(value.code); } });
+    const intro = pyAnswerIntros.find(each => each.id === 'AT-1')!;
+    for (let k = 1; k < intro.panels.length; k++) await press(button(t.introNext));
+    await press(button(t.introDone));
+    expect(JSON.parse(saves.at(-1)!).seen).toEqual(['AT-1']);
+    expect(text()).not.toContain(intro.title.en);
+    expect(text()).toContain(t.introAgain);
   });
 });

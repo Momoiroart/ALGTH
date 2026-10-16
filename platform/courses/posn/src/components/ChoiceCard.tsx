@@ -11,11 +11,22 @@ type Choice = Extract<PyAsk, { kind: 'choice' }>;
 /** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
 
-export function ChoiceCard({ id, ask, picked, onPick, judged, locale, t, disabled }: {
-  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; judged: boolean; locale: Locale; t: PyCopy; disabled: boolean;
+const codeLines = (code: string) => code.replace(/\n$/, '').split('\n');
+/** For a pick-the-program step: the 0-based lines that are not the same in every option (highlighted in each, so the
+ * child compares only those, clarity list §2 L5 step 6). */
+export const differingLines = (codes: readonly string[]) => {
+  const split = codes.map(codeLines);
+  const longest = Math.max(0, ...split.map(lines => lines.length));
+  return new Set(Array.from({ length: longest }, (_, i) => i).filter(i => split.some(lines => lines[i] !== split[0]![i])));
+};
+
+/** `notes`: the options whose note shows (the player decides: the judged pick, or the wrongly ticked ones in a rescue). */
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled }: {
+  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean;
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
+  const differ = ask.mode === 'program' ? differingLines(ask.options.map(option => option.code ?? '')) : new Set<number>();
   const toggle = (option: string) => {
     if (!many) return onPick(new Set([option]));
     const next = new Set(picked); if (next.has(option)) next.delete(option); else next.add(option); onPick(next);
@@ -31,11 +42,12 @@ export function ChoiceCard({ id, ask, picked, onPick, judged, locale, t, disable
             <li key={option.id} data-picked={on || undefined}>
               <label>
                 <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
-                {option.code ? <code translate="no" lang="en" dir="ltr">{option.code}</code>
+                {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
+                  <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code></span>
                   : ask.mode === 'output' || ask.mode === 'tile' ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
               </label>
-              {judged && on && <p className="py-note"><Prose text={option.note[locale]}/></p>}
+              {notes.has(option.id) && <p className="py-note"><Prose text={option.note[locale]}/></p>}
             </li>
           );
         })}

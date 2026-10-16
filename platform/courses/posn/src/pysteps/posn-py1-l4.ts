@@ -10,20 +10,47 @@ export const posnPy1L4: PyStepsLesson = {
     en: 'Wun\'s gate opens only for the right answer. Python asks yes-or-no questions and answers True or False.',
     th: 'ประตูของวุ่นจะเปิดเมื่อตอบถูกเท่านั้น Python ถามคำถามแบบใช่หรือไม่ แล้วตอบว่า True หรือ False',
   },
+  // Clarity list §3: the concept cards, each its own tiny example (never a step's values or answer).
+  intros: [
+    { id: 'CC-4', kind: 'concept', title: { en: '= and ==', th: '= กับ ==' }, panels: [
+      { code: 'n = 4', boxes: { n: '4' }, say: { en: 'n = 4 puts 4 into box n.', th: 'n = 4 คือใส่ 4 ลงกล่อง n' } },
+      { code: 'print(n == 4)', boxes: { n: '4' }, screen: 'True', say: { en: 'n == 4 ? Is n equal to 4? Yes: True.', th: 'n == 4 ? n เท่ากับ 4 ไหม ใช่ จึงได้ True' } },
+      { code: 'print(n == 9)', boxes: { n: '4' }, screen: 'False', say: { en: 'n == 9 ? No: False. == asks whether two values are equal.', th: 'n == 9 ? ไม่ใช่ จึงได้ False == คือถามว่าเท่ากันไหม' } },
+    ] },
+    { id: 'CC-5', kind: 'concept', title: { en: 'and, or, not', th: 'and, or, not' }, panels: [
+      { code: 'a = True\nb = False\nprint(a and b)', boxes: { a: 'True', b: 'False' }, screen: 'False', say: { en: 'Lamp A is on (True), lamp B is off (False). With and, the gate stays shut.', th: 'ไฟ A ติด (True) ไฟ B ดับ (False) ใช้ and ประตูยังปิดอยู่' } },
+      { code: 'print(a or b)', boxes: { a: 'True', b: 'False' }, screen: 'True', say: { en: 'With or, the gate opens.', th: 'ใช้ or ประตูเปิด' } },
+      { code: 'print(not b)', boxes: { a: 'True', b: 'False' }, screen: 'True', say: { en: 'not flips a lamp: B was off, now it is on.', th: 'not กลับค่าไฟ B ที่ดับอยู่กลายเป็นติด' } },
+      { code: 'x % 2 == 1', say: { en: 'x % 2 == 1: work out x % 2 first, then compare with ==.', th: 'x % 2 == 1 → คิด x % 2 ก่อน แล้วค่อยเทียบ ==' } },
+    ] },
+  ],
   steps: [
     {
       id: 'predict', phase: 'predict', program: 'ask', points: 0,
-      prompt: { en: 'What does this print?', th: 'โปรแกรมนี้พิมพ์อะไร' },
+      prompt: {
+        en: 'Python can answer yes/no questions: True = yes, False = no. Guess what Python shows on the screen. Pick one card, then press \'Check\'. A wrong guess is OK: no points here.',
+        th: 'Python ตอบคำถาม ใช่/ไม่ใช่ ได้ True แปลว่า ใช่ False แปลว่า ไม่ใช่ ทายว่า Python จะขึ้นอะไรบนจอ เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายผิดไม่เป็นไร ข้อนี้ไม่มีคะแนน',
+      },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'True', th: 'True' }, note: { en: '3 is not bigger than 5.', th: '3 ไม่ได้มากกว่า 5' } },
-        { id: 'b', text: { en: '0', th: '0' }, note: { en: 'Python prints a comparison as True or False, not as a number.', th: 'Python พิมพ์ผลการเปรียบเทียบเป็น True หรือ False ไม่ใช่ตัวเลข' } },
+        { id: 'b', text: { en: '0', th: '0' }, note: { en: 'Python prints a comparison as True or False, not as a number.', th: 'ผลการเปรียบเทียบขึ้นบนจอเป็น True หรือ False ไม่ใช่ตัวเลข' } },
         { id: 'c', text: { en: 'False', th: 'False' }, note: { en: 'A comparison is a question; 3 > 5 is not true, so it is False.', th: 'การเปรียบเทียบคือคำถาม 3 > 5 ไม่จริง จึงได้ False' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Comparing two numbers is always allowed.', th: 'เปรียบเทียบตัวเลขสองค่าได้เสมอ' } },
       ] },
     },
     {
-      id: 'compare', phase: 'learn', program: 'cmp', runner: 'cmp', points: 2,
-      prompt: { en: 'Step through and watch same and big. Tick every true sentence.', th: 'กดดูทีละบรรทัด สังเกต same และ big แล้วเลือกทุกข้อที่ถูก' },
+      id: 'compare', phase: 'learn', program: 'cmp', runner: 'cmp', points: 2, intro: 'CC-4',
+      prompt: {
+        en: '1) Press \'Next line\' to the end. Watch \'Boxes\': what goes into same and big? 2) Tick every true sentence (there may be more than one). Press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูช่อง \'กล่อง\' ว่า same กับ big ได้ค่าอะไร 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Look at the line same = a == b. Which sign puts something into the box same, and which part is worked out first? Then hold each sentence up against what the boxes hold.',
+        th: 'ดูบรรทัด same = a == b ว่าเครื่องหมายไหนใส่ค่าลงกล่อง same และส่วนไหนถูกคิดออกมาก่อน แล้วเทียบแต่ละข้อกับค่าที่อยู่ในกล่อง',
+        math: [
+          { en: 'a == b asks: is a equal to b? → True or False', th: 'a == b ถามว่า a เท่ากับ b ไหม → ได้ True หรือ False' },
+          { en: 'a > 10 asks: is a bigger than 10? → True or False', th: 'a > 10 ถามว่า a มากกว่า 10 ไหม → ได้ True หรือ False' },
+        ] },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '== asks a question and gives True or False.', th: '== คือการถาม และได้คำตอบเป็น True หรือ False' }, note: { en: 'Yes: same holds True.', th: 'ใช่ same เก็บค่า True' } },
         { id: 'b', text: { en: '= and == do the same thing.', th: '= กับ == ทำงานเหมือนกัน' }, note: { en: '= puts a value in a box; == only asks whether two values are equal.', th: '= คือการใส่ค่าลงกล่อง ส่วน == แค่ถามว่าสองค่าเท่ากันหรือไม่' } },
@@ -31,19 +58,20 @@ export const posnPy1L4: PyStepsLesson = {
         { id: 'd', text: { en: 'a > 10 is an error because a is small.', th: 'a > 10 เกิดข้อผิดพลาด เพราะ a มีค่าน้อย' }, note: { en: 'It is just a question with the answer False.', th: 'เป็นแค่คำถามที่คำตอบคือ False' } },
       ] },
     },
+    // Handoff fix 7: the and practice comes after the learn step that teaches and/or/not (CC-5).
     {
-      id: 'and', phase: 'practise', program: 'and', points: 2,
-      prompt: { en: 'What does this print?', th: 'โปรแกรมนี้พิมพ์อะไร' },
-      ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'True', th: 'True' }, note: { en: 'and needs both sides true; 5 < 4 is not.', th: 'and ต้องจริงทั้งสองฝั่ง แต่ 5 < 4 ไม่จริง' } },
-        { id: 'b', text: { en: 'False', th: 'False' }, note: { en: '2 < 3 is True, 5 < 4 is False, and True and False is False.', th: '2 < 3 เป็น True, 5 < 4 เป็น False และ True and False ได้ False' } },
-        { id: 'c', text: { en: 'True False', th: 'True False' }, note: { en: 'and joins the two answers into one.', th: 'and รวมสองคำตอบให้เหลือคำตอบเดียว' } },
-        { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'and between two comparisons is allowed.', th: 'ใช้ and ระหว่างการเปรียบเทียบสองอันได้' } },
-      ] },
-    },
-    {
-      id: 'logic', phase: 'learn', program: 'logic', runner: 'logic', points: 2,
-      prompt: { en: 'Step through and watch p and q. Tick every true sentence.', th: 'กดดูทีละบรรทัด สังเกต p และ q แล้วเลือกทุกข้อที่ถูก' },
+      id: 'logic', phase: 'learn', program: 'logic', runner: 'logic', points: 2, intro: 'CC-5',
+      prompt: {
+        en: '1) Press \'Next line\' to the end. In \'Boxes\', is p True or False? And q? 2) Tick every true sentence (there may be more than one). Press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูช่อง \'กล่อง\' ว่า p เป็น True หรือ False แล้ว q ล่ะ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Find p and q in \'Boxes\' first. Then check each sentence against the three lines the screen shows from print(p and q), print(p or q) and print(not q).',
+        th: 'หาค่า p กับ q ในช่อง \'กล่อง\' ก่อน แล้วเทียบแต่ละข้อกับสามบรรทัดที่ขึ้นบนจอจาก print(p and q), print(p or q) และ print(not q)',
+        math: [
+          { en: 'x % 2 is the remainder when x is divided by 2', th: 'x % 2 คือเศษเมื่อหาร x ด้วย 2' },
+          { en: 'x % 2 == 1 asks: is that remainder 1?', th: 'x % 2 == 1 ถามว่าเศษนั้นเท่ากับ 1 ไหม' },
+        ] },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'p and q is True only when both are True.', th: 'p and q เป็น True เมื่อทั้งสองเป็น True เท่านั้น' }, note: { en: 'Yes: q is False, so p and q is False.', th: 'ใช่ q เป็น False จึงได้ p and q เป็น False' } },
         { id: 'b', text: { en: 'q is True because 6 is even.', th: 'q เป็น True เพราะ 6 เป็นเลขคู่' }, note: { en: 'q asks whether x % 2 == 1, an odd number; 6 % 2 is 0.', th: 'q ถามว่า x % 2 == 1 หรือไม่ คือเลขคี่ แต่ 6 % 2 ได้ 0' } },
@@ -52,22 +80,68 @@ export const posnPy1L4: PyStepsLesson = {
       ] },
     },
     {
+      id: 'and', phase: 'practise', program: 'and', points: 2,
+      prompt: {
+        en: 'Work out each side first, then see what and makes of them. Pick what shows on the screen. Press \'Check\'.',
+        th: 'คิดทีละฝั่งก่อน แล้วดูว่า and รวมออกมาเป็นอะไร เลือกสิ่งที่ขึ้นบนจอ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Take the line apart at and. Is the left side True or False? The right side? Then think back to the lamp gate from the last step.',
+        th: 'แยกบรรทัดออกเป็นสองฝั่งตรง and ฝั่งซ้ายเป็น True หรือ False แล้วฝั่งขวาล่ะ จากนั้นนึกถึงประตูไฟในข้อที่แล้ว',
+        math: [
+          { en: '2 < 3 → True or False?', th: '2 < 3 → True หรือ False' },
+          { en: '5 < 4 → True or False?', th: '5 < 4 → True หรือ False' },
+        ] },
+      ask: { kind: 'choice', mode: 'output', options: [
+        { id: 'a', text: { en: 'True', th: 'True' }, note: { en: 'and needs both sides true; 5 < 4 is not.', th: 'and ต้องจริงทั้งสองฝั่ง แต่ 5 < 4 ไม่จริง' } },
+        { id: 'b', text: { en: 'False', th: 'False' }, note: { en: '2 < 3 is True, 5 < 4 is False, and True and False is False.', th: '2 < 3 เป็น True, 5 < 4 เป็น False และ True and False ได้ False' } },
+        { id: 'c', text: { en: 'True False', th: 'True False' }, note: { en: 'and joins the two answers into one.', th: 'and รวมสองคำตอบให้เหลือคำตอบเดียว' } },
+        { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'and between two comparisons is allowed.', th: 'ใช้ and ระหว่างการเปรียบเทียบสองอันได้' } },
+      ] },
+    },
+    {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
-      prompt: { en: 'Pick the word for the gap so the program prints True. Check shows what your pick really prints.', th: 'เลือกคำเติมช่องว่างให้โปรแกรมพิมพ์ True แล้วกดตรวจคำตอบเพื่อดูว่าคำที่เลือกพิมพ์อะไรจริง ๆ' },
+      prompt: {
+        en: 'Pick one card for the gap ____ so the screen shows True. Press \'Check\' to see what it really shows. Not True? Try another card.',
+        th: 'เลือก 1 การ์ดมาเติมช่อง ____ ให้จอขึ้น True กด \'ตรวจคำตอบ\' เพื่อดูว่าจอขึ้นอะไร ถ้ายังไม่ใช่ True ลองการ์ดอื่นได้',
+      },
+      hint: {
+        en: 'Work out the comparison on each side of the gap ____ first. Then ask which card turns those two answers into True.',
+        th: 'คิดการเปรียบเทียบสองฝั่งของช่อง ____ ก่อน แล้วถามตัวเองว่าการ์ดไหนทำให้สองคำตอบนั้นรวมเป็น True',
+        math: [
+          { en: '5 > 3 → True or False?', th: '5 > 3 → True หรือ False' },
+          { en: '2 > 4 → True or False?', th: '2 > 4 → True หรือ False' },
+          { en: 'The lamp gate: and wants both lamps on, or wants at least one', th: 'ประตูไฟ: and ต้องติดทั้งสองดวง or ติดแค่ดวงเดียวก็พอ' },
+        ] },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'and', text: { en: 'and', th: 'and' }, note: { en: 'and needs both: 2 > 4 is False.', th: 'and ต้องจริงทั้งสองฝั่ง แต่ 2 > 4 เป็น False' } },
-        { id: 'eq', text: { en: '==', th: '==' }, note: { en: 'Between comparisons, == chains them: 5 > 3 and 3 == 2 and 2 > 4, which is False.', th: '== ระหว่างการเปรียบเทียบจะต่อกันเป็น 5 > 3 and 3 == 2 and 2 > 4 ซึ่งเป็น False' } },
+        { id: 'eq', text: { en: '==', th: '==' }, note: { en: 'Here == does not join the two questions; the result is False.', th: 'ตรงนี้ == ไม่ได้เชื่อมสองคำถาม ผลออกมาเป็น False' } },
         { id: 'or', text: { en: 'or', th: 'or' }, note: { en: 'or needs only one: 5 > 3 is True.', th: 'or ต้องการแค่ฝั่งเดียว: 5 > 3 เป็น True' } },
       ] },
     },
     {
       id: 'age', phase: 'practise', program: 'age', points: 3,
-      prompt: { en: 'Type every line this program prints, exactly.', th: 'พิมพ์ทุกบรรทัดที่โปรแกรมนี้พิมพ์ออกมา ให้ตรงทุกตัว' },
+      prompt: {
+        en: 'Don\'t copy the code. Type only what the screen shows. One print = one line. Example: print(1 < 2, 3 < 1) shows True False. Use a capital T and a capital F.',
+        th: 'ไม่ต้องลอกโค้ด พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ตัวอย่าง: print(1 < 2, 3 < 1) จอขึ้น True False (T กับ F ตัวใหญ่)',
+      },
+      // Clarity list §2 step 6 chip row (>=, !=, not ... <) lives in the math lines until the player has a chip row.
+      hint: {
+        en: 'age is 12. Work out each print on its own, top to bottom. A print with a comma shows both answers on one line, with a space between them.',
+        th: 'age คือ 12 คิดทีละ print จากบนลงล่าง ถ้า print มีจุลภาค จอจะขึ้นสองคำตอบในบรรทัดเดียว คั่นด้วยเว้นวรรค',
+        math: [
+          { en: '>= means bigger than or equal to', th: '>= มากกว่าหรือเท่ากับ' },
+          { en: '!= means not equal to', th: '!= ไม่เท่ากับ' },
+          { en: 'not age < 10 → compare < first, then not', th: 'not age < 10 → เทียบ < ก่อน แล้วค่อย not' },
+        ] },
       ask: { kind: 'console' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
-      prompt: { en: 'The challenge. We type 8, then 5. Type every line it prints.', th: 'โจทย์ท้าทาย เราพิมพ์ 8 แล้วพิมพ์ 5 พิมพ์ทุกบรรทัดที่โปรแกรมพิมพ์ออกมา' },
+      prompt: {
+        en: 'Say the program gets 8, then 5. Don\'t put 8 or 5 in the answer. Type only what the screen shows, one line per print. Can\'t work it out? Open \'Hint 1\'.',
+        th: 'สมมติว่าป้อน 8 แล้วป้อน 5 ให้โปรแกรม (ไม่ต้องใส่ 8 กับ 5 ในช่องคำตอบ) พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด คิดไม่ออก เปิด \'คำใบ้ 1\' ได้',
+      },
       ask: { kind: 'console' },
     },
   ],

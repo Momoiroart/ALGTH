@@ -404,6 +404,9 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       // The Python step player's code lines and choice codes keep every space too (pre / pre-wrap): printed output and code as written.
       'courses/posn/src/pysteps.css: .py-code code',
       'courses/posn/src/pysteps.css: .py-choice code',
+      // A pick-the-program option's code (pre) and a hint's maths chip (pre-wrap, one block): spaces as written (clarity pass).
+      'courses/posn/src/pysteps.css: .py-option-program code',
+      'courses/posn/src/pysteps.css: .py-hint-math code.py-chip',
       // The meadow story's code line (R12) is pre-wrap: it keeps every space as written, the opposite of collapsing them.
       'courses/posn/src/components/scenes/meadowStory.css: .meadow-story code',
       'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',

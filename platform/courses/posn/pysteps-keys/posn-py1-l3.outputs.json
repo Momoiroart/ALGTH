@@ -6,24 +6,24 @@
   "error": null
  },
  "steps": {
-  "hash": "fadcaba5aa2f5a1975e629a8b7002de5062bf3939f1e49d0e45ad2249ad67c11",
+  "hash": "1f46e6058cb87f1a1c03f764485e24484a95e45386517e64a21844de490dd10e",
   "out": "23.0\n",
   "error": null,
   "steps": [
    {
-    "line": 1,
+    "line": 2,
     "vars": {},
     "out": ""
    },
    {
-    "line": 2,
+    "line": 3,
     "vars": {
      "a": "9"
     },
     "out": ""
    },
    {
-    "line": 3,
+    "line": 4,
     "vars": {
      "a": "9",
      "b": "18"
@@ -31,7 +31,7 @@
     "out": ""
    },
    {
-    "line": 4,
+    "line": 5,
     "vars": {
      "a": "9",
      "b": "18",

@@ -9,7 +9,7 @@ export function OutputConsole({ id, value, onChange, t, disabled }: { id: string
   return (
     <div className="py-console">
       <label htmlFor={`${id}-console`}>{t.typeLines}</label>
-      <textarea id={`${id}-console`} value={value} rows={rows} spellCheck={false} autoCapitalize="off" autoCorrect="off" translate="no" lang="en" dir="ltr"
+      <textarea id={`${id}-console`} value={value} rows={rows} placeholder={t.answerPlaceholder} spellCheck={false} autoCapitalize="off" autoCorrect="off" translate="no" lang="en" dir="ltr"
         disabled={disabled} onChange={event => onChange(event.target.value)}/>
       <label className="py-console-spaces"><input type="checkbox" checked={spaces} onChange={event => setSpaces(event.target.checked)}/>{t.spaces}</label>
       {spaces && <pre className="py-console-preview" aria-hidden="true">{value.replace(/ /g, '·').replace(/\n/g, '↵\n')}</pre>}

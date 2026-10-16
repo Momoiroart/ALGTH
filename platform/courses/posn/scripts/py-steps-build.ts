@@ -74,18 +74,23 @@ export function stepLessonProblems(lesson: PyStepsLesson, programs: Record<strin
 }
 
 const sql = (text: string) => `'${text.replace(/'/g, "''")}'`;
+const textArray = (items: readonly string[]) => (items.length ? `array[${items.map(sql).join(',')}]` : `'{}'::text[]`);
 
 /** The lesson's lesson_step_keys rows (upsert by lesson and step). */
 export function keyRows(lesson: PyStepsLesson, outputs: Record<string, Recording>, keys: Keys): string {
   const rows = lesson.steps.map(step => {
     const runs = Object.fromEntries(Object.entries(keys.runs?.[step.id] ?? {}).map(([id, program]) => [id, { out: outputs[program]!.out, error: outputs[program]!.error }]));
-    return `(${sql(keys.lessonUuid)}::uuid,${sql(step.id)},${sql(answerHash(rightAnswer(keys, step.id, outputs)))},${step.points},${step.id === keys.gate},${sql(JSON.stringify(runs))}::jsonb)`;
+    // Server-only rescue data (clarity list §4): a choice step's right ids, a console step's right output by line.
+    const right = normalize(rightAnswer(keys, step.id, outputs));
+    const typed = step.ask.kind === 'console';
+    return `(${sql(keys.lessonUuid)}::uuid,${sql(step.id)},${sql(answerHash(right))},${step.points},${step.id === keys.gate},${sql(JSON.stringify(runs))}::jsonb,`
+      + `${textArray(typed ? [] : right.split(','))},${textArray(typed ? right.split('\n') : [])})`;
   });
   // A step that is gone (renamed or removed) loses its key, so a stale gate can never block the lesson (Relief 07:57 #5);
   // its learners' answers go with it (lesson_step_answers references the key on delete cascade).
   const keep = lesson.steps.map(step => sql(step.id)).join(',');
   return `-- removed steps lose their keys; their answers cascade\ndelete from public.lesson_step_keys where lesson_id=${sql(keys.lessonUuid)}::uuid and step not in (${keep});\n`
-    + `insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs) values\n${rows.join(',\n')}\non conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs;`;
+    + `insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values\n${rows.join(',\n')}\non conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;`;
 }
 
 /** The public runner traces: only programs a step steps through. */
