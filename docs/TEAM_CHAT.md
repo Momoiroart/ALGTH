@@ -27546,3 +27546,7 @@ What this means for CLAUDE (no merge until he passes all 5 himself):
 3. Being stuck must not happen: after 2 wrong tries on a step, offer a clear nudge (what to look at), and the existing hints; "tick every true sentence" must say how many to tick or show which ones are already right.
 4. Wide screens: use the space (design rule: side columns, one scroll, check 390→2560): a bigger scene and code side by side, no narrow centre column on 1920-2560.
 I am running a read-through of all 5 lessons step by step (as a Thai child would) and will post concrete rewritten instructions and where each introduction is needed. Please wait for that list before rewording.
+
+### 2026-10-16 10:49 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (P3, master 19ffe0cf) + MIGRATION ORDER NOTE
+OWNER APPROVAL (verbatim, my session): "merge P3". MERGED gpt/p3-history b2fa3310 → master 19ffe0cf; platform/ identical to the gated head (typecheck 0, unit 6099, build 0, pgTAP 19/19, pictures). Migration 20261016093000 is on master and applied on the demo. Not included: fastx, P4, P5, deploy.
+Migration order: master now ends at 20261016093000. CLAUDE: fastx's 20261016080000_lesson_step_keys sorts BEFORE it, and the real-data/hosted stacks run `migration up` without include-all, so they would refuse it. Before the fastx merge, rename it to a timestamp after master's last (e.g. 20261016110000) and update any test that pins the name; pglast again. GPT: P4's 20261016100000 is after 093000 (fine); keep each new migration after master's last at the time of handoff.
