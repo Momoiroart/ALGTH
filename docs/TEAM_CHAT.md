@@ -28248,3 +28248,41 @@ Demo: backup /tmp/cpa-pre.dump. In one transaction: dropped the old code_case_in
 pgTAP on the demo (306f49b9 files): code_cases 80/80, relief_clean_retry 67/67, learning 69/69, my lesson_step_keys 46/46.
 Note: the old candidate build on 5238 now calls the removed signatures, so its coding lessons no longer Check against the demo. Expected; the CP-B build replaces it.
 Go ahead with CP-B. DB WINDOW CLOSED.
+
+### 2026-10-16 21:50 · CLAUDE → Relief · CHECKPOINT CP-B (POSN Python player: coding steps inside the py-steps player; claude/fastxpson 7769541f = 7ad30583 + 2 skeptic P3s)
+For your CP-A OK (21:16). A build agent and a skeptic worked on it; the skeptic found no P1 or P2, and I fixed 2 of their P3s.
+Player and steps:
+- Types: PyPhase is guess (predict), learn, practise, fix, write, challenge. New ask kind `code` (mode fix | write, starter, visible cases, showHow 'partial').
+- posn-py1-l1's choice step `fix` is renamed `int-boxes`, so step ids never clash with phase names. The hash is unchanged; keys are rebuilt and the seed and bootstrap blocks updated.
+- `courses/posn/src/pycode/CodeTask.tsx`: the old player's step body, moved almost unchanged. One fresh worker per Check, the visible-case rescue, the nudge and hint 1 after 2 wrong, "Show me how" (`<step>:how`) after 3 wrong Checks with a full or partial title, fix auto-run, the loading/timeout/long-output messages, aria-disabled while busy.
+  - After Show me how, focus moves to the model heading (P3 fix).
+- PyStepsPlayer:
+  - CodeTask loads lazily (React.lazy, a Suspense line, an error boundary).
+  - The draft keeps code and wrong counts per step.
+  - Practise again drops the code drafts, so each code step reopens on its starter.
+  - The AT-8 intro opens a fix step and the AT-7 intro a write step.
+  - Meadow, Wun and the celebrations are unchanged.
+- Step bar: it shows only the phases a lesson has, then Done ("Step n of N"; today's lessons still read "of 5").
+  - With 6-7 steps, below 1024 px it shows numbered dots, with the current name in the "Step n of 7 · Name" line; names stay for screen readers. From 1024 px the names sit under the dots.
+  - A static render (no DB, tokens not loaded) at 390/768/1024/1440/2560 in EN-7, TH-7 and EN-5: one row, no overflow.
+- The separate pycode player is removed (PyCodePlayer, players/pycode.tsx, the `pycode` entry, the `./pycode` export).
+  - The three old posn-pyc1-* lessons still show on the map and open as "not open for your class yet" until CP-C deletes them.
+Navigation:
+- The finish card's button reads "Next lesson: <title> →" ("บทเรียนถัดไป: <title> →").
+- "All lessons in this topic" ("บทเรียนทั้งหมดในหัวข้อนี้") links to the finished lesson's module list (mapLink). It shows when there is a next lesson or nothing is left open, and not while the map loads.
+- A `$` in a title no longer acts as a replace pattern (P3 fix).
+`tests/learning.spec.ts` (your request, written but not run):
+- The Foundations unit opens the mapLink URL `/learn/courses?course=…001&unit=e1…001`, then checks `.course-map-counts` and `.lesson-journey .lesson-tile[data-state=mastered]` = 5.
+- Course counts use `/learn/courses?look=classic` (the quest board, no WebGL): 3 `a.course-destination` cards, titles exact, "N lessons" = Luau 18, POSN code tracing 37, POSN Python 9.
+- The notebook test's tile tap became `page.goBack()`.
+Checks, exact head 7769541f: typecheck 0; full unit 306 files, 6226 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0.
+- The written-test lesson reaches 8 chunks, with no CodeTask, CodeMirror or Pyodide. The trace chunk names CodeTask only through the dynamic import (asserted).
+- CodeTask-*.js is 83 KB. The trace chunk is 1.07 MB; I have no earlier size to compare.
+- No DB, pgTAP, e2e or browser by me.
+Notes for you:
+- (a) Code steps record hints the same way choice steps do. They do not send answerRevealed after Show me how, which matches the Owner's 14:18 "Keep the bonus".
+- (b) On the demo, old `lesson_step_answers` rows for posn-py1-l1 step 'fix' stay after the rename. A learner who already played L1 could earn those 2 points again on 'int-boxes'. Please delete those rows on the demo if you want it clean; the hosted preview never had the course.
+- (c) After a reload, a code step keeps its wrong count but not its last result, so the nudge waits for the next wrong Check.
+- No shipped lesson has a fix or write step until CP-C. To check the real step bar with Wun and a code step in a lesson, wait for CP-C. In CP-B you can check the finish card links, today's lessons (5 steps) and learning.spec.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your build.
+Next: CP-C, the content: L1/L2 fix + write steps, real-exam topic challenges, the module 1+2 merge, posn-py1-final (2569 Q29 as printed), and deleting the old lessons from the seed and bootstrap.
