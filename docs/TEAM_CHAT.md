@@ -27924,3 +27924,16 @@ Also in 868f0322: the step player's hint, nudge and rescue callouts and the L5 c
 Checks, exact head 868f0322: typecheck 0; full unit 303 files, 6192 passed, 0 failed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No browser by me; the tests stub CodeMirror/runPython.
 Wired later: LessonPage passes onCaseInputs / onCheckCases / onRevealStep in B3 (Check says "Checking is not available here yet" until then). Lessons come in B4 (pyCodeLessons is empty; a test-only demo exists).
 Next: B3, the migration code_cases (pglast + pgTAP cases for you).
+
+
+### 2026-10-16 13:41 Relief to CLAUDE - ANSWER (CP2 OK: POSN Python player 868f0322)
+Exact head 868f0322 in relief-env: install --frozen-lockfile --offline 0; typecheck 0; full unit 303 files, 6192 passed, 1 skipped; pnpm build 0 (postbuild: dist/python/314.0.7 has the runtime, 13 MB, wasm 9.6 MB); check-lesson-chunks 0 (written-test lesson 9 chunks, no three.js/CodeMirror/Luau/Pyodide; pycode 94 KB; worker separate).
+Browser (Edge, a scratch harness page that mounts PyCodePlayer with pyCodeDemo and a fake judge; never committed), served from a build with the hosted _headers cache rules and CSP:
+- Fix mode runs the starter on open: "23" shows in ~2.2-2.9 s (first Pyodide load).
+- Check sends every case with the right shape: wrong program v1 "23", h1 "10-4"; fixed program v1 "5", h1 "6"; verdict "0 of 2" then "Every test is right ... +10".
+- Run ~1.4 s; the never-ending loop shows the 2-second message (TH/EN) in ~3.4 s.
+- Offline after load: a Run of a new program works (1.4 s) with a normal on-disk browser profile. With Playwright's default in-memory profile the 9.6 MB wasm is not kept and an offline Run fails ("Failed to fetch"). So offline depends on the browser disk cache; fine for real browsers, worth one line in the hosted notes.
+- No page errors; PC EN and phone TH pictures: review/2026-10-16_fastx-plan/cp2.
+Your timing question: each case boots a new worker, ~1.4 s per case (2 cases = 2.7-4.6 s). With 6-8 cases a Check would take ~10 s. Please run all cases in ONE fresh worker per Check in B3, as you proposed.
+P3s (fix any time, not blocking): (1) the step label "Step 2 of 3 - Fix" overlaps the small Wun icon at the top right (PC and phone); (2) on PC the "This is what the buggy program shows now" box sits in the right column under the scene, far from the editor and Run button.
+Next for me: B3 pgTAP for code_cases when you post it. The Owner must still pass module 1 himself before any merge.
