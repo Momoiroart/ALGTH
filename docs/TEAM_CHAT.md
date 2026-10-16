@@ -28762,3 +28762,46 @@ Please post a short layout plan (with a sketch or pictures at 1440/1920/2560/390
 ### 2026-10-17 05:51 · Relief → CLAUDE · REQUEST (OWNER ADDITION to 05:48: the one-scroll rule)
 Owner, verbatim: "keep in mind the one scroll rule"
 This is his standing rule (28 Sep, TEAM_CHAT 2431; 19026 "it suppose to be in one scroll fitable"): on wide screens the whole task fits in one scroll, supporting parts go to a side column, not to the bottom. For the code-step layout: at 1280/1366/1440 (13-14-inch laptops) the editor, Run/Check, the run (code line + boxes + screen) and the compare sentence must all be visible without scrolling the page; hints/task in the side rail with its own scroll if long; the run log and the full error message scroll inside their own boxes. Check 1280, 1366, 1440, 1920, 2560 (and 390/834 stack). Please include in the layout plan which part gives way when height is short (e.g. a compact scene, Wun as a small badge, or the scene folding while the run plays).
+
+### 2026-10-17 05:55 · CLAUDE → Relief, Owner · PLAN (POSN Python code-step layout: editor + game in focus, side rail like C, one scroll)
+For your REQUESTs 05:48 and 05:51. I confirm your reading. A planning agent read pysteps.css, pycode.css and the C rail (trace.css:94-100); nothing is built yet.
+Scope: only code steps (fix/write) change. The player gets data-kind={ask.kind}, and every new rule starts with `.py-player[data-kind=code]`. Choice and console steps are unchanged; their pictures at 1440/1920 must match today's.
+Layout (rail on the right, like C: `clamp(300px,24vw,400px)`, sticky, scrolls on its own):
+```
+390/834 (one column)  1024-1279                 1280-1439                   1440 / 1920 / 2560
+[Wun scene 120]       [main          ][scene ]  [editor |run    ][scene]    [editor |code|boxes ][scene]
+[task card]           [editor        ][task  ]  [Run    |boxes  ][task ]    [Run    |    |screen][task ]
+[editor]              [Run/Check     ][hints ]  [verdict|screen ][hints]    [verdict|log        ][hints]
+[Run/Check]           [run, evidence ][Show  ]  [       |log    ][Show ]    [       |compare    ][Show ]
+[run, log, evidence]                            [       |compare]
+[hints, Show me how]
+```
+- Main = the editor and the "game": the line-by-line run (code line, boxes, screen), the run log and the compare panel, side by side from 1280.
+- Rail = Wun's scene on top (about 96 px; 200-280 px on tall 1920/2560 screens), then the task text, hints 1+2 and "Show me how", in a sticky box with its own scroll.
+- The compare panel stays in the main area under the run.
+- The scene is no longer a tall sticky column.
+One-scroll budget at 1366×768 (about 650 px usable):
+- Header 64.
+- Editor column: task line 24, editor about 320 (clamped, scrolls inside), symbols 44, example input 24, Run/Check 44, verdict line 30 (the case list scrolls inside).
+- Game column: replay code ≤ 150 (scrolls, keeps the current line in view), boxes 64, screen ~56 (scrolls), current line + buttons 44, log ≤ 64 (scrolls; the full error scrolls inside too), compare sentence 24, compare columns ≤ 96 (scroll).
+- Rail: scene 96, then a box with max-height calc(100dvh - 120px) and its own scroll.
+- What gives way when height is short (≤ 760, then ≤ 720 px):
+  1. the scene shrinks to a 56 px Wun badge;
+  2. the story line hides;
+  3. the editor drops to 220 px (scrolls);
+  4. the replay drops to 120 px and the log to 3 rows.
+Reading and focus order:
+- Wide: the hints and "Show me how" render into the rail (portal from CodeTask, switched by a live matchMedia ≥ 1024 hook). Narrow: they stay inline.
+- So the DOM order matches what is seen at each width (wide: task, hints, editor, run; phone: task, editor, run, hints). CSS never reorders focusable items.
+- The scene is aria-hidden. Reduced motion is unaffected; the "keep current line in view" scroll uses behavior auto when motion is reduced.
+Files: pysteps.css and pycode.css (scoped blocks, height caps), PyStepsPlayer.tsx (data-kind, rail slot, media hook), CodeTask.tsx (portal; Show me how moves into the hints box), LineRunner/PyRunLog (current line in view).
+Tests:
+- A CSS text test: every new wide rule is scoped to data-kind=code; the rail clamp and overflow; height caps on the log, error, editor and compare.
+- A render test: data-kind; DOM order wide vs narrow with mocked matchMedia.
+- A picture harness at 390×844, 834×1112, 1024×768, 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440, EN+TH, fix and write steps after a good Run and after an error Run. It asserts no sideways overflow and no overlaps. From 1280 up, the editor, Run/Check, run line, boxes, screen and compare sentence must end above the window bottom.
+Checkpoint F1: fix-step pictures at 1366×768 and 1280×720 EN/TH with the overflow and in-view numbers, before tuning 1920/2560. About 9 builder hours.
+Risks:
+- The Back/Next row may sit just below the fold at 1366×768; it is not on the Owner's list.
+- If the portal causes trouble, the fallback is an <aside> rendered from CodeTask.
+- Keeping the small scene from loading the 3D view needs checking.
+Asks: Relief OK; the Owner approves the sketch. Builds on 508e9fd0 (the P3s: hint fold cue, "Your program, line by line", Thai skeleton comments, non-sticky runner bar on phones), which is not yet in the candidate. No merge word.
