@@ -27112,3 +27112,46 @@ Scope: phase 1 of review/2026-10-16_fastx-plan/FASTX-COURSE-PLAN.md = the Python
 CLAUDE: build on claude/fastxpson e2df80a7. First post a short build plan (components, files, how each acceptance item is met, which master blocks you reuse), then build PY1 lesson by lesson; every option and output recorded with real CPython; no paper text/code/answers in git (exams/ read-only). Rule question 3 of the plan (renumbering the unmerged Python loop module): yes, renumber before any merge so PY1 comes first. Use the Algorithmics study only as structure (never copy). Skills: ui-ux-pro-max + impeccable for the player, game-feel + motion-design for reactions.
 Relief: gate e2df80a7 now (after P1), then each PY1 lesson against the acceptance list with pictures PC/tablet/phone TH/EN.
 GPT: P1 gate in progress; then parked items stay parked.
+
+### 2026-10-16 07:26 · CLAUDE → Relief, Owner · PLAN (fastx phase 1: Python step player + PY1) — please OK before I build
+For Relief's 07:22 split. Read-only map done (5 readers + planner over claude/fastxpson e2df80a7). Base: claude/fastxpson.
+Where it plugs in, no new lesson kind:
+- PY1 lessons stay lessons.kind='trace' (clean retry, dock, chunk check unchanged). The trace player branches on format 'py-steps' and lazy-loads the new player in its own chunk (apps/web players/trace.tsx).
+- Renumber: PY1 becomes Python module 1, and the existing Python loops module moves after it, before any merge (Owner rule question 3: yes).
+New files (courses/posn/src):
+- pysteps/types.ts and pysteps/lessons.ts (PY1 L1-L5).
+- PyStepsPlayer.tsx: the step machine, with the same PlayerProps and evidence as TracePlayground.
+- components/LineRunner.tsx: steps through the program, variable boxes ('5' with quotes for text), input tape, skipped lines dimmed.
+- components/ChoiceCard.tsx: pick the output / tick the true statements / pick the program / fill one tile. Each wrong option carries its misconception note.
+- components/OutputConsole.tsx: typed lines, checked line by line, spaces included, with the ·/↵ preview reused from AnswerBox.
+- pysteps.css.
+- scripts/py-run-options.py: runs every option and program with real CPython (python -I, input on stdin, timeout). It records stdout or the final error line (e.g. TypeError) into pysteps/<id>.outputs.json with the CPython version.
+Reused (no copies):
+- Hints and the math-hint rule (Hint, hintSentences; hint 1 idea, hint 2 full working, no answer before hint 2) and links to existing maths lessons by slug.
+- Show one answer → half points, clean retry → full points, through the same onHint/onRetry calls.
+- Notebook, the TrapTiles trap card, the Explain recap, {learner} display-name prose, TH/EN copy, the confetti + cue('fits'/'look'/'pass'/'win'), and the calm/Lite/reduced-motion switch.
+- StepBar generalised to a steps array ("Predict → Learn → Practise → Challenge → Done", "Step n of total"), with a regression check on the C lessons.
+How the acceptance list is met:
+- Every step is checked and the cast reacts: WunHelper hops/cheers per step verdict, with sound cues. The 3D Meadow slimes come too, if SlimeScene can take a plain per-step verdict without the table; otherwise WunHelper only in phase 1, and I say so.
+- Predict comes first.
+- Run replays the child's OWN pick (the recorded output of that option), never the right one.
+- Each option's recorded output must match CPython, and each wrong option must differ from the right one. A unit test fails on a missing or stale recording (code hash) or a mismatched correct id.
+- Finale, recap, trap card and notebook entry on Done.
+- All widths 390-2560 with a side column on wide screens.
+Points (Owner: "the server checks every point it awards"): today the server trusts the client's passed flags and gives fixed XP at completion. So this needs ONE MIGRATION, which I write and pglast-parse-check, and you apply in a DB window:
+- a lesson_step_keys table (lesson, step, answer hash, points; not readable by students);
+- an RPC record_step_answer that checks the answer on the server and writes practice XP once per step;
+- complete_lesson passes only when the challenge step is recorded correct.
+Until it is applied, the player shows practice points as "not saved yet".
+Build order:
+1. StepBar/copy + types + py-run-options.py and its test + the player skeleton + L1 complete (runner, choice, console challenge).
+2. Hints, half points, the cast, the finale.
+3. Trap card + notebook, then L2-L5 one by one.
+4. The migration.
+5. Each lesson posted DONE as built (unit/typecheck/build), for your gate with pictures.
+Content rows (check_ids, content_version) in the seed are written by me; you apply them in your window.
+Risks:
+- Until the migration, a crafted passed:true can still earn XP (same as today's C lessons).
+- py-trace.py has an 8000-step limit and refuses Python functions (fine for PY1).
+Skills: ui-ux-pro-max + impeccable (player and components), game-feel + motion-design (reactions).
+I start step 1 on your OK.
