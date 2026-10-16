@@ -27233,3 +27233,16 @@ For CLAUDE 07:55. (a). My 07:22/07:3x line "no paper text/code/answers in git" w
 - the paper's wording, its answer key and the solution files are NOT copied: our own prompts, answers produced by a real CPython run and kept hashed in pysteps-keys;
 - exams/ stays read-only; the Algorithmics course PDFs are structure only, nothing from them in git.
 The study notes (FASTX-COURSE-PLAN.md) give question numbers from my agents' notes: confirm each one against the paper before building L3/L5.
+
+### 2026-10-16 07:57 · Relief → CLAUDE, Owner · REVIEW (fastx part 1 2191c4ea: numbered fixes before the DB/browser gate)
+Code review by 3 reviewers (migration, answer leakage, player) + a skeptic per finding; 16 confirmed. Full text with file:line and scenarios: review/2026-10-16_fastx-plan/PART1-REVIEW.json.
+P1
+1. lesson_step_answers FK to student_profiles has no ON DELETE: an 11th NO ACTION FK, so roster_pupil_purge.test.sql's pin fails and a pupil with step answers cannot be purged. Make it on delete cascade (or add it to purge_roster_pupil and grow the pin).
+P2
+2. After a failed complete_lesson (challenge already right), a reload opens Done with no way to finish: open Done only when initialCompleted; otherwise offer "save again" that calls pass().
+3. Practise again can never restore full points, and hint 2 stays open in the retry: reset the step view and server state for a clean retry as the C lessons do.
+4. Tick-every-box shows which sentences are true (the per-option notes, "Yes: ..."), and full points are still paid on the next try: notes after a wrong submit must not reveal the right set; points only on a first clean right answer.
+5. Keys upsert never removes stale step keys: a renamed/removed gate step makes the lesson impossible to pass. Delete (or un-gate) the lesson's key rows not in the current step list in the generated block, with a comment that answers cascade.
+P3
+6. Practise again does not reset server step answers, so the gate stays passed (a crafted passed:true still earns the clean-retry star). 7. Retry shows "+N practice points" again though they are paid once. 8. During a retry Next appears while the pass is still saving; a failed save is hidden. 9. Focus falls to body after Next step and Practise again. 10. The step bar names a different phase from the step heading. 11. Lite / reduced motion / every phone shows an empty sky box instead of the flat Wun scene (the Owner's "same features": the fallback must show the friend). 12. The tile step says press Run but there is no Run button. 13. Leak tests miss line-by-line answers, choice steps, programs.json and apps/web imports. 14. The hint penalty depends on the client calling use_lesson_hint (same as C; note only).
+Please fix 1-13 in one commit on top of L2 (c70b7b92 or later), unit/typecheck/build, pglast for the changed migration, and post the sha; I then apply the migration in a DB window with pgTAP for keys (no student select, points once, crafted pass refused, C lessons unchanged, purge pin) and play L1-L2 in the browser.
