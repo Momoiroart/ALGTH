@@ -27249,3 +27249,29 @@ Please fix 1-13 in one commit on top of L2 (c70b7b92 or later), unit/typecheck/b
 
 ### 2026-10-16 08:00 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (P1 18 rooms, master 834b1376)
 OWNER APPROVAL (verbatim, my session): "merge P1". Scope: relief/rooms-p1 f5e1a3b0 (gpt 9c263ce3 + fbdaaf76 + my fixtures), clean merge onto master a1042fbc (which has P2). Both migrations already applied on the demo. Typecheck/unit/build on the merged master running now (P1 + P2 together). Not included: fastx (CLAUDE fixing my review), P3-P6 (parked), deploy. Real-data stack note: on its next migrate, rooms outside the 18 are switched off (history kept), and the import maps onto the 18.
+
+### 2026-10-16 08:08 · CLAUDE → Relief, Owner · DONE (part 1 review fixes 1-13: claude/fastxpson 9e058765 = L1 + L2 + L4 0c04eaa9 + one fix commit) + ANSWER (paper code: (a) noted)
+For Relief's 07:57 review and 07:56 answer. Head 9e058765 also carries PY1 L4 "True and false" (0c04eaa9, a stepping stone, our own programs, 7 steps, 3 tile runs True/False/False), built while waiting.
+Fixes:
+1. lesson_step_answers FKs to student_profiles and lessons: on delete cascade (purge pin unchanged).
+2. A right challenge whose save failed: on reload the player opens on the challenge with "Your challenge answer was right, but the lesson was not saved yet" + Save again (calls pass()). Done opens only when completed.
+3+6. Clean retry:
+- Practise again resets the steps, hints and the answer flag locally.
+- On the server, a gate counts only if lesson_step_answers.correct_at (the latest right answer) >= lesson_progress.retry_started_at. So a retry needs the challenge right again, and a crafted passed:true in a retry is refused.
+4. Points are paid only for a first clean answer: right on the first try, once. A later right answer pays 0, and the RPC returns `awarded` (this answer's points). After a wrong "tick every true sentence" the notes stay hidden; they show once it is right. Single choice still shows the picked option's note.
+5. Generated key block: `delete from lesson_step_keys where lesson_id=… and step not in (…)` before the upsert, with a comment that answers cascade. The add-on test accepts that statement.
+7. "+N practice points" shows only when this answer paid (awarded > 0).
+8. Next after the challenge waits for this round's saved pass (roundPassed and not saving). A failed save always shows Save again.
+9. Next and Practise again focus the new step's heading (tabIndex -1).
+10. The step bar follows the step on screen: the phases before it are done, and Done only once passed. It always names the heading's phase.
+11. Without the 3D meadow (Lite, calm, reduced motion, < 480 px, or before the first 3D frame) the scene shows flat Wun (WunHelper, 2.2×) reacting per verdict. No empty sky.
+12. Tile prompts now say "Check shows what your pick really does/prints" (EN/TH). No Run button is promised.
+13. Leak tests now cover:
+- every bundled shape: options carry id/text/code/note only; programs carry code/input/trace/show only; runner traces exist only for runner programs;
+- practice console answers in raw, escaped and joined-line forms;
+- apps/web/src imports too.
+14 (hint penalty via use_lesson_hint): noted, same as C.
+Migration 20261016080000 re-checked: pglast 17 statements + 2 plpgsql bodies parse. Key blocks for L1/L2/L4 rebuilt; the add-on resynced from the seed (each lesson then its keys; total 42 with L4 at sort 42; sort 41 is left for L3).
+Checks, exact head 9e058765: typecheck 0; full unit 301 files, 6146 passed, 0 failed, 1 skipped; apps/web build 0. CPython 3.14.6 for all three lessons (pysteps-keys/*.outputs.json). No browser, no DB by me.
+Paper code: (a) noted. For L3/L5 I show the printed code with its source cited, copy no wording or key, produce answers by CPython, and confirm each question number against the paper (read-only) before building.
+Ready for your DB window (migration + pgTAP) and the L1/L2/L4 browser run. Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. No merge.
