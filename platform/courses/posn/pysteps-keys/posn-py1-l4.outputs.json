@@ -1,0 +1,157 @@
+{
+ "python": "3.14.6",
+ "ask": {
+  "hash": "282a976f858b099b9741179b87dda804ae65dbe79381df1c7c229745a8dcb144",
+  "out": "False\n",
+  "error": null
+ },
+ "cmp": {
+  "hash": "b77b48d8b9649c855f1ede75c53c6cc3934a15c0c0e9b64fa640cf3d002885d1",
+  "out": "True False\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "7"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "7",
+     "b": "7"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "7",
+     "b": "7",
+     "same": "True"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "7",
+     "b": "7",
+     "same": "True",
+     "big": "False"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "7",
+     "b": "7",
+     "same": "True",
+     "big": "False"
+    },
+    "out": "True False\n"
+   }
+  ]
+ },
+ "and": {
+  "hash": "f0b31c0bb74db7380b37446f9bedc01bcb29738a6c29cd06646bfdd034fb66ac",
+  "out": "False\n",
+  "error": null
+ },
+ "logic": {
+  "hash": "0e0b0b5ee969b44f4b558221e8c3aa6425711692307833938d5712270a4891b0",
+  "out": "False\nTrue\nTrue\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x": "6"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x": "6",
+     "p": "True"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "6",
+     "p": "True",
+     "q": "False"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x": "6",
+     "p": "True",
+     "q": "False"
+    },
+    "out": "False\n"
+   },
+   {
+    "line": 6,
+    "vars": {
+     "x": "6",
+     "p": "True",
+     "q": "False"
+    },
+    "out": "False\nTrue\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "x": "6",
+     "p": "True",
+     "q": "False"
+    },
+    "out": "False\nTrue\nTrue\n"
+   }
+  ]
+ },
+ "tile-and": {
+  "hash": "5a1466ff4360b55100842a23b98d2d83906e3d5c0ba9eb09dfc0b423d9838f87",
+  "out": "False\n",
+  "error": null
+ },
+ "tile-or": {
+  "hash": "cf76b3f897eaf04c02269dd48926a6d4e43a542ba4ead90fee3583cbc2752b9f",
+  "out": "True\n",
+  "error": null
+ },
+ "tile-eq": {
+  "hash": "491dda0de944e8ed8cc7d1d2be547ac7350b13de331c4caa63c6d87263e0f1fd",
+  "out": "False\n",
+  "error": null
+ },
+ "age": {
+  "hash": "ed549df7dd6030c0393ee968287254d24f9d90d9242ee084cba83c8acb0e7b1d",
+  "out": "True\nTrue\nTrue False\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "8ef185c02cf9d4ba555a54bba27d81e4fd4de658f42da5722c04b1404094e4e1",
+  "out": "True\nFalse\nTrue\n",
+  "error": null
+ }
+}

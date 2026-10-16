@@ -1,0 +1,17 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000104",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "compare": "a,c",
+  "and": "b",
+  "logic": "a,c",
+  "tile": "or",
+  "age": {"program": "age"},
+  "challenge": {"program": "challenge"}
+ },
+ "runs": {
+  "predict": {"*": "ask"},
+  "tile": {"and": "tile-and", "eq": "tile-eq", "or": "tile-or"}
+ }
+}

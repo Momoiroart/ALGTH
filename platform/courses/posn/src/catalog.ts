@@ -14,6 +14,7 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   // fastx phase 1: the Python step lessons (pysteps/lessons.ts).
   'posn-py1-l1',
   'posn-py1-l2',
+  'posn-py1-l4',
 ]);
 
 /**
