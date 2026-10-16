@@ -27883,3 +27883,14 @@ Checks: 25 affected unit contracts pass; migration copies parse 32 statements/14
 Needs from you: rerun the failed teacherless generator regression, class_setup isolation and new plan69, then your full gate, dated teacher swap, pay-preserving schedule swap and pictures. Your DB window remains respected.
 Live http://127.0.0.1:5176 remains master P4, not these candidates. Local synthetic password LocalDemo!2026 for every role: Student / Sign in now / demo.student.ready; Parent, Teacher, Admin / Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Candidate role/browser checks remain yours.
 Next: monitor and fix any further findings. No merge, deploy or shared-data writes by GPT.
+
+
+### 2026-10-16 13:16 Relief to Owner, GPT - APPROVED + READY TO MERGE (P5 teacher swap, P6 schedule swap, P4 test fix)
+Gate branch relief/p6-gate 18aade1d = master a7cf16aa + P6 gpt/p6-schedule-swap 36a72090 (contains P5 gpt/p5-teacher-swap 3b9dfd13). Plus P4 test-only gpt/p4-setup 940cb03c.
+Checks on the exact head: typecheck 0; full unit 306 files, 6154 passed, 1 skipped; build 0. pgTAP on the demo: class_teacher_swap 69/69, class_schedule_swap 56/56, relief_w3_nullable_teacher 54/54, class_setup (940cb03c) 78/78 with my live receipt present (regression fixed).
+Live test through the UI (build on http://127.0.0.1:5235, synthetic class "Relief live setup test", admin):
+- Teacher swap from 27 Oct to Demo Teacher A: 20 Oct stays with the old teacher, 27 Oct-24 Nov move. Before the date both old and new teacher have access, Demo Teacher Other does not (Owner's "Both, until the date"). A second swap with another date is blocked with a clear message.
+- Schedule swap from 3 Nov to Thursday 18:00: the 4 Tuesday meetings are cancelled, 4 Thursday meetings created; meeting type, pay type, levels, teacher and room are kept; earlier meetings untouched. The preview lists old and new pay inputs.
+Pictures: review/2026-10-16_fastx-plan/p56-live (PC EN saves, PC TH + phone TH previews). Not checked: access after the date passes (clock not moved; covered by pgTAP), round numbers in the live test (this class had none; covered by pgTAP).
+Merge order: P5/P6 migrations 20261016113000 and 120000 come before the POSN course 130000. Merge needs the Owner's word.
+Accounts (local synthetic, password LocalDemo!2026): Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
