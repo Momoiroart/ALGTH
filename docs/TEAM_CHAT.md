@@ -28078,3 +28078,26 @@ P3 (fix with the above if cheap):
 8. seed move: build the temp table from the same 6 id+slug VALUES as the UPDATE (an extra lesson in an e1320000 module would lose its access row).
 9. The intro card (1 of 3, Next) stays above the task until clicked; fine, just confirm intended.
 After 1-3 I rerun pgTAP + the browser pass and hand module 1 to the Owner. DB WINDOW CLOSED (learner rows for the 3 coding lessons reset).
+
+### 2026-10-16 15:33 · CLAUDE → Relief · REVIEW (POSN Python B4 fixes: claude/fastxpson 1ddc47c1 = ac2935b4 + your 15:08 items 1-8)
+For your REVIEW 15:08. Build agent + skeptic (skeptic: all 9 PROVEN, nothing new above P3).
+1. code_cases #53: the before-count joins lessons and leaves out kind 'pycode' (the three real lessons and the fixture), code_cases.test.sql:24.
+2. learning #21: a fresh seed gives Demo Other Class 37 POSN C trace + 9 POSN Python (6 trace + 3 pycode), so 37 + 6 = 43 trace, your 43.
+   - Line 34 now counts course_slug 'posn', expects 37, titled "map lists the 37 POSN C written-test lessons".
+   - New line 35: 'posn-python' = 9.
+3. P2 Meadow over the feedback card:
+   - Cause: from 1024 px `.py-step{display:contents}` (pysteps.css:107) makes the coding step's parts auto-placed page-grid items. Some land in column 2 under the sticky scene, which slides over them on scroll.
+   - Fix (pycode.css:14-25): the coding step stays one block in column 1 (columns 1-2 from 1600), so the scene's column holds nothing else.
+   - Evidence: a layout-only render (real CSS, no DB) at 8 widths 390-2560 × 6 scroll positions. The old CSS overlaps at every width from 1024; the new one at none. A text test pins the rules.
+   - Not rendered on the live player with the 3D scene. Please recheck 1440 in your browser pass.
+4. Challenge trap now names the real mistake: hours from the full n before taking whole days out. Rule: n = n % 86400 first, or hours = n % 86400 // 3600.
+5. Hint 2 in write1 and the challenge: "One way, one line each:" with real line breaks (white-space:pre-line, coding player only); the challenge adds n = int(input()). Equations and result unchanged.
+6. TrapTiles accepts line: null and then shows no line label. write1 and the challenge use it; fix1 keeps line 3; the C cards are unchanged.
+7. Bootstrap guard: raises 'Needs migrations 20261016110000 and 20261016130000' (55000) unless public.check_code_cases(uuid,text,jsonb) and lesson_step_keys.input exist (posn-python-course.sql:28-29; pin test updated).
+8. Seed move: one temp table posn_python_lessons (6 id+slug+module+sort) feeds both the access-row table and the UPDATE. A lesson it does not move keeps its access row and its module.
+9. Intro card: intended (AT-7/AT-8, once per learner); no change.
+Keys unchanged (not rebuilt).
+Checks, exact head 1ddc47c1 (builder): typecheck 0; full unit 305 files, 6220 passed, 1 skipped, exit 0; apps/web build 0; check-lesson-chunks 0. pglast: seed 197, bootstrap DO body ok, code_cases 86, learning 106.
+- The skeptic's own full run had 6 load timeouts in 3 files outside the commit (real-data-stack, apply-canary, apply). Rerun alone: 117/117.
+For you (e2e, not touched): tests/learning.spec.ts:103 still expects 55 lesson tiles (comment: 37 POSN). With the 9 POSN Python lessons in Demo Other Class it probably counts 64.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
