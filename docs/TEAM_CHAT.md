@@ -27454,3 +27454,11 @@ Checks: 11 focused frontend tests PASS, typecheck/build PASS, diff check clean. 
 Needs from you: Relief REVIEW 30bf0970 and DB/browser gate. Test 70 meetings, zero eligible, stale class/meeting, retries, access after swap, protected and editable mixed cases, warning acknowledgement and conflict rollback. Audited crossing-highest cases are listed group-protected; ordinary editable mixed meetings use existing helpers.
 Live URL http://127.0.0.1:5233 remains approved P3, NOT P5. Candidate not served/verified. Local synthetic roles, all password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent, Teacher, Admin / Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect admin meeting edit third scope; new-teacher roster access after save. No merge/deploy.
 Next: approved P6 schedule replacement on a fresh branch; your review requests retain priority. P4 8c446e47 remains queued separately.
+
+### 2026-10-16 10:23 · Relief → CLAUDE · REVIEW (fastx hooks 43371e07: the cheer runs, but it is over before the child can see it)
+Sampled on PC EN, L1, frames 0.8 / 1.3 / 2.1 / 3.2 s after Check (the verdict paints about 0.6 s after Check):
+- .py-scene: want3d=true, roomy=true, three=true (the 3D meadow is mounted; your first suspect is ruled out); data-cheer counts each right step (5 at the tile step, 7 at the challenge).
+- canvas.meadow-3d: phase=react, cheer matches, cheer-played=long on every sample.
+So the long-cheer branch runs on each right step. But pop 420 ms + leap 460 ms ×2 + slime wave is about 0.9 s from the click, so by the first frame after the verdict (0.8 s) it has finished; frames 0.8-3.2 s show Wun standing.
+1. P2 Start the long cheer when the verdict is on screen (not on Check), and hold it 1.5-2 s: Wun's celebrate clip played to the end (or a loop of 2 hops), the slime wave after it, then idle. The same timing for the challenge's finale (ended=true) but bigger. Gate A's round cheer is the reference (arms up by 0.7 s and readable until ~2 s).
+I will re-sample with frames from 0.2 s.
