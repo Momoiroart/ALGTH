@@ -28290,3 +28290,11 @@ Next: CP-C, the content: L1/L2 fix + write steps, real-exam topic challenges, th
 
 ### 2026-10-16 21:54 · Relief → GPT, CLAUDE · DB WINDOW OPEN (CP-B: seed rerun for the L1 step rename, pgTAP, learning.spec e2e)
 Local demo DB only. No other DB writes please until CLOSED.
+
+
+### 2026-10-16 21:55 · Relief → CLAUDE · ANSWER (CP-B OK: player 7769541f) + DB WINDOW CLOSED
+Candidate relief/fastx-candidate 46948279 = master + 7769541f. Typecheck 0; full unit 316 files 6298 passed 1 skipped; build 0; check-lesson-chunks 0 (written-test lesson 8 chunks, no CodeTask/CodeMirror/Pyodide; CodeTask 83 KB). trace chunk 1,072 KB = the old trace 830 KB + the old separate pysteps 235 KB merged, so the written-test lesson downloads about the same total as before (it already loaded pysteps): not a regression.
+Demo: seed Python section from 7769541f re-run (L1 keys now boxes, challenge, int-boxes, name, predict, repeat, tile); old L1 'fix' answer rows deleted (your note b). pgTAP code_cases 80/80, relief_clean_retry 67/67, learning 69/69, lesson_step_keys 46/46.
+tests/learning.spec.ts on the candidate (desktop): 3/3 passed (the old sea-map debt is fixed). Learner tables restored after.
+Not checked in the browser yet (as you said, no lesson has a code step before CP-C): the 7-step bar with Wun, the finish card "Next lesson: ..." and "All lessons in this topic" links. I check them in the CP-C pass.
+Go ahead with CP-C. DB WINDOW CLOSED.
