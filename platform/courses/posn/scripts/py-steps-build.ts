@@ -80,7 +80,11 @@ export function keyRows(lesson: PyStepsLesson, outputs: Record<string, Recording
     const runs = Object.fromEntries(Object.entries(keys.runs?.[step.id] ?? {}).map(([id, program]) => [id, { out: outputs[program]!.out, error: outputs[program]!.error }]));
     return `(${sql(keys.lessonUuid)}::uuid,${sql(step.id)},${sql(answerHash(rightAnswer(keys, step.id, outputs)))},${step.points},${step.id === keys.gate},${sql(JSON.stringify(runs))}::jsonb)`;
   });
-  return `insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs) values\n${rows.join(',\n')}\non conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs;`;
+  // A step that is gone (renamed or removed) loses its key, so a stale gate can never block the lesson (Relief 07:57 #5);
+  // its learners' answers go with it (lesson_step_answers references the key on delete cascade).
+  const keep = lesson.steps.map(step => sql(step.id)).join(',');
+  return `-- removed steps lose their keys; their answers cascade\ndelete from public.lesson_step_keys where lesson_id=${sql(keys.lessonUuid)}::uuid and step not in (${keep});\n`
+    + `insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs) values\n${rows.join(',\n')}\non conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs;`;
 }
 
 /** The public runner traces: only programs a step steps through. */

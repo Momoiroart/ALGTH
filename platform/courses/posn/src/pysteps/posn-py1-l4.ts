@@ -53,7 +53,7 @@ export const posnPy1L4: PyStepsLesson = {
     },
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
-      prompt: { en: 'Pick the word for the gap so the program prints True. Run shows what your pick really prints.', th: 'เลือกคำเติมช่องว่างให้โปรแกรมพิมพ์ True แล้วกดรันดูว่าคำที่เลือกพิมพ์อะไรจริง ๆ' },
+      prompt: { en: 'Pick the word for the gap so the program prints True. Check shows what your pick really prints.', th: 'เลือกคำเติมช่องว่างให้โปรแกรมพิมพ์ True แล้วกดตรวจคำตอบเพื่อดูว่าคำที่เลือกพิมพ์อะไรจริง ๆ' },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'and', text: { en: 'and', th: 'and' }, note: { en: 'and needs both: 2 > 4 is False.', th: 'and ต้องจริงทั้งสองฝั่ง แต่ 2 > 4 เป็น False' } },
         { id: 'eq', text: { en: '==', th: '==' }, note: { en: 'Between comparisons, == chains them: 5 > 3 and 3 == 2 and 2 > 4, which is False.', th: '== ระหว่างการเปรียบเทียบจะต่อกันเป็น 5 > 3 and 3 == 2 and 2 > 4 ซึ่งเป็น False' } },

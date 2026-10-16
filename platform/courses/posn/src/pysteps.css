@@ -58,3 +58,5 @@
   .py-runner{grid-template-columns:minmax(0,3fr) minmax(220px,2fr)}
 }
 @media (prefers-reduced-motion:reduce){.py-player *{transition:none!important;animation:none!important}}
+.py-scene-flat{display:grid;place-items:center;min-height:inherit;padding:16px}
+.py-scene-flat .trace-wun{transform:scale(2.2);transform-origin:center}

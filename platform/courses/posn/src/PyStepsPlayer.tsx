@@ -24,8 +24,8 @@ import type { PlayerCopy } from './components/shared.ts';
 import './trace.css';
 import './pysteps.css';
 
-export type StepVerdict = { correct: boolean; points: number; tries: number; run?: { out: string; error: string | null } | null };
-type Saved = { v: 1; answers: Record<string, { answer: string; correct: boolean; points: number }> };
+export type StepVerdict = { correct: boolean; awarded: number; tries: number; run?: { out: string; error: string | null } | null };
+type Saved = { v: 1; answers: Record<string, { answer: string; correct: boolean; awarded: number }> };
 const PHASES: readonly PyPhase[] = ['predict', 'learn', 'practise', 'challenge'];
 const MEADOW_MIN_PX = 480;
 
@@ -51,7 +51,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [completed, setCompleted] = useState(!!props.initialCompleted);
   const firstOpen = lesson.steps.findIndex(step => !readDraft(props.initialCode ?? '').answers[step.id]?.correct);
-  const [at, setAt] = useState(props.initialCompleted ? lesson.steps.length : firstOpen < 0 ? lesson.steps.length : firstOpen);
+  const [at, setAt] = useState(props.initialCompleted ? lesson.steps.length : firstOpen < 0 ? lesson.steps.length - 1 : firstOpen);
+  // This round's pass is saved (a retry starts a new round): Next after the challenge waits for it (#8).
+  const [roundPassed, setRoundPassed] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set()); const [typed, setTyped] = useState('');
   const [verdict, setVerdict] = useState<StepVerdict | null>(null); const [busy, setBusy] = useState(false); const [problem, setProblem] = useState('');
   const [hints, setHints] = useState(props.initialHints ?? 0); const [revealed, setRevealed] = useState(!!props.initialAnswerRevealed);
@@ -61,11 +63,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const learner = (props.learnerName ?? '').trim();
   const prose = useMemo(() => ({ locale, words: null, learner }), [locale, learner]);
   const id = `py-${lesson.id}`;
-  const verdictRef = useRef<HTMLDivElement>(null);
+  const verdictRef = useRef<HTMLDivElement>(null); const headingRef = useRef<HTMLHeadingElement>(null); const moved = useRef(false);
   useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
+  // A new step (Next, Practise again) takes focus to its heading, so the keyboard never falls back to the page (#9).
+  useEffect(() => { if (moved.current) headingRef.current?.focus(); moved.current = true; }, [at]);
 
-  // The five steps of the bar: a phase is done once all its steps are right; Done once the lesson has passed.
-  const doneBar = completed ? PHASES.map(() => true).concat(true) : [...PHASES.map(phase => lesson.steps.filter(each => each.phase === phase).every(each => saved.answers[each.id]?.correct) && lesson.steps.some(each => each.phase === phase)), false];
+  // The five steps of the bar follow the step on screen (#10): the phases before it are done, Done once passed.
+  const phaseAt = done ? PHASES.length : PHASES.indexOf(lesson.steps[at]!.phase);
+  const doneBar = [...PHASES.map((_, i) => i < phaseAt), done && completed];
   const barCopy = { ...t, steps: t.steps } as unknown as PlayerCopy;
 
   const persist = (next: Saved, nextAttempts = attempts) => { setSaved(next); props.onProgress?.({ code: JSON.stringify(next), attempts: nextAttempts }); };
@@ -78,7 +83,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: JSON.stringify(next), attempts: nextAttempts, hintsUsed: hints, answerRevealed: revealed, prediction: null,
     };
     setSaving(true); setSaveError(false);
-    try { await props.onRun?.(evidence); await props.onComplete?.(evidence); setCompleted(true); cue('win'); }
+    try { await props.onRun?.(evidence); await props.onComplete?.(evidence); setCompleted(true); setRoundPassed(true); cue('win'); }
     catch { setSaveError(true); } finally { setSaving(false); }
   };
 
@@ -91,7 +96,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       setVerdict(result); cue(result.correct ? 'fits' : 'look');
       const nextAttempts = step.phase === 'challenge' ? attempts + 1 : attempts; setAttempts(nextAttempts);
       const was = saved.answers[step.id];
-      const next: Saved = { v: 1, answers: { ...saved.answers, [step.id]: { answer, correct: !!was?.correct || result.correct, points: result.points } } };
+      const next: Saved = { v: 1, answers: { ...saved.answers, [step.id]: { answer, correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded } } };
       persist(next, nextAttempts);
       if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
     } catch { setProblem(t.unavailable); } finally { setBusy(false); }
@@ -106,7 +111,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const practiseAgain = async () => {
     const opened = (await props.onRetry?.()) ?? false;
     if (!opened) return;
-    persist({ v: 1, answers: {} }); setAt(0); setVerdict(null); setPicked(new Set()); setTyped('');
+    persist({ v: 1, answers: {} }); setAt(0); setVerdict(null); setPicked(new Set()); setTyped(''); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
   };
 
   // The cast: the 3D meadow where it can run (full mode, room for the ring), Wun alone otherwise; both answer every step.
@@ -120,7 +125,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const program = step?.program ? programs[step.program] : undefined;
   const runnerSteps = step?.runner ? runners[step.runner] : undefined;
   const runnerProgram = step?.runner ? programs[step.runner] : undefined;
-  const practice = Object.values(saved.answers).reduce((sum, each) => sum + (each.correct ? each.points : 0), 0);
+  const practice = Object.values(saved.answers).reduce((sum, each) => sum + (each.awarded ?? 0), 0);
+  // A right challenge whose save did not finish (a reload after a failed save): it offers the save again (#2).
+  const pendingPass = !done && !completed && step?.phase === 'challenge' && !!saved.answers[step.id]?.correct && !verdict;
 
   return (
     <ProseContext.Provider value={prose}>
@@ -131,17 +138,18 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         </header>
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(_: MeadowLayout) => undefined} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
+          {!(on3d && ready3d) && <div className="py-scene-flat"><WunHelper step={at + cheer} mood={completed ? 'glow' : verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/></div>}
           {completed && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
         </div>
 
         {!done && step && (
           <section className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
-            <h2 id={`${id}-step`}>{fill(t.task, { n: at + 1, total: lesson.steps.length })} · {t.steps[PHASES.indexOf(step.phase)]}</h2>
+            <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{fill(t.task, { n: at + 1, total: lesson.steps.length })} · {t.steps[PHASES.indexOf(step.phase)]}</h2>
             <p className="py-prompt"><Prose text={step.prompt[locale]}/></p>
             {runnerSteps && runnerProgram ? <LineRunner key={step.id} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t}/>
               : program && <><CodeBlock code={program.code} label={t.code}/>{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
             {step.ask.kind === 'choice'
-              ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} judged={!!verdict} locale={locale} t={t} disabled={busy || !!verdict?.correct}/>
+              ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} judged={!!verdict && (verdict.correct || !step.ask.many)} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass}/>
               : <OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct}/>}
             {step.phase === 'challenge' && (
               <details className="py-hints">
@@ -156,15 +164,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
               {problem && <p role="alert">{problem}</p>}
               {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : t.look}
-                {verdict.correct && verdict.points > 0 && <span> · {fill(props.onCheckStep ? t.points : t.pointsLater, { n: verdict.points })}</span>}</p>}
+                {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
               {verdict?.run && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutput}</pre>{verdict.run.error && <p className="py-run-error"><strong>{t.runError}:</strong> <code translate="no" lang="en">{verdict.run.error}</code></p>}</div>}
             </div>
             <div className="py-actions">
-              {!verdict?.correct && <button type="button" className="trace-btn primary" disabled={!ready || busy} onClick={() => void check()}>{busy ? t.checking : t.check}</button>}
+              {pendingPass && <><p>{t.savePending}</p><button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
+              {!verdict?.correct && !pendingPass && <button type="button" className="trace-btn primary" disabled={!ready || busy} onClick={() => void check()}>{busy ? t.checking : t.check}</button>}
               {verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
               {verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
               {saveError && <><p role="alert">{t.saveError}</p><button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
-              {verdict?.correct && step.phase === 'challenge' && completed && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
+              {(verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
             </div>
           </section>
         )}

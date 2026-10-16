@@ -50,8 +50,8 @@ describe('posn-python-lessons.sql', () => {
     expect(keys.filter(line => line.startsWith(' (')).length).toBe(pyStepLessons.reduce((sum, lesson) => sum + lesson.steps.length, 0));
     expect(moves.map(line => /'(posn-py[^']+)'/.exec(line)?.[1])).toEqual(python.map(lesson => lesson.id));
     expect(python.map(lesson => lesson.order)).toEqual(python.map((_, i) => cCount + i + 1));
-    const statements = script.filter(line => /^ (insert|update|delete)/.test(line)).map(line => line.trim().split('(')[0]!.replace(/\s+/g, ' ').trim());
-    expect(new Set(statements)).toEqual(new Set(['insert into public.modules', 'insert into public.lessons', 'insert into public.lesson_step_keys', 'update public.lessons set module_id=v.module_id, sort_order=v.sort_order from']));
+    const statements = script.filter(line => /^ (insert|update|delete)/.test(line)).map(line => line.trim().split('(')[0]!.replace(/\s+/g, ' ').replace(/ where lesson_id=.*$/, '').trim());
+    expect(new Set(statements)).toEqual(new Set(['insert into public.modules', 'insert into public.lessons', 'insert into public.lesson_step_keys', 'delete from public.lesson_step_keys', 'update public.lessons set module_id=v.module_id, sort_order=v.sort_order from']));
     expect(script.join('\n')).not.toMatch(/class_lesson_access|lesson_progress|auth\.|profiles|members/);
     // Safe to run again: every insert skips a row that exists.
     for (const line of [...modules, ...lessons]) expect(line).toMatch(/ on conflict do nothing;$/);

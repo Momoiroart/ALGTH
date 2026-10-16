@@ -53,7 +53,7 @@ export const posnPy1L2: PyStepsLesson = {
     },
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
-      prompt: { en: 'Pick the sign for the gap so the program prints 3. Run shows what your pick really prints.', th: 'เลือกเครื่องหมายเติมช่องว่างให้โปรแกรมพิมพ์ 3 แล้วกดรันดูว่าเครื่องหมายที่เลือกพิมพ์อะไรจริง ๆ' },
+      prompt: { en: 'Pick the sign for the gap so the program prints 3. Check shows what your pick really prints.', th: 'เลือกเครื่องหมายเติมช่องว่างให้โปรแกรมพิมพ์ 3 แล้วกดตรวจคำตอบเพื่อดูว่าเครื่องหมายที่เลือกพิมพ์อะไรจริง ๆ' },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'div', text: { en: '/', th: '/' }, note: { en: '17 / 5 keeps the decimal part.', th: '17 / 5 เก็บส่วนทศนิยมไว้' } },
         { id: 'mod', text: { en: '%', th: '%' }, note: { en: '% gives the remainder, not the whole part.', th: '% ให้เศษ ไม่ใช่ส่วนจำนวนเต็ม' } },

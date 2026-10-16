@@ -52,7 +52,7 @@ export const posnPy1L1: PyStepsLesson = {
     },
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
-      prompt: { en: 'Pick the word for the gap on line 2 so the program prints 12. Run shows what your pick really does.', th: 'เลือกคำเติมช่องว่างในบรรทัด 2 ให้โปรแกรมพิมพ์ 12 แล้วกดรันดูว่าคำที่เลือกทำอะไรจริง ๆ' },
+      prompt: { en: 'Pick the word for the gap on line 2 so the program prints 12. Check shows what your pick really does.', th: 'เลือกคำเติมช่องว่างในบรรทัด 2 ให้โปรแกรมพิมพ์ 12 แล้วกดตรวจคำตอบเพื่อดูว่าคำที่เลือกทำอะไรจริง ๆ' },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'str', text: { en: 'str', th: 'str' }, note: { en: 'str keeps it text, and a number + text is a TypeError.', th: 'str ทำให้ยังเป็นข้อความ และตัวเลข + ข้อความจะเกิด TypeError' } },
         { id: 'int', text: { en: 'int', th: 'int' }, note: { en: 'int turns the text \'7\' into the number 7, so 5 + 7 is 12.', th: 'int เปลี่ยนข้อความ \'7\' เป็นตัวเลข 7 จึงได้ 5 + 7 = 12' } },
