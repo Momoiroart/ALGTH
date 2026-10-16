@@ -4,7 +4,7 @@
 export const pyCopy = {
   en: {
     steps: ['Predict', 'Learn', 'Practise', 'Challenge', 'Done'], stepsLabel: 'Lesson steps', stepOf: 'Step {n} of 5 · {name}', notNeeded: 'not needed',
-    stepDone: 'done', task: 'Step {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
+    stepDone: 'done', task: 'Question {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
     boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', line: 'Line {n} runs next', end: 'The program has finished',
     check: 'Check', checking: 'Checking…', pickOne: 'Pick one answer', pickMany: 'Tick every true sentence (there may be more than one)', pickCount: 'Tick the {n} true sentences',
     typeLines: 'Type only what shows on the screen, not the code (one line per print). Example: print("hi" * 2) shows hihi, so you type hihi.', answerPlaceholder: 'line 1\nline 2',

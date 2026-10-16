@@ -17,7 +17,7 @@ describe('the Python step player', () => {
   it('opens on the predict step with its program and every option, none judged', () => {
     const page = render();
     expect(page).toContain('Step 1 of 5 · Predict');
-    expect(page).toContain(`Step 1 of ${posnPy1L1.steps.length}`);
+    expect(page).toContain(`Question 1 of ${posnPy1L1.steps.length}`);
     expect(page).toContain('print(a + b)');
     for (const option of ['12', '57', '5 7']) expect(page).toContain(`>${option}</code>`);
     expect(page).not.toContain('py-note');
@@ -61,7 +61,7 @@ describe('the clarity pass', () => {
     expect(lesson.steps.map((_, at) => reachedPhase(lesson, at))).toEqual([0, 1, 2, 2, 3]);
     const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess', 'learn1', 'practise1') }));
     expect(page).toContain('Step 3 of 5 · Practise');
-    expect(page).toContain('Step 4 of 5');
+    expect(page).toContain('Question 4 of 5');
     expect(page).toContain('>Learn</h2>');
   });
   it('an answer-type intro shows until the learner has met it, then only a "Show the intro again" button', () => {
