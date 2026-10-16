@@ -15,6 +15,7 @@ import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 import { isDefiniteBatchFailure, parseBatchPreview, type BatchPreview, type MixedPayChoice } from './irregularBookingModel';
 import { friendlyError, invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import './session-edit.css';
+import { historyCopy } from './auditHistory';
 
 export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocked }: {
   session: Row; data: OpsData; disabled: boolean; cutover?: string; onSaved: () => void; onLocked: (value: boolean) => void;
@@ -24,6 +25,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   const cc = locale === 'en' ? calendarEn : calendarTh, bc = locale === 'en' ? irregularBookingEn : irregularBookingTh;
   // A grouped meeting's current pay choice: the editor starts from it, Reset restores it, and the review's Before shows it.
   const currentMode: MixedPayChoice = session.teacher_overlap_ok === true ? 'separate' : session.mixed_group_id && (session.mixed_pay_mode === 'highest' || session.mixed_pay_mode === 'separate') ? session.mixed_pay_mode : '';
+  const [reason, setReason] = useState('');
   const [start, setStart] = useState(bangkokInput(session.starts_at));
   const originalMinutes = (Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60000;
   const [minutes, setMinutes] = useState(originalMinutes);
@@ -74,12 +76,12 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   };
   const save = async () => {
     if (guard.current || disabled || !prepared || prepared.preview.issues.length || (prepared.preview.warnings?.length && !ack)) return;
-    attempt.current ??= { p_request: crypto.randomUUID(), ...prepared.args, p_expected_settings: prepared.preview.settings, p_acknowledge: ack };
+    attempt.current ??= { p_request: crypto.randomUUID(), ...prepared.args, p_expected_settings: prepared.preview.settings, p_acknowledge: ack, p_reason: reason.trim() || null };
     guard.current = true; setBusy('save'); setError('');
     try { const result = await rpc('save_session_edit', attempt.current); if (result.error) throw result.error;
       if (result.data?.id !== session.id) throw new Error('Missing edit receipt');
       setUncertain(false); attempt.current = null;
-      for (const key of ['operations', 'class-meetings', 'class-register']) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of ['operations', 'class-meetings', 'class-register', 'class-record', 'audit-history']) void client.invalidateQueries({ queryKey: [key] });
       invalidateCalendarQueries(client); onSaved();
     } catch (reason) {
       if (isDefiniteBatchFailure(reason)) { setUncertain(false); setPrepared(null); attempt.current = null; setError(errorText(reason)); }
@@ -98,7 +100,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
     [bc.mixedTitle, bc.mixedOptions[currentMode], bc.mixedOptions[(prepared ? ((mixed?.group_id || mixed?.teacher_overlap_ok) ? mixed.pay_mode ?? '' : '') : mode) as MixedPayChoice]],
   ];
   const reset = () => {
-    setStart(bangkokInput(session.starts_at)); setMinutes(originalMinutes);
+    setStart(bangkokInput(session.starts_at)); setMinutes(originalMinutes); setReason('');
     setTeacher(session.teacher_id); setRoom(session.room_id ?? ''); setShare(session.room_share_requested === true);
     setMode(currentMode); setError(''); setPrepared(null); setAck(false); attempt.current = null;
     requestAnimationFrame(() => startInput.current?.focus());
@@ -121,11 +123,11 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
       <summary>{copy.overlapOptions}</summary>
       <label className="ops-check"><input type="checkbox" name="shareRoom" checked={share} onChange={e => setShare(e.target.checked)} />{bc.shareRoom}</label><p className="ops-muted">{copy.sharingHelp}</p>
       <label className="ops-field">{bc.mixedTitle}<select name="mixedPay" value={mode} onChange={e => setMode(e.target.value as MixedPayChoice)}>{Object.entries(bc.mixedOptions).filter(([value]) => !(session.mixed_group_id && value === '')).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="ops-muted">{bc.mixedHelp}</p>
-    </details></fieldset>
+    </details><label className="ops-field">{copy.changeReason}<textarea name="changeReason" maxLength={500} aria-describedby={`${id}-reason-help`} value={reason} onChange={e => setReason(e.target.value)} /></label><p id={`${id}-reason-help`} className="ops-muted">{copy.changeReasonHelp} {historyCopy(locale).reasonLimit} {historyCopy(locale).noNames}</p></fieldset>
     <div id={`${id}-feedback`} ref={feedback} tabIndex={-1} className="session-edit-feedback" aria-live="polite">
       {error && <p role="alert" className="ops-flag">{error}</p>}
       {prepared && <><h4>{copy.stepReview}</h4><p><strong>{prepared.preview.issues.length ? bc.unknownIssue : copy.ready}</strong></p><p>{copy.preview}</p>
-        <div className="session-edit-comparison"><table><caption>{copy.reviewTitle}</caption><thead><tr><th scope="col">{copy.field}</th><th scope="col">{copy.before}</th><th scope="col">{copy.after}</th></tr></thead><tbody>{rows.map(([label, before, after]) => <tr key={label} data-changed={before !== after}><th scope="row">{label}</th><td>{before}</td><td>{after}{before !== after && <strong className="session-edit-changed">{copy.changedLabel}</strong>}</td></tr>)}</tbody></table></div>
+        <p>{copy.changeReason}: {reason.trim() || copy.noChangeReason}</p><div className="session-edit-comparison"><table><caption>{copy.reviewTitle}</caption><thead><tr><th scope="col">{copy.field}</th><th scope="col">{copy.before}</th><th scope="col">{copy.after}</th></tr></thead><tbody>{rows.map(([label, before, after]) => <tr key={label} data-changed={before !== after}><th scope="row">{label}</th><td>{before}</td><td>{after}{before !== after && <strong className="session-edit-changed">{copy.changedLabel}</strong>}</td></tr>)}</tbody></table></div>
         {!!prepared.preview.issues.length && <ul>{prepared.preview.issues.map((i, n) => <li key={n}>{bc.issues[i.reason] ?? bc.unknownIssue}</li>)}</ul>}
         {prepared.args.p_share && <p className="calendar-booking-tag" data-booking="shared">{copy.shared}</p>}
         {!prepared.args.p_share && prepared.preview.rows[0].shared && <p>{copy.sharedPolicy}</p>}

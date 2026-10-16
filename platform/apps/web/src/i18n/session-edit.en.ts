@@ -1,4 +1,5 @@
 export const sessionEditEn = {
+  changeReason: 'Reason for change (optional)', changeReasonHelp: 'Shown in meeting history. Up to 500 characters.', noChangeReason: 'No reason provided',
   title: 'Reschedule or edit this meeting',
   scope: 'Changes here apply to this meeting only. Use class setup to change the course or class defaults.',
   steps: 'Meeting change steps', stepEdit: '1. Make changes', stepReview: '2. Review changes', stepSave: '3. Save meeting',
