@@ -1,3 +1,4 @@
+import { AuditHistory } from './AuditHistoryPanel';
 import { adminRefinementEn } from '../../i18n/adminRefinement.en';
 import { adminRefinementTh } from '../../i18n/adminRefinement.th';
 import { useEffect, useRef, useState } from 'react';
@@ -230,23 +231,5 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
 }
 
 export function AuditTab({ data }: { data: OpsData }) {
-  const auth = useAuth();
-  const copy = useOpsCopy();
-  if (data.audit_log.length === 0) return <p className="ops-muted">{copy.auditEmpty}</p>;
-  return (
-    <div className="ops-scroll" tabIndex={0} role="region" aria-label={copy.tabs.audit}>
-      <table className="ops-grid">
-        <thead><tr><th scope="col">{copy.auditWhenCol}</th><th scope="col">{copy.auditWho}</th><th scope="col">{copy.auditWhat}</th></tr></thead>
-        <tbody>
-          {data.audit_log.map((a) => (
-            <tr key={a.id}>
-              <td>{formatBangkok(a.created_at, auth.locale)}</td>
-              <td>{a.actor_id ? data.profiles.find((p) => p.id === a.actor_id)?.display_name ?? a.actor_id.slice(0, 8) : copy.system}</td>
-              <td>{a.entity} · {a.action}{a.detail?.after != null ? ` → ${typeof a.detail.after === 'string' ? a.detail.after : JSON.stringify(a.detail.after)}` : ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  return <AuditHistory data={data} />;
 }

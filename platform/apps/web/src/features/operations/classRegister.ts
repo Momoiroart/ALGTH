@@ -1,3 +1,4 @@
+import { dedupeAuditEvents } from './auditHistory';
 import type { getSupabaseClient } from '../../lib/backend-client';
 import { readAllRows, uuidKeys } from './pagedRead';
 import { calendarCourseCatalog, loadOperationalLabels, type OperationalLabels } from './operationalCourses';
@@ -81,11 +82,11 @@ export async function loadClassRecord(client: Client, orgId: string, classId: st
     .select('id,session_id,author_id,status,lessons,present,total,guests,note,review_reason,created_at,submitted_at,reviewed_at')
     .eq('org_id', orgId).in('session_id', ids), uuidKeys('id')));
   const audit = (entity: string, ids: string[]) => forIds(ids, batch => readAllRows<Row>(() => client.from('audit_log')
-    .select('id,created_at,actor_id,action,entity,entity_id,before:detail->before,after:detail->after').eq('org_id', orgId).eq('entity', entity).in('entity_id', batch), [{ column: 'id', kind: 'number' }]));
+    .select('id,created_at,actor_id,action,entity,entity_id,detail,before:detail->before,after:detail->after').eq('org_id', orgId).eq('entity', entity).in('entity_id', batch), [{ column: 'id', kind: 'number' }]));
   const events = (await Promise.all([audit('classes', [classId]), audit('sessions', sessions.map(row => row.id)), audit('teaching_logs', reports.map(row => row.id))])).flat();
   return {
     sessions: sessions.sort((a, b) => String(b.starts_at).localeCompare(String(a.starts_at)) || String(a.id).localeCompare(String(b.id))),
     reports,
-    events: events.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id),
+    events: dedupeAuditEvents(events).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || b.id - a.id),
   };
 }

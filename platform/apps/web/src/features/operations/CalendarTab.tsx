@@ -263,6 +263,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           <header><div><small>{calendarCopy.details}</small><h2 id="calendar-session-title">{className(selected.class_id)}</h2>
             {selected.unscheduled && <span className="ops-badge">{reportCopy.plannedExtra}</span>}
           </div><button type="button" autoFocus disabled={editLocked} onClick={() => dialog.current?.close()}>{calendarCopy.close}</button></header>
+          {admin && !selected.unscheduled && !editLocked && <Link to={`/admin/audit?session=${encodeURIComponent(selected.id)}`} onClick={() => dialog.current?.close()}>{copy.tabs.audit}</Link>}
           <CalendarBookingNotice session={selected} locale={auth.locale}/>
           <dl>
             <dt>{denseCopy.classId}</dt><dd>{selected.class_id}</dd>

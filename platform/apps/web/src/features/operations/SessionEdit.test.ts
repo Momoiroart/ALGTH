@@ -17,10 +17,18 @@ let root:Root|undefined,client:QueryClient;const onSaved=vi.fn(),onLocked=vi.fn(
 async function mount(edited:Record<string,unknown>=session){const node=dom.document.createElement('div');dom.document.body.appendChild(node);root=createRoot(node as unknown as HTMLElement);client=new QueryClient({defaultOptions:{queries:{retry:false}}});await act(async()=>{root!.render(createElement(QueryClientProvider,{client},createElement(MemoryRouter,null,createElement(SessionEdit,{session:edited,data,disabled:false,onSaved,onLocked}))));await settle();});}
 const button=(text:string)=>find(e=>e.tagName==='BUTTON'&&e.textContent===text);
 const click=(text:string)=>act(async()=>{await reactProps(button(text)).onClick();await settle();});
-const change=(name:string,value:string|boolean)=>act(async()=>{reactProps(find(e=>['INPUT','SELECT'].includes(e.tagName)&&reactProps(e).name===name)).onChange({target:{value,checked:value}});await settle();});
+const change=(name:string,value:string|boolean)=>act(async()=>{reactProps(find(e=>['INPUT','SELECT','TEXTAREA'].includes(e.tagName)&&reactProps(e).name===name)).onChange({target:{value,checked:value}});await settle();});
 beforeEach(()=>{mock.rpc.mockReset();onSaved.mockReset();onLocked.mockReset();resetDom();});
 afterEach(async()=>{if(root)await act(async()=>root!.unmount());root=undefined;client?.clear();resetDom();});afterAll(removeDom);
 describe('checked existing-session editing',()=>{
+ it('keeps the reviewed reason on a lost-reply retry and leaves preview inputs unchanged',async()=>{
+   mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({error:{message:'Lost reply'}}).mockResolvedValueOnce({data:{id:'meeting'}});
+   await mount(); await change('changeReason','  School request  '); await click(copy.check);
+   expect(mock.rpc.mock.calls[0][1]).not.toHaveProperty('p_reason');
+   await click(copy.save); const sent=mock.rpc.mock.calls[1][1]; expect(sent.p_reason).toBe('School request');
+   await click(copy.retry); expect(mock.rpc.mock.calls[2][1]).toBe(sent);
+ });
+
  it('rejects an accidental multi-week range before asking to mix meetings',async()=>{mock.rpc.mockResolvedValue(preview());await mount();await change('minutes','20250');await change('mixedPay','highest');await click(copy.check);expect(mock.rpc).not.toHaveBeenCalled();});
  it('moves the end with the start across dates while retaining duration, then resets without saving',async()=>{
    await mount(); await change('start','2030-01-03T23:30');

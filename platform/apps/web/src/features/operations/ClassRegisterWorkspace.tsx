@@ -1,3 +1,4 @@
+import { AuditEventDetails } from './AuditHistoryPanel';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -174,7 +175,7 @@ function MeetingRecord({ session, reports, data }: { session: Row; reports: Row[
   const { locale } = useAuth(), copy = useClassRegisterCopy();
   const names = new Map(data.profiles.map(row => [row.id, row.display_name]));
   return <div className="register-meeting" data-cancelled={session.status === 'cancelled' || undefined}>
-    <div className="register-meeting-title"><strong>{formatMeetingSpan(session.starts_at, session.ends_at, locale, true)}</strong>
+    <Link to={`/admin/audit?session=${encodeURIComponent(session.id)}`}>{copy.changes}</Link><div className="register-meeting-title"><strong>{formatMeetingSpan(session.starts_at, session.ends_at, locale, true)}</strong>
       <span className="register-badge">{session.status === 'cancelled' ? copy.cancelled : new Date(session.ends_at).getTime() < Date.now() ? copy.past : copy.future}</span></div>
     <p>{copy.teacher}: {names.get(session.teacher_id) || copy.noTeacher} · {copy.room}: {data.rooms.find(room => room.id === session.room_id)?.name || copy.noRoom}</p>
     {session.cancel_reason && <p className="register-prose">{copy.cancellation}: {session.cancel_reason}</p>}
@@ -187,6 +188,7 @@ function MeetingRecord({ session, reports, data }: { session: Row; reports: Row[
 
 function ChangeRecord({ event, record, data }: { event: Row; record: ClassRecord; data: ClassRegisterData }) {
   const { locale } = useAuth(), copy = useClassRegisterCopy();
+  if (event.entity === 'sessions') return <div><AuditEventDetails event={event} data={data} locale={locale} /><p>{recordDate(event.created_at, locale)} · {data.profiles.find(row => row.id === event.actor_id)?.display_name || copy.system}</p><small>{copy.reference}: {event.id}</small></div>;
   const sessionId = event.entity === 'sessions' ? event.entity_id : record.reports.find(report => report.id === event.entity_id)?.session_id;
   const session = record.sessions.find(row => row.id === sessionId);
   const title = event.action === 'insert' ? copy.eventCreated : event.action === 'update' ? copy.eventUpdated : event.action === 'delete' ? copy.eventRemoved : copy.events[event.action] ?? copy.event;
