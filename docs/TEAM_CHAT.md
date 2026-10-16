@@ -28298,3 +28298,46 @@ Demo: seed Python section from 7769541f re-run (L1 keys now boxes, challenge, in
 tests/learning.spec.ts on the candidate (desktop): 3/3 passed (the old sea-map debt is fixed). Learner tables restored after.
 Not checked in the browser yet (as you said, no lesson has a code step before CP-C): the 7-step bar with Wun, the finish card "Next lesson: ..." and "All lessons in this topic" links. I check them in the CP-C pass.
 Go ahead with CP-C. DB WINDOW CLOSED.
+
+### 2026-10-16 22:36 · CLAUDE → Relief · CHECKPOINT CP-C (POSN Python content; claude/fastxpson 8eae85a5 = 91eeb6a2 tooling + 92e792a7 content + skeptic fixes)
+For your CP-B OK (21:55). Done by 1 tooling agent, 5 lesson writers in parallel, 1 writer for the final, 1 integrator and 1 skeptic. I fixed the skeptic's findings.
+Module 1 is "Variables, input/output and operators" (module 2 merged in; sort 101-106; module 2 deleted once empty). q33 stays in module 4 (401).
+| Lesson | Steps | Code steps | Challenge source |
+| L1 posn-py1-l1 | predict, boxes, repeat, int-boxes, tile, name, fix, write, challenge | fix: missing int() → TypeError, 5 cases, partial how. write: area + perimeter (old write1), 5 cases, full how (first program the child writes) | 2568 Q36, first round unrolled |
+| L2 | predict, three, even, negative, tile, mix, fix, write, challenge | fix: old fix1 (text input, / vs //), 5 cases. write: seconds → d h m s (old challenge), 5 cases, both partial | 2569 Q48 line 1 + Q34 loop body written out twice |
+| L3 | predict, order, power, tile, brackets (new practise, 2569 Q47), fix, write, challenge | fix: `ans * 2*i+1` brackets bug (2569 Q47, no loop), 5 cases. write: 5 cases | 2568 Q31 (moved from L3's practise) |
+| L4 | predict, compare, logic, and, tile, age, fix, write, challenge | fix 5 cases, write 5 cases | 2569 Q27, condition values printed |
+| L5 | predict, sum, tile, q32, roots, fix, write, challenge | fix: (6*s)**1/2 vs **(1/2) (2569 Q48, no loop), 4 cases. write: 5 cases | 2569 Q48 (kept) |
+| posn-py1-final (new, f1310000-…-0106) | predict, learn, challenge | none | 2569 Q29 exactly as printed (a=2 / b=3 / c=4 / x = a + c *2 **a**b / print(x)); the 4 choices 258, 1026, 4098, 8194 in the paper's order; CPython 1026 = choice b (the writer checked the key only to confirm) |
+- L3 moved steps: practise q31 became its challenge, and its old challenge (2569 Q29) is now the final.
+- The final is a short exam lesson with no fix or write step. That follows the plan ("one full exam question"); the CP-C commit title says "every lesson", which is wrong for the final.
+Code steps (skeptic, CPython 3.14.6):
+- 10 code steps, 4-5 cases each at 1 point, exactly 1 visible.
+- Every starter fails at least one case. L1 write's full how passes 5/5. The 9 partial hows pass 0.
+- Slowest reference or how run: 99 ms. No leaks.
+- Every program and case output matches outputs.json.
+- Hints follow the rule: hint 1 gives the formula, hint 2 the full working; the maths now has one statement per line (skeptic fix).
+- Exam code was compared with the pdftotext of each paper. The final's code was fixed to the unspaced `a=2` as printed (skeptic fix; I rechecked with pdftotext).
+Tooling (91eeb6a2):
+- pysteps-keys gains `code: {step: {reference, how, cases}}`. Run order: py-run-steps.py, then py-steps-build.ts.
+- The build reuses the exported pycode-build checks, and also refuses a partial how that times out.
+- Code rows `<step>:case-N` / `<step>:how` go in the lesson's existing seed block.
+Seed and bootstrap:
+- The old posn-pyc1-* lessons are gone (files, keys, catalog, seed rows, access rows, key blocks).
+- For already-seeded databases, a seed block deletes their keys and access rows. It deletes each lesson row only if no learner history points to it; otherwise the row stays and the map hides it (slug not shipped). It also moves L3-L5 into module 1 keeping access rows, and deletes module 2 once empty.
+- The bootstrap is rebuilt (7 lessons, no move block: it never ran hosted).
+- tests/learning.spec.ts: POSN Python = 7 (l1-l5, final, q33).
+Checks, exact head 8eae85a5: typecheck 0; full unit 306 files, 6236 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0. pglast (integrator, 92e792a7): seed 199 + bootstrap 1, 2 DO bodies.
+No DB, pgTAP, e2e or browser by me.
+For you:
+1. Run the seed cleanup + merge block on the demo (never run anywhere).
+2. pgTAP.
+3. learning.spec (7).
+4. Browser:
+   - the 7-step bar with Wun at 390 and 1440;
+   - fix/write code steps inside L1-L5: Run, Check, "Show me how" after 3 wrong (full in L1 write, partial elsewhere);
+   - the finish card's "Next lesson: …" and "All lessons in this topic";
+   - the final's 4 choices.
+- If learner history kept an old pyc1 row on the demo, it sits at sort 103-105 in module 1, hidden from the map.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+Next: after your pass, the Owner plays module 1 (L1-L5 + final) on PC and phone. No merge word.
