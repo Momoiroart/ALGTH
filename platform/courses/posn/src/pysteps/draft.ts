@@ -7,8 +7,9 @@ import type { StepRescue } from '../PyStepsPlayer.tsx';
 
 export type DraftRun = { out: string; error: string | null };
 export type DraftAnswer = { answer: string; correct: boolean; awarded: number; run?: DraftRun; shown?: boolean; rescue?: StepRescue; cases?: { passed: number; total: number } };
-/** A code step's last Run (first example's input): how it ended, the screen, Python's error and its line. */
-export type DraftLast = { kind: 'ok' | 'error' | 'stepCap' | 'timeout'; out: string; error: string | null; line: number | null };
+/** A code step's last Run (first example's input): how it ended, the screen, Python's error and its line; starter: a fix
+ * step's starter as given (shown as "wrong first" again on a visit). */
+export type DraftLast = { kind: 'ok' | 'error' | 'stepCap' | 'timeout'; out: string; error: string | null; line: number | null; starter?: boolean };
 export type DraftRound = { finishedAt: number; answers: Record<string, DraftAnswer>; code: Record<string, string> };
 export type Saved = {
   v: 2; at?: string; savedAt?: number; answers: Record<string, DraftAnswer>; seen: string[]; code: Record<string, string>;
@@ -50,7 +51,7 @@ const answer = (value: unknown): DraftAnswer | undefined => {
 };
 const last = (value: unknown): DraftLast | undefined => record(value) && str(value.kind) && KINDS.includes(value.kind) && str(value.out)
   && (value.error === null || str(value.error)) && (value.line === null || count(value.line))
-  ? { kind: value.kind as DraftLast['kind'], out: cut(value.out, OUT_MAX), error: str(value.error) ? cut(value.error, ERROR_MAX) : null, line: value.line as number | null } : undefined;
+  ? { kind: value.kind as DraftLast['kind'], out: cut(value.out, OUT_MAX), error: str(value.error) ? cut(value.error, ERROR_MAX) : null, line: value.line as number | null, ...(value.starter === true ? { starter: true } : {}) } : undefined;
 const text = (value: unknown) => (str(value) ? value : undefined);
 
 /** Only the fields above, each of its own type (v1 and v2 both read); anything else is dropped. */
@@ -68,8 +69,8 @@ export function clean(value: unknown): Saved {
 }
 export const readDraft = (code: string): Saved => { try { return clean(JSON.parse(code)); } catch { return emptyDraft(); } };
 
-/** The draft as saved: cleaned, stamped, and under DRAFT_MAX bytes by dropping the previous round, then the last Runs'
- * screens, then the answers' runs. A draft still over (programs alone) is sent as it is; the column's own 64 KB check stays. */
+/** The draft as saved: cleaned, stamped, and under DRAFT_MAX bytes by dropping the previous round (its programs too), then
+ * the last Runs' screens, then the answers' runs, then cutting the longest programs and typed answers. */
 export function serializeDraft(saved: Saved, now = Date.now()): string {
   const draft = clean({ ...saved, savedAt: now });
   let json = JSON.stringify(draft);
@@ -77,7 +78,17 @@ export function serializeDraft(saved: Saved, now = Date.now()): string {
   if (bytes(json) > DRAFT_MAX) delete draft.prev;
   if (over()) for (const each of Object.values(draft.last)) each.out = '';
   if (over()) for (const each of Object.values(draft.answers)) delete each.run;
-  over();
+  // Last the programs, then typed answers: the longest text is cut by the excess until the draft fits (JSON never spends
+  // fewer bytes than the text, so cutting k bytes saves at least k). A draft never goes over the cap (E1 review P3).
+  const texts: [Record<string, string>, string][] = [...Object.keys(draft.code).map(key => [draft.code, key] as [Record<string, string>, string]),
+    ...Object.values(draft.answers).map(each => [each as unknown as Record<string, string>, 'answer'] as [Record<string, string>, string])];
+  while (over()) {
+    const longest = texts.reduce<[Record<string, string>, string] | undefined>((best, each) => (!best || bytes(each[0][each[1]]) > bytes(best[0][best[1]]) ? each : best), undefined);
+    const size = longest ? bytes(longest[0][longest[1]]) : 0;
+    // shortcut: nothing left to cut (thousands of steps) saves an empty round rather than fail the column's check; none of our lessons comes near.
+    if (!longest || !size) return JSON.stringify({ ...emptyDraft(), at: draft.at, savedAt: draft.savedAt });
+    longest[0][longest[1]] = cut(longest[0][longest[1]], Math.max(0, size - (bytes(json) - DRAFT_MAX)));
+  }
   return json;
 }
 

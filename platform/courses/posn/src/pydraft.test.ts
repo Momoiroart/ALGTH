@@ -52,6 +52,23 @@ describe('draft v2', () => {
     // Under the cap, the previous round stays.
     expect(JSON.parse(serializeDraft({ ...emptyDraft(), prev })).prev).toEqual(prev);
   });
+  it('E1 review: programs are cut last, so a draft never goes over the cap (two 40 KB programs, Thai and quotes too)', () => {
+    const program = 'print("ก")\n'.repeat(3100); expect(bytes(program)).toBeGreaterThan(40000);
+    const full: Saved = { ...emptyDraft(), code: { fix: program, write: 'x = 1\n'.repeat(7000) }, prev: { finishedAt: 1, answers: {}, code: { fix: program } },
+      answers: { fix: { answer: '', correct: true, awarded: 3, cases: { passed: 2, total: 2 } } } };
+    const json = serializeDraft(full); const draft = JSON.parse(json);
+    expect(bytes(json)).toBeLessThanOrEqual(DRAFT_MAX);
+    expect(draft.prev).toBeUndefined();
+    expect(program.startsWith(draft.code.fix)).toBe(true); expect(draft.code.fix.length).toBeGreaterThan(10000);
+    expect(draft.answers.fix).toEqual({ answer: '', correct: true, awarded: 3, cases: { passed: 2, total: 2 } });
+    // One 40 KB program fits whole.
+    expect(JSON.parse(serializeDraft({ ...emptyDraft(), code: { fix: program } })).code.fix).toBe(program);
+  });
+  it('E1 review: a last Run keeps starter only as true', () => {
+    const last = { kind: 'ok', out: '1', error: null, line: null };
+    expect(readDraft(JSON.stringify({ v: 2, answers: {}, last: { a: { ...last, starter: true }, b: { ...last, starter: 'yes' }, c: last } })).last)
+      .toEqual({ a: { ...last, starter: true }, b: last, c: last });
+  });
   it('resumes at the saved step, never past the furthest step the child may open', () => {
     const right = (...ids: string[]) => Object.fromEntries(ids.map(id => [id, { answer: 'a', correct: true, awarded: 0 }]));
     expect(resumeAt(steps, { ...emptyDraft(), answers: right('guess', 'learn'), at: 'guess' })).toBe(0);

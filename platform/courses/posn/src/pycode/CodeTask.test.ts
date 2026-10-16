@@ -137,6 +137,19 @@ describe('a code step, used', () => {
     expect(text()).toContain(t.wrongFirst);
     expect(text()).toContain('23');
   });
+  it('E1 review: the starter\'s Run is saved with starter, and a restored starter Run keeps its "wrong first" heading', async () => {
+    const saved: unknown[] = [];
+    await mount({ onRun: summary => { saved.push(summary); } });
+    expect(saved).toEqual([{ kind: 'ok', out: '23\n', error: null, line: null, starter: true }]);
+    await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    await mount({ initialCode: 'x = 1', last: { kind: 'ok', out: '23\n', error: null, line: null, starter: true } });
+    expect(runs).toHaveLength(1);
+    expect(text()).toContain(t.wrongFirst);
+    await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    await mount({ initialCode: 'x = 1', last: { kind: 'ok', out: '23\n', error: null, line: null } });
+    expect(text()).not.toContain(t.wrongFirst);
+    expect(text()).toContain(t.screen);
+  });
   it('a Python error names its line; a run past 2 seconds says so in words for children', async () => {
     await mount({ initialCode: 'x = 1' });
     expect(runs).toEqual([]);

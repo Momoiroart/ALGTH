@@ -13,6 +13,17 @@ describe('pickDraft', () => {
   it('a local copy saved after the server row wins', () => {
     expect(pickDraft(copy(at + 1000), row('2026-10-17T02:00:00Z'), 'v1', 'starter')).toBe('local');
   });
+  it('E1 review: the server draft still the base this device saw confirmed: the copy wins, though a time save made the row newer', () => {
+    const based = (base: string) => ({ ...copy(at), base });
+    expect(pickDraft(based('server'), row('2026-10-17T02:00:30Z'), 'v1', 'starter')).toBe('local');
+    expect(pickDraft(based('server'), row(null), 'v1', 'starter')).toBe('local');
+    // Another device wrote the draft since (server !== base) and the row is newer: the server's.
+    expect(pickDraft(based('older'), row('2026-10-17T02:00:30Z'), 'v1', 'starter')).toBe('server');
+    // ...and an older row than the copy still loses to the copy, by the time.
+    expect(pickDraft({ ...copy(at + 1000), base: 'older' }, row('2026-10-17T02:00:00Z'), 'v1', 'starter')).toBe('local');
+    // A base never rescues a copy of another version or over the column size.
+    expect(pickDraft({ ...copy(at, 'local', 'v0'), base: 'server' }, row('2026-10-17T02:00:30Z'), 'v1', 'starter')).toBe('server');
+  });
   it('a row without updated_at keeps the server draft', () => {
     expect(pickDraft(copy(at), row(undefined), 'v1', 'starter')).toBe('server');
     expect(pickDraft(copy(at), row(null), 'v1', 'starter')).toBe('server');

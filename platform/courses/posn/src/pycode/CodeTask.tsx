@@ -83,7 +83,7 @@ export function CodeTask(props: CodeTaskProps) {
   const [running, setRunning] = useState(false); const [loadedOnce, setLoadedOnce] = useState(false);
   // run.code: the program as it was at Run (the replay is a snapshot); id remounts the replay for each Run
   const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number }) | null>(() => props.last
-    ? { ...props.last, timedOut: props.last.kind === 'timeout', truncated: false, starter: false, code, id: 0 } : null);
+    ? { ...props.last, timedOut: props.last.kind === 'timeout', truncated: false, starter: !!props.last.starter, code, id: 0 } : null);
   const runId = useRef(0);
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
@@ -102,9 +102,10 @@ export function CodeTask(props: CodeTaskProps) {
     setRunning(true); setProblem('');
     try {
       const result = await runPython(program, stdin(firstInput), { trace: true }); setLoadedOnce(true);
-      setRun({ ...result, starter: program === ask.starter && ask.mode === 'fix', code: program, id: ++runId.current });
+      const starter = program === ask.starter && ask.mode === 'fix';
+      setRun({ ...result, starter, code: program, id: ++runId.current });
       cue(result.kind === 'ok' ? 'fits' : 'look');
-      if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line });
+      if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line, ...(starter ? { starter } : {}) });
       if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
     } finally { setRunning(false); }
   };

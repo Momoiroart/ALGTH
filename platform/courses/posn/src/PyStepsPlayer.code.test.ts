@@ -14,6 +14,8 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
     CodeTask: (props: CodeTaskProps) => react.createElement('div', { className: 'stub-task' },
       react.createElement('p', null, `task ${props.stepId} [${props.code}] wrong ${props.wrong} passed ${props.passed} show ${props.canShow} last ${props.last ? `${props.last.kind}:${props.last.out}` : '-'}`),
       react.createElement('button', { type: 'button', onClick: () => props.onRun?.({ kind: 'error', out: 'half', error: 'NameError', line: 2 }) }, 'run'),
+      // A Run that ends later (fix mode's auto-run while Pyodide loads): the callback of this render, called afterwards.
+      react.createElement('button', { type: 'button', onClick: () => { const onRun = props.onRun; (globalThis as { endRun?: () => void }).endRun = () => onRun?.({ kind: 'ok', out: 'late', error: null, line: null, starter: true }); } }, 'slow run'),
       react.createElement('button', { type: 'button', onClick: () => props.onCode(`${props.code}#`) }, 'edit'),
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: false, awarded: 0, cases: [] }) }, 'wrong'),
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right')),
@@ -82,7 +84,9 @@ describe('code steps, used', () => {
     expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next)).toBeNull();
     await click('right');
     const draft = JSON.parse(saves.at(-1)!);
-    expect(draft.answers['fix-sum']).toEqual({ answer: 'starter fix-sum#', correct: true, awarded: 3, cases: { passed: 0, total: 0 } });
+    // The program is kept once, in code (E1 review P3).
+    expect(draft.answers['fix-sum']).toEqual({ answer: '', correct: true, awarded: 3, cases: { passed: 0, total: 0 } });
+    expect(draft.code['fix-sum']).toBe('starter fix-sum#');
     expect(text()).toContain('passed true');
     await click(t.next);
     expect(text()).toContain('task write-sum [starter write-sum] wrong 0');
@@ -101,6 +105,20 @@ describe('code steps, used', () => {
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: kept });
     expect(text()).toContain('task fix-sum [starter fix-sum#] wrong 0 passed false show true last error:half');
+  });
+  it('E1 review: a Run that ends after "Got it" keeps the intro seen (saves merge into the latest draft)', async () => {
+    const saves: string[] = [];
+    const withIntro: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'fix-sum' ? { ...step, intro: undefined } : step)) };
+    await mount({ lesson: withIntro, initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    await click('slow run');
+    while (!find(element => element.tagName === 'BUTTON' && element.textContent === t.introDone)) await click(t.introNext);
+    await click(t.introDone);
+    expect(JSON.parse(saves.at(-1)!).seen).toContain('AT-8');
+    await act(async () => { (globalThis as { endRun?: () => void }).endRun!(); await settle(); });
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(draft.seen).toContain('AT-8');
+    expect(draft.last['fix-sum']).toEqual({ kind: 'ok', out: 'late', error: null, line: null, starter: true });
+    expect(draft.at).toBe('fix-sum');
   });
   it('E1: a visit opens at an earlier right step it was on, shown right with Next', async () => {
     await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });

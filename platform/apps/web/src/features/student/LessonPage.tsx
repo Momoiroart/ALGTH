@@ -108,16 +108,19 @@ type Client = Pick<SupabaseClient, 'from'>;
 /** lesson_progress.draft_code's own check: octet_length <= 65536. */
 export const DRAFT_BYTES = 65536;
 /**
- * The draft a visit opens with (E1): this device's copy only when it was saved after the server's row changed (a copy
- * left by an old tab or a failed save never hides newer work from another device), the server's otherwise; no row yet
- * (nothing saved on the server), the device's copy. A copy without savedAt (before E1) or over the column's size loses.
+ * The draft a visit opens with (E1): this device's copy when the server's draft is still the one this device last saw
+ * confirmed (its base: nobody wrote the draft since, so the copy holds the newer unsaved edits, whatever time saves or
+ * hints changed updated_at), else only when it was saved after the server's row changed (a copy left by an old tab never
+ * hides newer work from another device), the server's otherwise; no row yet (nothing saved on the server), the device's
+ * copy. A copy without savedAt (before E1) or over the column's size loses; one without base (before the review fix) goes
+ * by the time alone.
  */
 export function pickDraft(local: unknown, progress: { draft_code: string; content_version: string; updated_at?: string|null }|null|undefined, version: string, starter: string): string {
   const server = progress?.content_version === version ? progress.draft_code : starter;
   if (!local || typeof local !== 'object') return server;
-  const { code, version: localVersion, savedAt } = local as Record<string, unknown>;
+  const { code, version: localVersion, savedAt, base } = local as Record<string, unknown>;
   if (localVersion !== version || typeof code !== 'string' || typeof savedAt !== 'number' || new TextEncoder().encode(code).length > DRAFT_BYTES) return server;
-  if (!progress) return code;
+  if (!progress || (typeof base === 'string' && progress.draft_code === base)) return code;
   const at = Date.parse(progress.updated_at ?? '');
   return Number.isFinite(at) && savedAt > at ? code : server;
 }
@@ -194,9 +197,17 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     void job.then(() => { inFlight.current--; if(mounted.current){setError(false);if(queue.current===job)setSaving(false);} }, () => { inFlight.current--; if(mounted.current){setError(true);if(queue.current===job)setSaving(false);} });
     return job;
   };
+  // The draft the server last confirmed (the device copy's base, pickDraft): the row's on opening, then each saved draft.
+  const base = useRef(saved.progress?.draft_code ?? null);
+  // A draft the server has: the device copy goes if it holds just that, else it keeps its newer edits on this new base.
+  // A failed save never gets here, so its device copy stays.
+  const confirmed = (code: string) => {
+    base.current = code;
+    try { const current = JSON.parse(localStorage.getItem(draftKey) || 'null'); if(current?.code === code) localStorage.removeItem(draftKey); else if(current && typeof current === 'object') localStorage.setItem(draftKey, JSON.stringify({...current, base: code})); } catch { /* Persistence is optional on restricted devices. */ }
+  };
   const saveCode = (code: string) => enqueue(async () => {
     await rpc('save_lesson_draft',{p_lesson_id:saved.id,p_code:code,p_content_version:saved.content_version});
-    try { const current = JSON.parse(localStorage.getItem(draftKey) || 'null'); if(current?.code === code) localStorage.removeItem(draftKey); } catch { /* Persistence is optional on restricted devices. */ }
+    confirmed(code);
   });
   const flush = () => {
     clearTimeout(draftTimer.current); clearTimeout(noteTimer.current);
@@ -226,7 +237,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     // This mounted lesson owns a stable saved ID and draft key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const changeCode = ({code}:{code:string}) => { lastCode.current=code;setError(false);try{localStorage.setItem(draftKey,JSON.stringify({code,version:saved.content_version,savedAt:Date.now()}));}catch{/* Cloud save still runs. */}pendingCode.current=code;setPending(true);clearTimeout(draftTimer.current);draftTimer.current=setTimeout(()=>{void flush();},700); };
+  const changeCode = ({code}:{code:string}) => { lastCode.current=code;setError(false);try{localStorage.setItem(draftKey,JSON.stringify({code,version:saved.content_version,savedAt:Date.now(),base:base.current}));}catch{/* Cloud save still runs. */}pendingCode.current=code;setPending(true);clearTimeout(draftTimer.current);draftTimer.current=setTimeout(()=>{void flush();},700); };
   const changeNote = (value:string) => {setNote(value);
     // Keep the cached lesson in step, so coming straight back shows this note even before the save lands.
     queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>old?{...old,note:value}:old);pendingNote.current=value;setPending(true);clearTimeout(noteTimer.current);noteTimer.current=setTimeout(()=>{void flush();},700);};
@@ -246,6 +257,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
       if(!previous.data?.attempts && evidence.prediction) await rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice:evidence.prediction}});
       // Then a pending retry's opening, the help's reconcile and the run, in that order (saveRun says why).
       await saveRun(saves,evidence);
+      // record_lesson_run stored this code as the draft.
+      confirmed(evidence.code);
     });
   };
   const complete = async(evidence:Evidence) => {
