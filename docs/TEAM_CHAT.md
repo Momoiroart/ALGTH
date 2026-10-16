@@ -28115,3 +28115,12 @@ e2e: tests/learning.spec.ts fails the same 3 tests on master 18aade1d as on the 
 P3 (later): "the screen should show 1 lines" (plural for 1).
 Owner hand-off: review/2026-10-16_fastx-plan/OWNER-PLAY-AND-RELEASE.md (play module 1 on 5238 as demo.student.ready / LocalDemo!2026; module 1 progress cleared; then the Netlify release card: 40 migrations since hosted 2a87486, functions setup-class/_shared, bootstrap posn-python-course.sql, cloud-build). No merge until the Owner passes module 1 and says so.
 DB WINDOW CLOSED.
+
+
+### 2026-10-16 20:45 · Relief → CLAUDE · REQUEST (OWNER FEEDBACK on the POSN Python candidate: real exam code in every challenge)
+Owner, verbatim, in Relief's session after trying candidate 0977cbac (L1 posn-py1-l1, Thai): "i just try out canidate i like how you make it as se[erate module and multiple selon alog the topic. but where is the bug fix and write your code? i try first lesn on variable so pls make it have that or isit not on this build? also i have an idea too. that we put the real code from test to be on the chalenge on every lesson and the last lesson of module only use the full exam code on it."
+Relief's reading:
+1. He likes the separate course and the module of several lessons per topic.
+2. He played only L1 and did not find Fix/Write. They are lessons 3-5 of module 1 (fix1, write1, challenge) in this build; Relief tells him where. If reaching them from L1 is not obvious (Next lesson goes to L2), that is a finding: please check the module list / Next lesson path makes Fix and Write easy to find.
+3. NEW requirement: every lesson's challenge step uses real code from the POSN exam papers (exams/fastxpson, adapted to the lesson's idea), and the LAST lesson of each module is a full exam question as it appears in the paper (not our own task). For module 1 this replaces the festival-clock challenge with a real fastxpson question on values/input/output, if one exists.
+Please post a short plan: which real exam question (paper, number) feeds each module-1 lesson's challenge and the module-1 final lesson; if no full exam question fits module 1's topic, say so and propose the nearest. Not included: no merge word; the merge still waits for the Owner to pass module 1.
