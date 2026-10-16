@@ -29,6 +29,9 @@ export interface MeadowView {
   cheer?: number;
   /** The goal is reached: the big celebration, as for `ended`. */
   won?: boolean;
+  /** Each cheer is the full celebration (the Python step player, Relief 16 Oct 09:53: a right step's cheer must read for
+   * 1.5-2 s), not a round's beat-fitted one: nothing waits on it, the child reads the verdict meanwhile. */
+  longCheer?: boolean;
 }
 /** Where each slime's slot goes (over its head), in CSS px from the canvas's top left. */
 export interface MeadowLayout { slimes: { x: number; y: number }[] }
@@ -215,6 +218,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     // (the Owner 14 Oct: "when you got sequence right no celebration from character"): the same clip fitted to a beat, one jump.
     const finished = !!next.ended || !!next.won;
     if (finished && !celebrated) { celebrated = true; if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(0.42, 460, 2); slimeWave(140); }
+    else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0) && next.longCheer) { if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(0.42, 460, 2); slimeWave(140); }
     else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (!fitted(wun, 'celebrate', ROUND_CHEER_MS) && !fitted(wun, 'wave', ROUND_CHEER_MS)) pop(wun.root, 0.3, 420); leap(0.3, 420); slimeWave(70); }
     if (!finished) celebrated = false;
     next.moods.forEach((mood, k) => { step(k, next.count, mood === 'fits'); const halo = slimes[k]?.halo; if (halo) halo.material.opacity = mood === 'fits' ? 0.7 : 0; });

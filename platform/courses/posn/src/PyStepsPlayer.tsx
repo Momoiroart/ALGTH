@@ -119,7 +119,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const sceneRef = useRef<HTMLDivElement>(null); const [roomy, setRoomy] = useState(false); const [failed, setFailed] = useState(false); const [ready3d, setReady3d] = useState(false);
   useEffect(() => { if (want3d) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d]);
   const mood = verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
-  const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed };
+  const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
   const on3d = want3d && roomy && !failed;
 
   const program = step?.program ? programs[step.program] : undefined;
