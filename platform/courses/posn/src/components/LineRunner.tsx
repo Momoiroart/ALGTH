@@ -24,17 +24,19 @@ export interface RunnerError { line: number | null; text: string; detail?: strin
 export const STEP_MS = 700;
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false }: {
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0 }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
   /** Play the steps by themselves (700 ms each) with a Play/Pause button; never with prefers-reduced-motion. */
   autoPlay?: boolean; error?: RunnerError;
   /** Open on the last step without auto-play (a replay cut at the step cap: 1000 steps are too many to play). */
   startAtEnd?: boolean;
+  /** Open on this step (E2: the current step comes back with its runner where the child left it). */
+  startAt?: number;
 }) {
   const last = steps.length - 1;
-  const [at, setAt] = useState(startAtEnd ? last : 0);
+  const [at, setAt] = useState(startAtEnd ? last : Math.min(startAt, last));
   const [playing, setPlaying] = useState(() => autoPlay && !startAtEnd && last > 0 && !reducedMotion());
-  const [ended, setEnded] = useState(startAtEnd || last === 0);
+  const [ended, setEnded] = useState(startAtEnd || last === 0 || startAt >= last);
   const state = steps[Math.min(at, last)]!;
   const go = (next: number) => {
     const to = Math.max(0, Math.min(last, next));

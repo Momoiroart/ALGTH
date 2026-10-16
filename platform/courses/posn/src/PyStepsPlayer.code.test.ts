@@ -19,6 +19,8 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
       react.createElement('button', { type: 'button', onClick: () => props.onCode(`${props.code}#`) }, 'edit'),
       // CodeTask's Check: a passed step never sends one (pycode/CodeTask.test.ts: "a passed step has no Check").
       react.createElement('button', { type: 'button', onClick: () => { if (!props.passed) void props.onCheckCases?.(props.stepId, props.code, []); } }, 'check'),
+      // A Check that ends later (Pyodide and the server are slow): the onChecked of the render it was pressed in, called afterwards.
+      react.createElement('button', { type: 'button', onClick: () => { const onChecked = props.onChecked; (globalThis as { endCheck?: (correct: boolean) => Promise<void> }).endCheck = async correct => { await onChecked({ correct, awarded: correct ? 3 : 0, cases: [] }); }; } }, 'late check'),
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: false, awarded: 0, cases: [] }) }, 'wrong'),
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right')),
   };
@@ -163,12 +165,62 @@ describe('code steps, used', () => {
     await click(t.backToNow);
     expect(text()).toContain('task write-sum');
   });
+  const endCheck = async (correct: boolean) => { await act(async () => { await (globalThis as { endCheck?: (correct: boolean) => Promise<void> }).endCheck!(correct); await settle(); }); };
+  const hasNext = () => !!find(element => element.tagName === 'BUTTON' && element.textContent === t.next);
+  it('E2 review P2: a Check of the current step that ends while looking back is saved to that step only, and shows when coming back', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    await click('late check');
+    await click(t.stepBack);
+    expect(text()).toContain('prompt learn1');
+    await endCheck(true);
+    // The step on screen gets no verdict and no points from it.
+    expect(text()).toContain(t.lookingBack);
+    expect(text()).not.toContain('+3 practice points');
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(draft.answers['fix-sum']).toMatchObject({ correct: true, awarded: 3 });
+    expect(draft.at).toBe('fix-sum');
+    await click(t.backToNow);
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed true');
+    expect(hasNext()).toBe(true);
+  });
+  it('E2 review P2: a late Check of the current step that ends after coming back shows on it', async () => {
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+    await click('late check');
+    await click(t.stepBack); await click(t.backToNow);
+    expect(text()).toContain('passed false');
+    await endCheck(false);
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 1 passed false');
+    expect(hasNext()).toBe(false);
+    await click('late check'); await endCheck(true);
+    expect(text()).toContain('passed true');
+    expect(hasNext()).toBe(true);
+  });
+  it('E2 review P2: a practice re-check that ends after "Back to where I was" never reaches the current step', async () => {
+    const saves: string[] = [];
+    const initial = { ...right('guess', 'learn1', 'fix-sum'), v: 2, at: 'write-sum' };
+    await mount({ initialCode: JSON.stringify(initial), onProgress: value => { saves.push(value.code); } });
+    await click(t.stepBack);
+    await click(t.answerAgain);
+    await click('late check');
+    await click(t.backToNow);
+    expect(text()).toContain('task write-sum [starter write-sum] wrong 0 passed false');
+    await endCheck(true);
+    expect(text()).toContain('task write-sum [starter write-sum] wrong 0 passed false');
+    expect(hasNext()).toBe(false);
+    expect(saves).toEqual([]);
+    // Answer again then Back on the same review screen: a re-check started before Answer again is dropped too.
+    await click(t.stepBack); await click('late check'); await click(t.answerAgain);
+    await endCheck(true);
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
+  });
   it('E2: the last round shows a code step\'s program read-only (no editor)', async () => {
     const initial = { ...right('guess', 'learn1'), v: 2, prev: { finishedAt: 1, answers: { 'fix-sum': { answer: '', correct: true, awarded: 4, cases: { passed: 2, total: 3 } } }, code: { 'fix-sum': 'old program' } } };
     await mount({ initialCode: JSON.stringify(initial) });
     await click(t.seePrev);
     expect(text()).toContain('old program');
     expect(text()).toContain('2 of 3 tests were right');
+    expect(text()).toContain('4 practice points earned in that round');
     expect(text()).not.toContain('task fix-sum');
   });
   it('Practise again drops the programs and wrong counts, so every code step starts from its starter', async () => {

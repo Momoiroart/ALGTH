@@ -61,7 +61,7 @@ const stepView = (step: PyStep | undefined, saved: Saved, past = false) => {
   const typed = was && step?.ask.kind === 'console' ? was.answer : '';
   const keep = !!was && !!step && (past || (!(was.correct && step.phase === 'challenge') && (step.ask.kind !== 'code' || was.correct)));
   const verdict: StepVerdict | null = keep ? { correct: was.correct, awarded: was.correct ? was.awarded : 0, tries: wrong, run: was.run ?? null, rescue: past ? undefined : was.rescue } : null;
-  return { picked, typed, verdict, wrong, shown: !!was?.shown };
+  return { picked, typed, verdict, wrong, shown: !!was?.shown, runnerAt: 0 };
 };
 /** The phases this lesson has, in order: the bar shows these, then Done (a lesson without a Fix step shows no Fix). */
 export const lessonPhases = (lesson: PyStepsLesson) => PHASES.filter(phase => lesson.steps.some(step => step.phase === phase));
@@ -125,9 +125,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [view, setView] = useState(first.index); const [prevView, setPrevView] = useState(false);
   const [again, setAgain] = useState(false); const [againCode, setAgainCode] = useState<string | null>(null);
   // The current step as it was on leaving it (an unchecked pick or typed lines), restored on "Back to where I was".
+  // Set exactly while the current step is off screen (looking back or the last round).
   const stash = useRef<ReturnType<typeof stepView> | null>(null);
+  // Changes whenever the screen changes (a step opened, Answer again): a code Check that ends after it is late (E2 review P2).
+  const viewToken = useRef(0);
+  // Where "See my last round" was turned on, so turning it off from the Done card comes back to Done.
+  const roundFrom = useRef(0);
   const step = lesson.steps[view]; const done = view >= lesson.steps.length; const finished = at >= lesson.steps.length;
-  const past = prevView || view < at; const review = past && !prevView;
+  const past = prevView || view < at; const review = past && !prevView; const token = viewToken.current;
   // What a past step shows: this round's answers, or the last round's.
   const shownDraft: Saved = prevView && saved.prev ? { ...emptyDraft(), answers: saved.prev.answers, code: saved.prev.code } : saved;
   const learner = (props.learnerName ?? '').trim();
@@ -138,7 +143,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => { if (verdict && verdict !== first.view.verdict) verdictRef.current?.focus(); }, [verdict, first]);
   // A new step on screen (Next, Back, the bar, Back to where I was, Practise again) takes focus to its heading, so the
   // keyboard never falls back to the page (#9).
-  useEffect(() => { if (moved.current) headingRef.current?.focus(); moved.current = true; }, [view]);
+  // The last-round toggle also moves focus there, even on the same step (after the verdict effect, so it wins).
+  useEffect(() => { if (moved.current) headingRef.current?.focus(); moved.current = true; }, [view, prevView]);
   const taskRef = useRef<HTMLDivElement>(null);
   // "Answer again" leaves the page, so focus goes to the task it opened.
   useEffect(() => { if (again) taskRef.current?.focus(); }, [again]);
@@ -147,7 +153,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const phases = lessonPhases(lesson);
   const phaseAt = finished ? phases.length : reachedPhase(lesson, at);
   const doneBar = [...phases.map((_, i) => i < phaseAt), finished && completed];
-  const viewedBar = done ? phases.length : view === at ? phaseAt : phases.indexOf(step!.phase);
+  const viewedBar = done ? phases.length : view === at && !prevView ? phaseAt : phases.indexOf(step!.phase);
   const barCopy = { ...t, steps: [...phases.map(phase => t.phase[phase]), t.doneStep] } as unknown as PlayerCopy;
   const isCode = step?.ask.kind === 'code';
 
@@ -227,11 +233,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     } catch { setProblem(t.unavailable); } finally { setBusy(false); }
   };
   // A code step: CodeTask runs the cases and the server judges; the draft keeps the program and the wrong Checks by step.
-  const codeChecked = async (result: PyCheckResult) => {
-    if (!step) return;
-    if (past) { setVerdict({ correct: result.correct, awarded: 0, tries: 0 }); cue(result.correct ? 'fits' : 'look'); if (result.correct) setCheer(count => count + 1); return; }
+  // E2 review P2: `step`, `fromPast` and `token` are the screen the Check started on (CodeTask calls the onChecked of the
+  // render it was pressed in). A late practice re-check is dropped; a late check of the current step is saved to that step
+  // only, and shows when the child comes back to it (stash), never as a verdict on another step.
+  const codeChecked = async (result: PyCheckResult, step: PyStep, fromPast: boolean, token: number) => {
+    if (fromPast) {
+      if (token !== viewToken.current) return;
+      setVerdict({ correct: result.correct, awarded: 0, tries: 0 }); cue(result.correct ? 'fits' : 'look'); if (result.correct) setCheer(count => count + 1); return;
+    }
     const latest = savedRef.current;
-    setVerdict({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
     const nextAttempts = step.phase === 'challenge' ? attempts + 1 : attempts; setAttempts(nextAttempts);
     const was = latest.answers[step.id];
     const wrongNow = { ...latest.wrong, ...(result.correct ? {} : { [step.id]: (latest.wrong[step.id] ?? 0) + 1 }) };
@@ -239,13 +249,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const cases = { passed: result.cases.filter(each => each.passed).length, total: result.cases.length };
     const next: Saved = { ...latest, wrong: wrongNow, answers: { ...latest.answers, [step.id]: { answer: '', correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded, cases } } };
     persist(next, nextAttempts);
+    // The current step is off screen: it comes back passed from the draft (a right challenge offers its save, pendingPass).
+    if (stash.current) { stash.current = { ...stash.current, verdict: stepView(step, next).verdict }; return; }
+    setVerdict({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
     if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
   };
   const codeShown = (awarded: number) => {
     if (!step || awarded <= 0) return;
     persist(latest => { const was = latest.answers[step.id]; return { ...latest, answers: { ...latest.answers, [step.id]: { ...was, answer: '', correct: !!was?.correct, awarded: (was?.awarded ?? 0) + awarded, shown: true } } }; });
   };
-  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(0); setReopen(false); setProblem(''); };
+  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setReopen(false); setProblem(''); viewToken.current += 1; };
   // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed; the save names the next step.
   const nextStep = () => {
     if (past) { show(view + 1); return; }
@@ -255,7 +268,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // comes back as it was left; any other comes back as the draft has it, read-only until Answer again.
   const show = (index: number, prev = prevView) => {
     if (busy || (index === view && prev === prevView)) return;
-    if (view === at && !prevView) stash.current = { picked, typed, verdict, wrong, shown };
+    if (view === at && !prevView) stash.current = { picked, typed, verdict, wrong, shown, runnerAt };
     const back = index === at && !prev;
     openStep(back ? stash.current ?? stepView(lesson.steps[at], savedRef.current)
       : stepView(lesson.steps[index], prev && saved.prev ? { ...emptyDraft(), answers: saved.prev.answers } : savedRef.current, true));
@@ -264,8 +277,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   };
   // The bar is this round's: its current item opens the current step; a phase done opens its first step.
   const pickBar = (i: number) => show(i === phaseAt ? at : Math.min(at, lesson.steps.findIndex(each => each.phase === phases[i])), false);
-  const toggleRound = () => show(prevView ? Math.min(view, at) : Math.min(view, lesson.steps.length - 1), !prevView);
-  const answerAgain = () => { setAgain(true); setAgainCode(null); setVerdict(null); setWrong(0); setProblem(''); };
+  const toggleRound = () => {
+    if (prevView) { show(roundFrom.current >= lesson.steps.length ? lesson.steps.length : Math.min(view, at), false); return; }
+    roundFrom.current = view; show(Math.min(view, lesson.steps.length - 1), true);
+  };
+  const answerAgain = () => { viewToken.current += 1; setAgain(true); setAgainCode(null); setVerdict(null); setWrong(0); setProblem(''); };
   const openHint = (count: number) => {
     const reveal = count >= 2; if (count <= hints && reveal === revealed) return;
     setHints(Math.max(hints, count)); if (reveal) setRevealed(true);
@@ -307,7 +323,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <ProseContext.Provider value={prose}>
       <div className="py-player trace-player" data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined}>
         <header className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
-          <StepBar t={barCopy} done={doneBar} fixNotNeeded={false} onPick={pickBar} viewed={prevView ? undefined : viewedBar} helper={<WunHelper step={view} mood={verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/>}/>
+          <StepBar t={barCopy} done={doneBar} fixNotNeeded={false} onPick={pickBar} viewed={viewedBar} helper={<WunHelper step={view} mood={verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/>}/>
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
@@ -334,13 +350,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             </div>
             {(runnerSteps && runnerProgram) || program ? (
               <div className="py-program">
-                {runnerSteps && runnerProgram ? <LineRunner key={`${step.id}-${past}`} startAtEnd={past} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }}/>
+                {runnerSteps && runnerProgram ? <LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }}/>
                   : program && <><CodeBlock code={program.code} label={t.code}/>{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
               </div>
             ) : null}
             <div className="py-task" ref={taskRef} tabIndex={-1}>
               {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
               {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
+              {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
               {step.ask.kind === 'code' && prevView ? <CodeBlock code={shownDraft.code[step.id] ?? step.ask.starter} label={t.code}/>
                 : step.ask.kind === 'code' ? (
                 <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
@@ -352,7 +369,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} hint={step.hint}
-                      onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={codeChecked} onShown={codeShown}/>
+                      onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -363,7 +380,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {problem && <p role="alert">{problem}</p>}
                 {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={cheer * 2 + verdict.tries} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
                 {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : t.look}
-                  {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
+                  {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</p>}
                 {verdict?.run && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutput}</pre>{verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
                 {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
                 {stuck && (ticks || lines || step.hint || pointer) && (

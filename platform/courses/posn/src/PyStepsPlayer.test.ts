@@ -316,11 +316,47 @@ describe('E2: looking back, used', () => {
     expect(has(t.check)).toBe(true);
     expect(asked).toEqual([]);
   });
+  it('E2 review: the last round marks the step shown in the bar, takes focus to the heading, labels its points, and from Done comes back to Done', async () => {
+    const focused: string[] = [];
+    const spy = vi.spyOn(Node.prototype, 'focus').mockImplementation(function (this: Node) { focused.push(`${this.nodeName}:${this.textContent}`); });
+    const prev = { finishedAt: 1, answers: { guess: { answer: 'b', correct: true, awarded: 0 }, learn1: { answer: 'b,d', correct: true, awarded: 2 } }, code: {} };
+    await mount({ initialCode: answered({ guess: 'a' }, { prev }) });
+    const current = () => page.all().filter(node => node.attributes['aria-current'] === 'step').map(node => node.textContent);
+    await press(button(t.seePrev));
+    // The same step (learn1): focus still goes to its heading, not to the last round's verdict.
+    expect(focused.at(-1)).toBe('H2:Learn');
+    expect(text()).toContain('2 practice points earned in that round');
+    expect(text()).not.toContain('+2 practice points');
+    await press(button(t.stepBack));
+    expect(current()).toHaveLength(1);
+    expect(current()[0]).toContain('Predict');
+    // Off again on the same step: this round's Predict step, focus on its heading.
+    await press(button(t.seePrev));
+    expect(text()).toContain(t.lookingBack);
+    expect(focused.at(-1)).toBe('H2:Predict');
+    spy.mockRestore();
+    await act(async () => { root?.unmount(); }); root = createRoot(page as unknown as HTMLElement);
+    await mount({ initialCompleted: true, initialCode: answered({ guess: 'a', learn1: 'a,c', practise1: 'a', learn2: 'b,d', last: 'x' }, { prev }) });
+    await press(button(t.seePrev));
+    expect(text()).toContain('prompt last');
+    await press(button(t.seePrev));
+    expect(text()).toContain(t.doneTitle);
+  });
+  it('E2 review: the current step comes back with its line runner where it was left', async () => {
+    await mount({ lesson: posnPy1L1, initialCode: JSON.stringify({ v: 2, answers: { predict: { answer: 'b', correct: true, awarded: 0 } }, seen: ['AT-1', 'AT-2', 'R'] }) });
+    expect(text()).toContain(t.phase.learn);
+    const status = () => page.all().find(node => node.nodeName === 'P' && node.attributes.class === 'py-runner-now')!.textContent;
+    await press(button(t.forward));
+    const left = status();
+    await press(button(t.stepBack));
+    await press(button(t.backToNow));
+    expect(status()).toBe(left);
+  });
   it('speaks Thai: Back, the looking-back note, Back to where I was and Answer again, pronoun-free', async () => {
     await mount({ locale: 'th', initialCode: answered({ guess: 'a', learn1: 'a,c' }) });
     const th = pyCopy.th;
     await press(button(th.stepBack));
     for (const words of [th.lookingBack, th.backToNow, th.answerAgain]) expect(text()).toContain(words);
-    expect([th.stepBack, th.lookingBack, th.backToNow, th.answerAgain, th.againNote, th.lookBack, th.seePrev, th.prevNote, th.reviewCases].join(' ')).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน/);
+    expect([th.stepBack, th.lookingBack, th.backToNow, th.answerAgain, th.againNote, th.lookBack, th.seePrev, th.prevNote, th.reviewCases, th.pointsPrev].join(' ')).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน/);
   });
 });
