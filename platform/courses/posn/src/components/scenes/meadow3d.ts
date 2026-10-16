@@ -218,8 +218,10 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     // (the Owner 14 Oct: "when you got sequence right no celebration from character"): the same clip fitted to a beat, one jump.
     const finished = !!next.ended || !!next.won;
     if (finished && !celebrated) { celebrated = true; if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(0.42, 460, 2); slimeWave(140); }
-    else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0) && next.longCheer) { if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(0.42, 460, 2); slimeWave(140); }
-    else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (!fitted(wun, 'celebrate', ROUND_CHEER_MS) && !fitted(wun, 'wave', ROUND_CHEER_MS)) pop(wun.root, 0.3, 420); leap(0.3, 420); slimeWave(70); }
+    else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0) && next.longCheer) { if (canvas.dataset) canvas.dataset.cheerPlayed = 'long'; if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(0.42, 460, 2); slimeWave(140); }
+    else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (canvas.dataset) canvas.dataset.cheerPlayed = 'round'; if (!fitted(wun, 'celebrate', ROUND_CHEER_MS) && !fitted(wun, 'wave', ROUND_CHEER_MS)) pop(wun.root, 0.3, 420); leap(0.3, 420); slimeWave(70); }
+    // Probe hooks (Relief 10:05): the beat, the cheer count this scene has applied, and which cheer branch ran last.
+    if (canvas.dataset) { canvas.dataset.phase = next.phase; canvas.dataset.cheer = String(next.cheer ?? 0); }
     if (!finished) celebrated = false;
     next.moods.forEach((mood, k) => { step(k, next.count, mood === 'fits'); const halo = slimes[k]?.halo; if (halo) halo.material.opacity = mood === 'fits' ? 0.7 : 0; });
     stage.render();
