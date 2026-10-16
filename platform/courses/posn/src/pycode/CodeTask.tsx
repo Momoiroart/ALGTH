@@ -68,7 +68,7 @@ function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
     <div className="pc-evidence" data-match={ev.first === null || undefined}>
       <h4>{t.ev.title}</h4>
       <div className="pc-ev-cols">{column(t.ev.want, ev.want, 'ev-want')}{column(t.ev.got, ev.got, 'ev-got')}</div>
-      <p id={`${id}-ev-line`} className="pc-ev-line" role="status" aria-live="polite">{ev.sentence}</p>
+      <p id={`${id}-ev-line`} className="pc-ev-line">{ev.sentence}</p>
     </div>
   );
 }
@@ -192,6 +192,8 @@ export function CodeTask(props: CodeTaskProps) {
           </div>
         )}
       </div>
+      {/* The sentence is spoken from a status that stays on the page; one inserted already holding its text is often not read. */}
+      <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running ? runEv.sentence : ''}</p>
       <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
         {problem && <p role="alert">{problem}</p>}
         {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}

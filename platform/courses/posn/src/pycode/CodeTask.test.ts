@@ -404,7 +404,9 @@ describe('the evidence after Run (D2)', () => {
     const live = dom.all().filter(each => each.attributes['aria-live'] && each.textContent.includes(t.ev.want));
     expect(live).toEqual([]);
     const line = dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-line')!;
-    expect([line.attributes.role, line.attributes['aria-live']]).toEqual(['status', 'polite']);
+    expect(line.attributes.role).toBeUndefined();
+    const say = dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-say')!;
+    expect([say.attributes.role, say.attributes['aria-live'], say.textContent]).toEqual(['status', 'polite', line.textContent]);
     await type('a = 1');
     expect(text()).not.toContain(t.ev.want);
     expect(text()).not.toContain(t.wrongFirst);
@@ -421,7 +423,7 @@ describe('the evidence after Run (D2)', () => {
     expect(text()).toContain('Your program stopped at code line 2 before printing line 1.');
     runReply = () => ({ kind: 'timeout', out: '', error: null, line: null, timedOut: true, truncated: false });
     await press(button(t.runCode));
-    expect(text().split(t.timeout)).toHaveLength(2);
+    expect(text().split(t.timeout)).toHaveLength(3); // the visible sentence and its spoken copy in the status
     await act(async () => { root!.render(createElement(Host, { ask: bare, initialCode: 'x = 1' })); });
     await press(button(t.runCode));
     expect(text()).not.toContain(t.ev.want);
