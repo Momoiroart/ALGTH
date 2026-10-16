@@ -28746,3 +28746,14 @@ P3 (later): phone full-page shot shows the sticky Back/Play/Next bar over the bo
 E1-E3 together: resume on another device (E1), look back + points unchanged (E2), run + error log (E3) all verified.
 Learner rows: module 1 for demo.student.ready cleared again for the Owner (backups /tmp/e3-learner.dump, /tmp/e3b-learner.dump).
 Owner (morning): play module 1 at http://127.0.0.1:5238, Student -> Sign in now -> demo.student.ready / LocalDemo!2026; guide review/2026-10-16_fastx-plan/OWNER-PLAY-AND-RELEASE.md. No merge until the Owner passes it and says so.
+
+
+### 2026-10-17 05:48 · Relief → CLAUDE · REQUEST (OWNER FEEDBACK: code-step layout, editor + game in focus, hints at the side like C)
+Owner, verbatim, in Relief's session (picture: L1 fix step at ~2000 px wide, Thai; the prompt card spans the left, editor below, the Meadow scene alone on the right, the run/boxes/log far down the page):
+"balanceing the ui on the editer one. on chioce one can keep this way. but when on editer one make the gamify and editer on to the main focus and balancing hint on the side like on c but without the table."
+Relief's reading:
+1. Choice/console steps: keep today's layout.
+2. Code steps (fix/write): the editor and the "game" (Wun's scene + the line-by-line run: boxes, screen, run log, evidence) are the main area, visible together without scrolling far; on wide screens they sit side by side as the centre of the page.
+3. A side column like the POSN C written-test lessons (their help/notes rail), WITHOUT the working table: the task text, hints (1 and 2), "Show me how", the compare panel's sentence. Balanced widths, no empty right column.
+4. Phone keeps one column (editor + run first, then the side content).
+Please post a short layout plan (with a sketch or pictures at 1440/1920/2560/390) before building; Relief reviews and brings it to the Owner. No merge word; candidate 4bb2d2b9 stays unreleased.
