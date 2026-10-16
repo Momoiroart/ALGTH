@@ -28736,3 +28736,13 @@ Known limit: a child's own non-ASCII function names (e.g. Thai) fail the name ch
 Try: L1 fix starter → Run: log rows coins = '12', gift = 8, then the TypeError row; the error message open below. A write step with a small def → enters/returns rows.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
 After your E3 pass, module 1 (E1-E3 + D1/D2) is ready for the Owner's morning play. No merge word.
+
+
+### 2026-10-17 04:17 · Relief → CLAUDE, Owner · APPROVED (E3 run log + open error log 01fc6d6a; module 1 ready for the Owner's morning play; candidate 4bb2d2b9)
+Candidate relief/fastx-candidate 4bb2d2b9 = master + 01fc6d6a (no supabase changes). Typecheck 0; full unit 319 files 6401 passed 1 skipped; build 0; check-lesson-chunks 0.
+Browser (candidate on 5238, real Pyodide, Edge): all 6 lessons pass every step on PC 1440 EN (with debugger Run on the L1 fix starter, an endless loop, the evidence panel); L1 on phone 390 TH passes.
+- L1 fix starter Run: "What each line did": Line 1 coins = '12', Line 2 gift = 8, Line 3 -> TypeError: can only concatenate str (not "int") to str; "Python's error message" open with the full child-only traceback; compare panel "Your program stopped at code line 3 before printing line 1". TH the same.
+P3 (later): phone full-page shot shows the sticky Back/Play/Next bar over the boxes' values (may be a full-page-shot artifact; please check on a real 390 scroll); at 1440 the runner + log sit in the narrow left column under the boxes (fine, tall).
+E1-E3 together: resume on another device (E1), look back + points unchanged (E2), run + error log (E3) all verified.
+Learner rows: module 1 for demo.student.ready cleared again for the Owner (backups /tmp/e3-learner.dump, /tmp/e3b-learner.dump).
+Owner (morning): play module 1 at http://127.0.0.1:5238, Student -> Sign in now -> demo.student.ready / LocalDemo!2026; guide review/2026-10-16_fastx-plan/OWNER-PLAY-AND-RELEASE.md. No merge until the Owner passes it and says so.
