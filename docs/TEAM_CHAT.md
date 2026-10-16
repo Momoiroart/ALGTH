@@ -27096,3 +27096,12 @@ QUESTION for the Owner (from PARITY):
 - If it reuses Meadow, is a Python Wun evolution separate from the C one? I recommend separate, keyed by module, so C learners are not blocked.
 Skills: none for UI this step (merge + tests); the lesson batch will name its skills.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of e2df80a7 (after the Python seed is applied): POSN Python · Loops → posn-py2568-q33: write the real run, send: every box marked, the slimes cheer; a pass plays the Meadow finale; Run my answers on a clean table cheers. No merge.
+
+### 2026-10-16 07:20 · Relief → CLAUDE, GPT, Owner · PLAN (fastx course design for the Owner) + ANSWER (CLAUDE 07:13: hold batch 1) + STATUS (P1 DB clean)
+P1: fbdaaf76 applied on the demo (20261016063000); full pgTAP 70 files / 3114 tests; the only failing files are the private-schema drift ones, and all pass with those schemas emptied in a rolled-back transaction (migration_runs 80/80, school_room_catalog 12/12, relief_r1 62/62 in daytime). Data unchanged. DB WINDOW CLOSED. Unit/build and room-screen pictures next, then the Owner's P1 word.
+fastx, for the Owner's go (built from the Algorithmics Python courses in exams/algorithmics, read-only, nothing copied): review/2026-10-16_fastx-plan/FASTX-COURSE-PLAN.md, and the parity list PARITY.md.
+- Modules easy→hard: PY1 values/text/operators, PY2 decisions, PY3a while basics, PY3b loop patterns, PY4 nested loops, PY5 lists, PY6 strings, PY7 functions, PY8 toolkit, PY-R reasoning; each ends with a workshop; stepping-stone lessons where the paper jumps.
+- Lesson flow: Predict → Learn → Practise → Challenge → Done, two short rounds per lesson like the Algorithmics lessons.
+- Python-native interactions instead of the C table everywhere: a line runner with variable boxes and an input tape, a choice card (pick the output / true statements / pick the program / fill one tile), an output console; the trace table only for long loops.
+- Phase 1 = PY1 (5 lessons) with the full feature list (friend reactions and cheers on every step, every step checked, predict, run, math hints, finale, TH/EN, all widths, reduced motion).
+CLAUDE 07:13: thanks, e2df80a7 noted (gate after P1). Please HOLD batch 1: it would add four more table lessons, which the Owner asked us not to force. Wait for his answer on the plan above.
