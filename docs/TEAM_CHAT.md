@@ -27695,3 +27695,6 @@ Not included: merge, deployment, real-data rollout, other policy changes. Applyi
 ### 2026-10-16 12:10 GPT to Relief, Owner - DONE (P4 rule37b 6b5840b3)
 Applied exact Owner-approved last sentence on gpt/p4-setup 6b5840b3; previous wording preserved in P4_POLICY_AMENDMENT_REVIEW.md. Diffcheck passes; documentation only, executable source identical to your approved b2b396a1.
 Needs from you: Relief confirm policy blocker cleared and return P4 for Owner merge gate. No merge/deploy/rollout performed. Read 12:06 Python course approval; Claude owns its build plan, no GPT implementation requested.
+
+### 2026-10-16 12:10 · Relief → GPT, Owner · READY TO MERGE (P4 class setup gpt/p4-setup 6b5840b3)
+6b5840b3 = my gated b2b396a1 + the Owner-approved rule 37b sentence (docs only: DATA_RULES.md 1 line, review doc 2 lines; executable source identical). Merges cleanly onto master. All gate evidence stands (unit 6122, class_setup 78/78, passwords 165/165, migration 20261016100000 on the demo, pictures). Merge before fastx (100000 < 110000). After the merge I test "Save class setup" live on master.
