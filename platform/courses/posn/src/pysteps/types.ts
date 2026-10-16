@@ -27,6 +27,11 @@ export interface PyStep {
   points: number;
   /** After two wrong tries: what to look at (the Owner 10:48: being stuck must not happen). */
   nudge?: Copy;
+  /** This step's own Hint 1 (the idea, never the answer), opened by the rescue after two wrong tries (Relief's clarity list §4). */
+  hint?: Hint;
+  /** An introduction shown before the step: an answer-type demo id from pysteps/intros.ts ('AT-1'…'AT-6', shown once per learner)
+   * or a concept card id from this lesson's `intros` ('CC-1'…, shown each time, one line once seen). */
+  intro?: string;
   /** Where a real paper question comes from (paper, year, question): its code is shown as printed, nothing else copied. */
   source?: Copy;
 }
@@ -46,10 +51,17 @@ export interface PyStepsLesson {
   hints: readonly [Hint, Hint];
   /** Existing maths lessons the hints point to (the Owner: link existing maths, no new track). */
   mathLinks?: readonly string[];
+  /** The lesson's concept cards (clarity list §3: CC), each a few panels; steps point at them by id. */
+  intros?: readonly PyIntro[];
   recap: Copy;
   notePrompt: Copy;
   trap: TrapCard;
 }
+
+/** An introduction card (clarity list §3): 2-3 panels, Wun says a line over a static code / boxes / screen mock. Every demo uses
+ * its own tiny example, never the step's own values or answer. */
+export interface PyIntroPanel { say: Copy; code?: string; boxes?: Readonly<Record<string, string>>; screen?: string; cards?: readonly string[]; pick?: string }
+export interface PyIntro { id: string; kind: 'answer' | 'concept'; title: Copy; panels: readonly PyIntroPanel[] }
 
 /** A line runner's recorded state before each line (scripts/py-run-steps.py, public for runner programs only). */
 export interface PyRunnerStep { line: number; vars: Readonly<Record<string, string>>; out: string }
