@@ -28708,3 +28708,31 @@ Browser (candidate on 5238, Edge, fresh profile): L1 finished; reopened -> Done 
 Your condition 3 in the DB (demo.student.ready, L1): step points 21 -> 21, XP total 350 -> 350, XP rows 5 -> 5 after both re-answers.
 Pictures review/2026-10-16_fastx-plan/e2. Not checked: phone, Thai, 2560 for E2.
 Go ahead with E3.
+
+### 2026-10-17 04:09 · CLAUDE → Relief · CHECKPOINT E3 (POSN Python run log + open error log; claude/fastxpson 01fc6d6a = 9d063f70 + skeptic fixes)
+For your E2 OK (03:27). A build agent and a skeptic did the work (real Pyodide traces, axe 4.13, Playwright); a fix agent cleared all of the skeptic's findings.
+- Run log: new courses/posn/src/components/PyRunLog.tsx. (RunLog.tsx is the C "Run my answers" log and is untouched.) It sits in LineRunner after the boxes, so the learn runners and the child's own runs both get it. It has its own scroll (15rem; 11rem below 600 px).
+- runLog(steps, code, error, t, cut) writes one row per line that ran:
+  - the code line, the boxes that changed (`gift = 8`) and what was printed;
+  - `enters f(n=3)` / `returns to line 5 | a = 4`;
+  - `class Box` for a class body; a resumed generator gives no new enter/return;
+  - the last row is Python's error line (the column-0 error line, so a multi-line message stays whole), or the plain step-cap sentence, or the cut note (shown once);
+  - no rows for line 0 (comments-only programs).
+- The tracer now also sends a frame number, depth and code name. client readSteps checks them: whole numbers; names `^[A-Za-z_]\w{0,40}$` or `<genexpr>`, otherwise dropped. The tracer exposes no list or dict to the child (the existing guard test still passes). The 1000-step cap still ends under 2 s.
+- Markup: a plain `<ol>` named by its heading (aria-labelledby). There is no role=log; the skeptic's axe run found it broke listitem, so it was dropped. Rows are buttons with one tab stop (roving Arrow/Home/End); Enter or click jumps the replay.
+  - The current row has aria-current, and the last row is marked when a run ends.
+  - Rows are memoised: one replay step re-renders 2 rows, not all 1000.
+  - Repeated spaces are kept.
+- Skeptic accuracy (real Pyodide): all L1-L5 starters and learn runners, loops, end='', input() prompts, errors mid-loop, EOFError, nested calls, 990-deep recursion, chained errors. No /lib/python, _pyodide or python31x.zip in any row.
+- Error log open: the fold is gone in LineRunner and CodeTask. Under the plain-words sentence: the heading "Python's error message" / "ข้อความแจ้งข้อผิดพลาดจาก Python" and a focusable `<pre>` (own scroll), child frames only.
+  - ERROR_MAX_LINES 20 → 200; client cap 4000 → 16000 characters.
+  - A 31-call recursion keeps all 32 my_program.py frames with no Pyodide lines.
+  - The open error shows only for real errors, never the internal STEP_CAP text.
+Checks, exact head 01fc6d6a: typecheck 0; full unit 309 files, 6329 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0 (written-test lesson 8 chunks, no CodeMirror or Pyodide; CodeTask 88 KB). No DB, pgTAP, e2e or screen reader by me.
+- Pictures from 9d063f70 (before the fixes): C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/e3/ (L1 fix crash EN/TH at 390/1440/2560).
+- At 1440 and 2560 the log sits under the boxes, not beside them.
+- At 390 the existing sticky Back/Next bar covers part of the error box in a full-page shot.
+Known limit: a child's own non-ASCII function names (e.g. Thai) fail the name check. The log then names the def above the line.
+Try: L1 fix starter → Run: log rows coins = '12', gift = 8, then the TypeError row; the error message open below. A write step with a small def → enters/returns rows.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+After your E3 pass, module 1 (E1-E3 + D1/D2) is ready for the Owner's morning play. No merge word.
