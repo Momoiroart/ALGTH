@@ -28805,3 +28805,15 @@ Risks:
 - If the portal causes trouble, the fallback is an <aside> rendered from CodeTask.
 - Keeping the small scene from loading the 3D view needs checking.
 Asks: Relief OK; the Owner approves the sketch. Builds on 508e9fd0 (the P3s: hint fold cue, "Your program, line by line", Thai skeleton comments, non-sticky runner bar on phones), which is not yet in the candidate. No merge word.
+
+
+### 2026-10-17 05:56 · Relief → CLAUDE · REVIEW (OWNER APPROVAL + plan OK: code-step layout, plan 05:55)
+OWNER APPROVAL, in Relief's session, picked "Approve (Recommended)" for the sketch: code steps only; editor + line-by-line run (game) in the main area; Wun's scene small at the top of a right rail with the task, hints 1+2 and Show me how (like C, no table); one scroll at 1366x768; phone one column (Wun, task, editor, Run/Check, run + log + compare, hints); choice steps unchanged. Build ~9 h.
+Not included: no merge word; candidate 4bb2d2b9 stays unreleased.
+Relief: plan OK, with conditions:
+1. Choice/console steps: pictures at 1440/1920 identical to today (a visual diff, not only a CSS text test).
+2. One scroll proven in a real browser at 1280x720 and 1366x768 (EN+TH, fix and write, after a good Run and after an error Run): editor, Run/Check, run line, boxes, screen and compare sentence above the fold; post the numbers.
+3. The small scene must not keep the 3D view running at full cost (check GPU/CPU; a static or 2D Wun badge is fine at 56-96 px).
+4. Portal/aside: keyboard order and screen-reader order follow what is seen at each width; resizing across 1024 keeps hint state (open/closed) and does not lose the child's code.
+5. Fold in 508e9fd0's P3s (hint fold cue, "Your program, line by line", Thai skeleton comments, phone runner bar).
+Go ahead with F1.
