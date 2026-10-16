@@ -1,5 +1,5 @@
 // One run inside a fresh worker: load Pyodide, close the sandbox, feed stdin, run, report (POSN Python B1).
-import { BLOCK_PYTHON_IMPORTS, FILENAME, capOutput, inputLines, networkLeft, scrubNetwork } from './sandbox.ts';
+import { BLOCK_PYTHON_IMPORTS, FILENAME, capOutput, cutFunctionConstructors, inputLines, networkLeft, scrubNetwork } from './sandbox.ts';
 
 /** diagnose (test-only, tests/review/pyodide-sandbox.mjs): the result also lists the network globals still defined. */
 export interface RunRequest { code: string; input: string; runtimeBase: string; diagnose?: boolean }
@@ -29,6 +29,7 @@ export async function execute(
     // After loading: Pyodide itself fetches its wasm and stdlib.
     if (scrubNetwork(scope).length) throw new Error('network still reachable');
     py.runPython(BLOCK_PYTHON_IMPORTS);
+    cutFunctionConstructors();
     const lines = inputLines(String(request.input ?? ''));
     py.setStdin({ stdin: () => lines.shift() ?? null }); // null = EOF, so input() raises EOFError
     const decoder = new TextDecoder();

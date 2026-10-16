@@ -29,6 +29,15 @@ export function scrubNetwork(scope: object): string[] {
 }
 
 /** The network globals still defined on the scope (empty after a successful scrub). */
+/**
+ * Cuts .constructor on the function prototypes of this realm, so Python cannot build JavaScript from text through a proxy
+ * (`to_js([1]).constructor.constructor('return globalThis')()`). The hosted CSP (no 'unsafe-eval') blocks it too; this
+ * also covers a page without that CSP. Safe because each run has its own fresh worker.
+ */
+export function cutFunctionConstructors(): void {
+  for (const fn of [function () {}, async function () {}, function* () {}, async function* () {}]) Object.defineProperty(Object.getPrototypeOf(fn), 'constructor', { value: undefined });
+}
+
 export function networkLeft(scope: object): string[] {
   return NETWORK_GLOBALS.filter((name) => (scope as Record<string, unknown>)[name] !== undefined);
 }

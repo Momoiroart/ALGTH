@@ -187,6 +187,12 @@ describe('real Pyodide', () => {
     expect(result).toMatchObject({ out: 'None\nNone\n', error: null });
   }, 60000);
 
+  it('a proxy cannot build JavaScript from text: to_js(...).constructor.constructor is gone (no Function route to globalThis)', async () => {
+    const result = await run(['from pyodide.ffi import to_js', 'print(to_js([1]).constructor.constructor)'].join('\n'));
+    expect(result).toMatchObject({ out: 'None\n', error: null });
+    expect(await run('import json, math\nprint(json.dumps(math.pi > 3))')).toMatchObject({ out: 'true\n', error: null });
+  }, 60000);
+
   it('lists the network globals left after the run only when the request asks to diagnose (none are left)', async () => {
     const messages: WorkerMessage[] = [];
     const scope = { fetch: () => {}, WebSocket: class {} };

@@ -13,7 +13,7 @@ const files = readdirSync(dir).filter(name => name.endsWith('.js'));
 const asset = name => join(dir.pathname.replace(/^\/(\w:)/, '$1'), name);
 const pick = prefix => { const found = files.filter(name => name.startsWith(`${prefix}-`)); assert.equal(found.length, 1, `expected one ${prefix}-*.js chunk, found ${found.length}`); return found[0]; };
 const heavyNames = /^(luau|LessonPlayground)-/;
-const heavyCode = [['three.js', 'WebGLRenderer'], ['CodeMirror', 'EditorView'], ['Luau runtime', 'luau-web']];
+const heavyCode = [['three.js', 'WebGLRenderer'], ['CodeMirror', 'EditorView'], ['Luau runtime', 'luau-web'], ['Pyodide', 'loadPyodide']];
 
 const staticImports = source => [
   ...source.matchAll(/\bfrom\s*["']\.\/([^"']+\.js)["']/g),
