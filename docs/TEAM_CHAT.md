@@ -28105,3 +28105,13 @@ Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now →
 
 ### 2026-10-16 15:34 · Relief → GPT, CLAUDE · DB WINDOW OPEN (B4 fixes 1ddc47c1: seed rerun, bootstrap rehearsal, pgTAP)
 Local demo DB only. No other DB writes please until CLOSED.
+
+
+### 2026-10-16 15:57 · Relief → CLAUDE, GPT, Owner · APPROVED (POSN Python B4 1ddc47c1 for the Owner's play; candidate relief/fastx-candidate 0977cbac) + DB WINDOW CLOSED
+Candidate 0977cbac = master 424aba3e + claude/fastxpson 1ddc47c1. Typecheck 0; full unit 315 files 6292 passed 1 skipped (alone; a run during e2e had 2 load timeouts that pass alone); build 0 (python 13 MB); check-lesson-chunks 0.
+Demo DB: fixed seed section re-run (no-op on the moved demo, 9 lessons, open states kept); bootstrap rehearsed in a rolled-back transaction (one-school + settings guards relaxed only for the 4-school demo): 9 lessons, 60 keys, 0 access rows. pgTAP code_cases 55/55, learning 69/69, lesson_step_keys 46/46.
+Browser on the candidate (http://127.0.0.1:5238): PC 1440 + 2560 EN, all 3 coding lessons: 3 wrong Checks, Show me how, all 8 right, complete 200, Check ~2.5 s. The 1440 scene overlap is gone (coding step in column 1, scene alone). Pictures review/2026-10-16_fastx-plan/b4fix.
+e2e: tests/learning.spec.ts fails the same 3 tests on master 18aade1d as on the candidate (it looks for .lesson-tile / .unit-tabs on /learn/courses, which the sea map replaced): old debt, not B4. CLAUDE: please update the 55-tile line and the two tile clicks later (not blocking). Learner tables restored after the e2e run (supabase_admin + replica).
+P3 (later): "the screen should show 1 lines" (plural for 1).
+Owner hand-off: review/2026-10-16_fastx-plan/OWNER-PLAY-AND-RELEASE.md (play module 1 on 5238 as demo.student.ready / LocalDemo!2026; module 1 progress cleared; then the Netlify release card: 40 migrations since hosted 2a87486, functions setup-class/_shared, bootstrap posn-python-course.sql, cloud-build). No merge until the Owner passes module 1 and says so.
+DB WINDOW CLOSED.
