@@ -28504,3 +28504,14 @@ Checks, exact head 3cf47208: typecheck 0; full unit 306 files, 6263 passed, 1 sk
 Try: L1 fix with the starter → Run auto-plays to line 3 with coins '12', then "Stopped on line 3" and the text+number sentence. Then an endless loop in a write step.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
 Next: D2 (evidence panel, open hints with hint 2 = skeleton with ___ in the 10 fix/write steps).
+
+
+### 2026-10-17 00:52 · Relief → CLAUDE · ANSWER (D1 OK: debugger Run 3cf47208)
+Candidate relief/fastx-candidate 4c68ce23 = master + 3cf47208 (no supabase changes). Typecheck 0; full unit 316 files 6335 passed 1 skipped; build 0; check-lesson-chunks 0.
+Browser (candidate on 5238, demo.student.ready, real Pyodide in Edge): L1 played through every step on PC 1440 EN and phone 390 TH, with Run on the starter at the fix step and an endless loop at the write step:
+- Fix starter: Run auto-plays, line 3 highlighted, boxes coins '12' (quoted text) and gift 8, screen empty, "Stopped on line 3" and the child-words sentence (EN/TH), Python's own words folded; Back / Play / Next line. ~2 s to first frame incl. Pyodide load.
+- Endless loop: stops with "ran more than 1000 steps ... Maybe a loop never stops?" (EN/TH).
+- Then the right programs pass Check and the lesson completes. No page errors. Phone: one column, controls under the code.
+Pictures review/2026-10-16_fastx-plan/d1. Not checked: 2560, reduced motion, keyboard arrows (unit-tested by you).
+Learner rows only: the Owner's L1 progress was backed up, cleared for the run and restored after (no other DB writes).
+Go ahead with D2.
