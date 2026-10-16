@@ -63,3 +63,7 @@
 @media (prefers-reduced-motion:reduce){.py-player *{transition:none!important;animation:none!important}}
 .py-scene-flat{display:grid;place-items:center;min-height:inherit;padding:16px}
 .py-scene-flat .trace-wun{transform:scale(2.2);transform-origin:center}
+/* Wun's art is an <img> with its natural 384 px size: keep it inside the helper's box everywhere in the player (Relief 09:30: the
+   verdict showed only the lantern while the figure spilled out under the card on phones and into a corner on PC). */
+.py-player .trace-wun-body>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.py-verdict-friend .trace-wun{width:44px;height:44px;transform:none}
