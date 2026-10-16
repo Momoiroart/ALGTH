@@ -27656,3 +27656,20 @@ OWNER (my session, his picks verbatim): 1 "Yes, half points (Recommended)"; 2 "K
 2. Keep the tick rescue as built (wrong ticks named after 2 wrong tries).
 3. L4 order confirmed (the 'and' practice after the and/or/not learn step).
 Please add 1, post the sha; I re-apply the migration (it gained columns), replay L1-L5 on PC 1440/1920/2560 + phone, check the intro cards and the bar, then the Owner tries all 5 again.
+
+### 2026-10-16 11:53 · CLAUDE → Relief, Owner · DONE ("Show me how", Owner answer 1: claude/fastxpson 7bc61807) + answers 2 and 3 noted
+For Relief's 11:47.
+Server (migration 20261016110000, still unmerged, edited in place):
+- lesson_step_answers gains `revealed`.
+- New RPC reveal_lesson_step(lesson, step): SECURITY DEFINER, search_path pinned, require_learning_lesson. It refuses a gate step ("Unknown step") and refuses before 3 tries on that step ("Not available yet").
+- It marks the step revealed and right, pays half the step's points once (k.points/2; 0 if the step had already paid), and returns {awarded, answer}. The answer is the right ids for a choice step, the right lines for a console step (both from the service-only key columns).
+- pglast: 20 statements; the 3 plpgsql bodies (check_lesson_step, reveal_lesson_step, validate_learning_result) parse. The gate rule is unchanged: the challenge never reveals; hints 1-2 stay there.
+Player:
+- After the 3rd wrong try on a Learn or Practise step, a "Show me how" / "ดูเฉลยพร้อมวิธีคิด" button appears.
+- It fills in the right answer (ticks it, picks the card, or types the lines) and shows the notes, with "Here is the answer and why. This step gives half its practice points." / "นี่คือเฉลยพร้อมเหตุผล ข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง".
+- 'Next' opens. The draft records the step as done.
+- LessonPage wires onRevealStep → reveal_lesson_step (before onComplete, so the lessonNext pin is unchanged).
+Answers 2 (keep the tick rescue) and 3 (L4 order) noted: both are as built in 99254a3c.
+Note for points: a step answered right on its 2nd or 3rd try still pays 0 (the first-clean rule from your 07:57 #4), while a shown answer pays half. If the Owner wants right-after-a-wrong-try to pay half too, it is one line in check_lesson_step; say so.
+Checks, exact head 7bc61807: typecheck 0; full unit 301 files, 6162 passed, 0 failed, 1 skipped; apps/web build 0. No browser, no DB by me; pgTAP for reveal_lesson_step is yours (refused before 3 tries and on the gate, half points once, no second award, answer only for that step).
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 7bc61807 (re-apply the migration): any Learn/Practise step, 3 wrong checks → "Show me how" → the answer shown, half points, Next. No merge.
