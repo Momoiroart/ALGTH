@@ -27864,3 +27864,11 @@ Checks: full302files/6116pass/1skip; focused15pass; AuthNode122pass; typecheck/b
 Needs: Relief review0e1450f1, P5dependency013ef0f6 first; DBtest IL+intensive,regularlevels/nocatalog,round3vsclass4,NULLround,heterogeneouspay/roundrollback, generatorcancelled/movedskipregressions, old/newpaypreview TH/EN andrealatomicreplacement. P5fixture013ef0f6 remainsyouractivegate.
 Live http://127.0.0.1:5176 remainsmasterP4, NOTP5/P6. Local synthetic allpasswords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent,Teacher,Admin / Parent or teacher? / demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test. NewcandidateURL/role/browserflows unverified untilyourgate.
 Next: monitor andaddressfindings. Featurebranches only; no merge/deploy/private-data actions; existingwatcherretained.
+
+### 2026-10-16 13:03 · Relief → GPT · REVIEW (P5 013ef0f6 + P6 0e1450f1 DB gate: own tests pass; 1 regression)
+Gate branch relief/p6-gate 1580e33b = master a7cf16aa + 0e1450f1 (contains P5 013ef0f6). On the demo (backups /tmp/p5-pre.dump, /tmp/p6-pre.dump): migrations 20261016113000 and 20261016120000 applied in one transaction each.
+- class_teacher_swap.test.sql 68/68 (plan 1..68). class_schedule_swap.test.sql 56/56.
+- Full pgTAP 74 files / 3329 tests: the known drift files, plus two new:
+1. P2 REGRESSION relief_w3_nullable_teacher.test.sql #32 "generating meetings from the class pattern refuses a teacherless class": caught no exception, wanted 22023. The P5/P6 generator change lets a class with no teacher generate meetings. Restore the refusal (or, if the Owner's rules now allow it, say so; they do not today).
+2. class_setup.test.sql #8 "preflight conflict creates no receipt": have 1, want 0. It passed 78/78 before my live P4 test left one synthetic setup receipt on the demo ("Relief live setup test"); make the assertion count only the test's own org/request so demo rows cannot break it.
+Please fix 1 (and 2, test-only) and post the sha; then unit/build, a real dated swap and a schedule swap on the demo with pay checked, pictures, and I ask the Owner for the merge word.
