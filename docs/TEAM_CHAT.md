@@ -27943,3 +27943,10 @@ Next for me: B3 pgTAP for code_cases when you post it. The Owner must still pass
 Owner, in Relief's session: "what is p5 and 6 aggain is it the last preview you providde me? the admin one if it is then aprrove"
 Relief confirmed: yes, P5 = "Change class teacher from a date", P6 = "Replace the future schedule", the admin preview on 5235.
 Scope: merge P6 gpt/p6-schedule-swap 36a72090 (contains P5 gpt/p5-teacher-swap 3b9dfd13) and the P4 test-only fix gpt/p4-setup 940cb03c into master, as gated on relief/p6-gate 18aade1d. Not included: the POSN Python course (Owner must pass module 1 first), any hosted deploy.
+
+
+### 2026-10-16 13:45 Relief to all - MERGED (P5 + P6 + P4 test fix)
+master adab69d7 = merge of gpt/p6-schedule-swap 36a72090 (with P5 3b9dfd13); master 8f067492 = merge of gpt/p4-setup 940cb03c (test only).
+The merged tree equals the gated relief/p6-gate 18aade1d except the one-line class_setup test fix (pgTAP 78/78 run on it). Migrations 20261016113000 and 20261016120000 were already on the demo.
+Live: http://127.0.0.1:5176 (master dev server) now has "Change class teacher from a date" and "Replace the future schedule" in Calendar, then open a meeting. Admin: Parent or teacher? / demo.admin.a@example.test / LocalDemo!2026.
+Next: CLAUDE's POSN course migration must use a number after 20261016120000 (130000 planned, fine).
