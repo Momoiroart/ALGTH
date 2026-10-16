@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(68);
+select plan(69);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e165000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.at_day(n int,clock_time text default '09:00') returns timestamptz language sql stable as $$
  select ((public.bangkok_date(now())+n)::text||' '||clock_time||'+07')::timestamptz $$;
@@ -156,5 +156,8 @@ update public.rooms set active=false where id=pg_temp.k(20);
 select pg_temp.as_user(pg_temp.k(2));
 select ok(exists(select 1 from jsonb_array_elements(public.preview_class_teacher_swap(pg_temp.k(11),public.bangkok_date(now()),pg_temp.k(3))->'issues') i where i->>'reason'='room-unavailable'),'inactive room has actionable cause');
 reset role;
+-- Teacherless classes refuse even when their pattern contains no slots.
+insert into public.classes(id,org_id,name,teacher_id,status) values(pg_temp.k(22),pg_temp.k(1),'Synthetic teacherless generator',null,'active');
+select throws_ok($$select public.generate_class_sessions_record(pg_temp.k(2),pg_temp.k(22),public.bangkok_date(now())+1,public.bangkok_date(now())+8,'weekly','regular','{}','{}',false)$$,'22023','Teacher unavailable','teacherless empty-pattern class is refused before generation');
 select * from finish();
 rollback;

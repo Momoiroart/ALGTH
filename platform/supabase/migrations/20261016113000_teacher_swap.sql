@@ -264,6 +264,7 @@ begin
  perform public.lock_room_schedule(v_org);
  select * into c from public.classes where id=p_class and org_id=v_org and status='active' for share nowait;
  if c.id is null then raise exception 'Class access denied' using errcode='42501'; end if;
+ if not exists(select 1 from public.user_roles r join public.profiles p on p.id=r.user_id where r.user_id=c.teacher_id and r.org_id=c.org_id and r.role='teacher' and p.status='active') then raise exception 'Teacher unavailable' using errcode='22023'; end if;
 
  if p_from is null or p_to is null or p_to<p_from or p_to-p_from>366
   or p_kind is null or p_kind not in ('private','group','weekly','intensive','intro','makeup','catchup')
