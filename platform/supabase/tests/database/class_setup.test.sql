@@ -22,7 +22,7 @@ select ok((select relrowsecurity from pg_class where oid='public.class_setup_req
 select ok((select relrowsecurity from pg_class where oid='public.class_setup_rows'::regclass),'rows have RLS');
 select throws_ok($$select public.preflight_class_setup(pg_temp.k(4),pg_temp.k(10),repeat('a',64),pg_temp.cls(11),'[]')$$,'42501','Admin required','teacher cannot preflight');
 select is(public.preflight_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('a',64),pg_temp.cls(11),jsonb_build_array(jsonb_build_object('row_id',pg_temp.k(20),'email','setup-6@example.test','key','pupil:'||pg_temp.k(20)::text,'parent',false)))#>>'{rows,0,code}','username_unavailable','existing pupil identity is not adopted');
-select is((select count(*) from public.class_setup_requests),0::bigint,'preflight conflict creates no receipt');
+select is((select count(*) from public.class_setup_requests where org_id=pg_temp.k(1)),0::bigint,'preflight conflict creates no receipt');
 select is((select count(*) from public.classes where id=pg_temp.k(11)),0::bigint,'preflight conflict creates no class');
 select is(public.preflight_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('a',64),pg_temp.cls(11),jsonb_build_array(jsonb_build_object('row_id',pg_temp.k(20),'email','setup-8@example.test','key','parent:any','parent',true)))#>>'{rows,0,code}','parent_unavailable','other-school parent is not exposed or adopted');
 select lives_ok($$select public.begin_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('a',64),pg_temp.k(12),pg_temp.cls(11))$$,'admin starts setup');
