@@ -1,9 +1,10 @@
-// PY1 L1 (stepping stone, no paper question): boxes, text and the input surprise. Our own programs, recorded with
-// CPython (scripts/py-run-steps.py); the right answers are in pysteps-keys/posn-py1-l1.json, not here.
+// PY1 L1: boxes, text and the input surprise. Our own programs, plus a challenge from POSN 2568 Q36 (the first round of its
+// loop written out), recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and model
+// programs are in pysteps-keys/posn-py1-l1.json, not here.
 import type { PyStepsLesson } from './types.ts';
 
 export const posnPy1L1: PyStepsLesson = {
-  format: 'py-steps', id: 'posn-py1-l1', module: 'posn-py-values', order: 1, time: 15, language: 'python',
+  format: 'py-steps', id: 'posn-py1-l1', module: 'posn-py-values', order: 1, time: 25, language: 'python',
   title: { en: 'Boxes, text and the input surprise', th: 'กล่อง ข้อความ และเรื่องแปลกของ input' },
   story: {
     en: 'Wun wants a program that adds two ages. Let us see what Python really does with what we enter.',
@@ -112,31 +113,73 @@ export const posnPy1L1: PyStepsLesson = {
       ask: { kind: 'console' },
     },
     {
-      id: 'challenge', phase: 'challenge', program: 'challenge', points: 5, intro: 'AT-5',
+      id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Challenge! First we enter ab, then we enter 3. Don\'t put ab or 3 in the answer box. Type only what shows on the screen, one line per print, not the code. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).',
-        th: 'โจทย์ท้าทาย! ครั้งแรกเราป้อน ab ครั้งที่สองป้อน 3 (ไม่ต้องใส่ ab กับ 3 ในช่องคำตอบ) พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องลอกโค้ด ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)',
+        en: 'Wun\'s program reads 2 whole numbers: first the coins Wun has, then the coins a friend gives. It should show 2 lines: all the coins together, then the coins left after Wun buys a kite for 5 coins. In the example we enter 12 and then 8. The screen should show 20 on the first line and 15 on the second. Press \'Run\' to see what happens now, fix the bug, then press \'Check\'.',
+        th: 'โปรแกรมของวุ่นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือเหรียญที่วุ่นมี ตัวที่สองคือเหรียญที่เพื่อนให้ จอควรขึ้น 2 บรรทัด: เหรียญทั้งหมดรวมกัน แล้วตามด้วยเหรียญที่เหลือหลังวุ่นซื้อว่าวราคา 5 เหรียญ ในตัวอย่าง เราป้อน 12 แล้วตามด้วย 8 จอควรขึ้น 20 ในบรรทัดแรก และ 15 ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Read the error first: which line stops? Look at what kind of value each box holds when that line runs.',
+        th: 'อ่านข้อความแจ้งข้อผิดพลาดก่อน ว่าหยุดที่บรรทัดไหน แล้วดูว่าตอนบรรทัดนั้นทำงาน แต่ละกล่องเก็บค่าแบบไหน',
+        math: [
+          { en: 'input() always gives text; int() turns the text into a whole number', th: 'input() ให้ค่าเป็นข้อความเสมอ int() เปลี่ยนข้อความเป็นจำนวนเต็ม' },
+          { en: 'text + number is a TypeError; number + number adds', th: 'ข้อความ + ตัวเลข เกิด TypeError ตัวเลข + ตัวเลข คือการบวก' },
+          { en: 'total = coins + gift, left = total − 5', th: 'เหรียญทั้งหมด = เหรียญที่มี + เหรียญที่เพื่อนให้, เหรียญที่เหลือ = เหรียญทั้งหมด − 5' },
+        ],
+      },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial',
+        starter: 'coins = input()\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)\n',
+        visibleCases: [{ id: 'case-1', input: ['12', '8'] }] },
+    },
+    {
+      id: 'write', phase: 'write', points: 5,
+      prompt: {
+        en: 'Wun plants a rectangle-shaped garden. Write a program in 3 parts. Read: 2 whole numbers, first the length of the garden, then its width (in metres). Work out: the area and the perimeter (the fence all the way round). Print: the area on the first line, then the perimeter on the second line. In the example we enter 4 and then 3. The screen should show 12 on the first line and 14 on the second. Press \'Run\' to try it, then press \'Check\'.',
+        th: 'วุ่นปลูกสวนรูปสี่เหลี่ยมผืนผ้า {learner} ช่วยวุ่นเขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือความยาวของสวน ตัวที่สองคือความกว้าง (หน่วยเป็นเมตร) ส่วนคำนวณ: หาพื้นที่และความยาวรอบรูป (รั้วที่ล้อมรอบสวน) ส่วนแสดงผล: พิมพ์พื้นที่ในบรรทัดแรก แล้วพิมพ์ความยาวรอบรูปในบรรทัดที่สอง ในตัวอย่าง เราป้อน 4 แล้วตามด้วย 3 จอควรขึ้น 12 ในบรรทัดแรก และ 14 ในบรรทัดที่สอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Read each number into its own box with int(input()). Then use the two formulas, and print each answer with its own print.',
+        th: 'รับเลขแต่ละตัวใส่กล่องของมันเองด้วย int(input()) แล้วใช้สูตร 2 สูตรนี้ จากนั้นพิมพ์คำตอบแต่ละตัวด้วย print ของมันเอง',
+        math: [
+          { en: 'area = length × width', th: 'พื้นที่ = ความยาว × ความกว้าง' },
+          { en: 'perimeter = 2 × (length + width)', th: 'ความยาวรอบรูป = 2 × (ความยาว + ความกว้าง)' },
+        ],
+      },
+      ask: { kind: 'code', mode: 'write',
+        starter: '# 1. Read the length, then the width (whole numbers)\n\n# 2. Work out the area and the perimeter\n\n# 3. Print the area, then the perimeter\n',
+        visibleCases: [{ id: 'case-1', input: ['4', '3'] }] },
+    },
+    {
+      id: 'challenge', phase: 'challenge', program: 'challenge', points: 5, intro: 'AT-5',
+      source: { en: 'POSN camp 1 selection test 2568, question 36 (the first round of its loop written out, lines as printed; the last two prints are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 36 (เขียนรอบแรกของลูปออกมาทีละบรรทัด บรรทัดตามที่พิมพ์ในข้อสอบ ส่วน print สองบรรทัดสุดท้ายเราเพิ่มเอง)' },
+      prompt: {
+        en: 'Challenge from a real POSN paper! This program has no input. print(a, b) shows a, then one space, then b. Type only what shows on the screen, one line per print, not the code. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).',
+        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล print(a, b) จะแสดง a เว้น 1 ช่อง แล้วตามด้วย b พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องลอกโค้ด ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)',
       },
       ask: { kind: 'console' },
     },
   ],
   hints: [
-    { en: 'Find each box\'s type first: which input stays text and which becomes a number?', th: 'ดูชนิดของแต่ละกล่องก่อน: input ไหนยังเป็นข้อความ และอันไหนกลายเป็นตัวเลข',
+    { en: 'Go line by line and keep the boxes a and b in mind: each new value replaces the old one.', th: 'ทำทีละบรรทัด โดยจำค่าในกล่อง a กับ b ไว้ ค่าใหม่จะแทนที่ค่าเดิม',
       math: [
-        { en: 'text * n = the text n times in a row, e.g. \'xy\' * 2 = \'xyxy\'', th: 'ข้อความ * n = ข้อความนั้น n ครั้งต่อกัน เช่น \'xy\' * 2 = \'xyxy\'' },
-        { en: 'len(text) = how many characters it has', th: 'len(ข้อความ) = จำนวนตัวอักษร' },
-        { en: 'text + str(n) joins the digits of n on the end', th: 'ข้อความ + str(n) คือเอาตัวเลข n ไปต่อท้ายแบบข้อความ' },
+        { en: 'a = a - 15: the new a is the old a minus 15', th: 'a = a - 15: a ใหม่ = a เดิม − 15' },
+        { en: 'b = b + 2: the new b is the old b plus 2', th: 'b = b + 2: b ใหม่ = b เดิม + 2' },
+        { en: 'str(n) turns a number into text; text + text joins, text * n repeats', th: 'str(n) เปลี่ยนตัวเลขเป็นข้อความ ข้อความ + ข้อความ คือการต่อกัน ข้อความ * n คือการทำซ้ำ' },
       ] },
-    { en: 'Work line by line: a is \'ab\' (text) and b is 3 (a number).', th: 'ทำทีละบรรทัด: a คือ \'ab\' (ข้อความ) และ b คือ 3 (ตัวเลข)',
+    { en: 'Work line by line, one statement each:', th: 'ทำทีละบรรทัด บรรทัดละ 1 คำสั่ง:',
       math: [
-        { en: '\'ab\' * 3 = \'ab\' + \'ab\' + \'ab\' = ababab', th: '\'ab\' * 3 = \'ab\' + \'ab\' + \'ab\' = ababab' },
-        { en: 'len(\'ababab\') = 6', th: 'len(\'ababab\') = 6' },
-        { en: '\'ab\' + str(3) = \'ab\' + \'3\' = ab3', th: '\'ab\' + str(3) = \'ab\' + \'3\' = ab3' },
+        { en: 'a = 95', th: 'a = 95' },
+        { en: 'b = 0', th: 'b = 0' },
+        { en: 'a = 95 − 15 = 80', th: 'a = 95 − 15 = 80' },
+        { en: 'b = 0 + 2 = 2', th: 'b = 0 + 2 = 2' },
+        { en: 'print(a, b) shows 80 2', th: 'print(a, b) แสดง 80 2' },
+        { en: 'str(80) + str(2) = \'80\' + \'2\' = 802', th: 'str(80) + str(2) = \'80\' + \'2\' = 802' },
+        { en: 'str(2) * 3 = \'2\' * 3 = 222', th: 'str(2) * 3 = \'2\' * 3 = 222' },
       ] },
   ],
   recap: {
-    en: 'input() always gives text. + joins texts and * repeats them; int() turns text into a number before you add.',
-    th: 'input() ให้ค่าเป็นข้อความเสมอ + คือการต่อข้อความ * คือการทำซ้ำ ถ้าจะบวกเลขต้องใช้ int() แปลงก่อน',
+    en: 'input() always gives text. + joins texts and * repeats them; int() turns text into a number before you add. Most programs have 3 parts: read, work out, print.',
+    th: 'input() ให้ค่าเป็นข้อความเสมอ + คือการต่อข้อความ * คือการทำซ้ำ ถ้าจะบวกเลขต้องใช้ int() แปลงก่อน โปรแกรมส่วนใหญ่มี 3 ส่วน: รับค่า คำนวณ แล้วแสดงผล',
   },
   notePrompt: { en: 'What surprised you about input()?', th: 'อะไรเกี่ยวกับ input() ที่ทำให้แปลกใจ' },
   trap: {

@@ -204,5 +204,47 @@
   "hash": "320069fe89a84e3fbdca6c992622725ab247ed88d1df4f43b00933d174334fbb",
   "out": "Enter n: 7.692960704471083\n",
   "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "6.0\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "12.0\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "2.449489742783178\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "30.0\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "4.0\n8.0\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "9.0\n40.5\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "1.4142135623730951\n1.0\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "10.0\n50.0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "7.0\n24.5\n",
+    "error": null
+   }
+  }
  }
 }

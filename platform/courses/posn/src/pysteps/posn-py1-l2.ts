@@ -1,10 +1,11 @@
-// PY1 L2 (stepping stone, no paper question): numbers. / always gives a decimal, // rounds down, % follows //, and int()
-// cuts toward zero; the trap card compares Python with C. Our own programs, recorded with CPython; right answers in
-// pysteps-keys/posn-py1-l2.json.
+// PY1 L2: numbers. / always gives a decimal, // rounds down, % follows //, and int() cuts toward zero; the trap card
+// compares Python with C. Fix (text input, / vs //) and write (seconds into days, hours, minutes, seconds) come from the
+// old coding lessons; the challenge joins the first line of POSN camp 1 test 2569 Q48 to the loop body of 2569 Q34,
+// written out twice, both as printed. Recorded with CPython; right answers in pysteps-keys/posn-py1-l2.json.
 import type { PyStepsLesson } from './types.ts';
 
 export const posnPy1L2: PyStepsLesson = {
-  format: 'py-steps', id: 'posn-py1-l2', module: 'posn-py-values', order: 2, time: 15, language: 'python',
+  format: 'py-steps', id: 'posn-py1-l2', module: 'posn-py-values', order: 2, time: 25, language: 'python',
   title: { en: 'Numbers: /, //, % and int()', th: 'ตัวเลข: /, //, % และ int()' },
   story: {
     en: 'Wun shares 7 lanterns between 2 friends. Python has three ways to divide; let us see what each one gives.',
@@ -88,23 +89,58 @@ export const posnPy1L2: PyStepsLesson = {
       ask: { kind: 'console' },
     },
     {
+      // From the old coding lesson posn-pyc1-fix1 (its starter and cases); no new idea, so Show me how is a plan.
+      id: 'fix', phase: 'fix', points: 5,
+      prompt: { en: 'Wun packs lanterns for the festival, and every pack must be full. The program reads 2 whole numbers: first the number of lanterns, then how many fit in 1 pack. It should show 2 lines: the number of full packs, then the lanterns left over. In the example we enter 17 and then 5, so the screen should show 3 on the first line and 2 on the second. Press \'Run\' to see what it does now, fix it, then press \'Check\'. Careful: there may be more than one bug.', th: 'วุ่นกำลังแพ็กโคมไปงานเทศกาล แพ็กหนึ่งต้องใส่ให้เต็ม โปรแกรมรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือจำนวนโคม ตัวที่สองคือจำนวนโคมที่ใส่ได้ใน 1 แพ็ก จอควรขึ้น 2 บรรทัด: จำนวนแพ็กที่เต็ม แล้วตามด้วยจำนวนโคมที่เหลือ ในตัวอย่าง เราป้อน 17 แล้วตามด้วย 5 จอควรขึ้น 3 ในบรรทัดแรก และ 2 ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร แก้ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กอาจมีมากกว่า 1 ที่' },
+      hint: { en: 'Read the error first: which line stops, and what kind of value is in each box? After that fix, run again: think about what / gives and what // gives.', th: 'อ่านข้อความแจ้งข้อผิดพลาดก่อน ว่าหยุดที่บรรทัดไหน และกล่องแต่ละกล่องเก็บค่าแบบไหน แก้แล้วกดรันอีกครั้ง แล้วคิดว่า / ให้ผลแบบไหน และ // ให้ผลแบบไหน',
+        math: [
+          { en: 'input() always gives text; int() turns the text into a whole number', th: 'input() ให้ค่าเป็นข้อความเสมอ int() เปลี่ยนข้อความเป็นจำนวนเต็ม' },
+          { en: '17 / 5 = 3.4 (a decimal, not a number of packs); 17 // 5 = 3 full packs', th: '17 / 5 = 3.4 (เป็นทศนิยม ไม่ใช่จำนวนแพ็ก) ส่วน 17 // 5 = 3 แพ็กที่เต็ม' },
+          { en: 'lanterns = size × packs + left, so left = 17 − 5 × 3 = 2', th: 'จำนวนโคม = จำนวนต่อแพ็ก × จำนวนแพ็ก + โคมที่เหลือ ดังนั้นโคมที่เหลือ = 17 − 5 × 3 = 2' },
+        ] },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'lanterns = input()\nsize = int(input())\npacks = lanterns / size\nleft = lanterns - packs * size\nprint(packs)\nprint(left)\n', visibleCases: [{ id: 'case-1', input: ['17', '5'] }] },
+    },
+    {
+      // From the old coding lesson posn-pyc1-challenge (its task, partial Show me how and trap idea).
+      id: 'write', phase: 'write', points: 5,
+      prompt: { en: 'The festival clock counts only the seconds since the festival began. Write a program in 3 parts. Read: 1 whole number n, the seconds (0 ≤ n ≤ 1,000,000,000). Work out: the days, hours, minutes and seconds in n. Print: the 4 whole numbers on 1 line, with 1 space between them. Hours are 0 to 23, minutes and seconds are 0 to 59. In the example we enter 90061: that is 1 day, 1 hour, 1 minute and 1 second. Press \'Run\' to try it, then press \'Check\'. The hidden tests try the smallest and the biggest n too.', th: 'นาฬิกาของงานเทศกาลนับแค่จำนวนวินาทีตั้งแต่งานเริ่ม เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 1 ตัวคือ n เป็นจำนวนวินาที (0 ≤ n ≤ 1,000,000,000) ส่วนคำนวณ: หาว่า n คือกี่วัน กี่ชั่วโมง กี่นาที และกี่วินาที ส่วนแสดงผล: แสดงจำนวนเต็ม 4 ตัวในบรรทัดเดียว คั่นด้วยช่องว่าง 1 ช่อง ชั่วโมงมีค่า 0 ถึง 23 นาทีและวินาทีมีค่า 0 ถึง 59 ในตัวอย่าง เราป้อน 90061 ซึ่งคือ 1 วัน 1 ชั่วโมง 1 นาที และ 1 วินาที {learner} กด \'รัน\' ลองดู แล้วกด \'ตรวจคำตอบ\' ชุดที่ซ่อนไว้ลองทั้ง n ที่น้อยที่สุดและมากที่สุดด้วย' },
+      hint: { en: 'Take the biggest unit out first: the whole days with //, then keep what is left with %. Do the same for hours, then minutes. What is left at the end is the seconds.', th: 'แยกหน่วยที่ใหญ่ที่สุดออกก่อน: หาจำนวนวันเต็มด้วย // แล้วเก็บส่วนที่เหลือด้วย % ทำแบบเดียวกันกับชั่วโมง แล้วก็นาที ส่วนที่เหลือสุดท้ายคือวินาที',
+        math: [
+          { en: '1 day = 24 × 60 × 60 = 86400 seconds; 1 hour = 60 × 60 = 3600 seconds; 1 minute = 60 seconds', th: '1 วัน = 24 × 60 × 60 = 86400 วินาที 1 ชั่วโมง = 60 × 60 = 3600 วินาที 1 นาที = 60 วินาที' },
+          { en: 'whole units = n // size; left over = n % size', th: 'จำนวนหน่วยเต็ม = n // ขนาดของหน่วย ส่วนที่เหลือ = n % ขนาดของหน่วย' },
+          { en: 'print(a, b) puts 1 space between a and b', th: 'print(a, b) เว้นวรรค 1 ช่องระหว่าง a กับ b' },
+        ] },
+      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: '# Read n, then print: days hours minutes seconds\n', visibleCases: [{ id: 'case-1', input: ['90061'] }] },
+    },
+    {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
-      prompt: { en: 'Challenge! When the program asks, we have already entered 23 and then 4 for you (see \'What we enter\'). Do not put 23 or 4 in the answer box. Type only what the screen shows, 1 line each. Press \'Check\'. Stuck? Open \'Hint 1\' below.', th: 'โจทย์ท้าทาย! ตอนโปรแกรมถาม เราป้อน 23 แล้วตามด้วย 4 ให้แล้ว (ดูที่ \'สิ่งที่เราป้อน\') ไม่ต้องใส่ 23 กับ 4 ในช่องคำตอบ พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ บรรทัดละ 1 แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย' },
-      ask: { kind: 'console' },
+      source: { en: 'POSN camp 1 selection test 2569: the first line of question 48 and the loop body of question 34, as printed (the body written out twice instead of the loop; the print line is ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569: บรรทัดแรกของข้อ 48 และคำสั่งในลูปของข้อ 34 ตามที่พิมพ์ในข้อสอบ (เขียนคำสั่งในลูปซ้ำ 2 รอบแทนลูป ส่วนบรรทัด print เราเขียนเอง)' },
+      prompt: { en: 'Challenge from a real POSN paper! When the program asks, we enter 23 for you (see \'What we enter\'). input("Enter n: ") shows its message first, then waits for the number. What does the last line, print(count, n), show? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.', th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ตอนโปรแกรมถาม เราป้อน 23 ให้แล้ว (ดูที่ \'สิ่งที่เราป้อน\') input("Enter n: ") จะขึ้นข้อความก่อน แล้วรอรับตัวเลข บรรทัดสุดท้าย print(count, n) จะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย' },
+      // Each wrong card is a real CPython run of a misreading: / instead of //, count = instead of count = count +,
+      // or stopping after the first round.
+      ask: { kind: 'choice', mode: 'output', options: [
+        { id: 'a', text: { en: '2.5 5.75', th: '2.5 5.75' }, note: { en: 'That is what / would give. // rounds down, so n stays a whole number: 23 // 2 = 11.', th: 'แบบนั้นคือผลของ / แต่ // ปัดลง n จึงยังเป็นจำนวนเต็ม: 23 // 2 = 11' } },
+        { id: 'b', text: { en: '1 5', th: '1 5' }, note: { en: 'count = count + ... adds to what count already holds; it does not start again.', th: 'count = count + ... บวกเพิ่มจากค่าที่ count มีอยู่แล้ว ไม่ได้เริ่มใหม่' } },
+        { id: 'c', text: { en: '2 5', th: '2 5' }, note: { en: '23 and 11 are both odd, so count gets 1 twice, and n is halved twice: 23 → 11 → 5.', th: '23 กับ 11 เป็นเลขคี่ทั้งคู่ count จึงได้ 1 สองครั้ง และ n ถูกหารครึ่งสองครั้ง: 23 → 11 → 5' } },
+        { id: 'd', text: { en: '1 11', th: '1 11' }, note: { en: 'The two lines run twice: read on past the first n = n // 2.', th: 'สองบรรทัดนั้นทำงาน 2 รอบ อ่านต่อหลัง n = n // 2 บรรทัดแรกด้วย' } },
+      ] },
     },
   ],
   hints: [
-    { en: 'Use the division rule: the whole part and the remainder always rebuild the number.', th: 'ใช้กฎการหาร: ส่วนจำนวนเต็มกับเศษ ประกอบกลับเป็นตัวตั้งได้เสมอ',
+    { en: 'Follow count and n line by line. % 2 tells odd from even, and // 2 halves a number, rounding down.', th: 'ไล่ค่า count กับ n ทีละบรรทัด % 2 บอกว่าเป็นเลขคี่หรือเลขคู่ ส่วน // 2 หารครึ่งแล้วปัดลง',
       math: [
-        { en: 'a = b × q + r, with 0 ≤ r < b (b positive)', th: 'a = b × q + r โดย 0 ≤ r < b (เมื่อ b เป็นบวก)' },
-        { en: 'a // b = q (rounded down), a % b = r, a / b = the exact quotient', th: 'a // b = q (ปัดลง), a % b = r, a / b = ผลหารจริง' },
-        { en: 'For a negative a, q goes down to the next whole number below', th: 'ถ้า a เป็นลบ q จะปัดลงไปจำนวนเต็มที่น้อยกว่า' },
+        { en: 'n % 2 = 1 when n is odd, 0 when n is even', th: 'n % 2 = 1 เมื่อ n เป็นเลขคี่ และ 0 เมื่อ n เป็นเลขคู่' },
+        { en: 'n = 2 × (n // 2) + n % 2', th: 'n = 2 × (n // 2) + n % 2' },
+        { en: 'print(a, b) shows a, then 1 space, then b', th: 'print(a, b) ขึ้น a เว้นวรรค 1 ช่อง แล้วขึ้น b' },
       ] },
-    { en: 'a is 23 and b is 4.', th: 'a คือ 23 และ b คือ 4',
+    { en: 'n starts at 23. One line each:', th: 'n เริ่มที่ 23 ทีละบรรทัด:',
       math: [
-        { en: '23 = 4 × 5 + 3, so 23 // 4 = 5 and 23 % 4 = 3', th: '23 = 4 × 5 + 3 ดังนั้น 23 // 4 = 5 และ 23 % 4 = 3' },
-        { en: '23 / 4 = 5.75', th: '23 / 4 = 5.75' },
-        { en: '-23 = 4 × (-6) + 1, so -23 // 4 = -6', th: '-23 = 4 × (-6) + 1 ดังนั้น -23 // 4 = -6' },
+        { en: 'count = 0', th: 'count = 0' },
+        { en: 'count = 0 + (23 % 2) = 0 + 1 = 1', th: 'count = 0 + (23 % 2) = 0 + 1 = 1' },
+        { en: 'n = 23 // 2 = 11, because 23 = 2 × 11 + 1', th: 'n = 23 // 2 = 11 เพราะ 23 = 2 × 11 + 1' },
+        { en: 'count = 1 + (11 % 2) = 1 + 1 = 2', th: 'count = 1 + (11 % 2) = 1 + 1 = 2' },
+        { en: 'n = 11 // 2 = 5, because 11 = 2 × 5 + 1', th: 'n = 11 // 2 = 5 เพราะ 11 = 2 × 5 + 1' },
+        { en: 'print(count, n) shows 2 5', th: 'print(count, n) ขึ้น 2 5' },
       ] },
   ],
   // Concept cards (clarity list §3): their own tiny examples (9 among 4, -5 / 2), never a step's values.
@@ -123,8 +159,8 @@ export const posnPy1L2: PyStepsLesson = {
       ] },
   ],
   recap: {
-    en: '/ always gives a float. // rounds down and % is what is left: a = b × (a // b) + a % b. int() drops the decimal part (moves toward 0).',
-    th: '/ ให้ทศนิยมเสมอ // ปัดลง และ % คือเศษที่เหลือ: a = b × (a // b) + a % b ส่วน int() ตัดทศนิยมทิ้ง (ขยับเข้าหา 0)',
+    en: '/ always gives a float. // rounds down and % is what is left: a = b × (a // b) + a % b. int() drops the decimal part (moves toward 0). To split a big number into units, take the biggest unit out with // and keep the rest with %.',
+    th: '/ ให้ทศนิยมเสมอ // ปัดลง และ % คือเศษที่เหลือ: a = b × (a // b) + a % b ส่วน int() ตัดทศนิยมทิ้ง (ขยับเข้าหา 0) ถ้าจะแยกเลขก้อนใหญ่ออกเป็นหน่วย ให้แยกหน่วยที่ใหญ่ที่สุดด้วย // แล้วเก็บส่วนที่เหลือด้วย %',
   },
   notePrompt: { en: 'Which division surprised you, and why?', th: 'การหารแบบไหนที่ทำให้แปลกใจ เพราะอะไร' },
   trap: {

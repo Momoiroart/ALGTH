@@ -70,34 +70,75 @@
   "out": "11\n",
   "error": null
  },
- "q31": {
-  "hash": "9303e2ce07bf78ef0502e130977764017d8ccc78f1ecb499e11521bb3e001cd1",
-  "out": "59.0\n",
+ "brk-paren": {
+  "hash": "74704497719f0892e2dbbe2247c804928673213b5c6b068ccf00b56d54e1ac98",
+  "out": "35\n",
   "error": null
  },
- "q31-right": {
-  "hash": "9303e2ce07bf78ef0502e130977764017d8ccc78f1ecb499e11521bb3e001cd1",
-  "out": "59.0\n",
+ "brk-plain": {
+  "hash": "8869eb92846b78b24e08591fc09c4ca652ebeaed74c5f13ba3ab0943a07fe23f",
+  "out": "31\n",
   "error": null
  },
- "q31-power-last": {
-  "hash": "d38878af903ce91d93cb89c8be42319117cacb8a8dfa6d74e2e90576d873d24e",
-  "out": "221.0\n",
+ "brk-only": {
+  "hash": "8e2d7b9ae93f6bba17959d56cfdc225d5f8908628ee3902c681c1bc2f50b37c0",
+  "out": "7\n",
   "error": null
  },
- "q31-times": {
-  "hash": "c537c4c4820aa2ec7bbd02d4736cef2d36b314ba2790970bbcf6f4d5f6931971",
-  "out": "23.0\n",
-  "error": null
- },
- "q31-floor": {
-  "hash": "a56f5318938a566a777c3b69c598cdcf1322f2173becb7034503c98c45d9aa5c",
-  "out": "59\n",
+ "brk-zero": {
+  "hash": "262f6f4d4a042ecae2e3625d90024e3561a42cecd7c3956dd9826dc07f513e2a",
+  "out": "0\n",
   "error": null
  },
  "challenge": {
-  "hash": "3f0b223c11a3ca6f80c50c3795ccefe3b16ea7c76e61a578466f6a45265dab43",
-  "out": "1026\n",
+  "hash": "ed133a43174b00250d318a88daa9209208fa775a281906ddafff362608ee8e9b",
+  "out": "59.0\n57.0\n",
   "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "35\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "18\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "10\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "3\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "147\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "27\n54\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1\n6\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "1000\n600\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0\n0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "1728\n864\n",
+    "error": null
+   }
+  }
  }
 }

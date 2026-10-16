@@ -136,8 +136,54 @@
   ]
  },
  "challenge": {
-  "hash": "2a0712d6894109ba7fdf63b2722d29e198088647f0e3863d1e2b921e89d5b510",
-  "out": "ababab\n6\nab3\n",
+  "hash": "eb27029ce212450a74a4242a5f38eb86593c13af4eba8e8ef9d65ae82c2e0e80",
+  "out": "80 2\n802\n222\n",
   "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "20\n15\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "5\n0\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "75\n70\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "10\n5\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "101\n96\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "12\n14\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "49\n28\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "1\n4\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "100\n58\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "108\n42\n",
+    "error": null
+   }
+  }
  }
 }

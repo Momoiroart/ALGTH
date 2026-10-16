@@ -9,5 +9,5 @@
  "tile-mod": {"code": "print(17 % 5)\n"},
  "tile-mul": {"code": "print(17 * 5)\n"},
  "mix": {"code": "x = 17\nprint(x // 5, x % 5)\nprint(x / 4)\nprint(-x // 5)\n"},
- "challenge": {"code": "a = int(input())\nb = int(input())\nprint(a // b)\nprint(a % b)\nprint(a / b)\nprint(-a // b)\n", "input": ["23", "4"]}
+ "challenge": {"code": "n=int(input(\"Enter n: \"))\ncount = 0\ncount = count + (n % 2)\nn = n // 2\ncount = count + (n % 2)\nn = n // 2\nprint(count, n)\n", "input": ["23"]}
 }

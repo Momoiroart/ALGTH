@@ -6,11 +6,36 @@
   "order": "a,c",
   "power": "b",
   "tile": "paren",
-  "q31": "d",
+  "brackets": "p2",
   "challenge": {"program": "challenge"}
  },
  "runs": {
   "predict": {"*": "order"},
-  "tile": {"plain": "tile-plain", "paren": "tile-paren", "pow": "tile-pow"}
+  "tile": {"plain": "tile-plain", "paren": "tile-paren", "pow": "tile-pow"},
+  "brackets": {"p1": "brk-plain", "p2": "brk-paren", "p3": "brk-only", "p4": "brk-zero"}
+ },
+ "code": {
+  "fix": {
+   "reference": "ans = int(input())\ni = int(input())\nans = ans * (2*i+1)\nprint(ans)\n",
+   "how": "# lines 1, 2 and 4 are fine\n# line 3: 2*i+1 is one number, so brackets go round all of it\nans = ans * (2*i+1)\n",
+   "cases": [
+    { "id": "case-1", "input": ["5", "3"], "visible": true, "points": 1 },
+    { "id": "case-2", "input": ["2", "4"], "points": 1 },
+    { "id": "case-3", "input": ["10", "0"], "points": 1 },
+    { "id": "case-4", "input": ["1", "1"], "points": 1 },
+    { "id": "case-5", "input": ["7", "10"], "points": 1 }
+   ]
+  },
+  "write": {
+   "reference": "s = int(input())\nprint(s ** 3)\nprint(6 * s ** 2)\n",
+   "how": "# 1. read s with int(input())\n# 2. the volume: s × s × s is s to the power 3\nprint(s ** 3)\n# 3. the 6 faces: 6 times s squared, printed on its own line (** goes before *)\n",
+   "cases": [
+    { "id": "case-1", "input": ["3"], "visible": true, "points": 1 },
+    { "id": "case-2", "input": ["1"], "points": 1 },
+    { "id": "case-3", "input": ["10"], "points": 1 },
+    { "id": "case-4", "input": ["0"], "points": 1 },
+    { "id": "case-5", "input": ["12"], "points": 1 }
+   ]
+  }
  }
 }

@@ -144,8 +144,54 @@
   "error": null
  },
  "challenge": {
-  "hash": "f885cc3b5636afb550e254ff695aa032276d03fb7495a05c3d9208870ddc8a07",
-  "out": "5\n3\n5.75\n-6\n",
+  "hash": "7ee031e5d6f406f1f53fab7c83d4f903d287a07e30b915abb21e84a5ff2199d9",
+  "out": "Enter n: 2 5\n",
   "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "3\n2\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "4\n0\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "0\n3\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0\n0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "14\n2\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "1 1 1 1\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "0 0 0 0\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "0 23 59 59\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "1 0 0 0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "11574 1 46 40\n",
+    "error": null
+   }
+  }
  }
 }

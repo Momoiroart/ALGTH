@@ -48,8 +48,8 @@ describe('the bar with six phases', () => {
     const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum')) }));
     expect(th).toContain('ขั้นที่ 4 จาก 6 · เขียนโปรแกรม');
   });
-  it('a lesson of the first shape keeps its five steps', () => {
-    expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L1, locale: 'en' }))).toContain('Step 1 of 5 · Predict');
+  it('lesson 1 has all six phases, then Done', () => {
+    expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L1, locale: 'en' }))).toContain('Step 1 of 7 · Predict');
   });
 });
 

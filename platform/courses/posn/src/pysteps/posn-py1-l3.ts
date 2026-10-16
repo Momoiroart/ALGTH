@@ -1,10 +1,11 @@
-// PY1 L3: order of operations and **. Practice on the expression of POSN camp 1 test 2568 Q31 and the challenge on the
-// program of POSN camp 1 test 2569 Q29, both shown as printed and cited; our own prompts and options (each option is a
-// real CPython run of a natural misreading). Right answers in pysteps-keys/posn-py1-l3.json.
+// PY1 L3: order of operations and **. Practice on the bracket line of POSN camp 1 test 2569 Q47 (without its loop), a fix
+// on the same missing brackets, a write with ** and *, and the challenge on the expression of 2568 Q31 (as printed, in a
+// program of our own); our own prompts and options (each option is a real CPython run of a natural misreading). Right
+// answers, code cases and model programs in pysteps-keys/posn-py1-l3.json. (2569 Q29 moved to the module final.)
 import type { PyStepsLesson } from './types.ts';
 
 export const posnPy1L3: PyStepsLesson = {
-  format: 'py-steps', id: 'posn-py1-l3', module: 'posn-py-values', order: 3, time: 15, language: 'python',
+  format: 'py-steps', id: 'posn-py1-l3', module: 'posn-py-values', order: 3, time: 20, language: 'python',
   title: { en: 'Order of operations and **', th: 'ลำดับการคำนวณและ **' },
   story: {
     en: 'Wun\'s calculator does the jobs in a fixed order. Find the order, and long expressions become easy.',
@@ -85,47 +86,84 @@ export const posnPy1L3: PyStepsLesson = {
       ] },
     },
     {
-      id: 'q31', phase: 'practise', program: 'q31', points: 3,
-      source: { en: 'POSN camp 1 selection test 2568, question 31 (expression as printed).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 31 (นิพจน์ตามที่พิมพ์ในข้อสอบ)' },
+      id: 'brackets', phase: 'practise', points: 3, intro: 'AT-6',
+      source: { en: 'POSN camp 1 selection test 2569, question 47 (its bracket lines as printed, without the loop; the numbers 5 and 3 are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัดที่มีวงเล็บตามที่พิมพ์ในข้อสอบ ไม่มีลูป ส่วนเลข 5 กับ 3 เราตั้งเอง)' },
       prompt: {
-        en: 'This line is from a real POSN exam. It has no spaces, but the rules are the same: ** first, then * and /, then +. Remember what / gives (you saw it in step 2). What will show on the screen? Pick one, then press \'Check\'.',
-        th: 'บรรทัดนี้มาจากข้อสอบ สอวน. จริง ไม่มีเว้นวรรค แต่กฎเหมือนเดิม คือ ** ก่อน แล้ว * กับ / แล้วค่อย + อย่าลืมว่า / ให้ผลแบบไหน (เจอแล้วในข้อ 2) จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Goal: ans starts at 5 and i is 3. Then ans must become ans × (2 × i + 1), so the screen shows 5 × 7 = 35. Only one program does that. Compare the line that changes ans. Pick one and press \'Check\'.',
+        th: 'เป้าหมาย: ans เริ่มที่ 5 และ i เป็น 3 จากนั้น ans ต้องกลายเป็น ans × (2 × i + 1) จอจึงขึ้น 5 × 7 = 35 มีโปรแกรมเดียวที่ทำได้ ให้เทียบบรรทัดที่เปลี่ยนค่า ans เลือก 1 โปรแกรม แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Draw invisible brackets in Python\'s order, then work from the inside out: ** first, then * and /, then +.',
-        th: 'ลองใส่วงเล็บในใจตามลำดับของ Python แล้วคิดจากในวงเล็บออกมา: ** ก่อน แล้ว * กับ / แล้วค่อย +',
+        en: 'Without brackets, * goes before +. So only brackets keep 2*i+1 together as one number.',
+        th: 'ถ้าไม่มีวงเล็บ * จะทำก่อน + มีแค่วงเล็บที่ทำให้ 2*i+1 เป็นเลขก้อนเดียว',
         math: [
-          { en: '1+2*2**2-6/3 = 1 + (2 * (2 ** 2)) - (6 / 3)', th: '1+2*2**2-6/3 = 1 + (2 * (2 ** 2)) - (6 / 3)' },
+          { en: 'p * q*r+1 = (p * q * r) + 1', th: 'p * q*r+1 = (p * q * r) + 1' },
+          { en: 'p * (q*r+1) multiplies p by the whole q*r+1', th: 'p * (q*r+1) คือ p คูณกับ q*r+1 ทั้งก้อน' },
         ] },
-      ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '221.0', th: '221.0' }, note: { en: 'That does 2*3 before the power; ** binds tighter than *.', th: 'แบบนั้นคิด 2*3 ก่อนยกกำลัง แต่ ** มาก่อน *' } },
-        { id: 'b', text: { en: '59', th: '59' }, note: { en: '10/2 is 5.0, so the total is a float.', th: '10/2 ได้ 5.0 ผลรวมจึงเป็นทศนิยม' } },
-        { id: 'c', text: { en: '23.0', th: '23.0' }, note: { en: '3**3 is 27, not 3*3.', th: '3**3 ได้ 27 ไม่ใช่ 3*3' } },
-        { id: 'd', text: { en: '59.0', th: '59.0' }, note: { en: '3**3 = 27, 2*27 = 54, 10/2 = 5.0, so 54 + 5.0 = 59.0.', th: '3**3 = 27, 2*27 = 54, 10/2 = 5.0 ดังนั้น 54 + 5.0 = 59.0' } },
+      ask: { kind: 'choice', mode: 'program', options: [
+        { id: 'p1', text: { en: 'Program A', th: 'โปรแกรม ก' }, code: 'ans = 5\ni = 3\nans = ans * 2*i+1\nprint(ans)', note: { en: 'No brackets: 5 * 2 * 3 = 30 first, then + 1 gives 31.', th: 'ไม่มีวงเล็บ: คิด 5 * 2 * 3 = 30 ก่อน แล้ว + 1 ได้ 31' } },
+        { id: 'p2', text: { en: 'Program B', th: 'โปรแกรม ข' }, code: 'ans = 5\ni = 3\nans = ans * (2*i+1)\nprint(ans)', note: { en: 'The brackets go first: 2*3+1 = 7, then 5 * 7 = 35.', th: 'วงเล็บทำก่อน: 2*3+1 = 7 แล้ว 5 * 7 = 35' } },
+        { id: 'p3', text: { en: 'Program C', th: 'โปรแกรม ค' }, code: 'ans = 5\ni = 3\nans = 2*i+1\nprint(ans)', note: { en: 'ans = 2*i+1 throws the 5 away, so ans is just 7.', th: 'ans = 2*i+1 ทิ้งเลข 5 ไป ans จึงเป็นแค่ 7' } },
+        { id: 'p4', text: { en: 'Program D', th: 'โปรแกรม ง' }, code: 'ans = 0\ni = 3\nans = ans * (2*i+1)\nprint(ans)', note: { en: 'The line is right, but ans starts at 0, and 0 times any number is 0.', th: 'บรรทัดนั้นถูกแล้ว แต่ ans เริ่มที่ 0 และ 0 คูณเลขอะไรก็ได้ 0' } },
       ] },
     },
     {
-      id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
-      source: { en: 'POSN camp 1 selection test 2569, question 29 (program as printed).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 29 (โปรแกรมตามที่พิมพ์ในข้อสอบ)' },
+      id: 'fix', phase: 'fix', points: 5,
+      source: { en: 'POSN camp 1 selection test 2569, question 47 (the line ans = ans * 2*i+1 as printed, without the loop; the numbers are read with input()).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัด ans = ans * 2*i+1 ตามที่พิมพ์ในข้อสอบ ไม่มีลูป และรับเลขด้วย input())' },
       prompt: {
-        en: 'The challenge. Do not copy the code. Work out x on paper or in your head. Then type only what shows on the screen when print(x) runs. Example: for print(2 + 3), type just 5. Then press \'Check\'.',
-        th: 'โจทย์ท้าทาย ไม่ต้องลอกโค้ด ให้คิดค่า x ในกระดาษหรือในใจ แล้วพิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอเมื่อ print(x) ทำงาน ตัวอย่าง ถ้าโค้ดคือ print(2 + 3) ให้พิมพ์แค่ 5 จากนั้นกด \'ตรวจคำตอบ\'',
+        en: 'Wun\'s program reads 2 whole numbers: first ans, then i. It should show ans × (2 × i + 1). In the example we enter 5 and then 3: 2 × 3 + 1 = 7 and 5 × 7 = 35, so the screen should show 35. Press \'Run\' to see what it shows now, fix the bug, then press \'Check\'.',
+        th: 'โปรแกรมของวุ่นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือ ans ตัวที่สองคือ i แล้วควรแสดง ans × (2 × i + 1) ในตัวอย่าง เราป้อน 5 แล้วตามด้วย 3: 2 × 3 + 1 = 7 และ 5 × 7 = 35 จอจึงควรขึ้น 35 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'On line 3, which does Python do first: * or +? The whole 2 × i + 1 must be worked out before ans multiplies it.',
+        th: 'ในบรรทัดที่ 3 Python ทำอะไรก่อน * หรือ + ต้องคิด 2 × i + 1 ให้เสร็จทั้งก้อนก่อน แล้ว ans จึงคูณ',
+        math: [
+          { en: '* before +: 5 * 2*3+1 = (5 * 2 * 3) + 1 = 31', th: '* ก่อน +: 5 * 2*3+1 = (5 * 2 * 3) + 1 = 31' },
+          { en: 'ans × (2 × i + 1) = 5 × (2 × 3 + 1) = 5 × 7 = 35', th: 'ans × (2 × i + 1) = 5 × (2 × 3 + 1) = 5 × 7 = 35' },
+        ] },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'ans = int(input())\ni = int(input())\nans = ans * 2*i+1\nprint(ans)\n', visibleCases: [{ id: 'case-1', input: ['5', '3'] }] },
+    },
+    {
+      id: 'write', phase: 'write', points: 5,
+      prompt: {
+        en: 'Write a program in 3 parts. Read: 1 whole number s, the side of a cube. Work out: the volume (s × s × s) and the area of all 6 faces (each face is s × s). Print: the volume on the first line, then the area on the second line. Use ** for the powers. In the example we enter 3. The screen should show 27 on the first line and 54 on the second. Press \'Run\' to try it, then press \'Check\'.',
+        th: 'เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 1 ตัวคือ s ความยาวด้านของลูกบาศก์ ส่วนคำนวณ: หาปริมาตร (s × s × s) และพื้นที่ผิวทั้ง 6 หน้า (แต่ละหน้าคือ s × s) ส่วนแสดงผล: บรรทัดแรกแสดงปริมาตร บรรทัดที่สองแสดงพื้นที่ผิว ใช้ ** สำหรับการยกกำลัง ในตัวอย่าง เราป้อน 3 จอควรขึ้น 27 ในบรรทัดแรก และ 54 ในบรรทัดที่สอง {learner} กด \'รัน\' ลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'A power counts how many times a number is multiplied by itself. ** goes before *, so 6 * s ** 2 squares s first and then multiplies by 6.',
+        th: 'การยกกำลังบอกว่าเลขคูณตัวเองกี่ครั้ง ** ทำก่อน * ดังนั้น 6 * s ** 2 จะยกกำลังสอง s ก่อน แล้วค่อยคูณ 6',
+        math: [
+          { en: 'volume = s × s × s = s³ = s ** 3', th: 'ปริมาตร = s × s × s = s³ = s ** 3' },
+          { en: 'area of 6 faces = 6 × s² = 6 * s ** 2', th: 'พื้นที่ผิว 6 หน้า = 6 × s² = 6 * s ** 2' },
+          { en: 'for s = 3: 3 ** 3 = 27 and 6 * 3 ** 2 = 6 * 9 = 54', th: 'เมื่อ s = 3: 3 ** 3 = 27 และ 6 * 3 ** 2 = 6 * 9 = 54' },
+        ] },
+      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 's = int(input())\n# print the volume of the cube\n# print the area of its 6 faces\n', visibleCases: [{ id: 'case-1', input: ['3'] }] },
+    },
+    {
+      id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
+      source: { en: 'POSN camp 1 selection test 2568, question 31 (the expression 2*3**3+10/2 as printed; the program around it and its last line are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 31 (นิพจน์ 2*3**3+10/2 ตามที่พิมพ์ในข้อสอบ ส่วนโปรแกรมรอบนิพจน์และบรรทัดสุดท้ายเราเขียนเอง)' },
+      prompt: {
+        en: 'The challenge. Line 1 is from a real POSN exam. Do not copy the code. Work out x on paper or in your head, then the last line. Type only what shows on the screen: 2 lines, one under the other. Example: for print(2 + 3), type just 5. Then press \'Check\'.',
+        th: 'โจทย์ท้าทาย บรรทัดที่ 1 มาจากข้อสอบ สอวน. จริง ไม่ต้องลอกโค้ด ให้คิดค่า x ในกระดาษหรือในใจ แล้วคิดบรรทัดสุดท้าย พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ มี 2 บรรทัด บรรทัดหนึ่งอยู่ใต้อีกบรรทัด ตัวอย่าง ถ้าโค้ดคือ print(2 + 3) ให้พิมพ์แค่ 5 จากนั้นกด \'ตรวจคำตอบ\'',
       },
       ask: { kind: 'console' },
     },
   ],
   hints: [
-    { en: 'Find the order first: brackets, then **, then * and /, then + and -. Two ** in a row go right to left.', th: 'หาลำดับก่อน: วงเล็บ แล้ว ** แล้ว * และ / แล้ว + และ - ถ้ามี ** ติดกันให้คิดจากขวาไปซ้าย',
+    { en: 'Find the order first: brackets, then **, then * and /, then + and -. Two ** in a row go right to left, and one / makes the result a float.', th: 'หาลำดับก่อน: วงเล็บ แล้ว ** แล้ว * และ / แล้ว + และ - ถ้ามี ** ติดกันให้คิดจากขวาไปซ้าย และมี / ตัวเดียวผลก็เป็นทศนิยม',
       math: [
+        { en: 'p * q ** r = p * (q ** r)', th: 'p * q ** r = p * (q ** r)' },
         { en: 'x ** y ** z = x ** (y ** z)', th: 'x ** y ** z = x ** (y ** z)' },
-        { en: 'p + q * r = p + (q * r)', th: 'p + q * r = p + (q * r)' },
-        { en: 'For example 3 ** 1 ** 2 = 3 ** 1 = 3', th: 'เช่น 3 ** 1 ** 2 = 3 ** 1 = 3' },
+        { en: 'For example 6 / 3 = 2.0 and 4 + 2.0 = 6.0', th: 'เช่น 6 / 3 = 2.0 และ 4 + 2.0 = 6.0' },
       ] },
-    { en: 'a is 2, b is 3 and c is 4.', th: 'a คือ 2, b คือ 3 และ c คือ 4',
+    { en: 'Line 1 in Python\'s order, then the last line from the right.', th: 'บรรทัดที่ 1 คิดตามลำดับของ Python แล้วบรรทัดสุดท้ายคิดจากทางขวา',
       math: [
-        { en: 'a**b = 2 ** 3 = 8', th: 'a**b = 2 ** 3 = 8' },
-        { en: '2 ** 8 = 256', th: '2 ** 8 = 256' },
-        { en: 'c * 256 = 1024, so x = 2 + 1024 = 1026', th: 'c * 256 = 1024 ดังนั้น x = 2 + 1024 = 1026' },
+        { en: '3 ** 3 = 27', th: '3 ** 3 = 27' },
+        { en: '2 * 27 = 54', th: '2 * 27 = 54' },
+        { en: '10 / 2 = 5.0', th: '10 / 2 = 5.0' },
+        { en: 'x = 54 + 5.0 = 59.0, so the first line shows 59.0', th: 'x = 54 + 5.0 = 59.0 บรรทัดแรกจึงขึ้น 59.0' },
+        { en: '1 ** 3 = 1', th: '1 ** 3 = 1' },
+        { en: '2 ** 1 = 2', th: '2 ** 1 = 2' },
+        { en: 'x - 2 = 59.0 - 2 = 57.0, so the second line shows 57.0', th: 'x - 2 = 59.0 - 2 = 57.0 บรรทัดที่สองจึงขึ้น 57.0' },
       ] },
   ],
   mathLinks: [],
@@ -137,13 +175,13 @@ export const posnPy1L3: PyStepsLesson = {
     ] },
   ],
   recap: {
-    en: 'Brackets, then **, then * / // %, then + -. Two ** in a row go right to left, and one / makes the result a float.',
-    th: 'วงเล็บ แล้ว ** แล้ว * / // % แล้ว + - ถ้ามี ** ติดกันให้คิดจากขวาไปซ้าย และมี / ตัวเดียวผลก็เป็นทศนิยม',
+    en: 'Brackets, then **, then * / // %, then + -. Two ** in a row go right to left, and one / makes the result a float. To multiply by a whole sum, put brackets round it: ans * (2*i+1).',
+    th: 'วงเล็บ แล้ว ** แล้ว * / // % แล้ว + - ถ้ามี ** ติดกันให้คิดจากขวาไปซ้าย และมี / ตัวเดียวผลก็เป็นทศนิยม ถ้าจะคูณกับผลบวกทั้งก้อน ต้องใส่วงเล็บครอบ: ans * (2*i+1)',
   },
   notePrompt: { en: 'Which rule of order will you check first next time?', th: 'ครั้งหน้าจะเช็กกฎลำดับข้อไหนก่อน' },
   trap: {
-    line: 4, code: 'x = a + c *2 **a**b', habit: null,
-    trap: { en: 'The spacing makes it look like c *2 happens first.', th: 'การเว้นวรรคทำให้ดูเหมือน c *2 ทำก่อน' },
-    rule: { en: 'Spaces do not change the order: ** first, right to left, then *, then +.', th: 'การเว้นวรรคไม่เปลี่ยนลำดับ: ** ก่อน คิดจากขวาไปซ้าย แล้ว * แล้ว +' },
+    line: 1, code: 'x = 2*3**3+10/2', habit: null,
+    trap: { en: 'With no spaces, 2*3 looks like it goes first, and 10/2 looks like the whole number 5.', th: 'พอไม่มีเว้นวรรค 2*3 ดูเหมือนทำก่อน และ 10/2 ดูเหมือนได้จำนวนเต็ม 5' },
+    rule: { en: '** goes before *: 2*3**3 = 2 * 27. And / always gives a float: 10/2 = 5.0.', th: '** ทำก่อน *: 2*3**3 = 2 * 27 และ / ให้ทศนิยมเสมอ: 10/2 = 5.0' },
   },
 };

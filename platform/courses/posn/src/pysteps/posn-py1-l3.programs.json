@@ -6,10 +6,9 @@
  "tile-paren": {"code": "print((2 + 3) * 4)\n"},
  "tile-plain": {"code": "print(2 + 3 * 4)\n"},
  "tile-pow": {"code": "print(2 + 3 ** 2)\n"},
- "q31": {"code": "print(2*3**3+10/2)\n"},
- "q31-right": {"code": "print(2*3**3+10/2)\n"},
- "q31-power-last": {"code": "print((2*3)**3+10/2)\n"},
- "q31-times": {"code": "print(2*3*3+10/2)\n"},
- "q31-floor": {"code": "print(2*3**3+10//2)\n"},
- "challenge": {"code": "a = 2 \nb = 3 \nc = 4 \nx = a + c *2 **a**b \nprint(x) \n"}
+ "brk-paren": {"code": "ans = 5\ni = 3\nans = ans * (2*i+1)\nprint(ans)\n"},
+ "brk-plain": {"code": "ans = 5\ni = 3\nans = ans * 2*i+1\nprint(ans)\n"},
+ "brk-only": {"code": "ans = 5\ni = 3\nans = 2*i+1\nprint(ans)\n"},
+ "brk-zero": {"code": "ans = 0\ni = 3\nans = ans * (2*i+1)\nprint(ans)\n"},
+ "challenge": {"code": "x = 2*3**3+10/2\nprint(x)\nprint(x - 2**1**3)\n"}
 }

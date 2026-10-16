@@ -78,12 +78,12 @@ describe('Python step lessons', () => {
     expect(stepLessonProblems(final, {}, {}, { ...keys, answers: { ...keys.answers, [step.id]: 'a' } })).toContain(`${step.id}: a code step has no answers key`);
     expect(stepLessonProblems(final, {}, {}, { ...keys, code: { ...keys.code, predict: keys.code![step.id]! } })).toContain('code key for a step that is not a code step: predict');
     const lesson: PyStepsLesson = { ...final, steps: final.steps.filter(each => each.ask.kind !== 'code') };
-    const code = (read(`../pysteps-keys/${final.id}.outputs.json`) as { code: CodeOutputs }).code;
-    const rows = keyRows(final, {}, keys, code);
+    const outputs = read(`../pysteps-keys/${final.id}.outputs.json`) as Record<string, Recording> & { code: CodeOutputs };
+    const rows = keyRows(final, outputs, keys, outputs.code);
     expect(rows).toContain(`'${step.id}:case-1',`);
     expect(rows).toContain(`'${step.id}:how',`);
     expect(rows.split('\n').filter(line => line.startsWith('insert into'))).toHaveLength(2);
-    expect(keyRows(lesson, {}, { ...keys, code: {} }).split('\n').filter(line => line.startsWith('insert into'))).toHaveLength(1);
+    expect(keyRows(lesson, outputs, { ...keys, code: {} }).split('\n').filter(line => line.startsWith('insert into'))).toHaveLength(1);
   });
   it('the hash rule is the server\'s: CRLF becomes LF and trailing newlines go, spaces stay', () => {
     expect(normalize('a b\r\nc\n\n')).toBe('a b\nc');

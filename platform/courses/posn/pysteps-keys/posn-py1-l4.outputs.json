@@ -150,8 +150,54 @@
   "error": null
  },
  "challenge": {
-  "hash": "8ef185c02cf9d4ba555a54bba27d81e4fd4de658f42da5722c04b1404094e4e1",
-  "out": "True\nFalse\nTrue\n",
+  "hash": "90c94e22412132b078dd5d4fa571da105906d3318f0eef1216d6147235129320",
+  "out": "6 7\nTrue\nFalse\nFalse\n",
   "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "False\nFalse\nTrue\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "True\nFalse\nFalse\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "True\nTrue\nFalse\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "True\nFalse\nFalse\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "False\nFalse\nTrue\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "False\nTrue\nFalse\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "True\nTrue\nTrue\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "True\nFalse\nFalse\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "False\nFalse\nTrue\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "True\nTrue\nFalse\n",
+    "error": null
+   }
+  }
  }
 }
