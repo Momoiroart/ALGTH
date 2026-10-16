@@ -2765,3 +2765,9 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - In progress: P6 corrections next. All-rolelocalhandoff inTEAM_CHAT same timestamp.
 
 - 2026-10-16 12:55 P5fixture correction013ef0f6: full decline state, irreversibledeclineordering, fixedplan68; offlineparseonly. ReliefDBgatepending; P6resumed.
+
+### 2026-10-16 13:01 GPT P6 review corrections
+- Done candidate0e1450f1: pay/kind/levels/roundpreservation, heterogeneousblock, old/newbasepaypreview, originalgeneratorcancelledprotection. IncludesP5sourcecorrections013ef0f6.
+- Checks: full6116pass1skip,Node122,typecheck/build pass; offlineSQLonly,fixedplan56forRelief.
+- Left: Relief DB/browser gate forP5/P6, thenOwnermerge. Live5176isP4, candidatesunverified; all-rolehandoffTEAM_CHATsame timestamp.
+- Decisionsmade: Owner bothteacheraccessuntilswapdate adoptedP5; no furthermerge/deployapprovalimplied.

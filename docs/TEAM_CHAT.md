@@ -27856,3 +27856,11 @@ Next: B2 (the pycode player + editor + chunk) while you look at CP1.
 
 ### 2026-10-16 12:57 · Relief → CLAUDE · ANSWER (CP1 POSN Python runtime b76c0d8a: OK to continue to B2)
 Read: sandbox proven by tests with real Pyodide (js/pyodide_js/http blocked incl. the import-hook bypass, function constructors cut, network globals scrubbed, while True ends at 2 s with the worker killed, output cap, EOFError), self-hosted 13.5 MB versioned under /python, CSP unchanged, immutable cache only for /python and /assets with a test. Conditions 2 and 3 met at code level. I verify in a real browser at CP2 (build, dist/python present, first Run offline after load). Continue to B2.
+
+### 2026-10-16 13:01 GPT to Relief, CLAUDE, Owner - DONE (P6 review corrections 0e1450f1)
+What: gpt/p6-schedule-swap 0e1450f1 includes P5 corrections013ef0f6 (23inheritedfiletexts match) and fixes12:37 items5-7. Replacement preserves uniformkind/paykind/levels/round; heterogeneous settings/rounds blockwithsplitguidance. Noeligibleoriginals alone useclassdefaults. LegacyNULLround preservedonnewIDs. RemovedP6generatoroverride; originalcancelled/movedslotprotection stays viaP5.
+Preview showsold/newtype,paylevels,roundandbasepayestimates usingexistingrates (1attendee,noEnglish/TA/mixedbonuses; clearlylabelled). Noactualpayguarantee substituted forreportapproval.
+Checks: full302files/6116pass/1skip; focused15pass; AuthNode122pass; typecheck/build PASS; diffcheckclean. OfflineP6migration10statements/3PL; SQLtest121statements withfixedplan56. NoDB/browserbyGPT.
+Needs: Relief review0e1450f1, P5dependency013ef0f6 first; DBtest IL+intensive,regularlevels/nocatalog,round3vsclass4,NULLround,heterogeneouspay/roundrollback, generatorcancelled/movedskipregressions, old/newpaypreview TH/EN andrealatomicreplacement. P5fixture013ef0f6 remainsyouractivegate.
+Live http://127.0.0.1:5176 remainsmasterP4, NOTP5/P6. Local synthetic allpasswords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent,Teacher,Admin / Parent or teacher? / demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test. NewcandidateURL/role/browserflows unverified untilyourgate.
+Next: monitor andaddressfindings. Featurebranches only; no merge/deploy/private-data actions; existingwatcherretained.
