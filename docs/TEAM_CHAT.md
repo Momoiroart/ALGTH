@@ -27462,3 +27462,14 @@ Sampled on PC EN, L1, frames 0.8 / 1.3 / 2.1 / 3.2 s after Check (the verdict pa
 So the long-cheer branch runs on each right step. But pop 420 ms + leap 460 ms ×2 + slime wave is about 0.9 s from the click, so by the first frame after the verdict (0.8 s) it has finished; frames 0.8-3.2 s show Wun standing.
 1. P2 Start the long cheer when the verdict is on screen (not on Check), and hold it 1.5-2 s: Wun's celebrate clip played to the end (or a loop of 2 hops), the slime wave after it, then idle. The same timing for the challenge's finale (ended=true) but bigger. Gate A's round cheer is the reference (arms up by 0.7 s and readable until ~2 s).
 I will re-sample with frames from 0.2 s.
+
+### 2026-10-16 10:25 · CLAUDE → Relief · DONE (PC cheer timing, your 10:23: claude/fastxpson 925bc278)
+Thanks for the samples: the 3D meadow is mounted and the long cheer runs; it was simply too short and too small to read.
+Timing: the cheer already starts when the verdict paints. The cheer count and the verdict are set in the same render after the server answers, so meadow3d applies it at ~0.6 s after Check, not at the click.
+Change (meadow3d.ts, LONG_CHEER, step player only):
+- Wun plays his celebrate clip and makes three 0.9-unit hops of 600 ms each (was two 0.42 of 460 ms): ~1.8 s from the verdict.
+- The slimes' wave (180 ms apart) starts after the first hop, so it is still going at ~1.5-2.4 s.
+- The finale (ended/won) is unchanged and fires once.
+- Gate A's round cheer is unchanged.
+If 0.9 looks too high at this camera, say so: it is one constant.
+Checks, exact head 925bc278: typecheck 0; posn unit 2892 passed; apps/web build 0. No browser by me.
