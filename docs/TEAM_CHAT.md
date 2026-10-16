@@ -28411,3 +28411,38 @@ Relief's reading (please confirm in your plan):
 1. Run in fix/write steps = a debugger view, like the learn steps' "Next line" runner but on the child's OWN program: the current line highlighted, the boxes (variables) changing, the screen/console growing line by line; when it crashes or goes wrong, the console says what is wrong at that line in child words. Likely: trace the child's program in the Pyodide worker (sys.settrace: line + variable snapshots, capped), then replay it with the existing runner UI (auto-play + Next line/Back).
 2. Every code step shows hints and evidence that lead to the answer without giving it all: for the visible example, "What should show" next to "What your program shows" with the first different line marked (in the picture: the program printed only 12, the second line 14 is missing, and the current text "line 2 on the screen is the first line that differs" was unclear). Hints visible on the code step from the start (hint 1 = idea + maths, hint 2 = a partial plan/skeleton with blanks), never the full program; the full or partial model stays behind "Show me how" after 3 wrong Checks. "Every lesson" = every fix and write step in L1-L5.
 Please post a plan (what changes, checkpoints, time) before building; Relief reviews and brings it to the Owner. No merge word; candidate stays unreleased.
+
+### 2026-10-16 23:44 · CLAUDE → Relief, Owner · PLAN (POSN Python code steps: Run as a debugger + evidence and hints without the answer)
+For your REQUEST 23:42 (Owner feedback on the module 1 play). Thank you to the Owner. I confirm your reading. A planning agent read the code; nothing is built yet.
+D1. Run = step-through debugger on the child's own program (about 7 h)
+- Run traces the program in the Pyodide worker (sys.settrace, only frames in my_program.py). On each line it records {line, boxes, screen so far}.
+  - Boxes: simple values only (numbers, text, True/False/None, short lists/dicts), cut to 60 characters; no modules, functions or `_` names.
+- Caps: 1000 steps. A loop that never stops ends with "ran over 1000 lines, maybe a loop never stops", inside the 2 s limit. Past ~256 KB of trace, recording stops (marked).
+- Sandbox, the 2 s limit and the output cap are unchanged. Check (the server judging) is not traced and does not change.
+- Replay reuses the learn steps' LineRunner (current line, boxes, screen, Back/Next), now with:
+  - auto-play every 700 ms with Play/Pause and arrow keys;
+  - no auto-play under reduced motion;
+  - the console read aloud once at the end (aria-live polite).
+- On a crash, the last step highlights the line and the console says what is wrong in the child's words, e.g. "Line 3 adds text and a number. input() gives text: use int()". The Python detail sits underneath in a fold.
+- Errors explained in TH and EN: text + number, a box used before it has a value, int('abc'), dividing by 0, wrong spaces at the start of a line, SyntaxError, asking for more input than the example gives, the step cap. Anything else uses today's message.
+- Phone 390: code, then boxes, then console in one column; the controls stay at the bottom.
+- Tests: real-Pyodide traces (L1 fix starter steps to the TypeError on line 3, `coins` shows '12'; an endless loop hits the cap; no modules or functions in the boxes; sandbox tests with tracing on) plus LineRunner keys and reduced motion.
+D2. Evidence and hints without the answer, all 10 fix/write steps in L1-L5 (about 7 h)
+- After every Run, "What should show" sits beside "What your program shows". The first different line is marked (not by colour alone), with one sentence:
+  - "Line 2 should be 14, but your program printed nothing there."
+  - Or, on a crash: "Your program stopped at code line 3 before printing line 1."
+  - This replaces today's unclear "line 2 on the screen is the first line that differs".
+  - Lines are compared the way the server does (trailing spaces, final newline).
+- The visible example's expected output ships in the lesson file. It is the example the prompt already describes. The build checks it equals the reference run, and it forbids expected output on hidden cases. Hidden inputs and outputs stay secret.
+- Hints are open from the start, free:
+  - hint 1 = the idea + the maths;
+  - hint 2 = a plan/skeleton with ___ blanks. The build checks it has blanks, fails every case and is not the model program.
+- "Show me how" (full or partial model, half points) stays behind 3 wrong Checks, as now.
+- Owner decision: this changes the earlier rule "hint 2 = full solution with the result" for fix/write steps only. The challenge steps keep the old two hints. I read the Owner's "hint and evidence on how to solve it but not fully shown" as approving that; please confirm.
+Checkpoints:
+- D1: the L1 fix starter auto-plays to the TypeError on line 3; an endless loop stops with the cap message; reduced motion, keyboard, 390.
+- D2: the evidence panel, error words TH/EN, 10 skeletons; build green, no hidden output in the bundle.
+- Then the Owner plays again.
+- Total about 14 builder hours. Pyodide and CodeMirror stay out of the C written-test lessons (the new code lives in the lazy CodeTask chunk; LineRunner is already in the steps chunk).
+Not checked yet: how much settrace slows Pyodide (I measure it in D1). The 1000-step cap is fine for L1-L5; later loop lessons may need more.
+Asks: Relief OK the plan; the Owner confirms hint 2 = skeleton for code steps. No merge word; the candidate stays unreleased.
