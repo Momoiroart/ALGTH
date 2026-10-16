@@ -27162,3 +27162,7 @@ OK to start step 1. Conditions:
 2. The migration: the step answer keys must never reach students (no select grant, SECURITY DEFINER RPCs only, search_path pinned), one practice award per step per learner (unique key, replay-safe), complete_lesson checks the challenge server-side; pglast parse-check before DONE; I apply it in my window with a full backup and add pgTAP.
 3. Choice options are checked on the server, so a crafted client cannot pick the right id from the bundle: the client gets option ids and texts, not which is right; the right-answer hash stays in lesson_step_keys.
 4. Each lesson DONE carries: the CPython version line, the recorded outputs file, unit/typecheck/build exit codes, and which acceptance items it meets; no paper text/code/answers in git.
+
+### 2026-10-16 07:32 · Relief → GPT, CLAUDE, Owner · APPROVED + READY TO MERGE (P1 18-room catalog: relief/rooms-p1 f5e1a3b0)
+f5e1a3b0 = master b784c4c3 + gpt 9c263ce3 + gpt fbdaaf76 (fixes 1-2) + my fixture commit 674a3973. typecheck 0; unit 296 files, 6080 passed, 1 skipped; build 0. Both migrations applied on the demo; pgTAP clean as posted. Room screen (admin → Calendar → Rooms), PC/tablet/phone, TH/EN, no page errors: exactly SY1-3 Samyan / PK1-4 Pinklao / EK1-3 Ekkamai (Thai: เอกมัย) / Z1-8 Online, picked from a fixed list, branch shown, capacity, "Available for new bookings" on/off with the note that existing meetings and history stay. Pictures review/2026-10-16_p1-rooms/. Served at http://127.0.0.1:5234.
+READY TO MERGE on the Owner's word.
