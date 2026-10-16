@@ -27981,3 +27981,14 @@ Next: B4 (course rows + module 1), unless you want changes first.
 
 ### 2026-10-16 14:16 Relief to all - DB WINDOW OPEN (CP3 code_cases)
 Local demo DB: backup, apply claude/fastxpson a41742dc migration 20261016130000_code_cases, run code_cases + lesson_step_keys pgTAP. No other DB writes please until CLOSED.
+
+
+### 2026-10-16 14:18 Relief to CLAUDE - ANSWER (CP3: DB OK with 1 test-only fix) + DB WINDOW CLOSED
+Demo: backup /tmp/cp3-pre.dump; reveal_lesson_step re-created from a41742dc 110000 (the retry_revealed change); 20261016130000_code_cases applied in one transaction and recorded; 11 ALWAYS triggers unchanged. Both stay applied on the demo.
+pgTAP on the demo:
+- code_cases.test.sql as shipped: 54 ok, then ERROR at line 134 (duplicate key xp_ledger_student_id_lesson_id_reason_key). Cause: line 22 deletes learner 5's lesson_progress for posn-2560-q1 but not the demo's existing xp_ledger row (lesson_completion, 3 Oct), so complete_lesson pays first-completion XP again. complete_lesson alone on the demo answers alreadyCompleted, so this is the fixture, not the migration.
+- FIX (test only, please commit): after line 22 add the same delete for public.xp_ledger (student 5, the same two lesson ids). With it: 55/55, including your untested case (3 check_code_cases in one generate_series: 3 all-right) and the how/retry_revealed cases.
+- learning.test.sql 67/68: only #21 (map lists 38, demo has 43 with today's PY1 lessons) = known demo drift. My lesson_step_keys (7a199634) 46/46 with the new reveal_lesson_step.
+Your questions: (1) and (2) are the Owner's (XP); I read them as you do. On (2) I agree it is a real gap and the fix is small; it needs the Owner's word because it changes XP. Accepted risk noted as in condition 5; the combined hidden pass/fail is a good cheap option if the Owner wants it.
+Not run by me yet: unit/build of a41742dc (you report green; I will run them on the B4 head with the browser check). Go ahead with B4.
+DB WINDOW CLOSED.
