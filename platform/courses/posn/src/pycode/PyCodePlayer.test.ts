@@ -151,9 +151,9 @@ describe('the coding player, used', () => {
     const replies = [wrong, wrong, wrong, { correct: true, awarded: 4, cases: [{ id: 'v1', passed: true, visible: true }, { id: 'h1', passed: true, visible: false }] }];
     const evidence: unknown[] = []; const hints: unknown[] = [];
     await mount({
-      onCaseInputs: async () => [{ id: 'v1', input: ['2', '3'] }, { id: 'h1', input: ['10', '5'] }],
-      onCheckCases: async (code, outputs) => { sent.push({ code, outputs }); return replies.shift()!; },
-      onRevealStep: async step => { expect(step).toBe('how'); return { awarded: 2, answer: ['a = int(input())', 'b = int(input())', 'print(a + b)'] }; },
+      onCaseInputs: async step => { expect(step).toBe('code'); return [{ id: 'v1', input: ['2', '3'] }, { id: 'h1', input: ['10', '5'] }]; },
+      onCheckCases: async (step, code, outputs) => { expect(step).toBe('code'); sent.push({ code, outputs }); return replies.shift()!; },
+      onRevealStep: async step => { expect(step).toBe('code:how'); return { awarded: 2, answer: ['a = int(input())', 'b = int(input())', 'print(a + b)'] }; },
       onHint: value => { hints.push(value); },
       onRun: async value => { evidence.push(value); }, onComplete: async () => ({ cleanRetry: false }),
     });

@@ -34,10 +34,10 @@ export interface PlayerProps {
   /** "Show me how" (reveal_lesson_step): the step's right answer after 3 wrong tries, half its practice points. */
   onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
   onCheckStep?: (step: string, answer: string) => Promise<{ correct: boolean; awarded: number; tries: number; run?: { out: string; error: string | null } | null }>;
-  /** A Python coding lesson's cases to run (B3): ids and input lines, hidden cases too, never an expected output. */
-  onCaseInputs?: () => Promise<readonly { id: string; input: readonly string[] }[]>;
-  /** A Python coding lesson's server check (B3): the program's output for every case, judged on the server. */
-  onCheckCases?: (code: string, outputs: readonly { id: string; out: string; error: string | null; timedOut: boolean }[]) => Promise<{
+  /** A code step's cases to run (CP-A: code_case_inputs takes the step): ids and input lines, hidden cases too, never an expected output. */
+  onCaseInputs?: (step: string) => Promise<readonly { id: string; input: readonly string[] }[]>;
+  /** A code step's server check (CP-A: check_code_cases takes the step): the program's output for every case of that step, judged on the server. */
+  onCheckCases?: (step: string, code: string, outputs: readonly { id: string; out: string; error: string | null; timedOut: boolean }[]) => Promise<{
     correct: boolean; awarded: number; cases: readonly { id: string; passed: boolean; visible: boolean; rescue?: { line?: number; lines?: number } }[];
   }>;
 }

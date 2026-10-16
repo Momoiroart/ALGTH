@@ -91,10 +91,10 @@ describe('the coding-lesson build checks (demo lesson, a JS stand-in for CPython
   });
   it('seed rows: case gates carry input and visible; right lines only for a visible case; how is a non-gate with the model program', () => {
     const rows = codeKeyRows(keys, outputs);
-    expect(rows).toContain(`'case-1','${answerHash('5')}',2,true,'{}'::jsonb,'{}'::text[],array['5'],E'2\\n3',true)`);
-    expect(rows).toContain(`'case-2','${answerHash('35')}',3,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'10\\n25',false)`);
-    expect(rows).toContain(`'how','${answerHash(right)}',8,false,'{}'::jsonb,'{}'::text[],array['a = int(input())','b = int(input())','print(a + b)'],null,false)`);
-    expect(rows).toContain("step not in ('case-1','case-2','case-3','how')");
+    expect(rows).toContain(`'code:case-1','${answerHash('5')}',2,true,'{}'::jsonb,'{}'::text[],array['5'],E'2\\n3',true)`);
+    expect(rows).toContain(`'code:case-2','${answerHash('35')}',3,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'10\\n25',false)`);
+    expect(rows).toContain(`'code:how','${answerHash(right)}',8,false,'{}'::jsonb,'{}'::text[],array['a = int(input())','b = int(input())','print(a + b)'],null,false)`);
+    expect(rows).toContain("step not in ('code:case-1','code:case-2','code:case-3','code:how')");
     expect(rows).not.toContain("'35'");
   });
 });

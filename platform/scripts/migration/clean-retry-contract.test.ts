@@ -45,10 +45,8 @@ describe('the clean retry migration (static contract, not DB evidence)', () => {
 describe('start_lesson_retry', () => {
   const retry = definitions('start_lesson_retry');
   const sql = retry[0]!.sql;
-  it('is defined here, SECURITY DEFINER with search_path pg_catalog; B3 (20261016130000) widens only its kind condition to pycode', () => {
-    expect(retry.map(item => item.file)).toEqual([NAME, '20261016130000_code_cases.sql']);
-    const widened = retry[1]!.sql.replace("l.kind not in ('trace','pycode')", "l.kind is distinct from 'trace'");
-    expect(widened).toBe(sql.replace('create function', 'create or replace function'));
+  it('is defined here only, SECURITY DEFINER with search_path pg_catalog (POSN Python code steps live in trace lessons)', () => {
+    expect(retry.map(item => item.file)).toEqual([NAME]);
     expect(sql.startsWith('create function public.start_lesson_retry(p_lesson_id uuid) returns jsonb language plpgsql security definer set search_path=pg_catalog as $$')).toBe(true);
   });
   it('passes the learning gate, reads the learner’s own row under lock, and opens a retry only on a completed written-test lesson', () => {

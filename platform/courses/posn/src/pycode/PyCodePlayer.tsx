@@ -50,12 +50,15 @@ export interface PyCodePlayerProps {
   onRun?: (evidence: LearningEvidence<TraceResult>) => Promise<void>; onComplete?: (evidence: LearningEvidence<TraceResult>) => Promise<{ cleanRetry: boolean }>;
   onRetry?: () => Promise<boolean>; finishSlot?: React.ReactNode;
   /** Every case to check (visible and hidden): ids and inputs only (B3: the server). Absent: Check says it is unavailable. */
-  onCaseInputs?: () => Promise<readonly PyCaseInput[]>;
+  onCaseInputs?: (step: string) => Promise<readonly PyCaseInput[]>;
   /** The server judges the outputs (B3). Absent: Check says it is unavailable. */
-  onCheckCases?: (code: string, outputs: readonly PyCaseOutput[]) => Promise<PyCheckResult>;
-  /** "Show me how" after 3 wrong checks (step 'how'): a model program's lines, half points. */
+  onCheckCases?: (step: string, code: string, outputs: readonly PyCaseOutput[]) => Promise<PyCheckResult>;
+  /** "Show me how" after 3 wrong checks (step 'code:how'): a model program's lines, half points. */
   onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
 }
+
+// shortcut: one code step per lesson, named 'code' on the server (CP-A); CP-B's step player names each step.
+const CODE_STEP = 'code';
 
 export function PyCodePlayer(props: PyCodePlayerProps) {
   const { lesson, locale } = props; const t = pyCodeCopy[locale];
@@ -131,14 +134,14 @@ export function PyCodePlayer(props: PyCodePlayerProps) {
     if (!props.onCaseInputs || !props.onCheckCases) { setProblem(t.checkUnavailable); return; }
     setChecking(true); setProblem('');
     try {
-      const cases = await props.onCaseInputs();
+      const cases = await props.onCaseInputs(CODE_STEP);
       // One worker for the whole Check (B3): Pyodide loads once, each case runs in its own fresh namespace.
       const results = await runPythonCases(code, cases.map(each => stdin(each.input))); setLoadedOnce(true);
       // Python did not start: not a try, nothing goes to the server.
       if (results.some(result => result.kind === 'unavailable')) { setProblem(t.pyUnavailable); return; }
       const outputs: PyCaseOutput[] = cases.map((each, i) => ({ id: each.id, out: results[i]!.out, timedOut: results[i]!.timedOut,
         error: results[i]!.kind === 'notRun' ? 'Not run: an earlier test ran too long.' : results[i]!.error }));
-      const result = await props.onCheckCases(code, outputs);
+      const result = await props.onCheckCases(CODE_STEP, code, outputs);
       const nextAttempts = attempts + 1; setAttempts(nextAttempts); persist({ ...saved, wrong: result.correct ? wrong : wrong + 1 }, nextAttempts);
       setLocalRuns(Object.fromEntries(outputs.map(each => [each.id, each]))); setVerdict(result);
       cue(result.correct ? 'fits' : 'look');
@@ -151,7 +154,7 @@ export function PyCodePlayer(props: PyCodePlayerProps) {
     if (busy || !props.onRevealStep) return;
     setChecking(true); setProblem('');
     try {
-      const result = await props.onRevealStep('how');
+      const result = await props.onRevealStep(`${CODE_STEP}:how`);
       setModel({ lines: result.answer, awarded: result.awarded });
       if (!revealed) { setRevealed(true); props.onHint?.({ count: hints, answerRevealed: true }); }
     } catch { setProblem(t.unavailable); } finally { setChecking(false); }

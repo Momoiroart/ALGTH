@@ -108,17 +108,18 @@ const textArray = (items: readonly string[]) => (items.length ? `array[${items.m
 // Input lines as one E'' literal with \n escapes: a raw newline would become CRLF in the CRLF seed file.
 const lines = (input: readonly string[]) => `E'${input.join('\n').replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/\n/g, '\\n')}'`;
 
-/** The lesson's lesson_step_keys rows: case-<n> gates, then the non-gate 'how' (half of its points on "Show me how"). */
+/** The lesson's lesson_step_keys rows for its one code step 'code' (20261016130000 CP-A: '<step>:case-<n>' gates, then
+ * the non-gate '<step>:how', half of its points on "Show me how"). The case ids stay 'case-<n>' everywhere else. */
 export function codeKeyRows(keys: CodeKeys, outputs: Record<string, CaseRun>): string {
-  const lesson = `${sql(keys.lessonUuid)}::uuid`;
+  const lesson = `${sql(keys.lessonUuid)}::uuid`, step = 'code';
   const rows = keys.cases.map(each => {
     const right = normalize(outputs[each.id]!.out);
-    return `(${lesson},${sql(each.id)},${sql(answerHash(right))},${each.points},true,'{}'::jsonb,'{}'::text[],${textArray(each.visible ? right.split('\n') : [])},${lines(each.input)},${!!each.visible})`;
+    return `(${lesson},${sql(`${step}:${each.id}`)},${sql(answerHash(right))},${each.points},true,'{}'::jsonb,'{}'::text[],${textArray(each.visible ? right.split('\n') : [])},${lines(each.input)},${!!each.visible})`;
   });
   const how = normalize(keys.how);
   const howPoints = Math.min(20, keys.cases.reduce((sum, each) => sum + each.points, 0));
-  rows.push(`(${lesson},'how',${sql(answerHash(how))},${howPoints},false,'{}'::jsonb,'{}'::text[],${textArray(how.split('\n'))},null,false)`);
-  const keep = [...keys.cases.map(each => sql(each.id)), `'how'`].join(',');
+  rows.push(`(${lesson},${sql(`${step}:how`)},${sql(answerHash(how))},${howPoints},false,'{}'::jsonb,'{}'::text[],${textArray(how.split('\n'))},null,false)`);
+  const keep = [...keys.cases.map(each => sql(`${step}:${each.id}`)), sql(`${step}:how`)].join(',');
   return `-- removed cases lose their keys; their answers cascade\ndelete from public.lesson_step_keys where lesson_id=${lesson} and step not in (${keep});\n`
     + `insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values\n${rows.join(',\n')}\n`
     + `on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;`;
