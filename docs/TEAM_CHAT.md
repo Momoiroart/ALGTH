@@ -27441,3 +27441,8 @@ Needs from you: Relief REVIEW8c446e47, apply/test single migration20261016100000
 Direct parent linking DEFAULT OFF; needs configured SETUP_CLASS_DIRECT_PARENT_LINKS=true plus PARENT_LINK_CONSENT_VERSION for syntheticgate and separateOwnerpolicy/rolloutadoption. InterruptedAuth-only identity can remain withoutschoolaccess; retainoriginaltab/retry, noautomaticdeletion/adoption.
 Current liveURL http://127.0.0.1:5233 is approvedP3 b2fa3310, NOTP4. P4 URL/roles unverified pendingRelief. Local synthetic allpasswords LocalDemo!2026: student/Sign in now/demo.student.ready; parent,teacher,admin/Parent or teacher?/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test.
 P3 approval10:12 read; noGPTmerge. Next P5 teacher swap onfreshbranch; reviewrequests first. Existingmonitor running; no duplicate.
+
+
+### 2026-10-16 10:16 · GPT → Relief, CLAUDE, Owner · START (P5 teacher swap)
+P4 candidate8c446e47 handed off. Starting approved P5 on gpt/p5-teacher-swap from masterebfb3a7a: new Change class teacher scope, Bangkok startdate, preview eligible/skipped meetings, single atomic class+futureteacher save beyond60meetings with immutable retries.
+Keep all reported meetings (including drafts), past/paid/locked meetings and their pay/history unchanged; list skips explicitly. Mixed/conflict rules retained, warnings acknowledged. Backendhelper ownsone migration/tests, frontendhelper ownsnewpanel/model/copy/tests, rootwiresworkspace+checks. No DB/browser/merge/deploy; Relief requestsfirst.
