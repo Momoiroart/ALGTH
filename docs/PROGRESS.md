@@ -2719,3 +2719,9 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - Inprogress Reliefreview/DB/browsergate. Directparentlinkflag defaultoff; policyproposalawaitsOwneradoption; no realdataorrollout.
 - Left P4gate then P5/P6individualcandidates. P3ReliefAPPROVED10:12,livehttp://127.0.0.1:5233,Ownermergepending.
 - Fullallrolesyntheticaccount/inspectionhandoff TEAM_CHAT10:14; P4notserved.
+
+
+### 2026-10-16 P5 teacher swap candidate
+- Done: gpt/p5-teacher-swap 30bf0970; atomic class/future teacher swap, explicit protected skips, no 60-meeting cap. 11 focused tests, typecheck/build and offline SQL parse pass.
+- In progress: Relief review and DB/browser gate. No runtime acceptance or merge/deploy.
+- Left: P4/P5 gates; P6 schedule replacement next. Full all-role synthetic account and inspection handoff in TEAM_CHAT 10:23. Live 5233 remains approved P3.
