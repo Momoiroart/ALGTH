@@ -188,6 +188,16 @@ describe('the clarity pass, used', () => {
     expect(text()).toContain('Line 2 is not right yet');
     expect(text()).toContain('The screen shows 3 lines');
   });
+  it('a screen of one line says "1 line", not "1 lines"', async () => {
+    const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { line: 2, lines: 1 } }];
+    await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
+    const box = page.all().find(node => node.nodeName === 'TEXTAREA')!;
+    await act(async () => { reactProps(box).onChange?.({ target: { value: 'x\ny' } }); });
+    await press(button(t.check)); await press(button(t.check));
+    expect(text()).toContain(t.rescueLinesOne);
+    expect(text()).not.toContain('1 lines');
+    expect(pyCopy.th.rescueLinesOne).toBe('จอขึ้น 1 บรรทัด');
+  });
   it('an answer-type intro is remembered in the saved draft once the learner presses Got it', async () => {
     const saves: string[] = [];
     await mount({ onProgress: value => { saves.push(value.code); } });

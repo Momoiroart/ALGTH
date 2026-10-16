@@ -17,6 +17,7 @@ import type { Copy, Hint, Locale } from '../types.ts';
 import { explain } from './explain.ts';
 import { PythonEditor, type PythonEditorHandle } from './PythonEditor.tsx';
 import { runPython, runPythonCases, type RunResult } from './runtime/client.ts';
+import { TRACE_MAX_STEPS } from './runtime/execute.ts';
 import type { PyCaseInput, PyCheckResult } from './types.ts';
 import './pycode.css';
 
@@ -143,7 +144,8 @@ export function CodeTask(props: CodeTaskProps) {
             <h4>{run.starter ? t.wrongFirst : t.screen}</h4>
             {run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p>
               : run.steps?.length ? <LineRunner key={run.id} autoPlay code={run.code} steps={run.steps} input={firstInput} t={t}
-                error={failed ? { line: run.line, text: errorText, detail: run.error ?? undefined } : undefined}/>
+                startAtEnd={run.kind === 'stepCap' || run.steps.length >= TRACE_MAX_STEPS}
+                error={failed ? { line: run.line, text: errorText, detail: run.error ?? undefined, out: run.out } : undefined}/>
               : <pre translate="no" lang="en" dir="ltr">{run.out || t.noOutput}</pre>}
             {run.truncated && <p className="trace-help">{t.cut}</p>}
             {run.traceCut && <p className="trace-help">{t.traceCut}</p>}

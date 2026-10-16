@@ -8,6 +8,7 @@ import { readSteps, runPython, runPythonCases, type WorkerLike } from './client.
 import { execute, executeCases, type CasesMessage, type CasesPyodide, type PyodideLike, type WorkerMessage } from './execute.ts';
 import { NETWORK_GLOBALS, OUTPUT_MAX_CHARS, OUTPUT_MAX_LINES, PYODIDE_VERSION, capOutput, inputLines, scrubNetwork } from './sandbox.ts';
 import { posnPy1L1 } from '../../pysteps/posn-py1-l1.ts';
+import { posnPy1L2 } from '../../pysteps/posn-py1-l2.ts';
 import { pyCopy } from '../../pysteps/copy.ts';
 import { fill } from '../../trace-core.ts';
 import { explain } from '../explain.ts';
@@ -411,6 +412,33 @@ describe('real Pyodide, a traced Run (D1)', () => {
       }
     }
   }, 120000);
+  it('the L2 fix starter stops on its / with text and a number: the textNumber sentence does not say "added"', async () => {
+    const fix = posnPy1L2.steps.map((step) => step.ask).find((ask) => ask.kind === 'code' && ask.mode === 'fix') as { starter: string };
+    const result = await traced(fix.starter, '17\n5');
+    expect(result.line).toBe(3);
+    expect(result.error).toMatch(/\nTypeError: unsupported operand type\(s\) for \/: 'str' and 'int'$/);
+    for (const t of [pyCopy.en, pyCopy.th]) expect(explain(result.error, result.line, t)).toBe(t.why.textNumber);
+    expect(pyCopy.en.why.textNumber).not.toMatch(/add/i);
+    expect(pyCopy.th.why.textNumber).not.toContain('บวก');
+  }, 60000);
+  it('the tracer never changes what a program does: a closed sys.stdout runs the same traced and untraced', async () => {
+    const code = 'import sys\nsys.stdout.close()\nx = 1';
+    const messages: WorkerMessage[] = [];
+    await execute({ code, input: '', runtimeBase: pyodideDir }, await loader(), {}, (message) => messages.push(message));
+    const plain = messages[1] as Extract<WorkerMessage, { type: 'result' }>;
+    const result = await traced(code);
+    expect(plain.error).toBeNull();
+    expect([result.out, result.error, result.line]).toEqual([plain.out, plain.error, plain.line]);
+  }, 60000);
+  it('a program that catches the step cap goes on untraced: its last step shows the whole real screen, the replay marked cut', async () => {
+    const result = await traced('n = 0\ntry:\n    while True:\n        n += 1\nexcept RuntimeError:\n    pass\nprint("done")\nprint(n > 0)');
+    expect(result.error).toBeNull();
+    expect(result.out).toBe('done\nTrue\n');
+    expect(result.steps).toHaveLength(1000);
+    expect(result.steps!.at(-1)!.out).toBe(result.out.length);
+    expect(result.traceCut).toBe(true);
+    expect(result).not.toHaveProperty('stepCap');
+  }, 60000);
   it('the sandbox holds with the trace on: js imports blocked, no Function route, Check path untraced', async () => {
     const blocked = await traced('for stmt in ("import js", "import pyodide_js", "import pyodide.http"):\n    try:\n        exec(stmt); print("IMPORTED")\n    except ImportError:\n        print("blocked")');
     expect(blocked.out).toBe('blocked\n'.repeat(3));

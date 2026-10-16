@@ -224,7 +224,9 @@ describe('the Run replay (LineRunner autoPlay)', () => {
   const show = async () => { await act(async () => { root!.render(createElement(LineRunner, { code, steps, input: ['12', '8'], t, autoPlay: true, error })); }); };
   const node = (name: string) => dom.all().find(each => each.nodeName === name)!;
   const status = () => dom.all().find(each => each.attributes.role === 'status')!;
-  const key = async (name: string) => { await act(async () => { reactProps(node('SECTION')).onKeyDown?.({ key: name, preventDefault() {} }); }); };
+  const key = async (name: string, extra: object = {}) => { await act(async () => { reactProps(node('SECTION')).onKeyDown?.({ key: name, preventDefault() {}, ...extra }); }); };
+  const announced = () => dom.all().find(each => each.attributes.class === 'py-sr')!.textContent;
+  const output = () => dom.all().find(each => each.nodeName === 'PRE' && each.parentNode?.attributes.class === 'py-output')!.textContent;
   const crashLine = () => dom.all().filter(each => each.nodeName === 'LI' && each.attributes['data-error']).map(each => each.textContent);
 
   it('prefers-reduced-motion: no auto-play, it starts at step 1; the arrow keys step and the crash shows on the last step', async () => {
@@ -241,13 +243,47 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(status().textContent).toBe('Line 1 runs next');
     expect(text()).not.toContain(error.text);
     await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight');
-    expect(status().textContent).toBe('Line 3 runs next');
+    expect(status().textContent).toBe('Stopped on line 3');
     expect(crashLine()).toEqual(['total = coins + gift']);
     expect(text()).toContain(error.text);
     expect(node('SUMMARY').textContent).toBe(t.pyDetail);
     expect(node('DETAILS').textContent).toContain('TypeError: x');
     // the end is announced once, politely: the screen and the error
     expect(dom.all().find(each => each.attributes.class === 'py-sr')!.textContent).toBe(`${t.output}: ${t.noOutput} ${error.text}`);
+  });
+
+  it('arrow keys with Alt, Ctrl, Meta or Shift are left to the browser', async () => {
+    reduce(true);
+    await show();
+    for (const extra of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) await key('ArrowRight', extra);
+    expect(status().textContent).toBe('Line 1 runs next');
+    await key('ArrowRight');
+    expect(status().textContent).toBe('Line 2 runs next');
+    expect(th.stoppedAt).toBe('หยุดที่บรรทัด {n}');
+  });
+
+  it('a crash on line 1 (one step) still announces the error; the crash step shows the whole screen, prompt included', async () => {
+    reduce(false);
+    const crash = { line: 1, text: 'Python stopped with an error on line 1', out: 'Name: ' };
+    await act(async () => { root!.render(createElement(LineRunner, { code: "name = input('Name: ')", steps: [{ line: 1, vars: {}, out: '' }], t, autoPlay: true, error: crash })); });
+    expect(status().textContent).toBe('Stopped on line 1');
+    expect(output()).toBe('Name: ');
+    expect(announced()).toBe(`${t.output}: Name:  ${crash.text}`);
+    expect(() => button(t.play)).toThrow(); // one step: nothing to play
+  });
+
+  it('startAtEnd (a step-cap replay) opens on the last step and does not play 1000 steps by itself', async () => {
+    reduce(false);
+    vi.useFakeTimers();
+    await act(async () => { root!.render(createElement(LineRunner, { code, steps, input: ['12', '8'], t, autoPlay: true, error, startAtEnd: true })); });
+    expect(status().textContent).toBe('Stopped on line 3');
+    expect(button(t.play)).toBeTruthy();
+    await act(async () => { vi.advanceTimersByTime(STEP_MS * 3); });
+    expect(status().textContent).toBe('Stopped on line 3');
+    expect(announced()).toContain(error.text);
+    await press(button(t.back));
+    expect(status().textContent).toBe('Line 2 runs next');
+    expect(output()).toBe(t.noOutput);
   });
 
   it('plays by itself every 700 ms with the status silent while playing; Pause stops; Back and Next still work', async () => {
@@ -267,7 +303,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     await press(button(t.play));
     await act(async () => { vi.advanceTimersByTime(STEP_MS); });
     await act(async () => { vi.advanceTimersByTime(STEP_MS); });
-    expect(status().textContent).toBe('Line 3 runs next');
+    expect(status().textContent).toBe('Stopped on line 3');
     expect(button(t.play)).toBeTruthy(); // stopped at the end
     expect(crashLine()).toEqual(['total = coins + gift']);
   });
@@ -283,6 +319,20 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(text()).toContain(`${fill(t.errorAt, { n: 3 })}: ${t.why.textNumber}`);
     await type('x = 2');
     expect(dom.all().some(each => each.nodeName === 'SECTION')).toBe(false);
+  });
+
+  it("a code step passes the run's whole screen to the crash step, and a stepCap Run opens on its last step", async () => {
+    reduce(false);
+    await mount({ initialCode: "name = input('Name: ')" });
+    runReply = () => ({ kind: 'error', out: 'Name: ', error: 'Traceback (most recent call last):\n  File "my_program.py", line 1, in <module>\nEOFError: EOF when reading a line', line: 1, timedOut: false, truncated: false, steps: [{ line: 1, vars: {}, out: '' }] });
+    await press(button(t.runCode));
+    expect(output()).toBe('Name: ');
+    expect(text()).toContain(t.why.eof);
+    await type('n = 0');
+    runReply = () => ({ kind: 'stepCap', out: '', error: 'Traceback (most recent call last):\nRuntimeError: STEP_CAP', line: 3, timedOut: false, truncated: false, steps });
+    await press(button(t.runCode));
+    expect(status().textContent).toBe('Stopped on line 3');
+    expect(text()).toContain(t.why.stepCap);
   });
 
   it('without steps (a SyntaxError) the error shows its child words with Python\'s detail folded, line breaks kept', async () => {

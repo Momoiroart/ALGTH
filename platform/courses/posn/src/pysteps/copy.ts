@@ -7,7 +7,7 @@ export const pyCopy = {
     phase: { predict: 'Predict', learn: 'Learn', practise: 'Practise', fix: 'Fix', write: 'Write', challenge: 'Challenge' }, doneStep: 'Done',
     stepsLabel: 'Lesson steps', stepOf: 'Step {n} of {total} · {name}', notNeeded: 'not needed',
     stepDone: 'done', task: 'Question {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
-    boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', line: 'Line {n} runs next', end: 'The program has finished',
+    boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', line: 'Line {n} runs next', stoppedAt: 'Stopped on line {n}', end: 'The program has finished',
     check: 'Check', checking: 'Checking…', pickOne: 'Pick one answer', pickMany: 'Tick every true sentence (there may be more than one)', pickCount: 'Tick the {n} true sentences',
     typeLines: 'Type only what shows on the screen, not the code (one line per print). Example: print("hi" * 2) shows hihi, so you type hihi.', answerPlaceholder: 'line 1\nline 2',
     nudgeTitle: 'Stuck? Try this', nudge: { output: 'Run the program in your head, one line at a time, and write down what each box holds.', true: "Exactly {n} sentences are true. Press 'Next line' through the program again and check each sentence against the boxes.", tile: "Your card is run when you press 'Check': compare what shows on the screen with what the step asks for, then try another card.", program: "Your pick is run when you press 'Check': compare what shows on the screen with what the step asks for.", console: 'Type only what shows on the screen, not the code. Work line by line: what does each print show?' },
@@ -19,7 +19,7 @@ export const pyCopy = {
     again: 'Practise again', saving: 'Saving…', saveError: 'Your answer was right, but it could not be saved. Try again.', retrySave: 'Save again', showMe: 'Show me how', shownLine: 'Here is the answer and why. This step gives half its practice points.', shownPoints: '+{n} practice points (half)', savePending: 'Your challenge answer was right, but the lesson was not saved yet.',
     // The clarity pass (Relief 16 Oct §3-§4): intro cards, the console reminder and the stuck rescue.
     checkWhyPick: 'Pick an answer first', checkWhyType: 'Type your answer first', runFirst: "Press 'Next line' to the end first.",
-    rescueTitle: 'A little help', rescueTicks: '{x} ticks are right, {y} need another look', rescueLine: 'Line {n} is not right yet', rescueLines: 'The screen shows {k} lines',
+    rescueTitle: 'A little help', rescueTicks: '{x} ticks are right, {y} need another look', rescueLine: 'Line {n} is not right yet', rescueLines: 'The screen shows {k} lines', rescueLinesOne: 'The screen shows 1 line',
     stepHint: 'Hint', introAgain: 'Show the intro again', introCard: 'See the intro card again', introOpen: 'Open', introNext: 'Next', introDone: 'Got it', introPanel: '{n} of {total}',
     introNothing: 'nothing', remind: 'Type what the screen shows, not the code', picked: 'picked', differs: 'different line',
     // A code step (CP-B, pycode/CodeTask.tsx): the editor, Run, Check on every case, Show me how.
@@ -38,7 +38,7 @@ export const pyCopy = {
     // D1: Run replays the child's program step by step (LineRunner autoPlay), and a Python error in a child's words (pycode/explain.ts).
     caseLinesOne: 'the screen should show 1 line', play: 'Play', pause: 'Pause', pyDetail: "Python's own words", traceCut: 'This program took too many steps to keep them all, so the replay stops early.',
     why: {
-      textNumber: 'Text and a number cannot be added together. input() gives text, so turn it into a number with int() first.',
+      textNumber: 'This line does maths or a comparison with text and a number. input() gives text, so turn it into a number with int() first.',
       name: 'Python does not know the box {name} yet. Check the spelling, and give it a value before this line uses it.',
       intLiteral: 'int() can only turn text of a whole number into a number, but it got {value}.',
       zero: 'A number cannot be divided by 0. Look at which box holds 0 here.',
@@ -52,7 +52,7 @@ export const pyCopy = {
     phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
     stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก {total} · {name}', notNeeded: 'ไม่ต้องทำ',
     stepDone: 'เสร็จแล้ว', task: 'ข้อ {n} จาก {total}', code: 'โปรแกรม', input: 'สิ่งที่เราป้อน', output: 'สิ่งที่ขึ้นบนจอ', noOutput: '(จอยังว่างอยู่)',
-    boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', line: 'บรรทัด {n} จะทำงานต่อไป', end: 'โปรแกรมทำงานจบแล้ว',
+    boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', line: 'บรรทัด {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บรรทัด {n}', end: 'โปรแกรมทำงานจบแล้ว',
     check: 'ตรวจคำตอบ', checking: 'กำลังตรวจ…', pickOne: 'เลือก 1 ข้อ', pickMany: 'ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ)', pickCount: 'ติ๊ก {n} ข้อที่ถูก',
     typeLines: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด (print 1 ครั้ง = 1 บรรทัด) ตัวอย่าง: print("hi" * 2) จอขึ้น hihi จึงพิมพ์ลงช่องว่า hihi', answerPlaceholder: 'บรรทัดที่ 1\nบรรทัดที่ 2',
     nudgeTitle: 'ติดอยู่ใช่ไหม ลองแบบนี้', nudge: { output: 'ลองรันโปรแกรมในใจทีละบรรทัด แล้วจดว่าแต่ละกล่องเก็บค่าอะไร', true: "มีข้อที่ถูก {n} ข้อพอดี กด 'บรรทัดถัดไป' ดูโปรแกรมอีกครั้ง แล้วเทียบแต่ละข้อกับค่าในกล่อง", tile: "เมื่อกด 'ตรวจคำตอบ' การ์ดที่เลือกจะถูกรันให้ดู ให้เทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการ แล้วลองการ์ดอื่น", program: "เมื่อกด 'ตรวจคำตอบ' โปรแกรมที่เลือกจะถูกรันให้ดู ให้เทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการ", console: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด ทำทีละบรรทัด: print แต่ละครั้งทำให้จอขึ้นอะไร' },
@@ -63,7 +63,7 @@ export const pyCopy = {
     mathLinks: 'บทเรียนคณิตศาสตร์ที่เกี่ยวข้อง', doneTitle: 'ทำได้แล้ว!', recap: 'สิ่งที่ควรจำ', trapTitle: 'กับดัก', noteTitle: 'ความคิดที่อยากเก็บไว้',
     again: 'ฝึกอีกครั้ง', saving: 'กำลังบันทึก…', saveError: 'คำตอบถูกแล้ว แต่บันทึกไม่ได้ ลองอีกครั้งนะ', retrySave: 'บันทึกอีกครั้ง', showMe: 'ดูเฉลยพร้อมวิธีคิด', shownLine: 'นี่คือเฉลยพร้อมเหตุผล ข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง', shownPoints: '+{n} คะแนนฝึก (ครึ่งหนึ่ง)', savePending: 'คำตอบโจทย์ท้าทายถูกแล้ว แต่บทเรียนยังไม่ได้บันทึก',
     checkWhyPick: 'เลือกคำตอบก่อน', checkWhyType: 'พิมพ์คำตอบลงช่องก่อน', runFirst: "กด 'บรรทัดถัดไป' จนจบก่อนนะ",
-    rescueTitle: 'ตัวช่วย', rescueTicks: 'ถูกแล้ว {x} ข้อ ยังต้องดูใหม่ {y} ข้อ', rescueLine: 'บรรทัดที่ {n} ยังไม่ตรง', rescueLines: 'จอขึ้น {k} บรรทัด',
+    rescueTitle: 'ตัวช่วย', rescueTicks: 'ถูกแล้ว {x} ข้อ ยังต้องดูใหม่ {y} ข้อ', rescueLine: 'บรรทัดที่ {n} ยังไม่ตรง', rescueLines: 'จอขึ้น {k} บรรทัด', rescueLinesOne: 'จอขึ้น 1 บรรทัด',
     stepHint: 'คำใบ้', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',
     introNothing: 'จอไม่ขึ้นอะไร', remind: 'พิมพ์สิ่งที่ขึ้นบนจอ ไม่ใช่ลอกโค้ด', picked: 'เลือกแล้ว', differs: 'บรรทัดที่ต่างกัน',
     fixTask: 'โปรแกรมนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้ให้ถูก', writeTask: 'เขียนโปรแกรมลงในช่องเขียนโค้ด กดรัน แล้วกดตรวจคำตอบ',
@@ -80,7 +80,7 @@ export const pyCopy = {
     modelTitle: 'ตัวอย่างวิธีเขียน', modelPlanTitle: 'แผนการเขียนและบรรทัดสำคัญ', modelPoints: 'ส่วนนี้ของข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง',
     caseLinesOne: 'จอควรขึ้น 1 บรรทัด', play: 'เล่น', pause: 'หยุดชั่วคราว', pyDetail: 'ข้อความจาก Python', traceCut: 'โปรแกรมนี้ทำงานหลายขั้นเกินกว่าจะเก็บไว้ได้ครบ การเล่นซ้ำจึงหยุดก่อนจบ',
     why: {
-      textNumber: 'นำข้อความกับตัวเลขมาบวกกันไม่ได้ input() ให้ค่าเป็นข้อความ จึงต้องแปลงเป็นตัวเลขด้วย int() ก่อน',
+      textNumber: 'บรรทัดนี้นำข้อความกับตัวเลขมาคำนวณหรือเปรียบเทียบกัน ซึ่งทำไม่ได้ input() ให้ค่าเป็นข้อความ จึงต้องแปลงเป็นตัวเลขด้วย int() ก่อน',
       name: 'Python ยังไม่รู้จักกล่อง {name} ลองตรวจการสะกด และใส่ค่าให้กล่องนี้ก่อนบรรทัดนี้จะใช้',
       intLiteral: 'int() แปลงได้เฉพาะข้อความที่เป็นจำนวนเต็ม แต่สิ่งที่ได้รับคือ {value}',
       zero: 'หารด้วย 0 ไม่ได้ ลองดูว่ากล่องไหนเก็บค่า 0 อยู่ตรงนี้',

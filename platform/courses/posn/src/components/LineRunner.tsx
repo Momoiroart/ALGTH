@@ -18,20 +18,23 @@ export function CodeBlock({ code, current, errorLine, label }: { code: string; c
   );
 }
 
-/** A Run that stopped with an error: shown on the last step, text in a child's words, detail = Python's own message. */
-export interface RunnerError { line: number | null; text: string; detail?: string }
+/** A Run that stopped with an error: shown on the last step, text in a child's words, detail = Python's own message,
+ * out = the run's whole screen (the stopping line may print before it stops, e.g. input('Name: ') before EOFError). */
+export interface RunnerError { line: number | null; text: string; detail?: string; out?: string }
 export const STEP_MS = 700;
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error }: {
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
   /** Play the steps by themselves (700 ms each) with a Play/Pause button; never with prefers-reduced-motion. */
   autoPlay?: boolean; error?: RunnerError;
+  /** Open on the last step without auto-play (a replay cut at the step cap: 1000 steps are too many to play). */
+  startAtEnd?: boolean;
 }) {
   const last = steps.length - 1;
-  const [at, setAt] = useState(0);
-  const [playing, setPlaying] = useState(() => autoPlay && last > 0 && !reducedMotion());
-  const [ended, setEnded] = useState(false);
+  const [at, setAt] = useState(startAtEnd ? last : 0);
+  const [playing, setPlaying] = useState(() => autoPlay && !startAtEnd && last > 0 && !reducedMotion());
+  const [ended, setEnded] = useState(startAtEnd || last === 0);
   const state = steps[Math.min(at, last)]!;
   const go = (next: number) => {
     const to = Math.max(0, Math.min(last, next));
@@ -48,9 +51,11 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   const manual = (next: number) => { setPlaying(false); go(next); };
   const crashed = at === last ? error : undefined;
   const names = Object.entries(state.vars);
+  const stoppedLine = crashed ? (crashed.line ?? state.line) : 0;
+  const finalOut = error?.out ?? steps[last]!.out;
   return (
     <section className="py-runner" aria-label={t.code} onKeyDown={event => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault(); manual(at + (event.key === 'ArrowRight' ? 1 : -1));
     }}>
       <CodeBlock code={code} current={state.line || undefined} errorLine={crashed ? (crashed.line ?? state.line) || undefined : undefined} label={t.code}/>
@@ -60,7 +65,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{value}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
         </div>
-        <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{state.out || t.noOutput}</pre>
+        <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
           {crashed && (
             <div className="py-run-error">
               <strong>{crashed.text}</strong>
@@ -68,8 +73,8 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
             </div>
           )}
         </div>
-        <p className="py-runner-now" role="status" aria-live={playing ? 'off' : 'polite'}>{state.line ? fill(t.line, { n: state.line }) : t.end}</p>
-        {autoPlay && <p className="py-sr" aria-live="polite">{ended ? `${t.output}: ${steps[last]!.out || t.noOutput} ${error?.text ?? ''}`.trim() : ''}</p>}
+        <p className="py-runner-now" role="status" aria-live={playing ? 'off' : 'polite'}>{stoppedLine ? fill(t.stoppedAt, { n: stoppedLine }) : state.line ? fill(t.line, { n: state.line }) : t.end}</p>
+        {autoPlay && <p className="py-sr" aria-live="polite">{ended ? `${t.output}: ${finalOut || t.noOutput} ${error?.text ?? ''}`.trim() : ''}</p>}
         <div className="py-runner-controls">
           <button type="button" className="trace-btn" disabled={at === 0} onClick={() => manual(at - 1)}>{t.back}</button>
           {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={() => { if (playing) setPlaying(false); else { if (at >= last) go(0); setPlaying(true); } }}>{playing ? t.pause : t.play}</button>}

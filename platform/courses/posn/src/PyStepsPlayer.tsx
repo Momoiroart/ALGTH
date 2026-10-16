@@ -305,7 +305,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                     <h4>{t.rescueTitle}</h4>
                     {ticks && <p>{fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing })}</p>}
                     {lines?.line && <p>{fill(t.rescueLine, { n: lines.line })}</p>}
-                    {lines && lineCount(typed) !== lines.lines && <p>{fill(t.rescueLines, { k: lines.lines })}</p>}
+                    {lines && lineCount(typed) !== lines.lines && <p>{lines.lines === 1 ? t.rescueLinesOne : fill(t.rescueLines, { k: lines.lines })}</p>}
                     {pointer && <button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introCard}</button>}
                     {step.hint && <><h5>{t.stepHint}</h5><HintBody hint={step.hint} locale={locale}/></>}
                   </div>

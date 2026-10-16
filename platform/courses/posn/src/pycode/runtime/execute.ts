@@ -57,7 +57,12 @@ export function childError(caught: unknown): { error: string; line: number | nul
 const TRACE_FACTORY = `
 def _trace_factory(push, filename):
     import sys, json
-    settrace, dumps, flush, none = sys.settrace, json.dumps, sys.stdout.flush, type(None)
+    settrace, dumps, stream_flush, none = sys.settrace, json.dumps, sys.stdout.flush, type(None)
+    def flush():  # never changes what the program does (a closed or broken stream is the program's own business)
+        try:
+            stream_flush()
+        except Exception:
+            pass
     def plain(value):
         kind = type(value)
         return kind is int or kind is float or kind is bool or kind is none or (kind is str and len(value) <= 60)
@@ -159,10 +164,12 @@ export async function execute(
   }
   try { py.runPython('import sys\nsys.stdout.flush()'); } catch { /* the program may have replaced sys.stdout */ }
   if (error && steps.at(-1)?.line === 0) steps.pop(); // a crash: the replay ends on the line that stopped
+  // the program caught the step cap and went on untraced: its last step shows the whole real screen
+  if (capped && !error && steps.length) steps.at(-1)!.out = output.text().length;
   post({
     type: 'result', out: output.text(), truncated: output.truncated(), error, line,
     ...(request.diagnose === true ? { network: networkLeft(scope) } : {}),
-    ...(factory ? { steps, traceCut: cut } : {}),
+    ...(factory ? { steps, traceCut: cut || (capped && !error) } : {}),
     ...(capped && error ? { stepCap: true as const } : {}),
   });
 }
