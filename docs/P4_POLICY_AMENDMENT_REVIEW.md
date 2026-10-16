@@ -63,9 +63,9 @@ Proposed replacement:
 35. Before any student or parent account: Owner-approved parent consent wording, the consent step at linking, and export and delete on request. Parent emails may be used for parent sign-in and linking. An admin may create or link a parent directly to a pupil, including a pupil without a login, without an invitation code. Other parent data and real-data rollout remain subject to the existing rules.
 
 
-## Rule 37b alignment (pending direct approval in GPT session)
+## Rule 37b alignment (Owner approved in GPT session, 16 October 2026)
 
-Relief relayed Owner approval at 11:10; TEAM_SETUP section 10 requires direct approval in the acting session before applying this policy-file change. No other wording changes.
+Relief relayed Owner approval at 11:10. The Owner directly approved the exact sentence replacement in GPT's session on 16 October 2026 ("approve"). Applied to DATA_RULES rule 37b; no other wording changes.
 
 Current (verbatim):
 
