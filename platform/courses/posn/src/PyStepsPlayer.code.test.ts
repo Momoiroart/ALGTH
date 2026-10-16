@@ -1,0 +1,109 @@
+// CP-B: code steps inside the Python step player. The fake DOM must load before React DOM (scratch-dom.test-helper.ts).
+// CodeTask itself is tested in pycode/CodeTask.test.ts; here it is a stub, so this file checks the player's part: the lazy
+// load, the six-phase bar, the draft (program and wrong Checks by step), Next, the challenge pass and Practise again.
+import { document as page, find, reactProps, removeDom, resetDom, settle } from './scratch-dom.test-helper.ts';
+import { act, createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import type { CodeTaskProps } from './pycode/CodeTask.tsx';
+
+vi.mock('./pycode/CodeTask.tsx', async () => {
+  const react = await import('react');
+  return {
+    CodeTask: (props: CodeTaskProps) => react.createElement('div', { className: 'stub-task' },
+      react.createElement('p', null, `task ${props.stepId} [${props.code}] wrong ${props.wrong} passed ${props.passed} show ${props.canShow}`),
+      react.createElement('button', { type: 'button', onClick: () => props.onCode(`${props.code}#`) }, 'edit'),
+      react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: false, awarded: 0, cases: [] }) }, 'wrong'),
+      react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right')),
+  };
+});
+
+const { PyStepsPlayer, lessonPhases, reachedPhase } = await import('./PyStepsPlayer.tsx');
+const { pyCopy } = await import('./pysteps/copy.ts');
+const { posnPy1L1 } = await import('./pysteps/posn-py1-l1.ts');
+type Lesson = Parameters<typeof PyStepsPlayer>[0]['lesson'];
+type Step = Lesson['steps'][number];
+const t = pyCopy.en;
+const prompt = (id: string) => ({ en: `prompt ${id}`, th: `prompt ${id}` });
+const choice = (id: string, phase: Step['phase']): Step => ({ id, phase, points: 1, prompt: prompt(id), ask: { kind: 'choice', mode: 'output', options: ['a', 'b'].map(option => ({ id: option, text: { en: option, th: option }, note: { en: 'n', th: 'n' } })) } });
+const code = (id: string, phase: Step['phase'], mode: 'fix' | 'write', extra: Partial<Step> = {}): Step => ({ id, phase, points: 4, prompt: prompt(id), intro: 'none', ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: ['1'] }] }, ...extra });
+const lesson: Lesson = {
+  ...posnPy1L1, id: 'code-steps-test',
+  steps: [choice('guess', 'predict'), choice('learn1', 'learn'), code('fix-sum', 'fix', 'fix'), code('write-sum', 'write', 'write'), code('final', 'challenge', 'write')],
+};
+const right = (...ids: string[]) => ({ v: 1, answers: Object.fromEntries(ids.map(id => [id, { answer: 'a', correct: true, awarded: 0 }])) });
+
+describe('the bar with six phases', () => {
+  it('shows only the phases a lesson has, then Done; "Step n of {total}"', () => {
+    expect(lessonPhases(lesson)).toEqual(['predict', 'learn', 'fix', 'write', 'challenge']);
+    expect(lesson.steps.map((_, at) => reachedPhase(lesson, at))).toEqual([0, 1, 2, 3, 4]);
+    const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify(right('guess', 'learn1')) }));
+    expect(html).toContain('Step 3 of 6 · Fix');
+    expect(html).toContain('>Fix</h2>');
+    expect(html).toContain('data-steps="6"');
+    expect(html.match(/class="trace-step-name"/g)).toHaveLength(6);
+    // The editor is a lazy chunk: the first render shows its loading line.
+    expect(html).toContain(t.loadingTask);
+    const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum')) }));
+    expect(th).toContain('ขั้นที่ 4 จาก 6 · เขียนโปรแกรม');
+  });
+  it('a lesson of the first shape keeps its five steps', () => {
+    expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L1, locale: 'en' }))).toContain('Step 1 of 5 · Predict');
+  });
+});
+
+describe('code steps, used', () => {
+  let root: Root | null = null;
+  afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); });
+  afterAll(() => removeDom());
+  const mount = async (extra: Partial<Parameters<typeof PyStepsPlayer>[0]>) => {
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await act(async () => { root!.render(createElement(PyStepsPlayer, { lesson, locale: 'en', ...extra })); await settle(); });
+    await act(async () => { await settle(); });
+  };
+  const text = () => page.body.textContent;
+  const click = async (label: string) => {
+    const found = find(element => element.tagName === 'BUTTON' && element.textContent === label);
+    if (!found) throw new Error(`no button "${label}"`);
+    await act(async () => { await reactProps(found).onClick?.({ preventDefault() {} }); await settle(); });
+  };
+
+  it('keeps the program and the wrong Checks by step in the draft, offers Next after a right Check, and the write step opens on its starter', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false show true');
+    await click('edit');
+    expect(JSON.parse(saves.at(-1)!).code).toEqual({ 'fix-sum': 'starter fix-sum#' });
+    await click('wrong'); await click('wrong');
+    expect(JSON.parse(saves.at(-1)!).wrong).toEqual({ 'fix-sum': 2 });
+    expect(text()).toContain('wrong 2');
+    expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next)).toBeNull();
+    await click('right');
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(draft.answers['fix-sum']).toEqual({ answer: 'starter fix-sum#', correct: true, awarded: 3 });
+    expect(text()).toContain('passed true');
+    await click(t.next);
+    expect(text()).toContain('task write-sum [starter write-sum] wrong 0');
+  });
+  it('a right challenge code step saves the pass (evidence with attempts) and the challenge offers no Show me how', async () => {
+    const evidence: unknown[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum', 'write-sum')), onRun: async value => { evidence.push(value); }, onComplete: async () => ({ cleanRetry: false }) });
+    expect(text()).toContain('task final [starter final] wrong 0 passed false show false');
+    await click('wrong'); await click('right');
+    expect(evidence).toHaveLength(1);
+    expect(evidence[0]).toMatchObject({ passed: true, attempts: 2, checks: [{ id: 'code-steps-test:challenge', passed: true }] });
+    await click(t.next);
+    expect(text()).toContain(t.doneTitle);
+  });
+  it('Practise again drops the programs and wrong counts, so every code step starts from its starter', async () => {
+    const saves: string[] = [];
+    const initial = { ...right('guess', 'learn1', 'fix-sum', 'write-sum', 'final'), code: { 'fix-sum': 'mine' }, wrong: { 'fix-sum': 3 } };
+    await mount({ initialCode: JSON.stringify(initial), initialCompleted: true, onRetry: async () => true, onProgress: value => { saves.push(value.code); } });
+    await click(t.again);
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(draft.code).toBeUndefined();
+    expect(draft.wrong).toBeUndefined();
+    expect(draft.answers).toEqual({});
+  });
+});

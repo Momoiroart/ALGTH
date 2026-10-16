@@ -3,8 +3,10 @@
 // live in pysteps-keys/ (outside src) and reach the database as hashes; the server checks every step.
 import type { Copy, Hint } from '../types.ts';
 import type { TrapCard } from '../trapCard.ts';
+import type { PyVisibleCase } from '../pycode/types.ts';
 
-export type PyPhase = 'predict' | 'learn' | 'practise' | 'challenge';
+/** The phases in lesson order (the Owner 16 Oct: lesson shape 1-6 + challenge). A step id never names another phase. */
+export type PyPhase = 'predict' | 'learn' | 'practise' | 'fix' | 'write' | 'challenge';
 
 /** One choice. Every option has a note (shown after it is judged), so the notes do not single out the right one. */
 export interface PyOption { id: string; text?: Copy; code?: string; note: Copy }
@@ -13,7 +15,11 @@ export type PyAsk =
   /** output: pick what it prints · true: tick every true statement · program: pick the program · tile: fill the blank. */
   | { kind: 'choice'; mode: 'output' | 'true' | 'program' | 'tile'; many?: boolean; options: readonly PyOption[]; /** many: how many are true (said to the child). */ count?: number }
   /** Type every printed line, spaces included; checked line by line on the server. */
-  | { kind: 'console' };
+  | { kind: 'console' }
+  /** Fix the starter or write the program in the editor (pycode/CodeTask.tsx). The browser runs it on every case the server
+   * hands over and the server judges the outputs (check_code_cases with this step id); Run uses the first visible case's input.
+   * showHow 'partial': Show me how gives a plan and the key lines instead of the whole program. */
+  | { kind: 'code'; mode: 'fix' | 'write'; starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial' };
 
 export interface PyStep {
   id: string;

@@ -1,7 +1,7 @@
 // Production download check for lesson players (run after `pnpm build`): node scripts/check-lesson-chunks.mjs
 // A written-test (trace) lesson loads the main entry, the LessonPage chunk and the trace player chunk. Follow
 // every STATIC import from those files (dynamic import() stays lazy) and fail if anything reachable is the
-// Luau or Python coding player or contains three.js / CodeMirror / the Luau runtime / Pyodide.
+// Luau player or the Python code step (CodeTask) or contains three.js / CodeMirror / the Luau runtime / Pyodide.
 // Replay budget (POSN E7): each lesson's compiled trace is its own lazy chunk (posn-<id>.trace-<hash>.js); none may
 // be over 640 KB (the trace JSON itself is capped at 600 000 bytes by trace-build and trace-data.test).
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ const dir = new URL('../apps/web/dist/assets/', import.meta.url);
 const files = readdirSync(dir).filter(name => name.endsWith('.js'));
 const asset = name => join(dir.pathname.replace(/^\/(\w:)/, '$1'), name);
 const pick = prefix => { const found = files.filter(name => name.startsWith(`${prefix}-`)); assert.equal(found.length, 1, `expected one ${prefix}-*.js chunk, found ${found.length}`); return found[0]; };
-const heavyNames = /^(luau|LessonPlayground|pycode)-/;
+const heavyNames = /^(luau|LessonPlayground|CodeTask)-/;
 const heavyCode = [['three.js', 'WebGLRenderer'], ['CodeMirror', 'EditorView'], ['Luau runtime', 'luau-web'], ['Pyodide', 'loadPyodide']];
 
 const staticImports = source => [
@@ -38,13 +38,15 @@ const holds = (name, marker) => loads(name).some(file => readFileSync(asset(file
 // The Luau player must still exist as its own lazy chunk (the check above would be meaningless otherwise).
 const luau = pick('luau');
 assert.ok(holds(luau, 'EditorView'), 'the Luau chunk should load the code editor');
-// The Python coding player (B2) is its own lazy chunk too, emitted through the players registry's dynamic import even
-// while no lesson uses it yet: it loads the editor and starts the Pyodide worker; the walk above proves neither is reached.
-const pycode = pick('pycode');
-assert.ok(holds(pycode, 'EditorView'), 'the pycode chunk should load the code editor');
+// A Python code step (CP-B) is its own lazy chunk too, CodeTask-*.js, which the trace chunk (the step player) reaches only
+// through a dynamic import(): it loads the editor and starts the Pyodide worker; the walk above proves neither is reached.
+const pycode = pick('CodeTask');
+const trace = entries[2];
+assert.ok(readFileSync(asset(trace), 'utf8').includes(pycode), `${trace} should load ${pycode} lazily (React.lazy in PyStepsPlayer)`);
+assert.ok(holds(pycode, 'EditorView'), 'the CodeTask chunk should load the code editor');
 const pyWorker = files.filter(name => /^worker-/.test(name) && readFileSync(asset(name), 'utf8').includes('loadPyodide'));
 assert.equal(pyWorker.length, 1, `expected one Pyodide worker chunk, found ${pyWorker.length}`);
-assert.ok(holds(pycode, pyWorker[0]), `the pycode chunk should start ${pyWorker[0]}`);
+assert.ok(holds(pycode, pyWorker[0]), `the CodeTask chunk should start ${pyWorker[0]}`);
 assert.ok(!seen.has(pycode), `${pycode} is statically reachable from the written-test lesson`);
 const TRACE_CHUNK_MAX = 640 * 1024;
 const traces = files.filter(name => /^posn-.+\.trace-[\w-]+\.js$/.test(name)).map(name => ({ name, size: statSync(asset(name)).size }));

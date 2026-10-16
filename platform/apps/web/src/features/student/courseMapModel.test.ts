@@ -230,6 +230,9 @@ describe('the next step after a finished lesson', () => {
     expect(fresh.classId).toBe('');
     expect(fresh.next.kind === 'next' && fresh.next.lesson.id).toBe('lesson-use-a-variable');
     expect(step({ data: map, dataUpdatedAt: 1000, isError: true, isFetching: true }).next.kind, 'a later refetch, even after a failure, keeps the step').toBe('next');
-    expect(step({ data: map, dataUpdatedAt: 1000 }, 1000, 'class-a'), 'in the picked class').toEqual({ next: { kind: 'waiting' }, classId: 'class-a' });
+    const inClass = step({ data: map, dataUpdatedAt: 1000 }, 1000, 'class-a');
+    expect(inClass, 'in the picked class').toMatchObject({ next: { kind: 'waiting' }, classId: 'class-a' });
+    expect(inClass.topic?.id, 'the finished lesson, for its topic link').toBe('lesson-find-the-platform');
+    expect(step({ isFetching: true }).topic).toBeUndefined();
   });
 });

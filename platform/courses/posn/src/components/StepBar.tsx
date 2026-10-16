@@ -21,7 +21,7 @@ export function StepBar({ t, done, fixNotNeeded, helper }: { t: PlayerCopy; done
           </li>
         ))}
       </ol>
-      <p className="trace-step-now">{helper}{fill(t.stepOf, { n: at + 1, name: t.steps[at] })}</p>
+      <p className="trace-step-now">{helper}{fill(t.stepOf, { n: at + 1, total: t.steps.length, name: t.steps[at] })}</p>
     </div>
   );
 }

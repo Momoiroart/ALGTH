@@ -5,7 +5,7 @@
   "predict": "b",
   "boxes": "a,c",
   "repeat": "c",
-  "fix": "a,c",
+  "int-boxes": "a,c",
   "tile": "int",
   "name": {"program": "name"},
   "challenge": {"program": "challenge"}

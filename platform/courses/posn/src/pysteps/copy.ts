@@ -3,7 +3,9 @@
 // the child types, buttons in quotes, ช่อง ____ for the gap, การ์ด for tiles.
 export const pyCopy = {
   en: {
-    steps: ['Predict', 'Learn', 'Practise', 'Challenge', 'Done'], stepsLabel: 'Lesson steps', stepOf: 'Step {n} of 5 · {name}', notNeeded: 'not needed',
+    // The bar shows the phases a lesson has, then Done (PyStepsPlayer barSteps).
+    phase: { predict: 'Predict', learn: 'Learn', practise: 'Practise', fix: 'Fix', write: 'Write', challenge: 'Challenge' }, doneStep: 'Done',
+    stepsLabel: 'Lesson steps', stepOf: 'Step {n} of {total} · {name}', notNeeded: 'not needed',
     stepDone: 'done', task: 'Question {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
     boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', line: 'Line {n} runs next', end: 'The program has finished',
     check: 'Check', checking: 'Checking…', pickOne: 'Pick one answer', pickMany: 'Tick every true sentence (there may be more than one)', pickCount: 'Tick the {n} true sentences',
@@ -20,9 +22,23 @@ export const pyCopy = {
     rescueTitle: 'A little help', rescueTicks: '{x} ticks are right, {y} need another look', rescueLine: 'Line {n} is not right yet', rescueLines: 'The screen shows {k} lines',
     stepHint: 'Hint', introAgain: 'Show the intro again', introCard: 'See the intro card again', introOpen: 'Open', introNext: 'Next', introDone: 'Got it', introPanel: '{n} of {total}',
     introNothing: 'nothing', remind: 'Type what the screen shows, not the code', picked: 'picked', differs: 'different line',
+    // A code step (CP-B, pycode/CodeTask.tsx): the editor, Run, Check on every case, Show me how.
+    fixTask: 'This program has a bug. Run it to see what goes wrong, then fix it.', writeTask: 'Write the program in the editor, run it, then check it.',
+    editorHelp: 'Write Python here. Ctrl+Enter (or Cmd+Enter) runs it.', exampleInput: 'Run enters this for the program', noInput: 'Run enters nothing',
+    runCode: 'Run', running: 'Running…', loading: 'Python is loading… (only the first time)', loadingTask: 'Opening the editor…', screen: 'What shows on the screen',
+    wrongFirst: 'This is what the buggy program shows now', errorAt: 'Python stopped with an error on line {n}', errorPlain: 'Python stopped with an error',
+    timeout: 'Your program ran too long (over 2 seconds). Is there a loop that never ends?', cut: 'The screen output was too long, so only the start is shown.',
+    pyUnavailable: 'Python could not start on this device. Try again, or try another browser.', checkUnavailable: 'Checking is not available here yet.',
+    taskUnavailable: 'The editor could not open. Check your connection and reload the page.',
+    casesTitle: 'Each test', caseVisible: 'Example {n}', caseHidden: 'Hidden test {n}', casePass: 'right', caseFail: 'not right yet',
+    caseLine: 'line {n} of the screen is the first one that is different', caseLines: 'the screen should show {k} lines',
+    allRight: 'Every test is right, {learner}!', allRightPlain: 'Every test is right!', someWrong: '{x} of {y} tests are right. Look at the ones that are not right yet.',
+    caseError: 'Your program could not finish this test', nudgeCode: "Run your program and compare the screen with what the task asks for, one line at a time. Check where the input goes into a box.",
+    modelTitle: 'One way to write it', modelPlanTitle: 'A plan and the key lines', modelPoints: 'This step gives half its practice points for this part.',
   },
   th: {
-    steps: ['ทายก่อน', 'เรียนรู้', 'ฝึก', 'โจทย์ท้าทาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
+    phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
+    stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก {total} · {name}', notNeeded: 'ไม่ต้องทำ',
     stepDone: 'เสร็จแล้ว', task: 'ข้อ {n} จาก {total}', code: 'โปรแกรม', input: 'สิ่งที่เราป้อน', output: 'สิ่งที่ขึ้นบนจอ', noOutput: '(จอยังว่างอยู่)',
     boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', line: 'บรรทัด {n} จะทำงานต่อไป', end: 'โปรแกรมทำงานจบแล้ว',
     check: 'ตรวจคำตอบ', checking: 'กำลังตรวจ…', pickOne: 'เลือก 1 ข้อ', pickMany: 'ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ)', pickCount: 'ติ๊ก {n} ข้อที่ถูก',
@@ -38,6 +54,18 @@ export const pyCopy = {
     rescueTitle: 'ตัวช่วย', rescueTicks: 'ถูกแล้ว {x} ข้อ ยังต้องดูใหม่ {y} ข้อ', rescueLine: 'บรรทัดที่ {n} ยังไม่ตรง', rescueLines: 'จอขึ้น {k} บรรทัด',
     stepHint: 'คำใบ้', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',
     introNothing: 'จอไม่ขึ้นอะไร', remind: 'พิมพ์สิ่งที่ขึ้นบนจอ ไม่ใช่ลอกโค้ด', picked: 'เลือกแล้ว', differs: 'บรรทัดที่ต่างกัน',
+    fixTask: 'โปรแกรมนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้ให้ถูก', writeTask: 'เขียนโปรแกรมลงในช่องเขียนโค้ด กดรัน แล้วกดตรวจคำตอบ',
+    editorHelp: 'เขียน Python ตรงนี้ กด Ctrl+Enter (หรือ Cmd+Enter) เพื่อรัน', exampleInput: 'เมื่อกดรัน เราป้อนสิ่งนี้ให้โปรแกรม', noInput: 'เมื่อกดรัน ไม่มีสิ่งที่ป้อน',
+    runCode: 'รัน', running: 'กำลังรัน…', loading: 'กำลังโหลด Python… (ครั้งแรกเท่านั้น)', loadingTask: 'กำลังเปิดช่องเขียนโค้ด…', screen: 'สิ่งที่ขึ้นบนจอ',
+    wrongFirst: 'นี่คือสิ่งที่โปรแกรมที่มีบั๊กแสดงตอนนี้', errorAt: 'Python หยุดเพราะเกิดข้อผิดพลาดที่บรรทัด {n}', errorPlain: 'Python หยุดเพราะเกิดข้อผิดพลาด',
+    timeout: 'โปรแกรมทำงานนานเกินไป (เกิน 2 วินาที) มีลูปที่ไม่มีวันจบหรือเปล่า', cut: 'สิ่งที่ขึ้นบนจอยาวเกินไป จึงแสดงแค่ส่วนแรก',
+    pyUnavailable: 'เครื่องนี้เปิด Python ไม่ได้ ลองอีกครั้ง หรือลองเบราว์เซอร์อื่น', checkUnavailable: 'ตอนนี้ยังตรวจคำตอบที่นี่ไม่ได้',
+    taskUnavailable: 'เปิดช่องเขียนโค้ดไม่ได้ ตรวจการเชื่อมต่อแล้วโหลดหน้านี้ใหม่',
+    casesTitle: 'ผลแต่ละชุด', caseVisible: 'ตัวอย่างที่ {n}', caseHidden: 'ชุดที่ซ่อนไว้ {n}', casePass: 'ถูก', caseFail: 'ยังไม่ถูก',
+    caseLine: 'บรรทัดที่ {n} บนจอเป็นบรรทัดแรกที่ไม่ตรง', caseLines: 'จอควรขึ้น {k} บรรทัด',
+    allRight: 'ถูกทุกชุดเลย {learner}!', allRightPlain: 'ถูกทุกชุดเลย!', someWrong: 'ถูก {x} จาก {y} ชุด ลองดูชุดที่ยังไม่ถูก',
+    caseError: 'โปรแกรมทำชุดนี้ไม่จบ', nudgeCode: "กดรันแล้วเทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการทีละบรรทัด ดูว่าสิ่งที่ป้อนเข้าไปอยู่ในกล่องไหน",
+    modelTitle: 'ตัวอย่างวิธีเขียน', modelPlanTitle: 'แผนการเขียนและบรรทัดสำคัญ', modelPoints: 'ส่วนนี้ของข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง',
   },
 };
 export type PyCopy = typeof pyCopy.en;

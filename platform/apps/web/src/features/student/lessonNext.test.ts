@@ -40,6 +40,21 @@ describe('the finish banner’s next step', () => {
       expect(html).not.toContain('lesson-celebration-note');
     }
   });
+  it('CP-B: with the locale the button names the next lesson, and "All lessons in this topic" opens the finished lesson\'s topic', () => {
+    expect([studentEn.nextLessonNamed, studentEn.topicLessons, studentTh.nextLessonNamed, studentTh.topicLessons]).toEqual(['Next lesson: {title}', 'All lessons in this topic', 'บทเรียนถัดไป: {title}', 'บทเรียนทั้งหมดในหัวข้อนี้']);
+    const named: FinishNext = { kind: 'next', lesson: { ...lesson('lesson-2', 'ready'), title: { en: 'Boxes and text', th: 'กล่องและข้อความ' } } };
+    const topic = { courseId: 'posn-python', moduleId: 'py-values' };
+    for (const [t, locale, title] of [[studentEn, 'en', 'Boxes and text'], [studentTh, 'th', 'กล่องและข้อความ']] as const) {
+      const html = render(createElement(LessonCelebration, { award, t, name: null, next: named, classId: 'class-a', topic, locale }));
+      expect(links(html)).toEqual([
+        { href: '/learn/lesson/lesson-2?class=class-a', primary: true, text: `${t.nextLessonNamed.replace('{title}', title)} →` },
+        { href: '/learn/courses?course=posn-python&amp;unit=py-values&amp;class=class-a', primary: false, text: t.topicLessons }, world(t),
+      ]);
+      const done = render(createElement(LessonFinished, { state: 'completed', t, next: { kind: 'courseDone' }, topic, locale }));
+      expect(links(done).map(link => link.text)).toEqual([t.backToLessons, t.topicLessons, `${t.visitWorld} →`]);
+    }
+    expect(links(banner(studentEn, { kind: 'pending' })), 'no topic link before the map is there').toEqual([]);
+  });
   it('with none open while a lesson of this course is still locked: says more are coming, and goes back to the lessons', () => {
     for (const t of locales) {
       const html = banner(t, { kind: 'waiting' });
@@ -218,12 +233,12 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(complete).toContain("queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>completedInCache(old,evidence,saved.content_version));");
   });
   it('the step comes from finishStep (courseMapModel.test.ts), in the picked class, whose links all keep it', () => {
-    expect(page).toContain('const { next, classId } = finishStep(map, doneAt, picked, saved.id);');
+    expect(page).toContain('const { next, classId, topic } = finishStep(map, doneAt, picked, saved.id);');
     expect(page).toContain('<Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link>');
   });
   it('the "You did it" card after a finish, once: under the passed result of a player that shows finishSlot (POSN), else at the top; the state for a lesson finished before', () => {
-    expect(page).toContain('const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId}/> : undefined;');
-    expect(page).toContain('{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}');
+    expect(page).toContain('const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId} topic={topic} locale={auth.locale}/> : undefined;');
+    expect(page).toContain('{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId} topic={topic} locale={auth.locale}/>}');
     expect(page).toContain('finishSlot={finishInResult ? celebration : undefined}');
     expect(page).toContain('Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>');
     expect(page.match(/<LessonCelebration /g), 'one card element, placed in one of the two spots').toHaveLength(1);

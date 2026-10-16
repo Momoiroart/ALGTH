@@ -40,6 +40,8 @@ export function stepLessonProblems(lesson: PyStepsLesson, programs: Record<strin
   }
   const runners = new Set(lesson.steps.flatMap(step => (step.runner ? [step.runner] : [])));
   for (const step of lesson.steps) {
+    // shortcut: a code step's keys are its cases (check_code_cases), built by the code-case builder (CP-C), not here.
+    if (step.ask.kind === 'code') continue;
     const key = keys.answers[step.id];
     if (key === undefined) { problems.push(`no key: ${step.id}`); continue; }
     if (step.program && !programs[step.program]) problems.push(`${step.id}: unknown program ${step.program}`);

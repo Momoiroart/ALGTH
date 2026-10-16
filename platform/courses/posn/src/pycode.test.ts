@@ -99,11 +99,12 @@ describe('the coding-lesson build checks (demo lesson, a JS stand-in for CPython
   });
 });
 
-describe('the coding player layout (B4 P2: the Meadow covered the feedback at 1440)', () => {
-  it('keeps the step one block beside the scene from 1024 up, so no part of it flows under the sticky scene', () => {
-    const css = readFileSync(new URL('./pycode/pycode.css', import.meta.url), 'utf8');
-    expect(css).toContain('.pc-player .py-step{display:grid;gap:16px;grid-column:1;grid-row:2/span 3;');
-    expect(css).toContain('.py-player.pc-player:not([data-program]) .py-step>*{grid-column:auto;grid-row:auto}');
-    expect(css).toContain('.pc-player .py-step,.pc-player .py-done{grid-column:1/span 2}');
+describe('a code step in the step player (CP-B; B4 P2: the Meadow covered the feedback at 1440)', () => {
+  it('CodeTask sits inside .py-task, so no part of it flows under the sticky scene from 1024 up; the old pc-player rules are gone', () => {
+    const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    const task = player.indexOf('<div className="py-task">');
+    expect(task).toBeGreaterThan(0);
+    expect(player.indexOf('<CodeTask ', task)).toBeGreaterThan(task);
+    expect(readFileSync(new URL('./pycode/pycode.css', import.meta.url), 'utf8')).not.toContain('.pc-player');
   });
 });

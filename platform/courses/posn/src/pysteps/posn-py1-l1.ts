@@ -60,7 +60,7 @@ export const posnPy1L1: PyStepsLesson = {
       ] },
     },
     {
-      id: 'fix', phase: 'learn', program: 'ages-int', runner: 'ages-int', points: 2,
+      id: 'int-boxes', phase: 'learn', program: 'ages-int', runner: 'ages-int', points: 2,
       prompt: {
         en: 'Now Wun puts int( ) around input(). Press \'Next line\' to the end. How do boxes a and b look different from last time? Tick every true sentence (there may be more than one), then press \'Check\'.',
         th: 'คราวนี้วุ่นใส่ int( ) ครอบ input() ไว้ กด \'บรรทัดถัดไป\' จนจบ แล้วดูว่ากล่อง a กับ b ต่างจากเมื่อกี้ตรงไหน ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',

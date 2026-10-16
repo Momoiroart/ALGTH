@@ -5,8 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./catalog": "./src/catalog.ts",
-    "./pycode": "./src/pycode/index.ts"
+    "./catalog": "./src/catalog.ts"
   },
   "dependencies": {
     "@algorithmics/course-sdk": "workspace:*",

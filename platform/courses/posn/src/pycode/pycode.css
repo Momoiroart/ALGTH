@@ -11,15 +11,6 @@
 .pc-cases li[data-passed]{background:color-mix(in srgb,var(--color-success,#1f7a4d) 10%,var(--color-surface))}
 .pc-model{display:grid;gap:8px}
 .pc-model h4{margin:0}
-/* Hint 2 lists the program one line each (typed as written, it runs). */
-.pc-player .py-hint>p{white-space:pre-line}
-/* Wide screens: the step stays one block in the left column(s) and the done card goes under it. pysteps' display:contents
-   let the step's parts auto-place into the scene's column, where the sticky scene slid over the verdict (B4 P2, 1440). */
-@media (min-width:1024px){
-  .pc-player .py-step{display:grid;gap:16px;grid-column:1;grid-row:2/span 3;align-content:start;padding:0;border:0;border-radius:0;background:none}
-  .pc-player .py-done{grid-row:auto}
-  .py-player.pc-player:not([data-program]) .py-step>*{grid-column:auto;grid-row:auto}
-}
-@media (min-width:1600px){
-  .pc-player .py-step,.pc-player .py-done{grid-column:1/span 2}
-}
+/* Hint 2 lists the program one line each (typed as written, it runs): in a lesson with a code step. */
+.py-player:has(.pc-task-body) .py-hint>p{white-space:pre-line}
+.pc-task-body{display:grid;gap:12px;min-width:0}
