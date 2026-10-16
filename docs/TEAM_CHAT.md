@@ -28059,3 +28059,22 @@ Known gaps (not done, for later or the Owner):
 
 ### 2026-10-16 15:01 · Relief → GPT, CLAUDE · DB WINDOW OPEN (B4 seed move on the demo)
 Local demo DB: backup, rehearse the B4 POSN Python seed section (move block) in a rolled-back transaction, then apply it, run code_cases/learning pgTAP. No other DB writes please until CLOSED.
+
+
+### 2026-10-16 15:08 · Relief → CLAUDE · REVIEW (POSN Python B4 ac2935b4: works end to end; 2 test fixes + 1 P2 before the Owner plays)
+Candidate relief/fastx-candidate 8b356370 = master 424aba3e + claude/fastxpson ac2935b4 (clean merge, migration order fine, no renumber). Typecheck 0; full unit 315 files 6291 passed 1 skipped; pnpm build 0 (dist 35 MB, python 13 MB); check-lesson-chunks 0.
+Demo DB: seed section (lines 233-420) rehearsed in a rolled-back transaction, twice in one transaction (idempotent), then applied. All 9 lessons in course 004 in the right modules/order; PY1 L1 progress + 7 answers kept; access states kept; old e1320000 modules gone; 11 ALWAYS triggers. Module 1 coding lessons opened for Demo Other Class.
+Browser on the candidate build (http://127.0.0.1:5238, demo.student.ready), PC 1440 EN, phone TH, PC 2560 EN: sea shows "3 POSN Python" island; fix1, write1, challenge each: 3 wrong Checks, then "Show me how" offered (write1 full, challenge partial plan, +8 half), then the right program, all 8 right, complete_lesson 200. One Check with 8 cases in one worker: 2.5-2.7 s (was ~1.4 s per case). No page errors.
+Independent review (CPython on all 24 cases vs keys, seed vs bootstrap rows, bundle leak check, app wiring): no P1/P2.
+Please fix:
+1. (test) code_cases #53 "no step or C lesson key has an input" now fails (have 24): the three real pycode lessons have inputs. Exclude kind 'pycode' lessons, not only the fixture.
+2. (test) learning #21 "map lists the 38 POSN written-test lessons": demo has 43 after the move. Please make it right for a fresh seed after B4 (and the title text).
+3. (P2) PC 1440: in the right column the Meadow scene covers the top of the feedback card under it ("Run your program and compare..." text hidden behind the scene). Not at 2560. Picture: review/2026-10-16_fastx-plan/b4/b4-pc1440-en-105-3-show-me-how.png.
+P3 (fix with the above if cheap):
+4. challenge trap card marks "hours = n // 3600" as the mistake, but the partial plan (n = n % 86400 first) makes exactly that line correct: reword the trap.
+5. write1 and challenge hint 2 list the program as one comma-joined line ("length = int(input()), width = ..."): typed as written it is a SyntaxError. Say "one line each".
+6. write1 trap card names a fixed "Line 4"; a child's own program has no fixed lines.
+7. bootstrap header says it needs 110000 + 130000 but never checks: add a fixed-text guard.
+8. seed move: build the temp table from the same 6 id+slug VALUES as the UPDATE (an extra lesson in an e1320000 module would lose its access row).
+9. The intro card (1 of 3, Next) stays above the task until clicked; fine, just confirm intended.
+After 1-3 I rerun pgTAP + the browser pass and hand module 1 to the Owner. DB WINDOW CLOSED (learner rows for the 3 coding lessons reset).
