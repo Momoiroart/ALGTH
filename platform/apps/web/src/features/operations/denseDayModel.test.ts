@@ -7,7 +7,7 @@ import { buildDenseDay, countDenseClasses, filterDenseDay, groupDenseDay, type D
 const rooms = [
   { id: 'sy', name: 'SY.1', branch: 'Samyan', allow_shared: true },
   { id: 'pk', name: 'PK.1', branch: 'Pinklao' },
-  { id: 'ek', name: 'EK.1', branch: 'Eakamai' },
+  { id: 'ek', name: 'EK.1', branch: 'Ekkamai' },
 ];
 const busyDay: DenseDayInput = {
   selectedDate: '2026-09-28',
@@ -31,7 +31,7 @@ describe('Dense school day agenda', () => {
     expect(entries).toHaveLength(70);
     expect(countDenseClasses(entries)).toBe(70);
     expect(groups.map((group) => [group.name, group.sessionCount])).toEqual([
-      ['Samyan', 24], ['Pinklao', 23], ['Eakamai', 23],
+      ['Samyan', 24], ['Pinklao', 23], ['Ekkamai', 23],
     ]);
     expect(groups.reduce((total, group) => total + group.sessionCount, 0)).toBe(70);
     expect(new Set(groups.flatMap((group) => group.entries.map((entry) => entry.session.id))).size).toBe(70);
@@ -44,8 +44,8 @@ describe('Dense school day agenda', () => {
     expect(filterDenseDay(entries, { query: 'ek-c69' }).map((entry) => entry.session.id)).toEqual(['meeting-69']);
     expect(filterDenseDay(entries, { query: 'Demo Teacher 69 SY.1' }).map((entry) => entry.session.id)).toEqual(['meeting-69']);
     expect(filterDenseDay(entries, { query: '10:00', branchKey: 'branch:pinklao' })).toHaveLength(23);
-    expect(filterDenseDay(entries, { branchKey: 'branch:eakamai', teacherId: 'teacher-68', status: 'cancelled' }).map((entry) => entry.session.id)).toEqual(['meeting-68']);
-    expect(filterDenseDay(entries, { branchKey: 'branch:eakamai', teacherId: 'teacher-69' })).toEqual([]);
+    expect(filterDenseDay(entries, { branchKey: 'branch:ekkamai', teacherId: 'teacher-68', status: 'cancelled' }).map((entry) => entry.session.id)).toEqual(['meeting-68']);
+    expect(filterDenseDay(entries, { branchKey: 'branch:ekkamai', teacherId: 'teacher-69' })).toEqual([]);
   });
 
   it('counts repeat meetings as two sessions but one class', () => {
@@ -59,7 +59,7 @@ describe('Dense school day agenda', () => {
   it('uses only actual booked-room branches, preserves legacy names and leaves missing data unassigned', () => {
     const entries = buildDenseDay({ ...busyDay,
       rooms: [...rooms, { id: 'alias', name: 'SY.2', branch: ' samyan ' }, { id: 'legacy', name: 'Old.1', branch: 'Legacy campus' }, { id: 'blank', name: 'Blank', branch: '  ' }],
-      classes: [{ ...busyDay.classes[0], branch: 'Eakamai' }],
+      classes: [{ ...busyDay.classes[0], branch: 'Ekkamai' }],
       sessions: ['alias', 'legacy', 'blank', 'missing', null].map((roomId, index) => ({ ...busyDay.sessions[0], id: `branch-${index}`, room_id: roomId })),
     });
     expect(groupDenseDay(entries).map((group) => [group.name, group.sessionCount])).toEqual([

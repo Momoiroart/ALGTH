@@ -12,22 +12,29 @@ insert into public.profiles(id,org_id,display_name,status)
 select ('00000000-0000-4000-8000-0000000d400'||n)::uuid,'11111111-1111-4111-8111-111111111111','W4 teacher '||n,'active' from generate_series(1,3) n;
 insert into public.user_roles(user_id,org_id,role)
 select ('00000000-0000-4000-8000-0000000d400'||n)::uuid,'11111111-1111-4111-8111-111111111111','teacher' from generate_series(1,3) n;
+-- Catalog rooms already exist in the demo org: reuse SY1 (private) and SY2 (shared); the closed room is an inactive legacy row.
+update public.rooms set capacity=8,allow_shared=(name='SY2'),active=true
+ where org_id='11111111-1111-4111-8111-111111111111' and name in ('SY1','SY2');
 insert into public.rooms(id,org_id,name,branch,capacity,allow_shared,active) values
- ('700d4000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','W4 private room','Samyan',8,false,true),
- ('700d4000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','W4 shared room','Samyan',8,true,true),
  ('700d4000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','W4 closed room','Samyan',8,false,false);
+create temporary table w4_room(k text primary key, id uuid not null);
+insert into w4_room select case name when 'SY1' then '1' else '2' end,id from public.rooms
+ where org_id='11111111-1111-4111-8111-111111111111' and name in ('SY1','SY2');
+insert into w4_room values ('3','700d4000-0000-4000-8000-000000000003');
+grant select on w4_room to authenticated;
+select is((select count(*) from w4_room),3::bigint,'fixture rooms: SY1, SY2 and the closed legacy room');
 insert into public.classes(id,org_id,name,teacher_id,status) values
  ('ca000d40-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','W4 class','00000000-0000-4000-8000-0000000d4001','active'),
  ('ca000d40-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','W4 busy class','00000000-0000-4000-8000-0000000d4002','active');
 -- Teacher 2 already teaches 2027-07-14 10:00-11:30 Bangkok in the private room.
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels) values
- ('5e000d40-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','ca000d40-0000-4000-8000-000000000002','700d4000-0000-4000-8000-000000000001','00000000-0000-4000-8000-0000000d4002','2027-07-14 03:00Z','2027-07-14 04:30Z','regular','{python-start}');
+ ('5e000d40-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','ca000d40-0000-4000-8000-000000000002',(select id from w4_room where k='1'),'00000000-0000-4000-8000-0000000d4002','2027-07-14 03:00Z','2027-07-14 04:30Z','regular','{python-start}');
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $f$
 begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('role','authenticated',true); end $f$;
 create temporary table w4_plan(label text, plan jsonb);
 grant select,insert on w4_plan to authenticated;
 create function pg_temp.m(t text,minutes int,teacher int,room text) returns jsonb language sql as $f$
- select jsonb_build_object('starts_at',t,'minutes',minutes,'teacher_id','00000000-0000-4000-8000-0000000d400'||teacher,'room_id',case when room is null then null else '700d4000-0000-4000-8000-00000000000'||room end) $f$;
+ select jsonb_build_object('starts_at',t,'minutes',minutes,'teacher_id','00000000-0000-4000-8000-0000000d400'||teacher,'room_id',(select id from w4_room where k=room)) $f$;
 
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
 select lives_ok($$select public.save_operational_course('c0000d40-0000-4000-8000-000000000001',0,'W4 course','local','active',false,'{}')$$,'course created');
@@ -48,9 +55,9 @@ select is((public.book_session_batch('e0000d40-0000-4000-8000-000000000001','ca0
 reset role;
 select results_eq($$select to_char(starts_at at time zone 'Asia/Bangkok','MM-DD HH24:MI'),teacher_id::text,coalesce(room_id::text,'-'),pay_kind,course_levels,round_number,round_meeting_number
  from public.sessions where class_id='ca000d40-0000-4000-8000-000000000001' order by starts_at$$,
- $$select * from (values ('07-28 12:30','00000000-0000-4000-8000-0000000d4003','700d4000-0000-4000-8000-000000000002','regular','{python-pro}'::text[],2,1),
+ $$select * from (values ('07-28 12:30','00000000-0000-4000-8000-0000000d4003',(select id::text from w4_room where k='2'),'regular','{python-pro}'::text[],2,1),
   ('07-30 10:00','00000000-0000-4000-8000-0000000d4001','-','regular','{python-pro}'::text[],2,2),
-  ('08-02 10:00','00000000-0000-4000-8000-0000000d4001','700d4000-0000-4000-8000-000000000001','regular','{python-pro}'::text[],2,3)) v$$,
+  ('08-02 10:00','00000000-0000-4000-8000-0000000d4001',(select id::text from w4_room where k='1'),'regular','{python-pro}'::text[],2,3)) v$$,
  'each date keeps its own teacher, room and time; course pay applied; round numbers follow the dates');
 select is((select count(*) from public.audit_log where action='sessions.batch_booked' and entity_id='ca000d40-0000-4000-8000-000000000001'),1::bigint,'one audit row for the batch');
 

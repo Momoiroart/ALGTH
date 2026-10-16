@@ -17,7 +17,7 @@ import { denseBranchIdentity } from './denseDayModel';
 import { buildSafeDay, dayConflicts, safeRoom } from './dayLanesModel';
 import './calendar-appearance.css';
 
-export const calendarBranchTone = (key: string) => ['branch:samyan', 'branch:pinklao', 'branch:eakamai', 'branch:online'].includes(key) ? key.slice(7) : 'other';
+export const calendarBranchTone = (key: string) => key === 'branch:ekkamai' ? 'eakamai' : ['branch:samyan', 'branch:pinklao', 'branch:eakamai', 'branch:online'].includes(key) ? key.slice(7) : 'other';
 
 export function CalendarMixedStatus({ session, locale, shared = session.room_shared === true }: { shared?: boolean; session: Record<string, any>; locale: 'en' | 'th' }) {
   const copy = locale === 'en' ? opsEn : opsTh;

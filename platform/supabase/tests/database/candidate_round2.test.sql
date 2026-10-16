@@ -14,7 +14,7 @@ insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,cr
 insert into public.profiles(id,org_id,display_name,status) select pg_temp.k(n),pg_temp.k(1),'Synthetic staff '||n,'active' from generate_series(2,3) n;
 insert into public.user_roles(user_id,org_id,role) values(pg_temp.k(2),pg_temp.k(1),'admin'),(pg_temp.k(3),pg_temp.k(1),'teacher');
 insert into public.classes(id,org_id,name,teacher_id,status) select pg_temp.k(n),pg_temp.k(1),'Synthetic class '||n,pg_temp.k(3),'active' from generate_series(10,15) n;
-insert into public.rooms(id,org_id,name,branch,allow_shared) select pg_temp.k(n),pg_temp.k(1),'Room '||n,'Samyan',true from generate_series(20,25) n;
+insert into public.rooms(id,org_id,name,branch,allow_shared) select pg_temp.k(n),pg_temp.k(1),'Z'||(n-19),'Online',true from generate_series(20,25) n;
 insert into public.pay_rates(org_id,pay_kind,course_level,amount,per_minutes,valid_from,confirmed_by,confirmed_at) values
  (pg_temp.k(1),'regular','python-start',600,90,'2020-01-01',pg_temp.k(2),now());
 -- A (class 10) and B (class 11), both 09:00-12:00 on 14 Sep, one highest group; C (class 12) 09:00-10:00 and D (class 13)

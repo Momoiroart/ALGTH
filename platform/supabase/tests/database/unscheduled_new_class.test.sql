@@ -11,12 +11,20 @@ insert into public.profiles(id,org_id,display_name,status)
 values('00000000-0000-4000-8000-000000910070','11111111-1111-4111-8111-111111111111','Synthetic urgent teacher','active');
 insert into public.user_roles(user_id,org_id,role)
 values('00000000-0000-4000-8000-000000910070','11111111-1111-4111-8111-111111111111','teacher');
+-- Catalog rooms: reuse the demo org's SY1 (made private here); the foreign org gets SY1 only if it lacks one.
+update public.rooms set allow_shared=false where org_id='11111111-1111-4111-8111-111111111111' and name='SY1';
 insert into public.rooms(id,org_id,name,active) values
- ('70070000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Synthetic urgent private',true),
- ('70070000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Synthetic urgent inactive',false),
- ('70070000-0000-4000-8000-000000000003','22222222-2222-4222-8222-222222222222','Synthetic urgent foreign',true);
+ ('70070000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Synthetic urgent inactive',false);
+insert into public.rooms(org_id,name,branch,active)
+values('22222222-2222-4222-8222-222222222222','SY1','Samyan',true) on conflict(org_id,name) do nothing;
+update public.rooms set active=true where org_id='22222222-2222-4222-8222-222222222222' and name='SY1';
+-- Ids captured as superuser: RLS hides the foreign room from the teacher role.
+create temporary table urgent_rooms as select org_id,id from public.rooms
+ where name='SY1' and org_id in ('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222');
+grant select on urgent_rooms to authenticated;
 insert into public.sessions(org_id,class_id,room_id,teacher_id,starts_at,ends_at)
-values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','70070000-0000-4000-8000-000000000001',
+values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002',
+ (select id from public.rooms where org_id='11111111-1111-4111-8111-111111111111' and name='SY1'),
  '00000000-0000-4000-8000-000000000003','1996-02-03 03:00Z','1996-02-03 04:00Z');
 insert into public.pay_periods(org_id,start_date,end_date,payday,locked_by,locked_at)
 values('11111111-1111-4111-8111-111111111111','1996-03-01','1996-03-15','1996-03-16','00000000-0000-4000-8000-000000000001',now());
@@ -127,7 +135,7 @@ select throws_ok($$select public.create_unscheduled_class_session('Rollback null
 reset role;
 select is(pg_temp.urgent_counts(),(select value from urgent_before),'invalid session input rolls back each newly created class');
 set local role authenticated;
-select throws_ok($$select public.create_unscheduled_class_session('Rollback foreign room','1996-01-03 03:00Z',60,'70070000-0000-4000-8000-000000000003')$$,'22023','Room unavailable','a cross-school room is refused');
+select throws_ok($$select public.create_unscheduled_class_session('Rollback foreign room','1996-01-03 03:00Z',60,(select id from urgent_rooms where org_id='22222222-2222-4222-8222-222222222222'))$$,'22023','Room unavailable','a cross-school room is refused');
 select throws_ok($$select public.create_unscheduled_class_session('Rollback inactive room','1996-01-03 03:00Z',60,'70070000-0000-4000-8000-000000000002')$$,'22023','Room unavailable','an inactive room is refused');
 reset role;
 select is(pg_temp.urgent_counts(),(select value from urgent_before),'room access errors roll back each new class');
@@ -136,7 +144,7 @@ select throws_ok($$select public.create_unscheduled_class_session('Rollback lock
 reset role;
 select is(pg_temp.urgent_counts(),(select value from urgent_before),'locked period failure rolls back the new class and audit');
 set local role authenticated;
-select throws_ok($$select public.create_unscheduled_class_session('Rollback room clash','1996-02-03 03:30Z',60,'70070000-0000-4000-8000-000000000001')$$,'23P01',null,'private room conflict is preserved');
+select throws_ok($$select public.create_unscheduled_class_session('Rollback room clash','1996-02-03 03:30Z',60,(select id from urgent_rooms where org_id='11111111-1111-4111-8111-111111111111'))$$,'23P01',null,'private room conflict is preserved');
 select throws_ok($$select public.create_unscheduled_class_session('Rollback teacher clash','1996-01-02 03:30Z',60)$$,'23P01',null,'teacher conflict is preserved across different classes');
 reset role;
 select is(pg_temp.urgent_counts(),(select value from urgent_before),'conflicts roll back the new classes and both audit paths');

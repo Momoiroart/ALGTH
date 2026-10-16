@@ -180,10 +180,13 @@ select is((select string_agg(org_id||'|'||person_id,',') from public.person_refs
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000002','exactly one ref row, in the admin''s school, for the teacher');
 
 -- upsert_class_records: imported classes keyed by source_ref; later admin edits are never overwritten.
+-- Active rooms must use a catalog name; park any seeded Z8 (inactive, legacy name) so the fixed-id fixtures can take it.
+update public.rooms set name='Test parked '||name,active=false
+ where org_id in ('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222') and name='Z8';
 insert into public.rooms(id,org_id,name,branch,active) values
- ('e0000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','Test Room 901','Online',true),
+ ('e0000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','Z8','Online',true),
  ('e0000000-0000-4000-8000-000000000902','11111111-1111-4111-8111-111111111111','Test Room 902','Online',false),
- ('e0000000-0000-4000-8000-000000000903','22222222-2222-4222-8222-222222222222','Test Room 903','Online',true);
+ ('e0000000-0000-4000-8000-000000000903','22222222-2222-4222-8222-222222222222','Z8','Online',true);
 insert into marks select 'upsert',coalesce(max(id),0) from public.audit_log;
 set local role service_role;
 select is(pg_temp.try($$select string_agg(source_ref||'|'||created,',' order by source_ref) from public.upsert_class_records('00000000-0000-4000-8000-000000000001',pg_temp.class_rows())$$),

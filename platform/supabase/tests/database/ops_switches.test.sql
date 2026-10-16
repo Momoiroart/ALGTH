@@ -222,8 +222,10 @@ reset role;
 
 -- 7. K18 generation. March 2099: Sun 1, Tue 3, Wed 4, Thu 5, Fri 6, Sat 7 ... Sun 22. Rooms: 961 active and private, 962 inactive.
 -- Class 9611 (other teacher): Wed 09:00 90 min in room 961 and Sat 13:30 60 min, starts_on Mon 23 Feb, ends_on Sun 22 Mar.
+-- Room 961 must be active, so it takes the catalog name Z8; the seeded Z8 steps aside (inactive) inside this rolled-back test.
+update public.rooms set active=false,name='Test Seeded Z8' where org_id='11111111-1111-4111-8111-111111111111' and name='Z8';
 insert into public.rooms(id,org_id,name,branch,capacity,active) values
- ('b0960000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Test Room 961','',8,true),
+ ('b0960000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Z8','Online',8,true),
  ('b0960000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Test Room 962','',8,false);
 insert into public.classes(id,org_id,name,teacher_id,status,code,weekly_pattern,starts_on,ends_on) values
  ('ca960000-0000-4000-8000-000000000011','11111111-1111-4111-8111-111111111111','Test Class 9611','00000000-0000-4000-8000-000000000003','active','zz961',

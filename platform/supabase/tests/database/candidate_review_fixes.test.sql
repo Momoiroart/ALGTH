@@ -18,7 +18,7 @@ insert into public.classes(id,org_id,name,teacher_id,status)
  select pg_temp.k(n),pg_temp.k(1),'Synthetic class '||n,pg_temp.k(3),'active' from generate_series(10,11) n;
 -- Room A allows nothing room-wide; meeting 30 asked to share it. Room B is private and holds class 11 at the same time.
 insert into public.rooms(id,org_id,name,branch,allow_shared) values
- (pg_temp.k(20),pg_temp.k(1),'Room A','Samyan',false),(pg_temp.k(21),pg_temp.k(1),'Room B','Samyan',false);
+ (pg_temp.k(20),pg_temp.k(1),'SY1','Samyan',false),(pg_temp.k(21),pg_temp.k(1),'SY2','Samyan',false);
 -- A meeting's sharing request is an admin's choice (derive_session_room_sharing), so the fixture inserts as the admin.
 select set_config('request.jwt.claim.sub',pg_temp.k(2)::text,true);
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels,room_share_requested) values

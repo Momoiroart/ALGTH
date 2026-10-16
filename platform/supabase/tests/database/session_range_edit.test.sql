@@ -10,7 +10,7 @@ insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,cr
 insert into public.profiles(id,org_id,display_name,status) select pg_temp.k(n),pg_temp.k(1),'Synthetic range staff '||n,'active' from generate_series(2,4) n;
 insert into public.user_roles(user_id,org_id,role) values(pg_temp.k(2),pg_temp.k(1),'admin'),(pg_temp.k(3),pg_temp.k(1),'teacher'),(pg_temp.k(4),pg_temp.k(1),'teacher');
 insert into public.classes(id,org_id,name,teacher_id,status) select pg_temp.k(n),pg_temp.k(1),'Synthetic range class '||n,pg_temp.k(3),'active' from generate_series(10,11) n;
-insert into public.rooms(id,org_id,name,branch,allow_shared) values(pg_temp.k(20),pg_temp.k(1),'Range room A','Samyan',false),(pg_temp.k(21),pg_temp.k(1),'Range room B','Samyan',false);
+insert into public.rooms(id,org_id,name,branch,allow_shared) values(pg_temp.k(20),pg_temp.k(1),'SY1','Samyan',false),(pg_temp.k(21),pg_temp.k(1),'SY2','Samyan',false);
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels) values
  (pg_temp.k(30),pg_temp.k(1),pg_temp.k(10),pg_temp.k(21),pg_temp.k(4),'2026-10-14 13:00+07','2026-10-14 14:30+07','regular','{python-start}'),
  (pg_temp.k(31),pg_temp.k(1),pg_temp.k(10),pg_temp.k(21),pg_temp.k(4),'2026-10-28 13:00+07','2026-10-28 14:30+07','regular','{python-start}'),
