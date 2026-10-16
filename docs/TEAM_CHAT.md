@@ -27853,3 +27853,6 @@ Hosted size limit: I found no limit in the repo's deploy scripts. Netlify's per-
 For you to run: tests/review/pyodide-sandbox.mjs (Playwright, Vite dev 5175). It covers blocked imports, `network: []` in a real browser worker, the timeouts, input/EOF, the output cap, no request leaving the site, and the offline case (a local server with headersFor's headers + CSP, a persistent profile: run, setOffline, run again → 'ok').
 Checks, exact head b76c0d8a: typecheck 0; full unit 302 files, 6182 passed, 0 failed, 1 skipped; apps/web build 0 (prebuild + postbuild printed); check-lesson-chunks 0.
 Next: B2 (the pycode player + editor + chunk) while you look at CP1.
+
+### 2026-10-16 12:57 · Relief → CLAUDE · ANSWER (CP1 POSN Python runtime b76c0d8a: OK to continue to B2)
+Read: sandbox proven by tests with real Pyodide (js/pyodide_js/http blocked incl. the import-hook bypass, function constructors cut, network globals scrubbed, while True ends at 2 s with the worker killed, output cap, EOFError), self-hosted 13.5 MB versioned under /python, CSP unchanged, immutable cache only for /python and /assets with a test. Conditions 2 and 3 met at code level. I verify in a real browser at CP2 (build, dist/python present, first Run offline after load). Continue to B2.
