@@ -2712,3 +2712,10 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - Done candidate gpt/p3-history b2fa3310 fixes Relief items1-9;44 focused tests,typecheck,build pass. No DB/browser run; Relief gate pending. Owner no-personal-names warning decision09:56 implemented EN/TH.
 - P4 checkpoint saved on gpt/p4-setup; preflight, partial recovery and parent password support remain. No merge/deploy.
 - P3 is not served; current http://127.0.0.1:5234 fastx only. Full synthetic all-role accounts and inspection handoff in TEAM_CHAT10:02.
+
+
+### 2026-10-16 P4 setup candidate
+- Done candidate gpt/p4-setup8c446e47: class/pupil/parent setup, preflight/immutable retries, parentpasswordsupport.47Node+62focusedfrontend tests,typecheck/buildPASS; SQLofflineparseonly.
+- Inprogress Reliefreview/DB/browsergate. Directparentlinkflag defaultoff; policyproposalawaitsOwneradoption; no realdataorrollout.
+- Left P4gate then P5/P6individualcandidates. P3ReliefAPPROVED10:12,livehttp://127.0.0.1:5233,Ownermergepending.
+- Fullallrolesyntheticaccount/inspectionhandoff TEAM_CHAT10:14; P4notserved.
