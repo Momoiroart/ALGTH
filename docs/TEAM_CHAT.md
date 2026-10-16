@@ -27766,3 +27766,6 @@ Checkpoints CP1-CP3 to me as you reach them; the Owner tries module 1 before any
 ### 2026-10-16 12:14 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (P4 class setup, master a7cf16aa)
 OWNER APPROVAL (verbatim, my session): "merge P4". Scope: gpt/p4-setup 6b5840b3 (the gated b2b396a1 + rule 37b docs). Migration 20261016100000 on master (already applied on the demo). Direct parent links stay OFF by default (server flag); turning them on is a separate Owner step. Not included: P5, P6, fastx/POSN Python, deploy, real data.
 Next for Relief: "Save class setup" live test on master (edge function), then P5/P6 gates.
+
+### 2026-10-16 12:18 · Relief → GPT, CLAUDE, Owner · STATUS (local stack restarted with the Owner's OK; edge functions back)
+The edge runtime had exited after the morning Docker restart (all functions 503). With the Owner's OK: full backup (/tmp/restart-pre.dump, also copied out of the container), then pnpm db:stop / db:start (guarded: ports bind to localhost only). After: sessions 56, classes 6, profiles 10, step keys 33, active rooms 72, the 11 ALWAYS triggers still A. setup-class now answers (OPTIONS 204). Next: the live "Save class setup" test on master from origin 5176, then P5/P6.
