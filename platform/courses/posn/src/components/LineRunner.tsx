@@ -10,8 +10,20 @@ import type { PyRunnerStep } from '../pysteps/types.ts';
 
 export function CodeBlock({ code, current, errorLine, label }: { code: string; current?: number; errorLine?: number; label: string }) {
   const lines = code.replace(/\n$/, '').split('\n');
+  const box = useRef<HTMLElement>(null);
+  // F1: a code step caps the replay's height; the current line stays in view inside the box only (scrollIntoView would
+  // also scroll the page during auto-play). Setting scrollTop never animates, so reduced motion needs nothing more.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !current || !(el.scrollHeight > el.clientHeight)) return;
+    const row = el.querySelector?.('ol')?.children[current - 1] as HTMLElement | undefined;
+    if (!row) return;
+    const top = row.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+    if (top < el.scrollTop) el.scrollTop = top;
+    else if (top + row.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = top + row.offsetHeight - el.clientHeight;
+  }, [current]);
   return (
-    <figure className="py-code" aria-label={label}>
+    <figure ref={box} className="py-code" aria-label={label}>
       <ol translate="no" lang="en" dir="ltr">
         {lines.map((text, i) => <li key={i} aria-current={current === i + 1 ? 'step' : undefined} data-error={errorLine === i + 1 || undefined}><code>{text || ' '}</code></li>)}
       </ol>

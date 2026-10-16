@@ -21,6 +21,7 @@ import { WunHelper } from './components/WunHelper.tsx';
 import { HintBody, keepMai } from './components/HintBody.tsx';
 import { Meadow3DView } from './components/scenes/SlimeScene.tsx';
 import { island3d } from './components/scenes/islandGate.ts';
+import { useMedia } from './components/useMedia.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
@@ -42,6 +43,9 @@ export type StepRescue = { right: number; wrongIds: string[]; missing: number } 
 export type StepVerdict = { correct: boolean; awarded: number; tries: number; run?: { out: string; error: string | null } | null; rescue?: StepRescue };
 const PHASES: readonly PyPhase[] = ['predict', 'learn', 'practise', 'fix', 'write', 'challenge'];
 const MEADOW_MIN_PX = 480;
+/** F1: from here a code step puts the editor and the run in the centre and the task, hints and Wun in a side rail
+ * (pysteps.css, the same width). */
+export const CODE_RAIL = '(min-width: 1024px)';
 const NO_NOTES: ReadonlySet<string> = new Set();
 // The editor and Pyodide: their own lazy chunk (scripts/check-lesson-chunks.mjs proves the trace chunk never reaches them).
 const CodeTask = lazy(() => import('./pycode/CodeTask.tsx').then(module => ({ default: module.CodeTask })));
@@ -156,6 +160,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const viewedBar = done ? phases.length : view === at && !prevView ? phaseAt : phases.indexOf(step!.phase);
   const barCopy = { ...t, steps: [...phases.map(phase => t.phase[phase]), t.doneStep] } as unknown as PlayerCopy;
   const isCode = step?.ask.kind === 'code';
+  // F1: the rail slot in .py-top; CodeTask portals its hints, Show me how and the model there while the screen is wide.
+  const wide = useMedia(CODE_RAIL); const [rail, setRail] = useState<HTMLDivElement | null>(null);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -300,7 +306,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => { if (want3d) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d]);
   const mood = verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
-  const on3d = want3d && roomy && !failed;
+  // roomy is measured once on opening: a code step on a wide screen keeps the small flat Wun in its rail scene.
+  const on3d = want3d && roomy && !failed && !(isCode && wide);
 
   // A code step looked back at: how many tests its right Check passed.
   const cases = step ? shownDraft.answers[step.id]?.cases : undefined;
@@ -321,7 +328,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   return (
     <ProseContext.Provider value={prose}>
-      <div className="py-player trace-player" data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined}>
+      <div className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined}>
         <header className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
           <StepBar t={barCopy} done={doneBar} fixNotNeeded={false} onPick={pickBar} viewed={viewedBar} helper={<WunHelper step={view} mood={verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/>}/>
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
@@ -347,6 +354,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               {step.source && <p className="py-source trace-help">{step.source[locale]}</p>}
               {introFull && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} onDone={() => { markSeen(intro.id); setReopen(false); }}/>}
               {introLine && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>}
+              {isCode && <div className="pc-rail" ref={setRail}/>}
             </div>
             {(runnerSteps && runnerProgram) || program ? (
               <div className="py-program">
@@ -369,7 +377,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} hint={step.hint}
-                      onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'

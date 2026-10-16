@@ -22,7 +22,9 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
       // A Check that ends later (Pyodide and the server are slow): the onChecked of the render it was pressed in, called afterwards.
       react.createElement('button', { type: 'button', onClick: () => { const onChecked = props.onChecked; (globalThis as { endCheck?: (correct: boolean) => Promise<void> }).endCheck = async correct => { await onChecked({ correct, awarded: correct ? 3 : 0, cases: [] }); }; } }, 'late check'),
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: false, awarded: 0, cases: [] }) }, 'wrong'),
-      react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right')),
+      react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right'),
+      // F1: whether the player handed over its side rail (wide screens only)
+      react.createElement('i', { className: 'stub-rail' }, props.rail ? 'rail yes' : 'rail no')),
   };
 });
 
@@ -236,5 +238,39 @@ describe('code steps, used', () => {
     expect(draft.prev.code).toEqual({ 'fix-sum': 'mine' });
     expect(Object.keys(draft.prev.answers)).toEqual(['guess', 'learn1', 'fix-sum', 'write-sum', 'final']);
     expect(draft.at).toBe('guess');
+  });
+
+  // F1: the side rail of a code step (a live min-width:1024px query; the fake page has no matchMedia unless set here).
+  const win = page.defaultView as unknown as { matchMedia?: unknown };
+  const wide = (matches: boolean) => { win.matchMedia = (query: string) => ({ matches: query.includes('min-width') ? matches : false, addEventListener() {}, removeEventListener() {} }); };
+  const classes = () => { const out: string[] = []; const walk = (node: { childNodes: unknown[] }) => { for (const child of node.childNodes as { childNodes: unknown[]; getAttribute?: (name: string) => string | null }[]) { if (child.getAttribute) out.push(child.getAttribute('class') ?? ''); walk(child); } }; walk(page.body as unknown as { childNodes: unknown[] }); return out; };
+  const at = (name: string) => classes().findIndex(each => each.split(' ').includes(name));
+  it('F1: marks the step kind on the player and hands over the rail only on a wide screen; the rail sits before the task', async () => {
+    wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(find(element => element.getAttribute('class') === 'py-player trace-player')?.getAttribute('data-kind')).toBe('code');
+      expect(text()).toContain('rail yes');
+      expect(at('pc-rail')).toBeGreaterThan(at('py-top'));
+      expect(at('pc-rail')).toBeLessThan(at('stub-task'));
+    } finally { delete win.matchMedia; }
+  });
+  it('F1: a narrow screen keeps everything inline (no rail handed over)', async () => {
+    wide(false);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('rail no');
+    } finally { delete win.matchMedia; }
+  });
+});
+
+describe('F1: the step kind in a server render', () => {
+  it('a choice step has data-kind="choice" and no rail slot; a server render of a code step shows data-kind="code"', () => {
+    const choiceHtml = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en' }));
+    expect(choiceHtml).toContain('data-kind="choice"');
+    expect(choiceHtml).not.toContain('pc-rail');
+    const codeHtml = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify(right('guess', 'learn1')) }));
+    expect(codeHtml).toContain('data-kind="code"');
+    expect(codeHtml).toContain('class="pc-rail"');
   });
 });

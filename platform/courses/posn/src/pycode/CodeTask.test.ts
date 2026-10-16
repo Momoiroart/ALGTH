@@ -562,3 +562,39 @@ describe('the hints of a code step (D2): free and there from the start', () => {
     expect(page({ ask: thaiAsk })).not.toContain('ตรวจดู');
   });
 });
+
+describe('F1: the side rail on a wide screen', () => {
+  const classes = () => dom.all().filter(node => node.nodeType === 1).map(node => node.getAttribute('class') ?? '');
+  const at = (name: string) => classes().findIndex(each => each.split(' ').includes(name));
+  function Railed({ wide }: { wide: boolean }) {
+    const [slot, setSlot] = useState<HTMLElement | null>(null);
+    return createElement('div', null,
+      createElement('aside', { className: 'rail-slot', ref: setSlot }),
+      createElement(CodeTask, base({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }), rail: wide ? slot : null })));
+  }
+  it('wide: the hints and Show me how (in the hints box) go into the rail, before the editor in the page', async () => {
+    await act(async () => { root!.render(createElement(Railed, { wide: true })); });
+    const rail = dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!;
+    expect(rail.all().some(node => node.getAttribute?.('class') === 'pc-hints')).toBe(true);
+    expect(rail.textContent).toContain(t.showMe);
+    expect(at('rail-slot')).toBeLessThan(at('pc-hints'));
+    expect(at('pc-hints')).toBeLessThan(at('fake-editor'));
+    expect(at('pc-show')).toBeGreaterThan(at('pc-hints'));
+    // Run and Check stay under the editor; Show me how is no longer beside them
+    const actions = dom.all().find(node => node.getAttribute?.('class') === 'py-actions')!;
+    expect(actions.textContent).not.toContain(t.showMe);
+  });
+  it('narrow: the hints stay last in the task, after the editor, the run and the verdict', async () => {
+    await act(async () => { root!.render(createElement(Railed, { wide: false })); });
+    const rail = dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!;
+    expect(rail.childNodes).toHaveLength(0);
+    expect(at('fake-editor')).toBeLessThan(at('pc-run'));
+    expect(at('py-verdict')).toBeLessThan(at('pc-hints'));
+    expect(at('pc-show')).toBeGreaterThan(at('pc-hints'));
+  });
+  it('a server render (no rail) shows the hints inline, after the editor', () => {
+    const html = page({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
+    expect(html.indexOf('class="pc-hints"')).toBeGreaterThan(html.indexOf('class="pc-editor"'));
+    expect(html.indexOf(`>${t.showMe}</button>`)).toBeGreaterThan(html.indexOf('class="pc-hints"'));
+  });
+});

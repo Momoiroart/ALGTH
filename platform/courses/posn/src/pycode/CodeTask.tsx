@@ -7,6 +7,7 @@
 // 3 at half points. PyStepsPlayer loads this file lazily (React.lazy), so
 // the editor and Pyodide never reach the step player's chunk or a written-test lesson's.
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
 import { fill } from '../trace-core.ts';
 import { CodeBlock, LineRunner } from '../components/LineRunner.tsx';
@@ -52,6 +53,9 @@ export interface CodeTaskProps {
   last?: DraftLast;
   /** E1: each finished Run, for the draft (the first example's input only, never a hidden case). */
   onRun?: (summary: DraftLast) => void;
+  /** F1: the player's side rail on a wide screen (null: phone, tablet or a server render): the hints, Show me how and the
+   * model go there, so they come before the editor in the page as on screen; otherwise they stay last, under the verdict. */
+  rail?: HTMLElement | null;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -160,6 +164,25 @@ export function CodeTask(props: CodeTaskProps) {
   const plan = locale === 'th' && ask.skeletonTh ? ask.skeletonTh : ask.skeleton;
   // The summary's own state (collapsed/expanded) is spoken; the tap cue is for the eye only and hides once open.
   const tap = <span className="pc-tap" aria-hidden="true">{t.tapOpen}</span>;
+  const offerShow = !passed && props.canShow && wrong >= 3 && !!props.onRevealStep && !model;
+  // F1: hints, Show me how (in the hints box) and the model; in the rail when there is one, else last in the task.
+  const help = <>
+    {(props.hint || plan || offerShow) && (
+      <section className="pc-hints" aria-labelledby={`${id}-hints`}>
+        <h4 id={`${id}-hints`}>{t.codeHints}</h4>
+        {props.hint && <details className="py-hints"><summary>{t.hint1}{tap}</summary><HintBody hint={props.hint} locale={locale}/></details>}
+        {plan && <details className="py-hints"><summary>{t.hintSkeleton}{tap}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={plan} label={t.hintSkeleton}/></details>}
+        {offerShow && <button type="button" className="trace-btn pc-show" aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</button>}
+      </section>
+    )}
+    {model && (
+      <div className="pc-model">
+        <h4 ref={modelHeading} tabIndex={-1}>{modelTitle}</h4>
+        <CodeBlock code={model.lines.join('\n')} label={modelTitle}/>
+        <p className="py-shown">{t.modelPoints}{model.awarded > 0 && <> · {fill(t.shownPoints, { n: model.awarded })}</>}</p>
+      </div>
+    )}
+  </>;
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
@@ -176,7 +199,6 @@ export function CodeTask(props: CodeTaskProps) {
       <div className="py-actions">
         <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
         {!passed && <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
-        {!passed && props.canShow && wrong >= 3 && props.onRevealStep && !model && <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</button>}
       </div>
       {/* Not a live region: only the running line, alerts and the evidence sentence speak, not both columns after every Run. */}
       <div className="pc-run">
@@ -237,20 +259,7 @@ export function CodeTask(props: CodeTaskProps) {
         {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
       </div>
       {/* D2: both hints are free and there from the start: hint 1 the idea and maths, hint 2 the plan with ___ blanks. */}
-      {(props.hint || plan) && (
-        <section className="pc-hints" aria-labelledby={`${id}-hints`}>
-          <h4 id={`${id}-hints`}>{t.codeHints}</h4>
-          {props.hint && <details className="py-hints"><summary>{t.hint1}{tap}</summary><HintBody hint={props.hint} locale={locale}/></details>}
-          {plan && <details className="py-hints"><summary>{t.hintSkeleton}{tap}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={plan} label={t.hintSkeleton}/></details>}
-        </section>
-      )}
-      {model && (
-        <div className="pc-model">
-          <h4 ref={modelHeading} tabIndex={-1}>{modelTitle}</h4>
-          <CodeBlock code={model.lines.join('\n')} label={modelTitle}/>
-          <p className="py-shown">{t.modelPoints}{model.awarded > 0 && <> · {fill(t.shownPoints, { n: model.awarded })}</>}</p>
-        </div>
-      )}
+      {props.rail ? createPortal(help, props.rail) : help}
     </div>
   );
 }

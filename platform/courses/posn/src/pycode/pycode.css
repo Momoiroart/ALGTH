@@ -36,3 +36,49 @@
 .pc-hints details[open]{padding-bottom:4px}
 /* The skeleton hint wraps its long lines (a ___ plan with comments) so nothing is cut at 390; spaces kept as written. */
 .pc-hints .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* F1: a code step on a wide screen (pysteps.css puts the task and hints in the rail). Height budget for one scroll at
+   1366x768: the editor and each part of the run scroll inside their own box. */
+@media (min-width:1024px){
+  .py-player[data-kind=code] .pc-editor .cm-scroller{max-height:clamp(220px,calc(100dvh - 330px),520px)}
+  .py-player[data-kind=code] .pc-run .py-code{max-height:150px;overflow:auto;overscroll-behavior:contain}
+  .py-player[data-kind=code] .pc-run .py-output pre{max-height:4.5em;overflow-y:auto}
+  .py-player[data-kind=code] .pc-run .py-output .py-run-error{max-height:6em;overflow-y:auto;overscroll-behavior:contain}
+  .py-player[data-kind=code] .pc-run .py-run-error .py-error-detail{max-height:none;overflow:visible}
+  .py-player[data-kind=code] .pc-run .py-log ol{max-height:64px;overscroll-behavior:contain}
+  .py-player[data-kind=code] .pc-run .py-log button{min-height:32px;padding:4px 8px}
+  .py-player[data-kind=code] .pc-ev-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .py-player[data-kind=code] .pc-ev-col ol{max-height:96px;overflow-y:auto;overscroll-behavior:contain}
+  .py-player[data-kind=code] .pc-cases ul{max-height:120px;overflow-y:auto;overscroll-behavior:contain}
+  .py-player[data-kind=code] .pc-hints .pc-show{justify-self:start}
+}
+/* From 1280: editor | game. The game column is the run: the replay with its boxes, screen and run log, then the
+   comparison. The runner's side panel opens up (display:contents on a plain div) so the code sits beside the boxes and
+   the screen, the run log goes under the code and the step buttons take the whole width (one row). */
+@media (min-width:1280px){
+  .py-player[data-kind=code] .pc-task-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}
+  .py-player[data-kind=code] .pc-task-body>*{grid-column:1}
+  .py-player[data-kind=code] .pc-task-body>.pc-run{grid-column:2;grid-row:1/span 4}
+  .py-player[data-kind=code] .pc-task-body:has(>.pc-run:empty){grid-template-columns:minmax(0,1fr)}
+  .py-player[data-kind=code] .pc-run .py-runner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"code boxes" "code screen" "tape screen" "log screen" "log now" "controls controls";gap:8px 12px;align-items:start}
+  .py-player[data-kind=code] .pc-run .py-runner-side{display:contents}
+  .py-player[data-kind=code] .pc-run .py-runner>.py-code{grid-area:code}
+  .py-player[data-kind=code] .pc-run .py-tape{grid-area:tape}
+  .py-player[data-kind=code] .pc-run .py-boxes{grid-area:boxes}
+  .py-player[data-kind=code] .pc-run .py-log{grid-area:log}
+  .py-player[data-kind=code] .pc-run .py-output{grid-area:screen}
+  .py-player[data-kind=code] .pc-run .py-runner-now{grid-area:now}
+  .py-player[data-kind=code] .pc-run .py-runner-controls{grid-area:controls}
+  .py-player[data-kind=code] .pc-run .py-code ol{padding:6px 8px 6px 36px;font-size:14px;line-height:1.5}
+}
+@media (min-width:1440px){
+  .py-player[data-kind=code] .pc-run .py-runner{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+}
+@media (min-width:1920px){
+  .py-player[data-kind=code] .pc-task-body{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+}
+/* Short screens: a smaller editor and replay. */
+@media (min-width:1024px) and (max-height:720px){
+  .py-player[data-kind=code] .pc-editor .cm-scroller{max-height:220px}
+  .py-player[data-kind=code] .pc-run .py-code{max-height:120px}
+}
