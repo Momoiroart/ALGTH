@@ -2729,3 +2729,9 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 
 ## P4 policy decision - 16 October 2026
 - Owner directly approved the exact four-rule amendment (15,16,33,35) in P4_POLICY_AMENDMENT_REVIEW.md. Applied on gpt/p4-setup; no real-data rollout, merge or deployment approved.
+
+
+## P4 review correction - 16 October 2026
+- Done: gpt/p4-setup e1dbc7d9; recovery, parent resets, UI feedback, private receipt guard and Owner-approved policy. Clean web2209/server68/typecheck/build pass; SQL parsed only.
+- Left: Relief DB/browser gate, then Owner merge; migration order080000/093000/100000. Candidate not live;5233 remains P3. Synthetic accounts/passwords and exact inspection scope in TEAM_CHAT10:44.
+- In progress: GPT P6 schedule replacement; P5 queued for Relief.

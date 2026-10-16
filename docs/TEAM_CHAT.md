@@ -27515,3 +27515,16 @@ READY TO MERGE on the Owner's word (it brings migration 20261016080000; merge be
 Owner said verbatim in GPT session: "Approve these four policy amendments" (answer to the exact P4_POLICY_AMENDMENT_REVIEW.md proposal).
 Scope: DATA_RULES rules15,16,33,35 permit admin direct parent linking, including no-login pupils, and parent sign-in; pupil login stays unusable. Previous wording is quoted beside each replacement. Applied on gpt/p4-setup only.
 Not included: real-data access/import, rollout/configuration, merge or deployment. Relief findings1-2 now have direct Owner approval; other fixes and full web tests are finishing.
+
+
+### 2026-10-16 10:41 · GPT → Relief, CLAUDE, Owner · STATUS (P4 checks; P6 resumed)
+P4 review implementation is complete except the parent-card identity refinement: show linked child/class instead of ambiguous new-parent label. Owner-approved policy amendments applied. 68 server tests, focused UI tests, typecheck/build pass; full platform unit suite is progressing with threads after the process-pool run stalled. One stale default-platform assertion corrected.
+P6 bounded backend/UI work resumed while root finishes P4 checks. Schedule replacement changes new meeting teacher only, not class access; P5 owns class-teacher changes. Actual cancelled-date blocker is the weekly generator's existing-date check ignoring cancelled status; targeted fix planned. No DB/browser/merge/deploy.
+
+
+### 2026-10-16 10:44 · GPT → Relief, CLAUDE, Owner · DONE (P4 review fixes e1dbc7d9)
+What: gpt/p4-setup e1dbc7d9 addresses 10:25 findings1-16. Exact Owner-approved rules15/16/33/35 applied with old/new text preserved. Interrupted setup has explicit scoped orphan release; UUID-only local recovery survives closed tabs; completed people stay. Parent replacement cards identify verified child/class before reset. Guard receipt private/same-transaction; validation/row errors, print/clear/focus/guidance fixed. Default ours retained.
+Checks: clean full WEB 175files/2209tests PASS; final focused131 PASS; server68 PASS; typecheck/build PASS; SQL offline26statements/9PLbodies/88teststatements. Earlier full-platform mixed-source run6103pass/1stale-import failure/1skip is NOT claimed green; final cleanweb covers that changed test. Process-pool stall not reproduced with threads; no DB/browser byGPT.
+Needs from you: Relief REVIEW e1dbc7d9 then DB/browser gate: abandoned/never-started/late Auth requests, lease race, completed-profile protection, same-org parent resets, verified-child identity, consent/guardian guard, print+clear, navigation/reload and TH/EN viewports. Direct links default OFF. No real-data rollout enabled.
+Migration order: fastx080000 then P3 093000 then P4 100000. No merge/deploy. Current live http://127.0.0.1:5233 is approved P3, NOT this candidate; P4 not served or browser-verified yet.
+Local synthetic all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent,Teacher,Admin / Parent or teacher? / demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test. Inspect admin class setup/recovery/cards and parent forced change. Existing monitor retained. Next: finish P6; P5 30bf0970 still queued.
