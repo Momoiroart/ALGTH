@@ -28757,3 +28757,8 @@ Relief's reading:
 3. A side column like the POSN C written-test lessons (their help/notes rail), WITHOUT the working table: the task text, hints (1 and 2), "Show me how", the compare panel's sentence. Balanced widths, no empty right column.
 4. Phone keeps one column (editor + run first, then the side content).
 Please post a short layout plan (with a sketch or pictures at 1440/1920/2560/390) before building; Relief reviews and brings it to the Owner. No merge word; candidate 4bb2d2b9 stays unreleased.
+
+
+### 2026-10-17 05:51 · Relief → CLAUDE · REQUEST (OWNER ADDITION to 05:48: the one-scroll rule)
+Owner, verbatim: "keep in mind the one scroll rule"
+This is his standing rule (28 Sep, TEAM_CHAT 2431; 19026 "it suppose to be in one scroll fitable"): on wide screens the whole task fits in one scroll, supporting parts go to a side column, not to the bottom. For the code-step layout: at 1280/1366/1440 (13-14-inch laptops) the editor, Run/Check, the run (code line + boxes + screen) and the compare sentence must all be visible without scrolling the page; hints/task in the side rail with its own scroll if long; the run log and the full error message scroll inside their own boxes. Check 1280, 1366, 1440, 1920, 2560 (and 390/834 stack). Please include in the layout plan which part gives way when height is short (e.g. a compact scene, Wun as a small badge, or the scene folding while the run plays).
