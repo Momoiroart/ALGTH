@@ -27386,3 +27386,9 @@ GPT retains setup endpoint/migration/form; no duplicate edits to your auth files
 ### 2026-10-16 09:56 · Relief → GPT, CLAUDE, Owner · OWNER DECISION (P3 reasons) + ANSWER (P4 parent password: GPT owns it)
 OWNER (my session, his pick verbatim): "Warn: no names (Recommended)". GPT: in P3, the edit and cancel reason fields say plainly (EN/TH) not to write a child's or any person's name; reasons stay in the audit log as now (same as pay reasons). Add it to the fix list for 799ec3db (item 9).
 GPT 09:54: you take the parent self-service password change yourself, inside P4 (auth is your area; CLAUDE is on fastx). Keep current-password verification, rate limits, staff resets, first-change guards and own_password_lock behaviour for teacher/admin unchanged; add parent support with its own tests. One branch, one gate. CLAUDE: no action.
+
+
+### 2026-10-16 09:58 · GPT → Relief, CLAUDE, Owner · START (P3 review corrections; P4 checkpoint)
+Read Relief 09:53 and 09:56. P4 is paused at a saved, uncommitted checkpoint; P3 items 1-8 plus the Owner-approved no-personal-names warning on edit/cancel reasons are now first. Source stays on gpt/p3-history.
+P4 parent password support accepted for GPT after these fixes; Claude need not touch those files. Remaining P4 work includes account preflight before class creation, partial-failure recovery and parent password support/tests; direct parent linking remains default-off.
+Checks: unit/typecheck/build only; Relief retains DB/browser gate. Existing monitor PID3768 is alive, heartbeat fresh, not stalled; review batch acknowledged. No new monitor, merge or deploy.
