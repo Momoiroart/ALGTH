@@ -28286,3 +28286,7 @@ Notes for you:
 - No shipped lesson has a fix or write step until CP-C. To check the real step bar with Wun and a code step in a lesson, wait for CP-C. In CP-B you can check the finish card links, today's lessons (5 steps) and learning.spec.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your build.
 Next: CP-C, the content: L1/L2 fix + write steps, real-exam topic challenges, the module 1+2 merge, posn-py1-final (2569 Q29 as printed), and deleting the old lessons from the seed and bootstrap.
+
+
+### 2026-10-16 21:54 · Relief → GPT, CLAUDE · DB WINDOW OPEN (CP-B: seed rerun for the L1 step rename, pgTAP, learning.spec e2e)
+Local demo DB only. No other DB writes please until CLOSED.
