@@ -120,7 +120,7 @@ export const posnPy1L3: PyStepsLesson = {
           { en: '* before +: 5 * 2*3+1 = (5 * 2 * 3) + 1 = 31', th: '* ก่อน +: 5 * 2*3+1 = (5 * 2 * 3) + 1 = 31' },
           { en: 'ans × (2 × i + 1) = 5 × (2 × 3 + 1) = 5 × 7 = 35', th: 'ans × (2 × i + 1) = 5 × (2 × 3 + 1) = 5 × 7 = 35' },
         ] },
-      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'ans = int(input())\ni = int(input())\nans = ans * 2*i+1\nprint(ans)\n', visibleCases: [{ id: 'case-1', input: ['5', '3'] }] },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'ans = int(input())\ni = int(input())\nans = ans * 2*i+1\nprint(ans)\n', visibleCases: [{ id: 'case-1', input: ['5', '3'], expected: ['35'] }], skeleton: 'ans = int(input())\ni = int(input())\nans = ans * ___  # check: 2*i+1 must be worked out as one number before ans multiplies it\nprint(ans)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,
@@ -129,14 +129,14 @@ export const posnPy1L3: PyStepsLesson = {
         th: 'เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 1 ตัวคือ s ความยาวด้านของลูกบาศก์ ส่วนคำนวณ: หาปริมาตร (s × s × s) และพื้นที่ผิวทั้ง 6 หน้า (แต่ละหน้าคือ s × s) ส่วนแสดงผล: บรรทัดแรกแสดงปริมาตร บรรทัดที่สองแสดงพื้นที่ผิว ใช้ ** สำหรับการยกกำลัง ในตัวอย่าง เราป้อน 3 จอควรขึ้น 27 ในบรรทัดแรก และ 54 ในบรรทัดที่สอง {learner} กด \'รัน\' ลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'A power counts how many times a number is multiplied by itself. ** goes before *, so 6 * s ** 2 squares s first and then multiplies by 6.',
-        th: 'การยกกำลังบอกว่าเลขคูณตัวเองกี่ครั้ง ** ทำก่อน * ดังนั้น 6 * s ** 2 จะยกกำลังสอง s ก่อน แล้วค่อยคูณ 6',
+        en: 'A power counts how many times a number is multiplied by itself. In Python ** is the power sign, and it is done before *, so 6 times s squared needs no brackets.',
+        th: 'การยกกำลังบอกว่าเลขคูณตัวเองกี่ครั้ง ใน Python เครื่องหมายยกกำลังคือ ** และทำก่อน * ดังนั้น 6 คูณ s ยกกำลังสอง จึงไม่ต้องใส่วงเล็บ',
         math: [
-          { en: 'volume = s × s × s = s³ = s ** 3', th: 'ปริมาตร = s × s × s = s³ = s ** 3' },
-          { en: 'area of 6 faces = 6 × s² = 6 * s ** 2', th: 'พื้นที่ผิว 6 หน้า = 6 × s² = 6 * s ** 2' },
-          { en: 'for s = 3: 3 ** 3 = 27 and 6 * 3 ** 2 = 6 * 9 = 54', th: 'เมื่อ s = 3: 3 ** 3 = 27 และ 6 * 3 ** 2 = 6 * 9 = 54' },
+          { en: 'volume = s × s × s = s³', th: 'ปริมาตร = s × s × s = s³' },
+          { en: 'area of 6 faces = 6 × s²', th: 'พื้นที่ผิว 6 หน้า = 6 × s²' },
+          { en: 'for s = 3: 3³ = 27 and 6 × 3² = 6 × 9 = 54', th: 'เมื่อ s = 3: 3³ = 27 และ 6 × 3² = 6 × 9 = 54' },
         ] },
-      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 's = int(input())\n# print the volume of the cube\n# print the area of its 6 faces\n', visibleCases: [{ id: 'case-1', input: ['3'] }] },
+      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 's = int(input())\n# print the volume of the cube\n# print the area of its 6 faces\n', visibleCases: [{ id: 'case-1', input: ['3'], expected: ['27', '54'] }], skeleton: '# 1. Read: the side s\ns = int(input())\n# 2. Work out: volume = s³, area of the 6 faces = 6 × s²\nvolume = ___\narea = ___\n# 3. Print: the volume, then the area\nprint(volume)\nprint(area)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,

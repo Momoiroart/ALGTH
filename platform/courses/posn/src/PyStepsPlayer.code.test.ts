@@ -27,7 +27,7 @@ type Step = Lesson['steps'][number];
 const t = pyCopy.en;
 const prompt = (id: string) => ({ en: `prompt ${id}`, th: `prompt ${id}` });
 const choice = (id: string, phase: Step['phase']): Step => ({ id, phase, points: 1, prompt: prompt(id), ask: { kind: 'choice', mode: 'output', options: ['a', 'b'].map(option => ({ id: option, text: { en: option, th: option }, note: { en: 'n', th: 'n' } })) } });
-const code = (id: string, phase: Step['phase'], mode: 'fix' | 'write', extra: Partial<Step> = {}): Step => ({ id, phase, points: 4, prompt: prompt(id), intro: 'none', ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: ['1'] }] }, ...extra });
+const code = (id: string, phase: Step['phase'], mode: 'fix' | 'write', extra: Partial<Step> = {}): Step => ({ id, phase, points: 4, prompt: prompt(id), intro: 'none', ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: ['1'] }], skeleton: `plan ${id} ___` }, ...extra });
 const lesson: Lesson = {
   ...posnPy1L1, id: 'code-steps-test',
   steps: [choice('guess', 'predict'), choice('learn1', 'learn'), code('fix-sum', 'fix', 'fix'), code('write-sum', 'write', 'write'), code('final', 'challenge', 'write')],

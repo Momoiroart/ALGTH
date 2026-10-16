@@ -85,21 +85,21 @@ export const posnPy1L5: PyStepsLesson = {
       prompt: { en: 'Wun\'s calculator reads 1 whole number s and should show the square root of 6 × s. In the example we enter 6: 6 × 6 = 36, so the screen should show 6.0. Press \'Run\' to see what it shows now, fix the bug, then press \'Check\'.', th: 'เครื่องคิดเลขของวุ่นรับเลขจำนวนเต็ม 1 ตัวคือ s แล้วควรแสดงรากที่สองของ 6 × s ในตัวอย่าง เราป้อน 6: 6 × 6 = 36 จอจึงควรขึ้น 6.0 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก แล้วกด \'ตรวจคำตอบ\'' },
       hint: { en: 'On line 2, which does the computer do first: ** or /? A square root is a power of one half, so the whole 1/2 must be the power.', th: 'ในบรรทัดที่ 2 คอมพิวเตอร์ทำอะไรก่อน ** หรือ / รากที่สองคือการยกกำลังครึ่งหนึ่ง ดังนั้น 1/2 ทั้งก้อนต้องเป็นเลขชี้กำลัง',
         math: [
-          { en: 'square root of y = y ** (1/2)', th: 'รากที่สองของ y = y ** (1/2)' },
+          { en: 'square root of y = y to the power ½ (one half)', th: 'รากที่สองของ y = y ยกกำลัง ½ (ครึ่งหนึ่ง)' },
           { en: '** before /: (6*s)**1/2 = ((6*s) ** 1) / 2, which is half of 6*s', th: '** ก่อน /: (6*s)**1/2 = ((6*s) ** 1) / 2 คือครึ่งหนึ่งของ 6*s' },
         ] },
-      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 's = int(input())\npi = (6*s)**1/2\nprint(pi)\n', visibleCases: [{ id: 'case-1', input: ['6'] }] },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 's = int(input())\npi = (6*s)**1/2\nprint(pi)\n', visibleCases: [{ id: 'case-1', input: ['6'], expected: ['6.0'] }], skeleton: 's = int(input())\npi = (6*s)**___  # check: ** is done before /, so the whole one half must be the power\nprint(pi)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,
       prompt: { en: 'Write a program in 3 parts. Read: 1 whole number n. Work out: the square root of n and half of n. Print: the square root on the first line, then half of n on the second line. In the example we enter 16. The screen should show 4.0 on the first line and 8.0 on the second. Press \'Run\' to try it, then press \'Check\'.', th: 'เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 1 ตัวคือ n ส่วนคำนวณ: หารากที่สองของ n และครึ่งหนึ่งของ n ส่วนแสดงผล: บรรทัดแรกแสดงรากที่สอง บรรทัดที่สองแสดงครึ่งหนึ่งของ n ในตัวอย่าง เราป้อน 16 จอควรขึ้น 4.0 ในบรรทัดแรก และ 8.0 ในบรรทัดที่สอง {learner} กด \'รัน\' ลองดู แล้วกด \'ตรวจคำตอบ\'' },
       hint: { en: 'The two lines look alike but are not: a root is a power of one half with brackets, half is a plain / 2.', th: 'สองบรรทัดนี้ดูคล้ายกันแต่ไม่เหมือนกัน รากที่สองคือยกกำลังครึ่งหนึ่งแบบมีวงเล็บ ส่วนครึ่งหนึ่งคือ / 2 ธรรมดา',
         math: [
-          { en: 'square root of 36 = 36 ** (1/2) = 6.0, because 6 × 6 = 36', th: 'รากที่สองของ 36 = 36 ** (1/2) = 6.0 เพราะ 6 × 6 = 36' },
-          { en: 'half of 36 = 36 / 2 = 18.0', th: 'ครึ่งหนึ่งของ 36 = 36 / 2 = 18.0' },
+          { en: 'square root of 36 = 36 to the power ½ = 6.0, because 6 × 6 = 36', th: 'รากที่สองของ 36 = 36 ยกกำลัง ½ = 6.0 เพราะ 6 × 6 = 36' },
+          { en: 'half of 36 = 36 ÷ 2 = 18.0', th: 'ครึ่งหนึ่งของ 36 = 36 ÷ 2 = 18.0' },
           { en: '36 ** 1/2 = (36 ** 1) / 2 = 18.0: that is half, not the root', th: '36 ** 1/2 = (36 ** 1) / 2 = 18.0: นั่นคือครึ่งหนึ่ง ไม่ใช่รากที่สอง' },
         ] },
-      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 'n = int(input())\n# print the square root of n\n# print half of n\n', visibleCases: [{ id: 'case-1', input: ['16'] }] },
+      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 'n = int(input())\n# print the square root of n\n# print half of n\n', visibleCases: [{ id: 'case-1', input: ['16'], expected: ['4.0', '8.0'] }], skeleton: '# 1. Read: n\nn = int(input())\n# 2. Work out: square root of n = n to the power ½, half of n = n ÷ 2\nroot = ___\nhalf = ___\n# 3. Print: the root, then half\nprint(root)\nprint(half)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', points: 5, intro: 'AT-6',

@@ -18,8 +18,9 @@ export type PyAsk =
   | { kind: 'console' }
   /** Fix the starter or write the program in the editor (pycode/CodeTask.tsx). The browser runs it on every case the server
    * hands over and the server judges the outputs (check_code_cases with this step id); Run uses the first visible case's input.
-   * showHow 'partial': Show me how gives a plan and the key lines instead of the whole program. */
-  | { kind: 'code'; mode: 'fix' | 'write'; starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial' };
+   * showHow 'partial': Show me how gives a plan and the key lines instead of the whole program. skeleton (D2): hint 2, free
+   * from the start: the plan with ___ blanks (the build checks it has a ___, passes no case and is not the model program). */
+  | { kind: 'code'; mode: 'fix' | 'write'; starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial'; skeleton: string };
 
 export interface PyStep {
   id: string;
@@ -33,7 +34,8 @@ export interface PyStep {
   points: number;
   /** After two wrong tries: what to look at (the Owner 10:48: being stuck must not happen). */
   nudge?: Copy;
-  /** This step's own Hint 1 (the idea, never the answer), opened by the rescue after two wrong tries (Relief's clarity list §4). */
+  /** This step's own Hint 1 (the idea, never the answer), opened by the rescue after two wrong tries (Relief's clarity list §4);
+   * on a code step it is hint 1, free from the start (D2). */
   hint?: Hint;
   /** An introduction shown before the step: an answer-type demo id from pysteps/intros.ts ('AT-1'…'AT-6', shown once per learner)
    * or a concept card id from this lesson's `intros` ('CC-1'…, shown each time, one line once seen). */

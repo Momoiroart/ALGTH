@@ -85,6 +85,25 @@ describe('Python step lessons', () => {
     expect(rows.split('\n').filter(line => line.startsWith('insert into'))).toHaveLength(2);
     expect(keyRows(lesson, outputs, { ...keys, code: {} }).split('\n').filter(line => line.startsWith('insert into'))).toHaveLength(1);
   });
+  // D2: a visible case ships its expected lines (checked against CPython), hint 2 is a skeleton with ___ blanks, and hint 1
+  // (the step's hint, free from the start) is the idea and the maths, never every working expression of the program.
+  for (const lesson of pyStepLessons) for (const step of lesson.steps) if (step.ask.kind === 'code') it(`${lesson.id} ${step.id}: D2 hints and expected lines`, () => {
+    const ask = step.ask as Extract<typeof step.ask, { kind: 'code' }>;
+    const keys = read(`../pysteps-keys/${lesson.id}.json`) as Keys;
+    const code = (read(`../pysteps-keys/${lesson.id}.outputs.json`) as { code: CodeOutputs }).code;
+    const none: Runner = () => ({ out: '', error: 'not run' });
+    const problems = (changed: Partial<typeof ask>) => codeStepProblems({ ...lesson, steps: lesson.steps.map(each => (each === step ? { ...step, ask: { ...ask, ...changed } } : each)) }, keys, code, none, '');
+    expect(ask.visibleCases.every(each => each.expected?.length)).toBe(true);
+    expect(ask.skeleton).toContain('___');
+    expect(problems({ visibleCases: ask.visibleCases.map(each => ({ id: each.id, input: each.input })) })).toContain(`${step.id}: case-1: a visible case needs its expected lines`);
+    expect(problems({ visibleCases: ask.visibleCases.map(each => ({ ...each, expected: [...each.expected!, 'x'] })) }).some(problem => problem.startsWith(`${step.id}: case-1: expected must be the reference's output lines`))).toBe(true);
+    expect(problems({ skeleton: ask.skeleton.replace(/_{3,}/g, 'x') })).toContain(`${step.id}: the skeleton needs at least one ___ blank`);
+    expect(problems({ skeleton: keys.code![step.id]!.how })).toContain(`${step.id}: the skeleton must not be the model program or the reference`);
+    // Every working expression of the reference (an assignment's value, a print's argument; reads with input() aside).
+    const work = keys.code![step.id]!.reference.split('\n').map(line => /^print\((.*)\)$/.exec(line.trim())?.[1] ?? /^\w+ = (.*)$/.exec(line.trim())?.[1]).filter((expr): expr is string => !!expr && !/^int\(input\(\)\)$/.test(expr));
+    const hint = JSON.stringify(step.hint);
+    expect(work.filter(expr => hint.includes(expr)).length, `hint 1 of ${step.id} shows the whole program`).toBeLessThan(work.length);
+  });
   it('the hash rule is the server\'s: CRLF becomes LF and trailing newlines go, spaces stay', () => {
     expect(normalize('a b\r\nc\n\n')).toBe('a b\nc');
     expect(answerHash('57\n')).toBe(answerHash('57'));

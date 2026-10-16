@@ -1,11 +1,12 @@
 // A POSN Python coding lesson (B2, the Owner's separate Python course): fix the bug or write your own program. This file
-// is bundled, so it carries no expected outputs: every case's expected output stays on the server (B3), which judges the
-// child's outputs at Check time.
+// is bundled, so it carries no hidden case: a hidden case's input and expected output stay on the server (B3), which judges
+// the child's outputs at Check time; only a visible case's expected lines may ship (D2).
 import type { Copy, Hint } from '../types.ts';
 import type { TrapCard } from '../trapCard.ts';
 
-/** A case the child may see: its input lines only. `expected` can never be set in the bundle. */
-export interface PyVisibleCase { id: string; input: readonly string[]; expected?: never }
+/** A case the child may see: its input lines and (D2) what the screen should show, line by line. The build checks that
+ * `expected` is the reference's CPython output (normalised like the server); a hidden case never ships in the bundle. */
+export interface PyVisibleCase { id: string; input: readonly string[]; expected?: readonly string[] }
 
 export interface PyCodeLesson {
   format: 'py-code';

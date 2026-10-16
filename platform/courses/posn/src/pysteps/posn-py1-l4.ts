@@ -148,13 +148,13 @@ export const posnPy1L4: PyStepsLesson = {
         en: 'Read the error first: which line stops? After each fix, press \'Run\' again and hold each line up against the three questions.',
         th: 'อ่านข้อความแจ้งข้อผิดพลาดก่อนว่าหยุดที่บรรทัดไหน แก้แต่ละครั้งแล้วกด \'รัน\' ใหม่ แล้วเทียบแต่ละบรรทัดกับคำถามสามข้อ',
         math: [
-          { en: 'From 10 to 14: age >= 10 and age <= 14 (both must be true)', th: 'ช่วง 10 ถึง 14: age >= 10 and age <= 14 (ต้องจริงทั้งสองฝั่ง)' },
+          { en: 'From 10 to 14: the age is at least 10 and at most 14 (both must be true)', th: 'ช่วง 10 ถึง 14: อายุอย่างน้อย 10 และไม่เกิน 14 (ต้องจริงทั้งสองข้อ)' },
           { en: '= puts a value in a box; == asks whether two values are equal', th: '= ใส่ค่าลงกล่อง ส่วน == ถามว่าสองค่าเท่ากันไหม' },
           { en: 'Order: comparisons first, then not, then and, then or; brackets go first of all', th: 'ลำดับ: การเปรียบเทียบก่อน แล้ว not แล้ว and แล้ว or ส่วนวงเล็บทำก่อนทั้งหมด' },
         ] },
       ask: { kind: 'code', mode: 'fix', showHow: 'partial',
         starter: 'age = int(input())\nprint(age >= 10 or age <= 14)\nprint(age = 12)\nprint(not age >= 10 and age <= 14)\n',
-        visibleCases: [{ id: 'case-1', input: ['15'] }] },
+        visibleCases: [{ id: 'case-1', input: ['15'], expected: ['False', 'False', 'True'] }], skeleton: 'age = int(input())\nprint(age >= 10 ___ age <= 14)  # check: must both be true, or is one enough?\nprint(age ___ 12)  # check: = puts a value in a box; which sign asks equal?\nprint(not ___)  # check: not must turn round the whole range check\n' },
     },
     // Write: the child's own program from a blank plan; the comparisons and or are known, so Show me how is partial too.
     {
@@ -167,13 +167,13 @@ export const posnPy1L4: PyStepsLesson = {
         en: 'Read each dice into its own box with int(input()). Each line is one print of one question.',
         th: 'รับลูกเต๋าแต่ละลูกใส่กล่องของมันเองด้วย int(input()) แต่ละบรรทัดคือ print หนึ่งครั้งของคำถามหนึ่งข้อ',
         math: [
-          { en: 'A double: a == b', th: 'แต้มเท่ากันทั้งสองลูก: a == b' },
-          { en: 'Total more than 7: a + b > 7 (the + is done before the >)', th: 'ผลรวมมากกว่า 7: a + b > 7 (คิด + ก่อน >)' },
-          { en: 'At least one 6: a == 6 or b == 6', th: 'มีอย่างน้อยหนึ่งลูกได้ 6: a == 6 or b == 6' },
+          { en: 'A double: the first dice equals the second', th: 'แต้มเท่ากันทั้งสองลูก: ลูกแรกเท่ากับลูกที่สอง' },
+          { en: 'Total more than 7: add first, then compare (3 + 5 = 8, and 8 > 7 is True)', th: 'ผลรวมมากกว่า 7: บวกก่อนแล้วค่อยเปรียบเทียบ (3 + 5 = 8 และ 8 > 7 เป็น True)' },
+          { en: 'At least one 6: the first is 6, or the second is 6 (one is enough)', th: 'มีอย่างน้อยหนึ่งลูกได้ 6: ลูกแรกได้ 6 หรือลูกที่สองได้ 6 (ข้อเดียวก็พอ)' },
         ] },
       ask: { kind: 'code', mode: 'write', showHow: 'partial',
         starter: '# 1. Read the two dice: a, then b (whole numbers)\n\n# 2. Print: is it a double?\n\n# 3. Print: is the total more than 7?\n\n# 4. Print: is at least one dice a 6?\n',
-        visibleCases: [{ id: 'case-1', input: ['3', '5'] }] },
+        visibleCases: [{ id: 'case-1', input: ['3', '5'], expected: ['False', 'True', 'False'] }], skeleton: '# 1. Read: the two dice, a then b\na = int(input())\nb = ___\n# 2. Work out and 3. Print: one question per line, each True or False\nprint(___)  # a double?\nprint(___)  # total more than 7?\nprint(___)  # at least one 6?\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,

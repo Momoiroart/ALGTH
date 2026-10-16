@@ -25,9 +25,13 @@ const { pyCodeDemo } = await import('./demo.ts');
 const { pyCopy } = await import('../pysteps/copy.ts');
 const { LineRunner, STEP_MS } = await import('../components/LineRunner.tsx');
 const { fill } = await import('../trace-core.ts');
+const { evidence } = await import('./evidence.ts');
 type Props = Parameters<typeof CodeTask>[0];
 const t = pyCopy.en; const th = pyCopy.th;
-const ask: Props['ask'] = { kind: 'code', mode: 'fix', starter: pyCodeDemo.starter, visibleCases: [{ id: 'case-1', input: ['2', '3'] }] };
+const skeleton = 'a = ___(input())  # check: what kind of value does input() give?\nb = ___(input())\nprint(a + b)\n';
+const ask: Props['ask'] = { kind: 'code', mode: 'fix', starter: pyCodeDemo.starter, visibleCases: [{ id: 'case-1', input: ['2', '3'], expected: ['5'] }], skeleton };
+/** The same step without expected lines (the server's rescue words are the fallback). */
+const bare: Props['ask'] = { ...ask, visibleCases: [{ id: 'case-1', input: ['2', '3'] }] };
 const base = (extra: Partial<Props> = {}): Props => ({
   id: 'py-demo-fix-sum', stepId: 'fix-sum', ask, locale: 'en', t, learner: '', code: ask.starter, onCode: () => {}, wrong: 0, passed: false, canShow: true,
   hint: pyCodeDemo.hints[0], onChecked: () => {}, ...extra,
@@ -148,7 +152,7 @@ describe('a code step, used', () => {
     await press(button(t.check));
     expect(text()).toContain(t.checkUnavailable);
   });
-  it('Check runs every case of this step, the server judges; 2 wrong: the nudge and hint 1; 3 wrong: Show me how (<step>:how); then a right Check', async () => {
+  it('Check runs every case of this step, the server judges; 2 wrong: the nudge; 3 wrong: Show me how (<step>:how); then a right Check', async () => {
     const sent: { code: string; outputs: readonly { id: string; out: string }[] }[] = [];
     const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true, rescue: { line: 1 } }, { id: 'case-2', passed: true, visible: false }] };
     const replies: PyCheckResult[] = [wrong, wrong, wrong, { correct: true, awarded: 4, cases: [{ id: 'case-1', passed: true, visible: true }, { id: 'case-2', passed: true, visible: false }] }];
@@ -164,12 +168,11 @@ describe('a code step, used', () => {
     // One Check = one runPythonCases call (one fresh worker) with every case's input.
     expect(checks.at(-1)![1]).toEqual(['2\n3', '10\n5']);
     expect(text()).toContain('1 of 2 tests are right');
-    expect(text()).toContain('Example 1: not right yet · line 1 of the screen is the first one that is different');
+    expect(text()).toContain('Example 1: not right yet · Line 1 should be 5, but your program printed 23.');
     expect(text()).toContain('Hidden test 1: right');
     expect(text()).not.toContain(t.nudgeTitle);
     await press(button(t.check));
     expect(text()).toContain(t.nudgeTitle);
-    expect(text()).toContain(pyCodeDemo.hints[0].en);
     expect(() => button(t.showMe)).toThrow();
     await press(button(t.check));
     await press(button(t.showMe));
@@ -318,7 +321,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     for (let k = 0; k < 2; k++) await press(button(t.forward));
     expect(text()).toContain(`${fill(t.errorAt, { n: 3 })}: ${t.why.textNumber}`);
     await type('x = 2');
-    expect(dom.all().some(each => each.nodeName === 'SECTION')).toBe(false);
+    expect(dom.all().some(each => each.nodeName === 'SECTION' && each.attributes['aria-label'] === t.code)).toBe(false);
   });
 
   it("a code step passes the run's whole screen to the crash step, and a stepCap Run opens on its last step", async () => {
@@ -348,12 +351,88 @@ describe('the Run replay (LineRunner autoPlay)', () => {
   it('one wrong line on the screen says "1 line", more say "N lines"', async () => {
     const reply = (lines: number) => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true, rescue: { lines } }] });
     let lines = 1;
-    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => reply(lines) });
+    await mount({ ask: bare, onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => reply(lines) });
     await press(button(t.check));
     expect(text()).toContain('the screen should show 1 line');
     expect(text()).not.toContain('1 lines');
     lines = 3;
     await press(button(t.check));
     expect(text()).toContain('the screen should show 3 lines');
+  });
+});
+
+// D2: the evidence after Run (what should show next to what the program shows) and the free hints.
+describe('the evidence after Run (D2)', () => {
+  const ev = (want: string[], out: string, end: Parameters<typeof evidence>[2] = null, copy = t) => evidence(want, out, end, copy);
+  it('says what differs on the first different line, in English and Thai, compared the way the server judges', () => {
+    expect(ev(['20', '15'], '20\n15\n')).toMatchObject({ first: null, sentence: "Your screen matches the example. Press 'Check' to try the hidden tests." });
+    expect(ev(['20', '15'], '20\r\n15\n\n').first).toBeNull(); // CRLF and final newlines do not count
+    expect(ev(['20', '15'], '128\n15\n')).toMatchObject({ first: 1, sentence: 'Line 1 should be 20, but your program printed 128.' });
+    expect(ev(['12', '14'], '12\n')).toMatchObject({ first: 2, sentence: 'Line 2 should be 14, but your program printed nothing there.' });
+    expect(ev(['20', '15'], '', { crash: true, line: 3 })).toMatchObject({ first: 1, sentence: 'Your program stopped at code line 3 before printing line 1.' });
+    expect(ev(['20', '15'], '20\n', { crash: true, line: null }).sentence).toBe('Your program stopped with an error before printing line 2.');
+    expect(ev(['20', '15'], '20\n15\n', { crash: true, line: 4 }).sentence).toBe(t.ev.matchCrash);
+    expect(ev(['3'], '3\n2\n')).toMatchObject({ first: 2, sentence: 'The screen should stop after line 1, but your program also printed line 2: 2.' });
+    expect(ev(['3'], '', { timeout: true }).sentence).toBe(t.timeout);
+    // spaces count (the server keeps them), so they show as · ; an empty line is said in words
+    expect(ev(['1 1'], '1 1 \n').sentence).toBe('Line 1 should be 1 1, but your program printed 1 1·.');
+    expect(ev(['a', '', 'b'], 'a\nx\nb').sentence).toBe('Line 2 should be (an empty line), but your program printed x.');
+    expect(ev(['12', '14'], '12\n', null, th).sentence).toBe('บรรทัดที่ 2 ควรขึ้น 14 แต่โปรแกรมไม่ได้แสดงอะไรในบรรทัดนั้น');
+    expect(ev(['20', '15'], '128\n15\n', null, th).sentence).toBe('บรรทัดที่ 1 ควรขึ้น 20 แต่โปรแกรมแสดง 128');
+    expect(ev(['20', '15'], '', { crash: true, line: 3 }, th).sentence).toBe('โปรแกรมหยุดที่บรรทัด 3 ของโค้ด ก่อนจะแสดงบรรทัดที่ 1 บนจอ');
+    expect(ev(['5'], '5', null, th).sentence).toBe(th.ev.match);
+  });
+  it('a Run shows both columns; the first different line says so in words and points at the sentence', async () => {
+    await mount();
+    expect(text()).toContain(t.ev.want);
+    expect(text()).toContain(t.ev.got);
+    expect(text()).toContain('Line 1 should be 5, but your program printed 23.');
+    const marked = dom.all().filter(each => each.nodeName === 'LI' && each.attributes['data-diff']);
+    expect(marked).toHaveLength(2); // the same line in both columns
+    for (const each of marked) {
+      expect(each.textContent).toContain(t.differs);
+      expect(each.attributes['aria-describedby']).toBe('py-demo-fix-sum-ev-line');
+    }
+    expect(dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-line')!.textContent).toBe('Line 1 should be 5, but your program printed 23.');
+    runReply = () => ({ kind: 'ok', out: '5\n', error: null, line: null, timedOut: false, truncated: false });
+    await press(button(t.runCode));
+    expect(text()).toContain(t.ev.match);
+    expect(dom.all().some(each => each.attributes['data-diff'])).toBe(false);
+  });
+  it('a crash names the code line; a timeout says so once; a step without expected lines has no panel', async () => {
+    await mount({ initialCode: 'x = 1' });
+    runReply = () => ({ kind: 'error', out: '', error: "NameError: name 'y' is not defined", line: 2, timedOut: false, truncated: false });
+    await press(button(t.runCode));
+    expect(text()).toContain('Your program stopped at code line 2 before printing line 1.');
+    runReply = () => ({ kind: 'timeout', out: '', error: null, line: null, timedOut: true, truncated: false });
+    await press(button(t.runCode));
+    expect(text().split(t.timeout)).toHaveLength(2);
+    await act(async () => { root!.render(createElement(Host, { ask: bare, initialCode: 'x = 1' })); });
+    await press(button(t.runCode));
+    expect(text()).not.toContain(t.ev.want);
+  });
+  it('Thai: the panel headings and the sentence', () => {
+    expect([th.ev.want, th.ev.got]).toEqual(['สิ่งที่ควรขึ้นบนจอ', 'สิ่งที่โปรแกรมแสดงบนจอ']);
+    expect(Object.keys(th.ev).sort()).toEqual(Object.keys(t.ev).sort());
+  });
+});
+
+describe('the hints of a code step (D2): free and there from the start', () => {
+  it('at 0 wrong Checks: hint 1 (the idea and maths) and hint 2 (the skeleton) are folded, Show me how is not there', () => {
+    const html = page();
+    expect(html).toContain(`<summary>${t.hint1}</summary>`);
+    expect(html).toContain(`<summary>${t.hintSkeleton}</summary>`);
+    expect(html).toContain(pyCodeDemo.hints[0].en);
+    expect(html).toContain('a = ___(input())');
+    expect(html).toContain(t.codeHints);
+    expect(html).not.toContain(`>${t.showMe}</button>`);
+    expect(page({ wrong: 2 })).not.toContain(`>${t.showMe}</button>`);
+    expect(page({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }) })).toContain(`>${t.showMe}</button>`);
+  });
+  it('in Thai', () => {
+    const html = page({ locale: 'th', t: th });
+    expect(html).toContain(`<summary>${th.hint1}</summary>`);
+    expect(html).toContain(`<summary>${th.hintSkeleton}</summary>`);
+    expect(html).toContain(th.skeletonHow);
   });
 });

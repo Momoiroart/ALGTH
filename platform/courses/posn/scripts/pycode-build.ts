@@ -5,7 +5,9 @@
 // Checks: case ids case-<n>, unique, at most 50; the bundle's visible cases are exactly the keys' visible cases; the
 // reference passes every case without an error and inside REFERENCE_MS of CPython time per case; the model program
 // prints the same (a step with showHow 'partial' shows a plan and key lines instead, which must NOT pass every case); the
-// starter (fix or write mode) fails at least one case; the bundle carries no hidden input and no expected output.
+// starter (fix or write mode) fails at least one case; the bundle carries no hidden input and no hidden case's expected
+// output. D2: each visible case ships its expected lines, equal to the reference's output (normalised like the server);
+// the skeleton (hint 2) has a ___, passes no case and is neither the reference nor the model program.
 import { spawnSync } from 'node:child_process';
 import { answerHash, normalize } from './py-steps-build.ts';
 import type { PyVisibleCase } from '../src/pycode/types.ts';
@@ -16,7 +18,7 @@ export type CodeKeys = { reference: string; how: string; cases: readonly CodeCas
 export type CaseRun = { out: string; error: string | null; ms?: number };
 export type Runner = (code: string, input: readonly string[]) => CaseRun;
 /** What the bundle shows of a code step (the step's ask, or the B2 demo lesson). */
-export type CodeTaskShape = { starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial' };
+export type CodeTaskShape = { starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial'; skeleton?: string };
 
 // Each program runs in its own `python -I` subprocess with a fresh namespace, input on stdin, a 5 s timeout
 // (scripts/py-run-steps.py's harness without the tracer).
@@ -48,6 +50,8 @@ export const cpython: Runner = (code, input) => {
 export const REFERENCE_MS = 500;
 
 const passes = (run: CaseRun, expected: CaseRun) => !run.error && normalize(run.out) === normalize(expected.out);
+/** The screen as the server's right_lines hold it (codeKeyRows): normalised, then split by line. */
+export const screenLines = (out: string) => normalize(out).split('\n');
 
 /** The forms a hidden input or an expected output would take if it were pasted into a bundled file. */
 export function leakForms(text: string): string[] {
@@ -71,6 +75,17 @@ export function codeLessonProblems(task: CodeTaskShape, keys: CodeKeys, outputs:
   const visible = keys.cases.filter(each => each.visible).map(each => ({ id: each.id, input: [...each.input] }));
   if (JSON.stringify(visible) !== JSON.stringify(task.visibleCases.map(each => ({ id: each.id, input: [...each.input] })))) problems.push('the bundle\'s visible cases must be exactly the keys\' visible cases (ids and inputs, in order)');
   if (keys.how.split('\n').length > 200) problems.push('the model program is over 200 lines');
+  for (const each of task.visibleCases) {
+    const key = keys.cases.find(one => one.id === each.id);
+    if (each.expected && !key?.visible) problems.push(`${each.id}: expected is only for a visible case`);
+    else if (!each.expected) problems.push(`${each.id}: a visible case needs its expected lines`);
+    else if (outputs[each.id] && JSON.stringify(each.expected) !== JSON.stringify(screenLines(outputs[each.id]!.out))) problems.push(`${each.id}: expected must be the reference's output lines ${JSON.stringify(screenLines(outputs[each.id]!.out))}`);
+  }
+  const skeleton = task.skeleton;
+  if (skeleton !== undefined) {
+    if (!skeleton.includes('___')) problems.push('the skeleton needs at least one ___ blank');
+    if ([keys.how, keys.reference].some(program => normalize(program) === normalize(skeleton))) problems.push('the skeleton must not be the model program or the reference');
+  }
   let starterFails = false;
   const partial = task.showHow === 'partial';
   let howPasses = 0;
@@ -86,6 +101,8 @@ export function codeLessonProblems(task: CodeTaskShape, keys: CodeKeys, outputs:
     if (how.error === 'timeout') problems.push(`${each.id}: the model program times out in CPython`);
     else if (!partial && (how.ms ?? 0) > REFERENCE_MS) problems.push(`${each.id}: the model program takes ${how.ms} ms in CPython (over ${REFERENCE_MS} ms)`);
     if (!passes(run(task.starter, each.input), expected)) starterFails = true;
+    // A ___ stops Python (NameError or SyntaxError), which is fine: the plan must just never pass a case.
+    if (skeleton !== undefined && passes(run(skeleton, each.input), expected)) problems.push(`${each.id}: the skeleton passes this case`);
   }
   if (!starterFails) problems.push('the starter must fail at least one case');
   // A partial "Show me how" is a plan and key lines: it must not be the whole working program.
@@ -94,8 +111,9 @@ export function codeLessonProblems(task: CodeTaskShape, keys: CodeKeys, outputs:
   // longer output is. Upgrade if a lesson's answer is a short word the prose could give away.
   for (const each of keys.cases) {
     if (!each.visible) for (const form of [JSON.stringify(each.input), `[${each.input.map(line => `'${line}'`).join(', ')}]`, ...(each.input.length > 1 ? leakForms(each.input.join('\n')) : [])]) if (bundled.includes(form)) problems.push(`${each.id}: its hidden input is in the bundle`);
+    // A visible case's own expected lines ship with it (D2); a hidden case's output never does.
     const out = normalize(outputs[each.id]?.out ?? '');
-    if (out.includes('\n') || out.length >= 6) for (const form of leakForms(out)) if (bundled.includes(form)) problems.push(`${each.id}: its expected output is in the bundle`);
+    if (!each.visible && (out.includes('\n') || out.length >= 6)) for (const form of leakForms(out)) if (bundled.includes(form)) problems.push(`${each.id}: its expected output is in the bundle`);
   }
   return [...new Set(problems)];
 }

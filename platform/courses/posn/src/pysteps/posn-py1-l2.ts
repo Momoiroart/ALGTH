@@ -98,7 +98,7 @@ export const posnPy1L2: PyStepsLesson = {
           { en: '17 / 5 = 3.4 (a decimal, not a number of packs); 17 // 5 = 3 full packs', th: '17 / 5 = 3.4 (เป็นทศนิยม ไม่ใช่จำนวนแพ็ก) ส่วน 17 // 5 = 3 แพ็กที่เต็ม' },
           { en: 'lanterns = size × packs + left, so left = 17 − 5 × 3 = 2', th: 'จำนวนโคม = จำนวนต่อแพ็ก × จำนวนแพ็ก + โคมที่เหลือ ดังนั้นโคมที่เหลือ = 17 − 5 × 3 = 2' },
         ] },
-      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'lanterns = input()\nsize = int(input())\npacks = lanterns / size\nleft = lanterns - packs * size\nprint(packs)\nprint(left)\n', visibleCases: [{ id: 'case-1', input: ['17', '5'] }] },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'lanterns = input()\nsize = int(input())\npacks = lanterns / size\nleft = lanterns - packs * size\nprint(packs)\nprint(left)\n', visibleCases: [{ id: 'case-1', input: ['17', '5'], expected: ['3', '2'] }], skeleton: 'lanterns = ___(input())  # check: what kind of value does input() give?\nsize = int(input())\npacks = lanterns ___ size  # check: / gives a decimal; which sign gives whole packs?\nleft = lanterns - packs * size\nprint(packs)\nprint(left)\n' },
     },
     {
       // From the old coding lesson posn-pyc1-challenge (its task, partial Show me how and trap idea).
@@ -112,7 +112,7 @@ export const posnPy1L2: PyStepsLesson = {
           { en: 'whole units = n // size; left over = n % size', th: 'จำนวนหน่วยเต็ม = n // ขนาดของหน่วย ส่วนที่เหลือ = n % ขนาดของหน่วย' },
           { en: 'print(a, b) puts 1 space between a and b', th: 'print(a, b) เว้นวรรค 1 ช่องระหว่าง a กับ b' },
         ] },
-      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: '# Read n, then print: days hours minutes seconds\n', visibleCases: [{ id: 'case-1', input: ['90061'] }] },
+      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: '# Read n, then print: days hours minutes seconds\n', visibleCases: [{ id: 'case-1', input: ['90061'], expected: ['1 1 1 1'] }], skeleton: '# 1. Read: the seconds n\nn = int(input())\n# 2. Work out: take the biggest unit out with //, keep the rest with %\ndays = n // ___\nn = n % ___\nhours = ___\nn = ___\nminutes = ___\nseconds = ___\n# 3. Print: the 4 numbers on 1 line, 1 space between them\nprint(days, hours, minutes, seconds)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,

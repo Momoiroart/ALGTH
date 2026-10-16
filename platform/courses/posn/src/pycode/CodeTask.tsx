@@ -1,8 +1,10 @@
 // A code step of the Python step player (CP-B; the body of the B2 coding player): fix the bug or write the program in the
 // CodeMirror editor, run in the browser by the Pyodide runtime (runtime/client.ts). It never knows a right answer: Run shows
 // what the program does with the first example's input, and Check runs it on every case the server hands over for this step
-// (onCaseInputs) and sends the outputs to the server (onCheckCases), which judges them. A nudge and the step's hint 1 after
-// 2 wrong checks, Show me how ('<step>:how') after 3 at half points. PyStepsPlayer loads this file lazily (React.lazy), so
+// (onCaseInputs) and sends the outputs to the server (onCheckCases), which judges them. D2: after every Run the evidence
+// panel puts the first example's expected lines next to the program's screen (pycode/evidence.ts); the two hints (the
+// step's hint 1 and the skeleton) are free from the start; a nudge after 2 wrong checks, Show me how ('<step>:how') after
+// 3 at half points. PyStepsPlayer loads this file lazily (React.lazy), so
 // the editor and Pyodide never reach the step player's chunk or a written-test lesson's.
 import { useEffect, useRef, useState } from 'react';
 import { cue } from '@algorithmics/course-sdk';
@@ -15,6 +17,7 @@ import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk } from '../pysteps/types.ts';
 import type { Copy, Hint, Locale } from '../types.ts';
 import { explain } from './explain.ts';
+import { evidence, type Evidence, type RunEnd } from './evidence.ts';
 import { PythonEditor, type PythonEditorHandle } from './PythonEditor.tsx';
 import { runPython, runPythonCases, type RunResult } from './runtime/client.ts';
 import { TRACE_MAX_STEPS } from './runtime/execute.ts';
@@ -48,6 +51,28 @@ export interface CodeTaskProps {
 
 const stdin = (input: readonly string[]) => input.join('\n');
 
+/** The two columns and the sentence; the first different line is marked in words and points at the sentence. */
+function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
+  const column = (heading: string, lines: readonly string[], key: string) => (
+    <div className="pc-ev-col" role="group" aria-labelledby={`${id}-${key}`}>
+      <h5 id={`${id}-${key}`}>{heading}</h5>
+      {lines.length ? <ol>{lines.map((line, i) => {
+        const marked = ev.first === i + 1;
+        return <li key={i} data-diff={marked || undefined} aria-describedby={marked ? `${id}-ev-line` : undefined}>
+          <span className="pc-ev-n" aria-hidden="true">{i + 1}</span><code translate="no" lang="en" dir="ltr">{line || ' '}</code>{marked && <span className="pc-ev-mark">{t.differs}</span>}
+        </li>;
+      })}</ol> : <p className="pc-ev-none">{t.noOutput}</p>}
+    </div>
+  );
+  return (
+    <div className="pc-evidence" data-match={ev.first === null || undefined}>
+      <h4>{t.ev.title}</h4>
+      <div className="pc-ev-cols">{column(t.ev.want, ev.want, 'ev-want')}{column(t.ev.got, ev.got, 'ev-got')}</div>
+      <p id={`${id}-ev-line`} className="pc-ev-line">{ev.sentence}</p>
+    </div>
+  );
+}
+
 export function CodeTask(props: CodeTaskProps) {
   const { id, stepId, ask, locale, t, learner, code, wrong, passed } = props;
   const [running, setRunning] = useState(false); const [loadedOnce, setLoadedOnce] = useState(false);
@@ -64,6 +89,7 @@ export function CodeTask(props: CodeTaskProps) {
   const editorRef = useRef<PythonEditorHandle>(null); const verdictRef = useRef<HTMLDivElement>(null);
   const busy = running || checking;
   const firstInput = ask.visibleCases[0]?.input ?? [];
+  const expectedOf = new Map(ask.visibleCases.map(each => [each.id, each.expected]));
 
   const doRun = async (program = code) => {
     if (busy) return;
@@ -120,6 +146,9 @@ export function CodeTask(props: CodeTaskProps) {
   const errorTitle = run?.line ? fill(t.errorAt, { n: run.line }) : t.errorPlain;
   const why = failed ? explain(run.error, run.line, t) : '';
   const errorText = why && why !== errorTitle ? `${errorTitle}: ${why}` : errorTitle;
+  const firstExpected = ask.visibleCases[0]?.expected;
+  const runEnd: RunEnd = failed ? { crash: true, line: run.line } : run?.kind === 'timeout' ? { timeout: true } : null;
+  const runEv = run && firstExpected && run.kind !== 'unavailable' ? evidence(firstExpected, run.out, runEnd, t) : null;
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
@@ -149,7 +178,7 @@ export function CodeTask(props: CodeTaskProps) {
               : <pre translate="no" lang="en" dir="ltr">{run.out || t.noOutput}</pre>}
             {run.truncated && <p className="trace-help">{t.cut}</p>}
             {run.traceCut && <p className="trace-help">{t.traceCut}</p>}
-            {run.kind === 'timeout' && <p className="py-run-error" role="alert">{t.timeout}</p>}
+            {run.kind === 'timeout' && !runEv && <p className="py-run-error" role="alert">{t.timeout}</p>}
             {failed && !run.steps?.length && (
               <div className="py-run-error">
                 <strong>{errorTitle}</strong>
@@ -157,6 +186,7 @@ export function CodeTask(props: CodeTaskProps) {
                 {run.error && <details><summary>{t.pyDetail}</summary><pre className="py-error-detail" translate="no" lang="en" dir="ltr">{run.error}</pre></details>}
               </div>
             )}
+            {runEv && <EvidencePanel ev={runEv} id={id} t={t}/>}
           </div>
         )}
       </div>
@@ -169,19 +199,30 @@ export function CodeTask(props: CodeTaskProps) {
           <div className="pc-cases"><h4>{t.casesTitle}</h4><ul>{verdict.cases.map(each => {
             const name = each.visible && visibleIndex.has(each.id) ? fill(t.caseVisible, { n: visibleIndex.get(each.id)! }) : fill(t.caseHidden, { n: ++hiddenCount });
             const local = localRuns[each.id];
+            // A visible case with its expected lines says what differs in the evidence sentence (D2).
+            const want = each.visible ? expectedOf.get(each.id) : undefined;
+            const said = !each.passed && want && local ? evidence(want, local.out, local.timedOut ? { timeout: true } : local.error ? { crash: true, line: null } : null, t).sentence : '';
             return (
               <li key={each.id} data-passed={each.passed || undefined}>
                 <span className="pc-case-name">{name}</span>: <strong>{each.passed ? t.casePass : t.caseFail}</strong>
-                {!each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
-                {!each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
-                {!each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
+                {said ? <span> · {said}</span> : null}
+                {!said && !each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
+                {!said && !each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
+                {!said && !each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
               </li>
             );
           })}</ul></div>
         )}
         {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
-        {stuck && props.hint && <div className="py-rescue"><h4>{t.rescueTitle}</h4><h5>{t.stepHint}</h5><HintBody hint={props.hint} locale={locale}/></div>}
       </div>
+      {/* D2: both hints are free and there from the start: hint 1 the idea and maths, hint 2 the plan with ___ blanks. */}
+      {(props.hint || ask.skeleton) && (
+        <section className="pc-hints" aria-labelledby={`${id}-hints`}>
+          <h4 id={`${id}-hints`}>{t.codeHints}</h4>
+          {props.hint && <details className="py-hints"><summary>{t.hint1}</summary><HintBody hint={props.hint} locale={locale}/></details>}
+          {ask.skeleton && <details className="py-hints"><summary>{t.hintSkeleton}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={ask.skeleton} label={t.hintSkeleton}/></details>}
+        </section>
+      )}
       {model && (
         <div className="pc-model">
           <h4 ref={modelHeading} tabIndex={-1}>{modelTitle}</h4>

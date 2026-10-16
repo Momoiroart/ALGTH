@@ -10,7 +10,7 @@ import { pyCodeDemo } from './pycode/demo.ts';
 describe('the coding-lesson build checks (demo lesson, a JS stand-in for CPython)', () => {
   // The stand-in: the right program adds the two numbers; the starter joins the texts.
   const fake: Runner = (code, input) => ({ out: code.includes('int(input') ? `${Number(input[0]) + Number(input[1])}\n` : `${input[0]}${input[1]}\n`, error: null });
-  const lesson = { ...pyCodeDemo, visibleCases: [{ id: 'case-1', input: ['2', '3'] }] };
+  const lesson = { ...pyCodeDemo, visibleCases: [{ id: 'case-1', input: ['2', '3'], expected: ['5'] }] };
   const right = 'a = int(input())\nb = int(input())\nprint(a + b)';
   const keys: CodeKeys = { reference: right, how: right, cases: [
     { id: 'case-1', input: ['2', '3'], visible: true, points: 2 }, { id: 'case-2', input: ['10', '25'], points: 3 }, { id: 'case-3', input: ['7', '8'], points: 3 }] };
@@ -44,6 +44,26 @@ describe('the coding-lesson build checks (demo lesson, a JS stand-in for CPython
     expect(codeLessonProblems(lesson, keys, outputs, fake, `${bundled}\nconst x = ['10', '25'];`)).toContain('case-2: its hidden input is in the bundle');
     const multi = { ...outputs, 'case-3': { out: '15\nfifteen\n', error: null } };
     expect(codeLessonProblems(lesson, keys, multi, fake, `${bundled}\n// 15\\nfifteen`)).toContain('case-3: its expected output is in the bundle');
+  });
+  it('D2: a visible case ships its expected lines, equal to the reference output; a hidden one never does', () => {
+    expect(codeLessonProblems({ ...lesson, visibleCases: [{ id: 'case-1', input: ['2', '3'] }] }, keys, outputs, fake, bundled)).toContain('case-1: a visible case needs its expected lines');
+    expect(codeLessonProblems({ ...lesson, visibleCases: [{ id: 'case-1', input: ['2', '3'], expected: ['6'] }] }, keys, outputs, fake, bundled)).toContain('case-1: expected must be the reference\'s output lines ["5"]');
+    const visibleTwice = { ...keys, cases: keys.cases.map(each => (each.id === 'case-2' ? { ...each, visible: true } : each)) };
+    expect(codeLessonProblems({ ...lesson, visibleCases: [lesson.visibleCases[0]!, { id: 'case-2', input: ['10', '25'] }] }, visibleTwice, outputs, fake, bundled)).toContain('case-2: a visible case needs its expected lines');
+    // A visible case's own lines may be in the bundle; the same check still refuses a hidden case's.
+    const multi = { ...outputs, 'case-1': { out: '5\nfive\n', error: null }, 'case-3': { out: '15\nfifteen\n', error: null } };
+    const shown = { ...lesson, visibleCases: [{ id: 'case-1', input: ['2', '3'], expected: ['5', 'five'] }] };
+    const problems = codeLessonProblems(shown, keys, multi, fake, `${bundled}\n// 5\\nfive 5 five\n// 15\\nfifteen`);
+    expect(problems).not.toContain('case-1: its expected output is in the bundle');
+    expect(problems).toContain('case-3: its expected output is in the bundle');
+  });
+  it('D2: the skeleton (hint 2) has a ___ blank, is not the model program or the reference, and passes no case', () => {
+    const plan = 'a = ___(input())\nb = ___(input())\nprint(a + b)';
+    expect(codeLessonProblems({ ...lesson, skeleton: plan }, keys, outputs, fake, bundled)).toEqual([]);
+    expect(codeLessonProblems({ ...lesson, skeleton: 'a = input()\nprint(a)' }, keys, outputs, fake, bundled)).toContain('the skeleton needs at least one ___ blank');
+    expect(codeLessonProblems({ ...lesson, skeleton: `${right}\n` }, keys, outputs, fake, bundled)).toContain('the skeleton must not be the model program or the reference');
+    // The stand-in adds whenever int(input appears, so this plan passes every case.
+    expect(codeLessonProblems({ ...lesson, skeleton: 'a = int(input())\nb = ___' }, keys, outputs, fake, bundled)).toContain('case-2: the skeleton passes this case');
   });
   it('a partial "Show me how" (showHow partial) may print something else, but must not be the whole program', () => {
     const partial = { ...lesson, showHow: 'partial' as const };

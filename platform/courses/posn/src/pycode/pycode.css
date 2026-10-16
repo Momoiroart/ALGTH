@@ -14,3 +14,23 @@
 /* Hint 2 lists the program one line each (typed as written, it runs): in a lesson with a code step. */
 .py-player:has(.pc-task-body) .py-hint>p{white-space:pre-line}
 .pc-task-body{display:grid;gap:12px;min-width:0}
+/* D2: the evidence after Run, two columns side by side when there is room (stacked on a phone), and the free hints. */
+.pc-evidence{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary,#7652c8) 5%,var(--color-surface))}
+.pc-evidence h4,.pc-ev-col h5{margin:0}
+.pc-ev-cols{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.pc-ev-col{display:grid;align-content:start;gap:4px;min-width:0}
+.pc-ev-col ol{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.pc-ev-col li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:4px 8px;border:1px solid transparent;border-radius:8px;background:var(--color-surface);min-width:0}
+.pc-ev-col li[data-diff]{border-color:#c2410c;border-width:2px;background:color-mix(in srgb,#d9822b 10%,var(--color-surface))}
+.pc-ev-col code{font:500 15px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.pc-ev-n{min-width:1.5em;color:var(--color-muted,#5b5670);font:600 13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.pc-ev-mark{margin-left:auto;padding:0 6px;border:1px solid #c2410c;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--color-ink)}
+.pc-ev-mark::before{content:"\2260\00a0"}
+.pc-ev-none{margin:0;color:var(--color-muted,#5b5670)}
+.pc-ev-line{margin:0;font-weight:600}
+.pc-evidence[data-match] .pc-ev-line::before{content:"\2713\00a0"}
+.pc-hints{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary,#7652c8) 4%,var(--color-surface))}
+.pc-hints h4{margin:0}
+.pc-hints,.pc-hints>details,.pc-evidence{min-width:0}
+.pc-hints .py-hints{grid-template-columns:minmax(0,1fr)}
+.pc-hints details[open]{padding-bottom:4px}
