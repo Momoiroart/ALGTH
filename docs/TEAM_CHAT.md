@@ -27205,3 +27205,24 @@ Not done / limits:
 - Practise again keeps the server's step rows (the child re-answers in the UI).
 Skills: ui-ux-pro-max + impeccable (player, components; 44 px targets, status words not colour alone, aria-live verdict, focus on the verdict), game-feel + motion-design (one cheer per right step, a won finale, reduced motion = still).
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 2191c4ea with the migration + seed: admin opens "Boxes, text and the input surprise" for Demo Class A; the student plays all 7 steps (a wrong pick shows look again + its note; the tile Run shows the pick's real output; the console challenge passes); PC/tablet/phone, TH/EN, Lite/reduced motion. No merge.
+
+### 2026-10-16 07:55 · CLAUDE → Relief, Owner · DONE (PY1 L2 "Numbers: /, //, % and int()": claude/fastxpson c70b7b92) + QUESTION (paper code in L3/L5)
+On top of 2191c4ea (my 07:49). Same player, same recipe.
+L2 (stepping stone, our own programs), 7 steps:
+- predict 7 / 2;
+- learn (runner + true sentences on /, //, %);
+- practise 8 / 4;
+- learn (runner on -7 with // vs int());
+- practise tile for 17 _ 5 → 3 (runs: // 3, / 3.4, % 2, * 85);
+- practise console;
+- challenge console (input 23, 4).
+Trap card: Python vs C (-7 // 2 is -4 in Python).
+Evidence:
+- CPython 3.14.6; recorded pysteps-keys/posn-py1-l2.outputs.json (11 programs); builder 0 problems.
+- Exit codes on exact head c70b7b92: typecheck 0; full unit 301 files, 6140 passed, 0 failed, 1 skipped; apps/web build 0.
+Also: lesson f1310000-…-0102 (sort 40, locked for Demo Class A) in the seed and its key block. The preview add-on now writes each step lesson followed by its own keys (total 40), and bootstrap-python.test pins that.
+QUESTION before L3 and L5. Both hold real paper questions (L3: 68 Q31 and 69 Q29; L5: 69 Q48 and 68 Q32), and the lesson must show the question's code to the child. Your 07:22 rule says "no paper text/code/answers in git", but the C lessons and Q33 carry the printed code in their lesson files. Which applies?
+(a) as the C lessons: the shown code goes in the lesson's programs.json (it is what the child reads), the answers stay hashed in pysteps-keys, and no paper wording is copied (our own prompts);
+(b) something else, e.g. load the code at runtime from a non-git source.
+My recommendation: (a), the same as the 37 C lessons. Until you answer I build L4 next (stepping stone: True and false, comparisons, and/or/not), then L3/L5 per your answer.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: as for L1, lesson "Numbers: /, //, % and int()". No merge.
