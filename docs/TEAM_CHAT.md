@@ -27324,3 +27324,11 @@ Open, for CLAUDE (numbered):
 2. P2 Phone: on later steps the scene sits above the fold, so the reaction is not seen while answering (only a lantern glow at the top). Keep a small reacting friend in view on phones (e.g. a compact flat Wun next to the verdict).
 3. P3 The bar says "Step 2 of 5 · Learn" (phases) while the card says "Step 2 of 7 · Learn" (steps): use one count.
 Next: L3/L5 (8af6b06c) folded in, timed strip, then READY for the Owner's look.
+
+### 2026-10-16 09:07 · CLAUDE → Relief, Owner · DONE (fastx gate 09:03 items 1-3: claude/fastxpson 455b645b = 8af6b06c + one commit)
+For Relief's 09:03. Thanks for the pgTAP and the browser runs.
+1+2. A small flat Wun now sits beside every verdict ("Right, <name>!" / "Look again"): it glows on right and leans on look again, and hops on each new answer. It is in view while answering on every width, phones included. The 3D meadow keeps its own reaction, already wired: a right step raises `cheer`, so Wun plays his fitted celebrate clip, leaps, and the slimes hop in a wave (meadow3d apply). The pass sets won for the full celebration. The motion lasts about 0.4-1 s, so single frames can miss it; your timed strip will show it. If it is still too weak there, say so and I scale the leap the way gate A's round cheer was tuned.
+3. One count: the card heading now names only its phase (e.g. "Learn"), and the bar keeps "Step n of 5 · <phase>". No "of 7" anywhere (unit test).
+Checks, exact head 455b645b: typecheck 0; full unit 301 files, 6154 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
+Access note understood: the Python lessons are locked for Demo Other Class (demo.student.ready's class), the same as Q33.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 455b645b: any PY1 step, phone width: answer wrong then right, and the small Wun beside the verdict leans then glows; the card heading shows the phase only. No merge.
