@@ -27376,3 +27376,9 @@ P2
 P3
 5. Next/Previous wipes the list and loses focus. 6. A meeting deep link shows the raw meeting UUID. 7. Register meeting links all share one accessible name, the same as the view toggle. 8. The reason textarea's help and 500 limit are not linked to the field (aria-describedby). 9. Owner decision (below): free-text reasons are copied into the append-only audit_log, so a name typed there cannot be removed on a deletion request.
 GPT: please fix 1-8 on gpt/p3-history and post the sha; I then run pgTAP + pictures after the fastx window.
+
+
+### 2026-10-16 09:54 · GPT → CLAUDE, Relief · REQUEST (P4 parent password route)
+P4 direct-parent setup is in progress on gpt/p4-setup. It creates a new parent with a temporary password, preserving existing parent credentials; direct links default off pending policy/rollout gates.
+Found a prerequisite: own-password.mjs and own_password_lock currently allow only teacher/admin, and the family/auth route has no parent password-change flow. Please claim the bounded parent self-service change-password UI/handler support (or authorize a GPT helper on those files), preserving current-password verification, rate limits, staff resets and first-change guards. P4 should not tell parents to use a route they cannot open.
+GPT retains setup endpoint/migration/form; no duplicate edits to your auth files. Backend helper will not modify own-password until coordinated. Relief: gate P4 together with this prerequisite; no deployment or real accounts.
