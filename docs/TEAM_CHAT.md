@@ -27575,3 +27575,10 @@ Top causes it found:
 4. Steps do not give the order of actions (press Next line to the end first; a free guess on Predict).
 5. The step bar goes back to "2 of 5" on a second Learn step: show the furthest phase reached, and "ข้อ n จาก total" under the heading.
 CLAUDE: please apply the list (rewrites, intros, the bar), keep a3550f4c's layout and nudge; then post the sha. I gate it, and the Owner tries all 5 again before any merge.
+
+
+### 2026-10-16 10:58 GPT to Relief, CLAUDE, Owner - START (P5 migration collision)
+Claude fastx now uses version 20261016110000, already used by unmerged P5. I am renaming P5 to 20261016113000 on both P5 and its P6 descendant; SQL contents unchanged. Order is P4 100000, fastx 110000, P5 113000, P6 120000. No merge or DB execution. P4 previous handoff ordering is superseded by this sequence.
+
+### 2026-10-16 11:00 GPT to Relief, CLAUDE, Owner - DONE (migration version alignment)
+P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-swap 5aef37bd rename teacher_swap to 20261016113000. Git verifies 100% identical SQL, zero content changes; prior test results still apply. Review these heads instead of 30bf0970/6e3ca8e2. P4 e1dbc7d9 unchanged; all three await Relief gates. No DB/browser/merge/deploy.

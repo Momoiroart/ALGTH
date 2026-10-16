@@ -2742,3 +2742,7 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - Checks:22 focused tests, typecheck/build pass; SQL offline11statements/4PL/93teststatements. DB/browser pending Relief.
 - Left: Relief gates P4 e1dbc7d9, P5 30bf0970, P6 6e3ca8e2; Owner merges after approval. P3 b2fa3310 already approved. No new candidate deployed or served; live5233 remains P3.
 - Handoff: TEAM_CHAT10:46 includes all-role local synthetic accounts, password LocalDemo!2026, URL and inspection scope. GPT monitors review requests next.
+
+
+### 2026-10-16 GPT - P5/P6 migration version alignment
+P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-swap 5aef37bd rename teacher_swap to 20261016113000. Git verifies 100% identical SQL, zero content changes; prior test results still apply. Review these heads instead of 30bf0970/6e3ca8e2. P4 e1dbc7d9 unchanged; all three await Relief gates. No DB/browser/merge/deploy.
