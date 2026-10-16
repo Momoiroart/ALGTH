@@ -7,8 +7,9 @@ export interface RunRequest { code: string; input: string; runtimeBase: string; 
 
 /** One traced line: the line about to run, the child's boxes before it (name: repr) and how much output was there then.
  * frame: which call of the child's code runs it (1 = the program itself, each new call the next number); depth: how many of
- * the child's calls are open (1 = the program). The run log (E3) tells a call from a return with them. */
-export interface TraceStep { line: number; vars: Record<string, string>; out: number; frame?: number; depth?: number }
+ * the child's calls are open (1 = the program); name: the code's own name (f_code.co_name: the function, '<genexpr>', a class).
+ * The run log (E3) tells a call from a return with them. A generator that resumes keeps its frame number. */
+export interface TraceStep { line: number; vars: Record<string, string>; out: number; frame?: number; depth?: number; name?: string }
 export const TRACE_MAX_STEPS = 1000;
 export const TRACE_MAX_BYTES = 256 * 1024;
 
@@ -93,31 +94,41 @@ def _trace_factory(push, filename):
                 if text is not None:
                     shown[name] = text
         return dumps(shown)
-    calls = 0
-    def call(frame, event, arg):
-        nonlocal calls
-        if frame.f_code.co_filename != filename:
-            return None
-        calls += 1
-        mine, depth, back = calls, 0, frame
-        while back is not None:
-            if back.f_code.co_filename == filename:
+    calls, line_code = 0, None
+    def depth_of(frame):  # how many of the child's calls are open (worked out per line: a resumed generator may sit deeper)
+        depth = 0
+        while frame is not None:
+            if frame.f_code.co_filename == filename:
                 depth += 1
-            back = back.f_back
+            frame = frame.f_back
+        return depth
+    def call(frame, event, arg):
+        nonlocal calls, line_code
+        code = frame.f_code
+        if code.co_filename != filename:
+            return None
+        # a generator that resumes is the same call: its frame still holds this call's line tracer, so it keeps its number
+        # (no table of frames: nothing the child can reach through the closures holds a container)
+        held = frame.f_trace
+        if held is not None and type(held) is type(call) and held.__code__ is line_code:
+            return held
+        calls += 1
+        mine, name = calls, code.co_name
         def line(frame, event, arg):
             if event == 'line':
                 flush()
-                if push(frame.f_lineno, boxes(frame), mine, depth):
+                if push(frame.f_lineno, boxes(frame), mine, depth_of(frame), name):
                     raise RuntimeError('STEP_CAP')
             elif event == 'return' and frame.f_code.co_name == '<module>':
                 flush()
-                push(0, boxes(frame), mine, depth)  # the boxes after the last line (dropped by the caller after an error)
+                push(0, boxes(frame), mine, depth_of(frame))  # the boxes after the last line (dropped by the caller after an error)
             return line
+        line_code = line.__code__
         return line
     settrace(call)
     return lambda: settrace(None)
 `;
-type TraceFactory = (push: (line: number, vars: string, frame?: number, depth?: number) => boolean, filename: string) => () => void;
+type TraceFactory = (push: (line: number, vars: string, frame?: number, depth?: number, name?: string) => boolean, filename: string) => () => void;
 /** pyodide.code.eval_code_async: a traced Run uses it with return_mode 'none', because runPythonAsync rewrites a last
  * expression statement (to return its value) into code located on line 1, which the tracer would step through. */
 type EvalAsync = { callKwargs(...args: unknown[]): Promise<unknown> };
@@ -155,11 +166,11 @@ export async function execute(
   }
   const steps: TraceStep[] = [];
   let count = 0, bytes = 0, cut = false, capped = false;
-  const push = (at: number, vars: string, frame?: number, depth?: number) => {
+  const push = (at: number, vars: string, frame?: number, depth?: number, name?: unknown) => {
     if (++count > TRACE_MAX_STEPS) { capped = true; return true; }
     if (!cut && (bytes += String(vars).length + 32) > TRACE_MAX_BYTES) cut = true;
     // no frame on a step the child forged through sys.gettrace() (its own replay only): the run log keeps it in the open call
-    if (!cut) steps.push({ line: Number(at), vars: JSON.parse(String(vars)) as Record<string, string>, out: output.text().length, ...(frame === undefined ? {} : { frame: Number(frame), depth: Number(depth) }) });
+    if (!cut) steps.push({ line: Number(at), vars: JSON.parse(String(vars)) as Record<string, string>, out: output.text().length, ...(frame === undefined ? {} : { frame: Number(frame), depth: Number(depth), ...(typeof name === 'string' ? { name } : {}) }) });
     return false;
   };
   post({ type: 'running' });

@@ -73,5 +73,5 @@ export interface PyIntro { id: string; kind: 'answer' | 'concept'; title: Copy; 
 
 /** A line runner's recorded state before each line (scripts/py-run-steps.py, public for runner programs only). A child's
  * own Run also says which call runs the line (frame) and how many calls are open (depth); without them the run log treats
- * the program as one call (the recorded lesson programs have no functions). */
-export interface PyRunnerStep { line: number; vars: Readonly<Record<string, string>>; out: string; frame?: number; depth?: number }
+ * the program as one call (the recorded lesson programs have no functions); name is the call's code name (f_code.co_name). */
+export interface PyRunnerStep { line: number; vars: Readonly<Record<string, string>>; out: string; frame?: number; depth?: number; name?: string }

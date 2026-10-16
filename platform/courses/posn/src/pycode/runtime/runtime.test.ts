@@ -121,6 +121,10 @@ describe('client protocol (fake worker)', () => {
   it('malformed steps drop the replay but keep the Run', () => {
     expect(readSteps([{ line: 1, vars: { a: '1' }, out: 9 }], 'ab')).toEqual([{ line: 1, vars: { a: '1' }, out: 'ab' }]);
     expect(readSteps([{ line: 1, vars: {}, out: 0, frame: 2, depth: 2 }], '')).toEqual([{ line: 1, vars: {}, out: '', frame: 2, depth: 2 }]);
+    // E3 review: a call's code name is kept when it looks like one, dropped (not the replay) otherwise
+    for (const name of ['double', '_f2', '<genexpr>', '<module>']) expect(readSteps([{ line: 1, vars: {}, out: 0, frame: 2, depth: 2, name }], '')![0]!.name).toBe(name);
+    for (const name of ['', '2x', 'a b', '<Gen>', 'x'.repeat(42), 7, '<a>b']) expect(readSteps([{ line: 1, vars: {}, out: 0, frame: 2, depth: 2, name }], ''), String(name)).toEqual([{ line: 1, vars: {}, out: '', frame: 2, depth: 2 }]);
+    expect(readSteps([{ line: 1, vars: {}, out: 0, name: 'f' }], '')).toEqual([{ line: 1, vars: {}, out: '' }]);
     for (const bad of [{ frame: 0, depth: 1 }, { frame: 1 }, { frame: 1, depth: 'x' }, { frame: 1.5, depth: 1 }, { depth: 1 }]) {
       expect(readSteps([{ line: 1, vars: {}, out: 0, ...bad }], ''), JSON.stringify(bad)).toBeUndefined();
     }
@@ -339,6 +343,22 @@ describe('real Pyodide, a traced Run (D1)', () => {
     const twice = await traced('def f(n):\n    return n * 2\nprint(f(1) + f(2))');
     expect(twice.steps!.map((step) => [step.line, step.frame, step.depth])).toEqual([[1, 1, 1], [3, 1, 1], [2, 2, 2], [2, 3, 2], [0, 1, 1]]);
     expect((await traced("print('a', end='')\nb = 1")).steps!.map((step) => step.out)).toEqual([0, 1, 1]);
+  }, 60000);
+
+  it('E3 review: names from f_code.co_name; a resumed generator keeps its frame; a comments-only program starts on line 0', async () => {
+    const at = (result: { steps?: { line: number; frame?: number; depth?: number; name?: string }[] }) => result.steps!.map((step) => [step.line, step.frame, step.depth, step.name]);
+    expect(at(await traced('# write here\n# and here\n'))).toEqual([[0, 1, 1, '<module>'], [0, 1, 1, undefined]]);
+    expect(at(await traced('print(sum(x*x for x in range(3)))'))).toEqual([
+      [1, 1, 1, '<module>'], [1, 2, 2, '<genexpr>'], [1, 2, 2, '<genexpr>'], [1, 2, 2, '<genexpr>'], [1, 2, 2, '<genexpr>'], [0, 1, 1, undefined],
+    ]);
+    expect(at(await traced('class Box:\n    size = 2\n    def grow(self):\n        return 3\nb = Box()\nprint(b.grow())'))).toEqual([
+      [1, 1, 1, '<module>'], [1, 2, 2, 'Box'], [2, 2, 2, 'Box'], [3, 2, 2, 'Box'], [5, 1, 1, '<module>'], [6, 1, 1, '<module>'], [4, 3, 2, 'grow'], [0, 1, 1, undefined],
+    ]);
+    const gen = await traced('def gen():\n    yield 1\n    yield 2\nfor v in gen():\n    print(v)');
+    expect(at(gen)).toEqual([
+      [1, 1, 1, '<module>'], [4, 1, 1, '<module>'], [2, 2, 2, 'gen'], [5, 1, 1, '<module>'], [4, 1, 1, '<module>'], [3, 2, 2, 'gen'], [5, 1, 1, '<module>'], [4, 1, 1, '<module>'], [0, 1, 1, undefined],
+    ]);
+    expect(gen.out).toBe('1\n2\n');
   }, 60000);
 
   it('boxes leave out modules, functions, classes, objects, _names, nested and long lists; text is cut to 60 characters', async () => {

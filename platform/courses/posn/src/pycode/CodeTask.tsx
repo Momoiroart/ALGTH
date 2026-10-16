@@ -184,16 +184,18 @@ export function CodeTask(props: CodeTaskProps) {
             {run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p>
               : run.steps?.length ? <LineRunner key={run.id} autoPlay code={run.code} steps={run.steps} input={firstInput} t={t}
                 startAtEnd={run.kind === 'stepCap' || run.steps.length >= TRACE_MAX_STEPS} cut={run.traceCut}
-                error={failed ? { line: run.line, text: errorText, detail: run.error ?? undefined, out: run.out } : undefined}/>
+                // Python's own message only for the program's own error (the step cap's RuntimeError is ours, not the child's)
+                error={failed ? { line: run.line, text: errorText, detail: run.kind === 'error' ? run.error ?? undefined : undefined, out: run.out } : undefined}/>
               : <pre translate="no" lang="en" dir="ltr">{run.out || t.noOutput}</pre>}
             {run.truncated && <p className="trace-help">{t.cut}</p>}
-            {run.traceCut && <p className="trace-help">{t.traceCut}</p>}
+            {/* a cut replay says so once, as the run log's last row */}
+            {run.traceCut && !run.steps?.length && <p className="trace-help">{t.traceCut}</p>}
             {run.kind === 'timeout' && !runEv && <p className="py-run-error" role="alert">{t.timeout}</p>}
             {failed && !run.steps?.length && (
               <div className="py-run-error">
                 <strong>{errorTitle}</strong>
                 {why !== errorTitle && <p>{why}</p>}
-                {run.error && <>
+                {run.kind === 'error' && run.error && <>
                   <h5 id={`${id}-pydetail`}>{t.pyDetail}</h5>
                   <pre className="py-error-detail" tabIndex={0} aria-labelledby={`${id}-pydetail`} translate="no" lang="en" dir="ltr">{run.error}</pre>
                 </>}

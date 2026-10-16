@@ -5,7 +5,7 @@ import type { PyRunnerStep } from '../pysteps/types.ts';
 
 // E3: the run log beside the replay says what each line did, from the recorded steps only.
 const t = pyCopy.en; const th = pyCopy.th;
-const s = (line: number, vars: Record<string, string>, out = '', frame?: number, depth?: number): PyRunnerStep => ({ line, vars, out, ...(frame ? { frame, depth } : {}) });
+const s = (line: number, vars: Record<string, string>, out = '', frame?: number, depth?: number, name?: string): PyRunnerStep => ({ line, vars, out, ...(frame ? { frame, depth } : {}), ...(name ? { name } : {}) });
 const said = (rows: LogRow[]) => rows.map(row => [row.line, row.parts.map(part => part.text)]);
 
 describe('the run log (runLog)', () => {
@@ -65,6 +65,40 @@ describe('the run log (runLog)', () => {
     const rows = runLog([s(1, {}), s(2, { a: '1' })], 'a = 1\nwhile True: a += 1', undefined, t, true);
     expect(rows.at(-1)).toEqual({ step: 1, line: 2, code: 'while True: a += 1', parts: [{ text: t.traceCut }], kind: 'note' });
     expect(runLog([], 'x = 1', undefined, t)).toEqual([]);
+  });
+
+  it('E3 review: a program of comments only (line 0 at its start and end) has no "Line 0" row', () => {
+    // the real trace of a comments-only write starter (runtime.test.ts)
+    expect(runLog([s(0, {}, '', 1, 1, '<module>'), s(0, {}, '', 1, 1)], '# write here\n# and here\n', undefined, t)).toEqual([]);
+    expect(said(runLog([s(0, {}, '', 1, 1, '<module>'), s(3, {}, '', 1, 1, '<module>'), s(0, { a: '1' }, '', 1, 1)], '# a\n\na = 1', undefined, t))).toEqual([[3, ['a = 1']]]);
+  });
+
+  it('E3 review: the step cap never shows its internal RuntimeError; a message over several lines shows its error line', () => {
+    const steps = [s(1, {}), s(2, { n: '0' }), s(3, { n: '1' })];
+    const code = 'n = 0\nwhile True:\n    n += 1';
+    const capped = runLog(steps, code, { line: 3, text: 'Stopped on line 3: more than 1000 steps', detail: 'Traceback (most recent call last):\n  File "my_program.py", line 3, in <module>\n    n += 1\nRuntimeError: STEP_CAP' }, t);
+    expect(capped.at(-1)!.parts).toEqual([{ text: 'Stopped on line 3: more than 1000 steps' }]);
+    const many = 'Traceback (most recent call last):\n  File "my_program.py", line 3, in <module>\n    raise ValueError("bad\\nvalue")\nValueError: bad\nvalue';
+    expect(runLog(steps, code, { line: 3, text: 'stopped', detail: many }, t).at(-1)!.parts).toEqual([{ text: 'ValueError: bad', code: true }]);
+    // a bare exception name is an error line too
+    expect(runLog(steps, code, { line: 3, text: 'stopped', detail: 'Traceback (most recent call last):\n  File "my_program.py", line 3, in <module>\nKeyboardInterrupt' }, t).at(-1)!.parts)
+      .toEqual([{ text: 'KeyboardInterrupt', code: true }]);
+  });
+
+  it('E3 review: real function names from the tracer; a generator that resumes does not enter again; a class body is "class NAME"', () => {
+    // real Pyodide traces (runtime.test.ts records the same frames and names)
+    const genexpr = [s(1, {}, '', 1, 1, '<module>'), s(1, {}, '', 2, 2, '<genexpr>'), s(1, { x: '0' }, '', 2, 2, '<genexpr>'), s(1, { x: '1' }, '', 2, 2, '<genexpr>'), s(1, { x: '2' }, '', 2, 2, '<genexpr>'), s(0, {}, '5\n', 1, 1)];
+    expect(said(runLog(genexpr, 'print(sum(x*x for x in range(3)))', undefined, t))).toEqual([
+      [1, ['enters <genexpr>()']], [1, ['x = 0']], [1, ['x = 1']], [1, ['x = 2']], [1, ['returns to line 1', 'printed 5']],
+    ]);
+    const box = [s(1, {}, '', 1, 1, '<module>'), s(1, {}, '', 2, 2, 'Box'), s(2, {}, '', 2, 2, 'Box'), s(3, { size: '2' }, '', 2, 2, 'Box'), s(5, {}, '', 1, 1, '<module>'), s(6, {}, '', 1, 1, '<module>'), s(4, {}, '', 3, 2, 'grow'), s(0, {}, '3\n', 1, 1)];
+    expect(said(runLog(box, 'class Box:\n    size = 2\n    def grow(self):\n        return 3\nb = Box()\nprint(b.grow())', undefined, t))).toEqual([
+      [1, ['enters class Box']], [1, []], [2, ['size = 2']], [3, ['returns to line 1']], [5, []], [6, ['enters grow()']], [4, ['returns to line 6', 'printed 3']],
+    ]);
+    const gen = [s(1, {}, '', 1, 1, '<module>'), s(4, {}, '', 1, 1, '<module>'), s(2, {}, '', 2, 2, 'gen'), s(5, { v: '1' }, '', 1, 1, '<module>'), s(4, { v: '1' }, '1\n', 1, 1, '<module>'), s(3, {}, '1\n', 2, 2, 'gen'), s(5, { v: '2' }, '1\n', 1, 1, '<module>'), s(4, { v: '2' }, '1\n2\n', 1, 1, '<module>'), s(0, { v: '2' }, '1\n2\n', 1, 1)];
+    expect(said(runLog(gen, 'def gen():\n    yield 1\n    yield 2\nfor v in gen():\n    print(v)', undefined, t))).toEqual([
+      [1, []], [4, ['enters gen()']], [2, ['returns to line 4', 'v = 1']], [5, ['printed 1']], [4, []], [3, ['v = 2']], [5, ['printed 2']], [4, []],
+    ]);
   });
 
   it('Thai rows use the Thai templates, pronoun-free; code stays as written', () => {

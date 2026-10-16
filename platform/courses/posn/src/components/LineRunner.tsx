@@ -2,7 +2,7 @@
 // each line (text keeps its quotes, so '5' and 5 look different), the input tape and what it has printed so far. A lesson's
 // states are recorded by scripts/py-run-steps.py; a code step's Run (D1) records the child's own program in the worker.
 // Nothing here evaluates Python.
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { fill } from '../trace-core.ts';
 import { PyRunLog, runLog } from './PyRunLog.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
@@ -43,19 +43,20 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   const [playing, setPlaying] = useState(() => autoPlay && !startAtEnd && last > 0 && !reducedMotion());
   const [ended, setEnded] = useState(startAtEnd || last === 0 || startAt >= last);
   const state = steps[Math.min(at, last)]!;
-  const go = (next: number) => {
+  // the latest onStep, so go and manual stay the same functions (the run log's memoised rows get a stable onJump)
+  const stepRef = useRef(onStep);
+  useEffect(() => { stepRef.current = onStep; });
+  const go = useCallback((next: number) => {
     const to = Math.max(0, Math.min(last, next));
-    setAt(to); onStep?.(to);
+    setAt(to); stepRef.current?.(to);
     if (to === last) { setEnded(true); setPlaying(false); }
-  };
+  }, [last]);
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => go(at + 1), STEP_MS);
     return () => clearTimeout(timer);
-    // go only changes with at
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, at]);
-  const manual = (next: number) => { setPlaying(false); go(next); };
+  }, [playing, at, go]);
+  const manual = useCallback((next: number) => { setPlaying(false); go(next); }, [go]);
   const crashed = at === last ? error : undefined;
   const names = Object.entries(state.vars);
   const stoppedLine = crashed ? (crashed.line ?? state.line) : 0;

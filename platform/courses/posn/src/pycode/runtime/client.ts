@@ -39,22 +39,26 @@ export interface RunOptions {
 
 /** The worker's steps, checked: line a whole number (0 = the end), up to 200 boxes of text up to 60 characters each, out a
  * position in the output, turned into the output so far, frame and depth (when there) whole numbers from 1. Anything else
- * drops the replay (the Run itself still shows). */
+ * drops the replay (the Run itself still shows). name (the call's code name) is kept only when it looks like one; any other
+ * name is dropped (the run log then reads the name from the code). */
 export function readSteps(raw: unknown, out: string): PyRunnerStep[] | undefined {
   if (!Array.isArray(raw) || raw.length > TRACE_MAX_STEPS) return undefined;
   const steps: PyRunnerStep[] = [];
   for (const step of raw) {
-    const { line, vars, out: at, frame, depth } = (step && typeof step === 'object' ? step : {}) as Record<string, unknown>;
+    const { line, vars, out: at, frame, depth, name } = (step && typeof step === 'object' ? step : {}) as Record<string, unknown>;
     if (!Number.isSafeInteger(line) || (line as number) < 0 || !Number.isSafeInteger(at) || (at as number) < 0) return undefined;
     if (!vars || typeof vars !== 'object' || Array.isArray(vars)) return undefined;
     const call = frame === undefined && depth === undefined ? null : [frame, depth];
     if (call && !call.every(n => Number.isSafeInteger(n) && (n as number) > 0)) return undefined;
     const boxes = Object.entries(vars);
     if (boxes.length > 200 || boxes.some(([, value]) => typeof value !== 'string' || value.length > 60)) return undefined;
-    steps.push({ line: line as number, vars: Object.fromEntries(boxes) as Record<string, string>, out: out.slice(0, at as number), ...(call ? { frame: frame as number, depth: depth as number } : {}) });
+    steps.push({ line: line as number, vars: Object.fromEntries(boxes) as Record<string, string>, out: out.slice(0, at as number), ...(call ? { frame: frame as number, depth: depth as number } : {}), ...(call && typeof name === 'string' && CODE_NAME.test(name) ? { name } : {}) });
   }
   return steps;
 }
+
+/** A function or class name, or Python's own <genexpr>/<lambda>/<module>. */
+const CODE_NAME = /^[A-Za-z_]\w{0,40}$|^<[a-z]+>$/;
 
 const browserWorker = (): WorkerLike => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 

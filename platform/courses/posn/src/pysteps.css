@@ -61,6 +61,8 @@
 .py-log button[aria-current=step] .py-log-line::before{content:'▶ ';color:var(--color-primary)}
 .py-log-line{font-weight:700;white-space:nowrap}
 .py-log code{background:none;border:0;padding:0;font:500 14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+/* a row's code and what was printed keep every space as written */
+.py-log code,.py-log span.py-log-part{white-space:pre-wrap}
 .py-log code.py-log-part{padding:0 6px;border-radius:6px;background:var(--color-surface);border:1px solid var(--color-border)}
 .py-log li[data-kind=error] button{background:color-mix(in srgb,var(--color-danger,#b4233c) 8%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-danger,#b4233c)}
 .py-log li[data-kind=note] button{color:var(--color-muted);font-style:italic}

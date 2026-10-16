@@ -356,6 +356,18 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     await press(button(t.runCode));
     expect(status().textContent).toBe('Stopped on line 3');
     expect(text()).toContain(t.why.stepCap);
+    // E3 review: the step cap's RuntimeError is ours: no Python message box, and the log's last row is the plain sentence
+    expect(dom.all().some(each => each.attributes.class === 'py-error-detail')).toBe(false);
+    expect(text()).not.toContain('STEP_CAP');
+  });
+
+  it('E3 review: a cut replay says so once (the log\'s last row), not again under the runner', async () => {
+    reduce(true);
+    await mount({ initialCode: 'n = 1' });
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, traceCut: true, steps });
+    await press(button(t.runCode));
+    expect(text().split(t.traceCut)).toHaveLength(2);
+    expect(dom.all().find(each => each.nodeName === 'LI' && each.attributes['data-kind'] === 'note')!.textContent).toContain(t.traceCut);
   });
 
   it('without steps (a SyntaxError) the error shows its child words with Python\'s message open under them, line breaks kept', async () => {
@@ -378,9 +390,12 @@ describe('the Run replay (LineRunner autoPlay)', () => {
   it('E3: the run log beside the replay: one button per line, the current step marked; a click or Enter jumps the replay', async () => {
     reduce(true);
     await show();
-    const log = dom.all().find(each => each.nodeName === 'OL' && each.attributes.role === 'log')!;
-    expect(log.attributes['aria-label']).toBe(t.logTitle);
-    expect(log.attributes['aria-live']).toBe('off');
+    // E3 review (axe listitem): a plain list named by its heading, not a log region
+    const log = dom.all().find(each => each.nodeName === 'OL' && each.parentNode?.attributes.class === 'py-log')!;
+    expect(log.attributes.role).toBeUndefined();
+    expect(log.attributes['aria-live']).toBeUndefined();
+    const heading = dom.all().find(each => each.nodeName === 'H4' && each.attributes.id === log.attributes['aria-labelledby'])!;
+    expect(heading.textContent).toBe(t.logTitle);
     const rows = () => log.all().filter(each => each.nodeName === 'BUTTON');
     expect(rows().map(each => each.textContent)).toEqual([
       'Line 1coins = input()coins = \'12\'', 'Line 2gift = int(input())gift = 8', 'Line 3total = coins + giftTypeError: x',
@@ -410,11 +425,28 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     reduce(true);
     const learn: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { a: '5' }, out: '' }, { line: 0, vars: { a: '5' }, out: '5\n' }];
     await act(async () => { root!.render(createElement(LineRunner, { code: 'a = 5\nprint(a)', steps: learn, t: th })); });
-    const rows = dom.all().filter(each => each.nodeName === 'BUTTON' && each.parentNode?.parentNode?.attributes.role === 'log');
+    const rows = dom.all().filter(each => each.nodeName === 'BUTTON' && each.parentNode?.parentNode?.parentNode?.attributes.class === 'py-log');
     expect(rows.map(each => each.textContent)).toEqual(['บรรทัด 1a = 5a = 5', 'บรรทัด 2print(a)จอขึ้น 5']);
     await press(button(th.forward)); await press(button(th.forward));
-    expect(rows.some(each => each.attributes['aria-current'])).toBe(false);
+    // E3 review: at the end of a run that finished, the last row is marked
+    expect(rows.map(each => each.attributes['aria-current'])).toEqual([undefined, 'step']);
     expect(rows[1]!.attributes.tabindex).toBe('0');
+  });
+
+  it('E3 review: the log\'s rows are memoised: a step re-renders only the two rows whose mark changes', async () => {
+    reduce(true);
+    // each row reads t.logLine once per render, nothing else does
+    let reads = 0;
+    const counted = new Proxy(t, { get: (target, key, receiver) => { if (key === 'logLine') reads += 1; return Reflect.get(target, key, receiver) as unknown; } });
+    const many: PyRunnerStep[] = Array.from({ length: 8 }, (_, i) => ({ line: 1, vars: { i: String(i) }, out: '' }));
+    await act(async () => { root!.render(createElement(LineRunner, { code: 'i += 1', steps: many, t: counted })); });
+    expect(reads).toBe(7);
+    reads = 0;
+    await press(button(t.forward));
+    expect(reads).toBe(2);
+    reads = 0;
+    await press(button(t.forward)); await press(button(t.forward));
+    expect(reads).toBe(4);
   });
 
   it('one wrong line on the screen says "1 line", more say "N lines"', async () => {
