@@ -4,8 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node ../../courses/robotics/scripts/prepare-python.mjs public/python",
     "dev": "vite --host 127.0.0.1 --port 5175 --strictPort",
+    "prebuild": "node ../../courses/robotics/scripts/prepare-python.mjs public/python",
     "build": "vite build",
+    "postbuild": "node ../../scripts/check-python-dist.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4175 --strictPort"
   },
   "dependencies": {

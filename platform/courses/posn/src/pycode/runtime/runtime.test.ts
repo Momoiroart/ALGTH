@@ -1,0 +1,225 @@
+import { createRequire } from 'node:module';
+import { dirname, join, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { Worker as NodeWorker } from 'node:worker_threads';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { runPython, type WorkerLike } from './client.ts';
+import { execute, type PyodideLike, type WorkerMessage } from './execute.ts';
+import { NETWORK_GLOBALS, OUTPUT_MAX_CHARS, OUTPUT_MAX_LINES, capOutput, inputLines, scrubNetwork } from './sandbox.ts';
+
+// The same self-hosted Pyodide that prepare-python.mjs copies into public/python.
+const pyodideDir = dirname(createRequire(new URL('../../../../robotics/package.json', import.meta.url)).resolve('pyodide')) + sep;
+
+class FakeWorker {
+  onmessage: ((event: MessageEvent) => void) | null = null;
+  onerror: ((event: ErrorEvent) => void) | null = null;
+  posted: unknown[] = [];
+  terminated = 0;
+  constructor(private readonly reply: (worker: FakeWorker, request: unknown) => void = () => {}) {}
+  postMessage(request: unknown) { this.posted.push(request); this.reply(this, request); }
+  terminate() { this.terminated += 1; }
+  send(data: unknown) { this.onmessage?.({ data } as MessageEvent); }
+}
+const asWorker = (fake: FakeWorker) => () => fake as unknown as WorkerLike;
+
+afterEach(() => { vi.useRealTimers(); });
+
+describe('client protocol (fake worker)', () => {
+  it('posts code, input and runtime base, returns the result and terminates the worker', async () => {
+    const fake = new FakeWorker((worker) => { worker.send({ type: 'running' }); worker.send({ type: 'result', out: '7\n', truncated: false, error: null, line: null }); });
+    const result = await runPython('print(3+4)', '3\n4', { createWorker: asWorker(fake), runtimeBase: '/python/' });
+    expect(fake.posted).toEqual([{ code: 'print(3+4)', input: '3\n4', runtimeBase: '/python/' }]);
+    expect(result).toEqual({ kind: 'ok', out: '7\n', error: null, line: null, timedOut: false, truncated: false });
+    expect(fake.terminated).toBe(1);
+  });
+
+  it('reports a Python error with its line', async () => {
+    const fake = new FakeWorker((worker) => { worker.send({ type: 'running' }); worker.send({ type: 'result', out: '', truncated: false, error: 'ZeroDivisionError: division by zero', line: 2 }); });
+    const result = await runPython('x', '', { createWorker: asWorker(fake), runtimeBase: '/python/' });
+    expect(result).toMatchObject({ kind: 'error', error: 'ZeroDivisionError: division by zero', line: 2, timedOut: false });
+  });
+
+  it("ends a run that never answers after the time limit with kind 'timeout' and terminates the worker", async () => {
+    vi.useFakeTimers();
+    const fake = new FakeWorker((worker) => worker.send({ type: 'running' }));
+    const pending = runPython('while True: pass', '', { createWorker: asWorker(fake), runtimeBase: '/python/' });
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(fake.terminated).toBe(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await pending).toMatchObject({ kind: 'timeout', timedOut: true, out: '' });
+    expect(fake.terminated).toBe(1);
+    fake.send({ type: 'result', out: 'late', truncated: false, error: null, line: null });
+    expect(fake.terminated).toBe(1);
+  });
+
+  it('honours a configured time limit', async () => {
+    vi.useFakeTimers();
+    const fake = new FakeWorker((worker) => worker.send({ type: 'running' }));
+    const pending = runPython('', '', { createWorker: asWorker(fake), runtimeBase: '/python/', timeLimitMs: 500 });
+    await vi.advanceTimersByTimeAsync(500);
+    expect((await pending).kind).toBe('timeout');
+  });
+
+  it("gives up with 'unavailable' when Python does not start in 30 s, and on load errors", async () => {
+    vi.useFakeTimers();
+    const silent = new FakeWorker();
+    const pending = runPython('', '', { createWorker: asWorker(silent), runtimeBase: '/python/' });
+    await vi.advanceTimersByTimeAsync(29999);
+    expect(silent.terminated).toBe(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await pending).toMatchObject({ kind: 'unavailable', timedOut: false });
+    expect(silent.terminated).toBe(1);
+    vi.useRealTimers();
+    const failed = new FakeWorker((worker) => worker.send({ type: 'failed' }));
+    expect((await runPython('', '', { createWorker: asWorker(failed), runtimeBase: '/python/' })).kind).toBe('unavailable');
+    const broken = new FakeWorker((worker) => worker.onerror?.({} as ErrorEvent));
+    expect((await runPython('', '', { createWorker: asWorker(broken), runtimeBase: '/python/' })).kind).toBe('unavailable');
+    expect(broken.terminated).toBe(1);
+  });
+
+  it('ignores a result before running and malformed messages; re-caps oversized output', async () => {
+    vi.useFakeTimers();
+    const fake = new FakeWorker((worker) => {
+      worker.send({ type: 'result', out: 'early', truncated: false, error: null, line: null });
+      worker.send(null);
+      worker.send('running');
+      worker.send({ type: 'running' });
+      worker.send({ type: 'result', out: 'x'.repeat(OUTPUT_MAX_CHARS + 5), truncated: false, error: 42, line: -1 });
+    });
+    const result = await runPython('', '', { createWorker: asWorker(fake), runtimeBase: '/python/' });
+    expect(result).toMatchObject({ kind: 'ok', truncated: true, error: null, line: null });
+    expect(result.out).toHaveLength(OUTPUT_MAX_CHARS);
+  });
+});
+
+describe('sandbox helpers', () => {
+  it('scrubs every network global from the scope and its prototype chain', () => {
+    const proto: Record<string, unknown> = { fetch: () => {}, importScripts: () => {} };
+    const scope: Record<string, unknown> = Object.create(proto);
+    for (const name of ['XMLHttpRequest', 'WebSocket', 'EventSource', 'Worker', 'caches', 'WebTransport']) scope[name] = function Network() {};
+    Object.defineProperty(scope, 'WebSocketStream', { value: () => {}, writable: true, configurable: false });
+    scope.setTimeout = setTimeout;
+    expect(scrubNetwork(scope)).toEqual([]);
+    for (const name of NETWORK_GLOBALS) expect(scope[name], name).toBeUndefined();
+    expect('fetch' in proto).toBe(false);
+    expect(scope.setTimeout).toBe(setTimeout);
+  });
+
+  it('reports a network global it cannot remove', () => {
+    const scope = {};
+    Object.defineProperty(scope, 'fetch', { value: () => {}, writable: false, configurable: false });
+    expect(scrubNetwork(scope)).toEqual(['fetch']);
+  });
+
+  it('splits input into lines', () => {
+    expect(inputLines('')).toEqual([]);
+    expect(inputLines('3\r\n4\n')).toEqual(['3', '4']);
+    expect(inputLines('a\n\nb')).toEqual(['a', '', 'b']);
+  });
+
+  it(`caps output at ${OUTPUT_MAX_LINES} lines and ${OUTPUT_MAX_CHARS} characters`, () => {
+    const lines = capOutput();
+    for (let i = 0; i < OUTPUT_MAX_LINES; i++) lines.write(`${i}\n`);
+    expect(lines.truncated()).toBe(false);
+    lines.write('more');
+    expect(lines.truncated()).toBe(true);
+    expect(lines.text().split('\n')).toHaveLength(OUTPUT_MAX_LINES + 1);
+    const chars = capOutput();
+    chars.write('a'.repeat(OUTPUT_MAX_CHARS - 1));
+    chars.write('bc');
+    expect(chars.text()).toHaveLength(OUTPUT_MAX_CHARS);
+    expect(chars.truncated()).toBe(true);
+    const mid = capOutput();
+    mid.write('x\n'.repeat(OUTPUT_MAX_LINES + 3));
+    expect(mid.text()).toBe('x\n'.repeat(OUTPUT_MAX_LINES));
+    expect(mid.truncated()).toBe(true);
+  });
+});
+
+// Real Pyodide 314.0.7 in this Node process (scope = a fake global; Node's own fetch stays for vitest).
+describe('real Pyodide', () => {
+  let shared: Promise<(indexURL: string) => Promise<PyodideLike>> | undefined;
+  const loader = () => (shared ??= import(pathToFileURL(join(pyodideDir, 'pyodide.mjs')).href).then((m) => (indexURL: string) => m.loadPyodide({ indexURL })));
+  const run = async (code: string, input = '') => {
+    const messages: WorkerMessage[] = [];
+    const scope = { fetch: () => {}, XMLHttpRequest: class {}, WebSocket: class {}, importScripts: () => {} };
+    await execute({ code, input, runtimeBase: pyodideDir }, await loader(), scope, (message) => messages.push(message));
+    expect(scope).toEqual({});
+    expect(messages[0]).toEqual({ type: 'running' });
+    return messages[1] as Extract<WorkerMessage, { type: 'result' }>;
+  };
+
+  it('blocks import js, pyodide_js and pyodide.http, even after deleting the cached entry', async () => {
+    const result = await run([
+      'import sys',
+      'for stmt in ("import js", "import pyodide_js", "import pyodide.http", "from pyodide.http import pyfetch"):',
+      '    try:',
+      '        exec(stmt); print("IMPORTED", stmt)',
+      '    except ImportError:',
+      '        print("blocked")',
+      "del sys.modules['js']",
+      'try:',
+      '    import js; print("IMPORTED js")',
+      'except ImportError:',
+      '    print("blocked")',
+    ].join('\n'));
+    expect(result).toMatchObject({ out: 'blocked\n'.repeat(5), error: null });
+  }, 60000);
+
+  it('feeds input() the given lines, then raises EOFError as CPython does', async () => {
+    const result = await run('a = int(input())\nb = int(input("b? "))\nprint(a + b)\ninput()', '3\n4\n');
+    expect(result.out).toBe('b? 7\n');
+    expect(result.error).toMatch(/EOFError/);
+    expect(result.line).toBe(4);
+  }, 60000);
+
+  it('keeps output exact (no newline added) and caps it', async () => {
+    expect((await run("print('a', end='')")).out).toBe('a');
+    const result = await run('for i in range(1000):\n    print(i)');
+    expect(result).toMatchObject({ truncated: true, error: null });
+    expect(result.out.split('\n')).toHaveLength(OUTPUT_MAX_LINES + 1);
+  }, 60000);
+
+  it('reports the line of a runtime error', async () => {
+    const result = await run('x = 1\nprint(1 / 0)');
+    expect(result.error).toMatch(/ZeroDivisionError: division by zero$/);
+    expect(result.line).toBe(2);
+  }, 60000);
+});
+
+// Real Pyodide in a Node worker thread driven by the real client: the scrub runs on a real global, and an endless
+// loop is ended by terminate() at the time limit.
+describe('real Pyodide in a worker, through the client', () => {
+  const nodeWorker = (): WorkerLike => {
+    const thread = new NodeWorker(new URL('./node-worker.mjs', import.meta.url));
+    const adapter = {
+      onmessage: null as ((event: MessageEvent) => void) | null,
+      onerror: null as ((event: ErrorEvent) => void) | null,
+      postMessage: (message: unknown) => thread.postMessage(message),
+      terminate: () => { adapter.terminated = true; void thread.terminate(); },
+      terminated: false,
+    };
+    thread.on('message', (data) => adapter.onmessage?.({ data } as MessageEvent));
+    thread.on('error', () => adapter.onerror?.({} as ErrorEvent));
+    workers.push(adapter);
+    return adapter as unknown as WorkerLike;
+  };
+  const workers: { terminated: boolean }[] = [];
+
+  it('runs code with the network scrubbed from the worker global', async () => {
+    const result = await runPython('print(input()[::-1])', 'abc', { createWorker: nodeWorker, runtimeBase: pyodideDir });
+    expect(result).toEqual({ kind: 'ok', out: 'cba\n', error: null, line: null, timedOut: false, truncated: false });
+    expect(workers.at(-1)!.terminated).toBe(true);
+  }, 60000);
+
+  it("stops while True at the 2 s limit with kind 'timeout'", async () => {
+    let started = 0;
+    const result = await runPython('while True:\n    pass', '', {
+      createWorker: () => { const worker = nodeWorker(); const original = worker.postMessage.bind(worker); worker.postMessage = (m: unknown) => { started = Date.now(); original(m); }; return worker; },
+      runtimeBase: pyodideDir,
+    });
+    expect(result).toMatchObject({ kind: 'timeout', timedOut: true });
+    expect(Date.now() - started).toBeGreaterThanOrEqual(2000);
+    expect(workers.at(-1)!.terminated).toBe(true);
+  }, 60000);
+});
