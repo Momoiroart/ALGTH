@@ -144,7 +144,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
         {!done && step && (
           <section className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
-            <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{fill(t.task, { n: at + 1, total: lesson.steps.length })} · {t.steps[PHASES.indexOf(step.phase)]}</h2>
+            <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{t.steps[PHASES.indexOf(step.phase)]}</h2>
             <p className="py-prompt"><Prose text={step.prompt[locale]}/></p>
             {step.source && <p className="py-source trace-help">{step.source[locale]}</p>}
             {runnerSteps && runnerProgram ? <LineRunner key={step.id} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t}/>
@@ -164,6 +164,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             )}
             <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
               {problem && <p role="alert">{problem}</p>}
+              {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={cheer * 2 + verdict.tries} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
               {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : t.look}
                 {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
               {verdict?.run && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutput}</pre>{verdict.run.error && <p className="py-run-error"><strong>{t.runError}:</strong> <code translate="no" lang="en">{verdict.run.error}</code></p>}</div>}

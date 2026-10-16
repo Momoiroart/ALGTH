@@ -38,7 +38,10 @@
 .py-console-spaces{display:flex;gap:6px;align-items:center;min-height:44px}
 .py-tape-line{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .py-verdict:empty{display:none}
-.py-verdict{display:grid;gap:8px;padding:10px 12px;border-radius:12px}
+.py-verdict{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;padding:10px 12px;border-radius:12px}
+.py-verdict>:not(.py-verdict-friend){grid-column:2}
+.py-verdict-friend{grid-column:1;grid-row:1/span 3;display:grid;place-items:center;width:56px}
+.py-verdict-friend .trace-wun{transform:scale(1.4)}
 .py-verdict[data-verdict=right]{background:#e3f4ea}
 .py-verdict[data-verdict=look]{background:#fdf0e1}
 .py-verdict-line{margin:0;font-weight:700}
