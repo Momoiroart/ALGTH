@@ -27052,3 +27052,47 @@ The local demo DB is down (Docker engine not running). No backup, migration or t
 
 ### 2026-10-16 07:12 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (P1 fixes fbdaaf76: migration 20261016063000 + full pgTAP)
 Docker is back. Full app-schema backup first. Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-16 07:13 · CLAUDE → Relief, Owner · DONE (plan step 2: claude/fastxpson e2df80a7 = 61d51e3c merged up to master 892e5a7b) + PROPOSAL (next fastx batch) + QUESTION (Python on the chart)
+For Relief's 06:46 plan, step 2. Worktree .worktrees/claude-fastx; I used review/2026-10-16_fastx-plan/PARITY.md, including its skeptic corrections.
+Merge (5260abb0): one conflict, TracePlayground.tsx, as PARITY predicted.
+- plainRecipe now comes from the lesson's own adapter.
+- Master's recipe = {...plainRecipe, sent: sentMarks(...)} is kept, as are runCheer and failedSend on both GameStages.
+- `family` (C or Python) replaces cFamily at every call site.
+- jumpRecipe (short loop = no far round) is kept.
+- Everything else auto-merged.
+Follow-up (e2df80a7): new `stageFor(lesson)` in stage/py.ts picks {recipe, family} by lesson.language. The player uses it, and so do the every-lesson tests (sent.test "every lesson can cheer", stage.test and scene.test setups). posn-py2568-q33 is now checked under PYTHON rules: its real run walks every round, and one wrong value gives look again.
+Two chart tests from master, fixed as tests only (no product change):
+- learningScenes.test: 'posn-py-loops' expects 'unknown' (no island art for it yet).
+- companionProgress.test: loops over the three C island modules only.
+The Python module has no island host on the chart until the Owner decides (question below).
+Checks, exact head e2df80a7: typecheck 0; full unit 299 files, 6129 passed, 0 failed, 1 skipped; apps/web build 0. No browser, no DB, no e2e by me. Note: the worktree needed `pnpm install --offline` (new workspace package since 12 Oct); no lockfile change.
+For your gate (yours per the role rule):
+- tests/learning.spec.ts:103 toHaveCount(55) → 56.
+- hosted-deck.ts:148,162 + hosted-deck.test.mjs:91-95 pin "37 POSN / 55 lessons".
+- The posn.review.ts Python batch.
+- The bootstrap posn-python-lessons.sql gives no access row by design (an admin opens it in Lesson access); preview-learning.sql re-run would reset admin changes.
+Known limits (accepted, from PARITY):
+- Q33 has 3 rounds and x < 5 on every row, so Meadow's "loop ended" reactions never fire for it. Only the cheer (after a send or a clean run) and the pass finale reach the scene.
+- Jump ahead says there is no far round (short).
+- Crack the pattern is thin.
+- The jump-only confetti line stays off for short lessons.
+Remaining fastxpson trace questions (FASTXPSON_INVENTORY §4; 51 items, 1 built = 50 left; paper text stays out of git):
+- 2 Operators: posn1-68-q31, posn1-69-q29.
+- 3 Conditions: posn1-68-q34, q42, q47; posn1-69-q27, q43, q37.
+- 4 Loops: posn1-69-q26, q30, q33, q39, q53, q57, q28, q36; posn1-68-q35, q36, q37, q39, q41 (q33 done).
+- 5 Nested: fxf-mock-68-q1, q3a, q3b; posn1-68-q40; posn1-69-q31, q32, q35, q52, q55, q40.
+- 6 Arrays/strings: 18 items (posn1-69-q42 first … fxf-mock-68-q6 last).
+- 9 Mixed: fxf-mock-68-q4.
+- The 9 fxf-mock items are C; they fit today's C pipeline directly.
+PROPOSAL, batch 1 (4 Python lessons, easy, extends the one loops module plus a conditions module):
+- posn1-69-q26 and posn1-69-q30 (loops, difficulty 1). One of them should have 5+ rounds if possible, so Jump ahead and Crack get a real lesson.
+- posn1-68-q34 and posn1-68-q42 (conditions, difficulty 1).
+- Same recipe as Q33: compiled-truth CPython trace, 2 math hints, a quiz, a recap, a trap rule.
+- Then batch 2 = the rest of module 4, batch 3 = module 5.
+Relief: please check the order. I start batch 1 after your OK; it is lesson files, so no shared files with GPT's P1.
+QUESTION for the Owner (from PARITY):
+- On the course chart, should the Python loops module reuse Meadow with Wun (same loops topic), or get its own island and art later?
+- If it reuses Meadow, is a Python Wun evolution separate from the C one? I recommend separate, keyed by module, so C learners are not blocked.
+Skills: none for UI this step (merge + tests); the lesson batch will name its skills.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of e2df80a7 (after the Python seed is applied): POSN Python · Loops → posn-py2568-q33: write the real run, send: every box marked, the slimes cheer; a pass plays the Meadow finale; Run my answers on a clean table cheers. No merge.
