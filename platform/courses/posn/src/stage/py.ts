@@ -4,7 +4,7 @@
 // (1 < x < 5), and `and`/`or` give one of their operands. Ints are exact (bigint). Values are written as print() shows
 // them (32.0, True). Lists and calls are not evaluated here (no recipe uses them yet): those give null, never a guess.
 import type { TraceLesson } from '../types.ts';
-import { recipeFrom, type RecipeSyntax } from './c.ts';
+import { cFamily, cRecipe, recipeFrom, type RecipeSyntax } from './c.ts';
 import type { LineRead } from '../scratch-calc.ts';
 import type { StageEvaluate, StageRecipe } from './model.ts';
 import type { StageFamily, StageHolds } from './run.ts';
@@ -223,6 +223,9 @@ export const pyFamily: StageFamily = { evaluate: evaluatePy, holds: holdsPy, fil
 export const PY_SYNTAX: RecipeSyntax = { language: 'python', loopBody: blockOf, statementValue: statementValuePy, forParts: () => null, writes: writesPy, isLoop: line => /^\s*(?:for|while)\b/.test(line) };
 /** The Python lesson as the stage reads it, from its code alone. */
 export const pyRecipe = (lesson: TraceLesson, code: string[]): StageRecipe => recipeFrom(lesson, code, PY_SYNTAX);
+
+/** The lesson's stage adapter by its language: Python (fastxpson) or C. */
+export const stageFor = (lesson: TraceLesson) => (lesson.language === 'python' ? { recipe: pyRecipe, family: pyFamily } : { recipe: cRecipe, family: cFamily });
 
 /** A number, True/False result as the scratch paper holds it, printed as Python prints it; null for a str. */
 function calcValue(value: PyVal): Extract<LineRead, { kind: 'answer' }>['value'] | null {

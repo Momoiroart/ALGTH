@@ -14,7 +14,8 @@ import { posn2560q1, posn2560q3, posn2560q9 } from './lessons/theory2560.ts';
 import { posn2566mq3 } from './lessons/theory2566m.ts';
 import { posn2567mq1, posn2567mq4, posn2567mq6, posn2567mq7 } from './lessons/theory2567m.ts';
 import { posn2564q1, posn2564q2, posn2564q3, posn2564q6 } from './lessons/theory2564.ts';
-import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue, writes } from './stage/c.ts';
+import { cFamily, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue, writes } from './stage/c.ts';
+import { stageFor } from './stage/py.ts';
 import { canJump, checkJump, farSum, firstLook, lastFull, ruleAgrees, ruleAhead, ruleOf, runForward, softMark } from './stage/jump.ts';
 import { JumpMath } from './components/JumpMath.tsx';
 import { isCopy, pastEnd, rowViews } from './stage/run.ts';
@@ -26,17 +27,17 @@ async function setup(raw: TraceLesson, locale: Locale = 'en') {
   // As the player does: the lesson with its boxes drawn as boxes (box.ts).
   const { lesson, trace } = boxed(raw, await raw.trace());
   const code = lessonLines(lesson); const rounds = deriveRounds(trace, lesson.table, code);
-  const recipe = cRecipe(lesson, code);
+  const { recipe: recipeOf, family } = stageFor(lesson); const recipe = recipeOf(lesson, code);
   const chars = new Set(trace.vars.filter(name => isCharVar(trace, name)));
   const charColumns = lesson.table.columns.map(column => isCharVar(trace, column.var));
   /** The computer's own table, as strings (used here only to test the stage against the real run). */
   const real = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
-  return { lesson, trace, code, rounds, recipe, chars, charColumns, real, locale };
+  return { lesson, trace, code, rounds, recipe, family, chars, charColumns, real, locale };
 }
 type Setup = Awaited<ReturnType<typeof setup>>;
 const stage = (s: Setup, rows: string[][], focus = defaultFocus(rows, s.lesson.table.example), settled?: (c: number) => boolean) =>
   renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: s.locale, words: lessonWords(s.lesson, s.trace, s.code), learner: s.locale === 'th' ? 'น้องมิว' : '' } },
-    createElement(CodeStage, { id: s.lesson.id, locale: s.locale, t: copyFor(s.locale, s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: cFamily, rows, focus,
+    createElement(CodeStage, { id: s.lesson.id, locale: s.locale, t: copyFor(s.locale, s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: s.family, rows, focus,
       chars: s.chars, charTargets: s.charColumns, settled, onPick: () => undefined })));
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
@@ -110,8 +111,8 @@ describe('which columns get a check: from the code alone (Relief 11:37, P1 2)', 
     const html = text(stage(s, rows, { row: 4, col: 1 }));
     expect(html).toContain('false, so y moves on and x starts again.');
     expect(html).toContain('Look again');
-    expect(rowViews(s.recipe, cFamily, rows, 4, s.chars, s.charColumns)[1]).toEqual({ column: 1, filled: '', mark: 'look' });
-    expect(rowViews(s.recipe, cFamily, paperRows(s.rounds, posn2564q3.table, [['0', '2', 'D'], ['0', '3', 'E'], ['0', '4', 'F'], ['1', '1', '']]), 4, s.chars, s.charColumns)[1].mark).toBe('fits');
+    expect(rowViews(s.recipe, s.family, rows, 4, s.chars, s.charColumns)[1]).toEqual({ column: 1, filled: '', mark: 'look' });
+    expect(rowViews(s.recipe, s.family, paperRows(s.rounds, posn2564q3.table, [['0', '2', 'D'], ['0', '3', 'E'], ['0', '4', 'F'], ['1', '1', '']]), 4, s.chars, s.charColumns)[1].mark).toBe('fits');
   });
 });
 
@@ -141,7 +142,7 @@ describe('the box and the lesson’s withheld rules never reach the page (P1 1, 
       for (const sheet of [s.real.slice(1, 4), s.real.slice(1, 4).map(row => row.map(cell => (/^\d+$/.test(cell) ? String(Number(cell) + 1) : cell))), [s.real[1]?.map(() => '') ?? []]]) {
         const rows = paperRows(s.rounds, raw.table, sheet);
         for (let r = 1; r < rows.length; r++) {
-          for (const view of rowViews(s.recipe, cFamily, rows, r, s.chars, s.charColumns)) for (const cover of covers.filter(each => /[^\d\s]/.test(each))) expect(view.filled, raw.id).not.toContain(cover);
+          for (const view of rowViews(s.recipe, s.family, rows, r, s.chars, s.charColumns)) for (const cover of covers.filter(each => /[^\d\s]/.test(each))) expect(view.filled, raw.id).not.toContain(cover);
         }
       }
     }
@@ -150,7 +151,7 @@ describe('the box and the lesson’s withheld rules never reach the page (P1 1, 
     const s = await setup(posn2567mq4);
     const rows = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '3'], ['3', '5', '', '']]);
     expect(isCopy(s.recipe.cells[2].recipe!)).toBe(true);
-    expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns)[2]).toEqual({ column: 2, filled: '', from: { row: -1, column: 3 }, mark: 'none' });
+    expect(rowViews(s.recipe, s.family, rows, 3, s.chars, s.charColumns)[2]).toEqual({ column: 2, filled: '', from: { row: -1, column: 3 }, mark: 'none' });
     const html = text(stage(s, rows, { row: 3, col: 2 }));
     expect(html).toContain('from line 16, Round 3');
     const q7 = await setup(posn2567mq7);
@@ -191,17 +192,17 @@ describe('the child’s own numbers', () => {
   it('a value that fits, one to look at again, a blank one, and one whose inputs are missing', async () => {
     const s = await setup(posn2567mq4);
     const rows = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '9'], ['3', '', '', '']]);
-    expect(rowViews(s.recipe, cFamily, rows, 2, s.chars, s.charColumns)).toEqual([
+    expect(rowViews(s.recipe, s.family, rows, 2, s.chars, s.charColumns)).toEqual([
       { column: 0, filled: '1 + 1', mark: 'fits' }, { column: 1, filled: '1+2', mark: 'fits' },
       { column: 2, filled: '', from: { row: -1, column: 3 }, mark: 'fits' }, { column: 3, filled: '', from: { row: 0, column: 1 }, mark: 'look' },
     ]);
-    expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns)[1]).toEqual({ column: 1, filled: '2+9', mark: 'none' });
+    expect(rowViews(s.recipe, s.family, rows, 3, s.chars, s.charColumns)[1]).toEqual({ column: 1, filled: '2+9', mark: 'none' });
   });
   it('no mark while the child is still typing in that box (P2 6), and the why line keeps its space', async () => {
     const s = await setup(posn2560q1);
     const rows = paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['2', '4', '6', '5'], ['3', '6', '1', '']]);
-    expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns, c => c !== 2)[2].mark).toBe('none');
-    expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns)[2].mark).toBe('look');
+    expect(rowViews(s.recipe, s.family, rows, 3, s.chars, s.charColumns, c => c !== 2)[2].mark).toBe('none');
+    expect(rowViews(s.recipe, s.family, rows, 3, s.chars, s.charColumns)[2].mark).toBe('look');
     const typing = stage(s, rows, { row: 3, col: 2 }, c => c !== 2); const settledHtml = stage(s, rows, { row: 3, col: 2 });
     // The mark's slot is always there (both words, one visible): while typing it holds no mark.
     expect(typing).not.toMatch(/class="trace-stage-mark-slot" data-mark="look"/);
@@ -215,7 +216,7 @@ describe('the child’s own numbers', () => {
   it('the view never carries a worked-out value: a mark only', async () => {
     const s = await setup(posn2567mq4);
     const rows = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '3'], ['3', '6', '', '']]);
-    const views = rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns);
+    const views = rowViews(s.recipe, s.family, rows, 3, s.chars, s.charColumns);
     expect(views[1]).toEqual({ column: 1, filled: '2+3', mark: 'look' });
     expect(text(stage(s, rows, { row: 3, col: 1 }))).not.toMatch(/(^|\D)5(\D|$)/);
   });
@@ -263,11 +264,11 @@ describe('the game view and the jump to a far round (the Owner 11:31 and 11:53)'
     const rows = paperRows(s.rounds, posn2567mq4.table, s.real.slice(1, 4));
     expect(canJump(s.recipe)).toBe(true);
     // The real run's own Round 12 is only used here, to test the check.
-    expect(checkJump(s.recipe, cFamily, rows, 1, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('right');
-    expect(checkJump(s.recipe, cFamily, rows, 1, 12, 1, String(Number(s.real[11][1]) + 1), s.chars, s.charColumns)).toBe('look');
+    expect(checkJump(s.recipe, s.family, rows, 1, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('right');
+    expect(checkJump(s.recipe, s.family, rows, 1, 12, 1, String(Number(s.real[11][1]) + 1), s.chars, s.charColumns)).toBe('look');
     // Rows written wrong: a value marked look again sends the child back to that row first (Relief 14:19 P2 4).
     const wrong = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '4', '2', '4'], ['3', '6', '4', '6']]);
-    expect(checkJump(s.recipe, cFamily, wrong, 1, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('fix');
+    expect(checkJump(s.recipe, s.family, wrong, 1, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('fix');
     const q3 = await setup(posn2566mq3);
     expect(canJump(q3.recipe)).toBe(false);
     expect(checkJump(q3.recipe, cFamily, paperRows(q3.rounds, posn2566mq3.table, q3.real.slice(1, 4)), 1, 9, 1, '1', q3.chars, q3.charColumns)).toBe('none');
@@ -337,12 +338,12 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
     const s = await setup(posn2560q1);
     const rows = paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 4));
     const html = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(s.lesson, s.trace, s.code), learner: '' } },
-      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: s.family, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
     expect(text(html)).toContain('Jump to any far round');
     expect(text(html)).toContain('y goes up by 2 each round (0 → 2 → 4 → 6)');
     // Fewer than three full rows: the card says what it needs, with no rule and no far-round check (the Owner, 10 Oct 10:30).
     const few = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
-      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: s.family, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
     expect(text(few)).toContain('Write at least three rounds in the table first.');
     expect(few).not.toContain('trace-jump-rule');
     expect(few).not.toContain('trace-jump-input');
@@ -350,7 +351,7 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
     expect(text(few)).toContain('Write the next round');
     // No changing value (check 7.2): the "no far round" text plus its action, and still no rule or far check (7.3).
     const none = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
-      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: { ...s.recipe, cells: s.recipe.cells.map(cell => ({ ...cell, target: '' })) }, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: { ...s.recipe, cells: s.recipe.cells.map(cell => ({ ...cell, target: '' })) }, family: s.family, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
     expect(text(none)).toContain('there is no far round to jump to');
     expect(text(none)).toContain('Back to my table');
     expect(none).not.toContain('trace-jump-rule');
@@ -389,7 +390,7 @@ describe('Relief 12:39 review fixes', () => {
       // One more row past the end, with the "right" next values: nothing in it fits.
       const outerCell = s.recipe.cells.findIndex(cell => cell.target === s.recipe.loop!.outer);
       const extra = [...s.real, s.real[last].map((value, c) => (c === outerCell ? String(Number(value) + 1) : value))];
-      expect(rowViews(s.recipe, cFamily, extra, last + 1, s.chars, s.charColumns).every(view => view.mark !== 'fits'), raw.id).toBe(true);
+      expect(rowViews(s.recipe, s.family, extra, last + 1, s.chars, s.charColumns).every(view => view.mark !== 'fits'), raw.id).toBe(true);
     }
     expect(nested).toBeGreaterThanOrEqual(5);
   });
@@ -420,14 +421,14 @@ describe('Relief 12:39 review fixes', () => {
     const s = await setup(posn2567mq4);
     // Row 4: fib is being typed ("1" of "13"); my reads fib in the same row.
     const rows = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '3'], ['3', '1', '3', '5']]);
-    expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns, c => c !== 1)[3].mark).toBe('none');
-    expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns)[3].mark).toBe('look');
+    expect(rowViews(s.recipe, s.family, rows, 3, s.chars, s.charColumns, c => c !== 1)[3].mark).toBe('none');
+    expect(rowViews(s.recipe, s.family, rows, 3, s.chars, s.charColumns)[3].mark).toBe('look');
   });
 });
 
 const jumpCard = (s: Setup, rows: string[][], extra: Record<string, unknown> = {}) =>
   renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(s.lesson, s.trace, s.code), learner: '' } },
-    createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns,
+    createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: s.family, rows, chars: s.chars, charTargets: s.charColumns,
       onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined, ...extra })));
 
 describe('Relief 14:19 review fixes', () => {
@@ -436,13 +437,13 @@ describe('Relief 14:19 review fixes', () => {
       const s = await setup(raw);
       const rows = paperRows(s.rounds, raw.table, s.real.slice(raw.table.example, raw.table.example + 3));
       const base = lastFull(rows);
-      const ahead = runForward(s.recipe, cFamily, rows, base, 150, s.chars, s.charColumns)!;
+      const ahead = runForward(s.recipe, s.family, rows, base, 150, s.chars, s.charColumns)!;
       expect(ahead, raw.id).not.toBeNull();
       const free = { ...s.recipe, loop: null };
       for (const c of [0, 1]) for (let round = base + 2; round <= base + 151; round += 7) {
         for (const value of [ahead[round - 2 - base][c], '1', '999']) {
-          const got = checkJump(s.recipe, cFamily, rows, raw.table.example, round, c, value, s.chars, s.charColumns);
-          expect(got, `${raw.id} ${round}`).toBe(checkJump(free, cFamily, rows, raw.table.example, round, c, value, s.chars, s.charColumns));
+          const got = checkJump(s.recipe, s.family, rows, raw.table.example, round, c, value, s.chars, s.charColumns);
+          expect(got, `${raw.id} ${round}`).toBe(checkJump(free, s.family, rows, raw.table.example, round, c, value, s.chars, s.charColumns));
           expect(['right', 'look']).toContain(got);
         }
       }
@@ -474,7 +475,7 @@ describe('Relief 14:19 review fixes', () => {
         const numbers = series.map(Number); const rule = ruleOf(numbers);
         if (!rule) continue;
         for (let k = 1; base + k < s.real.length && k <= 40; k++) {
-          if (ruleAgrees(s.recipe, cFamily, rows, raw.table.example, cell.column, rule, numbers, k, s.chars, s.charColumns)) {
+          if (ruleAgrees(s.recipe, s.family, rows, raw.table.example, cell.column, rule, numbers, k, s.chars, s.charColumns)) {
             sure++;
             expect(String(ruleAhead(rule, numbers, k)[k - 1]), `${raw.id} ${cell.column} +${k}`).toBe(s.real[base + k][cell.column]);
           }
@@ -513,7 +514,7 @@ describe('Relief 14:19 review fixes', () => {
       expect(String(ruleAhead(rule!, numbers, k)[k - 1]), raw.id).toBe(s.real[base + k][column]);
       // ... but the card never states it as fact: these recipes cannot be run forward (canJump), so no "So".
       expect(canJump(s.recipe), raw.id).toBe(false);
-      expect(ruleAgrees(s.recipe, cFamily, rows, ex, column, rule!, numbers, k, s.chars, s.charColumns), raw.id).toBe(false);
+      expect(ruleAgrees(s.recipe, s.family, rows, ex, column, rule!, numbers, k, s.chars, s.charColumns), raw.id).toBe(false);
     }
     void posn2567mq6; // letters: the number rules do not read them (the hint carries its net +6 per 6 passes).
   }, 30_000);
@@ -522,15 +523,15 @@ describe('Relief 14:19 review fixes', () => {
     const rows = paperRows(s.rounds, posn2567mq1.table, s.real.slice(2, 6));
     const c = s.recipe.cells.findIndex(cell => cell.recipe && cell.kind === 'line');
     const broken = rows.map((row, r) => (r === 3 ? row.map((value, k) => (k === c ? String(Number(value) + 1) : value)) : row));
-    expect(firstLook(s.recipe, cFamily, broken, 1, lastFull(broken), s.chars, s.charColumns)).toBe(3);
-    expect(checkJump(s.recipe, cFamily, broken, 1, 10, c, '0', s.chars, s.charColumns)).toBe('fix');
+    expect(firstLook(s.recipe, s.family, broken, 1, lastFull(broken), s.chars, s.charColumns)).toBe(3);
+    expect(checkJump(s.recipe, s.family, broken, 1, 10, c, '0', s.chars, s.charColumns)).toBe('fix');
   });
   it('P2 5 and 7: a loop value past the bound is a look again when the row before says the loop goes on; no cheer then', async () => {
     const s = await setup(posn2560q1);
     for (const x of ['13', '999', '50']) {
       const rows = paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], [x, '', '', '']]);
-      expect(pastEnd(s.recipe, cFamily, rows, 2, s.chars, s.charColumns)).toBe(false);
-      expect(rowViews(s.recipe, cFamily, rows, 2, s.chars, s.charColumns)[0].mark).toBe('look');
+      expect(pastEnd(s.recipe, s.family, rows, 2, s.chars, s.charColumns)).toBe(false);
+      expect(rowViews(s.recipe, s.family, rows, 2, s.chars, s.charColumns)[0].mark).toBe('look');
       const html = stage(s, rows, { row: 2, col: 0 });
       expect(html).not.toContain('data-ended');
       expect(text(html)).not.toContain('the loop is over');
@@ -538,8 +539,8 @@ describe('Relief 14:19 review fixes', () => {
     // The real end: past it by the row before, and the loop's own value still checked (it fits).
     const end = s.real.length;
     const rows = paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['11', '', '', '']]);
-    expect(pastEnd(s.recipe, cFamily, rows, end, s.chars, s.charColumns)).toBe(true);
-    expect(rowViews(s.recipe, cFamily, rows, end, s.chars, s.charColumns)[0].mark).toBe('fits');
+    expect(pastEnd(s.recipe, s.family, rows, end, s.chars, s.charColumns)).toBe(true);
+    expect(rowViews(s.recipe, s.family, rows, end, s.chars, s.charColumns)[0].mark).toBe('fits');
   });
   it('P2 6: the leader walks only rounds with a checked value, all of them fitting', async () => {
     const s = await setup(posn2560q1);

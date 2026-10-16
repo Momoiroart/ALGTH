@@ -42,8 +42,7 @@ import {
   parseWorksheet, reach, replayLimit, sentMarks, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
-import { cFamily, cRecipe } from './stage/c.ts';
-import { pyFamily, pyRecipe } from './stage/py.ts';
+import { stageFor } from './stage/py.ts';
 import { rowViews } from './stage/run.ts';
 import './trace.css';
 
@@ -153,9 +152,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
   // What the code does: each column's recipe, from the code alone (Relief 11:37, P1 2), and which names hold letters.
   // The lesson's language family: C (compiled) or Python (fastxpson), each with its own syntax and arithmetic.
-  const python = lesson.language === 'python';
-  const family = python ? pyFamily : cFamily;
-  const plainRecipe = useMemo(() => (python ? pyRecipe : cRecipe)(lesson, code), [lesson, code, python]);
+  const { recipe: recipeOf, family } = stageFor(lesson);
+  const plainRecipe = useMemo(() => recipeOf(lesson, code), [lesson, code, recipeOf]);
   // A short loop (TraceTable.short) has no far round: Jump ahead gets no columns, so it says there is none.
   const jumpRecipe = useMemo(() => (lesson.table.short ? { ...plainRecipe, cells: plainRecipe.cells.map(cell => ({ ...cell, target: '' })) } : plainRecipe), [plainRecipe, lesson.table.short]);
   // Each column in its variable's colour, as the game draws it (the same value, the same colour in both views).

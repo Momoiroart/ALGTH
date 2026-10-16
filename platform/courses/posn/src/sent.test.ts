@@ -3,6 +3,7 @@ import { traceLessons } from './lessons.ts';
 import { posn2560q3 } from './lessons/theory2560.ts';
 import { isCharVar } from './trace-core.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
+import { stageFor } from './stage/py.ts';
 import { rowViews } from './stage/run.ts';
 import { roundStates, runPlan } from './stage/scene.ts';
 import { deriveRounds, lessonLines, paperRows, sentMarks } from './trace-core.ts';
@@ -54,18 +55,18 @@ describe('boxes with no recipe are checked only from the answer that was sent', 
 describe('every lesson can cheer: the real run written into the table walks every round', () => {
   for (const lesson of traceLessons) it(lesson.id, async () => {
     const table = lesson.table; const code = lessonLines(lesson); const trace = await lesson.trace();
-    const rounds = deriveRounds(trace, table, code); const plain = cRecipe(lesson, code);
+    const rounds = deriveRounds(trace, table, code); const { recipe: recipeOf, family } = stageFor(lesson); const plain = recipeOf(lesson, code);
     const real = rounds.rows.slice(table.example, table.maxRows).map(round => table.columns.map(column => { const cell = round.cells[column.id]; return cell ? String(cell.value) : '-'; }));
     const rows = paperRows(rounds, table, real);
     const recipe = { ...plain, sent: sentMarks(rounds, table, rows) };
     const chars = new Set(trace.vars.filter(name => isCharVar(trace, name))); const flags = table.columns.map(column => isCharVar(trace, column.var));
-    const states = roundStates({ recipe, family: cFamily, rows, row: table.example, col: 0, example: table.example, chars, charTargets: flags });
+    const states = roundStates({ recipe, family, rows, row: table.example, col: 0, example: table.example, chars, charTargets: flags });
     expect(states.slice(table.example)).toEqual(rows.slice(table.example).map(() => 'walked'));
     // And one wrong value is a look again in that round, never a cheer.
     if (rows.length > table.example) {
       const wrong = rows.map(row => [...row]); wrong[table.example]![0] = '987654';
       const marked = { ...plain, sent: sentMarks(rounds, table, wrong) };
-      expect(roundStates({ recipe: marked, family: cFamily, rows: wrong, row: table.example, col: 0, example: table.example, chars, charTargets: flags })[table.example]).toBe('look');
+      expect(roundStates({ recipe: marked, family, rows: wrong, row: table.example, col: 0, example: table.example, chars, charTargets: flags })[table.example]).toBe('look');
     }
   });
 });
