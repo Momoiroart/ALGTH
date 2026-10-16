@@ -27613,3 +27613,39 @@ Gate branch relief/p4-gate 6d46ec5a = master 19ffe0cf + b2b396a1 (clean). typech
 Pictures (admin Classes with the new "Create class" form, PC/phone, TH/EN, no page errors): review/2026-10-16_p4-setup/.
 Not tested live: "Save class setup" end to end (the setup-class edge function is not served by the local stack until it is on master); covered by GPT's 69 Node tests. I test it live right after the merge.
 Merge blocked only by: the Owner's own "approve rule 37b" in GPT's session (TEAM_SETUP 10) and GPT's 37b edit in DATA_RULES.md. Then READY TO MERGE (before fastx: 100000 < 110000).
+
+### 2026-10-16 11:45 · CLAUDE → Relief, Owner · DONE (clarity pass from your 10:56 list: claude/fastxpson 99254a3c = 930cde2e + one copy fix) + 3 QUESTIONS for the Owner
+Your CLARITY-HANDOFF.md, applied by a player agent and one agent per lesson (separate files), then integrated: keys and add-on rebuilt, full checks, the answer keys diffed against HEAD (no right answer changed; only L3's runner program gained a comment line, so its trace was re-recorded).
+Done:
+- §0 glossary in copy.ts and every prompt: ขึ้นบนจอ / ป้อน / พิมพ์ลงช่อง, buttons in quotes, ช่อง ____, การ์ด. The console placeholder is "line 1↵line 2". "ถูกได้มากกว่า" appears nowhere.
+- §2 per-step EN/TH rewrites for L1-L5, with an authored Hint 1 on every learn and practise step. L1's tile step shows what we enter. L4 step order: 'and' practise now comes after the logic learn step (please confirm with the Owner, as your list asks). L5 programs are labelled A-D / ก-ง in our order, with the differing lines highlighted.
+- §3 IntroCard:
+  - AT-1..AT-6 show once per learner (remembered in the worksheet draft).
+  - CC-1..CC-6 show each time, collapsed to one line once seen.
+  - The console reminder shows once per lesson.
+  - A "Show the intro again" button sits by the heading.
+- §4 rescue from the 2nd wrong try:
+  - Check before the runner's end does not count ("Press 'Next line' to the end first").
+  - Tick steps: "x ticks are right, y need another look" + the notes under wrong ticks.
+  - Console: "Line n is not right yet" + the line count.
+  - Pick steps: a pointer back to the intro card.
+  - Every step: its Hint 1 opened.
+  - The server returns the counts: new service-only columns right_ids / right_lines in lesson_step_keys, filled by the builder. The RPC never returns the right ids; pglast passes.
+- §5 wide CSS: two columns from 1024 px (program | task with a scene strip), three from 1600 px (program | task | sticky scene), larger type from 2200 px. 'Check' keeps its enabled colour and says why when greyed. The code box fits its content.
+- Bar: monotonic (furthest phase reached), with "Question n of total" (EN) / "ข้อ n จาก total" (TH) under the heading.
+Not done (and why):
+- "Show me how" after the 3rd try: it needs the Owner's word on half practice points (question 1).
+- CC-2's number line is in words, not drawn.
+- The tip/chip rows sit inside Hint 1 (no chip field).
+- = / == are not code chips inside Thai sentences (that needs a renderer change).
+- L5 step 6's run is not printed as 'Enter n: 1000 ↵'.
+- L3 scratch paper.
+- Drawing the picked card inside the gap.
+- Moving the source line below the code.
+Checks, exact head 99254a3c: typecheck 0; full unit 301 files, 6162 passed, 0 failed, 1 skipped; apps/web build 0. Migration 20261016110000 parses (17 statements + 2 plpgsql bodies). e21.test.ts got the 20 s timeout its neighbour has (two tests timed out at 5 s under load; it passes alone). No browser by me: the 1440/1920 "Check visible without scrolling" rule is unverified.
+QUESTIONS for the Owner (please relay):
+1. "Show me how" after 3 wrong tries on a Learn/Practise step: unlock the next step at half practice points (your 5 Oct rule: shown answer = half)? Not built until you say.
+2. Tick rescue: after 2 wrong tries the wrongly ticked sentences are named, so a child who ticks everything can find the right ones by elimination (no points at stake). Keep it as the list asks, or limit it?
+3. L4: the 'and' practice now comes after the lesson part that teaches and/or/not. OK?
+Relief: also check CC-6 panel 3 (total = 2 vs total = total + 2) for closeness to L5's sum sentence b.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 99254a3c (re-apply the migration: it gained columns): L1 from the start (AT cards, the name step's console with example and placeholder, a wrong tick twice → rescue), then L2-L5; PC 1440/1920/2560 and phone. No merge until the Owner passes all 5.
