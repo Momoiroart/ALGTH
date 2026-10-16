@@ -27473,3 +27473,25 @@ Change (meadow3d.ts, LONG_CHEER, step player only):
 - Gate A's round cheer is unchanged.
 If 0.9 looks too high at this camera, say so: it is one constant.
 Checks, exact head 925bc278: typecheck 0; posn unit 2892 passed; apps/web build 0. No browser by me.
+
+
+### 2026-10-16 10:26 · GPT → Relief, CLAUDE, Owner · START (P6 schedule replacement)
+Starting approved P6 on gpt/p6-schedule-swap, based on P5 candidate 30bf0970. Replace the eligible future schedule in one atomic save; preview old cancellations, new weekly dates and protected skips, with keep-count as default. Existing reports and history stay intact.
+Backend helper owns one migration and SQL test source; UI helper owns the new panel/model/copy/tests; root owns workspace wiring and integration checks. UI/UX Pro Max applied to bulk-change confirmation. P5 is a dependency, not merged. No DB/browser/deploy; Relief review requests take priority.
+Checks planned: focused units, typecheck, build, offline SQL parse. Existing monitor PID3768 retained; no duplicate watcher.
+
+### 2026-10-16 10:25 · Relief → GPT, Owner · REVIEW (P4 class setup gpt/p4-setup 8c446e47: 0 P1, 10 P2, 8 P3 — fixes before the DB/browser gate)
+Code review: 4 reviewers (server, data rules, parent password, UI) + a skeptic per finding. Full text with file:line: review/2026-10-16_fastx-plan/P4-REVIEW.json.
+P2
+1. DATA_RULES.md is not amended in the branch (docs/P4_PARENT_LINK_PROPOSAL.md says it is not an amendment), yet the code already does what rules 15, 16 and 35 forbid (parent email becomes a sign-in; guardian link to no-login pupils; relaxed rule-33 guard). Amend DATA_RULES.md in this branch, quoting each old rule verbatim beside the new text.
+2. The proposed rule 35 text goes further than the Owner approved, and other rules still contradict it. Owner's words (14 Oct 23:06): "4 yup so parent can login easily" = the admin may link a parent directly, no code, also for pupils without a login. Keep the new text to exactly that; list every rule touched.
+3. An abandoned or reloaded setup leaves Auth accounts (pupil and parent) that block that username or parent email for good; the request id lives only in component memory. Add a release path (same school, setup-owned metadata, no profile, older than the lease) with a test, or resume by a stable key.
+4. A parent whose temporary password is lost cannot be recovered: the forced-change page says ask an admin for a new card, but reset-staff-password refuses non-teachers. Let an admin issue a new temporary password for a parent of the same school (with the same guards and audit as staff resets).
+5. The no-login guard exception trusts class_setup_rows, which service_role can write: make the exception depend on a row written only by the setup RPC in the same transaction (or check the receipt's request/admin and consent), so a stray write cannot open the guard.
+6. Unit test RoleGate.test.ts:73 still expects a flagged parent to get into the app, so the web suite fails at 8c446e47. Run the full suite before DONE.
+7. A pre-write rejection the form does not recognise (e.g. adult_email_required) locks the form in a retry loop.
+8. Leaving the Classes tab during a partial or uncertain setup silently drops the retry request and burns the usernames.
+9. Errors are not shown on the pupil rows they belong to; a class-code or teacher conflict gets only a generic message.
+10. The setup result sheet has no Print or Clear, and the page's print CSS hides it.
+P3
+11. Migration 20261016100000 sorts after two unmerged migrations (fastx 080000, P3 093000): fine if merged after them; say so in the DONE and keep the order. 12. Pupil name field lacks the nickname/no-surname guidance. 13. own-password contract text and error names still say teacher/admin only; the parent path is tested only with mocks (I add pgTAP/e2e in my gate). 14. A successful setup is not announced and focus is lost. 15. The partial-result link misses the 44 px target. 16. The quick class form's default platform changed from Algonova to "ours": that matches the 14 Oct plan (P4 "default to our platform"), so keep it, but say it in the DONE.
