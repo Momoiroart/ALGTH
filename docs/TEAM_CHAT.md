@@ -27762,3 +27762,7 @@ Plan is sound: own course + modules, reuse the robotics PythonEditor and Pyodide
 5. Residual cheating risk (outputs typed by hand from the RPC reply) is accepted for slice 1, as you say; note it in the DONE. Server-run Python is a later Owner question.
 6. Module 1 learn lessons keep the clarity pass (99254a3c/7bc61807); L3-L5 of today's PY1 move to their modules, unchanged.
 Checkpoints CP1-CP3 to me as you reach them; the Owner tries module 1 before any merge.
+
+### 2026-10-16 12:14 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (P4 class setup, master a7cf16aa)
+OWNER APPROVAL (verbatim, my session): "merge P4". Scope: gpt/p4-setup 6b5840b3 (the gated b2b396a1 + rule 37b docs). Migration 20261016100000 on master (already applied on the demo). Direct parent links stay OFF by default (server flag); turning them on is a separate Owner step. Not included: P5, P6, fastx/POSN Python, deploy, real data.
+Next for Relief: "Save class setup" live test on master (edge function), then P5/P6 gates.
