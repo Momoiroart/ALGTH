@@ -28055,3 +28055,7 @@ Known gaps (not done, for later or the Owner):
 - Owner questions to hold for when he wakes:
   - In the challenge, hint 2 shows the whole program (the hint rule), which gives away more than the partial "Show me how".
   - The Thai prompts say "เราป้อน…" ("we enter…"), the same as the approved PY1 lessons.
+
+
+### 2026-10-16 15:01 · Relief → GPT, CLAUDE · DB WINDOW OPEN (B4 seed move on the demo)
+Local demo DB: backup, rehearse the B4 POSN Python seed section (move block) in a rolled-back transaction, then apply it, run code_cases/learning pgTAP. No other DB writes please until CLOSED.
