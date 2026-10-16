@@ -60,7 +60,24 @@ export type CasesMessage =
   | { type: 'result'; index: number; out: string; truncated: boolean; error: string | null; line: number | null }
   | { type: 'failed' };
 
+/**
+ * Before each case: sys.stdout/stderr/stdin back to sys.__stdout__ etc. and builtins back to the snapshot taken after
+ * the sandbox setup (so the import block stays). Held in a closure, not in a namespace the program reads.
+ */
+const RESET_FACTORY = `
+def _reset_factory():
+    import builtins, sys
+    saved = dict(builtins.__dict__)
+    def reset():
+        sys.stdout, sys.stderr, sys.stdin = sys.__stdout__, sys.__stderr__, sys.__stdin__
+        builtins.__dict__.clear()
+        builtins.__dict__.update(saved)
+    return reset
+`;
+
 /** Each case gets a fresh namespace (its own globals dict), its own stdin and output cap; the client times each one. */
+// shortcut: sys.modules is shared between cases (a module imported or patched in case 1 is the same object in case 2);
+// upgrade to one worker per case if a lesson's cases depend on module state.
 export async function executeCases(
   request: CasesRequest,
   load: (indexURL: string) => Promise<CasesPyodide>,
@@ -68,17 +85,22 @@ export async function executeCases(
   post: (message: CasesMessage) => void,
 ): Promise<void> {
   let py: CasesPyodide;
+  let reset: () => void;
   try {
     py = await load(request.runtimeBase);
     if (scrubNetwork(scope).length) throw new Error('network still reachable');
     py.runPython(BLOCK_PYTHON_IMPORTS);
     cutFunctionConstructors();
+    py.runPython(RESET_FACTORY);
+    reset = py.runPython('_reset_factory()') as () => void;
+    py.runPython('del _reset_factory');
   } catch {
     post({ type: 'failed' });
     return;
   }
   const inputs = Array.isArray(request.inputs) ? request.inputs : [];
   for (let index = 0; index < inputs.length; index++) {
+    reset(); // a case that replaced sys.stdout, builtins.input or print does not reach the next case
     const output = capOutput();
     const lines = inputLines(String(inputs[index] ?? ''));
     py.setStdin({ stdin: () => lines.shift() ?? null });
@@ -97,7 +119,8 @@ export async function executeCases(
       line = frames.length ? Number(frames.at(-1)![1]) : null;
       error = raw.split('\n').slice(-8).join('\n');
     }
-    try { py.runPython('import sys\nsys.stdout.flush()'); } catch { /* the program may have replaced sys.stdout */ }
+    // reset first: this case's buffered output still in sys.__stdout__ lands in its own capture, not the next case's
+    try { reset(); py.runPython('import sys\nsys.stdout.flush()'); } catch { /* nothing left to flush */ }
     globals.destroy?.();
     post({ type: 'result', index, out: output.text(), truncated: output.truncated(), error, line });
   }

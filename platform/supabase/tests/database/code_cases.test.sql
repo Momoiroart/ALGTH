@@ -5,7 +5,8 @@ select no_plan();
 -- CLAUDE for Relief, 16 Oct 2026: 20261016130000_code_cases (POSN Python B3). A coding lesson's cases are gate steps
 -- 'case-<n>' in lesson_step_keys; code_case_inputs hands an enrolled learner the inputs (hidden ones too, never an expected
 -- output); check_code_cases judges the outputs, pays a case's points once for a first clean answer, gives a rescue only
--- for a visible case, and the gate needs one Check with every case right. "Show me how" ('how') opens after 3 Checks.
+-- for a visible case, and the gate needs one Check with every case right. "Show me how" ('how') opens after 3 Checks,
+-- pays nothing after an all-right Check, and spoils a clean retry. check_lesson_step refuses a coding lesson's steps.
 -- Written by the builder, not run by the builder (Relief runs pgTAP). Synthetic seed learner 5 and a synthetic pycode
 -- lesson made inside this transaction; the rollback undoes all.
 -- The lesson: case-1 visible, input 2/3, prints 5; case-2 hidden, input 10/25, prints 35; 'how' worth 8 (half: 4).
@@ -28,6 +29,7 @@ select col_not_null('public','lesson_step_keys','visible','visible is not null')
 select col_default_is('public','lesson_step_keys','visible','false','visible defaults to false');
 select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_hash,gate,right_lines,input) values('f1390000-0000-4000-8000-000000000001','case-3',repeat('a',64),true,array['x'],'1')$$,'23514',null,'a hidden case cannot store right lines');
 select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_hash,gate,input,visible) values('f1390000-0000-4000-8000-000000000001','case-4',repeat('a',64),true,repeat('x',4001),true)$$,'23514',null,'an input over 4000 bytes is refused');
+select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_hash,gate,input) values('f1390000-0000-4000-8000-000000000001','case-5',repeat('a',64),false,'1')$$,'23514',null,'a step with an input must be a gate');
 select ok(not has_table_privilege('authenticated','public.lesson_step_keys','select') and not has_table_privilege('anon','public.lesson_step_keys','select'),'no client role can read lesson_step_keys');
 select ok((select bool_and(prosecdef and proconfig@>array['search_path=pg_catalog']) from pg_proc where oid in ('public.code_case_inputs(uuid)'::regprocedure,'public.check_code_cases(uuid,text,jsonb)'::regprocedure,'public.start_lesson_retry(uuid)'::regprocedure)),'the RPCs are security definer with search_path pinned');
 select ok(not exists(select 1 from pg_proc p,aclexplode(p.proacl) a where p.oid in ('public.code_case_inputs(uuid)'::regprocedure,'public.check_code_cases(uuid,text,jsonb)'::regprocedure,'public.start_lesson_retry(uuid)'::regprocedure) and a.grantee=0),'PUBLIC holds no execute');
@@ -53,6 +55,11 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005'
 set local role authenticated;
 select is(public.code_case_inputs('f1390000-0000-4000-8000-000000000001'),'[{"id":"case-1","input":"2\n3","visible":true},{"id":"case-2","input":"10\n25","visible":false}]'::jsonb,
  'an enrolled learner gets every case input, visible first; no expected output, no how');
+
+-- A coding lesson has no one-step checks: no case passed on its own, no try on how outside a Check.
+select throws_ok($$select public.check_lesson_step('f1390000-0000-4000-8000-000000000001','case-1','5')$$,'22023','Unknown step','check_lesson_step refuses a case of a coding lesson');
+select throws_ok($$select public.check_lesson_step('f1390000-0000-4000-8000-000000000001','how','a = int(input())')$$,'22023','Unknown step','check_lesson_step refuses how of a coding lesson');
+select is((select count(*) from public.lesson_step_answers where lesson_id='f1390000-0000-4000-8000-000000000001'),0::bigint,'the refused step checks left no answer row');
 
 -- Refused shapes.
 select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','x','[{"id":"case-1","out":"5"},{"id":"case-9","out":"35"}]')$$,'22023','Cases do not match lesson','an unknown case id is refused');
@@ -93,6 +100,7 @@ select is(public.check_code_cases('f1390000-0000-4000-8000-000000000001','a = in
  '{"correct":true,"awarded":0,"cases":[{"id":"case-1","passed":true,"visible":true},{"id":"case-2","passed":true,"visible":false}]}'::jsonb,'check 4: all right in one Check is correct; points are paid once');
 select is((select sum(points)::integer from public.lesson_step_answers where lesson_id='f1390000-0000-4000-8000-000000000001' and step like 'case-%'),3,'case points total 3: only the first clean answer paid');
 select is((select tries from public.lesson_step_answers where lesson_id='f1390000-0000-4000-8000-000000000001' and step='how'),4,'every Check is a try on how');
+select ok((select correct from public.lesson_step_answers where lesson_id='f1390000-0000-4000-8000-000000000001' and step='how'),'an all-right Check marks how right');
 select lives_ok($$select public.record_lesson_run('f1390000-0000-4000-8000-000000000001','a = int(input())','{"checks":[{"id":"posn-pytest-code:cases","passed":true}]}','posn-test-v1')$$,'the passing run is recorded');
 select is(public.complete_lesson('f1390000-0000-4000-8000-000000000001','{"checks":[{"id":"posn-pytest-code:cases","passed":true}]}')->>'completed','true','the lesson completes after an all-right Check');
 
@@ -105,6 +113,18 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005'
 set local role authenticated;
 select lives_ok($$select public.record_lesson_run('f1390000-0000-4000-8000-000000000001','a = int(input())','{"checks":[{"id":"posn-pytest-code:cases","passed":true}]}','posn-test-v1')$$,'a run in the retry');
 select throws_ok($$select public.complete_lesson('f1390000-0000-4000-8000-000000000001','{"checks":[{"id":"posn-pytest-code:cases","passed":true}]}')$$,'22023',null,'the retry needs a new all-right Check');
+
+-- how after an all-right Check pays nothing, and a reveal in the retry spoils the clean retry. A fresh how row (as if
+-- never revealed) shows the pay rule: the first all-right Check inserts it right.
+reset role;
+delete from public.lesson_step_answers where lesson_id='f1390000-0000-4000-8000-000000000001' and step='how';
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',true);
+set local role authenticated;
+select is((select count(*) from (select public.check_code_cases('f1390000-0000-4000-8000-000000000001','a = int(input())','[{"id":"case-1","out":"5"},{"id":"case-2","out":"35"}]')->>'correct' c from generate_series(1,3)) x where c='true'),3::bigint,'3 all-right Checks in the retry');
+select is((select retry_revealed from public.lesson_progress where student_id='00000000-0000-4000-8000-000000000005' and lesson_id='f1390000-0000-4000-8000-000000000001'),false,'the retry is clean before Show me how');
+select is(public.reveal_lesson_step('f1390000-0000-4000-8000-000000000001','how')->'awarded','0'::jsonb,'Show me how after an all-right Check pays nothing');
+select is((select points from public.lesson_step_answers where lesson_id='f1390000-0000-4000-8000-000000000001' and step='how'),0,'how holds no points');
+select is((select retry_revealed from public.lesson_progress where student_id='00000000-0000-4000-8000-000000000005' and lesson_id='f1390000-0000-4000-8000-000000000001'),true,'a reveal in the Practise-again round spoils the clean retry');
 
 -- C lessons unchanged: no cases, no coding check; no other lesson has an input.
 select is(public.code_case_inputs('f1300000-0000-4000-8000-000025600001'),'[]'::jsonb,'a C lesson has no case inputs');

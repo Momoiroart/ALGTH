@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { codeKeyRows, codeLessonProblems, type CaseRun, type CodeKeys, type Runner } from '../scripts/pycode-build.ts';
+import { codeKeyRows, codeLessonProblems, cpython, type CaseRun, type CodeKeys, type Runner } from '../scripts/pycode-build.ts';
 import { answerHash } from '../scripts/py-steps-build.ts';
 import { pyCodeDemo } from './pycode/demo.ts';
 import { pyCodeLessons } from './pycode/index.ts';
@@ -42,8 +42,15 @@ describe('the coding-lesson build checks (demo lesson, a JS stand-in for CPython
   it('a good lesson has no problems', () => {
     expect(codeLessonProblems(lesson, keys, outputs, fake, bundled)).toEqual([]);
   });
-  it('a fix-mode starter that already passes every case is refused', () => {
-    expect(codeLessonProblems({ ...lesson, starter: right }, keys, outputs, fake, bundled)).toContain('the fix-mode starter must fail at least one case');
+  it('a starter that already passes every case is refused, in fix and in write mode', () => {
+    for (const mode of ['fix', 'write'] as const) expect(codeLessonProblems({ ...lesson, mode, starter: right }, keys, outputs, fake, bundled)).toContain('the starter must fail at least one case');
+  });
+  it('a reference over 500 ms of CPython time on a case is refused; the real harness reports its time', () => {
+    expect(codeLessonProblems(lesson, keys, { ...outputs, 'case-2': { ...outputs['case-2']!, ms: 501 } }, fake, bundled)).toContain('case-2: the reference takes 501 ms in CPython (over 500 ms)');
+    expect(codeLessonProblems(lesson, keys, { ...outputs, 'case-2': { ...outputs['case-2']!, ms: 500 } }, fake, bundled)).toEqual([]);
+    const run = cpython('print(int(input()) + 1)', ['4']);
+    expect(run).toMatchObject({ out: '5\n', error: null });
+    expect(run.ms).toBeGreaterThanOrEqual(0);
   });
   it('the bundle\'s visible cases must be the keys\' visible cases', () => {
     expect(codeLessonProblems({ ...lesson, visibleCases: [{ id: 'case-1', input: ['2', '4'] }] }, keys, outputs, fake, bundled)).toContain('the bundle\'s visible cases must be exactly the keys\' visible cases (ids and inputs, in order)');

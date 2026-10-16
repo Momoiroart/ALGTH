@@ -259,6 +259,23 @@ describe('real Pyodide, one Check', () => {
     expect(results.map((each) => each.out)).toEqual(['fresh __main__\na\n', 'fresh __main__\nb\n']);
     expect(results.map((each) => each.error)).toEqual([null, null]);
   }, 60000);
+  it('case 1 replacing builtins.input, print, sys.stdout and sys.stdin does not reach case 2', async () => {
+    const pyodide = await import(pathToFileURL(join(pyodideDir, 'pyodide.mjs')).href);
+    const messages: CasesMessage[] = [];
+    const code = [
+      'import builtins, io, sys',
+      "print('got', input())",
+      "builtins.input = lambda *a: 'HIJACK'",
+      'builtins.print = lambda *a, **k: None',
+      'sys.stdout = io.StringIO()',
+      "sys.stdin = io.StringIO('x')",
+    ].join('\n');
+    await executeCases({ code, inputs: ['a', 'b'], runtimeBase: pyodideDir }, (indexURL) => pyodide.loadPyodide({ indexURL }) as Promise<CasesPyodide>, {}, (message) => messages.push(message));
+    const results = messages.filter((message) => message.type === 'result');
+    // Without the reset case 2 reads 'HIJACK' and prints into the StringIO (out '').
+    expect(results.map((each) => each.out)).toEqual(['got a\n', 'got b\n']);
+    expect(results.map((each) => each.error)).toEqual([null, null]);
+  }, 60000);
 });
 
 // Real Pyodide in a Node worker thread driven by the real client: the scrub runs on a real global, and an endless
