@@ -31,6 +31,8 @@ export interface PlayerProps {
   finishSlot?: ReactNode;
   /** A Python step lesson's server check (check_lesson_step): right or look again, its practice points, and the
    * recorded run of the child's own pick. LessonPage supplies it; the step player alone uses it. */
+  /** "Show me how" (reveal_lesson_step): the step's right answer after 3 wrong tries, half its practice points. */
+  onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
   onCheckStep?: (step: string, answer: string) => Promise<{ correct: boolean; awarded: number; tries: number; run?: { out: string; error: string | null } | null }>;
 }
 export interface PlayerModule {

@@ -14,7 +14,7 @@ export const pyCopy = {
     unavailable: 'The check cannot be reached right now. Try again in a moment.', hints: 'Hints', hint1: 'Hint 1: the idea', hint2: 'Hint 2: the full working',
     hint2Warn: 'Hint 2 shows the answer, so this lesson then gives half points (a clean Practise again brings them back).',
     mathLinks: 'Related maths lessons', doneTitle: 'You did it!', recap: 'What to remember', trapTitle: 'The trap', noteTitle: 'A thought worth keeping',
-    again: 'Practise again', saving: 'Saving…', saveError: 'Your answer was right, but it could not be saved. Try again.', retrySave: 'Save again', savePending: 'Your challenge answer was right, but the lesson was not saved yet.',
+    again: 'Practise again', saving: 'Saving…', saveError: 'Your answer was right, but it could not be saved. Try again.', retrySave: 'Save again', showMe: 'Show me how', shownLine: 'Here is the answer and why. This step gives half its practice points.', shownPoints: '+{n} practice points (half)', savePending: 'Your challenge answer was right, but the lesson was not saved yet.',
     // The clarity pass (Relief 16 Oct §3-§4): intro cards, the console reminder and the stuck rescue.
     checkWhyPick: 'Pick an answer first', checkWhyType: 'Type your answer first', runFirst: "Press 'Next line' to the end first.",
     rescueTitle: 'A little help', rescueTicks: '{x} ticks are right, {y} need another look', rescueLine: 'Line {n} is not right yet', rescueLines: 'The screen shows {k} lines',
@@ -33,7 +33,7 @@ export const pyCopy = {
     unavailable: 'ตอนนี้ตรวจคำตอบไม่ได้ ลองใหม่อีกครั้งนะ', hints: 'คำใบ้', hint1: 'คำใบ้ 1: แนวคิด', hint2: 'คำใบ้ 2: วิธีทำเต็ม',
     hint2Warn: 'คำใบ้ 2 แสดงคำตอบ บทเรียนนี้จึงได้คะแนนครึ่งหนึ่ง (ถ้าฝึกอีกครั้งโดยไม่ดูคำตอบ จะได้คะแนนเต็มคืน)',
     mathLinks: 'บทเรียนคณิตศาสตร์ที่เกี่ยวข้อง', doneTitle: 'ทำได้แล้ว!', recap: 'สิ่งที่ควรจำ', trapTitle: 'กับดัก', noteTitle: 'ความคิดที่อยากเก็บไว้',
-    again: 'ฝึกอีกครั้ง', saving: 'กำลังบันทึก…', saveError: 'คำตอบถูกแล้ว แต่บันทึกไม่ได้ ลองอีกครั้งนะ', retrySave: 'บันทึกอีกครั้ง', savePending: 'คำตอบโจทย์ท้าทายถูกแล้ว แต่บทเรียนยังไม่ได้บันทึก',
+    again: 'ฝึกอีกครั้ง', saving: 'กำลังบันทึก…', saveError: 'คำตอบถูกแล้ว แต่บันทึกไม่ได้ ลองอีกครั้งนะ', retrySave: 'บันทึกอีกครั้ง', showMe: 'ดูเฉลยพร้อมวิธีคิด', shownLine: 'นี่คือเฉลยพร้อมเหตุผล ข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง', shownPoints: '+{n} คะแนนฝึก (ครึ่งหนึ่ง)', savePending: 'คำตอบโจทย์ท้าทายถูกแล้ว แต่บทเรียนยังไม่ได้บันทึก',
     checkWhyPick: 'เลือกคำตอบก่อน', checkWhyType: 'พิมพ์คำตอบลงช่องก่อน', runFirst: "กด 'บรรทัดถัดไป' จนจบก่อนนะ",
     rescueTitle: 'ตัวช่วย', rescueTicks: 'ถูกแล้ว {x} ข้อ ยังต้องดูใหม่ {y} ข้อ', rescueLine: 'บรรทัดที่ {n} ยังไม่ตรง', rescueLines: 'จอขึ้น {k} บรรทัด',
     stepHint: 'คำใบ้', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',

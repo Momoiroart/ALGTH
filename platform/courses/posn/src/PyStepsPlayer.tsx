@@ -60,6 +60,8 @@ export interface PyStepsPlayerProps {
   onRetry?: () => Promise<boolean>; finishSlot?: React.ReactNode;
   /** The server's step check (LessonPage: check_lesson_step). Absent: the step cannot be checked, and says so. */
   onCheckStep?: (step: string, answer: string) => Promise<StepVerdict>;
+  /** "Show me how" after 3 wrong tries on a Learn/Practise step (LessonPage: reveal_lesson_step): the right answer, half points. */
+  onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
 }
 
 export function PyStepsPlayer(props: PyStepsPlayerProps) {
@@ -79,6 +81,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [cheer, setCheer] = useState(0);
   // Wrong tries on the step on screen (reset on a new step): from the 2nd, the nudge and the rescue (the Owner 10:48; §4).
   const [wrong, setWrong] = useState(0);
+  // The answer was shown on this step ("Show me how").
+  const [shown, setShown] = useState(false);
   // How far the line runner is on this step: Check waits until it reaches the end (§4).
   const [runnerAt, setRunnerAt] = useState(0);
   // The step's intro opened again ('Show the intro again', or the rescue's pointer).
@@ -146,7 +150,19 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     } catch { setProblem(t.unavailable); } finally { setBusy(false); }
   };
 
-  const freshStep = () => { setVerdict(null); setPicked(new Set()); setTyped(''); setWrong(0); setRunnerAt(0); setReopen(false); setProblem(''); };
+  // "Show me how": the server gives the right answer and half points; the step then counts as done.
+  const showMe = async () => {
+    if (!step || !props.onRevealStep || busy) return;
+    setBusy(true); setProblem('');
+    try {
+      const result = await props.onRevealStep(step.id); const answer = [...result.answer];
+      if (step.ask.kind === 'console') setTyped(answer.join('\n')); else setPicked(new Set(answer));
+      setShown(true); setVerdict({ correct: true, awarded: result.awarded, tries: wrong, run: null });
+      const was = saved.answers[step.id];
+      persist({ ...saved, answers: { ...saved.answers, [step.id]: { answer: step.ask.kind === 'console' ? answer.join('\n') : answer.join(','), correct: true, awarded: (was?.awarded ?? 0) + result.awarded } } });
+    } catch { setProblem(t.unavailable); } finally { setBusy(false); }
+  };
+  const freshStep = () => { setVerdict(null); setPicked(new Set()); setTyped(''); setWrong(0); setShown(false); setRunnerAt(0); setReopen(false); setProblem(''); };
   // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed.
   const nextStep = () => { markSeen(introFull && intro?.id, remind && 'R'); freshStep(); setAt(index => index + 1); };
   const openHint = (count: number) => {
@@ -244,6 +260,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   <button type="button" className="trace-btn primary" disabled={!ready || busy} aria-describedby={!ready ? `${id}-why` : undefined} onClick={() => void check()}>{busy ? t.checking : t.check}</button>
                   {!ready && <span id={`${id}-why`} className="py-check-why">{step.ask.kind === 'console' ? t.checkWhyType : t.checkWhyPick}</span>}
                 </>}
+                {!verdict?.correct && wrong >= 3 && (step.phase === 'learn' || step.phase === 'practise') && props.onRevealStep && <button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
+                {shown && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
                 {verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
                 {verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
                 {saveError && <><p role="alert">{t.saveError}</p><button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}

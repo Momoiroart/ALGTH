@@ -48,6 +48,7 @@ create table public.lesson_step_answers(
  points integer not null default 0 check(points between 0 and 20),
  first_correct_at timestamptz,
  correct_at timestamptz,
+ revealed boolean not null default false,
  updated_at timestamptz not null default now(),
  primary key(student_id,lesson_id,step),
  foreign key(org_id,student_id) references public.student_profiles(org_id,user_id) on delete cascade,
@@ -96,6 +97,24 @@ declare l public.lessons;k public.lesson_step_keys;a public.lesson_step_answers;
   ||case when rescue is null then '{}'::jsonb else jsonb_build_object('rescue',rescue) end;end $$;
 revoke all on function public.check_lesson_step(uuid,text,text) from public,anon;
 grant execute on function public.check_lesson_step(uuid,text,text) to authenticated;
+
+-- "Show me how" (the Owner 16 Oct 11:47: "Yes, half points"): after 3 tries on a Learn or Practise step (never a gate),
+-- the server hands back the right answer (choice: the right ids; console: the right lines), marks the step shown and
+-- right, and pays half its practice points once (nothing if the step had already paid).
+create function public.reveal_lesson_step(p_lesson_id uuid,p_step text) returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
+declare l public.lessons;k public.lesson_step_keys;a public.lesson_step_answers;paid boolean;begin l:=public.require_learning_lesson(p_lesson_id);
+ select * into k from public.lesson_step_keys where lesson_id=l.id and step=p_step;
+ if not found or k.gate then raise exception 'Unknown step' using errcode='22023';end if;
+ select * into a from public.lesson_step_answers where student_id=auth.uid() and lesson_id=l.id and step=k.step for update;
+ if not found or a.tries<3 then raise exception 'Not available yet' using errcode='22023';end if;
+ paid:=a.correct;
+ update public.lesson_step_answers set revealed=true,correct=true,points=case when correct then points else k.points/2 end,
+  first_correct_at=coalesce(first_correct_at,now()),correct_at=coalesce(correct_at,now()),updated_at=now()
+  where student_id=auth.uid() and lesson_id=l.id and step=k.step returning * into a;
+ return jsonb_build_object('awarded',case when paid then 0 else a.points end,
+  'answer',case when cardinality(k.right_ids)>0 then to_jsonb(k.right_ids) else to_jsonb(k.right_lines) end);end $$;
+revoke all on function public.reveal_lesson_step(uuid,text) from public,anon;
+grant execute on function public.reveal_lesson_step(uuid,text) to authenticated;
 
 create or replace function public.validate_learning_result(p_lesson public.lessons,p_result jsonb) returns boolean language plpgsql stable set search_path=pg_catalog as $$
 declare ids jsonb; begin
