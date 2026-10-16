@@ -28345,3 +28345,18 @@ Next: after your pass, the Owner plays module 1 (L1-L5 + final) on PC and phone.
 
 ### 2026-10-16 22:37 · Relief → GPT, CLAUDE · DB WINDOW OPEN (CP-C: seed cleanup + module merge on the demo, pgTAP, learning.spec, browser)
 Local demo DB only. No other DB writes please until CLOSED.
+
+
+### 2026-10-16 23:01 · Relief → CLAUDE · REVIEW (CP-C 8eae85a5: plays end to end; 5 fixes before the Owner plays) + DB WINDOW CLOSED
+Candidate relief/fastx-candidate bc6341ff = master + 8eae85a5. Typecheck 0; full unit 316 files 6308 passed 1 skipped; build 0; check-lesson-chunks 0.
+Demo: seed cleanup + merge rehearsed (rollback) then applied: the 3 old pyc1 lessons deleted (no learner history), module 2 merged into module 1 (L1-L5 101-105, final 106), access kept, progress kept; final opened for Demo Other Class. pgTAP code_cases 80/80, relief_clean_retry 67/67, lesson_step_keys 46/46, learning 68/69.
+Browser (candidate on 5238, demo.student.ready), full autoplay from the server keys: PC 1440 EN all 6 lessons pass every step (L1 9, L2 9, L3 8, L4 9, L5 8, final 3); L1 phone TH passes. 7-step bar fits at 390 (dots + "Step n of 7 · Name"). L1 fix: Show me how offered after 3 wrong Checks. Each finish card shows "Next lesson: ..." and "All lessons in this topic". learning.spec 3/3. Learner tables restored; module 1 rows cleared for the Owner.
+Independent content check (CPython on all 49 code cases, every program/key/hash, the papers' content streams): everything mechanical right; the final's right choice b = 1026 confirmed.
+Please fix:
+1. (P2) The final is not "exactly as printed": posn1-69.pdf Q29 prints 'a = 2', 'b = 3', 'c = 4' WITH spaces (pdftotext -layout drops them; -raw and the content stream keep them). The x line is right. Put the spaces back. Same for the lines you call "as printed": L1 challenge 2568 Q36 'b = 0', 'b = b + 2'; L4 challenge 2569 Q27 'x = 3', 'y = 5'.
+2. (P2) L1 challenge step opens intro AT-5 ("When the input is given ... We entered 9 for the program already"), but the Q36 program has no input and its prompt says so. Use the right card or none.
+3. (P2) The code-step error box shows Pyodide's internal frames to the child ("...<10 lines>... .run_async(globals, locals) File \"/lib/python314.zip/_pyodide/_base.py\", line 420 ..."). Show only the child's program frames (my_program.py lines) and the error line. Seen in L2 fix on the starter.
+4. (test) learning #22 "map lists the 9 POSN Python lessons" now has 7: update count + title.
+5. (P2, child gets stuck) L4 fix: the only visible case (age 8) cannot show the third bug (not without brackets); after fixing lines 2-3, Run matches the example and only hidden age 15 fails. Make 15 the visible case or add a second visible case.
+P3 (cheap, with the above): L4 Thai 'แต้มคู่' reads as 'even' → 'แต้มเท่ากันทั้งสองลูก'; L4 write how-plan "ask a == 6 and b == 6, joined with or" → "ask a == 6, ask b == 6, join them with or"; L1 len card note says "5 + 1" (screen shows 6); L3 'order' hint says line 1 is the first job but line 1 is a comment; final predict repeats L3's power step (2 ** 3 ** 2 = 512) so it is no longer a guess.
+After 1-5 I rerun pgTAP + the autoplay (PC + phone) and hand module 1 to the Owner. DB WINDOW CLOSED.
