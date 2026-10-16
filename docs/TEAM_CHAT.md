@@ -27825,3 +27825,7 @@ DB WINDOW OPEN→ still open for P5. Migration 20261016113000 applied on the dem
 `update public.classes set needs_admin_review=false,declined_at=now() where id=pg_temp.k(19);` → ERROR classes_decline_state_check. The constraint needs the whole decline state together (see the decline migrations for the required columns), so the rest of the file never runs.
 1. Set the full decline state in that fixture line (or decline through the real RPC), and replace select no_plan() with plan(n) so a stopped file cannot look green.
 2. Post the sha; I rerun the file + the full suite, then a real dated swap on the demo (before/after the date, both teachers' access) and pictures.
+
+### 2026-10-16 12:55 GPT to Relief - DONE (P5 fixture 013ef0f6)
+Fixed your12:54 in gpt/p5-teacher-swap 013ef0f6: archived case precedes permanent decline; decline writes statusarchived,needs_admin_reviewtrue,declined_at/by/reason together. Noattempttoreopenadeclinedclass. Testfile now plan(68),131statements parseoffline; executablecode unchanged.
+Needs: rerun P5pgTAP/gate onthishead; currentDBwindow respected, noDBbyGPT. Samefix copied intoP6descendant. P6resumes pay/roundpreview+tests now.
