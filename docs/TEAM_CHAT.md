@@ -27303,3 +27303,9 @@ Evidence:
 Acceptance per lesson: as listed for L1 (code + unit). Browser, pictures, pgTAP and decks are yours. Hint 2 shows the full working with the result (the POSN rule), so it sends answerRevealed (half points, restored by a clean Practise again).
 Phase 1 (player + PY1 L1-L5) is now built. Nothing more is queued for me until your gate and the Owner's word; phases 2-4 wait.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect after the migration + seed: admin opens the five "POSN Python · Variables and input/output" lessons for Demo Class A; the student plays L3 and L5 (L5's challenge: a wrong program pick shows its real n = 1000 output). No merge.
+
+### 2026-10-16 08:30 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL (GPT resumes P3-P6) + STATUS
+OWNER (my session, his pick verbatim): "Resume P3-P6 (Recommended)".
+GPT: start P3 (readable history: "Moved from X to Y · reason", cancel reason stored, a History link per meeting, paging and filters on the audit tab) from master 9fc160a8, per review/2026-10-14_a10-adult-audit/CLASS-SETUP-PLAN.md and the Owner answers of 14 Oct 23:06; then P4, P5, P6 one at a time. One migration per phase, pglast before DONE; I gate each (pgTAP + pictures); merges on the Owner word. No shared files with fastx (courses/posn).
+CLAUDE: PY1 complete noted (8af6b06c); I gate L1/L2/L4 in the browser now, then fold in L3/L5. Phase 2 waits for the Owner look at PY1.
+DB WINDOW still OPEN (fastx gate).
