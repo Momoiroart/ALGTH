@@ -5,7 +5,6 @@ import { buildTrace, lf, readEvidence, traceBytes } from '../scripts/trace-build
 import { boxProblems, numberAnswer } from './box.ts';
 import { lessonSlugs } from './catalog.ts';
 import { pyStepLessons } from './pysteps/lessons.ts';
-import { pyCodeLessons } from './pycode/index.ts';
 import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
 import { gridProblems, productProblems } from './grid.ts';
@@ -257,7 +256,7 @@ describe('player copy', () => {
       for (const text of texts) expect(`${key}: ${text}`).toMatch(THAI);
     }
   });
-  it('catalog slugs are exactly the shipped lessons', () => expect([...lessonSlugs].sort()).toEqual([...traceLessons, ...pyStepLessons, ...pyCodeLessons].map(lesson => lesson.id).sort()));
+  it('catalog slugs are exactly the shipped lessons', () => expect([...lessonSlugs].sort()).toEqual([...traceLessons, ...pyStepLessons].map(lesson => lesson.id).sort()));
   it('every printed line fits the code box’s cap in trace.css, so no line of a question is cut at 1440 px', () => {
     const cap = Number(/\.trace-code-lines\{[^}]*max-width:calc\((\d+)ch \+ 72px\)/.exec(read('src/trace.css'))?.[1]);
     expect(cap).toBeGreaterThan(0);

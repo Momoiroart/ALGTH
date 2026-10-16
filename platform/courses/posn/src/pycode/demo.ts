@@ -1,4 +1,4 @@
-// A demo coding lesson for unit tests only (B2): never in the catalog or pyCodeLessons.
+// A demo coding lesson for unit tests only (B2): never in the catalog.
 import type { PyCodeLesson } from './types.ts';
 
 export const pyCodeDemo: PyCodeLesson = {

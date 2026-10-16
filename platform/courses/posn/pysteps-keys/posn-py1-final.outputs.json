@@ -1,0 +1,15 @@
+{
+ "python": "3.14.6",
+ "code": {
+  "challenge": {
+   "case-1": {
+    "out": "6\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "20\n",
+    "error": null
+   }
+  }
+ }
+}

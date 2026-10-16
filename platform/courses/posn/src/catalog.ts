@@ -18,10 +18,7 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-py1-l4',
   'posn-py1-l3',
   'posn-py1-l5',
-  // POSN Python B4: the coding lessons (pycode/index.ts pyCodeLessons).
-  'posn-pyc1-fix1',
-  'posn-pyc1-write1',
-  'posn-pyc1-challenge',
+  'posn-py1-final',
 ]);
 
 /**

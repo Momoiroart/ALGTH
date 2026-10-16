@@ -4,7 +4,7 @@
 import type { PyStepsLesson } from './types.ts';
 
 export const posnPy1L4: PyStepsLesson = {
-  format: 'py-steps', id: 'posn-py1-l4', module: 'posn-py-operators', order: 4, time: 15, language: 'python',
+  format: 'py-steps', id: 'posn-py1-l4', module: 'posn-py-values', order: 4, time: 15, language: 'python',
   title: { en: 'True and false: comparisons, and, or, not', th: 'จริงและเท็จ: การเปรียบเทียบ and, or, not' },
   story: {
     en: 'Wun\'s gate opens only for the right answer. Python asks yes-or-no questions and answers True or False.',

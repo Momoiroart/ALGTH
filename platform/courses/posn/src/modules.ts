@@ -30,8 +30,8 @@ export const posnModules: readonly PosnModule[] = [
   topicModule(4, 'posn-loops', 'POSN · Loops', 'สอวน. · ลูป'),
   topicModule(5, 'posn-nested-loops', 'POSN · Nested loops and patterns', 'สอวน. · ลูปซ้อนและรูปแบบ'),
   topicModule(6, 'posn-arrays-strings', 'POSN · Arrays and strings', 'สอวน. · อาร์เรย์และสตริง'),
-  pythonModule(1, 'posn-py-values', 'POSN Python · Variables and input/output', 'สอวน. Python · ตัวแปรและการรับส่งข้อมูล'),
-  pythonModule(2, 'posn-py-operators', 'POSN Python · Operators and expressions', 'สอวน. Python · ตัวดำเนินการและนิพจน์'),
+  // Module 2 (posn-py-operators, e1400000-…-0002) merged into module 1 (the Owner's pick A, CP-C); its id is never reused.
+  pythonModule(1, 'posn-py-values', 'POSN Python · Variables, input/output and operators', 'สอวน. Python · ตัวแปร การรับส่งข้อมูล และตัวดำเนินการ'),
   pythonModule(4, 'posn-py-loops', 'POSN Python · Loops', 'สอวน. Python · ลูป'),
 ];
 

@@ -4,7 +4,7 @@
 import type { PyStepsLesson } from './types.ts';
 
 export const posnPy1L3: PyStepsLesson = {
-  format: 'py-steps', id: 'posn-py1-l3', module: 'posn-py-operators', order: 3, time: 15, language: 'python',
+  format: 'py-steps', id: 'posn-py1-l3', module: 'posn-py-values', order: 3, time: 15, language: 'python',
   title: { en: 'Order of operations and **', th: 'ลำดับการคำนวณและ **' },
   story: {
     en: 'Wun\'s calculator does the jobs in a fixed order. Find the order, and long expressions become easy.',

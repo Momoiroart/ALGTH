@@ -231,16 +231,15 @@ delete from public.modules m where m.course_id='d1000000-0000-4000-8000-00000000
   'e1300000-0000-4000-8000-000000002563'
 ) and not exists (select 1 from public.lessons l where l.module_id=m.id);
 -- POSN Python (the Owner, 16 Oct 2026): its own course, not a section of POSN C. Each topic is a module of lessons that
--- get deeper: learn (the Python step player, kind 'trace' format py-steps), fix the bug and write your own (kind
--- 'pycode', judged on the server against lesson_step_keys cases), then an exam-style challenge. Modules: modules.ts
+-- get deeper in the Python step player (kind 'trace' format py-steps): learn, fix the bug and write your own (code steps,
+-- judged on the server against lesson_step_keys cases), then an exam-style challenge. Modules: modules.ts
 -- pythonModule, id e1400000-…-00000000000N, sort_order 200 + 10 × N; a lesson's sort_order is 100 × N + its place in
 -- the module (room to grow). Lessons keep content_version posn-2026-09-v1 (the players send POSN_CONTENT_VERSION);
--- the course version is posn-py-2026-10-v1. Coding lesson ids f1410000-…-0000000MMLL. Pinned to Demo Other Class only,
+-- the course version is posn-py-2026-10-v1. Ids f1410000-… (the old coding lessons) are retired. Pinned to Demo Other Class only,
 -- locked. The hosted preview gets this section from supabase/bootstrap/posn-python-course.sql.
 insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000004','11111111-1111-4111-8111-111111111111','posn-python','{"en":"POSN Python","th":"สอวน. Python"}',true) on conflict do nothing;
 insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000104','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-2026-10-v1',true) on conflict do nothing;
-insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-values','{"en":"POSN Python · Variables and input/output","th":"สอวน. Python · ตัวแปรและการรับส่งข้อมูล"}',210) on conflict do nothing;
-insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-operators','{"en":"POSN Python · Operators and expressions","th":"สอวน. Python · ตัวดำเนินการและนิพจน์"}',220) on conflict do nothing;
+insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-values','{"en":"POSN Python · Variables, input/output and operators","th":"สอวน. Python · ตัวแปร การรับส่งข้อมูล และตัวดำเนินการ"}',210) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000004','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-loops','{"en":"POSN Python · Loops","th":"สอวน. Python · ลูป"}',240) on conflict do nothing;
 insert into public.class_courses(org_id,class_id,course_id,version_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','d1000000-0000-4000-8000-000000000104') on conflict do nothing;
 -- A database seeded before 16 Oct has PY1 and Q33 in POSN C (modules e1320000-…). This moves them into this course with
@@ -251,9 +250,9 @@ insert into public.class_courses(org_id,class_id,course_id,version_id) values('1
 create temp table posn_python_lessons as select * from (values
   ('f1310000-0000-4000-8000-000000000101'::uuid,'posn-py1-l1','e1400000-0000-4000-8000-000000000001'::uuid,101),
   ('f1310000-0000-4000-8000-000000000102'::uuid,'posn-py1-l2','e1400000-0000-4000-8000-000000000001'::uuid,102),
-  ('f1310000-0000-4000-8000-000000000103'::uuid,'posn-py1-l3','e1400000-0000-4000-8000-000000000002'::uuid,201),
-  ('f1310000-0000-4000-8000-000000000104'::uuid,'posn-py1-l4','e1400000-0000-4000-8000-000000000002'::uuid,202),
-  ('f1310000-0000-4000-8000-000000000105'::uuid,'posn-py1-l5','e1400000-0000-4000-8000-000000000002'::uuid,203),
+  ('f1310000-0000-4000-8000-000000000103'::uuid,'posn-py1-l3','e1400000-0000-4000-8000-000000000001'::uuid,103),
+  ('f1310000-0000-4000-8000-000000000104'::uuid,'posn-py1-l4','e1400000-0000-4000-8000-000000000001'::uuid,104),
+  ('f1310000-0000-4000-8000-000000000105'::uuid,'posn-py1-l5','e1400000-0000-4000-8000-000000000001'::uuid,105),
   ('f1300000-0000-4000-8000-000025685033'::uuid,'posn-py2568-q33','e1400000-0000-4000-8000-000000000004'::uuid,401)
 ) as v(id,slug,module_id,sort_order);
 create temp table posn_python_move as select a.org_id,a.class_id,a.lesson_id,a.state,a.open_at from public.class_lesson_access a join public.lessons l on l.org_id=a.org_id and l.id=a.lesson_id join posn_python_lessons v on v.id=l.id and v.slug=l.slug where l.course_id='d1000000-0000-4000-8000-000000000003';
@@ -264,26 +263,34 @@ insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state
 drop table posn_python_move;
 drop table posn_python_lessons;
 delete from public.modules m where m.course_id='d1000000-0000-4000-8000-000000000003' and m.id::text like 'e1320000-%' and not exists (select 1 from public.lessons l where l.module_id=m.id);
--- Module 1, values, input and output: PY1 L1 and L2 (learn), then fix, write and the challenge.
+-- Module 1, variables, input/output and operators (module 2 merged in, CP-C): PY1 L1 to L5, then the final lesson.
 insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000101','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-py1-l1','{"en":"Boxes, text and the input surprise","th":"กล่อง ข้อความ และเรื่องแปลกของ input"}',101,'trace',50,'posn-2026-09-v1','["posn-py1-l1:challenge"]') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000101','locked') on conflict do nothing;
 insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000102','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-py1-l2','{"en":"Numbers: /, //, % and int()","th":"ตัวเลข: /, //, % และ int()"}',102,'trace',50,'posn-2026-09-v1','["posn-py1-l2:challenge"]') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000102','locked') on conflict do nothing;
-insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1410000-0000-4000-8000-000000000103','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-pyc1-fix1','{"en":"Fix it: the lantern packs","th":"แก้บั๊ก: แพ็กโคมของวุ่น"}',103,'pycode',50,'posn-2026-09-v1','["posn-pyc1-fix1:cases"]') on conflict do nothing;
-insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1410000-0000-4000-8000-000000000103','locked') on conflict do nothing;
-insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1410000-0000-4000-8000-000000000104','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-pyc1-write1','{"en":"Write it: the garden fence","th":"เขียนเอง: รั้วสวนของวุ่น"}',104,'pycode',50,'posn-2026-09-v1','["posn-pyc1-write1:cases"]') on conflict do nothing;
-insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1410000-0000-4000-8000-000000000104','locked') on conflict do nothing;
-insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1410000-0000-4000-8000-000000000105','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-pyc1-challenge','{"en":"Challenge: the festival clock","th":"โจทย์ท้าทาย: นาฬิกางานเทศกาล"}',105,'pycode',50,'posn-2026-09-v1','["posn-pyc1-challenge:cases"]') on conflict do nothing;
-insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1410000-0000-4000-8000-000000000105','locked') on conflict do nothing;
--- Module 2, operators and expressions: PY1 L3 to L5. Module 4, loops: Q33 of the 2568 camp 1 selection test.
-insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000103','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000002','posn-py1-l3','{"en":"Order of operations and **","th":"ลำดับการคำนวณและ **"}',201,'trace',50,'posn-2026-09-v1','["posn-py1-l3:challenge"]') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000103','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-py1-l3','{"en":"Order of operations and **","th":"ลำดับการคำนวณและ **"}',103,'trace',50,'posn-2026-09-v1','["posn-py1-l3:challenge"]') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000103','locked') on conflict do nothing;
-insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000104','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000002','posn-py1-l4','{"en":"True and false: comparisons, and, or, not","th":"จริงและเท็จ: การเปรียบเทียบ and, or, not"}',202,'trace',50,'posn-2026-09-v1','["posn-py1-l4:challenge"]') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000104','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-py1-l4','{"en":"True and false: comparisons, and, or, not","th":"จริงและเท็จ: การเปรียบเทียบ and, or, not"}',104,'trace',50,'posn-2026-09-v1','["posn-py1-l4:challenge"]') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000104','locked') on conflict do nothing;
-insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000105','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000002','posn-py1-l5','{"en":"Workshop: the pocket calculator","th":"เวิร์กช็อป: เครื่องคิดเลขพกพา"}',203,'trace',50,'posn-2026-09-v1','["posn-py1-l5:challenge"]') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000105','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-py1-l5','{"en":"Workshop: the pocket calculator","th":"เวิร์กช็อป: เครื่องคิดเลขพกพา"}',105,'trace',50,'posn-2026-09-v1','["posn-py1-l5:challenge"]') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000105','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000106','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-py1-final','{"en":"Module 1 final challenge","th":"โจทย์ท้าทายท้ายบทที่ 1"}',106,'trace',50,'posn-2026-09-v1','["posn-py1-final:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000106','locked') on conflict do nothing;
+-- Module 4, loops: Q33 of the 2568 camp 1 selection test.
 insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025685033','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000004','posn-py2568-q33','{"en":"POSN camp 1 test 2568 · Question 33: what does it print?","th":"ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 33: โปรแกรมพิมพ์อะไร"}',401,'trace',50,'posn-2026-09-v1','["posn-py2568-q33:0","posn-py2568-q33:1"]') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1300000-0000-4000-8000-000025685033','locked') on conflict do nothing;
+-- CP-C (the Owner's pick A, 16 Oct): a database seeded before it still has the old coding lessons posn-pyc1-fix1, -write1
+-- and -challenge (kind 'pycode', now code steps inside the step lessons) and module 2. Their keys (answers cascade) and
+-- access rows go; each lesson row goes too unless a learner's history (progress, XP, snapshots, notes, events) still names
+-- it: that row stays, unlisted (the course map never offers a slug the build does not ship). Then PY1 L3-L5 move into
+-- module 1 with their ids and access rows (progress stays), module 1 takes its new title, and module 2 goes once empty.
+-- A no-op on a fresh seed; idempotent.
+delete from public.lesson_step_keys where lesson_id in ('f1410000-0000-4000-8000-000000000103','f1410000-0000-4000-8000-000000000104','f1410000-0000-4000-8000-000000000105');
+delete from public.class_lesson_access where lesson_id in ('f1410000-0000-4000-8000-000000000103','f1410000-0000-4000-8000-000000000104','f1410000-0000-4000-8000-000000000105');
+do $pyc1$ declare v uuid; begin foreach v in array array['f1410000-0000-4000-8000-000000000103','f1410000-0000-4000-8000-000000000104','f1410000-0000-4000-8000-000000000105']::uuid[] loop begin delete from public.lessons where id=v; exception when foreign_key_violation then null; end; end loop; end $pyc1$;
+update public.modules set title='{"en":"POSN Python · Variables, input/output and operators","th":"สอวน. Python · ตัวแปร การรับส่งข้อมูล และตัวดำเนินการ"}' where id='e1400000-0000-4000-8000-000000000001' and course_id='d1000000-0000-4000-8000-000000000004';
+update public.lessons l set module_id='e1400000-0000-4000-8000-000000000001', sort_order=v.sort_order from (values ('f1310000-0000-4000-8000-000000000103'::uuid,103),('f1310000-0000-4000-8000-000000000104'::uuid,104),('f1310000-0000-4000-8000-000000000105'::uuid,105)) as v(id,sort_order) where l.id=v.id and l.course_id='d1000000-0000-4000-8000-000000000004' and l.module_id='e1400000-0000-4000-8000-000000000002';
+delete from public.modules m where m.id='e1400000-0000-4000-8000-000000000002' and m.course_id='d1000000-0000-4000-8000-000000000004' and not exists (select 1 from public.lessons l where l.module_id=m.id);
 
 -- py-step keys posn-py1-l1 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
 -- removed steps lose their keys; their answers cascade
@@ -353,53 +360,19 @@ insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,
 on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
 -- end py-step keys posn-py1-l5
 
--- py-code keys posn-pyc1-fix1 (generated by courses/posn/scripts/pycode-build.ts; do not edit)
--- removed cases lose their keys; their answers cascade
-delete from public.lesson_step_keys where lesson_id='f1410000-0000-4000-8000-000000000103'::uuid and step not in ('code:case-1','code:case-2','code:case-3','code:case-4','code:case-5','code:case-6','code:case-7','code:case-8','code:how');
+-- py-step keys posn-py1-final (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000106'::uuid and step not in ('predict','learn','challenge:case-1','challenge:case-2','challenge:how');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1310000-0000-4000-8000-000000000106'::uuid,'predict','ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',0,false,'{}'::jsonb,array['a'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000106'::uuid,'learn','ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',2,false,'{}'::jsonb,array['a'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
 insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:case-1','5bbe4d1413098c65d79980ab31a8a4ec62bbb6c7b4ecadecf4ac095744768422',2,true,'{}'::jsonb,'{}'::text[],array['3','2'],E'17\n5',true),
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:case-2','4e72c6a5f1fbff65179ded2ef5bcfb349c35da4dde3211901d5207078cfadec5',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'20\n5',false),
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:case-3','7de97b8be12910b86e606a445454461f6200cba935703033ae2f1f985eeb6496',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'3\n5',false),
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:case-4','758008efb9c8566d26b4ae6683afde9ae00feb61c1d2dbd7cb8c09bda30d2627',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'0\n4',false),
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:case-5','e538a821608aaa8041097b4119eedf506e9d3894c3c7eb75a6cc4e5ffdc1521d',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'100\n7',false),
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:case-6','1d335676153e931e96e1bc99852e3ba0528df4fe00b05b247a575263053f2777',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'9\n1',false),
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:case-7','7171a7aa9ea16b55cbae411cb268897ee98b70221969b25db22440e62d8477c0',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'999\n10',false),
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:case-8','4ea2ed1420659bf15773230715e87b4408625eaf88869b7e8bb51c42889579d6',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'6\n6',false),
-('f1410000-0000-4000-8000-000000000103'::uuid,'code:how','9ea54081bda1b5eb77b26bf5cb446f75beb7f6470ee24dd9e28ba8797e95f72b',16,false,'{}'::jsonb,'{}'::text[],array['lanterns = int(input())','size = int(input())','packs = lanterns // size','left = lanterns - packs * size','print(packs)','print(left)'],null,false)
+('f1310000-0000-4000-8000-000000000106'::uuid,'challenge:case-1','e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683',2,true,'{}'::jsonb,'{}'::text[],array['6'],E'3',true),
+('f1310000-0000-4000-8000-000000000106'::uuid,'challenge:case-2','f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'10',false),
+('f1310000-0000-4000-8000-000000000106'::uuid,'challenge:how','7896e9c18aff68331580626b95a0c65ba005732d2a4d7d8b64e31b60a5451f49',4,false,'{}'::jsonb,'{}'::text[],array['n = int(input())','print(n * 2)'],null,false)
 on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;
--- end py-code keys posn-pyc1-fix1
-
--- py-code keys posn-pyc1-write1 (generated by courses/posn/scripts/pycode-build.ts; do not edit)
--- removed cases lose their keys; their answers cascade
-delete from public.lesson_step_keys where lesson_id='f1410000-0000-4000-8000-000000000104'::uuid and step not in ('code:case-1','code:case-2','code:case-3','code:case-4','code:case-5','code:case-6','code:case-7','code:case-8','code:how');
-insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:case-1','c0852665ee2701f34b9b606683e0e762e07381838eedd5cb436d29b8d3b713ad',2,true,'{}'::jsonb,'{}'::text[],array['12','14'],E'4\n3',true),
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:case-2','b7021bdfa9d9691656e16e96dcfbe2ffb4dc5342d0d11bc6b28a5d7da9e03b9e',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'7\n7',false),
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:case-3','6fe7f60ff219b3910c0670e3033d48a00c93c2ae95ff19b5f8444f029801c9d7',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1\n1',false),
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:case-4','6f8a5eba679caa30ff5f7e2fc675a0c8533a09c1616f0c8e8f1070fff712879a',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'10\n0',false),
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:case-5','6e611e731a80b7d8ea7ea23d1eff1926f29be94c4def2ca364b58c1ff3570c87',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'25\n4',false),
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:case-6','3a23343ea594dcb44c96fa72bde6172d4ff09e2cc8db98760cad0f0a8eb358e3',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'9\n12',false),
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:case-7','6ed340abd06b91cbd2ce7ae9b496059f7b35b55225a80236142240ee2e8e7009',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1000\n2000',false),
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:case-8','758008efb9c8566d26b4ae6683afde9ae00feb61c1d2dbd7cb8c09bda30d2627',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'0\n0',false),
-('f1410000-0000-4000-8000-000000000104'::uuid,'code:how','81c27b16d591a184e127e9ac414158e52d4b12afd29412b107e666598727f9e4',16,false,'{}'::jsonb,'{}'::text[],array['# 1. Read the length, then the width (whole numbers)','length = int(input())','width = int(input())','# 2. Work out the area and the perimeter','area = length * width','perimeter = 2 * (length + width)','# 3. Print the area, then the perimeter','print(area)','print(perimeter)'],null,false)
-on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;
--- end py-code keys posn-pyc1-write1
-
--- py-code keys posn-pyc1-challenge (generated by courses/posn/scripts/pycode-build.ts; do not edit)
--- removed cases lose their keys; their answers cascade
-delete from public.lesson_step_keys where lesson_id='f1410000-0000-4000-8000-000000000105'::uuid and step not in ('code:case-1','code:case-2','code:case-3','code:case-4','code:case-5','code:case-6','code:case-7','code:case-8','code:how');
-insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:case-1','1bf779d349708b908004d305b1238039b48396e4627f14ff11ed6f77ecc82694',2,true,'{}'::jsonb,'{}'::text[],array['1 1 1 1'],E'90061',true),
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:case-2','f7a6c106dd2f1b3f0931bc9333e6d8772a1b7399f07ccd8b030952c1341aab16',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'0',false),
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:case-3','59601fa2c4fe6a091e65f1de44c0af6a93e6edd4d7eaf6ed97d9554235fa3c7b',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'59',false),
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:case-4','9f2f86d596f09a87813fc12a69ee9ae8cd9c9b781bd0b23ad60fd841838ff671',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'60',false),
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:case-5','5373217ff066ca937ac75f49d852ba5fb01da73a3e99f45a3325c4c8d5ae657e',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'3600',false),
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:case-6','ffa6fc817661469f23b2ac5a9cee3b2c52c2af607b9fd809dc11b956c5e14259',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'86399',false),
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:case-7','cb6f053eb949fd0d848e488125d9f60c6695d0f60416530582a88cd3cfd819a4',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'86400',false),
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:case-8','7da053462debd7fd8419297d215c94164949c9890fa8269d3f0855920d6e47dc',2,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1000000000',false),
-('f1410000-0000-4000-8000-000000000105'::uuid,'code:how','0f4f0134ff4d5810a31c6e21551c68553d5d5d3dd41f8154457cb291ef1dc7b9',16,false,'{}'::jsonb,'{}'::text[],array['# Plan: take the biggest unit out first with //, keep what is left with %.','# 1 day = 86400 seconds, 1 hour = 3600 seconds, 1 minute = 60 seconds','n = int(input())','days = n // 86400','n = n % 86400','# Now do the same 2 steps for the hours (3600), then for the minutes (60).','# What is left at the end is the seconds.','print(days, hours, minutes, seconds)'],null,false)
-on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;
--- end py-code keys posn-pyc1-challenge
+-- end py-step keys posn-py1-final
 
 -- Initial cosmetic catalog: data-only simple shapes rendered by the platform.
 insert into public.items(id,name,kind,rarity,price,asset)

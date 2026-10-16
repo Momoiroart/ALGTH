@@ -51,6 +51,6 @@ export interface PlayerModule {
 export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   luau: () => import('./players/luau').then(module => module.player),
   // POSN written tests and Python step lessons; a Python code step loads CodeMirror and Pyodide lazily from inside it (CP-B).
-  // No 'pycode' player since CP-B: the three old kind 'pycode' lessons show "not open" until CP-C removes them.
+  // No 'pycode' player: CP-C removed the old kind 'pycode' lessons (their tasks are code steps in the step lessons).
   trace: () => import('./players/trace').then(module => module.player),
 };

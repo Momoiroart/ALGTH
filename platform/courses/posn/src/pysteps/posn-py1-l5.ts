@@ -4,7 +4,7 @@
 import type { PyStepsLesson } from './types.ts';
 
 export const posnPy1L5: PyStepsLesson = {
-  format: 'py-steps', id: 'posn-py1-l5', module: 'posn-py-operators', order: 5, time: 20, language: 'python',
+  format: 'py-steps', id: 'posn-py1-l5', module: 'posn-py-values', order: 5, time: 20, language: 'python',
   title: { en: 'Workshop: the pocket calculator', th: 'เวิร์กช็อป: เครื่องคิดเลขพกพา' },
   story: {
     en: 'Wun builds a pocket calculator that can estimate pi. Every rule from this module is needed to get it right.',

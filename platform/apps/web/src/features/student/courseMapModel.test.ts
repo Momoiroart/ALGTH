@@ -101,11 +101,11 @@ describe('POSN written-test lessons', () => {
   });
   test('the POSN Python course (its own course since 16 Oct) offers its shipped lessons, in unit order', () => {
     const py = (slug: string, module_id: string, sort_order: number) => posn({ id: slug, slug, course_id: 'posn-python-course', course_slug: 'posn-python', module_id, sort_order });
-    const rows = [py('posn-py2568-q33', 'py-loops', 401), py('posn-pyc1-write1', 'py-values', 104), py('posn-py1-l3', 'py-operators', 201), py('posn-py1-l1', 'py-values', 101)];
+    const rows = [py('posn-py2568-q33', 'py-loops', 401), py('posn-py1-final', 'py-values', 106), py('posn-py1-l3', 'py-values', 103), py('posn-py1-l1', 'py-values', 101)];
     expect(rows.every(isPlayable)).toBe(true);
-    expect(isPlayable(py('posn-pyc9-write9', 'py-values', 109))).toBe(false);
-    const units = new Map([['py-values', 210], ['py-operators', 220], ['py-loops', 240]]);
-    expect(buildLessons(rows, [], units).map(lesson => lesson.slug)).toEqual(['posn-py1-l1', 'posn-pyc1-write1', 'posn-py1-l3', 'posn-py2568-q33']);
+    expect(isPlayable(py('posn-pyc1-write1', 'py-values', 104))).toBe(false);
+    const units = new Map([['py-values', 210], ['py-loops', 240]]);
+    expect(buildLessons(rows, [], units).map(lesson => lesson.slug)).toEqual(['posn-py1-l1', 'posn-py1-l3', 'posn-py1-final', 'posn-py2568-q33']);
   });
 });
 

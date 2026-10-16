@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { traceLessons } from './lessons.ts';
 import { POSN_PYTHON_COURSE_ID, posnModules } from './modules.ts';
-import { pyCodeLessons } from './pycode/index.ts';
 import { pyStepLessons } from './pysteps/lessons.ts';
 
 // supabase/bootstrap/posn-python-course.sql: the POSN Python course (the Owner 16 Oct: its own course) for the boss
@@ -15,8 +14,8 @@ const seed = read('seed/20_learning.sql').split('\n');
 const ORG = "'11111111-1111-4111-8111-111111111111'";
 const COURSE = POSN_PYTHON_COURSE_ID;
 const python = traceLessons.filter(lesson => lesson.language === 'python');
-const all = [...pyStepLessons, ...pyCodeLessons, ...python];
-const sortOrder = (line: string) => Number(/\}',(\d+),'(?:trace|pycode)',/.exec(line)?.[1]);
+const all = [...pyStepLessons, ...python];
+const sortOrder = (line: string) => Number(/\}',(\d+),'trace',/.exec(line)?.[1]);
 const slugOf = (line: string) => /,'(posn-py[^']+)','\{/.exec(line)?.[1];
 
 describe('posn-python-course.sql', () => {
@@ -24,13 +23,10 @@ describe('posn-python-course.sql', () => {
   const reorg = (line: string) => ` ${line.replace(ORG, 'v_org')}`;
   const rows = (table: string) => seed.filter(line => line.startsWith(`insert into public.${table}(`) && line.includes(`'${COURSE}'`));
   const lessons = rows('lessons');
-  // Each lesson's server keys: the seed's generated block (step answers or coding cases) without its marker lines.
+  // Each lesson's server keys: the seed's generated block (step answers and code-step cases) without its marker lines.
   const keysOf = (id: string) => {
-    for (const kind of ['py-step', 'py-code']) {
-      const at = seed.findIndex(line => line.startsWith(`-- ${kind} keys ${id} `));
-      if (at >= 0) return seed.slice(at + 1, seed.indexOf(`-- end ${kind} keys ${id}`, at)).map(line => ` ${line}`);
-    }
-    return [];
+    const at = seed.findIndex(line => line.startsWith(`-- py-step keys ${id} `));
+    return at >= 0 ? seed.slice(at + 1, seed.indexOf(`-- end py-step keys ${id}`, at)).map(line => ` ${line}`) : [];
   };
 
   it('is comments, then one DO block whose every line comes from the seed and the P3 add-on\'s guards, then nothing', () => {
@@ -67,7 +63,9 @@ describe('posn-python-course.sql', () => {
       expect(Math.floor(sortOrder(line) / 100), lesson.id).toBe(module.topic);
     }
     const keyRows = lessons.flatMap(line => keysOf(slugOf(line)!)).filter(line => line.startsWith(' ('));
-    expect(keyRows.length).toBe(pyStepLessons.reduce((sum, lesson) => sum + lesson.steps.length, 0) + pyCodeLessons.length + pyCodeLessons.reduce((sum, lesson) => sum + read(`../courses/posn/pycode-keys/${lesson.id}.json`).match(/"id": "case-/g)!.length, 0));
+    // One row per step; a code step has one per case plus its how row instead.
+    const codeKeys = (id: string) => (JSON.parse(read(`../courses/posn/pysteps-keys/${id}.json`)) as { code?: Record<string, { cases: unknown[] }> }).code ?? {};
+    expect(keyRows.length).toBe(pyStepLessons.reduce((sum, lesson) => sum + lesson.steps.reduce((rows, step) => rows + (step.ask.kind === 'code' ? codeKeys(lesson.id)[step.id]!.cases.length + 1 : 1), 0), 0));
     const statements = script.filter(line => /^ (insert|update|delete)/.test(line)).map(line => line.trim().split('(')[0]!.replace(/\s+/g, ' ').replace(/ where lesson_id=.*$/, '').trim());
     expect(new Set(statements)).toEqual(new Set(['insert into public.courses', 'insert into public.course_versions', 'insert into public.modules', 'insert into public.lessons', 'insert into public.lesson_step_keys', 'delete from public.lesson_step_keys']));
     expect(script.join('\n')).not.toMatch(/class_courses|class_lesson_access|lesson_progress|auth\.|profiles|members/);
