@@ -21,7 +21,7 @@ insert into public.class_courses(org_id,class_id,course_id,version_id)
  select org_id,'c1000000-0000-4000-8000-000000000002',x.course,x.version from public.classes,(values('d1000000-0000-4000-8000-000000000003'::uuid,'d1000000-0000-4000-8000-000000000103'::uuid),('d1000000-0000-4000-8000-000000000004'::uuid,'d1000000-0000-4000-8000-000000000104'::uuid)) x(course,version) where id='c1000000-0000-4000-8000-000000000002' on conflict do nothing;
 delete from public.lesson_progress where student_id='00000000-0000-4000-8000-000000000005' and lesson_id in ('f1390000-0000-4000-8000-000000000001','f1300000-0000-4000-8000-000025600001');
 delete from public.xp_ledger where student_id='00000000-0000-4000-8000-000000000005' and lesson_id in ('f1390000-0000-4000-8000-000000000001','f1300000-0000-4000-8000-000025600001');
-create temp table code_inputs_before on commit drop as select count(*) as n from public.lesson_step_keys where input is not null and lesson_id<>'f1390000-0000-4000-8000-000000000001';
+create temp table code_inputs_before on commit drop as select count(*) as n from public.lesson_step_keys k join public.lessons l on l.id=k.lesson_id where k.input is not null and l.kind<>'pycode';
 grant select on code_inputs_before to authenticated;
 
 -- Schema and privileges.

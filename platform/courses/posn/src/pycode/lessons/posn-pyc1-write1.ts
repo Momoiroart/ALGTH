@@ -22,7 +22,7 @@ export const posnPyc1Write1: PyCodeLesson = {
         { en: 'area = length × width', th: 'พื้นที่ = ความยาว × ความกว้าง' },
         { en: 'perimeter = 2 × (length + width)', th: 'ความยาวรอบรูป = 2 × (ความยาว + ความกว้าง)' },
       ] },
-    { en: 'One way: length = int(input()), width = int(input()), area = length * width, perimeter = 2 * (length + width), then print(area) and print(perimeter).', th: 'วิธีหนึ่ง: length = int(input()), width = int(input()), area = length * width, perimeter = 2 * (length + width) แล้ว print(area) และ print(perimeter)',
+    { en: 'One way, one line each:\nlength = int(input())\nwidth = int(input())\narea = length * width\nperimeter = 2 * (length + width)\nprint(area)\nprint(perimeter)', th: 'วิธีหนึ่ง เขียนทีละบรรทัด:\nlength = int(input())\nwidth = int(input())\narea = length * width\nperimeter = 2 * (length + width)\nprint(area)\nprint(perimeter)',
       math: [
         { en: 'area = 4 × 3 = 12', th: 'พื้นที่ = 4 × 3 = 12' },
         { en: 'perimeter = 2 × (4 + 3) = 2 × 7 = 14', th: 'ความยาวรอบรูป = 2 × (4 + 3) = 2 × 7 = 14' },
@@ -35,7 +35,7 @@ export const posnPyc1Write1: PyCodeLesson = {
   },
   notePrompt: { en: 'Which of the 3 parts took you longest, and why?', th: 'ส่วนไหนใน 3 ส่วนที่ใช้เวลานานที่สุด เพราะอะไร' },
   trap: {
-    line: 4, code: 'perimeter = 2 * length + width', habit: null,
+    line: null, code: 'perimeter = 2 * length + width', habit: null,
     trap: { en: '2 * length + width looks like the fence all the way round.', th: '2 * length + width ดูเหมือนรั้วที่ล้อมรอบสวน' },
     rule: { en: '* comes before +, so only 1 width is added. Put brackets round the sum: 2 * (length + width).', th: '* ทำก่อน + จึงบวกความกว้างแค่ด้านเดียว ใส่วงเล็บครอบผลบวก: 2 * (length + width)' },
   },

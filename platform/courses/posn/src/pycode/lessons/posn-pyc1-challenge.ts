@@ -25,7 +25,7 @@ export const posnPyc1Challenge: PyCodeLesson = {
         { en: 'whole units = n // size; left over = n % size', th: 'จำนวนหน่วยเต็ม = n // ขนาดของหน่วย ส่วนที่เหลือ = n % ขนาดของหน่วย' },
         { en: 'print(a, b) puts 1 space between a and b', th: 'print(a, b) เว้นวรรค 1 ช่องระหว่าง a กับ b' },
       ] },
-    { en: 'One way: days = n // 86400, hours = n % 86400 // 3600, minutes = n % 3600 // 60, seconds = n % 60, then print(days, hours, minutes, seconds).', th: 'วิธีหนึ่ง: days = n // 86400, hours = n % 86400 // 3600, minutes = n % 3600 // 60, seconds = n % 60 แล้ว print(days, hours, minutes, seconds)',
+    { en: 'One way, one line each:\nn = int(input())\ndays = n // 86400\nhours = n % 86400 // 3600\nminutes = n % 3600 // 60\nseconds = n % 60\nprint(days, hours, minutes, seconds)', th: 'วิธีหนึ่ง เขียนทีละบรรทัด:\nn = int(input())\ndays = n // 86400\nhours = n % 86400 // 3600\nminutes = n % 3600 // 60\nseconds = n % 60\nprint(days, hours, minutes, seconds)',
       math: [
         { en: '90061 // 86400 = 1 day, and 90061 % 86400 = 3661 seconds left', th: '90061 // 86400 = 1 วัน และ 90061 % 86400 = เหลือ 3661 วินาที' },
         { en: '3661 // 3600 = 1 hour, and 3661 % 3600 = 61 seconds left', th: '3661 // 3600 = 1 ชั่วโมง และ 3661 % 3600 = เหลือ 61 วินาที' },
@@ -39,8 +39,8 @@ export const posnPyc1Challenge: PyCodeLesson = {
   },
   notePrompt: { en: 'Which test did you try by hand before pressing \'Check\'?', th: 'ก่อนกด \'ตรวจคำตอบ\' ได้ลองคิดชุดไหนด้วยมือบ้าง' },
   trap: {
-    line: 3, code: 'hours = n // 3600', habit: null,
-    trap: { en: 'n // 3600 looks like the hours.', th: 'n // 3600 ดูเหมือนจำนวนชั่วโมง' },
-    rule: { en: 'n // 3600 also counts the hours inside the whole days. Take the days out first: hours = n % 86400 // 3600.', th: 'n // 3600 นับชั่วโมงที่อยู่ในวันเต็มไปด้วย ให้แยกวันออกก่อน: hours = n % 86400 // 3600' },
+    line: null, code: 'hours = n // 3600', habit: null,
+    trap: { en: 'Working out the hours from the full n, before the whole days are taken out, looks right.', th: 'หาจำนวนชั่วโมงจาก n ทั้งก้อน ก่อนแยกวันเต็มออก ดูเหมือนจะถูก' },
+    rule: { en: 'On the full n, n // 3600 also counts the hours inside the whole days. Take the remainder first (n = n % 86400), or write hours = n % 86400 // 3600.', th: 'ถ้าใช้ n ทั้งก้อน n // 3600 จะนับชั่วโมงที่อยู่ในวันเต็มไปด้วย ให้เก็บเศษก่อน (n = n % 86400) หรือเขียน hours = n % 86400 // 3600' },
   },
 };

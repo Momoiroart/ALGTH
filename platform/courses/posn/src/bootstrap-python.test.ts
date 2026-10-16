@@ -40,6 +40,9 @@ describe('posn-python-course.sql', () => {
       'do $pyc$', 'declare', ' v_org uuid;', 'begin', ...guards,
       " if exists (select 1 from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003' and l.slug like 'posn-py%') then",
       "  raise exception 'Python lessons are in POSN C' using errcode = '55000'; end if;",
+      // the two migrations it needs: the coding check and the case input column (B4 review P3)
+      " if to_regprocedure('public.check_code_cases(uuid,text,jsonb)') is null or not exists (select 1 from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.lesson_step_keys') and a.attname = 'input' and not a.attisdropped) then",
+      "  raise exception 'Needs migrations 20261016110000 and 20261016130000' using errcode = '55000'; end if;",
       ...[...rows('courses'), ...rows('course_versions'), ...rows('modules')].map(reorg),
       // each lesson's row, then its own keys
       ...lessons.flatMap(line => [reorg(line), ...keysOf(slugOf(line)!)]),

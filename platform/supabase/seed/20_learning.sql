@@ -246,20 +246,23 @@ insert into public.class_courses(org_id,class_id,course_id,version_id) values('1
 -- A database seeded before 16 Oct has PY1 and Q33 in POSN C (modules e1320000-…). This moves them into this course with
 -- their lesson ids, so progress, drafts, XP and step keys stay (keyed by lesson id). A class's access rows name the
 -- course, so they move with them, and the class gets this course pinned. Then the empty old modules go. A no-op on a
--- fresh seed; idempotent.
-create temp table posn_python_move as select a.org_id,a.class_id,a.lesson_id,a.state,a.open_at from public.class_lesson_access a join public.lessons l on l.org_id=a.org_id and l.id=a.lesson_id where l.course_id='d1000000-0000-4000-8000-000000000003' and l.module_id::text like 'e1320000-%';
-delete from public.class_lesson_access a using posn_python_move m where a.org_id=m.org_id and a.class_id=m.class_id and a.lesson_id=m.lesson_id;
-update public.lessons set course_id='d1000000-0000-4000-8000-000000000004', module_id=v.module_id, sort_order=v.sort_order from (values
+-- fresh seed; idempotent. The access rows and the move both come from the same 6 lessons (id and slug), so a lesson
+-- this block does not move keeps its access row.
+create temp table posn_python_lessons as select * from (values
   ('f1310000-0000-4000-8000-000000000101'::uuid,'posn-py1-l1','e1400000-0000-4000-8000-000000000001'::uuid,101),
   ('f1310000-0000-4000-8000-000000000102'::uuid,'posn-py1-l2','e1400000-0000-4000-8000-000000000001'::uuid,102),
   ('f1310000-0000-4000-8000-000000000103'::uuid,'posn-py1-l3','e1400000-0000-4000-8000-000000000002'::uuid,201),
   ('f1310000-0000-4000-8000-000000000104'::uuid,'posn-py1-l4','e1400000-0000-4000-8000-000000000002'::uuid,202),
   ('f1310000-0000-4000-8000-000000000105'::uuid,'posn-py1-l5','e1400000-0000-4000-8000-000000000002'::uuid,203),
   ('f1300000-0000-4000-8000-000025685033'::uuid,'posn-py2568-q33','e1400000-0000-4000-8000-000000000004'::uuid,401)
-) as v(id,slug,module_id,sort_order) where lessons.id=v.id and lessons.slug=v.slug and lessons.course_id='d1000000-0000-4000-8000-000000000003';
+) as v(id,slug,module_id,sort_order);
+create temp table posn_python_move as select a.org_id,a.class_id,a.lesson_id,a.state,a.open_at from public.class_lesson_access a join public.lessons l on l.org_id=a.org_id and l.id=a.lesson_id join posn_python_lessons v on v.id=l.id and v.slug=l.slug where l.course_id='d1000000-0000-4000-8000-000000000003';
+delete from public.class_lesson_access a using posn_python_move m where a.org_id=m.org_id and a.class_id=m.class_id and a.lesson_id=m.lesson_id;
+update public.lessons set course_id='d1000000-0000-4000-8000-000000000004', module_id=v.module_id, sort_order=v.sort_order from posn_python_lessons v where lessons.id=v.id and lessons.slug=v.slug and lessons.course_id='d1000000-0000-4000-8000-000000000003';
 insert into public.class_courses(org_id,class_id,course_id,version_id) select distinct org_id,class_id,'d1000000-0000-4000-8000-000000000004'::uuid,'d1000000-0000-4000-8000-000000000104'::uuid from posn_python_move on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state,open_at) select org_id,class_id,'d1000000-0000-4000-8000-000000000004'::uuid,lesson_id,state,open_at from posn_python_move on conflict do nothing;
 drop table posn_python_move;
+drop table posn_python_lessons;
 delete from public.modules m where m.course_id='d1000000-0000-4000-8000-000000000003' and m.id::text like 'e1320000-%' and not exists (select 1 from public.lessons l where l.module_id=m.id);
 -- Module 1, values, input and output: PY1 L1 and L2 (learn), then fix, write and the challenge.
 insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000101','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001','posn-py1-l1','{"en":"Boxes, text and the input surprise","th":"กล่อง ข้อความ และเรื่องแปลกของ input"}',101,'trace',50,'posn-2026-09-v1','["posn-py1-l1:challenge"]') on conflict do nothing;

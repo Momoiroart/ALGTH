@@ -6,7 +6,7 @@
 -- Synthetic preview only: refuses a database marked real-data or production, a school without settings, or one whose
 -- POSN C course holds Python lessons (posn-python-lessons.sql run after all); runs only with the typed preview
 -- confirmation. Safe to run again: the inserts skip existing rows and the keys are upserted. Needs migrations
--- 20261016110000 and 20261016130000 first. Run as the database owner, in ONE run that first confirms the target:
+-- 20261016110000 and 20261016130000 first (checked: check_code_cases and lesson_step_keys.input must exist). Run as the database owner, in ONE run that first confirms the target:
 --   select set_config('algth.preview_target', 'preview', true);
 -- Errors are fixed text; nothing is printed. Every line of the block comes from the seed or the P3 add-on's guards
 -- (courses/posn/src/bootstrap-python.test.ts); each new Python lesson updates it until the Owner has run it.
@@ -25,6 +25,8 @@ begin
   raise exception 'Not a preview database' using errcode = '55000'; end if;
  if exists (select 1 from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003' and l.slug like 'posn-py%') then
   raise exception 'Python lessons are in POSN C' using errcode = '55000'; end if;
+ if to_regprocedure('public.check_code_cases(uuid,text,jsonb)') is null or not exists (select 1 from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.lesson_step_keys') and a.attname = 'input' and not a.attisdropped) then
+  raise exception 'Needs migrations 20261016110000 and 20261016130000' using errcode = '55000'; end if;
  insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000004',v_org,'posn-python','{"en":"POSN Python","th":"สอวน. Python"}',true) on conflict do nothing;
  insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000104',v_org,'d1000000-0000-4000-8000-000000000004','posn-py-2026-10-v1',true) on conflict do nothing;
  insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000001',v_org,'d1000000-0000-4000-8000-000000000004','posn-py-values','{"en":"POSN Python · Variables and input/output","th":"สอวน. Python · ตัวแปรและการรับส่งข้อมูล"}',210) on conflict do nothing;
