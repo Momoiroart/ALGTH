@@ -1,0 +1,103 @@
+{
+ "python": "3.14.6",
+ "order": {
+  "hash": "b0d0265b7ccad7fec1d522be781710bea28f2a894b61b6741e88ac1c0d91947c",
+  "out": "14\n",
+  "error": null
+ },
+ "steps": {
+  "hash": "fadcaba5aa2f5a1975e629a8b7002de5062bf3939f1e49d0e45ad2249ad67c11",
+  "out": "23.0\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "9"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "9",
+     "b": "18"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "9",
+     "b": "18",
+     "c": "23.0"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "9",
+     "b": "18",
+     "c": "23.0"
+    },
+    "out": "23.0\n"
+   }
+  ]
+ },
+ "power": {
+  "hash": "35f4b4c00289860435f48ac3476718cf60c7e4d7d83d5dd2ee604570ba6d61d2",
+  "out": "512\n",
+  "error": null
+ },
+ "tile-paren": {
+  "hash": "4f219fcc19e6ae9829cc4c9a3909543a5ac1c4d963f035e7e081b522ea71d9c4",
+  "out": "20\n",
+  "error": null
+ },
+ "tile-plain": {
+  "hash": "b0d0265b7ccad7fec1d522be781710bea28f2a894b61b6741e88ac1c0d91947c",
+  "out": "14\n",
+  "error": null
+ },
+ "tile-pow": {
+  "hash": "86986ae9830aaadf948d1f34a92f61ef5f31adc2bd517f44a99e09adc9678cb1",
+  "out": "11\n",
+  "error": null
+ },
+ "q31": {
+  "hash": "9303e2ce07bf78ef0502e130977764017d8ccc78f1ecb499e11521bb3e001cd1",
+  "out": "59.0\n",
+  "error": null
+ },
+ "q31-right": {
+  "hash": "9303e2ce07bf78ef0502e130977764017d8ccc78f1ecb499e11521bb3e001cd1",
+  "out": "59.0\n",
+  "error": null
+ },
+ "q31-power-last": {
+  "hash": "d38878af903ce91d93cb89c8be42319117cacb8a8dfa6d74e2e90576d873d24e",
+  "out": "221.0\n",
+  "error": null
+ },
+ "q31-times": {
+  "hash": "c537c4c4820aa2ec7bbd02d4736cef2d36b314ba2790970bbcf6f4d5f6931971",
+  "out": "23.0\n",
+  "error": null
+ },
+ "q31-floor": {
+  "hash": "a56f5318938a566a777c3b69c598cdcf1322f2173becb7034503c98c45d9aa5c",
+  "out": "59\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "3f0b223c11a3ca6f80c50c3795ccefe3b16ea7c76e61a578466f6a45265dab43",
+  "out": "1026\n",
+  "error": null
+ }
+}

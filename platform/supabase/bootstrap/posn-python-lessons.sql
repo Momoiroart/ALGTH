@@ -56,6 +56,17 @@ begin
  ('f1310000-0000-4000-8000-000000000102'::uuid,'mix','9020a50651ce4010f9ffef24c4e9ed53dc64497e2801b068bd0f7b8af0f2da2f',3,false,'{}'::jsonb),
  ('f1310000-0000-4000-8000-000000000102'::uuid,'challenge','fd7bd08686993169f9ac83738b18027d3e1526d5af8abda13c0684322e3cbd0a',5,true,'{}'::jsonb)
  on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs;
+ insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000103',v_org,'d1000000-0000-4000-8000-000000000003','e1320000-0000-4000-8000-000000000001','posn-py1-l3','{"en":"Order of operations and **","th":"ลำดับการคำนวณและ **"}',41,'trace',50,'posn-2026-09-v1','["posn-py1-l3:challenge"]') on conflict do nothing;
+ -- removed steps lose their keys; their answers cascade
+ delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000103'::uuid and step not in ('predict','order','power','tile','q31','challenge');
+ insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs) values
+ ('f1310000-0000-4000-8000-000000000103'::uuid,'predict','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',0,false,'{"*":{"out":"14\n","error":null}}'::jsonb),
+ ('f1310000-0000-4000-8000-000000000103'::uuid,'order','c4b3419db7621d449539d916fe5fe03f09933ee26d0c76ce0a1b9b5eeb71af2a',2,false,'{}'::jsonb),
+ ('f1310000-0000-4000-8000-000000000103'::uuid,'power','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',2,false,'{}'::jsonb),
+ ('f1310000-0000-4000-8000-000000000103'::uuid,'tile','fa185786758c47a8bb2289a9d913b4f5402e7a5880eb3de925e752f9a636a791',2,false,'{"plain":{"out":"14\n","error":null},"paren":{"out":"20\n","error":null},"pow":{"out":"11\n","error":null}}'::jsonb),
+ ('f1310000-0000-4000-8000-000000000103'::uuid,'q31','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',3,false,'{}'::jsonb),
+ ('f1310000-0000-4000-8000-000000000103'::uuid,'challenge','582c0168ba17eac49642bc85ae623204069e8d6ea06cf45af11e7de46ea31d18',5,true,'{}'::jsonb)
+ on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs;
  insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000104',v_org,'d1000000-0000-4000-8000-000000000003','e1320000-0000-4000-8000-000000000001','posn-py1-l4','{"en":"True and false: comparisons, and, or, not","th":"จริงและเท็จ: การเปรียบเทียบ and, or, not"}',42,'trace',50,'posn-2026-09-v1','["posn-py1-l4:challenge"]') on conflict do nothing;
  -- removed steps lose their keys; their answers cascade
  delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000104'::uuid and step not in ('predict','compare','and','logic','tile','age','challenge');
@@ -72,6 +83,6 @@ begin
    ('f1300000-0000-4000-8000-000025685033'::uuid,'posn-py2568-q33','e1320000-0000-4000-8000-000000000004'::uuid,38)
  ) as v(id,slug,module_id,sort_order) where lessons.org_id=v_org and lessons.id=v.id and lessons.slug=v.slug;
  get diagnostics v_moved = row_count;
- if v_moved <> 1 or (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003') <> 41 then
+ if v_moved <> 1 or (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003') <> 42 then
   raise exception 'Lessons not in order' using errcode = '55000'; end if;
 end $py$;

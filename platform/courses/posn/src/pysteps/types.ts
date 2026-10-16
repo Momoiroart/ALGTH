@@ -25,6 +25,8 @@ export interface PyStep {
   runner?: string;
   ask: PyAsk;
   points: number;
+  /** Where a real paper question comes from (paper, year, question): its code is shown as printed, nothing else copied. */
+  source?: Copy;
 }
 
 export interface PyStepsLesson {

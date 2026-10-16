@@ -1,0 +1,15 @@
+{
+ "order": {"code": "print(2 + 3 * 4)\n"},
+ "steps": {"code": "a = 3 ** 2\nb = 2 * a\nc = b + 10 / 2\nprint(c)\n", "trace": true},
+ "power": {"code": "print(2 ** 3 ** 2)\n"},
+ "tile": {"code": "print(____)\n", "show": true},
+ "tile-paren": {"code": "print((2 + 3) * 4)\n"},
+ "tile-plain": {"code": "print(2 + 3 * 4)\n"},
+ "tile-pow": {"code": "print(2 + 3 ** 2)\n"},
+ "q31": {"code": "print(2*3**3+10/2)\n"},
+ "q31-right": {"code": "print(2*3**3+10/2)\n"},
+ "q31-power-last": {"code": "print((2*3)**3+10/2)\n"},
+ "q31-times": {"code": "print(2*3*3+10/2)\n"},
+ "q31-floor": {"code": "print(2*3**3+10//2)\n"},
+ "challenge": {"code": "a = 2 \nb = 3 \nc = 4 \nx = a + c *2 **a**b \nprint(x) \n"}
+}

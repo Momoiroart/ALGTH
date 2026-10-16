@@ -6,12 +6,15 @@ import l1Runner from './posn-py1-l1.runner.json' with { type: 'json' };
 import { posnPy1L2 } from './posn-py1-l2.ts';
 import l2Programs from './posn-py1-l2.programs.json' with { type: 'json' };
 import l2Runner from './posn-py1-l2.runner.json' with { type: 'json' };
+import { posnPy1L3 } from './posn-py1-l3.ts';
+import l3Programs from './posn-py1-l3.programs.json' with { type: 'json' };
+import l3Runner from './posn-py1-l3.runner.json' with { type: 'json' };
 import { posnPy1L4 } from './posn-py1-l4.ts';
 import l4Programs from './posn-py1-l4.programs.json' with { type: 'json' };
 import l4Runner from './posn-py1-l4.runner.json' with { type: 'json' };
 import type { PyRunnerStep, PyStepsLesson } from './types.ts';
 
 export type PyProgram = { code: string; input?: readonly string[] };
-export const pyStepLessons: readonly PyStepsLesson[] = [posnPy1L1, posnPy1L2, posnPy1L4];
-export const pyPrograms: Readonly<Record<string, Readonly<Record<string, PyProgram>>>> = { 'posn-py1-l1': l1Programs, 'posn-py1-l2': l2Programs, 'posn-py1-l4': l4Programs };
-export const pyRunners: Readonly<Record<string, Readonly<Record<string, readonly PyRunnerStep[]>>>> = { 'posn-py1-l1': l1Runner as Record<string, PyRunnerStep[]>, 'posn-py1-l2': l2Runner as Record<string, PyRunnerStep[]>, 'posn-py1-l4': l4Runner as Record<string, PyRunnerStep[]> };
+export const pyStepLessons: readonly PyStepsLesson[] = [posnPy1L1, posnPy1L2, posnPy1L3, posnPy1L4];
+export const pyPrograms: Readonly<Record<string, Readonly<Record<string, PyProgram>>>> = { 'posn-py1-l1': l1Programs, 'posn-py1-l2': l2Programs, 'posn-py1-l4': l4Programs, 'posn-py1-l3': l3Programs };
+export const pyRunners: Readonly<Record<string, Readonly<Record<string, readonly PyRunnerStep[]>>>> = { 'posn-py1-l1': l1Runner as Record<string, PyRunnerStep[]>, 'posn-py1-l2': l2Runner as Record<string, PyRunnerStep[]>, 'posn-py1-l4': l4Runner as Record<string, PyRunnerStep[]>, 'posn-py1-l3': l3Runner as Record<string, PyRunnerStep[]> };

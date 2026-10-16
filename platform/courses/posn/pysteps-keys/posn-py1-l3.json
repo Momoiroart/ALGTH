@@ -1,0 +1,16 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000103",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "order": "a,c",
+  "power": "b",
+  "tile": "paren",
+  "q31": "d",
+  "challenge": {"program": "challenge"}
+ },
+ "runs": {
+  "predict": {"*": "order"},
+  "tile": {"plain": "tile-plain", "paren": "tile-paren", "pow": "tile-pow"}
+ }
+}

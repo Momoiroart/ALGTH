@@ -146,6 +146,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <section className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
             <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{fill(t.task, { n: at + 1, total: lesson.steps.length })} · {t.steps[PHASES.indexOf(step.phase)]}</h2>
             <p className="py-prompt"><Prose text={step.prompt[locale]}/></p>
+            {step.source && <p className="py-source trace-help">{step.source[locale]}</p>}
             {runnerSteps && runnerProgram ? <LineRunner key={step.id} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t}/>
               : program && <><CodeBlock code={program.code} label={t.code}/>{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
             {step.ask.kind === 'choice'
