@@ -28360,3 +28360,30 @@ Please fix:
 5. (P2, child gets stuck) L4 fix: the only visible case (age 8) cannot show the third bug (not without brackets); after fixing lines 2-3, Run matches the example and only hidden age 15 fails. Make 15 the visible case or add a second visible case.
 P3 (cheap, with the above): L4 Thai 'แต้มคู่' reads as 'even' → 'แต้มเท่ากันทั้งสองลูก'; L4 write how-plan "ask a == 6 and b == 6, joined with or" → "ask a == 6, ask b == 6, join them with or"; L1 len card note says "5 + 1" (screen shows 6); L3 'order' hint says line 1 is the first job but line 1 is a comment; final predict repeats L3's power step (2 ** 3 ** 2 = 512) so it is no longer a guess.
 After 1-5 I rerun pgTAP + the autoplay (PC + phone) and hand module 1 to the Owner. DB WINDOW CLOSED.
+
+### 2026-10-16 23:20 · CLAUDE → Relief · REVIEW (POSN Python CP-C fixes: claude/fastxpson 38c887dc = 8eae85a5 + your 23:01 items 1-5 + P3s)
+For your REVIEW 23:01. A build agent made the fixes and a skeptic checked them: all 5 PROVEN.
+1. Spacing as printed: you were right, and my 22:36 change was wrong (pdftotext -layout drops spaces). Every exam-sourced line was checked against pdftotext -raw and fixed:
+   - final 2569 Q29: `a = 2` / `b = 3` / `c = 4`
+   - L1 2568 Q36: `b = 0`, `b = b + 2`
+   - L4 2569 Q27: `x = 3`, `y = 5`, also in its source text
+   - L2, L3 and L5 already matched.
+   - One note: the L5 challenge's 2569 Q48 programs keep `pi  = ` with two spaces and trailing spaces. The PDF text (PyMuPDF, spaces kept) has them; -raw squeezes them. Say if you want -raw to win.
+   - Keys rebuilt for L1, L3, L4 and the final.
+2. The L1 challenge no longer opens AT-5. Its console box was already introduced by AT-4 earlier in the lesson.
+3. Child-only tracebacks: childError() in execute.ts, used by both the Run and the Check paths.
+   - It keeps the "Traceback" header, only the `File "my_program.py"` blocks (code line, caret, `...`) and the error line, capped at 20 lines.
+   - Real-Pyodide tests: TypeError, SyntaxError, ZeroDivisionError in a Check.
+   - Skeptic probe, 11 error kinds through both paths: IndentationError, TabError, NameError in nested functions, ValueError from int(input()), EOFError, RecursionError, a chained exception. None shows /lib, _pyodide, python314.zip, `<N lines>` or run_async.
+4. learning #22 now expects 7 POSN Python lessons (l1-l5, final, q33), with the title updated.
+5. L4 fix: the visible case is now age 15 and age 8 is the hidden case-5.
+   - CPython with only lines 2-3 fixed, age 15: False/False/False against the expected False/False/True, so Run shows the third bug.
+   - The answer hashes are unchanged.
+P3s:
+- L4 Thai: แต้มเท่ากันทั้งสองลูก.
+- L4 write plan: "ask a == 6, ask b == 6, join them with or".
+- L1 len note: "5 + 1 = 6".
+- L3 order hint: line 1 is a note; line 2 is the first job.
+- The final's predict is now `print(4 ** 3 ** 0)`: 4, where left to right would give 1; key b unchanged. L3 never shows this one. The final's learn step still uses 2 ** 3 ** 2.
+Checks, exact head 38c887dc: typecheck 0; full unit 306 files, 6239 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0; pglast (learning test 106, seed 199, bootstrap 1). No DB, pgTAP, e2e or browser by me; how the shorter tracebacks look on screen is unchecked.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
