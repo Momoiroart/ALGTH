@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import { setupClass, normalizeSetup } from './setup-class.mjs';
 const key = n => `87161000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const actor={id:key(1),org_id:key(2)}, settings={studentDomain:'students.example.test',directParentLinks:true,parentConsentVersion:'synthetic-v1'};
+test('release deletes only scoped RPC orphan IDs and preserves completed rows',async()=>{
+ const calls=[];const client={rpc:async(name,args)=>{calls.push([name,args]);return {data:{user_ids:[key(90)],class_id:key(4),completed_count:1,pending_count:0}};},auth:{admin:{deleteUser:async user=>{calls.push(['deleteUser',user]);return {data:{}};}}}};
+ const result=await setupClass(client,actor,{mode:'release',request_id:key(3)},settings);
+ assert.deepEqual(calls,[['release_class_setup_orphans',{p_actor:actor.id,p_request:key(3)}],['deleteUser',key(90)]]);
+ assert.deepEqual(result,{ok:true,class_id:key(4),completed_count:1});
+});
+test('release remains retryable when young accounts or deletion failures remain',async()=>{
+ for(const pending of [true,false]){
+  const client={rpc:async()=>({data:{user_ids:pending?[]:[key(90)],class_id:key(4),completed_count:0,pending_count:pending?1:0}}),auth:{admin:{deleteUser:async()=>({error:{status:500}})}}};
+  await assert.rejects(setupClass(client,actor,{mode:'release',request_id:key(3)},settings),/setup_release_incomplete/);
+ }
+});
+test('release busy or unauthorized never deletes accounts',async()=>{
+ for(const code of ['55P03','42501']){
+  let deleted=false;const client={rpc:async()=>({error:{code}}),auth:{admin:{deleteUser:async()=>{deleted=true;}}}};
+  await assert.rejects(setupClass(client,actor,{mode:'release',request_id:key(3)},settings));assert.equal(deleted,false);
+ }
+});
 const body=()=>({request_id:key(3),class:{id:key(4),name:'Synthetic class',teacher_id:null,learning_platform:'ours',branch:'Samyan'},parent_consent_confirmed:true,
  pupils:[{row_id:key(5),display_name:'Synthetic pupil',username:'synthetic.pupil',temporary_password:'ABCDEFGH2345',parent_email:'parent@example.test',parent_password:'ABCDEFGH2346'}]});
 function fixture({lostCreate=false,lostFinish=false,conflict=false}={}) {

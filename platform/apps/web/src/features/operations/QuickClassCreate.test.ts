@@ -50,11 +50,41 @@ describe('quick class form', () => {
 
 
 describe('one-screen setup', () => {
+  it('recovers by persisted request id only and keeps a nonsecret reference for late responses',async()=>{
+    const requestId='10000000-0000-4000-8000-000000000001';
+    const storage=new Map([['class-setup-recovery:synthetic-org:',requestId]]);
+    vi.stubGlobal('localStorage',{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v),removeItem:(k:string)=>storage.delete(k)});
+    invoke.mockResolvedValue({data:{ok:true,class_id:'saved-class',completed_count:1}});
+    await mount();expect(dom.document.body.textContent).toContain(setupCopy.recoveryHelp);
+    await act(async()=>{reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent===setupCopy.release)).onClick();await settle();});
+    expect(invoke).toHaveBeenCalledWith('setup-class',{body:{mode:'release',request_id:requestId}});
+    expect(storage.get('class-setup-recovery:synthetic-org:')).toBeUndefined();
+    expect(storage.get('class-setup-recovery:synthetic-org::history')).toBe(JSON.stringify([requestId]));
+    expect(dom.document.body.textContent).toContain(setupCopy.recheck);
+  });
   const fillPupil = async () => {
     await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === setupCopy.add)).onClick(); await settle(); });
     await act(async () => { reactProps(find(e => e.tagName === 'INPUT' && reactProps(e).maxLength === 100)).onChange({target:{value:'Demo Pupil'}}); await settle(); });
     await act(async () => { reactProps(find(e => e.tagName === 'INPUT' && reactProps(e).maxLength === 40)).onChange({target:{value:'demo.new'}}); await settle(); });
   };
+  it.each(['adult_email_required','invalid_request','parent_consent_required','server_configuration'])('allows correction after pre-write %s',async(code)=>{
+    invoke.mockResolvedValue({data:{error:code}});await mount();await fillPupil();await submit();
+    expect(reactProps(find(e=>e.tagName==='FIELDSET')).disabled).toBe(false);
+    const first=invoke.mock.calls[0][1].body.request_id;await submit();expect(invoke.mock.calls[1][1].body.request_id).not.toBe(first);
+  });
+  it('shows the server row error beside its editable pupil and associates it with the input',async()=>{
+    invoke.mockImplementation(async(_name,options)=>({data:{error:'setup_validation_failed',rows:[{row_id:options.body.pupils[0].row_id,code:'username_unavailable'}]}}));
+    await mount();await fillPupil();await submit();
+    const input=find(e=>e.tagName==='INPUT'&&reactProps(e).maxLength===40);
+    expect(reactProps(input)['aria-describedby']).toContain('-errors');expect(dom.document.body.textContent).toContain(setupCopy.errors.username_unavailable);
+  });
+  it('announces success, then clears displayed credentials explicitly',async()=>{
+    invoke.mockImplementation(async(_name,options)=>({data:{ok:true,class_id:options.body.class.id,rows:options.body.pupils.map((p:any)=>({row_id:p.row_id,student_id:'student',status:'complete',parent_status:'none'}))}}));
+    await mount();await fillPupil();await submit();const password=invoke.mock.calls[0][1].body.pupils[0].temporary_password;
+    expect(dom.document.activeElement?.textContent).toBe(setupCopy.results);expect(dom.document.body.textContent).toContain(setupCopy.success);
+    await act(async()=>{reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent===setupCopy.clear)).onClick();await settle();});
+    expect(dom.document.body.textContent).not.toContain(password);expect(dom.document.body.textContent).toContain(setupCopy.cleared);
+  });
   it('keeps the same request and passwords when a setup response is lost', async () => {
     invoke.mockResolvedValueOnce({error:new Error('network')}).mockImplementation(async (_name,options) => ({ data: {ok:true,class_id:options.body.class.id,rows:options.body.pupils.map((p:any)=>({row_id:p.row_id,student_id:'student',status:'complete',parent_status:'none'}))} }));
     const onCreated = await mount(); await fillPupil(); await submit();

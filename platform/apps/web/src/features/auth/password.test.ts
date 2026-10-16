@@ -440,7 +440,7 @@ describe('the staff password change', () => {
       [{ error: 'too_many_attempts' }, 429, 'tooManyTries'], [{ error: 'weak_password', reasons: ['pwned'] }, 422, 'pwned'],
       [{ error: 'weak_password', reasons: ['length'] }, 422, 'short'], [{ error: 'weak_password', reasons: ['characters'] }, 422, 'weak'],
       // Relief's P3 #7: refusals that a second Save never changes get their own text ("ask an admin"), not "not confirmed".
-      [{ error: 'staff_required' }, 403, 'staffBlocked'], [{ error: 'mfa_required' }, 403, 'staffBlocked'],
+      [{ error: 'adult_required' }, 403, 'staffBlocked'], [{ error: 'staff_required' }, 403, 'staffBlocked'], [{ error: 'mfa_required' }, 403, 'staffBlocked'],
       [{ error: 'invalid_request' }, 400, 'staffBlocked'], [{ error: 'active_account_required' }, 403, 'staffBlocked'],
       // An admin's new card is on its way to Auth: nothing changed, and the password typed as the current one is
       // being replaced, so saving again would not help either.

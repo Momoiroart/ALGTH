@@ -70,7 +70,8 @@ describe('the staff password step', () => {
     const student = { user_id: 'synthetic-user', org_id: 'synthetic-org', username: 'test.pupil.1', must_change_password: true, onboarding_complete: false } as auth.StudentProfile;
     expect(redirect(gate({ profile: profile(false), roles: ['student'], student }, { roles: ['student'] }))).toBe('/first-password');
     expect(gate({ profile: profile(false), roles: ['student'], student }, { roles: ['student'], allowPasswordChange: true })).toBe('inside the app');
-    expect(gate({ profile: profile(true), roles: ['parent'] }, { roles: ['parent'] })).toBe('inside the app');
+    expect(redirect(gate({ profile: profile(true), roles: ['parent'] }, { roles: ['parent'] }))).toBe('/account/password');
+    expect(gate({ profile: profile(true), roles: ['parent'] }, { roles: ['parent'], allowPasswordChange: true })).toBe('inside the app');
   });
   it('remembers the page that was opened, with its query and hash, and replaces it (Relief\'s P3 #11)', () => {
     expect(staffPasswordRedirect({ pathname: '/teach/calendar', search: '?date=2026-10-05', hash: '#today' }))

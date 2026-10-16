@@ -166,7 +166,7 @@ test('only an active adult: frozen, student and no-role accounts stop before the
   assert.deepEqual([r.status, r.body], [403, { error: 'active_account_required' }]); assert.deepEqual(names(f.calls), ['getUser', 'from']);
   for (const roles of [['student'], []]) {
     f = fixture({ roles }); r = await run(f);
-    assert.deepEqual([r.status, r.body], [403, { error: 'staff_required' }], roles.join()); assert.deepEqual(names(f.calls), ['getUser', 'from', 'from']);
+    assert.deepEqual([r.status, r.body], [403, { error: 'adult_required' }], roles.join()); assert.deepEqual(names(f.calls), ['getUser', 'from', 'from']);
   }
 });
 
@@ -217,7 +217,7 @@ test('the new password is checked before any other call: 9 characters, 73 bytes,
 
 test('the gate: a non-staff answer is 403, 5 refusals are 429, a pending reset 409 try_again, any other failure or shape 409; no password is checked', async () => {
   for (const [gate, status, error, label = error] of [
-    [{ error: { code: '42501', message: 'Staff account required' } }, 403, 'staff_required'],
+    [{ error: { code: '42501', message: 'Staff account required' } }, 403, 'adult_required'],
     [gateReply({ allowed: false }), 429, 'too_many_attempts'],
     [gateReply({ allowed: false, reset_pending: true }), 429, 'too_many_attempts', 'blocked and pending'],
     // An admin's reset has not reached Auth yet: the password it replaces may still pass the check.
@@ -336,7 +336,7 @@ test('the second check passes the gate again: blocked, one refusal row for the w
     assert.deepEqual([r.status, r.body], [403, { error: 'current_password_incorrect' }], label);
     assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'own_password_gate', 'own_password_refused'], label);
   }
-  for (const [again, status, error] of [[{ error: { code: '42501', message: 'private' } }, 403, 'staff_required'], [{ data: null }, 409, 'operation_failed']]) {
+  for (const [again, status, error] of [[{ error: { code: '42501', message: 'private' } }, 403, 'adult_required'], [{ data: null }, 409, 'operation_failed']]) {
     f = fixture({ gate: second([gateReply({ change_open: true }), again]) });
     r = await run(f, request({ current_password: other, new_password: chosen }));
     assert.deepEqual([r.status, r.body], [status, { error }], error);

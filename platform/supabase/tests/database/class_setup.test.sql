@@ -67,5 +67,44 @@ select is(public.own_password_staff_org(pg_temp.k(6)),null::uuid,'student cannot
 select is(public.own_password_staff_org(pg_temp.k(8)),pg_temp.k(2),'other-school parent resolves only its own school');
 select is(public.own_password_staff_org(pg_temp.k(4)),pg_temp.k(1),'teacher eligibility unchanged');
 select is(public.own_password_staff_org(pg_temp.k(3)),pg_temp.k(1),'admin eligibility unchanged');
+-- Service code cannot forge or mutate the permission-bearing receipts.
+select ok(not has_table_privilege('service_role','public.class_setup_rows','insert'),'service cannot mint setup-link receipts');
+select ok(not has_table_privilege('service_role','public.class_setup_rows','update'),'service cannot alter setup-link receipts');
+select ok(not has_table_privilege('service_role','public.class_setup_requests','insert'),'service cannot forge setup requests');
+select ok(not has_table_privilege('service_role','public.class_setup_requests','update'),'service cannot replace setup actor/lease');
+select ok(not has_function_privilege('authenticated','public.release_class_setup_orphans(uuid,uuid)','execute'),'browser cannot select recovery Auth IDs');
+-- A historical receipt alone no longer permits another no-login link insertion.
+delete from public.guardian_links where guardian_id=pg_temp.k(52) and student_id=pg_temp.k(50);
+update public.class_setup_rows set link_txid=txid_current()-1 where student_id=pg_temp.k(50);
+select throws_ok($$insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values(pg_temp.k(1),pg_temp.k(52),pg_temp.k(50),now())$$,'42501','Login not available','historical receipt cannot mint a link outside its finalization transaction');
+-- Replacement cards for parent-only accounts share staff reset guards.
+select lives_ok($$select public.mark_staff_password_temporary(pg_temp.k(3),pg_temp.k(5))$$,'admin can replace active parent card');
+select is((select must_change_password from public.profiles where id=pg_temp.k(5)),true,'replacement parent card forces password change');
+select lives_ok($$select public.mark_staff_password_temporary(pg_temp.k(3),pg_temp.k(7))$$,'admin can replace frozen parent card without resuming');
+select is((select status from public.profiles where id=pg_temp.k(7)),'frozen','replacement card does not resume parent');
+select throws_ok($$select public.mark_staff_password_temporary(pg_temp.k(3),pg_temp.k(8))$$,'42501','Account access denied','cross-school parent card denied');
+select throws_ok($$select public.mark_staff_password_temporary(pg_temp.k(3),pg_temp.k(6))$$,'42501','Account access denied','student card is not an adult reset');
+select lives_ok($$select public.mark_staff_password_temporary(pg_temp.k(3),pg_temp.k(4))$$,'existing teacher card reset preserved');
+-- Only aged unprofiled accounts from this administrator's expired request may be released.
+insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+ select pg_temp.k(n),'authenticated','authenticated','setup-orphan-'||n||'@example.test',
+ jsonb_build_object('class_setup_request',pg_temp.k(40)::text,'class_setup_actor',pg_temp.k(3)::text,
+ 'class_setup_org',case when n=62 then pg_temp.k(2)::text else pg_temp.k(1)::text end,'class_setup_key','pupil:'||pg_temp.k(n+100)::text),
+ '{}',case when n=61 then now() else now()-interval '10 minutes' end,now() from generate_series(60,62) n;
+select throws_ok($$select public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(40))$$,'55P03','Setup busy','live writer is not abandoned');
+select throws_ok($$select public.release_class_setup_orphans(pg_temp.k(4),pg_temp.k(40))$$,'42501','Admin required','teacher cannot release accounts');
+select is(public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(999)),jsonb_build_object('user_ids','[]'::jsonb,'class_id',null,'completed_count',0,'pending_count',0),'lost call before receipt safely releases an empty recovery handle');
+select public.end_class_setup(pg_temp.k(3),pg_temp.k(40),pg_temp.k(42));
+create temporary table recovery_result as select public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(40)) result;
+select is((select result->'user_ids' from recovery_result),jsonb_build_array(pg_temp.k(60)),'only aged exact-owned unprofiled Auth user released');
+select is((select result->>'pending_count' from recovery_result),'1','young Auth account must wait for age threshold');
+select is((select result->>'completed_count' from recovery_result),'1','completed pupils retained and counted');
+select is((select count(*) from public.profiles where id in(pg_temp.k(50),pg_temp.k(52))),2::bigint,'completed parent and pupil retained');
+select throws_ok($$select public.begin_class_setup(pg_temp.k(3),pg_temp.k(40),repeat('c',64),pg_temp.k(43),pg_temp.cls(41,'algonova'))$$,'40001','Setup abandoned','abandoned request cannot be resumed');
+select throws_ok($$select public.finish_class_setup_row(pg_temp.k(3),pg_temp.k(40),pg_temp.k(42),pg_temp.k(51),pg_temp.k(50),'Synthetic roster pupil',null,pg_temp.k(52),'parent:new','synthetic-v1')$$,'40001','Setup lease expired','old worker cannot finalize after release');
+select is(public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(40))->'user_ids',jsonb_build_array(pg_temp.k(60)),'lost recovery reply can be retried');
+update auth.users set created_at=now()-interval '10 minutes' where id=pg_temp.k(61);
+select is(public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(40))->'user_ids',jsonb_build_array(pg_temp.k(60),pg_temp.k(61)),'late Auth creation is releasable after age threshold');
+select is((select count(*) from public.audit_log where action='class.setup_abandoned' and entity_id=pg_temp.k(41)::text),1::bigint,'release retry does not duplicate abandonment audit');
 select * from finish();
 rollback;

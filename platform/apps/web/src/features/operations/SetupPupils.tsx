@@ -1,16 +1,18 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
 import { classSetupEn } from '../../i18n/class-setup.en';
 import { classSetupTh } from '../../i18n/class-setup.th';
 import { newSetupPupil, type SetupPupil, type SetupRequest, type SetupResult } from './classSetup';
+import './setup-results.css';
 
 export const useClassSetupCopy = () => useAuth().locale === 'en' ? classSetupEn : classSetupTh;
 const target = { minHeight: 44 };
 const cards = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 16 };
 
-export function SetupPupils({ rows, onChange, platform, disabled, consent, onConsent }: {
+export function SetupPupils({ rows, onChange, platform, disabled, consent, onConsent, issues = [] }: {
   rows: SetupPupil[]; onChange: (rows: SetupPupil[]) => void; platform: string; disabled: boolean;
   consent: boolean; onConsent: (value: boolean) => void;
+  issues?: {row_id:string;code:string}[];
 }) {
   const copy = useClassSetupCopy(), id = useId();
   const update = (rowId: string, field: keyof SetupPupil, value: string) => onChange(rows.map(row => row.row_id === rowId ? { ...row, [field]: value } : row));
@@ -19,9 +21,10 @@ export function SetupPupils({ rows, onChange, platform, disabled, consent, onCon
     <p className="ops-muted" id={`${id}-parent-help`}>{copy.parentHelp}</p>
     <div style={cards}>{rows.map((row,index) => <fieldset key={row.row_id} disabled={disabled} className="ops-panel" style={{ minWidth: 0 }}>
       <legend>{copy.pupil(index+1)}</legend>
-      <label className="ops-field">{copy.name}<input style={target} autoComplete="off" value={row.display_name} maxLength={100} required onChange={event => update(row.row_id,'display_name',event.target.value)}/></label>
-      {platform === 'ours' && <label className="ops-field">{copy.username}<input style={target} autoComplete="off" autoCapitalize="none" spellCheck={false} value={row.username} minLength={3} maxLength={40} required aria-describedby={`${id}-${row.row_id}-username`} onChange={event => update(row.row_id,'username',event.target.value)}/><small id={`${id}-${row.row_id}-username`}>{copy.usernameHelp}</small></label>}
-      <label className="ops-field">{copy.parentEmail}<input style={target} type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} value={row.parent_email} maxLength={254} aria-describedby={`${id}-parent-help`} onChange={event => update(row.row_id,'parent_email',event.target.value)}/></label>
+      <p id={`${id}-${row.row_id}-errors`} role={issues.some(i=>i.row_id===row.row_id)?'alert':undefined}>{issues.filter(i=>i.row_id===row.row_id).map(i=>Object.hasOwn(copy.errors,i.code)?copy.errors[i.code as keyof typeof copy.errors]:copy.errors.conflict).join(' ')}</p>
+      <label className="ops-field">{copy.name}<input style={target} autoComplete="off" value={row.display_name} maxLength={100} required aria-describedby={`${id}-${row.row_id}-name-help ${id}-${row.row_id}-errors`} onChange={event => update(row.row_id,'display_name',event.target.value)}/><small id={`${id}-${row.row_id}-name-help`}>{copy.nameHelp}</small></label>
+      {platform === 'ours' && <label className="ops-field">{copy.username}<input style={target} autoComplete="off" autoCapitalize="none" spellCheck={false} value={row.username} minLength={3} maxLength={40} required aria-describedby={`${id}-${row.row_id}-username ${id}-${row.row_id}-errors`} onChange={event => update(row.row_id,'username',event.target.value)}/><small id={`${id}-${row.row_id}-username`}>{copy.usernameHelp}</small></label>}
+      <label className="ops-field">{copy.parentEmail}<input style={target} type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} value={row.parent_email} maxLength={254} aria-describedby={`${id}-parent-help ${id}-${row.row_id}-errors`} onChange={event => update(row.row_id,'parent_email',event.target.value)}/></label>
       <button type="button" style={target} aria-label={`${copy.remove} · ${copy.pupil(index+1)}${row.display_name ? ` · ${row.display_name}` : ''}`} onClick={() => onChange(rows.filter(item => item.row_id !== row.row_id))}>{copy.remove}</button>
     </fieldset>)}</div>
     <button type="button" style={target} disabled={disabled || rows.length >= 25} onClick={() => onChange([...rows,newSetupPupil()])}>{copy.add}</button>
@@ -30,10 +33,16 @@ export function SetupPupils({ rows, onChange, platform, disabled, consent, onCon
   </section>;
 }
 
-export function SetupResults({ request, result, onContinue }: { request: SetupRequest; result: SetupResult; onContinue: () => void }) {
+export function SetupResults({ request, result, onContinue, onClear }: { request: SetupRequest; result: SetupResult; onContinue: () => void; onClear?:()=>void }) {
   const copy = useClassSetupCopy(), id = useId();
+  const heading = useRef<HTMLHeadingElement>(null), sheet = useRef<HTMLElement>(null);
+  const [cleared,setCleared] = useState(false);
+  useEffect(()=>{heading.current?.focus();},[result]);
+  useEffect(()=>{const clean=()=>sheet.current?.removeAttribute('data-print');window.addEventListener('afterprint',clean);return()=>window.removeEventListener('afterprint',clean);},[]);
   const parentEmails = [...new Set(request.pupils.map(row => row.parent_email.trim().toLowerCase()).filter(Boolean))];
-  return <section aria-labelledby={`${id}-heading`}><h3 id={`${id}-heading`}>{copy.results}</h3><p className="ops-flag">{copy.secure}</p>
+  return <section ref={sheet} className="setup-results" aria-labelledby={`${id}-heading`}><h3 ref={heading} tabIndex={-1} id={`${id}-heading`}>{copy.results}</h3><p role="status">{result.ok?copy.success:copy.partialHelp}</p><p className="ops-flag">{copy.secure}</p>
+    <div className="setup-result-actions"><button type="button" style={target} disabled={cleared} onClick={()=>{sheet.current?.setAttribute('data-print','');window.print();}}>{copy.print}</button>{result.ok&&<button type="button" style={target} onClick={()=>{setCleared(true);onClear?.();}}>{copy.clear}</button>}<p>{copy.clearWarning}</p></div>
+    {cleared ? <p role="status">{copy.cleared}</p> : <>
     <div style={cards}>{request.pupils.map((pupil,index) => {
       const row = result.rows.find(item => item.row_id === pupil.row_id);
       const complete = row?.status === 'complete';
@@ -53,7 +62,7 @@ export function SetupResults({ request, result, onContinue }: { request: SetupRe
         {created ? <><dl><dt>{copy.email}</dt><dd>{email}</dd><dt>{copy.password}</dt><dd><code>{created.parent_password}</code></dd></dl><p>{copy.parentChange}</p></> : existing ? <p>{copy.existingParent}</p> : <p>{copy.parentNotLinked}</p>}
       </article>;
     })}</div></>}
-    {!result.ok && <p>{copy.partialHelp}</p>}
-    {result.ok ? <button type="button" style={target} onClick={onContinue}>{copy.continue}</button> : <a style={target} href={`/admin/classes?class=${encodeURIComponent(result.class_id)}`} target="_blank" rel="noopener noreferrer">{copy.continuePartial}</a>}
+    </>}
+    {result.ok ? <button type="button" style={target} onClick={onContinue}>{copy.continue}</button> : <a style={{...target,display:'inline-flex',alignItems:'center',padding:'8px 12px'}} href={`/admin/classes?class=${encodeURIComponent(result.class_id)}`} target="_blank" rel="noopener noreferrer">{copy.continuePartial}</a>}
   </section>;
 }

@@ -2,19 +2,19 @@
 create table public.class_setup_requests (
  org_id uuid not null references public.orgs(id), request_id uuid not null, actor_id uuid not null references public.profiles(id),
  class_id uuid not null references public.classes(id), payload_hash text not null check(payload_hash ~ '^[0-9a-f]{64}$'),
- lease_id uuid, lease_until timestamptz, created_at timestamptz not null default now(), primary key(org_id,request_id)
+ lease_id uuid, lease_until timestamptz, abandoned_at timestamptz, created_at timestamptz not null default now(), primary key(org_id,request_id)
 );
 -- Historical IDs deliberately have no pupil/parent FK: purge remains possible and a replay cannot recreate deleted people.
 create table public.class_setup_rows (
  org_id uuid not null, request_id uuid not null, row_id uuid not null, student_id uuid not null,
- parent_id uuid, parent_created boolean not null default false, consent_version text,
+ parent_id uuid, parent_created boolean not null default false, consent_version text, link_txid bigint not null default txid_current(),
  primary key(org_id,request_id,row_id), foreign key(org_id,request_id) references public.class_setup_requests(org_id,request_id),
  check(parent_id is null or length(consent_version) between 1 and 100)
 );
 alter table public.class_setup_requests enable row level security;
 alter table public.class_setup_rows enable row level security;
 revoke all on public.class_setup_requests,public.class_setup_rows from public,anon,authenticated;
-grant all on public.class_setup_requests,public.class_setup_rows to service_role;
+revoke all on public.class_setup_requests,public.class_setup_rows from service_role;
 
 -- No writes: all ordinary input/account conflicts can be corrected before a setup is started.
 create function public.preflight_class_setup(p_actor uuid,p_request uuid,p_hash text,p_class jsonb,p_accounts jsonb)
@@ -24,6 +24,7 @@ begin
  if org is null then raise exception 'Admin required' using errcode='42501'; end if;
  select * into r from public.class_setup_requests where org_id=org and request_id=p_request;
  if found then
+  if r.abandoned_at is not null then raise exception 'Setup abandoned' using errcode='40001'; end if;
   if r.actor_id<>p_actor or r.payload_hash<>p_hash then raise exception 'Setup changed' using errcode='40001'; end if;
   return jsonb_build_object('ok',true);
  end if;
@@ -55,6 +56,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('class-setup:'||org::text||':'||p_request::text,0));
  select * into receipt from public.class_setup_requests where org_id=org and request_id=p_request for update;
  if found then
+  if receipt.abandoned_at is not null then raise exception 'Setup abandoned' using errcode='40001'; end if;
   if receipt.actor_id<>p_actor or receipt.payload_hash<>p_hash then raise exception 'Setup changed' using errcode='40001'; end if;
   if receipt.lease_id is not null and receipt.lease_until>clock_timestamp() then raise exception 'Setup busy' using errcode='55P03'; end if;
   cid:=receipt.class_id;
@@ -79,7 +81,7 @@ declare r public.class_setup_requests; org uuid:=public.ops_admin_org(p_actor);
 begin
  if org is null then raise exception 'Admin required' using errcode='42501'; end if;
  select * into r from public.class_setup_requests where org_id=org and request_id=p_request for update;
- if r.request_id is null or r.actor_id<>p_actor or r.lease_id is distinct from p_lease or r.lease_until<=clock_timestamp() then
+ if r.abandoned_at is not null or r.request_id is null or r.actor_id<>p_actor or r.lease_id is distinct from p_lease or r.lease_until<=clock_timestamp() then
   raise exception 'Setup lease expired' using errcode='40001'; end if;
  perform 1 from public.profiles p join public.user_roles u on u.user_id=p.id and u.org_id=p.org_id
   where p.id=p_actor and p.org_id=org and p.status='active' and u.role='admin' for share of p,u;
@@ -171,7 +173,10 @@ begin
  perform 1 from public.profiles p where p.id in (new.guardian_id,new.student_id) order by p.id for share;
  if exists(select 1 from public.profiles p where p.id=new.guardian_id and p.status not in ('active','frozen'))
   or exists(select 1 from public.profiles p where p.id=new.student_id and p.status not in ('active','frozen') and not
-   (p.status='roster_only' and exists(select 1 from public.class_setup_rows r where r.org_id=new.org_id and r.student_id=new.student_id and r.parent_id=new.guardian_id and r.consent_version is not null))) then
+   (p.status='roster_only' and exists(select 1 from public.class_setup_rows r join public.class_setup_requests q using(org_id,request_id)
+    where r.org_id=new.org_id and r.student_id=new.student_id and r.parent_id=new.guardian_id and r.consent_version is not null
+     and r.link_txid=txid_current() and q.abandoned_at is null and q.lease_id is not null and q.lease_until>clock_timestamp()
+     and public.ops_admin_org(q.actor_id)=new.org_id))) then
   raise exception 'Login not available' using errcode='42501'; end if;
  return new;
 end $$;
@@ -189,3 +194,74 @@ language sql stable security definer set search_path=pg_catalog as $$
   and exists(select 1 from public.user_roles r where r.user_id=p.id and r.org_id=p.org_id and r.role in ('teacher','admin','parent'))
 $$;
 revoke all on function public.own_password_staff_org(uuid) from public,anon,authenticated,service_role;
+
+-- Parent replacement cards use the existing staff reset locks, pending lease and audit.
+create or replace function public.mark_staff_password_temporary(p_actor uuid,p_user uuid) returns bigint
+language plpgsql security definer set search_path=pg_catalog as $$
+declare v_org pg_catalog.uuid; v_reset pg_catalog.int8;
+begin
+ select p.org_id into v_org from public.profiles p join public.user_roles r on r.user_id=p.id and r.org_id=p.org_id and r.role='admin'
+  where p.id=p_actor and p.status='active';
+ if v_org is null or p_user is null or p_user=p_actor then raise exception 'Account access denied' using errcode='42501'; end if;
+ perform public.lock_account_roles(p_user);
+ perform 1 from public.profiles p where p.id=p_user and p.org_id=v_org and p.status in ('active','frozen') for update;
+ if not found
+    or not (exists(select 1 from public.user_roles r where r.user_id=p_user and r.org_id=v_org and r.role='teacher')
+     or (exists(select 1 from public.user_roles r where r.user_id=p_user and r.org_id=v_org and r.role='parent')
+      and not exists(select 1 from public.user_roles r where r.user_id=p_user and r.role='teacher')))
+    or exists(select 1 from public.user_roles r where r.user_id=p_user and r.role in ('admin','student')) then
+  raise exception 'Account access denied' using errcode='42501'; end if;
+ if public.own_password_change_open(p_user,v_org,'10 minutes'::pg_catalog.interval) then
+  raise exception 'Password change in progress' using errcode='55006'; end if;
+ update public.profiles set must_change_password=true where id=p_user;
+ insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+ values(v_org,p_actor,'account.password_reset','profiles',p_user::pg_catalog.text,'{}'::pg_catalog.jsonb)
+ returning id into v_reset;
+ -- The reset closes any open change, so that change's fingerprint goes too.
+ delete from staff_password_private.change_fingerprints where user_id=p_user;
+ return v_reset;
+end $$;
+revoke all on function public.mark_staff_password_temporary(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.mark_staff_password_temporary(uuid,uuid) to service_role;
+
+
+-- Explicit recovery after a lost browser request. Only this request's original administrator may abandon it.
+-- The receipt lock serializes with finalization; a permanent tombstone stops every old worker before profile/link creation.
+-- Auth deletion is performed by Edge using only these IDs. Repeat safely catches delayed Auth creates after five minutes.
+create function public.release_class_setup_orphans(p_actor uuid,p_request uuid) returns jsonb
+language plpgsql security definer set search_path=pg_catalog as $$
+declare org uuid:=public.ops_admin_org(p_actor); r public.class_setup_requests; ids uuid[]; pending integer;
+begin
+ if org is null then raise exception 'Admin required' using errcode='42501'; end if;
+ perform pg_advisory_xact_lock(hashtextextended('class-setup:'||org::text||':'||p_request::text,0));
+ select * into r from public.class_setup_requests where org_id=org and request_id=p_request for update;
+ if r.request_id is null then return jsonb_build_object('user_ids','[]'::jsonb,'class_id',null,'completed_count',0,'pending_count',0); end if;
+ if r.actor_id<>p_actor then raise exception 'Setup unavailable' using errcode='42501'; end if;
+ if r.abandoned_at is null and r.lease_id is not null and r.lease_until>clock_timestamp() then
+  raise exception 'Setup busy' using errcode='55P03'; end if;
+ update public.class_setup_requests set abandoned_at=coalesce(abandoned_at,clock_timestamp()),lease_id=null,lease_until=null
+  where org_id=org and request_id=p_request;
+ select coalesce(array_agg(x.id order by x.id),'{}'::uuid[]) into ids from (
+  select u.id from auth.users u where u.raw_app_meta_data @> jsonb_build_object(
+   'class_setup_request',p_request::text,'class_setup_actor',p_actor::text,'class_setup_org',org::text)
+   and (u.raw_app_meta_data->>'class_setup_key' like 'pupil:%' or u.raw_app_meta_data->>'class_setup_key' like 'parent:%')
+   and u.created_at<=clock_timestamp()-interval '5 minutes'
+   and not exists(select 1 from public.profiles p where p.id=u.id)
+   and not exists(select 1 from public.class_setup_rows s where s.student_id=u.id or s.parent_id=u.id)
+  order by u.id limit 50
+ ) x;
+ select count(*) into pending from auth.users u where u.raw_app_meta_data @> jsonb_build_object(
+  'class_setup_request',p_request::text,'class_setup_actor',p_actor::text,'class_setup_org',org::text)
+  and (u.raw_app_meta_data->>'class_setup_key' like 'pupil:%' or u.raw_app_meta_data->>'class_setup_key' like 'parent:%')
+  and not exists(select 1 from public.profiles p where p.id=u.id)
+  and not exists(select 1 from public.class_setup_rows s where s.student_id=u.id or s.parent_id=u.id)
+  and not(u.id=any(ids));
+ if r.abandoned_at is null then
+  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+   values(org,p_actor,'class.setup_abandoned','classes',r.class_id::text,jsonb_build_object('request_id',p_request));
+ end if;
+ return jsonb_build_object('user_ids',to_jsonb(ids),'class_id',r.class_id,'completed_count',
+  (select count(*) from public.class_setup_rows where org_id=org and request_id=p_request),'pending_count',pending);
+end $$;
+revoke all on function public.release_class_setup_orphans(uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.release_class_setup_orphans(uuid,uuid) to service_role;

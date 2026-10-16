@@ -28,11 +28,36 @@ export function QuickClassCreate({ teachers, onCreated }: { teachers: Row[]; onC
   const pending = useRef<QuickClassPayload | null>(null), guard = useRef(false), form = useRef<HTMLFormElement>(null);
   const failure = useRef<HTMLParagraphElement>(null);
   const id = useId();
+  const recoveryKey = `class-setup-recovery:${actorKey}`;
+  const [recoveryId,setRecoveryId] = useState<string|null>(null), [releasedClass,setReleasedClass] = useState<string|null>(null);
+  const [recoveryHistory,setRecoveryHistory] = useState<string[]>([]);
+  useEffect(()=>{try{setRecoveryId(localStorage.getItem(recoveryKey));}catch{/* unavailable storage does not expose credentials */}},[recoveryKey]);
+  useEffect(()=>{try{const ids=JSON.parse(localStorage.getItem(`${recoveryKey}:history`)??'[]');setRecoveryHistory(Array.isArray(ids)?ids.filter(v=>typeof v==='string'&&/^[\da-f-]{36}$/i.test(v)).slice(-10):[]);}catch{setRecoveryHistory([]);}},[recoveryKey]);
+  const rememberRelease=(requestId:string)=>{const ids=[...recoveryHistory.filter(v=>v!==requestId),requestId].slice(-10);setRecoveryHistory(ids);try{localStorage.setItem(`${recoveryKey}:history`,JSON.stringify(ids));}catch{/* identifiers only */}};
+  const remember=(requestId:string|null)=>{setRecoveryId(requestId);try{if(requestId)localStorage.setItem(recoveryKey,requestId);else localStorage.removeItem(recoveryKey);}catch{/* no secrets persisted */}};
+  useEffect(()=>{
+    if(!uncertain&&!busy)return;
+    const unload=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    const leave=(event:MouseEvent)=>{const anchor=(event.target as Element)?.closest?.('a');if(anchor&&anchor.getAttribute('target')!=='_blank'){event.preventDefault();event.stopPropagation();setError(setupCopy.leaveWarning);}};
+    window.addEventListener('beforeunload',unload);document.addEventListener('click',leave,true);
+    return()=>{window.removeEventListener('beforeunload',unload);document.removeEventListener('click',leave,true);};
+  },[uncertain,busy,setupCopy]);
   useEffect(() => { setupRequest.current = null; pending.current = null; setSetupResult(null); setPupils([]); setConsent(false); setIssues([]); setError(''); setUncertain(false); }, [actorKey]);
   useEffect(() => { if (error && !busy) failure.current?.focus(); }, [error, busy]);
   return <details className="ops-panel"><summary>{copy.newClass}</summary>
+    {recoveryId&&!setupRequest.current&&<section className="ops-panel"><h3>{setupCopy.recovery}</h3><p>{setupCopy.recoveryHelp}</p><p>{setupCopy.requestId}: <code>{recoveryId}</code></p><button type="button" disabled={busy} style={{minHeight:44}} onClick={async()=>{
+      if(guard.current)return;const requestedActor=actorKey;guard.current=true;setBusy(true);setError('');
+      try{const client=await getSupabaseClient();const response=await client.functions.invoke('setup-class',{body:{mode:'release',request_id:recoveryId}});
+        if(!mounted.current||actor.current!==requestedActor)return;
+        let output=response.data;if(response.error?.context instanceof Response){try{output=await response.error.context.json();}catch{/* fixed error below */}}
+        if(response.error||output?.ok!==true){setError(output?.error==='setup_busy'?setupCopy.releaseBusy:setupCopy.releaseFailed);return;}
+        rememberRelease(recoveryId);remember(null);setReleasedClass(typeof output.class_id==='string'?output.class_id:null);setError(setupCopy.released);
+      }catch{if(mounted.current&&actor.current===requestedActor)setError(setupCopy.releaseFailed);}finally{guard.current=false;if(mounted.current&&actor.current===requestedActor)setBusy(false);}
+    }}>{setupCopy.release}</button></section>}
+    {!recoveryId&&!setupRequest.current&&!!recoveryHistory.length&&<details><summary>{setupCopy.recovery}</summary><p>{setupCopy.recheckHelp}</p>{recoveryHistory.map(requestId=><button key={requestId} type="button" style={{minHeight:44}} onClick={()=>remember(requestId)}>{setupCopy.recheck}: {requestId}</button>)}</details>}
+    {releasedClass&&<a style={{display:'inline-flex',alignItems:'center',minHeight:44}} href={`/admin/classes?class=${encodeURIComponent(releasedClass)}`}>{setupCopy.continuePartial}</a>}
     <form ref={form} className="quick-class-form" onSubmit={async e => {
-      e.preventDefault(); if (guard.current || !auth.profile?.org_id) return;
+      e.preventDefault(); if (guard.current || !auth.profile?.org_id || (recoveryId&&!setupRequest.current)) return;
       const values = new FormData(e.currentTarget);
       const requestedActor = actorKey;
       if (!pending.current && !validSetupPupils(pupils, platform)) { setError(setupCopy.pupilsInvalid); return; }
@@ -46,6 +71,7 @@ export function QuickClassCreate({ teachers, onCreated }: { teachers: Row[]; onC
           learning_platform: platform, starts_on: start || null, ends_on: end || null };
       }
       if (pupils.length && !setupRequest.current) setupRequest.current = makeSetupRequest(pending.current, pupils, consent);
+      if(setupRequest.current)remember(setupRequest.current.request_id);
       guard.current = true; setBusy(true); setError(''); setIssues([]);
       try {
         if (setupRequest.current) {
@@ -58,9 +84,11 @@ export function QuickClassCreate({ teachers, onCreated }: { teachers: Row[]; onC
             if (!code && result.error && 'context' in result.error && result.error.context instanceof Response) {
               try { failureData = await result.error.context.json(); code = failureData?.error; } catch { /* show a safe, fixed message */ }
             }
-            if (code === 'direct_parent_link_disabled' || code === 'setup_validation_failed') {
+            if (['direct_parent_link_disabled','setup_validation_failed','invalid_request','adult_email_required','parent_consent_required','server_configuration'].includes(code)) {
               if (code === 'setup_validation_failed' && Array.isArray(failureData?.rows)) setIssues(failureData.rows.filter((row: any) => row && typeof row.row_id === 'string' && typeof row.code === 'string'));
-              pending.current = null; setupRequest.current = null; setUncertain(false); setError(code === 'direct_parent_link_disabled' ? setupCopy.parentDisabled : setupCopy.preflightFailed);
+              pending.current = null; setupRequest.current = null; remember(null); setUncertain(false);
+              const detailCode=failureData?.code??failureData?.cause??code;
+              setError(code === 'direct_parent_link_disabled' ? setupCopy.parentDisabled : detailCode==='adult_email_required'?setupCopy.adultEmail:detailCode==='class_conflict'?setupCopy.classCodeConflict:detailCode==='teacher_unavailable'?setupCopy.teacherConflict:setupCopy.preflightFailed);
             } else { setUncertain(true); setError(setupCopy.setupUncertain); }
             return;
           }
@@ -94,12 +122,12 @@ export function QuickClassCreate({ teachers, onCreated }: { teachers: Row[]; onC
           <label className="ops-field">{t.starts}<input name="starts_on" type="date" /></label>
           <label className="ops-field">{t.ends}<input name="ends_on" type="date" /></label>
         </div><p className="ops-muted">{t.datesHelp}</p></details>
-        <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} consent={consent} onConsent={setConsent} />
+        <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} consent={consent} onConsent={setConsent} issues={issues}/>
       </fieldset>
       {error && <p ref={failure} tabIndex={-1} role="alert" className="ops-flag">{error}</p>}
       {!!issues.length && <ul>{issues.map((issue,index) => <li key={`${issue.row_id}-${index}`}>{pupils.find(row => row.row_id === issue.row_id)?.display_name ?? setupCopy.pupils}: {Object.hasOwn(setupCopy.errors,issue.code) ? setupCopy.errors[issue.code as keyof typeof setupCopy.errors] : setupCopy.errors.conflict}</li>)}</ul>}
-      {!setupResult?.ok && <button disabled={busy}>{busy ? t.saving : uncertain ? t.retry : pupils.length ? setupCopy.setupSave : copy.createClass}</button>}
-      {setupResult && setupRequest.current && <SetupResults request={setupRequest.current} result={setupResult} onContinue={() => { const classId = setupResult.class_id; setupRequest.current = null; pending.current = null; setSetupResult(null); setPupils([]); setConsent(false); setUncertain(false); form.current?.reset(); onCreated(classId); }} />}
+      {!setupResult?.ok && <button disabled={busy || (!!recoveryId&&!setupRequest.current)}>{busy ? t.saving : uncertain ? t.retry : pupils.length ? setupCopy.setupSave : copy.createClass}</button>}
+      {setupResult && setupRequest.current && <SetupResults request={setupRequest.current} result={setupResult} onClear={()=>{if(setupRequest.current)setupRequest.current={...setupRequest.current,pupils:setupRequest.current.pupils.map(({temporary_password:_s,parent_password:_p,...row})=>row)};remember(null);}} onContinue={() => { const classId = setupResult.class_id; remember(null);setupRequest.current = null; pending.current = null; setSetupResult(null); setPupils([]); setConsent(false); setUncertain(false); form.current?.reset(); onCreated(classId); }} />}
     </form>
   </details>;
 }

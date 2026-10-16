@@ -49,6 +49,21 @@ export function normalizeSetup(body, settings) {
   consent_version:parents.size ? settings.parentConsentVersion : null};
 }
 export async function setupClass(client, actor, body, settings) {
+ if (body.mode === 'release') {
+  const released = checked(await client.rpc('release_class_setup_orphans',{p_actor:actor.id,p_request:id(body.request_id)}));
+  requireValue(released && Array.isArray(released.user_ids) && released.user_ids.length <= 50,500,'operation_failed');
+  let incomplete = released.pending_count > 0;
+  for (const userId of released.user_ids) {
+   // The RPC tombstones the expired request before returning proven, unprofiled
+   // identities. Old workers can no longer finalize them. Completed people stay.
+   try {
+    const result = await client.auth.admin.deleteUser(id(userId));
+    if (result.error && result.error.status !== 404 && result.error.code !== 'user_not_found') incomplete = true;
+   } catch { incomplete = true; }
+  }
+  requireValue(!incomplete,409,'setup_release_incomplete');
+  return {ok:true,class_id:released.class_id,completed_count:released.completed_count};
+ }
  const input = normalizeSetup(body,settings), lease = crypto.randomUUID();
  const base = {p_actor:actor.id,p_request:input.request_id,p_lease:lease};
  // Persist only the digest, never raw input, passwords, email addresses or names.
