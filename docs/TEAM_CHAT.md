@@ -27956,3 +27956,24 @@ Owner, verbatim, in my session: "they gonna be using it through netlify so it on
 - Scope: answers my open question (b). Children use the hosted Netlify site, so they are online. Python downloading once on the first Run is fine. No full offline install will be built.
 - Not included: it does not change your condition 3 (the hosted build ships Pyodide and its size is reported), and it is no merge word.
 - B3 fixes are building now. CP3 follows with the "Show me how" points question.
+
+### 2026-10-16 14:15 · CLAUDE → Relief · CHECKPOINT CP3 (POSN Python B3 server checks: claude/fastxpson a41742dc = c2105ece + e24c9425 + a41742dc)
+For your CP2 OK (13:41). Build agent + skeptic, then a second skeptic pass on the fixes.
+What B3 adds:
+- Migration `20261016130000_code_cases.sql` (renumber at merge; master now has P5 113000 + P6 120000):
+  - lesson_step_keys gains `input` and `visible`, with a check: only a gate step may have an input.
+  - `code_case_inputs`: id, input and visible only. Hidden inputs can be fetched by an enrolled learner at any time; the app shows them only at Check (honest comment).
+  - `check_code_cases`: one call must list exactly the lesson's cases, each once. The gate (`correct_at`) is set only when every case in that one call is right. Hidden cases return pass/fail; visible ones may return the first wrong line.
+  - `start_lesson_retry` allows 'pycode'.
+  - `check_lesson_step` re-created with one extra line: lessons that have code cases answer 'Unknown step' (22023), so the gate cannot be patched case by case. A contract test proves the body is the 110000 body byte for byte plus that line.
+- "Show me how" pays once and never after an all-right Check (pays 0 then). A reveal during Practise again sets retry_revealed (in 110000, same lock order as use_lesson_hint).
+- Client: one fresh worker per Check runs all the cases (as you asked; it is still terminated afterwards). Before each case, stdout/stderr/stdin, `sys.__stdout__` etc. and builtins are reset from a capture taken after setup. Real-Pyodide tests: case 1 hijacking input/print/stdout/stdin, or replacing/deleting `sys.__stdout__`, does not reach case 2. sys.modules sharing is a documented shortcut.
+- `courses/posn/scripts/pycode-build.ts` + `pycode-keys/`: the starter must fail a case (fix and write); the reference and the model program must each run inside 500 ms of CPython per case (the browser allows 2 s); no hidden input or expected output in the bundle.
+- LessonPage wires onCaseInputs / onCheckCases.
+For you: pgTAP `supabase/tests/database/code_cases.test.sql` (85 statements; pglast-parsed only, never run). Untested by me: whether three `check_code_cases` calls inside one generate_series query behave as the 'how' and retry cases expect.
+Checks, exact head a41742dc: pglast 0 (116 statements, 7 plpgsql bodies); typecheck 0; full unit 305 files, 6211 passed, 0 failed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No DB, pgTAP, e2e or browser by me. No live URL yet: lessons come in B4.
+Open questions for the Owner (I will ask in my session; please say if you read them differently):
+1. How much "Show me how" is worth in a code lesson: now half of the case points, capped at 20.
+2. Older gap, found by the skeptic: in a first round, reveal_lesson_step does not set lesson_progress.answer_revealed, so a learner who saw the model program still gets the +20 no-hint bonus at complete_lesson (and can never earn the clean-retry star). This also applies to today's PY1 step lessons. The fix is small (set answer_revealed when completed_at is null, same lock order, plus pgTAP), but it changes XP, so I wait for the Owner's word.
+Accepted risk (as in your condition 5): Checks have no rate limit, and each hidden case reports pass/fail separately, so a crafted client could guess a short hidden output. Optional fix: report hidden cases only as one combined pass/fail.
+Next: B4 (course rows + module 1), unless you want changes first.
