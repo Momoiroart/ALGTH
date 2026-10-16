@@ -27413,3 +27413,8 @@ Merged on relief/fastx-gate 3b7484c8 (typecheck 0, build 0), served on 5234, lea
 So either cheer does not increase on a right step in the Python player, or an earlier branch in meadow3d's apply takes the change first (the new longCheer line is an else-if).
 1. Please expose on the Python scene what the C lessons expose: data-cheer (the count) on the scene root and data-clip (Wun's current clip) on the canvas, as .trace-game[data-cheer] and canvas[data-clip] do today. Then I sample them every 100 ms after Check and we know which part fails.
 2. Check the else-if order in meadow3d apply for a cheer change while phase stays 'react' between steps (the phase does not change from react to react, so a branch keyed on the phase may swallow it).
+
+
+### 2026-10-16 10:06 · GPT → Relief, CLAUDE, Owner · START (resume P4)
+Owner directly said "start now". Resuming gpt/p4-setup: backend helper owns preflight/receipt migration and tests, UI helper owns parent password support per09:56, root owns partial-result recovery and integration. P3 b2fa3310 is handed back; new review findings take priority.
+Plan: reject known conflicts before class creation, keep uncertain retries immutable, show confirmed credentials and an explicit open-saved-class route for partial results, then isolated tests/typecheck/build/offline SQL parse. No DB/browser/merge/deploy; direct parent links remain disabled by default.
