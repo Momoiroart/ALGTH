@@ -48,6 +48,9 @@ export function ringSpot(k: number, count: number, inside: boolean): { x: number
 const HOP_MS = 420, WOBBLE_MS = 360, STEP_MS = 240;
 /** A round's cheer: the celebrate clip fitted to the beat's cap, so the next box is never held. */
 export const ROUND_CHEER_MS = 900;
+/** A Python step's cheer (Relief 16 Oct 10:23: readable from the verdict for about 2 s at this camera): three big hops of
+ * 0.6 s, the slimes' wave starting after the first one. */
+export const LONG_CHEER = { height: 0.9, hop: 600, hops: 3, wave: 180 } as const;
 /** Wun stands here, toward the back of the meadow. */
 const WUN_Z = -1.6;
 
@@ -218,7 +221,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     // (the Owner 14 Oct: "when you got sequence right no celebration from character"): the same clip fitted to a beat, one jump.
     const finished = !!next.ended || !!next.won;
     if (finished && !celebrated) { celebrated = true; if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(0.42, 460, 2); slimeWave(140); }
-    else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0) && next.longCheer) { if (canvas.dataset) canvas.dataset.cheerPlayed = 'long'; if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(0.42, 460, 2); slimeWave(140); }
+    else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0) && next.longCheer) { if (canvas.dataset) canvas.dataset.cheerPlayed = 'long'; if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(LONG_CHEER.height, LONG_CHEER.hop, LONG_CHEER.hops); setTimeout(() => { if (!disposed) slimeWave(LONG_CHEER.wave); }, LONG_CHEER.hop); }
     else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (canvas.dataset) canvas.dataset.cheerPlayed = 'round'; if (!fitted(wun, 'celebrate', ROUND_CHEER_MS) && !fitted(wun, 'wave', ROUND_CHEER_MS)) pop(wun.root, 0.3, 420); leap(0.3, 420); slimeWave(70); }
     // Probe hooks (Relief 10:05): the beat, the cheer count this scene has applied, and which cheer branch ran last.
     if (canvas.dataset) { canvas.dataset.phase = next.phase; canvas.dataset.cheer = String(next.cheer ?? 0); }
