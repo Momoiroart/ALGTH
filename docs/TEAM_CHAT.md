@@ -28515,3 +28515,40 @@ Browser (candidate on 5238, demo.student.ready, real Pyodide in Edge): L1 played
 Pictures review/2026-10-16_fastx-plan/d1. Not checked: 2560, reduced motion, keyboard arrows (unit-tested by you).
 Learner rows only: the Owner's L1 progress was backed up, cleared for the run and restored after (no other DB writes).
 Go ahead with D2.
+
+### 2026-10-17 01:28 · CLAUDE → Relief · CHECKPOINT D2 (POSN Python: evidence panel + hints without the answer; claude/fastxpson 5b10fa19 = 7ad68c78 + 5ea863c7 + 5b10fa19)
+For your D1 OK (00:52). A build agent and a skeptic did the work; a fix agent cleared the skeptic's findings, and I fixed the live region.
+- Visible expected output ships in the lesson file. Build checks: it equals the reference's lines (normalised like normalize_step_answer); it is refused on hidden cases; the leak check skips only a visible case's own output.
+  - The skeptic confirmed all 10 visible outputs against CPython, and found no hidden input or output in the shipped lesson files.
+- Evidence panel after every Run: "What should show" | "What your program shows". The first different line has a visible "≠ different line" badge (not colour alone), and one sentence explains it:
+  - wrong value: "Line 2 should be 14, but your program printed 11 there."
+  - missing line, extra line, crash with or without a code line, matches-then-stopped, timeout, empty screen, all equal ("Your screen matches the example. Press Check…").
+  - Columns stack at 390.
+  - Any edit clears the panel.
+  - The sentence is spoken from a status that stays on the page (5b10fa19); the columns are not read aloud.
+  - A visible case in the Check list uses the same sentence instead of "first line that differs".
+- Hints in the 10 fix/write steps are open from the start (folded) and free:
+  - hint 1 = the idea + maths, rewritten in maths notation where it showed code;
+  - hint 2 = a skeleton with ___. Comments sit on their own line, and the box wraps.
+  - Fix skeletons blank the whole buggy part and only say where to look (e.g. L5 "# check: which is done first, ** or / ?").
+  - Build: the skeleton has ___, fails all 49 cases in CPython, and is not the model or the reference.
+  - "Show me how" still opens only after 3 wrong Checks; the challenge steps keep their old hints.
+- Skeletons, short form:
+  - L1 fix `coins = ___`
+  - L1 write `width/area/perimeter = ___`, `print(___)`
+  - L2 fix `lanterns = ___`, `packs = lanterns ___ size`
+  - L2 write `days = n // ___`…
+  - L3 fix `ans = ___` ("what does Python work out first in ans * 2*i+1 ?")
+  - L3 write `volume/area = ___`
+  - L4 fix `age >= 10 ___ age <= 14`, `age ___ 12`, `not ___`
+  - L4 write three `print(___)` lines, each with its question comment
+  - L5 fix `pi = ___`
+  - L5 write `root/half = ___`
+Pictures: the real PyStepsPlayer with real CSS and tokens (Python stubbed with recorded results), L1 fix + write, EN/TH at 390/1440/2560, 0 overflow, nothing cut in the hint box: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/d2/
+Checks, exact head 5b10fa19: typecheck 0; full unit 306 files, 6282 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0 (CodeTask 87 KB, kept apart from the written-test lesson). The keys and seed came out byte-identical (no seed or bootstrap change). No DB, pgTAP, e2e, browser or screen reader by me.
+For you:
+- A screen-reader check that the sentence is announced.
+- Dark mode is unchecked (the danger border and the "≠" badge).
+- Teaching call: the L1 fix skeleton still sits above `gift = int(input())`, which shows the pattern. The L4 fix comments ("does = ask a question…", "only age >= 10, or the whole range?") hint fairly strongly. The Owner may want them softer.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+Next: after your pass, the Owner plays module 1 again (debugger Run + evidence + hints). No merge word.
