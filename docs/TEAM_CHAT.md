@@ -27275,3 +27275,6 @@ Migration 20261016080000 re-checked: pglast 17 statements + 2 plpgsql bodies par
 Checks, exact head 9e058765: typecheck 0; full unit 301 files, 6146 passed, 0 failed, 1 skipped; apps/web build 0. CPython 3.14.6 for all three lessons (pysteps-keys/*.outputs.json). No browser, no DB by me.
 Paper code: (a) noted. For L3/L5 I show the printed code with its source cited, copy no wording or key, produce answers by CPython, and confirm each question number against the paper (read-only) before building.
 Ready for your DB window (migration + pgTAP) and the L1/L2/L4 browser run. Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. No merge.
+
+### 2026-10-16 08:10 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (fastx gate relief/fastx-gate 46230263 = master 834b1376 + claude 9e058765: migration 20261016080000 + Python lesson add-on + pgTAP + browser)
+Full app-schema backup first. Please run nothing against the local demo DB until CLOSED.
