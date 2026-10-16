@@ -18,7 +18,7 @@ export type CodeKeys = { reference: string; how: string; cases: readonly CodeCas
 export type CaseRun = { out: string; error: string | null; ms?: number };
 export type Runner = (code: string, input: readonly string[]) => CaseRun;
 /** What the bundle shows of a code step (the step's ask, or the B2 demo lesson). */
-export type CodeTaskShape = { starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial'; skeleton?: string };
+export type CodeTaskShape = { starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial'; skeleton?: string; skeletonTh?: string };
 
 // Each program runs in its own `python -I` subprocess with a fresh namespace, input on stdin, a 5 s timeout
 // (scripts/py-run-steps.py's harness without the tracer).
@@ -81,11 +81,17 @@ export function codeLessonProblems(task: CodeTaskShape, keys: CodeKeys, outputs:
     else if (!each.expected) problems.push(`${each.id}: a visible case needs its expected lines`);
     else if (outputs[each.id] && JSON.stringify(each.expected) !== JSON.stringify(screenLines(outputs[each.id]!.out))) problems.push(`${each.id}: expected must be the reference's output lines ${JSON.stringify(screenLines(outputs[each.id]!.out))}`);
   }
-  const skeleton = task.skeleton;
-  if (skeleton !== undefined) {
-    if (!skeleton.includes('___')) problems.push('the skeleton needs at least one ___ blank');
-    if ([keys.how, keys.reference].some(program => normalize(program) === normalize(skeleton))) problems.push('the skeleton must not be the model program or the reference');
+  // The plan (hint 2) and its Thai copy: each has a ___, is neither program and passes no case; Thai changes only comments.
+  const plans: [string, string][] = [];
+  if (task.skeleton !== undefined) plans.push(['skeleton', task.skeleton]);
+  if (task.skeletonTh !== undefined) plans.push(['Thai skeleton', task.skeletonTh]);
+  for (const [name, plan] of plans) {
+    if (!plan.includes('___')) problems.push(`the ${name} needs at least one ___ blank`);
+    if ([keys.how, keys.reference].some(program => normalize(program) === normalize(plan))) problems.push(`the ${name} must not be the model program or the reference`);
   }
+  // shortcut: a # inside a string literal would be cut as a comment; no plan has one. Upgrade with a tokenizer if one does.
+  const codeOnly = (plan: string) => plan.split('\n').map(line => line.replace(/\s*#.*$/, '')).filter(line => line.trim()).join('\n');
+  if (task.skeleton !== undefined && task.skeletonTh !== undefined && codeOnly(task.skeleton) !== codeOnly(task.skeletonTh)) problems.push('the Thai skeleton must be the skeleton\'s code with only its comments changed');
   let starterFails = false;
   const partial = task.showHow === 'partial';
   let howPasses = 0;
@@ -102,7 +108,7 @@ export function codeLessonProblems(task: CodeTaskShape, keys: CodeKeys, outputs:
     else if (!partial && (how.ms ?? 0) > REFERENCE_MS) problems.push(`${each.id}: the model program takes ${how.ms} ms in CPython (over ${REFERENCE_MS} ms)`);
     if (!passes(run(task.starter, each.input), expected)) starterFails = true;
     // A ___ stops Python (NameError or SyntaxError), which is fine: the plan must just never pass a case.
-    if (skeleton !== undefined && passes(run(skeleton, each.input), expected)) problems.push(`${each.id}: the skeleton passes this case`);
+    for (const [name, plan] of plans) if (passes(run(plan, each.input), expected)) problems.push(`${each.id}: the ${name} passes this case`);
   }
   if (!starterFails) problems.push('the starter must fail at least one case');
   // A partial "Show me how" is a plan and key lines: it must not be the whole working program.

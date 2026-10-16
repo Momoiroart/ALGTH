@@ -154,7 +154,7 @@ export const posnPy1L4: PyStepsLesson = {
         ] },
       ask: { kind: 'code', mode: 'fix', showHow: 'partial',
         starter: 'age = int(input())\nprint(age >= 10 or age <= 14)\nprint(age = 12)\nprint(not age >= 10 and age <= 14)\n',
-        visibleCases: [{ id: 'case-1', input: ['15'], expected: ['False', 'False', 'True'] }], skeleton: 'age = int(input())\n# check: must both be true, or is one enough?\nprint(age >= 10 ___ age <= 14)\n# check: does = ask a question, or put a value in a box?\nprint(age ___ 12)\n# check: what does not turn round here: only age >= 10, or the whole range?\nprint(not ___)\n' },
+        visibleCases: [{ id: 'case-1', input: ['15'], expected: ['False', 'False', 'True'] }], skeleton: 'age = int(input())\n# check: must both be true, or is one enough?\nprint(age >= 10 ___ age <= 14)\n# check: does = ask a question, or put a value in a box?\nprint(age ___ 12)\n# check: what does not turn round here: only age >= 10, or the whole range?\nprint(not ___)\n', skeletonTh: 'age = int(input())\n# ตรวจดู: ต้องจริงทั้งสองข้อ หรือจริงข้อเดียวก็พอ\nprint(age >= 10 ___ age <= 14)\n# ตรวจดู: = เป็นการถาม หรือเป็นการใส่ค่าลงกล่อง\nprint(age ___ 12)\n# ตรวจดู: not กลับค่าอะไรตรงนี้ แค่ age >= 10 หรือทั้งช่วง\nprint(not ___)\n' },
     },
     // Write: the child's own program from a blank plan; the comparisons and or are known, so Show me how is partial too.
     {
@@ -173,7 +173,7 @@ export const posnPy1L4: PyStepsLesson = {
         ] },
       ask: { kind: 'code', mode: 'write', showHow: 'partial',
         starter: '# 1. Read the two dice: a, then b (whole numbers)\n\n# 2. Print: is it a double?\n\n# 3. Print: is the total more than 7?\n\n# 4. Print: is at least one dice a 6?\n',
-        visibleCases: [{ id: 'case-1', input: ['3', '5'], expected: ['False', 'True', 'False'] }], skeleton: '# 1. Read: the two dice, a then b\na = int(input())\nb = ___\n# 2. Work out and 3. Print: one question per line, each True or False\n# a double?\nprint(___)\n# total more than 7?\nprint(___)\n# at least one 6?\nprint(___)\n' },
+        visibleCases: [{ id: 'case-1', input: ['3', '5'], expected: ['False', 'True', 'False'] }], skeleton: '# 1. Read: the two dice, a then b\na = int(input())\nb = ___\n# 2. Work out and 3. Print: one question per line, each True or False\n# a double?\nprint(___)\n# total more than 7?\nprint(___)\n# at least one 6?\nprint(___)\n', skeletonTh: '# 1. รับค่า: ลูกเต๋าสองลูก a แล้วตามด้วย b\na = int(input())\nb = ___\n# 2. คำนวณ และ 3. แสดงผล: บรรทัดละ 1 คำถาม แต่ละบรรทัดขึ้น True หรือ False\n# ทอดได้แต้มเท่ากันทั้งสองลูกไหม\nprint(___)\n# ผลรวมมากกว่า 7 ไหม\nprint(___)\n# มีลูกที่ได้ 6 อย่างน้อย 1 ลูกไหม\nprint(___)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,

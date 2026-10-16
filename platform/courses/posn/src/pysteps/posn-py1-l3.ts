@@ -120,7 +120,7 @@ export const posnPy1L3: PyStepsLesson = {
           { en: '* before +: 5 * 2*3+1 = (5 * 2 * 3) + 1 = 31', th: '* ก่อน +: 5 * 2*3+1 = (5 * 2 * 3) + 1 = 31' },
           { en: 'ans × (2 × i + 1) = 5 × (2 × 3 + 1) = 5 × 7 = 35', th: 'ans × (2 × i + 1) = 5 × (2 × 3 + 1) = 5 × 7 = 35' },
         ] },
-      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'ans = int(input())\ni = int(input())\nans = ans * 2*i+1\nprint(ans)\n', visibleCases: [{ id: 'case-1', input: ['5', '3'], expected: ['35'] }], skeleton: 'ans = int(input())\ni = int(input())\n# check: what does Python work out first in ans * 2*i+1 ?\nans = ___\nprint(ans)\n' },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'ans = int(input())\ni = int(input())\nans = ans * 2*i+1\nprint(ans)\n', visibleCases: [{ id: 'case-1', input: ['5', '3'], expected: ['35'] }], skeleton: 'ans = int(input())\ni = int(input())\n# check: what does Python work out first in ans * 2*i+1 ?\nans = ___\nprint(ans)\n', skeletonTh: 'ans = int(input())\ni = int(input())\n# ตรวจดู: ใน ans * 2*i+1 Python คำนวณส่วนไหนก่อน\nans = ___\nprint(ans)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,
@@ -136,7 +136,7 @@ export const posnPy1L3: PyStepsLesson = {
           { en: 'area of 6 faces = 6 × s²', th: 'พื้นที่ผิว 6 หน้า = 6 × s²' },
           { en: 'for s = 3: 3³ = 27 and 6 × 3² = 6 × 9 = 54', th: 'เมื่อ s = 3: 3³ = 27 และ 6 × 3² = 6 × 9 = 54' },
         ] },
-      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 's = int(input())\n# print the volume of the cube\n# print the area of its 6 faces\n', visibleCases: [{ id: 'case-1', input: ['3'], expected: ['27', '54'] }], skeleton: '# 1. Read: the side s\ns = int(input())\n# 2. Work out: volume = s³, area of the 6 faces = 6 × s²\nvolume = ___\narea = ___\n# 3. Print: the volume, then the area\nprint(volume)\nprint(area)\n' },
+      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 's = int(input())\n# print the volume of the cube\n# print the area of its 6 faces\n', visibleCases: [{ id: 'case-1', input: ['3'], expected: ['27', '54'] }], skeleton: '# 1. Read: the side s\ns = int(input())\n# 2. Work out: volume = s³, area of the 6 faces = 6 × s²\nvolume = ___\narea = ___\n# 3. Print: the volume, then the area\nprint(volume)\nprint(area)\n', skeletonTh: '# 1. รับค่า: ความยาวด้าน s\ns = int(input())\n# 2. คำนวณ: ปริมาตร = s³, พื้นที่ผิวทั้ง 6 หน้า = 6 × s²\nvolume = ___\narea = ___\n# 3. แสดงผล: ปริมาตร แล้วตามด้วยพื้นที่ผิว\nprint(volume)\nprint(area)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,

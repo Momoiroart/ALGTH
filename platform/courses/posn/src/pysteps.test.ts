@@ -99,6 +99,12 @@ describe('Python step lessons', () => {
     expect(problems({ visibleCases: ask.visibleCases.map(each => ({ ...each, expected: [...each.expected!, 'x'] })) }).some(problem => problem.startsWith(`${step.id}: case-1: expected must be the reference's output lines`))).toBe(true);
     expect(problems({ skeleton: ask.skeleton.replace(/_{3,}/g, 'x') })).toContain(`${step.id}: the skeleton needs at least one ___ blank`);
     expect(problems({ skeleton: keys.code![step.id]!.how })).toContain(`${step.id}: the skeleton must not be the model program or the reference`);
+    // P3: the Thai plan is the same code with Thai comments, checked the same way
+    expect(ask.skeletonTh).toContain('___');
+    expect(problems({ skeletonTh: ask.skeletonTh!.replace(/_{3,}/g, 'x') })).toContain(`${step.id}: the Thai skeleton needs at least one ___ blank`);
+    expect(problems({ skeletonTh: keys.code![step.id]!.how })).toContain(`${step.id}: the Thai skeleton must not be the model program or the reference`);
+    expect(problems({ skeletonTh: `${ask.skeletonTh}x = 1\n` })).toContain(`${step.id}: the Thai skeleton must be the skeleton's code with only its comments changed`);
+    expect(problems({}).filter(problem => problem.includes('Thai skeleton'))).toEqual([]);
     // Every working expression of the reference (an assignment's value, a print's argument; reads with input() aside).
     const work = keys.code![step.id]!.reference.split('\n').map(line => /^print\((.*)\)$/.exec(line.trim())?.[1] ?? /^\w+ = (.*)$/.exec(line.trim())?.[1]).filter((expr): expr is string => !!expr && !/^int\(input\(\)\)$/.test(expr));
     const hint = JSON.stringify(step.hint);

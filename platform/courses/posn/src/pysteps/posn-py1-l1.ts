@@ -130,7 +130,7 @@ export const posnPy1L1: PyStepsLesson = {
       },
       ask: { kind: 'code', mode: 'fix', showHow: 'partial',
         starter: 'coins = input()\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)\n',
-        visibleCases: [{ id: 'case-1', input: ['12', '8'], expected: ['20', '15'] }], skeleton: '# check: input() gives text; can text be added to a number?\ncoins = ___\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)\n' },
+        visibleCases: [{ id: 'case-1', input: ['12', '8'], expected: ['20', '15'] }], skeleton: '# check: input() gives text; can text be added to a number?\ncoins = ___\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)\n', skeletonTh: '# ตรวจดู: input() ให้ค่าเป็นข้อความ ข้อความบวกกับตัวเลขได้ไหม\ncoins = ___\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,
@@ -148,7 +148,7 @@ export const posnPy1L1: PyStepsLesson = {
       },
       ask: { kind: 'code', mode: 'write',
         starter: '# 1. Read the length, then the width (whole numbers)\n\n# 2. Work out the area and the perimeter\n\n# 3. Print the area, then the perimeter\n',
-        visibleCases: [{ id: 'case-1', input: ['4', '3'], expected: ['12', '14'] }], skeleton: '# 1. Read: the length, then the width (whole numbers)\nlength = int(input())\nwidth = ___\n# 2. Work out: area = length × width, perimeter = 2 × (length + width)\narea = ___\nperimeter = ___\n# 3. Print: the area, then the perimeter\nprint(___)\nprint(___)\n' },
+        visibleCases: [{ id: 'case-1', input: ['4', '3'], expected: ['12', '14'] }], skeleton: '# 1. Read: the length, then the width (whole numbers)\nlength = int(input())\nwidth = ___\n# 2. Work out: area = length × width, perimeter = 2 × (length + width)\narea = ___\nperimeter = ___\n# 3. Print: the area, then the perimeter\nprint(___)\nprint(___)\n', skeletonTh: '# 1. รับค่า: ความยาว แล้วตามด้วยความกว้าง (จำนวนเต็ม)\nlength = int(input())\nwidth = ___\n# 2. คำนวณ: พื้นที่ = ความยาว × ความกว้าง, เส้นรอบรูป = 2 × (ความยาว + ความกว้าง)\narea = ___\nperimeter = ___\n# 3. แสดงผล: พื้นที่ แล้วตามด้วยเส้นรอบรูป\nprint(___)\nprint(___)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,

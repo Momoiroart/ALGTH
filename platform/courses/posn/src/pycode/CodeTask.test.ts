@@ -350,6 +350,8 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     runReply = () => ({ kind: 'error', out: 'Name: ', error: 'Traceback (most recent call last):\n  File "my_program.py", line 1, in <module>\nEOFError: EOF when reading a line', line: 1, timedOut: false, truncated: false, steps: [{ line: 1, vars: {}, out: '' }] });
     await press(button(t.runCode));
     expect(output()).toBe('Name: ');
+    // P3: the replay of the child's own program has its own heading; the screen part keeps the screen heading
+    expect(dom.all().filter(each => each.nodeName === 'H4').map(each => each.textContent)).toEqual(expect.arrayContaining([t.replayTitle, t.output]));
     expect(text()).toContain(t.why.eof);
     await type('n = 0');
     runReply = () => ({ kind: 'stepCap', out: '', error: 'Traceback (most recent call last):\nRuntimeError: STEP_CAP', line: 3, timedOut: false, truncated: false, steps });
@@ -538,8 +540,9 @@ describe('the evidence after Run (D2)', () => {
 describe('the hints of a code step (D2): free and there from the start', () => {
   it('at 0 wrong Checks: hint 1 (the idea and maths) and hint 2 (the skeleton) are folded, Show me how is not there', () => {
     const html = page();
-    expect(html).toContain(`<summary>${t.hint1}</summary>`);
-    expect(html).toContain(`<summary>${t.hintSkeleton}</summary>`);
+    // P3: each fold says it opens (a tap cue hidden from screen readers; the summary's own state is spoken)
+    expect(html).toContain(`<summary>${t.hint1}<span class="pc-tap" aria-hidden="true">${t.tapOpen}</span></summary>`);
+    expect(html).toContain(`<summary>${t.hintSkeleton}<span class="pc-tap" aria-hidden="true">${t.tapOpen}</span></summary>`);
     expect(html).toContain(pyCodeDemo.hints[0].en);
     expect(html).toContain('a = ___(input())');
     expect(html).toContain(t.codeHints);
@@ -549,8 +552,13 @@ describe('the hints of a code step (D2): free and there from the start', () => {
   });
   it('in Thai', () => {
     const html = page({ locale: 'th', t: th });
-    expect(html).toContain(`<summary>${th.hint1}</summary>`);
-    expect(html).toContain(`<summary>${th.hintSkeleton}</summary>`);
+    expect(html).toContain(`<summary>${th.hint1}<span class="pc-tap" aria-hidden="true">${th.tapOpen}</span></summary>`);
+    expect(html).toContain(`<summary>${th.hintSkeleton}<span class="pc-tap" aria-hidden="true">${th.tapOpen}</span></summary>`);
     expect(html).toContain(th.skeletonHow);
+    // P3: a Thai plan shows in Thai, the English one in English
+    const thaiAsk = { ...ask, skeletonTh: 'a = ___(input())  # ตรวจดู: input() ให้ค่าแบบไหน\nb = ___(input())\nprint(a + b)\n' };
+    expect(page({ locale: 'th', t: th, ask: thaiAsk })).toContain('# ตรวจดู: input() ให้ค่าแบบไหน');
+    expect(page({ locale: 'th', t: th, ask: thaiAsk })).not.toContain('# check:');
+    expect(page({ ask: thaiAsk })).not.toContain('ตรวจดู');
   });
 });

@@ -19,8 +19,9 @@ export type PyAsk =
   /** Fix the starter or write the program in the editor (pycode/CodeTask.tsx). The browser runs it on every case the server
    * hands over and the server judges the outputs (check_code_cases with this step id); Run uses the first visible case's input.
    * showHow 'partial': Show me how gives a plan and the key lines instead of the whole program. skeleton (D2): hint 2, free
-   * from the start: the plan with ___ blanks (the build checks it has a ___, passes no case and is not the model program). */
-  | { kind: 'code'; mode: 'fix' | 'write'; starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial'; skeleton: string };
+   * from the start: the plan with ___ blanks (the build checks it has a ___, passes no case and is not the model program).
+   * skeletonTh: the same plan with Thai comments, shown in Thai (the build checks it the same way, code identical but comments). */
+  | { kind: 'code'; mode: 'fix' | 'write'; starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial'; skeleton: string; skeletonTh?: string };
 
 export interface PyStep {
   id: string;

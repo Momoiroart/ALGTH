@@ -88,7 +88,7 @@ export const posnPy1L5: PyStepsLesson = {
           { en: 'square root of y = y to the power ½ (one half)', th: 'รากที่สองของ y = y ยกกำลัง ½ (ครึ่งหนึ่ง)' },
           { en: '** before /: (6*s)**1/2 = ((6*s) ** 1) / 2, which is half of 6*s', th: '** ก่อน /: (6*s)**1/2 = ((6*s) ** 1) / 2 คือครึ่งหนึ่งของ 6*s' },
         ] },
-      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 's = int(input())\npi = (6*s)**1/2\nprint(pi)\n', visibleCases: [{ id: 'case-1', input: ['6'], expected: ['6.0'] }], skeleton: 's = int(input())\n# check: which is done first, ** or / ?\npi = ___\nprint(pi)\n' },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 's = int(input())\npi = (6*s)**1/2\nprint(pi)\n', visibleCases: [{ id: 'case-1', input: ['6'], expected: ['6.0'] }], skeleton: 's = int(input())\n# check: which is done first, ** or / ?\npi = ___\nprint(pi)\n', skeletonTh: 's = int(input())\n# ตรวจดู: ** กับ / ทำอันไหนก่อน\npi = ___\nprint(pi)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,
@@ -99,7 +99,7 @@ export const posnPy1L5: PyStepsLesson = {
           { en: 'half of 36 = 36 ÷ 2 = 18.0', th: 'ครึ่งหนึ่งของ 36 = 36 ÷ 2 = 18.0' },
           { en: '36 ** 1/2 = (36 ** 1) / 2 = 18.0: that is half, not the root', th: '36 ** 1/2 = (36 ** 1) / 2 = 18.0: นั่นคือครึ่งหนึ่ง ไม่ใช่รากที่สอง' },
         ] },
-      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 'n = int(input())\n# print the square root of n\n# print half of n\n', visibleCases: [{ id: 'case-1', input: ['16'], expected: ['4.0', '8.0'] }], skeleton: '# 1. Read: n\nn = int(input())\n# 2. Work out: square root of n = n to the power ½, half of n = n ÷ 2\nroot = ___\nhalf = ___\n# 3. Print: the root, then half\nprint(root)\nprint(half)\n' },
+      ask: { kind: 'code', mode: 'write', showHow: 'partial', starter: 'n = int(input())\n# print the square root of n\n# print half of n\n', visibleCases: [{ id: 'case-1', input: ['16'], expected: ['4.0', '8.0'] }], skeleton: '# 1. Read: n\nn = int(input())\n# 2. Work out: square root of n = n to the power ½, half of n = n ÷ 2\nroot = ___\nhalf = ___\n# 3. Print: the root, then half\nprint(root)\nprint(half)\n', skeletonTh: '# 1. รับค่า: n\nn = int(input())\n# 2. คำนวณ: รากที่สองของ n = n ยกกำลัง ½, ครึ่งหนึ่งของ n = n ÷ 2\nroot = ___\nhalf = ___\n# 3. แสดงผล: รากที่สอง แล้วตามด้วยครึ่งหนึ่ง\nprint(root)\nprint(half)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', points: 5, intro: 'AT-6',

@@ -157,6 +157,9 @@ export function CodeTask(props: CodeTaskProps) {
   const firstExpected = ask.visibleCases[0]?.expected;
   const runEnd: RunEnd = failed ? { crash: true, line: run.line } : run?.kind === 'timeout' ? { timeout: true } : null;
   const runEv = run && firstExpected && run.kind !== 'unavailable' ? evidence(firstExpected, run.out, runEnd, t) : null;
+  const plan = locale === 'th' && ask.skeletonTh ? ask.skeletonTh : ask.skeleton;
+  // The summary's own state (collapsed/expanded) is spoken; the tap cue is for the eye only and hides once open.
+  const tap = <span className="pc-tap" aria-hidden="true">{t.tapOpen}</span>;
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
@@ -180,7 +183,8 @@ export function CodeTask(props: CodeTaskProps) {
         {running && <p role="status">{loadedOnce ? t.running : t.loading}</p>}
         {run && !running && (
           <div className="py-run">
-            <h4>{run.starter ? t.wrongFirst : t.screen}</h4>
+            {/* the replay shows the child's own program; a run without one shows only the screen */}
+            <h4>{run.starter ? t.wrongFirst : run.steps?.length ? t.replayTitle : t.screen}</h4>
             {run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p>
               : run.steps?.length ? <LineRunner key={run.id} autoPlay code={run.code} steps={run.steps} input={firstInput} t={t}
                 startAtEnd={run.kind === 'stepCap' || run.steps.length >= TRACE_MAX_STEPS} cut={run.traceCut}
@@ -233,11 +237,11 @@ export function CodeTask(props: CodeTaskProps) {
         {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
       </div>
       {/* D2: both hints are free and there from the start: hint 1 the idea and maths, hint 2 the plan with ___ blanks. */}
-      {(props.hint || ask.skeleton) && (
+      {(props.hint || plan) && (
         <section className="pc-hints" aria-labelledby={`${id}-hints`}>
           <h4 id={`${id}-hints`}>{t.codeHints}</h4>
-          {props.hint && <details className="py-hints"><summary>{t.hint1}</summary><HintBody hint={props.hint} locale={locale}/></details>}
-          {ask.skeleton && <details className="py-hints"><summary>{t.hintSkeleton}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={ask.skeleton} label={t.hintSkeleton}/></details>}
+          {props.hint && <details className="py-hints"><summary>{t.hint1}{tap}</summary><HintBody hint={props.hint} locale={locale}/></details>}
+          {plan && <details className="py-hints"><summary>{t.hintSkeleton}{tap}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={plan} label={t.hintSkeleton}/></details>}
         </section>
       )}
       {model && (
