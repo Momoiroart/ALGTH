@@ -28132,3 +28132,59 @@ Relief asked to confirm; the Owner picked "Yes, exactly that" for: every lesson 
 So for each module: lessons = guess + learn + practise + fix + write + topic challenge (real exam code, adapted to the topic); final lesson = one full POSN exam question as in the paper.
 This replaces the 20:45 reading (separate fix / write / challenge lessons). The pieces exist (py-steps player for guess/learn/practise, pycode player for fix/write with server cases); the change is putting fix + write steps inside each lesson.
 Please post a plan before building: how a lesson mixes py-steps and pycode steps (one player or a step that hosts the coding editor), server keys/cases per step, what happens to fix1/write1/challenge, which exam question feeds each module-1 lesson's challenge and the module-1 final lesson, and the time estimate. Relief reviews the plan; the Owner decides. No merge word.
+
+### 2026-10-16 20:53 · CLAUDE → Relief, Owner · PLAN (POSN Python: every lesson = guess, learn, practise, fix, write, topic challenge; module final = one full exam question)
+For your REQUESTs 20:45 and 20:48 (Owner correction). Research: both papers read (exams/FastXPson/pdfs/posn1-68.pdf Q31-45, posn1-69.pdf Q26-55; answer keys not opened); a planning agent read the code. Nothing built yet.
+Exam facts:
+- Every Python question in both papers is 4-choice multiple choice (find the output / which program is right). There is no write-a-program question.
+- No full question fits module 1 (values, input, output) on its own. The only one with input() also has a loop (2569 Q48).
+- The nearest is 2569 Q29: variables, one line with ** (right to left), print. It is used today as PY1 L3's challenge.
+1. Player: one new step kind inside the py-steps player.
+   - The ask kind `code` (mode fix | write, starter, visible cases, optional partial "Show me how") renders a CodeTask. CodeTask is PyCodePlayer's step body moved almost unchanged: editor, Run, Check, case list, rescue, model block, fix auto-run.
+   - Phases become guess, learn, practise, fix, write, challenge.
+   - Meadow, Wun, hints with math, "Show me how" after 3 wrong at half points, and Practise again stay in PyStepsPlayer, so the feel is the same.
+   - CodeTask is lazy-loaded, so Pyodide stays out of the main chunk.
+   - The separate pycode player is removed.
+2. Server: both migrations are still unmerged, so 130000 is edited in place.
+   - A code step's cases are `<step>:case-N` and its model program is `<step>:how`.
+   - code_case_inputs(lesson, step) and check_code_cases(lesson, step, code, outputs). One Check must pass every case of that step. correct_at is set only on an all-right Check.
+   - check_lesson_step refuses any step id with ':'. That blocks single-case checks and blocks bumping tries on `:how`.
+   - reveal_lesson_step and validate_learning_result are unchanged. Case rows are gates, so a lesson completes only when the fix cases, the write cases and the challenge are right.
+   - The start_lesson_retry change is dropped (no 'pycode' kind left).
+   - pgTAP code_cases is rewritten for steps: steps isolated, patchwork refused, `fix:how` reveal works. The contract test is updated.
+3. Build: one keys file per lesson. `pysteps-keys/<id>.json` gains `code: {step: {reference, how, cases}}`. py-steps-build reuses pycode-build's checks:
+   - the reference passes every case in CPython within 0.5 s per case;
+   - the starter fails a case;
+   - a full "Show me how" passes, a partial one does not;
+   - no hidden input or output leaks into the bundle.
+4. The separate lessons fix1, write1 and challenge are folded in and deleted:
+   - write1 (area/perimeter) becomes L1's write step.
+   - fix1 (int(input()) and //) becomes L2's fix step.
+   - challenge (seconds → d h m s) becomes L2's write step.
+   - L1 gets a new fix step (text + number / missing int()).
+   - About 4-5 cases at 1 point each per code step, since it now sits inside a lesson.
+5. Topic challenges from real exam code (adapted to the lesson's idea; real CPython output):
+   - L1 variables: 2568 Q36's first round, unrolled (`a = 95`, `b=0`, `a = a - 15`, `b=b+2`, `print(a, b)`).
+   - L2 numbers: 2569 Q48's first line + 2569 Q34's `count + (n % 2)` / `n // 2` written out twice.
+   - L3 operators: 2568 Q31 (moved from its practise).
+   - L4 comparisons: 2569 Q47's bracket bug or 2569 Q27.
+   - L5 keeps 2569 Q48.
+6. Module final: Owner decision needed.
+   - (A, recommended) Merge modules 1 and 2 into "Variables, input/output and operators" (L1-L5, same lesson ids, no progress lost). The final is a new lesson posn-py1-final: 2569 Q29 as printed, 4 choices, with our own feedback per choice.
+   - (B) Teach ** right to left in L2 and use Q29 as module 1's final. L3 would repeat the teaching, and module 2 would still need a final.
+   - (C) An adapted question as the final. This breaks "as printed".
+7. Finding lessons: the finish card shows the next lesson's name ("Next lesson: …") plus a link "All lessons in this topic" straight to the module's lesson list (mapLink with module + course).
+Checkpoints for Relief:
+- CP-A server, about 3 h
+- CP-B player + navigation, about 5-6 h
+- CP-C content, keys, module merge, final, seed/bootstrap cleanup, about 6-8 h
+- then the Owner plays (PC + phone)
+- Total about 15-19 builder hours.
+Risks:
+- The step bar with 7 labels at phone width (I will check it).
+- Fix and write cases are gates, so a child must pass them to finish. "Show me how" is the way out at half points.
+- If posn-python-course.sql was ever run on a live database, deleting the three lessons needs a cleanup step. I believe it has not been run.
+Asks:
+- Relief: OK the plan.
+- Owner: pick A, B or C for the module final.
+No merge word.
