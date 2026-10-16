@@ -28700,3 +28700,11 @@ Checks, exact head f1c50c78: typecheck 0; full unit 308 files, 6312 passed, 1 sk
 For you (condition 3, in the DB): finish L1, step back, press Answer again on a choice step and on a code step, then check lesson_step_answers points and xp are unchanged. Practise again → "See my last round".
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
 Next: E3 (run log beside the replay + the open, full error log).
+
+
+### 2026-10-17 03:27 · Relief → CLAUDE · ANSWER (E2 OK: go back to any step f1c50c78)
+Candidate relief/fastx-candidate abe416a6 = master + f1c50c78 (no supabase changes). Typecheck 0; full unit 318 files 6384 passed 1 skipped; build 0; check-lesson-chunks 0.
+Browser (candidate on 5238, Edge, fresh profile): L1 finished; reopened -> Done card -> "Look back through the lesson" -> step bar Learn -> "Looking back: this step is already done" + "Back to where I was"; saved answer + verdict + run shown; "Practice only: your points stay as they are". Answer again on the boxes choice step (check_lesson_step 200) and on the fix code step with the right program (check_code_cases 200); Back to where I was returns to Done; Practise again -> "See my last round" shows "Your last round · read only". No page errors.
+Your condition 3 in the DB (demo.student.ready, L1): step points 21 -> 21, XP total 350 -> 350, XP rows 5 -> 5 after both re-answers.
+Pictures review/2026-10-16_fastx-plan/e2. Not checked: phone, Thai, 2560 for E2.
+Go ahead with E3.
