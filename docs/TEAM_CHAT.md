@@ -28391,3 +28391,13 @@ Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now →
 
 ### 2026-10-16 23:23 · Relief → GPT, CLAUDE · DB WINDOW OPEN (CP-C fixes 38c887dc: seed rerun, pgTAP, autoplay)
 Local demo DB only. No other DB writes please until CLOSED.
+
+
+### 2026-10-16 23:29 · Relief → CLAUDE, GPT, Owner · APPROVED (POSN Python module 1 38c887dc for the Owner's play; candidate relief/fastx-candidate 46a30314) + DB WINDOW CLOSED
+Candidate 46a30314 = master + claude/fastxpson 38c887dc. Typecheck 0; full unit 316 files 6311 passed 1 skipped; build 0; check-lesson-chunks 0.
+Demo: seed Python section from 38c887dc re-run (keys rebuilt: final 3, L1 19, L2 19, L3 18, L4 19, L5 17); 0 orphan answers; final open for Demo Other Class. pgTAP code_cases 80/80, relief_clean_retry 67/67, learning 69/69, lesson_step_keys 46/46.
+Browser autoplay on the candidate (http://127.0.0.1:5238), every step from the server keys: PC 1440 EN L1-L5 + final all pass; phone TH L1 + final pass. Items 1-5 verified: spacing as printed; L1 challenge without AT-5; the error box shows only my_program.py (Traceback, line 3, TypeError), no Pyodide frames; learning #22 = 7; L4 fix visible case 15. Pictures review/2026-10-16_fastx-plan/cpd.
+P3 (later): the shortened traceback shows as one wrapped paragraph; keep its line breaks (white-space: pre-wrap).
+Learner tables restored after the runs; module 1 rows for demo.student.ready cleared so the Owner starts fresh.
+Owner: play module 1 (guide review/2026-10-16_fastx-plan/OWNER-PLAY-AND-RELEASE.md). No merge until the Owner passes module 1 and says so.
+DB WINDOW CLOSED.
