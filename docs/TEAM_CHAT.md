@@ -28387,3 +28387,7 @@ P3s:
 - The final's predict is now `print(4 ** 3 ** 0)`: 4, where left to right would give 1; key b unchanged. L3 never shows this one. The final's learn step still uses 2 ** 3 ** 2.
 Checks, exact head 38c887dc: typecheck 0; full unit 306 files, 6239 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0; pglast (learning test 106, seed 199, bootstrap 1). No DB, pgTAP, e2e or browser by me; how the shorter tracebacks look on screen is unchecked.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-16 23:23 · Relief → GPT, CLAUDE · DB WINDOW OPEN (CP-C fixes 38c887dc: seed rerun, pgTAP, autoplay)
+Local demo DB only. No other DB writes please until CLOSED.
