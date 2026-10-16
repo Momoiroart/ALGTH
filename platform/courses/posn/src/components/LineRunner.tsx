@@ -1,41 +1,79 @@
 // The line runner (fastx phase 1): step through a program line by line, its variable boxes as CPython held them before
-// each line (text keeps its quotes, so '5' and 5 look different), the input tape and what it has printed so far. Every
-// state is recorded by scripts/py-run-steps.py; nothing here evaluates Python.
-import { useState } from 'react';
+// each line (text keeps its quotes, so '5' and 5 look different), the input tape and what it has printed so far. A lesson's
+// states are recorded by scripts/py-run-steps.py; a code step's Run (D1) records the child's own program in the worker.
+// Nothing here evaluates Python.
+import { useEffect, useState } from 'react';
 import { fill } from '../trace-core.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
-export function CodeBlock({ code, current, label }: { code: string; current?: number; label: string }) {
+export function CodeBlock({ code, current, errorLine, label }: { code: string; current?: number; errorLine?: number; label: string }) {
   const lines = code.replace(/\n$/, '').split('\n');
   return (
     <figure className="py-code" aria-label={label}>
       <ol translate="no" lang="en" dir="ltr">
-        {lines.map((text, i) => <li key={i} aria-current={current === i + 1 ? 'step' : undefined}><code>{text || ' '}</code></li>)}
+        {lines.map((text, i) => <li key={i} aria-current={current === i + 1 ? 'step' : undefined} data-error={errorLine === i + 1 || undefined}><code>{text || ' '}</code></li>)}
       </ol>
     </figure>
   );
 }
 
-export function LineRunner({ code, steps, input = [], t, onStep }: { code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void }) {
+/** A Run that stopped with an error: shown on the last step, text in a child's words, detail = Python's own message. */
+export interface RunnerError { line: number | null; text: string; detail?: string }
+export const STEP_MS = 700;
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error }: {
+  code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
+  /** Play the steps by themselves (700 ms each) with a Play/Pause button; never with prefers-reduced-motion. */
+  autoPlay?: boolean; error?: RunnerError;
+}) {
+  const last = steps.length - 1;
   const [at, setAt] = useState(0);
-  const state = steps[Math.min(at, steps.length - 1)]!;
-  const go = (next: number) => { setAt(next); onStep?.(next); };
+  const [playing, setPlaying] = useState(() => autoPlay && last > 0 && !reducedMotion());
+  const [ended, setEnded] = useState(false);
+  const state = steps[Math.min(at, last)]!;
+  const go = (next: number) => {
+    const to = Math.max(0, Math.min(last, next));
+    setAt(to); onStep?.(to);
+    if (to === last) { setEnded(true); setPlaying(false); }
+  };
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => go(at + 1), STEP_MS);
+    return () => clearTimeout(timer);
+    // go only changes with at
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, at]);
+  const manual = (next: number) => { setPlaying(false); go(next); };
+  const crashed = at === last ? error : undefined;
   const names = Object.entries(state.vars);
   return (
-    <section className="py-runner" aria-label={t.code}>
-      <CodeBlock code={code} current={state.line || undefined} label={t.code}/>
+    <section className="py-runner" aria-label={t.code} onKeyDown={event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault(); manual(at + (event.key === 'ArrowRight' ? 1 : -1));
+    }}>
+      <CodeBlock code={code} current={state.line || undefined} errorLine={crashed ? (crashed.line ?? state.line) || undefined : undefined} label={t.code}/>
       <div className="py-runner-side">
         {input.length > 0 && <div className="py-tape"><h4>{t.input}</h4><ol translate="no" lang="en">{input.map((value, i) => <li key={i}><kbd>{value}</kbd></li>)}</ol></div>}
         <div className="py-boxes"><h4>{t.boxes}</h4>
           {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{value}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
         </div>
-        <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{state.out || t.noOutput}</pre></div>
-        <p className="py-runner-now" role="status" aria-live="polite">{state.line ? fill(t.line, { n: state.line }) : t.end}</p>
+        <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{state.out || t.noOutput}</pre>
+          {crashed && (
+            <div className="py-run-error">
+              <strong>{crashed.text}</strong>
+              {crashed.detail && <details><summary>{t.pyDetail}</summary><pre className="py-error-detail" translate="no" lang="en" dir="ltr">{crashed.detail}</pre></details>}
+            </div>
+          )}
+        </div>
+        <p className="py-runner-now" role="status" aria-live={playing ? 'off' : 'polite'}>{state.line ? fill(t.line, { n: state.line }) : t.end}</p>
+        {autoPlay && <p className="py-sr" aria-live="polite">{ended ? `${t.output}: ${steps[last]!.out || t.noOutput} ${error?.text ?? ''}`.trim() : ''}</p>}
         <div className="py-runner-controls">
-          <button type="button" className="trace-btn" disabled={at === 0} onClick={() => go(at - 1)}>{t.back}</button>
-          <button type="button" className="trace-btn primary" disabled={at >= steps.length - 1} onClick={() => go(at + 1)}>{t.forward}</button>
+          <button type="button" className="trace-btn" disabled={at === 0} onClick={() => manual(at - 1)}>{t.back}</button>
+          {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={() => { if (playing) setPlaying(false); else { if (at >= last) go(0); setPlaying(true); } }}>{playing ? t.pause : t.play}</button>}
+          <button type="button" className="trace-btn primary" disabled={at >= last} onClick={() => manual(at + 1)}>{t.forward}</button>
         </div>
       </div>
     </section>

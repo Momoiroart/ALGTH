@@ -35,6 +35,18 @@ export const pyCopy = {
     allRight: 'Every test is right, {learner}!', allRightPlain: 'Every test is right!', someWrong: '{x} of {y} tests are right. Look at the ones that are not right yet.',
     caseError: 'Your program could not finish this test', nudgeCode: "Run your program and compare the screen with what the task asks for, one line at a time. Check where the input goes into a box.",
     modelTitle: 'One way to write it', modelPlanTitle: 'A plan and the key lines', modelPoints: 'This step gives half its practice points for this part.',
+    // D1: Run replays the child's program step by step (LineRunner autoPlay), and a Python error in a child's words (pycode/explain.ts).
+    caseLinesOne: 'the screen should show 1 line', play: 'Play', pause: 'Pause', pyDetail: "Python's own words", traceCut: 'This program took too many steps to keep them all, so the replay stops early.',
+    why: {
+      textNumber: 'Text and a number cannot be added together. input() gives text, so turn it into a number with int() first.',
+      name: 'Python does not know the box {name} yet. Check the spelling, and give it a value before this line uses it.',
+      intLiteral: 'int() can only turn text of a whole number into a number, but it got {value}.',
+      zero: 'A number cannot be divided by 0. Look at which box holds 0 here.',
+      indent: 'The spaces at the start of a line are not right. Lines in the same block need the same indent.',
+      syntax: 'This line is not written the way Python expects. Look for a missing ), : or quote mark.',
+      eof: 'The program asks for more input() than the example enters. Count the input() calls and the lines entered.',
+      stepCap: 'The program ran more than 1000 steps, so it was stopped. Maybe a loop never stops?',
+    },
   },
   th: {
     phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
@@ -66,6 +78,17 @@ export const pyCopy = {
     allRight: 'ถูกทุกชุดเลย {learner}!', allRightPlain: 'ถูกทุกชุดเลย!', someWrong: 'ถูก {x} จาก {y} ชุด ลองดูชุดที่ยังไม่ถูก',
     caseError: 'โปรแกรมทำชุดนี้ไม่จบ', nudgeCode: "กดรันแล้วเทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการทีละบรรทัด ดูว่าสิ่งที่ป้อนเข้าไปอยู่ในกล่องไหน",
     modelTitle: 'ตัวอย่างวิธีเขียน', modelPlanTitle: 'แผนการเขียนและบรรทัดสำคัญ', modelPoints: 'ส่วนนี้ของข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง',
+    caseLinesOne: 'จอควรขึ้น 1 บรรทัด', play: 'เล่น', pause: 'หยุดชั่วคราว', pyDetail: 'ข้อความจาก Python', traceCut: 'โปรแกรมนี้ทำงานหลายขั้นเกินกว่าจะเก็บไว้ได้ครบ การเล่นซ้ำจึงหยุดก่อนจบ',
+    why: {
+      textNumber: 'นำข้อความกับตัวเลขมาบวกกันไม่ได้ input() ให้ค่าเป็นข้อความ จึงต้องแปลงเป็นตัวเลขด้วย int() ก่อน',
+      name: 'Python ยังไม่รู้จักกล่อง {name} ลองตรวจการสะกด และใส่ค่าให้กล่องนี้ก่อนบรรทัดนี้จะใช้',
+      intLiteral: 'int() แปลงได้เฉพาะข้อความที่เป็นจำนวนเต็ม แต่สิ่งที่ได้รับคือ {value}',
+      zero: 'หารด้วย 0 ไม่ได้ ลองดูว่ากล่องไหนเก็บค่า 0 อยู่ตรงนี้',
+      indent: 'ช่องว่างหน้าบรรทัดไม่ถูกต้อง บรรทัดในกลุ่มเดียวกันต้องย่อหน้าเท่ากัน',
+      syntax: 'บรรทัดนี้เขียนไม่ตรงกับที่ Python เข้าใจ ลองหา ) : หรือเครื่องหมายคำพูดที่ขาดไป',
+      eof: 'โปรแกรมขอ input() มากกว่าที่ตัวอย่างป้อนให้ ลองนับจำนวน input() กับจำนวนบรรทัดที่ป้อน',
+      stepCap: 'โปรแกรมทำงานเกิน 1000 ขั้น จึงถูกหยุดไว้ อาจมีลูปที่ไม่มีวันจบหรือเปล่า',
+    },
   },
 };
 export type PyCopy = typeof pyCopy.en;

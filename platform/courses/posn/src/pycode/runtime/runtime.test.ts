@@ -4,9 +4,13 @@ import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Worker as NodeWorker } from 'node:worker_threads';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runPython, runPythonCases, type WorkerLike } from './client.ts';
+import { readSteps, runPython, runPythonCases, type WorkerLike } from './client.ts';
 import { execute, executeCases, type CasesMessage, type CasesPyodide, type PyodideLike, type WorkerMessage } from './execute.ts';
 import { NETWORK_GLOBALS, OUTPUT_MAX_CHARS, OUTPUT_MAX_LINES, PYODIDE_VERSION, capOutput, inputLines, scrubNetwork } from './sandbox.ts';
+import { posnPy1L1 } from '../../pysteps/posn-py1-l1.ts';
+import { pyCopy } from '../../pysteps/copy.ts';
+import { fill } from '../../trace-core.ts';
+import { explain } from '../explain.ts';
 import { PYODIDE_VERSION as ROBOTICS_PYODIDE_VERSION } from '../../../../robotics/src/runtime/python-client.js';
 
 // The same self-hosted Pyodide that prepare-python.mjs copies into public/python.
@@ -91,6 +95,26 @@ describe('client protocol (fake worker)', () => {
     const result = await runPython('', '', { createWorker: asWorker(fake), runtimeBase: '/python/' });
     expect(result).toMatchObject({ kind: 'ok', truncated: true, error: null, line: null });
     expect(result.out).toHaveLength(OUTPUT_MAX_CHARS);
+  });
+  it('a traced Run posts trace: true and turns each step\'s out position into the output so far; stepCap is its own kind', async () => {
+    const steps = [{ line: 1, vars: {}, out: 0 }, { line: 2, vars: { a: "'5'" }, out: 2 }, { line: 0, vars: { a: "'5'" }, out: 4 }];
+    const fake = new FakeWorker((worker) => { worker.send({ type: 'running' }); worker.send({ type: 'result', out: '5\n6\n', truncated: false, error: null, line: null, steps, traceCut: false }); });
+    const result = await runPython('x', '', { createWorker: asWorker(fake), runtimeBase: '/python/', trace: true });
+    expect(fake.posted).toEqual([{ code: 'x', input: '', runtimeBase: '/python/', trace: true }]);
+    expect(result.steps).toEqual([{ line: 1, vars: {}, out: '' }, { line: 2, vars: { a: "'5'" }, out: '5\n' }, { line: 0, vars: { a: "'5'" }, out: '5\n6\n' }]);
+    expect(result.traceCut).toBe(false);
+    const capped = new FakeWorker((worker) => { worker.send({ type: 'running' }); worker.send({ type: 'result', out: '', truncated: false, error: 'RuntimeError: STEP_CAP', line: 2, steps: [], traceCut: false, stepCap: true }); });
+    expect(await runPython('x', '', { createWorker: asWorker(capped), runtimeBase: '/python/', trace: true })).toMatchObject({ kind: 'stepCap', line: 2, steps: [] });
+    // untraced: steps from the worker are ignored
+    const plain = new FakeWorker((worker) => { worker.send({ type: 'running' }); worker.send({ type: 'result', out: '', truncated: false, error: null, line: null, steps }); });
+    expect(await runPython('x', '', { createWorker: asWorker(plain), runtimeBase: '/python/' })).not.toHaveProperty('steps');
+  });
+
+  it('malformed steps drop the replay but keep the Run', () => {
+    expect(readSteps([{ line: 1, vars: { a: '1' }, out: 9 }], 'ab')).toEqual([{ line: 1, vars: { a: '1' }, out: 'ab' }]);
+    for (const bad of [null, {}, [{ line: -1, vars: {}, out: 0 }], [{ line: 1.5, vars: {}, out: 0 }], [{ line: 1, vars: [], out: 0 }],
+      [{ line: 1, vars: { a: 1 }, out: 0 }], [{ line: 1, vars: { a: 'x'.repeat(61) }, out: 0 }], [{ line: 1, vars: {}, out: -2 }], [null],
+      Array.from({ length: 1001 }, () => ({ line: 1, vars: {}, out: 0 }))]) expect(readSteps(bad, ''), JSON.stringify(bad)?.slice(0, 80)).toBeUndefined();
   });
 });
 
@@ -269,6 +293,137 @@ describe('real Pyodide', () => {
   }, 60000);
 });
 
+// D1: a traced Run records only the child's own program (my_program.py), in the same sandbox.
+describe('real Pyodide, a traced Run (D1)', () => {
+  let shared: Promise<(indexURL: string) => Promise<PyodideLike>> | undefined;
+  const loader = () => (shared ??= import(pathToFileURL(join(pyodideDir, 'pyodide.mjs')).href).then((m) => (indexURL: string) => m.loadPyodide({ indexURL })));
+  const traced = async (code: string, input = '') => {
+    const messages: WorkerMessage[] = [];
+    const at: number[] = [];
+    await execute({ code, input, runtimeBase: pyodideDir, trace: true }, await loader(), {}, (message) => { at.push(Date.now()); messages.push(message); });
+    expect(messages[0]).toEqual({ type: 'running' });
+    return { ...(messages[1] as Extract<WorkerMessage, { type: 'result' }>), ms: at[1]! - at[0]! };
+  };
+  const vars = (result: { steps?: { vars: Record<string, string> }[] }) => result.steps!.at(-1)!.vars;
+
+  it('steps the L1 fix starter to the TypeError on line 3, coins shown as the text \'12\'', async () => {
+    const fix = posnPy1L1.steps.map((step) => step.ask).find((ask) => ask.kind === 'code' && ask.mode === 'fix') as { starter: string };
+    const result = await traced(fix.starter, '12\n8');
+    expect(result.steps!.map((step) => step.line)).toEqual([1, 2, 3]);
+    expect(result.steps!.map((step) => step.vars)).toEqual([{}, { coins: "'12'" }, { coins: "'12'", gift: '8' }]);
+    expect(result).toMatchObject({ line: 3, traceCut: false, out: '' });
+    expect(result.error).toMatch(/\nTypeError: can only concatenate str \(not "int"\) to str$/);
+    expect(result).not.toHaveProperty('stepCap');
+  }, 60000);
+
+  it('a finished program ends on line 0 with the boxes after its last line; function frames show their own boxes; out = output so far', async () => {
+    const result = await traced('def double(n):\n    m = n * 2\n    return m\nx = double(3)\nprint(x)\nprint(x + 1)');
+    expect(result.error).toBeNull();
+    expect(result.steps!.map((step) => [step.line, step.vars, step.out])).toEqual([
+      [1, {}, 0], [4, {}, 0], [2, { n: '3' }, 0], [3, { n: '3', m: '6' }, 0], [5, { x: '6' }, 0], [6, { x: '6' }, 2], [0, { x: '6' }, 4],
+    ]);
+    expect((await traced("print('a', end='')\nb = 1")).steps!.map((step) => step.out)).toEqual([0, 1, 1]);
+  }, 60000);
+
+  it('boxes leave out modules, functions, classes, objects, _names, nested and long lists; text is cut to 60 characters', async () => {
+    const result = await traced([
+      'import math', 'class Box: pass', 'def f(): pass', '_hidden = 1', "y = [1, 'a', None]", "z = {'a': 1.5}", 'w = [[1]]',
+      'many = list(range(21))', "s = 'x' * 100", 'b = Box()', 't = (True,)', 'big = 10 ** 5000', 'print(len(s))',
+    ].join('\n'));
+    expect(vars(result)).toEqual({ y: "[1, 'a', None]", z: "{'a': 1.5}", s: `'${'x'.repeat(58)}…`, t: '(True,)' });
+    expect(result.out).toBe('100\n');
+  }, 60000);
+
+  it('while True stops at 1000 steps with RuntimeError STEP_CAP (stepCap), well inside the 2 s limit', async () => {
+    const result = await traced('n = 0\nwhile True:\n    n += 1');
+    expect(result.stepCap).toBe(true);
+    expect(result.error).toMatch(/\nRuntimeError: STEP_CAP$/);
+    expect(result.error).not.toMatch(/<exec>|_pyodide/);
+    expect([2, 3]).toContain(result.line);
+    expect(result.steps).toHaveLength(1000);
+    expect(result.ms).toBeLessThan(2000);
+  }, 60000);
+
+  it('past 256 KB of boxes the program still runs to the end but the trace stops (traceCut)', async () => {
+    const names = Array.from({ length: 30 }, (_, i) => `a${i} = 'x' * 70`);
+    const result = await traced([...names, 'for i in range(300):', '    pass', "print('done')"].join('\n'));
+    expect(result).toMatchObject({ out: 'done\n', error: null, traceCut: true });
+    expect(result.steps!.length).toBeGreaterThan(30);
+    expect(result.steps!.length).toBeLessThan(300);
+    expect(JSON.stringify(result.steps).length).toBeLessThan(256 * 1024 + 50000);
+  }, 60000);
+
+  it('the child reaches the tracer only as functions: no recorded step is in reach; push only adds to its own replay; no route to JavaScript', async () => {
+    const result = await traced([
+      'import sys',
+      'seen, found = set(), []',
+      'def walk(fn, depth):',
+      "    for cell in (getattr(fn, '__closure__', None) or ()):",
+      '        value = cell.cell_contents',
+      '        seen.add(type(value).__name__)',
+      "        if type(value).__name__.startswith('Js'):",
+      '            found.append(value)',
+      '        elif callable(value) and depth < 4:',
+      '            walk(value, depth + 1)',
+      'walk(sys.gettrace(), 0)',
+      'walk(sys._getframe().f_trace, 0)',
+      "print(sorted(seen))",
+      'push = found[0]',
+      'print(push.constructor)',
+      "push(99, '{\"forged\": \"1\"}')",
+      'sys.settrace(None)',
+      'after = 1',
+    ].join('\n'));
+    expect(result.error).toBeNull();
+    const seen = result.out.split('\n')[0]!;
+    expect(seen).not.toMatch(/'list'|'dict'|'set'/);
+    expect(seen).toMatch(/'Js\w+'/);
+    expect(result.out.split('\n')[1]).toBe('None');
+    // the forged step lands in the child's own replay; after settrace(None) nothing more is recorded (no end step)
+    expect(result.steps!.some((step) => step.line === 99)).toBe(true);
+    expect(result.steps!.some((step) => 'after' in step.vars || step.line === 0)).toBe(false);
+  }, 60000);
+
+  it('child words for the real Pyodide 3.14 messages (explain), TH and EN; anything else keeps the plain line', async () => {
+    const cases: [string, string, keyof typeof pyCopy.en.why | null][] = [
+      ['coins = input()\nprint(coins + 8)', '12', 'textNumber'],
+      ['print(8 + input())', '12', 'textNumber'],
+      ['print(input() < 5)', '12', 'textNumber'],
+      ['print(totl)', '', 'name'],
+      ['n = int(input())', 'abc', 'intLiteral'],
+      ['print(10 // int(input()))', '0', 'zero'],
+      ['if True:\nprint(1)', '', 'indent'],
+      ['if True:\n    a = 1\n\tb = 2', '', 'indent'],
+      ['print("hi"', '', 'syntax'],
+      ['if 1 > 0\n    print(1)', '', 'syntax'],
+      ['print("hi)', '', 'syntax'],
+      ['a = input()\nb = input()', 'only one', 'eof'],
+      ['n = 0\nwhile True:\n    n += 1', '', 'stepCap'],
+      ['print([1][5])', '', null],
+    ];
+    for (const [code, input, why] of cases) {
+      const result = await traced(code, input);
+      expect(result.error, code).not.toBeNull();
+      for (const t of [pyCopy.en, pyCopy.th]) {
+        const said = explain(result.error, result.line, t);
+        if (why) expect(said, `${code}\n${result.error}`).toBe(fill(t.why[why], { name: 'totl', value: "'abc'" }));
+        else expect(said).toBe(fill(t.errorAt, { n: 1 }));
+      }
+    }
+  }, 120000);
+  it('the sandbox holds with the trace on: js imports blocked, no Function route, Check path untraced', async () => {
+    const blocked = await traced('for stmt in ("import js", "import pyodide_js", "import pyodide.http"):\n    try:\n        exec(stmt); print("IMPORTED")\n    except ImportError:\n        print("blocked")');
+    expect(blocked.out).toBe('blocked\n'.repeat(3));
+    expect((await traced('from pyodide.ffi import to_js\nprint(to_js([1]).constructor.constructor)')).out).toBe('None\n');
+    expect((await traced('import sys\nprint(sys.gettrace() is not None)')).out).toBe('True\n');
+    const pyodide = await import(pathToFileURL(join(pyodideDir, 'pyodide.mjs')).href);
+    const messages: CasesMessage[] = [];
+    await executeCases({ code: 'import sys\nprint(sys.gettrace())', inputs: [''], runtimeBase: pyodideDir }, (indexURL) => pyodide.loadPyodide({ indexURL }) as Promise<CasesPyodide>, {}, (message) => messages.push(message));
+    expect(messages.find((message) => message.type === 'result')).toMatchObject({ out: 'None\n' });
+    expect(messages.find((message) => message.type === 'result')).not.toHaveProperty('steps');
+  }, 60000);
+});
+
 // B3: a Check runs every case in one Pyodide, each in a fresh namespace with its own stdin.
 describe('real Pyodide, one Check', () => {
   it('two cases in one worker share no variables and no leftover input', async () => {
@@ -351,6 +506,13 @@ describe('real Pyodide in a worker, through the client', () => {
     });
     expect(result).toMatchObject({ kind: 'timeout', timedOut: true });
     expect(Date.now() - started).toBeGreaterThanOrEqual(2000);
+    expect(workers.at(-1)!.terminated).toBe(true);
+  }, 60000);
+  it('a traced Run of while True ends at the step cap (kind stepCap) before the 2 s limit, with the steps', async () => {
+    const result = await runPython('n = 0\nwhile True:\n    n += 1', '', { createWorker: nodeWorker, runtimeBase: pyodideDir, trace: true });
+    expect(result.kind).toBe('stepCap');
+    expect(result.steps).toHaveLength(1000);
+    expect(result.steps!.at(-1)!.vars).toHaveProperty('n');
     expect(workers.at(-1)!.terminated).toBe(true);
   }, 60000);
   it('one worker per Check: a timeout in case 1 marks the rest not run and ends the worker', async () => {

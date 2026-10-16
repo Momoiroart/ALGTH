@@ -7,13 +7,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { cue } from '@algorithmics/course-sdk';
 import { fill } from '../trace-core.ts';
-import { CodeBlock } from '../components/LineRunner.tsx';
+import { CodeBlock, LineRunner } from '../components/LineRunner.tsx';
 import { Prose } from '../components/Prose.tsx';
 import { WunHelper } from '../components/WunHelper.tsx';
 import { HintBody } from '../components/HintBody.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk } from '../pysteps/types.ts';
 import type { Copy, Hint, Locale } from '../types.ts';
+import { explain } from './explain.ts';
 import { PythonEditor, type PythonEditorHandle } from './PythonEditor.tsx';
 import { runPython, runPythonCases, type RunResult } from './runtime/client.ts';
 import type { PyCaseInput, PyCheckResult } from './types.ts';
@@ -49,7 +50,9 @@ const stdin = (input: readonly string[]) => input.join('\n');
 export function CodeTask(props: CodeTaskProps) {
   const { id, stepId, ask, locale, t, learner, code, wrong, passed } = props;
   const [running, setRunning] = useState(false); const [loadedOnce, setLoadedOnce] = useState(false);
-  const [run, setRun] = useState<(RunResult & { starter: boolean }) | null>(null);
+  // run.code: the program as it was at Run (the replay is a snapshot); id remounts the replay for each Run
+  const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number }) | null>(null);
+  const runId = useRef(0);
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
   const [problem, setProblem] = useState('');
@@ -65,10 +68,10 @@ export function CodeTask(props: CodeTaskProps) {
     if (busy) return;
     setRunning(true); setProblem('');
     try {
-      const result = await runPython(program, stdin(firstInput)); setLoadedOnce(true);
-      setRun({ ...result, starter: program === ask.starter && ask.mode === 'fix' });
+      const result = await runPython(program, stdin(firstInput), { trace: true }); setLoadedOnce(true);
+      setRun({ ...result, starter: program === ask.starter && ask.mode === 'fix', code: program, id: ++runId.current });
       cue(result.kind === 'ok' ? 'fits' : 'look');
-      if (result.kind === 'error' && result.line) editorRef.current?.focusLine(result.line);
+      if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
     } finally { setRunning(false); }
   };
   // Fix mode shows the wrong output first: the starter runs once when the step opens on it.
@@ -112,6 +115,10 @@ export function CodeTask(props: CodeTaskProps) {
   const visibleIndex = new Map(ask.visibleCases.map((each, i) => [each.id, i + 1]));
   let hiddenCount = 0;
   const modelTitle = ask.showHow === 'partial' ? t.modelPlanTitle : t.modelTitle;
+  const failed = run?.kind === 'error' || run?.kind === 'stepCap';
+  const errorTitle = run?.line ? fill(t.errorAt, { n: run.line }) : t.errorPlain;
+  const why = failed ? explain(run.error, run.line, t) : '';
+  const errorText = why && why !== errorTitle ? `${errorTitle}: ${why}` : errorTitle;
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
@@ -119,8 +126,8 @@ export function CodeTask(props: CodeTaskProps) {
       <div className="pc-editor">
         <p id={`${id}-help`} className="trace-help">{t.editorHelp}</p>
         <PythonEditor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
-          errorLine={run?.kind === 'error' ? run.line : null}
-          onChange={value => { props.onCode(value); setRun(previous => (previous?.kind === 'error' ? null : previous)); }}
+          errorLine={failed ? run.line : null}
+          onChange={value => { props.onCode(value); setRun(previous => (previous?.steps?.length || previous?.kind === 'error' || previous?.kind === 'stepCap' ? null : previous)); }}
           onRun={() => void doRun()}/>
         <p className="py-tape-line">{firstInput.length ? <>{t.exampleInput}: {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</> : t.noInput}</p>
       </div>
@@ -134,10 +141,20 @@ export function CodeTask(props: CodeTaskProps) {
         {run && !running && (
           <div className="py-run">
             <h4>{run.starter ? t.wrongFirst : t.screen}</h4>
-            {run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p> : <pre translate="no" lang="en" dir="ltr">{run.out || t.noOutput}</pre>}
+            {run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p>
+              : run.steps?.length ? <LineRunner key={run.id} autoPlay code={run.code} steps={run.steps} input={firstInput} t={t}
+                error={failed ? { line: run.line, text: errorText, detail: run.error ?? undefined } : undefined}/>
+              : <pre translate="no" lang="en" dir="ltr">{run.out || t.noOutput}</pre>}
             {run.truncated && <p className="trace-help">{t.cut}</p>}
+            {run.traceCut && <p className="trace-help">{t.traceCut}</p>}
             {run.kind === 'timeout' && <p className="py-run-error" role="alert">{t.timeout}</p>}
-            {run.kind === 'error' && <p className="py-run-error"><strong>{run.line ? fill(t.errorAt, { n: run.line }) : t.errorPlain}</strong><code translate="no" lang="en" dir="ltr">{run.error}</code></p>}
+            {failed && !run.steps?.length && (
+              <div className="py-run-error">
+                <strong>{errorTitle}</strong>
+                {why !== errorTitle && <p>{why}</p>}
+                {run.error && <details><summary>{t.pyDetail}</summary><pre className="py-error-detail" translate="no" lang="en" dir="ltr">{run.error}</pre></details>}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -154,7 +171,7 @@ export function CodeTask(props: CodeTaskProps) {
               <li key={each.id} data-passed={each.passed || undefined}>
                 <span className="pc-case-name">{name}</span>: <strong>{each.passed ? t.casePass : t.caseFail}</strong>
                 {!each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
-                {!each.passed && each.visible && each.rescue?.lines ? <span> · {fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
+                {!each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
                 {!each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
               </li>
             );

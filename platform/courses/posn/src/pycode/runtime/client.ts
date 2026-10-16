@@ -1,13 +1,15 @@
 // Runs a child's Python in a NEW self-hosted Pyodide worker per run, terminated when the run ends (POSN Python B1).
-import type { CasesRequest, RunRequest } from './execute.ts';
+import type { PyRunnerStep } from '../../pysteps/types.ts';
+import { TRACE_MAX_STEPS, type CasesRequest, type RunRequest } from './execute.ts';
 import { OUTPUT_MAX_CHARS, PYODIDE_VERSION } from './sandbox.ts';
 
 export const TIME_LIMIT_MS = 2000;
 export const START_LIMIT_MS = 30000;
 
-/** ok | error (Python raised; see error/line) | timeout (ran past the time limit) | unavailable (Python did not start)
- * | notRun (a Check stopped at an earlier case's time limit). */
-export type RunKind = 'ok' | 'error' | 'timeout' | 'unavailable' | 'notRun';
+/** ok | error (Python raised; see error/line) | stepCap (a traced Run passed 1000 lines; error/line as for error)
+ * | timeout (ran past the time limit) | unavailable (Python did not start) | notRun (a Check stopped at an earlier case's
+ * time limit). */
+export type RunKind = 'ok' | 'error' | 'stepCap' | 'timeout' | 'unavailable' | 'notRun';
 
 export interface RunResult {
   kind: RunKind;
@@ -16,6 +18,10 @@ export interface RunResult {
   line: number | null;
   timedOut: boolean;
   truncated: boolean;
+  /** A traced Run (D1): each line of the child's program, out = what was on the screen before that line. */
+  steps?: PyRunnerStep[];
+  /** The trace passed its size cap: the steps stop early. */
+  traceCut?: boolean;
 }
 
 export type WorkerLike = Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'>;
@@ -25,6 +31,24 @@ export interface RunOptions {
   startLimitMs?: number;
   runtimeBase?: string;
   createWorker?: () => WorkerLike;
+  /** runPython only: step through the child's program (D1). */
+  trace?: boolean;
+}
+
+/** The worker's steps, checked: line a whole number (0 = the end), up to 200 boxes of text up to 60 characters each, out a
+ * position in the output, turned into the output so far. Anything else drops the replay (the Run itself still shows). */
+export function readSteps(raw: unknown, out: string): PyRunnerStep[] | undefined {
+  if (!Array.isArray(raw) || raw.length > TRACE_MAX_STEPS) return undefined;
+  const steps: PyRunnerStep[] = [];
+  for (const step of raw) {
+    const { line, vars, out: at } = (step && typeof step === 'object' ? step : {}) as Record<string, unknown>;
+    if (!Number.isSafeInteger(line) || (line as number) < 0 || !Number.isSafeInteger(at) || (at as number) < 0) return undefined;
+    if (!vars || typeof vars !== 'object' || Array.isArray(vars)) return undefined;
+    const boxes = Object.entries(vars);
+    if (boxes.length > 200 || boxes.some(([, value]) => typeof value !== 'string' || value.length > 60)) return undefined;
+    steps.push({ line: line as number, vars: Object.fromEntries(boxes) as Record<string, string>, out: out.slice(0, at as number) });
+  }
+  return steps;
 }
 
 const browserWorker = (): WorkerLike => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -56,15 +80,19 @@ export function runPython(code: string, input = '', options: RunOptions = {}): P
         } else if (message.type === 'result' && running) {
           const error = typeof message.error === 'string' ? message.error.slice(0, 4000) : null;
           const line = Number.isSafeInteger(message.line) && (message.line as number) > 0 ? (message.line as number) : null;
-          const out = typeof message.out === 'string' ? message.out : '';
-          finish({ kind: error ? 'error' : 'ok', out: out.slice(0, OUTPUT_MAX_CHARS), truncated: message.truncated === true || out.length > OUTPUT_MAX_CHARS, error, line });
+          const out = (typeof message.out === 'string' ? message.out : '').slice(0, OUTPUT_MAX_CHARS);
+          const steps = options.trace ? readSteps(message.steps, out) : undefined;
+          finish({
+            kind: error ? (message.stepCap === true ? 'stepCap' : 'error') : 'ok', out, truncated: message.truncated === true || (typeof message.out === 'string' && message.out.length > OUTPUT_MAX_CHARS), error, line,
+            ...(steps ? { steps, traceCut: message.traceCut === true } : {}),
+          });
         } else if (message.type === 'failed') {
           finish({ kind: 'unavailable', error: 'Python could not start.' });
         }
       };
       worker.onerror = () => finish({ kind: 'unavailable', error: 'Python could not load.' });
       const runtimeBase = options.runtimeBase ?? new URL(`${import.meta.env.BASE_URL}python/${PYODIDE_VERSION}/`, location.href).href;
-      const request: RunRequest = { code, input, runtimeBase };
+      const request: RunRequest = { code, input, runtimeBase, ...(options.trace ? { trace: true as const } : {}) };
       worker.postMessage(request);
     } catch (caught) {
       finish({ kind: 'unavailable', error: `Python is unavailable in this browser: ${(caught as Error).message}` });

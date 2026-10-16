@@ -1,12 +1,18 @@
 // One run inside a fresh worker: load Pyodide, close the sandbox, feed stdin, run, report (POSN Python B1).
 import { BLOCK_PYTHON_IMPORTS, FILENAME, capOutput, cutFunctionConstructors, inputLines, networkLeft, scrubNetwork } from './sandbox.ts';
 
-/** diagnose (test-only, tests/review/pyodide-sandbox.mjs): the result also lists the network globals still defined. */
-export interface RunRequest { code: string; input: string; runtimeBase: string; diagnose?: boolean }
+/** diagnose (test-only, tests/review/pyodide-sandbox.mjs): the result also lists the network globals still defined.
+ * trace (D1): the result also carries the steps of the child's own program (see TRACE_FACTORY). */
+export interface RunRequest { code: string; input: string; runtimeBase: string; diagnose?: boolean; trace?: true }
+
+/** One traced line: the line about to run, the child's boxes before it (name: repr) and how much output was there then. */
+export interface TraceStep { line: number; vars: Record<string, string>; out: number }
+export const TRACE_MAX_STEPS = 1000;
+export const TRACE_MAX_BYTES = 256 * 1024;
 
 export type WorkerMessage =
   | { type: 'running' }
-  | { type: 'result'; out: string; truncated: boolean; error: string | null; line: number | null; network?: string[] }
+  | { type: 'result'; out: string; truncated: boolean; error: string | null; line: number | null; network?: string[]; steps?: TraceStep[]; traceCut?: boolean; stepCap?: true }
   | { type: 'failed' };
 
 export interface PyodideLike {
@@ -14,6 +20,8 @@ export interface PyodideLike {
   setStdout(options: { write: (buffer: Uint8Array) => number }): void;
   runPython(code: string): unknown;
   runPythonAsync(code: string, options?: { filename?: string; globals?: unknown }): Promise<unknown>;
+  /** The namespace runPythonAsync runs in (pyodide.globals). */
+  globals?: unknown;
 }
 
 const CHILD_FRAME = `File "${FILENAME}"`;
@@ -38,6 +46,65 @@ export function childError(caught: unknown): { error: string; line: number | nul
   return { error: lines.join('\n'), line: frames.length ? Number(frames.at(-1)![1]) : null };
 }
 
+/**
+ * D1: the Run's tracer. _trace_factory(push, filename) turns tracing on and returns stop(). Only frames whose code comes
+ * from my_program.py are traced (any other frame gets None, so Pyodide's and the library's frames are not); before each
+ * line it sends push(line, json of the boxes) and raises RuntimeError('STEP_CAP') when push says the step cap is reached.
+ * The steps themselves are kept in JavaScript (push's closure), so the child, who can reach this tracer through
+ * sys.gettrace(), can add steps to its own replay but never read or change the recorded ones. Exact type checks (`is`),
+ * never isinstance or ==, so no class of the child's runs inside the tracer. The stream is the one captured at setup.
+ */
+const TRACE_FACTORY = `
+def _trace_factory(push, filename):
+    import sys, json
+    settrace, dumps, flush, none = sys.settrace, json.dumps, sys.stdout.flush, type(None)
+    def plain(value):
+        kind = type(value)
+        return kind is int or kind is float or kind is bool or kind is none or (kind is str and len(value) <= 60)
+    def show(value):
+        kind = type(value)
+        if kind is str and len(value) > 60:
+            value = value[:60]
+        elif kind is list or kind is tuple:
+            if len(value) > 20 or not all(plain(item) for item in value):
+                return None
+        elif kind is dict:
+            if len(value) > 20 or not all(plain(k) and plain(v) for k, v in value.items()):
+                return None
+        elif not plain(value):
+            return None
+        try:
+            text = repr(value)
+        except ValueError:  # an int over the 4300-digit limit
+            return None
+        return text if len(text) <= 60 else text[:59] + '…'
+    def boxes(frame):
+        shown = {}
+        for name, value in list(frame.f_locals.items()):
+            if type(name) is str and not name.startswith('_'):
+                text = show(value)
+                if text is not None:
+                    shown[name] = text
+        return dumps(shown)
+    def line(frame, event, arg):
+        if event == 'line':
+            flush()
+            if push(frame.f_lineno, boxes(frame)):
+                raise RuntimeError('STEP_CAP')
+        elif event == 'return' and frame.f_code.co_name == '<module>':
+            flush()
+            push(0, boxes(frame))  # the boxes after the last line (dropped by the caller after an error)
+        return line
+    def call(frame, event, arg):
+        return line if frame.f_code.co_filename == filename else None
+    settrace(call)
+    return lambda: settrace(None)
+`;
+type TraceFactory = (push: (line: number, vars: string) => boolean, filename: string) => () => void;
+/** pyodide.code.eval_code_async: a traced Run uses it with return_mode 'none', because runPythonAsync rewrites a last
+ * expression statement (to return its value) into code located on line 1, which the tracer would step through. */
+type EvalAsync = { callKwargs(...args: unknown[]): Promise<unknown> };
+
 export async function execute(
   request: RunRequest,
   load: (indexURL: string) => Promise<PyodideLike>,
@@ -46,6 +113,8 @@ export async function execute(
 ): Promise<void> {
   const output = capOutput();
   let py: PyodideLike;
+  let factory: TraceFactory | undefined;
+  let evalAsync: EvalAsync | undefined;
   try {
     py = await load(request.runtimeBase);
     // After loading: Pyodide itself fetches its wasm and stdlib.
@@ -56,20 +125,46 @@ export async function execute(
     py.setStdin({ stdin: () => lines.shift() ?? null }); // null = EOF, so input() raises EOFError
     const decoder = new TextDecoder();
     py.setStdout({ write: (buffer) => { output.write(decoder.decode(buffer, { stream: true })); return buffer.length; } });
+    if (request.trace === true) {
+      // after setStdout: the tracer flushes this stream; held only here, deleted from the namespace the program runs in
+      py.runPython(TRACE_FACTORY);
+      factory = py.runPython('_trace_factory') as TraceFactory;
+      py.runPython('del _trace_factory');
+      evalAsync = py.runPython("__import__('pyodide.code', fromlist=['eval_code_async']).eval_code_async") as EvalAsync;
+    }
   } catch {
     post({ type: 'failed' });
     return;
   }
+  const steps: TraceStep[] = [];
+  let count = 0, bytes = 0, cut = false, capped = false;
+  const push = (at: number, vars: string) => {
+    if (++count > TRACE_MAX_STEPS) { capped = true; return true; }
+    if (!cut && (bytes += String(vars).length + 32) > TRACE_MAX_BYTES) cut = true;
+    if (!cut) steps.push({ line: Number(at), vars: JSON.parse(String(vars)) as Record<string, string>, out: output.text().length });
+    return false;
+  };
   post({ type: 'running' });
   let error: string | null = null;
   let line: number | null = null;
+  let stop: (() => void) | undefined;
   try {
-    await py.runPythonAsync(String(request.code ?? ''), { filename: FILENAME });
+    stop = factory?.(push, FILENAME);
+    if (evalAsync) await evalAsync.callKwargs(String(request.code ?? ''), py.globals, { return_mode: 'none', filename: FILENAME });
+    else await py.runPythonAsync(String(request.code ?? ''), { filename: FILENAME });
   } catch (caught) {
     ({ error, line } = childError(caught));
+  } finally {
+    try { stop?.(); } catch { /* tracing already off */ }
   }
   try { py.runPython('import sys\nsys.stdout.flush()'); } catch { /* the program may have replaced sys.stdout */ }
-  post({ type: 'result', out: output.text(), truncated: output.truncated(), error, line, ...(request.diagnose === true ? { network: networkLeft(scope) } : {}) });
+  if (error && steps.at(-1)?.line === 0) steps.pop(); // a crash: the replay ends on the line that stopped
+  post({
+    type: 'result', out: output.text(), truncated: output.truncated(), error, line,
+    ...(request.diagnose === true ? { network: networkLeft(scope) } : {}),
+    ...(factory ? { steps, traceCut: cut } : {}),
+    ...(capped && error ? { stepCap: true as const } : {}),
+  });
 }
 
 /** One Check (B3): one worker loads Pyodide once and runs the program on every case's input. */

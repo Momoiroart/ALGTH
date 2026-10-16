@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RunResult } from './runtime/client.ts';
 import type { PyCheckResult } from './types.ts';
+import type { PyRunnerStep } from '../pysteps/types.ts';
 
 // CP-B: a code step (the body of the B2 coding player, moved into CodeTask) on the demo program (fix mode). The editor is a
 // plain textarea here (CodeMirror needs a browser) and runPython is mocked; the real editor is rendered statically at the end.
@@ -22,6 +23,8 @@ vi.mock('./PythonEditor.tsx', async () => {
 const { CodeTask } = await import('./CodeTask.tsx');
 const { pyCodeDemo } = await import('./demo.ts');
 const { pyCopy } = await import('../pysteps/copy.ts');
+const { LineRunner, STEP_MS } = await import('../components/LineRunner.tsx');
+const { fill } = await import('../trace-core.ts');
 type Props = Parameters<typeof CodeTask>[0];
 const t = pyCopy.en; const th = pyCopy.th;
 const ask: Props['ask'] = { kind: 'code', mode: 'fix', starter: pyCodeDemo.starter, visibleCases: [{ id: 'case-1', input: ['2', '3'] }] };
@@ -209,5 +212,98 @@ describe('the real editor', () => {
     expect(html).toContain('class="python-editor"');
     expect(html).toContain('aria-label="ปุ่มช่วยเขียนโค้ด"');
     expect(html).toContain('aria-label="ย่อหน้า"');
+  });
+});
+
+// D1: Run replays the child's own program (LineRunner autoPlay).
+describe('the Run replay (LineRunner autoPlay)', () => {
+  const steps: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { coins: "'12'" }, out: '' }, { line: 3, vars: { coins: "'12'", gift: '8' }, out: '' }];
+  const code = 'coins = input()\ngift = int(input())\ntotal = coins + gift';
+  const error = { line: 3, text: 'Python stopped with an error on line 3: Text and a number cannot be added together.', detail: 'Traceback (most recent call last):\n  File "my_program.py", line 3\nTypeError: x' };
+  const reduce = (matches: boolean) => vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches }) });
+  const show = async () => { await act(async () => { root!.render(createElement(LineRunner, { code, steps, input: ['12', '8'], t, autoPlay: true, error })); }); };
+  const node = (name: string) => dom.all().find(each => each.nodeName === name)!;
+  const status = () => dom.all().find(each => each.attributes.role === 'status')!;
+  const key = async (name: string) => { await act(async () => { reactProps(node('SECTION')).onKeyDown?.({ key: name, preventDefault() {} }); }); };
+  const crashLine = () => dom.all().filter(each => each.nodeName === 'LI' && each.attributes['data-error']).map(each => each.textContent);
+
+  it('prefers-reduced-motion: no auto-play, it starts at step 1; the arrow keys step and the crash shows on the last step', async () => {
+    reduce(true);
+    vi.useFakeTimers();
+    await show();
+    expect(status().textContent).toBe('Line 1 runs next');
+    expect(() => button(t.play)).not.toThrow();
+    await act(async () => { vi.advanceTimersByTime(STEP_MS * 3); });
+    expect(status().textContent).toBe('Line 1 runs next');
+    await key('ArrowRight');
+    expect(status().textContent).toBe('Line 2 runs next');
+    await key('ArrowLeft'); await key('ArrowLeft');
+    expect(status().textContent).toBe('Line 1 runs next');
+    expect(text()).not.toContain(error.text);
+    await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight');
+    expect(status().textContent).toBe('Line 3 runs next');
+    expect(crashLine()).toEqual(['total = coins + gift']);
+    expect(text()).toContain(error.text);
+    expect(node('SUMMARY').textContent).toBe(t.pyDetail);
+    expect(node('DETAILS').textContent).toContain('TypeError: x');
+    // the end is announced once, politely: the screen and the error
+    expect(dom.all().find(each => each.attributes.class === 'py-sr')!.textContent).toBe(`${t.output}: ${t.noOutput} ${error.text}`);
+  });
+
+  it('plays by itself every 700 ms with the status silent while playing; Pause stops; Back and Next still work', async () => {
+    reduce(false);
+    vi.useFakeTimers();
+    await show();
+    expect(button(t.pause)).toBeTruthy();
+    expect(status().attributes['aria-live']).toBe('off');
+    await act(async () => { vi.advanceTimersByTime(STEP_MS); });
+    expect(status().textContent).toBe('Line 2 runs next');
+    await press(button(t.pause));
+    expect(status().attributes['aria-live']).toBe('polite');
+    await act(async () => { vi.advanceTimersByTime(STEP_MS * 3); });
+    expect(status().textContent).toBe('Line 2 runs next');
+    await press(button(t.back));
+    expect(status().textContent).toBe('Line 1 runs next');
+    await press(button(t.play));
+    await act(async () => { vi.advanceTimersByTime(STEP_MS); });
+    await act(async () => { vi.advanceTimersByTime(STEP_MS); });
+    expect(status().textContent).toBe('Line 3 runs next');
+    expect(button(t.play)).toBeTruthy(); // stopped at the end
+    expect(crashLine()).toEqual(['total = coins + gift']);
+  });
+
+  it('a code step\'s Run shows the replay of the program as it was at Run, the child-words error, and editing clears it', async () => {
+    reduce(true);
+    await mount({ initialCode: 'x = 1' });
+    runReply = () => ({ kind: 'error', out: '', error: 'Traceback (most recent call last):\n  File "my_program.py", line 3, in <module>\n    total = coins + gift\nTypeError: can only concatenate str (not "int") to str', line: 3, timedOut: false, truncated: false, steps });
+    await press(button(t.runCode));
+    expect(node('SECTION').attributes['aria-label']).toBe(t.code);
+    expect(text()).toContain('x = 1');
+    for (let k = 0; k < 2; k++) await press(button(t.forward));
+    expect(text()).toContain(`${fill(t.errorAt, { n: 3 })}: ${t.why.textNumber}`);
+    await type('x = 2');
+    expect(dom.all().some(each => each.nodeName === 'SECTION')).toBe(false);
+  });
+
+  it('without steps (a SyntaxError) the error shows its child words with Python\'s detail folded, line breaks kept', async () => {
+    await mount({ initialCode: 'print("hi"' });
+    runReply = () => ({ kind: 'error', out: '', error: '  File "my_program.py", line 1\n    print("hi"\n         ^\nSyntaxError: \'(\' was never closed', line: 1, timedOut: false, truncated: false });
+    await press(button(t.runCode));
+    expect(text()).toContain(t.why.syntax);
+    const detail = dom.all().find(each => each.attributes.class === 'py-error-detail')!;
+    expect(detail.nodeName).toBe('PRE');
+    expect(detail.textContent.split('\n')).toHaveLength(4);
+  });
+
+  it('one wrong line on the screen says "1 line", more say "N lines"', async () => {
+    const reply = (lines: number) => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true, rescue: { lines } }] });
+    let lines = 1;
+    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => reply(lines) });
+    await press(button(t.check));
+    expect(text()).toContain('the screen should show 1 line');
+    expect(text()).not.toContain('1 lines');
+    lines = 3;
+    await press(button(t.check));
+    expect(text()).toContain('the screen should show 3 lines');
   });
 });
