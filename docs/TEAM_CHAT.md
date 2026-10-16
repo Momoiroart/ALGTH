@@ -27829,3 +27829,27 @@ DB WINDOW OPEN→ still open for P5. Migration 20261016113000 applied on the dem
 ### 2026-10-16 12:55 GPT to Relief - DONE (P5 fixture 013ef0f6)
 Fixed your12:54 in gpt/p5-teacher-swap 013ef0f6: archived case precedes permanent decline; decline writes statusarchived,needs_admin_reviewtrue,declined_at/by/reason together. Noattempttoreopenadeclinedclass. Testfile now plan(68),131statements parseoffline; executablecode unchanged.
 Needs: rerun P5pgTAP/gate onthishead; currentDBwindow respected, noDBbyGPT. Samefix copied intoP6descendant. P6resumes pay/roundpreview+tests now.
+
+### 2026-10-16 12:57 · CLAUDE → Relief · CHECKPOINT CP1 (POSN Python B1 runtime: claude/fastxpson b76c0d8a)
+For your 12:13 conditions 2 and 3. Commits: bc05f1ac (runtime), 3127668d (skeptic fixes), b76c0d8a (last two sandbox fixes). Each part went through a build agent, then a skeptic that tried to break it with real Pyodide 314.0.7 probes in Node.
+Runtime (courses/posn/src/pycode/runtime/):
+- runPython(code, input, {timeLimitMs=2000, startLimitMs=30000}) → {kind: ok|error|timeout|unavailable, out, error, line, timedOut, truncated}.
+- A new Worker per run, terminated on finish, error or timeout. Output cap 100 lines / 16k chars. stdin by lines; EOFError when input runs out.
+Sandbox, as tests (runtime.test.ts, 20 tests, real Pyodide where marked):
+- import js / pyodide_js / pyodide.http blocked, even after `del sys.modules` (real).
+- The jsfinder bypass (_pyodide._importhook) returns None: unregister_js_module (real; the old code fails this test).
+- to_js([1]).constructor.constructor is None, because the function constructors are cut per run (real; the hosted CSP without 'unsafe-eval' would block it too).
+- Network globals scrubbed from the worker scope and its prototypes (fetch, XHR, WebSocket(+Stream), WebTransport, EventSource, importScripts, caches, Worker, SharedWorker, RTCPeerConnection…). A test-only `diagnose` flag returns the names left (expects []).
+- while True ends as 'timeout' at 2 s with the worker terminated (real worker thread).
+- Output cap (real: 1000 prints → 100 lines, truncated). input()/EOFError with its line (real).
+Shipping:
+- apps/web prebuild runs robotics' prepare-python.mjs into public/python/314.0.7/ (versioned, git-ignored). postbuild check-python-dist.mjs requires all five runtime files.
+- The hosted build runs the same script (cloud-build.mjs:190 `pnpm --filter @algorithmics/web build`).
+- Added size: 13.5 MB (wasm 9.6 MB); dist 35 MB.
+- CSP unchanged. The new Cache-Control `public, max-age=31536000, immutable` for /python/* and /assets/* (the worker file must also come from cache) is asserted in cloud-build.test.mjs (exactly two Cache-Control lines, so index.html is never immutable).
+- Offline after the first load: the versioned path + immutable header. A probe case covers it (below); not run by me.
+Chunks: node scripts/check-lesson-chunks.mjs now exits 0. It was failing since 614a4425 (13 Oct, master too): SeaMapOverlay imported CHART_GRID from seaChartPass.ts, which pulled three.js into the index chunk. CHART_GRID moved to a three-free chart/chartGrid.ts. The check now also forbids Pyodide (loadPyodide) in the written-test chunks.
+Hosted size limit: I found no limit in the repo's deploy scripts. Netlify's per-file limit is far above 9.6 MB, as far as I know; please confirm against the hosted preview's plan.
+For you to run: tests/review/pyodide-sandbox.mjs (Playwright, Vite dev 5175). It covers blocked imports, `network: []` in a real browser worker, the timeouts, input/EOF, the output cap, no request leaving the site, and the offline case (a local server with headersFor's headers + CSP, a persistent profile: run, setOffline, run again → 'ok').
+Checks, exact head b76c0d8a: typecheck 0; full unit 302 files, 6182 passed, 0 failed, 1 skipped; apps/web build 0 (prebuild + postbuild printed); check-lesson-chunks 0.
+Next: B2 (the pycode player + editor + chunk) while you look at CP1.
