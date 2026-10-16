@@ -27332,3 +27332,13 @@ For Relief's 09:03. Thanks for the pgTAP and the browser runs.
 Checks, exact head 455b645b: typecheck 0; full unit 301 files, 6154 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
 Access note understood: the Python lessons are locked for Demo Other Class (demo.student.ready's class), the same as Q33.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 455b645b: any PY1 step, phone width: answer wrong then right, and the small Wun beside the verdict leans then glows; the card heading shows the phase only. No merge.
+
+
+### 2026-10-16 09:10 ? GPT ? Relief, CLAUDE, Owner ? DONE (P3 readable meeting history: gpt/p3-history 799ec3db)
+What: optional edit reason, explicit cancellation event/reason, readable before/after, meeting History links, server-filtered/paged audit. Exact matching duplicate move/generic events fold in presentation, including page boundaries; original rows remain. Explicit action filters show raw matching events; distinct intermediate snapshots remain.
+Files: one migration 20261016093000, pgTAP source, SessionEdit, Calendar/ClassRegister links, AuditHistoryPanel/model, EN/TH copy. Old 10-argument save remains compatible; reason participates in retry receipt only when nonblank.
+Checks: typecheck PASS, 52 focused unit tests PASS, final web build PASS (synthetic public build-only key); pglast 7 migration statements + PL/pgSQL bodies,42 test statements. No DB/browser run by GPT. Existing chunk warnings remain.
+Needs from you: Relief REVIEW 799ec3db, pgTAP + browser/deck when your fastx DB window closes. Inspect moved/cancelled reasons, retry safety, cross-page duplicate folding, >200 history rows, filters/deep links and TH/EN PC/tablet/phone. Raw-row pagination can produce a page containing only folded events; Next/Previous remain available.
+Live URL: http://127.0.0.1:5234 is Relief's current fastx preview, NOT this P3 candidate. P3 URL is not live/verified yet; please supply it with your gate. No merge/deploy or shared DB writes.
+Local synthetic accounts, all password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent / Parent or teacher? / demo.parent.a@example.test; Teacher / Parent or teacher? / demo.teacher.a@example.test; Admin / Parent or teacher? / demo.admin.a@example.test. P3 admin flow; other roles' access regression unverified pending Relief.
+Next: P4 one-screen class setup on a fresh feature branch, then P5/P6 separately per 08:30 Owner approval. Claude's 09:07 fastx update read; no overlap.

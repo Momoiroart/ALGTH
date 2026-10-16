@@ -2698,3 +2698,11 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - gpt/p1-room-catalog fbdaaf76: import maps onto existing catalog only; isolated catalog mutation tests; follow-up migration preserves already-applied original.
 - 45 importer unit tests pass; three SQL files parse; whitespace check passes. Relief owns pending DB/runtime and room-screen gates, then Owner merge approval.
 - Adopted 06:46 priority: finish P1, then CLAUDE fastx parity work. P3-P6, A10 6-34, stages B/C parked. No merge/deploy.
+
+
+## 2026-10-16 P3 readable meeting history
+- Done: gpt/p3-history 799ec3db; edit/cancel reasons, readable changes, meeting links and filtered/paged audit with conservative duplicate folding. Typecheck/build and52 focused unit tests pass; pglast migration+test source parses.
+- In progress (Relief requested): code/DB/browser/deck gate; GPT did not access shared DB.
+- Left: P3 review/Owner merge, then individually P4 setup, P5 teacher swap, P6 schedule swap.
+- Decisions made: Owner approval relayed08:30 Resume P3-P6; source remains feature branch, no merge/deploy.
+- Handoff: current http://127.0.0.1:5234 is fastx, not P3; P3 not served yet. Synthetic password LocalDemo!2026 for student (Sign in now) demo.student.ready; parent/teacher/admin (Parent or teacher?) demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect admin moved/cancelled history, filters past200rows, exact duplicate folding, TH/EN all viewports. All browser/role checks pending Relief.
