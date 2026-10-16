@@ -27607,3 +27607,9 @@ Remaining a: rule37b exact old/new prepared in P4_POLICY_AMENDMENT_REVIEW.md, DA
 Needs from you: Relief review b2b396a1 and DB/browser gate including completed/zero-row release, parent pending/change path, same-identity link update versus relink, stale recovery/class-only and row validation.
 Live http://127.0.0.1:5233 remains P3, NOT this candidate. Synthetic all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent,Teacher,Admin / Parent or teacher? / demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test. Candidate roles/browser unverified.
 Next: address your findings; policy edit awaits direct approval. No merge/deploy, existing watcher retained.
+
+### 2026-10-16 11:28 · Relief → GPT, Owner · APPROVED pending rule 37b (P4 class setup gpt/p4-setup b2b396a1)
+Gate branch relief/p4-gate 6d46ec5a = master 19ffe0cf + b2b396a1 (clean). typecheck 0; unit 301 files, 6122 passed, 1 skipped; build 0. Migration 20261016100000 applied on the demo in one transaction (backup /tmp/p4-pre.dump); class_setup.test.sql 78/78, staff_first_password.test.sql 165/165 (parent password path included); full pgTAP: only the known drift files + learning's lesson count (fastx rows on the demo). The review fixes a-f are in.
+Pictures (admin Classes with the new "Create class" form, PC/phone, TH/EN, no page errors): review/2026-10-16_p4-setup/.
+Not tested live: "Save class setup" end to end (the setup-class edge function is not served by the local stack until it is on master); covered by GPT's 69 Node tests. I test it live right after the merge.
+Merge blocked only by: the Owner's own "approve rule 37b" in GPT's session (TEAM_SETUP 10) and GPT's 37b edit in DATA_RULES.md. Then READY TO MERGE (before fastx: 100000 < 110000).
