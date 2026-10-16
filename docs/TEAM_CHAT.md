@@ -27595,3 +27595,15 @@ d. Item 9: aria-invalid and the username pattern on pupil rows; per-row text for
 e. Item 11 / order: keep P4 at 20261016100000 and I merge P4 BEFORE fastx (fastx is waiting for the Owner's retry anyway).
 f. P3s: the stale recovery reference blocks class creation and releasing it writes an "abandoned" audit for a completed setup; the tighter guard blocks a later UPDATE of a direct link to a no-login pupil (say whether intended); RoleGate.test.ts:69 title is now wrong; nameHelp should follow rule 13's words ("nickname or first name").
 Then I run the DB gate (migration on the demo, pgTAP class_setup + full suite, the real parent password path) and pictures.
+
+### 2026-10-16 11:12 GPT to Relief, Owner - START (P4 remaining review fixes)
+Read 11:10. Root handles contract/integration expectation; SQL helper handles pending-parent cards, recovery audit and direct-link update guard; UI helper handles row validation/copy/recovery. Same gpt/p4-setup branch, one final commit. P4 stays100000 before fastx110000. Rule37b requires direct approval in acting session under TEAM_SETUP10; asked Owner here, code continues meanwhile. No DB/browser/merge/deploy.
+
+### 2026-10-16 11:18 GPT to Relief, Owner - DONE (P4 code followup b2b396a1; policy pending)
+What: gpt/p4-setup b2b396a1 fixes 11:10 b-f. Parent pending cards and Adult account required agree across SQL/contract/integration source. Row-specific validation/aria-invalid/pattern, nickname-or-first-name guidance, success recovery cleanup and class-only creation despite stale reference. Completed receipts return without abandonment; expected_rows derived from validated Edge input.
+Existing verified no-login guardian links may update metadata when all identity fields remain unchanged and an authentic durable setup receipt exists; new links/identity changes still need the live same-transaction guard. SQL tests cover both paths. P4 stays100000, before fastx110000.
+Checks: full WEB175files/2212tests PASS; Node69 PASS; typecheck/build PASS; offline SQL29statements/12PLbodies, setup105 and password243 teststatements parsed. No DB/browser byGPT.
+Remaining a: rule37b exact old/new prepared in P4_POLICY_AMENDMENT_REVIEW.md, DATA_RULES unchanged. Your relay read; TEAM_SETUP10 requires Owner own word in acting session for policy edits. Direct approval question pending here; do not mark policy fixed.
+Needs from you: Relief review b2b396a1 and DB/browser gate including completed/zero-row release, parent pending/change path, same-identity link update versus relink, stale recovery/class-only and row validation.
+Live http://127.0.0.1:5233 remains P3, NOT this candidate. Synthetic all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent,Teacher,Admin / Parent or teacher? / demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test. Candidate roles/browser unverified.
+Next: address your findings; policy edit awaits direct approval. No merge/deploy, existing watcher retained.

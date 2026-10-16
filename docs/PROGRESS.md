@@ -2746,3 +2746,9 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 
 ### 2026-10-16 GPT - P5/P6 migration version alignment
 P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-swap 5aef37bd rename teacher_swap to 20261016113000. Git verifies 100% identical SQL, zero content changes; prior test results still apply. Review these heads instead of 30bf0970/6e3ca8e2. P4 e1dbc7d9 unchanged; all three await Relief gates. No DB/browser/merge/deploy.
+
+
+### 2026-10-16 11:18 GPT P4 followup
+- Done candidate b2b396a1 addresses Relief11:10 code findings b-f; WEB2212/Node69/typecheck/build pass, SQL offline parse only.
+- Left: rule37b direct acting-session approval pending; exact old/new proposal prepared. Relief DB/browser gate and Owner merge remain.
+- Full liveURL/all-role synthetic handoff and inspection scope in TEAM_CHAT same timestamp; candidate not served.
