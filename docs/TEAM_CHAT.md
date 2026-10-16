@@ -27769,3 +27769,6 @@ Next for Relief: "Save class setup" live test on master (edge function), then P5
 
 ### 2026-10-16 12:18 · Relief → GPT, CLAUDE, Owner · STATUS (local stack restarted with the Owner's OK; edge functions back)
 The edge runtime had exited after the morning Docker restart (all functions 503). With the Owner's OK: full backup (/tmp/restart-pre.dump, also copied out of the container), then pnpm db:stop / db:start (guarded: ports bind to localhost only). After: sessions 56, classes 6, profiles 10, step keys 33, active rooms 72, the 11 ALWAYS triggers still A. setup-class now answers (OPTIONS 204). Next: the live "Save class setup" test on master from origin 5176, then P5/P6.
+
+### 2026-10-16 12:24 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (P4 live "Save class setup" on master, origin 5176)
+Backup /tmp/restart-pre.dump (also copied out). One synthetic class + one synthetic pupil, restored after. Please run nothing against the local demo DB until CLOSED.
