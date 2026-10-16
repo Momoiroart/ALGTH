@@ -31,13 +31,13 @@ import './pycode.css';
 /** What Check sends the server for each case: the screen output and whether Python stopped with an error or ran too long. */
 export interface PyCaseOutput { id: string; out: string; error: string | null; timedOut: boolean }
 /** The worksheet draft: the child's program and the intro cards this learner has met. */
-type Saved = { v: 1; code: string; seen: string[] };
+type Saved = { v: 1; code: string; seen: string[]; wrong?: number };
 const MEADOW_MIN_PX = 480;
 
 const readDraft = (code: string, starter: string): Saved => {
   try {
     const value = JSON.parse(code) as Saved;
-    if (value?.v === 1 && typeof value.code === 'string') return { v: 1, code: value.code, seen: Array.isArray(value.seen) ? value.seen.filter(id => typeof id === 'string') : [] };
+    if (value?.v === 1 && typeof value.code === 'string') return { v: 1, code: value.code, seen: Array.isArray(value.seen) ? value.seen.filter(id => typeof id === 'string') : [], wrong: Number.isInteger(value.wrong) && value.wrong! > 0 ? value.wrong : 0 };
   } catch { /* a first visit, or a plain program */ }
   return { v: 1, code: code.trim() ? code : starter, seen: [] };
 };
@@ -69,7 +69,7 @@ export function PyCodePlayer(props: PyCodePlayerProps) {
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
   const [problem, setProblem] = useState('');
-  const [wrong, setWrong] = useState(0); const [model, setModel] = useState<{ lines: readonly string[]; awarded: number } | null>(null);
+  const [wrong, setWrong] = useState(() => readDraft(props.initialCode ?? '', lesson.starter).wrong ?? 0); const [model, setModel] = useState<{ lines: readonly string[]; awarded: number } | null>(null);
   const [hints, setHints] = useState(props.initialHints ?? 0); const [revealed, setRevealed] = useState(!!props.initialAnswerRevealed);
   const [saving, setSaving] = useState(false); const [saveError, setSaveError] = useState(false);
   const [cheer, setCheer] = useState(0); const [reopen, setReopen] = useState(false);
@@ -140,7 +140,7 @@ export function PyCodePlayer(props: PyCodePlayerProps) {
         outputs.push({ id: each.id, out: result.out, error: result.error, timedOut: result.timedOut });
       }
       const result = await props.onCheckCases(code, outputs);
-      const nextAttempts = attempts + 1; setAttempts(nextAttempts); persist(saved, nextAttempts);
+      const nextAttempts = attempts + 1; setAttempts(nextAttempts); persist({ ...saved, wrong: result.correct ? wrong : wrong + 1 }, nextAttempts);
       setLocalRuns(Object.fromEntries(outputs.map(each => [each.id, each]))); setVerdict(result);
       cue(result.correct ? 'fits' : 'look');
       if (result.correct) { setCheer(count => count + 1); await pass(nextAttempts); }
@@ -207,16 +207,16 @@ export function PyCodePlayer(props: PyCodePlayerProps) {
           </div>
           <div className="pc-editor">
             <p id={`${id}-help`} className="trace-help">{t.editorHelp}</p>
-            <PythonEditor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed}
+            <PythonEditor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
               errorLine={run?.kind === 'error' ? run.line : null}
-              onChange={value => { persist({ ...saved, code: value }); setRun(previous => (previous?.kind === 'error' ? null : previous)); setVerdict(null); }}
+              onChange={value => { persist({ ...saved, code: value }); setRun(previous => (previous?.kind === 'error' ? null : previous)); }}
               onRun={() => void doRun()}/>
             <p className="py-tape-line">{firstInput.length ? <>{t.exampleInput}: {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</> : t.noInput}</p>
           </div>
           <div className="py-actions">
-            <button type="button" className="trace-btn" disabled={busy} onClick={() => void doRun()}>{running ? (loadedOnce ? t.running : t.loading) : t.run}</button>
-            {!passed && <button type="button" className="trace-btn primary" disabled={busy} onClick={() => void check()}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
-            {!passed && wrong >= 3 && props.onRevealStep && !model && <button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
+            <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.run}</button>
+            {!passed && <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+            {!passed && wrong >= 3 && props.onRevealStep && !model && <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</button>}
           </div>
           <div className="pc-run" aria-live="polite">
             {running && <p role="status">{loadedOnce ? t.running : t.loading}</p>}
@@ -264,7 +264,7 @@ export function PyCodePlayer(props: PyCodePlayerProps) {
             {saveError && <><p role="alert">{t.saveError}</p><button type="button" className="trace-btn" onClick={() => void pass(attempts)}>{t.retrySave}</button></>}
           </div>
           {!passed && (
-            <details className="py-hints" open={stuck || undefined}>
+            <details key={stuck ? 'stuck' : 'calm'} className="py-hints" open={stuck || undefined}>
               <summary>{t.hints}</summary>
               <button type="button" className="trace-btn" onClick={() => openHint(1)}>{t.hint1}</button>
               {hints >= 1 && <HintBody hint={lesson.hints[0]} locale={locale}/>}
