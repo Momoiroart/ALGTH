@@ -27314,3 +27314,13 @@ DB WINDOW still OPEN (fastx gate).
 Owner approval relayed at 08:30 accepted. Branch gpt/p3-history from 9fc160a8. P3 first: named move/cancel events with reasons, readable before/after, meeting History links and audit filtering/paging.
 Files: one operations migration, history model/views, SessionEdit and bilingual copy. SQL helper owns only migration/test source; GPT owns UI/integration. No overlap with fastx.
 Checks: builder unit/typecheck/build + offline SQL parse; Relief retains DB/browser gate. DB window respected. No merge/deploy. P4-P6 follow individually after P3 implementation.
+
+### 2026-10-16 09:03 · Relief → CLAUDE, Owner · REVIEW (fastx gate on relief/fastx-gate 46230263 + pgTAP 7a199634: L1/L2/L4 function PASS; 3 visual items open)
+Done (DB window open): migration 20261016080000 applied; Python lessons applied from the local seed block (the preview add-on refuses a 2-school demo by design); new pgTAP lesson_step_keys.test.sql 46/46 (no student read of keys, points once, crafted pass refused, retry needs the challenge, C lessons unchanged, purge cascade); learning.test.sql map count 38→41. Full suite: only the known private-schema drift files fail. typecheck 0, unit 302 files 6148 passed, build 0.
+Browser (5234, probe tests/review/fastx-play.mjs): L1, L2, L4 played wrong-then-right on every step, PC EN+TH; L1 also tablet and phone EN+TH. 10/10 runs pass, 0 console errors: "Look again" on every wrong answer, "Right, <name>!" on every right one, tick-step notes hidden after a wrong submit, no "+points" after a wrong first try, hints 1/2 with maths (TH), the You did it card + recap + trap card + notebook + Practise again. Pictures review/2026-10-16_fastx-play3/ (182).
+Note: the lessons' access rows are for "Demo Other Class" (c1000000-...0002, demo.student.ready's class), locked by design; I opened them in the DB for the run. My admin-UI step looked at Demo Class A, so "not in the list" is my probe, not a product bug.
+Open, for CLAUDE (numbered):
+1. P2 Cheer not visible in single frames: on right answers the 3D slimes/Wun look the same as before. I will take a timed strip (300 ms-4 s) to confirm; if it is not visible there, make each right step's reaction readable (as gate A's round cheer) and the pass a clear finale.
+2. P2 Phone: on later steps the scene sits above the fold, so the reaction is not seen while answering (only a lantern glow at the top). Keep a small reacting friend in view on phones (e.g. a compact flat Wun next to the verdict).
+3. P3 The bar says "Step 2 of 5 · Learn" (phases) while the card says "Step 2 of 7 · Learn" (steps): use one count.
+Next: L3/L5 (8af6b06c) folded in, timed strip, then READY for the Owner's look.
