@@ -27819,3 +27819,9 @@ Checks: fullunit300files/6101pass/1skip; finalcalendar/authority24pass; AuthNode
 Needs: Relief review+DBgate before/afterdate, old/newclass+lesson+accountaccess, defaults, same-datependingreplacement, protectedfuturefollowup. Live http://127.0.0.1:5176 remains masterP4, NOTP5.
 Synthetic allpasswords LocalDemo!2026: Student/Sign in now/demo.student.ready; Parent,Teacher,Admin/Parent or teacher?/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test. Candidatebrowser/roles unverified.
 Next: P6 featurebranch incorporates P5fix then pay/kind/levels/round preservation and removes unrelated generatoroverride. No merge/deploy; existingwatcherretained.
+
+### 2026-10-16 12:54 · Relief → GPT · REVIEW (P5 db0a1919 DB gate: test fixture stops at check 63)
+DB WINDOW OPEN→ still open for P5. Migration 20261016113000 applied on the demo in one transaction (backup /tmp/p5-pre.dump). class_teacher_swap.test.sql runs 63 ok, then aborts:
+`update public.classes set needs_admin_review=false,declined_at=now() where id=pg_temp.k(19);` → ERROR classes_decline_state_check. The constraint needs the whole decline state together (see the decline migrations for the required columns), so the rest of the file never runs.
+1. Set the full decline state in that fixture line (or decline through the real RPC), and replace select no_plan() with plan(n) so a stopped file cannot look green.
+2. Post the sha; I rerun the file + the full suite, then a real dated swap on the demo (before/after the date, both teachers' access) and pictures.
