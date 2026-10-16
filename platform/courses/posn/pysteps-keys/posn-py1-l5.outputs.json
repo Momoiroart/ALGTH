@@ -1,0 +1,208 @@
+{
+ "python": "3.14.6",
+ "half": {
+  "hash": "320b132bb8d52d6e56af076e74716bf6e75170debd08b57dcea6b9f72462641f",
+  "out": "4.5\n",
+  "error": null
+ },
+ "sum": {
+  "hash": "6e9466ca67e743dfe195aca975f8aac1643890c702a3322e01739c6c6a80e049",
+  "out": "1.8333333333333333\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "n": "3",
+     "s": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "3",
+     "s": "0",
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "n": "3",
+     "s": "0",
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "n": "3",
+     "s": "1.0",
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "3",
+     "s": "1.0",
+     "k": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "n": "3",
+     "s": "1.0",
+     "k": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "n": "3",
+     "s": "1.5",
+     "k": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "3",
+     "s": "1.5",
+     "k": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "n": "3",
+     "s": "1.5",
+     "k": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "n": "3",
+     "s": "1.8333333333333333",
+     "k": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "3",
+     "s": "1.8333333333333333",
+     "k": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "n": "3",
+     "s": "1.8333333333333333",
+     "k": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "n": "3",
+     "s": "1.8333333333333333",
+     "k": "4"
+    },
+    "out": "1.8333333333333333\n"
+   }
+  ]
+ },
+ "tile-paren": {
+  "hash": "ac56633eea21eba1c3f91c75fa7718c3708cd2feae99b7b5066cea1f7a5359e7",
+  "out": "3.0\n",
+  "error": null
+ },
+ "tile-plain": {
+  "hash": "320b132bb8d52d6e56af076e74716bf6e75170debd08b57dcea6b9f72462641f",
+  "out": "4.5\n",
+  "error": null
+ },
+ "tile-two": {
+  "hash": "49d26045e6db870764b641abb69beb723f4e64e5d8bf9ed8f7e40de809f8bed4",
+  "out": "81\n",
+  "error": null
+ },
+ "tile-floor": {
+  "hash": "56e9c93fac671fc6ac8cc15cfe88bd03ada85c706cd641bf32c359d98fe1eb2f",
+  "out": "1\n",
+  "error": null
+ },
+ "q32-odd": {
+  "hash": "96dfbf0c119296e40696f73b08f8f50a67e82db5f7e065f61bfaa4c986fffa5e",
+  "out": "False\n",
+  "error": null
+ },
+ "q32-even": {
+  "hash": "479cdee8da495f4b773927ac683c6cef3380632fcaea2aac0f7172edb2289e1e",
+  "out": "True\n",
+  "error": null
+ },
+ "q32-negeven": {
+  "hash": "aa3044d4f95ebc2b5b743914f5b50ee349338fee0ecba587b6685b7ffbd72749",
+  "out": "False\n",
+  "error": null
+ },
+ "q32-zero": {
+  "hash": "7703b80901a010c6030d39097d4dfb630c9f3f13c2bb41bb730527172c38a736",
+  "out": "False\n",
+  "error": null
+ },
+ "roots": {
+  "hash": "c0b6f1b8b8fb361886b86af0a76ffb6b7824d8c31941ffd11fd7c026ec7d3557",
+  "out": "4.0\n8.0\n14.0\n",
+  "error": null
+ },
+ "q48-a": {
+  "hash": "017e69cd7aa3c4e66a6e0c585c5587479c06374552c27d08a4f2f34d72dde09c",
+  "out": "Enter n: 4.931803700044684\n",
+  "error": null
+ },
+ "q48-b": {
+  "hash": "3e52bf441c4ae81548aa375e218615328fc61a2683e969598cafb985fd54f96a",
+  "out": "Enter n: 3e-06\n",
+  "error": null
+ },
+ "q48-c": {
+  "hash": "c5b266497c34379f3018ccbe9698a15e143eee1949f0033aa9d04d4c41c16833",
+  "out": "Enter n: 3.1406380562059946\n",
+  "error": null
+ },
+ "q48-d": {
+  "hash": "320069fe89a84e3fbdca6c992622725ab247ed88d1df4f43b00933d174334fbb",
+  "out": "Enter n: 7.692960704471083\n",
+  "error": null
+ }
+}

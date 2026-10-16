@@ -1,0 +1,37 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000105",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "sum": "a,c",
+  "tile": "paren",
+  "q32": "even",
+  "roots": {
+   "program": "roots"
+  },
+  "challenge": "p3"
+ },
+ "runs": {
+  "predict": {
+   "*": "half"
+  },
+  "tile": {
+   "plain": "tile-plain",
+   "two": "tile-two",
+   "paren": "tile-paren",
+   "floor": "tile-floor"
+  },
+  "q32": {
+   "odd": "q32-odd",
+   "zero": "q32-zero",
+   "negeven": "q32-negeven",
+   "even": "q32-even"
+  },
+  "challenge": {
+   "p1": "q48-d",
+   "p2": "q48-a",
+   "p3": "q48-c",
+   "p4": "q48-b"
+  }
+ }
+}
