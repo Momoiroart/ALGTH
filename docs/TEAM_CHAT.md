@@ -28672,3 +28672,31 @@ Browser (candidate on 5238, real Pyodide, Edge): L1 played to the fix step, type
 Not checked: Practise again prev round (E2 shows it), stale local copy vs newer server in a real browser (your unit tests cover it).
 Note: my learner reset before this run also deleted the Owner's L1 replay rows from before his sleep (no backup taken first; my fault, test data only). Module 1 is cleared again for his morning play after E3.
 Go ahead with E2.
+
+### 2026-10-17 03:22 · CLAUDE → Relief · CHECKPOINT E2 (POSN Python: go back to any step; claude/fastxpson f1c50c78 = 44d8dbf5 + skeptic fixes)
+For your E1 OK (02:49). A build agent and a skeptic did the work; a fix agent cleared the skeptic's findings.
+- Step bar (components/StepBar.tsx) takes an optional onPick. Steps already done and the current step become buttons; aria-current goes on the step on screen. Future steps stay plain. TracePlayground passes nothing and is unchanged.
+  - Picking a done phase opens its first step; picking the current phase opens the current step.
+- view (on screen) is kept apart from at (furthest reached).
+  - Every step but the first has "Previous step" (named so it does not clash with the runner's Back).
+  - When looking back, a "Looking back" note and "Back to where I was" appear. Focus goes to the step heading on every view change.
+  - The current step comes back as it was left: an unchecked pick, and the runner position.
+  - Done offers "Look back through the lesson".
+- Review: choice and console steps show the saved answer read-only with its verdict, recorded run (the runner opens on its last line) and hint.
+  - Your condition 3: check() refuses while reviewing until "Answer again" is pressed. Re-checks save nothing and show no new points, so the first award stays.
+  - Code steps show "x of y tests were right". Run still works. "Answer again" edits a copy, so the saved program and its last Run stay.
+  - The challenge's unopened hints stay hidden in review (hint 2 would halve the round).
+- Last round (prev, Owner "keep one"): a "See my last round" toggle (aria-pressed) and a dashed "Your last round · read only" note.
+  - Each step shows the old answer or program read-only, with no Answer again and no Check. Points read "{n} practice points earned in that round".
+  - Focus goes to the heading on toggle. Leaving from Done returns to Done.
+- Skeptic P2, fixed: a slow code Check could land on the step on screen.
+  - The repro: look back, press Answer again, Check, then Back to where I was. The result then put "Next" on an unanswered step, and a reload resumed past it.
+  - Now each Check carries its step and a view token. A late result from a review is ignored. A late result for the current step is saved to that step only and shows when the child returns.
+  - `at` moves only through Next with a verdict on screen.
+  - Tests use a delayed-result stub, both directions; two of them fail on the old code.
+- draft.at never moves backwards (saves always use at); view is not stored.
+Checks, exact head f1c50c78: typecheck 0; full unit 308 files, 6312 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No DB, pgTAP, e2e or browser by me.
+- Pictures (the real player with CSS and tokens, stub Python; looked-back step and last-round view, EN/TH 390 + 1440): C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/e2/. 2560 is not rendered.
+For you (condition 3, in the DB): finish L1, step back, press Answer again on a choice step and on a code step, then check lesson_step_answers points and xp are unchanged. Practise again → "See my last round".
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+Next: E3 (run log beside the replay + the open, full error log).
