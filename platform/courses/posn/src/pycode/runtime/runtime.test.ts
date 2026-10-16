@@ -4,7 +4,7 @@ import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Worker as NodeWorker } from 'node:worker_threads';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readSteps, runPython, runPythonCases, type WorkerLike } from './client.ts';
+import { ERROR_MAX_CHARS, readSteps, runPython, runPythonCases, type WorkerLike } from './client.ts';
 import { execute, executeCases, type CasesMessage, type CasesPyodide, type PyodideLike, type WorkerMessage } from './execute.ts';
 import { NETWORK_GLOBALS, OUTPUT_MAX_CHARS, OUTPUT_MAX_LINES, PYODIDE_VERSION, capOutput, inputLines, scrubNetwork } from './sandbox.ts';
 import { posnPy1L1 } from '../../pysteps/posn-py1-l1.ts';
@@ -44,6 +44,13 @@ describe('client protocol (fake worker)', () => {
     const fake = new FakeWorker((worker) => { worker.send({ type: 'running' }); worker.send({ type: 'result', out: '', truncated: false, error: 'ZeroDivisionError: division by zero', line: 2 }); });
     const result = await runPython('x', '', { createWorker: asWorker(fake), runtimeBase: '/python/' });
     expect(result).toMatchObject({ kind: 'error', error: 'ZeroDivisionError: division by zero', line: 2, timedOut: false });
+    // E3: a long child traceback reaches the page whole up to 16000 characters (it was cut at 4000)
+    const long = `Traceback (most recent call last):\n${'  File "my_program.py", line 2, in f\n    return g(n)\n'.repeat(150)}RecursionError: x`;
+    const big = new FakeWorker((worker) => { worker.send({ type: 'running' }); worker.send({ type: 'result', out: '', truncated: false, error: long + 'y'.repeat(20000), line: 2 }); });
+    const cut = await runPython('x', '', { createWorker: asWorker(big), runtimeBase: '/python/' });
+    expect(cut.error).toHaveLength(ERROR_MAX_CHARS);
+    expect(cut.error!.startsWith(long)).toBe(true);
+    expect(ERROR_MAX_CHARS).toBe(16000);
   });
 
   it("ends a run that never answers after the time limit with kind 'timeout' and terminates the worker", async () => {
@@ -113,6 +120,10 @@ describe('client protocol (fake worker)', () => {
 
   it('malformed steps drop the replay but keep the Run', () => {
     expect(readSteps([{ line: 1, vars: { a: '1' }, out: 9 }], 'ab')).toEqual([{ line: 1, vars: { a: '1' }, out: 'ab' }]);
+    expect(readSteps([{ line: 1, vars: {}, out: 0, frame: 2, depth: 2 }], '')).toEqual([{ line: 1, vars: {}, out: '', frame: 2, depth: 2 }]);
+    for (const bad of [{ frame: 0, depth: 1 }, { frame: 1 }, { frame: 1, depth: 'x' }, { frame: 1.5, depth: 1 }, { depth: 1 }]) {
+      expect(readSteps([{ line: 1, vars: {}, out: 0, ...bad }], ''), JSON.stringify(bad)).toBeUndefined();
+    }
     for (const bad of [null, {}, [{ line: -1, vars: {}, out: 0 }], [{ line: 1.5, vars: {}, out: 0 }], [{ line: 1, vars: [], out: 0 }],
       [{ line: 1, vars: { a: 1 }, out: 0 }], [{ line: 1, vars: { a: 'x'.repeat(61) }, out: 0 }], [{ line: 1, vars: {}, out: -2 }], [null],
       Array.from({ length: 1001 }, () => ({ line: 1, vars: {}, out: 0 }))]) expect(readSteps(bad, ''), JSON.stringify(bad)?.slice(0, 80)).toBeUndefined();
@@ -323,6 +334,10 @@ describe('real Pyodide, a traced Run (D1)', () => {
     expect(result.steps!.map((step) => [step.line, step.vars, step.out])).toEqual([
       [1, {}, 0], [4, {}, 0], [2, { n: '3' }, 0], [3, { n: '3', m: '6' }, 0], [5, { x: '6' }, 0], [6, { x: '6' }, 2], [0, { x: '6' }, 4],
     ]);
+    // E3: which call runs each line (frame) and how many calls are open (depth), so the run log tells a call from a return
+    expect(result.steps!.map((step) => [step.frame, step.depth])).toEqual([[1, 1], [1, 1], [2, 2], [2, 2], [1, 1], [1, 1], [1, 1]]);
+    const twice = await traced('def f(n):\n    return n * 2\nprint(f(1) + f(2))');
+    expect(twice.steps!.map((step) => [step.line, step.frame, step.depth])).toEqual([[1, 1, 1], [3, 1, 1], [2, 2, 2], [2, 3, 2], [0, 1, 1]]);
     expect((await traced("print('a', end='')\nb = 1")).steps!.map((step) => step.out)).toEqual([0, 1, 1]);
   }, 60000);
 
@@ -439,6 +454,20 @@ describe('real Pyodide, a traced Run (D1)', () => {
     expect(result.traceCut).toBe(true);
     expect(result).not.toHaveProperty('stepCap');
   }, 60000);
+  it('E3: a 31-call child traceback is kept whole (child frames only, no Pyodide lines)', async () => {
+    // two functions call each other, so Python does not fold repeated lines ("[Previous line repeated ...]")
+    const code = 'def a(n):\n    if n == 0:\n        return 1 // n\n    return b(n - 1)\ndef b(n):\n    return a(n - 1)\na(30)';
+    const result = await traced(code);
+    const lines = result.error!.split('\n');
+    expect(lines[0]).toBe('Traceback (most recent call last):');
+    expect(lines.filter((text) => text.startsWith('  File "my_program.py"'))).toHaveLength(32); // the program + 31 calls
+    expect(lines.length).toBeGreaterThan(60);
+    expect(result.error).not.toMatch(/\/lib\/python|_pyodide|python314\.zip|<\d+ lines>|run_async/);
+    expect(lines.at(-1)).toBe('ZeroDivisionError: division by zero');
+    expect(result.line).toBe(3);
+    expect(result.error!.length).toBeLessThan(16000);
+  }, 60000);
+
   it('the sandbox holds with the trace on: js imports blocked, no Function route, Check path untraced', async () => {
     const blocked = await traced('for stmt in ("import js", "import pyodide_js", "import pyodide.http"):\n    try:\n        exec(stmt); print("IMPORTED")\n    except ImportError:\n        print("blocked")');
     expect(blocked.out).toBe('blocked\n'.repeat(3));

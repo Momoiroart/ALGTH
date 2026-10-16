@@ -2,8 +2,9 @@
 // each line (text keeps its quotes, so '5' and 5 look different), the input tape and what it has printed so far. A lesson's
 // states are recorded by scripts/py-run-steps.py; a code step's Run (D1) records the child's own program in the worker.
 // Nothing here evaluates Python.
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { fill } from '../trace-core.ts';
+import { PyRunLog, runLog } from './PyRunLog.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
@@ -24,7 +25,7 @@ export interface RunnerError { line: number | null; text: string; detail?: strin
 export const STEP_MS = 700;
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0 }: {
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
   /** Play the steps by themselves (700 ms each) with a Play/Pause button; never with prefers-reduced-motion. */
   autoPlay?: boolean; error?: RunnerError;
@@ -32,7 +33,11 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   startAtEnd?: boolean;
   /** Open on this step (E2: the current step comes back with its runner where the child left it). */
   startAt?: number;
+  /** The trace stopped early (traceCut): the run log ends with that note. */
+  cut?: boolean;
 }) {
+  const detailId = useId();
+  const rows = useMemo(() => runLog(steps, code, error, t, cut), [steps, code, error, t, cut]);
   const last = steps.length - 1;
   const [at, setAt] = useState(startAtEnd ? last : Math.min(startAt, last));
   const [playing, setPlaying] = useState(() => autoPlay && !startAtEnd && last > 0 && !reducedMotion());
@@ -67,11 +72,15 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{value}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
         </div>
+        <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>
         <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
           {crashed && (
             <div className="py-run-error">
               <strong>{crashed.text}</strong>
-              {crashed.detail && <details><summary>{t.pyDetail}</summary><pre className="py-error-detail" translate="no" lang="en" dir="ltr">{crashed.detail}</pre></details>}
+              {crashed.detail && <>
+                <h5 id={detailId}>{t.pyDetail}</h5>
+                <pre className="py-error-detail" tabIndex={0} aria-labelledby={detailId} translate="no" lang="en" dir="ltr">{crashed.detail}</pre>
+              </>}
             </div>
           )}
         </div>

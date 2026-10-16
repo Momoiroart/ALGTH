@@ -36,7 +36,7 @@ export const pyCopy = {
     caseError: 'Your program could not finish this test', nudgeCode: "Run your program and compare the screen with what the task asks for, one line at a time. Check where the input goes into a box.",
     modelTitle: 'One way to write it', modelPlanTitle: 'A plan and the key lines', modelPoints: 'This step gives half its practice points for this part.',
     // D1: Run replays the child's program step by step (LineRunner autoPlay), and a Python error in a child's words (pycode/explain.ts).
-    caseLinesOne: 'the screen should show 1 line', play: 'Play', pause: 'Pause', pyDetail: "Python's own words", traceCut: 'This program took too many steps to keep them all, so the replay stops early.',
+    caseLinesOne: 'the screen should show 1 line', play: 'Play', pause: 'Pause', pyDetail: "Python's error message", traceCut: 'This program took too many steps to keep them all, so the replay stops early.',
     // D2: the evidence after Run (pycode/evidence.ts) and the free hints of a code step (hint 2: a plan with ___ blanks).
     ev: {
       title: 'Compare with the example', want: 'What should show', got: 'What your program shows', empty: '(an empty line)',
@@ -54,6 +54,9 @@ export const pyCopy = {
     stepBack: 'Previous step', lookingBack: 'Looking back: this step is already done.', backToNow: 'Back to where I was',
     answerAgain: 'Answer again', againNote: 'Practice only: your points stay as they are.', lookBack: 'Look back through the lesson',
     seePrev: 'See my last round', prevNote: 'Your last round · read only', reviewCases: '{x} of {y} tests were right', pointsPrev: '{n} practice points earned in that round',
+    // E3: the run log beside the replay (components/PyRunLog.tsx): one row per line run, what changed in the boxes and on the screen.
+    logTitle: 'What each line did', logLine: 'Line {n}', logPrinted: 'printed {text}', logPrintedEmpty: 'printed an empty line',
+    logGone: 'box {name} no longer shown', logEnters: 'enters {call}', logReturns: 'returns to line {n}',
     why: {
       textNumber: 'This line does maths or a comparison with text and a number. input() gives text, so turn it into a number with int() first.',
       name: 'Python does not know the box {name} yet. Check the spelling, and give it a value before this line uses it.',
@@ -95,7 +98,7 @@ export const pyCopy = {
     allRight: 'ถูกทุกชุดเลย {learner}!', allRightPlain: 'ถูกทุกชุดเลย!', someWrong: 'ถูก {x} จาก {y} ชุด ลองดูชุดที่ยังไม่ถูก',
     caseError: 'โปรแกรมทำชุดนี้ไม่จบ', nudgeCode: "กดรันแล้วเทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการทีละบรรทัด ดูว่าสิ่งที่ป้อนเข้าไปอยู่ในกล่องไหน",
     modelTitle: 'ตัวอย่างวิธีเขียน', modelPlanTitle: 'แผนการเขียนและบรรทัดสำคัญ', modelPoints: 'ส่วนนี้ของข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง',
-    caseLinesOne: 'จอควรขึ้น 1 บรรทัด', play: 'เล่น', pause: 'หยุดชั่วคราว', pyDetail: 'ข้อความจาก Python', traceCut: 'โปรแกรมนี้ทำงานหลายขั้นเกินกว่าจะเก็บไว้ได้ครบ การเล่นซ้ำจึงหยุดก่อนจบ',
+    caseLinesOne: 'จอควรขึ้น 1 บรรทัด', play: 'เล่น', pause: 'หยุดชั่วคราว', pyDetail: 'ข้อความแจ้งข้อผิดพลาดจาก Python', traceCut: 'โปรแกรมนี้ทำงานหลายขั้นเกินกว่าจะเก็บไว้ได้ครบ การเล่นซ้ำจึงหยุดก่อนจบ',
     ev: {
       title: 'เทียบกับตัวอย่าง', want: 'สิ่งที่ควรขึ้นบนจอ', got: 'สิ่งที่โปรแกรมแสดงบนจอ', empty: '(บรรทัดว่าง)',
       match: "จอขึ้นตรงกับตัวอย่างแล้ว กด 'ตรวจคำตอบ' เพื่อลองกับชุดที่ซ่อนไว้",
@@ -111,6 +114,8 @@ export const pyCopy = {
     stepBack: 'ข้อก่อนหน้า', lookingBack: 'กำลังดูย้อนหลัง: ข้อนี้ทำเสร็จแล้ว', backToNow: 'กลับไปข้อที่ทำอยู่',
     answerAgain: 'ตอบอีกครั้ง', againNote: 'ตอบใหม่เพื่อฝึกเท่านั้น คะแนนเดิมไม่เปลี่ยน', lookBack: 'ย้อนดูบทเรียนอีกครั้ง',
     seePrev: 'ดูรอบที่แล้ว', prevNote: 'รอบที่แล้ว · ดูอย่างเดียว', reviewCases: 'ถูก {x} จาก {y} ชุด', pointsPrev: 'ได้ {n} คะแนนฝึกในรอบนั้น',
+    logTitle: 'สิ่งที่แต่ละบรรทัดทำ', logLine: 'บรรทัด {n}', logPrinted: 'จอขึ้น {text}', logPrintedEmpty: 'จอขึ้นบรรทัดว่าง',
+    logGone: 'ไม่แสดงกล่อง {name} แล้ว', logEnters: 'เข้าไปทำงานใน {call}', logReturns: 'กลับไปที่บรรทัด {n}',
     why: {
       textNumber: 'บรรทัดนี้นำข้อความกับตัวเลขมาคำนวณหรือเปรียบเทียบกัน ซึ่งทำไม่ได้ input() ให้ค่าเป็นข้อความ จึงต้องแปลงเป็นตัวเลขด้วย int() ก่อน',
       name: 'Python ยังไม่รู้จักกล่อง {name} ลองตรวจการสะกด และใส่ค่าให้กล่องนี้ก่อนบรรทัดนี้จะใช้',

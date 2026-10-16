@@ -5,6 +5,8 @@ import { OUTPUT_MAX_CHARS, PYODIDE_VERSION } from './sandbox.ts';
 
 export const TIME_LIMIT_MS = 2000;
 export const START_LIMIT_MS = 30000;
+/** Python's error message as the child sees it (only the child's frames, up to 200 lines: execute.ts childError). */
+export const ERROR_MAX_CHARS = 16000;
 
 /** ok | error (Python raised; see error/line) | stepCap (a traced Run passed 1000 lines; error/line as for error)
  * | timeout (ran past the time limit) | unavailable (Python did not start) | notRun (a Check stopped at an earlier case's
@@ -36,17 +38,20 @@ export interface RunOptions {
 }
 
 /** The worker's steps, checked: line a whole number (0 = the end), up to 200 boxes of text up to 60 characters each, out a
- * position in the output, turned into the output so far. Anything else drops the replay (the Run itself still shows). */
+ * position in the output, turned into the output so far, frame and depth (when there) whole numbers from 1. Anything else
+ * drops the replay (the Run itself still shows). */
 export function readSteps(raw: unknown, out: string): PyRunnerStep[] | undefined {
   if (!Array.isArray(raw) || raw.length > TRACE_MAX_STEPS) return undefined;
   const steps: PyRunnerStep[] = [];
   for (const step of raw) {
-    const { line, vars, out: at } = (step && typeof step === 'object' ? step : {}) as Record<string, unknown>;
+    const { line, vars, out: at, frame, depth } = (step && typeof step === 'object' ? step : {}) as Record<string, unknown>;
     if (!Number.isSafeInteger(line) || (line as number) < 0 || !Number.isSafeInteger(at) || (at as number) < 0) return undefined;
     if (!vars || typeof vars !== 'object' || Array.isArray(vars)) return undefined;
+    const call = frame === undefined && depth === undefined ? null : [frame, depth];
+    if (call && !call.every(n => Number.isSafeInteger(n) && (n as number) > 0)) return undefined;
     const boxes = Object.entries(vars);
     if (boxes.length > 200 || boxes.some(([, value]) => typeof value !== 'string' || value.length > 60)) return undefined;
-    steps.push({ line: line as number, vars: Object.fromEntries(boxes) as Record<string, string>, out: out.slice(0, at as number) });
+    steps.push({ line: line as number, vars: Object.fromEntries(boxes) as Record<string, string>, out: out.slice(0, at as number), ...(call ? { frame: frame as number, depth: depth as number } : {}) });
   }
   return steps;
 }
@@ -78,7 +83,7 @@ export function runPython(code: string, input = '', options: RunOptions = {}): P
           clearTimeout(timer);
           timer = setTimeout(() => finish({ kind: 'timeout' }), timeLimitMs);
         } else if (message.type === 'result' && running) {
-          const error = typeof message.error === 'string' ? message.error.slice(0, 4000) : null;
+          const error = typeof message.error === 'string' ? message.error.slice(0, ERROR_MAX_CHARS) : null;
           const line = Number.isSafeInteger(message.line) && (message.line as number) > 0 ? (message.line as number) : null;
           const out = (typeof message.out === 'string' ? message.out : '').slice(0, OUTPUT_MAX_CHARS);
           const steps = options.trace ? readSteps(message.steps, out) : undefined;
@@ -137,7 +142,7 @@ export function runPythonCases(code: string, inputs: readonly string[], options:
           clearTimeout(timer);
           timer = setTimeout(timeout, timeLimitMs);
         } else if (message.type === 'result' && started && message.index === results.length) {
-          const error = typeof message.error === 'string' ? message.error.slice(0, 4000) : null;
+          const error = typeof message.error === 'string' ? message.error.slice(0, ERROR_MAX_CHARS) : null;
           const line = Number.isSafeInteger(message.line) && (message.line as number) > 0 ? (message.line as number) : null;
           const out = typeof message.out === 'string' ? message.out : '';
           results.push({ kind: error ? 'error' : 'ok', out: out.slice(0, OUTPUT_MAX_CHARS), truncated: message.truncated === true || out.length > OUTPUT_MAX_CHARS, error, line, timedOut: false });

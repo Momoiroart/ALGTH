@@ -5,8 +5,10 @@ import { BLOCK_PYTHON_IMPORTS, FILENAME, capOutput, cutFunctionConstructors, inp
  * trace (D1): the result also carries the steps of the child's own program (see TRACE_FACTORY). */
 export interface RunRequest { code: string; input: string; runtimeBase: string; diagnose?: boolean; trace?: true }
 
-/** One traced line: the line about to run, the child's boxes before it (name: repr) and how much output was there then. */
-export interface TraceStep { line: number; vars: Record<string, string>; out: number }
+/** One traced line: the line about to run, the child's boxes before it (name: repr) and how much output was there then.
+ * frame: which call of the child's code runs it (1 = the program itself, each new call the next number); depth: how many of
+ * the child's calls are open (1 = the program). The run log (E3) tells a call from a return with them. */
+export interface TraceStep { line: number; vars: Record<string, string>; out: number; frame?: number; depth?: number }
 export const TRACE_MAX_STEPS = 1000;
 export const TRACE_MAX_BYTES = 256 * 1024;
 
@@ -25,7 +27,7 @@ export interface PyodideLike {
 }
 
 const CHILD_FRAME = `File "${FILENAME}"`;
-const ERROR_MAX_LINES = 20;
+const ERROR_MAX_LINES = 200;
 
 /**
  * A Python error as the child sees it: the Traceback header, only the frames in my_program.py (with their code, caret and
@@ -91,21 +93,31 @@ def _trace_factory(push, filename):
                 if text is not None:
                     shown[name] = text
         return dumps(shown)
-    def line(frame, event, arg):
-        if event == 'line':
-            flush()
-            if push(frame.f_lineno, boxes(frame)):
-                raise RuntimeError('STEP_CAP')
-        elif event == 'return' and frame.f_code.co_name == '<module>':
-            flush()
-            push(0, boxes(frame))  # the boxes after the last line (dropped by the caller after an error)
-        return line
+    calls = 0
     def call(frame, event, arg):
-        return line if frame.f_code.co_filename == filename else None
+        nonlocal calls
+        if frame.f_code.co_filename != filename:
+            return None
+        calls += 1
+        mine, depth, back = calls, 0, frame
+        while back is not None:
+            if back.f_code.co_filename == filename:
+                depth += 1
+            back = back.f_back
+        def line(frame, event, arg):
+            if event == 'line':
+                flush()
+                if push(frame.f_lineno, boxes(frame), mine, depth):
+                    raise RuntimeError('STEP_CAP')
+            elif event == 'return' and frame.f_code.co_name == '<module>':
+                flush()
+                push(0, boxes(frame), mine, depth)  # the boxes after the last line (dropped by the caller after an error)
+            return line
+        return line
     settrace(call)
     return lambda: settrace(None)
 `;
-type TraceFactory = (push: (line: number, vars: string) => boolean, filename: string) => () => void;
+type TraceFactory = (push: (line: number, vars: string, frame?: number, depth?: number) => boolean, filename: string) => () => void;
 /** pyodide.code.eval_code_async: a traced Run uses it with return_mode 'none', because runPythonAsync rewrites a last
  * expression statement (to return its value) into code located on line 1, which the tracer would step through. */
 type EvalAsync = { callKwargs(...args: unknown[]): Promise<unknown> };
@@ -143,10 +155,11 @@ export async function execute(
   }
   const steps: TraceStep[] = [];
   let count = 0, bytes = 0, cut = false, capped = false;
-  const push = (at: number, vars: string) => {
+  const push = (at: number, vars: string, frame?: number, depth?: number) => {
     if (++count > TRACE_MAX_STEPS) { capped = true; return true; }
     if (!cut && (bytes += String(vars).length + 32) > TRACE_MAX_BYTES) cut = true;
-    if (!cut) steps.push({ line: Number(at), vars: JSON.parse(String(vars)) as Record<string, string>, out: output.text().length });
+    // no frame on a step the child forged through sys.gettrace() (its own replay only): the run log keeps it in the open call
+    if (!cut) steps.push({ line: Number(at), vars: JSON.parse(String(vars)) as Record<string, string>, out: output.text().length, ...(frame === undefined ? {} : { frame: Number(frame), depth: Number(depth) }) });
     return false;
   };
   post({ type: 'running' });

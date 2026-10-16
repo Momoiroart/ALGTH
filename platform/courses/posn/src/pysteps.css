@@ -48,10 +48,22 @@
 .py-run-error{margin:0;display:grid;gap:2px}
 .py-run-error strong{font-size:1.1rem}
 .py-run-error p{margin:0}
-/* D1: the line a Run stopped on, the Python detail folded (keeps its line breaks), the end of a replay for screen readers. */
+/* D1: the line a Run stopped on, the end of a replay for screen readers. E3: Python's error message open under the plain
+   words (keeps its line breaks; a long traceback scrolls inside its own box). */
 .py-code li[data-error]{background:color-mix(in srgb,var(--color-danger,#b4233c) 14%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-danger,#b4233c)}
-.py-run-error details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-.py-run-error .py-error-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.py-run-error h5{margin:8px 0 2px;font-size:.9rem;font-weight:600;color:var(--color-ink)}
+.py-run-error .py-error-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:20em;overflow:auto}
+/* E3: the run log, one button per line that ran, its own scroll; the current step marked like the code's current line. */
+.py-log ol{position:relative;display:grid;gap:2px;margin:0;padding:6px;max-height:15rem;overflow-y:auto;list-style:none;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary-soft) 35%,var(--color-surface))}
+.py-log button{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--color-ink);font:inherit;font-size:.95rem;text-align:start;cursor:pointer}
+.py-log button:hover{background:var(--color-primary-soft)}
+.py-log button[aria-current=step]{background:var(--color-primary-soft);box-shadow:inset 3px 0 0 var(--color-primary)}
+.py-log button[aria-current=step] .py-log-line::before{content:'▶ ';color:var(--color-primary)}
+.py-log-line{font-weight:700;white-space:nowrap}
+.py-log code{background:none;border:0;padding:0;font:500 14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.py-log code.py-log-part{padding:0 6px;border-radius:6px;background:var(--color-surface);border:1px solid var(--color-border)}
+.py-log li[data-kind=error] button{background:color-mix(in srgb,var(--color-danger,#b4233c) 8%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-danger,#b4233c)}
+.py-log li[data-kind=note] button{color:var(--color-muted);font-style:italic}
 .py-output .py-run-error{margin-top:8px;padding:8px 12px;border:1px solid var(--color-danger,#b4233c);border-radius:10px;background:color-mix(in srgb,var(--color-danger,#b4233c) 7%,var(--color-surface))}
 .py-output .py-run-error strong{font-size:1rem;line-height:1.5}
 .py-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -59,6 +71,7 @@
 @media (max-width:599px){
   .py-runner{grid-template-columns:minmax(0,1fr)}
   .py-runner-controls{position:sticky;bottom:0;z-index:1;padding:8px 0;background:var(--color-surface);border-top:1px solid var(--color-border)}
+  .py-log ol{max-height:11rem}
 }
 .py-hints{display:grid;gap:8px}
 .py-hints summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}

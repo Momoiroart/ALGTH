@@ -257,13 +257,20 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(status().textContent).toBe('Line 2 runs next');
     await key('ArrowLeft'); await key('ArrowLeft');
     expect(status().textContent).toBe('Line 1 runs next');
-    expect(text()).not.toContain(error.text);
+    // the screen shows the crash only on the last step (the run log beside it lists the whole run, its last row the error)
+    expect(dom.all().some(each => each.attributes.class === 'py-run-error')).toBe(false);
     await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight');
     expect(status().textContent).toBe('Stopped on line 3');
     expect(crashLine()).toEqual(['total = coins + gift']);
     expect(text()).toContain(error.text);
-    expect(node('SUMMARY').textContent).toBe(t.pyDetail);
-    expect(node('DETAILS').textContent).toContain('TypeError: x');
+    // E3: Python's error message is open (no fold) under the plain words, with its own heading
+    expect(dom.all().some(each => each.nodeName === 'DETAILS')).toBe(false);
+    const head = node('H5');
+    expect(head.textContent).toBe(t.pyDetail);
+    const detail = dom.all().find(each => each.attributes.class === 'py-error-detail')!;
+    expect(detail.textContent).toContain('TypeError: x');
+    expect(detail.attributes['aria-labelledby']).toBe(head.attributes.id);
+    expect(detail.attributes.tabindex).toBe('0');
     // the end is announced once, politely: the screen and the error
     expect(dom.all().find(each => each.attributes.class === 'py-sr')!.textContent).toBe(`${t.output}: ${t.noOutput} ${error.text}`);
   });
@@ -351,7 +358,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(text()).toContain(t.why.stepCap);
   });
 
-  it('without steps (a SyntaxError) the error shows its child words with Python\'s detail folded, line breaks kept', async () => {
+  it('without steps (a SyntaxError) the error shows its child words with Python\'s message open under them, line breaks kept', async () => {
     await mount({ initialCode: 'print("hi"' });
     runReply = () => ({ kind: 'error', out: '', error: '  File "my_program.py", line 1\n    print("hi"\n         ^\nSyntaxError: \'(\' was never closed', line: 1, timedOut: false, truncated: false });
     await press(button(t.runCode));
@@ -359,6 +366,55 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     const detail = dom.all().find(each => each.attributes.class === 'py-error-detail')!;
     expect(detail.nodeName).toBe('PRE');
     expect(detail.textContent.split('\n')).toHaveLength(4);
+    const box = dom.all().find(each => each.attributes.class === 'py-run-error')!;
+    expect(box.all().some(each => each.nodeName === 'DETAILS')).toBe(false);
+    const head = box.all().find(each => each.nodeName === 'H5')!;
+    expect(head.textContent).toBe(t.pyDetail);
+    expect(head.attributes.id).toBe('py-demo-fix-sum-pydetail');
+    expect(detail.attributes['aria-labelledby']).toBe('py-demo-fix-sum-pydetail');
+    expect(th.pyDetail).toBe('ข้อความแจ้งข้อผิดพลาดจาก Python');
+  });
+
+  it('E3: the run log beside the replay: one button per line, the current step marked; a click or Enter jumps the replay', async () => {
+    reduce(true);
+    await show();
+    const log = dom.all().find(each => each.nodeName === 'OL' && each.attributes.role === 'log')!;
+    expect(log.attributes['aria-label']).toBe(t.logTitle);
+    expect(log.attributes['aria-live']).toBe('off');
+    const rows = () => log.all().filter(each => each.nodeName === 'BUTTON');
+    expect(rows().map(each => each.textContent)).toEqual([
+      'Line 1coins = input()coins = \'12\'', 'Line 2gift = int(input())gift = 8', 'Line 3total = coins + giftTypeError: x',
+    ]);
+    const current = () => rows().findIndex(each => each.attributes['aria-current'] === 'step');
+    const tabbable = () => rows().filter(each => each.attributes.tabindex === '0').length;
+    expect(current()).toBe(0);
+    expect(tabbable()).toBe(1); // one tab stop: the current row
+    // a click (Enter or Space on a button) moves the replay to that row's step
+    await press(rows()[2]!);
+    expect(status().textContent).toBe('Stopped on line 3');
+    expect(current()).toBe(2);
+    expect(rows()[2]!.attributes.tabindex).toBe('0');
+    await press(rows()[1]!);
+    expect(status().textContent).toBe('Line 2 runs next');
+    // the runner's own Next moves the mark too
+    await press(button(t.forward));
+    expect(current()).toBe(2);
+    // ArrowUp/Down belong to the log (the runner's ArrowLeft/Right are not triggered)
+    let stopped = false;
+    await act(async () => { reactProps(rows()[2]!).onKeyDown?.({ key: 'ArrowUp', preventDefault() {}, stopPropagation() { stopped = true; } }); });
+    expect(stopped).toBe(true);
+    expect(status().textContent).toBe('Stopped on line 3');
+  });
+
+  it('E3: a learn runner (no frames, no error) gets the log too; the last step (the end) has no row of its own', async () => {
+    reduce(true);
+    const learn: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { a: '5' }, out: '' }, { line: 0, vars: { a: '5' }, out: '5\n' }];
+    await act(async () => { root!.render(createElement(LineRunner, { code: 'a = 5\nprint(a)', steps: learn, t: th })); });
+    const rows = dom.all().filter(each => each.nodeName === 'BUTTON' && each.parentNode?.parentNode?.attributes.role === 'log');
+    expect(rows.map(each => each.textContent)).toEqual(['บรรทัด 1a = 5a = 5', 'บรรทัด 2print(a)จอขึ้น 5']);
+    await press(button(th.forward)); await press(button(th.forward));
+    expect(rows.some(each => each.attributes['aria-current'])).toBe(false);
+    expect(rows[1]!.attributes.tabindex).toBe('0');
   });
 
   it('one wrong line on the screen says "1 line", more say "N lines"', async () => {
