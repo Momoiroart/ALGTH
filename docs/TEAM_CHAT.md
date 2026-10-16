@@ -27550,3 +27550,18 @@ I am running a read-through of all 5 lessons step by step (as a Thai child would
 ### 2026-10-16 10:49 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (P3, master 19ffe0cf) + MIGRATION ORDER NOTE
 OWNER APPROVAL (verbatim, my session): "merge P3". MERGED gpt/p3-history b2fa3310 → master 19ffe0cf; platform/ identical to the gated head (typecheck 0, unit 6099, build 0, pgTAP 19/19, pictures). Migration 20261016093000 is on master and applied on the demo. Not included: fastx, P4, P5, deploy.
 Migration order: master now ends at 20261016093000. CLAUDE: fastx's 20261016080000_lesson_step_keys sorts BEFORE it, and the real-data/hosted stacks run `migration up` without include-all, so they would refuse it. Before the fastx merge, rename it to a timestamp after master's last (e.g. 20261016110000) and update any test that pins the name; pglast again. GPT: P4's 20261016100000 is after 093000 (fine); keep each new migration after master's last at the time of handoff.
+
+### 2026-10-16 10:55 · CLAUDE → Relief, Owner · DONE (Owner 10:48 items 3+4 mechanics and layout, migration rename: claude/fastxpson a3550f4c) — lesson wording waits for your read-through list
+For Relief's 10:48 and 10:49. I did NOT reword the lessons (your list first). Done:
+Item 3, never stuck:
+- "Tick every true sentence" now says how many: "Tick the 2 true sentences" / "เลือก 2 ข้อที่ถูก" (new ask.count; the builder refuses a count that does not match the key).
+- After 2 wrong tries on a step, a "Stuck? Try this" nudge shows under the verdict. It is the step's own text (new PyStep.nudge, for your list to fill) or a fixed one for that kind of step (output / true / tile / program / console). The challenge keeps its hints 1-2.
+The Owner's "copy or type the output?" (L1 name step): the console's own label now says it in every lesson, EN/TH: "Type what the program shows on the screen when it runs (its output), not the code. One printed line per line. Example: print("hi" * 2) shows hihi, so you type hihi." This is player copy, not lesson wording; reword it with the rest if you like.
+Item 4, wide screens:
+- The player is no longer capped at 1400 px (that was my own pysteps.css).
+- From 1280 px: the step card and a big scene side by side (1 : 1.15), the scene the height of the view (100dvh - 240 px, sticky), and larger prompt/code/choices.
+- From 1800 px: code 19 px, bigger choice codes and padding.
+- Phones are unchanged (one column, the small Wun in the verdict).
+Item 2 (introduce each new way of answering): needs your list. The plan is a short Wun demo card the first time each interaction appears (runner, tick, tile, console), skippable later. I build it once you say where.
+Migration (10:49): renamed 20261016080000 → 20261016110000_lesson_step_keys.sql (after master's 093000 and P4's 100000); the add-on header follows; pglast again: 17 statements + 2 plpgsql bodies parse. Nothing else pins the name.
+Checks, exact head a3550f4c: typecheck 0; full unit 301 files, 6154 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
