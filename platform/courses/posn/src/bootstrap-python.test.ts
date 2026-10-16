@@ -22,7 +22,8 @@ describe('posn-python-lessons.sql', () => {
   const at = seed.map((line, i) => (line.startsWith('update public.lessons set module_id=v.module_id') ? i : -1)).reduce((last, i) => Math.max(last, i), -1);
   const moves: string[] = []; for (let k = at + 1; seed[k]?.startsWith('  ('); k++) moves.push(` ${seed[k]}`);
   // fastx phase 1: each step lesson's server keys, the seed's generated block without its comment lines.
-  const keys = seed.flatMap((line, i) => (line.startsWith('-- py-step keys ') ? seed.slice(i + 1, seed.indexOf(`-- end py-step keys ${line.split(' ')[3]}`, i)) : [])).map(line => ` ${line}`);
+  const keysOf = (id: string) => { const at = seed.findIndex(line => line.startsWith(`-- py-step keys ${id} `)); return seed.slice(at + 1, seed.indexOf(`-- end py-step keys ${id}`, at)).map(line => ` ${line}`); };
+  const keys = pyStepLessons.flatMap(lesson => keysOf(lesson.id));
   const total = traceLessons.length + pyStepLessons.length;
 
   it('is comments, then one DO block whose every line comes from the seed and the P3 add-on\'s guards, then nothing', () => {
@@ -32,7 +33,8 @@ describe('posn-python-lessons.sql', () => {
       'do $py$', 'declare', ' v_org uuid;', ' v_moved int;', 'begin', ...guards,
       ` if (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = '${COURSE}' and l.module_id::text not like 'e1320000-%') <> ${cCount} then`,
       "  raise exception 'C lessons not loaded' using errcode = '55000'; end if;",
-      ...modules, ...lessons.slice(0, python.length), ...lessons.slice(python.length), ...keys,
+      // each step lesson's row, then its own keys
+      ...modules, ...lessons.slice(0, python.length), ...pyStepLessons.flatMap(lesson => [lessons.find(line => line.includes(`,'${lesson.id}','{`))!, ...keysOf(lesson.id)]),
       ' update public.lessons set module_id=v.module_id, sort_order=v.sort_order from (values', ...moves,
       ' ) as v(id,slug,module_id,sort_order) where lessons.org_id=v_org and lessons.id=v.id and lessons.slug=v.slug;',
       ' get diagnostics v_moved = row_count;',

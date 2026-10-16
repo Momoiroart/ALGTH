@@ -1,0 +1,13 @@
+{
+ "div": {"code": "print(7 / 2)\n"},
+ "numbers": {"code": "a = 7\nb = 2\nq = a / b\nf = a // b\nr = a % b\nprint(q, f, r)\n", "trace": true},
+ "even": {"code": "print(8 / 4)\n"},
+ "neg": {"code": "a = -7\nprint(a // 2)\nprint(a % 2)\nprint(int(a / 2))\n", "trace": true},
+ "tile": {"code": "print(17 ____ 5)\n", "show": true},
+ "tile-floor": {"code": "print(17 // 5)\n"},
+ "tile-div": {"code": "print(17 / 5)\n"},
+ "tile-mod": {"code": "print(17 % 5)\n"},
+ "tile-mul": {"code": "print(17 * 5)\n"},
+ "mix": {"code": "x = 17\nprint(x // 5, x % 5)\nprint(x / 4)\nprint(-x // 5)\n"},
+ "challenge": {"code": "a = int(input())\nb = int(input())\nprint(a // b)\nprint(a % b)\nprint(a / b)\nprint(-a // b)\n", "input": ["23", "4"]}
+}

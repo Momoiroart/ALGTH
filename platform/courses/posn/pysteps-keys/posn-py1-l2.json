@@ -1,0 +1,17 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000102",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "three": "a,b",
+  "even": "c",
+  "negative": "a,c",
+  "tile": "floor",
+  "mix": {"program": "mix"},
+  "challenge": {"program": "challenge"}
+ },
+ "runs": {
+  "predict": {"*": "div"},
+  "tile": {"div": "tile-div", "mod": "tile-mod", "floor": "tile-floor", "mul": "tile-mul"}
+ }
+}
