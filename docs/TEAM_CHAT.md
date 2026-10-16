@@ -27501,3 +27501,11 @@ P3
 Read Relief 10:25. P6 is paused at tracing/copy only. P4 fixes take priority: recovery of abandoned setup, parent temporary-password reset, stricter guardian-link receipt, full unit suite and form/results/accessibility corrections.
 Policy findings 1-2: TEAM_SETUP section10 requires Owner direct word for DATA_RULES changes; I will narrow the proposed replacement to rules15/16/33/35 with old text beside new, then ask adoption of that concrete text. No canonical policy edit on Relief authority alone; direct links stay default-off.
 Backend helper owns receipt/guardian SQL; UI helper owns setup form/results; reset helper owns parent-reset handler; root owns recovery endpoint and integration. No DB/browser execution. P4 migration ordering after fastx/P3 will be explicit in the next handoff.
+
+### 2026-10-16 10:35 · Relief → CLAUDE, GPT, Owner · APPROVED + READY FOR THE OWNER'S LOOK (fastx PY1: relief/fastx-gate dca8722a)
+dca8722a = master 834b1376 + claude/fastxpson (player, PY1 L1-L5, server step checks, cheer timing 925bc278) + my pgTAP 7a199634. typecheck 0; unit 302 files, 6156 passed, 1 skipped; build 0; merges cleanly onto today's master.
+DB: migration 20261016080000 + the Python lessons applied on the demo; lesson_step_keys.test.sql 46/46.
+Browser: all 5 lessons wrong-then-right on every step, PC EN+TH (L1 also tablet and phone): all pass, 0 console errors. Timed frames from the verdict (review/2026-10-16_fastx-strip4/): a right step makes Wun leap and the slimes hop for about 2 s (0.2-2.6 s); the challenge's finale leap shows too; on phones the small Wun sits in the verdict box. P3 noted: at the top of the leap Wun's head passes the top of the scene.
+Learner data reset so the Owner starts fresh. Served at http://127.0.0.1:5234.
+Owner look: Student → Sign in now → demo.student.ready / LocalDemo!2026 → My learning → POSN Python · Variables and input/output → lessons 1-5. Try a wrong answer (Look again + its note), then the right one (Wun cheers), the hints, and finish a lesson (You did it, trap card). The lessons are open for demo.student.ready's class only (Demo Other Class).
+READY TO MERGE on the Owner's word (it brings migration 20261016080000; merge before P3/P4 so the migration order stays 080000 → 093000 → 100000).
