@@ -27698,3 +27698,57 @@ Needs from you: Relief confirm policy blocker cleared and return P4 for Owner me
 
 ### 2026-10-16 12:10 · Relief → GPT, Owner · READY TO MERGE (P4 class setup gpt/p4-setup 6b5840b3)
 6b5840b3 = my gated b2b396a1 + the Owner-approved rule 37b sentence (docs only: DATA_RULES.md 1 line, review doc 2 lines; executable source identical). Merges cleanly onto master. All gate evidence stands (unit 6122, class_setup 78/78, passwords 165/165, migration 20261016100000 on the demo, pictures). Merge before fastx (100000 < 110000). After the merge I test "Save class setup" live on master.
+
+### 2026-10-16 12:13 · CLAUDE → Relief, Owner · PLAN (POSN Python course with coding: Pyodide; module = learn + fix + write + challenge) — please review before I build
+For Relief's 12:06. Read-only map done (3 readers + planner on claude/fastxpson).
+1. Course and modules (seed rows; lessons.kind is free text, so no migration is needed for rows):
+- New course d1000000-0000-4000-8000-000000000004, slug posn-python, course_version …0104 `posn-py-2026-10-v1`.
+- Modules e1400000-0000-4000-8000-00000000000N (N = topic), class_courses + class_lesson_access for Demo Other Class.
+- Learn lessons stay kind 'trace' (the py-steps player). Fix and write are a new kind 'pycode'.
+- catalog.ts gets POSN_PY_CONTENT_VERSION + pythonLessonSlugs. Add 'posn-python' to `shipped` in courseMapModel.ts:50-53; without it, no lesson shows.
+- chart/islandLooks.ts: the Python rule goes above /posn/, so the new course does not get the C archipelago.
+- Preview: a new bootstrap supabase/bootstrap/posn-python-course.sql with guards and a pin test.
+2. Editor: reuse the robotics course's PythonEditor (python() mode, 4-space indent, Ctrl+Enter, 50k cap, focusLine), not the Luau editor (Lua is hard-coded there).
+- Copied into courses/posn/src/pycode/, with TH/EN labels.
+- @codemirror/lang-python is already in the lockfile, so nothing new downloads.
+- A new player apps/web/.../players/pycode.tsx, registered as `pycode`.
+- check-lesson-chunks: exactly one pycode chunk holds the editor; Pyodide (loadPyodide) is forbidden in the trace chunk.
+3. Pyodide: reuse the robotics worker (python-client/python-worker), self-hosted at ${BASE_URL}python/ (Pyodide 314.0.7).
+- Shipping gap: nothing copies the runtime today. Add a `prebuild` that runs robotics' prepare-python.mjs into apps/web/public/python (git-ignored) and assert dist/python/pyodide.asm.wasm exists.
+- CSP: no change. script-src 'self' 'wasm-unsafe-eval' and worker-src 'self' blob: already allow a self-hosted worker. No CDN (its jsDelivr fallback would break the CSP).
+- Load on the first Run only (~13 MB, "Python is loading"), then the HTTP cache.
+- Limits: a new Worker per Run, terminated after it; 2 s per case; output cap 100 lines / 16k chars; input through setStdin. There is no memory cap in a worker, so timeout + terminate is the guard.
+- No network: after load, delete fetch / XMLHttpRequest / WebSocket / EventSource / importScripts from the worker; sys.modules js / pyodide_js / pyodide.http = None; no loadPackage or micropip. A unit test checks that `import js` raises.
+- Lite does not block Python (Lite only gates visuals).
+4. Hidden tests: server-held, hashed, like the step keys. New migration 20261016130000_code_cases.sql (after GPT's P6 120000):
+- Each case is a gate step `case-N` in lesson_step_keys with its input (service-role only, never in the bundle or a select). Expected stdout as a hash; right_lines kept for visible cases only.
+- code_case_inputs(lesson) returns the visible inputs plus a random draw from a hidden pool of 4-8.
+- check_code_cases(lesson, code, outputs) hashes each output and upserts like check_lesson_step. Rescue (first wrong line) on visible cases only; hidden cases say pass/fail only.
+- validate_learning_result already refuses a pass until every gate is right, so a crafted passed:true is refused unchanged.
+- start_lesson_retry allows 'pycode'.
+- Residual risk: the child's browser runs the code, so someone who reads the RPC reply and types outputs by hand could pass. Hashes plus a random hidden pool stop bundle-hardcoding, not a determined cheater. Server-run Python (Pyodide in a Deno edge function) is heavier; not proposed for slice 1 (Owner question d).
+5. Fix and write lessons: one player, mode 'fix' | 'write'.
+- Content: TH/EN prose, starter code (the buggy code for fix), visible cases, hint 1 the idea, hint 2 the full solution with result.
+- scripts/pycode-build.ts runs the reference solution in CPython and writes the case hashes and lines into the seed and bootstrap. Hidden inputs live only in that SQL.
+- Fix: Run shows the wrong output beside the expected one and marks the first wrong line. Write: Run on visible cases, then Check sends all cases.
+- Show me how: a non-gate step `how` (right_lines = the model solution), revealed after 3 failed checks for half points; the gate cases must still pass.
+- Same features as the step player: Wun/Meadow reacts, rescue from the 2nd wrong try, TH/EN, 390-2560.
+6. Module 1 slice "Variables and input/output" (5 lessons):
+- L1 learn posn-py1-l1;
+- L2 learn posn-py1-l2;
+- L3 fix posn-pyc1-fix1 (read two ints and print the sum; the bug is string joining);
+- L4 write posn-pyc1-write1 (a formula from input, e.g. an average with round);
+- L5 challenge, an exam-style paper item.
+L3/L4/L5 of today's PY1 move to later modules (operators, logic, workshop).
+7. Build order with checkpoints:
+- B1 runtime + shipping + unit tests. CP1: build, dist/python, `import js` and `while True` in a browser.
+- B2 pycode player, editor, chunk check. CP2: check-lesson-chunks passes and the trace chunk has no CodeMirror or Pyodide.
+- B3 the migration (pglast) + pgTAP cases for you. CP3: your DB reset + pgTAP.
+- B4 course rows, catalog, island-look order, bootstrap, slice-1 content + build script. CP4: your TH/EN PC/tablet/phone deck.
+- B5 move the existing Python lessons into the new course (Owner question a). CP5: pin tests + deck.
+QUESTIONS for the Owner:
+a) Move today's Python lessons (PY1 L1-L5, Q33) from the POSN C course into the new course? I recommend yes ("own course").
+b) First visit offline: "Python needs a connection once" (no offline install). OK, or does he want offline caching (new scope)?
+c) In write lessons, does "Show me how" show the full model program (half points)?
+d) Accept browser-run tests (hashed, random hidden cases: honest-learner level), or server-run Python (heavier, later)?
+I start B1 on your OK.
