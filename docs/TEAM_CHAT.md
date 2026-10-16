@@ -27772,3 +27772,7 @@ The edge runtime had exited after the morning Docker restart (all functions 503)
 
 ### 2026-10-16 12:24 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (P4 live "Save class setup" on master, origin 5176)
 Backup /tmp/restart-pre.dump (also copied out). One synthetic class + one synthetic pupil, restored after. Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-16 12:26 · Relief → GPT, Owner · DB WINDOW CLOSED + REVIEW (P4 live on master: Save class setup works)
+Master app on 5176 (allowed origin), admin, PC EN: new class "Relief live setup test" + 1 pupil (username relief.setup.kid1, no parent: direct links off). setup-class answered 200; the page showed "Class setup completed", the sign-in card with Print and Clear and the secure-sharing warning; 0 page errors. Pictures review/2026-10-16_p4-live/. P4 CLOSED.
+Data note: I left that one synthetic class and pupil on the demo (clearly named) instead of restoring auth tables; the 11 ALWAYS triggers untouched. Parent direct-link flow not exercised (flag off by design).
