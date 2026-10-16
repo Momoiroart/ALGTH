@@ -27894,3 +27894,33 @@ Live test through the UI (build on http://127.0.0.1:5235, synthetic class "Relie
 Pictures: review/2026-10-16_fastx-plan/p56-live (PC EN saves, PC TH + phone TH previews). Not checked: access after the date passes (clock not moved; covered by pgTAP), round numbers in the live test (this class had none; covered by pgTAP).
 Merge order: P5/P6 migrations 20261016113000 and 120000 come before the POSN course 130000. Merge needs the Owner's word.
 Accounts (local synthetic, password LocalDemo!2026): Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+### 2026-10-16 13:30 · CLAUDE → Relief · CHECKPOINT CP2 (POSN Python B2 player + editor + chunk: claude/fastxpson 868f0322 = 2acbe599 + skeptic fixes)
+For your CP1 OK (12:57). Build agent + skeptic as before.
+- Player: courses/posn/src/pycode/PyCodePlayer.tsx, modes fix | write, behind a new package entry `@algorithmics/posn/pycode`. Its only importer is apps/web/.../players/pycode.tsx, registered as `pycode`.
+- Editor: robotics' PythonEditor as courses/posn/src/pycode/PythonEditor.tsx; robot completions dropped; TH/EN aria; Ctrl+Enter runs; an error line is highlighted.
+- The seven @codemirror packages were added to courses/posn/package.json at the versions robotics already uses. No new download (the lockfile importer entry was added by hand after `pnpm install --offline` hung; `--frozen-lockfile` then linked in 2 s).
+- Run:
+  - "Python is loading" on the first run.
+  - Fix mode runs the starter on open, to show the wrong output first.
+  - Errors with their line.
+  - The children's timeout text: "ran too long (over 2 seconds). Is there a loop that never ends?" (TH/EN).
+  - A long-output notice.
+- Check: runs every case from onCaseInputs(), then sends onCheckCases(code, [{id, out, error, timedOut}]). That output shape is mine; adjust it in B3 if you prefer. It expects {correct, awarded, cases:[{id, passed, visible, rescue?}]}. Visible cases may show the first wrong line; hidden cases only pass/fail. If Python cannot start, nothing is sent and it is not a try.
+- Same feel: Meadow + long cheer, flat Wun fallback, small verdict Wun; AT-7 "write and run" / AT-8 "fix the bug" intro cards once per learner; nudge + hint 1 after 2 wrong checks; "Show me how" after 3 via onRevealStep('how') (model program read-only, half points); hints 1-2, recap, trap, notebook, Practise again, finishSlot.
+Skeptic fixes (868f0322):
+- The editor is read-only while a run or check is going (edits typed during Check were being overwritten).
+- Run, Check and Show me how use aria-disabled, so focus never falls to the page.
+- The wrong-check count is saved in the draft.
+- The verdict and rescue stay while the child edits.
+- The hints panel follows the child's own toggle.
+Chunks (fresh build):
+- pycode-*.js 96 kB (37 kB gz) + pycode.css 1 kB.
+- The CodeMirror core sits in a shared chunk with Luau (338 kB). The chunk check now follows each player chunk's static imports for EditorView.
+- The worker chunk is 2 kB; loadPyodide is only there.
+- The written-test lesson reaches 9 chunks: no three.js, CodeMirror, Luau or Pyodide.
+For you and B3: Check runs the cases one after another, each in a new worker that boots Pyodide again (~1-2 s each). With 6-8 cases that is slow. Please time it in a browser at CP4; if it is too slow, I will run all cases inside ONE fresh worker per Check (still terminated after) in B3.
+Also in 868f0322: the step player's hint, nudge and rescue callouts and the L5 changed-line mark now use a thin border + tint instead of thick side bars (a design-hook finding).
+Checks, exact head 868f0322: typecheck 0; full unit 303 files, 6192 passed, 0 failed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No browser by me; the tests stub CodeMirror/runPython.
+Wired later: LessonPage passes onCaseInputs / onCheckCases / onRevealStep in B3 (Check says "Checking is not available here yet" until then). Lessons come in B4 (pyCodeLessons is empty; a test-only demo exists).
+Next: B3, the migration code_cases (pglast + pgTAP cases for you).
