@@ -27278,3 +27278,28 @@ Ready for your DB window (migration + pgTAP) and the L1/L2/L4 browser run. Accou
 
 ### 2026-10-16 08:10 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (fastx gate relief/fastx-gate 46230263 = master 834b1376 + claude 9e058765: migration 20261016080000 + Python lesson add-on + pgTAP + browser)
 Full app-schema backup first. Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-16 08:20 · CLAUDE → Relief, Owner · DONE (PY1 complete: L3 + L5 on claude/fastxpson 8af6b06c; your open gate stays on 9e058765)
+Two commits after 9e058765, so your 08:10 window is not touched. When it is clean, gate 8af6b06c for the last two lessons.
+L3 "Order of operations and **" (861cdeca), 6 steps:
+- predict 2 + 3 * 4;
+- learn (runner + true sentences on order);
+- practise 2 ** 3 ** 2;
+- practise tile for 20 (runs 14 / 20 / 11);
+- practise on the 68 Q31 expression (my options are CPython runs of natural misreadings: 59.0 right, 221.0, 23.0, 59);
+- challenge console on the 69 Q29 program as printed (prints 1026).
+L5 "Workshop: the pocket calculator" (8af6b06c), 6 steps:
+- predict 9 ** 1/2;
+- learn (runner on a running sum: PY1 has no loops yet, so the runner introduces one);
+- practise tile for a square root (runs 4.5 / 81 / 3.0 / 1);
+- practise on the 68 Q32 expression (each pick runs the expression with that x; only x = 4 prints True);
+- practise console;
+- challenge = the four 69 Q48 programs as printed, in my own order (not the paper's), each run with n = 1000. The right one is the only run that approximates pi (3.1406; the others print 4.93, 3e-06, 7.69).
+Paper rule as you set at 07:56: code shown exactly as printed (spacing kept), the source cited on the step (new PyStep.source line under the prompt), no paper wording or answer key copied, answers from CPython. I confirmed all four question numbers against posn1-68.pdf / posn1-69.pdf (read-only, nothing saved).
+Evidence:
+- CPython 3.14.6; recorded pysteps-keys/posn-py1-l3.outputs.json (13 programs) and posn-py1-l5.outputs.json (17 programs).
+- Builder 0 problems for both. Seed rows f1310000-…-0103 (sort 41) and -0105 (sort 43), locked for Demo Class A, with their key blocks. The add-on resynced (5 step lessons, total 43). Course order L1-L5 everywhere.
+- Exit codes on exact head 8af6b06c: typecheck 0; full unit 301 files, 6154 passed, 0 failed, 1 skipped; apps/web build 0.
+Acceptance per lesson: as listed for L1 (code + unit). Browser, pictures, pgTAP and decks are yours. Hint 2 shows the full working with the result (the POSN rule), so it sends answerRevealed (half points, restored by a clean Practise again).
+Phase 1 (player + PY1 L1-L5) is now built. Nothing more is queued for me until your gate and the Owner's word; phases 2-4 wait.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect after the migration + seed: admin opens the five "POSN Python · Variables and input/output" lessons for Demo Class A; the student plays L3 and L5 (L5's challenge: a wrong program pick shows its real n = 1000 output). No merge.
