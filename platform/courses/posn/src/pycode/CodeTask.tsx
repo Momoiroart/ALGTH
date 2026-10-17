@@ -6,7 +6,7 @@
 // step's hint 1 and the skeleton) are free from the start; a nudge after 2 wrong checks, Show me how ('<step>:how') after
 // 3 at half points. PyStepsPlayer loads this file lazily (React.lazy), so
 // the editor and Pyodide never reach the step player's chunk or a written-test lesson's.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
 import { fill } from '../trace-core.ts';
@@ -97,6 +97,27 @@ export function CodeTask(props: CodeTaskProps) {
   const modelHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (model) modelHeading.current?.focus(); }, [model]);
   const editorRef = useRef<PythonEditorHandle>(null); const verdictRef = useRef<HTMLDivElement>(null);
+  // F1 review: crossing 1024 moves the hints between the rail and the task (a remount), so each hint's open state lives
+  // here and the summary that had focus (or held it inside its hint) gets it back after the move.
+  const [hintOpen, setHintOpen] = useState<Record<string, boolean>>({});
+  const summaries = useRef<Record<string, HTMLElement | null>>({});
+  const refocus = useRef<string | null>(null); const shownRail = useRef(props.rail);
+  if (shownRail.current !== props.rail) {
+    shownRail.current = props.rail;
+    const active = typeof document === 'undefined' ? null : document.activeElement;
+    refocus.current = active ? Object.keys(summaries.current).find(key => {
+      const summary = summaries.current[key];
+      return !!summary && (summary === active || !!summary.parentElement?.contains(active));
+    }) ?? null : null;
+  }
+  useLayoutEffect(() => {
+    const key = refocus.current; refocus.current = null;
+    if (key) summaries.current[key]?.focus();
+  }, [props.rail]);
+  const hintBox = (key: string) => ({ open: !!hintOpen[key], onToggle: (event: { currentTarget: HTMLDetailsElement }) => {
+    const open = event.currentTarget.open; setHintOpen(was => (!!was[key] === open ? was : { ...was, [key]: open }));
+  } });
+  const summaryRef = (key: string) => (node: HTMLElement | null) => { summaries.current[key] = node; };
   const busy = running || checking;
   const firstInput = ask.visibleCases[0]?.input ?? [];
   const expectedOf = new Map(ask.visibleCases.map(each => [each.id, each.expected]));
@@ -170,8 +191,8 @@ export function CodeTask(props: CodeTaskProps) {
     {(props.hint || plan || offerShow) && (
       <section className="pc-hints" aria-labelledby={`${id}-hints`}>
         <h4 id={`${id}-hints`}>{t.codeHints}</h4>
-        {props.hint && <details className="py-hints"><summary>{t.hint1}{tap}</summary><HintBody hint={props.hint} locale={locale}/></details>}
-        {plan && <details className="py-hints"><summary>{t.hintSkeleton}{tap}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={plan} label={t.hintSkeleton}/></details>}
+        {props.hint && <details className="py-hints" {...hintBox('hint1')}><summary ref={summaryRef('hint1')}>{t.hint1}{tap}</summary><HintBody hint={props.hint} locale={locale}/></details>}
+        {plan && <details className="py-hints" {...hintBox('plan')}><summary ref={summaryRef('plan')}>{t.hintSkeleton}{tap}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={plan} label={t.hintSkeleton}/></details>}
         {offerShow && <button type="button" className="trace-btn pc-show" aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</button>}
       </section>
     )}
@@ -203,6 +224,8 @@ export function CodeTask(props: CodeTaskProps) {
       {/* Not a live region: only the running line, alerts and the evidence sentence speak, not both columns after every Run. */}
       <div className="pc-run">
         {running && <p role="status">{loadedOnce ? t.running : t.loading}</p>}
+        {/* F1 review: the game column keeps its place before a Run and after an edit clears one (no width jump) */}
+        {!run && !running && <p className="pc-run-wait trace-help">{t.runWait}</p>}
         {run && !running && (
           <div className="py-run">
             {/* the replay shows the child's own program; a run without one shows only the screen */}

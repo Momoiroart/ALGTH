@@ -592,6 +592,54 @@ describe('F1: the side rail on a wide screen', () => {
     expect(at('py-verdict')).toBeLessThan(at('pc-hints'));
     expect(at('pc-show')).toBeGreaterThan(at('pc-hints'));
   });
+  it('F1 review P2: the game column keeps a placeholder before Run and after an edit clears the Run (no width jump)', async () => {
+    const wait = () => dom.all().find(node => node.getAttribute?.('class') === 'pc-run-wait trace-help');
+    const html = page({ ask: { ...ask, mode: 'write' } });
+    expect(html).toContain(`<div class="pc-run"><p class="pc-run-wait trace-help">${t.runWait}</p></div>`);
+    expect(page({ locale: 'th', t: th, ask: { ...ask, mode: 'write' } })).toContain(th.runWait);
+    expect(th.runWait).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน/);
+    await mount();
+    expect(text()).toContain(t.wrongFirst);
+    expect(wait()).toBeUndefined();
+    await type('a = int(input())\nb = int(input())\nprint(a + b)\n');
+    expect(wait()?.textContent).toBe(t.runWait);
+    // the child's program is kept (it lives in the player's draft)
+    expect((dom.all().find(node => node.nodeName === 'TEXTAREA') as unknown as { value: string }).value).toBe('a = int(input())\nb = int(input())\nprint(a + b)\n');
+  });
+  it('F1 review P2: crossing 1024 keeps an open hint open and focus on its summary; the program is kept', async () => {
+    let setWide: (wide: boolean) => void = () => {};
+    function Switch() {
+      const [slot, setSlot] = useState<HTMLElement | null>(null); const [wide, set] = useState(true); setWide = set;
+      const [code, setCode] = useState('print("mine")\n');
+      return createElement('div', null, createElement('aside', { className: 'rail-slot', ref: setSlot }),
+        createElement(CodeTask, base({ ask: { ...ask, mode: 'write' }, code, onCode: setCode, rail: wide ? slot : null })));
+    }
+    const focused: Node[] = []; const was = Node.prototype.focus;
+    Node.prototype.focus = function (this: Node) { focused.push(this); };
+    try {
+      await act(async () => { root!.render(createElement(Switch)); });
+      const summary = () => dom.all().find(node => node.nodeName === 'SUMMARY' && node.textContent.startsWith(t.hint1))!;
+      const inRail = () => dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!.all().includes(summary());
+      expect(inRail()).toBe(true);
+      await act(async () => { reactProps(summary().parentNode!).onToggle?.({ currentTarget: { open: true } }); });
+      expect(summary().parentNode!.getAttribute('open')).toBe('');
+      for (const wide of [false, true]) {
+        (document as unknown as { activeElement: Node | null }).activeElement = summary();
+        const before = summary(); focused.length = 0;
+        await act(async () => { setWide(wide); });
+        expect(inRail()).toBe(wide);
+        expect(summary()).not.toBe(before);
+        expect(summary().parentNode!.getAttribute('open')).toBe('');
+        expect(focused).toEqual([summary()]);
+      }
+      // the plan hint stayed closed; focus elsewhere is not moved
+      expect(dom.all().find(node => node.nodeName === 'SUMMARY' && node.textContent.startsWith(t.hintSkeleton))!.parentNode!.getAttribute('open')).toBeNull();
+      (document as unknown as { activeElement: Node | null }).activeElement = null; focused.length = 0;
+      await act(async () => { setWide(false); });
+      expect(focused).toEqual([]);
+      expect((dom.all().find(node => node.nodeName === 'TEXTAREA') as unknown as { value: string }).value).toBe('print("mine")\n');
+    } finally { Node.prototype.focus = was; }
+  });
   it('a server render (no rail) shows the hints inline, after the editor', () => {
     const html = page({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
     expect(html.indexOf('class="pc-hints"')).toBeGreaterThan(html.indexOf('class="pc-editor"'));

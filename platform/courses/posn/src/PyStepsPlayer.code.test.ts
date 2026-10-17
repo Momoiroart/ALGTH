@@ -28,6 +28,14 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
   };
 });
 
+// F1 review P3: the meadow in 3D only when a test asks (meadow3d), its ready call kept for the test to make.
+const scene = globalThis as { meadow3d?: boolean; meadowReady?: () => void };
+vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => scene.meadow3d === true }));
+vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
+  const react = await import('react');
+  return { ...(await importOriginal<object>()), Meadow3DView: ({ onReady }: { onReady: () => void }) => { scene.meadowReady = onReady; return react.createElement('i', { className: 'stub-meadow' }); } };
+});
+
 const { PyStepsPlayer, lessonPhases, reachedPhase } = await import('./PyStepsPlayer.tsx');
 const { pyCopy } = await import('./pysteps/copy.ts');
 const { posnPy1L1 } = await import('./pysteps/posn-py1-l1.ts');
@@ -261,6 +269,30 @@ describe('code steps, used', () => {
       await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
       expect(text()).toContain('rail no');
     } finally { delete win.matchMedia; }
+  });
+  it('F1 review P3: back from a wide code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {
+    const proto = Object.getPrototypeOf(page.body) as object;
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => 1400 });
+    scene.meadow3d = true; wide(true);
+    try {
+      const sceneBox = () => find(element => (element.getAttribute('class') ?? '').startsWith('py-scene '))!;
+      const flat = () => !!find(element => element.getAttribute('class') === 'py-scene-flat');
+      await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
+      await act(async () => { scene.meadowReady!(); await settle(); });
+      expect(sceneBox().getAttribute('data-three')).toBe('true');
+      expect(flat()).toBe(false);
+      await click(t.next);
+      expect(text()).toContain('task fix-sum');
+      expect(sceneBox().getAttribute('data-three')).toBeNull();
+      expect(flat()).toBe(true);
+      await click(t.stepBack);
+      expect(text()).toContain('prompt learn1');
+      expect(find(element => element.getAttribute('class') === 'stub-meadow')).not.toBeNull();
+      expect(sceneBox().getAttribute('data-three')).toBeNull();
+      expect(flat()).toBe(true);
+      await act(async () => { scene.meadowReady!(); await settle(); });
+      expect(sceneBox().getAttribute('data-three')).toBe('true');
+    } finally { delete win.matchMedia; delete scene.meadow3d; Reflect.deleteProperty(proto, 'clientWidth'); }
   });
 });
 

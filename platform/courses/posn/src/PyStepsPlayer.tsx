@@ -308,6 +308,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
   // roomy is measured once on opening: a code step on a wide screen keeps the small flat Wun in its rail scene.
   const on3d = want3d && roomy && !failed && !(isCode && wide);
+  // F1 review: the meadow unmounts on a wide code step; ready3d goes with it so going back shows flat Wun until it reloads.
+  useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
 
   // A code step looked back at: how many tests its right Check passed.
   const cases = step ? shownDraft.answers[step.id]?.cases : undefined;

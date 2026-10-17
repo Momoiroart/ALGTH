@@ -66,6 +66,10 @@ describe('F1: the wide code-step layout (CSS)', () => {
     expect(f1).toMatch(/@media \(min-width:1280px\)\{\s*\.py-player\[data-kind=code\] \.pc-task-body\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
     expect(f1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-run{grid-column:2;grid-row:1/span 4}');
     expect(f1).toContain('.py-player[data-kind=code] .pc-run .py-runner-side{display:contents}');
+    // review P2: the game column stays when the run is cleared (no :empty collapse); the replay's long lines wrap (P3)
+    expect(code).not.toMatch(/:has\([^)]*pc-run:empty/);
+    expect(f1).toContain('.py-player[data-kind=code] .pc-run .pc-run-wait{');
+    expect(f1).toContain('.py-player[data-kind=code] .pc-run .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}');
     expect(f1).toMatch(/@media \(min-width:1440px\)\{\s*\.py-player\[data-kind=code\] \.pc-run \.py-runner\{grid-template-columns:minmax\(0,3fr\) minmax\(0,2fr\)\}/);
     expect(f1).toMatch(/@media \(min-width:1920px\)\{\s*\.py-player\[data-kind=code\] \.pc-task-body\{grid-template-columns:minmax\(0,5fr\) minmax\(0,6fr\)\}/);
   });

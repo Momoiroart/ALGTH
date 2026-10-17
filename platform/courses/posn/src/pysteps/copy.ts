@@ -25,7 +25,7 @@ export const pyCopy = {
     // A code step (CP-B, pycode/CodeTask.tsx): the editor, Run, Check on every case, Show me how.
     fixTask: 'This program has a bug. Run it to see what goes wrong, then fix it.', writeTask: 'Write the program in the editor, run it, then check it.',
     editorHelp: 'Write Python here. Ctrl+Enter (or Cmd+Enter) runs it.', exampleInput: 'Run enters this for the program', noInput: 'Run enters nothing',
-    runCode: 'Run', running: 'Running…', loading: 'Python is loading… (only the first time)', loadingTask: 'Opening the editor…', screen: 'What shows on the screen',
+    runCode: 'Run', runWait: 'Press Run: your program runs here line by line', running: 'Running…', loading: 'Python is loading… (only the first time)', loadingTask: 'Opening the editor…', screen: 'What shows on the screen',
     wrongFirst: 'This is what the buggy program shows now', errorAt: 'Python stopped with an error on line {n}', errorPlain: 'Python stopped with an error',
     timeout: 'Your program ran too long (over 2 seconds). Is there a loop that never ends?', cut: 'The screen output was too long, so only the start is shown.',
     pyUnavailable: 'Python could not start on this device. Try again, or try another browser.', checkUnavailable: 'Checking is not available here yet.',
@@ -89,7 +89,7 @@ export const pyCopy = {
     introNothing: 'จอไม่ขึ้นอะไร', remind: 'พิมพ์สิ่งที่ขึ้นบนจอ ไม่ใช่ลอกโค้ด', picked: 'เลือกแล้ว', differs: 'บรรทัดที่ต่างกัน',
     fixTask: 'โปรแกรมนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้ให้ถูก', writeTask: 'เขียนโปรแกรมลงในช่องเขียนโค้ด กดรัน แล้วกดตรวจคำตอบ',
     editorHelp: 'เขียน Python ตรงนี้ กด Ctrl+Enter (หรือ Cmd+Enter) เพื่อรัน', exampleInput: 'เมื่อกดรัน เราป้อนสิ่งนี้ให้โปรแกรม', noInput: 'เมื่อกดรัน ไม่มีสิ่งที่ป้อน',
-    runCode: 'รัน', running: 'กำลังรัน…', loading: 'กำลังโหลด Python… (ครั้งแรกเท่านั้น)', loadingTask: 'กำลังเปิดช่องเขียนโค้ด…', screen: 'สิ่งที่ขึ้นบนจอ',
+    runCode: 'รัน', runWait: 'กดรัน แล้วโปรแกรมจะทำงานทีละบรรทัดที่นี่', running: 'กำลังรัน…', loading: 'กำลังโหลด Python… (ครั้งแรกเท่านั้น)', loadingTask: 'กำลังเปิดช่องเขียนโค้ด…', screen: 'สิ่งที่ขึ้นบนจอ',
     wrongFirst: 'นี่คือสิ่งที่โปรแกรมที่มีบั๊กแสดงตอนนี้', errorAt: 'Python หยุดเพราะเกิดข้อผิดพลาดที่บรรทัด {n}', errorPlain: 'Python หยุดเพราะเกิดข้อผิดพลาด',
     timeout: 'โปรแกรมทำงานนานเกินไป (เกิน 2 วินาที) มีลูปที่ไม่มีวันจบหรือเปล่า', cut: 'สิ่งที่ขึ้นบนจอยาวเกินไป จึงแสดงแค่ส่วนแรก',
     pyUnavailable: 'เครื่องนี้เปิด Python ไม่ได้ ลองอีกครั้ง หรือลองเบราว์เซอร์อื่น', checkUnavailable: 'ตอนนี้ยังตรวจคำตอบที่นี่ไม่ได้',
