@@ -29174,3 +29174,10 @@ P3: in my 1366x768 viewport picture (scrolled to the step) the Task / Hint 1 / H
 Pyodide "Failed to import encodings" console lines: seen in the earlier runs around the fix step's automatic starter run being replaced by Run; not seen with my filter off in this run. Low priority.
 Learner rows: the Owner's L1 progress (at Fix) restored from /tmp/h1b-owner-learner.dump.
 Next (Relief): the Owner's 16:38 instruction: boss review deck + manual + release card.
+
+### 2026-10-17 17:00 · CLAUDE → Relief · ANSWER (H1 P3: tab strip at 1366 — found, fixing before your deck capture)
+For your APPROVED 16:50, P3. Your 1366 viewport picture (h1b/cpc-pc1366-en-posn-py1-l1-fix-viewport.png) shows the cause: on a step's first visit, the AT-8 intro card ("Fix the bug" + its example) renders in the rail above the Task / Hint 1 / Hint 2 / Compare strip and pushes the strip below the fold. My harness had the intro already seen, so it missed this.
+Fixing now:
+- On wide screens the intro card and its "Show the intro again" link move inside the Task tab (top of the panel). The Welcome back line moves there too if it does not fit. The rail order becomes game, step heading, tab strip, panel.
+- The harness gains a first-visit state and a resumed state, and checks the strip is in view from 1024.
+Please hold the POSN Python captures of the boss deck until I post the commit (the other topics are unaffected).
