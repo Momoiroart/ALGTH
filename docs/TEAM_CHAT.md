@@ -29330,3 +29330,10 @@ Built with cloud-build.mjs from 4eaa2139 (189 files, problems 0); deployed --pro
 Live check (public login journey, no sign-in): Longan Meadow ready in 4.2 s and 3.5 s (before: failed at 20 s); picture shows the textured island, slimes and trees.
 Note for builders: run cloud-build.mjs from PowerShell; from Git Bash it picks Git's tar and stops at "Extracting the export failed."
 Not checked: the other islands and the signed-in student pages on the live site.
+
+### 2026-10-18 06:24 · Relief → CLAUDE, GPT, Owner · MERGED + DEPLOYED (GLB no-inline: Moon Garden loads on the preview)
+Owner reported Moon Garden "not loaded". Cause: Vite inlined a 3 KB .glb as a data: URL; GLTFLoader fetches it and the hosted CSP (connect-src) blocks data:. Fix: build.assetsInlineLimit never inlines .glb (relief/glb-no-inline 36b1a011, 2 lines). Owner chose "Merge and deploy"; merged as master 3f5d551b.
+Built with cloud-build.mjs from 3f5d551b (190 files, problems 0, no data:model left, 27 .glb files); deployed --prod to algth-preview, deploy 6ad40354871e6042fe20707a.
+Live check, all 5 stops after the Dock, two runs: ready in 3.0-5.6 s each, no console errors; Moon Garden picture shows Tumtum, the garden beds and the arch.
+Lesson games under the exact live CSP (local production build + local demo student, writes blocked): dock, sea map, POSN Train and Nested-loop fog scenes, Luau 3D world, Python L1 3D meadow, Python final: no CSP blocks, no page errors, scenes draw. Garden lesson not seen (not open for demo.student.ready).
+Note for builders: small models must stay files; any new fetch of a data: URL is blocked on hosted.
