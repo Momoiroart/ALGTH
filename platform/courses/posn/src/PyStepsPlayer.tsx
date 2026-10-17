@@ -131,8 +131,6 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [runnerAt, setRunnerAt] = useState(0);
   // The step's intro opened again ('Show the intro again', or the rescue's pointer).
   const [reopen, setReopen] = useState(false);
-  // F1 review: the step whose task text the child unfolded in the rail (it folds to one line after the first Check).
-  const [promptOpen, setPromptOpen] = useState<string | null>(null);
   // P1 (the Owner 17 Oct 08:43): a visit that carries on past step 1 says so, until the child moves to another step or
   // presses Check or Run (G1 review; the fix step's own first run of the starter, made when it opens, does not count).
   const [welcome, setWelcome] = useState(first.index > 0 && first.index < lesson.steps.length);
@@ -192,10 +190,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const viewedBar = done ? phases.length : view === at && !prevView ? phaseAt : phases.indexOf(step!.phase);
   const barCopy = { ...t, steps: [...phases.map(phase => t.phase[phase]), t.doneStep] } as unknown as PlayerCopy;
   const isCode = step?.ask.kind === 'code';
-  // F1: the rail slot in .py-top; CodeTask portals its hints, Show me how and the model there while the screen is wide.
+  // F1: the rail slot in .py-top; CodeTask portals its tabs (Task, the hints, Compare) there while the screen is wide.
   const wide = useMedia(CODE_RAIL); const [rail, setRail] = useState<HTMLDivElement | null>(null);
-  // F1 review: in the rail, after the first Check the task text folds to its first line so the hints and Show me how fit.
-  const foldable = !!step && isCode && wide && !past && (saved.wrong[step.id] ?? 0) >= 1;
+  // H1: the game slot beside Wun (the boxes of CodeTask's replay); with the rail, the task text moves into its Task tab.
+  const [gameSlot, setGameSlot] = useState<HTMLDivElement | null>(null);
+  const railTask = isCode && wide && !prevView && !!rail;
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -380,8 +379,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => { if (want3d) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d]);
   const mood = verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
-  // roomy is measured once on opening: a code step on a wide screen keeps the small flat Wun in its rail scene.
-  const on3d = want3d && roomy && !failed && !(isCode && wide);
+  // roomy is measured once on opening: a code step keeps the small flat Wun beside its game (H1: at every width).
+  const on3d = want3d && roomy && !failed && !isCode;
   // F1 review: the meadow unmounts on a wide code step; ready3d goes with it so going back shows flat Wun until it reloads.
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
 
@@ -402,6 +401,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const pointer = !!intro && step?.ask.kind === 'choice' && !many;
   const notes = !verdict ? NO_NOTES : verdict.correct || !many ? picked : new Set(ticks?.wrongIds ?? []);
 
+  // The task text: in .py-top, or in the code step's Task tab when the rail is there (H1).
+  const taskText = step && <>
+    <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>
+    {step.source && <p className="py-source trace-help">{step.source[locale]}</p>}
+  </>;
+  const introLineBox = intro && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>;
+
   return (
     <ProseContext.Provider value={prose}>
       <div className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined}>
@@ -415,6 +421,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {!(on3d && ready3d) && <div className="py-scene-flat"><WunHelper step={at + cheer} mood={completed ? 'glow' : verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/></div>}
           {completed && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
         </div>
+        {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}
 
         {!done && step && (
           <section className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
@@ -427,11 +434,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               {welcome && view === at && !prevView && <p className="py-past" data-welcome role="note"><span>{fill(t.welcomeBack, { step: t.phase[step.phase] })}</span><button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.startOver}</button>{goToSteps.map(goTo)}</p>}
               {review && <p className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
               {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
-              <p className="py-prompt" id={`${id}-prompt`} data-fold={(foldable && promptOpen !== step.id) || undefined}><Prose text={keepMai(step.prompt[locale])}/></p>
-              {foldable && <button type="button" className="trace-btn py-prompt-more" aria-expanded={promptOpen === step.id} aria-controls={`${id}-prompt`} onClick={() => setPromptOpen(promptOpen === step.id ? null : step.id)}>{promptOpen === step.id ? t.promptLess : t.promptMore}</button>}
-              {step.source && <p className="py-source trace-help">{step.source[locale]}</p>}
+              {!railTask && taskText}
               {introFull && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} onDone={() => { markSeen(intro.id); setReopen(false); }}/>}
-              {introLine && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>}
+              {!railTask && introLine && introLineBox}
               {isCode && <div className="pc-rail" ref={setRail}/>}
             </div>
             {(runnerSteps && runnerProgram) || program ? (
@@ -456,7 +461,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} hint={step.hint}
-                      rail={wide ? rail : null} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'

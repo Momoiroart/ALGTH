@@ -196,36 +196,40 @@
 .py-round{justify-self:start;min-height:44px}
 .py-again-note,.py-review-cases{margin:0;color:var(--color-muted);font-weight:600}
 
-/* F1 (the Owner 17 Oct, TEAM_CHAT 05:55): a code step (fix the bug, write the program) on a wide screen puts the editor and
-   the run in the centre and a side rail on the right like C (trace.css .trace-panel): Wun small at the top, then the
-   task, the hints and Show me how (CodeTask portals them into .pc-rail) in a sticky box with its own scroll. Every rule
-   starts with .py-player[data-kind=code], so choice and console steps keep the layout above. The scene is short here,
-   and PyStepsPlayer keeps it flat (no 3D meadow) while a code step is wide: roomy is measured only once, on opening. */
+/* F1 + H1 (the Owner 17 Oct, TEAM_CHAT 05:55 and 14:54): a code step (fix the bug, write the program) is the editor and the
+   game. Every rule starts with .py-player[data-kind=code], so choice and console steps keep the layout above. Wun (flat:
+   PyStepsPlayer never runs the 3D meadow on a code step) and the game slot under it (CodeTask's boxes) read as one game
+   panel. Below 1024 one column: the game strip, the step's heading and task, the editor, the console, the tabs. From
+   1024 a side rail on the right like C (trace.css .trace-panel): the game panel, then the step's heading and the tabs
+   (Task, the hints, Compare: CodeTask portals them into .pc-rail) in a sticky box with its own scroll; the editor, the
+   console and the verdict are the main column (about 63% from 1280). */
+.py-player[data-kind=code] .py-scene{min-height:0;height:72px;border-end-start-radius:0;border-end-end-radius:0}
+.py-player[data-kind=code] .py-scene-flat{height:100%;min-height:0;padding:0}
+.py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(1.5)}
+.py-player[data-kind=code] .pc-game-slot{margin-top:-16px;min-width:0}
+.py-player[data-kind=code] .pc-game-slot:empty{display:none}
+.py-player[data-kind=code]:not(:has(.pc-game-slot:not(:empty))) .py-scene{border-radius:var(--radius-control)}
 @media (min-width:1024px){
-  .py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,24vw,400px);grid-template-rows:auto auto 1fr}
+  .py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto 1fr}
   .py-player[data-kind=code] .py-story{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;max-width:none}
-  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:2;position:relative;top:auto;aspect-ratio:auto;height:96px;min-height:0;max-height:none;padding:0}
-  .py-player[data-kind=code] .py-scene-flat{height:100%;min-height:0;padding:0}
+  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:2;position:relative;top:auto;aspect-ratio:auto;height:96px;max-height:none;padding:0}
   .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2)}
-  .py-player[data-kind=code] .py-top{grid-column:2;grid-row:3;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain}
-  .py-player[data-kind=code] .py-task{grid-column:1;grid-row:2/span 2}
+  .py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:3}
+  .py-player[data-kind=code] .py-top{grid-column:2;grid-row:4;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+  .py-player[data-kind=code] .py-task{grid-column:1;grid-row:2/span 4}
   .py-player[data-kind=code] .pc-rail{display:grid;gap:12px;min-width:0}
   .py-player[data-kind=code] .pc-rail:empty{display:none}
-  /* F1 review: after the first Check the task folds to its first line (Read more opens it) so the hints come up. */
-  .py-player[data-kind=code] .py-prompt[data-fold]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden}
-  .py-player[data-kind=code] .py-prompt-more{justify-self:start;margin-top:-8px;min-height:36px;padding:4px 12px;font-size:.9rem}
+}
+@media (min-width:1280px){
+  .py-player[data-kind=code]{grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr)}
 }
 @media (min-width:1024px) and (min-height:1000px){
-  .py-player[data-kind=code] .py-scene{height:clamp(200px,22vh,280px)}
-  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(3)}
+  .py-player[data-kind=code] .py-scene{height:clamp(140px,16vh,220px)}
+  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2.6)}
 }
 /* Short screens: Wun as a 56 px badge and no story line, so the work keeps the height. */
-@media (min-width:1024px) and (max-height:760px){
+@media (min-width:1024px) and (max-height:800px){
   .py-player[data-kind=code] .py-story{display:none}
   .py-player[data-kind=code] .py-scene{height:56px}
   .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(1.25)}
-}
-/* The hint title wraps inside its own box, so the fold arrow never sits alone on a line (long Thai titles in the rail). */
-@media (min-width:1024px){
-  .py-player[data-kind=code] .py-hints summary .pc-sum{flex:1 1 12ch;min-width:0}
 }

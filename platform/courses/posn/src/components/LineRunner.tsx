@@ -2,10 +2,9 @@
 // each line (text keeps its quotes, so '5' and 5 look different), the input tape and what it has printed so far. A lesson's
 // states are recorded by scripts/py-run-steps.py; a code step's Run (D1) records the child's own program in the worker.
 // Nothing here evaluates Python.
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { fill } from '../trace-core.ts';
-import { PyRunLog, runLog } from './PyRunLog.tsx';
+import { PyRunLog, runLog, type LogRow } from './PyRunLog.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
@@ -38,7 +37,65 @@ export interface RunnerError { line: number | null; text: string; detail?: strin
 export const STEP_MS = 700;
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, logSlot }: {
+/**
+ * Where a replay is: the step on screen, auto-play (700 ms a step, never with prefers-reduced-motion), Back/Next and the
+ * arrow keys. H1: a code step spreads it over the editor, the action row, the console and the game, so it is a hook; a new
+ * `key` (a new Run) starts it again from the options as they are then.
+ */
+export function useLineRunner(count: number, { autoPlay = false, startAtEnd = false, startAt = 0, onStep, key }: {
+  autoPlay?: boolean; startAtEnd?: boolean; startAt?: number; onStep?: (at: number) => void; key?: unknown;
+} = {}) {
+  const last = Math.max(0, count - 1);
+  const fresh = () => ({ key, at: startAtEnd ? last : Math.min(startAt, last), playing: autoPlay && !startAtEnd && last > 0 && !reducedMotion(), ended: startAtEnd || last === 0 || startAt >= last });
+  const [kept, setState] = useState(fresh);
+  let state = kept;
+  if (state.key !== key) { state = fresh(); setState(state); }
+  // the latest onStep, so go and manual stay the same functions (the run log's memoised rows get a stable onJump)
+  const stepRef = useRef(onStep);
+  useEffect(() => { stepRef.current = onStep; });
+  const go = useCallback((next: number) => {
+    const to = Math.max(0, Math.min(last, next));
+    setState(was => ({ ...was, at: to, ...(to === last ? { ended: true, playing: false } : {}) }));
+    stepRef.current?.(to);
+  }, [last]);
+  const { at, playing } = state;
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => go(at + 1), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [playing, at, go]);
+  const manual = useCallback((next: number) => { setState(was => ({ ...was, playing: false })); go(next); }, [go]);
+  const toggle = () => { if (playing) setState(was => ({ ...was, playing: false })); else { if (at >= last) go(0); setState(was => ({ ...was, playing: true })); } };
+  // ArrowLeft/Right step; a key a tab list or a run-log row already used (defaultPrevented) is theirs
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault(); manual(at + (event.key === 'ArrowRight' ? 1 : -1));
+  };
+  return { at, last, playing, ended: state.ended, go, manual, toggle, onKeyDown };
+}
+
+/** The status line: the line that runs next, the line a crash stopped on, or the end. */
+export const runnerSays = (t: PyCopy, line: number, stoppedLine: number) => (stoppedLine ? fill(t.stoppedAt, { n: stoppedLine }) : line ? fill(t.line, { n: line }) : t.end);
+
+const NOTE_MAX = 48;
+/**
+ * H1: the editor's notes at the end of each line at replay step `at`: what the line did the last time it ran before `at`
+ * (its run-log row: boxes changed, what it printed, a call), and on the last step the error's type on the line that stopped
+ * ("TypeError"; the step cap's plain sentence, shortened). A line whose last run changed nothing has no note.
+ */
+export function debugNotes(rows: readonly LogRow[], at: number, last: number): Map<number, string> {
+  const notes = new Map<number, string>();
+  for (const row of rows) {
+    if (row.kind === 'note' || (row.kind === 'error' ? at < last : row.step >= at)) continue;
+    const parts = row.parts.map(part => (row.kind === 'error' && part.code ? part.text.split(':')[0]!.trim() : part.text));
+    const text = parts.join(', ');
+    if (text) notes.set(row.line, text.length > NOTE_MAX ? `${text.slice(0, NOTE_MAX - 1)}…` : text);
+    else notes.delete(row.line);
+  }
+  return notes;
+}
+
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
   /** Play the steps by themselves (700 ms each) with a Play/Pause button; never with prefers-reduced-motion. */
   autoPlay?: boolean; error?: RunnerError;
@@ -48,40 +105,17 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   startAt?: number;
   /** The trace stopped early (traceCut): the run log ends with that note. */
   cut?: boolean;
-  /** G1: render the run log here instead (a code step from 1600 puts it in the left column under Run/Check). A portal, so
-   * its rows still move the replay and the arrow keys still reach the runner; it sits after Run/Check in the tab order. */
-  logSlot?: Element | null;
 }) {
   const detailId = useId();
   const rows = useMemo(() => runLog(steps, code, error, t, cut), [steps, code, error, t, cut]);
-  const last = steps.length - 1;
-  const [at, setAt] = useState(startAtEnd ? last : Math.min(startAt, last));
-  const [playing, setPlaying] = useState(() => autoPlay && !startAtEnd && last > 0 && !reducedMotion());
-  const [ended, setEnded] = useState(startAtEnd || last === 0 || startAt >= last);
+  const { at, last, playing, ended, manual, toggle, onKeyDown } = useLineRunner(steps.length, { autoPlay, startAtEnd, startAt, onStep });
   const state = steps[Math.min(at, last)]!;
-  // the latest onStep, so go and manual stay the same functions (the run log's memoised rows get a stable onJump)
-  const stepRef = useRef(onStep);
-  useEffect(() => { stepRef.current = onStep; });
-  const go = useCallback((next: number) => {
-    const to = Math.max(0, Math.min(last, next));
-    setAt(to); stepRef.current?.(to);
-    if (to === last) { setEnded(true); setPlaying(false); }
-  }, [last]);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setTimeout(() => go(at + 1), STEP_MS);
-    return () => clearTimeout(timer);
-  }, [playing, at, go]);
-  const manual = useCallback((next: number) => { setPlaying(false); go(next); }, [go]);
   const crashed = at === last ? error : undefined;
   const names = Object.entries(state.vars);
   const stoppedLine = crashed ? (crashed.line ?? state.line) : 0;
   const finalOut = error?.out ?? steps[last]!.out;
   return (
-    <section className="py-runner" aria-label={t.code} onKeyDown={event => {
-      if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault(); manual(at + (event.key === 'ArrowRight' ? 1 : -1));
-    }}>
+    <section className="py-runner" aria-label={t.code} onKeyDown={onKeyDown}>
       <CodeBlock code={code} current={state.line || undefined} errorLine={crashed ? (crashed.line ?? state.line) || undefined : undefined} label={t.code}/>
       <div className="py-runner-side">
         {input.length > 0 && <div className="py-tape"><h4>{t.input}</h4><ol translate="no" lang="en">{input.map((value, i) => <li key={i}><kbd>{value}</kbd></li>)}</ol></div>}
@@ -89,7 +123,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{value}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
         </div>
-        {logSlot ? createPortal(<PyRunLog rows={rows} at={at} t={t} onJump={manual}/>, logSlot) : <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>}
+        <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>
         <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
           {crashed && (
             <div className="py-run-error">
@@ -101,11 +135,11 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
             </div>
           )}
         </div>
-        <p className="py-runner-now" role="status" aria-live={playing ? 'off' : 'polite'}>{stoppedLine ? fill(t.stoppedAt, { n: stoppedLine }) : state.line ? fill(t.line, { n: state.line }) : t.end}</p>
+        <p className="py-runner-now" role="status" aria-live={playing ? 'off' : 'polite'}>{runnerSays(t, state.line, stoppedLine)}</p>
         {autoPlay && <p className="py-sr" aria-live="polite">{ended ? `${t.output}: ${finalOut || t.noOutput} ${error?.text ?? ''}`.trim() : ''}</p>}
         <div className="py-runner-controls">
           <button type="button" className="trace-btn" disabled={at === 0} onClick={() => manual(at - 1)}>{t.back}</button>
-          {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={() => { if (playing) setPlaying(false); else { if (at >= last) go(0); setPlaying(true); } }}>{playing ? t.pause : t.play}</button>}
+          {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}>{playing ? t.pause : t.play}</button>}
           <button type="button" className="trace-btn primary" disabled={at >= last} onClick={() => manual(at + 1)}>{t.forward}</button>
         </div>
       </div>

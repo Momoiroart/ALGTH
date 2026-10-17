@@ -24,7 +24,10 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: false, awarded: 0, cases: [] }) }, 'wrong'),
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right'),
       // F1: whether the player handed over its side rail (wide screens only)
-      react.createElement('i', { className: 'stub-rail' }, props.rail ? 'rail yes' : 'rail no')),
+      react.createElement('i', { className: 'stub-rail' }, props.rail ? 'rail yes' : 'rail no'),
+      // H1: the task text the player hands over for the Task tab (with the rail only) and the game slot beside Wun
+      react.createElement('div', { className: 'stub-task-tab' }, props.task ?? null),
+      react.createElement('i', { className: 'stub-game' }, props.game ? 'game yes' : 'game no')),
   };
 });
 
@@ -475,29 +478,34 @@ describe('code steps, used', () => {
       expect(text()).toContain('rail no');
     } finally { delete win.matchMedia; }
   });
-  it('F1 review P2: in the rail, a Check folds the code intro (seen) and the task text to one line with a Read more toggle', async () => {
+  it('H1: in the rail the task text moves into the Task tab (not in .py-top); a Check folds the code intro (seen); the game slot follows Wun', async () => {
     wide(true);
     try {
       const saves: string[] = [];
       const withIntro: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'fix-sum' ? { ...step, intro: undefined } : step)) };
       await mount({ lesson: withIntro, initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
-      const promptBox = () => find(element => element.getAttribute('class') === 'py-prompt')!;
-      const more = () => find(element => element.tagName === 'BUTTON' && (element.getAttribute('class') ?? '').includes('py-prompt-more'));
+      const top = () => find(element => element.getAttribute('class') === 'py-top')!;
+      const tab = () => find(element => element.getAttribute('class') === 'stub-task-tab')!;
+      expect(tab().textContent).toContain('prompt fix-sum');
+      expect(top().textContent).not.toContain('prompt fix-sum');
+      expect(text()).toContain('game yes');
+      expect(at('py-scene')).toBeLessThan(at('pc-game-slot'));
+      expect(at('pc-game-slot')).toBeLessThan(at('py-top'));
       expect(find(element => element.getAttribute('class') === 'py-intro')).not.toBeNull();
-      expect(promptBox().getAttribute('data-fold')).toBeNull();
-      expect(more()).toBeNull();
       await click('wrong');
       expect(JSON.parse(saves.at(-1)!).seen).toContain('AT-8');
       expect(find(element => element.getAttribute('class') === 'py-intro')).toBeNull();
       expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.introAgain)).not.toBeNull();
-      expect(promptBox().getAttribute('data-fold')).toBe('true');
-      expect(more()?.getAttribute('aria-expanded')).toBe('false');
-      expect(more()?.getAttribute('aria-controls')).toBe(promptBox().getAttribute('id'));
-      await click(t.promptMore);
-      expect(promptBox().getAttribute('data-fold')).toBeNull();
-      expect(more()?.getAttribute('aria-expanded')).toBe('true');
-      await click(t.promptLess);
-      expect(promptBox().getAttribute('data-fold')).toBe('true');
+      expect(find(element => element.tagName === 'BUTTON' && (element.getAttribute('class') ?? '').includes('py-prompt-more'))).toBeNull();
+    } finally { delete win.matchMedia; }
+  });
+  it('H1: a narrow screen keeps the task text in .py-top (no Task tab) and still hands over the game slot', async () => {
+    wide(false);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(find(element => element.getAttribute('class') === 'py-top')!.textContent).toContain('prompt fix-sum');
+      expect(find(element => element.getAttribute('class') === 'stub-task-tab')!.textContent).toBe('');
+      expect(text()).toContain('game yes');
     } finally { delete win.matchMedia; }
   });
   it('F1 review P3: back from a wide code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {

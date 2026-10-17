@@ -1,8 +1,10 @@
 // The POSN Python editor (B2), from the robotics studio's PythonEditor.jsx: CodeMirror with Python highlighting, the
 // symbol helpers for tablets, Mod-Enter to run, and the line of a Python error marked. Python's own completions only.
+// H1 (the Owner 17 Oct 14:54): the editor is also the debugger of a code step's Run: the line that runs next is marked and
+// each line that ran shows what it did at its end (debug), read-only notes cleared by any edit (the player drops the Run).
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Compartment, EditorSelection, EditorState, Transaction } from '@codemirror/state';
-import { Decoration, drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
+import { Compartment, EditorSelection, EditorState, Transaction, type Range, type Text } from '@codemirror/state';
+import { Decoration, WidgetType, drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore, insertNewlineAndIndent, isolateHistory, redo, redoDepth, undo, undoDepth } from '@codemirror/commands';
 import { bracketMatching, HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { python } from '@codemirror/lang-python';
@@ -22,7 +24,10 @@ const editorTheme = EditorView.theme({
   '.cm-gutters': { background: '#171b2b', color: '#bdc6dd', border: 'none', paddingRight: '8px' },
   '.cm-line': { padding: '0 16px 0 8px' },
   '.cm-activeLine, .cm-activeLineGutter': { background: '#ffffff0d' },
+  // the debugger's line that runs next (blue), under the error line's red when both mark the same line
+  '.cm-line.py-now-line': { background: '#26406e', boxShadow: 'inset 4px 0 0 #9cc3ff' },
   '.cm-line.py-error-line': { background: '#7a2b3a', boxShadow: 'inset 4px 0 0 #ff9fb2' },
+  '.py-note': { marginInlineStart: '1.5em', padding: '0 8px', borderRadius: '6px', background: '#ffffff14', color: '#c9d1e8', fontSize: '0.85em', fontStyle: 'italic', whiteSpace: 'pre', display: 'inline-block', maxWidth: 'calc(100% - 1.5em)', overflow: 'hidden', textOverflow: 'ellipsis', verticalAlign: 'top', userSelect: 'none', pointerEvents: 'none' },
   '&.cm-focused': { outline: '3px solid #d4c4ff', outlineOffset: '-3px' },
   '.cm-cursor': { borderLeftColor: '#fff' },
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { background: '#565b80 !important' },
@@ -38,18 +43,44 @@ const errorMark = Decoration.line({ class: 'py-error-line' });
 const marking = (state: EditorState, line: number | null) =>
   EditorView.decorations.of(line && line <= state.doc.lines ? Decoration.set([errorMark.range(state.doc.line(line).from)]) : Decoration.none);
 
+/** A note at the end of a line: muted, not part of the text (the caret and an edit pass it by). */
+class NoteWidget extends WidgetType {
+  constructor(readonly text: string) { super(); }
+  eq(other: NoteWidget) { return other.text === this.text; }
+  toDOM() {
+    const note = document.createElement('span');
+    // the status line and the console's Steps tab say the same in words, so the notes stay out of the editor's text
+    note.className = 'py-note'; note.textContent = this.text; note.setAttribute('aria-hidden', 'true'); note.setAttribute('translate', 'no');
+    return note;
+  }
+  ignoreEvent() { return true; }
+}
+const nowMark = Decoration.line({ class: 'py-now-line' });
+/** The debugger's view of the replay step on screen: the line that runs next and each line's note. */
+export interface EditorDebug { line: number | null; notes: ReadonlyMap<number, string> }
+/** The debugger's decorations for a document (pure, so a test can build it on a plain EditorState). */
+export function debugMarks(doc: Text, debug: EditorDebug | null | undefined) {
+  if (!debug) return Decoration.none;
+  const marks: Range<Decoration>[] = [];
+  if (debug.line && debug.line <= doc.lines) marks.push(nowMark.range(doc.line(debug.line).from));
+  for (const [line, text] of debug.notes) if (line >= 1 && line <= doc.lines) marks.push(Decoration.widget({ widget: new NoteWidget(text), side: 1 }).range(doc.line(line).to));
+  return Decoration.set(marks, true);
+}
+
 export interface PythonEditorHandle { focusLine(line: number): void }
 export interface PythonEditorProps {
   value: string; onChange: (value: string) => void; onRun: () => void; locale: Locale;
   /** The line of the last Python error, marked until the code changes (the player clears it). */
   errorLine?: number | null; describedBy?: string; disabled?: boolean;
+  /** H1: the Run's replay step on screen (null: no replay shown). */
+  debug?: EditorDebug | null;
 }
 
-export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(function PythonEditor({ value, onChange, onRun, locale, errorLine = null, describedBy, disabled = false }, ref) {
+export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(function PythonEditor({ value, onChange, onRun, locale, errorLine = null, describedBy, disabled = false, debug = null }, ref) {
   const w = words[locale];
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<EditorView | null>(null);
-  const errors = useRef(new Compartment()); const editable = useRef(new Compartment()); const label = useRef(new Compartment());
+  const errors = useRef(new Compartment()); const editable = useRef(new Compartment()); const label = useRef(new Compartment()); const debugs = useRef(new Compartment());
   const [historyAvailable, setHistoryAvailable] = useState({ undo: false, redo: false });
   const callbacks = useRef({ onChange, onRun });
   callbacks.current = { onChange, onRun };
@@ -65,7 +96,7 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(fu
     const state = EditorState.create({ doc: value, extensions: [
       lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), bracketMatching(), closeBrackets(), python(), indentUnit.of('    '),
       autocompletion(), syntaxHighlighting(syntax), editorTheme, EditorView.lineWrapping,
-      label.current.of(attributes()), editable.current.of(EditorView.editable.of(!disabled)), errors.current.of([]),
+      label.current.of(attributes()), editable.current.of(EditorView.editable.of(!disabled)), errors.current.of([]), debugs.current.of([]),
       EditorState.transactionFilter.of(transaction => (transaction.newDoc.length > 50000 ? [] : transaction)),
       keymap.of([{ key: 'Mod-Enter', run: () => { callbacks.current.onRun(); return true; } }, ...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap]),
       EditorView.updateListener.of(update => {
@@ -84,6 +115,16 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(fu
   }, []);
   useEffect(() => { const view = editor.current; if (view && view.state.doc.toString() !== value) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } }); }, [value]);
   useEffect(() => { const view = editor.current; if (view) view.dispatch({ effects: errors.current.reconfigure(marking(view.state, errorLine)) }); }, [errorLine, value]);
+  useEffect(() => { const view = editor.current; if (view) view.dispatch({ effects: debugs.current.reconfigure(EditorView.decorations.of(debugMarks(view.state.doc, debug))) }); }, [debug, value]);
+  // The line that runs next stays in view inside the editor only (scrollIntoView would also scroll the page during auto-play).
+  const nowLine = debug?.line ?? null;
+  useEffect(() => {
+    const view = editor.current;
+    if (!view || !nowLine || nowLine > view.state.doc.lines) return;
+    const block = view.lineBlockAt(view.state.doc.line(nowLine).from); const box = view.scrollDOM; const pad = 24;
+    if (block.top - pad < box.scrollTop) box.scrollTop = Math.max(0, block.top - pad);
+    else if (block.bottom + pad > box.scrollTop + box.clientHeight) box.scrollTop = block.bottom + pad - box.clientHeight;
+  }, [nowLine]);
   useEffect(() => { editor.current?.dispatch({ effects: editable.current.reconfigure(EditorView.editable.of(!disabled)) }); }, [disabled]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { editor.current?.dispatch({ effects: label.current.reconfigure(attributes()) }); }, [locale, describedBy]);
@@ -109,7 +150,7 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(fu
   };
   return (
     <>
-      <div className="python-editor" ref={host} data-error-line={errorLine ?? undefined}/>
+      <div className="python-editor" ref={host} data-error-line={errorLine ?? undefined} data-now-line={debug?.line ?? undefined}/>
       <div className="editor-symbols" role="group" aria-label={w.helpers}>
         <button type="button" aria-label={w.undo} title={w.undo} onClick={() => command(undo)} disabled={disabled || !historyAvailable.undo}>&#8630;</button>
         <button type="button" aria-label={w.redo} title={w.redo} onClick={() => command(redo)} disabled={disabled || !historyAvailable.redo}>&#8631;</button>

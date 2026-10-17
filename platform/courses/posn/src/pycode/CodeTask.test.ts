@@ -17,7 +17,10 @@ vi.mock('./runtime/client.ts', () => ({
 }));
 vi.mock('./PythonEditor.tsx', async () => {
   const react = await import('react');
-  return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, _ref) => react.createElement('textarea', { className: 'fake-editor', value: props.value, onChange: (event: { target: { value: string } }) => props.onChange(event.target.value) })) };
+  return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, _ref) => {
+    (globalThis as { editorProps?: unknown }).editorProps = props;
+    return react.createElement('textarea', { className: 'fake-editor', value: props.value, onChange: (event: { target: { value: string } }) => props.onChange(event.target.value) });
+  }) };
 });
 
 const { CodeTask } = await import('./CodeTask.tsx');
@@ -129,6 +132,11 @@ const button = (text: string) => {
 const press = async (node: Node) => { await act(async () => { await reactProps(node).onClick?.(); }); };
 const type = async (value: string) => { const box = dom.all().find(node => node.nodeName === 'TEXTAREA')!; await act(async () => { reactProps(box).onChange?.({ target: { value } }); }); };
 const text = () => dom.textContent;
+/** H1: what the page last handed the editor (the debugger's step, the error line). */
+const editor = () => (globalThis as { editorProps?: { debug?: { line: number | null; notes: ReadonlyMap<number, string> } | null; errorLine?: number | null } }).editorProps!;
+const byId = (id: string) => dom.all().find(each => each.attributes.id === id);
+const tabOf = (box: string, key: string) => byId(`py-demo-fix-sum-${box}-tab-${key}`)!;
+const panelOf = (box: string, key: string) => byId(`py-demo-fix-sum-${box}-tool-${key}`)!;
 
 describe('a code step, used', () => {
   it('fix mode runs the starter on open with the first example\'s input and shows the wrong output first', async () => {
@@ -148,7 +156,7 @@ describe('a code step, used', () => {
     await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
     await mount({ initialCode: 'x = 1', last: { kind: 'ok', out: '23\n', error: null, line: null } });
     expect(text()).not.toContain(t.wrongFirst);
-    expect(text()).toContain(t.screen);
+    expect(text()).toContain('23');
   });
   it('a Python error names its line; a run past 2 seconds says so in words for children', async () => {
     await mount({ initialCode: 'x = 1' });
@@ -331,61 +339,83 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(crashLine()).toEqual(['total = coins + gift']);
   });
 
-  it('a code step\'s Run shows the replay of the program as it was at Run, the child-words error, and editing clears it', async () => {
+  it('H1: the editor is the replay (no second copy of the program): the line that runs next and each line\'s values at its end, cleared by an edit', async () => {
     reduce(true);
     await mount({ initialCode: 'x = 1' });
     runReply = () => ({ kind: 'error', out: '', error: 'Traceback (most recent call last):\n  File "my_program.py", line 3, in <module>\n    total = coins + gift\nTypeError: can only concatenate str (not "int") to str', line: 3, timedOut: false, truncated: false, steps });
     await press(button(t.runCode));
-    expect(node('SECTION').attributes['aria-label']).toBe(t.code);
-    expect(text()).toContain('x = 1');
-    for (let k = 0; k < 2; k++) await press(button(t.forward));
-    expect(text()).toContain(`${fill(t.errorAt, { n: 3 })}: ${t.why.textNumber}`);
+    expect(dom.all().some(each => ['py-runner', 'py-output', 'pc-run'].includes(each.attributes.class ?? ''))).toBe(false);
+    expect(editor().debug).toEqual({ line: 1, notes: new Map() });
+    expect(editor().errorLine).toBeNull();
+    await press(button(t.forward));
+    expect(editor().debug).toEqual({ line: 2, notes: new Map([[1, "coins = '12'"]]) });
+    await press(button(t.forward));
+    // the last step: the crash line marked as the error and its note the error's type
+    expect(editor().debug).toEqual({ line: 3, notes: new Map([[1, "coins = '12'"], [2, 'gift = 8'], [3, 'TypeError']]) });
+    expect(editor().errorLine).toBe(3);
+    expect(text()).toContain(fill(t.errorAt, { n: 3 }));
+    expect(text()).toContain(t.why.textNumber);
     await type('x = 2');
-    expect(dom.all().some(each => each.nodeName === 'SECTION' && each.attributes['aria-label'] === t.code)).toBe(false);
+    expect(editor().debug).toBeNull();
+    expect(dom.all().some(each => each.attributes.class === 'pc-replay')).toBe(false);
   });
 
-  it('G1: from 1600 the run log leaves the runner for the left column, after Run/Check and before the game in the page; its rows still move the replay', async () => {
-    const at = (name: string) => dom.all().findIndex(each => (each.attributes.class ?? '').split(' ').includes(name));
-    const logIn = () => dom.all().find(each => each.attributes.class === 'py-log')?.parentNode?.attributes.class;
+  it('H1: the console tabs (Screen, Error, Steps): one tab stop, the arrow keys skip a disabled tab; Steps rows move the replay; the verdict under the console takes focus', async () => {
+    reduce(true);
     runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
-    for (const wide of [false, true]) {
-      vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {},
-        matchMedia: (query: string) => ({ matches: query.includes('reduce') || (wide && query === '(min-width: 1600px)'), addEventListener() {}, removeEventListener() {} }) });
-      const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
-      await mount({ initialCode: code, onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => wrong });
-      await press(button(t.runCode));
-      // review P2: after a Run and a Check the verdict joins the game column from 1600 (after the comparison), under Run/Check
-      // below; Check still moves focus to it
-      const focused: Node[] = []; const was = Node.prototype.focus;
-      Node.prototype.focus = function (this: Node) { focused.push(this); };
-      try { await press(button(t.check)); } finally { Node.prototype.focus = was; }
-      const verdict = dom.all().find(each => each.attributes.class === 'py-verdict')!;
-      expect(focused.at(-1)).toBe(verdict);
-      expect(verdict.parentNode!.attributes.class).toBe(wide ? 'pc-game' : 'pc-task-body');
-      expect(at('pc-run')).toBeLessThan(at('py-verdict'));
-      if (!wide) { expect(at('pc-log-slot')).toBe(-1); expect(logIn()).toBe('py-runner-side'); continue; }
-      expect(at('pc-log-slot')).toBeLessThan(at('py-verdict'));
-      expect(logIn()).toBe('pc-log-slot');
-      expect(at('py-actions')).toBeLessThan(at('pc-log-slot'));
-      expect(at('pc-log-slot')).toBeLessThan(at('pc-game'));
-      const rows = dom.all().filter(each => each.nodeName === 'BUTTON' && each.parentNode?.parentNode?.parentNode?.attributes.class === 'py-log');
-      expect(rows).toHaveLength(2); // the end step has no row
-      await press(rows[0]!);
-      expect(dom.all().find(each => each.attributes.class === 'py-runner-now')!.textContent).toBe('Line 1 runs next');
-      await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
-    }
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
+    await mount({ initialCode: code, onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => wrong });
+    const screen = tabOf('con', 'screen'), error = tabOf('con', 'error'), stepsTab = tabOf('con', 'steps');
+    expect(byId('py-demo-fix-sum-con-tab-screen')!.parentNode!.attributes.role).toBe('tablist');
+    expect([screen, error, stepsTab].map(each => each.attributes.tabindex)).toEqual(['0', '-1', '-1']);
+    // before a Run: only Screen opens (no error, no steps)
+    expect([error.attributes['aria-disabled'], stepsTab.attributes['aria-disabled']]).toEqual(['true', 'true']);
+    await press(button(t.runCode));
+    expect(tabOf('con', 'error').attributes['aria-disabled']).toBe('true');
+    expect(tabOf('con', 'steps').attributes['aria-disabled']).toBeUndefined();
+    let prevented = false;
+    await act(async () => { reactProps(tabOf('con', 'screen')).onKeyDown?.({ key: 'ArrowRight', preventDefault() { prevented = true; } }); });
+    expect(prevented).toBe(true);
+    expect(tabOf('con', 'steps').attributes['aria-selected']).toBe('true');
+    expect(panelOf('con', 'steps').attributes.hidden).toBeUndefined();
+    expect(panelOf('con', 'screen').attributes.hidden).toBe('');
+    // the disabled Error tab does not open on a click either
+    await press(tabOf('con', 'error'));
+    expect(tabOf('con', 'steps').attributes['aria-selected']).toBe('true');
+    const rows = panelOf('con', 'steps').all().filter(each => each.nodeName === 'BUTTON');
+    expect(rows).toHaveLength(2); // the end step has no row
+    await press(rows[1]!);
+    expect(status().textContent).toBe('Line 2 runs next');
+    expect(editor().debug?.line).toBe(2);
+    // ArrowRight on the action row steps the replay; one a tab list used is not stepped again
+    await act(async () => { reactProps(node('BUTTON').parentNode!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
+    expect(status().textContent).toBe('Line 3 runs next');
+    await act(async () => { reactProps(dom.all().find(each => (each.attributes.class ?? '').startsWith('pc-console'))!).onKeyDown?.({ key: 'ArrowLeft', defaultPrevented: true, preventDefault() {} }); });
+    expect(status().textContent).toBe('Line 3 runs next');
+    const at = (name: string) => dom.all().findIndex(each => (each.attributes.class ?? '').split(' ').includes(name));
+    const focused: Node[] = []; const was = Node.prototype.focus;
+    Node.prototype.focus = function (this: Node) { focused.push(this); };
+    try { await press(button(t.check)); } finally { Node.prototype.focus = was; }
+    const verdict = dom.all().find(each => each.attributes.class === 'py-verdict')!;
+    expect(focused.at(-1)).toBe(verdict);
+    expect(verdict.parentNode!.attributes.class).toBe('pc-task-body');
+    expect(at('pc-actions')).toBeLessThan(at('pc-console'));
+    expect(at('pc-console')).toBeLessThan(at('py-verdict'));
   });
 
-  it("a code step passes the run's whole screen to the crash step, and a stepCap Run opens on its last step", async () => {
+  it("a code step passes the run's whole screen to the crash step and opens the Error tab; a stepCap Run opens on its last step", async () => {
     reduce(false);
     await mount({ initialCode: "name = input('Name: ')" });
     runReply = () => ({ kind: 'error', out: 'Name: ', error: 'Traceback (most recent call last):\n  File "my_program.py", line 1, in <module>\nEOFError: EOF when reading a line', line: 1, timedOut: false, truncated: false, steps: [{ line: 1, vars: {}, out: '' }] });
     await press(button(t.runCode));
-    expect(output()).toBe('Name: ');
-    // P3: the replay of the child's own program has its own heading; the screen part keeps the screen heading
-    expect(dom.all().filter(each => each.nodeName === 'H4').map(each => each.textContent)).toEqual(expect.arrayContaining([t.replayTitle, t.output]));
-    expect(text()).toContain(t.why.eof);
+    expect(panelOf('con', 'screen').all().find(each => each.nodeName === 'PRE')!.textContent).toBe('Name: ');
+    // H1: a crash opens the Error tab by itself (here at once: one step is the end)
+    expect(tabOf('con', 'error').attributes['aria-selected']).toBe('true');
+    expect(panelOf('con', 'error').textContent).toContain(t.why.eof);
+    expect(panelOf('con', 'error').textContent).toContain('EOFError: EOF when reading a line');
     await type('n = 0');
+    // the edit cleared the Run: the Error tab cannot stay open
+    expect(tabOf('con', 'screen').attributes['aria-selected']).toBe('true');
     runReply = () => ({ kind: 'stepCap', out: '', error: 'Traceback (most recent call last):\nRuntimeError: STEP_CAP', line: 3, timedOut: false, truncated: false, steps });
     await press(button(t.runCode));
     expect(status().textContent).toBe('Stopped on line 3');
@@ -393,6 +423,19 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     // E3 review: the step cap's RuntimeError is ours: no Python message box, and the log's last row is the plain sentence
     expect(dom.all().some(each => each.attributes.class === 'py-error-detail')).toBe(false);
     expect(text()).not.toContain('STEP_CAP');
+  });
+
+  it('H1: under prefers-reduced-motion a crash Run opens the Error tab at once (the replay does not play to the end)', async () => {
+    reduce(true);
+    await mount({ initialCode: 'x = 1' });
+    runReply = () => ({ kind: 'error', out: '', error: 'TypeError: x', line: 3, timedOut: false, truncated: false, steps });
+    await press(button(t.runCode));
+    expect(status().textContent).toBe('Line 1 runs next');
+    expect(tabOf('con', 'error').attributes['aria-selected']).toBe('true');
+    // once per Run: the child can go back to Screen while stepping
+    await press(tabOf('con', 'screen'));
+    await press(button(t.forward));
+    expect(tabOf('con', 'screen').attributes['aria-selected']).toBe('true');
   });
 
   it('E3 review: a cut replay says so once (the log\'s last row), not again under the runner', async () => {
@@ -570,64 +613,82 @@ describe('the evidence after Run (D2)', () => {
 });
 
 describe('the hints of a code step (D2): free and there from the start', () => {
-  it('at 0 wrong Checks: hint 1 (the idea and maths) and hint 2 (the skeleton) are folded, Show me how is not there', () => {
+  it('at 0 wrong Checks: Hint 1 (the idea and maths) and Hint 2 (the skeleton) are tabs, Show me how is not there; from 3 it is in Hint 2', () => {
     const html = page();
-    // P3: each fold says it opens (a tap cue hidden from screen readers; the summary's own state is spoken)
-    expect(html).toContain(`<summary><span class="pc-sum">${t.hint1}</span><span class="pc-tap" aria-hidden="true">${t.tapOpen}</span></summary>`);
-    expect(html).toContain(`<summary><span class="pc-sum">${t.hintSkeleton}</span><span class="pc-tap" aria-hidden="true">${t.tapOpen}</span></summary>`);
+    expect(html).toContain(`<span class="trace-tool-label">${t.tabHint1}</span>`);
+    expect(html).toContain(`<span class="trace-tool-label">${t.tabHint2}</span>`);
+    expect(html).toContain(`<span class="trace-tool-label">${t.tabCompare}</span>`);
     expect(html).toContain(pyCodeDemo.hints[0].en);
     expect(html).toContain('a = ___(input())');
-    expect(html).toContain(t.codeHints);
+    expect(html).toContain(t.hintsFree);
     expect(html).not.toContain(`>${t.showMe}</button>`);
     expect(page({ wrong: 2 })).not.toContain(`>${t.showMe}</button>`);
-    expect(page({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }) })).toContain(`>${t.showMe}</button>`);
+    const three = page({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
+    expect(three.indexOf(`>${t.showMe}</button>`)).toBeGreaterThan(three.indexOf('id="py-demo-fix-sum-rail-tool-hint2"'));
   });
   it('in Thai', () => {
     const html = page({ locale: 'th', t: th });
-    expect(html).toContain(`<summary><span class="pc-sum">${th.hint1}</span><span class="pc-tap" aria-hidden="true">${th.tapOpen}</span></summary>`);
-    expect(html).toContain(`<summary><span class="pc-sum">${th.hintSkeleton}</span><span class="pc-tap" aria-hidden="true">${th.tapOpen}</span></summary>`);
+    expect(html).toContain(`<span class="trace-tool-label">${th.tabHint1}</span>`);
     expect(html).toContain(th.skeletonHow);
     // P3: a Thai plan shows in Thai, the English one in English
     const thaiAsk = { ...ask, skeletonTh: 'a = ___(input())  # ตรวจดู: input() ให้ค่าแบบไหน\nb = ___(input())\nprint(a + b)\n' };
     expect(page({ locale: 'th', t: th, ask: thaiAsk })).toContain('# ตรวจดู: input() ให้ค่าแบบไหน');
     expect(page({ locale: 'th', t: th, ask: thaiAsk })).not.toContain('# check:');
     expect(page({ ask: thaiAsk })).not.toContain('ตรวจดู');
+    const words = [th.console, th.tabScreen, th.tabError, th.tabSteps, th.tabTask, th.tabHint1, th.tabHint2, th.tabCompare, th.railTabs, th.hintsFree, th.compareWait, th.boxesWait].join(' ');
+    expect(words).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน|เรา/);
   });
 });
 
-describe('F1: the side rail on a wide screen', () => {
+describe('F1 + H1: the side rail on a wide screen and the game slot', () => {
   const classes = () => dom.all().filter(node => node.nodeType === 1).map(node => node.getAttribute('class') ?? '');
   const at = (name: string) => classes().findIndex(each => each.split(' ').includes(name));
   function Railed({ wide }: { wide: boolean }) {
-    const [slot, setSlot] = useState<HTMLElement | null>(null);
+    const [slot, setSlot] = useState<HTMLElement | null>(null); const [game, setGame] = useState<HTMLElement | null>(null);
     return createElement('div', null,
+      createElement('div', { className: 'game-slot', ref: setGame }),
       createElement('aside', { className: 'rail-slot', ref: setSlot }),
-      createElement(CodeTask, base({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }), rail: wide ? slot : null })));
+      createElement(CodeTask, base({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }), rail: wide ? slot : null, game, task: wide ? createElement('p', { className: 'task-text' }, 'the task') : undefined })));
   }
-  it('wide: the hints and Show me how (in the hints box) go into the rail, before the editor in the page', async () => {
+  const inside = (slot: string, name: string) => dom.all().find(node => node.getAttribute?.('class') === slot)!.all().some(node => (node.getAttribute?.('class') ?? '').split(' ').includes(name));
+  it('wide: the tabs (Task first and open, the hints, Compare) and Show me how go into the rail, before the editor in the page; the boxes into the game slot', async () => {
     await act(async () => { root!.render(createElement(Railed, { wide: true })); });
-    const rail = dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!;
-    expect(rail.all().some(node => node.getAttribute?.('class') === 'pc-hints')).toBe(true);
-    expect(rail.textContent).toContain(t.showMe);
-    expect(at('rail-slot')).toBeLessThan(at('pc-hints'));
-    expect(at('pc-hints')).toBeLessThan(at('fake-editor'));
-    expect(at('pc-show')).toBeGreaterThan(at('pc-hints'));
-    // Run and Check stay under the editor; Show me how is no longer beside them
-    const actions = dom.all().find(node => node.getAttribute?.('class') === 'py-actions')!;
+    expect(inside('rail-slot', 'pc-tabs')).toBe(true);
+    expect(inside('rail-slot', 'task-text')).toBe(true);
+    expect(dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!.textContent).toContain(t.showMe);
+    expect(byId('py-demo-fix-sum-rail-tab-task')!.attributes['aria-selected']).toBe('true');
+    expect(inside('game-slot', 'pc-game')).toBe(true);
+    expect(at('rail-slot')).toBeLessThan(at('fake-editor'));
+    // the fix/write sentence moves into the Task tab too (one home)
+    expect(inside('rail-slot', 'pc-task')).toBe(true);
+    const actions = dom.all().find(node => node.getAttribute?.('class') === 'py-actions pc-actions')!;
     expect(actions.textContent).not.toContain(t.showMe);
   });
-  it('narrow: the hints stay last in the task, after the editor, the run and the verdict', async () => {
+  it('narrow: no Task tab; the tabs stay last in the task, after the editor, the console and the verdict', async () => {
     await act(async () => { root!.render(createElement(Railed, { wide: false })); });
-    const rail = dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!;
-    expect(rail.childNodes).toHaveLength(0);
-    expect(at('fake-editor')).toBeLessThan(at('pc-run'));
-    expect(at('py-verdict')).toBeLessThan(at('pc-hints'));
-    expect(at('pc-show')).toBeGreaterThan(at('pc-hints'));
+    expect(dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!.childNodes).toHaveLength(0);
+    expect(byId('py-demo-fix-sum-rail-tab-task')).toBeUndefined();
+    expect(at('fake-editor')).toBeLessThan(at('pc-console'));
+    expect(at('py-verdict')).toBeLessThan(at('pc-tabs'));
+    expect(at('pc-show')).toBeGreaterThan(at('pc-tabs'));
   });
-  it('F1 review P2: the game column keeps a placeholder before Run and after an edit clears the Run (no width jump)', async () => {
+  it('a wrong Check opens Compare when a visible example is wrong and a Run is shown; the 3rd opens the tab with Show me how', async () => {
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
+    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => wrong, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
+    const open = () => dom.all().filter(each => each.attributes.role === 'tab' && each.attributes['aria-selected'] === 'true' && (each.attributes.id ?? '').includes('-rail-')).map(each => each.attributes.id);
+    expect(open()).toEqual(['py-demo-fix-sum-rail-tab-hint1']);
+    await press(button(t.check));
+    expect(open()).toEqual(['py-demo-fix-sum-rail-tab-compare']);
+    expect(panelOf('rail', 'compare').textContent).toContain(t.ev.want);
+    await press(button(t.check)); await press(button(t.check));
+    expect(open()).toEqual(['py-demo-fix-sum-rail-tab-hint2']);
+    expect(panelOf('rail', 'hint2').textContent).toContain(t.showMe);
+  });
+  it('F1 review P2: the console keeps a placeholder before Run and after an edit clears the Run (no jump)', async () => {
     const wait = () => dom.all().find(node => node.getAttribute?.('class') === 'pc-run-wait trace-help');
     const html = page({ ask: { ...ask, mode: 'write' } });
-    expect(html).toContain(`<div class="pc-run"><p class="pc-run-wait trace-help">${t.runWait}</p></div>`);
+    expect(html).toContain(`<p class="pc-run-wait trace-help">${t.runWait}</p>`);
+    expect(html).toContain(t.boxesWait);
     expect(page({ locale: 'th', t: th, ask: { ...ask, mode: 'write' } })).toContain(th.runWait);
     expect(th.runWait).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน/);
     await mount();
@@ -638,43 +699,44 @@ describe('F1: the side rail on a wide screen', () => {
     // the child's program is kept (it lives in the player's draft)
     expect((dom.all().find(node => node.nodeName === 'TEXTAREA') as unknown as { value: string }).value).toBe('a = int(input())\nb = int(input())\nprint(a + b)\n');
   });
-  it('F1 review P2: crossing 1024 keeps an open hint open and focus on its summary; the program is kept', async () => {
+  it('F1 review P2: crossing 1024 keeps the open tab and focus on it; the program is kept', async () => {
     let setWide: (wide: boolean) => void = () => {};
     function Switch() {
       const [slot, setSlot] = useState<HTMLElement | null>(null); const [wide, set] = useState(true); setWide = set;
       const [code, setCode] = useState('print("mine")\n');
       return createElement('div', null, createElement('aside', { className: 'rail-slot', ref: setSlot }),
-        createElement(CodeTask, base({ ask: { ...ask, mode: 'write' }, code, onCode: setCode, rail: wide ? slot : null })));
+        createElement(CodeTask, base({ ask: { ...ask, mode: 'write' }, code, onCode: setCode, rail: wide ? slot : null, task: wide ? 'the task' : undefined })));
     }
     const focused: Node[] = []; const was = Node.prototype.focus;
     Node.prototype.focus = function (this: Node) { focused.push(this); };
+    (document as unknown as { getElementById: (id: string) => Node | undefined }).getElementById = byId;
     try {
       await act(async () => { root!.render(createElement(Switch)); });
-      const summary = () => dom.all().find(node => node.nodeName === 'SUMMARY' && node.textContent.startsWith(t.hint1))!;
-      const inRail = () => dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!.all().includes(summary());
+      const hint = () => tabOf('rail', 'hint2');
+      const inRail = () => dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!.all().includes(hint());
       expect(inRail()).toBe(true);
-      await act(async () => { reactProps(summary().parentNode!).onToggle?.({ currentTarget: { open: true } }); });
-      expect(summary().parentNode!.getAttribute('open')).toBe('');
+      await press(hint());
       for (const wide of [false, true]) {
-        (document as unknown as { activeElement: Node | null }).activeElement = summary();
-        const before = summary(); focused.length = 0;
+        (document as unknown as { activeElement: Node | null }).activeElement = hint();
+        const before = hint(); focused.length = 0;
         await act(async () => { setWide(wide); });
         expect(inRail()).toBe(wide);
-        expect(summary()).not.toBe(before);
-        expect(summary().parentNode!.getAttribute('open')).toBe('');
-        expect(focused).toEqual([summary()]);
+        expect(hint()).not.toBe(before);
+        expect(hint().attributes['aria-selected']).toBe('true');
+        expect(focused).toEqual([hint()]);
       }
-      // the plan hint stayed closed; focus elsewhere is not moved
-      expect(dom.all().find(node => node.nodeName === 'SUMMARY' && node.textContent.startsWith(t.hintSkeleton))!.parentNode!.getAttribute('open')).toBeNull();
+      // focus elsewhere is not moved
       (document as unknown as { activeElement: Node | null }).activeElement = null; focused.length = 0;
       await act(async () => { setWide(false); });
       expect(focused).toEqual([]);
       expect((dom.all().find(node => node.nodeName === 'TEXTAREA') as unknown as { value: string }).value).toBe('print("mine")\n');
     } finally { Node.prototype.focus = was; }
   });
-  it('a server render (no rail) shows the hints inline, after the editor', () => {
+  it('a server render (no rail, no game slot) shows the boxes first and the tabs after the editor', () => {
     const html = page({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
-    expect(html.indexOf('class="pc-hints"')).toBeGreaterThan(html.indexOf('class="pc-editor"'));
-    expect(html.indexOf(`>${t.showMe}</button>`)).toBeGreaterThan(html.indexOf('class="pc-hints"'));
+    expect(html.indexOf('class="pc-game py-boxes"')).toBeLessThan(html.indexOf('class="pc-editor"'));
+    expect(html.indexOf('class="pc-tabs trace-tools"')).toBeGreaterThan(html.indexOf('class="pc-editor"'));
+    expect(html.indexOf(`>${t.showMe}</button>`)).toBeGreaterThan(html.indexOf('class="pc-tabs trace-tools"'));
+    expect(html).not.toContain('class="py-runner"'); // no copy of the program besides the editor
   });
 });
