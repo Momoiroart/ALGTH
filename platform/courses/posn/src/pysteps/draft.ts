@@ -93,10 +93,11 @@ export function serializeDraft(saved: Saved, now = Date.now()): string {
 }
 
 /** Where a visit opens: the saved step, unless it is past the furthest step the child may open (every step before it
- * right, as Next allows); otherwise, and with no saved step, that furthest step. */
+ * right, as Next allows, or a step right in the last round, which the child may go straight to: Relief 11:18); otherwise,
+ * and with no saved step, that furthest step. */
 export function resumeAt(steps: readonly { id: string }[], saved: Saved) {
   const open = steps.findIndex(step => !saved.answers[step.id]?.correct);
   const furthest = open < 0 ? steps.length - 1 : open;
   const wanted = saved.at === undefined ? -1 : steps.findIndex(step => step.id === saved.at);
-  return wanted >= 0 && wanted <= furthest ? wanted : furthest;
+  return wanted >= 0 && (wanted <= furthest || !!saved.prev?.answers[saved.at!]?.correct) ? wanted : furthest;
 }

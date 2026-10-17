@@ -55,6 +55,8 @@ export const pyCopy = {
     stepBack: 'Previous step', lookingBack: 'Looking back: this step is already done.', backToNow: 'Back to where I was',
     // P1 (the Owner 17 Oct 08:43): a reopened lesson says where it carried on; Start from the beginning opens step 1 to look back at.
     welcomeBack: 'Welcome back: you were on {step}', startOver: 'Start from the beginning',
+    // Relief 11:18: a step passed in this or the last round opens straight away; Practise again for the whole lesson or the coding steps.
+    goTo: 'Go to {step}', againWhole: 'The whole lesson', againCode: 'Only the coding steps', gatesFirst: 'Right! To finish this round, these steps need to be right in this round too:',
     answerAgain: 'Answer again', againNote: 'Practice only: your points stay as they are.', lookBack: 'Look back through the lesson',
     seePrev: 'See my last round', prevNote: 'Your last round · read only', reviewCases: '{x} of {y} tests were right', pointsPrev: '{n} practice points earned in that round',
     // E3: the run log beside the replay (components/PyRunLog.tsx): one row per line run, what changed in the boxes and on the screen.
@@ -117,6 +119,7 @@ export const pyCopy = {
     skeletonHow: 'แทนที่ ___ แต่ละช่องด้วยโค้ดที่เขียนเอง แผนนี้จะรันได้เมื่อเติม ___ ครบทุกช่อง',
     stepBack: 'ข้อก่อนหน้า', lookingBack: 'กำลังดูย้อนหลัง: ข้อนี้ทำเสร็จแล้ว', backToNow: 'กลับไปข้อที่ทำอยู่',
     welcomeBack: 'กลับมาต่อที่ขั้น {step}', startOver: 'เริ่มใหม่ตั้งแต่ต้น',
+    goTo: 'ไปที่ขั้น{step}', againWhole: 'บทเรียนทั้งหมด', againCode: 'เฉพาะขั้นเขียนโค้ด', gatesFirst: 'ถูกแล้ว! จะจบรอบนี้ได้ ขั้นเหล่านี้ต้องถูกในรอบนี้ด้วย:',
     answerAgain: 'ตอบอีกครั้ง', againNote: 'ตอบใหม่เพื่อฝึกเท่านั้น คะแนนเดิมไม่เปลี่ยน', lookBack: 'ย้อนดูบทเรียนอีกครั้ง',
     seePrev: 'ดูรอบที่แล้ว', prevNote: 'รอบที่แล้ว · ดูอย่างเดียว', reviewCases: 'ถูก {x} จาก {y} ชุด', pointsPrev: 'ได้ {n} คะแนนฝึกในรอบนั้น',
     logTitle: 'สิ่งที่แต่ละบรรทัดทำ', logLine: 'บรรทัด {n}', logPrinted: 'จอขึ้น {text}', logPrintedEmpty: 'จอขึ้นบรรทัดว่าง',

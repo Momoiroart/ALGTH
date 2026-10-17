@@ -6,11 +6,13 @@ import { Check } from 'lucide-react';
 import { fill } from '../trace-core.ts';
 import type { PlayerCopy } from './shared.ts';
 
-export function StepBar({ t, done, fixNotNeeded, helper, onPick, viewed }: {
-  t: PlayerCopy; done: boolean[]; fixNotNeeded: boolean; helper?: ReactNode; onPick?: (i: number) => void; viewed?: number;
+// Relief 11:18: `reach` marks more steps that are buttons (passed in this or the last round) and `current` names the bar's
+// current step when a step before it is not done (the child went straight to a later one).
+export function StepBar({ t, done, fixNotNeeded, helper, onPick, viewed, reach, current }: {
+  t: PlayerCopy; done: boolean[]; fixNotNeeded: boolean; helper?: ReactNode; onPick?: (i: number) => void; viewed?: number; reach?: boolean[]; current?: number;
 }) {
   const open = done.findIndex(step => !step);
-  const at = open < 0 ? done.length - 1 : open;
+  const at = current ?? (open < 0 ? done.length - 1 : open);
   const looking = viewed ?? at;
   return (
     <div className="trace-steps">
@@ -24,7 +26,7 @@ export function StepBar({ t, done, fixNotNeeded, helper, onPick, viewed }: {
             <span className="trace-step-name">{name}{i === 2 && fixNotNeeded ? <small> · {t.notNeeded}</small> : null}</span>
             {done[i] && <span className="trace-sr"> ({t.stepDone})</span>}
           </>;
-          const pick = !!onPick && (done[i] || i === at);
+          const pick = !!onPick && (done[i] || i === at || !!reach?.[i]);
           return (
             <li key={name} aria-current={!pick && i === looking ? 'step' : undefined} data-done={done[i] || undefined}
               data-at={(onPick && i === at) || undefined} data-viewed={(onPick && i === looking && i !== at) || undefined}>

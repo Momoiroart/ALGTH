@@ -272,7 +272,8 @@ describe('code steps, used', () => {
     const saves: string[] = [];
     const initial = { ...right('guess', 'learn1', 'fix-sum', 'write-sum', 'final'), code: { 'fix-sum': 'mine' }, wrong: { 'fix-sum': 3 } };
     await mount({ initialCode: JSON.stringify(initial), initialCompleted: true, onRetry: async () => true, onProgress: value => { saves.push(value.code); } });
-    await click(t.again);
+    // Relief 11:18: a lesson with code steps offers the whole lesson or only the coding steps; the whole lesson is as before.
+    await click(t.againWhole);
     const draft = JSON.parse(saves.at(-1)!);
     expect(draft.code).toEqual({});
     expect(draft.wrong).toEqual({});
@@ -281,6 +282,140 @@ describe('code steps, used', () => {
     expect(draft.prev.code).toEqual({ 'fix-sum': 'mine' });
     expect(Object.keys(draft.prev.answers)).toEqual(['guess', 'learn1', 'fix-sum', 'write-sum', 'final']);
     expect(draft.at).toBe('guess');
+    expect(text()).toContain('prompt guess');
+    expect(text()).not.toContain(t.lookingBack);
+  });
+
+  // Relief 11:18 (the Owner: "to practise Fix/Write again I have to click through all the learn steps each time").
+  const all = ['guess', 'learn1', 'fix-sum', 'write-sum', 'final'];
+  const lastRound = { finishedAt: 1, answers: Object.fromEntries(all.map(id => [id, { answer: '', correct: true, awarded: 2 }])), code: { 'fix-sum': 'fixed', 'write-sum': 'my loop' } };
+  const retry = (at: string, ids: string[] = []) => JSON.stringify({ ...right(...ids), v: 2, at, prev: lastRound });
+  const barPick = (name: string) => find(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'trace-step-pick' && element.textContent.includes(name));
+  const bars = () => elementsWith(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'trace-step-pick').map(element => element.textContent);
+  const elementsWith = (test: (element: NonNullable<ReturnType<typeof find>>) => boolean) => { const out: NonNullable<ReturnType<typeof find>>[] = []; find(element => { if (test(element)) out.push(element); return false; }); return out; };
+  const press = async (element: ReturnType<typeof find>) => { if (!element) throw new Error('no element'); await act(async () => { await reactProps(element).onClick?.({ preventDefault() {} }); await settle(); }); };
+  it('Relief 11:18: in a retry the bar opens a step passed in the last round straight away, to practise: no look-back, Check counts for this round', async () => {
+    const saves: string[] = []; const checks: string[] = [];
+    await mount({ initialCode: retry('learn1', ['guess']), onProgress: value => { saves.push(value.code); }, onCheckCases: async step => { checks.push(step); return { correct: true, awarded: 0, cases: [] }; } });
+    expect(text()).toContain('prompt learn1');
+    expect(bars()).toEqual(['Predict (done)', '2Learn', '3Fix', '4Write', '5Challenge']);
+    await press(barPick('Write'));
+    // A write step reached ahead of the steps before it opens on the last round's program.
+    expect(text()).toContain('task write-sum [my loop] wrong 0 passed false');
+    expect(text()).not.toContain(t.lookingBack);
+    await click('check');
+    expect(checks).toEqual(['write-sum']);
+    await click('right');
+    let draft = JSON.parse(saves.at(-1)!);
+    expect(draft.answers['write-sum']).toMatchObject({ correct: true, awarded: 3 });
+    expect(draft.at).toBe('write-sum');
+    // The bar opens Fix (a step before `at` not right in this round): practise, on its bug (the starter), Check counts.
+    await press(barPick('Fix'));
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
+    expect(text()).not.toContain(t.lookingBack);
+    await click('right');
+    expect(text()).toContain('passed true');
+    draft = JSON.parse(saves.at(-1)!);
+    expect(draft.answers['fix-sum']).toMatchObject({ correct: true });
+    expect(draft.at).toBe('write-sum');
+    await click(t.next);
+    expect(text()).toContain('task write-sum');
+    expect(text()).toContain('passed true');
+  });
+  it('Relief 11:18: a step never passed stays locked (a first round keeps its order: learn before fix)', async () => {
+    await mount({ initialCode: JSON.stringify({ ...right('guess'), v: 2, at: 'learn1' }) });
+    expect(bars()).toEqual(['Predict (done)', '2Learn']);
+    expect(text()).not.toContain('Go to');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    // A last round that never reached Write: Write and Challenge stay locked, Fix opens.
+    const partial = { ...lastRound, answers: { guess: lastRound.answers.guess, 'fix-sum': lastRound.answers['fix-sum'] } };
+    await mount({ initialCode: JSON.stringify({ ...right('guess'), v: 2, at: 'learn1', prev: partial }) });
+    expect(bars()).toEqual(['Predict (done)', '2Learn', '3Fix']);
+  });
+  it('Relief 11:18: the lesson passes only when every code step and the challenge are right in this round', async () => {
+    const completes: unknown[] = [];
+    await mount({ initialCode: retry('learn1', ['guess']), onRun: async () => {}, onComplete: async value => { completes.push(value); return { cleanRetry: true }; } });
+    await press(barPick('Challenge'));
+    expect(text()).toContain('task final');
+    await click('right');
+    expect(completes).toEqual([]);
+    expect(text()).toContain(t.gatesFirst);
+    expect(hasNext()).toBe(false);
+    await click('Go to Fix');
+    expect(text()).toContain('task fix-sum [starter fix-sum]');
+    await click('right'); await click(t.next);
+    expect(text()).toContain('task write-sum [my loop]');
+    await click('right'); await click(t.next);
+    // Back at the challenge: unchecked again (the blocked right answer was never sent as a pass), so it is checked now.
+    expect(text()).toContain('task final [starter final] wrong 0 passed false');
+    await click('right');
+    expect(completes).toHaveLength(1);
+    expect(text()).not.toContain(t.gatesFirst);
+    await click(t.next);
+    expect(text()).toContain(t.doneTitle);
+  });
+  it('Relief 11:18: a choice challenge right before the code steps are right in this round is not sent as a pass either', async () => {
+    const completes: unknown[] = [];
+    const choiceFinal: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'final' ? { ...lesson.steps[0]!, id: 'final', phase: 'challenge' } : step)) };
+    await mount({ lesson: choiceFinal, initialCode: retry('learn1', ['guess']), onCheckStep: async () => ({ correct: true, awarded: 0, tries: 1 }), onComplete: async value => { completes.push(value); return { cleanRetry: true }; } });
+    await press(barPick('Challenge'));
+    const option = find(element => element.tagName === 'INPUT' && element.parentNode?.textContent === 'a');
+    await act(async () => { reactProps(option).onChange?.(); await settle(); });
+    await click(t.check);
+    expect(completes).toEqual([]);
+    expect(text()).toContain(t.gatesFirst);
+    expect(text()).toContain('Go to Fix');
+    expect(text()).toContain('Go to Write');
+  });
+  it('Relief 11:18: Practise again, only the coding steps: starts at Fix (focus on its heading), the learn steps carried, done and never checked again', async () => {
+    const saves: string[] = []; const asked: string[] = []; const retries: number[] = [];
+    const focused: string[] = [];
+    const proto = Object.getPrototypeOf(page.body) as { focus: () => void };
+    const spy = vi.spyOn(proto, 'focus').mockImplementation(function (this: { tagName: string; textContent: string }) { focused.push(`${this.tagName}:${this.textContent}`); });
+    try {
+      const initial = { ...right(...all), v: 2, code: { 'write-sum': 'mine' } };
+      initial.answers.learn1 = { answer: 'a', correct: true, awarded: 2 };
+      await mount({ initialCode: JSON.stringify(initial), initialCompleted: true, onRetry: async () => { retries.push(1); return true; }, onProgress: value => { saves.push(value.code); },
+        onCheckStep: async step => { asked.push(step); return { correct: true, awarded: 1, tries: 1 }; } });
+      expect(find(element => element.getAttribute('role') === 'group' && element.textContent.startsWith(`${t.again}:`))).toBeTruthy();
+      await click(t.againCode);
+      expect(retries).toEqual([1]);
+      const draft = JSON.parse(saves.at(-1)!);
+      expect(draft.at).toBe('fix-sum');
+      expect(draft.answers).toEqual({ guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a', correct: true, awarded: 0 } });
+      expect(draft.code).toEqual({});
+      expect(Object.keys(draft.prev.answers)).toEqual(all);
+      expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
+      expect(focused.at(-1)).toBe('H2:Fix');
+      expect(elementsWith(element => element.tagName === 'LI' && element.getAttribute('data-done') === 'true').map(element => element.textContent)).toEqual(['Predict (done)', 'Learn (done)']);
+      await click(t.stepBack);
+      expect(text()).toContain('prompt learn1');
+      expect(text()).toContain(t.lookingBack);
+      expect(text()).not.toContain('practice points');
+      expect(asked).toEqual([]);
+      // Write in order after Fix in this round opens on its starter, as in any round.
+      await click(t.backToNow); await click('right'); await click(t.next);
+      expect(text()).toContain('task write-sum [starter write-sum]');
+    } finally { spy.mockRestore(); }
+  });
+  it('Relief 11:18: Welcome back offers Go to Fix / Go to Write for steps passed in this or the last round, never the step on screen (Thai pronoun-free)', () => {
+    const html = (initialCode: string, locale: 'en' | 'th' = 'en') => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale, initialCode }));
+    const page1 = html(retry('learn1', ['guess']));
+    expect(page1).toContain('Welcome back: you were on Learn');
+    expect(page1).toContain('>Go to Fix</button>');
+    expect(page1).toContain('>Go to Write</button>');
+    const th = html(retry('learn1', ['guess']), 'th');
+    expect(th).toContain('>ไปที่ขั้นแก้บั๊ก</button>');
+    expect(th).toContain('>ไปที่ขั้นเขียนโปรแกรม</button>');
+    // First round on Write with Fix right in this round: Go to Fix only.
+    const onWrite = html(JSON.stringify({ ...right('guess', 'learn1', 'fix-sum'), v: 2, at: 'write-sum' }));
+    expect(onWrite).toContain('>Go to Fix</button>');
+    expect(onWrite).not.toContain('Go to Write');
+    // A retry resumed on Write after going straight there opens on Write, not back on Learn.
+    expect(html(retry('write-sum', ['guess']))).toContain('>Write</h2>');
+    const words = pyCopy.th;
+    expect([words.goTo, words.againWhole, words.againCode, words.gatesFirst].join(' ')).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน|เรา/);
+    expect([words.againWhole, words.againCode]).toEqual(['บทเรียนทั้งหมด', 'เฉพาะขั้นเขียนโค้ด']);
   });
 
   // F1: the side rail of a code step (a live min-width:1024px query; the fake page has no matchMedia unless set here).

@@ -42,6 +42,8 @@ export { mathPieces } from './components/HintBody.tsx';
 export type StepRescue = { right: number; wrongIds: string[]; missing: number } | { line: number | null; lines: number };
 export type StepVerdict = { correct: boolean; awarded: number; tries: number; run?: { out: string; error: string | null } | null; rescue?: StepRescue };
 const PHASES: readonly PyPhase[] = ['predict', 'learn', 'practise', 'fix', 'write', 'challenge'];
+/** "Practise again: only the coding steps" plays these phases; the others are carried from the finished round. */
+const CODING: readonly PyPhase[] = ['fix', 'write', 'challenge'];
 const MEADOW_MIN_PX = 480;
 /** F1: from here a code step puts the editor and the run in the centre and the task, hints and Wun in a side rail
  * (pysteps.css, the same width). */
@@ -135,6 +137,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // a step looked back at (practice only: nothing is saved and the points stay the first award; the server pays once).
   const [view, setView] = useState(first.index); const [prevView, setPrevView] = useState(false);
   const [again, setAgain] = useState(false); const [againCode, setAgainCode] = useState<string | null>(null);
+  // Relief 11:18: the step on screen is before `at` but not right in this round (the child went straight to a later step
+  // passed in the last round): it opens to practise and its Check counts for this round. It stays live after a right
+  // Check, so the screen does not turn into a look-back under the verdict.
+  const [live, setLive] = useState(false);
+  // A right challenge while a code step is not yet right in this round: the server would not pass the lesson, so it is not
+  // sent; the child is pointed at those steps (it is checked again afterwards).
+  const [blocked, setBlocked] = useState(false);
   // The current step as it was on leaving it (an unchecked pick or typed lines), restored on "Back to where I was".
   // Set exactly while the current step is off screen (looking back or the last round).
   const stash = useRef<ReturnType<typeof stepView> | null>(null);
@@ -143,7 +152,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Where "See my last round" was turned on, so turning it off from the Done card comes back to Done.
   const roundFrom = useRef(0);
   const step = lesson.steps[view]; const done = view >= lesson.steps.length; const finished = at >= lesson.steps.length;
-  const past = prevView || view < at; const review = past && !prevView; const token = viewToken.current;
+  const past = prevView || (view < at && !live); const review = past && !prevView; const token = viewToken.current;
   // What a past step shows: this round's answers, or the last round's.
   const shownDraft: Saved = prevView && saved.prev ? { ...emptyDraft(), answers: saved.prev.answers, code: saved.prev.code } : saved;
   const learner = (props.learnerName ?? '').trim();
@@ -163,7 +172,17 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The bar: the lesson's phases then Done; the furthest phase reached so far is current, the ones before it done, Done once passed.
   const phases = lessonPhases(lesson);
   const phaseAt = finished ? phases.length : reachedPhase(lesson, at);
-  const doneBar = [...phases.map((_, i) => i < phaseAt), finished && completed];
+  const firstOf = (i: number) => lesson.steps.findIndex(each => each.phase === phases[i]);
+  const rightNow = (each?: PyStep) => !!each && !!saved.answers[each.id]?.correct;
+  const rightPrev = (each?: PyStep) => !!each && !!saved.prev?.answers[each.id]?.correct;
+  // A phase before the furthest one is done when its steps before `at` are right in this round (one gone past by going
+  // straight to a later step is not), and every phase once the round is finished.
+  const doneBar = [...phases.map((phase, i) => i < phaseAt && (finished || lesson.steps.every((each, k) => each.phase !== phase || k >= at || rightNow(each)))), finished && completed];
+  // Relief 11:18: a phase whose first step was right in this or the last round opens straight away from any round.
+  const reachBar = phases.map((_, i) => firstOf(i) <= at || rightNow(lesson.steps[firstOf(i)]) || rightPrev(lesson.steps[firstOf(i)]));
+  // The code steps (the server's gates with the challenge) not yet right in this round.
+  const openGates = (answers: Saved['answers']) => lesson.steps.filter(each => each.ask.kind === 'code' && each.phase !== 'challenge' && !answers[each.id]?.correct);
+  const goTo = (index: number) => <button key={index} type="button" className="trace-btn" onClick={() => show(index, false)}>{fill(t.goTo, { step: t.phase[lesson.steps[index]!.phase] })}</button>;
   const viewedBar = done ? phases.length : view === at && !prevView ? phaseAt : phases.indexOf(step!.phase);
   const barCopy = { ...t, steps: [...phases.map(phase => t.phase[phase]), t.doneStep] } as unknown as PlayerCopy;
   const isCode = step?.ask.kind === 'code';
@@ -227,6 +246,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       if (past) { setVerdict({ ...result, awarded: 0 }); if (result.correct) setCheer(count => count + 1); else setWrong(count => count + 1); return; }
       setVerdict(result);
       const nextAttempts = step.phase === 'challenge' ? attempts + 1 : attempts; setAttempts(nextAttempts);
+      if (result.correct && step.phase === 'challenge' && openGates(savedRef.current.answers).length) { setBlocked(true); setCheer(count => count + 1); return; }
       // The draft keeps the run of the child's own pick, the rescue and the wrong tries, so a reload shows the step as it was.
       const latest = savedRef.current; const was = latest.answers[step.id];
       const next: Saved = { ...latest, wrong: result.correct ? latest.wrong : { ...latest.wrong, [step.id]: (latest.wrong[step.id] ?? 0) + 1 },
@@ -258,6 +278,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       if (token !== viewToken.current) return;
       setVerdict({ correct: result.correct, awarded: 0, tries: 0 }); cue(result.correct ? 'fits' : 'look'); if (result.correct) setCheer(count => count + 1); return;
     }
+    const current = step === lesson.steps[atRef.current];
+    if (result.correct && step.phase === 'challenge' && openGates(savedRef.current.answers).length) {
+      if (current && !stash.current) { setBlocked(true); setVerdict({ correct: true, awarded: result.awarded, tries: 0 }); cue('fits'); setCheer(count => count + 1); }
+      return;
+    }
     const latest = savedRef.current;
     const nextAttempts = step.phase === 'challenge' ? attempts + 1 : attempts; setAttempts(nextAttempts);
     const was = latest.answers[step.id];
@@ -269,7 +294,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const next: Saved = { ...latest, seen: seenNow, wrong: wrongNow, answers: { ...latest.answers, [step.id]: { answer: '', correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded, cases } } };
     persist(next, nextAttempts);
     // The current step is off screen: it comes back passed from the draft (a right challenge offers its save, pendingPass).
-    if (stash.current) { stash.current = { ...stash.current, verdict: stepView(step, next).verdict }; return; }
+    if (current && stash.current) { stash.current = { ...stash.current, verdict: stepView(step, next).verdict }; return; }
+    // A step practised before `at` (Relief 11:18): its late Check after the screen moved on is saved only.
+    if (!current && token !== viewToken.current) return;
     setReopen(false); setVerdict({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
     if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
   };
@@ -277,10 +304,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (!step || awarded <= 0) return;
     persist(latest => { const was = latest.answers[step.id]; return { ...latest, answers: { ...latest.answers, [step.id]: { ...was, answer: '', correct: !!was?.correct, awarded: (was?.awarded ?? 0) + awarded, shown: true } } }; });
   };
-  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setReopen(false); setProblem(''); viewToken.current += 1; };
+  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setReopen(false); setProblem(''); setBlocked(false); viewToken.current += 1; };
   // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed; the save names the next step.
   const nextStep = () => {
-    if (past) { show(view + 1); return; }
+    if (past || view < at) { show(view + 1); return; }
     setWelcome(false); const next = withSeen(introFull && intro?.id, remind && 'R'); persist(next, attempts, at + 1); openStep(stepView(lesson.steps[at + 1], next)); setAt(at + 1); setView(at + 1);
   };
   // E2: open step `index` (steps.length = the Done card) of this round or, with prev, of the last round. The current step
@@ -288,15 +315,24 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const show = (index: number, prev = prevView) => {
     if (busy || (index === view && prev === prevView)) return;
     setWelcome(false);
-    if (view === at && !prevView) stash.current = { picked, typed, verdict, wrong, shown, runnerAt };
-    const back = index === at && !prev;
-    openStep(back ? stash.current ?? stepView(lesson.steps[at], savedRef.current)
-      : stepView(lesson.steps[index], prev && saved.prev ? { ...emptyDraft(), answers: saved.prev.answers } : savedRef.current, true));
+    // A blocked right challenge comes back unchecked, so it can be checked again once the code steps are right.
+    if (view === at && !prevView) stash.current = { picked, typed, verdict: blocked ? null : verdict, wrong, shown, runnerAt };
+    // Relief 11:18: going straight to a later step (right in the last round) makes it the furthest step reached; the step
+    // left behind comes back from the draft.
+    const ahead = !prev && index > at && index < lesson.steps.length;
+    if (ahead) { stash.current = null; atRef.current = index; persist(latest => latest, attempts, index); setAt(index); }
+    const now = ahead ? index : at; const target = lesson.steps[index];
+    const back = index === now && !prev;
+    // A step before `at` not right in this round opens to practise, as the draft has it (its Check counts).
+    const fresh = !prev && !back && !!target && !savedRef.current.answers[target.id]?.correct;
+    openStep(back ? stash.current ?? stepView(lesson.steps[now], savedRef.current)
+      : fresh ? stepView(target, savedRef.current)
+      : stepView(target, prev && saved.prev ? { ...emptyDraft(), answers: saved.prev.answers } : savedRef.current, true));
     if (back) stash.current = null;
-    setAgain(false); setAgainCode(null); setPrevView(prev); setView(index);
+    setLive(fresh); setAgain(false); setAgainCode(null); setPrevView(prev); setView(index);
   };
-  // The bar is this round's: its current item opens the current step; a phase done opens its first step.
-  const pickBar = (i: number) => show(i === phaseAt ? at : Math.min(at, lesson.steps.findIndex(each => each.phase === phases[i])), false);
+  // The bar is this round's: its current item opens the current step; any other phase it offers opens its first step.
+  const pickBar = (i: number) => show(i === phaseAt ? at : firstOf(i), false);
   const toggleRound = () => {
     if (prevView) { show(roundFrom.current >= lesson.steps.length ? lesson.steps.length : Math.min(view, at), false); return; }
     roundFrom.current = view; show(Math.min(view, lesson.steps.length - 1), true);
@@ -307,12 +343,21 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     setHints(Math.max(hints, count)); if (reveal) setRevealed(true);
     props.onHint?.({ count: Math.max(hints, count), answerRevealed: revealed || reveal });
   };
-  const practiseAgain = async () => {
+  const practiseAgain = async (codeOnly = false) => {
     const opened = (await props.onRetry?.()) ?? false;
     if (!opened) return;
-    // One previous round is kept (the Owner, E1: "keep one"); the new round starts empty.
-    persist({ ...emptyDraft(), seen: saved.seen, prev: { finishedAt: Date.now(), answers: saved.answers, code: saved.code } }, attempts, 0); setAt(0); setView(0); setPrevView(false); setAgain(false); stash.current = null; openStep(stepView(undefined, emptyDraft())); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
+    // One previous round is kept (the Owner, E1: "keep one"); the new round starts empty. Only the coding steps (Relief
+    // 11:18): it starts at the first of them, and the steps before (Predict, Learn, Practise) are carried from the finished
+    // round, shown done and reviewable, paying nothing again (the server pays once whatever the draft says).
+    const carried = codeOnly ? lesson.steps.filter(each => !CODING.includes(each.phase) && saved.answers[each.id]?.correct) : [];
+    const answers = Object.fromEntries(carried.map(each => [each.id, { ...saved.answers[each.id]!, awarded: 0 }]));
+    const start = codeOnly ? Math.max(0, lesson.steps.findIndex(each => CODING.includes(each.phase))) : 0;
+    persist({ ...emptyDraft(), answers, seen: saved.seen, prev: { finishedAt: Date.now(), answers: saved.answers, code: saved.code } }, attempts, start); setAt(start); setView(start); setLive(false); setPrevView(false); setAgain(false); stash.current = null; openStep(stepView(undefined, emptyDraft())); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
   };
+  const hasCode = lesson.steps.some(each => each.ask.kind === 'code');
+  // Go to Fix / Go to Write (Relief 11:18): the first step of each, when right in this or the last round and not on screen.
+  const goToSteps = (['fix', 'write'] as const).map(phase => lesson.steps.findIndex(each => each.phase === phase))
+    .filter(index => index >= 0 && index !== view && (rightNow(lesson.steps[index]) || rightPrev(lesson.steps[index])));
 
   // The cast: the 3D meadow where it can run (full mode, room for the ring), Wun alone otherwise; both answer every step.
   const [want3d] = useState(() => island3d('meadow'));
@@ -346,7 +391,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <ProseContext.Provider value={prose}>
       <div className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined}>
         <header className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
-          <StepBar t={barCopy} done={doneBar} fixNotNeeded={false} onPick={pickBar} viewed={viewedBar} helper={<WunHelper step={view} mood={verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/>}/>
+          <StepBar t={barCopy} done={doneBar} fixNotNeeded={false} onPick={pickBar} viewed={viewedBar} reach={reachBar} current={phaseAt} helper={<WunHelper step={view} mood={verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/>}/>
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
@@ -364,7 +409,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</p>
                 {intro && !introFull && !introLine && <button type="button" className="trace-btn py-intro-again" onClick={() => setReopen(true)}>{t.introAgain}</button>}
               </div>
-              {welcome && view === at && !prevView && <p className="py-past" data-welcome role="note"><span>{fill(t.welcomeBack, { step: t.phase[step.phase] })}</span><button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.startOver}</button></p>}
+              {welcome && view === at && !prevView && <p className="py-past" data-welcome role="note"><span>{fill(t.welcomeBack, { step: t.phase[step.phase] })}</span><button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.startOver}</button>{goToSteps.map(goTo)}</p>}
               {review && <p className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
               {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
               <p className="py-prompt" id={`${id}-prompt`} data-fold={(foldable && promptOpen !== step.id) || undefined}><Prose text={keepMai(step.prompt[locale])}/></p>
@@ -389,7 +434,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
                   <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
                     <CodeTask key={`${step.id}-${review}-${again}`} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
-                      code={again && againCode !== null ? againCode : saved.code[step.id] ?? step.ask.starter} last={saved.last[step.id]}
+                      // A write step reached before the steps ahead of it are right in this round (straight from the bar or
+                      // Go to) opens on the child's program from the last round; a fix step always on its bug (the starter).
+                      code={again && againCode !== null ? againCode : saved.code[step.id] ?? (step.ask.mode === 'write' && lesson.steps.slice(0, view).some(each => !rightNow(each)) ? saved.prev?.code[step.id] : undefined) ?? step.ask.starter} last={saved.last[step.id]}
                       // An edit drops the step's last Run, as CodeTask does: it belongs to the program as it was. Answering
                       // again edits a copy: the saved program and its last Run stay as they were.
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
@@ -422,6 +469,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               </div>}
               {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {again && <p className="py-again-note">{t.againNote}</p>}
+              {blocked && !past && <p className="py-past" role="note" data-gates><span>{t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
               <div className="py-actions">
                 {view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
                 {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
@@ -467,7 +515,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             </div>
             <div className="py-actions">
               <button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.lookBack}</button>
-              {props.onRetry && <button type="button" className="trace-btn" onClick={() => void practiseAgain()}>{t.again}</button>}
+              {props.onRetry && (hasCode
+                ? <div className="py-actions" role="group" aria-labelledby={`${id}-again`}><span id={`${id}-again`}>{t.again}:</span>
+                  <button type="button" className="trace-btn" onClick={() => void practiseAgain(false)}>{t.againWhole}</button>
+                  <button type="button" className="trace-btn" onClick={() => void practiseAgain(true)}>{t.againCode}</button></div>
+                : <button type="button" className="trace-btn" onClick={() => void practiseAgain()}>{t.again}</button>)}
             </div>
           </section>
         )}
