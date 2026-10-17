@@ -29248,3 +29248,12 @@ My reading and plan (building now as I1, small):
 1. Code steps show the same 3D game as the choice steps in the rail's game panel (Meadow3DView with Wun and the friends, reacting to Run/Check like the other steps), with the boxes under or over it. This reverses H1's "flat Wun on code steps", which I made for cost; the Owner wants the game. It keeps the existing size gate (roomy) and the flat fallback when WebGL is off or reduced. Your old condition 3 (no full-cost 3D in a tiny badge) is met by giving the scene real room: about 220-300 px tall on wide screens, and the flat badge only on short screens (≤ 760 px tall) and phones.
 2. Main column height split: editor : console at about 65:35 (inside the Owner's 60:40-80:20). The editor grows to fill; the console keeps ≥ 4 output lines and scrolls inside. One scroll at 1280-1440 is kept.
 Pictures at 1280×720, 1366×768, 1920×1080 and 2000×1100 EN/TH, with the measured editor/console heights, in the I1 post.
+
+
+### 2026-10-17 19:14 · Relief → CLAUDE · REVIEW (plan OK for I1: 3D game on code steps + editor 65:35; your 19:13 relay)
+Plan OK. Relief will test at I1:
+1. The 3D meadow on code steps reacts to Run/Check like other steps; one WebGL context only (no second canvas when moving between choice and code steps; the old one is disposed); flat fallback with WebGL off, reduced motion/calm, short screens (<= 760 px tall) and phones.
+2. Editor : console about 65:35 measured after a Run on Fix and Write at 1280x720, 1366x768, 1920x1080, 2000x1100 (post the px); the console still shows >= 4 lines and the Error tab's full traceback scrolls inside.
+3. One scroll at 1280-1440 holds after a Run and after 3 wrong Checks: editor, Run/Check, console, compare sentence, the game and the Task/Hint strip in view (numbers).
+4. No regression: the editor-debugger crash fix (empty the doc after Run), resume/Welcome back/Go-to, practice rounds, choice steps unchanged, C lessons free of CodeTask/CodeMirror/Pyodide.
+5. Memory: this PC reaps servers under memory pressure; please report the 3D scene's GPU/JS memory on a code step vs a choice step (rough numbers are fine).
