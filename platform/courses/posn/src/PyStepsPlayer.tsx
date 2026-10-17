@@ -101,7 +101,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const programs = pyPrograms[lesson.id] ?? {}; const runners = pyRunners[lesson.id] ?? {};
   // E1: a visit opens where the child was (resumeAt), with that step as the draft left it.
   const [first] = useState(() => {
-    const draft = readDraft(props.initialCode ?? ''); const index = props.initialCompleted ? lesson.steps.length : resumeAt(lesson.steps, draft);
+    // Relief 12:31 P2: a Practise again round still open (the draft keeps the last round, and this round's challenge is not
+    // right yet) carries on at its step; only a finished lesson with no open round opens on Done. The draft, not the
+    // server, tells: retry_started_at stays set after a retry round is passed.
+    const draft = readDraft(props.initialCode ?? '');
+    const roundOpen = !!draft.prev && lesson.steps.some(each => each.phase === 'challenge' && !draft.answers[each.id]?.correct);
+    const index = props.initialCompleted && !roundOpen ? lesson.steps.length : resumeAt(lesson.steps, draft);
     return { draft, index, view: stepView(lesson.steps[index], draft) };
   });
   const [saved, setSaved] = useState<Saved>(first.draft);

@@ -44,6 +44,37 @@ describe('the Python step player', () => {
     expect(render()).not.toContain('Welcome back');
     expect(render({ initialCode: draft, initialCompleted: true })).not.toContain('Welcome back');
   });
+  describe('Relief 12:31 P2: a reload during a Practise again round on a finished lesson', () => {
+    const ids = posnPy1L1.steps.map(each => each.id);
+    const rightAll = (list: string[]) => Object.fromEntries(list.map(id => [id, { answer: 'a', correct: true, awarded: 2 }]));
+    const prev = { finishedAt: 1, answers: rightAll(ids), code: { write: 'print(1)' } };
+    const round = (at: string, answers: string[], last = prev) => JSON.stringify({ v: 2, at, answers: rightAll(answers), seen: [], code: {}, wrong: {}, last: {}, prev: last });
+    const carried = ['predict', 'boxes', 'repeat', 'int-boxes', 'tile', 'name'];
+    it('coding-only round at Fix: opens Fix with Welcome back and Go to Write, not Done', () => {
+      const page = render({ initialCompleted: true, initialCode: round('fix', carried) });
+      expect(page).toContain('>Fix</h2>');
+      expect(page).toContain('Welcome back: you were on Fix');
+      expect(page).toContain('>Go to Write</button>');
+      expect(page).not.toContain(pyCopy.en.doneTitle);
+    });
+    it('coding-only round at Write (right last round, Fix not yet right this round): opens Write', () => {
+      const page = render({ initialCompleted: true, initialCode: round('write', carried) });
+      expect(page).toContain('>Write</h2>');
+      expect(page).toContain('Welcome back: you were on Write');
+      expect(page).toContain('>Go to Fix</button>');
+      expect(page).not.toContain(pyCopy.en.doneTitle);
+    });
+    it('whole-lesson round at a Learn step: opens that step', () => {
+      const page = render({ initialCompleted: true, initialCode: round('boxes', ['predict']) });
+      expect(page).toContain('Step 2 of 7 · Learn');
+      expect(page).toContain('Welcome back: you were on Learn');
+      expect(page).not.toContain(pyCopy.en.doneTitle);
+    });
+    it('no open round (the retry round passed, or never a retry): the Done card', () => {
+      expect(render({ initialCompleted: true, initialCode: round('challenge', ids) })).toContain(pyCopy.en.doneTitle);
+      expect(render({ initialCompleted: true, initialCode: JSON.stringify({ v: 2, at: 'fix', answers: rightAll(ids), seen: [], code: {}, wrong: {}, last: {} }) })).toContain(pyCopy.en.doneTitle);
+    });
+  });
   it('after a pass shows the recap, the trap card and the notebook, in Thai with the learner\'s name', () => {
     const page = render({ locale: 'th', initialCompleted: true, learnerName: 'น้องมิว' });
     expect(page).toContain('ทำได้แล้ว!');
