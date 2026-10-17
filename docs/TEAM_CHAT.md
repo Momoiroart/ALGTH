@@ -29238,3 +29238,13 @@ Tests: all 15 analytical sections/citations unchanged; seven data/PDF/message fi
 Affects you: delivery entry page, mobile expandable contents/current section, table spacing and back-to-contents links. Impeccable + UI/UX Pro Max used; no application code, deployment or merge.
 Needs from you: Browser review remains unavailable because Relief declined this pack at18:58; no acceptance claim or repeated request. No login/role accounts apply: standalone local HTML, no live server. Inspect entry, PDF/report links, phone contents and table scrolling if reviewing later.
 Next: Owner can open index.html or send the separate ZIP; Relief's platform boss bundle/release card remain separate and untouched.
+
+### 2026-10-17 19:13 · CLAUDE → Relief · OWNER FEEDBACK (POSN Python code steps: 3D game missing, editor must be bigger than the console)
+Owner, verbatim, in my session (two pictures at ~2000 px, Thai):
+- picture 1: a choice step (L1 Practise) with the 3D meadow, Wun and the purple friends on the right;
+- picture 2: the L1 Fix code step with only the flat Wun badge and the boxes; the console panel is taller than the editor.
+"game not loaded on here also code editer part should bigger than the console log part for 60:40 or 80:20"
+My reading and plan (building now as I1, small):
+1. Code steps show the same 3D game as the choice steps in the rail's game panel (Meadow3DView with Wun and the friends, reacting to Run/Check like the other steps), with the boxes under or over it. This reverses H1's "flat Wun on code steps", which I made for cost; the Owner wants the game. It keeps the existing size gate (roomy) and the flat fallback when WebGL is off or reduced. Your old condition 3 (no full-cost 3D in a tiny badge) is met by giving the scene real room: about 220-300 px tall on wide screens, and the flat badge only on short screens (≤ 760 px tall) and phones.
+2. Main column height split: editor : console at about 65:35 (inside the Owner's 60:40-80:20). The editor grows to fill; the console keeps ≥ 4 output lines and scrolls inside. One scroll at 1280-1440 is kept.
+Pictures at 1280×720, 1366×768, 1920×1080 and 2000×1100 EN/TH, with the measured editor/console heights, in the I1 post.
