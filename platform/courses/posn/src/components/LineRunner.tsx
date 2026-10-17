@@ -46,7 +46,11 @@ export function useLineRunner(count: number, { autoPlay = false, startAtEnd = fa
   autoPlay?: boolean; startAtEnd?: boolean; startAt?: number; onStep?: (at: number) => void; key?: unknown;
 } = {}) {
   const last = Math.max(0, count - 1);
-  const fresh = () => ({ key, at: startAtEnd ? last : Math.min(startAt, last), playing: autoPlay && !startAtEnd && last > 0 && !reducedMotion(), ended: startAtEnd || last === 0 || startAt >= last });
+  const fresh = () => {
+    const playing = autoPlay && !startAtEnd && last > 0 && !reducedMotion();
+    // auto: this replay started playing by itself (a later Pause or Play does not change it)
+    return { key, at: startAtEnd ? last : Math.min(startAt, last), playing, auto: playing, ended: startAtEnd || last === 0 || startAt >= last };
+  };
   const [kept, setState] = useState(fresh);
   let state = kept;
   if (state.key !== key) { state = fresh(); setState(state); }
@@ -71,7 +75,7 @@ export function useLineRunner(count: number, { autoPlay = false, startAtEnd = fa
     if (event.defaultPrevented || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault(); manual(at + (event.key === 'ArrowRight' ? 1 : -1));
   };
-  return { at, last, playing, ended: state.ended, go, manual, toggle, onKeyDown };
+  return { at, last, playing, ended: state.ended, auto: state.auto, go, manual, toggle, onKeyDown };
 }
 
 /** The status line: the line that runs next, the line a crash stopped on, or the end. */
@@ -138,9 +142,10 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
         <p className="py-runner-now" role="status" aria-live={playing ? 'off' : 'polite'}>{runnerSays(t, state.line, stoppedLine)}</p>
         {autoPlay && <p className="py-sr" aria-live="polite">{ended ? `${t.output}: ${finalOut || t.noOutput} ${error?.text ?? ''}`.trim() : ''}</p>}
         <div className="py-runner-controls">
-          <button type="button" className="trace-btn" disabled={at === 0} onClick={() => manual(at - 1)}>{t.back}</button>
+          {/* aria-disabled, not disabled: focus stays on Back or Next at either end of the replay */}
+          <button type="button" className="trace-btn" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) manual(at - 1); }}>{t.back}</button>
           {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}>{playing ? t.pause : t.play}</button>}
-          <button type="button" className="trace-btn primary" disabled={at >= last} onClick={() => manual(at + 1)}>{t.forward}</button>
+          <button type="button" className="trace-btn primary" aria-disabled={at >= last || undefined} onClick={() => { if (at < last) manual(at + 1); }}>{t.forward}</button>
         </div>
       </div>
     </section>

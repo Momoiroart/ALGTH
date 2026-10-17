@@ -259,6 +259,10 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     await show();
     expect(status().textContent).toBe('Line 1 runs next');
     expect(() => button(t.play)).not.toThrow();
+    // H1 review: Back at step 1 stays focusable (aria-disabled, not disabled) and does nothing
+    expect([button(t.back).attributes['aria-disabled'], button(t.back).attributes.disabled]).toEqual(['true', undefined]);
+    await press(button(t.back));
+    expect(status().textContent).toBe('Line 1 runs next');
     await act(async () => { vi.advanceTimersByTime(STEP_MS * 3); });
     expect(status().textContent).toBe('Line 1 runs next');
     await key('ArrowRight');
@@ -347,12 +351,21 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(dom.all().some(each => ['py-runner', 'py-output', 'pc-run'].includes(each.attributes.class ?? ''))).toBe(false);
     expect(editor().debug).toEqual({ line: 1, notes: new Map() });
     expect(editor().errorLine).toBeNull();
+    // H1 review: Back at the first step is aria-disabled (still focusable) and does nothing
+    expect([button(t.back).attributes['aria-disabled'], button(t.back).attributes.disabled]).toEqual(['true', undefined]);
+    expect(button(t.forward).attributes['aria-disabled']).toBeUndefined();
+    await press(button(t.back));
+    expect(editor().debug?.line).toBe(1);
     await press(button(t.forward));
     expect(editor().debug).toEqual({ line: 2, notes: new Map([[1, "coins = '12'"]]) });
     await press(button(t.forward));
     // the last step: the crash line marked as the error and its note the error's type
     expect(editor().debug).toEqual({ line: 3, notes: new Map([[1, "coins = '12'"], [2, 'gift = 8'], [3, 'TypeError']]) });
     expect(editor().errorLine).toBe(3);
+    // Next at the last step: aria-disabled, focusable, does nothing (focus does not drop to the page)
+    expect([button(t.forward).attributes['aria-disabled'], button(t.forward).attributes.disabled]).toEqual(['true', undefined]);
+    await press(button(t.forward));
+    expect(editor().debug?.line).toBe(3);
     expect(text()).toContain(fill(t.errorAt, { n: 3 }));
     expect(text()).toContain(t.why.textNumber);
     await type('x = 2');
@@ -438,6 +451,47 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(tabOf('con', 'screen').attributes['aria-selected']).toBe('true');
   });
 
+  it('H1 review: a playing crash Run paused within its first step does not open the Error tab early; it opens at the crash', async () => {
+    reduce(false);
+    vi.useFakeTimers();
+    await mount({ initialCode: 'x = 1' });
+    runReply = () => ({ kind: 'error', out: '', error: 'TypeError: x', line: 3, timedOut: false, truncated: false, steps });
+    await press(button(t.runCode));
+    await press(button(t.pause));
+    expect(status().textContent).toBe('Line 1 runs next');
+    expect(tabOf('con', 'screen').attributes['aria-selected']).toBe('true');
+    await press(button(t.play));
+    await act(async () => { vi.advanceTimersByTime(STEP_MS); });
+    expect(tabOf('con', 'screen').attributes['aria-selected']).toBe('true');
+    await act(async () => { vi.advanceTimersByTime(STEP_MS); });
+    expect(status().textContent).toBe('Stopped on line 3');
+    expect(tabOf('con', 'error').attributes['aria-selected']).toBe('true');
+    vi.useRealTimers();
+  });
+
+  it('H1 review: the comparison sentence keeps its place hidden mid-replay and shows (and is spoken) at the end', async () => {
+    reduce(false);
+    vi.useFakeTimers();
+    await mount({ initialCode: 'x = 1' });
+    const played: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { x: '7' }, out: '' }, { line: 3, vars: { x: '7' }, out: '7\n' }];
+    runReply = () => ({ kind: 'ok', out: '7\n', error: null, line: null, timedOut: false, truncated: false, steps: played });
+    await press(button(t.runCode));
+    const line = () => byId('py-demo-fix-sum-ev-line')!;
+    const say = () => byId('py-demo-fix-sum-ev-say')!.textContent;
+    expect(line().attributes['data-wait']).toBe('true');
+    expect(say()).toBe('');
+    await act(async () => { vi.advanceTimersByTime(STEP_MS); });
+    expect(line().attributes['data-wait']).toBe('true');
+    await act(async () => { vi.advanceTimersByTime(STEP_MS); });
+    expect(line().attributes['data-wait']).toBeUndefined();
+    expect(say()).toBe(line().textContent);
+    expect(say()).toContain('7');
+    // stepping back hides it again (the Screen tab no longer shows the whole run)
+    await press(button(t.back));
+    expect(line().attributes['data-wait']).toBe('true');
+    vi.useRealTimers();
+  });
+
   it('E3 review: a cut replay says so once (the log\'s last row), not again under the runner', async () => {
     reduce(true);
     await mount({ initialCode: 'n = 1' });
@@ -461,6 +515,9 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(head.textContent).toBe(t.pyDetail);
     expect(head.attributes.id).toBe('py-demo-fix-sum-pydetail');
     expect(detail.attributes['aria-labelledby']).toBe('py-demo-fix-sum-pydetail');
+    // H1 review: no dead tab stop: the console panel (focusable) scrolls, not the traceback
+    expect(detail.attributes.tabindex).toBeUndefined();
+    expect(panelOf('con', 'error').attributes.tabindex).toBe('0');
     expect(th.pyDetail).toBe('ข้อความแจ้งข้อผิดพลาดจาก Python');
   });
 
@@ -624,7 +681,10 @@ describe('the hints of a code step (D2): free and there from the start', () => {
     expect(html).not.toContain(`>${t.showMe}</button>`);
     expect(page({ wrong: 2 })).not.toContain(`>${t.showMe}</button>`);
     const three = page({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
-    expect(three.indexOf(`>${t.showMe}</button>`)).toBeGreaterThan(three.indexOf('id="py-demo-fix-sum-rail-tool-hint2"'));
+    const hint2 = three.indexOf('id="py-demo-fix-sum-rail-tool-hint2"');
+    expect(three.indexOf(`>${t.showMe}</button>`)).toBeGreaterThan(hint2);
+    // H1 review: Show me how comes before the skeleton, so it is in view at 1280x720
+    expect(three.indexOf(`>${t.showMe}</button>`)).toBeLessThan(three.indexOf('a = ___(input())', hint2));
   });
   it('in Thai', () => {
     const html = page({ locale: 'th', t: th });
@@ -674,13 +734,18 @@ describe('F1 + H1: the side rail on a wide screen and the game slot', () => {
   });
   it('a wrong Check opens Compare when a visible example is wrong and a Run is shown; the 3rd opens the tab with Show me how', async () => {
     const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
-    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => wrong, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
+    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ ...wrong }), onRevealStep: async () => ({ awarded: 0, answer: [] }) });
     const open = () => dom.all().filter(each => each.attributes.role === 'tab' && each.attributes['aria-selected'] === 'true' && (each.attributes.id ?? '').includes('-rail-')).map(each => each.attributes.id);
     expect(open()).toEqual(['py-demo-fix-sum-rail-tab-hint1']);
     await press(button(t.check));
     expect(open()).toEqual(['py-demo-fix-sum-rail-tab-compare']);
     expect(panelOf('rail', 'compare').textContent).toContain(t.ev.want);
-    await press(button(t.check)); await press(button(t.check));
+    await press(button(t.check));
+    // the 3rd wrong Check opens Hint 2 by itself but focus stays on the verdict (not on Show me how)
+    const focused: Node[] = []; const was = Node.prototype.focus;
+    Node.prototype.focus = function (this: Node) { focused.push(this); };
+    try { await press(button(t.check)); } finally { Node.prototype.focus = was; }
+    expect(focused.map(each => each.attributes.class)).toEqual(['py-verdict']);
     expect(open()).toEqual(['py-demo-fix-sum-rail-tab-hint2']);
     expect(panelOf('rail', 'hint2').textContent).toContain(t.showMe);
   });

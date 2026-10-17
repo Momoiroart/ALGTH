@@ -163,9 +163,10 @@ export function CodeTask(props: CodeTaskProps) {
   const crashShown = failed && atEnd;
   const debug = useMemo(() => (steps && now ? { line: now.line || null, notes: debugNotes(rows, runner.at, runner.last) } : null), [steps, now, rows, runner.at, runner.last]);
   // The Error tab opens by itself once per Run that stopped with an error: when the replay reaches that line, or at once
-  // when the replay does not play by itself (prefers-reduced-motion) or there is none (a SyntaxError).
+  // when the replay does not play by itself (prefers-reduced-motion; startAtEnd is at the end already) or there is none
+  // (a SyntaxError). A Pause by the child within the first step does not open it early (H1 review).
   const autoError = useRef(-1);
-  const waiting = !!steps && !runner.playing && runner.at === 0;
+  const waiting = !!steps && !runner.auto;
   useEffect(() => { if (run && failed && (crashShown || waiting) && autoError.current !== run.id) { autoError.current = run.id; setConTab('error'); } }, [run, failed, crashShown, waiting]);
 
   const check = async () => {
@@ -260,7 +261,8 @@ export function CodeTask(props: CodeTaskProps) {
         {why && why !== errorTitle && <p>{why}</p>}
         {run.kind === 'error' && run.error && <>
           <h5 id={`${id}-pydetail`}>{t.pyDetail}</h5>
-          <pre className="py-error-detail" tabIndex={0} aria-labelledby={`${id}-pydetail`} translate="no" lang="en" dir="ltr">{run.error}</pre>
+          {/* no tab stop of its own: the console panel (a tab panel, focusable) is the one scroll box at every width */}
+          <pre className="py-error-detail" aria-labelledby={`${id}-pydetail`} translate="no" lang="en" dir="ltr">{run.error}</pre>
         </>}
       </div>
     ) },
@@ -303,8 +305,9 @@ export function CodeTask(props: CodeTaskProps) {
     </div> }] : []),
     ...(plan ? [{ key: 'hint2' as const, label: t.tabHint2, content: <div className="pc-hint-tab">
       <h4>{t.hintSkeleton}</h4><p className="trace-help">{t.hintsFree} {t.skeletonHow}</p>
-      <CodeBlock code={plan} label={t.hintSkeleton}/>
+      {/* Show me how (and the model) above the skeleton, so it is in view at 1280x720 when the 3rd wrong Check opens this tab */}
       {helpExtra}
+      <CodeBlock code={plan} label={t.hintSkeleton}/>
     </div> }] : []),
     ...(firstExpected ? [{ key: 'compare' as const, label: t.tabCompare, content: runEv && !running ? <EvidencePanel ev={runEv} id={id} t={t}/> : <p className="trace-help">{t.compareWait}</p> }] : []),
   ];
@@ -344,9 +347,10 @@ export function CodeTask(props: CodeTaskProps) {
         {!passed && <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
         {steps && now && !running && <>
           <span className="pc-replay" role="group" aria-label={t.replayTitle}>
-            <button type="button" className="trace-btn" disabled={runner.at === 0} onClick={() => runner.manual(runner.at - 1)}>{t.back}</button>
+            {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
+            <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
             {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
-            <button type="button" className="trace-btn" disabled={runner.at >= runner.last} onClick={() => runner.manual(runner.at + 1)}>{t.forward}</button>
+            <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
           </span>
           <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
         </>}
@@ -357,9 +361,10 @@ export function CodeTask(props: CodeTaskProps) {
         <ToolPanels id={`${id}-con`} open={conOpen} tools={consoleTools}/>
       </section>
       {/* The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: */}
-      {runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined}>{runEv.sentence}</p>}
       {/* the sentence is spoken from a status that stays on the page; one inserted already holding its text is often not read. */}
-      <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running ? runEv.sentence : ''}</p>
+      {/* H1 review: it is about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. */}
+      {runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!atEnd || undefined}>{runEv.sentence}</p>}
+      <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
       {verdictBox}
       {props.game && createPortal(game, props.game)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
