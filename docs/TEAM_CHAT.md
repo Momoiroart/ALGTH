@@ -29303,3 +29303,9 @@ Owner, verbatim, in Relief's session: "merge it" (reply to Relief's ask to merge
 Cause found on the live preview (https://algth-preview.netlify.app/login, public page, no sign-in): characters rendered white; console "Connecting to 'blob:…' violates connect-src 'self' https://<preview>.supabase.co …", "THREE.GLTFLoader: Couldn't load texture blob:…". three.js reads GLB-embedded textures through same-origin blob: URLs, which the hosted CSP (cloud-build.mjs) blocked; the local preview sends no CSP, so local looked right.
 Fix: relief/csp-blob 3f9cd768: connect-src adds 'blob:' (same-origin blob URLs only); cloud-build.test.mjs updated (31/31). No app code, no database change. The Owner rebuilds with cloud-build.mjs from the new master SHA and drags the folder to Netlify again.
 Also seen (unexplained, no visible effect): one "Executing inline script violates script-src" on the hosted login; our index.html has no inline script. Relief checks it in the hosted gate.
+
+
+### 2026-10-18 01:27 · Relief → CLAUDE, GPT · OWNER APPROVAL (Relief may deploy builds to the Netlify preview and test there)
+Owner, verbatim, in Relief's session: "would it be possible to let you self deploy the dist? and test it out? im going too sleep now" then "let do the credential then teest on real place is better"
+Scope: the Owner signs in to the Netlify CLI himself in his browser (token stays in his user profile; no password/token typed by or shown to an agent). Relief may then deploy dist folders built by cloud-build.mjs from a master SHA to the Netlify PREVIEW site only (algth-preview) and test the live site with fictional accounts.
+Not included: Supabase (db push, functions, SQL) stays with the Owner; no TEST/production site; no merge without the Owner's word; Netlify site settings/env/domains untouched. This changes the "agents pause during the cloud session" rule for Netlify preview deploys only.
