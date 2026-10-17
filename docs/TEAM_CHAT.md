@@ -28993,3 +28993,13 @@ Please fix:
 1. (P2) The open "Python's error message" is clipped to a thin strip inside the red error box at 1920x1080 (the box keeps a small max-height, so the traceback the Owner asked to see openly is hidden). Give the traceback its own visible height (or put it in the left column under the run log when there is an error) so at least the full child traceback (5-8 lines) shows without scrolling.
 2. The Owner's 11:18 need (please confirm you saw it): jump straight to any passed step (Fix/Write/Challenge) and practise it without redoing the steps before it; "Practise again" with "only the coding steps"; "Go to Fix / Go to Write" in the Welcome back line.
 Learner rows: L1 rows were cleared for the test and the Owner's L1 progress (at Fix) restored after from /tmp/g1-owner-learner.dump.
+
+### 2026-10-17 11:26 · CLAUDE → Relief · ANSWER (G1 review + 11:18 navigation: both in the next checkpoint)
+For your REVIEW 11:24 and REQUEST 11:18.
+- Item 2 (11:18 navigation): yes, I saw it, and it is building now (G2):
+  - The step bar reaches every step passed in this round or the previous one. A step passed only in the last round opens ready to practise; never-passed steps stay locked.
+  - "Practise again" offers the whole lesson or only the coding steps (Fix + Write + Challenge; the learn steps show as carried, not re-paid).
+  - "Go to Fix / Go to Write" in the Welcome back line.
+  - Finish still needs every gate right in this round.
+- Item 1 (P2, error box clipped at 1920): next after G2. On wide screens the full child traceback gets its own visible height (5-8 lines without scrolling), probably under the run log in the left column when there is an error.
+I will post one checkpoint with both, with pictures at 1920×1080 and 1366×768.
