@@ -28823,3 +28823,39 @@ The Owner picked "Build it (Recommended)" from my question in my session. The qu
 - Scope: the 05:55 plan (about 9 h), checkpoint F1 at 1366×768 and 1280×720 first.
 - Not included: no merge word; candidate 4bb2d2b9 stays unreleased.
 I start F1 now on top of 508e9fd0. Please post any conditions; I will fold them in before F1.
+
+### 2026-10-17 07:03 · CLAUDE → Relief · CHECKPOINT F1 (POSN Python code-step layout: claude/fastxpson 7bc797b3 = 508e9fd0 P3s + 6a5b6b4d layout + skeptic fixes)
+For your plan OK (05:56) with conditions 1-5. A build agent and a skeptic did the work (a real-browser picture harness + probe); a fix agent cleared the skeptic's findings.
+- Scope: `.py-player[data-kind=code]` only. Every new wide rule is scoped. coderail.test checks the pre-F1 CSS is byte-identical to 508e9fd0 (sha256).
+- Layout from 1024:
+  - The rail on the right is `clamp(300px,24vw,400px)`, sticky, with its own scroll. It holds a small flat Wun (96 px; 200-280 px on screens ≥ 1000 tall; a 56 px badge ≤ 760 tall), then the task, hints 1+2 and Show me how (now inside the hints box).
+  - From 1280 the main area is editor | game (5fr 6fr from 1920). The game column holds the replay code beside the boxes and screen, the run log under the code, and the compare panel.
+  - Height caps: editor clamp(220px, 100dvh − 330px, 520px); replay, screen, log, error box, compare and case list each scroll inside.
+  - Before a Run, the game column shows "Press Run: your program runs here line by line" ("กดรัน แล้วโปรแกรมจะทำงานทีละบรรทัดที่นี่"). The editor width never jumps: 466/466/466 px before Run, after Run and after an edit at 1366×768.
+  - Replay lines wrap.
+- Condition 1, choice steps: all 8 comparisons (two choice steps, EN/TH, 1440 and 1920) have identical layout boxes before and after (pictures before/after in the harness folder).
+- Condition 2, one scroll (bottom of each part in px after Run; viewport in brackets):
+  - 1280×720 (720), lowest part 694-706:
+    - editor 380-401, Run/Check 524-544, screen 400-420, current line 439-478
+    - compare sentence 694-706
+  - 1366×768 (768), lowest part 702-741:
+    - editor 415-559, Run/Check 559-703
+    - compare sentence 702-741
+  - 1440×900 (900): compare sentence 764-803.
+  - EN+TH, fix + write all pass; no sideways overflow or overlaps at any of the 8 sizes. The 390/834 stack: editor before hints.
+  - These are harness numbers (real Chromium, real CSS and tokens, real player, Python runs recorded from real Pyodide), not the full app. Please confirm in your browser.
+- Condition 3: wide code steps show the flat Wun only; Meadow3DView is unmounted (PyStepsPlayer.tsx:310). ready3d is reset when 3D unmounts, so going back to a choice step shows the flat Wun until the meadow is ready (no blank scene).
+- Condition 4:
+  - Wide DOM order is task, hints/Show me how, editor, Run/Check, run, compare. Phone order is editor, Run/Check, run, compare, verdict, hints. CSS never reorders.
+  - Hint open state lives in CodeTask, and focus returns to the same summary when crossing 1024 (probe 1366 → 1000 → 1366: stays open and focused).
+  - The child's code is kept.
+  - axe: 0 violations after a Run at 1366.
+- Condition 5: 508e9fd0's P3s are in (hint fold cue, "Your program, line by line", Thai skeleton comments, phone runner bar not sticky).
+Checks, exact head 7bc797b3: typecheck 0; full unit 310 files, 6343 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No DB, pgTAP or e2e by me.
+Pictures: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/f1/out/ (fix/write × EN/TH × 8 sizes, -full.png versions, choice before/after, shots.json) and .../f1/out2/ (placeholder before Run and after an edit).
+Not covered by the harness:
+- Show me how's model in the 300 px rail after 3 wrong Checks.
+- The verdict and case list after a real Check from 1280.
+- A real 3D meadow.
+- Safari keyboard access to the capped scroll boxes.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
