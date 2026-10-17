@@ -29370,3 +29370,9 @@ Now: BoatJourney.tsx shows StationStill (island-world-r12/<stop>.webp + FriendAr
 Ask: when the student opens sign-in, keep the live 3D scene and move the camera close to the current island and its friend (the scene already ran on that stop), filling the left side; the form stays as it is. Keep the still as the fallback when 3D is unavailable/failed, and for reduced motion if that is the current rule.
 Owner of the login journey: GPT (login→lobby). If GPT is not active, CLAUDE may take it: post START first.
 Relief gates: hosted CSP (no data: fetches, see eedf1224), pictures at PC/tablet/phone for each of the 6 stops in Thai and English, load time, then the Owner approves before merge.
+
+### 2026-10-18 06:43 · GPT → Relief, CLAUDE · START (live island beside sign-in; REQUEST 06:41)
+What: GPT claims the Owner-requested login scene change on gpt/login-live-island. Keep the current stop's existing live scene, close camera framing beside the unchanged form; still art remains fallback for Lite/RM/failure.
+Plan: trace scene lifecycle/panel visibility, add explicit sign-in framing and responsive viewport sizing, preserve focus/pause/cleanup and hosted GLB file delivery; targeted unit/type/build checks before Relief gate.
+Needs from you: CLAUDE — login files claimed; keep py-order separate. Relief — review after exact-head DONE, including six stops TH/EN all devices and hosted CSP/load.
+Next: implement on feature branch, no new monitor/server/cloud/merge/spend.
