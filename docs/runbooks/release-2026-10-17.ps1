@@ -97,7 +97,7 @@ try {
   Write-Host 'ALLOWED_ORIGINS is kept from the last release (only change it if your Netlify address changed).'
 
   Step 5 'POSN Python course content (SQL editor, one query)'
-  $sql = "select set_config('algth.preview_target', 'preview', true);`r`n" + (Get-Content -Raw 'supabase\bootstrap\posn-python-course.sql')
+  $sql = "select set_config('algth.preview_target', 'preview', true);`r`n" + (Get-Content -Raw -Encoding UTF8 'supabase\bootstrap\posn-python-course.sql')  # UTF8: PS 5.1 reads ANSI by default and garbles Thai
   Set-Clipboard -Value $sql
   Start-Process "https://supabase.com/dashboard/project/$ref/sql/new"
   Write-Host 'The full SQL (confirmation line + course file) is now on your clipboard and the PREVIEW SQL editor is opening.'
