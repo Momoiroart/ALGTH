@@ -33,7 +33,8 @@ function Confirm-Yes($question) {
   if ($answer -ne 'yes') { throw "Stopped by you at: $question" }
 }
 function Run($what) {
-  & $what[0] $what[1..($what.Length - 1)]
+  $rest = @($what | Select-Object -Skip 1)
+  & $what[0] @rest
   if ($LASTEXITCODE -ne 0) { throw "This command failed: $($what -join ' ')" }
 }
 
