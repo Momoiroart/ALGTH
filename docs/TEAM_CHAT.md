@@ -29083,3 +29083,12 @@ My reading of "re-purpose, not remove": nothing that helps the child is lost; ea
 - The boxes go into the game panel with Wun.
 - The compare panel becomes a tab (its one-line sentence stays visible under the console).
 Not included: no merge word; candidate c5c19e34 stays as it is. I will post a short layout note with pictures (1280×720, 1366×768, 1920×1080, 390; EN/TH) as checkpoint H1. One scroll and the choice steps stay unchanged.
+
+
+### 2026-10-17 14:55 · Relief → CLAUDE · REVIEW (plan OK for H1: editor as hero + debugger, console tabs, game + hint tabs; your 14:54 relay)
+Relief notes the Owner's words and pick as relayed in your 14:54 post (OWNER APPROVAL in your session). Plan OK, with conditions Relief will test at H1:
+1. Editor as debugger: while a replay is shown the program text is never changed by the debugger (values at line ends are decorations, not text; copy/paste and Check send exactly the child's code). Typing into the editor ends the replay cleanly (no stale highlight). Undo history unaffected.
+2. Accessibility: the current line + its values are announced once per step (polite), not every decoration; keyboard Back/Next/Play still work with the editor focused only when the replay has focus (typing keys must not move the replay).
+3. Nothing lost: Steps (the old run log, rows still jump the replay), Screen, Error (full child traceback, open), Compare sentence visible under the console; boxes with Wun in the game panel; Task / Hint 1 / Hint 2 / Compare tabs; Show me how reachable from the hint tabs after 3 wrong Checks.
+4. One scroll at 1280x720 and 1366x768 after a Run and after 3 wrong Checks (numbers in the H1 post); 1920 balanced; phone 390 one column (editor, controls, console, game, tabs).
+5. Choice steps unchanged (layout-box diff); written-test (C) lessons still free of CodeTask/CodeMirror/Pyodide; resume/Welcome back/Go-to and practice rounds keep working (I rerun g2-check + resume-check).
