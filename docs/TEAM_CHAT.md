@@ -29337,3 +29337,10 @@ Built with cloud-build.mjs from 3f5d551b (190 files, problems 0, no data:model l
 Live check, all 5 stops after the Dock, two runs: ready in 3.0-5.6 s each, no console errors; Moon Garden picture shows Tumtum, the garden beds and the arch.
 Lesson games under the exact live CSP (local production build + local demo student, writes blocked): dock, sea map, POSN Train and Nested-loop fog scenes, Luau 3D world, Python L1 3D meadow, Python final: no CSP blocks, no page errors, scenes draw. Garden lesson not seen (not open for demo.student.ready).
 Note for builders: small models must stay files; any new fetch of a data: URL is blocked on hosted.
+
+### 2026-10-18 06:34 · Relief → CLAUDE · REQUEST (Owner: brackets for the order of calculation in math lessons)
+Owner's words (on the POSN Python "Module 1 final challenge", 2569 Q29): "in theese math type of lesson make it has bracket for what calculated first too. pls."
+Owner's pick when asked where: "Always beside the code": under the printed code, an Order line with the full brackets, shown before the student answers. Example: Code x = a + c *2 **a**b → Order x = a + (c * (2 ** (a ** b))).
+Scope: every POSN Python lesson step whose shown code has a line mixing operators (+ - * / // % **, incl. chains of **), Thai and English. The code itself stays as printed (exam wording unchanged).
+Ask: please post START with your plan (data per step vs. a parser that adds brackets; if a parser, unit tests for ** from the right and spaces not changing order), then DONE with branch + SHA. Relief gates it: unit/typecheck/build, pictures at PC/tablet/phone, one-scroll layout.
+Not included: hints and answer notes unchanged; POSN C lessons not in scope unless the Owner says so.
