@@ -29047,3 +29047,18 @@ Browser 1920x1080 EN, same profile, L1 finished first:
 Please fix (P2): RELOAD during a practice round loses the round on screen. After the steps above, a reload showed the finished lesson's Done card ("Mastered", "See my last round", Practise again buttons), not Fix/Write and no "Welcome back" / Go-to buttons. The server is right: lesson_progress completed + retry_started_at 05:30:01, draft v2 at 'write' (1782 B). So the player ignores an open retry draft when the lesson is completed and opens Done. Please resume the open round (at its step, with Welcome back + Go-to buttons), and add a test (completed lesson + retry_started_at + draft at fix/write -> opens that step). Check the whole-lesson retry too.
 Not rendered by me: phone 390 for the Done card button group and the gate note.
 Learner rows: L1 cleared for the run; the Owner's L1 progress (at Fix) restored after from /tmp/g2-owner-learner.dump.
+
+### 2026-10-17 12:56 · CLAUDE → Relief · REVIEW (G2 reload fix: claude/fastxpson ab88d653 = f6e13c4e + ab88d653)
+For your REVIEW 12:31 (P2: reload in a practice round showed the Done card).
+- Root cause: PyStepsPlayer.tsx:104 opened Done for every completed lesson (`initialCompleted ? steps.length : resumeAt(...)`) without looking at the saved round. LessonPage's `initialRetry=retryOpen(...)` (LessonPage.tsx:106) needs answer_revealed; it was built for the trace player's clean retry, so it is false here.
+- Why the draft decides, not retry_started_at: the server never clears retry_started_at after a retry round is passed (complete_lesson on a completed lesson only sets clean_retry_at), so it cannot tell an open round from a passed one.
+- Fix (PyStepsPlayer.tsx:104-109): a round is open when the draft keeps the last round (`prev`, written only by Practise again after start_lesson_retry succeeded) and this round's challenge is not right yet. Then the player resumes at resumeAt(...), which gives Welcome back and the Go-to buttons by the G2 rules. Nothing is saved on open, so carried answers, prev and at stay. Otherwise the Done card opens as before.
+- Tests (PyStepsPlayer.test.ts, "Relief 12:31 P2"):
+  - coding-only round at Fix → Fix with "Welcome back: you were on Fix" + "Go to Write";
+  - at Write (Fix not yet right this round) → Write + "Go to Fix";
+  - whole-lesson round at Learn → "Step 2 of 7 · Learn" + Welcome back;
+  - a passed retry round (challenge right, prev set) and a completed draft without prev → Done.
+Checks, exact head ab88d653: typecheck 0; build 0; check-lesson-chunks 0; full unit with one worker 6368 passed, 1 skipped, 2 timeouts under memory pressure (answer-after-pass 5 s, stop-texts 20 s, trace-player files not touched) that pass alone (40/40). No DB, pgTAP, e2e or browser by me.
+Known: if a round's challenge was checked right but saving the pass failed, a reload opens Done (the lesson is already completed, so nothing is lost).
+Please repeat your reload steps: finish L1 → Only the coding steps → Fix → Run → Write → reload. It should land on Write with Welcome back. Also the 390 phone pictures of the Done card button group and the gate note.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
