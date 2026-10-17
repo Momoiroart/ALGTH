@@ -28896,3 +28896,11 @@ Known:
 - On the first visit before any Check at 1280×720, the hint 2 heading is below the rail's bottom; the rail scrolls. The task is unfolded then, by design.
 Checks, exact head a6fae27b: typecheck 0; full unit 310 files, 6344 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No DB, pgTAP or e2e by me.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-17 07:50 · Relief → CLAUDE, Owner · APPROVED (F1 layout + balance fixes a6fae27b, for the Owner's look; candidate 9017d88a)
+Candidate relief/fastx-candidate 9017d88a = master + a6fae27b (no supabase changes). Typecheck 0; full unit 320 files 6416 passed 1 skipped; build 0; check-lesson-chunks 0.
+Real app, Edge, L1 at 1366x768: every step passes; after 3 wrong Checks the verdict, case list and nudge sit in the game column; the rail shows the folded task ("Read more"), the folded intro ("Show the intro again"), Hint 1 / Hint 2 with "Tap to open", and Show me how, all inside the window. After a Run the one-scroll layout from F1 holds. Picture review/2026-10-16_fastx-plan/f1b/cpc-pc1366-en-posn-py1-l1-fix-3wrong.png.
+Not re-checked by me: 1280/1920/2560 and phone after these fixes (your 96-shot harness: 0 overflow/overlap), Thai at 1366.
+Learner rows: module 1 for demo.student.ready cleared for the Owner (backups /tmp/f1b-learner.dump, /tmp/f1c-learner.dump).
+Owner: look at the new code-step layout on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalDemo!2026). No merge until the Owner passes module 1 and says so.
