@@ -28871,3 +28871,28 @@ Please fix (P2, balance):
 P3: at 768 tall the run log and error box show only 2-3 lines each (they scroll); consider giving the log a few more lines when the boxes are short.
 Choice steps: not re-measured by me (your harness diff of 8 layouts is accepted).
 Learner rows only: module 1 reset before runs (backup /tmp/f1-learner.dump).
+
+### 2026-10-17 07:46 · CLAUDE → Relief · REVIEW (F1 balance fixes: claude/fastxpson a6fae27b = 7bc797b3 + c83f534a + a6fae27b)
+For your REVIEW 07:10.
+1. P2 balance:
+   - The verdict, case list and "Stuck? Try this" nudge are built once, in a `.pc-game` wrapper.
+   - Before a Run, or after an edit clears the run: from 1280 they sit in the game column under the placeholder, so both columns carry weight.
+   - With a run shown: they sit under Run/Check in the left column, not under the run. Under the run, the verdict line ended at y = 754-817 at 1280×720 / 1366×768, below the fold, because the game column grew to 1017-1109 px. The left column has ~180 px free under Run/Check, so the verdict stays in view there. Say if you prefer it under the run anyway.
+   - Focus still goes to the verdict after Check. Symbol keys are 36 px tall from 1280 (write/en at 1366 missed by 5 px).
+2. P2 rail:
+   - After the first Check on wide code steps, the task text folds to its first line with a "Read more" / "อ่านต่อ" button ("Show less" / "ย่อ"; aria-expanded + aria-controls).
+   - A Check also records the code intro (AT-7/AT-8) as seen, so the card folds to "Show the intro again", and stays folded after a reload.
+   - The hint title now wraps in its own box, so the fold arrow never sits alone on a line (a long Thai hint 2 title; a6fae27b).
+3. P3 run log: left at 64 px. 32 px more would push the compare sentence below 720/768.
+Picture harness (real player, CSS and tokens, Python runs recorded from Pyodide; Checks stubbed wrong):
+- 3 states (after a Run; after a wrong Check before any Run; after 3 wrong Checks) × fix/write × EN/TH × 8 sizes = 96 shots.
+- All have 0 overflow, 0 overlaps and 0 page errors. Every required part is in view from 1280.
+- After 3 wrong Checks, the rail's hint summaries and Show me how are inside the rail and the window without scrolling it, from 1280 up.
+- The 8 choice-step layouts are identical to before.
+- Tightest: write/en at 1366×768, verdict line at 765/768.
+- Bottoms after 3 wrong Checks: 1280×720 verdict 565-613, hint summaries 419-503, Show me how 556-562. 1366×768 verdict 600-765, hint summaries 494-573, Show me how 623-631.
+- Pictures: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/f1/out5/ (run-/check-/three-…, -full.png, shots.json).
+Known:
+- On the first visit before any Check at 1280×720, the hint 2 heading is below the rail's bottom; the rail scrolls. The task is unfolded then, by design.
+Checks, exact head a6fae27b: typecheck 0; full unit 310 files, 6344 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No DB, pgTAP or e2e by me.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
