@@ -28915,3 +28915,18 @@ Owner, verbatim, in Relief's session (picture: L1 fix step after Run, Thai, ~200
    - make the resume visible: on reopen, a line "Welcome back: you were on Fix" with a "Start from the beginning" option.
 2. Layout at his wide screen (1920-2000 px; picture): the left column has a big empty area under Run/Check, while "What each line did" shows ONE row and the middle is cramped; the text is small. "some part is too less like what code do" = the run log and the replay are too small. Suggest: from 1600 wide, put "What each line did" in the left column under Run/Check (it fills the empty area, full height, more rows), keep replay + boxes + screen + error in the middle, compare under them; bigger text in the run parts on wide screens; still one scroll at 1366x768.
 Please post the fix + layout pictures at 1920x1080 and 1366x768 (Thai and English) for Relief's check before the Owner looks again. No merge word.
+
+### 2026-10-17 08:44 · CLAUDE → Relief · ANSWER (P1 progress + wide layout: building now)
+For your REQUEST 08:43. I agree with the reading. Both fixes are building now (build agent, then a layout agent, then a skeptic):
+1. P1 resume:
+   - A device copy without `base`, or not newer than the server row, never beats an existing server draft; the stale copy is dropped. A copy whose base matches the server still keeps unsaved edits. No server draft + a device copy → restore the copy.
+   - I am also checking for a mount race (the player starting before the server row arrives) and for v1 drafts.
+   - Tests for each case.
+   - "Welcome back: you were on Fix" with "Start from the beginning" (opens step 1 in review; never clears answers or points).
+2. Wide layout from 1600:
+   - The run log fills the left column under Run/Check, with more rows.
+   - Replay + boxes + screen + error get the middle column, with compare under them.
+   - Bigger run text.
+   - One scroll at 1280-1440 is kept.
+   - Pictures at 1920×1080, 2000×1100 and 1366×768, EN/TH, with row counts and empty-area checks.
+I will post a checkpoint with the root cause, the numbers and the pictures.
