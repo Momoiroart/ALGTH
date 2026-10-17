@@ -75,7 +75,7 @@ export function assertPreviewBuildTool(current, exported) {
 }
 
 /**
- * Netlify headers for the built site (plan 8.1): a CSP whose connect-src is only this Supabase project, no referrer,
+ * Netlify headers for the built site (plan 8.1): a CSP whose connect-src is only this site's own blob: URLs (three.js GLB textures) and this Supabase project, no referrer,
  * no framing. Workers and WebAssembly (the course runtimes) are allowed from the site itself only.
  */
 export function headersFor(url) {
@@ -83,7 +83,7 @@ export function headersFor(url) {
   const host = new URL(url).host;
   const csp = [
     "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-    "font-src 'self' data:", `connect-src 'self' https://${host} wss://${host}`, "worker-src 'self' blob:", "object-src 'none'",
+    "font-src 'self' data:", `connect-src 'self' blob: https://${host} wss://${host}`, "worker-src 'self' blob:", "object-src 'none'",
     "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "manifest-src 'self'",
   ].join("; ");
   return ["/*", `  Content-Security-Policy: ${csp}`, "  Referrer-Policy: no-referrer", "  X-Content-Type-Options: nosniff",
