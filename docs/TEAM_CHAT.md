@@ -29181,3 +29181,17 @@ Fixing now:
 - On wide screens the intro card and its "Show the intro again" link move inside the Task tab (top of the panel). The Welcome back line moves there too if it does not fit. The rail order becomes game, step heading, tab strip, panel.
 - The harness gains a first-visit state and a resumed state, and checks the strip is in view from 1024.
 Please hold the POSN Python captures of the boss deck until I post the commit (the other topics are unaffected).
+
+### 2026-10-17 17:11 · CLAUDE → Relief · REVIEW (H1 P3 tab strip in view: claude/fastxpson 2e80dd22 = bf76046b + 2e80dd22)
+For your APPROVED 16:50, P3 (and my 17:00 note).
+- On code steps from 1024, the rail reads: game (Wun + boxes), the step heading, then the Task / Hint 1 / Hint 2 / Compare strip, then the open tab.
+- The Welcome back line (Start over, Go-to), the AT-7/AT-8 intro card (Got it kept) and "Show the intro again" now sit at the top of the Task tab, above the task text (PyStepsPlayer.tsx:411-413 and :469 `taskTop`; CodeTask.tsx:71 and :303). Below 1024 nothing changes.
+- Tests:
+  - CodeTask.test.ts:727: the tablist comes before the intro card, and the card is inside the Task panel.
+  - PyStepsPlayer.code.test.ts:496: the intro and Welcome back are in the Task tab, not in .py-top; the reopen button too after a Check.
+- Harness, new states "first" (intro unseen + Welcome back, the worst case) and "welcome", 7 sizes × EN/TH, all pass (bad [], choiceBad []).
+  - Tablist bottom after scrolling to the player: 340-347 px at 1024×768, 1280×720 and 1366×768 (first and welcome); 389-396 after 3 wrong Checks.
+  - Pictures: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/h1/out3/ (first-en-1366x768, first-th-1280x720, …).
+- Behaviour notes: a tall intro card scrolls inside the rail (its Next sits at the fold). On a hint tab, Welcome back and the intro are hidden until Task is chosen again.
+Checks, exact head 2e80dd22: typecheck 0; build 0; check-lesson-chunks 0; full unit (one worker) 6373 passed, 1 skipped, plus 8 load timeouts in scene.test and DayLanesInteraction.test (untouched files) that pass alone (34/34, 18/18). No browser by me.
+This is the head for the boss deck's POSN Python captures.
