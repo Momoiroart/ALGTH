@@ -140,8 +140,8 @@ test('the Netlify headers allow only this project to be contacted, no referrer a
   const csp = /Content-Security-Policy: (.*)/.exec(headers)[1];
   assert.match(csp, /connect-src 'self' blob: https:\/\/testtesttesttesttest\.supabase\.co wss:\/\/testtesttesttesttest\.supabase\.co;/);
   assert.match(csp, /frame-ancestors 'none'/);
-  assert.match(csp, /script-src 'self' 'wasm-unsafe-eval';/);
-  assert.doesNotMatch(csp, /'unsafe-eval'|\*/, 'no plain eval and no wildcard source');
+  assert.match(csp, /script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval';/, 'eval only for the KTX2 texture decoder');
+  assert.doesNotMatch(csp, /\*|script-src[^;]*'unsafe-inline'/, 'no wildcard source and no inline scripts');
   assert.match(headers, /Referrer-Policy: no-referrer/);
   assert.equal(headers.startsWith('/*\n'), true);
   assert.match(headers, /\n\/python\/\*\n  Cache-Control: public, max-age=31536000, immutable\n/);
