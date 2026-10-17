@@ -3,8 +3,8 @@
 // H1 (the Owner 17 Oct 14:54): the editor is also the debugger of a code step's Run: the line that runs next is marked and
 // each line that ran shows what it did at its end (debug), read-only notes cleared by any edit (the player drops the Run).
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Compartment, EditorSelection, EditorState, Transaction, type Range, type Text } from '@codemirror/state';
-import { Decoration, WidgetType, drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
+import { Compartment, EditorSelection, EditorState, StateEffect, StateField, Transaction, type Range, type Text } from '@codemirror/state';
+import { Decoration, type DecorationSet, WidgetType, drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore, insertNewlineAndIndent, isolateHistory, redo, redoDepth, undo, undoDepth } from '@codemirror/commands';
 import { bracketMatching, HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { python } from '@codemirror/lang-python';
@@ -40,8 +40,23 @@ const syntax = HighlightStyle.define([
   { tag: tags.operator, color: '#e2d5ff' }, { tag: tags.function(tags.variableName), color: '#b4deff' },
 ]);
 const errorMark = Decoration.line({ class: 'py-error-line' });
-const marking = (state: EditorState, line: number | null) =>
-  EditorView.decorations.of(line && line <= state.doc.lines ? Decoration.set([errorMark.range(state.doc.line(line).from)]) : Decoration.none);
+const errorMarks = (doc: Text, line: number | null) => (line && line <= doc.lines ? Decoration.set([errorMark.range(doc.line(line).from)]) : Decoration.none);
+/**
+ * Marks set from outside (the error line, the debugger) live in a state field that drops them on any document change in
+ * the same transaction, so no stale position is ever mapped through an edit (Relief 17 Oct 16:24 P1: select all + Delete
+ * after a debugger Run threw "Position 15 is out of range" from a static decoration set). The player sets them again.
+ */
+const setMarks = StateEffect.define<{ error: DecorationSet; debug: DecorationSet }>();
+export const marksField = StateField.define<{ error: DecorationSet; debug: DecorationSet }>({
+  create: () => ({ error: Decoration.none, debug: Decoration.none }),
+  update(value, tr) {
+    for (const effect of tr.effects) if (effect.is(setMarks)) return effect.value;
+    return tr.docChanged ? { error: Decoration.none, debug: Decoration.none } : value;
+  },
+  provide: field => [EditorView.decorations.from(field, value => value.error), EditorView.decorations.from(field, value => value.debug)],
+});
+/** The effect that sets both kinds of marks for the document as it is now. */
+export const marksFor = (doc: Text, errorLine: number | null, debug: EditorDebug | null | undefined) => setMarks.of({ error: errorMarks(doc, errorLine), debug: debugMarks(doc, debug) });
 
 /** A note at the end of a line: muted, not part of the text (the caret and an edit pass it by). */
 class NoteWidget extends WidgetType {
@@ -80,7 +95,7 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(fu
   const w = words[locale];
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<EditorView | null>(null);
-  const errors = useRef(new Compartment()); const editable = useRef(new Compartment()); const label = useRef(new Compartment()); const debugs = useRef(new Compartment());
+  const editable = useRef(new Compartment()); const label = useRef(new Compartment());
   const [historyAvailable, setHistoryAvailable] = useState({ undo: false, redo: false });
   const callbacks = useRef({ onChange, onRun });
   callbacks.current = { onChange, onRun };
@@ -96,7 +111,7 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(fu
     const state = EditorState.create({ doc: value, extensions: [
       lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), bracketMatching(), closeBrackets(), python(), indentUnit.of('    '),
       autocompletion(), syntaxHighlighting(syntax), editorTheme, EditorView.lineWrapping,
-      label.current.of(attributes()), editable.current.of(EditorView.editable.of(!disabled)), errors.current.of([]), debugs.current.of([]),
+      label.current.of(attributes()), editable.current.of(EditorView.editable.of(!disabled)), marksField,
       EditorState.transactionFilter.of(transaction => (transaction.newDoc.length > 50000 ? [] : transaction)),
       keymap.of([{ key: 'Mod-Enter', run: () => { callbacks.current.onRun(); return true; } }, ...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap]),
       EditorView.updateListener.of(update => {
@@ -114,8 +129,7 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(fu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { const view = editor.current; if (view && view.state.doc.toString() !== value) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } }); }, [value]);
-  useEffect(() => { const view = editor.current; if (view) view.dispatch({ effects: errors.current.reconfigure(marking(view.state, errorLine)) }); }, [errorLine, value]);
-  useEffect(() => { const view = editor.current; if (view) view.dispatch({ effects: debugs.current.reconfigure(EditorView.decorations.of(debugMarks(view.state.doc, debug))) }); }, [debug, value]);
+  useEffect(() => { const view = editor.current; if (view) view.dispatch({ effects: marksFor(view.state.doc, errorLine, debug) }); }, [errorLine, debug, value]);
   // The line that runs next stays in view inside the editor only (scrollIntoView would also scroll the page during auto-play).
   const nowLine = debug?.line ?? null;
   useEffect(() => {

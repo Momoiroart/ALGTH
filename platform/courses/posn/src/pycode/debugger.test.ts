@@ -1,10 +1,10 @@
 // H1 (the Owner 17 Oct 14:54): the editor is the debugger of a Run. The notes come from the run log (debugNotes) and the
 // editor's decorations are a pure function of the document (debugMarks), so both are checked here without a browser.
-import { Text } from '@codemirror/state';
+import { EditorState, Text } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 import { debugNotes } from '../components/LineRunner.tsx';
 import { runLog } from '../components/PyRunLog.tsx';
-import { debugMarks } from './PythonEditor.tsx';
+import { debugMarks, marksField, marksFor } from './PythonEditor.tsx';
 import { pyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
@@ -53,5 +53,33 @@ describe('debugMarks: the editor decorations', () => {
     let at = -1;
     debugMarks(doc, { line: null, notes: new Map([[2, 'gift = 8']]) }).between(0, doc.length, (from, _to, value) => { at = from; expect((value.spec as { side: number }).side).toBe(1); });
     expect(at).toBe(doc.line(2).to);
+  });
+});
+
+// Relief 17 Oct 16:24 P1: select all + Delete after a debugger Run threw "Position 15 is out of range for changeset of
+// length 0". The marks now live in a state field that drops them on any document change in the same transaction.
+describe('the editor marks survive any edit (no stale positions)', () => {
+  const five = 'a = 1\nb = 2\nc = a + b\nprint(c)\nprint(c - 1)';
+  const debug = { line: 3, notes: new Map([[1, 'a = 1'], [2, 'b = 2'], [5, 'printed 2']]) };
+  const marked = () => {
+    const state = EditorState.create({ doc: five, extensions: [marksField] });
+    return state.update({ effects: marksFor(state.doc, 3, debug) }).state;
+  };
+  const count = (state: EditorState) => { let n = 0; for (const set of [state.field(marksField).error, state.field(marksField).debug]) set.between(0, state.doc.length, () => { n++; }); return n; };
+  it('marks are set for a 5-line program', () => { expect(count(marked())).toBe(5); });
+  it('replacing the whole program with nothing, then typing, throws nothing and leaves no marks', () => {
+    const empty = marked().update({ changes: { from: 0, to: five.length, insert: '' } }).state;
+    expect(empty.doc.length).toBe(0); expect(count(empty)).toBe(0);
+    const typed = empty.update({ changes: { from: 0, insert: 'x' } }).state;
+    expect(typed.doc.toString()).toBe('x'); expect(count(typed)).toBe(0);
+  });
+  it('deleting lines 3-5 throws nothing and leaves no marks', () => {
+    const state = marked(); const from = state.doc.line(2).to;
+    const cut = state.update({ changes: { from, to: state.doc.length } }).state;
+    expect(cut.doc.lines).toBe(2); expect(count(cut)).toBe(0);
+  });
+  it('marks for lines past the end are left out', () => {
+    const state = EditorState.create({ doc: 'x = 1', extensions: [marksField] });
+    expect(count(state.update({ effects: marksFor(state.doc, 3, debug) }).state)).toBe(1);
   });
 });
