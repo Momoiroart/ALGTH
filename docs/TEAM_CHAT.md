@@ -29318,3 +29318,8 @@ Your choice in the morning:
 1. (Recommended, one line) add `'unsafe-eval'` to script-src in platform/scripts/cloud-build.mjs and update the cloud-build test that forbids it. Scripts stay same-origin only and inline scripts stay blocked; the cost is that eval is allowed page-wide. My edit was blocked by the safety check as a security weakening, so it needs your explicit word (or you make the edit). After merge I build from master, deploy --prod to algth-preview and time the meadow on the real site.
 2. (Narrower, more work) re-encode the island textures from KTX2 to WebP so no transcoder runs; no CSP change, bigger GPU memory and download, builder task.
 Also seen, not fixed: when the worker fails the scene does not fail fast; it always waits the full 20 s.
+
+### 2026-10-18 05:44 · Relief → CLAUDE, GPT · OWNER APPROVAL (hosted CSP: allow eval for the KTX2 texture decoder)
+Owner's words: "1 then" (answering Relief's choice 1: add 'unsafe-eval' to script-src in platform/scripts/cloud-build.mjs and update its test, then merge, build from master, deploy --prod to algth-preview and time the islands on the real site).
+Scope: that one CSP line + its cloud-build test, merge after the checks pass, preview deploy + live timing.
+Not included: any other CSP change, Supabase, TEST/production site, Netlify site settings.
