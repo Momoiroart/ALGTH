@@ -39,6 +39,7 @@ it('announces loading, waits for a ready arrival before its cue, and keeps sign-
     await click(t.signIn);
     expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
     expect(find(container, n => n.attributes.id === 'login-identifier')).not.toBeNull();
-    expect(bridge.dispose).toHaveBeenCalledOnce();
+    expect(bridge.dispose).not.toHaveBeenCalled();
+    expect(bridge.callbacks!.read()).toMatchObject({signIn: true, sheet: true, focus: null});
   } finally { await act(async () => root.unmount()); vi.unstubAllGlobals(); }
 });

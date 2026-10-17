@@ -1,4 +1,5 @@
 import { beaconArrivalCamera } from './beaconCamera';
+import { signInCamera } from './signInCamera';
 // Optional lazy scene. Local, fingerprinted art only; no auth, lesson or storage.
 import * as THREE from 'three';
 import { antialiasFor } from '@algorithmics/stage3d';
@@ -14,7 +15,7 @@ import { dockArrivalCamera } from './dockCamera';
 import { celMaterials, celShade, lookRenderer, pageLook, softRamp } from '@algorithmics/stage3d/look';
 import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 
-export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; focus: number | null; held: boolean; demo?: DemoFrame | null; taps?: number[]; met?: number[] };
+export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; signIn?: boolean; focus: number | null; held: boolean; demo?: DemoFrame | null; taps?: number[]; met?: number[] };
 export type SceneCallbacks = {
   read: () => JourneyView;
   station: (index: number) => void;
@@ -145,7 +146,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const nav = navigator as Navigator & { deviceMemory?: number };
   tier = quality.tier ?? (coarse ? 'low' : 'medium');
   let viewportWidth = 1;
-  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); viewportWidth = width; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); if (cb.read().sheet && width <= 900 || camera.aspect < .8) camera.setViewOffset(width, height, 0, height * (cb.read().sheet && width <= 900 ? .16 : .18), width, height);
+  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); viewportWidth = width; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); if (!cb.read().signIn && (cb.read().sheet && width <= 900 || camera.aspect < .8)) camera.setViewOffset(width, height, 0, height * (cb.read().sheet && width <= 900 ? .16 : .18), width, height);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
@@ -202,7 +203,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       life?.setOutlines(tier !== 'low');
       voyage?.setOutlines(tier !== 'low');
       voyage?.tick(dt / 1000, index, calm, activeStop === index && !rail.moving && Math.abs(STOPS[index]! - p) < .002);
-      life?.tick(elapsed, dt / 1000, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer);
+      life?.tick(elapsed, dt / 1000, calm, view.focus, view.signIn ? null : view.demo ?? null, view.taps ?? [], pointer);
       const beaconAge = elapsed - beaconArrival;
       beaconRing.visible = index === 5; beaconRing.scale.setScalar(calm ? 2.5 : 1 + Math.min(1.5, beaconAge * .8));
       metLights.forEach((lamp, i) => { lamp.visible = index === 5 && !!view.met?.includes(i + 1) && (calm || beaconAge >= i * .2); });
@@ -229,6 +230,10 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       const arrivalFrame = index === 0 ? dockArrivalCamera(islands[0]!.position, camera.aspect, camera.fov) : index === 5 && portrait ? beaconArrivalCamera(islands[5]!.position) : null;
       desired.lerp(arrivalFrame?.position ?? landCamera, focus ? 1 : proximity);
       facing.lerp(arrivalFrame?.target ?? land.clone().add(new THREE.Vector3(trainDemo && !portrait ? 1.8 : focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
+      if (view.signIn) {
+        const frame = signInCamera(islands[index]!.position, camera.aspect, camera.fov);
+        desired.copy(frame.position); facing.copy(frame.target);
+      }
       if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }

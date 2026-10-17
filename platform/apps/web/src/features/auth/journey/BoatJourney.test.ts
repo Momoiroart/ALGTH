@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeDocument, reactProps, FakeNode } from '../fake-dom';
 import { BoatJourney } from './BoatJourney';
 import { journeyEn, journeyTh } from './copy';
+import type { SceneCallbacks } from './scene';
 
 const sceneMount = vi.hoisted(() => vi.fn());
 vi.mock('./scene', () => ({ mountJourney: sceneMount }));
@@ -38,24 +39,55 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     await act(async () => (reactProps(shell()).onKeyDown as (e: unknown) => void)({ key: 'Escape', preventDefault: () => {} }));
     expect(shell().attributes['data-panel']).toBe('none'); expect(container.ownerDocument?.activeElement).toBe(opener); expect(shell().attributes['data-station']).toBe('0');
   });
-  it('chooses a friend per sign-in opening and keeps it through language and role changes', async () => {
+  it('retains the current student island in still fallback and keeps adult art stable across language changes', async () => {
+    device.lite = true;
     const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     await show();
+    await click(button(journeyEn.next)); await click(button(journeyEn.next));
     random.mockReturnValue(.6); await click(button(journeyEn.signIn));
     const art = () => find(container, n => n.attributes.class === 'journey-signin-island')!;
-    expect(art().attributes['data-friend']).toBe('3');
+    expect(art().attributes['data-friend']).toBe('2');
+    expect(art().textContent).toContain(journeyEn.friends[2]);
     random.mockReturnValue(.95);
     await act(async () => root.render(createElement(BoatJourney, { kind: 'adult', locale: 'th', onAdult: vi.fn(), onStudent: vi.fn(), children: createElement('input', { id: 'login-identifier' }) })));
     expect(art().attributes['data-friend']).toBe('3');
     expect(art().textContent).toContain(journeyTh.friends[3]);
     await click(button(journeyTh.back)); await show();
     await click(button(journeyEn.signIn));
-    expect(art().attributes['data-friend']).toBe('4');
+    expect(art().attributes['data-friend']).toBe('2');
   });
   it('steps in calm mode without movement and keeps every Lite stop and sign-in usable', async () => {
     device.lite = true; await show(); await click(button(journeyEn.next));
     expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('1');
     await click(button(journeyEn.skip)); expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
+  });
+  it('retains one scene across sign-in/back at all six stops and switches to the current still on context failure', async () => {
+    const frames: (() => void)[] = [], dispose = vi.fn();
+    Object.assign(window, {requestAnimationFrame: (fn: () => void) => frames.push(fn), cancelAnimationFrame: vi.fn()});
+    let callbacks!: SceneCallbacks;
+    sceneMount.mockClear();
+    sceneMount.mockImplementation((_host, _rail, cb) => { callbacks = cb; return {wake: vi.fn(), dispose, retryStop: vi.fn()}; });
+    await show();
+    await act(async () => { frames.shift()!(); frames.shift()!(); });
+    const shell = () => find(container, n => n.attributes.class === 'boat-journey')!;
+    for (let stop = 0; stop < 6; stop++) {
+      await act(async () => { callbacks.station(stop); callbacks.ready(); callbacks.loading!({index: stop, status: 'ready', arrived: true}); });
+      await click(button(journeyEn.signIn));
+      expect(callbacks.read()).toMatchObject({signIn: true, sheet: true, focus: null});
+      expect(shell().attributes['data-station']).toBe(String(stop));
+      expect(find(container, n => n.attributes.class === 'journey-login-place')!.textContent).toContain(journeyEn.stations[stop]);
+      expect(find(container, n => n.attributes.class === 'journey-login-visual')!.childNodes.some(n => n.attributes.class === 'journey-still-picture')).toBe(false);
+      expect(find(container, n => n.attributes.id === 'login-identifier')).not.toBeNull();
+      await click(button(journeyEn.back));
+      expect(callbacks.read().signIn).toBe(false);
+    }
+    expect(sceneMount).toHaveBeenCalledOnce(); expect(dispose).not.toHaveBeenCalled();
+    await click(button(journeyEn.signIn));
+    await act(async () => callbacks.failed());
+    expect(shell().attributes['data-live-login']).toBeUndefined();
+    expect(find(container, n => n.attributes.class === 'journey-signin-island')!.attributes['data-friend']).toBe('5');
+    expect(find(container, n => n.attributes.id === 'login-identifier')).not.toBeNull();
+    expect(dispose).toHaveBeenCalledOnce();
   });
   it('has six Lite station articles; secondary Meet controls do not change the fourth-stop target', async () => {
     device.lite = true; await show();

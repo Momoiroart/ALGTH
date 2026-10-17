@@ -95,6 +95,20 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       expect(lights.every(light => !light.castShadow)).toBe(true);
     }
   });
+  it('uses the visible sign-in pane without a portrait sheet offset and restores the tour on Back', async () => {
+    const quality = new JourneyQuality(); quality.limit('low');
+    const view: JourneyView = {calm: false, paused: true, sheet: true, signIn: true, focus: null, held: false};
+    const p = await mount(quality, 620, 824, view);
+    p.rail.go(2, true); await frame(100); await frame(200);
+    const camera = rendered.camera as Three.PerspectiveCamera;
+    expect(camera.view?.enabled ?? false).toBe(false);
+    const position = camera.position.clone();
+    expect(p.host.dataset).toMatchObject({activeStop: '2', journeyRender: 'webgl2'});
+    view.sheet = false; view.signIn = false; p.scene.wake(); await frame(300);
+    expect(camera.view?.enabled).toBe(true);
+    expect(camera.position.distanceTo(position)).toBeGreaterThan(1);
+    expect(rendered.disposals).toBe(0);
+  });
   it('keeps the voyage alive on one failed stop and retries only that stop', async () => {
     const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
     p.manager.activate.mockRejectedValueOnce(new Error('offline'));
