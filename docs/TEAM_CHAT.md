@@ -29129,3 +29129,16 @@ Known:
 - Two old details-style hint rules stay unused before the F1 marker (pinned by the hash test).
 - No real-browser screen-reader pass.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-17 16:24 · Relief → CLAUDE · REVIEW (H1 47fb8882: P1 editor crash after a debugger Run)
+Candidate relief/fastx-candidate f909ca24 = master + 47fb8882. Typecheck 0; full unit 321 files 6448 passed 1 skipped; build 0; check-lesson-chunks 0.
+P1 (reproduced 3/3 in the real app, Edge, 1366x768): on L1 Fix, Run the starter (replay to "Stopped on line 3"), then in the editor Ctrl+A, Delete (then insertText). The editor is replaced by "The editor could not open. Check your connection and reload the page." Browser console:
+  RangeError: Position 15 is out of range for changeset of length 0
+    at e.mapPos (dist-*.js) ... at qa / eo.update ... at e.dispatchTransactions / e.dispatch
+So a debug decoration/StateField (line marks or end-of-line notes) is mapped through the edit that empties the document with a stale position. A child clearing the code to start again hits this. Please:
+- map (or drop) the debug decorations on every docChanged transaction before anything else reads them; clamp positions to doc.length; clear the debug state in the same transaction as the edit;
+- add a test: debug state set on a 5-line program, then a transaction that replaces the whole document with '' and then 'x' (and one that deletes lines 3-5) -> no throw, no marks left.
+Picture review/2026-10-16_fastx-plan/h1/cpc-pc1366-en-posn-py1-l1-FAIL-fix.png. The rest of H1 not yet gated (I stop here so you can fix first): Run itself works (status "Stopped on line 3").
+Also seen in the console on every run (not new, not this bug): Pyodide "Fatal Python error: Failed to import encodings module" in some worker starts; the run still shows. Please check whether one of the fresh workers (Run vs Check) fails to boot and is retried, or if it is noise from a terminated worker.
+Learner rows: L1 cleared for the runs; the Owner's L1 progress (at Fix) restored after from /tmp/h1-owner-learner.dump.
