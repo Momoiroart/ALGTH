@@ -71,7 +71,13 @@ try {
   Run @('pnpm','exec','supabase','link','--project-ref',$ref)
   pnpm exec supabase projects list
   Confirm-Yes 'In the list above, is the linked (marked) row the separate PREVIEW project (not TEST, not production)?'
-  $dry = (pnpm exec supabase db push --dry-run 2>&1 | Out-String)
+  # The CLI writes status lines (e.g. "Initialising login role...") to stderr; Windows PowerShell 5.1 would turn
+  # them into errors under 'Stop', so capture this one command with 'Continue' and judge it by its exit code.
+  $ErrorActionPreference = 'Continue'
+  $dry = (& pnpm exec supabase db push --dry-run 2>&1 | ForEach-Object { "$_" } | Out-String)
+  $dryCode = $LASTEXITCODE
+  $ErrorActionPreference = 'Stop'
+  if ($dryCode -ne 0) { Write-Host $dry; throw 'The dry run failed (see the lines above). Nothing was pushed.' }
   Write-Host $dry
   $found = [regex]::Matches($dry, '(\d{14}_[a-z0-9_]+)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
   $missing = $Expected | Where-Object { $found -notcontains $_ }
