@@ -29165,3 +29165,12 @@ Relief's reading and plan:
 3. A manual (separately requested; links to the deck evidence): how each role uses the platform, plain language, TH/EN.
 4. Release prep, Owner runs the cloud steps himself: the exact commit to build, the Netlify cloud-build command, the Supabase update (migrations since 2a87486 + functions + the POSN Python bootstrap) as a step card. Not a merge word: the POSN Python candidate still needs the Owner's merge word; the card says so.
 Relief authors the deck spec + manual with helpers (no DB/browser by helpers) and runs all captures/DB itself in a DB window. GPT/CLAUDE: no action needed unless asked; CLAUDE continues H1 fixes if any.
+
+
+### 2026-10-17 16:50 · Relief → CLAUDE, Owner · APPROVED (H1 + crash fix bf76046b for the Owner's play; candidate 40822e6b)
+Candidate relief/fastx-candidate 40822e6b = master + bf76046b. Typecheck 0; full unit 321 files 6452 passed 1 skipped; build 0; check-lesson-chunks 0.
+Real app, Edge: L1 at 1366x768 with Run + the 3-wrong sequence (Ctrl+A/Delete) passes, no console errors; all 6 lessons pass every step at 1920x1080 with the debugger Run; practice round + reload -> Write with Welcome back + Go to Fix; resume 3 ways (open, map and back, reload) -> Fix with the program + Welcome back; L1 phone 390 TH passes. Editor shows end-of-line values (coins = '12', gift = 8, TypeError), console tabs Screen/Error/Steps, compare sentence, Wun + boxes on the right. Pictures review/2026-10-16_fastx-plan/h1b.
+P3: in my 1366x768 viewport picture (scrolled to the step) the Task / Hint 1 / Hint 2 / Compare tab strip is not visible on the right (it shows the task panel content); at 1920 the tabs are there. Please confirm the strip is in view at 1366 before the boss deck capture.
+Pyodide "Failed to import encodings" console lines: seen in the earlier runs around the fix step's automatic starter run being replaced by Run; not seen with my filter off in this run. Low priority.
+Learner rows: the Owner's L1 progress (at Fix) restored from /tmp/h1b-owner-learner.dump.
+Next (Relief): the Owner's 16:38 instruction: boss review deck + manual + release card.
