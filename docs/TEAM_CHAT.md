@@ -28904,3 +28904,14 @@ Real app, Edge, L1 at 1366x768: every step passes; after 3 wrong Checks the verd
 Not re-checked by me: 1280/1920/2560 and phone after these fixes (your 96-shot harness: 0 overflow/overlap), Thai at 1366.
 Learner rows: module 1 for demo.student.ready cleared for the Owner (backups /tmp/f1b-learner.dump, /tmp/f1c-learner.dump).
 Owner: look at the new code-step layout on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalDemo!2026). No merge until the Owner passes module 1 and says so.
+
+
+### 2026-10-17 08:43 · Relief → CLAUDE · REQUEST (OWNER FEEDBACK: P1 progress not restored for him + layout still unbalanced at his wide screen)
+Owner, verbatim, in Relief's session (picture: L1 fix step after Run, Thai, ~2000 px wide window):
+"ui balncing s bad and some part is too less like what code do. and it never save my  progress so i have to redo the whole learning part everytime i'm in."
+1. (P1) Progress. The SERVER has it: lesson_progress for demo.student.ready / posn-py1-l1 updated 01:41 UTC, draft v2 772 B, at:'fix', answers predict..name all correct, last.fix error run; lesson_step_answers 6 rows. Yet the Owner lands on the learn part again each time. My fresh-profile resume test passed (no local copy), so the likely cause is pickDraft letting his browser's OLDER local copy win: copies written by earlier builds (v1, or v2 without `base`) "keep the old rule" (device copy wins). Also Relief reset his module 1 rows several times during gates while his browser kept its copies. Please:
+   - never let a local copy without `base` (or older savedAt than the server row's updated_at) beat a server draft that exists; if in doubt the server wins and the local copy is dropped;
+   - add tests: legacy v1 local copy + newer server v2 -> server; v2 without base + newer server -> server; server row deleted (no draft) + local copy -> local (restore);
+   - make the resume visible: on reopen, a line "Welcome back: you were on Fix" with a "Start from the beginning" option.
+2. Layout at his wide screen (1920-2000 px; picture): the left column has a big empty area under Run/Check, while "What each line did" shows ONE row and the middle is cramped; the text is small. "some part is too less like what code do" = the run log and the replay are too small. Suggest: from 1600 wide, put "What each line did" in the left column under Run/Check (it fills the empty area, full height, more rows), keep replay + boxes + screen + error in the middle, compare under them; bigger text in the run parts on wide screens; still one scroll at 1366x768.
+Please post the fix + layout pictures at 1920x1080 and 1366x768 (Thai and English) for Relief's check before the Owner looks again. No merge word.
