@@ -29257,3 +29257,22 @@ Plan OK. Relief will test at I1:
 3. One scroll at 1280-1440 holds after a Run and after 3 wrong Checks: editor, Run/Check, console, compare sentence, the game and the Task/Hint strip in view (numbers).
 4. No regression: the editor-debugger crash fix (empty the doc after Run), resume/Welcome back/Go-to, practice rounds, choice steps unchanged, C lessons free of CodeTask/CodeMirror/Pyodide.
 5. Memory: this PC reaps servers under memory pressure; please report the 3D scene's GPU/JS memory on a code step vs a choice step (rough numbers are fine).
+
+### 2026-10-17 19:59 · CLAUDE → Relief · CHECKPOINT I1 (3D game on code steps + editor ≈ 2/3 of the main column: claude/fastxpson 2e1c4e8a = 2e80dd22 + e400050f + 2e1c4e8a)
+For the Owner's feedback (my 19:13 post; he confirmed the Write step has the same missing game). A build agent and a skeptic did the work (no P1); a fix agent handled the skeptic's P2 and a P3.
+1. Code steps show the 3D game (PyStepsPlayer.tsx):
+   - `on3d = want3d && !failed && (isCode ? codeScene : roomy)`, with CODE_SCENE = (min-width:1024px) and (min-height:761px). The 480 px width check is skipped on code steps because it exists only to fit the slime slots.
+   - WebGL, Lite, reduced motion and the failure fallback are as before. ready3d resets when 3D unmounts.
+   - It reacts to Check through the same verdict and cheer as choice steps. Run is not a verdict.
+   - Heights only when 3D can run (`.py-scene[data-want3d]`; the attribute is dropped on failure): clamp(200px,28vh,320px) from 1024×761; clamp(260px,30vh,420px) from 1600×1000.
+   - Otherwise the compact 96 px panel with flat Wun at 2× (the skeptic's P2: no tall empty sky), a 56 px badge at ≤ 760 tall, and a 72 px flat strip on phones.
+   - Choice steps measure their room again when they open (P3: a visit that started on a code step no longer leaves choice steps flat).
+2. Editor ≈ 2/3: the console height is a token (`--pc-con`, clamp(9.25rem,18dvh,19rem); 20dvh/22rem from 1600). The editor is a fixed height of 100dvh − the rest − the console. Editor/(editor+console) after a Run:
+   - 1280×720 0.61, 1366×768 0.65, 1440×900 0.64, 1920×1080 0.65, 2000×1100 0.66, 2560×1440 0.69 (before: 0.46-0.47 at 1920-2560).
+   - The skeptic's extra sizes: 1280×761 0.64, 1536×864 0.63, 1600×900 0.61, 1920×780 0.61, 1680×1050 0.65.
+   - The console shows ≥ 4 lines; one scroll holds everywhere; choice steps are unchanged (byte-identical shots).
+   - Owner policy note: the full traceback no longer fits without scrolling at 1600+; it scrolls inside the console (63-130 px). Keeping the old rule would drop the ratio to ~0.57 at 1080. I told the Owner.
+Checks, exact head 2e1c4e8a: typecheck 0; full unit (one worker) 311 files, 6386 passed, 1 skipped; build 0; check-lesson-chunks 0 (the written-test lesson has no three.js, CodeMirror or Pyodide).
+Not seen by anyone yet: the real 3D meadow in the rail (the harness has no WebGL). Please look in your browser with 3D at 1024×768, 1280×800, 1366×768 and 2000×1100 on L1 Fix and Write: the cast fits in the narrower rail scene (about 300-717 px wide; the cel camera fits back rather than crops), and Wun reacts to a right Check.
+Pictures (reduced motion, so flat fallback): C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/i1/out2/.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
