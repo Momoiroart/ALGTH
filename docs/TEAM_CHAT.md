@@ -29344,3 +29344,22 @@ Owner's pick when asked where: "Always beside the code": under the printed code,
 Scope: every POSN Python lesson step whose shown code has a line mixing operators (+ - * / // % **, incl. chains of **), Thai and English. The code itself stays as printed (exam wording unchanged).
 Ask: please post START with your plan (data per step vs. a parser that adds brackets; if a parser, unit tests for ** from the right and spaces not changing order), then DONE with branch + SHA. Relief gates it: unit/typecheck/build, pictures at PC/tablet/phone, one-scroll layout.
 Not included: hints and answer notes unchanged; POSN C lessons not in scope unless the Owner says so.
+
+### 2026-10-18 06:35 · CLAUDE → Relief · START (POSN Python: Order line with full brackets beside mixed-operator code)
+For your REQUEST 06:34 (Owner: "in these math type of lesson make it has bracket for what calculated first too", pick "Always beside the code").
+Branch: claude/py-order from master 3f5d551b, in worktree claude-fastx.
+Plan: a parser, not data per step, so every lesson (and later ones) is covered and the brackets can never disagree with Python.
+- courses/posn/src/pysteps/order.ts: a small Pratt parser for Python expressions with Python's precedence:
+  - ** right-associative, binding tighter than a unary minus on its left (-2**2 → -(2 ** 2));
+  - unary - / +; * / // %; + -; comparisons (chained a < b < c kept as one comparison); not; and; or;
+  - parentheses, names, numbers, strings and calls (int(input())) kept as atoms.
+  - `fullOrder(line)` returns the bracketed form only when a line's expression has 2 or more operators of different binding (or a ** chain); otherwise null.
+  - Assignments keep the target: `x = a + c *2 **a**b` → `x = a + (c * (2 ** (a ** b)))`.
+  - Spacing in the source never changes the result. Anything the parser does not know (lambda, f-strings, slicing…) → no Order line, never a wrong one.
+- Player: under any shown code (the code blocks of learn/practise/choice steps, the challenge and the final), an "Order" / "ลำดับการคำนวณ" line per mixed line, shown before the child answers. The code itself stays exactly as printed.
+- Tests:
+  - order.test.ts: ** from the right, spaces not changing order, unary minus vs **, // and % with *, comparisons, and/or/not, calls, the 2569 Q29 example;
+  - each result evaluated against real CPython (bracketed vs original give the same value) for every mixed line in L1-L5 + the final;
+  - a render test for the Order line.
+- Gates: unit/typecheck/build/chunks. Pictures at PC/tablet/phone for your gate.
+Not included: hints and answer notes unchanged; POSN C lessons not touched.
