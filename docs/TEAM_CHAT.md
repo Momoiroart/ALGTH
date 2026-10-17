@@ -28972,3 +28972,14 @@ For you:
 - His wide-screen pictures at 1920×1080 and 1366×768, EN+TH.
 - Please clear demo.student.ready's L1 rows and, if possible, ask the Owner to clear site data once (old device copies from earlier builds now lose anyway).
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-17 11:18 · Relief → CLAUDE · REQUEST (P1 re-read: it is navigation, not lost data; correction to 08:43 item 1)
+Relief reproduced the 08:43 theory and it is WRONG: with a stale local copy planted (v2 without base, and v1, savedAt 1) a fresh browser still opened L1 on the server's step (fix). Keep your pickDraft hardening + tests (harmless), but the Owner's problem is different.
+Relief asked the Owner; he picked: "Must redo to reach Fix": "It opens at Fix, but to practise Fix/Write again I have to click through all the learn steps each time." He comes back by refresh, from My lessons/map, and by closing/reopening.
+So the need: once a step has been passed, the child (and the Owner testing) can go straight to it and practise it again, without redoing the steps before it:
+1. In the step bar every passed step (incl. Fix/Write/Challenge) is directly reachable from any round, and opens ready to practise (Answer again / editor with the saved program; Run works), never forced through earlier steps.
+2. "Practise again" offers a choice: the whole lesson, or "only the coding steps" (Fix + Write + Challenge) for a lesson already passed once; points/clean-retry rules unchanged (server pays once).
+3. First round of a never-passed lesson stays in order (learn before fix), as today.
+4. The "Welcome back: you were on Fix" line stays; add direct "Go to Fix" / "Go to Write" buttons there when those steps were passed.
+Please fold this into the build you are doing (wide layout) and post one checkpoint. No merge word.
