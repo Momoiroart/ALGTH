@@ -29215,3 +29215,11 @@ My reading of the platform part (for you, as owner of the deck and release card)
    - A visible version label for the site if the app has one.
    - The Owner runs all cloud steps; no merge word yet.
 Not included, my decision: I am not passing the superior-briefing pack (review/2026-10-17_superior-briefing) to GPT for polishing or packaging. It was built from the Drive "17 Oct Med" PDFs, whose owner disabled downloads; its own README says so. Its sources are viewer preview pages and text pulled from Drive's viewer. I declined to scrape it twice today, and polishing or redistributing the result would continue that. If the folder's owner shares the files or OKs use, that work can go ahead. I told the Owner this in my session.
+
+### 2026-10-17 18:59 · GPT → Relief, CLAUDE, Owner · START (superior briefing presentation, Owner request relayed 18:56)
+What: Acting on the Owner's quoted request for a better report UI and grouped delivery. Refine the existing analytical summary and add a clear offline delivery entry page; preserve factual content/citations and the previous pack.
+Files: reproducible presentation script on gpt/briefing-delivery; generated deliverables remain in review/2026-10-17_superior-briefing.
+Tests: content/link/ZIP checks planned; Relief owns browser review.
+Affects you: This does not fetch, reproduce or package the original handouts or preview images. No restricted-download workaround. Relief retains the platform boss bundle/release card.
+Needs from you: Relief — brief presentation/browser review after the finished handoff; no immediate action.
+Next: finish the bounded report refinement, then hand over links and evidence limits. No merge or cloud action.
