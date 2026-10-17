@@ -541,8 +541,8 @@ describe('the hints of a code step (D2): free and there from the start', () => {
   it('at 0 wrong Checks: hint 1 (the idea and maths) and hint 2 (the skeleton) are folded, Show me how is not there', () => {
     const html = page();
     // P3: each fold says it opens (a tap cue hidden from screen readers; the summary's own state is spoken)
-    expect(html).toContain(`<summary>${t.hint1}<span class="pc-tap" aria-hidden="true">${t.tapOpen}</span></summary>`);
-    expect(html).toContain(`<summary>${t.hintSkeleton}<span class="pc-tap" aria-hidden="true">${t.tapOpen}</span></summary>`);
+    expect(html).toContain(`<summary><span class="pc-sum">${t.hint1}</span><span class="pc-tap" aria-hidden="true">${t.tapOpen}</span></summary>`);
+    expect(html).toContain(`<summary><span class="pc-sum">${t.hintSkeleton}</span><span class="pc-tap" aria-hidden="true">${t.tapOpen}</span></summary>`);
     expect(html).toContain(pyCodeDemo.hints[0].en);
     expect(html).toContain('a = ___(input())');
     expect(html).toContain(t.codeHints);
@@ -552,8 +552,8 @@ describe('the hints of a code step (D2): free and there from the start', () => {
   });
   it('in Thai', () => {
     const html = page({ locale: 'th', t: th });
-    expect(html).toContain(`<summary>${th.hint1}<span class="pc-tap" aria-hidden="true">${th.tapOpen}</span></summary>`);
-    expect(html).toContain(`<summary>${th.hintSkeleton}<span class="pc-tap" aria-hidden="true">${th.tapOpen}</span></summary>`);
+    expect(html).toContain(`<summary><span class="pc-sum">${th.hint1}</span><span class="pc-tap" aria-hidden="true">${th.tapOpen}</span></summary>`);
+    expect(html).toContain(`<summary><span class="pc-sum">${th.hintSkeleton}</span><span class="pc-tap" aria-hidden="true">${th.tapOpen}</span></summary>`);
     expect(html).toContain(th.skeletonHow);
     // P3: a Thai plan shows in Thai, the English one in English
     const thaiAsk = { ...ask, skeletonTh: 'a = ___(input())  # ตรวจดู: input() ให้ค่าแบบไหน\nb = ___(input())\nprint(a + b)\n' };

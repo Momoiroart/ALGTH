@@ -191,8 +191,8 @@ export function CodeTask(props: CodeTaskProps) {
     {(props.hint || plan || offerShow) && (
       <section className="pc-hints" aria-labelledby={`${id}-hints`}>
         <h4 id={`${id}-hints`}>{t.codeHints}</h4>
-        {props.hint && <details className="py-hints" {...hintBox('hint1')}><summary ref={summaryRef('hint1')}>{t.hint1}{tap}</summary><HintBody hint={props.hint} locale={locale}/></details>}
-        {plan && <details className="py-hints" {...hintBox('plan')}><summary ref={summaryRef('plan')}>{t.hintSkeleton}{tap}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={plan} label={t.hintSkeleton}/></details>}
+        {props.hint && <details className="py-hints" {...hintBox('hint1')}><summary ref={summaryRef('hint1')}><span className="pc-sum">{t.hint1}</span>{tap}</summary><HintBody hint={props.hint} locale={locale}/></details>}
+        {plan && <details className="py-hints" {...hintBox('plan')}><summary ref={summaryRef('plan')}><span className="pc-sum">{t.hintSkeleton}</span>{tap}</summary><p className="trace-help">{t.skeletonHow}</p><CodeBlock code={plan} label={t.hintSkeleton}/></details>}
         {offerShow && <button type="button" className="trace-btn pc-show" aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</button>}
       </section>
     )}

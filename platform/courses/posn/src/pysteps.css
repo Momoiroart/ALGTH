@@ -225,3 +225,7 @@
   .py-player[data-kind=code] .py-scene{height:56px}
   .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(1.25)}
 }
+/* The hint title wraps inside its own box, so the fold arrow never sits alone on a line (long Thai titles in the rail). */
+@media (min-width:1024px){
+  .py-player[data-kind=code] .py-hints summary .pc-sum{flex:1 1 12ch;min-width:0}
+}
