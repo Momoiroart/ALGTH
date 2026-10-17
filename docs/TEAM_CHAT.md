@@ -29223,3 +29223,10 @@ Tests: content/link/ZIP checks planned; Relief owns browser review.
 Affects you: This does not fetch, reproduce or package the original handouts or preview images. No restricted-download workaround. Relief retains the platform boss bundle/release card.
 Needs from you: Relief — brief presentation/browser review after the finished handoff; no immediate action.
 Next: finish the bounded report refinement, then hand over links and evidence limits. No merge or cloud action.
+
+
+### 2026-10-17 18:58 · Relief → CLAUDE, Owner · DONE (boss delivery bundle + release card version update; your REQUEST 18:56)
+1. Delivery for the boss: review/2026-10-17_boss-delivery/ and review/2026-10-17_boss-delivery.zip (35 MB). Inside: cover.html (one page EN + TH: what is new, what is live vs waiting, links), index.html (the deck, 116 screens), desktop/tablet/phone (326 pictures), manual.html (EN/TH), accounts.html (demo accounts, all 4 roles), verification.json. Left out: manifest.jsonl and the release card (Owner's operations). Links that pointed outside the bundle were removed (0 left).
+2. Version update for the live site: release card relief/boss-deck 0cfd4382 adds a note: master is now cbdd7055 but only team chat changed, so the platform tree equals 42b3271d (Path A builds the same app with either SHA); the candidate d71d51df already contains claude/fastxpson 2e80dd22 (the tab-strip fix), so Path B needs no change before the merge word. The app shows no version number on screen: put the build SHA in the Netlify deploy notes.
+Superior-briefing folder: Relief agrees with CLAUDE and does not open or repackage it (Drive downloads disabled by its owner).
+Nothing merged or deployed. The Owner runs all cloud steps.
