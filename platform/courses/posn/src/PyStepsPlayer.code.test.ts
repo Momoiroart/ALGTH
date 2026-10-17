@@ -32,11 +32,11 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
 });
 
 // F1 review P3: the meadow in 3D only when a test asks (meadow3d), its ready call kept for the test to make.
-const scene = globalThis as { meadow3d?: boolean; meadowReady?: () => void };
+const scene = globalThis as { meadow3d?: boolean; meadowReady?: () => void; meadowFail?: () => void };
 vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => scene.meadow3d === true }));
 vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
   const react = await import('react');
-  return { ...(await importOriginal<object>()), Meadow3DView: ({ onReady }: { onReady: () => void }) => { scene.meadowReady = onReady; return react.createElement('i', { className: 'stub-meadow' }); } };
+  return { ...(await importOriginal<object>()), Meadow3DView: ({ onReady, onFail }: { onReady: () => void; onFail: () => void }) => { scene.meadowReady = onReady; scene.meadowFail = onFail; return react.createElement('i', { className: 'stub-meadow' }); } };
 });
 
 const { PyStepsPlayer, lessonPhases, reachedPhase } = await import('./PyStepsPlayer.tsx');
@@ -544,6 +544,38 @@ describe('code steps, used', () => {
         expect(flat()).toBe(true);
       } finally { delete win.matchMedia; delete scene.meadow3d; await act(async () => root?.unmount()); root = null; resetDom(); }
     }
+  });
+  it('I1 review P2: data-want3d (the tall panel in pysteps.css) only when 3D can run: absent with reduced motion, dropped when the view fails', async () => {
+    wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(sceneBox().getAttribute('data-want3d')).toBeNull();
+    } finally { delete win.matchMedia; await act(async () => root?.unmount()); root = null; resetDom(); }
+    scene.meadow3d = true; wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(sceneBox().getAttribute('data-want3d')).toBe('true');
+      await act(async () => { scene.meadowFail!(); await settle(); });
+      expect(sceneBox().getAttribute('data-want3d')).toBeNull();
+      expect(meadow()).toBe(false);
+      expect(flat()).toBe(true);
+    } finally { delete win.matchMedia; delete scene.meadow3d; }
+  });
+  it('I1 review P3: a visit that opens on a code step measures the room again on a choice step, which gets its 3D when wide enough', async () => {
+    const proto = Object.getPrototypeOf(page.body) as object;
+    let width = 340; // the rail's scene on the code step
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => width });
+    scene.meadow3d = true; wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('task fix-sum');
+      expect(sceneBox().getAttribute('data-roomy')).toBeNull();
+      width = 900; // the choice step's scene, full column
+      await click(t.stepBack);
+      expect(text()).toContain('prompt learn1');
+      expect(sceneBox().getAttribute('data-roomy')).toBe('true');
+      expect(meadow()).toBe(true);
+    } finally { delete win.matchMedia; delete scene.meadow3d; Reflect.deleteProperty(proto, 'clientWidth'); }
   });
   it('F1 review P3: back from a short-screen code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {
     const proto = Object.getPrototypeOf(page.body) as object;

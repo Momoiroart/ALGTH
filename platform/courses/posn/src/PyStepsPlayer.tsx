@@ -378,10 +378,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The cast: the 3D meadow where it can run (full mode, room for the ring), Wun alone otherwise; both answer every step.
   const [want3d] = useState(() => island3d('meadow'));
   const sceneRef = useRef<HTMLDivElement>(null); const [roomy, setRoomy] = useState(false); const [failed, setFailed] = useState(false); const [ready3d, setReady3d] = useState(false);
-  useEffect(() => { if (want3d) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d]);
+  // I1 review P3: measured again on each move off a code step (the rail's scene is narrow), so a visit that opens on a code
+  // step still gives the later choice steps their 3D when the column is wide enough.
+  useEffect(() => { if (want3d && !isCode) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d, isCode]);
   const mood = verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
-  // roomy is measured once on opening. I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
+  // I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
   // panel when the rail is there and the screen is tall enough for it (CODE_SCENE, as pysteps.css); a short screen or a
   // phone keeps the small flat Wun badge so the editor keeps the height.
   const codeScene = useMedia(CODE_SCENE);
@@ -426,7 +428,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
-        <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={want3d || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} aria-hidden="true">
+        <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(_: MeadowLayout) => undefined} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
           {!(on3d && ready3d) && <div className="py-scene-flat"><WunHelper step={at + cheer} mood={completed ? 'glow' : verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/></div>}
           {completed && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}

@@ -38,8 +38,12 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
   });
   it('I1: the game panel has room for the 3D meadow from 1024 x 761 (taller from 1600 x 1000), a 56 px flat badge from 760 down', () => {
     const f1 = split(steps).f1;
-    expect(f1).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-kind=code\] \.py-scene\{grid-column:2;grid-row:2;[^}]*height:clamp\(200px,28vh,320px\)/);
-    expect(f1).toMatch(/@media \(min-width:1600px\) and \(min-height:1000px\)\{\s*\.py-player\[data-kind=code\] \.py-scene\{height:clamp\(260px,30vh,420px\)\}/);
+    // I1 review P2: the tall panel only with data-want3d (3D can run: PyStepsPlayer drops it on failure); else 96 px, flat Wun at 2x
+    expect(f1).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-kind=code\] \.py-scene\{grid-column:2;grid-row:2;[^}]*height:96px;/);
+    expect(f1).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-kind=code\] \.py-scene-flat \.trace-wun\{transform:scale\(2\)\}/);
+    expect(f1).toMatch(/@media \(min-width:1024px\) and \(min-height:761px\)\{\s*\.py-player\[data-kind=code\] \.py-scene\[data-want3d\]\{height:clamp\(200px,28vh,320px\)\}\s*\.py-player\[data-kind=code\] \.py-scene\[data-want3d\] \.py-scene-flat \.trace-wun\{transform:scale\(2\.6\)\}/);
+    expect(f1).toMatch(/@media \(min-width:1600px\) and \(min-height:1000px\)\{\s*\.py-player\[data-kind=code\] \.py-scene\[data-want3d\]\{height:clamp\(260px,30vh,420px\)\}/);
+    expect(f1.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/\.py-scene\{[^}]*height:clamp/);
     expect(f1).toMatch(/@media \(min-width:1024px\) and \(max-height:760px\)\{\s*\.py-player\[data-kind=code\] \.py-scene\{height:56px\}/);
     // the JS gate (PyStepsPlayer CODE_SCENE) starts where the badge stops
     expect(readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8')).toContain("CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)'");

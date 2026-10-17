@@ -214,8 +214,8 @@
 @media (min-width:1024px){
   .py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto 1fr}
   .py-player[data-kind=code] .py-story{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;max-width:none}
-  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:2;position:relative;top:auto;aspect-ratio:auto;height:clamp(200px,28vh,320px);max-height:none;padding:0}
-  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2.6)}
+  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:2;position:relative;top:auto;aspect-ratio:auto;height:96px;max-height:none;padding:0}
+  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2)}
   .py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:3}
   .py-player[data-kind=code] .py-top{grid-column:2;grid-row:4;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
   .py-player[data-kind=code] .py-task{grid-column:1;grid-row:2/span 4}
@@ -225,8 +225,14 @@
 @media (min-width:1280px){
   .py-player[data-kind=code]{grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr)}
 }
+/* I1 review P2: the tall panel only where the 3D meadow can run (CODE_SCENE and data-want3d, which PyStepsPlayer drops
+   when the view fails); reduced motion, Lite, no WebGL or a failed view keep the 96 px panel with flat Wun as before I1. */
+@media (min-width:1024px) and (min-height:761px){
+  .py-player[data-kind=code] .py-scene[data-want3d]{height:clamp(200px,28vh,320px)}
+  .py-player[data-kind=code] .py-scene[data-want3d] .py-scene-flat .trace-wun{transform:scale(2.6)}
+}
 @media (min-width:1600px) and (min-height:1000px){
-  .py-player[data-kind=code] .py-scene{height:clamp(260px,30vh,420px)}
+  .py-player[data-kind=code] .py-scene[data-want3d]{height:clamp(260px,30vh,420px)}
 }
 /* Short screens: no story line; from 760 down Wun is a 56 px flat badge (no 3D), so the work keeps the height. */
 @media (min-width:1024px) and (max-height:800px){
