@@ -82,7 +82,8 @@ export function headersFor(url) {
   if (!HOSTED.test(url)) throw new BuildError("Not a Supabase project URL.");
   const host = new URL(url).host;
   const csp = [
-    "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+    // 'unsafe-eval': three.js's basis_transcoder (embind) builds functions with new Function in the KTX2 worker (Owner OK 18 Oct).
+    "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
     "font-src 'self' data:", `connect-src 'self' blob: https://${host} wss://${host}`, "worker-src 'self' blob:", "object-src 'none'",
     "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "manifest-src 'self'",
   ].join("; ");
