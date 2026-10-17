@@ -236,7 +236,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
   const steps: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { coins: "'12'" }, out: '' }, { line: 3, vars: { coins: "'12'", gift: '8' }, out: '' }];
   const code = 'coins = input()\ngift = int(input())\ntotal = coins + gift';
   const error = { line: 3, text: 'Python stopped with an error on line 3: Text and a number cannot be added together.', detail: 'Traceback (most recent call last):\n  File "my_program.py", line 3\nTypeError: x' };
-  const reduce = (matches: boolean) => vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches }) });
+  const reduce = (matches: boolean) => vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches, addEventListener() {}, removeEventListener() {} }) });
   const show = async () => { await act(async () => { root!.render(createElement(LineRunner, { code, steps, input: ['12', '8'], t, autoPlay: true, error })); }); };
   const node = (name: string) => dom.all().find(each => each.nodeName === name)!;
   const status = () => dom.all().find(each => each.attributes.role === 'status')!;
@@ -342,6 +342,27 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(text()).toContain(`${fill(t.errorAt, { n: 3 })}: ${t.why.textNumber}`);
     await type('x = 2');
     expect(dom.all().some(each => each.nodeName === 'SECTION' && each.attributes['aria-label'] === t.code)).toBe(false);
+  });
+
+  it('G1: from 1600 the run log leaves the runner for the left column, after Run/Check and before the game in the page; its rows still move the replay', async () => {
+    const at = (name: string) => dom.all().findIndex(each => (each.attributes.class ?? '').split(' ').includes(name));
+    const logIn = () => dom.all().find(each => each.attributes.class === 'py-log')?.parentNode?.attributes.class;
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
+    for (const wide of [false, true]) {
+      vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {},
+        matchMedia: (query: string) => ({ matches: query.includes('reduce') || (wide && query === '(min-width: 1600px)'), addEventListener() {}, removeEventListener() {} }) });
+      await mount({ initialCode: code });
+      await press(button(t.runCode));
+      if (!wide) { expect(at('pc-log-slot')).toBe(-1); expect(logIn()).toBe('py-runner-side'); continue; }
+      expect(logIn()).toBe('pc-log-slot');
+      expect(at('py-actions')).toBeLessThan(at('pc-log-slot'));
+      expect(at('pc-log-slot')).toBeLessThan(at('pc-game'));
+      const rows = dom.all().filter(each => each.nodeName === 'BUTTON' && each.parentNode?.parentNode?.parentNode?.attributes.class === 'py-log');
+      expect(rows).toHaveLength(2); // the end step has no row
+      await press(rows[0]!);
+      expect(dom.all().find(each => each.attributes.class === 'py-runner-now')!.textContent).toBe('Line 1 runs next');
+      await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    }
   });
 
   it("a code step passes the run's whole screen to the crash step, and a stepCap Run opens on its last step", async () => {

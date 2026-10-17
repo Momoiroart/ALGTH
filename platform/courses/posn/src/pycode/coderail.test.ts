@@ -32,7 +32,7 @@ describe('F1: the wide code-step layout (CSS)', () => {
       expect(plain.trim()).toMatch(/^@media \(min-width:1024px\)/);
       expect(plain.replace(/@media[^{]*\{[\s\S]*?\n\}/g, '').trim()).toBe('');
       // nothing outside a media query from 1024 up
-      for (const media of f1.matchAll(/@media ([^{]*)\{/g)) expect(media[1]).toMatch(/^\(min-width:(1024|1280|1440|1920)px\)/);
+      for (const media of f1.matchAll(/@media ([^{]*)\{/g)) expect(media[1]).toMatch(/^\(min-width:(1024|1280|1440|1600|1920|2200)px\)/);
       const all = selectors(f1);
       expect(all.length).toBeGreaterThan(5);
       for (const selector of all) expect(selector.startsWith('.py-player[data-kind=code]')).toBe(true);
@@ -73,5 +73,17 @@ describe('F1: the wide code-step layout (CSS)', () => {
     expect(f1).toContain('.py-player[data-kind=code] .pc-run .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}');
     expect(f1).toMatch(/@media \(min-width:1440px\)\{\s*\.py-player\[data-kind=code\] \.pc-run \.py-runner\{grid-template-columns:minmax\(0,3fr\) minmax\(0,2fr\)\}/);
     expect(f1).toMatch(/@media \(min-width:1920px\)\{\s*\.py-player\[data-kind=code\] \.pc-task-body\{grid-template-columns:minmax\(0,5fr\) minmax\(0,6fr\)\}/);
+  });
+  it('G1 (Owner 08:43): from 1600 the run log fills the left column under Run/Check, the run text grows (more from 2200)', () => {
+    const f1 = split(code).f1;
+    const g1 = f1.slice(f1.indexOf('@media (min-width:1600px)'));
+    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body{grid-template-rows:repeat(4,auto) 1fr}');
+    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-game{grid-row:1/span 5}');
+    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-log-slot{grid-row:5;position:relative;min-height:20rem}');
+    expect(g1).toContain('.py-player[data-kind=code] .pc-log-slot .py-log{position:absolute;inset:0;');
+    expect(g1).toContain('.py-player[data-kind=code] .pc-log-slot .py-log ol{flex:1 1 0;min-height:0;max-height:none');
+    expect(g1).toContain('grid-template-areas:"code boxes" "code screen" "tape now" "controls controls"');
+    expect(g1).toMatch(/@media \(min-width:1600px\)\{[^@]*\.pc-run \.py-code ol\{font-size:1\.1rem\}/);
+    expect(g1).toMatch(/@media \(min-width:2200px\)\{[^@]*\.pc-run \.py-code ol\{font-size:1\.25rem\}/);
   });
 });

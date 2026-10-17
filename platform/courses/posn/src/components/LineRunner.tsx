@@ -3,6 +3,7 @@
 // states are recorded by scripts/py-run-steps.py; a code step's Run (D1) records the child's own program in the worker.
 // Nothing here evaluates Python.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fill } from '../trace-core.ts';
 import { PyRunLog, runLog } from './PyRunLog.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
@@ -37,7 +38,7 @@ export interface RunnerError { line: number | null; text: string; detail?: strin
 export const STEP_MS = 700;
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false }: {
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, logSlot }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
   /** Play the steps by themselves (700 ms each) with a Play/Pause button; never with prefers-reduced-motion. */
   autoPlay?: boolean; error?: RunnerError;
@@ -47,6 +48,9 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   startAt?: number;
   /** The trace stopped early (traceCut): the run log ends with that note. */
   cut?: boolean;
+  /** G1: render the run log here instead (a code step from 1600 puts it in the left column under Run/Check). A portal, so
+   * its rows still move the replay and the arrow keys still reach the runner; it sits after Run/Check in the tab order. */
+  logSlot?: Element | null;
 }) {
   const detailId = useId();
   const rows = useMemo(() => runLog(steps, code, error, t, cut), [steps, code, error, t, cut]);
@@ -85,7 +89,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{value}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
         </div>
-        <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>
+        {logSlot ? createPortal(<PyRunLog rows={rows} at={at} t={t} onJump={manual}/>, logSlot) : <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>}
         <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
           {crashed && (
             <div className="py-run-error">

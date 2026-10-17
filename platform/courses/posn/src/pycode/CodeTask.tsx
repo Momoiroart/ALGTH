@@ -13,6 +13,7 @@ import { fill } from '../trace-core.ts';
 import { CodeBlock, LineRunner } from '../components/LineRunner.tsx';
 import { Prose } from '../components/Prose.tsx';
 import { WunHelper } from '../components/WunHelper.tsx';
+import { useMedia } from '../components/useMedia.ts';
 import { HintBody } from '../components/HintBody.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk } from '../pysteps/types.ts';
@@ -29,6 +30,8 @@ import './pycode.css';
 /** What Check sends the server for each case: the screen output and whether Python stopped with an error or ran too long. */
 export interface PyCaseOutput { id: string; out: string; error: string | null; timedOut: boolean }
 export type CodeAsk = Extract<PyAsk, { kind: 'code' }>;
+/** G1: from this width the run log sits in the left column under Run/Check (pycode.css, min-width:1600px). */
+export const LOG_LEFT = '(min-width: 1600px)';
 
 export interface CodeTaskProps {
   /** The DOM id prefix (the player's id and the step id). */
@@ -92,6 +95,7 @@ export function CodeTask(props: CodeTaskProps) {
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
   const [problem, setProblem] = useState('');
+  const logLeft = useMedia(LOG_LEFT); const [logSlot, setLogSlot] = useState<HTMLDivElement | null>(null);
   const [model, setModel] = useState<{ lines: readonly string[]; awarded: number } | null>(null);
   // Show me how disappears once the model is shown, so focus moves to the model's heading instead of the page
   const modelHeading = useRef<HTMLHeadingElement>(null);
@@ -251,6 +255,8 @@ export function CodeTask(props: CodeTaskProps) {
         <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
         {!passed && <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
       </div>
+      {/* G1 (Owner 08:43): from 1600 the run log fills the left column under Run/Check (LineRunner portals it here) */}
+      {logLeft && <div className="pc-log-slot" ref={setLogSlot}/>}
       {/* F1: the game column (from 1280 beside the editor; below, in the same place under Run/Check): the run, and the
           verdict while no run is shown. Inline grid: the CSS before F1 stays byte for byte (coderail.test.ts). */}
       <div className="pc-game" style={{ display: 'grid', gap: 12, minWidth: 0, alignContent: 'start' }}>
@@ -264,7 +270,7 @@ export function CodeTask(props: CodeTaskProps) {
             {/* the replay shows the child's own program; a run without one shows only the screen */}
             <h4>{run.starter ? t.wrongFirst : run.steps?.length ? t.replayTitle : t.screen}</h4>
             {run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p>
-              : run.steps?.length ? <LineRunner key={run.id} autoPlay code={run.code} steps={run.steps} input={firstInput} t={t}
+              : run.steps?.length ? <LineRunner key={run.id} autoPlay logSlot={logLeft ? logSlot : null} code={run.code} steps={run.steps} input={firstInput} t={t}
                 startAtEnd={run.kind === 'stepCap' || run.steps.length >= TRACE_MAX_STEPS} cut={run.traceCut}
                 // Python's own message only for the program's own error (the step cap's RuntimeError is ours, not the child's)
                 error={failed ? { line: run.line, text: errorText, detail: run.kind === 'error' ? run.error ?? undefined : undefined, out: run.out } : undefined}/>

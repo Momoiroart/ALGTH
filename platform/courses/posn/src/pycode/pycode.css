@@ -85,3 +85,35 @@
   .py-player[data-kind=code] .pc-editor .cm-scroller{max-height:220px}
   .py-player[data-kind=code] .pc-run .py-code{max-height:120px}
 }
+/* G1 (the Owner 17 Oct, TEAM_CHAT 08:43): from 1600 the run log leaves the game column for the left column (CodeTask's
+   .pc-log-slot, after Run/Check in the tab order) and fills the height under Run/Check and the verdict: as tall as the game
+   column, at least about 6 rows. The game column keeps the replay, boxes, screen and comparison with more room, and the
+   run text grows (same colours, so contrast is unchanged). */
+@media (min-width:1600px){
+  .py-player[data-kind=code] .pc-task-body{grid-template-rows:repeat(4,auto) 1fr}
+  .py-player[data-kind=code] .pc-task-body>.pc-game{grid-row:1/span 5}
+  .py-player[data-kind=code] .pc-task-body>.py-verdict{grid-row:4}
+  .py-player[data-kind=code] .pc-task-body>.pc-log-slot{grid-row:5;position:relative;min-height:20rem}
+  .py-player[data-kind=code] .pc-task-body>.pc-log-slot:empty{display:none}
+  .py-player[data-kind=code] .pc-log-slot .py-log{position:absolute;inset:0;display:flex;flex-direction:column}
+  .py-player[data-kind=code] .pc-log-slot .py-log ol{flex:1 1 0;min-height:0;max-height:none;align-content:start;overscroll-behavior:contain}
+  .py-player[data-kind=code] .pc-log-slot .py-log button{min-height:36px;padding:4px 10px;font-size:1.1rem}
+  .py-player[data-kind=code] .pc-log-slot .py-log code{font-size:1.05rem}
+  .py-player[data-kind=code] .pc-log-slot .py-log h4,.py-player[data-kind=code] .pc-run .py-runner-side h4{font-size:1rem}
+  .py-player[data-kind=code] .pc-run .py-runner{grid-template-areas:"code boxes" "code screen" "tape now" "controls controls"}
+  .py-player[data-kind=code] .pc-run .py-code{max-height:clamp(150px,calc(100dvh - 600px),360px)}
+  .py-player[data-kind=code] .pc-run .py-code ol{font-size:1.1rem}
+  .py-player[data-kind=code] .pc-run .py-box-name{font-size:1.05rem}
+  .py-player[data-kind=code] .pc-run .py-box-value{font-size:1.2rem}
+  .py-player[data-kind=code] .pc-run .py-output pre{font-size:1.1rem}
+  .py-player[data-kind=code] .pc-run .py-output .py-run-error{max-height:11em}
+}
+@media (min-width:2200px){
+  .py-player[data-kind=code] .pc-task-body>.pc-log-slot{min-height:23rem}
+  .py-player[data-kind=code] .pc-log-slot .py-log button{font-size:1.25rem}
+  .py-player[data-kind=code] .pc-log-slot .py-log code{font-size:1.2rem}
+  .py-player[data-kind=code] .pc-run .py-code ol{font-size:1.25rem}
+  .py-player[data-kind=code] .pc-run .py-box-name{font-size:1.15rem}
+  .py-player[data-kind=code] .pc-run .py-box-value{font-size:1.35rem}
+  .py-player[data-kind=code] .pc-run .py-output pre{font-size:1.25rem}
+}
