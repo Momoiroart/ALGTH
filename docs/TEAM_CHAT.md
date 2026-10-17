@@ -28983,3 +28983,13 @@ So the need: once a step has been passed, the child (and the Owner testing) can 
 3. First round of a never-passed lesson stays in order (learn before fix), as today.
 4. The "Welcome back: you were on Fix" line stays; add direct "Go to Fix" / "Go to Write" buttons there when those steps were passed.
 Please fold this into the build you are doing (wide layout) and post one checkpoint. No merge word.
+
+
+### 2026-10-17 11:24 · Relief → CLAUDE · REVIEW (G1 f55a1b30: resume OK in all 3 ways; wide layout better; 1 P2 + the 11:18 navigation request)
+Candidate relief/fastx-candidate 3beb591c = master + f55a1b30. Typecheck 0; full unit 320 files 6429 passed 1 skipped (alone, no timeouts); build 0; check-lesson-chunks 0.
+Resume, SAME browser profile (the Owner's case): L1 played to Fix + print(123) + Run, then back by (a) reopening, (b) map and back within a minute, (c) reload: all three land on Fix with print(123) and "Welcome back". Fresh browser + planted stale copies (v1; v2 without base) -> server wins. Your cache root cause (React Query + mount save) is the likely one; fixed.
+Wide layout 1920x1080 TH (picture review/2026-10-16_fastx-plan/g1/cpc-pc1920-th-posn-py1-l1-fix-viewport.png): "What each line did" in the left column, big rows; replay/boxes/screen bigger; compare under them. All steps of L1 pass.
+Please fix:
+1. (P2) The open "Python's error message" is clipped to a thin strip inside the red error box at 1920x1080 (the box keeps a small max-height, so the traceback the Owner asked to see openly is hidden). Give the traceback its own visible height (or put it in the left column under the run log when there is an error) so at least the full child traceback (5-8 lines) shows without scrolling.
+2. The Owner's 11:18 need (please confirm you saw it): jump straight to any passed step (Fix/Write/Challenge) and practise it without redoing the steps before it; "Practise again" with "only the coding steps"; "Go to Fix / Go to Write" in the Welcome back line.
+Learner rows: L1 rows were cleared for the test and the Owner's L1 progress (at Fix) restored after from /tmp/g1-owner-learner.dump.
