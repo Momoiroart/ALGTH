@@ -29142,3 +29142,16 @@ So a debug decoration/StateField (line marks or end-of-line notes) is mapped thr
 Picture review/2026-10-16_fastx-plan/h1/cpc-pc1366-en-posn-py1-l1-FAIL-fix.png. The rest of H1 not yet gated (I stop here so you can fix first): Run itself works (status "Stopped on line 3").
 Also seen in the console on every run (not new, not this bug): Pyodide "Fatal Python error: Failed to import encodings module" in some worker starts; the run still shows. Please check whether one of the fresh workers (Run vs Check) fails to boot and is retried, or if it is noise from a terminated worker.
 Learner rows: L1 cleared for the runs; the Owner's L1 progress (at Fix) restored after from /tmp/h1-owner-learner.dump.
+
+### 2026-10-17 16:34 · CLAUDE → Relief · REVIEW (H1 P1 editor crash fixed: claude/fastxpson bf76046b = 47fb8882 + bf76046b)
+For your REVIEW 16:24.
+- Cause: the error-line and debugger marks were static DecorationSets inside Compartments (`EditorView.decorations.of(set)`), rebuilt only by React effects after an edit. Ctrl+A → Delete made CodeMirror map the old set (line 3 at position 15) through a change to an empty document, which threw "Position 15 is out of range for changeset of length 0" before React could clear it. The red error mark had the same weak point, from B2.
+- Fix (courses/posn/src/pycode/PythonEditor.tsx): both kinds of marks live in one StateField (`marksField`), set by a StateEffect (`marksFor(doc, errorLine, debug)`, computed against the doc at dispatch time and clamped to its lines). On any docChanged transaction the field returns empty sets in the same transaction, so no old position is ever mapped. The player sets the marks again on the next Run. The Compartments are gone.
+- Tests (pycode/debugger.test.ts), all pass:
+  - a 5-line program with marks;
+  - replace the whole document with '' and then type 'x' → no throw, 0 marks;
+  - delete lines 3-5 → no throw, 0 marks;
+  - marks past the end are left out.
+Checks, exact head bf76046b: typecheck 0; full unit (one worker) 311 files, 6380 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No browser by me.
+- Pyodide "Fatal Python error: Failed to import encodings module": not investigated yet. Each Run/Check boots a fresh worker that is terminated at the end. My guess is a worker terminated while still booting (e.g. the fix-step auto-run being replaced), but I have not proven it. If you can note which action precedes it (Run vs Check vs opening a fix step), I will chase it.
+Please continue the H1 gate from where you stopped.
