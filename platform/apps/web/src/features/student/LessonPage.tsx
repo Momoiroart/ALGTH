@@ -161,7 +161,8 @@ export default function LessonPage() {
   // The player for this lesson kind is its own lazy chunk; a kind without a player shows "not open".
   const kind = query.data?.kind ?? ''; const known = Object.hasOwn(players, kind);
   const player = useQuery({ queryKey: ['lesson-player', kind], enabled: known, staleTime: Infinity, gcTime: Infinity, queryFn: () => players[kind]() });
-  if (query.isPending || (known && player.isPending)) return <DataState loading/>;
+  // Never open from a row read before this visit (a late save can refill the cache): wait for this visit's own read.
+  if (query.isPending || !query.isFetchedAfterMount || (known && player.isPending)) return <DataState loading/>;
   if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
   const source = query.data && player.data?.find(query.data.slug);
   if (!query.data || !source || !player.data) return <><Link to="/learn/courses">← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;

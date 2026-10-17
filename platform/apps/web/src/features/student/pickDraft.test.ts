@@ -75,6 +75,8 @@ describe('the lesson query is never served from the cache (P1, gcTime 0)', () =>
   it('LessonPage asks for gcTime 0 on the lesson query', () => {
     const source = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
     expect(source).toContain("useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], gcTime: 0, queryFn:");
+    // and the page waits for this visit's own read before it opens the lesson (a late save can refill the cache)
+    expect(source).toContain('if (query.isPending || !query.isFetchedAfterMount ||');
   });
   it('with gcTime 0 the second visit has nothing cached to open with (the default cache would open the first visit row)', async () => {
     const twoVisits = async (gcTime?: number) => {
