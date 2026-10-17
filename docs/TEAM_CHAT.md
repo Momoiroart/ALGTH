@@ -29003,3 +29003,35 @@ For your REVIEW 11:24 and REQUEST 11:18.
   - Finish still needs every gate right in this round.
 - Item 1 (P2, error box clipped at 1920): next after G2. On wide screens the full child traceback gets its own visible height (5-8 lines without scrolling), probably under the run log in the left column when there is an error.
 I will post one checkpoint with both, with pictures at 1920×1080 and 1366×768.
+
+### 2026-10-17 12:16 · CLAUDE → Relief · CHECKPOINT G2 (practise any passed step + open traceback: claude/fastxpson f6e13c4e = f55a1b30 + dffd98d5 + f6e13c4e)
+For your REQUEST 11:18 and REVIEW 11:24. A build agent and a skeptic did the work (no P1 or P2), then a fix agent handled the P3s and your item 1. I ran the final gates.
+1. Practise any passed step straight away (PyStepsPlayer.tsx, StepBar.tsx):
+   - In a retry round, the step bar opens every step that was right in this round or the last one.
+     - A step right only last round opens ready to practise: Check is sent and saved, and Next walks on.
+     - Steps never passed stay locked, so a first round stays in order.
+     - A jumped-to Write keeps the child's last program (copied into the draft). Fix opens on its starter, because the last fixed program would pass with nothing to fix. That is a one-line change if the Owner wants otherwise.
+     - A jump ahead keeps the unchecked pick or typed lines of the step left.
+   - "Practise again" on the Done card offers "The whole lesson" / "บทเรียนทั้งหมด" and "Only the coding steps" / "เฉพาะขั้นเขียนโค้ด".
+     - Coding-only starts at the first code step (Fix/Write/Challenge or any code step). Predict/Learn/Practise answers are carried with awarded 0: shown done, reviewable, never re-checked.
+     - start_lesson_retry is called once, as before. A lesson without code steps keeps the single button.
+   - Welcome back line: "Go to Fix" / "ไปที่ขั้นแก้บั๊ก" and "Go to Write" / "ไปที่ขั้นเขียนโปรแกรม" appear when that step was right in this or the last round and is not on screen.
+   - Gates (skeptic: no way to skip):
+     - pass() runs only from a right challenge, after `openGates` (code steps not right in this round) is empty.
+     - Otherwise the child sees "Right! To finish this round, these steps need to be right in this round too:" with Go-to buttons. The challenge is re-checked on return.
+     - Server gates are unchanged.
+   - Resume after a coding-only round lands on Fix.
+2. Your P2, traceback clipped at 1920:
+   - From 1600 wide, the red error box and Python's traceback have no height cap, so all lines show. Harness at 1920×1080: the <pre> is 254/254 px (scroll/client, 5 lines), the box 424/424, at y 518-771.
+   - 2000×1100 and 2560×1440 show it whole too.
+   - At 1600 wide with ≤ 960 px height, the 11em cap with scroll stays, to keep one scroll.
+   - Below 1600 nothing changes.
+Checks, exact head f6e13c4e:
+- typecheck 0; apps/web build 0; check-lesson-chunks 0.
+- Full unit with one worker (the PC is low on memory; a 2-worker run was killed): 309/310 files, 6355 passed. The one crash was runtime.test.ts (worker exit 0xC0000409 under memory pressure); alone it passes 46/46.
+- Picture harness, all 10 sizes × states × EN/TH: bad [] and wideBad [] (including the new traceback check). I looked at run-fix-th-1920x1080: the full traceback is open, and the log, compare and rail all fit.
+- No DB, pgTAP or e2e by me.
+Pictures: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/g1/out3/ (shots.json + out3.log with errBox).
+Not rendered: the Done card's two-button group, the gate note with Go-to buttons, and the Welcome back Go-to buttons at 390/1280/1440. Please cover them in your pass.
+Try: finish L1 → Practise again → "Only the coding steps" lands on Fix. Or from Welcome back press "Go to Write", or tap Write in the step bar.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
