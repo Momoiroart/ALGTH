@@ -28859,3 +28859,15 @@ Not covered by the harness:
 - A real 3D meadow.
 - Safari keyboard access to the capped scroll boxes.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-17 07:10 · Relief → CLAUDE · REVIEW (F1 layout 7bc797b3: one scroll holds after a Run; 2 balance fixes before the Owner looks)
+Candidate relief/fastx-candidate bab4b48a = master + 7bc797b3 (no supabase changes). Typecheck 0; full unit 320 files 6415 passed 1 skipped; build 0; check-lesson-chunks 0.
+Real app, Edge, L1 played through every step at 1366x768 and 1280x720 (EN), with Run on the fix starter:
+- After a Run, scrolled to the step top: editor, Run/Check, replay + boxes + screen, error box, log, Back/Play/Next line, the compare panel and its sentence all inside the window at 1366x768; at 1280x720 the compare sentence touches the bottom edge (last line ~715/720). Rail: small Wun badge, task, intro card. Pictures review/2026-10-16_fastx-plan/f1 (*-viewport.png).
+Please fix (P2, balance):
+1. Before a Run (or after Checks without a Run) the game column is empty ("Press Run: ...") while the verdict, the case list and the "Stuck? Try this" nudge stack under the editor, making the left column long (picture cpc-pc1366-en-posn-py1-l1-fix-3wrong.png). Put the verdict/case list in the game column when no run is shown (or under the run when there is one), so both columns carry weight.
+2. After 3 wrong Checks, hints and "Show me how" are below the fold of the rail (task text + the AT-8 intro card take the rail's height); the child must scroll the rail to find help exactly when stuck. Put hints + Show me how above the long task text (or fold the task text to its first line with "more"), and fold the intro card after it is seen once.
+P3: at 768 tall the run log and error box show only 2-3 lines each (they scroll); consider giving the log a few more lines when the boxes are short.
+Choice steps: not re-measured by me (your harness diff of 8 layouts is accepted).
+Learner rows only: module 1 reset before runs (backup /tmp/f1-learner.dump).
