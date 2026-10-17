@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { DRAFT_BYTES, pickDraft } from './LessonPage';
+import { readFileSync } from 'node:fs';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
+import { DRAFT_BYTES, confirmedCopy, pickDraft } from './LessonPage';
 
 // E1, P1 (the Owner 17 Oct 08:43): when in doubt the server's draft wins. Synthetic values only.
 const row = (updated_at?: string | null, draft_code = 'server') => ({ draft_code, content_version: 'v1', updated_at });
@@ -52,5 +54,43 @@ describe('pickDraft', () => {
     expect(pickDraft({ ...copy(at + 1000, 'x'.repeat(30000)), base: 'server' }, row('2026-10-17T02:00:00Z'), 'v1', 'starter')).toBe('x'.repeat(30000));
     expect(pickDraft(null, null, 'v1', 'starter')).toBe('starter');
     expect(pickDraft(null, row('2026-10-17T02:00:00Z', ''), 'v1', 'starter')).toBe('starter');
+  });
+});
+
+describe('confirmedCopy (G1 review P3: a quick return never loses its device copy)', () => {
+  const stored = { code: 'mine', version: 'v1', savedAt: at, base: 'old' };
+  it('while the visit is open, a copy holding just the confirmed draft goes; a newer one keeps its edits on the new base', () => {
+    expect(confirmedCopy(stored, 'mine', true)).toBeNull();
+    expect(confirmedCopy(stored, 'other', true)).toEqual({ ...stored, base: 'other' });
+    expect(confirmedCopy(null, 'mine', true)).toBeNull();
+  });
+  it('after leaving, a late confirm keeps the copy (the next visit may have written it) and only moves its base', () => {
+    expect(confirmedCopy(stored, 'mine', false)).toEqual({ ...stored, base: 'mine' });
+    // that copy opens the same draft as the server's on the next visit
+    expect(pickDraft({ ...stored, base: 'mine' }, row('2026-10-17T02:00:30Z', 'mine'), 'v1', 'starter')).toBe('mine');
+  });
+});
+
+describe('the lesson query is never served from the cache (P1, gcTime 0)', () => {
+  it('LessonPage asks for gcTime 0 on the lesson query', () => {
+    const source = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
+    expect(source).toContain("useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], gcTime: 0, queryFn:");
+  });
+  it('with gcTime 0 the second visit has nothing cached to open with (the default cache would open the first visit row)', async () => {
+    const twoVisits = async (gcTime?: number) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      let reads = 0; const opened: unknown[] = [];
+      for (let k = 0; k < 2; k++) {
+        const observer = new QueryObserver(client, { queryKey: ['lesson', 'u', 'l'], ...(gcTime === undefined ? {} : { gcTime }), queryFn: async () => ({ draft: ++reads }) });
+        opened.push(observer.getCurrentResult().data);
+        const leave = observer.subscribe(() => undefined);
+        await vi.waitFor(() => expect(observer.getCurrentResult().isSuccess).toBe(true));
+        leave();
+        await new Promise(resolve => setTimeout(resolve, 5)); // gcTime 0: removed once the visit leaves
+      }
+      return { opened, reads };
+    };
+    expect(await twoVisits(0)).toEqual({ opened: [undefined, undefined], reads: 2 });
+    expect((await twoVisits()).opened).toEqual([undefined, { draft: 1 }]);
   });
 });

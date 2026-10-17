@@ -155,6 +155,20 @@ describe('code steps, used', () => {
     expect(text()).toContain('task fix-sum');
     expect(text()).not.toContain('Welcome back');
   });
+  it('G1 review: on a resumed code step the Welcome back line hides on the first Run or Check, not on the starter run made on opening', async () => {
+    const resumed = JSON.stringify(right('guess', 'learn1'));
+    await mount({ initialCode: resumed });
+    await click('slow run');
+    await act(async () => { (globalThis as { endRun?: () => void }).endRun!(); await settle(); });
+    expect(text()).toContain('Welcome back');
+    await click('run');
+    expect(text()).not.toContain('Welcome back');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: resumed });
+    expect(text()).toContain('Welcome back');
+    await click('wrong');
+    expect(text()).not.toContain('Welcome back');
+  });
   it('E1: a visit opens at an earlier right step it was on, shown right with Next', async () => {
     await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
     expect(text()).toContain('prompt learn1');

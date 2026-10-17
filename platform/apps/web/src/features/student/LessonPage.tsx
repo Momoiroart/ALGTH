@@ -125,6 +125,16 @@ export function pickDraft(local: unknown, progress: { draft_code: string; conten
   return typeof base === 'string' && Number.isFinite(at) && savedAt > at ? code : server;
 }
 /**
+ * The device copy after the server confirmed `code` (null: remove it). A copy holding just that draft goes while the visit
+ * is open; after leaving it stays with that base (G1 review P3: a quick return may already have written its own copy that
+ * a late confirm of the old visit must not delete; a copy equal to the server's draft opens the same lesson).
+ */
+export function confirmedCopy(current: unknown, code: string, open: boolean): Record<string, unknown> | null {
+  if (!current || typeof current !== 'object') return null;
+  const copy = current as Record<string, unknown>;
+  return copy.code === code && open ? null : { ...copy, base: code };
+}
+/**
  * The learner's row for this lesson. A backend without migration 20261005140000 has no retry columns (42703) and so no
  * retry: the row is read again without them (isMastered and retryOpen read them as none) instead of failing every
  * lesson page before that migration is installed (the clean-retry review, P2; courseMapClasses does the same).
@@ -204,11 +214,11 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   };
   // The draft the server last confirmed (the device copy's base, pickDraft): the row's on opening, then each saved draft.
   const base = useRef(saved.progress?.draft_code ?? null);
-  // A draft the server has: the device copy goes if it holds just that, else it keeps its newer edits on this new base.
-  // A failed save never gets here, so its device copy stays.
+  // A draft the server has: the device copy goes if it holds just that (only while this visit is open: confirmedCopy), else
+  // it keeps its newer edits on this new base. A failed save never gets here, so its device copy stays.
   const confirmed = (code: string) => {
     base.current = code;
-    try { const current = JSON.parse(localStorage.getItem(draftKey) || 'null'); if(current?.code === code) localStorage.removeItem(draftKey); else if(current && typeof current === 'object') localStorage.setItem(draftKey, JSON.stringify({...current, base: code})); } catch { /* Persistence is optional on restricted devices. */ }
+    try { const next = confirmedCopy(JSON.parse(localStorage.getItem(draftKey) || 'null'), code, mounted.current); if(next) localStorage.setItem(draftKey, JSON.stringify(next)); else localStorage.removeItem(draftKey); } catch { /* Persistence is optional on restricted devices. */ }
   };
   const saveCode = (code: string) => enqueue(async () => {
     await rpc('save_lesson_draft',{p_lesson_id:saved.id,p_code:code,p_content_version:saved.content_version});

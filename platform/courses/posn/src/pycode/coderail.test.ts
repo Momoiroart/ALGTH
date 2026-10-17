@@ -77,12 +77,18 @@ describe('F1: the wide code-step layout (CSS)', () => {
   it('G1 (Owner 08:43): from 1600 the run log fills the left column under Run/Check, the run text grows (more from 2200)', () => {
     const f1 = split(code).f1;
     const g1 = f1.slice(f1.indexOf('@media (min-width:1600px)'));
-    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body{grid-template-rows:repeat(4,auto) 1fr}');
-    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-game{grid-row:1/span 5}');
-    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-log-slot{grid-row:5;position:relative;min-height:20rem}');
+    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body{grid-template-rows:repeat(3,auto) 1fr}');
+    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-game{grid-row:1/span 4}');
+    // review P2: the verdict lives in the game column from 1600, so it has no row in the left column
+    expect(g1).not.toContain('.pc-task-body>.py-verdict');
+    // review P2: the log stretches to the game column and its floor ends at the bottom of the screen; slimmer rows up to
+    // 960 px tall, so 1600x900 shows all 6 rows of the write step
+    expect(g1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-log-slot{grid-row:4;align-self:stretch;position:relative;min-height:clamp(12rem,calc(100dvh - 680px),20rem)}');
+    expect(g1).toMatch(/@media \(min-width:2200px\)\{\s*\.py-player\[data-kind=code\] \.pc-task-body>\.pc-log-slot\{min-height:clamp\(12rem,calc\(100dvh - 680px\),23rem\)\}/);
+    expect(g1).toMatch(/@media \(min-width:1600px\) and \(max-height:960px\)\{[^@]*\.pc-log-slot \.py-log button\{min-height:28px;/);
     expect(g1).toContain('.py-player[data-kind=code] .pc-log-slot .py-log{position:absolute;inset:0;');
     expect(g1).toContain('.py-player[data-kind=code] .pc-log-slot .py-log ol{flex:1 1 0;min-height:0;max-height:none');
-    expect(g1).toContain('grid-template-areas:"code boxes" "code screen" "tape now" "controls controls"');
+    expect(g1).toContain('grid-template-areas:"code boxes" "code screen" "tape screen" "now screen" "controls controls"');
     expect(g1).toMatch(/@media \(min-width:1600px\)\{[^@]*\.pc-run \.py-code ol\{font-size:1\.1rem\}/);
     expect(g1).toMatch(/@media \(min-width:2200px\)\{[^@]*\.pc-run \.py-code ol\{font-size:1\.25rem\}/);
   });

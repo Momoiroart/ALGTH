@@ -351,9 +351,20 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     for (const wide of [false, true]) {
       vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {},
         matchMedia: (query: string) => ({ matches: query.includes('reduce') || (wide && query === '(min-width: 1600px)'), addEventListener() {}, removeEventListener() {} }) });
-      await mount({ initialCode: code });
+      const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
+      await mount({ initialCode: code, onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => wrong });
       await press(button(t.runCode));
+      // review P2: after a Run and a Check the verdict joins the game column from 1600 (after the comparison), under Run/Check
+      // below; Check still moves focus to it
+      const focused: Node[] = []; const was = Node.prototype.focus;
+      Node.prototype.focus = function (this: Node) { focused.push(this); };
+      try { await press(button(t.check)); } finally { Node.prototype.focus = was; }
+      const verdict = dom.all().find(each => each.attributes.class === 'py-verdict')!;
+      expect(focused.at(-1)).toBe(verdict);
+      expect(verdict.parentNode!.attributes.class).toBe(wide ? 'pc-game' : 'pc-task-body');
+      expect(at('pc-run')).toBeLessThan(at('py-verdict'));
       if (!wide) { expect(at('pc-log-slot')).toBe(-1); expect(logIn()).toBe('py-runner-side'); continue; }
+      expect(at('pc-log-slot')).toBeLessThan(at('py-verdict'));
       expect(logIn()).toBe('pc-log-slot');
       expect(at('py-actions')).toBeLessThan(at('pc-log-slot'));
       expect(at('pc-log-slot')).toBeLessThan(at('pc-game'));

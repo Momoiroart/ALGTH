@@ -196,6 +196,13 @@ describe('the clarity pass, used', () => {
     expect(text()).not.toContain('note a');
     expect(text()).toContain('Look at the quotes.');
   });
+  it('G1 review: the Welcome back line hides on the first Check of the resumed step', async () => {
+    await mount({ initialCode: right('guess'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
+    expect(text()).toContain('Welcome back');
+    await tick('a');
+    await press(button(t.check));
+    expect(text()).not.toContain('Welcome back');
+  });
   it('a console step from the 2nd wrong try names the first wrong line and the screen\'s line count when it differs', async () => {
     const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { line: 2, lines: 3 } }];
     await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });

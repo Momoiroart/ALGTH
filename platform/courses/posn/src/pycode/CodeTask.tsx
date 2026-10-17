@@ -295,9 +295,11 @@ export function CodeTask(props: CodeTaskProps) {
       </div>
       {/* The sentence is spoken from a status that stays on the page; one inserted already holding its text is often not read. */}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running ? runEv.sentence : ''}</p>
-      {!run && verdictBox}
+      {/* G1 review: from 1600 the verdict stays in the game column after a Run too (under the comparison), so the left column
+          keeps the run log; tab order: editor, Run/Check, log, replay, comparison, verdict. Below 1600 it goes under Run/Check. */}
+      {(!run || logLeft) && verdictBox}
       </div>
-      {run && verdictBox}
+      {run && !logLeft && verdictBox}
       {/* D2: both hints are free and there from the start: hint 1 the idea and maths, hint 2 the plan with ___ blanks. */}
       {props.rail ? createPortal(help, props.rail) : help}
     </div>

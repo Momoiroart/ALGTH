@@ -126,7 +126,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [reopen, setReopen] = useState(false);
   // F1 review: the step whose task text the child unfolded in the rail (it folds to one line after the first Check).
   const [promptOpen, setPromptOpen] = useState<string | null>(null);
-  // P1 (the Owner 17 Oct 08:43): a visit that carries on past step 1 says so, until the child moves to another step.
+  // P1 (the Owner 17 Oct 08:43): a visit that carries on past step 1 says so, until the child moves to another step or
+  // presses Check or Run (G1 review; the fix step's own first run of the starter, made when it opens, does not count).
   const [welcome, setWelcome] = useState(first.index > 0 && first.index < lesson.steps.length);
   const atRef = useRef(at); atRef.current = at;
   // E2: `view` is the step on screen, `at` the furthest step reached (the current one; the draft saves only `at`, so a visit
@@ -214,6 +215,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const check = async () => {
     // A step looked back at is checked only after "Answer again" (Relief's condition 3, 02:11).
     if (!step || !ready || busy || (past && !again)) return;
+    setWelcome(false);
     // Checking before the runner reaches the end is not a try: it says what to do first.
     if (!runnerDone) { setProblem(t.runFirst); return; }
     if (!props.onCheckStep) { setProblem(t.unavailable); return; }
@@ -251,6 +253,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // render it was pressed in). A late practice re-check is dropped; a late check of the current step is saved to that step
   // only, and shows when the child comes back to it (stash), never as a verdict on another step.
   const codeChecked = async (result: PyCheckResult, step: PyStep, fromPast: boolean, token: number) => {
+    setWelcome(false);
     if (fromPast) {
       if (token !== viewToken.current) return;
       setVerdict({ correct: result.correct, awarded: 0, tries: 0 }); cue(result.correct ? 'fits' : 'look'); if (result.correct) setCheer(count => count + 1); return;
@@ -390,7 +393,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       // An edit drops the step's last Run, as CodeTask does: it belongs to the program as it was. Answering
                       // again edits a copy: the saved program and its last Run stay as they were.
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
-                      onRun={(summary: DraftLast) => { if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
+                      onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} hint={step.hint}
                       rail={wide ? rail : null} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
