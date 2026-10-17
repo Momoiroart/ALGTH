@@ -406,6 +406,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>
     {step.source && <p className="py-source trace-help">{step.source[locale]}</p>}
   </>;
+  // H1 P3 (Relief 16:50): on a wide code step the Welcome back line, the intro card and its reopen link open the Task tab,
+  // so the rail reads Wun and the boxes, the step heading, the tab strip, then the open tab, all in view on a first visit.
+  const welcomeBox = welcome && view === at && !prevView && step && <p className="py-past" data-welcome role="note"><span>{fill(t.welcomeBack, { step: t.phase[step.phase] })}</span><button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.startOver}</button>{goToSteps.map(goTo)}</p>;
+  const introCard = introFull && step && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} onDone={() => { markSeen(intro.id); setReopen(false); }}/>;
+  const introAgain = intro && !introFull && !introLine && <button type="button" className="trace-btn py-intro-again" onClick={() => setReopen(true)}>{t.introAgain}</button>;
   const introLineBox = intro && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>;
 
   return (
@@ -429,13 +434,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               <div className="py-heading">
                 <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{t.phase[step.phase]}</h2>
                 <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</p>
-                {intro && !introFull && !introLine && <button type="button" className="trace-btn py-intro-again" onClick={() => setReopen(true)}>{t.introAgain}</button>}
+                {!railTask && introAgain}
               </div>
-              {welcome && view === at && !prevView && <p className="py-past" data-welcome role="note"><span>{fill(t.welcomeBack, { step: t.phase[step.phase] })}</span><button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.startOver}</button>{goToSteps.map(goTo)}</p>}
+              {!railTask && welcomeBox}
               {review && <p className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
               {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
               {!railTask && taskText}
-              {introFull && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} onDone={() => { markSeen(intro.id); setReopen(false); }}/>}
+              {!railTask && introCard}
               {!railTask && introLine && introLineBox}
               {isCode && <div className="pc-rail" ref={setRail}/>}
             </div>
@@ -461,7 +466,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'

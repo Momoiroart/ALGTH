@@ -26,7 +26,7 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
       // F1: whether the player handed over its side rail (wide screens only)
       react.createElement('i', { className: 'stub-rail' }, props.rail ? 'rail yes' : 'rail no'),
       // H1: the task text the player hands over for the Task tab (with the rail only) and the game slot beside Wun
-      react.createElement('div', { className: 'stub-task-tab' }, props.task ?? null),
+      react.createElement('div', { className: 'stub-task-tab' }, props.taskTop ?? null, props.task ?? null),
       react.createElement('i', { className: 'stub-game' }, props.game ? 'game yes' : 'game no')),
   };
 });
@@ -486,16 +486,22 @@ describe('code steps, used', () => {
       await mount({ lesson: withIntro, initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
       const top = () => find(element => element.getAttribute('class') === 'py-top')!;
       const tab = () => find(element => element.getAttribute('class') === 'stub-task-tab')!;
+      type Node = { childNodes: unknown[]; tagName?: string; textContent: string | null; getAttribute?: (name: string) => string | null };
+      const has = (root: Node, test: (node: Node) => boolean): boolean => (root.childNodes as Node[]).some(child => test(child) || has(child, test));
       expect(tab().textContent).toContain('prompt fix-sum');
       expect(top().textContent).not.toContain('prompt fix-sum');
       expect(text()).toContain('game yes');
       expect(at('py-scene')).toBeLessThan(at('pc-game-slot'));
       expect(at('pc-game-slot')).toBeLessThan(at('py-top'));
-      expect(find(element => element.getAttribute('class') === 'py-intro')).not.toBeNull();
+      // H1 P3: the intro card and the Welcome back line open the Task tab, not .py-top above the tab strip
+      expect(has(tab(), node => node.getAttribute?.('class') === 'py-intro')).toBe(true);
+      expect(has(top(), node => node.getAttribute?.('class') === 'py-intro')).toBe(false);
+      expect(tab().textContent).toContain('Welcome back');
+      expect(top().textContent).not.toContain('Welcome back');
       await click('wrong');
       expect(JSON.parse(saves.at(-1)!).seen).toContain('AT-8');
       expect(find(element => element.getAttribute('class') === 'py-intro')).toBeNull();
-      expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.introAgain)).not.toBeNull();
+      expect(has(tab(), node => node.tagName === 'BUTTON' && node.textContent === t.introAgain)).toBe(true);
       expect(find(element => element.tagName === 'BUTTON' && (element.getAttribute('class') ?? '').includes('py-prompt-more'))).toBeNull();
     } finally { delete win.matchMedia; }
   });

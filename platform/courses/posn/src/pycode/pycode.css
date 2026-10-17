@@ -87,6 +87,7 @@
 .py-player[data-kind=code] .pc-hint-tab h4,.py-player[data-kind=code] .pc-hint-tab p{margin:0}
 .py-player[data-kind=code] .pc-hint-tab .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}
 .py-player[data-kind=code] .pc-hint-tab .pc-show{justify-self:start}
+.py-player[data-kind=code] .pc-tab-task .py-intro-again{justify-self:start;margin-inline-start:0}
 .py-player[data-kind=code] .pc-cases ul{max-height:120px;overflow-y:auto;overscroll-behavior:contain}
 /* From 1024 (the side rail): the editor's help beside its symbol keys; the editor takes the height left over, so the
    editor, the action row, a 4-line console and the comparison sentence fit one scroll at 1280x720. */

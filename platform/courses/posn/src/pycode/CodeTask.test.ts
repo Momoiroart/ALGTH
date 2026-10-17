@@ -724,6 +724,23 @@ describe('F1 + H1: the side rail on a wide screen and the game slot', () => {
     const actions = dom.all().find(node => node.getAttribute?.('class') === 'py-actions pc-actions')!;
     expect(actions.textContent).not.toContain(t.showMe);
   });
+  it('H1 P3: wide, the intro card (taskTop) opens the Task tab panel above the task line, after the tab strip in the page', async () => {
+    function WithIntro() {
+      const [slot, setSlot] = useState<HTMLElement | null>(null);
+      return createElement('div', null, createElement('aside', { className: 'rail-slot', ref: setSlot }),
+        createElement(CodeTask, base({ rail: slot, task: 'the task', taskTop: createElement('section', { className: 'py-intro' }, 'intro card') })));
+    }
+    await act(async () => { root!.render(createElement(WithIntro)); });
+    const nodes = dom.all().filter(node => node.nodeType === 1);
+    // the rail slot comes first in the page, so its tab strip is the first tablist
+    const tablist = nodes.findIndex(node => node.attributes.role === 'tablist');
+    expect(inside('rail-slot', 'trace-tools-bar')).toBe(true);
+    const intro = nodes.findIndex(node => node.getAttribute('class') === 'py-intro');
+    expect(tablist).toBeGreaterThanOrEqual(0);
+    expect(intro).toBeGreaterThan(tablist);
+    expect(panelOf('rail', 'task').all().some(node => node.getAttribute?.('class') === 'py-intro')).toBe(true);
+    expect(intro).toBeLessThan(nodes.findIndex(node => node.getAttribute('class') === 'pc-task'));
+  });
   it('narrow: no Task tab; the tabs stay last in the task, after the editor, the console and the verdict', async () => {
     await act(async () => { root!.render(createElement(Railed, { wide: false })); });
     expect(dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!.childNodes).toHaveLength(0);

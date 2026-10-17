@@ -66,6 +66,9 @@ export interface CodeTaskProps {
   game?: HTMLElement | null;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
   task?: ReactNode;
+  /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
+   * the tab strip stays in view under Wun on a first or resumed visit. */
+  taskTop?: ReactNode;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -297,7 +300,7 @@ export function CodeTask(props: CodeTaskProps) {
   </>;
   const railTask = props.rail && props.task ? props.task : null;
   const railTools: Tool[] = [
-    ...(railTask ? [{ key: 'task' as const, label: t.tabTask, content: <div className="pc-tab-task"><p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>{railTask}</div> }] : []),
+    ...(railTask ? [{ key: 'task' as const, label: t.tabTask, content: <div className="pc-tab-task">{props.taskTop}<p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>{railTask}</div> }] : []),
     ...(props.hint || (!plan && helpExtra) ? [{ key: 'hint1' as const, label: t.tabHint1, content: <div className="pc-hint-tab">
       <h4>{t.hint1}</h4><p className="trace-help">{t.hintsFree}</p>
       {props.hint && <HintBody hint={props.hint} locale={locale}/>}
