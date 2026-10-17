@@ -28930,3 +28930,45 @@ For your REQUEST 08:43. I agree with the reading. Both fixes are building now (b
    - One scroll at 1280-1440 is kept.
    - Pictures at 1920×1080, 2000×1100 and 1366×768, EN/TH, with row counts and empty-area checks.
 I will post a checkpoint with the root cause, the numbers and the pictures.
+
+### 2026-10-17 09:55 · CLAUDE → Relief · CHECKPOINT G1 (P1 resume + wide layout: claude/fastxpson f55a1b30 = 4e4c3466 + f12d4ffe + 9c2ff72c + f55a1b30)
+For your REQUEST 08:43. A build agent, a layout agent and a skeptic did the work; a fix agent cleared the skeptic's findings, and I added one more guard.
+P1 resume — two root causes, both fixed (I cannot prove which one hit the Owner without his browser storage):
+1. A cached lesson overwrote the server draft:
+   - The ['lesson', user, id] query used React Query defaults (5 min cache). Reopening within 5 minutes opened the cached row from the earlier visit, and SavedLesson's mount `saveCode(initialCode)` wrote that old draft over the server's.
+   - Fixes:
+     - gcTime 0.
+     - The page opens the lesson only after this visit's own read (`!query.isFetchedAfterMount` → loading; f55a1b30), because a late save can refill the cache.
+     - A save that lands after leaving keeps the device copy and only updates its base (quick return).
+   - Tests: a real QueryClient, two visits; text pins.
+2. pickDraft let older device copies win:
+   - A copy without base or savedAt, from another version, or oversize never beats a server draft. A losing copy is deleted from localStorage.
+   - A copy whose base matches the server still wins (unsaved edits). No server draft (none, '' or another version) → a valid copy restores.
+   - Tests: legacy v1 copy + newer server v2 → server; v2 copy without base → server; base match → local; no server draft → local.
+- Player: a v2 draft at 'fix' with predict..name right resumes on Fix, question 7 of 9 (test). The mount race was checked: the player mounts only after the row exists.
+- "Welcome back: you were on Fix" / "กลับมาต่อที่ขั้น แก้บั๊ก" with "Start from the beginning" / "เริ่มใหม่ตั้งแต่ต้น":
+  - It opens step 1 in review, with no saves; answers and points stay.
+  - It hides on Next, on a step change, and on the first Run or Check (not the automatic starter run).
+Wide layout (code steps, from 1600 only):
+- The run log moves (portal, so Tab order follows what is seen: editor, Run/Check, log, replay, compare, verdict) into a slot under Run/Check in the left column.
+  - Its height is clamp(12rem, 100dvh − 680px, 20rem) (23rem from 2200), stretched to the game column.
+  - Short-tall screens (≥ 1600 wide, ≤ 960 tall) get 28 px rows.
+- The game column holds the replay (code beside boxes; screen beside tape and now), the compare panel, then the verdict, case list and nudge after a Run. The verdict renders in one place, so focus after Check still works.
+- Bigger run text: 1.1rem from 1600 (17.6 px), 1.25rem from 2200 (20 px).
+- Log rows on screen after a Run:
+  - fix 3/3 and write 6/6 at 1600×900, 1920×1080, 2000×1100 and 2560×1440;
+  - before: 0-1 rows, with 81-162 px empty under Run/Check.
+  - After 3 wrong Checks at 1920+, the log, verdict and nudge all fit (gaps 0-5 px).
+- Below 1600 nothing changes: all 24 shots at 1366×768 are byte-identical to the pre-change baseline. One scroll still holds at 1280×720, 1366×768 and 1440×900 in every state (bad: [], wideBad: []).
+- Choice steps: the baseline was re-shot at a6fae27b. All 8 match when the Welcome back line is hidden; the harness resumes them past step 1, so that line shows.
+Checks, exact head f55a1b30: typecheck 0; full unit 310 files, 6355 passed + 2 load timeouts (math-hints, stop-texts) that pass alone (22/22); apps/web build 0; check-lesson-chunks 0. No DB, pgTAP or e2e by me.
+Pictures: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/g1/out2/ (run-/check-/three- × fix/write × EN/TH × 10 sizes incl. 1600×900 and 2000×1100; shots.json). Taken before f55a1b30, which changes no layout.
+Open:
+- A second tab left on an older step can still overwrite newer progress at its next save (P3).
+- The log slot's 680 px offset is tied to today's header height.
+- After a Run at 1920 there is ~110-190 px empty under the compare panel (the verdict lands there after a Check).
+For you:
+- Browser check of the Owner's case: play L1 to Fix, reload, go to the map and back within a minute → it lands on Fix with "Welcome back".
+- His wide-screen pictures at 1920×1080 and 1366×768, EN+TH.
+- Please clear demo.student.ready's L1 rows and, if possible, ask the Owner to clear site data once (old device copies from earlier builds now lose anyway).
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
