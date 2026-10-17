@@ -126,6 +126,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [reopen, setReopen] = useState(false);
   // F1 review: the step whose task text the child unfolded in the rail (it folds to one line after the first Check).
   const [promptOpen, setPromptOpen] = useState<string | null>(null);
+  // P1 (the Owner 17 Oct 08:43): a visit that carries on past step 1 says so, until the child moves to another step.
+  const [welcome, setWelcome] = useState(first.index > 0 && first.index < lesson.steps.length);
   const atRef = useRef(at); atRef.current = at;
   // E2: `view` is the step on screen, `at` the furthest step reached (the current one; the draft saves only `at`, so a visit
   // resumes there). view < at: looking back (review). prevView: the last round, read-only. again: "Answer again" pressed on
@@ -276,12 +278,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed; the save names the next step.
   const nextStep = () => {
     if (past) { show(view + 1); return; }
-    const next = withSeen(introFull && intro?.id, remind && 'R'); persist(next, attempts, at + 1); openStep(stepView(lesson.steps[at + 1], next)); setAt(at + 1); setView(at + 1);
+    setWelcome(false); const next = withSeen(introFull && intro?.id, remind && 'R'); persist(next, attempts, at + 1); openStep(stepView(lesson.steps[at + 1], next)); setAt(at + 1); setView(at + 1);
   };
   // E2: open step `index` (steps.length = the Done card) of this round or, with prev, of the last round. The current step
   // comes back as it was left; any other comes back as the draft has it, read-only until Answer again.
   const show = (index: number, prev = prevView) => {
     if (busy || (index === view && prev === prevView)) return;
+    setWelcome(false);
     if (view === at && !prevView) stash.current = { picked, typed, verdict, wrong, shown, runnerAt };
     const back = index === at && !prev;
     openStep(back ? stash.current ?? stepView(lesson.steps[at], savedRef.current)
@@ -358,6 +361,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</p>
                 {intro && !introFull && !introLine && <button type="button" className="trace-btn py-intro-again" onClick={() => setReopen(true)}>{t.introAgain}</button>}
               </div>
+              {welcome && view === at && !prevView && <p className="py-past" data-welcome role="note"><span>{fill(t.welcomeBack, { step: t.phase[step.phase] })}</span><button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.startOver}</button></p>}
               {review && <p className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
               {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
               <p className="py-prompt" id={`${id}-prompt`} data-fold={(foldable && promptOpen !== step.id) || undefined}><Prose text={keepMai(step.prompt[locale])}/></p>

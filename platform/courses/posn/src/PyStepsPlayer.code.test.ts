@@ -134,6 +134,27 @@ describe('code steps, used', () => {
     expect(draft.last['fix-sum']).toEqual({ kind: 'ok', out: 'late', error: null, line: null, starter: true });
     expect(draft.at).toBe('fix-sum');
   });
+  it('P1: a visit past step 1 says where it carried on; Start from the beginning opens step 1 to look back at, saving nothing', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    expect(text()).toContain('Welcome back: you were on Fix');
+    await click(t.startOver);
+    expect(text()).toContain('prompt guess');
+    expect(text()).toContain(t.lookingBack);
+    expect(text()).not.toContain('Welcome back');
+    // Answers and points stay: nothing is saved by looking back.
+    expect(saves).toEqual([]);
+    await click(t.backToNow);
+    expect(text()).toContain('task fix-sum');
+    expect(text()).not.toContain('Welcome back');
+  });
+  it('P1: the Welcome back line hides once the child moves on (Next)', async () => {
+    await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
+    expect(text()).toContain('Welcome back: you were on Learn');
+    await click(t.next);
+    expect(text()).toContain('task fix-sum');
+    expect(text()).not.toContain('Welcome back');
+  });
   it('E1: a visit opens at an earlier right step it was on, shown right with Next', async () => {
     await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
     expect(text()).toContain('prompt learn1');

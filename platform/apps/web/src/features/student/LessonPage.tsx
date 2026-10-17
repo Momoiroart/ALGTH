@@ -108,21 +108,21 @@ type Client = Pick<SupabaseClient, 'from'>;
 /** lesson_progress.draft_code's own check: octet_length <= 65536. */
 export const DRAFT_BYTES = 65536;
 /**
- * The draft a visit opens with (E1): this device's copy when the server's draft is still the one this device last saw
- * confirmed (its base: nobody wrote the draft since, so the copy holds the newer unsaved edits, whatever time saves or
- * hints changed updated_at), else only when it was saved after the server's row changed (a copy left by an old tab never
- * hides newer work from another device), the server's otherwise; no row yet (nothing saved on the server), the device's
- * copy. A copy without savedAt (before E1) or over the column's size loses; one without base (before the review fix) goes
- * by the time alone.
+ * The draft a visit opens with (E1; P1, the Owner 17 Oct 08:43): when in doubt, the server's. This device's copy wins only
+ * when the server's draft is still the one this device last saw confirmed (its base: the copy holds newer unsaved edits,
+ * whatever time saves or hints changed updated_at), or when it has a base, the server's draft changed since and the copy
+ * was saved after the row; with no server draft (no row, an empty or other-version draft: reset) the copy restores it.
+ * A copy without base (from before the E1 review: v1 player drafts, old device copies), without savedAt, of another
+ * version or over the column's size never beats a server draft (it could open the lesson at an older step).
  */
 export function pickDraft(local: unknown, progress: { draft_code: string; content_version: string; updated_at?: string|null }|null|undefined, version: string, starter: string): string {
-  const server = progress?.content_version === version ? progress.draft_code : starter;
-  if (!local || typeof local !== 'object') return server;
+  const server = progress?.content_version === version && progress.draft_code !== '' ? progress.draft_code : null;
+  if (!local || typeof local !== 'object') return server ?? starter;
   const { code, version: localVersion, savedAt, base } = local as Record<string, unknown>;
-  if (localVersion !== version || typeof code !== 'string' || typeof savedAt !== 'number' || new TextEncoder().encode(code).length > DRAFT_BYTES) return server;
-  if (!progress || (typeof base === 'string' && progress.draft_code === base)) return code;
-  const at = Date.parse(progress.updated_at ?? '');
-  return Number.isFinite(at) && savedAt > at ? code : server;
+  if (localVersion !== version || typeof code !== 'string' || typeof savedAt !== 'number' || new TextEncoder().encode(code).length > DRAFT_BYTES) return server ?? starter;
+  if (server === null || base === server) return code;
+  const at = Date.parse(progress?.updated_at ?? '');
+  return typeof base === 'string' && Number.isFinite(at) && savedAt > at ? code : server;
 }
 /**
  * The learner's row for this lesson. A backend without migration 20261005140000 has no retry columns (42703) and so no
@@ -135,7 +135,9 @@ export async function lessonProgress(client: Client, user: string, lessonId: str
 }
 export default function LessonPage() {
   const { lessonId = '' } = useParams(); const auth = useAuth(); const t = useStudentCopy();
-  const query = useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], queryFn: async (): Promise<SavedState|null> => {
+  // P1 (the Owner 17 Oct 08:43): gcTime 0, so every visit reads the row afresh. A cached row from an earlier visit (its draft
+  // never follows the saves) opened the lesson at the old step and the mount's save wrote that old draft over the server's.
+  const query = useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], gcTime: 0, queryFn: async (): Promise<SavedState|null> => {
     const client = await getSupabaseClient(); const user = auth.session!.user.id;
     const [lesson, progress, prediction, note] = await Promise.all([
       client.from('lessons').select('id,slug,kind,content_version').eq('id',lessonId).maybeSingle(),
@@ -161,7 +163,10 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const [initialCode] = useState(() => {
     let local: unknown = null;
     try { local = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch { /* Server draft remains available. */ }
-    return pickDraft(local, saved.progress, saved.content_version, lesson.starter);
+    const picked = pickDraft(local, saved.progress, saved.content_version, lesson.starter);
+    // A device copy that lost is stale: it goes, so it can never come back on a later visit.
+    if (local && (local as { code?: unknown }).code !== picked) try { localStorage.removeItem(draftKey); } catch { /* Persistence is optional on restricted devices. */ }
+    return picked;
   });
   const [note, setNote] = useState(saved.note); const [saving, setSaving] = useState(false); const [error, setError] = useState(false); const [award, setAward] = useState<Award|null>(null);
   // The star on the "You did it" card: finished without the answer shown, the course map's "mastered".

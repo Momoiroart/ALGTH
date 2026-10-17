@@ -29,6 +29,21 @@ describe('the Python step player', () => {
     const code = JSON.stringify({ v: 1, answers: { predict: { answer: 'b', correct: true, points: 0 }, boxes: { answer: 'a', correct: false, points: 0 } } });
     expect(render({ initialCode: code })).toContain('Step 2 of 7 · Learn');
   });
+  it('P1: the server v2 draft at fix with predict..name right resumes on Fix, with the Welcome back line (Thai pronoun-free)', () => {
+    const right = ['predict', 'boxes', 'repeat', 'int-boxes', 'tile', 'name'];
+    const draft = JSON.stringify({ v: 2, at: 'fix', answers: Object.fromEntries(right.map(id => [id, { answer: 'a', correct: true, awarded: 2 }])), seen: [], code: {}, wrong: {}, last: {} });
+    const page = render({ initialCode: draft });
+    expect(page).toContain('>Fix</h2>');
+    expect(page).toContain('Question 7 of 9');
+    expect(page).toContain('Welcome back: you were on Fix');
+    expect(page).toContain('>Start from the beginning</button>');
+    const th = render({ initialCode: draft, locale: 'th', learnerName: 'น้องมิว' });
+    expect(th).toContain('กลับมาต่อที่ขั้น แก้บั๊ก');
+    expect(th).toContain('>เริ่มใหม่ตั้งแต่ต้น</button>');
+    // Step 1 and a finished lesson have no Welcome back line.
+    expect(render()).not.toContain('Welcome back');
+    expect(render({ initialCode: draft, initialCompleted: true })).not.toContain('Welcome back');
+  });
   it('after a pass shows the recap, the trap card and the notebook, in Thai with the learner\'s name', () => {
     const page = render({ locale: 'th', initialCompleted: true, learnerName: 'น้องมิว' });
     expect(page).toContain('ทำได้แล้ว!');
