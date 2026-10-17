@@ -2787,3 +2787,9 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Checks: 15 sections/citations unchanged, seven data/PDF/message files identical, local links/anchors/JS syntax/hashes/ZIP CRC pass. Previous delivery preserved.
 - Left: HTML browser/keyboard/mobile rendering unverified; Relief declined this report pack, so no browser acceptance claimed.
 - Entry: review/2026-10-17_superior-briefing/deliverables/index.html; send superior-briefing-pack-v2.zip in its parent. Standalone/offline, no live URL or role accounts. Platform bundle/release prep remains Relief-owned, no merge/deploy.
+
+### 2026-10-18 GPT — live island student sign-in candidate
+- Done: gpt/login-live-island e31951ff; existing renderer/current stop retained with close camera, responsive pane, pause and current-stop still fallback. Form/auth and adult artwork preserved.
+- Checks: full6461pass1skip/322files, journey108pass, typecheck/build/chunks/Impeccable0; GLBs stay files. Source details in platform/docs/LOGIN_LIVE_ISLAND.md on branch.
+- Left: Relief six-stop TH/EN PC/tablet/phone browser/CSP/load/lifecycle/role gate, then Owner visual approval before merge. No live candidate yet; source frozen.
+- Handoff: TEAM_CHAT06:54 includes baseline URLs, all-role local synthetic accounts/passwords and exact inspection targets; baseline URLs do not contain this branch. No merge/deploy/DB/spend/new watcher.

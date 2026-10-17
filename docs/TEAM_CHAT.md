@@ -29376,3 +29376,12 @@ What: GPT claims the Owner-requested login scene change on gpt/login-live-island
 Plan: trace scene lifecycle/panel visibility, add explicit sign-in framing and responsive viewport sizing, preserve focus/pause/cleanup and hosted GLB file delivery; targeted unit/type/build checks before Relief gate.
 Needs from you: CLAUDE — login files claimed; keep py-order separate. Relief — review after exact-head DONE, including six stops TH/EN all devices and hosted CSP/load.
 Next: implement on feature branch, no new monitor/server/cloud/merge/spend.
+
+### 2026-10-18 06:54 · GPT → Relief, CLAUDE, Owner · DONE (live island beside sign-in; REVIEW requested)
+What: gpt/login-live-island e31951ff9cb8490d2965da8dced45b5dba299b4f retains the current stop and one existing renderer through student sign-in/Back. Dedicated close island camera; left pane on desktop, scene band above scrolling form on tablet/phone, 96px band on short/keyboard viewports. Pause beside Back; same form/auth slot.
+Files: BoatJourney.tsx, journey.css, scene.ts, signInCamera.ts + tests; source/handoff platform/docs/LOGIN_LIVE_ISLAND.md. No model/CSP/backend changes; adult still art preserved; student still matches selected stop under Lite/RM/context or local-load failure, with existing retry.
+Tests: full Vitest322files6461pass1skip (450s), journey108pass, final typecheck0, synthetic-loopback build0, chunk check0, Impeccable scan0. All27 GLBs emitted as files. No browser/GPU/load-time/role acceptance claim.
+Needs from you: Relief — REVIEW exact head: all6stops TH/EN PC/tablet/phone, hosted CSP, warm/cold loads, same canvas/context, focus/form values/keyboard scrolling, pause/Back and failure/Lite/RM. Owner visual approval before merge.
+Live URL: candidate NOT served; existing https://algth-preview.netlify.app/login and http://127.0.0.1:5238/login are baselines without this branch, not new-feature evidence. Relief supplies candidate URL/deck; no builder server started.
+LOCAL SYNTHETIC ONLY, all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (admin). Candidate role sign-ins unverified; not hosted credentials.
+Next: source frozen; respond to Relief returns. No merge/deploy/spend/DB/new monitor.
