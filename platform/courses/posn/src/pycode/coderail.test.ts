@@ -33,14 +33,28 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(f1).toContain('.py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:3}');
     expect(f1).toMatch(/\.py-player\[data-kind=code\] \.py-top\{grid-column:2;grid-row:4;position:sticky;top:12px;align-self:start;max-height:calc\(100dvh - 24px\);overflow-y:auto/);
     expect(f1).toContain('.py-player[data-kind=code] .py-task{grid-column:1;grid-row:2/span 4}');
-    expect(f1).toMatch(/\(max-height:800px\)\{\s*\.py-player\[data-kind=code\] \.py-story\{display:none\}\s*\.py-player\[data-kind=code\] \.py-scene\{height:56px\}/);
+    expect(f1).toMatch(/\(max-height:800px\)\{\s*\.py-player\[data-kind=code\] \.py-story\{display:none\}\s*\}/);
     expect(f1).not.toContain('data-fold');
   });
-  it('H1 parts: one action row, the console panel of fixed height (taller from 1600), the editor taking what is left, no replay copy', () => {
+  it('I1: the game panel has room for the 3D meadow from 1024 x 761 (taller from 1600 x 1000), a 56 px flat badge from 760 down', () => {
+    const f1 = split(steps).f1;
+    expect(f1).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-kind=code\] \.py-scene\{grid-column:2;grid-row:2;[^}]*height:clamp\(200px,28vh,320px\)/);
+    expect(f1).toMatch(/@media \(min-width:1600px\) and \(min-height:1000px\)\{\s*\.py-player\[data-kind=code\] \.py-scene\{height:clamp\(260px,30vh,420px\)\}/);
+    expect(f1).toMatch(/@media \(min-width:1024px\) and \(max-height:760px\)\{\s*\.py-player\[data-kind=code\] \.py-scene\{height:56px\}/);
+    // the JS gate (PyStepsPlayer CODE_SCENE) starts where the badge stops
+    expect(readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8')).toContain("CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)'");
+  });
+  it('H1 + I1 parts: one action row, the console panel of one height (--pc-con), the editor a fixed height taking the rest, no replay copy', () => {
     const f1 = split(code).f1;
     expect(f1).toContain('.py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:10px 12px;height:10rem;');
-    expect(f1).toMatch(/@media \(min-width:1600px\)\{[^@]*\.pc-console \.trace-tool-panel:not\(\[hidden\]\)\{height:clamp\(10rem,calc\(100dvh - 730px\),24rem\)\}/);
-    expect(f1).toContain('.py-player[data-kind=code] .pc-editor .cm-scroller{min-height:150px;max-height:clamp(150px,calc(100dvh - 500px),560px)}');
+    // I1 (the Owner 17 Oct 19:13: editor : console 60:40 to 80:20): from 1024 both heights come from --pc-con / --pc-rest
+    expect(f1).toMatch(/@media \(min-width:1024px\)\{\s*\.py-player\[data-kind=code\]\{--pc-con:clamp\(9\.25rem,18dvh,19rem\);--pc-rest:365px\}/);
+    expect(f1).toContain('.py-player[data-kind=code] .pc-editor .cm-scroller{min-height:150px;height:clamp(150px,calc(100dvh - var(--pc-rest) - var(--pc-con)),900px);max-height:none}');
+    expect(f1).toContain('.py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){height:var(--pc-con)}');
+    expect(f1).toMatch(/@media \(min-width:1024px\) and \(max-height:800px\)\{\s*\.py-player\[data-kind=code\]\{--pc-con:8\.25rem;--pc-rest:312px\}/);
+    expect(f1).toMatch(/@media \(min-width:1600px\)\{\s*\.py-player\[data-kind=code\]\{--pc-con:clamp\(9\.25rem,20dvh,22rem\)\}/);
+    expect(f1).toMatch(/@media \(min-width:2200px\)\{\s*\.py-player\[data-kind=code\]\{--pc-rest:385px\}/);
+    expect(f1).not.toContain('100dvh - 730px');
     expect(f1).toContain('.py-player[data-kind=code] .pc-console .py-run-error .py-error-detail{max-height:none;overflow:visible}');
     // the boxes pop only without reduced motion (and the app's calm setting)
     expect(f1).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\s*\.py-player\[data-kind=code\]:not\(:is\(\[data-motion=calm\] \*\)\) \.pc-game li\[data-changed\] \.py-box-value\{animation:pc-box-pop/);

@@ -197,9 +197,11 @@
 .py-again-note,.py-review-cases{margin:0;color:var(--color-muted);font-weight:600}
 
 /* F1 + H1 (the Owner 17 Oct, TEAM_CHAT 05:55 and 14:54): a code step (fix the bug, write the program) is the editor and the
-   game. Every rule starts with .py-player[data-kind=code], so choice and console steps keep the layout above. Wun (flat:
-   PyStepsPlayer never runs the 3D meadow on a code step) and the game slot under it (CodeTask's boxes) read as one game
-   panel. Below 1024 one column: the game strip, the step's heading and task, the editor, the console, the tabs. From
+   game. Every rule starts with .py-player[data-kind=code], so choice and console steps keep the layout above. The scene
+   and the game slot under it (CodeTask's boxes) read as one game panel. I1 (the Owner 17 Oct 19:13, "game not loaded on
+   here"): from 1024 wide and 761 tall the scene is the same 3D meadow as the other steps (PyStepsPlayer CODE_SCENE) with
+   real room; a shorter screen keeps Wun as a 56 px flat badge, a phone the 72 px flat strip (3D in a strip that small
+   shows nothing), so the editor keeps the height. Below 1024 one column: the game strip, the step's heading and task, the editor, the console, the tabs. From
    1024 a side rail on the right like C (trace.css .trace-panel): the game panel, then the step's heading and the tabs
    (Task, the hints, Compare: CodeTask portals them into .pc-rail) in a sticky box with its own scroll; the editor, the
    console and the verdict are the main column (about 63% from 1280). */
@@ -212,8 +214,8 @@
 @media (min-width:1024px){
   .py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto 1fr}
   .py-player[data-kind=code] .py-story{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;max-width:none}
-  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:2;position:relative;top:auto;aspect-ratio:auto;height:96px;max-height:none;padding:0}
-  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2)}
+  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:2;position:relative;top:auto;aspect-ratio:auto;height:clamp(200px,28vh,320px);max-height:none;padding:0}
+  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2.6)}
   .py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:3}
   .py-player[data-kind=code] .py-top{grid-column:2;grid-row:4;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
   .py-player[data-kind=code] .py-task{grid-column:1;grid-row:2/span 4}
@@ -223,13 +225,14 @@
 @media (min-width:1280px){
   .py-player[data-kind=code]{grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr)}
 }
-@media (min-width:1024px) and (min-height:1000px){
-  .py-player[data-kind=code] .py-scene{height:clamp(140px,16vh,220px)}
-  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2.6)}
+@media (min-width:1600px) and (min-height:1000px){
+  .py-player[data-kind=code] .py-scene{height:clamp(260px,30vh,420px)}
 }
-/* Short screens: Wun as a 56 px badge and no story line, so the work keeps the height. */
+/* Short screens: no story line; from 760 down Wun is a 56 px flat badge (no 3D), so the work keeps the height. */
 @media (min-width:1024px) and (max-height:800px){
   .py-player[data-kind=code] .py-story{display:none}
+}
+@media (min-width:1024px) and (max-height:760px){
   .py-player[data-kind=code] .py-scene{height:56px}
   .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(1.25)}
 }

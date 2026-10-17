@@ -514,13 +514,42 @@ describe('code steps, used', () => {
       expect(text()).toContain('game yes');
     } finally { delete win.matchMedia; }
   });
-  it('F1 review P3: back from a wide code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {
-    const proto = Object.getPrototypeOf(page.body) as object;
-    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => 1400 });
+  // I1: a wide but short screen (CODE_SCENE's min-height fails): the rail is there, the code step keeps flat Wun.
+  const short = () => { win.matchMedia = (query: string) => ({ matches: query.includes('min-width') && !query.includes('min-height'), addEventListener() {}, removeEventListener() {} }); };
+  const sceneBox = () => find(element => (element.getAttribute('class') ?? '').startsWith('py-scene '))!;
+  const flat = () => !!find(element => element.getAttribute('class') === 'py-scene-flat');
+  const meadow = () => !!find(element => element.getAttribute('class') === 'stub-meadow');
+  it('I1: a code step on a wide, tall screen runs the same 3D meadow as the other steps; it cheers on a right Check', async () => {
     scene.meadow3d = true; wide(true);
     try {
-      const sceneBox = () => find(element => (element.getAttribute('class') ?? '').startsWith('py-scene '))!;
-      const flat = () => !!find(element => element.getAttribute('class') === 'py-scene-flat');
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('task fix-sum');
+      expect(meadow()).toBe(true);
+      expect(flat()).toBe(true);
+      await act(async () => { scene.meadowReady!(); await settle(); });
+      expect(sceneBox().getAttribute('data-three')).toBe('true');
+      expect(flat()).toBe(false);
+      await click('right');
+      expect(sceneBox().getAttribute('data-beat')).toBe('react');
+      expect(sceneBox().getAttribute('data-cheer')).toBe('1');
+    } finally { delete win.matchMedia; delete scene.meadow3d; }
+  });
+  it('I1: flat Wun on a code step with reduced motion (no 3D), on a short wide screen and on a phone', async () => {
+    for (const setup of [() => wide(true), () => { scene.meadow3d = true; short(); }, () => { scene.meadow3d = true; wide(false); }]) {
+      setup();
+      try {
+        await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+        expect(text()).toContain('task fix-sum');
+        expect(meadow()).toBe(false);
+        expect(flat()).toBe(true);
+      } finally { delete win.matchMedia; delete scene.meadow3d; await act(async () => root?.unmount()); root = null; resetDom(); }
+    }
+  });
+  it('F1 review P3: back from a short-screen code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {
+    const proto = Object.getPrototypeOf(page.body) as object;
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => 1400 });
+    scene.meadow3d = true; short();
+    try {
       await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
       await act(async () => { scene.meadowReady!(); await settle(); });
       expect(sceneBox().getAttribute('data-three')).toBe('true');

@@ -48,6 +48,8 @@ const MEADOW_MIN_PX = 480;
 /** F1: from here a code step puts the editor and the run in the centre and the task, hints and Wun in a side rail
  * (pysteps.css, the same width). */
 export const CODE_RAIL = '(min-width: 1024px)';
+/** I1: from here a code step's game panel holds the 3D meadow (pysteps.css gives it the height; shorter keeps flat Wun). */
+export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';
 const NO_NOTES: ReadonlySet<string> = new Set();
 // The editor and Pyodide: their own lazy chunk (scripts/check-lesson-chunks.mjs proves the trace chunk never reaches them).
 const CodeTask = lazy(() => import('./pycode/CodeTask.tsx').then(module => ({ default: module.CodeTask })));
@@ -379,9 +381,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => { if (want3d) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d]);
   const mood = verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
-  // roomy is measured once on opening: a code step keeps the small flat Wun beside its game (H1: at every width).
-  const on3d = want3d && roomy && !failed && !isCode;
-  // F1 review: the meadow unmounts on a wide code step; ready3d goes with it so going back shows flat Wun until it reloads.
+  // roomy is measured once on opening. I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
+  // panel when the rail is there and the screen is tall enough for it (CODE_SCENE, as pysteps.css); a short screen or a
+  // phone keeps the small flat Wun badge so the editor keeps the height.
+  const codeScene = useMedia(CODE_SCENE);
+  const on3d = want3d && !failed && (isCode ? codeScene : roomy);
+  // F1 review: the meadow unmounts on a short-screen code step; ready3d goes with it so going back shows flat Wun until it reloads.
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
 
   // A code step looked back at: how many tests its right Check passed.
