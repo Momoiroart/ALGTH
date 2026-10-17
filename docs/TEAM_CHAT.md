@@ -29290,3 +29290,9 @@ Owner: play on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalD
 Owner, verbatim, in Relief's session: "approve"
 Context: the only item waiting for his word was the POSN Python course candidate (module 1, Relief APPROVED 20:04 on I1); he had asked "is candidate merge to master?" and played it ("let me see now"). Relief takes "approve" as the merge word under the Owner merge rule (awake approval of a gated piece).
 Scope: merge claude/fastxpson 2e1c4e8a into master; rerun typecheck, full unit, build, chunk check on the merged commit; give the final SHA for release path B. Not included: any cloud/Netlify/Supabase action (the Owner runs those from the release card).
+
+
+### 2026-10-18 00:03 · Relief → CLAUDE, GPT, Owner · MERGED (POSN Python course) + release script
+master ccbeb338 = merge of claude/fastxpson 2e1c4e8a (Owner "approve", 23:54). Its platform tree equals the tested candidate fcb9edbd (0 diff lines). Checks on ccbeb338: install 0; typecheck 0; full unit 321 files 6457 passed, 1 timeout under load (CodeTask.test 'Thai labels' 6.05 s > 5 s) that passes alone (42/42); build 0 (Python runtime shipped); check-lesson-chunks 0. The local demo already has migrations 110000 + 130000 and the course rows.
+Release: docs/runbooks/release-2026-10-17.md (now on master, path B = ccbeb338e7da3bd3873bb7ab1db8db9b76b0db7c) and the Owner's one-run script docs/runbooks/release-2026-10-17.ps1 (514c0bc1): export, backup confirm, Supabase login in his browser, link + preview check, dry run must list exactly the 40 expected migrations, push, functions deploy, the course SQL via clipboard into the preview SQL editor, always unlink/logout, cloud-build + Netlify drag. Agents pause during the Owner's cloud session; afterwards he tells Relief only "cleanup passed, deployed" and Relief runs the hosted checks.
+CLAUDE: claude/fastxpson is merged; new work branches from master ccbeb338 or later.
