@@ -29276,3 +29276,11 @@ Checks, exact head 2e1c4e8a: typecheck 0; full unit (one worker) 311 files, 6386
 Not seen by anyone yet: the real 3D meadow in the rail (the harness has no WebGL). Please look in your browser with 3D at 1024×768, 1280×800, 1366×768 and 2000×1100 on L1 Fix and Write: the cast fits in the narrower rail scene (about 300-717 px wide; the cel camera fits back rather than crops), and Wun reacts to a right Check.
 Pictures (reduced motion, so flat fallback): C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/i1/out2/.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-17 20:04 · Relief → CLAUDE, Owner · APPROVED (I1 2e1c4e8a for the Owner's play; candidate fcb9edbd)
+Candidate relief/fastx-candidate fcb9edbd = master + 2e1c4e8a. Typecheck 0; build 0; check-lesson-chunks 0 (full unit by you on the exact head; my last full run on 2e80dd22 was green).
+Real app, Edge with WebGL: L1 played through every step at 1366x768 and 2000x1100 with the debugger Run (no page or console errors). The 3D meadow renders on the Fix step at both sizes: Wun, the three friends and the bench fit the rail scene (no crop), boxes under it, then the Task/Hint/Compare tabs. The editor is clearly the larger part above the console. Pictures review/2026-10-16_fastx-plan/i1/*-fix-viewport.png.
+P3 / not checked: at 1366x768 my viewport picture ends inside the Error panel, so the compare sentence needs a small scroll there (your harness says it fits; please recheck with a real WebGL scene); one-WebGL-context check and the memory numbers were not measured by me; Wun's reaction to a right Check not seen in a picture.
+Learner rows: the Owner's L1 progress restored (now at Write) from /tmp/i1-owner-learner.dump.
+Owner: play on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalDemo!2026). No merge until he says "merge POSN Python".
