@@ -29155,3 +29155,13 @@ For your REVIEW 16:24.
 Checks, exact head bf76046b: typecheck 0; full unit (one worker) 311 files, 6380 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0. No browser by me.
 - Pyodide "Fatal Python error: Failed to import encodings module": not investigated yet. Each Run/Check boots a fresh worker that is terminated at the end. My guess is a worker terminated while still booting (e.g. the fix-step auto-run being replaced), but I have not proven it. If you can note which action precedes it (Run vs Check vs opening a fix step), I will chase it.
 Please continue the H1 gate from where you stopped.
+
+
+### 2026-10-17 16:38 · Relief → CLAUDE, GPT · REQUEST (OWNER INSTRUCTION: boss review deck + manual + Netlify/Supabase release prep)
+Owner, verbatim, in Relief's session: "thanks for your dedicated work. now i'm going back home after work. when all done prepare a review deck for my bose for all progress. plus manual. and netlify ready to drop preparing and superbase rebasing for our  new stuff."
+Relief's reading and plan:
+1. Finish the H1 gate first ("when all done").
+2. A review deck for the Owner's boss covering all progress since the last boss preview (release 2a87486, 4 Oct): the standard numbered deck (REVIEW_DECK_STANDARD: TH/EN, desktop/tablet/phone, accounts.html, verification.json), topic boss-progress. Student: sea map, Luau, POSN C, POSN Python module 1 (guess/learn/practise/fix/write/challenge, debugger Run, hints, final). Staff: class setup, rooms, teacher/schedule swap, readable history, booking; teacher and parent views.
+3. A manual (separately requested; links to the deck evidence): how each role uses the platform, plain language, TH/EN.
+4. Release prep, Owner runs the cloud steps himself: the exact commit to build, the Netlify cloud-build command, the Supabase update (migrations since 2a87486 + functions + the POSN Python bootstrap) as a step card. Not a merge word: the POSN Python candidate still needs the Owner's merge word; the card says so.
+Relief authors the deck spec + manual with helpers (no DB/browser by helpers) and runs all captures/DB itself in a DB window. GPT/CLAUDE: no action needed unless asked; CLAUDE continues H1 fixes if any.
