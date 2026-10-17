@@ -1,6 +1,7 @@
 // The choice card (fastx phase 1): pick the output, tick every true sentence, pick the program, or fill one tile. It
 // knows the options, never which is right: the answer goes to the server, and each judged option then shows its note.
 import { Prose } from './Prose.tsx';
+import { OrderLines } from './OrderLines.tsx';
 import { fill } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
@@ -43,7 +44,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
               <label>
                 <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
                 {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
-                  <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code></span>
+                  <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code><OrderLines code={option.code} t={t}/></span>
                   : ask.mode === 'output' || ask.mode === 'tile' ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
               </label>

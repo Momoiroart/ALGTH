@@ -13,7 +13,8 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
   it('leaves everything before it as it was at 508e9fd0 (choice and console steps unchanged)', () => {
     expect(steps.indexOf(marker)).toBeGreaterThan(0);
     expect(code.indexOf(marker)).toBeGreaterThan(0);
-    expect(sha(split(steps).before)).toBe('290fc5f4bd5f679e4faa9f41b663d5068391ff5a8c469ccf760fc3a02ac5e558');
+    // pysteps.css re-pinned for the Order panel (the Owner 18 Oct: .py-order rules only; was 290fc5f4bd5f…)
+    expect(sha(split(steps).before)).toBe('4b657023a88daaa091996456e735fa348a1568630dc712d01c9ef62b775e03c7');
     expect(sha(split(code).before)).toBe('a570455e3cca6fe4387c7ea5433f9bf36c193d509d473d01e5829eb6384cdd14');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {
