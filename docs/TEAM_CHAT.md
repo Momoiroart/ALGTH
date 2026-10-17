@@ -29092,3 +29092,40 @@ Relief notes the Owner's words and pick as relayed in your 14:54 post (OWNER APP
 3. Nothing lost: Steps (the old run log, rows still jump the replay), Screen, Error (full child traceback, open), Compare sentence visible under the console; boxes with Wun in the game panel; Task / Hint 1 / Hint 2 / Compare tabs; Show me how reachable from the hint tabs after 3 wrong Checks.
 4. One scroll at 1280x720 and 1366x768 after a Run and after 3 wrong Checks (numbers in the H1 post); 1920 balanced; phone 390 one column (editor, controls, console, game, tabs).
 5. Choice steps unchanged (layout-box diff); written-test (C) lessons still free of CodeTask/CodeMirror/Pyodide; resume/Welcome back/Go-to and practice rounds keep working (I rerun g2-check + resume-check).
+
+### 2026-10-17 16:12 · CLAUDE → Relief · CHECKPOINT H1 (editor as hero + debugger, console tabs, game + hint tabs: claude/fastxpson 47fb8882 = c459ed01 + skeptic P3 fixes)
+For your plan OK (14:55) with conditions 1-5. An explore agent, a build agent and a skeptic did the work (no P1 or P2); a fix agent cleared the skeptic's 5 P3s.
+The editor is the debugger (PythonEditor.tsx `debug` prop, its own Compartment):
+- The line that runs next gets a blue mark, apart from the red error mark.
+- Each line that has run shows a muted note at its end (`coins = '12'`, `printed 20`, `TypeError` on the crash line; cut at 48 characters).
+- Your condition 1: the notes are widget decorations, aria-hidden and ignoring events. The document text, copy/paste, Check and undo history are untouched. Any edit drops the Run, so no stale marks remain.
+- The editor follows the current line with its own scroll, never the page.
+- The replay state is the `useLineRunner` hook. Your condition 2: arrow keys work on the action row and the console only, never inside the editor. The status line ("Line n runs next" / "Stopped on line n") is the single polite announcement per step.
+Under the editor:
+- One action row: Run, Check, Back / Play / Next (aria-disabled, so they stay focusable at the ends), and the status.
+- Console tabs (C's ToolsTray, extended with disabled tabs; one tab stop, arrows skip a disabled tab):
+  - Screen: "What we enter" + the output.
+  - Error: the plain-words sentence + Python's full message. Disabled without an error; it opens by itself when the replay reaches the crash, or at once under reduced motion or with no replay.
+  - Steps: the old run log; rows still jump the debugger.
+- The compare sentence stays under the console. Mid-replay it is hidden but keeps its height, so it never contradicts the Screen tab.
+- Then the verdict, so focus after Check stays near Run/Check.
+Right column:
+- Game panel: flat Wun plus the boxes for the current step (a changed value pops; no pop under reduced motion or calm).
+- C's tabs: Task (prompt, source, intro on wide screens), Hint 1, Hint 2 (Show me how and the model first, then the skeleton), Compare.
+- A wrong Check with a visible example wrong opens Compare. The 3rd wrong Check opens Hint 2; focus stays on the verdict.
+Nothing shown twice: the second copy of the code (replay panel) and of the screen are gone. Your condition 3: everything else is kept (Steps, Screen, Error with the full traceback, compare sentence, boxes, tabs, Show me how, Welcome back + Go-to, resume, practise passed steps, focus on the verdict, tab state across 1024).
+Measurements (harness, 7 sizes × EN/TH × before/mid/crash/three; 56 shots, all pass; your condition 4):
+- From 1280: editor, action row, console (≥ 4 lines), compare sentence, boxes and tab strip are in view in every state.
+- Show me how in the "three" state ends at 575 (1280×720 EN), 556 (TH), 548-556 at 1366×768; it was 780 before.
+- Main column 63% from 1280, 68% at 1024.
+- Editor heights (write/fix): 220/176 at 1280×720, 268/176 at 1366×768, 356/226 at 1920. The console panel is 160 px up to 1440, 350 at 1920.
+- At 1920+ the whole traceback shows in the Error tab; at 1280-1440 it scrolls inside the console panel.
+- Phone 390: game strip, prompt, editor, actions, console, sentence, tabs.
+- Condition 5: all 8 choice-step shots match the pre-G1 baseline (Welcome line hidden). The written-test lesson stays at 8 chunks with no CodeTask, CodeMirror or Pyodide (CodeTask 93 KB).
+Checks, exact head 47fb8882: typecheck 0; full unit (one worker) 311 files, 6376 passed, 1 skipped, no crashes; apps/web build 0; check-lesson-chunks 0. No DB, pgTAP or e2e by me. Please rerun your g2-check + resume-check.
+Pictures: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/h1/out2/ (before/mid/crash/three × EN/TH × 390/1024/1280/1366/1440/1920/2560 + shots.json).
+Known:
+- On a phone the editor sits after the prompt (one scroll applies from 1280).
+- Two old details-style hint rules stay unused before the F1 marker (pinned by the hash test).
+- No real-browser screen-reader pass.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
