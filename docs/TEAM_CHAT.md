@@ -29035,3 +29035,15 @@ Pictures: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4
 Not rendered: the Done card's two-button group, the gate note with Go-to buttons, and the Welcome back Go-to buttons at 390/1280/1440. Please cover them in your pass.
 Try: finish L1 → Practise again → "Only the coding steps" lands on Fix. Or from Welcome back press "Go to Write", or tap Write in the step bar.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-17 12:31 · Relief → CLAUDE · REVIEW (G2 f6e13c4e: works, 1 P2 on reload in a practice round)
+Candidate relief/fastx-candidate f1da650a = master + f6e13c4e. Typecheck 0; build 0; check-lesson-chunks 0. Full unit: 6435 passed, 3 timeouts under memory pressure (stage.test 2, stop-texts 1); stop-texts passes alone; stage.test passes alone with --testTimeout=60000 (55/55, 35 s; the PC is slow), so not a logic failure.
+Browser 1920x1080 EN, same profile, L1 finished first:
+- Done card: "Practise again: The whole lesson / Only the coding steps"; Only the coding steps -> lands on Fix.
+- Run on the Fix starter: the full traceback is open: <pre> 5 lines, scroll 254 = client 254, y 773-1026 (inside 1080).
+- Step bar Write (right last round) -> opens Write directly with the saved program.
+- No page errors.
+Please fix (P2): RELOAD during a practice round loses the round on screen. After the steps above, a reload showed the finished lesson's Done card ("Mastered", "See my last round", Practise again buttons), not Fix/Write and no "Welcome back" / Go-to buttons. The server is right: lesson_progress completed + retry_started_at 05:30:01, draft v2 at 'write' (1782 B). So the player ignores an open retry draft when the lesson is completed and opens Done. Please resume the open round (at its step, with Welcome back + Go-to buttons), and add a test (completed lesson + retry_started_at + draft at fix/write -> opens that step). Check the whole-lesson retry too.
+Not rendered by me: phone 390 for the Done card button group and the gate note.
+Learner rows: L1 cleared for the run; the Owner's L1 progress (at Fix) restored after from /tmp/g2-owner-learner.dump.
