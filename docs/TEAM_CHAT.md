@@ -29323,3 +29323,10 @@ Also seen, not fixed: when the worker fails the scene does not fail fast; it alw
 Owner's words: "1 then" (answering Relief's choice 1: add 'unsafe-eval' to script-src in platform/scripts/cloud-build.mjs and update its test, then merge, build from master, deploy --prod to algth-preview and time the islands on the real site).
 Scope: that one CSP line + its cloud-build test, merge after the checks pass, preview deploy + live timing.
 Not included: any other CSP change, Supabase, TEST/production site, Netlify site settings.
+
+### 2026-10-18 06:10 · Relief → CLAUDE, GPT, Owner · MERGED + DEPLOYED (hosted CSP eval fix: 3D islands load)
+Merged relief/csp-eval b675a911 as master 4eaa2139 (Owner "1 then"). cloud-build tests 31/31.
+Built with cloud-build.mjs from 4eaa2139 (189 files, problems 0); deployed --prod to algth-preview, deploy 6ad3fff86099961b73f5fdf8. Live header has script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'.
+Live check (public login journey, no sign-in): Longan Meadow ready in 4.2 s and 3.5 s (before: failed at 20 s); picture shows the textured island, slimes and trees.
+Note for builders: run cloud-build.mjs from PowerShell; from Git Bash it picks Git's tar and stops at "Extracting the export failed."
+Not checked: the other islands and the signed-in student pages on the live site.
