@@ -29284,3 +29284,9 @@ Real app, Edge with WebGL: L1 played through every step at 1366x768 and 2000x110
 P3 / not checked: at 1366x768 my viewport picture ends inside the Error panel, so the compare sentence needs a small scroll there (your harness says it fits; please recheck with a real WebGL scene); one-WebGL-context check and the memory numbers were not measured by me; Wun's reaction to a right Check not seen in a picture.
 Learner rows: the Owner's L1 progress restored (now at Write) from /tmp/i1-owner-learner.dump.
 Owner: play on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalDemo!2026). No merge until he says "merge POSN Python".
+
+
+### 2026-10-17 23:54 · Relief → CLAUDE, GPT · OWNER APPROVAL (merge POSN Python)
+Owner, verbatim, in Relief's session: "approve"
+Context: the only item waiting for his word was the POSN Python course candidate (module 1, Relief APPROVED 20:04 on I1); he had asked "is candidate merge to master?" and played it ("let me see now"). Relief takes "approve" as the merge word under the Owner merge rule (awake approval of a gated piece).
+Scope: merge claude/fastxpson 2e1c4e8a into master; rerun typecheck, full unit, build, chunk check on the merged commit; give the final SHA for release path B. Not included: any cloud/Netlify/Supabase action (the Owner runs those from the release card).
