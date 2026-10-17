@@ -107,12 +107,15 @@
   .py-player[data-kind=code] .pc-run .py-box-name{font-size:1.05rem}
   .py-player[data-kind=code] .pc-run .py-box-value{font-size:1.2rem}
   .py-player[data-kind=code] .pc-run .py-output pre{font-size:1.1rem}
-  .py-player[data-kind=code] .pc-run .py-output .py-run-error{max-height:11em}
+  /* Relief P2 (11:24): the whole error, child traceback included, shows openly (no inner scroll) */
+  .py-player[data-kind=code] .pc-run .py-output .py-run-error{max-height:none;overflow:visible}
 }
 @media (min-width:1600px) and (max-height:960px){
   .py-player[data-kind=code] .pc-log-slot .py-log ol{padding:4px}
   .py-player[data-kind=code] .pc-log-slot .py-log button{min-height:28px;padding:1px 8px;font-size:1rem}
   .py-player[data-kind=code] .pc-log-slot .py-log code{font-size:1rem;line-height:1.25}
+  /* up to 960 px tall the narrow screen column wraps the traceback too far: the error box keeps its own scroll */
+  .py-player[data-kind=code] .pc-run .py-output .py-run-error{max-height:11em;overflow-y:auto}
 }
 @media (min-width:2200px){
   .py-player[data-kind=code] .pc-task-body>.pc-log-slot{min-height:clamp(12rem,calc(100dvh - 680px),23rem)}

@@ -147,6 +147,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The current step as it was on leaving it (an unchecked pick or typed lines), restored on "Back to where I was".
   // Set exactly while the current step is off screen (looking back or the last round).
   const stash = useRef<ReturnType<typeof stepView> | null>(null);
+  const left = useRef<{ id: string; view: ReturnType<typeof stepView> } | null>(null);
   // Changes whenever the screen changes (a step opened, Answer again): a code Check that ends after it is late (E2 review P2).
   const viewToken = useRef(0);
   // Where "See my last round" was turned on, so turning it off from the Done card comes back to Done.
@@ -320,15 +321,22 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     // Relief 11:18: going straight to a later step (right in the last round) makes it the furthest step reached; the step
     // left behind comes back from the draft.
     const ahead = !prev && index > at && index < lesson.steps.length;
-    if (ahead) { stash.current = null; atRef.current = index; persist(latest => latest, attempts, index); setAt(index); }
+    // P3-3: the step left behind keeps its unchecked pick or typed lines for when it is opened again.
+    if (ahead) { left.current = stash.current && lesson.steps[at] ? { id: lesson.steps[at].id, view: stash.current } : null; stash.current = null; atRef.current = index; persist(latest => latest, attempts, index); setAt(index); }
     const now = ahead ? index : at; const target = lesson.steps[index];
+    // P3-1: a write step reached before the steps ahead of it are right in this round (straight from the bar or Go to) opens
+    // on the child's program from the last round, copied into this round's draft; a fix step always on its bug (the starter).
+    const lastCode = !prev && target?.ask.kind === 'code' && target.ask.mode === 'write' && !savedRef.current.code[target.id] ? saved.prev?.code?.[target.id] : undefined;
+    if (target && lastCode && lesson.steps.slice(0, index).some(each => !savedRef.current.answers[each.id]?.correct)) persist(latest => ({ ...latest, code: { ...latest.code, [target.id]: lastCode } }));
     const back = index === now && !prev;
     // A step before `at` not right in this round opens to practise, as the draft has it (its Check counts).
     const fresh = !prev && !back && !!target && !savedRef.current.answers[target.id]?.correct;
+    const kept = fresh && left.current?.id === target.id ? left.current.view : null;
     openStep(back ? stash.current ?? stepView(lesson.steps[now], savedRef.current)
-      : fresh ? stepView(target, savedRef.current)
+      : fresh ? kept ?? stepView(target, savedRef.current)
       : stepView(target, prev && saved.prev ? { ...emptyDraft(), answers: saved.prev.answers } : savedRef.current, true));
     if (back) stash.current = null;
+    if (kept) left.current = null;
     setLive(fresh); setAgain(false); setAgainCode(null); setPrevView(prev); setView(index);
   };
   // The bar is this round's: its current item opens the current step; any other phase it offers opens its first step.
@@ -349,10 +357,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     // One previous round is kept (the Owner, E1: "keep one"); the new round starts empty. Only the coding steps (Relief
     // 11:18): it starts at the first of them, and the steps before (Predict, Learn, Practise) are carried from the finished
     // round, shown done and reviewable, paying nothing again (the server pays once whatever the draft says).
-    const carried = codeOnly ? lesson.steps.filter(each => !CODING.includes(each.phase) && saved.answers[each.id]?.correct) : [];
+    // P3-2: a code step in any phase is a coding step: never carried, and the round starts at it.
+    const coding = (each: PyStep) => CODING.includes(each.phase) || each.ask.kind === 'code';
+    const carried = codeOnly ? lesson.steps.filter(each => !coding(each) && saved.answers[each.id]?.correct) : [];
     const answers = Object.fromEntries(carried.map(each => [each.id, { ...saved.answers[each.id]!, awarded: 0 }]));
-    const start = codeOnly ? Math.max(0, lesson.steps.findIndex(each => CODING.includes(each.phase))) : 0;
-    persist({ ...emptyDraft(), answers, seen: saved.seen, prev: { finishedAt: Date.now(), answers: saved.answers, code: saved.code } }, attempts, start); setAt(start); setView(start); setLive(false); setPrevView(false); setAgain(false); stash.current = null; openStep(stepView(undefined, emptyDraft())); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
+    const start = codeOnly ? Math.max(0, lesson.steps.findIndex(coding)) : 0;
+    persist({ ...emptyDraft(), answers, seen: saved.seen, prev: { finishedAt: Date.now(), answers: saved.answers, code: saved.code } }, attempts, start); setAt(start); setView(start); setLive(false); setPrevView(false); setAgain(false); stash.current = null; left.current = null; openStep(stepView(undefined, emptyDraft())); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
   };
   const hasCode = lesson.steps.some(each => each.ask.kind === 'code');
   // Go to Fix / Go to Write (Relief 11:18): the first step of each, when right in this or the last round and not on screen.
@@ -434,9 +444,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
                   <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
                     <CodeTask key={`${step.id}-${review}-${again}`} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
-                      // A write step reached before the steps ahead of it are right in this round (straight from the bar or
-                      // Go to) opens on the child's program from the last round; a fix step always on its bug (the starter).
-                      code={again && againCode !== null ? againCode : saved.code[step.id] ?? (step.ask.mode === 'write' && lesson.steps.slice(0, view).some(each => !rightNow(each)) ? saved.prev?.code[step.id] : undefined) ?? step.ask.starter} last={saved.last[step.id]}
+                      // A write step jumped to has the last round's program in this round's draft already (show, P3-1).
+                      code={again && againCode !== null ? againCode : saved.code[step.id] ?? step.ask.starter} last={saved.last[step.id]}
                       // An edit drops the step's last Run, as CodeTask does: it belongs to the program as it was. Answering
                       // again edits a copy: the saved program and its last Run stay as they were.
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}

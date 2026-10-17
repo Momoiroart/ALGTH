@@ -398,6 +398,41 @@ describe('code steps, used', () => {
       expect(text()).toContain('task write-sum [starter write-sum]');
     } finally { spy.mockRestore(); }
   });
+  it('P3-1: a jumped-to Write keeps the last round\'s program in this round\'s draft (not only until the steps before are right); Fix opens on its bug', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: retry('learn1', ['guess', 'learn1']), onProgress: value => { saves.push(value.code); } });
+    await press(barPick('Write'));
+    expect(text()).toContain('task write-sum [my loop]');
+    expect(JSON.parse(saves.at(-1)!).code).toEqual({ 'write-sum': 'my loop' });
+    await press(barPick('Fix'));
+    expect(text()).toContain('task fix-sum [starter fix-sum]');
+    await click('right');
+    // Every step before Write is right in this round now: Write still opens on the program it was jumped to with.
+    await press(barPick('Write'));
+    expect(text()).toContain('task write-sum [my loop]');
+    expect(JSON.parse(saves.at(-1)!).code).toEqual({ 'write-sum': 'my loop' });
+  });
+  it('P3-2: Practise again, only the coding steps, never carries a code step of another phase and starts at it', async () => {
+    const saves: string[] = [];
+    const learnCode: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'learn1' ? code('learn1', 'learn', 'write') : step)) };
+    await mount({ lesson: learnCode, initialCode: JSON.stringify({ ...right(...all), v: 2 }), initialCompleted: true, onRetry: async () => true, onProgress: value => { saves.push(value.code); } });
+    await click(t.againCode);
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(Object.keys(draft.answers)).toEqual(['guess']);
+    expect(draft.at).toBe('learn1');
+    expect(text()).toContain('task learn1 [starter learn1]');
+  });
+  it('P3-3: a jump ahead keeps the unchecked pick of the step left behind', async () => {
+    await mount({ initialCode: retry('learn1', ['guess']) });
+    const option = () => find(element => element.tagName === 'INPUT' && element.parentNode?.textContent === 'a');
+    await act(async () => { reactProps(option()).onChange?.(); await settle(); });
+    expect(reactProps(option()).checked).toBe(true);
+    await press(barPick('Write'));
+    expect(text()).toContain('task write-sum');
+    await press(barPick('Learn'));
+    expect(text()).toContain('prompt learn1');
+    expect(reactProps(option()).checked).toBe(true);
+  });
   it('Relief 11:18: Welcome back offers Go to Fix / Go to Write for steps passed in this or the last round, never the step on screen (Thai pronoun-free)', () => {
     const html = (initialCode: string, locale: 'en' | 'th' = 'en') => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale, initialCode }));
     const page1 = html(retry('learn1', ['guess']));
