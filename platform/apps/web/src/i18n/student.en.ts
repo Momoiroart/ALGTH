@@ -68,7 +68,7 @@ export const studentEn = {
   className: 'Class', allClasses: 'All classes', unit: 'Unit', allUnits: 'All units',
   countTotal: 'Total', countLearning: 'Learning', countCompleted: 'Completed', countLocked: 'Locked',
   stateMastered: 'Mastered', stateCompleted: 'Completed', stateCurrent: 'Keep going', stateReady: 'Ready to start', stateLocked: 'Locked',
-  lockedHint: 'Your teacher will open this soon.', keepBuilding: 'Keep building', allDone: 'You finished every open lesson!', nextLesson: 'Next lesson', nextWaiting: 'More lessons in this course open when your teacher is ready.', courseDone: 'You finished every open lesson in this course!',
+  lockedHint: 'Your teacher will open this soon.', keepBuilding: 'Keep building', allDone: 'You finished every open lesson!', nextLesson: 'Next lesson', nextLessonNamed: 'Next lesson: {title}', topicLessons: 'All lessons in this topic', nextWaiting: 'More lessons in this course open when your teacher is ready.', courseDone: 'You finished every open lesson in this course!',
   worldTitle: 'My world', worldBody: 'Your world grows with the XP you earn. Every place you unlock appears in the world of your Luau lessons.', backToLessons: 'Back to my lessons',
   notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your work is kept on this device.', saved: 'Saved',
   trySaveAgain: 'Try saving again', didIt: 'You did it!', alreadyInStory: 'Already in your learning story', level: 'Level', visitWorld: 'Visit my world',

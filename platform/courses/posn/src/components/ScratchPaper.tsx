@@ -7,6 +7,7 @@ import { Check, Minus, Plus, X } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { scratchCue } from './feedback.ts';
 import { formatValue, readLine, type CalcError, type CalcNote, type CValue, type LineRead } from '../scratch-calc.ts';
+import { readLinePy } from '../stage/py.ts';
 import { CALC_LINE, CALC_LINES, fill } from '../trace-core.ts';
 import { EmptyState } from './EmptyState.tsx';
 import { Prose } from './Prose.tsx';
@@ -83,8 +84,8 @@ export function calcResult(t: PlayerCopy, read: LineRead): string {
   return '';
 }
 /** What the announcer says for line n (1-based) once the learner stops typing in it: "Line 2: = 2"; '' for a note. */
-export function calcSays(t: PlayerCopy, n: number, text: string): string {
-  const result = calcResult(t, readLine(text));
+export function calcSays(t: PlayerCopy, n: number, text: string, read: (text: string) => LineRead = readLine): string {
+  const result = calcResult(t, read(text));
   return result ? fill(t.calcSays, { n, result }) : '';
 }
 
@@ -117,6 +118,8 @@ export function ScratchPaper({ ctx, lines, onEdit, onAdd, onRemove, onPaste }: {
   onPaste: (lines: string[]) => void;
 }) {
   const { id, t } = ctx;
+  // A Python lesson works its lines out with Python's rules (stage/py.ts), a C lesson with C's (scratch-calc.ts).
+  const read = ctx.lesson.language === 'python' ? readLinePy : readLine;
   const lineId = (i: number) => `${id}-calc-${i}`;
   // One polite announcer for the whole paper: each output is aria-live="off", since it changes on every key. `typing` is
   // the line typed in until the pause; `kept` keeps what Enter (or a paste that moved on) said when the focus then
@@ -128,7 +131,7 @@ export function ScratchPaper({ ctx, lines, onEdit, onAdd, onRemove, onPaste }: {
     let feedback: ReturnType<typeof scratchCue> = null;
     lines.forEach((text, i) => {
       if (typing === i) return;
-      if (committed.current[i] !== text) feedback = scratchCue(shownRead(readLine(text), false)) ?? feedback;
+      if (committed.current[i] !== text) feedback = scratchCue(shownRead(read(text), false)) ?? feedback;
       committed.current[i] = text;
     });
     committed.current.length = lines.length;
@@ -149,7 +152,7 @@ export function ScratchPaper({ ctx, lines, onEdit, onAdd, onRemove, onPaste }: {
   }, [lines, id]);
   const quiet = () => { clearTimeout(timer.current); timer.current = undefined; setTyping(null); };
   // Says line i's result now: after the pause, on Enter, or when the learner leaves a line typed in.
-  const say = (i: number, text: string) => { quiet(); setSaid(calcSays(t, i + 1, text)); };
+  const say = (i: number, text: string) => { quiet(); setSaid(calcSays(t, i + 1, text, read)); };
   const edit = (i: number, value: string) => {
     onEdit(i, value); setCut(false);
     clearTimeout(timer.current); setTyping(i);
@@ -195,7 +198,7 @@ export function ScratchPaper({ ctx, lines, onEdit, onAdd, onRemove, onPaste }: {
       {lines.every(line => !line.trim()) && <EmptyState vignette="paper" text={t.calcEmptyState} action={t.calcStart} onAction={() => document.getElementById(lineId(0))?.focus()}/>}
       <ol className="trace-calc-lines" role="list">
         {lines.map((text, i) => {
-          const read = shownRead(readLine(text), typing === i); const box = lineId(i);
+          const read_ = shownRead(read(text), typing === i); const box = lineId(i);
           // The line's result first, then the help (how = checks an answer; Relief, 4 Oct).
           return (
             <li key={i}>
@@ -203,7 +206,7 @@ export function ScratchPaper({ ctx, lines, onEdit, onAdd, onRemove, onPaste }: {
               <input id={box} value={text} maxLength={CALC_LINE} aria-label={fill(t.calcLine, { n: i + 1 })} aria-describedby={`${box}-out ${id}-calc-help`} spellCheck={false} autoComplete="off"
                 autoCorrect="off" autoCapitalize="off" enterKeyHint="next" inputMode="text" onChange={event => edit(i, event.target.value)} onBlur={() => leave(i)} onKeyDown={event => onKeyDown(event, i)}
                 onPaste={event => paste(event, i)}/>
-              <output id={`${box}-out`} htmlFor={box} aria-live="off" className="trace-calc-out" data-kind={read?.kind ?? 'typing'} data-right={read?.kind === 'check' ? read.right : undefined}>{read && <Result t={t} read={read}/>}</output>
+              <output id={`${box}-out`} htmlFor={box} aria-live="off" className="trace-calc-out" data-kind={read_?.kind ?? 'typing'} data-right={read_?.kind === 'check' ? read_.right : undefined}>{read_ && <Result t={t} read={read_}/>}</output>
             </li>
           );
         })}

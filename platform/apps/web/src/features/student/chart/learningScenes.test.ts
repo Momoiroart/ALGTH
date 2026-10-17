@@ -5,7 +5,7 @@ import { learningScene, learningGuide, moduleScene } from './learningScenes';
 
 describe('lesson art follows the actual playable scenario', () => {
   it('matches all shipped POSN lesson modules, even opaque exam slugs', () => {
-    const actual = { 'posn-loops':'meadow', 'posn-nested-loops':'garden', 'posn-arrays-strings':'train' };
+    const actual = { 'posn-loops':'meadow', 'posn-py-loops':'unknown', 'posn-nested-loops':'garden', 'posn-arrays-strings':'train' };
     for (const lesson of traceLessons) expect(learningScene(lesson.id), lesson.id).toBe(actual[lesson.module as keyof typeof actual]);
   });
   it('uses the actual bridge world for every Luau lesson, without an unrelated island host', () => {

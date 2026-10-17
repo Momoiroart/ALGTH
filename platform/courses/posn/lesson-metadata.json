@@ -368,5 +368,15 @@
     "minutes": 20,
     "contentVersion": "posn-2026-09-v1",
     "checkIds": ["posn-2564-q2:0", "posn-2564-q2:1"]
+  },
+  {
+    "id": "posn-py2568-q33",
+    "courseId": "posn-python",
+    "module": "posn-py-loops",
+    "order": 401,
+    "title": { "en": "POSN camp 1 test 2568 · Question 33: what does it print?", "th": "ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 33: โปรแกรมพิมพ์อะไร" },
+    "minutes": 15,
+    "contentVersion": "posn-2026-09-v1",
+    "checkIds": ["posn-py2568-q33:0", "posn-py2568-q33:1"]
   }
 ]

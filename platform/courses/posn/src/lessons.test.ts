@@ -32,6 +32,8 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
   // for(ch1 = 'A';ch1 <= 'Z'; ch1++) y = y+x; with x = 2: 26 rounds, exit at '['.
   'posn-2560-q2': { rows: range(26).map(r => [letter(65 + r), '2', String(2 * (r + 1))]), exit: '[' },
   // y = 0..20; i = 3 - y%4; n = str[i]-'A' with str = A K F C; sum += n.
+  // fastxpson Python Q33: x goes 1 -> 4 -> 0, then 0 -> 3 (continue), then 3 -> 6 (continue); line 6 only in round 1.
+  'posn-py2568-q33': { rows: [['1', '4', '0'], ['0', '3', ''], ['3', '6', '']], exit: '6' },
   'posn-2564-q2': {
     rows: range(21).map(y => { const i = 3 - (y % 4); const n = 'AKFC'.charCodeAt(i) - 65; return [y, i, n, range(y + 1).reduce((sum, k) => sum + 'AKFC'.charCodeAt(3 - (k % 4)) - 65, 0)].map(String); }),
     exit: '21',
@@ -241,12 +243,17 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
     'posn-2563-q2', 'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7',
     'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2566m-q1', 'posn-2567m-q8',
     'posn-2564-q2',
+    // POSN Python's trace lesson (its own course since the Owner's 16 Oct decision), after every C module.
+    'posn-py2568-q33',
   ]);
-  expect(traceLessons.map(lesson => lesson.order)).toEqual(range(traceLessons.length).map(i => i + 1));
+  // POSN C numbers 1, 2, 3, …; a POSN Python lesson is 100 × its module's topic + its place (modules.ts).
+  const cOnly = traceLessons.filter(lesson => !lesson.language);
+  expect(cOnly.map(lesson => lesson.order)).toEqual(range(cOnly.length).map(i => i + 1));
+  expect(traceLessons.filter(lesson => lesson.language === 'python').map(lesson => lesson.order)).toEqual([401]);
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
   const units = traceLessons.map(lesson => lesson.module);
   expect(units.filter((unit, i) => i > 0 && unit !== units[i - 1] && units.slice(0, i).includes(unit))).toEqual([]);
-  expect([...new Set(units)]).toEqual(['posn-loops', 'posn-nested-loops', 'posn-arrays-strings']);
+  expect([...new Set(units)]).toEqual(['posn-loops', 'posn-nested-loops', 'posn-arrays-strings', 'posn-py-loops']);
 });
 
 /** The answer the run marks right, as a learner writes it: one part, box or row per line. */
@@ -472,9 +479,11 @@ for (const lesson of batch) {
       // E20: a product answer hides each row of the product.
       const productRows = lesson.answer?.kind === 'product' ? Object.values(answerFacts(lesson, trace)) : [];
       const hidden = value === null ? [...printed.filter(line => !shownAnyway(line)), facts.output, ...sets, ...parts, ...productRows, ...lesson.forbidden] : [String(value), ...lesson.forbidden];
-      const numbers = value !== null || parts.length > 0;
+      // A printed output that is one bare number (fastxpson Q33 prints 6) is read like a number answer: line numbers are not it.
+      const numbers = value !== null || parts.length > 0 || (printed.length === 1 && /^-?\d+$/.test(printed[0]!.trim()));
       const unlined = (page: string) => (numbers ? page.replace(/<span class="trace-ln">\d+<\/span>/g, '') : page);
-      const refs = (text: string) => (numbers ? text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '') : text);
+      // No \b before "line": the page text runs labels together ("→ xline 6" in a column header).
+      const refs = (text: string) => (numbers ? text.replace(/[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '') : text);
       // The whole output as printed, one line under the other (a space may be shown as ·).
       const block = new RegExp(printed.map(line => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*\\n\\s*'));
       const plain = (page: string) => decode(page).replace(/·/g, ' ');

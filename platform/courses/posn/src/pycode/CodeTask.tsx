@@ -1,0 +1,376 @@
+// A code step of the Python step player (CP-B; the body of the B2 coding player): fix the bug or write the program in the
+// CodeMirror editor, run in the browser by the Pyodide runtime (runtime/client.ts). It never knows a right answer: Run shows
+// what the program does with the first example's input, and Check runs it on every case the server hands over for this step
+// (onCaseInputs) and sends the outputs to the server (onCheckCases), which judges them. D2: after every Run the evidence
+// puts the first example's expected lines next to the program's screen (pycode/evidence.ts); the two hints (the step's
+// hint 1 and the skeleton) are free from the start; a nudge after 2 wrong checks, Show me how ('<step>:how') after 3 at
+// half points. PyStepsPlayer loads this file lazily (React.lazy), so the editor and Pyodide never reach the step player's
+// chunk or a written-test lesson's.
+// H1 (the Owner 17 Oct 14:54, "the editor is the hero, with the game"): one home per purpose. The editor is the debugger of
+// a Run (the line that runs next, each line's values at its end); under it Run / Check / Back / Play / Next and the console
+// tabs Screen, Error, Steps, then the comparison sentence and the verdict. The game (the boxes) goes into the player's slot
+// beside Wun; Task, Hint 1, Hint 2 and Compare are switchable tabs like the C lessons' deck, in the side rail when wide.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { cue } from '@algorithmics/course-sdk';
+import { fill } from '../trace-core.ts';
+import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
+import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
+import { Prose } from '../components/Prose.tsx';
+import { ToolPanels, ToolsBar, type Tool, type ToolKey } from '../components/ToolsTray.tsx';
+import { WunHelper } from '../components/WunHelper.tsx';
+import { HintBody } from '../components/HintBody.tsx';
+import type { PyCopy } from '../pysteps/copy.ts';
+import type { PyAsk } from '../pysteps/types.ts';
+import type { Copy, Hint, Locale } from '../types.ts';
+import { explain } from './explain.ts';
+import { evidence, type Evidence, type RunEnd } from './evidence.ts';
+import { PythonEditor, type PythonEditorHandle } from './PythonEditor.tsx';
+import { runPython, runPythonCases, type RunResult } from './runtime/client.ts';
+import { TRACE_MAX_STEPS } from './runtime/execute.ts';
+import type { PyCaseInput, PyCheckResult } from './types.ts';
+import type { DraftLast } from '../pysteps/draft.ts';
+import './pycode.css';
+
+/** What Check sends the server for each case: the screen output and whether Python stopped with an error or ran too long. */
+export interface PyCaseOutput { id: string; out: string; error: string | null; timedOut: boolean }
+export type CodeAsk = Extract<PyAsk, { kind: 'code' }>;
+
+export interface CodeTaskProps {
+  /** The DOM id prefix (the player's id and the step id). */
+  id: string; stepId: string; ask: CodeAsk; locale: Locale; t: PyCopy; learner: string;
+  /** The child's program (the draft keeps one per step; the starter on a first visit and after Practise again). */
+  code: string; onCode: (value: string) => void;
+  /** Wrong Checks on this step so far (kept in the draft, so a reload does not hide the rescue or Show me how). */
+  wrong: number;
+  /** The step is right: the editor is read-only and Check is gone. */
+  passed: boolean;
+  /** Show me how is offered here (fix and write steps; never in the challenge). */
+  canShow: boolean;
+  nudge?: Copy; hint?: Hint;
+  onCaseInputs?: (step: string) => Promise<readonly PyCaseInput[]>;
+  onCheckCases?: (step: string, code: string, outputs: readonly PyCaseOutput[]) => Promise<PyCheckResult>;
+  onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
+  /** Each judged Check (the player keeps the draft, the points, Wun and the meadow, and the pass). */
+  onChecked: (result: PyCheckResult) => void | Promise<void>;
+  /** Show me how answered: its half points (paid once, the server decides). */
+  onShown?: (awarded: number) => void;
+  /** E1: the last Run of this program as the draft kept it (screen, error and line; no replay), shown again on a visit. */
+  last?: DraftLast;
+  /** E1: each finished Run, for the draft (the first example's input only, never a hidden case). */
+  onRun?: (summary: DraftLast) => void;
+  /** F1: the player's side rail on a wide screen (null: phone, tablet or a server render): the tabs (Task, the hints,
+   * Compare) go there; otherwise they stay last, under the verdict. */
+  rail?: HTMLElement | null;
+  /** H1: the player's game slot beside Wun: the boxes go there (absent: they stay first in the task). */
+  game?: HTMLElement | null;
+  /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
+  task?: ReactNode;
+  /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
+   * the tab strip stays in view under Wun on a first or resumed visit. */
+  taskTop?: ReactNode;
+}
+
+const stdin = (input: readonly string[]) => input.join('\n');
+type ConsoleKey = Extract<ToolKey, 'screen' | 'error' | 'steps'>;
+type RailKey = Extract<ToolKey, 'task' | 'hint1' | 'hint2' | 'compare'>;
+
+/** The two columns, the first different line marked in words and pointing at the sentence under the console. */
+function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
+  const column = (heading: string, lines: readonly string[], key: string) => (
+    <div className="pc-ev-col" role="group" aria-labelledby={`${id}-${key}`}>
+      <h5 id={`${id}-${key}`}>{heading}</h5>
+      {lines.length ? <ol>{lines.map((line, i) => {
+        const marked = ev.first === i + 1;
+        return <li key={i} data-diff={marked || undefined} aria-describedby={marked ? `${id}-ev-line` : undefined}>
+          <span className="pc-ev-n" aria-hidden="true">{i + 1}</span><code translate="no" lang="en" dir="ltr">{line || ' '}</code>{marked && <span className="pc-ev-mark">{t.differs}</span>}
+        </li>;
+      })}</ol> : <p className="pc-ev-none">{t.noOutput}</p>}
+    </div>
+  );
+  return (
+    <div className="pc-evidence" data-match={ev.first === null || undefined}>
+      <h4>{t.ev.title}</h4>
+      <div className="pc-ev-cols">{column(t.ev.want, ev.want, 'ev-want')}{column(t.ev.got, ev.got, 'ev-got')}</div>
+    </div>
+  );
+}
+
+export function CodeTask(props: CodeTaskProps) {
+  const { id, stepId, ask, locale, t, learner, code, wrong, passed } = props;
+  const [running, setRunning] = useState(false); const [loadedOnce, setLoadedOnce] = useState(false);
+  // run.code: the program as it was at Run (the replay is a snapshot); id starts the replay again for each Run
+  const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number }) | null>(() => props.last
+    ? { ...props.last, timedOut: props.last.kind === 'timeout', truncated: false, starter: !!props.last.starter, code, id: 0 } : null);
+  const runId = useRef(0);
+  const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
+  const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
+  const [problem, setProblem] = useState('');
+  const [model, setModel] = useState<{ lines: readonly string[]; awarded: number } | null>(null);
+  // Show me how disappears once the model is shown, so focus moves to the model's heading instead of the page
+  const modelHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (model) modelHeading.current?.focus(); }, [model]);
+  const editorRef = useRef<PythonEditorHandle>(null); const verdictRef = useRef<HTMLDivElement>(null);
+  const [conTab, setConTab] = useState<ConsoleKey>('screen');
+  // null: the first tab (Task when there is one) until the child or a wrong Check picks one
+  const [railTab, setRailTab] = useState<RailKey | null>(null);
+  const railId = `${id}-rail`;
+  // F1 review: crossing 1024 moves the tabs between the rail and the task (a remount); the open tab lives here, and a
+  // focus inside the tabs comes back on the open tab after the move.
+  const refocus = useRef<string | null>(null); const shownRail = useRef(props.rail);
+  const busy = running || checking;
+  const firstInput = ask.visibleCases[0]?.input ?? [];
+  const expectedOf = new Map(ask.visibleCases.map(each => [each.id, each.expected]));
+
+  const doRun = async (program = code) => {
+    if (busy) return;
+    setRunning(true); setProblem('');
+    try {
+      const result = await runPython(program, stdin(firstInput), { trace: true }); setLoadedOnce(true);
+      const starter = program === ask.starter && ask.mode === 'fix';
+      setRun({ ...result, starter, code: program, id: ++runId.current });
+      cue(result.kind === 'ok' ? 'fits' : 'look');
+      if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line, ...(starter ? { starter } : {}) });
+      if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
+    } finally { setRunning(false); }
+  };
+  // Fix mode shows the wrong output first: the starter runs once when the step opens on it.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current || ask.mode !== 'fix' || passed || code !== ask.starter) return;
+    autoRan.current = true; void doRun(ask.starter);
+    // Once, on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
+
+  const failed = run?.kind === 'error' || run?.kind === 'stepCap';
+  const errorTitle = run?.line ? fill(t.errorAt, { n: run.line }) : t.errorPlain;
+  const why = failed ? explain(run.error, run.line, t) : '';
+  const errorText = why && why !== errorTitle ? `${errorTitle}: ${why}` : errorTitle;
+  const firstExpected = ask.visibleCases[0]?.expected;
+  const runEnd: RunEnd = failed ? { crash: true, line: run.line } : run?.kind === 'timeout' ? { timeout: true } : null;
+  const runEv = run && firstExpected && run.kind !== 'unavailable' ? evidence(firstExpected, run.out, runEnd, t) : null;
+  const plan = locale === 'th' && ask.skeletonTh ? ask.skeletonTh : ask.skeleton;
+  const offerShow = !passed && props.canShow && wrong >= 3 && !!props.onRevealStep && !model;
+
+  // The replay of a Run (D1), spread over the editor (debugger), the action row, the console and the game.
+  const steps = run?.kind !== 'unavailable' && run?.steps?.length ? run.steps : null;
+  const runner = useLineRunner(steps?.length ?? 0, { autoPlay: true, startAtEnd: !!steps && (run!.kind === 'stepCap' || steps.length >= TRACE_MAX_STEPS), key: run?.id ?? -1 });
+  const rows = useMemo(() => (steps && run ? runLog(steps, run.code, failed ? {
+    // Python's own message only for the program's own error (the step cap's RuntimeError is ours, not the child's)
+    line: run.line, text: errorText, detail: run.kind === 'error' ? run.error ?? undefined : undefined, out: run.out,
+  } : undefined, t, !!run.traceCut) : []), [steps, run, failed, errorText, t]);
+  const now = steps ? steps[Math.min(runner.at, runner.last)]! : null;
+  const atEnd = !steps || runner.at >= runner.last;
+  const crashShown = failed && atEnd;
+  const debug = useMemo(() => (steps && now ? { line: now.line || null, notes: debugNotes(rows, runner.at, runner.last) } : null), [steps, now, rows, runner.at, runner.last]);
+  // The Error tab opens by itself once per Run that stopped with an error: when the replay reaches that line, or at once
+  // when the replay does not play by itself (prefers-reduced-motion; startAtEnd is at the end already) or there is none
+  // (a SyntaxError). A Pause by the child within the first step does not open it early (H1 review).
+  const autoError = useRef(-1);
+  const waiting = !!steps && !runner.auto;
+  useEffect(() => { if (run && failed && (crashShown || waiting) && autoError.current !== run.id) { autoError.current = run.id; setConTab('error'); } }, [run, failed, crashShown, waiting]);
+
+  const check = async () => {
+    if (busy || passed) return;
+    if (!props.onCaseInputs || !props.onCheckCases) { setProblem(t.checkUnavailable); return; }
+    setChecking(true); setProblem('');
+    try {
+      const cases = await props.onCaseInputs(stepId);
+      // One fresh worker for the whole Check: Pyodide loads once, each case runs in its own fresh namespace.
+      const results = await runPythonCases(code, cases.map(each => stdin(each.input))); setLoadedOnce(true);
+      // Python did not start: not a try, nothing goes to the server.
+      if (results.some(result => result.kind === 'unavailable')) { setProblem(t.pyUnavailable); return; }
+      const outputs: PyCaseOutput[] = cases.map((each, i) => ({ id: each.id, out: results[i]!.out, timedOut: results[i]!.timedOut,
+        error: results[i]!.kind === 'notRun' ? 'Not run: an earlier test ran too long.' : results[i]!.error }));
+      const result = await props.onCheckCases(stepId, code, outputs);
+      setLocalRuns(Object.fromEntries(outputs.map(each => [each.id, each]))); setVerdict(result);
+      // H1: a wrong Check opens the tab that helps next: Show me how once offered, else Compare when a visible example is
+      // wrong and a Run is on screen to compare (focus stays on the verdict).
+      if (!result.correct) {
+        if (props.canShow && wrong + 1 >= 3 && props.onRevealStep && !model) setRailTab(plan ? 'hint2' : 'hint1');
+        else if (runEv && result.cases.some(each => each.visible && !each.passed)) setRailTab('compare');
+      }
+      await props.onChecked(result);
+    } catch { setProblem(t.unavailable); } finally { setChecking(false); }
+  };
+
+  const showMe = async () => {
+    if (busy || !props.onRevealStep) return;
+    setChecking(true); setProblem('');
+    try {
+      const result = await props.onRevealStep(`${stepId}:how`);
+      setModel({ lines: result.answer, awarded: result.awarded }); props.onShown?.(result.awarded);
+    } catch { setProblem(t.unavailable); } finally { setChecking(false); }
+  };
+
+  const stuck = !!verdict && !verdict.correct && wrong >= 2;
+  const visibleIndex = new Map(ask.visibleCases.map((each, i) => [each.id, i + 1]));
+  let hiddenCount = 0;
+  const modelTitle = ask.showHow === 'partial' ? t.modelPlanTitle : t.modelTitle;
+
+  // The verdict, case list and nudge: under the comparison sentence, so focus after Check stays by Run/Check.
+  const verdictBox = (
+    <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
+      {problem && <p role="alert">{problem}</p>}
+      {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
+      {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
+        {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
+      {verdict && (
+        <div className="pc-cases"><h4>{t.casesTitle}</h4><ul>{verdict.cases.map(each => {
+          const name = each.visible && visibleIndex.has(each.id) ? fill(t.caseVisible, { n: visibleIndex.get(each.id)! }) : fill(t.caseHidden, { n: ++hiddenCount });
+          const local = localRuns[each.id];
+          // A visible case with its expected lines says what differs in the evidence sentence (D2).
+          const want = each.visible ? expectedOf.get(each.id) : undefined;
+          const said = !each.passed && want && local ? evidence(want, local.out, local.timedOut ? { timeout: true } : local.error ? { crash: true, line: null } : null, t).sentence : '';
+          return (
+            <li key={each.id} data-passed={each.passed || undefined}>
+              <span className="pc-case-name">{name}</span>: <strong>{each.passed ? t.casePass : t.caseFail}</strong>
+              {said ? <span> · {said}</span> : null}
+              {!said && !each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
+              {!said && !each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
+              {!said && !each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
+            </li>
+          );
+        })}</ul></div>
+      )}
+      {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
+    </div>
+  );
+
+  // The console: what the program showed (with what Run enters), its error, and what each line did.
+  const screenOut = steps && now && !crashShown ? now.out : run?.out ?? '';
+  const consoleTools: Tool[] = [
+    { key: 'screen', label: t.tabScreen, content: <>
+      <p className="pc-enter">{firstInput.length ? <>{t.input}: {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</> : t.noInput}</p>
+      {running ? <p role="status">{loadedOnce ? t.running : t.loading}</p>
+        // F1 review: the console keeps its place before a Run and after an edit clears one (no jump)
+        : !run ? <p className="pc-run-wait trace-help">{t.runWait}</p>
+        : run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p>
+        : <>
+          {/* the tab says Screen; the fix step's first run says it is the buggy program's */}
+          {run.starter && <h4>{t.wrongFirst}</h4>}
+          <pre translate="no" lang="en" dir="ltr">{screenOut || t.noOutput}</pre>
+          {run.truncated && <p className="trace-help">{t.cut}</p>}
+          {/* a cut replay says so once, as the Steps tab's last row */}
+          {run.traceCut && !steps && <p className="trace-help">{t.traceCut}</p>}
+          {run.kind === 'timeout' && !runEv && <p className="py-run-error" role="alert">{t.timeout}</p>}
+        </>}
+    </> },
+    { key: 'error', label: t.tabError, disabled: !failed || running, content: failed && (
+      <div className="py-run-error">
+        <strong>{errorTitle}</strong>
+        {why && why !== errorTitle && <p>{why}</p>}
+        {run.kind === 'error' && run.error && <>
+          <h5 id={`${id}-pydetail`}>{t.pyDetail}</h5>
+          {/* no tab stop of its own: the console panel (a tab panel, focusable) is the one scroll box at every width */}
+          <pre className="py-error-detail" aria-labelledby={`${id}-pydetail`} translate="no" lang="en" dir="ltr">{run.error}</pre>
+        </>}
+      </div>
+    ) },
+    { key: 'steps', label: t.tabSteps, disabled: !steps || running, content: steps && <PyRunLog rows={rows} at={runner.at} t={t} onJump={runner.manual}/> },
+  ];
+  const conOpen = consoleTools.some(tool => tool.key === conTab && !tool.disabled) ? conTab : 'screen';
+
+  // The game: the boxes as the replay step on screen holds them; a box whose value just changed is marked (and pops,
+  // without prefers-reduced-motion), its value remounted so the pop plays again.
+  const before = steps && runner.at > 0 ? steps[runner.at - 1]!.vars : null;
+  const names = now ? Object.entries(now.vars) : [];
+  const game = (
+    <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
+      <h4 id={`${id}-boxes`}>{t.boxes}</h4>
+      {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
+        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{value}</span></li>
+      ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
+    </section>
+  );
+
+  // The side tabs: Task (wide only; the player gives it), the free hints with Show me how and the model in the last one,
+  // and Compare (the first example's lines next to the screen).
+  const helpExtra = (offerShow || model) && <>
+    {offerShow && <button type="button" className="trace-btn pc-show" aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</button>}
+    {model && (
+      <div className="pc-model">
+        <h4 ref={modelHeading} tabIndex={-1}>{modelTitle}</h4>
+        <CodeBlock code={model.lines.join('\n')} label={modelTitle}/>
+        <p className="py-shown">{t.modelPoints}{model.awarded > 0 && <> · {fill(t.shownPoints, { n: model.awarded })}</>}</p>
+      </div>
+    )}
+  </>;
+  const railTask = props.rail && props.task ? props.task : null;
+  const railTools: Tool[] = [
+    ...(railTask ? [{ key: 'task' as const, label: t.tabTask, content: <div className="pc-tab-task">{props.taskTop}<p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>{railTask}</div> }] : []),
+    ...(props.hint || (!plan && helpExtra) ? [{ key: 'hint1' as const, label: t.tabHint1, content: <div className="pc-hint-tab">
+      <h4>{t.hint1}</h4><p className="trace-help">{t.hintsFree}</p>
+      {props.hint && <HintBody hint={props.hint} locale={locale}/>}
+      {!plan && helpExtra}
+    </div> }] : []),
+    ...(plan ? [{ key: 'hint2' as const, label: t.tabHint2, content: <div className="pc-hint-tab">
+      <h4>{t.hintSkeleton}</h4><p className="trace-help">{t.hintsFree} {t.skeletonHow}</p>
+      {/* Show me how (and the model) above the skeleton, so it is in view at 1280x720 when the 3rd wrong Check opens this tab */}
+      {helpExtra}
+      <CodeBlock code={plan} label={t.hintSkeleton}/>
+    </div> }] : []),
+    ...(firstExpected ? [{ key: 'compare' as const, label: t.tabCompare, content: runEv && !running ? <EvidencePanel ev={runEv} id={id} t={t}/> : <p className="trace-help">{t.compareWait}</p> }] : []),
+  ];
+  const railOpen = railTab && railTools.some(tool => tool.key === railTab) ? railTab : railTools[0]?.key ?? null;
+  if (shownRail.current !== props.rail) {
+    shownRail.current = props.rail;
+    const active = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null;
+    const inTabs = !!active && (!!active.getAttribute?.('id')?.startsWith(`${railId}-`) || !!active.closest?.(`[id^="${railId}-tool-"]`));
+    refocus.current = inTabs && railOpen ? `${railId}-tab-${railOpen}` : null;
+  }
+  useLayoutEffect(() => {
+    const target = refocus.current; refocus.current = null;
+    if (target) document.getElementById(target)?.focus();
+  }, [props.rail]);
+  const tabs = railTools.length > 0 && (
+    <section className="pc-tabs trace-tools" aria-label={t.railTabs}>
+      <ToolsBar id={railId} title={t.railTabs} open={railOpen} onOpen={key => { if (key) setRailTab(key as RailKey); }} tools={railTools}/>
+      <ToolPanels id={railId} open={railOpen} tools={railTools}/>
+    </section>
+  );
+
+  return (
+    <div className="pc-task-body" data-mode={ask.mode}>
+      {!props.game && game}
+      {!railTask && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
+      <div className="pc-editor">
+        <PythonEditor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
+          errorLine={crashShown ? run.line : null} debug={debug}
+          // Any edit clears the last Run: its screen, replay and evidence belong to the program as it was (D2 review).
+          onChange={value => { props.onCode(value); setRun(null); }}
+          onRun={() => void doRun()}/>
+        <p id={`${id}-help`} className="trace-help pc-editor-help">{t.editorHelp}</p>
+      </div>
+      {/* Run, Check and the replay's Back / Play / Next in one row; the arrow keys step the replay here and in the console */}
+      <div className="py-actions pc-actions" onKeyDown={steps ? runner.onKeyDown : undefined}>
+        <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
+        {!passed && <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+        {steps && now && !running && <>
+          <span className="pc-replay" role="group" aria-label={t.replayTitle}>
+            {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
+            <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
+            {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
+            <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
+          </span>
+          <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
+        </>}
+      </div>
+      {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}
+      <section className="pc-console trace-tools" aria-label={t.console} onKeyDown={steps ? runner.onKeyDown : undefined}>
+        <ToolsBar id={`${id}-con`} title={t.console} open={conOpen} onOpen={key => { if (key) setConTab(key as ConsoleKey); }} tools={consoleTools}/>
+        <ToolPanels id={`${id}-con`} open={conOpen} tools={consoleTools}/>
+      </section>
+      {/* The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: */}
+      {/* the sentence is spoken from a status that stays on the page; one inserted already holding its text is often not read. */}
+      {/* H1 review: it is about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. */}
+      {runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!atEnd || undefined}>{runEv.sentence}</p>}
+      <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
+      {verdictBox}
+      {props.game && createPortal(game, props.game)}
+      {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
+    </div>
+  );
+}

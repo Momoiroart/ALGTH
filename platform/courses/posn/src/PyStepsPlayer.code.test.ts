@@ -1,0 +1,613 @@
+// CP-B: code steps inside the Python step player. The fake DOM must load before React DOM (scratch-dom.test-helper.ts).
+// CodeTask itself is tested in pycode/CodeTask.test.ts; here it is a stub, so this file checks the player's part: the lazy
+// load, the six-phase bar, the draft (program and wrong Checks by step), Next, the challenge pass and Practise again.
+import { document as page, find, reactProps, removeDom, resetDom, settle } from './scratch-dom.test-helper.ts';
+import { act, createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import type { CodeTaskProps } from './pycode/CodeTask.tsx';
+
+vi.mock('./pycode/CodeTask.tsx', async () => {
+  const react = await import('react');
+  return {
+    CodeTask: (props: CodeTaskProps) => react.createElement('div', { className: 'stub-task' },
+      react.createElement('p', null, `task ${props.stepId} [${props.code}] wrong ${props.wrong} passed ${props.passed} show ${props.canShow} last ${props.last ? `${props.last.kind}:${props.last.out}` : '-'}`),
+      react.createElement('button', { type: 'button', onClick: () => props.onRun?.({ kind: 'error', out: 'half', error: 'NameError', line: 2 }) }, 'run'),
+      // A Run that ends later (fix mode's auto-run while Pyodide loads): the callback of this render, called afterwards.
+      react.createElement('button', { type: 'button', onClick: () => { const onRun = props.onRun; (globalThis as { endRun?: () => void }).endRun = () => onRun?.({ kind: 'ok', out: 'late', error: null, line: null, starter: true }); } }, 'slow run'),
+      react.createElement('button', { type: 'button', onClick: () => props.onCode(`${props.code}#`) }, 'edit'),
+      // CodeTask's Check: a passed step never sends one (pycode/CodeTask.test.ts: "a passed step has no Check").
+      react.createElement('button', { type: 'button', onClick: () => { if (!props.passed) void props.onCheckCases?.(props.stepId, props.code, []); } }, 'check'),
+      // A Check that ends later (Pyodide and the server are slow): the onChecked of the render it was pressed in, called afterwards.
+      react.createElement('button', { type: 'button', onClick: () => { const onChecked = props.onChecked; (globalThis as { endCheck?: (correct: boolean) => Promise<void> }).endCheck = async correct => { await onChecked({ correct, awarded: correct ? 3 : 0, cases: [] }); }; } }, 'late check'),
+      react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: false, awarded: 0, cases: [] }) }, 'wrong'),
+      react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right'),
+      // F1: whether the player handed over its side rail (wide screens only)
+      react.createElement('i', { className: 'stub-rail' }, props.rail ? 'rail yes' : 'rail no'),
+      // H1: the task text the player hands over for the Task tab (with the rail only) and the game slot beside Wun
+      react.createElement('div', { className: 'stub-task-tab' }, props.taskTop ?? null, props.task ?? null),
+      react.createElement('i', { className: 'stub-game' }, props.game ? 'game yes' : 'game no')),
+  };
+});
+
+// F1 review P3: the meadow in 3D only when a test asks (meadow3d), its ready call kept for the test to make.
+const scene = globalThis as { meadow3d?: boolean; meadowReady?: () => void; meadowFail?: () => void };
+vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => scene.meadow3d === true }));
+vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
+  const react = await import('react');
+  return { ...(await importOriginal<object>()), Meadow3DView: ({ onReady, onFail }: { onReady: () => void; onFail: () => void }) => { scene.meadowReady = onReady; scene.meadowFail = onFail; return react.createElement('i', { className: 'stub-meadow' }); } };
+});
+
+const { PyStepsPlayer, lessonPhases, reachedPhase } = await import('./PyStepsPlayer.tsx');
+const { pyCopy } = await import('./pysteps/copy.ts');
+const { posnPy1L1 } = await import('./pysteps/posn-py1-l1.ts');
+type Lesson = Parameters<typeof PyStepsPlayer>[0]['lesson'];
+type Step = Lesson['steps'][number];
+const t = pyCopy.en;
+const prompt = (id: string) => ({ en: `prompt ${id}`, th: `prompt ${id}` });
+const choice = (id: string, phase: Step['phase']): Step => ({ id, phase, points: 1, prompt: prompt(id), ask: { kind: 'choice', mode: 'output', options: ['a', 'b'].map(option => ({ id: option, text: { en: option, th: option }, note: { en: 'n', th: 'n' } })) } });
+const code = (id: string, phase: Step['phase'], mode: 'fix' | 'write', extra: Partial<Step> = {}): Step => ({ id, phase, points: 4, prompt: prompt(id), intro: 'none', ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: ['1'] }], skeleton: `plan ${id} ___` }, ...extra });
+const lesson: Lesson = {
+  ...posnPy1L1, id: 'code-steps-test',
+  steps: [choice('guess', 'predict'), choice('learn1', 'learn'), code('fix-sum', 'fix', 'fix'), code('write-sum', 'write', 'write'), code('final', 'challenge', 'write')],
+};
+const right = (...ids: string[]) => ({ v: 1, answers: Object.fromEntries(ids.map(id => [id, { answer: 'a', correct: true, awarded: 0 }])) });
+
+describe('the bar with six phases', () => {
+  it('shows only the phases a lesson has, then Done; "Step n of {total}"', () => {
+    expect(lessonPhases(lesson)).toEqual(['predict', 'learn', 'fix', 'write', 'challenge']);
+    expect(lesson.steps.map((_, at) => reachedPhase(lesson, at))).toEqual([0, 1, 2, 3, 4]);
+    const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify(right('guess', 'learn1')) }));
+    expect(html).toContain('Step 3 of 6 · Fix');
+    expect(html).toContain('>Fix</h2>');
+    expect(html).toContain('data-steps="6"');
+    expect(html.match(/class="trace-step-name"/g)).toHaveLength(6);
+    // The editor is a lazy chunk: the first render shows its loading line.
+    expect(html).toContain(t.loadingTask);
+    const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum')) }));
+    expect(th).toContain('ขั้นที่ 4 จาก 6 · เขียนโปรแกรม');
+  });
+  it('lesson 1 has all six phases, then Done', () => {
+    expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L1, locale: 'en' }))).toContain('Step 1 of 7 · Predict');
+  });
+});
+
+describe('code steps, used', () => {
+  let root: Root | null = null;
+  afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); });
+  afterAll(() => removeDom());
+  const mount = async (extra: Partial<Parameters<typeof PyStepsPlayer>[0]>) => {
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await act(async () => { root!.render(createElement(PyStepsPlayer, { lesson, locale: 'en', ...extra })); await settle(); });
+    await act(async () => { await settle(); });
+  };
+  const text = () => page.body.textContent;
+  const click = async (label: string) => {
+    const found = find(element => element.tagName === 'BUTTON' && element.textContent === label);
+    if (!found) throw new Error(`no button "${label}"`);
+    await act(async () => { await reactProps(found).onClick?.({ preventDefault() {} }); await settle(); });
+  };
+
+  it('keeps the program and the wrong Checks by step in the draft, offers Next after a right Check, and the write step opens on its starter', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false show true');
+    await click('edit');
+    expect(JSON.parse(saves.at(-1)!).code).toEqual({ 'fix-sum': 'starter fix-sum#' });
+    await click('wrong'); await click('wrong');
+    expect(JSON.parse(saves.at(-1)!).wrong).toEqual({ 'fix-sum': 2 });
+    expect(text()).toContain('wrong 2');
+    expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next)).toBeNull();
+    await click('right');
+    const draft = JSON.parse(saves.at(-1)!);
+    // The program is kept once, in code (E1 review P3).
+    expect(draft.answers['fix-sum']).toEqual({ answer: '', correct: true, awarded: 3, cases: { passed: 0, total: 0 } });
+    expect(draft.code['fix-sum']).toBe('starter fix-sum#');
+    expect(text()).toContain('passed true');
+    await click(t.next);
+    expect(text()).toContain('task write-sum [starter write-sum] wrong 0');
+    expect(JSON.parse(saves.at(-1)!).at).toBe('write-sum');
+  });
+  it('E1: a Run is kept as the step\'s last Run, an edit drops it, and a visit opens at the saved step with it', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    await click('run');
+    expect(JSON.parse(saves.at(-1)!).last).toEqual({ 'fix-sum': { kind: 'error', out: 'half', error: 'NameError', line: 2 } });
+    expect(text()).toContain('last error:half');
+    await click('edit');
+    expect(JSON.parse(saves.at(-1)!).last).toEqual({});
+    await click('run');
+    const kept = saves.at(-1)!;
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: kept });
+    expect(text()).toContain('task fix-sum [starter fix-sum#] wrong 0 passed false show true last error:half');
+  });
+  it('E1 review: a Run that ends after "Got it" keeps the intro seen (saves merge into the latest draft)', async () => {
+    const saves: string[] = [];
+    const withIntro: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'fix-sum' ? { ...step, intro: undefined } : step)) };
+    await mount({ lesson: withIntro, initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    await click('slow run');
+    while (!find(element => element.tagName === 'BUTTON' && element.textContent === t.introDone)) await click(t.introNext);
+    await click(t.introDone);
+    expect(JSON.parse(saves.at(-1)!).seen).toContain('AT-8');
+    await act(async () => { (globalThis as { endRun?: () => void }).endRun!(); await settle(); });
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(draft.seen).toContain('AT-8');
+    expect(draft.last['fix-sum']).toEqual({ kind: 'ok', out: 'late', error: null, line: null, starter: true });
+    expect(draft.at).toBe('fix-sum');
+  });
+  it('P1: a visit past step 1 says where it carried on; Start from the beginning opens step 1 to look back at, saving nothing', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    expect(text()).toContain('Welcome back: you were on Fix');
+    await click(t.startOver);
+    expect(text()).toContain('prompt guess');
+    expect(text()).toContain(t.lookingBack);
+    expect(text()).not.toContain('Welcome back');
+    // Answers and points stay: nothing is saved by looking back.
+    expect(saves).toEqual([]);
+    await click(t.backToNow);
+    expect(text()).toContain('task fix-sum');
+    expect(text()).not.toContain('Welcome back');
+  });
+  it('P1: the Welcome back line hides once the child moves on (Next)', async () => {
+    await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
+    expect(text()).toContain('Welcome back: you were on Learn');
+    await click(t.next);
+    expect(text()).toContain('task fix-sum');
+    expect(text()).not.toContain('Welcome back');
+  });
+  it('G1 review: on a resumed code step the Welcome back line hides on the first Run or Check, not on the starter run made on opening', async () => {
+    const resumed = JSON.stringify(right('guess', 'learn1'));
+    await mount({ initialCode: resumed });
+    await click('slow run');
+    await act(async () => { (globalThis as { endRun?: () => void }).endRun!(); await settle(); });
+    expect(text()).toContain('Welcome back');
+    await click('run');
+    expect(text()).not.toContain('Welcome back');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: resumed });
+    expect(text()).toContain('Welcome back');
+    await click('wrong');
+    expect(text()).not.toContain('Welcome back');
+  });
+  it('E1: a visit opens at an earlier right step it was on, shown right with Next', async () => {
+    await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
+    expect(text()).toContain('prompt learn1');
+    expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next)).not.toBeNull();
+    await click(t.next);
+    expect(text()).toContain('task fix-sum');
+  });
+  it('a right challenge code step saves the pass (evidence with attempts) and the challenge offers no Show me how', async () => {
+    const evidence: unknown[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum', 'write-sum')), onRun: async value => { evidence.push(value); }, onComplete: async () => ({ cleanRetry: false }) });
+    expect(text()).toContain('task final [starter final] wrong 0 passed false show false');
+    await click('wrong'); await click('right');
+    expect(evidence).toHaveLength(1);
+    expect(evidence[0]).toMatchObject({ passed: true, attempts: 2, checks: [{ id: 'code-steps-test:challenge', passed: true }] });
+    await click(t.next);
+    expect(text()).toContain(t.doneTitle);
+  });
+  it('E2: a code step looked back at shows its program, last Run and test counts; Check only after Answer again, on a copy, with no points added', async () => {
+    const saves: string[] = []; const checks: string[] = [];
+    const initial = { ...right('guess', 'learn1'), v: 2, at: 'write-sum', code: { 'fix-sum': 'mine' }, last: { 'fix-sum': { kind: 'ok', out: '3', error: null, line: null } } };
+    const draft0 = { ...initial, answers: { ...initial.answers, 'fix-sum': { answer: '', correct: true, awarded: 4, cases: { passed: 3, total: 3 } } } };
+    await mount({ initialCode: JSON.stringify(draft0), onProgress: value => { saves.push(value.code); },
+      onCheckCases: async step => { checks.push(step); return { correct: true, awarded: 0, cases: [] }; } });
+    expect(text()).toContain('task write-sum');
+    await click(t.stepBack);
+    expect(text()).toContain('task fix-sum [mine] wrong 0 passed true show false last ok:3');
+    expect(text()).toContain('3 of 3 tests were right');
+    await click('check');
+    expect(checks).toEqual([]);
+    await click(t.answerAgain);
+    expect(text()).toContain('passed false');
+    await click('edit');
+    expect(text()).toContain('[mine#]');
+    await click('check');
+    expect(checks).toEqual(['fix-sum']);
+    await click('right');
+    // Nothing of the practice reaches the draft: the program, the award and the current step stay.
+    expect(saves).toEqual([]);
+    await click(t.backToNow);
+    expect(text()).toContain('task write-sum');
+  });
+  const endCheck = async (correct: boolean) => { await act(async () => { await (globalThis as { endCheck?: (correct: boolean) => Promise<void> }).endCheck!(correct); await settle(); }); };
+  const hasNext = () => !!find(element => element.tagName === 'BUTTON' && element.textContent === t.next);
+  it('E2 review P2: a Check of the current step that ends while looking back is saved to that step only, and shows when coming back', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    await click('late check');
+    await click(t.stepBack);
+    expect(text()).toContain('prompt learn1');
+    await endCheck(true);
+    // The step on screen gets no verdict and no points from it.
+    expect(text()).toContain(t.lookingBack);
+    expect(text()).not.toContain('+3 practice points');
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(draft.answers['fix-sum']).toMatchObject({ correct: true, awarded: 3 });
+    expect(draft.at).toBe('fix-sum');
+    await click(t.backToNow);
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed true');
+    expect(hasNext()).toBe(true);
+  });
+  it('E2 review P2: a late Check of the current step that ends after coming back shows on it', async () => {
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+    await click('late check');
+    await click(t.stepBack); await click(t.backToNow);
+    expect(text()).toContain('passed false');
+    await endCheck(false);
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 1 passed false');
+    expect(hasNext()).toBe(false);
+    await click('late check'); await endCheck(true);
+    expect(text()).toContain('passed true');
+    expect(hasNext()).toBe(true);
+  });
+  it('E2 review P2: a practice re-check that ends after "Back to where I was" never reaches the current step', async () => {
+    const saves: string[] = [];
+    const initial = { ...right('guess', 'learn1', 'fix-sum'), v: 2, at: 'write-sum' };
+    await mount({ initialCode: JSON.stringify(initial), onProgress: value => { saves.push(value.code); } });
+    await click(t.stepBack);
+    await click(t.answerAgain);
+    await click('late check');
+    await click(t.backToNow);
+    expect(text()).toContain('task write-sum [starter write-sum] wrong 0 passed false');
+    await endCheck(true);
+    expect(text()).toContain('task write-sum [starter write-sum] wrong 0 passed false');
+    expect(hasNext()).toBe(false);
+    expect(saves).toEqual([]);
+    // Answer again then Back on the same review screen: a re-check started before Answer again is dropped too.
+    await click(t.stepBack); await click('late check'); await click(t.answerAgain);
+    await endCheck(true);
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
+  });
+  it('E2: the last round shows a code step\'s program read-only (no editor)', async () => {
+    const initial = { ...right('guess', 'learn1'), v: 2, prev: { finishedAt: 1, answers: { 'fix-sum': { answer: '', correct: true, awarded: 4, cases: { passed: 2, total: 3 } } }, code: { 'fix-sum': 'old program' } } };
+    await mount({ initialCode: JSON.stringify(initial) });
+    await click(t.seePrev);
+    expect(text()).toContain('old program');
+    expect(text()).toContain('2 of 3 tests were right');
+    expect(text()).toContain('4 practice points earned in that round');
+    expect(text()).not.toContain('task fix-sum');
+  });
+  it('Practise again drops the programs and wrong counts, so every code step starts from its starter', async () => {
+    const saves: string[] = [];
+    const initial = { ...right('guess', 'learn1', 'fix-sum', 'write-sum', 'final'), code: { 'fix-sum': 'mine' }, wrong: { 'fix-sum': 3 } };
+    await mount({ initialCode: JSON.stringify(initial), initialCompleted: true, onRetry: async () => true, onProgress: value => { saves.push(value.code); } });
+    // Relief 11:18: a lesson with code steps offers the whole lesson or only the coding steps; the whole lesson is as before.
+    await click(t.againWhole);
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(draft.code).toEqual({});
+    expect(draft.wrong).toEqual({});
+    expect(draft.answers).toEqual({});
+    // E1: the finished round is kept as the one previous round.
+    expect(draft.prev.code).toEqual({ 'fix-sum': 'mine' });
+    expect(Object.keys(draft.prev.answers)).toEqual(['guess', 'learn1', 'fix-sum', 'write-sum', 'final']);
+    expect(draft.at).toBe('guess');
+    expect(text()).toContain('prompt guess');
+    expect(text()).not.toContain(t.lookingBack);
+  });
+
+  // Relief 11:18 (the Owner: "to practise Fix/Write again I have to click through all the learn steps each time").
+  const all = ['guess', 'learn1', 'fix-sum', 'write-sum', 'final'];
+  const lastRound = { finishedAt: 1, answers: Object.fromEntries(all.map(id => [id, { answer: '', correct: true, awarded: 2 }])), code: { 'fix-sum': 'fixed', 'write-sum': 'my loop' } };
+  const retry = (at: string, ids: string[] = []) => JSON.stringify({ ...right(...ids), v: 2, at, prev: lastRound });
+  const barPick = (name: string) => find(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'trace-step-pick' && element.textContent.includes(name));
+  const bars = () => elementsWith(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'trace-step-pick').map(element => element.textContent);
+  const elementsWith = (test: (element: NonNullable<ReturnType<typeof find>>) => boolean) => { const out: NonNullable<ReturnType<typeof find>>[] = []; find(element => { if (test(element)) out.push(element); return false; }); return out; };
+  const press = async (element: ReturnType<typeof find>) => { if (!element) throw new Error('no element'); await act(async () => { await reactProps(element).onClick?.({ preventDefault() {} }); await settle(); }); };
+  it('Relief 11:18: in a retry the bar opens a step passed in the last round straight away, to practise: no look-back, Check counts for this round', async () => {
+    const saves: string[] = []; const checks: string[] = [];
+    await mount({ initialCode: retry('learn1', ['guess']), onProgress: value => { saves.push(value.code); }, onCheckCases: async step => { checks.push(step); return { correct: true, awarded: 0, cases: [] }; } });
+    expect(text()).toContain('prompt learn1');
+    expect(bars()).toEqual(['Predict (done)', '2Learn', '3Fix', '4Write', '5Challenge']);
+    await press(barPick('Write'));
+    // A write step reached ahead of the steps before it opens on the last round's program.
+    expect(text()).toContain('task write-sum [my loop] wrong 0 passed false');
+    expect(text()).not.toContain(t.lookingBack);
+    await click('check');
+    expect(checks).toEqual(['write-sum']);
+    await click('right');
+    let draft = JSON.parse(saves.at(-1)!);
+    expect(draft.answers['write-sum']).toMatchObject({ correct: true, awarded: 3 });
+    expect(draft.at).toBe('write-sum');
+    // The bar opens Fix (a step before `at` not right in this round): practise, on its bug (the starter), Check counts.
+    await press(barPick('Fix'));
+    expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
+    expect(text()).not.toContain(t.lookingBack);
+    await click('right');
+    expect(text()).toContain('passed true');
+    draft = JSON.parse(saves.at(-1)!);
+    expect(draft.answers['fix-sum']).toMatchObject({ correct: true });
+    expect(draft.at).toBe('write-sum');
+    await click(t.next);
+    expect(text()).toContain('task write-sum');
+    expect(text()).toContain('passed true');
+  });
+  it('Relief 11:18: a step never passed stays locked (a first round keeps its order: learn before fix)', async () => {
+    await mount({ initialCode: JSON.stringify({ ...right('guess'), v: 2, at: 'learn1' }) });
+    expect(bars()).toEqual(['Predict (done)', '2Learn']);
+    expect(text()).not.toContain('Go to');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    // A last round that never reached Write: Write and Challenge stay locked, Fix opens.
+    const partial = { ...lastRound, answers: { guess: lastRound.answers.guess, 'fix-sum': lastRound.answers['fix-sum'] } };
+    await mount({ initialCode: JSON.stringify({ ...right('guess'), v: 2, at: 'learn1', prev: partial }) });
+    expect(bars()).toEqual(['Predict (done)', '2Learn', '3Fix']);
+  });
+  it('Relief 11:18: the lesson passes only when every code step and the challenge are right in this round', async () => {
+    const completes: unknown[] = [];
+    await mount({ initialCode: retry('learn1', ['guess']), onRun: async () => {}, onComplete: async value => { completes.push(value); return { cleanRetry: true }; } });
+    await press(barPick('Challenge'));
+    expect(text()).toContain('task final');
+    await click('right');
+    expect(completes).toEqual([]);
+    expect(text()).toContain(t.gatesFirst);
+    expect(hasNext()).toBe(false);
+    await click('Go to Fix');
+    expect(text()).toContain('task fix-sum [starter fix-sum]');
+    await click('right'); await click(t.next);
+    expect(text()).toContain('task write-sum [my loop]');
+    await click('right'); await click(t.next);
+    // Back at the challenge: unchecked again (the blocked right answer was never sent as a pass), so it is checked now.
+    expect(text()).toContain('task final [starter final] wrong 0 passed false');
+    await click('right');
+    expect(completes).toHaveLength(1);
+    expect(text()).not.toContain(t.gatesFirst);
+    await click(t.next);
+    expect(text()).toContain(t.doneTitle);
+  });
+  it('Relief 11:18: a choice challenge right before the code steps are right in this round is not sent as a pass either', async () => {
+    const completes: unknown[] = [];
+    const choiceFinal: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'final' ? { ...lesson.steps[0]!, id: 'final', phase: 'challenge' } : step)) };
+    await mount({ lesson: choiceFinal, initialCode: retry('learn1', ['guess']), onCheckStep: async () => ({ correct: true, awarded: 0, tries: 1 }), onComplete: async value => { completes.push(value); return { cleanRetry: true }; } });
+    await press(barPick('Challenge'));
+    const option = find(element => element.tagName === 'INPUT' && element.parentNode?.textContent === 'a');
+    await act(async () => { reactProps(option).onChange?.(); await settle(); });
+    await click(t.check);
+    expect(completes).toEqual([]);
+    expect(text()).toContain(t.gatesFirst);
+    expect(text()).toContain('Go to Fix');
+    expect(text()).toContain('Go to Write');
+  });
+  it('Relief 11:18: Practise again, only the coding steps: starts at Fix (focus on its heading), the learn steps carried, done and never checked again', async () => {
+    const saves: string[] = []; const asked: string[] = []; const retries: number[] = [];
+    const focused: string[] = [];
+    const proto = Object.getPrototypeOf(page.body) as { focus: () => void };
+    const spy = vi.spyOn(proto, 'focus').mockImplementation(function (this: { tagName: string; textContent: string }) { focused.push(`${this.tagName}:${this.textContent}`); });
+    try {
+      const initial = { ...right(...all), v: 2, code: { 'write-sum': 'mine' } };
+      initial.answers.learn1 = { answer: 'a', correct: true, awarded: 2 };
+      await mount({ initialCode: JSON.stringify(initial), initialCompleted: true, onRetry: async () => { retries.push(1); return true; }, onProgress: value => { saves.push(value.code); },
+        onCheckStep: async step => { asked.push(step); return { correct: true, awarded: 1, tries: 1 }; } });
+      expect(find(element => element.getAttribute('role') === 'group' && element.textContent.startsWith(`${t.again}:`))).toBeTruthy();
+      await click(t.againCode);
+      expect(retries).toEqual([1]);
+      const draft = JSON.parse(saves.at(-1)!);
+      expect(draft.at).toBe('fix-sum');
+      expect(draft.answers).toEqual({ guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a', correct: true, awarded: 0 } });
+      expect(draft.code).toEqual({});
+      expect(Object.keys(draft.prev.answers)).toEqual(all);
+      expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
+      expect(focused.at(-1)).toBe('H2:Fix');
+      expect(elementsWith(element => element.tagName === 'LI' && element.getAttribute('data-done') === 'true').map(element => element.textContent)).toEqual(['Predict (done)', 'Learn (done)']);
+      await click(t.stepBack);
+      expect(text()).toContain('prompt learn1');
+      expect(text()).toContain(t.lookingBack);
+      expect(text()).not.toContain('practice points');
+      expect(asked).toEqual([]);
+      // Write in order after Fix in this round opens on its starter, as in any round.
+      await click(t.backToNow); await click('right'); await click(t.next);
+      expect(text()).toContain('task write-sum [starter write-sum]');
+    } finally { spy.mockRestore(); }
+  });
+  it('P3-1: a jumped-to Write keeps the last round\'s program in this round\'s draft (not only until the steps before are right); Fix opens on its bug', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: retry('learn1', ['guess', 'learn1']), onProgress: value => { saves.push(value.code); } });
+    await press(barPick('Write'));
+    expect(text()).toContain('task write-sum [my loop]');
+    expect(JSON.parse(saves.at(-1)!).code).toEqual({ 'write-sum': 'my loop' });
+    await press(barPick('Fix'));
+    expect(text()).toContain('task fix-sum [starter fix-sum]');
+    await click('right');
+    // Every step before Write is right in this round now: Write still opens on the program it was jumped to with.
+    await press(barPick('Write'));
+    expect(text()).toContain('task write-sum [my loop]');
+    expect(JSON.parse(saves.at(-1)!).code).toEqual({ 'write-sum': 'my loop' });
+  });
+  it('P3-2: Practise again, only the coding steps, never carries a code step of another phase and starts at it', async () => {
+    const saves: string[] = [];
+    const learnCode: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'learn1' ? code('learn1', 'learn', 'write') : step)) };
+    await mount({ lesson: learnCode, initialCode: JSON.stringify({ ...right(...all), v: 2 }), initialCompleted: true, onRetry: async () => true, onProgress: value => { saves.push(value.code); } });
+    await click(t.againCode);
+    const draft = JSON.parse(saves.at(-1)!);
+    expect(Object.keys(draft.answers)).toEqual(['guess']);
+    expect(draft.at).toBe('learn1');
+    expect(text()).toContain('task learn1 [starter learn1]');
+  });
+  it('P3-3: a jump ahead keeps the unchecked pick of the step left behind', async () => {
+    await mount({ initialCode: retry('learn1', ['guess']) });
+    const option = () => find(element => element.tagName === 'INPUT' && element.parentNode?.textContent === 'a');
+    await act(async () => { reactProps(option()).onChange?.(); await settle(); });
+    expect(reactProps(option()).checked).toBe(true);
+    await press(barPick('Write'));
+    expect(text()).toContain('task write-sum');
+    await press(barPick('Learn'));
+    expect(text()).toContain('prompt learn1');
+    expect(reactProps(option()).checked).toBe(true);
+  });
+  it('Relief 11:18: Welcome back offers Go to Fix / Go to Write for steps passed in this or the last round, never the step on screen (Thai pronoun-free)', () => {
+    const html = (initialCode: string, locale: 'en' | 'th' = 'en') => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale, initialCode }));
+    const page1 = html(retry('learn1', ['guess']));
+    expect(page1).toContain('Welcome back: you were on Learn');
+    expect(page1).toContain('>Go to Fix</button>');
+    expect(page1).toContain('>Go to Write</button>');
+    const th = html(retry('learn1', ['guess']), 'th');
+    expect(th).toContain('>ไปที่ขั้นแก้บั๊ก</button>');
+    expect(th).toContain('>ไปที่ขั้นเขียนโปรแกรม</button>');
+    // First round on Write with Fix right in this round: Go to Fix only.
+    const onWrite = html(JSON.stringify({ ...right('guess', 'learn1', 'fix-sum'), v: 2, at: 'write-sum' }));
+    expect(onWrite).toContain('>Go to Fix</button>');
+    expect(onWrite).not.toContain('Go to Write');
+    // A retry resumed on Write after going straight there opens on Write, not back on Learn.
+    expect(html(retry('write-sum', ['guess']))).toContain('>Write</h2>');
+    const words = pyCopy.th;
+    expect([words.goTo, words.againWhole, words.againCode, words.gatesFirst].join(' ')).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน|เรา/);
+    expect([words.againWhole, words.againCode]).toEqual(['บทเรียนทั้งหมด', 'เฉพาะขั้นเขียนโค้ด']);
+  });
+
+  // F1: the side rail of a code step (a live min-width:1024px query; the fake page has no matchMedia unless set here).
+  const win = page.defaultView as unknown as { matchMedia?: unknown };
+  const wide = (matches: boolean) => { win.matchMedia = (query: string) => ({ matches: query.includes('min-width') ? matches : false, addEventListener() {}, removeEventListener() {} }); };
+  const classes = () => { const out: string[] = []; const walk = (node: { childNodes: unknown[] }) => { for (const child of node.childNodes as { childNodes: unknown[]; getAttribute?: (name: string) => string | null }[]) { if (child.getAttribute) out.push(child.getAttribute('class') ?? ''); walk(child); } }; walk(page.body as unknown as { childNodes: unknown[] }); return out; };
+  const at = (name: string) => classes().findIndex(each => each.split(' ').includes(name));
+  it('F1: marks the step kind on the player and hands over the rail only on a wide screen; the rail sits before the task', async () => {
+    wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(find(element => element.getAttribute('class') === 'py-player trace-player')?.getAttribute('data-kind')).toBe('code');
+      expect(text()).toContain('rail yes');
+      expect(at('pc-rail')).toBeGreaterThan(at('py-top'));
+      expect(at('pc-rail')).toBeLessThan(at('stub-task'));
+    } finally { delete win.matchMedia; }
+  });
+  it('F1: a narrow screen keeps everything inline (no rail handed over)', async () => {
+    wide(false);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('rail no');
+    } finally { delete win.matchMedia; }
+  });
+  it('H1: in the rail the task text moves into the Task tab (not in .py-top); a Check folds the code intro (seen); the game slot follows Wun', async () => {
+    wide(true);
+    try {
+      const saves: string[] = [];
+      const withIntro: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'fix-sum' ? { ...step, intro: undefined } : step)) };
+      await mount({ lesson: withIntro, initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+      const top = () => find(element => element.getAttribute('class') === 'py-top')!;
+      const tab = () => find(element => element.getAttribute('class') === 'stub-task-tab')!;
+      type Node = { childNodes: unknown[]; tagName?: string; textContent: string | null; getAttribute?: (name: string) => string | null };
+      const has = (root: Node, test: (node: Node) => boolean): boolean => (root.childNodes as Node[]).some(child => test(child) || has(child, test));
+      expect(tab().textContent).toContain('prompt fix-sum');
+      expect(top().textContent).not.toContain('prompt fix-sum');
+      expect(text()).toContain('game yes');
+      expect(at('py-scene')).toBeLessThan(at('pc-game-slot'));
+      expect(at('pc-game-slot')).toBeLessThan(at('py-top'));
+      // H1 P3: the intro card and the Welcome back line open the Task tab, not .py-top above the tab strip
+      expect(has(tab(), node => node.getAttribute?.('class') === 'py-intro')).toBe(true);
+      expect(has(top(), node => node.getAttribute?.('class') === 'py-intro')).toBe(false);
+      expect(tab().textContent).toContain('Welcome back');
+      expect(top().textContent).not.toContain('Welcome back');
+      await click('wrong');
+      expect(JSON.parse(saves.at(-1)!).seen).toContain('AT-8');
+      expect(find(element => element.getAttribute('class') === 'py-intro')).toBeNull();
+      expect(has(tab(), node => node.tagName === 'BUTTON' && node.textContent === t.introAgain)).toBe(true);
+      expect(find(element => element.tagName === 'BUTTON' && (element.getAttribute('class') ?? '').includes('py-prompt-more'))).toBeNull();
+    } finally { delete win.matchMedia; }
+  });
+  it('H1: a narrow screen keeps the task text in .py-top (no Task tab) and still hands over the game slot', async () => {
+    wide(false);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(find(element => element.getAttribute('class') === 'py-top')!.textContent).toContain('prompt fix-sum');
+      expect(find(element => element.getAttribute('class') === 'stub-task-tab')!.textContent).toBe('');
+      expect(text()).toContain('game yes');
+    } finally { delete win.matchMedia; }
+  });
+  // I1: a wide but short screen (CODE_SCENE's min-height fails): the rail is there, the code step keeps flat Wun.
+  const short = () => { win.matchMedia = (query: string) => ({ matches: query.includes('min-width') && !query.includes('min-height'), addEventListener() {}, removeEventListener() {} }); };
+  const sceneBox = () => find(element => (element.getAttribute('class') ?? '').startsWith('py-scene '))!;
+  const flat = () => !!find(element => element.getAttribute('class') === 'py-scene-flat');
+  const meadow = () => !!find(element => element.getAttribute('class') === 'stub-meadow');
+  it('I1: a code step on a wide, tall screen runs the same 3D meadow as the other steps; it cheers on a right Check', async () => {
+    scene.meadow3d = true; wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('task fix-sum');
+      expect(meadow()).toBe(true);
+      expect(flat()).toBe(true);
+      await act(async () => { scene.meadowReady!(); await settle(); });
+      expect(sceneBox().getAttribute('data-three')).toBe('true');
+      expect(flat()).toBe(false);
+      await click('right');
+      expect(sceneBox().getAttribute('data-beat')).toBe('react');
+      expect(sceneBox().getAttribute('data-cheer')).toBe('1');
+    } finally { delete win.matchMedia; delete scene.meadow3d; }
+  });
+  it('I1: flat Wun on a code step with reduced motion (no 3D), on a short wide screen and on a phone', async () => {
+    for (const setup of [() => wide(true), () => { scene.meadow3d = true; short(); }, () => { scene.meadow3d = true; wide(false); }]) {
+      setup();
+      try {
+        await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+        expect(text()).toContain('task fix-sum');
+        expect(meadow()).toBe(false);
+        expect(flat()).toBe(true);
+      } finally { delete win.matchMedia; delete scene.meadow3d; await act(async () => root?.unmount()); root = null; resetDom(); }
+    }
+  });
+  it('I1 review P2: data-want3d (the tall panel in pysteps.css) only when 3D can run: absent with reduced motion, dropped when the view fails', async () => {
+    wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(sceneBox().getAttribute('data-want3d')).toBeNull();
+    } finally { delete win.matchMedia; await act(async () => root?.unmount()); root = null; resetDom(); }
+    scene.meadow3d = true; wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(sceneBox().getAttribute('data-want3d')).toBe('true');
+      await act(async () => { scene.meadowFail!(); await settle(); });
+      expect(sceneBox().getAttribute('data-want3d')).toBeNull();
+      expect(meadow()).toBe(false);
+      expect(flat()).toBe(true);
+    } finally { delete win.matchMedia; delete scene.meadow3d; }
+  });
+  it('I1 review P3: a visit that opens on a code step measures the room again on a choice step, which gets its 3D when wide enough', async () => {
+    const proto = Object.getPrototypeOf(page.body) as object;
+    let width = 340; // the rail's scene on the code step
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => width });
+    scene.meadow3d = true; wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('task fix-sum');
+      expect(sceneBox().getAttribute('data-roomy')).toBeNull();
+      width = 900; // the choice step's scene, full column
+      await click(t.stepBack);
+      expect(text()).toContain('prompt learn1');
+      expect(sceneBox().getAttribute('data-roomy')).toBe('true');
+      expect(meadow()).toBe(true);
+    } finally { delete win.matchMedia; delete scene.meadow3d; Reflect.deleteProperty(proto, 'clientWidth'); }
+  });
+  it('F1 review P3: back from a short-screen code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {
+    const proto = Object.getPrototypeOf(page.body) as object;
+    Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => 1400 });
+    scene.meadow3d = true; short();
+    try {
+      await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
+      await act(async () => { scene.meadowReady!(); await settle(); });
+      expect(sceneBox().getAttribute('data-three')).toBe('true');
+      expect(flat()).toBe(false);
+      await click(t.next);
+      expect(text()).toContain('task fix-sum');
+      expect(sceneBox().getAttribute('data-three')).toBeNull();
+      expect(flat()).toBe(true);
+      await click(t.stepBack);
+      expect(text()).toContain('prompt learn1');
+      expect(find(element => element.getAttribute('class') === 'stub-meadow')).not.toBeNull();
+      expect(sceneBox().getAttribute('data-three')).toBeNull();
+      expect(flat()).toBe(true);
+      await act(async () => { scene.meadowReady!(); await settle(); });
+      expect(sceneBox().getAttribute('data-three')).toBe('true');
+    } finally { delete win.matchMedia; delete scene.meadow3d; Reflect.deleteProperty(proto, 'clientWidth'); }
+  });
+});
+
+describe('F1: the step kind in a server render', () => {
+  it('a choice step has data-kind="choice" and no rail slot; a server render of a code step shows data-kind="code"', () => {
+    const choiceHtml = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en' }));
+    expect(choiceHtml).toContain('data-kind="choice"');
+    expect(choiceHtml).not.toContain('pc-rail');
+    const codeHtml = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify(right('guess', 'learn1')) }));
+    expect(codeHtml).toContain('data-kind="code"');
+    expect(codeHtml).toContain('class="pc-rail"');
+  });
+});

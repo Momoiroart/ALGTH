@@ -29,11 +29,28 @@ export interface Band { start: number; value: string }
 /** bands: only with table.outer, one per TRUE check of it (a band may hold no rows, e.g. with event rows). */
 export interface Rounds { rows: Round[]; exit: { at: number; value: string } | null; bands?: Band[] }
 
-/** How a learner would write a value: digits for ints, the letter for chars, "?" while unset, □ while hidden (E21). */
-export const show = (value: CValue | undefined): string =>
-  !value || value.t === 'unset' ? '?' : value.t === 'hidden' ? '□' : value.t === 'char' ? String.fromCharCode(value.v) : String(value.v);
-/** A value as C writes it inside code and sentences: a char as a C literal ('A', '['), anything else as show(). */
-export const literal = (value: CValue | undefined): string => (value?.t === 'char' ? `'${show(value)}'` : show(value));
+/** A Python float as Python prints it: 32.0, not 32. */
+const pyFloat = (v: number) => (Number.isInteger(v) && Math.abs(v) < 1e16 ? v.toFixed(1) : String(v));
+/** A value as Python writes it inside a list or a sentence: a str quoted ('ab'), the rest as print() shows it. */
+const pyRepr = (value: CValue): string => (value.t === 'str' ? `'${value.v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'` : show(value));
+/**
+ * How a learner would write a value: digits for ints, the letter for chars, "?" while unset, □ while hidden (E21); a
+ * Python value as print() shows it (32.0, True, the text of a str, [1, 'a'] for a list).
+ */
+export const show = (value: CValue | undefined): string => {
+  if (!value || value.t === 'unset') return '?';
+  switch (value.t) {
+    case 'hidden': return '□';
+    case 'char': return String.fromCharCode(value.v);
+    case 'float': return pyFloat(value.v);
+    case 'bool': return value.v ? 'True' : 'False';
+    case 'str': return value.v;
+    case 'list': return `[${value.v.map(pyRepr).join(', ')}]`;
+    default: return String(value.v);
+  }
+};
+/** A value as the code writes it inside sentences: a char as a C literal ('A', '['), a Python str quoted, else show(). */
+export const literal = (value: CValue | undefined): string => (value?.t === 'char' ? `'${show(value)}'` : value?.t === 'str' ? pyRepr(value) : show(value));
 /** A letter the learner wrote (already read by norm), quoted like C when its column holds a char: I -> 'I'. */
 export const quoteIf = (char: boolean, text: string) => (char && text !== '' ? `'${text}'` : text);
 
@@ -41,7 +58,9 @@ export const quoteIf = (char: boolean, text: string) => (char && text !== '' ? `
 export const isCharVar = (trace: CompiledTrace, name: string) => trace.steps.some(step => step.set?.[name]?.t === 'char');
 /** The keyboard for a working-space column: its own setting, else text for a char variable, else numeric. */
 export const columnInput = (trace: CompiledTrace, column: TraceColumn): 'numeric' | 'text' =>
-  column.input ?? (column.at === 'out' || isCharVar(trace, column.var) ? 'text' : 'numeric');
+  column.input ?? (column.at === 'out' || isCharVar(trace, column.var) || isWordVar(trace, column.var) ? 'text' : 'numeric');
+/** The trace holds this Python variable as a str, bool or list: the learner writes words or brackets, not only digits. */
+export const isWordVar = (trace: CompiledTrace, name: string) => trace.steps.some(step => ['str', 'bool', 'list'].includes(step.set?.[name]?.t ?? ''));
 /**
  * The keyboard for each working-space column (columnInput), but when a number below 0 is in the rows a learner writes
  * (belowZero: not the example rows, so 2567m Q1 keeps its number pad) every number column without its own setting takes

@@ -88,7 +88,11 @@ export function headersFor(url) {
   ].join("; ");
   return ["/*", `  Content-Security-Policy: ${csp}`, "  Referrer-Policy: no-referrer", "  X-Content-Type-Options: nosniff",
     "  X-Frame-Options: DENY", "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
-    "  Strict-Transport-Security: max-age=31536000", ""].join("\n");
+    "  Strict-Transport-Security: max-age=31536000",
+    // Never-changing files: Vite's content-hashed assets (the Python worker too) and Pyodide under its version folder,
+    // so each Run's new worker loads from the browser cache, offline after the first load.
+    "/assets/*", "  Cache-Control: public, max-age=31536000, immutable",
+    "/python/*", "  Cache-Control: public, max-age=31536000, immutable", ""].join("\n");
 }
 
 // Dependency constructs in the Vite production build, pinned deliberately to their exact emitted shape.

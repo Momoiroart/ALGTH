@@ -69,6 +69,19 @@ function ownUpdate(lesson: TraceLesson, trace: CompiledTrace, code: string[], i:
   return -1;
 }
 
+/** The printed line of the while/for that holds `line` in a Python program (the nearest header indented less). */
+export function enclosingLoop(code: string[], line: number): number {
+  const indent = (text: string) => text.length - text.trimStart().length;
+  const own = indent(code[line - 1] ?? '');
+  for (let at = line - 1, limit = own; at >= 1; at--) {
+    const text = code[at - 1] ?? ''; if (!text.trim()) continue;
+    const depth = indent(text); if (depth >= limit) continue;
+    if (/^\s*(while|for)\b/.test(text)) return at;
+    limit = depth;
+  }
+  return line;
+}
+
 export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Rounds, i: number, locale: Locale, all: State[] = states(trace)): string {
   const t = narrationCopy[locale]; const code = lessonLines(lesson); const step = trace.steps[i];
   const hl = hlText(code, step).replace(/;\s*$/, ''); const old = before(all, i); const now = all[i];
@@ -106,10 +119,17 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
     // sentence then says what · means (the Screen box beside it shows real, invisible spaces).
     case 'out': {
       const out = step.out ?? '';
-      sentence = fill(out.includes(' ') ? t.outSpaces : t.out, { ...base, text: out.replace(/ /g, '·').replace(/\n/g, '↵') });
+      const python = lesson.language === 'python';
+      sentence = fill(out.includes(' ') ? (python ? t.outSpacesPy : t.outSpaces) : python ? t.outPy : t.out, { ...base, text: out.replace(/ /g, '·').replace(/\n/g, '↵') });
       break;
     }
     case 'wait': sentence = fill(t.wait, base); break;
+    // Python's continue, break and pass: where the run goes next (the loop that holds the line, by its indentation).
+    case 'jump': {
+      const loop = enclosingLoop(code, step.line);
+      sentence = fill(hl === 'continue' ? t.jumpContinue : hl === 'break' ? t.jumpBreak : t.jumpPass, { ...base, loop });
+      break;
+    }
   }
   // A body x++ is not the loop's own x++: say that the loop's own update still comes (E8).
   const own = ownUpdate(lesson, trace, code, i);

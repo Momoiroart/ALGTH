@@ -69,7 +69,7 @@ export const studentTh: StudentCopy = {
   className: 'ชั้นเรียน', allClasses: 'ทุกชั้นเรียน', unit: 'หน่วยการเรียน', allUnits: 'ทุกหน่วย',
   countTotal: 'ทั้งหมด', countLearning: 'กำลังเรียน', countCompleted: 'เรียนจบแล้ว', countLocked: 'ยังล็อกอยู่',
   stateMastered: 'ทำได้เองแล้ว', stateCompleted: 'ทำเสร็จแล้ว', stateCurrent: 'เรียนต่อ', stateReady: 'พร้อมเริ่ม', stateLocked: 'ล็อกอยู่',
-  lockedHint: 'คุณครูจะเปิดให้เร็ว ๆ นี้', keepBuilding: 'สร้างต่อกันเลย', allDone: 'เรียนครบทุกบทที่เปิดแล้ว!', nextLesson: 'บทเรียนถัดไป', nextWaiting: 'บทเรียนต่อไปในคอร์สนี้จะเปิดเมื่อคุณครูพร้อม', courseDone: 'เรียนครบทุกบทที่เปิดในคอร์สนี้แล้ว!',
+  lockedHint: 'คุณครูจะเปิดให้เร็ว ๆ นี้', keepBuilding: 'สร้างต่อกันเลย', allDone: 'เรียนครบทุกบทที่เปิดแล้ว!', nextLesson: 'บทเรียนถัดไป', nextLessonNamed: 'บทเรียนถัดไป: {title}', topicLessons: 'บทเรียนทั้งหมดในหัวข้อนี้', nextWaiting: 'บทเรียนต่อไปในคอร์สนี้จะเปิดเมื่อคุณครูพร้อม', courseDone: 'เรียนครบทุกบทที่เปิดในคอร์สนี้แล้ว!',
   worldTitle: 'โลกของฉัน', worldBody: 'โลกนี้เติบโตตาม XP ที่สะสม ทุกที่ที่ปลดล็อกจะปรากฏในโลกของบทเรียน Luau', backToLessons: 'กลับไปที่บทเรียนของฉัน',
   notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน', notSaved: 'ยังไม่บันทึก งานยังอยู่ในเครื่องนี้', saved: 'บันทึกแล้ว',
   trySaveAgain: 'ลองบันทึกอีกครั้ง', didIt: 'ทำได้แล้ว {learner}!', alreadyInStory: 'บันทึกในเรื่องราวการเรียนรู้แล้ว', level: 'เลเวล', visitWorld: 'ไปที่โลกของฉัน',

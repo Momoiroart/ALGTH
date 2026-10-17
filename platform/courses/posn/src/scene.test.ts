@@ -14,7 +14,7 @@ import { bedGroups, plotLayout } from './components/scenes/gardenLayout.ts';
 import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx';
 import { copyFor } from './components/shared.ts';
 import { posn2564q6 } from './lessons/theory2564.ts';
-import { cFamily, cRecipe } from './stage/c.ts';
+import { stageFor } from './stage/py.ts';
 import { codeLiterals, drawable, runLog, runPlan, sceneModel, SCENE_SLOTS, shapeOf } from './stage/scene.ts';
 import { actOf, worldOf } from './stage/world.ts';
 import { TracePlayground } from './TracePlayground.tsx';
@@ -24,17 +24,17 @@ import type { CompiledTrace, TraceLesson } from './types.ts';
 async function setup(raw: TraceLesson, trace?: CompiledTrace) {
   const { lesson, trace: shown } = boxed(raw, trace ?? await raw.trace());
   const code = lessonLines(lesson); const rounds = deriveRounds(shown, lesson.table, code);
-  const recipe = cRecipe(lesson, code);
+  const { recipe: recipeOf, family } = stageFor(lesson); const recipe = recipeOf(lesson, code);
   const chars = new Set(shown.vars.filter(name => isCharVar(shown, name)));
   const charTargets = lesson.table.columns.map(column => isCharVar(shown, column.var));
   const real = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
-  return { lesson, code, rounds, recipe, chars, charTargets, real };
+  return { lesson, code, rounds, recipe, family, chars, charTargets, real };
 }
 type Setup = Awaited<ReturnType<typeof setup>>;
 /** The child's table: the examples, then these child rows. */
 const sheet = (s: Setup, mine: string[][]) => paperRows(s.rounds, s.lesson.table, mine);
 const model = (s: Setup, rows: string[][], row = rows.length - 1, col = 0) =>
-  sceneModel({ recipe: s.recipe, family: cFamily, rows, row, col, example: s.lesson.table.example, chars: s.chars, charTargets: s.charTargets, code: s.code });
+  sceneModel({ recipe: s.recipe, family: s.family, rows, row, col, example: s.lesson.table.example, chars: s.chars, charTargets: s.charTargets, code: s.code });
 
 describe('scene model: slots, Mok and the goal (checks 15 and 16)', () => {
   it('k committed rounds give k slots (the last six, older ones in the strip), Mok at k, and one plain next slot', async () => {
@@ -92,7 +92,7 @@ describe('scene model: slots, Mok and the goal (checks 15 and 16)', () => {
     expect(model(s, sheet(s, [...mine.slice(0, 2), ['99', '']])).goal).toBe('saved');
     // A value still being typed does not count yet.
     const typing = sheet(s, [...mine, ['63', '']]);
-    expect(sceneModel({ recipe: s.recipe, family: cFamily, rows: typing, row: typing.length - 1, col: 0, example: s.lesson.table.example, chars: s.chars,
+    expect(sceneModel({ recipe: s.recipe, family: s.family, rows: typing, row: typing.length - 1, col: 0, example: s.lesson.table.example, chars: s.chars,
       charTargets: s.charTargets, settled: () => false }).goal).toBe('fog');
     // The counter cell is never checked: no stone of it turns into a look again or a fits.
     expect(s.recipe.cells[0]?.recipe).toBeUndefined();
@@ -314,7 +314,7 @@ describe('the primitives and the scene for a shape', () => {
 });
 
 describe('"Run my answers" (the Owner, 10 Oct 13:39)', () => {
-  const plan = (s: Setup, rows: string[][]) => runPlan({ recipe: s.recipe, family: cFamily, rows, example: s.lesson.table.example, chars: s.chars, charTargets: s.charTargets });
+  const plan = (s: Setup, rows: string[][]) => runPlan({ recipe: s.recipe, family: s.family, rows, example: s.lesson.table.example, chars: s.chars, charTargets: s.charTargets });
   it('a right table plays every written box in order and ends where the writing ends', async () => {
     const s = await setup(posn2560q1);
     const example = s.lesson.table.example;
@@ -365,7 +365,7 @@ describe('the run log (the Owner, 10 Oct 14:22)', () => {
     const example = s.lesson.table.example;
     const slip = s.real.slice(example, example + 3).map((row, k) => (k === 1 ? row.map((value, c) => (c === 2 ? String(Number(value) + 5) : value)) : row));
     const rows = sheet(s, slip);
-    const plan = runPlan({ recipe: s.recipe, family: cFamily, rows, example, chars: s.chars, charTargets: s.charTargets });
+    const plan = runPlan({ recipe: s.recipe, family: s.family, rows, example, chars: s.chars, charTargets: s.charTargets });
     const log = runLog({ recipe: s.recipe, rows }, plan.steps);
     expect(log).toHaveLength(plan.steps.length);
     const stop = log.at(-1)!;
@@ -435,7 +435,7 @@ describe('phase 1: the Director, worldOf, planted and their leak tests (v2 plan 
     const wrong = sheet(s, s.real.slice(example, example + 3).map(row => row.map(() => '77')));
     expect(model(s, right).planted).toEqual([1, 2, 3]);
     expect(model(s, wrong).planted).toEqual(model(s, right).planted);
-    const typing = sceneModel({ recipe: s.recipe, family: cFamily, rows: right, row: 3, col: s.recipe.loop!.column, example, chars: s.chars, charTargets: s.charTargets, settled: () => false });
+    const typing = sceneModel({ recipe: s.recipe, family: s.family, rows: right, row: 3, col: s.recipe.loop!.column, example, chars: s.chars, charTargets: s.charTargets, settled: () => false });
     expect(typing.planted).toEqual([1, 2]);
     const blank = sheet(s, [['', '5', '', '']]);
     expect(model(s, blank).planted).toEqual([]);

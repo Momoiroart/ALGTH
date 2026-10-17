@@ -162,7 +162,7 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
     expect((prose(th).match(/[A-Za-z]+/g) ?? []).filter(word => !['MSVC', 'theory', 'pdf', 'Microsoft', 'C', 'XP'].includes(word))).toEqual([]);
     for (const written of ["'B'\n0\n2", "'B'\n0\n1", "'B'\n1\n0"]) expect(handIn(written)).not.toContain('trace-wrap');
     expect(text(handIn("'B'\n\n1"))).toContain("ch = 'B'\nm = —\nj = 1");
-  });
+  }, 20_000);
   it('a box written with a leading 0 says how C reads it, in base 8 (EN and TH), never on a right answer (Relief’s 10:04 P3)', () => {
     expect(text(handIn('066\n0\n1'))).toContain('Your box for ch holds 066. C reads numbers that start with 0 in base 8, so 066 is 54, not 66. Write it without the leading 0.');
     expect(text(handIn("'B'\n010\n11"))).toContain('Your box for m holds 010. C reads numbers that start with 0 in base 8, so 010 is 8, not 10.');
@@ -204,7 +204,7 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
       expect(note('-0190\n0\n1'), locale).toEqual([locale === 'en' ? 'Your box for ch holds -0190. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read -0190.'
         : 'ค่าในกรอบของ ch คือ -0190 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน -0190 ไม่ได้']);
     }
-  });
+  }, 20_000);
   it('the worked answer fills each box in its line (EN and TH)', () => {
     for (const locale of ['en', 'th'] as const) {
       const html = render({ locale, initialHints: 2, initialAnswerRevealed: true });

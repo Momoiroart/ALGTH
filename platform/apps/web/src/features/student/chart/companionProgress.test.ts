@@ -16,7 +16,8 @@ describe('companion forms follow the full shipped module curriculum', () => {
   it('matches every real POSN topic, lesson and canonical seed module identity', () => {
     const seed = readFileSync(new URL('../../../../../../supabase/seed/20_learning.sql', import.meta.url), 'utf8');
     const scenes = ['meadow', 'garden', 'train'];
-    for (const [index, module] of posnModules.entries()) {
+    // The island companions belong to the three C modules; the Python section (fastxpson) has no island host yet.
+    for (const [index, module] of posnModules.filter(module => module.language !== 'python').entries()) {
       const lessons = rowsFor(module.id);
       expect(seed).toContain(`'${module.id}'`);
       expect(getCompanionProgress({ moduleId: module.id, lessons })).toMatchObject({

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { POSN_CONTENT_VERSION, lessonSlugs } from './catalog.ts';
 import { traceLessons } from './lessons.ts';
+import { pyStepLessons } from './pysteps/lessons.ts';
 import { paperUnits } from './modules.ts';
 
 // The hosted content script (supabase/bootstrap/content.sql, boss preview B1-B4) must carry every POSN lesson exactly
@@ -35,8 +36,9 @@ describe('content.sql carries every POSN lesson from the seed', () => {
   });
   it('the seed inserts every shipped lesson once: content.sql’s 20, then the lessons the add-ons bring', () => {
     const slugs = seedLines.filter(isTraceRow).map(line => /,'(posn-[0-9a-z-]+)','\{/.exec(line)?.[1]);
-    expect(slugs).toHaveLength(traceLessons.length);
-    expect([...slugs].sort()).toEqual(traceLessons.map(lesson => lesson.id).sort());
+    // fastx phase 1: the Python step lessons are trace rows too (lessons.kind 'trace', format py-steps).
+    expect(slugs).toHaveLength(traceLessons.length + pyStepLessons.length);
+    expect([...slugs].sort()).toEqual([...traceLessons, ...pyStepLessons].map(lesson => lesson.id).sort());
   });
   it('its 20 rows: each the seed’s, with only the org parameterized and the module and number as content.sql ran them', () => {
     // Lessons added after content.sql was run (P3 onwards) are in the seed only; their hosted add-ons bring them.

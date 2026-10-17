@@ -648,6 +648,9 @@ export const narrationCopy = {
     out: 'Line {line}: printf prints {text} on the screen.', wait: 'Line {line}: {hl} waits for a key. It prints nothing.',
     // Used instead of out when the printed text has a space (shown as ·).
     outSpaces: 'Line {line}: printf prints {text} on the screen (each · is one space).',
+    outPy: 'Line {line}: print prints {text} on the screen.', outSpacesPy: 'Line {line}: print prints {text} on the screen (each · is one space).',
+    jumpContinue: 'Line {line}: continue skips the rest of this round and goes back to the loop check on line {loop}.',
+    jumpBreak: 'Line {line}: break leaves the loop on line {loop} at once.', jumpPass: 'Line {line}: pass does nothing.',
     // Checks other than the table's loop (lesson.conditions). {then}/{else} are the pieces below. Another loop
     // counts passes ("pass 2"), so "round" always means the table's own loop.
     loopTrue: 'Line {line}: is {hl}? {filled} is true, so this loop runs pass {round}.',
@@ -671,6 +674,9 @@ export const narrationCopy = {
     update: 'บรรทัด {line}: {hl} เปลี่ยน {var} จาก {old} เป็น {new}', assign: 'บรรทัด {line}: {lhs} = {filled} = {new}',
     out: 'บรรทัด {line}: printf พิมพ์ {text} ออกทางหน้าจอ', wait: 'บรรทัด {line}: {hl} รอให้กดปุ่ม ไม่ได้พิมพ์อะไร',
     outSpaces: 'บรรทัด {line}: printf พิมพ์ {text} ออกทางหน้าจอ (· แต่ละจุดคือช่องว่าง 1 ช่อง)',
+    outPy: 'บรรทัด {line}: print พิมพ์ {text} ออกทางหน้าจอ', outSpacesPy: 'บรรทัด {line}: print พิมพ์ {text} ออกทางหน้าจอ (· แต่ละจุดคือช่องว่าง 1 ช่อง)',
+    jumpContinue: 'บรรทัด {line}: continue ข้ามส่วนที่เหลือของรอบนี้ แล้วกลับไปเช็กเงื่อนไขของลูปที่บรรทัด {loop}',
+    jumpBreak: 'บรรทัด {line}: break ออกจากลูปที่บรรทัด {loop} ทันที', jumpPass: 'บรรทัด {line}: pass ไม่ทำอะไรเลย',
     loopTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง ลูปนี้จึงวนครั้งที่ {round}',
     loopFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ ลูปนี้จึงจบ',
     ifTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง จึง{then}', ifFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ จึง{then}',
@@ -881,12 +887,27 @@ export type PlayerCopy = Widen<typeof traceCopy.en>;
  * (setsCopy), a number answer (E17) of the box or the sum (boxCopy, sumCopy); and the lesson's own rewording
  * (TraceLesson.copy) comes last, where it has one.
  */
-export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer'>>): PlayerCopy {
+/** A Python lesson's player texts (fastxpson): the replay was recorded by CPython, and the scratch paper works with Python's rules. */
+export const pythonCopy = {
+  en: {
+    replaySource: 'Recorded from this Python program run with {compiler}. Your browser only replays it.',
+    calcHelp: 'Optional. Write any calculation, like 23 % 4, to see its answer the way Python works it out: 7 / 2 is 3.5 and 7 // 2 is 3. Write your own answer after = to check it. Other lines are notes.',
+    calcWrong: 'not right: Python gives {value}',
+  },
+  th: {
+    replaySource: 'บันทึกจากโปรแกรม Python นี้ที่รันด้วย {compiler} เบราว์เซอร์แค่เล่นซ้ำเท่านั้น',
+    calcHelp: 'ไม่บังคับ เขียนการคำนวณ เช่น 23 % 4 เพื่อดูคำตอบแบบที่ภาษา Python คิด: 7 / 2 ได้ 3.5 และ 7 // 2 ได้ 3 เขียนคำตอบไว้หลัง = เพื่อตรวจ บรรทัดอื่นเป็นโน้ต',
+    calcWrong: 'ยังไม่ถูก ภาษา Python ได้ {value}',
+  },
+} as const satisfies Record<Locale, Partial<Record<keyof typeof traceCopy.en, string>>>;
+
+export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer' | 'language'>>): PlayerCopy {
   const checks = lesson?.table?.rowsWhen ?? []; const loops = !!lesson?.table?.then;
   const when = checks.length ? whenText(locale, checks.map(check => check.line)) : '';
   const wording = {
     ...(checks.length || loops ? { ...rowCopy[locale], ...(loops ? (checks.length ? loopsRowsCopy : loopsCopy)[locale] : {}) } : {}),
     ...(lesson?.answer ? answerCopy[lesson.answer.kind][locale] : {}),
+    ...(lesson?.language === 'python' ? pythonCopy[locale] : {}),
   };
   const rows = Object.entries(wording).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const);
   const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));

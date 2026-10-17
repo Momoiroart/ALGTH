@@ -44,7 +44,7 @@ describe('the deck: the passed POSN lessons with a card', () => {
   });
   it('every shipped lesson with a card passed: 33 cards of 33', () => {
     const all = trapDeck([...trapCardSlugs].map(slug => lesson(slug, 'mastered')));
-    expect([all.collected.length, all.total]).toEqual([33, 33]);
+    expect([all.collected.length, all.total]).toEqual([34, 34]);
   });
 });
 

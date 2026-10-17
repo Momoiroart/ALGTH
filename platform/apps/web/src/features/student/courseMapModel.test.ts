@@ -99,6 +99,14 @@ describe('POSN written-test lessons', () => {
     expect(isPlayable(posn({ course_slug: 'luau' }))).toBe(false);
     expect(isPlayable(posn({ content_version: version }))).toBe(false);
   });
+  test('the POSN Python course (its own course since 16 Oct) offers its shipped lessons, in unit order', () => {
+    const py = (slug: string, module_id: string, sort_order: number) => posn({ id: slug, slug, course_id: 'posn-python-course', course_slug: 'posn-python', module_id, sort_order });
+    const rows = [py('posn-py2568-q33', 'py-loops', 401), py('posn-py1-final', 'py-values', 106), py('posn-py1-l3', 'py-values', 103), py('posn-py1-l1', 'py-values', 101)];
+    expect(rows.every(isPlayable)).toBe(true);
+    expect(isPlayable(py('posn-pyc1-write1', 'py-values', 104))).toBe(false);
+    const units = new Map([['py-values', 210], ['py-loops', 240]]);
+    expect(buildLessons(rows, [], units).map(lesson => lesson.slug)).toEqual(['posn-py1-l1', 'posn-py1-l3', 'posn-py1-final', 'posn-py2568-q33']);
+  });
 });
 
 // The finish banner's next step (the Owner's finding on the preview, 2 Oct; Relief 10:46, GPT 10:48 acceptance notes).
@@ -222,6 +230,9 @@ describe('the next step after a finished lesson', () => {
     expect(fresh.classId).toBe('');
     expect(fresh.next.kind === 'next' && fresh.next.lesson.id).toBe('lesson-use-a-variable');
     expect(step({ data: map, dataUpdatedAt: 1000, isError: true, isFetching: true }).next.kind, 'a later refetch, even after a failure, keeps the step').toBe('next');
-    expect(step({ data: map, dataUpdatedAt: 1000 }, 1000, 'class-a'), 'in the picked class').toEqual({ next: { kind: 'waiting' }, classId: 'class-a' });
+    const inClass = step({ data: map, dataUpdatedAt: 1000 }, 1000, 'class-a');
+    expect(inClass, 'in the picked class').toMatchObject({ next: { kind: 'waiting' }, classId: 'class-a' });
+    expect(inClass.topic?.id, 'the finished lesson, for its topic link').toBe('lesson-find-the-platform');
+    expect(step({ isFetching: true }).topic).toBeUndefined();
   });
 });

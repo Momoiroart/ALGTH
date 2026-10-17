@@ -8,6 +8,9 @@ describe('island looks (the Owner 13 Oct: "prepare for future course and module 
     expect(courseLook('posn-practical').models).toEqual(['train', 'garden']);
     expect(courseLook('hkico-scratch').flag).toBe(courseLook('hkico-blockly').flag);
     expect(courseLook('python-start').models).toEqual(['garden', 'dock']);
+    // POSN Python (its own course, the Owner 16 Oct) is Python's family; HKICO Python stays HKICO's.
+    expect(courseLook('posn-python')).toEqual(courseLook('python'));
+    expect(courseLook('hkico-python')).toEqual(courseLook('hkico'));
     expect(courseLook('luau').models).toEqual(['dock', 'beacon']);
     const flags = ['posn', 'posn-practical', 'hkico', 'python', 'luau'].map(slug => courseLook(slug).flag);
     expect(new Set(flags).size).toBe(flags.length);

@@ -142,11 +142,15 @@ describe('items', () => {
   });
 });
 
+// The ledger covers the POSN C camp papers. The fastxpson Python lessons (the Owner 12 Oct: their own section) come from
+// the posn1-68/69 tests, catalogued in docs/proposals/FASTXPSON_INVENTORY.md, not here.
+const cLessons = traceLessons.filter(lesson => !lesson.language);
+
 describe('the shipped lessons', () => {
   it('every lesson in lessons.ts is one shipped item, or every part of one question, with the same paper, number, marks and page', () => {
     const shipped = items.filter(item => item.review === 'shipped');
-    expect([...new Set(shipped.map(item => item.lesson))].sort()).toEqual(traceLessons.map(lesson => lesson.id).sort());
-    for (const lesson of traceLessons) {
+    expect([...new Set(shipped.map(item => item.lesson))].sort()).toEqual(cLessons.map(lesson => lesson.id).sort());
+    for (const lesson of cLessons) {
       const mine = shipped.filter(candidate => candidate.lesson === lesson.id);
       // A question with parts (2566m Q4: 4.1-4.3) is one lesson; its shipped items are all of its parts, in order.
       const question = items.filter(item => item.paper === mine[0].paper && item.number === mine[0].number);
@@ -169,7 +173,7 @@ describe('the shipped lessons', () => {
     }
   });
   it('each lesson paper agrees with the ledger: question count, printed marks and time (0 = not printed)', () => {
-    for (const paper of new Set(traceLessons.map(lesson => lesson.paper))) {
+    for (const paper of new Set(cLessons.map(lesson => lesson.paper))) {
       const ledger = papers.find(candidate => candidate.id === paper.id)!;
       expect([questionsOf(paper.id).length, marksOf(paper.id), ledger.cover.minutes ?? 0], paper.id).toEqual([paper.questions, paper.points, paper.minutes]);
     }
@@ -188,7 +192,7 @@ describe('totals', () => {
     // of 2562 Q3 (3d, E21).
     expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([41, 66, 0, 9]);
     // Shipped items and shipped lessons are counted apart: a question with parts is one lesson (Relief's 22:29 P3).
-    expect(new Set(counted.filter(item => item.review === 'shipped').map(item => item.lesson)).size).toBe(traceLessons.length);
+    expect(new Set(counted.filter(item => item.review === 'shipped').map(item => item.lesson)).size).toBe(cLessons.length);
     const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);
     expect(perTopic).toEqual([0, 3, 1, 26, 27, 35, 8, 0, 7]);
   });

@@ -4,9 +4,7 @@
 // (the overlay letters it A-F and 1-4), paper grain, stains and a burnt edge. `amount` 0 is the plain scene, 1 the chart.
 import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-
-/** The chart's grid: columns and rows, shared with the overlay's letters and numbers. */
-export const CHART_GRID = { columns: 6, rows: 4 } as const;
+import { CHART_GRID } from './chartGrid';
 
 export function seaChartPass(): ShaderPass {
   return new ShaderPass({

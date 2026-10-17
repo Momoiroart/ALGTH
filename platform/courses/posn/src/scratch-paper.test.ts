@@ -10,6 +10,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { calcResult, calcSays, canAddCalc, canRemoveCalc, pasteLines, SAY_AFTER, shownRead } from './components/ScratchPaper.tsx';
 import { englishPieces, lessonWords, thaiPieces } from './components/Prose.tsx';
+import { copyFor } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
@@ -308,7 +309,9 @@ describe('copy', () => {
       'calcIncomplete', 'calcTimesSign', 'calcDecrement'] as const;
     for (const each of traceLessons) {
       const words = lessonWords(each, await each.trace(), lessonLines(each));
-      for (const key of prose) expect(englishPieces(tEn[key], words).filter(piece => piece.code), `${each.id} ${key}`).toEqual([]);
+      // A Python lesson's scratch paper (stage/py.ts readLinePy) shows only its own help: never C's overflow, octal or float texts.
+      const keys = each.language === 'python' ? (['calcHelp'] as const) : prose; const t = copyFor('en', each);
+      for (const key of keys) expect(englishPieces(t[key], words).filter(piece => piece.code), `${each.id} ${key}`).toEqual([]);
     }
     expect(thaiPieces(tTh.calcHelp).filter(piece => piece.code)).toEqual([]);
   }, 20_000);

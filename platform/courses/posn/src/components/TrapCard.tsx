@@ -10,14 +10,14 @@ import type { CompiledTrace, Copy, Locale, TraceLesson } from '../types.ts';
 import { Boxed, cleanName, lessonWords, Prose, ProseContext } from './Prose.tsx';
 
 /** The two tiles. Reads the language from ProseContext, so the card's code and prose follow the page around it. */
-export function TrapTiles({ card }: { card: TrapCard }) {
+export function TrapTiles({ card }: { card: Omit<TrapCard, 'line'> & { line: number | null } }) {
   const { locale } = useContext(ProseContext); const t = traceCopy[locale];
   return (
     <div className="trace-trap-tiles">
       <div className="trace-trap-tile" data-kind="trap">
         <h4><TriangleAlert size={20} aria-hidden="true"/>{t.trapLabel}</h4>
         <p className="trace-trap-line">
-          <span>{fill(t.trapLine, { n: card.line })}</span>
+          {card.line !== null && <span>{fill(t.trapLine, { n: card.line })}</span>}
           <code translate="no" lang="en" dir="ltr"><Boxed text={card.code} locale={locale}/></code>
         </p>
         <p><Prose text={card.trap[locale]}/></p>

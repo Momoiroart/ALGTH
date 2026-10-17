@@ -177,8 +177,8 @@ export function equations(step: string): [string, string][] {
 
 describe('the math under each hint (the Owner, 3 Oct)', () => {
   it('every lesson has steps under both hints, in both languages, with every {slot} filled', () => {
-    expect(done.length).toBe(37);
-    expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-arrays-strings', 'posn-loops', 'posn-nested-loops']);
+    expect(done.length).toBe(38);
+    expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-arrays-strings', 'posn-loops', 'posn-nested-loops', 'posn-py-loops']);
     for (const { raw, steps, facts } of done) {
       expect([raw.hints[0].math?.length ?? 0, raw.hints[1].math?.length ?? 0].map(n => n >= 1), raw.id).toEqual([true, true]);
       expect(raw.hints[1].math!.length, raw.id).toBeGreaterThanOrEqual(2);
@@ -401,6 +401,20 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // pseudo-class alone).
     const reachesChip = (selector: string) => selector.split(',').some(part => /^(?:code|li|\*)?(?:[[:]|$)|^(?:code|li)\b/i.test(part.trim().split(/[\s>+~]+/).at(-1) ?? ''));
     expect(spaces.filter(({ file, selector }) => file !== 'courses/posn/src/trace.css' && reachesChip(selector)).map(({ file, selector }) => `${file}: ${selector}`)).toEqual([
+      // The Python step player's code lines and choice codes keep every space too (pre / pre-wrap): printed output and code as written.
+      'courses/posn/src/pysteps.css: .py-code code',
+      'courses/posn/src/pysteps.css: .py-choice code',
+      // E3 review: the run log's code and printed text keep repeated spaces (pre-wrap), as the code and the screen show them.
+      'courses/posn/src/pysteps.css: .py-log code,.py-log span.py-log-part',
+      // A pick-the-program option's code (pre) and a hint's maths chip (pre-wrap, one block): spaces as written (clarity pass).
+      'courses/posn/src/pysteps.css: .py-option-program code',
+      'courses/posn/src/pysteps.css: .py-hint-math code.py-chip',
+      // D2: the evidence panel's screen lines (pre-wrap): the server compares spaces, so they show as printed.
+      'courses/posn/src/pycode/pycode.css: .pc-ev-col code',
+      // D2 review: the skeleton hint's code lines wrap (pre-wrap) so nothing is cut at 390; spaces as written.
+      'courses/posn/src/pycode/pycode.css: .pc-hints .py-code code',
+      // H1: the code step's hint tabs wrap the plan's long lines (pre-wrap) instead of cutting them; spaces as written.
+      'courses/posn/src/pycode/pycode.css: .py-player[data-kind=code] .pc-hint-tab .py-code code',
       // The meadow story's code line (R12) is pre-wrap: it keeps every space as written, the opposite of collapsing them.
       'courses/posn/src/components/scenes/meadowStory.css: .meadow-story code',
       'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',

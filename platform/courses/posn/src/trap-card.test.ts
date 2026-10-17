@@ -30,7 +30,7 @@ describe('which lessons have a trap card', () => {
   it('every lesson with a quiz stop has one, and only those: the four without a stop have none', () => {
     expect(all.filter(({ lesson }) => !cards.get(lesson.id)).map(({ lesson }) => lesson.id)).toEqual(['posn-2566m-q4', 'posn-2564-q3', 'posn-2562-q3', 'posn-2566m-q1']);
     for (const { lesson } of all) expect(!!cards.get(lesson.id), lesson.id).toBe(lesson.quiz.length > 0);
-    expect([...cards.values()].filter(Boolean)).toHaveLength(33);
+    expect([...cards.values()].filter(Boolean)).toHaveLength(34);
   });
   it('TRAP_RULES names a rule for exactly the lessons with a quiz stop, each one the lesson has', () => {
     expect(Object.keys(TRAP_RULES).sort()).toEqual(all.filter(({ lesson }) => lesson.quiz.length).map(({ lesson }) => lesson.id).sort());
@@ -122,6 +122,7 @@ describe('the rule picked for each trap (TRAP_RULES), as it reads', () => {
     'posn-2563-q3': 'In ASCII, the letter code computers use, capital letters are numbered in order, so ch1 = \'B\'+x+y',
     'posn-2565-q2': 'for(y = (x*2); y > 0; y--) counts down', 'posn-2565-q3': 'A variable set on only one path keeps its old value',
     'posn-2567m-q8': 'm keeps its value until line 15 runs again', 'posn-2564-q2': 'In ASCII, the letter code computers use, capital letters are numbered in order (A, B, C, …), so \'K\'-\'A\'',
+    'posn-py2568-q33': 'continue skips the rest of the round and goes straight back to the while check.',
   };
   it('every card’s rule starts as listed', () => {
     expect(Object.keys(starts).sort()).toEqual([...trapCardSlugs].sort());

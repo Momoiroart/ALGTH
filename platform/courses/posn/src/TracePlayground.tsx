@@ -42,7 +42,7 @@ import {
   parseWorksheet, reach, replayLimit, sentMarks, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
-import { cFamily, cRecipe } from './stage/c.ts';
+import { stageFor } from './stage/py.ts';
 import { rowViews } from './stage/run.ts';
 import './trace.css';
 
@@ -151,7 +151,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const code = useMemo(() => lessonLines(lesson), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
   // What the code does: each column's recipe, from the code alone (Relief 11:37, P1 2), and which names hold letters.
-  const plainRecipe = useMemo(() => cRecipe(lesson, code), [lesson, code]);
+  // The lesson's language family: C (compiled) or Python (fastxpson), each with its own syntax and arithmetic.
+  const { recipe: recipeOf, family } = stageFor(lesson);
+  const plainRecipe = useMemo(() => recipeOf(lesson, code), [lesson, code, recipeOf]);
+  // A short loop (TraceTable.short) has no far round: Jump ahead gets no columns, so it says there is none.
+  const jumpRecipe = useMemo(() => (lesson.table.short ? { ...plainRecipe, cells: plainRecipe.cells.map(cell => ({ ...cell, target: '' })) } : plainRecipe), [plainRecipe, lesson.table.short]);
   // Each column in its variable's colour, as the game draws it (the same value, the same colour in both views).
   const columnColours = useMemo(() => { const map = colourMap(plainRecipe); return plainRecipe.cells.map(cell => (cell.target ? map.get(cell.target) : undefined)); }, [plainRecipe]);
   const charNames = useMemo(() => new Set(trace.vars.filter(name => isCharVar(trace, name))), [trace]);
@@ -498,7 +502,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const runCue = (mark: RunStep['mark']) => cue(mark === 'fits' ? 'fits' : mark === 'look' ? 'look' : 'saved');
   const startRun = () => {
     setTool('run'); setSheetOpen(true);
-    const plan = runPlan({ recipe, family: cFamily, rows: mine, example: table.example, chars: charNames, charTargets: charColumns });
+    const plan = runPlan({ recipe, family, rows: mine, example: table.example, chars: charNames, charTargets: charColumns });
     const last = plan.steps.at(-1);
     if (!last || isCalm()) {
       if (last) { setStageCell({ row: last.row, col: last.col }); runCue(last.mark); }
@@ -547,7 +551,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const settled = useCallback((column: number) => !(typing && typing.row === stageFocus.row && typing.col === column), [typing, stageFocus.row]);
   // The strip that sticks above the table (at every width while a box has focus: P2 5) carries the chosen line's numbers
   // and its settled mark, as a chip with a word like the stage's (P3).
-  const stripView = focusColumn === null ? null : rowViews(recipe, cFamily, mine, stageFocus.row, charNames, charColumns, settled)[focusColumn];
+  const stripView = focusColumn === null ? null : rowViews(recipe, family, mine, stageFocus.row, charNames, charColumns, settled)[focusColumn];
   // Always there while a box has focus, the mark in a slot of its own width, so nothing moves as a value settles (P2 4).
   const stripNote = stripView && focusColumn !== null ? (
     <>
@@ -614,7 +618,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     { key: 'run', label: t.runLogTab, content: <RunLog id={id} t={ctx.t} recipe={recipe} lines={runLines} lineOf={lineOf} onRun={startRun}/> },
     { key: 'jump', label: t.toolJump, content: (
       // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
-      <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
+      <JumpMath id={id} t={ctx.t} example={table.example} recipe={jumpRecipe} family={family} rows={mine} chars={charNames} charTargets={charColumns}
         answerInCode={!!lesson.blank || !!lesson.boxes?.length || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'boxes'}
         onScratch={scratchLine} onTable={focusTable} onResult={setJump}/>
     ) },
@@ -684,7 +688,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
             {/* Wide (Relief 07:33: the game must be the biggest block): What the code does sits under the code, every line,
                 scrolling on its own, so the game takes the whole middle column. */}
-            {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
+            {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
           </div>
           <TrainPlaybackContext.Provider value={trainOwnership}>
@@ -692,19 +696,19 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
-              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
                 col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
             <div className="trace-arena" data-tour="game">
-            <GameStage id={id} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+            <GameStage id={id} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
               run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
             {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
             <p className="trace-sr trace-run-say" aria-live="polite">{run?.done ? runSay : ''}</p>
             {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}
-            {!wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
+            {!wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
             </div>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} runRow={runStep?.row ?? null} canAdd={canAdd} canRemove={canRemove}

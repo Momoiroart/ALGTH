@@ -1,0 +1,41 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000101",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "boxes": "a,c",
+  "repeat": "c",
+  "int-boxes": "a,c",
+  "tile": "int",
+  "name": {"program": "name"},
+  "challenge": {"program": "challenge"}
+ },
+ "runs": {
+  "predict": {"*": "ages"},
+  "tile": {"str": "tile-str", "int": "tile-int", "len": "tile-len", "print": "tile-print"}
+ },
+ "code": {
+  "fix": {
+   "reference": "coins = int(input())\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)",
+   "how": "# input() gives text, so coins + gift cannot add.\n# Line 1 must turn the text into a number:\ncoins = int(input())\n# Lines 2 to 5 stay as they are.",
+   "cases": [
+    { "id": "case-1", "input": ["12", "8"], "visible": true, "points": 1 },
+    { "id": "case-2", "input": ["5", "0"], "points": 1 },
+    { "id": "case-3", "input": ["30", "45"], "points": 1 },
+    { "id": "case-4", "input": ["7", "3"], "points": 1 },
+    { "id": "case-5", "input": ["100", "1"], "points": 1 }
+   ]
+  },
+  "write": {
+   "reference": "length = int(input())\nwidth = int(input())\nprint(length * width)\nprint(2 * (length + width))",
+   "how": "# 1. Read the length, then the width (whole numbers)\nlength = int(input())\nwidth = int(input())\n# 2. Work out the area and the perimeter\narea = length * width\nperimeter = 2 * (length + width)\n# 3. Print the area, then the perimeter\nprint(area)\nprint(perimeter)",
+   "cases": [
+    { "id": "case-1", "input": ["4", "3"], "visible": true, "points": 1 },
+    { "id": "case-2", "input": ["7", "7"], "points": 1 },
+    { "id": "case-3", "input": ["1", "1"], "points": 1 },
+    { "id": "case-4", "input": ["25", "4"], "points": 1 },
+    { "id": "case-5", "input": ["9", "12"], "points": 1 }
+   ]
+  }
+ }
+}

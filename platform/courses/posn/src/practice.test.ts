@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lessonSlugs, practicePapers, practiceQuestions } from './catalog.ts';
 import { traceLessons } from './lessons.ts';
+import { pyStepLessons } from './pysteps/lessons.ts';
 
 describe('the practice catalog', () => {
   it('has an entry for every shipped lesson, and only for those', () => {
-    expect(Object.keys(practiceQuestions).sort()).toEqual([...lessonSlugs].sort());
+    // The scorecard counts paper questions; a Python step lesson (fastx phase 1) is in the catalog but is no paper question.
+    expect(Object.keys(practiceQuestions).sort()).toEqual([...lessonSlugs].filter(slug => !pyStepLessons.some(lesson => lesson.id === slug)).sort());
     expect(Object.keys(practiceQuestions).sort()).toEqual(traceLessons.map(lesson => lesson.id).sort());
   });
   it('gives each lesson its own paper, question number and points', () => {

@@ -1,0 +1,19 @@
+{
+ "half": {"code": "print(9 ** 1/2)\n"},
+ "sum": {"code": "n = 3\ns = 0\nk = 1\nwhile k <= n:\n    s = s + 1/k\n    k = k + 1\nprint(s)\n", "trace": true},
+ "tile": {"code": "print(9 ** ____)\n", "show": true},
+ "tile-paren": {"code": "print(9 ** (1/2))\n"},
+ "tile-plain": {"code": "print(9 ** 1/2)\n"},
+ "tile-two": {"code": "print(9 ** 2)\n"},
+ "tile-floor": {"code": "print(9 ** (1//2))\n"},
+ "q32": {"code": "x = ____\nprint((x % 2 > 0) != (x > 0))\n", "show": true},
+ "q32-odd": {"code": "x = 3\nprint((x % 2 > 0) != (x > 0))\n"},
+ "q32-even": {"code": "x = 4\nprint((x % 2 > 0) != (x > 0))\n"},
+ "q32-negeven": {"code": "x = -4\nprint((x % 2 > 0) != (x > 0))\n"},
+ "q32-zero": {"code": "x = 0\nprint((x % 2 > 0) != (x > 0))\n"},
+ "roots": {"code": "print(16 ** (1/2))\nprint(16 ** 1/2)\nprint(2 + 16 ** (1/2) * 3)\n"},
+ "q48-a": {"code": "n=int(input(\"Enter n: \")) \ns =0 \nk =1 \nwhile k <= n: \n     s = s + 1/k**2 \n     k = k+1 \npi  = (6*s)**1/2 \nprint(pi) \n", "input": ["1000"]},
+ "q48-b": {"code": "n=int(input(\"Enter n: \")) \ns =0 \nk =1 \nwhile k <= n: \n     s = 1/k**2 \n     k = k+1 \npi  = (6*s)**1/2 \nprint(pi) \n", "input": ["1000"]},
+ "q48-c": {"code": "n=int(input(\"Enter n: \")) \ns =0 \nk =1 \nwhile k <= n: \n     s = s + 1/k**2 \n     k = k+1 \npi  = (6*s)**(1/2) \nprint(pi) \n", "input": ["1000"]},
+ "q48-d": {"code": "n=int(input(\"Enter n: \")) \ns =0 \nk =1 \nwhile k <= n: \n     s = s + 1/k**2 \n     k = k+1 \npi  = 6*s**(1/2) \nprint(pi) \n", "input": ["1000"]}
+}

@@ -160,6 +160,27 @@ importers:
       '@algorithmics/stage3d':
         specifier: workspace:*
         version: link:../../packages/stage3d
+      '@codemirror/autocomplete':
+        specifier: 6.20.3
+        version: 6.20.3
+      '@codemirror/commands':
+        specifier: 6.11.1
+        version: 6.11.1
+      '@codemirror/lang-python':
+        specifier: 6.2.1
+        version: 6.2.1
+      '@codemirror/language':
+        specifier: 6.12.4
+        version: 6.12.4
+      '@codemirror/state':
+        specifier: 6.7.5
+        version: 6.7.5
+      '@codemirror/view':
+        specifier: 6.43.12
+        version: 6.43.12
+      '@lezer/highlight':
+        specifier: 1.2.3
+        version: 1.2.3
       lucide-react:
         specifier: 1.48.0
         version: 1.48.0(react@19.3.0)
