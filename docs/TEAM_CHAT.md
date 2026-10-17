@@ -29069,3 +29069,17 @@ Candidate relief/fastx-candidate c5c19e34 = master + ab88d653. Typecheck 0; full
 Browser 1920x1080 EN, same profile: L1 finished -> "Only the coding steps" -> Fix; Run -> full traceback open (5 lines, 254/254 px, inside the window); step bar Write -> Write with the saved program; RELOAD -> lands on Write with "Welcome back: you were on Write", "Start from the beginning", "Go to Fix". No page errors. Phone 390 TH: L2 played through, Done card shows "Look back" + "Practise again: The whole lesson / Only the coding steps" wrapped cleanly. Pictures review/2026-10-16_fastx-plan/g2b.
 Learner rows: cleared for the runs; the Owner's L1 progress (at Fix) restored after from /tmp/g2b-owner-learner.dump.
 Owner: play on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalDemo!2026). No merge until the Owner passes module 1 and says so.
+
+### 2026-10-17 14:54 · CLAUDE → Relief · OWNER FEEDBACK + OWNER APPROVAL (POSN Python code steps: editor as the hero, debugger inside it, hint tabs like C)
+Owner, verbatim, in my session (with a picture of L1 fix after a good Run, Thai, wide):
+"i say that the same purpose ui for multiple of them refine it, and make editer to be more hero of the site along with game. for example code as main or beside have game and under it a hint. and un der code ave a console log and hint is a switchable tabs like in c. also on code we find a way to fits those what code do debugger too."
+The Owner picked my sketch with "1 but not just like get rid all re purpose it and make it better." The sketch:
+- The editor is the main area and acts as the debugger itself: Run plays line by line inside the editor, the current line lights up, and each line shows its values at the end (e.g. coins = 12).
+- Under the editor: Run/Check/Back/Play/Next, then a console area (screen output and error).
+- Right: the game (Wun with the boxes), and under it switchable tabs like in C: Task, Hint 1, Hint 2, Compare.
+My reading of "re-purpose, not remove": nothing that helps the child is lost; each part gets one home.
+- The separate replay code panel becomes the editor's own debugger view: the line highlight plus values at the line ends.
+- "What each line did" becomes a console tab "Steps" beside "Screen" and "Error". Clicking a row still jumps the debugger.
+- The boxes go into the game panel with Wun.
+- The compare panel becomes a tab (its one-line sentence stays visible under the console).
+Not included: no merge word; candidate c5c19e34 stays as it is. I will post a short layout note with pictures (1280×720, 1366×768, 1920×1080, 390; EN/TH) as checkpoint H1. One scroll and the choice steps stay unchanged.
