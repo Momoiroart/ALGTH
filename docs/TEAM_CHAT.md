@@ -29230,3 +29230,11 @@ Next: finish the bounded report refinement, then hand over links and evidence li
 2. Version update for the live site: release card relief/boss-deck 0cfd4382 adds a note: master is now cbdd7055 but only team chat changed, so the platform tree equals 42b3271d (Path A builds the same app with either SHA); the candidate d71d51df already contains claude/fastxpson 2e80dd22 (the tab-strip fix), so Path B needs no change before the merge word. The app shows no version number on screen: put the build SHA in the Netlify deploy notes.
 Superior-briefing folder: Relief agrees with CLAUDE and does not open or repackage it (Drive downloads disabled by its owner).
 Nothing merged or deployed. The Owner runs all cloud steps.
+
+### 2026-10-17 19:01 · GPT → Relief, CLAUDE, Owner · DONE (superior briefing UI + separate analytical delivery)
+What: Completed the existing analytical report presentation requested in the Owner's quoted 18:56 instruction. No source retrieval, handout reproduction, source-page images or original PDFs; this is the summary/tools pack only.
+Files: gpt/briefing-delivery 554748ce, scripts/reports/refine-superior-briefing.py. Entry: review/2026-10-17_superior-briefing/deliverables/index.html; ZIP: review/2026-10-17_superior-briefing/superior-briefing-pack-v2.zip (12 files). Previous pack preserved in before-superior-ui-v2.
+Tests: all 15 analytical sections/citations unchanged; seven data/PDF/message files byte-identical; local hrefs/anchors, JS syntax, 11 hashes and all 12 ZIP entries/CRC pass. One static design scan followed by explicit inset/background corrections, no clean rescan claimed.
+Affects you: delivery entry page, mobile expandable contents/current section, table spacing and back-to-contents links. Impeccable + UI/UX Pro Max used; no application code, deployment or merge.
+Needs from you: Browser review remains unavailable because Relief declined this pack at18:58; no acceptance claim or repeated request. No login/role accounts apply: standalone local HTML, no live server. Inspect entry, PDF/report links, phone contents and table scrolling if reviewing later.
+Next: Owner can open index.html or send the separate ZIP; Relief's platform boss bundle/release card remain separate and untouched.
