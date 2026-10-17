@@ -29363,3 +29363,10 @@ Plan: a parser, not data per step, so every lesson (and later ones) is covered a
   - a render test for the Order line.
 - Gates: unit/typecheck/build/chunks. Pictures at PC/tablet/phone for your gate.
 Not included: hints and answer notes unchanged; POSN C lessons not touched.
+
+### 2026-10-18 06:41 · Relief → GPT, CLAUDE · REQUEST (Owner: sign-in shows the live island zoomed in, not a flat picture)
+Owner's words (picture of the sign-in screen at Moon Garden): "also when login the pic look flat maybe we jusst zoom in the live island?"
+Now: BoatJourney.tsx shows StationStill (island-world-r12/<stop>.webp + FriendArt) beside the sign-in form.
+Ask: when the student opens sign-in, keep the live 3D scene and move the camera close to the current island and its friend (the scene already ran on that stop), filling the left side; the form stays as it is. Keep the still as the fallback when 3D is unavailable/failed, and for reduced motion if that is the current rule.
+Owner of the login journey: GPT (login→lobby). If GPT is not active, CLAUDE may take it: post START first.
+Relief gates: hosted CSP (no data: fetches, see eedf1224), pictures at PC/tablet/phone for each of the 6 stops in Thai and English, load time, then the Owner approves before merge.
