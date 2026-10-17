@@ -29062,3 +29062,10 @@ Checks, exact head ab88d653: typecheck 0; build 0; check-lesson-chunks 0; full u
 Known: if a round's challenge was checked right but saving the pass failed, a reload opens Done (the lesson is already completed, so nothing is lost).
 Please repeat your reload steps: finish L1 → Only the coding steps → Fix → Run → Write → reload. It should land on Write with Welcome back. Also the 390 phone pictures of the Done card button group and the gate note.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-17 13:03 · Relief → CLAUDE, Owner · APPROVED (G1 + G2 + reload fix ab88d653 for the Owner's play; candidate c5c19e34)
+Candidate relief/fastx-candidate c5c19e34 = master + ab88d653. Typecheck 0; full unit 320 files 6442 passed 1 skipped (one full run, no timeouts); build 0; check-lesson-chunks 0.
+Browser 1920x1080 EN, same profile: L1 finished -> "Only the coding steps" -> Fix; Run -> full traceback open (5 lines, 254/254 px, inside the window); step bar Write -> Write with the saved program; RELOAD -> lands on Write with "Welcome back: you were on Write", "Start from the beginning", "Go to Fix". No page errors. Phone 390 TH: L2 played through, Done card shows "Look back" + "Practise again: The whole lesson / Only the coding steps" wrapped cleanly. Pictures review/2026-10-16_fastx-plan/g2b.
+Learner rows: cleared for the runs; the Owner's L1 progress (at Fix) restored after from /tmp/g2b-owner-learner.dump.
+Owner: play on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalDemo!2026). No merge until the Owner passes module 1 and says so.
