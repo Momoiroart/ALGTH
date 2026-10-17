@@ -72,6 +72,8 @@ export const lessonPhases = (lesson: PyStepsLesson) => PHASES.filter(phase => le
 /** The furthest phase reached over steps 0..at, as an index into lessonPhases (the bar never goes back on a second Learn step, clarity list §1 #5). */
 export const reachedPhase = (lesson: PyStepsLesson, at: number) => { const phases = lessonPhases(lesson); return Math.max(0, ...lesson.steps.slice(0, at + 1).map(step => phases.indexOf(step.phase))); };
 /** Show me how: the steps that teach (never Predict, which gives no points, nor the Challenge, which gates the lesson). */
+/** The intro a step opens with: its own, or AT-8 (fix the bug) / AT-7 (write and run) for a code step. */
+const introIdOf = (step: PyStep | undefined) => step?.intro ?? (step?.ask.kind === 'code' ? (step.ask.mode === 'fix' ? 'AT-8' : 'AT-7') : undefined);
 const canShow = (phase: PyPhase) => phase !== 'predict' && phase !== 'challenge';
 /** Lines of a typed answer as the server compares them (CRLF -> LF, trailing newlines dropped). */
 const lineCount = (text: string) => text.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n').length;
@@ -122,6 +124,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [runnerAt, setRunnerAt] = useState(0);
   // The step's intro opened again ('Show the intro again', or the rescue's pointer).
   const [reopen, setReopen] = useState(false);
+  // F1 review: the step whose task text the child unfolded in the rail (it folds to one line after the first Check).
+  const [promptOpen, setPromptOpen] = useState<string | null>(null);
   const atRef = useRef(at); atRef.current = at;
   // E2: `view` is the step on screen, `at` the furthest step reached (the current one; the draft saves only `at`, so a visit
   // resumes there). view < at: looking back (review). prevView: the last round, read-only. again: "Answer again" pressed on
@@ -162,6 +166,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const isCode = step?.ask.kind === 'code';
   // F1: the rail slot in .py-top; CodeTask portals its hints, Show me how and the model there while the screen is wide.
   const wide = useMedia(CODE_RAIL); const [rail, setRail] = useState<HTMLDivElement | null>(null);
+  // F1 review: in the rail, after the first Check the task text folds to its first line so the hints and Show me how fit.
+  const foldable = !!step && isCode && wide && !past && (saved.wrong[step.id] ?? 0) >= 1;
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -182,7 +188,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // and the console reminder the first time a console step opens in the lesson.
   const seen = new Set(saved.seen);
   // A code step meets the editor through AT-8 (fix the bug) or AT-7 (write and run) unless it names its own intro.
-  const introId = step?.intro ?? (step?.ask.kind === 'code' ? (step.ask.mode === 'fix' ? 'AT-8' : 'AT-7') : undefined);
+  const introId = introIdOf(step);
   const intro = introId ? [...pyAnswerIntros, ...pyCodeIntros, ...(lesson.intros ?? [])].find(each => each.id === introId) : undefined;
   const introFull = !!intro && (reopen || (!past && !seen.has(intro.id)));
   const introLine = !!intro && !introFull && intro.kind === 'concept';
@@ -253,11 +259,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const wrongNow = { ...latest.wrong, ...(result.correct ? {} : { [step.id]: (latest.wrong[step.id] ?? 0) + 1 }) };
     // Only the pass counts: a case list names hidden cases. The program itself is in code[step], kept once (answer '').
     const cases = { passed: result.cases.filter(each => each.passed).length, total: result.cases.length };
-    const next: Saved = { ...latest, wrong: wrongNow, answers: { ...latest.answers, [step.id]: { answer: '', correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded, cases } } };
+    // F1 review: a Check means the code intro was met, so it folds to 'Show the intro again' and leaves the rail to the hints.
+    const met = introIdOf(step); const seenNow = met && !latest.seen.includes(met) ? [...latest.seen, met] : latest.seen;
+    const next: Saved = { ...latest, seen: seenNow, wrong: wrongNow, answers: { ...latest.answers, [step.id]: { answer: '', correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded, cases } } };
     persist(next, nextAttempts);
     // The current step is off screen: it comes back passed from the draft (a right challenge offers its save, pendingPass).
     if (stash.current) { stash.current = { ...stash.current, verdict: stepView(step, next).verdict }; return; }
-    setVerdict({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
+    setReopen(false); setVerdict({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
     if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
   };
   const codeShown = (awarded: number) => {
@@ -352,7 +360,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               </div>
               {review && <p className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
               {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
-              <p className="py-prompt"><Prose text={keepMai(step.prompt[locale])}/></p>
+              <p className="py-prompt" id={`${id}-prompt`} data-fold={(foldable && promptOpen !== step.id) || undefined}><Prose text={keepMai(step.prompt[locale])}/></p>
+              {foldable && <button type="button" className="trace-btn py-prompt-more" aria-expanded={promptOpen === step.id} aria-controls={`${id}-prompt`} onClick={() => setPromptOpen(promptOpen === step.id ? null : step.id)}>{promptOpen === step.id ? t.promptLess : t.promptMore}</button>}
               {step.source && <p className="py-source trace-help">{step.source[locale]}</p>}
               {introFull && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} onDone={() => { markSeen(intro.id); setReopen(false); }}/>}
               {introLine && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>}

@@ -211,6 +211,9 @@
   .py-player[data-kind=code] .py-task{grid-column:1;grid-row:2/span 2}
   .py-player[data-kind=code] .pc-rail{display:grid;gap:12px;min-width:0}
   .py-player[data-kind=code] .pc-rail:empty{display:none}
+  /* F1 review: after the first Check the task folds to its first line (Read more opens it) so the hints come up. */
+  .py-player[data-kind=code] .py-prompt[data-fold]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden}
+  .py-player[data-kind=code] .py-prompt-more{justify-self:start;margin-top:-8px;min-height:36px;padding:4px 12px;font-size:.9rem}
 }
 @media (min-width:1024px) and (min-height:1000px){
   .py-player[data-kind=code] .py-scene{height:clamp(200px,22vh,280px)}

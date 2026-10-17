@@ -270,6 +270,31 @@ describe('code steps, used', () => {
       expect(text()).toContain('rail no');
     } finally { delete win.matchMedia; }
   });
+  it('F1 review P2: in the rail, a Check folds the code intro (seen) and the task text to one line with a Read more toggle', async () => {
+    wide(true);
+    try {
+      const saves: string[] = [];
+      const withIntro: Lesson = { ...lesson, steps: lesson.steps.map(step => (step.id === 'fix-sum' ? { ...step, intro: undefined } : step)) };
+      await mount({ lesson: withIntro, initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+      const promptBox = () => find(element => element.getAttribute('class') === 'py-prompt')!;
+      const more = () => find(element => element.tagName === 'BUTTON' && (element.getAttribute('class') ?? '').includes('py-prompt-more'));
+      expect(find(element => element.getAttribute('class') === 'py-intro')).not.toBeNull();
+      expect(promptBox().getAttribute('data-fold')).toBeNull();
+      expect(more()).toBeNull();
+      await click('wrong');
+      expect(JSON.parse(saves.at(-1)!).seen).toContain('AT-8');
+      expect(find(element => element.getAttribute('class') === 'py-intro')).toBeNull();
+      expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.introAgain)).not.toBeNull();
+      expect(promptBox().getAttribute('data-fold')).toBe('true');
+      expect(more()?.getAttribute('aria-expanded')).toBe('false');
+      expect(more()?.getAttribute('aria-controls')).toBe(promptBox().getAttribute('id'));
+      await click(t.promptMore);
+      expect(promptBox().getAttribute('data-fold')).toBeNull();
+      expect(more()?.getAttribute('aria-expanded')).toBe('true');
+      await click(t.promptLess);
+      expect(promptBox().getAttribute('data-fold')).toBe('true');
+    } finally { delete win.matchMedia; }
+  });
   it('F1 review P3: back from a wide code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {
     const proto = Object.getPrototypeOf(page.body) as object;
     Object.defineProperty(proto, 'clientWidth', { configurable: true, get: () => 1400 });

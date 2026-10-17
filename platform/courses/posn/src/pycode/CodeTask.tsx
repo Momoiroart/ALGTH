@@ -205,6 +205,36 @@ export function CodeTask(props: CodeTaskProps) {
     )}
   </>;
 
+  // F1 review: the verdict, case list and nudge sit in the game column under the placeholder while no run is shown; with a
+  // run they follow the game column (from 1280 under Run/Check, where the left column has room and they stay in view).
+  const verdictBox = (
+    <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
+      {problem && <p role="alert">{problem}</p>}
+      {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
+      {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
+        {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
+      {verdict && (
+        <div className="pc-cases"><h4>{t.casesTitle}</h4><ul>{verdict.cases.map(each => {
+          const name = each.visible && visibleIndex.has(each.id) ? fill(t.caseVisible, { n: visibleIndex.get(each.id)! }) : fill(t.caseHidden, { n: ++hiddenCount });
+          const local = localRuns[each.id];
+          // A visible case with its expected lines says what differs in the evidence sentence (D2).
+          const want = each.visible ? expectedOf.get(each.id) : undefined;
+          const said = !each.passed && want && local ? evidence(want, local.out, local.timedOut ? { timeout: true } : local.error ? { crash: true, line: null } : null, t).sentence : '';
+          return (
+            <li key={each.id} data-passed={each.passed || undefined}>
+              <span className="pc-case-name">{name}</span>: <strong>{each.passed ? t.casePass : t.caseFail}</strong>
+              {said ? <span> · {said}</span> : null}
+              {!said && !each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
+              {!said && !each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
+              {!said && !each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
+            </li>
+          );
+        })}</ul></div>
+      )}
+      {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
+    </div>
+  );
+
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
       <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>
@@ -221,6 +251,9 @@ export function CodeTask(props: CodeTaskProps) {
         <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
         {!passed && <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
       </div>
+      {/* F1: the game column (from 1280 beside the editor; below, in the same place under Run/Check): the run, and the
+          verdict while no run is shown. Inline grid: the CSS before F1 stays byte for byte (coderail.test.ts). */}
+      <div className="pc-game" style={{ display: 'grid', gap: 12, minWidth: 0, alignContent: 'start' }}>
       {/* Not a live region: only the running line, alerts and the evidence sentence speak, not both columns after every Run. */}
       <div className="pc-run">
         {running && <p role="status">{loadedOnce ? t.running : t.loading}</p>}
@@ -256,31 +289,9 @@ export function CodeTask(props: CodeTaskProps) {
       </div>
       {/* The sentence is spoken from a status that stays on the page; one inserted already holding its text is often not read. */}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running ? runEv.sentence : ''}</p>
-      <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
-        {problem && <p role="alert">{problem}</p>}
-        {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
-        {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
-          {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
-        {verdict && (
-          <div className="pc-cases"><h4>{t.casesTitle}</h4><ul>{verdict.cases.map(each => {
-            const name = each.visible && visibleIndex.has(each.id) ? fill(t.caseVisible, { n: visibleIndex.get(each.id)! }) : fill(t.caseHidden, { n: ++hiddenCount });
-            const local = localRuns[each.id];
-            // A visible case with its expected lines says what differs in the evidence sentence (D2).
-            const want = each.visible ? expectedOf.get(each.id) : undefined;
-            const said = !each.passed && want && local ? evidence(want, local.out, local.timedOut ? { timeout: true } : local.error ? { crash: true, line: null } : null, t).sentence : '';
-            return (
-              <li key={each.id} data-passed={each.passed || undefined}>
-                <span className="pc-case-name">{name}</span>: <strong>{each.passed ? t.casePass : t.caseFail}</strong>
-                {said ? <span> · {said}</span> : null}
-                {!said && !each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
-                {!said && !each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
-                {!said && !each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
-              </li>
-            );
-          })}</ul></div>
-        )}
-        {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
+      {!run && verdictBox}
       </div>
+      {run && verdictBox}
       {/* D2: both hints are free and there from the start: hint 1 the idea and maths, hint 2 the plan with ___ blanks. */}
       {props.rail ? createPortal(help, props.rail) : help}
     </div>

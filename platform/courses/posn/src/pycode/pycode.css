@@ -58,7 +58,7 @@
 @media (min-width:1280px){
   .py-player[data-kind=code] .pc-task-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}
   .py-player[data-kind=code] .pc-task-body>*{grid-column:1}
-  .py-player[data-kind=code] .pc-task-body>.pc-run{grid-column:2;grid-row:1/span 4}
+  .py-player[data-kind=code] .pc-task-body>.pc-game{grid-column:2;grid-row:1/span 4}
   .py-player[data-kind=code] .pc-run .pc-run-wait{margin:0;padding:12px;border:1px dashed var(--color-border);border-radius:12px}
   .py-player[data-kind=code] .pc-run .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}
   .py-player[data-kind=code] .pc-run .py-runner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"code boxes" "code screen" "tape screen" "log screen" "log now" "controls controls";gap:8px 12px;align-items:start}
@@ -71,6 +71,8 @@
   .py-player[data-kind=code] .pc-run .py-runner-now{grid-area:now}
   .py-player[data-kind=code] .pc-run .py-runner-controls{grid-area:controls}
   .py-player[data-kind=code] .pc-run .py-code ol{padding:6px 8px 6px 36px;font-size:14px;line-height:1.5}
+  /* review P2 (07:10): the verdict sits under Run/Check after a run; slimmer symbol keys keep its first line in view */
+  .py-player[data-kind=code] .pc-editor .editor-symbols button{min-height:36px}
 }
 @media (min-width:1440px){
   .py-player[data-kind=code] .pc-run .py-runner{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}

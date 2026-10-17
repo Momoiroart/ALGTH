@@ -64,7 +64,8 @@ describe('F1: the wide code-step layout (CSS)', () => {
   it('from 1280: editor | game (5fr 6fr from 1920), the runner code beside its boxes and screen (3fr 2fr from 1440)', () => {
     const f1 = split(code).f1;
     expect(f1).toMatch(/@media \(min-width:1280px\)\{\s*\.py-player\[data-kind=code\] \.pc-task-body\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
-    expect(f1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-run{grid-column:2;grid-row:1/span 4}');
+    // review P2 (07:10): the game column is the run plus the verdict, case list and nudge
+    expect(f1).toContain('.py-player[data-kind=code] .pc-task-body>.pc-game{grid-column:2;grid-row:1/span 4}');
     expect(f1).toContain('.py-player[data-kind=code] .pc-run .py-runner-side{display:contents}');
     // review P2: the game column stays when the run is cleared (no :empty collapse); the replay's long lines wrap (P3)
     expect(code).not.toMatch(/:has\([^)]*pc-run:empty/);
