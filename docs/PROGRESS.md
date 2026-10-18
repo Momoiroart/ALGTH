@@ -2808,3 +2808,9 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - In progress/Left: Relief art/cel/motion/device deck after current boss/manual priority; Owner first-look decision, then remaining4herd/landmark/6location sets/kit/safarihat. Claude owns POSN course/story wiring.
 - Decisions: Owner09:57 asks GPT to model without Meshy if art passes; 10:14 meerkat name Pong adopted. No merge/cloud/paid permission implied.
 - Handoff: TEAM_CHAT10:23 contains exact head, baseline URL, all-role local synthetics/passwords and inspection scope. Candidate unserved; role flows unavailable/unverified. Source frozen for checkpoint.
+
+### 2026-10-18 GPT — class Save prominence
+- Done candidate: gpt/class-save-prominence a23fa0c9, filled primary Save in form footer, full width on phone. Labels/submit/focus/disabled behaviour preserved; no data change.
+- Checks: 48 focused class tests and diffcheck pass. Full typecheck/build pending isolated dependency setup (borrowed-dependency type conflicts and missing local build env are not source acceptance); offline install session70591 still running. Existing refresh-error border detector finding only.
+- Left: Relief type/build and TH/EN PC/tablet/phone browser/deck gate, then Owner merge. Candidate unserved; no deployment.
+- Handoff: TEAM_CHAT11:48 contains baseline URL, all-role local synthetic accounts/password and exact archive/Save inspection. Candidate role flows unverified. Safari Pong/Waterhole still open; Nana accepted unchanged.
