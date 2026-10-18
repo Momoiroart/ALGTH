@@ -2799,3 +2799,12 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Checks: failing undersized-subject test reproduced27% height; fixed minimum>50%. Journey18files111pass, typecheck/build/chunks/detector/diffcheck0. Previous full6461pass1skip is e31951ff evidence, not a repeated full run.
 - Left: Relief36-view TH/EN PC/tablet/phone confirmation, then Owner visual approval before merge. No builder browser/server/deploy.
 - Handoff: TEAM_CHAT08:38 has baseline URLs, all-role local synthetic accounts/passwords and inspection scope. Candidate not served; role flows unverified on this head.
+
+### 2026-10-18 GPT — Safari first art look and sign-in closure
+- Done: live sign-in including fixes merged/deployed by Relief09:03 (master2cd5bcc8), 36-view gate and Owner09:28 acceptance. No open login return.
+- Done art checkpoint: gpt/safari-art70637d20, Nana, Pong (ป๋อง, Owner10:14) and Waterhole Crossroads. Canonical editable .blend files, full/Low WebP+Meshopt GLBs, rigs/clips, sockets, export/inspection/check scripts. No paid calls or app wiring.
+- Checks: three new Blender asset-QA game-profile passes; five decoded full/Low loop/weight/palette checks pass; packed geometry/texture round-trip inspected. Captured/fixed mixed-UV-layer color loss. Low2actors+2outlines+environment43874tris/estimated5draws; real combined-stage budgets unmeasured.
+- Evidence: review/2026-10-18_safari-first-look/offline/26Blender images; artifact README documents accepted stacked-palette/buried-face/cliff-origin warnings and reproducible sources. Not app/deployment acceptance.
+- In progress/Left: Relief art/cel/motion/device deck after current boss/manual priority; Owner first-look decision, then remaining4herd/landmark/6location sets/kit/safarihat. Claude owns POSN course/story wiring.
+- Decisions: Owner09:57 asks GPT to model without Meshy if art passes; 10:14 meerkat name Pong adopted. No merge/cloud/paid permission implied.
+- Handoff: TEAM_CHAT10:23 contains exact head, baseline URL, all-role local synthetics/passwords and inspection scope. Candidate unserved; role flows unavailable/unverified. Source frozen for checkpoint.
