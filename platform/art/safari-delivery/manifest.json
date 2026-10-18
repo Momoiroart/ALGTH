@@ -1,0 +1,90 @@
+{
+  "assets": [
+    {
+      "file": "nana.glb",
+      "bytes": 246676,
+      "triangles": 14280,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "wave",
+        "write-log"
+      ],
+      "sha256": "239d844ed4f216e129625f539aeefbfce12a9ecfd9950a7c543c7016da5bcba8",
+      "source": "safari-first-look\\nana-packed.glb"
+    },
+    {
+      "file": "nana-low.glb",
+      "bytes": 165072,
+      "triangles": 7853,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "wave",
+        "write-log"
+      ],
+      "sha256": "4f2a0be3f216e53d8e6d297e82ebfcc7134ac388c544c6ae891bc42ffef5b4ea",
+      "source": "safari-first-look\\nana-low.glb"
+    },
+    {
+      "file": "pong.glb",
+      "bytes": 177436,
+      "triangles": 9188,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "pop-point",
+        "wave"
+      ],
+      "sha256": "f425cc302329b298f1a0084d4c987670566f0e4fdb4e4145086fc8cb9194ccb1",
+      "source": "pong-b-refined\\pong-packed.glb"
+    },
+    {
+      "file": "pong-low.glb",
+      "bytes": 115700,
+      "triangles": 5053,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "pop-point",
+        "wave"
+      ],
+      "sha256": "70df428c26aadfbeb3f1416a6ddb8259125c1ccf08dd09903e63dc2da9499f50",
+      "source": "pong-b-refined\\pong-low.glb"
+    },
+    {
+      "file": "waterhole.glb",
+      "bytes": 706988,
+      "triangles": 36574,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [],
+      "sha256": "f20d5a1080088306cb83b8fa06b2885035c25275cef118c4e2e531b25d954e72",
+      "source": "waterhole-final\\waterhole-packed.glb"
+    },
+    {
+      "file": "waterhole-low.glb",
+      "bytes": 370740,
+      "triangles": 20115,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [],
+      "sha256": "50730f283a440e5b24f5527dd71a2b92cc363e2720e28cda40ed0a7b6f55e2bf",
+      "source": "waterhole-final\\waterhole-low.glb"
+    }
+  ],
+  "low_stage_with_two_character_outline_passes": 45927,
+  "estimated_mesh_draws": 5,
+  "remaining_triangle_budget_for_rover_herd_fx": 14073,
+  "limits": "Offline asset structure only. Actual app cel lighting, draw calls, memory, frame rate, animation blending and role flows require Relief. No runtime wiring or deployment."
+}

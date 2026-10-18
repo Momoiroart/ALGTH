@@ -1,0 +1,44 @@
+"""Re-import Meshopt-decoded deliveries for offline visual inspection."""
+import bpy,importlib.util,json,sys
+from pathlib import Path
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[2]/'art';OUT=ROOT/'waterhole-final'
+spec=importlib.util.spec_from_file_location('safari',HERE/'author_first_look.py')
+a=importlib.util.module_from_spec(spec);spec.loader.exec_module(a)
+for tier in ([] if '--motion-only' in sys.argv else ['','-low']):
+    scene=bpy.data.scenes.new('Delivered Waterhole'+tier);bpy.context.window.scene=scene
+    scene.render.engine='CYCLES';scene.cycles.samples=12;scene.cycles.use_denoising=True
+    world=bpy.data.worlds.new('Inspection neutral');world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.35,.39,.40,1);world.node_tree.nodes['Background'].inputs[1].default_value=.5;scene.world=world
+    bpy.ops.import_scene.gltf(filepath=str(OUT/('waterhole'+tier+'-inspect.glb')))
+    a.setup_inspection(scene,(0,0,.5),15,12);a.inspection_angle(scene,305,38,(0,0,.5),15)
+    scene.render.resolution_x=1000;scene.render.resolution_y=800
+    scene.render.filepath=str(OUT/('delivered'+tier+'.png'));bpy.ops.render.render(write_still=True)
+    for actor,folder,filename,socket in [('Nana','safari-first-look','nana-low-inspect.glb','actor-nana'),('Pong','pong-b-refined','pong-low-inspect.glb','actor-pong')]:
+        target=next(o for o in scene.objects if o.name.split('.')[0]==socket).matrix_world.translation.copy()
+        before=set(scene.objects);bpy.ops.import_scene.gltf(filepath=str(ROOT/folder/filename))
+        imported=set(scene.objects)-before
+        for obj in imported:
+            if obj.parent is None:obj.location+=target
+    scene.render.filepath=str(OUT/('cast'+tier+'.png'));bpy.ops.render.render(write_still=True)
+    if tier=='-low':bpy.data.libraries.write(str(OUT/'cast-inspection.blend'),{scene},fake_user=True,compress=True)
+
+# Regularly sampled motion frames from the actual decoded Pong delivery.
+if '--environment-only' in sys.argv:raise SystemExit(0)
+scene=bpy.data.scenes.new('Pong delivered motion');bpy.context.window.scene=scene
+scene.render.engine='CYCLES';scene.cycles.samples=4;scene.cycles.use_denoising=True
+world=bpy.data.worlds.new('Pong motion neutral');world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.25,.3,.32,1);scene.world=world
+before=set(bpy.data.actions)
+bpy.ops.import_scene.gltf(filepath=str(ROOT/'pong-b-refined/pong-low-inspect.glb'))
+actions=list(set(bpy.data.actions)-before);rig=next(o for o in scene.objects if o.type=='ARMATURE')
+for track in rig.animation_data.nla_tracks:track.mute=True
+a.setup_inspection(scene,(0,0,.8),5,2.1);a.inspection_angle(scene,305,12,(0,0,.8),5)
+scene.render.resolution_x=320;scene.render.resolution_y=400
+folder=ROOT/'pong-b-refined/motion';folder.mkdir(exist_ok=True)
+for clip in ['idle','wave','pop-point']:
+    action=next(act for act in actions if act.name.startswith(clip))
+    rig.animation_data.action=action
+    if len(action.slots):rig.animation_data.action_slot=action.slots[0]
+    # glTF import uses Blender's 24fps. Sample at 12fps without changing duration.
+    end=int(action.frame_range[1])
+    for frame in range(1,end+1,2):
+        scene.frame_set(frame);scene.render.filepath=str(folder/(f'{clip}-{frame:03}.png'));bpy.ops.render.render(write_still=True)
+print('Delivery renders and motion frames ready')

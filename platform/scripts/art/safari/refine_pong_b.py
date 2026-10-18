@@ -22,6 +22,12 @@ def weight(obj,name):
     obj.vertex_groups.new(name=name).add(list(range(len(obj.data.vertices))),1,'REPLACE')
 
 for obj in parts:
+    if 'Small dark eye patch' in obj.name:
+        from mathutils import Vector
+        c=sum((v.co for v in obj.data.vertices),Vector())/len(obj.data.vertices)
+        for v in obj.data.vertices:
+            v.co.x=c.x+(v.co.x-c.x)*.82
+            v.co.z=c.z+(v.co.z-c.z)*.82
     # Stable pose pivots for all limb pieces, not static body-weighted hands.
     center=sum((v.co.x for v in obj.data.vertices))/len(obj.data.vertices)
     if any(t in obj.name for t in ['shoulder','scout arm','fingertips']):
