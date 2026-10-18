@@ -1,0 +1,12 @@
+{
+ "fork": {"code": "n = 7\nif n > 5:\n    print(\"long road\")\nprint(\"done\")\n"},
+ "branch": {"code": "water = 12\nif water >= 10:\n    print(\"go\")\nelse:\n    print(\"wait\")\nprint(\"end\")\n", "trace": true},
+ "parity": {"code": "n = 15\nif n % 2 == 0:\n    print(\"even\")\nelse:\n    print(\"odd\")\n"},
+ "indent": {"code": "x = 3\nif x > 5:\n    print(\"A\")\n    print(\"B\")\nprint(\"C\")\n", "trace": true},
+ "tile": {"code": "a = 4\nb = 4\nif a ____ b:\n    print(\"same\")\nelse:\n    print(\"different\")\n", "show": true},
+ "tile-eq": {"code": "a = 4\nb = 4\nif a == b:\n    print(\"same\")\nelse:\n    print(\"different\")\n"},
+ "tile-assign": {"code": "a = 4\nb = 4\nif a = b:\n    print(\"same\")\nelse:\n    print(\"different\")\n"},
+ "tile-ne": {"code": "a = 4\nb = 4\nif a != b:\n    print(\"same\")\nelse:\n    print(\"different\")\n"},
+ "signs": {"code": "a = 8\nb = 3\nif a % b == 2:\n    print(\"A\")\nelse:\n    print(\"B\")\nif a // b > 2:\n    print(\"C\")\nelse:\n    print(\"D\")\n"},
+ "challenge": {"code": "x = 4\ny = 3\nif x * y % 2 == 0:\n    print(\"A\")\nelse:\n    print(\"B\")\ny = 5\nif x * y % 2 == 0:\n    print(\"A\")\nelse:\n    print(\"B\")\nx = 3\nif x * y % 2 == 0:\n    print(\"A\")\nelse:\n    print(\"B\")\n"}
+}

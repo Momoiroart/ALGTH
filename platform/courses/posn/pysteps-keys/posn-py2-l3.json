@@ -1,0 +1,123 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000303",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "lamps": "a,c",
+  "string-true": "b",
+  "tile": "or",
+  "names": "a,c",
+  "flags": {
+   "program": "flags"
+  },
+  "challenge": {
+   "program": "challenge"
+  }
+ },
+ "runs": {
+  "predict": {
+   "*": "rain"
+  },
+  "tile": {
+   "and": "tile-and",
+   "or": "tile-or",
+   "not": "tile-not"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "fuel = int(input())\nseason = input()\ndry = season == \"dry\"\nfull = fuel >= 30\nif dry and full:\n    print(\"long road\")\nelse:\n    print(\"short road\")\nif not dry:\n    print(\"puddles\")\nelse:\n    print(\"dust\")",
+   "how": "# dry and full already hold True or False (no quotes).\n# \"True\" in quotes is text, and a bool never equals text.\n# So the first if can use the boxes as they are:\nif dry and full:\n# if not dry: runs in the wet season. Which word belongs there?",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "40",
+      "dry"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "40",
+      "wet"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "30",
+      "dry"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "29",
+      "dry"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "10",
+      "wet"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "s = int(input())\ndust = input() == \"yes\"\nfast = s > 40\nif dust and fast:\n    print(\"D\")\nelif dust or fast:\n    print(\"C\")\nelse:\n    print(\"A\")",
+   "how": "# 1. Read the speed, then turn the yes/no into True or False\ns = int(input())\ndust = input() == \"yes\"\nfast = s > 40\n# 2. Both true first, then one of them, then neither:\nif dust and fast:\n    print(\"D\")\n# elif with or, then else",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "50",
+      "no"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "50",
+      "yes"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "30",
+      "yes"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "30",
+      "no"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "40",
+      "yes"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

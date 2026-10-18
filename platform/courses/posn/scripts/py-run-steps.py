@@ -23,7 +23,12 @@ KEYS = Path(__file__).resolve().parent.parent / 'pysteps-keys'
 HARNESS = r'''
 import io, json, sys
 code, trace = json.loads(sys.argv[1]), sys.argv[2] == '1'
-compiled = compile(code, '<lesson>', 'exec')
+try:
+    compiled = compile(code, '<lesson>', 'exec')
+except SyntaxError as exc:  # a wrong tile card can stop Python before it runs; record the traceback's last line
+    real = sys.stdout
+    real.write(json.dumps({'out': '', 'error': f'{type(exc).__name__}: {exc.msg}', 'steps': [] if trace else None}))
+    raise SystemExit(0)
 real = sys.stdout
 buf = io.StringIO()
 steps = []

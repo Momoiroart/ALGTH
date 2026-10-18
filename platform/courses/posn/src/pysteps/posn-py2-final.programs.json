@@ -1,0 +1,4 @@
+{
+ "ask": {"code": "k = 5\nif k > 1:\n    print(\"X\")\nif k > 3:\n    print(\"Y\")\n"},
+ "challenge": {"code": "A =   25\nB =   12\nC =   1\n\nif   A>=20 and B <10:\n            print(\"P\")\nif   A<30 and  C!=1:\n            print(\"Q\")\nif   B>=10 and  C!=1:\n            print(\"R\")\nif   A>=10 and  B>=10 and  C==1:\n            print(\"S\")\n"}
+}

@@ -1,0 +1,200 @@
+{
+ "python": "3.14.6",
+ "ask-15": {
+  "hash": "961dac31077cd631238b9143ae4a2ec4eeee3427774ab907064cbc58c55d9326",
+  "out": "river\n",
+  "error": null
+ },
+ "ask-11": {
+  "hash": "11cfddcb58498e32a4eaec36e06719ad8b0464d8f976f757e9e416bd716d86be",
+  "out": "river\n",
+  "error": null
+ },
+ "ask-10": {
+  "hash": "cdc50c144b6a0748997b5aa8e12a2a94ca5287f9ef64cda6367610aec2969e6a",
+  "out": "hill\n",
+  "error": null
+ },
+ "ask-100": {
+  "hash": "f4116b941974096383b4d7b4904218c57a6c8ababeef1bbe081941731bb98cf2",
+  "out": "river\n",
+  "error": null
+ },
+ "boundary": {
+  "hash": "b7c17c3092473c0114702b18a584a4a294847b9a8e905046c2ad0e87b6919a16",
+  "out": "kid\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "age": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "age": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "age": "12"
+    },
+    "out": "kid\n"
+   }
+  ]
+ },
+ "right-5": {
+  "hash": "5c14b6944220756f0ce7bace389733ba0b86509b516d58ae9f8ce18a1b84276c",
+  "out": "left\n",
+  "error": null
+ },
+ "right-6": {
+  "hash": "f1e749f7f72b44af510d004837569a7f23c005320ad24def779c982c2dce471f",
+  "out": "right\n",
+  "error": null
+ },
+ "right-3": {
+  "hash": "26bca3ba4f9c703ab9868a9ba84c23eab03cd6236392a2f923477e4ca978bfe1",
+  "out": "stay\n",
+  "error": null
+ },
+ "right-7": {
+  "hash": "eb7de8fb10ab3d57bc32e0d3ec93dc04031ea8a62e3cb6f737597033cbddd1b0",
+  "out": "left\n",
+  "error": null
+ },
+ "no-else": {
+  "hash": "2c83fc10eaa868b75c4f2348e6910279c1dee0a30962b8d602297959faa53409",
+  "out": "",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "x": "4"
+    },
+    "out": ""
+   }
+  ]
+ },
+ "b-6": {
+  "hash": "e1aa377c5b8087d0f887f5be2801da61253e40a8c79f672b3f636b6bf78eba94",
+  "out": "A\n",
+  "error": null
+ },
+ "b-8": {
+  "hash": "3b71e327ab3915a9f26488c92ab844991cd5517bdd048ea07a8c191b9db92744",
+  "out": "B\n",
+  "error": null
+ },
+ "b-9": {
+  "hash": "bbef20668ee817a507d15464a29b355fbddf9e70a649e5fa70eb9a6c86138e5b",
+  "out": "A\n",
+  "error": null
+ },
+ "b-7": {
+  "hash": "fff6476259bfb3ea907ef03cc5572bb48ace66736a1b52e8d61e55415c0b6453",
+  "out": "C\n",
+  "error": null
+ },
+ "compass": {
+  "hash": "e81b28af421f08df31cb6edfc81fa7487b40beaa897fe12087009045b198c319",
+  "out": "north\nwest\n",
+  "error": null
+ },
+ "ch-v18t": {
+  "hash": "4dc6c4574042d5cde6481c3aae5bd603d8586ff562225639c0a795243a019a7b",
+  "out": "Ticket price is 60 Baht.\n",
+  "error": null
+ },
+ "ch-v19t": {
+  "hash": "ef8c36402fe77dca3a18ff0d59404b64eccd8dd9caf382fd95b179893cc737b5",
+  "out": "Ticket price is 100 Baht.\n",
+  "error": null
+ },
+ "ch-v18f": {
+  "hash": "82f8cb132f1a4d25bccbcb32776c588bdfcd849b3acdef829a17329b561f325e",
+  "out": "Ticket price is 80 Baht\n",
+  "error": null
+ },
+ "ch-v40f": {
+  "hash": "9922ac4087700a9b8197f310a64c9de30131efc2509b35a3851a5900d68e8f1a",
+  "out": "Ticket price is 120 Baht.\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "few\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "group\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "group\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "herd\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "few\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "cross\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "slow\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "slow\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "wait\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "cross\n",
+    "error": null
+   }
+  }
+ }
+}

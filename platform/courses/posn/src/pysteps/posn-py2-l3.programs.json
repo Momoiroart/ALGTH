@@ -1,0 +1,12 @@
+{
+ "rain": {"code": "rain = False\nif rain:\n    print(\"mud\")\nelse:\n    print(\"dust\")\n"},
+ "lamps": {"code": "dry = True\nfull = 5 > 8\nif dry and not full:\n    print(\"long road\")\nelse:\n    print(\"short road\")\n", "trace": true},
+ "string-true": {"code": "ok = \"True\"\nif ok == True:\n    print(\"yes\")\nelse:\n    print(\"no\")\n"},
+ "tile": {"code": "a = 4\nb = 9\nif a > 5 ____ b > 5:\n    print(\"go\")\nelse:\n    print(\"stop\")\n", "show": true},
+ "tile-and": {"code": "a = 4\nb = 9\nif a > 5 and b > 5:\n    print(\"go\")\nelse:\n    print(\"stop\")\n"},
+ "tile-or": {"code": "a = 4\nb = 9\nif a > 5 or b > 5:\n    print(\"go\")\nelse:\n    print(\"stop\")\n"},
+ "tile-not": {"code": "a = 4\nb = 9\nif a > 5 not b > 5:\n    print(\"go\")\nelse:\n    print(\"stop\")\n"},
+ "names": {"code": "yes = False\nno = True\nif yes:\n    print(\"A\")\nelif no:\n    print(\"B\")\n", "trace": true},
+ "flags": {"code": "x = 12\nbig = x > 10\neven = x % 2 == 0\nprint(big, even)\nif big and not even:\n    print(\"P\")\nelif big or even:\n    print(\"Q\")\nif not (big and even):\n    print(\"R\")\nelse:\n    print(\"S\")\n"},
+ "challenge": {"code": "T = False\nF = True\nX = 10\nif T == True:\n    print(\"A\")\nelif  (not T) and (X % 3 == 0):\n    print(\"B\")\nelif T == False or F == False:\n    print(\"C\")\nelse:\n    print(\"D\")\nprint(not T, X % 3, F == False)\n"}
+}
