@@ -317,7 +317,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     for (const name of guideNames) {
       const asset=models[name], root=asset.scene;
       if (initial.units.some(unit => unit.earned?.includes(name as Companion))) {
-        const earned = requestEarnedCompanion(renderer, root, name as Companion, true);
+        const earned = requestEarnedCompanion(root, name as Companion, true);
         earnedRequests.push(earned); await earned.promise; if (disposed) return;
       }
       fitHeight(root,name==='mok'?1.25:1.75); root.name=`chart-guide-${name}`; const stage=new THREE.Group(); stage.add(root); actor.add(stage);

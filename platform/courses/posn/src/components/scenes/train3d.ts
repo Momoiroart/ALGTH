@@ -84,7 +84,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // The authored station world is required (Relief 13 Oct 21:23: no old version ships once a rework exists): without it,
   // or when it fails to load or validate, the mount unwinds and rejects, and TrainScene keeps the flat track.
   let environment: ReturnType<typeof mountTrainEnvironment>;
-  try { if (!urls.environment) throw new Error('train-environment-missing'); environment = mountTrainEnvironment(stage, await loadModel(urls.environment, stage.renderer)); }
+  try { if (!urls.environment) throw new Error('train-environment-missing'); environment = mountTrainEnvironment(stage, await loadModel(urls.environment)); }
   catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
 
   // The train: GPT's overnight engine and open cart (Meshy, island-assets/provenance.json; the Owner 00:55: "make prob that
@@ -93,7 +93,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // The parsed models are shared, so their geometry is never freed here.
   let taoCast: Awaited<ReturnType<typeof loadCast>>; let engineModel: THREE.Object3D; let carriageModel: THREE.Object3D;
   try {
-    const [engine, carriage] = await Promise.all([loadModel(urls.engine, stage.renderer), loadModel(urls.carriage, stage.renderer), loadModel(urls.tao, stage.renderer)]);
+    const [engine, carriage] = await Promise.all([loadModel(urls.engine), loadModel(urls.carriage), loadModel(urls.tao)]);
     engineModel = engine.scene; carriageModel = carriage.scene;
     taoCast = await loadCast(stage, urls.tao);
   } catch (error) { environment.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); throw error; }

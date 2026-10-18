@@ -29,14 +29,14 @@
       "source": "apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical. R12 WebP1024/q8 replaces ETC1S; R9 sculpt, paint/UVs, normals, basket, skin and four clips unchanged. Compressed nontexture bytes pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json."
     },
     "young.glb": {
-      "bytes": 102240,
-      "sha256": "9b575f6297779510e269cb49e7f12c45c8f7024513eb9018c4f7a8a01d92bb36",
+      "bytes": 85520,
+      "sha256": "6fdf67b3c48deffae5e6af783d9d2e2947df6d06795f9f466f753fd4b2130a39",
       "clips": [
         "idle",
         "hop",
         "wave"
       ],
-      "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/slime-r2/young.glb, byte-identical; Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39",
+      "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/slime-r2/young.glb, byte-identical (WebP texture repack 18 Oct, see slime-r2/manifest.json textureRepack); Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39",
       "derivation": "Approved private Meshy task 01a12e32-8074-70dd-9854-c3ffd89a42b3 consumed30; flat body rejected. Local full-volume jelly/face/rooted stem/idle-hop-wave, recovered painted sprout; exact provenance in login slime-r2/manifest.json. No spend for this copy."
     },
     "train-engine.glb": {

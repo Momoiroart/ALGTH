@@ -13,7 +13,7 @@ export const EARNED_COMPANION_URLS: Readonly<Record<Companion, string | null>> =
 };
 
 /** Optional adornment: failures leave the base intact. Dispose before the base request. */
-export function requestEarnedCompanion(renderer: THREE.WebGLRenderer, base: THREE.Object3D, friend: Companion, earned: boolean) {
+export function requestEarnedCompanion(base: THREE.Object3D, friend: Companion, earned: boolean) {
   const abort = new AbortController();
   let disposed = false, accessory: THREE.Object3D | undefined, detach: (() => void) | undefined;
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); detach?.(); accessory?.removeFromParent(); if (accessory) disposeModels([accessory]); };
@@ -23,7 +23,7 @@ export function requestEarnedCompanion(renderer: THREE.WebGLRenderer, base: THRE
     const timeout = setTimeout(() => abort.abort(), 8000);
     let decoder: ReturnType<typeof createModelDecoder> | undefined;
     try {
-      decoder = createModelDecoder(renderer);
+      decoder = createModelDecoder();
       const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
       if (!response.ok) return false;
       const parsed = await decoder.parse(await response.arrayBuffer());
@@ -132,7 +132,7 @@ export function mountCompanion(host: HTMLElement, options: { friend: Companion; 
   void baseRequest!.promise.then(async models => {
     if (disposed) return;
     const asset = models[options.friend]; base = asset.scene;
-    earnedRequest = requestEarnedCompanion(renderer, base, options.friend, options.form === 'evolved');
+    earnedRequest = requestEarnedCompanion(base, options.friend, options.form === 'evolved');
     const earnedVisible = await earnedRequest.promise;
     if (!earnedVisible && options.form === 'evolved' && !disposed) options.earnedUnavailable?.();
     if (disposed) return;

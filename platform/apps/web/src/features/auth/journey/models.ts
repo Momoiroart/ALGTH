@@ -2,10 +2,7 @@ import { SHARED_MODEL_URLS } from '@algorithmics/lantern-art/models';
 // Loaded only by the optional scene, never by the immediate sign-in shell.
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
-import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 
 export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'sprout', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller', 'route'] as const;
 export type ModelName = typeof MODEL_NAMES[number];
@@ -32,13 +29,10 @@ export function modelUrl(name: ModelName): string {
   return url;
 }
 
-/** One transcoder for a mounted journey; stop requests own their fetches and parsed assets. */
-export function createModelDecoder(renderer: THREE.WebGLRenderer) {
-  const manager = new THREE.LoadingManager();
-  manager.setURLModifier(url => url.endsWith('basis_transcoder.js') ? basisJS : url.endsWith('basis_transcoder.wasm') ? basisWasm : url);
-  const ktx = new KTX2Loader(manager).setTranscoderPath('journey-basis/').setWorkerLimit(1).detectSupport(renderer);
-  const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
-  return { parse: (bytes: ArrayBuffer) => loader.parseAsync(bytes, ''), dispose: () => ktx.dispose() };
+/** One parser for a mounted journey; stop requests own their fetches and parsed assets. Textures are WebP (no transcoder worker). */
+export function createModelDecoder() {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  return { parse: (bytes: ArrayBuffer) => loader.parseAsync(bytes, ''), dispose: () => {} };
 }
 
 /** Keep only visible-stop textures resident on the GPU. dispose() releases the
@@ -81,14 +75,15 @@ export function loadJourneyModels(renderer: THREE.WebGLRenderer): ModelRequest {
 }
 /** A lobby mounts only its dock, boat and current island/friend. */
 export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, names: readonly T[]) {
-  const abort = new AbortController(), manager = new THREE.LoadingManager();
-  manager.setURLModifier(url => url.endsWith('basis_transcoder.js') ? basisJS : url.endsWith('basis_transcoder.wasm') ? basisWasm : url);
-  const ktx = new KTX2Loader(manager).setTranscoderPath('journey-basis/').setWorkerLimit(1).detectSupport(renderer);
-  const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
+  const abort = new AbortController(), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const loaded: THREE.Object3D[] = [];
-  let disposed = false;
-  const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
-  const promise = Promise.all(names.map(async name => {
+  let disposed = false, lost = () => {};
+  // A lost context fails the request now; the scenes' 20 s timers stay only as the last safety net.
+  const contextLost = new Promise<never>((_, reject) => { lost = () => reject(new Error('journey-context-lost')); });
+  const canvas = renderer.domElement as HTMLCanvasElement | undefined;
+  canvas?.addEventListener('webglcontextlost', lost);
+  const dispose = () => { if (disposed) return; disposed = true; canvas?.removeEventListener('webglcontextlost', lost); abort.abort(); disposeModels(loaded); loaded.length = 0; };
+  const promise = Promise.race([contextLost, Promise.all(names.map(async name => {
     const url = modelUrl(name);
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');
@@ -96,7 +91,8 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
     if (disposed) { disposeModels([data.scene]); throw new Error('journey-disposed'); }
     loaded.push(data.scene);
     return [name, data] as const;
-  })).then(entries => Object.fromEntries(entries) as Record<T, GLTF>).catch(error => { dispose(); throw error; });
+  })).then(entries => Object.fromEntries(entries) as Record<T, GLTF>)])
+    .then(models => { canvas?.removeEventListener('webglcontextlost', lost); return models; }, error => { dispose(); throw error; });
   return { promise, dispose };
 }
 

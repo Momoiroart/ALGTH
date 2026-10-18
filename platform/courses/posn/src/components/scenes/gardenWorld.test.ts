@@ -105,7 +105,7 @@ describe('authored Moon Garden environment adapter', () => {
     const { stage } = fixture(); vi.mocked(createStage).mockReturnValue(stage);
     vi.mocked(loadModel).mockRejectedValueOnce(new Error('asset unavailable'));
     await expect(mountGarden3D({} as HTMLCanvasElement, { tumtum: 'bear', mok: 'mist', environment: 'authored-garden.glb' }, vi.fn(), vi.fn())).rejects.toThrow('asset unavailable');
-    expect(loadModel).toHaveBeenCalledWith('authored-garden.glb', stage.renderer);
+    expect(loadModel).toHaveBeenCalledWith('authored-garden.glb');
     expect(stage.dispose).toHaveBeenCalledTimes(1);
   });
 });

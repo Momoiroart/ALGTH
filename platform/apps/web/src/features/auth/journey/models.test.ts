@@ -2,16 +2,12 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { disposeModels, evictHiddenTextures, outlineCharacter, loadJourneyModels, loadModels, MODEL_NAMES } from './models';
 
-const parsing = vi.hoisted(() => ({ parse: vi.fn(), dispose: vi.fn() }));
+const parsing = vi.hoisted(() => ({ parse: vi.fn() }));
 vi.mock('three/addons/loaders/GLTFLoader.js', () => ({ GLTFLoader: class {
-  setMeshoptDecoder() { return this; } setKTX2Loader() { return this; }
+  setMeshoptDecoder() { return this; }
   parseAsync(...args: unknown[]) { return parsing.parse(...args); }
 } }));
-vi.mock('three/addons/loaders/KTX2Loader.js', () => ({ KTX2Loader: class {
-  setTranscoderPath() { return this; } setWorkerLimit() { return this; } detectSupport() { return this; }
-  dispose() { parsing.dispose(); }
-} }));
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); parsing.parse.mockReset(); parsing.dispose.mockReset(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); parsing.parse.mockReset(); });
 
 it('evicts only hidden GPU textures and retains their sources for a return trip', () => {
   const a = new THREE.Texture({ width: 1024 } as TexImageSource), b = new THREE.Texture({ width: 768 } as TexImageSource);
@@ -35,7 +31,7 @@ it('loads the revised four friends through the same local abortable loader, incl
   expect(Object.keys(await request.promise)).toEqual(['wun', 'tumtum', 'mok', 'tao', 'dock']);
   for (const [i, name] of ['wun', 'tumtum', 'mok', 'tao'].entries()) expect(fetch.mock.calls[i]?.[0]).toContain(`/characters-r2/${name}.glb`);
   expect(fetch.mock.calls[4]?.[0]).toContain('/island-world-r12/dock.glb');
-  request.dispose(); expect(parsing.dispose).toHaveBeenCalledOnce();
+  request.dispose();
 });
 
 it('releases shared geometry, materials, textures and decoded images once across cloned actors', () => {
@@ -73,7 +69,7 @@ it('aborts pending fetches and disposes GLBs that finish parsing after the journ
   const request = loadJourneyModels({} as THREE.WebGLRenderer);
   // All readers are intentionally pending in the parser.
   await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
-  expect(signals).toHaveLength(MODEL_NAMES.length); request.dispose(); request.dispose(); expect(signals.every(s => s.aborted)).toBe(true); expect(parsing.dispose).toHaveBeenCalledOnce();
+  expect(signals).toHaveLength(MODEL_NAMES.length); request.dispose(); request.dispose(); expect(signals.every(s => s.aborted)).toBe(true);
   // Resolve every parser independently; no late scene or texture is retained.
   expect(finish).toHaveLength(MODEL_NAMES.length);
   const disposed = finish.map(resolve => {
@@ -87,4 +83,35 @@ it('releases a shared skeleton and its generated bone texture once', () => {
   const bone = new THREE.Bone(); skin.add(bone); skin.bind(new THREE.Skeleton([bone])); skin.skeleton.computeBoneTexture();
   const skeleton = vi.spyOn(skin.skeleton, 'dispose'), texture = vi.spyOn(skin.skeleton.boneTexture!, 'dispose');
   disposeModels([skin, skin.clone()]); expect(skeleton).toHaveBeenCalledOnce(); expect(texture).toHaveBeenCalledOnce();
+});
+it('fails at once, not after the 20 s scene timer, when a model fetch, a parse or the WebGL context fails', async () => {
+  vi.useFakeTimers();
+  try {
+    const failedBy = async (setup: () => THREE.WebGLRenderer, trigger: (canvas: HTMLCanvasElement) => void = () => {}) => {
+      const renderer = setup(); const request = loadModels(renderer, ['wun']);
+      const outcome = vi.fn(); request.promise.catch(error => outcome((error as Error).message));
+      trigger(renderer.domElement); for (let i = 0; i < 20; i++) await Promise.resolve();
+      expect(vi.getTimerCount()).toBe(0); return outcome;
+    };
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false })));
+    expect(await failedBy(() => ({ domElement: new EventTarget() }) as unknown as THREE.WebGLRenderer)).toHaveBeenCalledWith('journey-model-unavailable');
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) })));
+    parsing.parse.mockRejectedValue(new Error('texture-load-failed'));
+    expect(await failedBy(() => ({ domElement: new EventTarget() }) as unknown as THREE.WebGLRenderer)).toHaveBeenCalledWith('texture-load-failed');
+    parsing.parse.mockReset(); parsing.parse.mockImplementation(() => new Promise(() => {})); // a decoder that never answers
+    const lost = await failedBy(() => ({ domElement: new EventTarget() }) as unknown as THREE.WebGLRenderer, canvas => canvas.dispatchEvent(new Event('webglcontextlost')));
+    expect(lost).toHaveBeenCalledWith('journey-context-lost');
+  } finally { vi.useRealTimers(); }
+});
+it('ships no KTX2 (KHR_texture_basisu) texture, so no Basis transcoder worker or eval is needed', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const dirs = ['./assets/characters-r2/', './assets/island-world-r12/', './assets/slime-r2/', './assets/runtime/', './assets/earned-r12/',
+    '../../../../../../courses/posn/src/components/scenes/island-assets/', '../../../../../../courses/posn/src/components/scenes/garden-assets/',
+    '../../../../../../packages/lantern-art/assets/models/'].map(dir => new URL(dir, import.meta.url));
+  const files = dirs.flatMap(dir => readdirSync(dir).filter(name => name.endsWith('.glb')).map(name => new URL(name, dir)));
+  expect(files.length).toBeGreaterThan(20);
+  for (const file of files) {
+    const bytes = readFileSync(file), json = bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12));
+    expect(json.includes('KHR_texture_basisu') || json.includes('image/ktx2'), file.pathname).toBe(false);
+  }
 });

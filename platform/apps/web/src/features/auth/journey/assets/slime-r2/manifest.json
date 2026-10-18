@@ -1,7 +1,8 @@
 {
   "file": "young.glb",
-  "sha256": "9b575f6297779510e269cb49e7f12c45c8f7024513eb9018c4f7a8a01d92bb36",
-  "bytes": 102240,
+  "sha256": "6fdf67b3c48deffae5e6af783d9d2e2947df6d06795f9f466f753fd4b2130a39",
+  "bytes": 85520,
+  "textureRepack": "18 Oct 2026: the KTX2 ETC1S 512px atlas was decoded with the pinned Basis WASM and re-encoded as WebP q90 512px (EXT_texture_webp, PSNR 39.0 dB vs the decoded KTX2; 48599 -> 31886 texture bytes) by scripts/art/journey/ktx2-to-webp.mjs; meshopt geometry/animation bytes are copied unchanged. Previous sha256 9b575f6297779510e269cb49e7f12c45c8f7024513eb9018c4f7a8a01d92bb36, 102240 bytes.",
   "triangles": 3308,
   "clips": [
     "idle",

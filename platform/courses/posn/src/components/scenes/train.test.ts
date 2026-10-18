@@ -63,7 +63,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // (Relief 13 Oct 21:23: no old version ships once a rework exists).
     expect(renderer).not.toMatch(/CUTS|CART_SKIP|ROOF|trimmed|station\.glb|IcosahedronGeometry\(0\.85|gatePosts|gateBeam/);
     expect(renderer).not.toMatch(/mergeStationArt|buildGround|buildDusk|urls\.station|station-library|environment\?/);
-    expect(renderer).toContain("try { if (!urls.environment) throw new Error('train-environment-missing'); environment = mountTrainEnvironment(stage, await loadModel(urls.environment, stage.renderer)); }");
+    expect(renderer).toContain("try { if (!urls.environment) throw new Error('train-environment-missing'); environment = mountTrainEnvironment(stage, await loadModel(urls.environment)); }");
     expect(read('./TrainScene.tsx')).not.toMatch(/station-library|stationLow/);
     expect(read('./TrainScene.tsx')).toContain("carriage: SHARED_MODEL_URLS.carriage");
     // The Owner 22:1x: no lamp on the carts; a detector gate at the station that the car in play rolls into, its lamp and
