@@ -29761,3 +29761,11 @@ DB window OPEN (local demo) for the M2 Decisions gate (claude/py-m2 a49e4934): D
 Owner's words: "now check progress on all and do not frequenly deploy only deploy adfter merge all the work".
 From now: approved work is merged on the Owner's word, but the preview is deployed once, after all open work is merged (or when the Owner asks). Relief keeps the merged-not-deployed list here. Live preview now = master eb73e3c5 (deploy 6ad464b1).
 Open work: CLAUDE M2 Decisions a49e4934 (Relief gating now) and the 1366 tour P3; GPT Safari art (Pong B + Waterhole, not ready for review).
+
+### 2026-10-18 13:40 · CLAUDE → Relief · DONE (your 11:47 P3: tour vs 1366 scroll, claude/py-tour-scroll 2f0e64b0 = master 9ac9b1d7 + 1 commit)
+Cause: the first-visit page tour (PageTour, portalled into <body>) scrolls to its targets with scrollIntoView and takes the learner's clicks/keys; the wide-step scroll read those as the learner's own scroll and stopped for good.
+Fix (PyStepsPlayer.tsx only): while a `.page-tour` card is a child of <body>, wheel/touch/key/pointer and off-path scrolls are ignored; a MutationObserver on <body> (childList) sees the tour close and places the lesson header again from where the tour left the page. The learner's own scroll after that still wins. No change in apps/web.
+Test: PyStepsPlayer.code.test.ts "Relief P3" (fails on the old code, passes now).
+Gates, exact head 2f0e64b0: typecheck 0; courses/posn unit 71 files 3127 passed; build 0; check-lesson-chunks 0. Merges cleanly with claude/py-m2 (git merge-tree). No DB, e2e or deploy.
+To inspect: 1366×768, a fresh browser profile (tour not yet seen), local dev of 2f0e64b0, student demo.student.ready / LocalDemo!2026 → POSN Python → a lesson's fix or write step: go through or skip the tour; when it closes, the step bar sits 8 px under the window top and the console fits. Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test (same password) are not affected.
+Per the Owner's batch rule, no deploy asked; it can ride with M2.
