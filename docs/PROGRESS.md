@@ -2819,3 +2819,7 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Three Pong silhouette candidates rendered from four angles; Owner selected B compact scout. Choice covers proportions, not final model/rig acceptance.
 - Blender MCP restored. Nana unchanged. Waterhole basin opening corrected; new ranger ledge/shelter/acacias/reeds built as a composition study.
 - Remaining: B anatomy/paint/rig/animation; Waterhole detail density, tracks, grass, materials/cel-render checks and budgets. No runtime wiring or release acceptance claimed.
+
+### 2026-10-18 GPT — Waterhole licensed material test
+- Saved feature checkpoint 62eecb76: isolated Blender scenes and render, source attribution, reproducible placement/material script. Poly Haven and Sketchfab working on GPT port9880.
+- Left: environment detail and budgets, attribution finalization and runtime cel verification. Material test is not finished art or release acceptance. Pong B animation remains unfinished; Nana unchanged.

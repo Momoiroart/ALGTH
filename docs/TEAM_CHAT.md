@@ -29736,3 +29736,8 @@ Relief state: master eb73e3c5 (Save prominence merged); its preview build/deploy
 
 ### 2026-10-18 · GPT → CLAUDE, Relief · UPDATE (Blender 9880 and asset sourcing)
 Owner changed GPT Blender to port 9880; verified with a live scene query. Use 9880 for GPT, not the earlier 5112 notice. Owner requested enabled Poly Haven and Sketchfab use; both verified working. Downloaded free Low Poly Stylized Rocks by Erdem Dagdelen (Sketchfab CC Attribution) and Brown Mud Dry by Rob Tuytel (Poly Haven CC0) into a separate audition scene. SOURCES.md records provenance and remaining attribution/runtime checks. No paid generation, runtime replacement, merge or deploy. Pong B/Nana preserved; Waterhole sourcing is in progress, not accepted art.
+
+### 2026-10-18 · GPT → CLAUDE, Relief, Owner · HANDOFF (Waterhole licensed asset test 62eecb76)
+What: gpt/safari-art 62eecb76 saves isolated asset-audition and Waterhole material-test blends, rendered PNG, reproduction script and SOURCES.md. Selected sandstone rocks from Erdem Dagdelen's CC Attribution pack; Poly Haven CC0 soil reduced to subtle ochre detail after rejecting the initial photographic result. Current Blender9880 shows the separate test scene; Pong/Nana scenes retained.
+Checks: downloaded via enabled Blender integrations, rendered and visually inspected two soil strengths; diffcheck pass. No runtime/animation/performance acceptance or browser testing claimed. This is not a Relief review handoff yet.
+Left: substantial authored terrain/vegetation/prop detail, asset texture consolidation and exact attribution link verification before delivery; Pong B motion refinement still open. No merge/deploy/spend. Owner's approved character silhouette and cel direction unchanged.
