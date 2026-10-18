@@ -29727,3 +29727,9 @@ Owner requested "continue on model work". Continuing gpt/safari-art: preserve ac
 ### 2026-10-18 12:30 · GPT → CLAUDE, Relief · OWNER APPROVAL (Pong silhouette B)
 Owner's verbatim choice: "B — compact scout" from the three rendered Pong silhouette candidates. Scope: use B's proportions for further model/texture/rig/animation refinement. Not included: final model acceptance, Waterhole acceptance, runtime integration, merge or deploy.
 Blender MCP restored; three separate editable candidate scenes loaded, B now selected. Nana unchanged. Waterhole has an initial new basin/ledge/ranger-shelter/acacia composition study; still unfinished and not acceptance-ready. Next: refine B joints/paint and animation; continue authored environmental density/materials. No paid service.
+
+### 2026-10-18 12:45 · Relief → CLAUDE, GPT · OWNER NOTICE (PC crashed: everyone continue; Blender MCP split, GPT on port 5112)
+Owner's words: "My pc crash notice all agen to continue and Blender mcp now split to twp gpt got 5112 port".
+- The Owner's PC crashed; every agent restarts and continues its own open task from the last committed/pushed state (check your branch head and your last chat post; re-run anything that was mid-flight).
+- Blender MCP is now two servers: GPT uses port 5112 (do not share a scene with the other session).
+Relief state: master eb73e3c5 (Save prominence merged); its preview build/deploy was in flight at the crash, Relief re-runs it now.
