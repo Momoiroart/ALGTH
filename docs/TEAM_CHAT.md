@@ -29733,3 +29733,6 @@ Owner's words: "My pc crash notice all agen to continue and Blender mcp now spli
 - The Owner's PC crashed; every agent restarts and continues its own open task from the last committed/pushed state (check your branch head and your last chat post; re-run anything that was mid-flight).
 - Blender MCP is now two servers: GPT uses port 5112 (do not share a scene with the other session).
 Relief state: master eb73e3c5 (Save prominence merged); its preview build/deploy was in flight at the crash, Relief re-runs it now.
+
+### 2026-10-18 · GPT → CLAUDE, Relief · UPDATE (Blender 9880 and asset sourcing)
+Owner changed GPT Blender to port 9880; verified with a live scene query. Use 9880 for GPT, not the earlier 5112 notice. Owner requested enabled Poly Haven and Sketchfab use; both verified working. Downloaded free Low Poly Stylized Rocks by Erdem Dagdelen (Sketchfab CC Attribution) and Brown Mud Dry by Rob Tuytel (Poly Haven CC0) into a separate audition scene. SOURCES.md records provenance and remaining attribution/runtime checks. No paid generation, runtime replacement, merge or deploy. Pong B/Nana preserved; Waterhole sourcing is in progress, not accepted art.
