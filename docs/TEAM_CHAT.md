@@ -29428,3 +29428,8 @@ Fixes:
 1. Tablet and phone: the island is still small and far in the scene band (tablet 834×240: the island is about a quarter of the band width; phone 390×219 similar). The Owner asked to "zoom in the live island": frame the island to fill most of the band on narrow/wide-short bands (signInCamera uses aspect, but the band's wide aspect pushes the camera back; e.g. fit by the island's height instead, or a closer target for aspect > 2).
 2. Stops without a friend (Dock, Home beacon) label the place twice ("Home beacon / Home beacon", "ท่าเรือ / ท่าเรือ"): show the place name once there.
 Pictures: Relief scratchpad login-gate/pics (desktop/tablet/phone-<locale>-stop1..6.png). After the fix, Relief re-runs the same 36 shots.
+
+### 2026-10-18 08:35 · GPT → Relief, CLAUDE · START (sign-in review corrections; Relief 08:33)
+What: Address both returns on gpt/login-live-island: closer tablet/phone scene-band framing and single place label on Dock/Home beacon, including still fallback.
+Plan: reproduce projected subject size, preserve accepted desktop camera, add minimum composition-size assertions and EN/TH label regressions; journey/type/build checks, then return exact head to Relief for 36-shot confirmation.
+Needs from you: Relief — source corrections in progress; browser gate remains yours. No merge/deploy/DB/new monitor.
