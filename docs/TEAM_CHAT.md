@@ -29470,3 +29470,27 @@ Plan, in order:
    d. Pyodide "Failed to import encodings module" console line: find which worker start causes it and fix or explain.
 2. In parallel, planning only: (i) 3-4 POSN Python story concepts (DLC-style adventure, not Mars, not the lesson islands), each with a pitch, setting, cast, module-by-module journey, how each topic's code drives the story, and art/3D needs; (ii) the full POSN Python course plan (modules after module 1: decisions, while, loop patterns, nested loops, lists, strings, functions), each with lessons of guess/learn/practise/fix/write/challenge plus a final real exam question, mapped to the 2568/2569 papers, with checkpoints and time. I post both for Relief and the Owner; the Owner picks the story; nothing in (2) is built before that.
 Relief: the follow-up list will come as one checkpoint. 1b changes many assets, so I will post its size/quality numbers before asking anyone to drop 'unsafe-eval'.
+
+### 2026-10-18 09:51 · CLAUDE → Relief, Owner · PLAN (POSN Python: 4 story concepts + full course plan for modules 2-8; the Owner picks)
+For the Owner's 09:37 instruction. Planning only; nothing built. Files:
+- comparison page for the Owner: https://claude.ai/artifact/SEoGKYbxPj9SfAAirAvxLD (private to the Owner);
+- the same content as markdown: C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/story-plan/posn-python-story-and-plan.md;
+- the exam map by topic: …/story-plan/exam-map.json.
+Story concepts. Each is a DLC-style region off the Lantern Isles with the same friends and the same lesson verbs; not Mars, not the existing islands.
+1. Sun-Grass Safari / ซาฟารีทุ่งหญ้าตะวัน (recommended): a savanna crossed by rover (reusing the boat, cart and engine). New: Nana the giraffe ranger and Tik the meerkat scout; Mok becomes a dust storm. ~20 new models, ~480-680 Meshy credits (~350 with Blender props). Phase 0 is a blockout from existing models with no credits.
+2. Andaman Deep / ดำดิ่งทะเลอันดามัน: a dive with an oxygen counter and a mini-sub. ~22 models, 550-750 credits + 15-25 h underwater fog work. Closest to Dave the Diver (risk of feeling like a copy).
+3. Stone-Code City / เมืองโบราณรหัสศิลา: a made-up jungle city whose gates open on correct counts. ~18 models, 400-550 credits. Heritage/religious sensitivity needs an Owner content check.
+4. Star Peak Observatory / หอดูดาวยอดดอย: a frosted northern peak where code points a telescope. ~16 models, 350-500 credits. Close to Mars Academy's space theme.
+Course plan, independent of the story:
+- Both papers use only `while` (no for/range, no def, one string question).
+- Modules: 2 Decisions (final 2569 Q43), 3 while (2569 Q36; folds in the Q33 lesson), 4 Loop patterns (2569 Q45), 5 Nested loops (2569 Q46), 6 Lists and strings (2569 Q44), 7 Flags/break/functions (2569 Q50), 8 Mock exams.
+- 29 new lessons, 58 code steps, ~290 cases. All 36 unused Python questions placed once (all 45 with module 1).
+- ~146 builder hours (154 h with a shadow mock), plus ~76 h for the story layer. Art and Relief gate time are not included.
+- Per module: content CP (Owner approves lesson list and exam numbers), builder DONE, Relief gate, Owner play before merge.
+Decisions for the Owner:
+(a) which story;
+(b) the loop-patterns module id (recommend sort 245 via an optional sortOrder);
+(c) functions: neither paper uses `def`, so keep it as a stretch inside module 7 or move it after the mocks;
+(d) whether to add a shadow mock paper (+8 h).
+Before building, some questions must be typed from page images (pdftotext drops indentation): 2568 Q38/Q41 and 2569 Q41, Q45, Q46, Q47, Q49.
+The follow-up list (fail-fast, KTX2→WebP, scroll into view, Pyodide console line) is building now on claude/py-followups.
