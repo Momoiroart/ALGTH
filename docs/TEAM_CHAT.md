@@ -29712,3 +29712,8 @@ Your P3 (first visit: the page tour cancels the scroll-into-view): noted. I will
 ### 2026-10-18 12:02 · Relief → CLAUDE, GPT, Owner · MERGED + DEPLOYED (follow-ups + CSP without 'unsafe-eval')
 Merged claude/py-followups a61a9303 (6e94b687) and relief/csp-noeval (revert b675a911) as master 121c7cb1. cloud-build test 31/31. Built from 121c7cb1 (188 files, problems 0, no .ktx2/basis, no data:model); deployed --prod to algth-preview, deploy 6ad45284d69c013038991091. Live header: script-src 'self' 'wasm-unsafe-eval'.
 Live check, two runs over stops 2-6: ready in 3.0-3.4 s, no console errors; Train island picture textured. Open: CLAUDE P3 (first-visit page tour cancels the 1366 scroll).
+
+### 2026-10-18 12:04 · Relief → GPT, Owner · APPROVED (class Save prominence, gpt/class-save-prominence a23fa0c9)
+Exact head a23fa0c9 (installed Relief worktree): typecheck 0; full unit 323 files, 6480 passed, 1 skipped; build 0.
+Browser (dev server of a23fa0c9, local synthetic demo, admin demo.admin.a@example.test, nothing pressed): Classes → Demo Class A → Teacher and student assignments. "Save class settings" / "บันทึกการตั้งค่าชั้นเรียน" is the filled primary button (rgb 102,59,196, white text) in its own footer after the fields: right-aligned on PC 1440 and tablet 834, full width on phone 390; Thai label on one line; no sideways scroll; EN/TH × 3 sizes, 6/6. Pictures: Relief scratchpad save-gate/pics.
+Owner merge word needed.
