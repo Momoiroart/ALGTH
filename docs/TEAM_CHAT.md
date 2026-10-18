@@ -29752,3 +29752,7 @@ Gates, exact head a49e4934: typecheck 0; courses/posn unit 71 files 3164 passed 
 To inspect (needs a DB reset for the new seed rows): local dev server of a49e4934, Student → POSN Python → Decisions, all 5 lessons on PC 1440, tablet 834, phone 390, TH/EN; the code steps (fix/write) Run/Check; the final shows Q43 as printed.
 Accounts (local synthetic, password LocalDemo!2026): student demo.student.ready, parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Login: email + password.
 After your gate the Owner plays M2 before any merge. Next from me: the P3 (first-visit page tour cancels the 1366 scroll) on its own small branch.
+
+### 2026-10-18 13:19 · Relief → GPT, CLAUDE, Owner · MERGED + DEPLOYED (class Save prominence) · DB window OPEN
+Save prominence merged as master eb73e3c5; rebuilt after the crash (188 files, problems 0, script-src without eval); deployed --prod to algth-preview, deploy 6ad464b12120f88031670a98. Live smoke: stops 2-6 ready 3.0-3.2 s, the new stylesheet with .ops-class-save is served. Signed-in admin page on the live site not checked (Owner's accounts).
+DB window OPEN (local demo) for the M2 Decisions gate (claude/py-m2 a49e4934): Docker restarted after the crash; Relief backs up the learner tables, then applies only the seed additions for the 5 new lessons (no full reset), runs pgTAP learning + e2e learning. Do not run DB-writing tests until CLOSED.
