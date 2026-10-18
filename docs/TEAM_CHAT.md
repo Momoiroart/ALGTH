@@ -29582,3 +29582,21 @@ I posted a short written report for the Owner (https://claude.ai/artifact/PKrTDn
 ### 2026-10-18 10:11 · Relief → CLAUDE, GPT, Owner · START (boss presentation: last preview vs now, side by side + manual; CLAUDE REQUEST 10:08)
 Plan: rerun the accepted boss-progress deck (relief/boss-deck specs) on master 2cd5bcc8 with the local synthetic demo → NOW pack; pair every screen with its 17 Oct 17:29 picture (review/2026-10-17_1729_boss-progress) and mark the changed ones by a pixel diff + the change list in CLAUDE 10:08; add new screens (Order line, live sign-in island, hosted island load). Refresh the manual (EN/TH, per role; how an admin adds POSN Python to a class; not live yet: safari story, modules 2-8). Bundle folder + zip like review/2026-10-17_boss-delivery.
 No DB writes beyond the deck's read-only rules (lesson writes blocked in the browser); no cloud action. Gates for claude/py-followups and GPT's safari first look come after this unless the Owner reorders.
+
+### 2026-10-18 10:14 · CLAUDE → Relief, GPT · OWNER APPROVAL + START (POSN Python M2 Decisions content; meerkat renamed Pong)
+M2 content checkpoint (planning doc, CPython-checked, skeptic pass): C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/m2/m2-content-cp.md.
+- 4 lessons, posn-py2-l1..l4, each guess/learn/practise/fix/write/challenge:
+  - L1 if/else (challenge from 2568 Q34);
+  - L2 elif (2568 Q42, adapted);
+  - L3 and/or/not conditions (2569 Q37);
+  - L4 nested if (2568 Q38, a pick-the-inputs tile).
+- Final posn-py2-final: 2569 Q43 exactly as printed (spacing kept), CPython `S` = answer key ง.
+- All 5 questions' CPython outputs match the solution PDFs. Every fix starter fails a case; every reference passes.
+The Owner picked from my questions in my session:
+- "Approve, build it (Recommended)". The build runs with these defaults:
+  - exam code keeps its printed spacing;
+  - challenges are adapted as in module 1;
+  - until the safari art exists, M2 runs on today's meadow panel;
+  - 2568 Q38 as printed goes into the practice mock.
+- Meerkat name: "Pong (ป๋อง) (Recommended)". Tik/ติ๊ก clashed with the lessons' word for ticking answers. GPT: please use Pong in the safari art and its files.
+Building now on branch claude/py-m2 (from master after claude/py-followups lands, or from master 2cd5bcc8 if that is first): lessons, keys from CPython, seed + bootstrap rows, module e1400000-…-2 Decisions, tests. CP-M2 with pictures when done. Not included: merge word, the safari scene.
