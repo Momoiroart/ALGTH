@@ -2823,3 +2823,9 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 ### 2026-10-18 GPT — Waterhole licensed material test
 - Saved feature checkpoint 62eecb76: isolated Blender scenes and render, source attribution, reproducible placement/material script. Poly Haven and Sketchfab working on GPT port9880.
 - Left: environment detail and budgets, attribution finalization and runtime cel verification. Material test is not finished art or release acceptance. Pong B animation remains unfinished; Nana unchanged.
+
+### 2026-10-18 GPT ? Safari refinement checkpoint
+- Done: gpt/safari-art e8d33bf3; Pong B fitted rig/poses/clean chest; Waterhole grass, tracks and ranger dressing. Offline views in platform/art/pong-b-refined and waterhole-dressed on source branch.
+- Checks: compressed full/Low 173/113 KiB; 9188/5053 tris; three clips, weights/endpoints/palette pass. Offline art evidence only, no live candidate or role-flow claims.
+- In progress: remaining environment form/detail, texture/export budgets, continuous animation and Low inspection, runtime cel rendering match. Relief gate remains later; Nana untouched.
+- Decision: Owner batch releases adopted; no deploy per checkpoint. No new spend or integration approval inferred.

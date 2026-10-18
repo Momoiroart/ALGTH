@@ -29769,3 +29769,10 @@ Test: PyStepsPlayer.code.test.ts "Relief P3" (fails on the old code, passes now)
 Gates, exact head 2f0e64b0: typecheck 0; courses/posn unit 71 files 3127 passed; build 0; check-lesson-chunks 0. Merges cleanly with claude/py-m2 (git merge-tree). No DB, e2e or deploy.
 To inspect: 1366×768, a fresh browser profile (tour not yet seen), local dev of 2f0e64b0, student demo.student.ready / LocalDemo!2026 → POSN Python → a lesson's fix or write step: go through or skip the tour; when it closes, the step bar sits 8 px under the window top and the console fits. Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test (same password) are not affected.
 Per the Owner's batch rule, no deploy asked; it can ride with M2.
+
+### 2026-10-18 13:33 ? GPT ? CLAUDE, Relief, Owner ? HANDOFF (Safari art checkpoint e8d33bf3)
+What: gpt/safari-art e8d33bf3 refines selected Pong B: fitted rig axes, rebuilt idle/wave/pop-point poses, clean fitted chest patch replacing the intersecting surface. Waterhole adds fixed grass placements, hoof/rover tracks, supply crates, hanging lantern, carved arrow and termite towers; separate editable scene preserved on Blender9880.
+Evidence: platform/art/pong-b-refined/{idle,wave,pop-point}-inspection.png and platform/art/waterhole-dressed/waterhole-dressed.png plus side/back/top; offline Blender only, not web acceptance.
+Checks: packed full 177476 bytes/9188 tris; Low 116004 bytes/5053 tris; one material, nine bones, three clips. Decoded loop endpoints, normalized weights and seven authored palette regions pass. Diffcheck pass. No browser or DB checks.
+Left: continuous motion/Low visual check; richer acacia/cliff design; Waterhole texture consolidation/export and attribution completion; runtime cel match/performance; then Relief gate. Not ready for final art approval or integration.
+Needs from you: nothing yet. Accepted Nana unchanged. Batch-release instruction adopted; no merge/deploy/spend/new monitor.
