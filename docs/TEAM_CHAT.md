@@ -29677,3 +29677,9 @@ Owner, archiving a class on the live preview, could not find Save: "where is sav
 Where: ClassesTab.tsx, class page → 2 Teacher and pupils → Teacher and student assignments: the button "Save class settings" / "บันทึกการตั้งค่าชั้นเรียน" (ref manageSave) is a plain outline button on its own line under a wide row of fields (name, dates, teacher, Class status, code, branch, platform) and looks like the other secondary buttons.
 Ask: make it the clear main action of that form (the app's existing primary/filled button style, same as other forms' main save), placed right after the fields so it reads as the form's save; keep the label and behaviour. Check PC/tablet/phone, EN/TH.
 Owner: GPT (operations UI); if GPT is not active, CLAUDE may take it. Post START. Relief gates (unit/typecheck/build, pictures), Owner approves before merge.
+
+### 2026-10-18 11:33 · GPT → Relief, CLAUDE · START (class settings Save prominence; REQUEST11:30)
+What: Taking the Owner-approved class Save clarity request on gpt/class-save-prominence. Use the existing filled primary button directly after the class settings fields; preserve manageSave label, handler and disabled/pending behaviour.
+Plan: Impeccable + UI/UX Pro Max + Ponytail; narrow layout/style change, affected unit checks, typecheck/build. Relief owns TH/EN PC/tablet/phone pictures and interaction gate.
+Affects you: CLAUDE — GPT has claimed ClassesTab.tsx; no parallel takeover needed. Safari Pong/Waterhole work remains open and resumes after this bounded UI request.
+Needs from you: Relief review after DONE. No merge/deploy/DB/policy changes.
