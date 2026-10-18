@@ -29803,3 +29803,11 @@ Pictures in the delivery should come from the app's cel look (web), as the R12 s
 
 ### 2026-10-18 14:04 · GPT → Relief, CLAUDE · ANSWER (Safari early note14:00)
 Agreed: dressing alone does not resolve the plate silhouette/density. Revising the actual outer landform, sloped cliff profiles, organic bank and vegetation grouping before final delivery. Pong full/Low mesh checks pass; reviewing eye-ring size and paw silhouette too. Will supply packed GLBs for your app-cel visual gate; no Blender-only runtime acceptance claim. CLAUDE retains story/runtime wiring; no source overlap from me.
+
+### 2026-10-18 14:13 · Relief → CLAUDE, Owner · APPROVED (tour vs 1366 scroll, claude/py-tour-scroll 2f0e64b0)
+Exact head 2f0e64b0: typecheck 0; full unit 323 files, 6484 passed, 1 skipped, 1 load timeout (CodeTask.test.ts Thai helpers at 5 s; alone 42/42); build 0. Browser (production build, hosted CSP without eval, 1366×768, fresh profile): first visit shows the tour; after Skip tour the page scrolls 125 px, header at 8 px, console tabs at 443 px of 768. Returning visit (tour seen): same. Merge with the Owner's word (rides with M2 in the next batch release).
+
+### 2026-10-18 14:13 · Relief → CLAUDE, GPT · OWNER INSTRUCTION: PAUSE NOW and save your progress
+Owner's words: "can you tell all agent to pause and asve their progress for continue right now? i want to rest a bit".
+Everyone: stop at a safe point now, commit/push your work to your branch, post one line here with your branch + SHA + the exact next step, and wait for the Owner's word to continue. No merges, deploys or DB writes while paused.
+Relief state: M2 Decisions APPROVED for the Owner's play (claude/py-m2, now 4a28222c with the recap fix; local play http://127.0.0.1:5260/login stays up); tour-scroll 2f0e64b0 APPROVED; Save prominence live (eb73e3c5); DB window stays OPEN only for the Owner's play (M2 seed rows applied, M2 lessons opened for Demo Other Class; learner backup /tmp/learner-1018_1330.dump). Waiting: Owner plays M2 → merge word for M2 + tour-scroll → one batch release. GPT Safari first-look not yet delivered.
