@@ -478,6 +478,28 @@ describe('code steps, used', () => {
       expect(text()).toContain('rail no');
     } finally { delete win.matchMedia; }
   });
+  it('a wide fix/write step scrolls the lesson header to the top once per open, again as the page grows, never after the learner scrolls', async () => {
+    const w = win as unknown as Record<string, unknown>, g = globalThis as unknown as Record<string, unknown>;
+    const scrolls: { top: number; behavior: string }[] = []; const listeners = new Map<string, () => void>(); const grown: (() => void)[] = [];
+    const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
+    proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
+    Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
+    g.ResizeObserver = class { constructor(run: () => void) { grown.push(run); } observe() {} disconnect() {} };
+    wide(true);
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(scrolls).toEqual([{ top: 332, behavior: 'smooth' }]); // 8 px above the step bar
+      grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the lazy editor made the page taller: placed again
+      listeners.get('wheel')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the learner scrolled: left alone
+      await click('right'); await click(t.next);
+      expect(text()).toContain('task write-sum'); expect(scrolls).toHaveLength(3); // the write step opened: once more
+      wide(false); await act(async () => root?.unmount()); root = null; resetDom();
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) }); expect(scrolls).toHaveLength(3); // narrow: never
+    } finally {
+      delete win.matchMedia; proto.getBoundingClientRect = rect; delete g.ResizeObserver;
+      Object.assign(w, { addEventListener() {}, removeEventListener() {} }); delete w.scrollTo; delete w.scrollY;
+    }
+  });
   it('H1: in the rail the task text moves into the Task tab (not in .py-top); a Check folds the code intro (seen); the game slot follows Wun', async () => {
     wide(true);
     try {

@@ -201,6 +201,25 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // H1: the game slot beside Wun (the boxes of CodeTask's replay); with the rail, the task text moves into its Task tab.
   const [gameSlot, setGameSlot] = useState<HTMLDivElement | null>(null);
   const railTask = isCode && wide && !prevView && !!rail;
+  // A fix/write step opened on a wide screen brings the lesson header to the window top once, so the console fits
+  // under it (the site header scrolls away). The editor loads lazily, so the page may first be too short: the header is
+  // placed again while the player grows (up to 3 s), until the learner scrolls, types or clicks.
+  const playerRef = useRef<HTMLDivElement>(null); const lessonTopRef = useRef<HTMLElement>(null);
+  const codePhase = !done && (step?.phase === 'fix' || step?.phase === 'write') && isCode;
+  useEffect(() => {
+    const top = lessonTopRef.current, player = playerRef.current;
+    if (!codePhase || !top || !player || typeof window.scrollTo !== 'function' || typeof window.matchMedia !== 'function' || !window.matchMedia(CODE_RAIL).matches) return;
+    let user = false; const mark = () => { user = true; };
+    const events = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+    events.forEach(name => window.addEventListener(name, mark, { passive: true }));
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    // 8 px of air above the step bar.
+    const place = () => { const gap = top.getBoundingClientRect().top - 8; if (!user && Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior }); };
+    place();
+    const grow = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place); grow?.observe(player);
+    const stop = setTimeout(() => grow?.disconnect(), 3000);
+    return () => { events.forEach(name => window.removeEventListener(name, mark)); grow?.disconnect(); clearTimeout(stop); };
+  }, [view, prevView, codePhase]);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -428,8 +447,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   return (
     <ProseContext.Provider value={prose}>
-      <div className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined}>
-        <header className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
+      <div ref={playerRef} className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined}>
+        <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
           <StepBar t={barCopy} done={doneBar} fixNotNeeded={false} onPick={pickBar} viewed={viewedBar} reach={reachBar} current={phaseAt} helper={<WunHelper step={view} mood={verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/>}/>
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
