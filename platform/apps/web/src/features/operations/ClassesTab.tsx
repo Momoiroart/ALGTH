@@ -451,7 +451,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
           {classFields('manage', selected)}
           <small className="ops-teacher-help" id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small>
-          <button ref={manageSave}>{t.saveClass}</button>
+          <div className="ops-class-save"><button className="primary" ref={manageSave}>{t.saveClass}</button></div>
           {note?.field !== 'teacher' && formNote('manage')}
         </form>
         {availableStudents.length ? <form className="ops-inline" onSubmit={e=>{

@@ -13,6 +13,7 @@
 .ops-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
 @media (min-width:640px) and (max-width:1023px) { .ops-tabs { flex-wrap:wrap; } }
 .ops-teacher-help { grid-column:1 / -1; }
+.ops-class-save { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding-block: 12px; }
 .ops-tabs a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: inherit; text-decoration: none; }
 .ops-tabs a[aria-current='page'] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 .ops-class-view-tabs { margin-block: 1.25rem .75rem; padding: .45rem; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-primary-soft); }
@@ -77,6 +78,7 @@
 .ops-metrics strong { font-size: 20px; }
 
 @media (max-width: 639px) {
+  .ops-class-save button { width: 100%; }
   .ops-page h1 { font-size: 26px; }
   .ops-inline { flex-direction: column; align-items: stretch; }
   .ops-inline > span, .ops-inline label { flex: none; }
