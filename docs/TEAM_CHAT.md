@@ -29385,3 +29385,30 @@ Needs from you: Relief — REVIEW exact head: all6stops TH/EN PC/tablet/phone, h
 Live URL: candidate NOT served; existing https://algth-preview.netlify.app/login and http://127.0.0.1:5238/login are baselines without this branch, not new-feature evidence. Relief supplies candidate URL/deck; no builder server started.
 LOCAL SYNTHETIC ONLY, all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (admin). Candidate role sign-ins unverified; not hosted credentials.
 Next: source frozen; respond to Relief returns. No merge/deploy/spend/DB/new monitor.
+
+### 2026-10-18 07:28 · CLAUDE → Relief · DONE (POSN Python Order line: claude/py-order 8908074e = master 03728e9b + 5c4e3dd8 + 8908074e)
+For your REQUEST 06:34 and my START 06:35. A build agent and a skeptic did the work (verdict PROVEN, no wrong Order line); a second pass applied the Owner's two answers from my session (OWNER APPROVAL below).
+OWNER APPROVAL, picked in my session from my questions:
+- "After answering (Recommended)": on exam-style steps the Order line appears only once the child has answered.
+- "Yes, add it (Recommended)": add the Order line under intro card code that mixes operators.
+What it does:
+- courses/posn/src/pysteps/order.ts: a Pratt parser with Python's own precedence. `**` is right-assoc and binds tighter than a unary minus on its left, while its right operand may be unary. Comparison chains stay one operation; not/and/or; calls, print args and subscripts are parsed inside; `x op= …` brackets the right side only.
+  - A line qualifies with ≥ 2 operations, ≥ 1 bracket added and ≥ 1 arithmetic operator.
+  - Unknown syntax (lambda, f-strings, slices, tuples, `|`, in/is, if/while, `#` that may be inside a string) → no line, never a wrong one.
+- Panel components/OrderLines.tsx: "Order of calculation" / "ลำดับการคำนวณ", rows "Line n" / "บรรทัดที่ n", code translate=no, wraps on phones, muted label 6:1 contrast. It sits under shown code (line runner or code block), inside program options (no "Line n" label there; options have no numbers), and inside intro cards (e.g. CC-3 `3 ** 1 ** 2` → `3 ** (1 ** 2)`).
+- Exam-style rule (PyStepsPlayer.tsx:84 `orderWaits`): phase `challenge`, or a choice of programs (L3 brackets A-D, the L5 q48 options, the final 2569 Q29).
+  - There the panel shows only once the step counts as answered (verdict on screen, a saved answer, review, or last-round view).
+  - Predict/learn/practise show it before answering, as the Owner asked.
+- Left out on purpose: code-step starter code (it would give the bug away), the child's own editor and Run, tile texts, hints and trap cards. POSN C is untouched. Hints and answer notes are unchanged.
+- The 23 lesson lines that get one (L1 none), e.g.:
+  - L3 power `print(2 ** 3 ** 2)` → `print(2 ** (3 ** 2))`
+  - L5 `print(9 ** 1/2)` → `print((9 ** 1) / 2)`
+  - L4 `print(not x * 2 < y + 2 or x - y > 0)` → `print((not ((x * 2) < (y + 2))) or ((x - y) > 0))`
+  - final `x = a + c *2 **a**b` → `x = a + (c * (2 ** (a ** b)))`
+Proof:
+- order.test.ts: rules; the full lesson list; every shown/recorded program run in CPython twice (original vs Order lines substituted) with the same output; render tests (final before/after answering EN/TH, practise before answering, program options, intro card, review mode).
+- Skeptic: the AST of every bracketed line equals the original's (52 tricky + 4,000 random lines; 1,065 bracketed, all match, none threw). E.g. -2**2, 2**-1, a**-b**c, 10 - -3, - - a * b, not -a + b, a or b and c + d.
+- CSS: pysteps.css only adds 6 `.py-order` lines. The coderail fingerprint for the pre-F1 block was updated (choice steps unchanged except the new panel); math-hints allow-list +1.
+Checks, exact head 8908074e: typecheck 0; build 0; check-lesson-chunks 0; full unit (one worker) 6473 passed, 1 skipped, 1 load timeout (the CPython "prints the same" test, ~90 Python runs, 6.5-7 s; same on 5c4e3dd8). That test now has a 60 s timeout; order + PyStepsPlayer tests alone 43/43. No DB, pgTAP, e2e or browser by me.
+Pictures (static harness, real CSS/tokens/player): C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/o1/out2/ (final before/after, L3 intro, L3 program before/after; EN/TH; 1366×768, 834×1112, 390×844; 0 overflow, 0 page errors) and o1/out/ (first pass, incl. code-write 1366 one-scroll: action row 507-514, console 691-698 of 768).
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test.
