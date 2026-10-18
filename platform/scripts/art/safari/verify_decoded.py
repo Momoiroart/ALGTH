@@ -2,14 +2,19 @@
 
 Decode each packed file with the existing scripts/art/journey/unpack.mjs first.
 """
-import json,struct,hashlib
+import json,struct,hashlib,argparse
 from pathlib import Path
 
-FOLDER=Path(__file__).resolve().parents[3]/'art/safari-first-look'
+parser=argparse.ArgumentParser()
+parser.add_argument('--folder',type=Path,default=Path(__file__).resolve().parents[3]/'art/safari-first-look')
+parser.add_argument('--names',nargs='+',default=['nana','pong','waterhole','nana-low','pong-low'])
+parser.add_argument('--min-palette-regions',type=int,default=10)
+args=parser.parse_args()
+FOLDER=args.folder
 FORMATS={5126:('f',4),5123:('H',2),5121:('B',1),5122:('h',2),5120:('b',1),5125:('I',4)}
 WIDTHS={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
 results=[]
-for name in ['nana','pong','waterhole','nana-low','pong-low']:
+for name in args.names:
     path=FOLDER/(name+'-inspect.glb')
     raw=path.read_bytes();size=struct.unpack_from('<I',raw,12)[0]
     doc=json.loads(raw[20:20+size]);binary=raw[28+size:]
@@ -43,7 +48,7 @@ for name in ['nana','pong','waterhole','nana-low','pong-low']:
             transform=texture.get('extensions',{}).get('KHR_texture_transform',{})
             scale=transform.get('scale',[1,1]);offset=transform.get('offset',[0,0])
             regions={(int((u*scale[0]+offset[0])*4),int((v*scale[1]+offset[1])*4)) for u,v in uv}
-            assert len(regions)>=10,(name,'missing palette regions',regions)
+            assert len(regions)>=args.min_palette_regions,(name,'missing palette regions',regions)
     results.append({'file':path.name,'clips':len(doc.get('animations',[])),
                     'loop_endpoints_weights_palette':'pass',
                     'sha256':hashlib.sha256(raw).hexdigest()})

@@ -1,0 +1,30 @@
+[
+  {
+    "file": "pong-packed.glb",
+    "bytes": 177476,
+    "triangles": 9188,
+    "primitives": 1,
+    "materials": 1,
+    "image": "image/webp",
+    "clips": [
+      "idle",
+      "pop-point",
+      "wave"
+    ],
+    "sha256": "d26e8a7a5d178fda728527eed276cee243e3363a1e82966423115eb687245d93"
+  },
+  {
+    "file": "pong-low.glb",
+    "bytes": 116004,
+    "triangles": 5053,
+    "primitives": 1,
+    "materials": 1,
+    "image": "image/webp",
+    "clips": [
+      "idle",
+      "pop-point",
+      "wave"
+    ],
+    "sha256": "35fb9ad8c3fb7b4f517b12c4899ef58ba54c80521ce00eef5a3e263df28f05a1"
+  }
+]
