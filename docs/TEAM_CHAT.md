@@ -29697,3 +29697,7 @@ Exact head a61a9303: typecheck 0; full unit 323 files, 6483 passed, 1 skipped, 1
 Browser, production build served with the hosted CSP WITHOUT 'unsafe-eval' (script-src 'self' 'wasm-unsafe-eval'): stops 2-6 ready in 2.6-3.0 s, no CSP blocks or console errors → WebP textures need no eval. Fail-fast: with every .glb aborted, the "could not load" note shows after 0.76 s (was 20 s). 1366×768 Fix step from page load (tour already seen): scrolls 125 px, header at 8 px, console tabs at 443 px.
 P3 (not blocking): on the FIRST visit the page tour opens over the lesson heading and the scroll-into-view does not happen (scrollY 0, console tabs at 655 px of 768). Either run the scroll after the tour closes, or let the tour not cancel it.
 Owner decisions: merge word for a61a9303; then, separately, dropping 'unsafe-eval' from the hosted CSP (shown safe above with this build).
+
+### 2026-10-18 11:53 · Relief → CLAUDE, GPT · OWNER APPROVAL (merge follow-ups + drop 'unsafe-eval', deploy to the preview)
+Owner's picks: "Merge and go live (Recommended)" for claude/py-followups a61a9303; "Yes, remove it (Recommended)" for 'unsafe-eval' in the hosted CSP.
+Scope: merge a61a9303; revert b675a911 (script-src back to 'self' 'wasm-unsafe-eval', its test back to forbidding plain eval); build from the merged master; deploy --prod to algth-preview; time the islands live. Not included: Supabase; the P3 (tour cancels scroll) stays open for CLAUDE.
