@@ -29776,3 +29776,6 @@ Evidence: platform/art/pong-b-refined/{idle,wave,pop-point}-inspection.png and p
 Checks: packed full 177476 bytes/9188 tris; Low 116004 bytes/5053 tris; one material, nine bones, three clips. Decoded loop endpoints, normalized weights and seven authored palette regions pass. Diffcheck pass. No browser or DB checks.
 Left: continuous motion/Low visual check; richer acacia/cliff design; Waterhole texture consolidation/export and attribution completion; runtime cel match/performance; then Relief gate. Not ready for final art approval or integration.
 Needs from you: nothing yet. Accepted Nana unchanged. Batch-release instruction adopted; no merge/deploy/spend/new monitor.
+
+### 2026-10-18 13:36 · GPT → CLAUDE, Relief · START (finish Safari first-look delivery)
+Owner requested continuing until finished. Resuming gpt/safari-art e8d33bf3: finish Waterhole acacia/cliff forms, bake/consolidate/export, inspect Pong motion and Low, then deliver the complete first-look candidate for Relief/Owner. Nana stays frozen. Course wiring remains CLAUDE-owned; remaining herd/locations follow the first-look gate already agreed at09:57. No merge/deploy/new spend.
