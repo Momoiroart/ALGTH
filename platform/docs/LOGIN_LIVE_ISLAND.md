@@ -17,6 +17,11 @@ and its authentication behavior are unchanged.
 - Sign-in's dedicated camera does not use the tour's portrait caption offset.
   A place label identifies the current island/friend. Pause is available next
   to Back and preserves the journey's existing pause preference while mounted.
+- Shallow scene bands (aspect > 1.4) fit a 5.5m vertical foreground envelope,
+  bringing the island and friend closer instead of reserving empty sea. The
+  accepted desktop pane framing is preserved; wide bands can crop distant
+  scenery while keeping the foreground friend visible. Dock and Home beacon
+  show their place name once, in both live and still views.
 - Loading/local island failure: show the current stop's still immediately;
   local failure offers the existing Retry island action in the form panel.
 - Lite, reduced motion or global renderer failure: current-stop still artwork;

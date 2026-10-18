@@ -202,7 +202,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   };
   const signInArt = (compact = false) => !adult ? <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={station}>
     <StationStill index={station}/>
-    <figcaption><strong>{t.friends[station] || t.stations[station]}</strong><span>{t.stations[station]}</span></figcaption>
+    <figcaption><strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</figcaption>
   </figure> : <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={signInFriend}>
     <img src={signInPlates[`./assets/signin-islands/${friends[signInFriend]}.webp`]} width={1800} height={1600} alt=""/>
     <figcaption><small>{t.signInVisit}</small><strong>{t.friends[signInFriend]}</strong><span>{t.stations[signInFriend]}</span></figcaption>
@@ -221,7 +221,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     {!adult && <div ref={host} className="journey-canvas" aria-hidden="true"/>}
     {liveSignIn && <div className="journey-login-visual" aria-hidden="true">
       {(!ready || stopUnavailable) && <StationStill index={station}/>}
-      <div className="journey-login-place"><strong>{t.friends[station] || t.stations[station]}</strong><span>{t.stations[station]}</span></div>
+      <div className="journey-login-place"><strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</div>
     </div>}
     <header className="journey-top" inert={panel ? true : undefined}>
       <div><Anchor aria-hidden="true" size={22}/><strong>{t.name}</strong><small>{t.graybox}</small></div>

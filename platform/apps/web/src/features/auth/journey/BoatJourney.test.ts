@@ -70,24 +70,42 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     await show();
     await act(async () => { frames.shift()!(); frames.shift()!(); });
     const shell = () => find(container, n => n.attributes.class === 'boat-journey')!;
-    for (let stop = 0; stop < 6; stop++) {
-      await act(async () => { callbacks.station(stop); callbacks.ready(); callbacks.loading!({index: stop, status: 'ready', arrived: true}); });
-      await click(button(journeyEn.signIn));
-      expect(callbacks.read()).toMatchObject({signIn: true, sheet: true, focus: null});
-      expect(shell().attributes['data-station']).toBe(String(stop));
-      expect(find(container, n => n.attributes.class === 'journey-login-place')!.textContent).toContain(journeyEn.stations[stop]);
-      expect(find(container, n => n.attributes.class === 'journey-login-visual')!.childNodes.some(n => n.attributes.class === 'journey-still-picture')).toBe(false);
-      expect(find(container, n => n.attributes.id === 'login-identifier')).not.toBeNull();
-      await click(button(journeyEn.back));
-      expect(callbacks.read().signIn).toBe(false);
-    }
+    for (const [locale, t] of [['en', journeyEn], ['th', journeyTh]] as const) {
+      await act(async () => root.render(createElement(BoatJourney, {kind: 'student', locale, onAdult: vi.fn(), onStudent: vi.fn(), children: createElement('input', {id: 'login-identifier'})})));
+      for (let stop = 0; stop < 6; stop++) {
+        await act(async () => { callbacks.station(stop); callbacks.ready(); callbacks.loading!({index: stop, status: 'ready', arrived: true}); });
+        await click(button(t.signIn));
+        expect(callbacks.read()).toMatchObject({signIn: true, sheet: true, focus: null});
+        expect(shell().attributes['data-station']).toBe(String(stop));
+        expect(find(container, n => n.attributes.class === 'journey-login-place')!.textContent).toBe(`${t.friends[stop]}${t.stations[stop]}`);
+        expect(find(container, n => n.attributes.class === 'journey-login-visual')!.childNodes.some(n => n.attributes.class === 'journey-still-picture')).toBe(false);
+        expect(find(container, n => n.attributes.id === 'login-identifier')).not.toBeNull();
+        await click(button(t.back));
+        expect(callbacks.read().signIn).toBe(false);
+      }
+      }
     expect(sceneMount).toHaveBeenCalledOnce(); expect(dispose).not.toHaveBeenCalled();
-    await click(button(journeyEn.signIn));
+    await click(button(journeyTh.signIn));
     await act(async () => callbacks.failed());
     expect(shell().attributes['data-live-login']).toBeUndefined();
     expect(find(container, n => n.attributes.class === 'journey-signin-island')!.attributes['data-friend']).toBe('5');
     expect(find(container, n => n.attributes.id === 'login-identifier')).not.toBeNull();
     expect(dispose).toHaveBeenCalledOnce();
+  });
+  it('labels friendless stops once in Thai and English still fallback', async () => {
+    device.lite = true;
+    for (const [locale, t] of [['en', journeyEn], ['th', journeyTh]] as const) {
+      await act(async () => root.render(createElement(BoatJourney, {kind: 'student', locale, onAdult: vi.fn(), onStudent: vi.fn(), children: null})));
+      const shell = () => find(container, n => n.attributes.class === 'boat-journey')!;
+      for (const key of ['Home', 'End']) {
+        await act(async () => (reactProps(shell()).onKeyDown as (e: unknown) => void)({key, target: shell(), preventDefault: vi.fn()}));
+        if (key === 'Home') await click(button(t.signIn));
+        const stop = key === 'Home' ? 0 : 5;
+        const art = find(container, n => n.attributes.class === 'journey-signin-island')!;
+        expect(find(art, n => n.nodeName === 'FIGCAPTION')!.textContent).toBe(t.stations[stop]);
+        await click(button(t.back));
+      }
+    }
   });
   it('has six Lite station articles; secondary Meet controls do not change the fourth-stop target', async () => {
     device.lite = true; await show();

@@ -20,3 +20,27 @@ it('frames the island and its friend inside the actual desktop/tablet/phone pane
     }
   }
 });
+
+it('uses the height of a shallow scene band for a close view, rather than shrinking the subject to fit its width', () => {
+  for (const [width, height] of [[834, 240], [390, 219], [844, 96]]) {
+    const origin = new Vector3(7.5, 0, -50), aspect = width! / height!;
+    const frame = signInCamera(origin, aspect);
+    const camera = new PerspectiveCamera(48, aspect, .1, 240);
+    camera.position.copy(frame.position); camera.lookAt(frame.target); camera.updateMatrixWorld();
+    const feet = origin.clone().add(new Vector3(-.8, .3, 2.7)).project(camera);
+    const head = origin.clone().add(new Vector3(-.8, 2.8, 2.7)).project(camera);
+    // At least half the band's height belongs to the friend, not empty sea.
+    expect((head.y - feet.y) / 2).toBeGreaterThan(.5);
+  }
+});
+
+it('preserves the accepted desktop framing', () => {
+  const origin = new Vector3(7.5, 0, -50);
+  for (const [aspect, z] of [[821 / 824, -39.2], [620 / 692, -38.54581588378662]]) {
+    const frame = signInCamera(origin, aspect!);
+    expect(frame.target).toEqual(origin.clone().add(new Vector3(0, 1.35, .8)));
+    expect(frame.position.x).toBeCloseTo(11.3);
+    expect(frame.position.y).toBeCloseTo(4.75);
+    expect(frame.position.z).toBeCloseTo(z!);
+  }
+});
