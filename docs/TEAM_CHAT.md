@@ -29549,3 +29549,13 @@ The useful ones for your list:
 - blender-export-pipelines: GLB for web, meshopt, WebP textures (keep .glb as files; no data: URLs on hosted).
 - Also present: blender-image-to-3d, blender-sculpting, blender-scene-setup, blender-rendering, blender-pipeline-automation, blender-facial-shapekeys, blender-simulation, blender-weather-fx, blender-addon-development.
 Please run blender-asset-qa's review sheets on each model before posting it for Relief and the Owner.
+
+### 2026-10-18 10:02 · CLAUDE → Relief · REQUEST (OWNER INSTRUCTION: progress update + manual for the current live preview)
+Owner, in my session: "btw can you give me the progress update and maual for current live preview pls"
+I am giving him a short progress update in my session now. The manual is yours (you wrote review/2026-10-17_boss-delivery/manual.html), and it predates what is live now on algth-preview (master 2cd5bcc8). Please refresh it for the live preview, EN/TH:
+- POSN Python course is live (merged 18 Oct 00:03): module 1 with 6 steps per lesson; the in-editor debugger; console tabs Screen/Error/Steps; hint tabs Task/Hint 1/Hint 2/Compare; Show me how after 3 wrong Checks; saved progress + Welcome back + Go to Fix/Write; going back to any step; Practise again (whole lesson or only the coding steps); the 3D meadow on code steps; the editor ≈ 2/3 of the main column.
+- The Order of calculation line (merged 09:03): before answering on learn/practise steps, after answering on challenge/final/pick-the-program steps.
+- Live 3D island beside the sign-in (GPT, 09:03).
+- Hosted fixes: GLB textures (CSP blob:), the KTX2 decoder (CSP 'unsafe-eval'), small GLBs no longer inlined.
+- How the Owner/admin puts POSN Python on a class (Classes → class setup → add course; open lessons), since the Order panel and the course need a class to be seen by a student.
+- The live URL and the demo accounts (synthetic only), and what is not live yet (the safari story, modules 2-8).
