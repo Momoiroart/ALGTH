@@ -213,12 +213,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const events = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
     events.forEach(name => window.addEventListener(name, mark, { passive: true }));
     const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    // 8 px of air above the step bar.
-    const place = () => { const gap = top.getBoundingClientRect().top - 8; if (!user && Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior }); };
+    // 8 px of air above the step bar. A scroll that leaves the way from where the page was to the last target is the
+    // learner's (a scrollbar drag fires none of the events above); a smooth scroll on its way there is ours.
+    let from = window.scrollY, to = from;
+    const place = () => { const gap = top.getBoundingClientRect().top - 8; if (user || Math.abs(gap) <= 1) return; from = window.scrollY; to = from + gap; window.scrollTo({ top: to, behavior }); };
+    const moved = () => { const y = window.scrollY; if (y < Math.min(from, to) - 1 || y > Math.max(from, to) + 1) user = true; };
+    window.addEventListener('scroll', moved, { passive: true });
     place();
     const grow = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place); grow?.observe(player);
     const stop = setTimeout(() => grow?.disconnect(), 3000);
-    return () => { events.forEach(name => window.removeEventListener(name, mark)); grow?.disconnect(); clearTimeout(stop); };
+    return () => { events.forEach(name => window.removeEventListener(name, mark)); window.removeEventListener('scroll', moved); grow?.disconnect(); clearTimeout(stop); };
   }, [view, prevView, codePhase]);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a

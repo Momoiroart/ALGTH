@@ -500,6 +500,24 @@ describe('code steps, used', () => {
       Object.assign(w, { addEventListener() {}, removeEventListener() {} }); delete w.scrollTo; delete w.scrollY;
     }
   });
+  it('the wide-step scroll jumps (behavior auto) with reduced motion, and stops re-placing after a scrollbar drag (a scroll off the way to its target)', async () => {
+    const w = win as unknown as Record<string, unknown>, g = globalThis as unknown as Record<string, unknown>;
+    const scrolls: { top: number; behavior: string }[] = []; const listeners = new Map<string, () => void>(); const grown: (() => void)[] = [];
+    const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
+    proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
+    Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
+    g.ResizeObserver = class { constructor(run: () => void) { grown.push(run); } observe() {} disconnect() {} };
+    win.matchMedia = (query: string) => ({ matches: query.includes('min-width') || query.includes('prefers-reduced-motion'), addEventListener() {}, removeEventListener() {} });
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(scrolls).toEqual([{ top: 332, behavior: 'auto' }]);
+      w.scrollY = 200; listeners.get('scroll')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // on the way to 332: ours
+      w.scrollY = 50; listeners.get('scroll')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // dragged above: left alone
+    } finally {
+      delete win.matchMedia; proto.getBoundingClientRect = rect; delete g.ResizeObserver;
+      Object.assign(w, { addEventListener() {}, removeEventListener() {} }); delete w.scrollTo; delete w.scrollY;
+    }
+  });
   it('H1: in the rail the task text moves into the Task tab (not in .py-top); a Check folds the code intro (seen); the game slot follows Wun', async () => {
     wide(true);
     try {
