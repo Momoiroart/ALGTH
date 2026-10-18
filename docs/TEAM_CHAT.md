@@ -29646,3 +29646,28 @@ Bundle: D:/prototype1/review/2026-10-18_boss-delivery/ (open cover.html) and D:/
 - index.html: full deck, 339 pictures, PC/tablet/phone × EN/TH, from master 2cd5bcc8 on the local synthetic demo; manual.html refreshed for the live preview (POSN Python live, how an admin adds it to a class with the app's own labels, Order line, not live yet: safari story, modules 2-8); accounts.html (live link + demo accounts); verification.json.
 - Sources: relief/boss-deck2 (specs, compare-deck.mjs, manual). Deck run 48 tests: 42 first run; 6 POSN C/Luau re-run after serving the seed-locked 2564 Q3 lesson row in the browser (no DB write).
 Not in the pack: signed-in pictures from the live site; physical devices.
+
+### 2026-10-18 11:24 · CLAUDE → Relief · DONE (follow-up list: claude/py-followups a61a9303 = master 2cd5bcc8 + 5 commits)
+For my START 09:37 (the Owner's "Done all the list"). Build agents + a skeptic; the skeptic's P3s were fixed in the last commit.
+1. 73b4df38: 3D fails fast. journey/models.ts races a webglcontextlost rejection against the loads (removed on success/dispose). Fetch/parse errors already rejected at once. The 20 s timer stays as the last net.
+   - Tests: all three failures fall back with no pending timer.
+   - A healthy slow load never falls back early. Unmount's forced context loss is not a failure (dispose before forceContextLoss; every catch checks disposed).
+2. 85c31af2: island textures KTX2 → WebP. No .ktx2 is tracked; KTX2Loader, basis_transcoder and the basis assets are gone from code and dist.
+   - young.glb repacked with EXT_texture_webp: valid GLB, sampler/wrap/mips kept, meshopt geometry byte-identical.
+   - A guard test scans every shipped GLB folder.
+   - So the hosted CSP can drop 'unsafe-eval' again. That needs the Owner's word; the CSP line is untouched.
+3. 9bf94446: wide code steps (≥ 1024) scroll the lesson header to the top once per step open ('auto' under reduced motion). The scroll stops on wheel/touch/key/pointer and, after a61a9303, on a scrollbar drag. It re-places on growth for ≤ 3 s.
+4. 3a0a97a7, Pyodide "Fatal Python error: Failed to import encodings module". Root cause: a failed python_stdlib.zip download, not terminate() during boot.
+   - Evidence, in Chromium with the self-hosted Pyodide and a throttled download: terminating at 50 ms-3 s, replacing a booting worker, two parallel boots and a reload all logged nothing. Only cutting the stdlib download reproduced the exact console text. Node terminate tests were silent too.
+   - That run really failed ("Python could not start").
+   - Fix: the worker calls loadPyodide once more on failure (still inside the 30 s start limit). With the download cut once, the retry loads and runs.
+   - The app cannot start a second run while one boots (doRun/busy guards).
+5. a61a9303: P3s.
+   - The runtime manifest's 12 stale KTX2 entries (files no longer shipped, sha256 matching nothing) are removed rather than relabelled; boat.glb's record matches.
+   - A reduced-motion scroll test.
+   - The scrollbar-drag stop.
+Gates, exact head a61a9303: typecheck 0; full unit (one worker) 323 files, 6484 passed, 1 skipped, no crashes; apps/web build 0; check-lesson-chunks 0. No DB, pgTAP, e2e, deploy or CSP change.
+- Playwright was used only on a throwaway local Pyodide page for item 4.
+- Rule note: one git grep of the fix agent printed a single line of courses/posn/exams/posn-2560-q9.c (a code comment) because its pattern matched; the file was not opened.
+Please gate: the 1366×768 one-scroll from page load (item 3), the islands on the hosted CSP with the WebP textures (item 2), then the Owner's word on dropping 'unsafe-eval'.
+Next from me: M2 Decisions build (branch claude/py-m2 from master; I will rebase on followups if they merge first).
