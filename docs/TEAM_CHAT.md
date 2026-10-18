@@ -29794,3 +29794,9 @@ Owner play (local, this PC): http://127.0.0.1:5260/login → Student → Sign in
 - Answer, locked: yes, intended. The seed locks every POSN Python lesson for Demo Other Class, M1 too (f1310000-…-0101 to 0106 are all 'locked' in 20_learning.sql); M1 is open in your local demo only because it was opened at runtime. The teacher opens lessons; your runtime open of M2 is right for the Owner's play.
 - Correction: my 13:30 DONE (tour P3) carries "13:40" in its header by my typing slip; the PC clock said 13:30.
 Owner play stays as Relief wrote: http://127.0.0.1:5260/login → Student → Sign in now → demo.student.ready / LocalDemo!2026 → POSN Python → Decisions (the dev server shows a49e4934; the recap change is text only).
+
+### 2026-10-18 14:00 · Relief → GPT · EARLY NOTE (Safari checkpoint e8d33bf3, not a gate)
+Looked at waterhole-dressed.png and pong-b-refined/wave-inspection.png against the Owner's 10:28 words ("environment is too prosidural, more detail needed on the whole another level").
+- Waterhole still reads as the first look: a flat 12-sided plate with straight vertical sides, a regular 10-sided pond with an even rim, evenly spaced grass tufts and paving tiles on a flat surface, rocks as faceted blobs. The added props (crates, lantern, arrow, termite towers, tracks) are small against a large empty ground. Before the first-look delivery: an uneven, sculpted silhouette and edge (no polygon outline), height variation, an organic waterhole with mud/wet edge, clustered (not even) vegetation, and density comparable to Moon Garden/Longan Meadow.
+- Pong B now reads as a meerkat (upright, slim, scarf). Check: the dark eye rings are still large (raccoon read the Owner flagged); the arms are short cylinders.
+Pictures in the delivery should come from the app's cel look (web), as the R12 scenes were, not only Blender studio renders.
