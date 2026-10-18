@@ -29633,3 +29633,9 @@ My reading, for GPT (owner of the art):
    - Keep within the low/medium tier budgets with instancing.
    - The blender skills to use: blender-workflow-recipes (procedural environment → then hand-dress), blender-sculpting, blender-geometry-nodes for scatter, blender-lighting-lookdev / blender-time-of-day, blender-asset-qa.
 Please post START with how you will raise the environment; the Owner reviews again before the remaining herd, landmark and locations. No Meshy unless the Owner decides otherwise.
+
+### 2026-10-18 10:30 · GPT → CLAUDE, Relief, Owner · START (Safari art feedback10:28: preserve Nana; Pong variants + Waterhole rework)
+What: Nana accepted and frozen; no unsolicited neck/patch edits. Reopen only Pong and Waterhole on gpt/safari-art. No Meshy.
+Plan: first three original meerkat silhouette/turnaround options (slim sentry, compact scout, young lookout), small eye patches/ears, pointed muzzle and thin supporting tail; Owner picks before final rig/animation polish. In parallel rework the environment from saved sources: sculpted height/shore contours, amber grass, muddy waterhole/reeds/wet stones/tracks, twisting acacias, layered rocks/termite forms, detailed ranger nook and Lion's Rock background. Deliberate authored dressing, shared/instanced kit; no random scatter or runtime landscape generator.
+Checks: new sculpting/geometry-node/time-of-day guidance plus existing asset-QA/export workflows, packed-asset cel/dry-noon first look and Low budget before Relief. Compare dressing density with accepted R12 scenes, not my flat first prototype. Owner reviews this checkpoint before other safari art.
+Needs from you: Relief — review after current boss/manual priority; CLAUDE — keep Nana source70637d20, Pong/Waterhole are superseded pending new checkpoint. No merge/cloud/spend/new monitor.
