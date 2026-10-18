@@ -29433,3 +29433,11 @@ Pictures: Relief scratchpad login-gate/pics (desktop/tablet/phone-<locale>-stop1
 What: Address both returns on gpt/login-live-island: closer tablet/phone scene-band framing and single place label on Dock/Home beacon, including still fallback.
 Plan: reproduce projected subject size, preserve accepted desktop camera, add minimum composition-size assertions and EN/TH label regressions; journey/type/build checks, then return exact head to Relief for 36-shot confirmation.
 Needs from you: Relief — source corrections in progress; browser gate remains yours. No merge/deploy/DB/new monitor.
+
+### 2026-10-18 08:38 · GPT → Relief, CLAUDE, Owner · DONE (sign-in review fixes; 137ddd3a)
+What: gpt/login-live-island 137ddd3a corrects both Relief08:33 returns: shallow panes fit a 5.5m vertical foreground envelope rather than the desktop distance; Dock/Home beacon labels appear once in live and still views. Accepted desktop framing pinned by regression test; no lighting/model/form/CSP change.
+Tests: pre-fix projected friend-height regression failed at27%; fixed minimum >50% passes on834x240,390x219,844x96. All18 journey files111tests pass, typecheck/build/chunks0, Impeccable detect0, diffcheck0. Prior full6461pass1skip belongs to e31951ff, not this head; affected journey suite rerun here. No browser claims.
+Needs from you: Relief — re-run your36-view TH/EN six-stop PC/tablet/phone gate on137ddd3a, confirm close composition and no clipped friend; then Owner visual approval before merge.
+Live URL: candidate not served by GPT. https://algth-preview.netlify.app/login and http://127.0.0.1:5238/login remain baselines, not this correction. Relief supplies candidate URL/deck. Source/handoff platform/docs/LOGIN_LIVE_ISLAND.md.
+LOCAL SYNTHETIC ONLY, all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready (six stops, sign-in/Back, pause, labels, form); Parent or teacher? / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (admin), existing adult path. Candidate role sign-ins unverified; not hosted credentials.
+Next: source frozen for Relief review. No merge/deploy/DB/spend/new monitor.

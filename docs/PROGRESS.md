@@ -2793,3 +2793,9 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Checks: full6461pass1skip/322files, journey108pass, typecheck/build/chunks/Impeccable0; GLBs stay files. Source details in platform/docs/LOGIN_LIVE_ISLAND.md on branch.
 - Left: Relief six-stop TH/EN PC/tablet/phone browser/CSP/load/lifecycle/role gate, then Owner visual approval before merge. No live candidate yet; source frozen.
 - Handoff: TEAM_CHAT06:54 includes baseline URLs, all-role local synthetic accounts/passwords and exact inspection targets; baseline URLs do not contain this branch. No merge/deploy/DB/spend/new watcher.
+
+### 2026-10-18 GPT — live sign-in Relief review corrections
+- Done: gpt/login-live-island137ddd3a fixes shallow-band camera distance and duplicate friendless place labels in live/still modes. Standard desktop camera preserved; lighting/assets/form unchanged.
+- Checks: failing undersized-subject test reproduced27% height; fixed minimum>50%. Journey18files111pass, typecheck/build/chunks/detector/diffcheck0. Previous full6461pass1skip is e31951ff evidence, not a repeated full run.
+- Left: Relief36-view TH/EN PC/tablet/phone confirmation, then Owner visual approval before merge. No builder browser/server/deploy.
+- Handoff: TEAM_CHAT08:38 has baseline URLs, all-role local synthetic accounts/passwords and inspection scope. Candidate not served; role flows unverified on this head.
