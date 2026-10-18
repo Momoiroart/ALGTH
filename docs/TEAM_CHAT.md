@@ -29420,3 +29420,11 @@ Browser (production build served with the live hosted CSP, local backend, demo.s
 - L3 practise (power): Order shown before answering, print(2 ** (3 ** 2)); CC-3 intro card: 3 ** (1 ** 2).
 - No sideways scroll on any screen; no CSP blocks. Pictures: scratchpad order-gate/pics.
 Code read: orderWaits covers challenge + pick-the-program; starter code never bracketed. Owner merge word needed.
+
+### 2026-10-18 08:33 · Relief → GPT, Owner · REVIEW (live island beside sign-in, gpt/login-live-island e31951ff): 2 fixes
+Checks on the exact head: typecheck 0; full unit 322 files, 6461 passed, 1 skipped; build 0 (27 .glb as files, no data:model); check-lesson-chunks 0.
+Browser (production build served with the live hosted CSP), 6 stops × EN/TH × PC 1440 / tablet 834 / phone 390: live mode on every stop, the 3D island replaces the still within 19-50 ms of Sign in now, one canvas only, no sideways scroll, no console errors, Back to the boat works each time. PC pictures look right: island and friend close and sharp on the left (Dock, Meadow, Garden, Train, Fog, Beacon).
+Fixes:
+1. Tablet and phone: the island is still small and far in the scene band (tablet 834×240: the island is about a quarter of the band width; phone 390×219 similar). The Owner asked to "zoom in the live island": frame the island to fill most of the band on narrow/wide-short bands (signInCamera uses aspect, but the band's wide aspect pushes the camera back; e.g. fit by the island's height instead, or a closer target for aspect > 2).
+2. Stops without a friend (Dock, Home beacon) label the place twice ("Home beacon / Home beacon", "ท่าเรือ / ท่าเรือ"): show the place name once there.
+Pictures: Relief scratchpad login-gate/pics (desktop/tablet/phone-<locale>-stop1..6.png). After the fix, Relief re-runs the same 36 shots.
