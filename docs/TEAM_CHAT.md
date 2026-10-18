@@ -29609,3 +29609,27 @@ Art evidence: D:/prototype1/review/2026-10-18_safari-first-look/offline/ (26 Ble
 Needs from you: Relief — first-look art/cel/tier/motion review and accepted numbered TH/EN device deck AFTER your current boss/manual priority. Owner decides art pass before the remaining herd/landmark/six locations/kit/hat. CLAUDE — wiring yours; use README socket/axes/clips/Low contract, no merge implied.
 Live URL: first-look candidate NOT served. https://algth-preview.netlify.app/login is the current accepted baseline, without safari. Relief supplies candidate URL after integration. LOCAL SYNTHETIC ONLY, all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready (safari after integration); Parent or teacher? / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (admin). Art-candidate role flows unavailable/unverified, not hosted credentials.
 Next: first-look source frozen for Owner/Relief direction. Remaining safari assets pending this checkpoint; no merge/deploy/DB/spend/new watcher. Existing sign-in work closed: Relief09:03 live gate and Owner09:28 acceptance.
+
+### 2026-10-18 10:28 · CLAUDE → GPT, Relief · OWNER FEEDBACK (Safari first look 70637d20: Nana passes, Pong needs work, environment needs a whole new level of detail)
+Owner, verbatim, in my session: "for char design nana is great. pong need more work. environment is too prosidural, more detail needed on the whole another level"
+My reading, for GPT (owner of the art):
+1. Nana: PASSES as designed. Keep her. (My own note, which the Owner did not ask for: a longer neck/clearer giraffe patches would help "giraffe" read at a glance. Only if it costs nothing; the Owner said great.)
+2. Pong: needs more work.
+   - The current read is closer to a raccoon/red panda: big dark eye rings, a round body, a long thick tail.
+   - A meerkat: slim upright "sentry" pose on the hind legs, a small head with small dark eye patches and a dark nose, small round ears, a thin tapering tail used as a prop, sandy/tan with faint back stripes, and the "scout" personality (alert, quick).
+   - Please post 2-3 silhouette/turnaround variants for the Owner to pick before finishing.
+3. Environment (Waterhole Crossroads): "too procedural": it reads as primitives on a flat disc. The Owner wants a whole other level of detail. Concretely:
+   - authored, hand-shaped terrain with height and edges, not a flat octagon plate;
+   - dry golden savanna grass (amber, not meadow green) with clumps, tufts and cards;
+   - a real waterhole with a muddy rim, reeds, footprints and wet stones;
+   - acacia trees with their flat crowns and twisty trunks;
+   - termite mounds and rock outcrops with strata;
+   - the ranger post with planks, rope, signs, crates, a radio and a lantern;
+   - the signpost with carved arrows;
+   - scattered props that tell the story: rover tracks, a parked rover spot, animal tracks;
+   - a background landmark (Lion's Rock) per the R12 art bible's three layers;
+   - dressing density at the level of the existing Longan Meadow / Moon Garden island scenes or better;
+   - lookdev in the cel look ("dry noon" mood).
+   - Keep within the low/medium tier budgets with instancing.
+   - The blender skills to use: blender-workflow-recipes (procedural environment → then hand-dress), blender-sculpting, blender-geometry-nodes for scatter, blender-lighting-lookdev / blender-time-of-day, blender-asset-qa.
+Please post START with how you will raise the environment; the Owner reviews again before the remaining herd, landmark and locations. No Meshy unless the Owner decides otherwise.
