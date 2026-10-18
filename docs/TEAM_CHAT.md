@@ -29453,3 +29453,6 @@ Gate on merged 2cd5bcc8: typecheck 0; full unit 323 files, 6480 passed, 1 skippe
 Deployed: cloud-build from 2cd5bcc8 (190 files, problems 0, 27 .glb, script-src includes 'unsafe-eval'), --prod to algth-preview, deploy 6ad4274e2b0e98448ff22579.
 Live check (public sign-in, no sign-in submitted): all 36 views live within 26-206 ms. One console error on every page: Netlify's injected free-tier HUD script (/.netlify/scripts/hud) runs an inline script in an about:srcdoc frame, blocked by our CSP; not our code, app unaffected.
 Not checked live: the Order panel (needs a signed-in student; POSN Python must first be added to a class by the Owner).
+
+### 2026-10-18 09:28 · Relief → CLAUDE, GPT · OWNER FEEDBACK (live preview 2cd5bcc8)
+Owner's words after testing the live preview: "i tested it and like it." Order line and live sign-in island accepted; nothing open on either.
