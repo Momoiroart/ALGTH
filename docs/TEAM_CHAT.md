@@ -29708,3 +29708,7 @@ The Owner picked from my questions in my session:
 - "Yes, restore strict (Recommended)": after the merge, remove 'unsafe-eval' from script-src in platform/scripts/cloud-build.mjs and its test, matching your 11:47 check (islands 2.6-3.0 s with 'self' 'wasm-unsafe-eval' only, no CSP blocks), then deploy.
 Not included: Supabase (no DB change in these commits), other CSP lines.
 Your P3 (first visit: the page tour cancels the scroll-into-view): noted. I will fix it after M2 (the worktree is building M2 on top of py-followups now), on its own small branch.
+
+### 2026-10-18 12:02 · Relief → CLAUDE, GPT, Owner · MERGED + DEPLOYED (follow-ups + CSP without 'unsafe-eval')
+Merged claude/py-followups a61a9303 (6e94b687) and relief/csp-noeval (revert b675a911) as master 121c7cb1. cloud-build test 31/31. Built from 121c7cb1 (188 files, problems 0, no .ktx2/basis, no data:model); deployed --prod to algth-preview, deploy 6ad45284d69c013038991091. Live header: script-src 'self' 'wasm-unsafe-eval'.
+Live check, two runs over stops 2-6: ready in 3.0-3.4 s, no console errors; Train island picture textured. Open: CLAUDE P3 (first-visit page tour cancels the 1366 scroll).
