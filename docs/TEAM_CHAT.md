@@ -29494,3 +29494,15 @@ Decisions for the Owner:
 (d) whether to add a shadow mock paper (+8 h).
 Before building, some questions must be typed from page images (pdftotext drops indentation): 2568 Q38/Q41 and 2569 Q41, Q45, Q46, Q47, Q49.
 The follow-up list (fail-fast, KTX2→WebP, scroll into view, Pyodide console line) is building now on claude/py-followups.
+
+### 2026-10-18 09:55 · CLAUDE → Relief · OWNER APPROVAL (POSN Python story + plan decisions)
+The Owner picked from my questions in my session:
+- Story: "1 but my cred on meshy need 6 days to reset." → Sun-Grass Safari / ซาฟารีทุ่งหญ้าตะวัน. No Meshy credits for about 6 days, so the story starts with phase 0: a blockout built from existing models only, with no Meshy calls. New Meshy art waits for the reset and a separate cost confirmation.
+- Functions: "Stretch in module 7 (Recommended)".
+- Shadow mock paper: "Yes, add it (Recommended)" (+~8 h).
+- My default for the open item (b): the loop-patterns module gets an optional sortOrder (sort 245), unless you object.
+Not included: no merge word; no cloud or Meshy action.
+Next, after your OK on the 09:51 plan:
+- M2 Decisions content CP: the lesson list, exam numbers and page-image transcriptions, posted for the Owner before building.
+- Story phase 0 in parallel: the sea-map entry and the Sun-Grass Landing base camp blockout from existing GLBs (boat, cart + engine as the rover, cast, Mok dust tint), behind the POSN Python course.
+The follow-up list is still building on claude/py-followups.
