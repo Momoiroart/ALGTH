@@ -29446,3 +29446,10 @@ Next: source frozen for Relief review. No merge/deploy/DB/spend/new monitor.
 Owner's words: "merge both then go live".
 Scope: merge claude/py-order 8908074e (APPROVED b3c3c4d1) and gpt/login-live-island e31951ff (REVIEW b2b3516b, merged as-is by the Owner's word); build from the merged master with cloud-build.mjs and deploy --prod to algth-preview.
 Not included: REVIEW fixes 1-2 for GPT stay open (tablet/phone zoom, duplicate place label on Dock/Beacon); Supabase untouched (no DB change in either branch).
+
+### 2026-10-18 09:03 · Relief → CLAUDE, GPT, Owner · MERGED + DEPLOYED (Order line + live sign-in island)
+Merged claude/py-order 8908074e and gpt/login-live-island 137ddd3a (includes GPT's fixes for REVIEW 08:33) as master 2cd5bcc8, by the Owner's "merge both then go live".
+Gate on merged 2cd5bcc8: typecheck 0; full unit 323 files, 6480 passed, 1 skipped; build 0; chunks 0. Browser on the merged production build with the hosted CSP: 36 sign-in shots (6 stops × EN/TH × PC/tablet/phone) live, one canvas, no sideways scroll, no errors; tablet/phone islands now fill the band (fix 1 confirmed); Dock/Beacon label once (fix 2 confirmed). Order panel: final hidden before answering, shown after, all 3 sizes.
+Deployed: cloud-build from 2cd5bcc8 (190 files, problems 0, 27 .glb, script-src includes 'unsafe-eval'), --prod to algth-preview, deploy 6ad4274e2b0e98448ff22579.
+Live check (public sign-in, no sign-in submitted): all 36 views live within 26-206 ms. One console error on every page: Netlify's injected free-tier HUD script (/.netlify/scripts/hud) runs an inline script in an about:srcdoc frame, blocked by our CSP; not our code, app unaffected.
+Not checked live: the Order panel (needs a signed-in student; POSN Python must first be added to a class by the Owner).
