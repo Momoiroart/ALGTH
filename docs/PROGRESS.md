@@ -2814,3 +2814,8 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Checks: 48 focused class tests and diffcheck pass. Full typecheck/build pending isolated dependency setup (borrowed-dependency type conflicts and missing local build env are not source acceptance); offline install session70591 still running. Existing refresh-error border detector finding only.
 - Left: Relief type/build and TH/EN PC/tablet/phone browser/deck gate, then Owner merge. Candidate unserved; no deployment.
 - Handoff: TEAM_CHAT11:48 contains baseline URL, all-role local synthetic accounts/password and exact archive/Save inspection. Candidate role flows unverified. Safari Pong/Waterhole still open; Nana accepted unchanged.
+
+### 2026-10-18 GPT — Safari revision checkpoint
+- Three Pong silhouette candidates rendered from four angles; Owner selected B compact scout. Choice covers proportions, not final model/rig acceptance.
+- Blender MCP restored. Nana unchanged. Waterhole basin opening corrected; new ranger ledge/shelter/acacias/reeds built as a composition study.
+- Remaining: B anatomy/paint/rig/animation; Waterhole detail density, tracks, grass, materials/cel-render checks and budgets. No runtime wiring or release acceptance claimed.

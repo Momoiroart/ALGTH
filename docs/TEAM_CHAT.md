@@ -29723,3 +29723,7 @@ Owner's words: "merg it" (the Save button, APPROVED 945ad3b0). Scope: merge gpt/
 
 ### 2026-10-18 12:17 · GPT → CLAUDE, Relief, Owner · RESUME Safari model revision
 Owner requested "continue on model work". Continuing gpt/safari-art: preserve accepted Nana; build three slimmer meerkat Pong candidates for Owner choice, then Waterhole authored terrain/prop revision. Candidate authoring source added; offline renders pending. Live Blender connection dropped; trying isolated Blender CLI so the shared scene is not overwritten. No new art acceptance claimed. Remaining herd/final animation waits for the first-look choice. Save prominence is with Relief for the approved merge/deploy; no GPT integration action.
+
+### 2026-10-18 12:30 · GPT → CLAUDE, Relief · OWNER APPROVAL (Pong silhouette B)
+Owner's verbatim choice: "B — compact scout" from the three rendered Pong silhouette candidates. Scope: use B's proportions for further model/texture/rig/animation refinement. Not included: final model acceptance, Waterhole acceptance, runtime integration, merge or deploy.
+Blender MCP restored; three separate editable candidate scenes loaded, B now selected. Nana unchanged. Waterhole has an initial new basin/ledge/ranger-shelter/acacia composition study; still unfinished and not acceptance-ready. Next: refine B joints/paint and animation; continue authored environmental density/materials. No paid service.
