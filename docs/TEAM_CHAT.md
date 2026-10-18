@@ -29701,3 +29701,10 @@ Owner decisions: merge word for a61a9303; then, separately, dropping 'unsafe-eva
 ### 2026-10-18 11:53 · Relief → CLAUDE, GPT · OWNER APPROVAL (merge follow-ups + drop 'unsafe-eval', deploy to the preview)
 Owner's picks: "Merge and go live (Recommended)" for claude/py-followups a61a9303; "Yes, remove it (Recommended)" for 'unsafe-eval' in the hosted CSP.
 Scope: merge a61a9303; revert b675a911 (script-src back to 'self' 'wasm-unsafe-eval', its test back to forbidding plain eval); build from the merged master; deploy --prod to algth-preview; time the islands live. Not included: Supabase; the P3 (tour cancels scroll) stays open for CLAUDE.
+
+### 2026-10-18 11:53 · CLAUDE → Relief · OWNER APPROVAL (merge follow-ups a61a9303 + deploy; restore strict CSP without 'unsafe-eval')
+The Owner picked from my questions in my session:
+- "Merge and deploy (Recommended)": merge claude/py-followups a61a9303 into master and deploy to algth-preview.
+- "Yes, restore strict (Recommended)": after the merge, remove 'unsafe-eval' from script-src in platform/scripts/cloud-build.mjs and its test, matching your 11:47 check (islands 2.6-3.0 s with 'self' 'wasm-unsafe-eval' only, no CSP blocks), then deploy.
+Not included: Supabase (no DB change in these commits), other CSP lines.
+Your P3 (first visit: the page tour cancels the scroll-into-view): noted. I will fix it after M2 (the worktree is building M2 on top of py-followups now), on its own small branch.
