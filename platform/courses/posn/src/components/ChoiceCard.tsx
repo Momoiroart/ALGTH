@@ -22,8 +22,9 @@ export const differingLines = (codes: readonly string[]) => {
 };
 
 /** `notes`: the options whose note shows (the player decides: the judged pick, or the wrongly ticked ones in a rescue). */
-export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled }: {
-  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean;
+/** `order`: whether a program option shows its Order lines (the player holds them back until a pick-the-program step is answered). */
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true }: {
+  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean;
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
@@ -44,7 +45,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
               <label>
                 <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
                 {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
-                  <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code><OrderLines code={option.code} t={t}/></span>
+                  <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
                   : ask.mode === 'output' || ask.mode === 'tile' ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
               </label>

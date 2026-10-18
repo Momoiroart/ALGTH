@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fill } from '../trace-core.ts';
 import { CodeBlock } from './LineRunner.tsx';
+import { OrderLines } from './OrderLines.tsx';
 import { Prose } from './Prose.tsx';
 import { WunHelper } from './WunHelper.tsx';
 import type { Locale } from '../types.ts';
@@ -23,7 +24,7 @@ export function IntroCard({ intro, locale, t, onDone, focus = false }: { intro: 
       <h3 id={titleId} ref={heading} tabIndex={-1}>{intro.title[locale]}</h3>
       <div className="py-intro-panel" key={at} aria-live="polite">
         <p className="py-intro-say"><span className="py-intro-wun" aria-hidden="true"><WunHelper step={at} mood="idle"/></span><Prose text={panel.say[locale]}/></p>
-        {panel.code && <CodeBlock code={panel.code} label={t.code}/>}
+        {panel.code && <><CodeBlock code={panel.code} label={t.code}/><OrderLines code={panel.code} t={t}/></>}
         {boxes.length > 0 && <div className="py-boxes"><h4>{t.boxes}</h4><ul translate="no" lang="en" dir="ltr">{boxes.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{value}</span></li>)}</ul></div>}
         {panel.cards && <ul className="py-intro-cards">{panel.cards.map(card => (
           <li key={card} data-picked={card === panel.pick || undefined}>{card ? <code translate="no" lang="en" dir="ltr">{card}</code> : <span>{t.introNothing}</span>}

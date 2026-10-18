@@ -2,7 +2,9 @@ import { spawnSync } from 'node:child_process';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PyStepsPlayer } from './PyStepsPlayer.tsx';
+import { PyStepsPlayer, orderWaits } from './PyStepsPlayer.tsx';
+import { IntroCard } from './components/IntroCard.tsx';
+import { pyCopy } from './pysteps/copy.ts';
 import { orderLine, orderLines } from './pysteps/order.ts';
 import { pyPrograms, pyStepLessons } from './pysteps/lessons.ts';
 import { posnPy1Final } from './pysteps/posn-py1-final.ts';
@@ -107,29 +109,58 @@ describe('the Order lines in the lessons', () => {
       checked++;
     }
     expect(checked).toBeGreaterThanOrEqual(15);
-  });
+  }, 60_000); // about 90 CPython runs: over 5 s on a loaded PC (it timed out at 6.5 s on 5c4e3dd8 too)
 });
 
 describe('the Order panel', () => {
   const right = (...ids: string[]) => JSON.stringify({ v: 1, answers: Object.fromEntries(ids.map(id => [id, { answer: 'a', correct: true, points: 0 }])) });
-  it('the final (2569 Q29): under the code, before any answer, in English and Thai; the code itself unchanged', () => {
-    const en = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1Final, locale: 'en', initialCode: right('predict', 'learn') }));
+  // The Owner 18 Oct: on an exam-style step (orderWaits) the panel waits until the step is answered, right or wrong.
+  const wrongAt = (ids: string[], id: string, answer = 'zzz') => JSON.stringify({ ...JSON.parse(right(...ids)), answers: { ...JSON.parse(right(...ids)).answers, [id]: { answer, correct: false, points: 0 } }, wrong: { [id]: 1 } });
+  it('the exam-style steps: every Challenge and every pick-the-program step, nothing else', () => {
+    const waits = pyStepLessons.flatMap(lesson => lesson.steps.filter(orderWaits).map(s => `${lesson.id} ${s.id}`));
+    expect(waits).toContain('posn-py1-final challenge');
+    expect(waits).toContain('posn-py1-l3 brackets');
+    expect(waits).toContain('posn-py1-l5 challenge');
+    for (const lesson of pyStepLessons) for (const s of lesson.steps) if (s.phase !== 'challenge' && !(s.ask.kind === 'choice' && s.ask.mode === 'program')) expect(orderWaits(s)).toBe(false);
+  });
+  it('the final (2569 Q29): no Order line before answering; after a wrong answer it shows, in English and Thai, the code unchanged', () => {
+    const before = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1Final, locale: 'en', initialCode: right('predict', 'learn') }));
+    expect(before).toContain('<code>x = a + c *2 **a**b</code>');
+    expect(before).not.toContain('py-order');
+    const en = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1Final, locale: 'en', initialCode: wrongAt(['predict', 'learn'], 'challenge') }));
     expect(en).toContain('<code>x = a + c *2 **a**b</code>');
     expect(en).toContain('aria-label="Order of calculation"');
     expect(en).toContain('Line 4</span><code translate="no" lang="en" dir="ltr">x = a + (c * (2 ** (a ** b)))</code>');
     expect(en.indexOf('py-order')).toBeLessThan(en.indexOf('py-choice'));
-    const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1Final, locale: 'th', initialCode: right('predict', 'learn') }));
+    const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1Final, locale: 'th', initialCode: wrongAt(['predict', 'learn'], 'challenge') }));
     expect(th).toContain('ลำดับการคำนวณ');
     expect(th).toContain('บรรทัดที่ 4</span><code translate="no" lang="en" dir="ltr">x = a + (c * (2 ** (a ** b)))</code>');
+  });
+  it('a Practise step with a shown program keeps its Order line before answering (L3)', () => {
+    const at = posnPy1L3.steps.findIndex(s => !orderWaits(s) && s.program && orderLines(pyPrograms[posnPy1L3.id]![s.program]!.code).length);
+    expect(at).toBeGreaterThanOrEqual(0);
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L3, locale: 'en', initialCode: right(...posnPy1L3.steps.slice(0, at).map(s => s.id)) }));
+    expect(page).toContain('class="py-order"');
   });
   it('none when no shown line mixes operators (the final predict step has no program)', () => {
     expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1Final, locale: 'en' }))).not.toContain('py-order');
   });
-  it('a pick-the-program option shows its own Order lines inside its card', () => {
+  it('a pick-the-program option: no Order lines before answering; after a wrong pick each card shows its own, with no Line label', () => {
     const at = posnPy1L3.steps.findIndex(s => s.ask.kind === 'choice' && s.ask.mode === 'program');
-    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L3, locale: 'en', initialCode: right(...posnPy1L3.steps.slice(0, at).map(s => s.id)) }));
+    const ids = posnPy1L3.steps.slice(0, at).map(s => s.id); const stepId = posnPy1L3.steps[at]!.id;
+    const before = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L3, locale: 'en', initialCode: right(...ids) }));
+    expect(before).not.toContain('py-order');
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L3, locale: 'en', initialCode: wrongAt(ids, stepId, 'p1') }));
     expect(page).toContain('ans = ((ans * 2) * i) + 1');
     expect(page).toContain('ans = ans * ((2 * i) + 1)');
     expect(page.match(/class="py-order"/g)?.length).toBe(4);
+    expect(page).not.toContain('py-order-line');
+  });
+  it('an intro card shows the Order line under code that mixes operators (L3 CC-3: 3 ** 1 ** 2)', () => {
+    const cc3 = posnPy1L3.intros!.find(each => each.id === 'CC-3')!;
+    const card = renderToStaticMarkup(createElement(IntroCard, { intro: cc3, locale: 'en', t: pyCopy.en, onDone: () => undefined }));
+    expect(card).toContain('Line 1</span><code translate="no" lang="en" dir="ltr">3 ** (1 ** 2)</code>');
+    const th = renderToStaticMarkup(createElement(IntroCard, { intro: cc3, locale: 'th', t: pyCopy.th, onDone: () => undefined }));
+    expect(th).toContain('ลำดับการคำนวณ');
   });
 });
