@@ -65,7 +65,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   const soft = own(softTexture());
   let environment: ReturnType<typeof mountMeadowEnvironment> | undefined;
   if (urls.environment) {
-    try { environment = mountMeadowEnvironment(stage, await loadModel(urls.environment, stage.renderer)); }
+    try { environment = mountMeadowEnvironment(stage, await loadModel(urls.environment)); }
     catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   }
   if (!environment) {
@@ -97,7 +97,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // Wun in the middle, facing the camera; the slimes come per view (one per variable).
   let wun: CastMember;
   try {
-    await Promise.all([loadModel(urls.wun, stage.renderer), loadModel(urls.slime, stage.renderer)]);
+    await Promise.all([loadModel(urls.wun), loadModel(urls.slime)]);
     wun = await loadCast(stage, urls.wun);
   } catch (error) { environment?.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   wun.root.position.set(0, 0, WUN_Z); stage.shadow(wun.root, 0.5);

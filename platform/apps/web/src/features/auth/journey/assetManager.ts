@@ -15,8 +15,8 @@ export interface AssetTransport {
   parse(bytes: ArrayBuffer): Promise<GLTF>;
   dispose(): void;
 }
-const transportFor = (renderer: THREE.WebGLRenderer): AssetTransport => {
-  const decoder = createModelDecoder(renderer);
+const transportFor = (): AssetTransport => {
+  const decoder = createModelDecoder();
   return { ...decoder, async read(name, signal) {
     const response = await fetch(modelUrl(name), { signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');
@@ -64,7 +64,7 @@ export interface JourneyAssets {
 }
 
 /** One live stop, one compressed look-ahead, one serial decode queue. HTTP cache handles return trips. */
-export function createJourneyAssets(renderer: THREE.WebGLRenderer, transport = transportFor(renderer)): JourneyAssets {
+export function createJourneyAssets(_renderer: THREE.WebGLRenderer, transport = transportFor()): JourneyAssets {
   let disposed = false, generation = 0;
   let queue = Promise.resolve();
   const coreAbort = new AbortController();

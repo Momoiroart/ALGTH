@@ -83,7 +83,7 @@ it('rejects a configured library load failure and releases the stage for the exi
   const stage = { renderer: {}, dispose: vi.fn() } as unknown as Stage;
   vi.mocked(createStage).mockReturnValue(stage); vi.mocked(loadModel).mockRejectedValueOnce(new Error('missing activity'));
   await expect(mountGarden3D({} as HTMLCanvasElement, { tumtum: 'bear', mok: 'mist', activity: 'garden-activity.glb' }, vi.fn(), vi.fn())).rejects.toThrow('missing activity');
-  expect(loadModel).toHaveBeenCalledWith('garden-activity.glb', stage.renderer); expect(stage.dispose).toHaveBeenCalledOnce();
+  expect(loadModel).toHaveBeenCalledWith('garden-activity.glb'); expect(stage.dispose).toHaveBeenCalledOnce();
 });
 
 it('shares authored lantern geometry while keeping independently animated focus/finale transforms', () => {

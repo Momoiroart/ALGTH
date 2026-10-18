@@ -97,8 +97,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   let finaleActivity: ReturnType<ReturnType<typeof createGardenActivity>['batch']> | undefined;
   try {
     const [environment, library] = await Promise.all([
-      urls.environment ? loadModel(urls.environment, stage.renderer) : undefined,
-      urls.activity ? loadModel(urls.activity, stage.renderer) : undefined,
+      urls.environment ? loadModel(urls.environment) : undefined,
+      urls.activity ? loadModel(urls.activity) : undefined,
     ]);
     if (library) activity = createGardenActivity(library.scene);
     scenery = buildGardenWorld(stage, environment);
@@ -135,9 +135,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   // Tumtum and Mok from Meshy (the Owner 10:28: "make it cute and have rich animation"; garden-assets/provenance.json):
   // Tumtum from GPT's approved sheet views, one rigged mesh with five clips; Mok's puffy body (his face is drawn in code).
   // Both are GPT's reworked characters-r2 (the Owner 12 Oct: one reworked version everywhere), parsed once per page
-  // (cast3d loadModel, with KTX2 textures). Authored-mode cast failure returns the whole scene to its flat fallback.
+  // (cast3d loadModel). Authored-mode cast failure returns the whole scene to its flat fallback.
   let gltf: Awaited<ReturnType<typeof loadModel>>;
-  try { [gltf, mokModel] = await Promise.all([loadModel(urls.tumtum, stage.renderer), loadModel(urls.mok, stage.renderer).then(each => each.scene)]); } catch (error) { dispose(); throw error; }
+  try { [gltf, mokModel] = await Promise.all([loadModel(urls.tumtum), loadModel(urls.mok).then(each => each.scene)]); } catch (error) { dispose(); throw error; }
   // A clone per mount (the phone's pinned copy mounts its own scene): the parsed model and its clips are shared.
   const tumtum = cloneSkinned(gltf.scene); tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });

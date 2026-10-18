@@ -93,7 +93,7 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
     actor = new THREE.Group(); actor.position.set(-1.2, .27, .9);
     const asset = models[friend]!; character = asset.scene;
       if (earned) {
-        earnedRequest = requestEarnedCompanion(renderer, character, friend, true);
+        earnedRequest = requestEarnedCompanion(character, friend, true);
         await earnedRequest.promise; if (disposed) return;
       }
     character.traverse(node=>{if(node instanceof THREE.Mesh)node.castShadow=true;});
