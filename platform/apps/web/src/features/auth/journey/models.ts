@@ -86,9 +86,13 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
   const ktx = new KTX2Loader(manager).setTranscoderPath('journey-basis/').setWorkerLimit(1).detectSupport(renderer);
   const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
   const loaded: THREE.Object3D[] = [];
-  let disposed = false;
-  const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
-  const promise = Promise.all(names.map(async name => {
+  let disposed = false, lost = () => {};
+  // A lost context fails the request now; the scenes' 20 s timers stay only as the last safety net.
+  const contextLost = new Promise<never>((_, reject) => { lost = () => reject(new Error('journey-context-lost')); });
+  const canvas = renderer.domElement as HTMLCanvasElement | undefined;
+  canvas?.addEventListener('webglcontextlost', lost);
+  const dispose = () => { if (disposed) return; disposed = true; canvas?.removeEventListener('webglcontextlost', lost); abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
+  const promise = Promise.race([contextLost, Promise.all(names.map(async name => {
     const url = modelUrl(name);
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');
@@ -96,7 +100,8 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
     if (disposed) { disposeModels([data.scene]); throw new Error('journey-disposed'); }
     loaded.push(data.scene);
     return [name, data] as const;
-  })).then(entries => Object.fromEntries(entries) as Record<T, GLTF>).catch(error => { dispose(); throw error; });
+  })).then(entries => Object.fromEntries(entries) as Record<T, GLTF>)])
+    .then(models => { canvas?.removeEventListener('webglcontextlost', lost); return models; }, error => { dispose(); throw error; });
   return { promise, dispose };
 }
 

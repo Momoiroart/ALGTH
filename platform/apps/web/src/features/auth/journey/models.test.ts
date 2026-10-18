@@ -88,3 +88,22 @@ it('releases a shared skeleton and its generated bone texture once', () => {
   const skeleton = vi.spyOn(skin.skeleton, 'dispose'), texture = vi.spyOn(skin.skeleton.boneTexture!, 'dispose');
   disposeModels([skin, skin.clone()]); expect(skeleton).toHaveBeenCalledOnce(); expect(texture).toHaveBeenCalledOnce();
 });
+it('fails at once, not after the 20 s scene timer, when a model fetch, a parse or the WebGL context fails', async () => {
+  vi.useFakeTimers();
+  try {
+    const failedBy = async (setup: () => THREE.WebGLRenderer, trigger: (canvas: HTMLCanvasElement) => void = () => {}) => {
+      const renderer = setup(); const request = loadModels(renderer, ['wun']);
+      const outcome = vi.fn(); request.promise.catch(error => outcome((error as Error).message));
+      trigger(renderer.domElement); for (let i = 0; i < 20; i++) await Promise.resolve();
+      expect(vi.getTimerCount()).toBe(0); return outcome;
+    };
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false })));
+    expect(await failedBy(() => ({ domElement: new EventTarget() }) as unknown as THREE.WebGLRenderer)).toHaveBeenCalledWith('journey-model-unavailable');
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) })));
+    parsing.parse.mockRejectedValue(new Error('texture-load-failed'));
+    expect(await failedBy(() => ({ domElement: new EventTarget() }) as unknown as THREE.WebGLRenderer)).toHaveBeenCalledWith('texture-load-failed');
+    parsing.parse.mockReset(); parsing.parse.mockImplementation(() => new Promise(() => {})); // a decoder that never answers
+    const lost = await failedBy(() => ({ domElement: new EventTarget() }) as unknown as THREE.WebGLRenderer, canvas => canvas.dispatchEvent(new Event('webglcontextlost')));
+    expect(lost).toHaveBeenCalledWith('journey-context-lost'); expect(parsing.dispose).toHaveBeenCalledTimes(3);
+  } finally { vi.useRealTimers(); }
+});
