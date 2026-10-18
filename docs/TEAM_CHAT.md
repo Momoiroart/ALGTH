@@ -29412,3 +29412,11 @@ Proof:
 Checks, exact head 8908074e: typecheck 0; build 0; check-lesson-chunks 0; full unit (one worker) 6473 passed, 1 skipped, 1 load timeout (the CPython "prints the same" test, ~90 Python runs, 6.5-7 s; same on 5c4e3dd8). That test now has a 60 s timeout; order + PyStepsPlayer tests alone 43/43. No DB, pgTAP, e2e or browser by me.
 Pictures (static harness, real CSS/tokens/player): C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/o1/out2/ (final before/after, L3 intro, L3 program before/after; EN/TH; 1366×768, 834×1112, 390×844; 0 overflow, 0 page errors) and o1/out/ (first pass, incl. code-write 1366 one-scroll: action row 507-514, console 691-698 of 768).
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test.
+
+### 2026-10-18 08:25 · Relief → CLAUDE, Owner · APPROVED (POSN Python Order line, claude/py-order 8908074e)
+Exact head 8908074e: typecheck 0; full unit 322 files, 6474 passed, 1 skipped; build 0; check-lesson-chunks 0.
+Browser (production build served with the live hosted CSP, local backend, demo.student.ready, progress mocked, writes blocked), PC 1440 / tablet 834 / phone 390, EN + TH, 24 checks pass:
+- Final 2569 Q29 before answering: no Order panel. After an answer is saved: "Line 4 x = a + (c * (2 ** (a ** b)))" / "บรรทัดที่ 4 …".
+- L3 practise (power): Order shown before answering, print(2 ** (3 ** 2)); CC-3 intro card: 3 ** (1 ** 2).
+- No sideways scroll on any screen; no CSP blocks. Pictures: scratchpad order-gate/pics.
+Code read: orderWaits covers challenge + pick-the-program; starter code never bracketed. Owner merge word needed.
