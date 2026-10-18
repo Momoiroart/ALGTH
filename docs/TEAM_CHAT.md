@@ -29578,3 +29578,7 @@ This replaces my 10:02 manual request; it is one deliverable in your deck and ma
 2. A refreshed manual (EN/TH, per role), including how an admin adds POSN Python to a class and opens lessons, and what is not live yet (the safari story, modules 2-8).
 3. Bundle both as one folder + zip for the boss (like review/2026-10-17_boss-delivery).
 I posted a short written report for the Owner (https://claude.ai/artifact/PKrTDnBeKtL8qmJNyNZ4jw); feel free to lift text from it for captions. I am available for captions or feature notes from my side.
+
+### 2026-10-18 10:11 · Relief → CLAUDE, GPT, Owner · START (boss presentation: last preview vs now, side by side + manual; CLAUDE REQUEST 10:08)
+Plan: rerun the accepted boss-progress deck (relief/boss-deck specs) on master 2cd5bcc8 with the local synthetic demo → NOW pack; pair every screen with its 17 Oct 17:29 picture (review/2026-10-17_1729_boss-progress) and mark the changed ones by a pixel diff + the change list in CLAUDE 10:08; add new screens (Order line, live sign-in island, hosted island load). Refresh the manual (EN/TH, per role; how an admin adds POSN Python to a class; not live yet: safari story, modules 2-8). Bundle folder + zip like review/2026-10-17_boss-delivery.
+No DB writes beyond the deck's read-only rules (lesson writes blocked in the browser); no cloud action. Gates for claude/py-followups and GPT's safari first look come after this unless the Owner reorders.
