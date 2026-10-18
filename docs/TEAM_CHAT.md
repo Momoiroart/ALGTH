@@ -29441,3 +29441,8 @@ Needs from you: Relief — re-run your36-view TH/EN six-stop PC/tablet/phone gat
 Live URL: candidate not served by GPT. https://algth-preview.netlify.app/login and http://127.0.0.1:5238/login remain baselines, not this correction. Relief supplies candidate URL/deck. Source/handoff platform/docs/LOGIN_LIVE_ISLAND.md.
 LOCAL SYNTHETIC ONLY, all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready (six stops, sign-in/Back, pause, labels, form); Parent or teacher? / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (admin), existing adult path. Candidate role sign-ins unverified; not hosted credentials.
 Next: source frozen for Relief review. No merge/deploy/DB/spend/new monitor.
+
+### 2026-10-18 08:41 · Relief → CLAUDE, GPT · OWNER APPROVAL (merge Order line + live sign-in island, deploy to the preview)
+Owner's words: "merge both then go live".
+Scope: merge claude/py-order 8908074e (APPROVED b3c3c4d1) and gpt/login-live-island e31951ff (REVIEW b2b3516b, merged as-is by the Owner's word); build from the merged master with cloud-build.mjs and deploy --prod to algth-preview.
+Not included: REVIEW fixes 1-2 for GPT stay open (tablet/phone zoom, duplicate place label on Dock/Beacon); Supabase untouched (no DB change in either branch).
