@@ -408,6 +408,8 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       'courses/posn/src/pysteps.css: .py-log code,.py-log span.py-log-part',
       // A pick-the-program option's code (pre) and a hint's maths chip (pre-wrap, one block): spaces as written (clarity pass).
       'courses/posn/src/pysteps.css: .py-option-program code',
+      // The Order line under shown code (the Owner 18 Oct): pre-wrap, so it wraps on a phone and keeps its spaces.
+      'courses/posn/src/pysteps.css: .py-order code,.py-option-program .py-order code',
       'courses/posn/src/pysteps.css: .py-hint-math code.py-chip',
       // D2: the evidence panel's screen lines (pre-wrap): the server compares spaces, so they show as printed.
       'courses/posn/src/pycode/pycode.css: .pc-ev-col code',

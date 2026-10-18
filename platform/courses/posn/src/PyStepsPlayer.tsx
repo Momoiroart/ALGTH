@@ -13,6 +13,7 @@ import { fill } from './trace-core.ts';
 import { ChoiceCard, choiceAnswer } from './components/ChoiceCard.tsx';
 import { IntroCard } from './components/IntroCard.tsx';
 import { CodeBlock, LineRunner } from './components/LineRunner.tsx';
+import { OrderLines } from './components/OrderLines.tsx';
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
@@ -78,6 +79,9 @@ export const reachedPhase = (lesson: PyStepsLesson, at: number) => { const phase
 /** Show me how: the steps that teach (never Predict, which gives no points, nor the Challenge, which gates the lesson). */
 /** The intro a step opens with: its own, or AT-8 (fix the bug) / AT-7 (write and run) for a code step. */
 const introIdOf = (step: PyStep | undefined) => step?.intro ?? (step?.ask.kind === 'code' ? (step.ask.mode === 'fix' ? 'AT-8' : 'AT-7') : undefined);
+/** The Owner 18 Oct: an exam-style step (a Challenge, or any pick-the-program step) holds its Order lines back until it is
+ * answered, right or wrong, so the exam stays a test; Predict, Learn and Practise steps show them before answering. */
+export const orderWaits = (step: PyStep) => step.phase === 'challenge' || (step.ask.kind === 'choice' && step.ask.mode === 'program');
 const canShow = (phase: PyPhase) => phase !== 'predict' && phase !== 'challenge';
 /** Lines of a typed answer as the server compares them (CRLF -> LF, trailing newlines dropped). */
 const lineCount = (text: string) => text.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n').length;
@@ -406,6 +410,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const lines = rescue && 'lines' in rescue ? rescue : undefined;
   // pick one / tile / program: a pointer back to the step's intro card.
   const pointer = !!intro && step?.ask.kind === 'choice' && !many;
+  // Answered: a verdict on screen, an answer saved for this step (a wrong pick changed since), or a step looked back at.
+  const order = !step || !orderWaits(step) || past || !!verdict || !!saved.answers[step.id];
   const notes = !verdict ? NO_NOTES : verdict.correct || !many ? picked : new Set(ticks?.wrongIds ?? []);
 
   // The task text: in .py-top, or in the code step's Task tab when the rail is there (H1).
@@ -453,8 +459,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             </div>
             {(runnerSteps && runnerProgram) || program ? (
               <div className="py-program">
-                {runnerSteps && runnerProgram ? <LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }}/>
-                  : program && <><CodeBlock code={program.code} label={t.code}/>{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
+                {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }}/>{order && <OrderLines code={runnerProgram.code} t={t}/>}</>
+                  : program && <><CodeBlock code={program.code} label={t.code}/>{order && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
               </div>
             ) : null}
             <div className="py-task" ref={taskRef} tabIndex={-1}>
@@ -477,7 +483,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
-                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)}/>
+                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order}/>
                 : <OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/>}
               {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions below keep Next and the save. */}
               {!isCode && <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">

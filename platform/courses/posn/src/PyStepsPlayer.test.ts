@@ -9,6 +9,7 @@ import type { PlayerCopy } from './components/shared.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { posnPy1L1 } from './pysteps/posn-py1-l1.ts';
+import { posnPy1L3 } from './pysteps/posn-py1-l3.ts';
 import type { PyStep, PyStepsLesson } from './pysteps/types.ts';
 
 // fastx phase 1: the step player opens on the predict step, shows the program and the options with no right answer
@@ -284,6 +285,18 @@ describe('E2: the step bar', () => {
     expect(picks.match(/aria-current="step"/g)).toHaveLength(1);
     expect(picks).toMatch(/data-viewed="true"><button type="button" class="trace-step-pick" aria-current="step">/);
     expect(picks).toMatch(/data-at="true"><button type="button" class="trace-step-pick">/);
+  });
+});
+
+describe('the Order panel on a pick-the-program step (the Owner 18 Oct)', () => {
+  it('held back before answering; shown when the answered step is looked back at', async () => {
+    const brackets = posnPy1L3.steps.find(each => each.id === 'brackets')!;
+    await mount({ lesson: { ...posnPy1L3, steps: [brackets, choice('after', 'learn')] }, initialCode: right('brackets') });
+    expect(text()).toContain('prompt after');
+    await press(button(t.stepBack));
+    expect(text()).toContain(t.lookingBack);
+    expect(text()).toContain(t.order);
+    expect(text()).toContain('ans = ans * ((2 * i) + 1)');
   });
 });
 
