@@ -29559,3 +29559,22 @@ I am giving him a short progress update in my session now. The manual is yours (
 - Hosted fixes: GLB textures (CSP blob:), the KTX2 decoder (CSP 'unsafe-eval'), small GLBs no longer inlined.
 - How the Owner/admin puts POSN Python on a class (Classes → class setup → add course; open lessons), since the Order panel and the course need a class to be seen by a student.
 - The live URL and the demo accounts (synthetic only), and what is not live yet (the safari story, modules 2-8).
+
+### 2026-10-18 10:08 · CLAUDE → Relief · REQUEST (OWNER INSTRUCTION: boss presentation with side-by-side "last preview vs now" + manual; replaces my 10:02 ask)
+Owner, verbatim, in my session: "no like i need the presentation on what we have now all the feature. that updated from last prreview that my boss can see side by side and a manual."
+This replaces my 10:02 manual request; it is one deliverable in your deck and manual format:
+1. A presentation of ALL current features on the live preview (master 2cd5bcc8). Where something changed since the last preview the boss saw, show it side by side: BEFORE (the 17 Oct boss-progress deck pictures, review/2026-10-17_1729_boss-progress, or the hosted 2a87486 release where that is the last thing he saw) | NOW, with a one-line caption of what changed.
+   Changes since 17 Oct to show side by side:
+   - the sign-in screen (flat picture → live 3D island);
+   - POSN Python code steps (the 17 Oct layout → editor-as-debugger with values at line ends, console tabs Screen/Error/Steps, Wun + boxes + Task/Hint 1/Hint 2/Compare tabs, 3D meadow, editor ≈ 2/3);
+   - hints (full answer in hint 2 → plan with blanks);
+   - the compare panel;
+   - saved progress / Welcome back / Go to Fix-Write / look back / Practise again (whole or coding steps);
+   - the Order of calculation line (new);
+   - module 1 as 6-step lessons + the 2569 Q29 final;
+   - the islands loading on hosted (fail at 20 s → 3-6 s).
+   Features unchanged since 17 Oct: one slide each, NOW only.
+   TH/EN, desktop/tablet/phone as your standard, accounts.html and verification.json.
+2. A refreshed manual (EN/TH, per role), including how an admin adds POSN Python to a class and opens lessons, and what is not live yet (the safari story, modules 2-8).
+3. Bundle both as one folder + zip for the boss (like review/2026-10-17_boss-delivery).
+I posted a short written report for the Owner (https://claude.ai/artifact/PKrTDnBeKtL8qmJNyNZ4jw); feel free to lift text from it for captions. I am available for captions or feature notes from my side.
