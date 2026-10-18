@@ -1,0 +1,73 @@
+{
+  "assets": [
+    {
+      "file": "nana-packed.glb",
+      "bytes": 246676,
+      "triangles": 14280,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "wave",
+        "write-log"
+      ],
+      "sha256": "239d844ed4f216e129625f539aeefbfce12a9ecfd9950a7c543c7016da5bcba8"
+    },
+    {
+      "file": "nana-low.glb",
+      "bytes": 165072,
+      "triangles": 7853,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "wave",
+        "write-log"
+      ],
+      "sha256": "4f2a0be3f216e53d8e6d297e82ebfcc7134ac388c544c6ae891bc42ffef5b4ea"
+    },
+    {
+      "file": "pong-packed.glb",
+      "bytes": 191108,
+      "triangles": 10408,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "pop-point",
+        "wave"
+      ],
+      "sha256": "527db7e970604f114fe96eaba432b6273d184d75403a38d12139b36124a6e9f4"
+    },
+    {
+      "file": "pong-low.glb",
+      "bytes": 128888,
+      "triangles": 5724,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "pop-point",
+        "wave"
+      ],
+      "sha256": "db8b8e926e0f559eb350f0959624cb86fd683ab945347495be2db952a4ee0ada"
+    },
+    {
+      "file": "waterhole-packed.glb",
+      "bytes": 266984,
+      "triangles": 16720,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [],
+      "sha256": "dbceb69bbfafe22251762df113ccd862e0e9eb8f14528713a7c3c5720baacb32"
+    }
+  ],
+  "low_first_look_with_character_outlines_triangles": 43874,
+  "estimated_mesh_draws_with_character_outlines": 5,
+  "limits": "CPU GLB structure only. Shader, GPU, stage actors, rover, FX and real frame/draw budgets require Relief."
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "file": "nana-inspect.glb",
+    "clips": 3,
+    "loop_endpoints_weights_palette": "pass",
+    "sha256": "b0594b10c2029cf7dc2417783c3ce8c4994276d46e76f9841712724d713d8f84"
+  },
+  {
+    "file": "pong-inspect.glb",
+    "clips": 3,
+    "loop_endpoints_weights_palette": "pass",
+    "sha256": "5078a49be9c3e2ebe5345f45e2be5a1ed055cd1e0280e44eaa8a899b2746685e"
+  },
+  {
+    "file": "waterhole-inspect.glb",
+    "clips": 0,
+    "loop_endpoints_weights_palette": "pass",
+    "sha256": "446afad50b8214300c62af4934e6866c80e37e1efcf9ee7e280e6537d75140ee"
+  },
+  {
+    "file": "nana-low-inspect.glb",
+    "clips": 3,
+    "loop_endpoints_weights_palette": "pass",
+    "sha256": "734e0992c641c74c5cc5eabcb12df535138598b49e7add6f27c991915efd9e57"
+  },
+  {
+    "file": "pong-low-inspect.glb",
+    "clips": 3,
+    "loop_endpoints_weights_palette": "pass",
+    "sha256": "7a1fc0924aec8c995125ec09e0ac48f9aebf20ad7d61c1d8d79753c5a12e5b40"
+  }
+]

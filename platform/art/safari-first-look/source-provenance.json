@@ -1,0 +1,71 @@
+{
+  "original_art": true,
+  "paid_calls": 0,
+  "blender": "5.2.2 LTS",
+  "source_authority": "saved authored .blend, not the initial mesh recipe",
+  "owner_meerkat_name": "Pong (????)",
+  "source_files": [
+    {
+      "path": "platform/art/safari-first-look/nana-authored.blend",
+      "sha256": "e777c7a82b81ae91072ca3502549abc16b0862eecb30403d684fa5e928d4c341"
+    },
+    {
+      "path": "platform/art/safari-first-look/pong-authored.blend",
+      "sha256": "e9ba867bab6120f746ba3d2a0b7ca78b0b1e2127bbe0e277d937b37780345149"
+    },
+    {
+      "path": "platform/art/safari-first-look/waterhole-authored.blend",
+      "sha256": "c6a64ce2a7f1ee1ff3abcf4d4093f4f9c59251ad59e446cc6ff386fb8f16a473"
+    },
+    {
+      "path": "platform/scripts/art/safari/author_first_look.py",
+      "sha256": "f7124157773be16ac4356d78c726de85367ff25867018a318e3d911944eb080a"
+    },
+    {
+      "path": "platform/scripts/art/safari/export_saved.py",
+      "sha256": "46abd27a0645d19e92aa885a7e703e924fbc700b61f766bc01f03fd92fcc554d"
+    },
+    {
+      "path": "platform/scripts/art/safari/inspect_saved.py",
+      "sha256": "0828e3bdba89d6e324e966ed8a926bf22250373fd8d0434a8cbb34f734e0ae14"
+    },
+    {
+      "path": "platform/scripts/art/safari/pack_and_check.py",
+      "sha256": "e4861bc5294c1167c31a10c6d1ee9c3cc8004bfe2581dc6dd1d7817aa760f9cb"
+    },
+    {
+      "path": "platform/scripts/art/safari/verify_decoded.py",
+      "sha256": "04b12fc440eadb6947b7e257352c73bdbb430818c302ca43a1b0342d642e0a82"
+    }
+  ],
+  "offline_evidence": "D:\\prototype1\\review\\2026-10-18_safari-first-look\\offline",
+  "offline_images": [
+    "nana-final-opposite.png",
+    "nana-final-random.png",
+    "nana-final-reference.png",
+    "nana-final-side.png",
+    "nana-final-top.png",
+    "nana-low-packed.png",
+    "nana-packed.png",
+    "nana-wave.png",
+    "nana-wire.png",
+    "nana-write-contact.png",
+    "pong-final-opposite.png",
+    "pong-final-reference.png",
+    "pong-final-side.png",
+    "pong-final-top.png",
+    "pong-low-packed.png",
+    "pong-packed.png",
+    "pong-point.png",
+    "pong-random.png",
+    "pong-wire.png",
+    "waterhole-final-opposite.png",
+    "waterhole-final-reference.png",
+    "waterhole-final-side.png",
+    "waterhole-final-top.png",
+    "waterhole-packed.png",
+    "waterhole-random.png",
+    "waterhole-wire.png"
+  ],
+  "evidence_limits": "Offline Blender art only; no app, browser, DB, hosted, physical-device or visual-approval claim."
+}
