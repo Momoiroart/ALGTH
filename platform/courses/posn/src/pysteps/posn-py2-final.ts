@@ -59,8 +59,8 @@ export const posnPy2Final: PyStepsLesson = {
       ] },
   ],
   recap: {
-    en: 'Separate ifs are each checked on their own; elif stops at the first true one. and needs every part True, or needs one, and != means "not equal". Odd spacing on a paper never changes what the code does.',
-    th: 'if ที่แยกกันถูกตรวจทุกตัว ส่วน elif หยุดที่ตัวแรกที่เป็นจริง and ต้องจริงทุกส่วน or จริงส่วนเดียวก็พอ และ != แปลว่า ไม่เท่ากับ การเว้นวรรคแปลก ๆ ในข้อสอบไม่เปลี่ยนการทำงานของโค้ด',
+    en: 'Separate ifs are each checked on their own; elif stops at the first true one. and needs every part True, or needs one, and != means "not equal". Extra spaces inside a line, like A =   25, never change what the code does; the indent at the start of a line does.',
+    th: 'if ที่แยกกันถูกตรวจทุกตัว ส่วน elif หยุดที่ตัวแรกที่เป็นจริง and ต้องจริงทุกส่วน or จริงส่วนเดียวก็พอ และ != แปลว่า ไม่เท่ากับ ช่องว่างเกินภายในบรรทัด เช่น A =   25 ไม่เปลี่ยนการทำงานของโค้ด แต่การย่อหน้าต้นบรรทัดเปลี่ยนได้',
   },
   notePrompt: { en: 'Which part of the question tried to trick you, and how will you spot it next time?', th: 'ส่วนไหนของโจทย์ที่พยายามหลอก และครั้งหน้าจะสังเกตอย่างไร' },
   trap: {
