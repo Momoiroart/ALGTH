@@ -2829,3 +2829,8 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Checks: compressed full/Low 173/113 KiB; 9188/5053 tris; three clips, weights/endpoints/palette pass. Offline art evidence only, no live candidate or role-flow claims.
 - In progress: remaining environment form/detail, texture/export budgets, continuous animation and Low inspection, runtime cel rendering match. Relief gate remains later; Nana untouched.
 - Decision: Owner batch releases adopted; no deploy per checkpoint. No new spend or integration approval inferred.
+
+### 2026-10-18 GPT Safari paused at Owner request
+- Saved: gpt/safari-art 00989beb; revised organic landform, sloping cliff, wet bank, clustered vegetation; full/Low atlas GLBs, Pong eyes/refined rig. Mesh checks pass, packed stills inspected. Low cast plus actor outlines 45927 triangles.
+- Left: sampled motion render/inspection interrupted during pop-point; resume then Relief app-cel/browser gate and Owner first-look decision before remaining herd/locations. Not delivered or deployed.
+- Backup: local commit; no Git remote configured. Earlier scenes retained, partial frames under platform/art/pong-b-refined/motion in source worktree.
