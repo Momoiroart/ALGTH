@@ -518,6 +518,30 @@ describe('code steps, used', () => {
       Object.assign(w, { addEventListener() {}, removeEventListener() {} }); delete w.scrollTo; delete w.scrollY;
     }
   });
+  it('Relief P3: the first-visit page tour\'s scrolls, clicks and keys are not the learner\'s; the header is placed once the tour closes', async () => {
+    const w = win as unknown as Record<string, unknown>, g = globalThis as unknown as Record<string, unknown>;
+    const scrolls: { top: number; behavior: string }[] = []; const listeners = new Map<string, () => void>(); const grown: (() => void)[] = []; const tourDone: (() => void)[] = [];
+    const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
+    proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
+    Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
+    g.ResizeObserver = class { constructor(run: () => void) { grown.push(run); } observe() {} disconnect() {} };
+    g.MutationObserver = class { constructor(run: () => void) { tourDone.push(run); } observe() {} disconnect() {} };
+    wide(true);
+    const card = page.createElement('section'); card.setAttribute('class', 'page-tour');
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(scrolls).toHaveLength(1);
+      page.body.appendChild(card); tourDone.at(-1)!(); // the tour opens, scrolls to its target and takes a click and a key
+      w.scrollY = 900; listeners.get('scroll')!(); listeners.get('pointerdown')!(); listeners.get('keydown')!();
+      page.body.removeChild(card); tourDone.at(-1)!(); // closed: placed again from where the tour left the page
+      expect(scrolls).toEqual([{ top: 332, behavior: 'smooth' }, { top: 1132, behavior: 'smooth' }]);
+      listeners.get('wheel')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the learner's own scroll still wins
+    } finally {
+      if (card.parentNode) page.body.removeChild(card);
+      delete win.matchMedia; proto.getBoundingClientRect = rect; delete g.ResizeObserver; delete g.MutationObserver;
+      Object.assign(w, { addEventListener() {}, removeEventListener() {} }); delete w.scrollTo; delete w.scrollY;
+    }
+  });
   it('H1: in the rail the task text moves into the Task tab (not in .py-top); a Check folds the code intro (seen); the game slot follows Wun', async () => {
     wide(true);
     try {
