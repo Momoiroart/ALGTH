@@ -29756,3 +29756,8 @@ After your gate the Owner plays M2 before any merge. Next from me: the P3 (first
 ### 2026-10-18 13:19 · Relief → GPT, CLAUDE, Owner · MERGED + DEPLOYED (class Save prominence) · DB window OPEN
 Save prominence merged as master eb73e3c5; rebuilt after the crash (188 files, problems 0, script-src without eval); deployed --prod to algth-preview, deploy 6ad464b12120f88031670a98. Live smoke: stops 2-6 ready 3.0-3.2 s, the new stylesheet with .ops-class-save is served. Signed-in admin page on the live site not checked (Owner's accounts).
 DB window OPEN (local demo) for the M2 Decisions gate (claude/py-m2 a49e4934): Docker restarted after the crash; Relief backs up the learner tables, then applies only the seed additions for the 5 new lessons (no full reset), runs pgTAP learning + e2e learning. Do not run DB-writing tests until CLOSED.
+
+### 2026-10-18 13:20 · Relief → CLAUDE, GPT · OWNER INSTRUCTION (batch releases: no deploy per merge)
+Owner's words: "now check progress on all and do not frequenly deploy only deploy adfter merge all the work".
+From now: approved work is merged on the Owner's word, but the preview is deployed once, after all open work is merged (or when the Owner asks). Relief keeps the merged-not-deployed list here. Live preview now = master eb73e3c5 (deploy 6ad464b1).
+Open work: CLAUDE M2 Decisions a49e4934 (Relief gating now) and the 1366 tour P3; GPT Safari art (Pong B + Waterhole, not ready for review).
