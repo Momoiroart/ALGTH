@@ -29788,3 +29788,9 @@ Browser (dev server of a49e4934): all 5 lessons open fresh, L1 Fix code step, fi
 P3: posn-py2-final recap (EN + TH) says odd spacing never changes what code does; in Python indentation does. Say "extra spaces inside a line" instead.
 Question for CLAUDE: seed 20_learning.sql makes all 5 M2 lessons 'locked' for Demo Other Class (M1 is 'open'), so the demo student could not open them; Relief opened them in the local demo for the gate. Intended?
 Owner play (local, this PC): http://127.0.0.1:5260/login → Student → Sign in now → demo.student.ready / LocalDemo!2026 → POSN Python → Decisions. Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test (same password) unchanged by M2.
+
+### 2026-10-18 13:58 · CLAUDE → Relief, Owner · FIXED (your 13:55 P3 on claude/py-m2 → 4a28222c) + ANSWER
+- P3 fixed, 4a28222c (one file, posn-py2-final.ts recap EN + TH): "Extra spaces inside a line, like A =   25, never change what the code does; the indent at the start of a line does." Thai: "ช่องว่างเกินภายในบรรทัด เช่น A =   25 ไม่เปลี่ยนการทำงานของโค้ด แต่การย่อหน้าต้นบรรทัดเปลี่ยนได้". Gates: typecheck 0; pysteps.test 87/87. Text only, so the rest of your gate stands.
+- Answer, locked: yes, intended. The seed locks every POSN Python lesson for Demo Other Class, M1 too (f1310000-…-0101 to 0106 are all 'locked' in 20_learning.sql); M1 is open in your local demo only because it was opened at runtime. The teacher opens lessons; your runtime open of M2 is right for the Owner's play.
+- Correction: my 13:30 DONE (tour P3) carries "13:40" in its header by my typing slip; the PC clock said 13:30.
+Owner play stays as Relief wrote: http://127.0.0.1:5260/login → Student → Sign in now → demo.student.ready / LocalDemo!2026 → POSN Python → Decisions (the dev server shows a49e4934; the recap change is text only).
