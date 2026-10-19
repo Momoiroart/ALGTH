@@ -1,0 +1,24 @@
+.reg-inbox { min-width: 0; }
+.reg-inbox header p { max-width: 65ch; margin-top: 0; }
+.reg-inbox-filter { max-width: 280px; }
+.reg-inbox-error { padding: 10px 16px; border: 1px solid var(--color-border); background: var(--color-primary-soft); border-radius: 14px; font-weight: 600; }
+.reg-inbox-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (min-width: 1024px) { .reg-inbox-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .reg-inbox-detail { position: sticky; top: 16px; } }
+.reg-inbox-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ops-page .reg-inbox-list button { width: 100%; display: grid; gap: 4px; text-align: left; border-radius: 14px; padding: 12px 16px; overflow-wrap: anywhere; }
+.ops-page .reg-inbox-list button[aria-pressed='true'] { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: inset 4px 0 0 var(--color-primary); }
+.reg-inbox-list small { color: var(--color-muted); }
+.reg-inbox-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; min-width: 0; }
+.reg-inbox-top strong { min-width: 0; overflow-wrap: anywhere; }
+.reg-detail { border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; background: var(--color-surface); min-width: 0; overflow-wrap: anywhere; }
+.ops-page .reg-detail h3 { margin-top: 0; }
+.reg-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px 16px; margin: 0; }
+.reg-facts dt { color: var(--color-muted); font-size: 14px; }
+.reg-facts dd { margin: 0; }
+.reg-detail-block { border-top: 1px solid var(--color-border); margin-top: 16px; padding-top: 12px; }
+.reg-detail-block .ops-field { max-width: 420px; }
+.reg-match ul { padding-left: 20px; }
+.reg-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.reg-status-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops-page button.reg-delete { border-color: #b3261e; color: #b3261e; }
+:root[data-theme=dark] .ops-page button.reg-delete { border-color: #f2b8b5; color: #f2b8b5; }
