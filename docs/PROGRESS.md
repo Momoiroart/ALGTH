@@ -2840,3 +2840,10 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - In progress (GPT): planning A, chosen-date booking entry points from class details/setup/schedule replacement; implementation not started.
 - Left, in order: A chosen-date booking; B admin Overview hub; distinct editable room colours/legend; month/year grouping of past classes; Safari motion inspection and app-cel handoff. Later Safari assets remain behind the first-look decision.
 - Decisions made: adopt relayed resume and quick-wins priority; separate feature branches and START/DONE per item, Relief gates each, Owner approves merges, one batch deployment later. Claude owns parent matching/payment slips; coordinate shared class-setup files. No merge/deploy/DB authorization implied.
+
+### 2026-10-19 GPT - A chosen-date booking candidate
+- Done: gpt/chosen-date-entry 8b8a70e5: class details, setup continuation and schedule replacement link into open/focused IrregularBooking with class preselected. Unavailable classes do not silently fall back; addition vs replacement explained.
+- Checks: 56 focused unit tests, typecheck, build/postbuild, diffcheck PASS; changed UI/CSS detector clean. No browser/DB gate claimed.
+- In progress: Relief review requested; candidate not served. Live baseline https://algth-preview.netlify.app/login unchanged; build used synthetic nonfunctional backend settings.
+- Handoff: TEAM_CHAT contains inspection targets and local synthetic roles (Student/Sign in now demo.student.ready; Parent or teacher? demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026). Candidate role flows unverified.
+- Left: B hub, room colours, past-class grouping, Safari motion/cel handoff; no merge/deploy.
