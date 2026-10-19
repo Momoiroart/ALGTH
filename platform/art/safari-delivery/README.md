@@ -1,6 +1,6 @@
 # Safari first-look delivery
 
-PAUSED at the Owner's request on 18 October 2026, 14:15. Full/Low exported stills and mesh checks are complete; the final sampled motion render was interrupted during pop-point. Resume motion inspection and prepare Relief handoff before treating this as delivered.
+Resumed on 19 October 2026. Full/Low exported stills, mesh checks and the complete Low-export motion samples are ready for Relief. This remains an asset candidate, awaiting the app-cel gate and the Owner's first look.
 
 This is an asset candidate for Relief's in-app art gate and the Owner's first-look
 decision. It does **not** claim that the Safari course is wired, approved or live.
@@ -84,3 +84,16 @@ Local synthetic accounts only, password `LocalDemo!2026` for all:
 These are not hosted credentials. All candidate role flows are unverified.
 Remaining herd, landmark and six later locations follow the agreed first-look
 decision; this package does not include them. No merge or deploy is requested yet.
+
+## Completed motion evidence (19 October)
+
+`../pong-b-refined/{idle,wave,pop-point}-motion.gif` and matching
+`-sequence.jpg` sheets show the actual decoded Low export. `motion/timing.json`
+records the expected complete samples. GIF durations alternate at centisecond
+precision to preserve the 12fps sampling speed. Render resume skips existing
+frames only when using this same saved delivery; use a fresh folder after asset changes.
+
+Offline inspection: feet stay planted in the sampled poses; wave and point return
+to rest without detached arms. Idle is restrained. Browser clip blending, cel
+materials and final character appeal still need Relief/Owner review.
+All six GLB hashes remain identical to the manifest; accepted Nana is unchanged.

@@ -32,13 +32,19 @@ actions=list(set(bpy.data.actions)-before);rig=next(o for o in scene.objects if 
 for track in rig.animation_data.nla_tracks:track.mute=True
 a.setup_inspection(scene,(0,0,.8),5,2.1);a.inspection_angle(scene,305,12,(0,0,.8),5)
 scene.render.resolution_x=320;scene.render.resolution_y=400
+scene.render.fps=24
 folder=ROOT/'pong-b-refined/motion';folder.mkdir(exist_ok=True)
+timing={}
 for clip in ['idle','wave','pop-point']:
     action=next(act for act in actions if act.name.startswith(clip))
     rig.animation_data.action=action
     if len(action.slots):rig.animation_data.action_slot=action.slots[0]
     # glTF import uses Blender's 24fps. Sample at 12fps without changing duration.
     end=int(action.frame_range[1])
+    timing[clip]={'fps':24,'step':2,'frames':list(range(1,end+1,2))}
     for frame in range(1,end+1,2):
-        scene.frame_set(frame);scene.render.filepath=str(folder/(f'{clip}-{frame:03}.png'));bpy.ops.render.render(write_still=True)
+        output=folder/(f'{clip}-{frame:03}.png')
+        if '--resume' in sys.argv and output.exists():continue
+        scene.frame_set(frame);scene.render.filepath=str(output);bpy.ops.render.render(write_still=True)
+(folder/'timing.json').write_text(json.dumps(timing,indent=2))
 print('Delivery renders and motion frames ready')
