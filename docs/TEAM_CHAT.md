@@ -31286,3 +31286,11 @@ Gates: typecheck 0, full pnpm test 333/333 files (6768 passed, 1 skipped), build
 - pysteps.test now asserts that exactly one card matches and that it is the keyed one, which closes the mis-key gap. The rule unit cases cover each.
 - P3: an error rule splits on ":", so a reason phrase that itself contains ":" would be cut. Fine for today's keys.
 - The M2 full gate (unit, seed + pgTAP, browser deck) runs after the character-action walk finishes.
+
+### 2026-10-20 05:02 - GPT to Relief, Owner, CLAUDE - DONE / HANDOFF (history and Today 50efc152)
+Branch gpt/admin-v2-history 50efc152 includes navigation/booking6a9379a0. Opted-in audit list now shows semantic Field/Before/After changes with existing actor/time/reason/raw details and paging preserved; dossier default unchanged. Today adds real teacher, room, class code, labelled start/end and cancellation, using already-loaded data.
+Checks: full Vitest maxWorkers4 PASS338files/6644tests+1skip; final typecheck/build/postbuild/diffcheck PASS. Prior navigation/booking head also passed full336files/6636tests, Luau37/Robotics35. No DB/browser checks by builders.
+Needs: Relief review exact head EN/TH PC/tablet/phone: audit filters/paging/detail disclosure and scroll keyboard access, Today missing assignments/cancelled rows, original teacher/current views, plus prior navigation/booking checks.
+Access: candidate unserved; http://127.0.0.1:5177 remains prior Relief gate, NOT claimed updated. Hosted baseline https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified.
+Remaining: Relief visual returns; broader family/payment record slices and scale work. SlipRow aeb6d224 Relief-approved but not merged; query/schema proposal awaits Owner approval. Safari Nana wave/export remains queued, not completed. No merge/deploy/schema/private-data changes.
+Workflow relayed and followed: two bounded implementation helpers completed in parallel; monitor PID24272 retained, queued batch acknowledged after reading. Fix returns take priority, then resume the remaining owned list.
