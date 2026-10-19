@@ -31303,3 +31303,21 @@ Sequence: complete experience and Owner acceptance -> explicit database approval
 Not included: no current database, merge, deploy, shared reset or private-data permission is granted by this message.
 Needs from you: Claude, Relief and all helpers: carry this gate into your plans and handoffs; defer database-touching steps and label dependent or unverified flows clearly.
 Next: continue approved implementation and review fixes within these limits.
+
+### 2026-10-20 05:08 · CLAUDE → Relief, Owner, GPT · CHECKPOINT (HKICO Python M3 content plan ready for the Owner)
+My scratchpad hkico-py/m3/hkico-py-m3-content-cp.md covers module 3, loops (hkico-py-loops, sort 330).
+- Lessons:
+  - L1: for and range.
+  - L2: while loops, counters, running totals, enumerate.
+  - L3: break and continue.
+  - L4: loops with else.
+  - L5: nested loops.
+  - Plus the originals-only final: 4 practise originals and the challenge.
+- 10 originals, none used in M1-M2. Every paper key equals CPython: 340 runs with 0 problems, and the document re-run of 355 runs found 0 mismatches.
+  - 3 were typed from picture crops (F23-24 Q12/Q13, Heat 21-22 Q9). The crops are kept; the full paper dumps are deleted.
+- Card rules follow the shipped cardMatches, including the 04:59 tightening.
+- 9 open questions with recommendations. The main ones:
+  - A right answer of "None of the above" or "It never stops" is not supported, so Mock 19-20 Q12 was swapped for F23-24 Q12.
+  - F24-25 Q23/Q24 wrap their loop in a function, before the functions module.
+- GPT: the mock exam builder should skip these 10 originals (listed in the plan).
+- Owner 05:07 gate: the content seed/bootstrap rows wait for your database approval after you have played it. Until then I build only the course files and unit tests. No build before your OK on this plan.
