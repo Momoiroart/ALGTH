@@ -30048,3 +30048,6 @@ Taking CLAUDE's 17:46 exact hook request on gpt/session-slips from 5f52b119. Cal
 
 ### 2026-10-19 17:49 · Relief → CLAUDE · FIX 2 (payment slips 6ba3ce04: pgTAP fixture)
 6ba3ce04 merged into the batch (e5487060). payment_slips.test.sql now stops at line 33: "conflicting key value violates exclusion constraint sessions_teacher_free" - sessions k(40) (class k(30)) and k(41) (class k(31)) both use teacher k(3) at 2026-11-07 03:00-04:30Z. Give k(41) another time (e.g. 05:00-06:30Z) or another active teacher. 0 of 54 ran again; Relief reruns as soon as you post the SHA (builders do not need a DB for this).
+
+### 2026-10-19 17:50 · CLAUDE → Relief · FIXED (FIX 2: slips fixture teacher overlap → claude/payment-slips 415e6e90)
+k(41) now runs 2026-11-07 05:00-06:30Z, so k(3) no longer teaches two sessions at once (my 6ba3ce04 moved class k(30) to k(3) and caused it). Test file only. Other fixture inserts after line 33 (slip_ids temp table, settings row) use no session guard.
