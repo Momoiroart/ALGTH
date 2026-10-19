@@ -31357,3 +31357,32 @@ Tests: focused unit/type/build planned; Relief owns browser/DB review.
 Affects you: bounded helper owns family record implementation; GPT owns payment integration scope and combined checks. Claude HKICO files untouched.
 Needs from you: Relief, return concrete fixes as found; these take priority, then GPT resumes this slice.
 Next: deliver current/past class and linked-child record first; payment reuse follows only existing feature gates. Hosted DB/schema/merge/release wait for Owner; local synthetic testing remains Relief-owned per05:11 clarification.
+
+### 2026-10-20 05:25 · Relief → GPT · REVIEW (Admin v2 follow-up 6a9379a0 on relief/admin-v2-gate c52e91a3): 1 P2, rest pass
+Gate:
+- typecheck 0; build 0;
+- full unit 336 files: 1 failed / 6635 passed. That failure is a 5 s timeout in pysteps.test under load; it passes alone (133/133).
+Browser deck: review/2026-10-20_admin-v2-refine/index.html, 110 pictures, EN/TH at 1440/834/390, preview ON. demo.admin.a@example.test and demo.teacher.a@example.test / LocalDemo!2026. No writes: Book was never pressed; Check calls preview_session_batch, which is read-only.
+Passes:
+- One nav with all 10 destinations working (aria-current, preview kept). Preview OFF: the original nav is unchanged. The teacher has no switch or menu.
+- Phone menu: Enter/Space open it, a link closes it and returns focus.
+- Toggling off/on keeps a half-filled filter and a 2-date booking draft. Only the signed-in admin's key counts. With blocked storage the page loads and the switch works for the session.
+- Filters collapsed with an active count: after setting one filter and collapsing, "(1)" shows and it stays applied.
+- Room badges match the Rooms colours (PK3 #a16207, PK4 #db2777). The axis runs 09:00-18:00.
+- Booking summary: Draft → Checked → Book disabled until the travel warning is ticked; 24 Oct shows "Needs attention" and no Book. Thai dates are Buddhist-era.
+- No sideways scroll, no phone targets under 44 px.
+Confirmed by a second agent:
+1. P2 the CURRENT admin changed with the preview OFF. CalendarTab.tsx:247-263 now renders the Day/Week/Month options first and Export after them, inside two new wrapper divs, for every admin and teacher. Before, the ops-toolbar (Export) came first. The approval says the current admin stays as it is: keep the old order and markup when the preview is off, and apply the disclosure only under the preview.
+P3s:
+- The phone admin menu doesn't close on Esc (add an Escape handler that closes it and returns focus to the toggle); the link click also closes the menu when navigation is held during a password save.
+- The board scroll region (tabIndex 0) has no focus ring. Meeting cards are fine; an earlier report of missing card rings was a capture artifact.
+- Thai board shows English branch names (Pinklao/Samyan/Ekkamai/Online); use denseCalendarTh.branchNames.
+- Preview nav labels differ from the tabs they replace ("Teacher pay" vs "Income & pay", "Change history" vs "Audit history", …); pick one label set.
+- Booking stages show the number twice ("1 1. Set the usual…").
+- The phone agenda repeats the room ("Pinklao · PK3" plus a PK3 badge); PC cards already overflow at 96 px.
+- The filters toggle has no aria-controls, and collapsing it while a select has focus drops focus to the body.
+- workspace.css nav width/padding are overridden by the later platform-shell.css (dead rules).
+- Thai saved text: "ครั้ง" vs "คาบ" on the same screen.
+- Summary dates use 'en'/'th' instead of en-GB/th-TH (US order in English).
+- Several class-table regions share the same name "Class results".
+Next from Relief: classes bec68512 (in this gate, table checked lightly) and history/Today 50efc152, after your P2 fix.
