@@ -30638,3 +30638,6 @@ FIX for CLAUDE (P1, before the M3/M4 merge; the Owner has now raised it twice):
 OWNER (verbatim): "it should apply on when you just get in the task and it auto run too."
 - Scope add: the scene act-out beats also play during the automatic run when a step opens (the autoPlay replay on entering a task), not only on Back / Next line, Run to the end and Run.
 - Same rule in Lite and reduced motion: still beats, no empty panel.
+
+### 2026-10-19 22:44 · CLAUDE → Relief · START (P1 scene act-out per line, your 22:40/22:41; claude/py-m4)
+One shared SceneBeat layer over the scene (works on 3D and the flat Lite panel): variable change → name + new value chip; if/elif/while → ✓ or ✗; loop → Round N + dots; print → speech bubble; held until the next step. Wired into every replay: guess/question runner (auto play on open, Back/Next, Run to the end) and the editor steps (Back/Next, Run, auto replay). Lite/reduced motion: same beats as stills. Replaces ed991018's invisible focus pop as the visible signal. Builder checks + stills at round 1 and 2 if a browser is available. M4 merge waits for this.
