@@ -156,7 +156,7 @@ h. Before the feature is enabled, the Owner must adopt this rule, approve the fi
 
 i. A disclosed invitation link is an incident under rule 36. The Owner revokes/replaces it in LINE and updates the protected record through the authorized admin process; agents never receive either link. The Owner follows the existing incident runbook for further action.
 
-**38. Parent registration form (DRAFT, 19 Oct 2026: not adopted until the Owner approves this text; the feature stays off until 38h).**
+**38. Parent registration form (adopted by the Owner 19 Oct 2026; the feature stays off until 38h).**
 
 a. Purpose: a parent asks for a place for a child. Parents fill in a public form; it creates no account and no pupil. An admin reviews each entry, checks whether the parent or child is already known, plans the class dates and creates or links records through class setup.
 
@@ -168,10 +168,10 @@ d. Storage: a dedicated private schema no API role can read. Contact name and ph
 
 e. Matching is a suggestion an admin confirms (rule 20): the email against existing parent accounts; a child's nickname and birth year against that parent's children; the phone, as a keyed hash (rule 23), against earlier form entries only. "Returning" means a matched parent or child has no active class; the platform shows the end date of the last class from platform and history records.
 
-f. Abuse protection before go-live: origin allow-list, a captcha the Owner chooses, per-network and per-email rate limits stored as keyed hashes, size limits, and the same reply whether or not the email is known.
+f. Abuse protection before go-live: origin allow-list, Cloudflare Turnstile (the Owner's choice, 19 Oct 2026), per-network and per-email rate limits stored as keyed hashes, size limits, and the same reply whether or not the email is known.
 
-g. Retention (Owner sets the numbers with the adviser under rule 30): an entry not linked within N days is deleted with its contact; a linked entry's contact moves into the rule-37 contact record when rule 37 is live, otherwise it is deleted at linking; declined and spam entries are deleted within N days. Requests to see or delete follow rule 31.
+g. Retention (the Owner set 180 days on 19 Oct 2026; confirmed with the adviser under rule 30 before go-live): an entry not linked within 180 days is deleted with its contact; a linked entry's contact moves into the rule-37 contact record when rule 37 is live, otherwise it is deleted at linking; declined and spam entries are deleted within 180 days at most. Requests to see or delete follow rule 31.
 
-h. Before the form goes live: the Owner adopts this rule, approves the Thai/English parent notice and consent wording, the retention numbers and the captcha, and completes rule 34's gates; Relief passes a synthetic-data gate. Until then the public page is not routed and the endpoint refuses every request.
+h. Before the form goes live: the Owner adopts this rule, approves the Thai/English parent notice and consent wording and creates the Turnstile site key, and completes rule 34's gates; Relief passes a synthetic-data gate. Until then the public page is not routed and the endpoint refuses every request.
 
 i. Rules 5, 7 and 22–28 apply. No real entry reaches agent output, source, tests, logs, screenshots or review packs; synthetic values only (rule 24).
