@@ -44,8 +44,8 @@ export function RegistrationInbox() {
     {query.isPending ? <p role="status">{copy.loading}</p>
       : query.isError ? <div role="alert"><p>{copy.loadError}</p><p>{copy.errors[inboxError(query.error)]}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></div>
       : <div className="reg-inbox-layout">
-        {!query.data.length ? <p className="ops-muted">{copy.empty}</p> : <ul className="reg-inbox-list">
-          {query.data.map(r => <li key={r.id}><button type="button" aria-pressed={r.id === selected} aria-label={`${copy.open}: ${r.email}`} onClick={() => { setSelected(r.id); setNote(null); }}>
+        {!(query.data ?? []).length ? <p className="ops-muted">{copy.empty}</p> : <ul className="reg-inbox-list">
+          {(query.data ?? []).map(r => <li key={r.id}><button type="button" aria-pressed={r.id === selected} aria-label={`${copy.open}: ${r.email}`} onClick={() => { setSelected(r.id); setNote(null); }}>
             <span className="reg-inbox-top"><strong>{r.email}</strong>{r.known_parent && <span className="ops-badge">{copy.known}</span>}</span>
             <small>{formatDay(r.created_at, locale)} · {r.course ?? copy.noCourse}</small>
             <small>{childLine(r, copy)}</small>

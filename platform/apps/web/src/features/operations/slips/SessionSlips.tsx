@@ -16,6 +16,8 @@ export function SessionSlips({ sessionId }: { sessionId: string }) {
   const slips = useQuery({ queryKey: key, enabled: admin, queryFn: () => slipApi.listSession(sessionId) });
   const [busy, setBusy] = useState(false), [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   if (!admin) return null;
+  // A finished query with no data (null, as a shared query mock gives) is an empty list, never a crash in the dialog.
+  const rows = slips.data ?? [];
   const run = async (work: () => Promise<unknown>, done: string) => {
     setBusy(true); setNote(null);
     try { await work(); setNote({ kind: 'ok', text: done }); }
@@ -28,8 +30,8 @@ export function SessionSlips({ sessionId }: { sessionId: string }) {
     <p className="slip-help">{t.adminNote}</p>
     {slips.isPending ? <p role="status">{t.loading}</p>
       : slips.isError ? <div role="alert"><p>{t.loadError}</p><button type="button" onClick={() => void slips.refetch()}>{t.retry}</button></div>
-      : !slips.data.length ? <p className="slip-help">{t.adminEmpty}</p>
-      : <ul className="slip-list">{slips.data.map(slip => <li key={slip.id}>
+      : !rows.length ? <p className="slip-help">{t.adminEmpty}</p>
+      : <ul className="slip-list">{rows.map(slip => <li key={slip.id}>
         <span>
           <strong>{t.pupil}: {slip.student_name}</strong><br/>
           <small>{t.uploader}: {slip.parent_name} · {t.sent(slipDate(slip.uploaded_at, locale))}</small><br/>
