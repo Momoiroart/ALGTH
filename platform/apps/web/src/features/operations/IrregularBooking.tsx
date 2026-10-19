@@ -37,7 +37,7 @@ export function IrregularBooking({ data, disabled = false, initialClassId = '', 
   useEffect(() => { if (initiallyOpen) { panel.current?.setAttribute('open', ''); summary.current?.focus(); summary.current?.scrollIntoView?.({ block: 'center' }); } }, [initiallyOpen]);
   const row = classes.find(c => c.id === choice) ?? (locked ? previousRow.current : !choice && !initialClassId ? classes[0] : undefined);
   if (row) previousRow.current = row;
-  return <details ref={panel} className="ops-panel irregular-booking" onToggle={e => { if (e.currentTarget.open) setOpen(true); }}>
+  return <details ref={panel} id="chosen-booking" className="ops-panel irregular-booking" onToggle={e => { if (e.currentTarget.open) setOpen(true); }}>
     <summary ref={summary}>{initiallyOpen ? entryCopy.action : copy.title}</summary>
     {!row && <p role="status">{entryCopy.unavailable}</p>}
     <label className="ops-field">{ops.classLabel}<select disabled={disabled || locked} value={row?.id ?? ''} onChange={e => setChoice(e.target.value)}>{!row && <option value="">{entryCopy.choose}</option>}{row && !classes.some(c => c.id === row.id) && <option value={row.id}>{row.name}</option>}{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>

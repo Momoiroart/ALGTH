@@ -1,3 +1,4 @@
+import { focusAdminDestination } from './adminDestination';
 import { hasClassTeacherAccess, classTeacherAt } from './classTeacherAccess';
 import { SessionChangeWorkspace } from './SessionChangeWorkspace';
 import { historyCopy } from './auditHistory';
@@ -81,6 +82,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const auth = useAuth();
   const queryClient = useQueryClient();
   const location = useLocation();
+  useEffect(() => { if (admin) focusAdminDestination(location.hash); }, [admin, location.hash]);
   const copy = useOpsCopy();
   const payCopy = useCoursePayCopy();
   const linkedClassId = new URLSearchParams(location.search).get('class') ?? '';
