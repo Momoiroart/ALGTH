@@ -11,10 +11,12 @@ import { classBrowserTh } from '../../i18n/class-browser.th';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import './class-browser.css';
+import './admin-v2/class-table.css';
 import { operationalCourseFor } from './operationalCourses';
 import { useCourseCopy } from './CourseCatalogWorkspace';
 
-export function ClassBrowser({ classes, data, filter, onFilter, selected, browsing, onOpen, searchRef }: {
+export function ClassBrowser({ classes, data, filter, onFilter, selected, browsing, onOpen, searchRef, preview = false }: {
+  preview?: boolean;
   classes: Row[]; data: OpsData; filter: BrowserFilter; onFilter: (filter: BrowserFilter) => void;
   selected?: Row; browsing: boolean; onOpen: (id: string) => void;
   searchRef: RefObject<HTMLInputElement | null>;
@@ -50,11 +52,28 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
   const teacherIds = new Set(classes.map(c => c.teacher_id));
   const teachers = data.profiles.filter(p => teacherIds.has(p.id)).sort((a, b) => String(a.display_name).localeCompare(String(b.display_name), locale));
   const searching = filter.query !== '' || filter.branch !== '' || filter.platform !== 'all' || filter.status !== 'all' || filter.teacher !== '';
-  return <section className="ops-class-browser" aria-labelledby={`${ids}-title`} hidden={!browsing}>
+  const statusRows = preview ? filterBrowserClasses(classes, data.profiles, { ...filter, status: 'all' }, courseNames) : [];
+  const renderTable = (items: Row[]) => <div className="admin-class-table-scroll" role="region" aria-label={copy.results} tabIndex={0} key={items[0]?.id}>
+    <table className="admin-class-table"><thead><tr><th scope="col">{copy.class}</th><th scope="col">{copy.teacher} · {copy.schedule}</th><th scope="col">{ops.student}</th><th scope="col">{copy.status}</th></tr></thead>
+      <tbody>{items.map(row => <tr key={row.id} data-selected={selected?.id === row.id || undefined} data-review={classStatus(row) === 'review' || undefined}>
+        <th scope="row"><button type="button" data-class-id={row.id} aria-label={copy.open(row.code || row.name)} onClick={() => { lastOpened.current = row.id; onOpen(row.id); }}>{row.code || row.name}</button>
+          {row.code && <span>{row.name}</span>}<small>{row.branch || ops.noBranch}{courseNames.get(row.id) ? ` · ${courseNames.get(row.id)}` : ''}</small></th>
+        <td><span>{row.teacher_id ? names.get(row.teacher_id) || detailCopy.teacherUnavailable : copy.noTeacher}</span><small>{weeklyText(row.weekly_pattern, locale) || ops.noWeekly}</small></td>
+        <td>{copy.pupils(pupilCounts.get(row.id) ?? 0)}</td>
+        <td><span className="ops-badge" data-status={classStatus(row)}>{copy.statuses[classStatus(row)]}</span><small>{row.learning_platform === 'algonova' ? ops.learnsOnAlgonova : ops.platformOurs}</small></td>
+      </tr>)}</tbody>
+    </table>
+  </div>;
+  return <section className={`ops-class-browser${preview ? ' admin-class-table-view' : ''}`} aria-labelledby={`${ids}-title`} hidden={!browsing}>
     <header className="class-browser-header">
       <div><h2 id={`${ids}-title`}>{copy.title}</h2><p>{copy.help}</p></div>
     </header>
     {browsing && <div id={`${ids}-browse`}>
+      {preview && <div className="admin-class-statuses" role="group" aria-label={copy.status}>
+        {(['all', 'review', 'active', 'paused', 'archived', 'declined'] as const).map(status => <button type="button" key={status} aria-pressed={filter.status === status} onClick={() => onFilter({ ...filter, status })}>
+          {copy.statuses[status]} <strong>{status === 'all' ? statusRows.length : statusRows.filter(row => classStatus(row) === status).length}</strong>
+        </button>)}
+      </div>}
       <div className="ops-class-finder class-browser-filters" role="search" aria-label={ops.classFinder}>
         <div className="class-browser-branches" role="group" aria-label={copy.branches}>
           {[{ branch: '', count: classes.length }, ...branchCounts(classes)].map(({ branch, count }) =>
@@ -86,7 +105,7 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
         </div>
         {rows.length > 0 ? <>
           <div className="class-browser-columns" aria-hidden="true"><span>{copy.class}</span><span>{copy.teacher} · {copy.schedule}</span><span>{ops.student}</span><span>{copy.status}</span></div>
-          <ClassArchiveGroups key={filterKey} rows={result.rows} today={today} locale={locale} listClass="class-browser-list" searching={searching} openId={lastOpened.current} renderRow={row => <li key={row.id} className="class-browser-row" data-selected={selected?.id === row.id || undefined}>
+          <ClassArchiveGroups renderList={preview ? renderTable : undefined} key={filterKey} rows={result.rows} today={today} locale={locale} listClass="class-browser-list" searching={searching} openId={lastOpened.current} renderRow={row => <li key={row.id} className="class-browser-row" data-selected={selected?.id === row.id || undefined}>
             <div className="class-browser-identity"><button type="button" data-class-id={row.id} aria-label={copy.open(row.code || row.name)} onClick={() => { lastOpened.current = row.id; onOpen(row.id); }}>
               <strong>{row.code || row.name}</strong><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 5 7 7-7 7" /></svg>
             </button>{row.code && <span>{row.name}</span>}<small>{row.branch || ops.noBranch}</small>{courseNames.get(row.id) && <span>{courseNames.get(row.id)}</span>}</div>

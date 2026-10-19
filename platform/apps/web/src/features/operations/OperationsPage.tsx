@@ -106,12 +106,12 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
       </nav>
       {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
-        : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
+        : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields preview={workspace.enabled} tab={tab} admin={admin && auth.roles.includes('admin')} />}
     </section>
   );
 }
 
-function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'imports' | 'courses' | 'class-database' | 'registrations'>; admin: boolean }) {
+function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; tab: Exclude<Tab, 'calendar' | 'imports' | 'courses' | 'class-database' | 'registrations'>; admin: boolean }) {
   const copy = useOpsCopy();
   const query = useOpsData();
   const action = useOpsAction(() => query.refetch());
@@ -155,7 +155,7 @@ function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'impo
       {query.isError && <div className="ops-refresh-error" role="alert"><p>{copy.refreshError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={retryRead}>{query.isFetching ? copy.loading : copy.retry}</button></div>}
       {tab === 'classes' && admin && <AdminClassesNav />}
       <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
-        {tab === 'classes' && !registerView && <ClassesTab {...props} />}
+        {tab === 'classes' && !registerView && <ClassesTab {...props} preview={preview} />}
         {tab === 'logs' && <LogsTab {...props} />}
         {tab === 'pay' && <PayTab {...props} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}
