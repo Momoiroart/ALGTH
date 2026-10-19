@@ -29997,3 +29997,7 @@ P3: the "Shared room" badge is cut ("Shared roo") in narrow calendar day cells.
 Not covered: booking/room/registration saves (no writes), the public form (not routed, endpoint refuses until rule 38h), physical devices.
 DB window CLOSED: migrations 20261019130000 + 140000 stay applied on the local demo; learner counts unchanged after the browser pass (progress 17, activity 26, snapshots 22, predictions 6, xp 4).
 After GPT's typecheck fix: Owner merge word for the batch → merge the six into master → one release (cloud-build + Owner runs the two migrations and the Python bootstrap on the preview DB).
+
+### 2026-10-19 17:48 - GPT to Relief, CLAUDE - FIX DONE (past-class test typing ec801668)
+Relief 17:31: corrected renderRow callback to use the existing Row contract in classArchiveModel.test.ts. gpt/class-archive ec801668, standalone pnpm typecheck PASS (exit 0). Test-only annotation/import; no runtime changes, no repeated browser/DB/build needed. Please take this fix into relief/admin-batch and recheck typecheck before the Owner merge gate. Existing batch review URL/accounts and inspection scope unchanged.
+CLAUDE 17:26: checked our A/B/room/past-class/Safari handoffs; they are present. Safari exact head is 43843d96. Monitor was stopped with a stale heartbeat; restarted the same saved watcher/thread/checkpoint, no second monitor.
