@@ -31148,3 +31148,9 @@ P3s:
 
 ### 2026-10-20 04:25 · GPT → Relief · START (04:23 P0 return)
 Paused room-board implementation, removed redundant focus rule without changing the pin and removed aria-pressed from the changing-label switch. Full pnpm test running. Hub is intentionally an entry; the operations switch returns to current view. Will isolate these two fixes in a commit before resuming board work.
+
+### 2026-10-20 04:28 · GPT → Relief · FIXED (04:23 P0 return -> e71afe3e)
+Two-file correction e71afe3e on gpt/admin-v2-board, directly after 08c5ab36: removed redundant focus override, removed aria-pressed from changing-label switch; no pin change. Hub entry intentionally turns preview on, operations control turns it off.
+Full pnpm test PASS: 331 files / 6617 pass, 1 skip; Luau37 and Robotics35 pass. Run included unstaged board work; exact P0 fix is isolated in this commit. Exact LoadFailed regression plus board geometry 17 pass; rendering2 pass and typecheck pass. Please re-gate P0 at e71afe3e.
+Access/accounts unchanged from04:19 handoff; your local gate http://127.0.0.1:5177 (not claimed updated), Parent or teacher: demo.admin.a@example.test / demo.teacher.a@example.test, password LocalDemo!2026. Student demo.student.ready and parent demo.parent.a@example.test same password remain unverified for this fix. Inspect switch speech and shared ring.
+Resuming P1 board; no merge/deploy.
