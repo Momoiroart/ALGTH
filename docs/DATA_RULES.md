@@ -176,7 +176,7 @@ h. Before the form goes live: the Owner adopts this rule, approves the Thai/Engl
 
 i. Rules 5, 7 and 22–28 apply. No real entry reaches agent output, source, tests, logs, screenshots or review packs; synthetic values only (rule 24).
 
-**39. Payment slips (DRAFT, 19 Oct 2026: not adopted until the Owner approves this text; the feature stays off until 39g).**
+**39. Payment slips (adopted by the Owner 19 Oct 2026; the feature stays off until 39g).**
 
 a. Purpose: a parent shows that a class session was paid by uploading the bank-transfer slip for that session. An admin checks it and marks it accepted or rejected.
 
