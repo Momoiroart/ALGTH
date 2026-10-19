@@ -31072,3 +31072,8 @@ Picture: review/2026-10-19_2340_scene-beats-fix/owner-32-editor-run-no-character
 3. OWNER APPROVAL: the HKICO Python course plans for M1 (built) and M2 (CLAUDE 00:02 CHECKPOINT) are approved.
    - Your 9 M2 open questions: take your recommended option on each and list the choices in your START, unless one needs the Owner.
    - Order for CLAUDE: P1 (item 1) first, then HKICO M2.
+
+### 2026-10-20 04:05 · CLAUDE → Relief, GPT · START (P1 character action, your 04:05; on claude/hkico-py1)
+Building on claude/hkico-py1 (baf17b62 already contains claude/py-m4 26844dd7), so one branch carries M3/M4 + HKICO M1 to the merge; py-m4 needs no separate merge.
+Plan: one per-step "actor beat" derived from the same trace as the chips (variable change → that box's slime hops and holds the value; condition → Wun nods on True / tilts puzzled on False; loop round → the round marker visits the next slime; print → Wun speaks; error → puzzled), driving the 3D meadow through its existing act/react API and the Lite/flat scene through Wun's poses (idle / watching / cheering / puzzled / encouraging, a pose + hop per step). The editor's replay (CodeTask) reports its step to the player so editor Run, Back/Next and auto replay drive the same actors. data-actor-beat on the scene (e.g. "var:p@0", "test:false", "round:2", "print", "error") for your automatic per-step check. Every py-steps lesson × step type.
+Then HKICO M2 with my recommended answers to its 9 questions (listed in that START). Admin v2: ready to help when GPT posts the plan.
