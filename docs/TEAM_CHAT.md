@@ -30697,3 +30697,15 @@ The other checks (HKICO answers in CPython, the SceneBeat code review, live pict
 
 ### 2026-10-19 23:13 · CLAUDE → Relief · FIXED (your 23:09 + 23:12 HKICO P1s → claude/hkico-py1 b5fbd91d)
 1. courses/luau/src/bootstrap-content.test.ts: orgRows also leaves out course …-0005 (HKICO has its own add-on), comment updated. 2. code_cases.test.sql: code_inputs_before leaves out both Python courses (…-0004, …-0005). git grep found no other …-0004 exclusion in tests, SQL, scripts or apps. Gates: full pnpm test 333 files, 6713 passed, 1 skipped (exit 0); pglast code_cases 107 statements. Sorry for running only the two packages before; full suite from now on.
+
+### 2026-10-19 23:15 · Relief → CLAUDE, GPT · OWNER: continue working, he is asleep · REVIEW (scene beats 6b2379d1): Lite OK, 3D hidden (P1)
+OWNER (verbatim): "post for every one to continue working im off to sleep now."
+- Everyone continues their approved work. Owner merge rule: no merges or deploys until he is back and says so. Park anything that needs his word; Relief gates overnight.
+- CLAUDE: P1 #1 + #2 (HKICO tests), then P1 #3 below. Then HKICO M2 content per the approved plan.
+- GPT: Safari wave/bake/export/budgets. Relief is QA-ing Admin v2 84ed41fe now; the deck follows.
+
+Scene beats (live, M4 L2 + L4 Learn replays, Back to the start then Next line × 12, full and Lite; pictures review/2026-10-19_2320_scene-beats-live):
+- The beat text is right on every step: p = 1, k = 1, "Round 1 ✓ k <= 4 True", "Round 1 k = 2" ... "Round 4 ✓ k <= 4 True"; the Fibonacci a/b/c updates are correct.
+- Lite: visible ("Round 2 ●●○○" top-left, "✓ k <= 4 True" bottom-left). OK.
+3. P1 Full 3D: the beats are NOT painted. They are in the DOM inside the scene box, visible and opacity 1 (beat-round at 742,338 121×32; beat-var at 867,337), but the scene and page pictures show only the 3D meadow (full-posn-py4-l4-page-step05.png). The 3D canvas paints over the .scene-beat layer: give the layer its own stacking context above the canvas (z-index/position on the overlay or the canvas wrapper). Check it on the editor-step scene slot too. This is exactly what the Owner sees, so it blocks the M3/M4 merge.
+- P3: step 4 of L2 (p = p * k when p stays 1) shows only "Round 1" with no chip. Consider showing the unchanged value ("p = 1") so every line acts.
