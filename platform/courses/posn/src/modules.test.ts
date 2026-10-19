@@ -27,8 +27,8 @@ describe('POSN topic modules', () => {
       expect(module.sortOrder).toBe((py ? 200 : 100) + 10 * module.topic);
       expect(module.slug).toMatch(py ? /^posn-py-[a-z-]+$/ : /^posn-[a-z-]+$/);
       // POSN Python module 1 holds topics 1 and 2 since CP-C (the Owner's pick A: module 2 merged into it); topic 3 is
-      // named Decisions for the learner (the M2 content checkpoint, 18 Oct).
-      const pyTitle: Partial<Record<Topic, string>> = { 1: 'Variables, input/output and operators', 3: 'Decisions' };
+      // named Decisions for the learner (the M2 content checkpoint, 18 Oct) and topic 4 while loops (M3, 19 Oct).
+      const pyTitle: Partial<Record<Topic, string>> = { 1: 'Variables, input/output and operators', 3: 'Decisions', 4: 'while loops' };
       expect(module.title.en).toBe(`POSN${py ? ' Python' : ''} · ${(py && pyTitle[module.topic]) || topics[module.topic - 1]}`);
       expect(module.title.th).toMatch(py ? /^สอวน\. Python · / : /^สอวน\. · /);
       expect(module.title.th).toMatch(THAI);

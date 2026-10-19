@@ -27,7 +27,7 @@ const q33Table: TraceTable = {
 };
 
 export const posn168q33: TraceLesson = {
-  format: 'trace', id: 'posn-py2568-q33', module: 'posn-py-loops', order: 401, time: 15, language: 'python',
+  format: 'trace', id: 'posn-py2568-q33', module: 'posn-py-loops', order: 405, time: 15, language: 'python',
   title: c('POSN camp 1 test 2568 · Question 33: what does it print?', 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 33: โปรแกรมพิมพ์อะไร'),
   paper: fastx2568, number: 33, points: 1,
   prompt: c('What does this program print?', 'โปรแกรมนี้พิมพ์คำตอบอะไร'),

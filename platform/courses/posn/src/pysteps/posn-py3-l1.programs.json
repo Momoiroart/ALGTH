@@ -1,0 +1,12 @@
+{
+ "predict": {"code": "n = 0\nwhile n < 3:\n    n = n + 1\nprint(n)\n"},
+ "rounds": {"code": "crossed = 0\nwhile crossed < 3:\n    print(\"cross\")\n    crossed = crossed + 1\nprint(\"bank:\", crossed)\n", "trace": true},
+ "after": {"code": "k = 1\nwhile k < 10:\n    k = k + 4\nprint(k)\n"},
+ "countdown": {"code": "x = 10\ncount = 0\nwhile x > 0:\n    x = x - 3\n    count = count + 1\nprint(count, x)\n", "trace": true},
+ "tile": {"code": "n = 0\nwhile n ____ 12:\n    n = n + 4\nprint(n)\n", "show": true},
+ "tile-lt": {"code": "n = 0\nwhile n < 12:\n    n = n + 4\nprint(n)\n"},
+ "tile-le": {"code": "n = 0\nwhile n <= 12:\n    n = n + 4\nprint(n)\n"},
+ "tile-gt": {"code": "n = 0\nwhile n > 12:\n    n = n + 4\nprint(n)\n"},
+ "upto": {"code": "x = 3\nwhile x <= 11:\n    print(x)\n    x = x + 4\nprint(\"after\", x)\n"},
+ "challenge": {"code": "x = 2\ncounter = 0\nwhile x < 20:\n     counter = counter +1\n     x = x+3\nprint(counter, x)\n"}
+}

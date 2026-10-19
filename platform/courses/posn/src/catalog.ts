@@ -24,6 +24,12 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-py2-l3',
   'posn-py2-l4',
   'posn-py2-final',
+  'posn-py3-l1',
+  'posn-py3-l2',
+  'posn-py3-l3',
+  'posn-py3-l4',
+  'posn-py3-l5',
+  'posn-py3-final',
 ]);
 
 /**

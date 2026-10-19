@@ -1,0 +1,110 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000404",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "branch": "a,b",
+  "odd-sum": "b",
+  "update": "a,b",
+  "tile": "even",
+  "q33": "a",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "odd": "tile-odd",
+   "big": "tile-big",
+   "even": "tile-even",
+   "assign": "tile-assign"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nk = 1\nbirds = 0\nwhile k <= n:\n    if k % 2 == 0:\n        birds = birds + 2\n    else:\n        birds = birds + 1\n    k = k + 1\nprint(birds)\n",
+   "how": "# else lines up with if, and its line goes one step further in\n    else:\n        birds = birds + 1\n    k = k + 1\n# print the total once, after the loop: no indent\nprint(birds)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "x = int(input())\neven = 0\nodd = 0\nwhile x <= 7:\n    if x % 2 == 0:\n        even = even + x\n    else:\n        odd = odd + x\n    x = x + 1\nprint(even)\nprint(odd)\n",
+   "how": "# One round for each number from x up to 7; one if/else picks the total that grows\nwhile x <= 7:\n    if x % 2 == 0:\n        even = even + x\n    else:\n        odd = odd + x\n    x = x + 1\n# before the loop: read x, start even and odd at 0; after it: print even, then odd\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "1"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

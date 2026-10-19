@@ -1,0 +1,111 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000401",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "rounds": "a,c",
+  "after": "c",
+  "countdown": "a,c",
+  "tile": "lt",
+  "upto": {
+   "program": "upto"
+  },
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "le": "tile-le",
+   "lt": "tile-lt",
+   "gt": "tile-gt"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\ncrossed = 0\nminutes = 0\nwhile crossed < n:\n    minutes = minutes + 3\n    crossed = crossed + 1\nprint(crossed, minutes)\n",
+   "how": "n = int(input())\ncrossed = 0\nminutes = 0\n# A while line ends with a colon\nwhile crossed < n:\n    minutes = minutes + 3\n    # The update belongs to the body: the same indent, so crossed moves every round\n    crossed = crossed + 1\n# After the loop (no indent): it prints once\nprint(crossed, minutes)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "10"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "x = int(input())\ncount = 0\nwhile x <= 30:\n    x = x + 4\n    count = count + 1\nprint(count, x)\n",
+   "how": "# 1. Read the start x\nx = int(input())\ncount = 0\n# 2. \"above 30\" means more than 30, so keep going while x <= 30\nwhile x <= 30:\n    x = x + 4\n    count = count + 1\n# 3. After the loop (no indent), so it prints once\nprint(count, x)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "19"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "31"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "30"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

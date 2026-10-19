@@ -8,7 +8,8 @@ Writes pysteps-keys/<id>.outputs.json (outside src: never in the app bundle)    
   steps  (trace: true) one entry per executed line: {"line", "vars": {name: repr}, "out"} before that line runs, then
          a final entry with line 0 for the state after the last line
   hash   sha-256 of code + input, so a test can tell a stale recording from a fresh one
-Each program runs in its own `python -I` subprocess, input on stdin, a 5 s timeout and at most 2000 traced lines.
+Each program runs in its own `python -I` subprocess, input on stdin, a 5 s timeout and at most 2000 traced lines; a
+program still running after 5 s is recorded as out '' and error 'timeout' (a card that never stops).
 Run:  python -I scripts/py-run-steps.py <id>   (from courses/posn)
 """
 import hashlib
@@ -19,6 +20,7 @@ from pathlib import Path
 
 DIR = Path(__file__).resolve().parent.parent / 'src' / 'pysteps'
 KEYS = Path(__file__).resolve().parent.parent / 'pysteps-keys'
+TIMEOUT_S = 5
 
 HARNESS = r'''
 import io, json, sys
@@ -63,11 +65,25 @@ def digest(code: str, given: list) -> str:
     return hashlib.sha256(json.dumps([code, given], ensure_ascii=False, separators=(',', ':')).encode('utf-8')).hexdigest()
 
 
+def first_lines(code: str, stdin: str, keep: int = 6) -> str:
+    """The first whole lines an endless program prints (unbuffered, stopped after 1 s); '' when it prints nothing."""
+    try:
+        subprocess.run([sys.executable, '-I', '-u', '-c', code], input=stdin.encode('utf-8'), capture_output=True, timeout=1)
+    except subprocess.TimeoutExpired as stopped:
+        raw = stopped.output or b''
+        text = raw.decode('utf-8', 'replace') if isinstance(raw, bytes) else raw
+        return ''.join(line + '\n' for line in text.replace('\r\n', '\n').split('\n')[:-1][:keep])
+    raise SystemExit('first_lines: the program ended within 1 s but timed out in the harness')
+
+
 def record(program: dict) -> dict:
     given = program.get('input', [])
     stdin = ''.join(f'{line}\n' for line in given)
-    run = subprocess.run([sys.executable, '-I', '-c', HARNESS, json.dumps(program['code']), '1' if program.get('trace') else '0'],
-                         input=stdin, capture_output=True, text=True, encoding='utf-8', timeout=5)
+    try:
+        run = subprocess.run([sys.executable, '-I', '-c', HARNESS, json.dumps(program['code']), '1' if program.get('trace') else '0'],
+                             input=stdin, capture_output=True, text=True, encoding='utf-8', timeout=TIMEOUT_S)
+    except subprocess.TimeoutExpired:  # an endless loop (M3 L5): the player shows these lines, then its timeout line
+        return {'hash': digest(program['code'], given), 'out': first_lines(program['code'], stdin), 'error': 'timeout'}
     if run.returncode != 0 or not run.stdout:
         raise SystemExit(f'harness failed: {run.stderr.strip()}')
     result = json.loads(run.stdout)

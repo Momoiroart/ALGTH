@@ -23,6 +23,10 @@ describe('posn-python-course.sql', () => {
   const reorg = (line: string) => ` ${line.replace(ORG, 'v_org')}`;
   const rows = (table: string) => seed.filter(line => line.startsWith(`insert into public.${table}(`) && line.includes(`'${COURSE}'`));
   const lessons = rows('lessons');
+  // Updates for a database that has the rows already (the M3 checkpoint, 19 Oct): a module's new title, a lesson's new
+  // place (q33 moved from 401 to 405). Each lesson's own update follows its row.
+  const titleUpdates = seed.filter(line => line.startsWith('update public.modules set title=') && line.includes(`course_id='${COURSE}'`));
+  const placeUpdates = (line: string) => seed.filter(each => each.startsWith('update public.lessons set sort_order=') && each.includes(`id='${/values\('([^']+)'/.exec(line)?.[1]}'`));
   // Each lesson's server keys: the seed's generated block (step answers and code-step cases) without its marker lines.
   const keysOf = (id: string) => {
     const at = seed.findIndex(line => line.startsWith(`-- py-step keys ${id} `));
@@ -39,9 +43,9 @@ describe('posn-python-course.sql', () => {
       // the two migrations it needs: the coding check and the case input column (B4 review P3)
       " if to_regprocedure('public.check_code_cases(uuid,text,text,jsonb)') is null or not exists (select 1 from pg_catalog.pg_attribute a where a.attrelid = to_regclass('public.lesson_step_keys') and a.attname = 'input' and not a.attisdropped) then",
       "  raise exception 'Needs migrations 20261016110000 and 20261016130000' using errcode = '55000'; end if;",
-      ...[...rows('courses'), ...rows('course_versions'), ...rows('modules')].map(reorg),
-      // each lesson's row, then its own keys
-      ...lessons.flatMap(line => [reorg(line), ...keysOf(slugOf(line)!)]),
+      ...[...rows('courses'), ...rows('course_versions'), ...rows('modules'), ...titleUpdates].map(reorg),
+      // each lesson's row, its own update, then its own keys
+      ...lessons.flatMap(line => [reorg(line), ...placeUpdates(line).map(reorg), ...keysOf(slugOf(line)!)]),
       ` if (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = '${COURSE}') <> ${all.length} then`,
       "  raise exception 'Lessons not loaded' using errcode = '55000'; end if;",
       'end $pyc$;', '',
@@ -66,8 +70,10 @@ describe('posn-python-course.sql', () => {
     // One row per step; a code step has one per case plus its how row instead.
     const codeKeys = (id: string) => (JSON.parse(read(`../courses/posn/pysteps-keys/${id}.json`)) as { code?: Record<string, { cases: unknown[] }> }).code ?? {};
     expect(keyRows.length).toBe(pyStepLessons.reduce((sum, lesson) => sum + lesson.steps.reduce((rows, step) => rows + (step.ask.kind === 'code' ? codeKeys(lesson.id)[step.id]!.cases.length + 1 : 1), 0), 0));
-    const statements = script.filter(line => /^ (insert|update|delete)/.test(line)).map(line => line.trim().split('(')[0]!.replace(/\s+/g, ' ').replace(/ where lesson_id=.*$/, '').trim());
-    expect(new Set(statements)).toEqual(new Set(['insert into public.courses', 'insert into public.course_versions', 'insert into public.modules', 'insert into public.lessons', 'insert into public.lesson_step_keys', 'delete from public.lesson_step_keys']));
+    const statements = script.filter(line => /^ (insert|update|delete)/.test(line)).map(line => line.trim().split('(')[0]!.replace(/\s+/g, ' ').replace(/ where lesson_id=.*$/, '').replace(/ set .*$/, '').trim());
+    expect(new Set(statements)).toEqual(new Set(['insert into public.courses', 'insert into public.course_versions', 'insert into public.modules', 'update public.modules', 'insert into public.lessons', 'update public.lessons', 'insert into public.lesson_step_keys', 'delete from public.lesson_step_keys']));
+    expect(titleUpdates.length).toBeGreaterThan(0);
+    expect(lessons.flatMap(placeUpdates)).toHaveLength(1);
     expect(script.join('\n')).not.toMatch(/class_courses|class_lesson_access|lesson_progress|auth\.|profiles|members/);
     // Safe to run again: every insert skips a row that exists.
     for (const line of [...rows('courses'), ...rows('course_versions'), ...rows('modules'), ...lessons]) expect(line).toMatch(/ on conflict do nothing;$/);

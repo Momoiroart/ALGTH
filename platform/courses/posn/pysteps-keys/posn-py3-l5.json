@@ -1,0 +1,117 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000406",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "shrink": "a,c",
+  "peel": "a",
+  "land": "a,b",
+  "stuck": "b",
+  "two-herds": {
+   "program": "two-herds"
+  },
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "challenge": {
+   "a": "q41-a",
+   "b": "q41-b",
+   "c": "q41-c",
+   "d": "q41-d"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nwhile n > 0:\n    print(n)\n    n = n - 2\nprint(\"done\")\n",
+   "how": "# 7 -> 5 -> 3 -> 1 -> -1: n skips 0, and -1 != 0 is still True.\n# The question must turn False for 0 AND for anything below 0:\nwhile n > 0:\n# the two lines in the loop and print(\"done\") stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "7"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "10"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "f = int(input())\nu = int(input())\nlaps = 0\nwhile f >= u:\n    f = f - u\n    laps = laps + 1\nprint(laps)\nprint(f)\n",
+   "how": "# Count laps while there is fuel for one more lap.\n# Each lap takes u away, and u is at least 1, so f must get too small: the loop is sure to stop.\nwhile f >= u:\n    f = f - u\n    laps = laps + 1\n# before the loop: read f and u, start laps at 0; after it: print laps, then f\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "20",
+      "6"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "12",
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "100",
+      "9"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

@@ -34,7 +34,8 @@ export const posnModules: readonly PosnModule[] = [
   pythonModule(1, 'posn-py-values', 'POSN Python · Variables, input/output and operators', 'สอวน. Python · ตัวแปร การรับส่งข้อมูล และตัวดำเนินการ'),
   // Python module 2 for the learner is topic 3 (if/else), so it takes id e1400000-…-0003 (0002 stays retired).
   pythonModule(3, 'posn-py-decisions', 'POSN Python · Decisions', 'สอวน. Python · การตัดสินใจ'),
-  pythonModule(4, 'posn-py-loops', 'POSN Python · Loops', 'สอวน. Python · ลูป'),
+  // Renamed for the learner by the M3 content checkpoint (the Owner 19 Oct, decision 27).
+  pythonModule(4, 'posn-py-loops', 'POSN Python · while loops', 'สอวน. Python · วนซ้ำด้วย while'),
 ];
 
 /**

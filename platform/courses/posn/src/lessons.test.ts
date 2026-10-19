@@ -249,7 +249,7 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
   // POSN C numbers 1, 2, 3, …; a POSN Python lesson is 100 × its module's topic + its place (modules.ts).
   const cOnly = traceLessons.filter(lesson => !lesson.language);
   expect(cOnly.map(lesson => lesson.order)).toEqual(range(cOnly.length).map(i => i + 1));
-  expect(traceLessons.filter(lesson => lesson.language === 'python').map(lesson => lesson.order)).toEqual([401]);
+  expect(traceLessons.filter(lesson => lesson.language === 'python').map(lesson => lesson.order)).toEqual([405]);
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
   const units = traceLessons.map(lesson => lesson.module);
   expect(units.filter((unit, i) => i > 0 && unit !== units[i - 1] && units.slice(0, i).includes(unit))).toEqual([]);
