@@ -2868,3 +2868,8 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 
 ### 2026-10-19 GPT - Admin v2 design draft
 Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches.html (seven flows, Thai/English, PC/tablet/phone layout controls), confirmed PRODUCT.md. Design only; Node JS syntax check passes. Relief visual review/deck requested before Owner design approval; no app/schema changes. Student Lite request folded into Student v2 (CLAUDE lead, GPT world/art support). Safari aa47e1c3 remains unfinished: cast/wave/export/budget then Relief gate. Monitor running PID35444, fresh heartbeat.
+
+### 2026-10-19 GPT - Student v2 world/art design input
+- Done: gpt/student-v2-brief 35e08c96, docs/student-v2/WORLD_INPUT.md, handed to CLAUDE for unified brief/sketches. Prose-only diffcheck pass; no app changes or browser QA claim.
+- Decisions adopted: 20:15 scope; CLAUDE leads, GPT world/sign-in/map/art; Lite and reduced motion separate; original cel direction preserved; full design approval before implementation.
+- Left: CLAUDE combines sketches, Relief reviews, Owner design gate. Admin v2 draft awaits review; Safari refinement remains unfinished separately. No deployment.
