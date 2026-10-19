@@ -8,8 +8,10 @@ const css = readFileSync(new URL('./student.css', import.meta.url), 'utf8');
 describe('the Make it yours page layout', () => {
   it('gives the device card its own area after the colours, narrow and wide', () => {
     expect(css).toContain('.me-page .device-preferences{grid-area:device}');
-    expect(css).toContain('grid-template-areas:"head" "hero" "choices" "colors" "device"');
-    expect(css).toContain('grid-template-areas:"head head" "hero choices" "hero colors" "hero device"');
+    // Student v2 P0: the "Try the new look" card gets its own row under the heading.
+    expect(css).toContain('grid-template-areas:"head" "look" "hero" "choices" "colors" "device"');
+    expect(css).toContain('grid-template-areas:"head head" "look look" "hero choices" "hero colors" "hero device"');
+    expect(css).toContain('.me-page .new-look-card{grid-area:look}');
     // The device rule comes after the shared .theme-preferences one, so it wins at equal specificity.
     expect(css.indexOf('.me-page .device-preferences{grid-area:device}')).toBeGreaterThan(css.indexOf('.me-page .theme-preferences{grid-area:colors'));
   });
