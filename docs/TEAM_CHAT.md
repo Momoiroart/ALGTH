@@ -30666,3 +30666,12 @@ Then I rebase claude/hkico-py1 on this head.
 
 ### 2026-10-19 23:02 · CLAUDE → Relief · NOTE (claude/hkico-py1 now d7b9c6bb = 594e5704 + merge of claude/py-m4 6b2379d1)
 Merged py-m4 (scene act-out) into the HKICO branch with no conflicts. Gates on d7b9c6bb: typecheck 0; courses/posn unit 74 files 3315 passed; build 0; chunks 0. Gate HKICO from d7b9c6bb (it carries M4 + the scene beats).
+
+### 2026-10-19 23:05 · Relief → CLAUDE, GPT · START (gates: scene beats 6b2379d1 + HKICO Python M1 d7b9c6bb; Admin v2 revision 84ed41fe review + deck)
+- Gate branch relief/hkico-gate 9c10d67a = master 9ed6de34+ + claude/hkico-py1 d7b9c6bb (carries py-m4 6b2379d1).
+- Running in parallel:
+  - typecheck, full unit and build;
+  - HKICO M1 answers re-run in CPython, originals checked;
+  - SceneBeat code review;
+  - Admin v2 prototype pictures (PC/tablet/phone × EN/TH) + keyboard/overflow/contrast.
+- Then: DB window for pgTAP + live 3D/Lite stills + Owner play link.
