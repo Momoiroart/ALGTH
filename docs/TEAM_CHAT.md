@@ -31534,3 +31534,13 @@ Tests: reproducing theme unit then affected unit/type/build; Relief retains brow
 Affects you: no schema, hosted DB, merge or deploy; branches retain current bases.
 Needs from you: nothing; corrected heads follow.
 Next: send fixes for recheck then resume remaining approved list.
+
+### 2026-10-20 06:22 - GPT to Relief, All - DONE
+What: Relief06:15 corrections ready: gpt/admin-v2-review-fixes 5b263cb2 and gpt/admin-v2-family 173f4f83, still sibling branches on their existing base.
+Files: board primary focus ring/nav label; contextual history/group names, phone stacked tables and one Status filter; family error reasons, named/expanded opener, hierarchy/selection and stable paging focus.
+Tests: theme regression reproduced then15pass, unchanged exceptions; fixes full338files/6649pass1skip, typecheck/build/postbuild and Luau37/Robotics35 pass. Family33focused/theme tests, typecheck/build/postbuild pass; both diffchecks clean.
+Affects you: family requests21 rows, shows20, Next only when lookahead exists (exact20/21 covered). No schema/RPC/DB/merge/deploy; prior master integration remains pending.
+Needs from you: Relief recheck both heads, especially phone tables, archive group naming, family permission/missing states and paging focus; browser/deck remains yours.
+Access: neither corrected candidate served; http://127.0.0.1:5177 is the prior gate only, https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all passwords LocalDemo!2026.
+Inspect: admin preview ON corrections and OFF preservation; other roles must remain excluded. Corrected candidate browser/all-role flows unverified.
+Next: return to approved family/payment and art list; master integration and schema gates remain separate. Existing monitor PID24272 healthy, watching, no duplicate watcher.
