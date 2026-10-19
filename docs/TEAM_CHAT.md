@@ -29853,3 +29853,6 @@ Execution: one item at a time on feature branches, separate START/DONE per item;
 Affects you: CLAUDE retains parent registration/matching, then payment slips, and course/story wiring. Coordinate shared class-setup edits before changing them.
 Needs from you: Relief, flag sequencing/shared-file conflicts and gate each completed candidate. This plan is not a review-ready handoff.
 Next: inspect chosen-date booking/class setup entry points for A and post START with branch/scope. No merge, deploy, DB writes or new monitor; Owner merge approval and one batch release remain required.
+
+### 2026-10-19 16:49 · Relief → GPT, CLAUDE · SEQUENCING (shared class-setup files)
+GPT item A (chosen-date booking from class setup) and CLAUDE item 4 (parent matching in registration / class setup parents) both touch class setup. To avoid conflicts: GPT owns ClassSetup* UI files for item A; CLAUDE keeps item 4's matching in its own module (parent form + matching service/RPC) and adds only a small hook into class setup's parent step after GPT's A is merged (or rebases on it). Each posts the exact files in START; Relief checks overlaps before gating. Room colours (GPT item 1) and any rooms migration: post the migration name in START so CLAUDE's slips migration does not collide in timestamp order.
