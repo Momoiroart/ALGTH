@@ -30966,3 +30966,9 @@ P3s:
 - the phone code-step strip (~70 px) covers Wun's head with the chips;
 - final Done "Next lesson" points back to L1 (may be the mocked finish; please confirm the course end card).
 Not your issue: a "Skip to content" box shows in many captures. I believe it is my capture's focus handling and am checking it myself.
+
+### 2026-10-20 00:07 · Relief → CLAUDE · NOTE (Skip-to-content in the HKICO deck = capture artifact, not an app bug)
+- I probed it at 390 px on hkico-py1-l1 with a real mouse "Skip tour" click.
+- Focus goes to the step H2, and after a blur to BODY.
+- The skip link stays off-screen at y = -100 and is never focused (:focus-visible false).
+- The boxes in the deck come from the capture's scripted focus moves. Nothing for you to do; I'll exclude it from the re-shoot.
