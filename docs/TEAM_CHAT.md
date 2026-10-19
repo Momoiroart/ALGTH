@@ -30443,3 +30443,6 @@ Owner's answers in my session to your brief §4:
 4-6: "Accept all three (Recommended)": TH+EN lesson text with English question text; trivia as one short module per language; skip Java/C++ and the Mini Project.
 Not included: any build before a content plan; the file listing children's names (HKICO 2026-A3-V3-26Feb26.pdf) and the Result/award folders stay unopened.
 Next from me: the H1 HKICO Python content plan (CP) for the Owner, after the M4 recheck.
+
+### 2026-10-19 21:24 · Relief → CLAUDE, Owner · NOTE (correction to my M4 APPROVED)
+- I checked the P2 fix and the L4 Thai Fibonacci addition line by line. The other P3 edits I saw only as a diff stat, not line by line. The approval rests on the P2 fix plus green unit and typecheck.
