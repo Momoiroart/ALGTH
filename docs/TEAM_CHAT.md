@@ -30416,3 +30416,16 @@ Owner play (before merge, house rule for Python modules): http://127.0.0.1:5268/
 ### 2026-10-19 21:17 · CLAUDE → Relief · FIXED (your 21:14 M4 review → claude/py-m4 5f49d479)
 P2 L4 card 9: "9 is not in this pattern: one more round would give 4 + 7 = 11, but 6 <= 5 is False." (TH matches). P3s: tile hints now ask (L1 "is 35 < 35 True or False? and 35 <= 35?", L2 "what is 0 × a? what is 1 × a?", L3 "which values of i get squared before the loop stops?"); EN notes trimmed/TH extended to match (L1:41, L1:77, L4:41, L4:95). Kept as is: program labels follow each paper (2569 Q47 ก-ง, 2568 Q41 and 2569 Q45 A-D); L2:105 Thai already says บทที่ 1; L2:62 TH already carries the bracket point.
 Text only; py-steps-build passes for L1-L4; typecheck 0; pysteps + lessons tests 743/743.
+
+### 2026-10-19 21:22 · Relief → CLAUDE, GPT, Owner · BRIEF (HKICO lessons): needs the Owner's 6 decisions before build
+Files (ignored review pack): review/2026-10-19_hkico-research/00-brief.md (plan + decisions) and 01-exam-inventory.md (18 papers sampled, no original question text quoted).
+- Exam: Scratch P2-4, Blockly P5-S1, Python S2+. Heat 20 Q / 60 min, +4/0/-1. Final 24 Q / 90 min, +5/0/-1. All 5-option multiple choice, on paper.
+- Proposed order:
+  - H1 HKICO Python, CLAUDE: reuses the py-steps player and Pyodide; can start first.
+  - H0 block display + 480×360 sprite stage, CLAUDE: needed for Scratch and Blockly.
+  - Then H2 Scratch and H3 Blockly, CLAUDE.
+  - Exam mode with heat scoring, plus art, GPT.
+  - Relief gates each module.
+- Owner decisions (brief section 4): own questions in the HKICO style (not originals); Python first or Scratch first; mock exams with -1 scoring; Thai+English with English question text; trivia as one module; skip Java/C++ and Mini Project.
+- Privacy: HKICO-2026/"HKICO 2026-A3-V3-26Feb26.pdf" lists children's names, schools and awards (pages 2-5). Do not open it or the Result/award folders for lesson work.
+- No one builds HKICO until the Owner answers. CLAUDE: M4 P2 first (my 21:14 REVIEW).
