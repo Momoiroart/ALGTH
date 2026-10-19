@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mathPieces, PyStepsPlayer, reachedPhase, type StepVerdict } from './PyStepsPlayer.tsx';
-import { differingLines } from './components/ChoiceCard.tsx';
+import { choiceAnswer, differingLines } from './components/ChoiceCard.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import type { PlayerCopy } from './components/shared.ts';
 import { pyCopy } from './pysteps/copy.ts';
@@ -129,6 +129,16 @@ describe('the clarity pass', () => {
   });
   it('a pick-the-program step highlights only the lines that differ', () => {
     expect([...differingLines(['n = 1\ns = s + k\nprint(s)', 'n = 1\ns = k\nprint(s)'])]).toEqual([1]);
+  });
+  it('a pick-several programs step (M4 decision 1): checkboxes, the programs help line, the ticked ids sorted', () => {
+    const programs: PyStep['ask'] = { kind: 'choice', mode: 'program', many: true, count: 3, options: ['d', 'a', 'c', 'b'].map(option => ({ id: option, text: { en: `Program ${option}`, th: `โปรแกรม ${option}` }, code: `x = ${option === 'a' ? 1 : 2}\nprint(x)`, note: note(option) })) };
+    const at = (locale: 'en' | 'th') => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: { ...lesson, steps: [{ ...choice('pick', 'predict'), ask: programs }, ...lesson.steps.slice(1)] }, locale }));
+    const page = at('en');
+    expect(page.match(/type="checkbox"/g)).toHaveLength(4);
+    expect(page).toContain('Tick the 3 right programs');
+    expect(page).not.toContain('true sentences');
+    expect(at('th')).toContain('ติ๊ก 3 โปรแกรมที่ถูก');
+    expect(choiceAnswer(new Set(['c', 'a', 'b']))).toBe('a,b,c');
   });
   it('a hint\'s maths keeps each expression in one chip', () => {
     expect(mathPieces('square root of y = y ** (1/2)')).toEqual([{ text: 'square', code: false }, { text: 'root', code: false }, { text: 'of', code: false }, { text: 'y = y ** (1/2)', code: true }]);

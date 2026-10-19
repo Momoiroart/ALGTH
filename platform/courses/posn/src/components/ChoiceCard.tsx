@@ -27,7 +27,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
   id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean;
 }) {
   const many = !!ask.many;
-  const howMany = many && ask.count ? fill(t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
+  const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
   const differ = ask.mode === 'program' ? differingLines(ask.options.map(option => option.code ?? '')) : new Set<number>();
   const toggle = (option: string) => {
     if (!many) return onPick(new Set([option]));
