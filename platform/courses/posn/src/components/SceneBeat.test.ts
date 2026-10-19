@@ -128,6 +128,15 @@ print(d)
     expect(key(10, true)).toBe('error');
     expect(key(9, true)).toBe('test:false');
   });
+  it('Relief 06:28: a one-step stopped run (a SyntaxError) acts its error; every line in a loop carries its round, one new slime a round', () => {
+    expect(actorKey(actorBeat('print(1', [{ line: 1, vars: {}, out: '' }], 0, true))).toBe('error');
+    const loop = 'total = 0\nfor i in range(2):\n    total += i\n';
+    const run: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { total: '0' }, out: '' }, { line: 3, vars: { total: '0', i: '0' }, out: '' },
+      { line: 2, vars: { total: '0', i: '0' }, out: '' }, { line: 3, vars: { total: '0', i: '1' }, out: '' }, { line: 2, vars: { total: '1', i: '1' }, out: '' }];
+    expect(actorBeat(loop, run, 3)).toMatchObject({ kind: 'var', name: 'total', round: { n: 1, slime: 0 } });
+    expect(actorBeat(loop, run, 5)).toMatchObject({ kind: 'var', name: 'total', round: { n: 2, slime: 1 } });
+    expect(actorBeat(loop, run, 1).round).toBeUndefined();
+  });
   it('every py-steps replay (POSN M1 to M4, HKICO): a beat on every step that has a chip', () => {
     const ids = Object.keys(pyRunners).filter(id => /^(posn-py[1-4]|hkico-py[1-3])-/.test(id));
     expect(ids.some(id => id.startsWith('hkico-py1-'))).toBe(true);

@@ -473,17 +473,20 @@ describe('E2: looking back, used', () => {
 });
 
 describe('the cast acts every stepped line (the Owner 20 Oct P1)', () => {
-  it('the guess runner: Back/Next set data-actor-beat and change flat Wun at each step', async () => {
+  it('the guess runner: Back/Next set data-actor-beat and change the flat cast at each step (Relief 06:28: Wun and three slimes, a pose per line)', async () => {
     await mount({ lesson: posnPy1L1, initialCode: right('predict') });
     const scene = () => page.all().find(node => (node.attributes.class ?? '').startsWith('py-scene '))!;
-    const wun = () => page.all().find(node => node.attributes.class === 'trace-wun' && node.parentNode?.attributes.class === 'py-scene-flat')!;
+    const cast = () => page.all().find(node => node.attributes.class === 'flat-cast' && node.parentNode?.attributes.class === 'py-scene-flat')!;
+    const lifted = () => page.all().filter(node => node.attributes.class === 'flat-slime').findIndex(node => node.getAttribute('data-lifted') === 'true');
     expect(scene().getAttribute('data-actor-beat')).toBe('idle');
+    expect(page.all().filter(node => node.attributes.class === 'flat-slime')).toHaveLength(3);
     const seen: string[] = [];
     for (let k = 0; k < 3; k++) {
       await press(button(t.forward));
-      seen.push(`${scene().getAttribute('data-actor-beat')} ${wun().getAttribute('data-mood')} ${wun().getAttribute('data-side')}`);
+      seen.push(`${scene().getAttribute('data-actor-beat')} ${cast().getAttribute('data-pose')} ${lifted()} ${cast().getAttribute('data-alt')}`);
     }
-    expect(seen[0]).toMatch(/^var:\w+@0 cheer true$/);
+    // A box change: Wun watches while that box's slime lifts with its tag.
+    expect(seen[0]).toMatch(/^var:\w+@0 watch 0 true$/);
     // consecutive stills differ (the pose or the side)
     expect(new Set(seen).size).toBe(seen.length);
     await press(button(t.back));

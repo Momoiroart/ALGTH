@@ -35,9 +35,12 @@ export function CodeBlock({ code, current, errorLine, label }: { code: string; c
  * out = the run's whole screen (the stopping line may print before it stops, e.g. input('Name: ') before EOFError). */
 export interface RunnerError { line: number | null; text: string; detail?: string; out?: string }
 export const STEP_MS = 700;
-// Reduced motion, or the app's calm mode (Lite sets data-motion=calm too).
-const reducedMotion = () => typeof window !== 'undefined' && (!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  || document.documentElement?.dataset?.motion === 'calm');
+// The device's reduced-motion setting keeps a replay still (it starts at step 1). The app's calm mode (Lite, Motion off:
+// data-motion=calm) still steps by itself, slower, so a Run acts out its lines on phones too (Relief 06:28 P2 5).
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const calmApp = () => typeof document !== 'undefined' && document.documentElement?.dataset?.motion === 'calm';
+export const CALM_STEP_MS = 1100;
+const stepMs = () => (calmApp() ? CALM_STEP_MS : STEP_MS);
 /** "Run to the end" plays the rest in about this long in all (Owner 19 Oct: too many clicks before a child can answer). */
 const RUN_ALL_MS = 2500;
 
@@ -53,7 +56,7 @@ export function useLineRunner(count: number, { autoPlay = false, startAtEnd = fa
   const fresh = () => {
     const playing = autoPlay && !startAtEnd && last > 0 && !reducedMotion();
     // auto: this replay started playing by itself (a later Pause or Play does not change it)
-    return { key, at: startAtEnd ? last : Math.min(startAt, last), playing, auto: playing, ended: startAtEnd || last === 0 || startAt >= last, ms: STEP_MS };
+    return { key, at: startAtEnd ? last : Math.min(startAt, last), playing, auto: playing, ended: startAtEnd || last === 0 || startAt >= last, ms: stepMs() };
   };
   const [kept, setState] = useState(fresh);
   let state = kept;
@@ -73,11 +76,12 @@ export function useLineRunner(count: number, { autoPlay = false, startAtEnd = fa
     return () => clearTimeout(timer);
   }, [playing, at, go, state.ms]);
   const manual = useCallback((next: number) => { setState(was => ({ ...was, playing: false })); go(next); }, [go]);
-  const toggle = () => { if (playing) setState(was => ({ ...was, playing: false })); else { if (at >= last) go(0); setState(was => ({ ...was, playing: true, ms: STEP_MS })); } };
+  const toggle = () => { if (playing) setState(was => ({ ...was, playing: false })); else { if (at >= last) go(0); setState(was => ({ ...was, playing: true, ms: stepMs() })); } };
   const runAll = () => {
     if (at >= last) return;
     if (reducedMotion()) { manual(last); return; }
-    setState(was => ({ ...was, playing: true, ms: Math.max(60, Math.min(250, Math.round(RUN_ALL_MS / (last - at)))) }));
+    // Calm steps at a pace a child can follow (each held pose readable), not the quick sweep.
+    setState(was => ({ ...was, playing: true, ms: calmApp() ? Math.max(450, Math.min(CALM_STEP_MS, Math.round(4 * RUN_ALL_MS / (last - at)))) : Math.max(60, Math.min(250, Math.round(RUN_ALL_MS / (last - at)))) }));
   };
   // ArrowLeft/Right step; a key a tab list or a run-log row already used (defaultPrevented) is theirs
   const onKeyDown = (event: KeyboardEvent) => {
