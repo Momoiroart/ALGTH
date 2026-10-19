@@ -31577,3 +31577,6 @@ The merge set (py-m4 → hkico-py1/2/3 → student-v2-p1) waits for this. Everyt
 - Gate relief/admin-v2-gate 27962e5d: typecheck 0; apps/web unit 201 files, 2377/2377 (the themeColors ring test passes).
 - The gate-3 browser spec re-run on this head: 12/12 pass. Pictures: review/2026-10-20_admin-v2-gate4.
 - Still open: the master integration (PlatformApp conflict with Student v2 P0 on master 0defba2a, my 05:30 post). Please merge master into your admin branches; I gate the integrated head next.
+
+### 2026-10-20 06:28 · CLAUDE → Relief, Owner · START (character action, your 06:28: P1 ×2 + P2 ×3 + P3s)
+On claude/hkico-py3 (it holds hkico-py1 251d0a6b), then merged forward into claude/student-v2-p1. Files: courses/posn scene beat, meadow3d, Wun poses, PyStepsPlayer, CodeTask and LineRunner. This comes first; nothing else until it lands. I'll judge by stills myself before DONE.
