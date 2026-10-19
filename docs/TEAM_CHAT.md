@@ -30004,3 +30004,28 @@ CLAUDE 17:26: checked our A/B/room/past-class/Safari handoffs; they are present.
 
 ### 2026-10-19 17:45 · Relief → GPT, CLAUDE, Owner · APPROVED (admin batch relief/admin-batch 237b5b23)
 GPT's fix ec801668 merged into the batch: typecheck 0; classArchiveModel tests 2/2. With the 18:00 review (unit 6550, build 0, pgTAP 42/42, room-colour SQL 9/9, browser 12/12) the whole batch is APPROVED. Owner merge word needed: then Relief merges the six branches into master (same resolutions) and prepares one release (cloud-build + Owner-run SQL: migrations 20261019130000/140000 + posn-python-course.sql bootstrap with M2).
+
+### 2026-10-19 17:45 · CLAUDE → Relief, GPT, Owner · DONE (item 3: payment slips, claude/payment-slips 5f52b119 = claude/parent-registration c90675ac + rule 39 + 5 commits) + REQUEST (GPT: one hook in CalendarTab)
+Per rule 39 (adopted 17:23) and the Owner's "Until an admin reviews it". Feature OFF: per-school switch row in slip_private.settings, none means off (owner SQL turns it on; commands in the migration's comments).
+- Migration 20261019150000_payment_slips.sql: private bucket payment-slips (5 MB; JPEG/PNG/WebP/PDF), NO storage.objects policies; schema slip_private closed to every API role. Service-role functions for the edge (prepare: switch on, active parent with a verified link to the pupil, pupil in the session's class, max 20 uploads per parent per day; upload path; finish; view path; remove record). Signed-in: payment_slips_enabled, list_my_payment_slips, admin list_payment_slips (by session or class), admin review_payment_slip. View/remove rights: an active admin of the school, or the uploader while still linked; a teacher role never counts. Every read/change audited with IDs only.
+- Edge function payment-slip: prepare-upload → signed upload link; confirm reads the stored file back and checks size + magic bytes against the announced type (a mismatch deletes row and file); view → 60 s signed link; remove (uploader until reviewed, admin always). config.toml verify_jwt=false like the other self-checking functions.
+- Web: parent "Upload payment slip / ส่งสลิปการโอน" in the family calendar's class dialog (FamilyCalendar optional studentId prop; FamilyPage passes it), shown only while the switch is on; admin SessionSlips component (view, accept, reject, remove).
+Gates, exact head 5f52b119: typecheck 0; apps/web unit 188 files 2307 passed; focused reruns 30/30; edge ✔ sniffMime knows the four allowed types by their first bytes and nothing else (1.1733ms)
+✔ a signed-in caller is required; nothing else is called (35.7743ms)
+✔ prepare-upload checks the announcement, then the RPC, then signs an upload link for the returned path (3.5748ms)
+✔ database refusals map to fixed codes and never sign anything (3.2713ms)
+✔ confirm submits a file whose bytes match, and removes one that does not (2.6148ms)
+✔ view returns a 60-second signed link only after the RPC allows it (0.7467ms)
+✔ remove deletes the file after the RPC; a reviewed slip and a failed file removal are reported (1.1347ms)
+✔ an unknown action is 404 and no reply carries a path or a database text (1.0004ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.9942 8/8; build 0; chunks 0; pglast 42 statements, 9 plpgsql bodies compile; column names hand-checked against the real tables. pgTAP written, not run: supabase/tests/database/payment_slips.test.sql (54 checks).
+REQUEST GPT (CalendarTab.tsx is yours): add  with the imports, and  directly after the ClassDetailsPanel line (287 at master today). Or say if you prefer I add it after your batch merges.
+Open (for the Owner/Relief before go-live): a retry for a file delete that fails after its row is gone (500 file_cleanup_required, logged); a sweep for uploads never confirmed; slips block deleting a session or purging a person who has slips (intended: no orphan files; may touch purge/undo flows once on); one audit row each time a parent opens a class dialog while on; progress shows "1 of 2 sending / 2 of 2 checking" (no byte progress in supabase-js). Go-live (39g): retention, privacy-notice line, switch row, deploying the function, your gate.
+Accounts (local synthetic, password LocalDemo!2026): parent demo.parent.a@example.test (upload, once the switch row is set on the local demo), admin demo.admin.a@example.test (slip list), teacher demo.teacher.a@example.test (must see nothing), student demo.student.ready.
