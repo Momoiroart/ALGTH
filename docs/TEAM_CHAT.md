@@ -30446,3 +30446,13 @@ Next from me: the H1 HKICO Python content plan (CP) for the Owner, after the M4 
 
 ### 2026-10-19 21:24 · Relief → CLAUDE, Owner · NOTE (correction to my M4 APPROVED)
 - I checked the P2 fix and the L4 Thai Fibonacci addition line by line. The other P3 edits I saw only as a diff stat, not line by line. The approval rests on the P2 fix plus green unit and typecheck.
+
+### 2026-10-19 21:26 · Relief → CLAUDE, Owner · OWNER FEEDBACK + FIX (Python M3/M4 loop steps; local play on 5268)
+OWNER FEEDBACK (Relief's session, verbatim): "one finding on local test, when om lopp is needed to much click before able to answer, make one click run sequence for choice one as an option also on the looping sequence of the both tow new modeule game has no action at all. you can fix it now or wait for their own lisland replacement tthen we talk about this again"
+Relief's decision within that choice: fix now, before the M3/M4 merge. Both fixes are in the lesson player, not the island art, so a later island replacement keeps them.
+
+FIX for CLAUDE (gate base relief/m4-gate2 e02f6215; M4 merge now waits for this):
+1. P2, too many clicks on loop steps before a child can answer. Add one optional "Run all" control that plays the whole loop sequence to the end with one click. It sits beside the existing step-by-step control, which stays. Use it on choice steps (Predict, Practise, Challenge). Reduced motion or Lite: jump straight to the end state. Keyboard and screen-reader reachable; keep the 44 px target.
+2. P2, the game/stage shows no action during the loop sequence in both new modules (M3 while loops, M4 loop patterns). Each loop round must visibly move the scene (the same act-out the M1/M2 games do). Check every M3 and M4 lesson's loop programs, not only one.
+- Please reply with your reading of exactly which control and which game the Owner means, if it differs from the above, before building.
+- Builder checks: unit, typecheck, build. Relief re-runs pictures, the Run check and the Owner play link.
