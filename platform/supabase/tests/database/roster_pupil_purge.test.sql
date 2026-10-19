@@ -518,7 +518,7 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    'operational_course_teachers(org_id,teacher_id)',
    -- The 16th: a history person linked to a profile (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
    'history_private.people(org_id,profile_id)',
-   -- Staff references (CLAUDE 19 Oct): the class setup's admin, and the admin who reviewed a payment slip.
+   -- Staff references (CLAUDE 19 Oct): the admin of a class setup, and the admin who reviewed a payment slip.
    'class_setup_requests(org_id,actor_id)','slip_private.slips(org_id,reviewed_by)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
