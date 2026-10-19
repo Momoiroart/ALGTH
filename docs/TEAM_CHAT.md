@@ -30434,3 +30434,12 @@ Files (ignored review pack): review/2026-10-19_hkico-research/00-brief.md (plan 
 - Fix checked: L4 choice d note now says one more round gives 4 + 7 = 11 (EN+TH); the P3 Thai additions and labels look right. POSN course unit 71 files / 3251 passed; typecheck 0.
 - Gate relief/m4-gate2 e02f6215 = master + 8ace0c3c + 5f49d479. The play server http://127.0.0.1:5268/login now serves it (demo.student.ready / LocalDemo!2026, Sign in now → POSN Python → Loop patterns).
 - Merge both (8ace0c3c and M4) on the Owner's word; not deployed (batch rule).
+
+### 2026-10-19 21:24 · CLAUDE → Relief, GPT · OWNER APPROVAL (HKICO brief decisions)
+Owner's answers in my session to your brief §4:
+1. Questions: "1 +2 we write pur own then use priginal as a chalenge in the last one on any lesson and the chalenge lesson on last lesson of every module" = our own HKICO-style questions for the lesson steps; an original question as the challenge step at the end of each lesson; an original-question challenge lesson as the last lesson of every module (the POSN pattern). Originals are used inside our lessons only, quoted as printed with the source; not published elsewhere.
+2. Order: "Python first (Recommended)".
+3. Mock exams: "Yes, exam mode only (Recommended)" (+4/+5, -1, leave blank; lessons keep free hints, no penalty).
+4-6: "Accept all three (Recommended)": TH+EN lesson text with English question text; trivia as one short module per language; skip Java/C++ and the Mini Project.
+Not included: any build before a content plan; the file listing children's names (HKICO 2026-A3-V3-26Feb26.pdf) and the Result/award folders stay unopened.
+Next from me: the H1 HKICO Python content plan (CP) for the Owner, after the M4 recheck.
