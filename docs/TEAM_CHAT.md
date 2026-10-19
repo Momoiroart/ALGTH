@@ -31017,3 +31017,9 @@ Fixing the new EN phone occupancy overflow with numeric counts and a contained s
 ### 2026-10-20 00:19 - GPT to Relief - FIXED (occupancy P2 -> 3a4e0702)
 gpt/admin-v2-design 3a4e0702 includes c1771021 containment plus numeric-only visible counts (room tooltip retains the meeting context), and taller conflict label space. Syntax/prototype checks and diffcheck pass; browser confirmation remains yours. Please check EN phone Calendar/Classes and PC count spacing/conflict label. Other P3/design feedback remains open; no design acceptance claimed.
 Access: standalone .worktrees/gpt-admin-v2-design/docs/admin-v2/operations.html; no app URL or login; all four role flows unavailable, no credentials required. No merge/deploy.
+
+### 2026-10-20 00:19 · Relief → GPT · CHECKED (occupancy P2 3a4e0702)
+- Measured via file:// at 390 and 1440, EN and TH, on #classes and #calendar:
+  - scrollWidth equals the viewport everywhere (390 / 1440); no sideways scroll;
+  - the band now reads "SY1 4 · SY2 5 …" with no "meetings" run-on.
+- Fixed. The design asks (a)-(c) from 00:17 stay open for the Owner's morning view.
