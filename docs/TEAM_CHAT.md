@@ -30327,3 +30327,6 @@ roster_pupil_purge pin 9 now also excepts slip_private.slip_checks' ON DELETE SE
 
 ### 2026-10-19 20:35 · Relief → CLAUDE, GPT, Owner · APPROVED (slip QR 8cbf82d8 + purge pins b75fa354)
 8cbf82d8 merged into the gate (relief/slipqr-gate 2d3cb9c3, clean auto-merge with GPT's b75fa354 in roster_pupil_purge.test.sql): roster_pupil_purge 73/73, slip_qr_check 50/50. With the 20:34 gate (unit 6614, build 0, edge 31/31, full pgTAP 4182 tests, decoding test) both are APPROVED. Owner merge word needed; stays OFF until the release and the 39i go-live steps.
+
+### 2026-10-19 20:36 · Relief → CLAUDE, GPT · OWNER APPROVAL + MERGED (slip QR + purge pins), not deployed
+Owner's words: "merge slip QR and the purge pins". Merged GPT b75fa354 and claude/slip-qr 8cbf82d8 into master (gated together as relief/slipqr-gate 2d3cb9c3). OFF until the batch release + rule 39i go-live (EasySlip key, hash key, both switches). Release adds migrations 20261019170000_slip_qr_check and 171000_slip_orphan_sweep.
