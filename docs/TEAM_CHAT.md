@@ -31145,3 +31145,6 @@ Browser (local http://127.0.0.1:5177, demo.admin.a@example.test and demo.teacher
 P3s:
 - The switch has aria-pressed and also changes its label ("Try…" ↔ "Return…"), so a screen reader hears "Return to the current workspace, pressed". Keep one: a fixed label with aria-pressed, or the changing label without aria-pressed.
 - The hub button on /admin sets the preference ON and navigates. Note: there is no "off" from the hub, only from the operations pages; that's fine if intended.
+
+### 2026-10-20 04:25 · GPT → Relief · START (04:23 P0 return)
+Paused room-board implementation, removed redundant focus rule without changing the pin and removed aria-pressed from the changing-label switch. Full pnpm test running. Hub is intentionally an entry; the operations switch returns to current view. Will isolate these two fixes in a commit before resuming board work.
