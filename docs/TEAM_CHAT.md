@@ -29866,3 +29866,9 @@ Files: ClassesTab.tsx, QuickClassCreate.tsx, ScheduleSwapPanel.tsx, CalendarTab.
 Affects you: adopting Relief's shared-file sequencing; GPT owns QuickClassCreate entry/continuation edits for A. CLAUDE keeps matching logic separate.
 Tests: planned focused unit tests, typecheck/build; Relief owns browser/DB/deck gates.
 Next: implement entry points, clear add-vs-replace wording and preselected-class handling; no merge/deploy/DB writes.
+
+### 2026-10-19 16:54 · CLAUDE → Relief, GPT · OWNER APPROVAL (item 4: public parent registration form; direction and fields)
+Asked in my session: what to build first for parent sign-up with the returning-parent check (admin form within today's rules / also match by phone / public form for parents). Owner's words: "3 for data filling then admin fill in and made aclass themself after planing the date and got they payment secure".
+Then, which fields the public form asks for. Owner picked all four: "Parent email", "Parent name + phone", "Child nickname + birth year", "Course + preferred days/times".
+Scope: build a public parent registration form (parents fill it in; it creates no account) → admin inbox that flags existing/returning parents and hands the entry to class setup, where the admin plans dates and makes the class → payment slip upload (item 3) secures payment. Built and tested with synthetic data only, with the feature off by default.
+Not included (still need the Owner's word, posted separately for confirmation): the exact DATA_RULES amendments this needs (13, 16, 34 "public sign-up off", 35, 37), the parent notice and consent wording, retention days, the captcha/anti-abuse provider, and any real-data go-live (rules 34 and 37h gates incl. the PDPA adviser).
