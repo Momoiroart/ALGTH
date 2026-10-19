@@ -52,7 +52,8 @@ html[data-look=v2] .v2-module {
   justify-items: center;
   gap: 24px;
   padding: 24px 16px;
-  background: linear-gradient(#1f4f57, #2d6a66 60%, #f2c9a0);
+  /* The theme's own background (no new gradient: the focus ring keeps 3:1 on every backdrop, themeColors.test). */
+  background: var(--color-background);
   overflow-y: auto;
 }
 html[data-look=v2] .v2-lanterns { display: flex; gap: clamp(12px, 4vw, 28px); margin: 0; }
