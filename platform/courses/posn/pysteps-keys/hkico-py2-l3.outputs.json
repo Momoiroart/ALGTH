@@ -1,0 +1,109 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "f9dce1e702d3af85928475a86ae07abaaf715a2b661964de93393abf7c190af5",
+  "out": "6 (2, 2, 2)\n",
+  "error": null
+ },
+ "tally": {
+  "hash": "953179a8704f8516b46429fd7751f61ff83e24ef9384898c1bde52884a21475e",
+  "out": "4 True True\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "s": "{'n', 'o'}"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "s": "{'n', 'o', 'on'}"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "{'x', 'n', 'o', 'on'}"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "s": "{'x', 'n', 'o', 'on'}"
+    },
+    "out": "4 True True\n"
+   }
+  ]
+ },
+ "compare": {
+  "hash": "f5915381849a651058e2717aea2bb9ceb18c5a10e0101e3de18a3e03d4a126ab",
+  "out": "True False True\n",
+  "error": null
+ },
+ "sealed": {
+  "hash": "939a479fd312bdae337e2b486bb171e6577d1e8e90a8de903203b3cc80a257eb",
+  "out": "",
+  "error": "TypeError: 'tuple' object does not support item assignment"
+ },
+ "challenge": {
+  "hash": "60bacff317ca50696856b7aebd6c51ce554e63b1a41c237af7d05f40c9edcdf3",
+  "out": "{'c', 'a', 'b', 'p', 'q', 'san'}\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "2 True\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1 False\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "4 False\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "1 True\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "3 True\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "['box', 'net', 'oar'] 1\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "['k'] 2\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "['q7'] 0\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "['a', 'b', 'c'] 2\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "['z1', 'z9'] 3\n",
+    "error": null
+   }
+  }
+ }
+}

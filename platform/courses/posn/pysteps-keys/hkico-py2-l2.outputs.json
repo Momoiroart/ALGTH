@@ -1,0 +1,141 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "b62f1dcc5c4f6c930a6424afd375140d1613fd94913e4e568179b5384698069b",
+  "out": "[3, 1, 2] [1, 2, 3]\n",
+  "error": null
+ },
+ "names": {
+  "hash": "14a13bd4bd769bea353220804161ba212770cc70f84e24186e90bc943a0a90b4",
+  "out": "[4, 2, 7, 1] [4, 2, 7, 1] [4, 2, 7]\nNone\n[1, 2, 4, 7]\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "[4, 2, 7]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "[4, 2, 7]",
+     "b": "[4, 2, 7]"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[4, 2, 7]",
+     "b": "[4, 2, 7]",
+     "c": "[4, 2, 7]"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "[4, 2, 7, 1]",
+     "b": "[4, 2, 7, 1]",
+     "c": "[4, 2, 7]"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "[4, 2, 7, 1]",
+     "b": "[4, 2, 7, 1]",
+     "c": "[4, 2, 7]"
+    },
+    "out": "[4, 2, 7, 1] [4, 2, 7, 1] [4, 2, 7]\n"
+   },
+   {
+    "line": 7,
+    "vars": {
+     "a": "[1, 2, 4, 7]",
+     "b": "[1, 2, 4, 7]",
+     "c": "[4, 2, 7]"
+    },
+    "out": "[4, 2, 7, 1] [4, 2, 7, 1] [4, 2, 7]\nNone\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "[1, 2, 4, 7]",
+     "b": "[1, 2, 4, 7]",
+     "c": "[4, 2, 7]"
+    },
+    "out": "[4, 2, 7, 1] [4, 2, 7, 1] [4, 2, 7]\nNone\n[1, 2, 4, 7]\n"
+   }
+  ]
+ },
+ "join-repeat": {
+  "hash": "1e12b210b1dccfd553f56c49bc046c9d2ad2c6d7b8e2dfd55c5e5530123dc5c7",
+  "out": "[1, 2, 1, 2, 0] 5\n",
+  "error": null
+ },
+ "sort-names": {
+  "hash": "13a21251c447992aae350872acac22b50fef1d01debf868b9010d01f6911894f",
+  "out": "[3, 5, 8] [8, 5, 3]\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "562149bb322bdad98614727829da7804827369fc58fc03821349f2238024b7a0",
+  "out": "[4, 3]\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "['box', 'net', 'oar']\n['oar', 'box', 'net']\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "['alpha', 'beta', 'delta', 'gamma']\n['delta', 'gamma', 'beta', 'alpha']\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "['pear']\n['pear']\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "['k1', 'k2', 'k3']\n['k3', 'k1', 'k2']\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "['aa', 'zz']\n['zz', 'aa']\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "box oar\n['oar', 'net', 'box']\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "m1 m2\n['m2', 'm10', 'm1']\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "solo solo\n['solo']\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "a b\n['b', 'a']\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "date plum\n['plum', 'kiwi', 'fig', 'date']\n",
+    "error": null
+   }
+  }
+ }
+}

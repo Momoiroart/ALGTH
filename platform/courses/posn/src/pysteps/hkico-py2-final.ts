@@ -1,0 +1,307 @@
+// HKICO PY2 final: module 2's closing lesson is five real HKICO questions on lists, tuples, sets and dictionaries,
+// each with its code and its 5 choices (A-E) as printed: four practise steps with one hint each, then the challenge with the
+// lesson's hint pair (the Owner-approved module 2 plan).
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py2-final.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy2Final: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py2-final',
+  module: 'hkico-py-collections',
+  order: 5,
+  time: 10,
+  language: 'python',
+  title: { en: 'Module 2 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 2: ข้อสอบ HKICO จริง' },
+  story: {
+    en: 'Exam day at the Dock. Five real HKICO questions on lists, tuples, sets and dictionaries, each with five cards A to E.',
+    th: 'วันสอบที่ท่าเรือ ข้อสอบ HKICO จริง 5 ข้อ เรื่องลิสต์ ทูเพิล เซต และดิกชันนารี แต่ละข้อมีตัวเลือก A ถึง E',
+  },
+  steps: [
+    {
+      id: 'q1',
+      phase: 'practise',
+      program: 'q1',
+      points: 2,
+      source: {
+        en: 'HKICO Heat Round 2019-2020 mock paper (Python), question 18: the code and the 5 choices as printed. The paper\'s line numbers are left out.',
+        th: 'ข้อสอบจำลอง HKICO รอบแรก 2019-2020 (Python) ข้อ 18: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ไม่ได้ใส่เลขบรรทัดตามข้อสอบ',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! What is the output of the program? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! What is the output of the program? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'A slice never stops with an error for being past the end. Where is a[6:] in a list of 3 items?',
+        th: 'การตัดลิสต์ไม่เกิดข้อผิดพลาดแม้เลยท้ายลิสต์ไปแล้ว a[6:] อยู่ตรงไหนในลิสต์ที่มี 3 ตัว',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          { id: 'a', text: { en: '7', th: '7' }, note: { en: 'print(a) prints the whole list, not one item.', th: 'print(a) พิมพ์ทั้งลิสต์ ไม่ใช่สมาชิกตัวเดียว' } },
+          {
+            id: 'b',
+            text: { en: '[1, 2, 3]', th: '[1, 2, 3]' },
+            note: { en: 'The slice a[6:] is empty, but [7] is still put there: the list grows.', th: 'ช่วง a[6:] ว่างอยู่ แต่ [7] ยังถูกใส่ลงไปตรงนั้น ลิสต์จึงยาวขึ้น' },
+          },
+          {
+            id: 'c',
+            text: { en: '[1, 2, 3, None, None, None, 7]', th: '[1, 2, 3, None, None, None, 7]' },
+            note: {
+              en: 'Python never fills a gap with None: a slice that starts past the end is the empty place right after the last item.',
+              th: 'Python ไม่เติมช่องว่างด้วย None การตัดที่เริ่มเลยท้ายลิสต์คือที่ว่างต่อจากตัวสุดท้ายพอดี',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '[1, 2, 3, 7]', th: '[1, 2, 3, 7]' },
+            note: {
+              en: 'a[6:] starts past the end, so it is the empty place after the last item, and [7] goes there.',
+              th: 'a[6:] เริ่มเลยท้ายลิสต์ จึงเป็นที่ว่างต่อจากตัวสุดท้าย และ [7] ไปอยู่ตรงนั้น',
+            },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+        ],
+      },
+    },
+    {
+      id: 'q2',
+      phase: 'practise',
+      program: 'q2',
+      points: 2,
+      source: {
+        en: 'HKICO Final Round 2019-2020 mock paper (Python), question 7: the code and the 5 choices as printed.',
+        th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 7: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! The value of (2,) == (2,) != [2,] is ? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! The value of (2,) == (2,) != [2,] is ? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'Python reads a == b != c as (a == b) and (b != c). Work out each part.', th: 'Python อ่าน a == b != c เป็น (a == b) and (b != c) ลองหาค่าทีละส่วน' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'True', th: 'True' },
+            note: {
+              en: 'The chain means (2,) == (2,) and (2,) != [2,]. Both are True: a tuple is never equal to a list.',
+              th: 'โซ่นี้หมายถึง (2,) == (2,) and (2,) != [2,] ทั้งสองส่วนเป็น True เพราะทูเพิลไม่มีวันเท่ากับลิสต์',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: 'False', th: 'False' },
+            note: {
+              en: 'That is (2,) == ((2,) != [2,]), as if != went first. Python reads a chain as two comparisons joined by and.',
+              th: 'นั่นคือ (2,) == ((2,) != [2,]) เหมือนทำ != ก่อน แต่ Python อ่านโซ่เป็นการเปรียบเทียบ 2 ครั้งที่เชื่อมด้วย and',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: 'None', th: 'None' },
+            note: { en: 'Comparing tuples and lists gives True or False, never None.', th: 'การเปรียบเทียบทูเพิลกับลิสต์ให้ True หรือ False ไม่เคยให้ None' },
+          },
+          {
+            id: 'd',
+            text: { en: 'Runtime Error', th: 'Runtime Error' },
+            note: { en: '== and != between a tuple and a list are allowed; they do not stop the program.', th: 'ใช้ == และ != ระหว่างทูเพิลกับลิสต์ได้ ไม่ทำให้โปรแกรมหยุด' },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card A matches.', th: 'ข้อ A ตรง' } },
+        ],
+      },
+    },
+    {
+      id: 'q3',
+      phase: 'practise',
+      program: 'q3',
+      points: 2,
+      source: {
+        en: 'HKICO Final Round 2024-2025 (Python), question 21: the code and the 5 choices as printed.',
+        th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 21: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! Does the following script have error(s) during execution? If so, what is the error? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! Does the following script have error(s) during execution? If so, what is the error? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'Which methods does a tuple have? Think about what update() would do to it.', th: 'ทูเพิลมีเมธอดอะไรบ้าง ลองคิดว่า update() จะทำอะไรกับทูเพิล' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'No, the script doesn’t have errors', th: 'No, the script doesn’t have errors' },
+            note: {
+              en: 'Python stops at line 2 with AttributeError: \'tuple\' object has no attribute \'update\'.',
+              th: 'Python หยุดที่บรรทัด 2 พร้อม AttributeError: \'tuple\' object has no attribute \'update\'',
+            },
+          },
+          {
+            id: 'b',
+            text: {
+              en: 'Yes, There is an error because there is no second argument for update() method.',
+              th: 'Yes, There is an error because there is no second argument for update() method.',
+            },
+            note: {
+              en: 'The arguments are not the problem: a tuple has no update() at all, so Python stops before it looks at them.',
+              th: 'ปัญหาไม่ได้อยู่ที่อาร์กิวเมนต์ ทูเพิลไม่มี update() เลย Python จึงหยุดก่อนจะดูอาร์กิวเมนต์',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: 'Yes, There is an error because the tuples are immutable.', th: 'Yes, There is an error because the tuples are immutable.' },
+            note: {
+              en: 'A tuple cannot be changed after it is made, so it has no method such as update() that would change it. CPython stops with AttributeError: \'tuple\' object has no attribute \'update\'.',
+              th: 'ทูเพิลเปลี่ยนไม่ได้หลังสร้างแล้ว จึงไม่มีเมธอดอย่าง update() ที่จะเปลี่ยนทูเพิล CPython หยุดพร้อม AttributeError: \'tuple\' object has no attribute \'update\'',
+            },
+          },
+          {
+            id: 'd',
+            text: {
+              en: 'Yes, There is an error because the second argument is missing for update() method.',
+              th: 'Yes, There is an error because the second argument is missing for update() method.',
+            },
+            note: {
+              en: 'Same as B: the number of arguments is never checked, because a tuple has no update().',
+              th: 'เหมือนข้อ B จำนวนอาร์กิวเมนต์ไม่ถูกตรวจเลย เพราะทูเพิลไม่มี update()',
+            },
+          },
+          {
+            id: 'e',
+            text: { en: 'None of the above', th: 'None of the above' },
+            note: { en: 'Card C gives the reason: tuples cannot be changed, so they have no update().', th: 'ข้อ C ให้เหตุผลที่ถูก: ทูเพิลเปลี่ยนไม่ได้ จึงไม่มี update()' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'q4',
+      phase: 'practise',
+      program: 'q4',
+      points: 2,
+      source: {
+        en: 'HKICO Final Round 2024-2025 (Python), question 19: the code and the 5 choices as printed.',
+        th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 19: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Which numbers does range(6) give? Each one becomes a key with its square as the value.',
+        th: 'range(6) ให้ตัวเลขอะไรบ้าง แต่ละตัวเป็นคีย์ และมีค่าเป็นกำลังสองของตัวเอง',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36, 7:49}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36, 7:49}' },
+            note: { en: 'range(6) gives 0 to 5, so the keys stop at 5; 6 and 7 never appear.', th: 'range(6) ให้ 0 ถึง 5 คีย์จึงหยุดที่ 5 ไม่มี 6 และ 7' },
+          },
+          {
+            id: 'b',
+            text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36}' },
+            note: { en: 'That is range(7). range(6) stops before 6.', th: 'นั่นคือ range(7) แต่ range(6) หยุดก่อน 6' },
+          },
+          {
+            id: 'c',
+            text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25}' },
+            note: { en: 'range(6) gives i = 0 to 5, and each key i gets the value i*i.', th: 'range(6) ให้ i = 0 ถึง 5 และคีย์ i แต่ละตัวมีค่า i*i' },
+          },
+          {
+            id: 'd',
+            text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}' },
+            note: { en: 'That is range(5). range(6) includes 5, so 5: 25 is the last pair.', th: 'นั่นคือ range(5) แต่ range(6) มี 5 ด้วย 5: 25 จึงเป็นคู่สุดท้าย' },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card C matches.', th: 'ข้อ C ตรง' } },
+        ],
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Final Round 2023-2024 (Python), question 5: the code and the 5 choices as printed. The paper wraps each long line; the code shows it as one line.',
+        th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 5: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบตัดบรรทัดยาวขึ้นบรรทัดใหม่ ส่วนโค้ดแสดงเป็นบรรทัดเดียว',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! Which of the following is the value of variable ‘result’ in the program below? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! Which of the following is the value of variable ‘result’ in the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '[1, 3, 5, 7, 8]', th: '[1, 3, 5, 7, 8]' },
+            note: {
+              en: 'Each line keeps the items found only in its own list: 1 and 3 from list1, 5 from list2, 7 and 8 from list3.',
+              th: 'แต่ละบรรทัดเก็บสมาชิกที่มีอยู่แค่ในลิสต์ของตัวเอง: 1 และ 3 จาก list1, 5 จาก list2, 7 และ 8 จาก list3',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '[1, 7, 8]', th: '[1, 7, 8]' },
+            note: { en: 'list1\'s 3 and list2\'s 5 are in no other list, so they are kept too.', th: '3 ของ list1 และ 5 ของ list2 ไม่อยู่ในลิสต์อื่น จึงถูกเก็บด้วย' },
+          },
+          {
+            id: 'c',
+            text: { en: '[1, 2, 4, 7, 8]', th: '[1, 2, 4, 7, 8]' },
+            note: {
+              en: '2 and 4 are in other lists too (2 in all three, 4 in list1 and list2), so not in leaves them out.',
+              th: '2 และ 4 อยู่ในลิสต์อื่นด้วย (2 อยู่ทั้ง 3 ลิสต์ 4 อยู่ใน list1 และ list2) not in จึงไม่เอา',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '[1, 2, 4, 7]', th: '[1, 2, 4, 7]' },
+            note: {
+              en: '2 and 4 are left out (they are in other lists), and 8 is only in list3, so it is kept.',
+              th: '2 และ 4 ไม่ถูกเก็บ (อยู่ในลิสต์อื่น) ส่วน 8 อยู่แค่ใน list3 จึงถูกเก็บ',
+            },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card A matches.', th: 'ข้อ A ตรง' } },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'i not in (list2+list3) is True only when neither other list has i. Go list by list.',
+      th: 'i not in (list2+list3) เป็น True ก็ต่อเมื่อไม่มี i ในอีก 2 ลิสต์เลย ลองดูทีละลิสต์',
+      math: [{ en: 'list2+list3 = [2, 4, 5, 6, 2, 6, 7, 8]', th: 'list2+list3 = [2, 4, 5, 6, 2, 6, 7, 8]' }],
+    },
+    {
+      en: 'List by list:',
+      th: 'ทีละลิสต์:',
+      math: [
+        { en: 'list1: 1 and 3 are in neither list2 nor list3 → [1, 3]', th: 'list1: 1 และ 3 ไม่อยู่ทั้งใน list2 และ list3 → [1, 3]' },
+        { en: 'list2: only 5 is in neither list1 nor list3 → [1, 3, 5]', th: 'list2: มีแค่ 5 ที่ไม่อยู่ทั้งใน list1 และ list3 → [1, 3, 5]' },
+        { en: 'list3: 7 and 8 → [1, 3, 5, 7, 8]. Answer: A', th: 'list3: 7 และ 8 → [1, 3, 5, 7, 8] ตอบข้อ A' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'Exam habits for collections: = never copies a list; sort() gives back None while sorted() gives a new list; a tuple cannot change and never equals a list; a set has no repeats and no fixed order; a dictionary keeps each key once, and sorted(), in and for use its keys. In the real paper a wrong answer costs 1 point and a blank costs 0.',
+    th: 'นิสัยในห้องสอบเรื่องข้อมูลแบบกลุ่ม: = ไม่เคยคัดลอกลิสต์ sort() ส่ง None กลับมา ส่วน sorted() ให้ลิสต์ใหม่ ทูเพิลเปลี่ยนไม่ได้และไม่มีวันเท่ากับลิสต์ เซตไม่มีตัวซ้ำและไม่มีลำดับตายตัว ดิกชันนารีเก็บคีย์แต่ละตัวครั้งเดียว และ sorted(), in กับ for ใช้คีย์ ในข้อสอบจริง ตอบผิดเสีย 1 คะแนน เว้นว่างได้ 0 คะแนน',
+  },
+  notePrompt: { en: 'Which trap from module 2 do you most need to watch for?', th: 'กับดักไหนในบทที่ 2 ที่ต้องระวังมากที่สุด' },
+  trap: {
+    line: 5,
+    code: 'result.extend(i for i in list1 if i not in (list2+list3) and i not in result)',
+    habit: null,
+    trap: { en: 'Keeping an item that is also in another list.', th: 'เก็บสมาชิกที่อยู่ในลิสต์อื่นด้วย' },
+    rule: {
+      en: 'x not in a list is True only when no item of the list equals x; extend adds every item the loop gives, at the end.',
+      th: 'x not in ลิสต์ เป็น True ก็ต่อเมื่อไม่มีสมาชิกตัวใดในลิสต์เท่ากับ x และ extend เพิ่มทุกตัวที่ลูปให้ต่อท้าย',
+    },
+  },
+};

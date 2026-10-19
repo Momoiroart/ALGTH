@@ -21,7 +21,11 @@ export type Program = { code: string; input?: readonly string[]; trace?: boolean
 export type Recording = { hash: string; out: string; error: string | null; steps?: { line: number; vars: Record<string, string>; out: string }[] };
 export type Keys = { lessonUuid: string; gate: string; answers: Record<string, string | { program: string }>; runs?: Record<string, Record<string, string>>;
   /** Code steps: reference, model program and cases (pycode-build.ts CodeKeys), by step id. */
-  code?: Record<string, CodeKeys> };
+  code?: Record<string, CodeKeys>;
+  /** HKICO paper cards that are not the output exactly (cardMatches), by step id. */
+  cards?: Record<string, CardRule> };
+/** 'loose': curly quotes and spaces ignored; 'set': the same items in any order; 'error:<Name>': the program stops with that error. */
+export type CardRule = 'loose' | 'set' | `error:${string}`;
 /** The reference's run per case of each code step (outputs.json `code`), by step id then case id. */
 export type CodeOutputs = Record<string, Record<string, CaseRun>>;
 
@@ -29,6 +33,18 @@ export type CodeOutputs = Record<string, Record<string, CaseRun>>;
 export const normalize = (answer: string) => answer.replace(/\r\n/g, '\n').replace(/\n+$/, '');
 export const answerHash = (answer: string) => createHash('sha256').update(normalize(answer), 'utf8').digest('hex');
 const recordingHash = (program: Program) => createHash('sha256').update(JSON.stringify([program.code, program.input ?? []])).digest('hex');
+
+/** Whether an HKICO right card is what CPython did (the module 2 plan's card rules; no rule = the printed output exactly,
+ * curly double quotes as printed dropped). A set's print order changes from run to run, so 'set' compares the items. */
+export function cardMatches(card: string, run: Pick<Recording, 'out' | 'error'>, rule?: CardRule): boolean {
+  if (rule?.startsWith('error:')) return run.error?.startsWith(`${rule.slice(6)}: `) ?? false;
+  if (run.error) return false;
+  const out = normalize(run.out); const plain = (text: string) => text.replace(/[“”]/g, '').replace(/[‘’]/g, "'");
+  if (rule === 'loose') return plain(card).replace(/\s/g, '') === plain(out).replace(/\s/g, '');
+  const items = (text: string) => plain(text).replace(/^\{|\}$/g, '').split(',').map(item => item.trim()).sort().join(',');
+  if (rule === 'set') return items(card) === items(out);
+  return card.replace(/[“”]/g, '') === out;
+}
 
 /** The right answer a step's key stands for, as the client would send it. */
 export function rightAnswer(keys: Keys, step: string, outputs: Record<string, Recording>): string {

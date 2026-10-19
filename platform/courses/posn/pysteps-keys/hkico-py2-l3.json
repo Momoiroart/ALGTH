@@ -1,0 +1,106 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000203",
+ "gate": "challenge",
+ "answers": {
+  "predict": "d",
+  "tally": "b,d",
+  "compare": "a",
+  "sealed": "c",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "w = input().split()\ns = set(w)\nprint(len(s), 'oar' in s)\n",
+   "how": "# set(w) keeps each different word once (line 2)\n# count s, the set, on the last line: len(s)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "oar net oar"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "box box box"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "a b c d"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "oar oar oar"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "net oar k9 net oar"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input().split()\ns = sorted(set(w))\nprint(s, len(w) - len(s))\n",
+   "how": "# 1. Read the names into a list\nw = input().split()\n# 2. set(w) drops the repeats; sorted() gives a list in A-Z order\ns = sorted(set(w))\n# 3. names typed minus different names = repeats\nprint(s, len(w) - len(s))\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "net oar net box"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "k k k"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "q7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "b a b a c"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "z9 z1 z9 z1 z9"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ },
+ "cards": {
+  "sealed": "error:TypeError",
+  "challenge": "set"
+ }
+}

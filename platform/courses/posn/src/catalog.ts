@@ -42,6 +42,11 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'hkico-py1-l4',
   'hkico-py1-l5',
   'hkico-py1-final',
+  'hkico-py2-l1',
+  'hkico-py2-l2',
+  'hkico-py2-l3',
+  'hkico-py2-l4',
+  'hkico-py2-final',
 ]);
 
 /**

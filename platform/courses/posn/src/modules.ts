@@ -46,6 +46,7 @@ export const posnModules: readonly PosnModule[] = [
  * sort_order is 100 × N + their place. The seed and supabase/bootstrap/hkico-python-course.sql insert exactly these rows. */
 export const hkicoModules: readonly { id: string; slug: string; sortOrder: number; title: Copy }[] = [
   { id: 'e1500000-0000-4000-8000-000000000001', slug: 'hkico-py-operators', sortOrder: 310, title: { en: 'HKICO Python · Operators and strings', th: 'HKICO Python · ตัวดำเนินการและข้อความ' } },
+  { id: 'e1500000-0000-4000-8000-000000000002', slug: 'hkico-py-collections', sortOrder: 320, title: { en: 'HKICO Python · Lists, tuples, dicts and sets', th: 'HKICO Python · ลิสต์ ทูเพิล ดิกชันนารี และเซต' } },
 ];
 
 /**

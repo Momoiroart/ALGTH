@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { answerHash, codeStepProblems, keyRows, normalize, rightAnswer, stepLessonProblems, type CodeOutputs, type Keys, type Recording } from '../scripts/py-steps-build.ts';
+import { answerHash, cardMatches, codeStepProblems, keyRows, normalize, rightAnswer, stepLessonProblems, type CodeOutputs, type Keys, type Recording } from '../scripts/py-steps-build.ts';
 import type { Runner } from '../scripts/pycode-build.ts';
 import { pyStepLessons } from './pysteps/lessons.ts';
 import type { PyStepsLesson } from './pysteps/types.ts';
@@ -62,8 +62,7 @@ describe('Python step lessons', () => {
         // A paper question that asks for an expression's value is recorded with print around it (<program>-print).
         const run = outputs[`${step.program}-print`] ?? outputs[step.program!]!;
         const right = step.ask.options.find(option => option.id === keys.answers[step.id])!;
-        expect(run.error, step.id).toBeNull();
-        expect(right.text!.en.replace(/[“”]/g, ''), step.id).toBe(normalize(run.out));
+        expect(cardMatches(right.text!.en, run, keys.cards?.[step.id]), `${step.id}: ${right.text!.en} | ${run.out}${run.error ?? ''}`).toBe(true);
       }
     });
     it('the bundle shapes carry no answer (Relief 07:57 #13)', () => {
@@ -132,5 +131,20 @@ describe('Python step lessons', () => {
     const files = (dir: URL): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
       entry.isDirectory() ? files(new URL(`${entry.name}/`, dir)) : /\.(ts|tsx)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [readFileSync(new URL(entry.name, dir), 'utf8')] : []);
     for (const dir of ['./', '../../../apps/web/src/']) for (const text of files(new URL(dir, import.meta.url))) expect(text).not.toMatch(/(?:from|import\()\s*['"][^'"]*(?:pysteps-keys|\.outputs\.json)/);
+  });
+});
+
+describe('HKICO card rules (cardMatches, the module 2 plan)', () => {
+  const ok = (out: string, error: string | null = null) => ({ out, error });
+  it('compares exactly by default, loosely, as a set, or by the error a program stops with', () => {
+    expect(cardMatches('[1, 2]', ok('[1, 2]\n'))).toBe(true);
+    expect(cardMatches('[1,2]', ok('[1, 2]\n'))).toBe(false);
+    expect(cardMatches('[‘A’,’B’]', ok("['A', 'B']\n"), 'loose')).toBe(true);
+    expect(cardMatches('[‘B’,’A’]', ok("['A', 'B']\n"), 'loose')).toBe(false);
+    expect(cardMatches('{‘a’, ‘b’, ‘san’}', ok("{'san', 'a', 'b'}\n"), 'set')).toBe(true);
+    expect(cardMatches('{‘a’, ‘b’}', ok("{'san', 'a', 'b'}\n"), 'set')).toBe(false);
+    expect(cardMatches('The program executed with errors', ok('', 'TypeError: list.append() takes exactly one argument (2 given)'), 'error:TypeError')).toBe(true);
+    expect(cardMatches('The program executed with errors', ok('', 'KeyError: 1'), 'error:TypeError')).toBe(false);
+    expect(cardMatches('[1, 2]', ok('[1, 2]\n', 'TypeError: x'))).toBe(false);
   });
 });
