@@ -1,0 +1,1 @@
+{"branch":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"water":"12"},"out":""},{"line":3,"vars":{"water":"12"},"out":""},{"line":6,"vars":{"water":"12"},"out":"go\n"},{"line":0,"vars":{"water":"12"},"out":"go\nend\n"}],"indent":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"x":"3"},"out":""},{"line":5,"vars":{"x":"3"},"out":""},{"line":0,"vars":{"x":"3"},"out":"C\n"}]}

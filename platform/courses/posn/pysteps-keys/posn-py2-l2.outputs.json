@@ -1,0 +1,175 @@
+{
+ "python": "3.14.6",
+ "weather": {
+  "hash": "a843ddd83fa4015958a204031de2eefdfcaaaf085ce2d610634551d958423adf",
+  "out": "hot\n",
+  "error": null
+ },
+ "chain": {
+  "hash": "aaef9aa39e81e8304d0e9614cb5d3f0d133b8a4050a0981bcafd4e65db26b143",
+  "out": "B\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "s": "72"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "72"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "72"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "s": "72"
+    },
+    "out": "B\n"
+   }
+  ]
+ },
+ "order": {
+  "hash": "fff59d906f7c4fd8be43397bc07e71fcb242327c1cd1e4d910c4647210362cfb",
+  "out": "pass\n",
+  "error": null
+ },
+ "nested": {
+  "hash": "df7cc822d2be550a856b92a9a31509c8ae493c4b0cdd4f19206edb6e42d0ebb7",
+  "out": "only a\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "6"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "6",
+     "b": "-2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "6",
+     "b": "-2"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "a": "6",
+     "b": "-2"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "6",
+     "b": "-2"
+    },
+    "out": "only a\n"
+   }
+  ]
+ },
+ "tile-elif": {
+  "hash": "0a82efaa1e013e370cb6bb1edf39b77e4792ee2ed2c19480a8703bdd3316139f",
+  "out": "plus\n",
+  "error": null
+ },
+ "tile-if": {
+  "hash": "e7877ca85829a56ea30eb769d61511d2341f86f4f06440180361eb5a68b3ce7e",
+  "out": "plus\nminus\n",
+  "error": null
+ },
+ "tile-else": {
+  "hash": "6e0095684503ff8d9d8c7a8d336ca4d5677d634a342223422839140d3a8b4c8f",
+  "out": "",
+  "error": "SyntaxError: expected ':'"
+ },
+ "tie": {
+  "hash": "764f475a25e54f45f4a6c5583169499e8f51f1d29a026befdaf82b4a090e75cb",
+  "out": "tie\nodd-odd\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "a59171ef7e8e3a6f83c09a2a3b81985e035ad8d208589e3c46d058cbb946c32f",
+  "out": "9\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "swim\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "swim\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "wade\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "wade\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "walk\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "first\n4\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "second\n7\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "same\n0\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "second\n4\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "first\n9\n",
+    "error": null
+   }
+  }
+ }
+}

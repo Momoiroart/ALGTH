@@ -1,0 +1,116 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000302",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "chain": "a,c",
+  "order": "b",
+  "nested": "b,c",
+  "tile": "elif",
+  "tie": {
+   "program": "tie"
+  },
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "weather"
+  },
+  "tile": {
+   "elif": "tile-elif",
+   "if": "tile-if",
+   "else": "tile-else"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "d = int(input())\nif d >= 100:\n    print(\"swim\")\nelif d >= 30:\n    print(\"wade\")\nelse:\n    print(\"walk\")",
+   "how": "d = int(input())\n# The first true sign wins, so the biggest depth is checked first\nif d >= 100:\n    print(\"swim\")\nelif d >= 30:\n    print(\"wade\")\nelse:\n    # the line under else: needs its 4 spaces\n    print(\"walk\")",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "120"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "100"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "50"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "30"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "a = int(input())\nb = int(input())\nif a > b:\n    print(\"first\")\n    print(a - b)\nelif b > a:\n    print(\"second\")\n    print(b - a)\nelse:\n    print(\"same\")\n    print(0)",
+   "how": "# 1. Read a, then b\na = int(input())\nb = int(input())\n# 2. One chain: only one branch runs\nif a > b:\n    print(\"first\")\n    # bigger minus smaller, so it is never negative\n    print(a - b)\nelif b > a:\n    print(\"second\")\n    print(b - a)\nelse:\n    print(\"same\")\n    print(0)",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "7",
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2",
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5",
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "0",
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "10",
+      "1"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

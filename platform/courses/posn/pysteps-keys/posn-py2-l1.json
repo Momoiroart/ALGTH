@@ -1,0 +1,118 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000301",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "branch": "a,c",
+  "parity": "b",
+  "indent": "b,c",
+  "tile": "eq",
+  "two-signs": {
+   "program": "signs"
+  },
+  "challenge": {
+   "program": "challenge"
+  }
+ },
+ "runs": {
+  "predict": {
+   "*": "fork"
+  },
+  "tile": {
+   "eq": "tile-eq",
+   "assign": "tile-assign",
+   "ne": "tile-ne"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "fuel = int(input())\nif fuel >= 20:\n    print(\"long\")\nelse:\n    print(\"short\")\nif fuel == 40:\n    print(\"full\")\nelse:\n    print(\"not full\")",
+   "how": "fuel = int(input())\n# Line 2 needs a colon at the end of the if line.\n# \"at least 20\" counts 20 too, so the sign is >=\nif fuel >= 20:\n    print(\"long\")\nelse:\n    print(\"short\")\n# = puts a value in a box; asking \"equal?\" needs ==\nif fuel == 40:\n    print(\"full\")\nelse:\n    print(\"not full\")",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "25"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "20"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "40"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "19"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "a = int(input())\nb = int(input())\nif (a + b) % 2 == 0:\n    print(\"pairs\")\nelse:\n    print(\"one left\")\nif a * b > 50:\n    print(\"big\")\nelse:\n    print(\"small\")",
+   "how": "# 1. Read a, then b (whole numbers)\na = int(input())\nb = int(input())\n# 2. Line 1: even means % 2 gives 0; brackets add first\nif (a + b) % 2 == 0:\n    print(\"pairs\")\nelse:\n    print(\"one left\")\n# 3. Line 2: a new if, so it is checked on its own\nif a * b > 50:\n    print(\"big\")\nelse:\n    print(\"small\")",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3",
+      "5"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "4",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "10",
+      "6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "9",
+      "8"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "5",
+      "10"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

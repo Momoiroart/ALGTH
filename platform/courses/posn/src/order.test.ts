@@ -87,6 +87,8 @@ describe('the Order lines in the lessons', () => {
       'pi  = (6*s)**1/2 -> pi = ((6 * s) ** 1) / 2',
       's = 1/k**2 -> s = 1 / (k ** 2)',
       'x = a + c *2 **a**b -> x = a + (c * (2 ** (a ** b)))',
+      // module 2 (PY2 L3 flags): the only shown line outside an if that mixes operators
+      'even = x % 2 == 0 -> even = (x % 2) == 0',
     ]);
   });
   const python = spawnSync(process.env.PYTHON ?? 'python', ['-I', '-c', 'print(1)'], { encoding: 'utf8' }).stdout?.trim() === '1';

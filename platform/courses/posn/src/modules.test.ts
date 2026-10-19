@@ -26,8 +26,10 @@ describe('POSN topic modules', () => {
       expect(module.id).toBe(`${py ? 'e1400000' : 'e1310000'}-0000-4000-8000-00000000000${module.topic}`);
       expect(module.sortOrder).toBe((py ? 200 : 100) + 10 * module.topic);
       expect(module.slug).toMatch(py ? /^posn-py-[a-z-]+$/ : /^posn-[a-z-]+$/);
-      // POSN Python module 1 holds topics 1 and 2 since CP-C (the Owner's pick A: module 2 merged into it).
-      expect(module.title.en).toBe(`POSN${py ? ' Python' : ''} · ${py && module.topic === 1 ? 'Variables, input/output and operators' : topics[module.topic - 1]}`);
+      // POSN Python module 1 holds topics 1 and 2 since CP-C (the Owner's pick A: module 2 merged into it); topic 3 is
+      // named Decisions for the learner (the M2 content checkpoint, 18 Oct).
+      const pyTitle: Partial<Record<Topic, string>> = { 1: 'Variables, input/output and operators', 3: 'Decisions' };
+      expect(module.title.en).toBe(`POSN${py ? ' Python' : ''} · ${(py && pyTitle[module.topic]) || topics[module.topic - 1]}`);
       expect(module.title.th).toMatch(py ? /^สอวน\. Python · / : /^สอวน\. · /);
       expect(module.title.th).toMatch(THAI);
     }
