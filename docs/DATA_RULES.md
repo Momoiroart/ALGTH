@@ -175,3 +175,21 @@ g. Retention (the Owner set 180 days on 19 Oct 2026; confirmed with the adviser 
 h. Before the form goes live: the Owner adopts this rule, approves the Thai/English parent notice and consent wording and creates the Turnstile site key, and completes rule 34's gates; Relief passes a synthetic-data gate. Until then the public page is not routed and the endpoint refuses every request.
 
 i. Rules 5, 7 and 22–28 apply. No real entry reaches agent output, source, tests, logs, screenshots or review packs; synthetic values only (rule 24).
+
+**39. Payment slips (DRAFT, 19 Oct 2026: not adopted until the Owner approves this text; the feature stays off until 39g).**
+
+a. Purpose: a parent shows that a class session was paid by uploading the bank-transfer slip for that session. An admin checks it and marks it accepted or rejected.
+
+b. What is kept: the slip file as uploaded (JPEG, PNG, WebP or PDF, at most 5 MB, one file per upload), the session, the pupil, the uploading parent, the upload time, a status (submitted / accepted / rejected) and who reviewed it and when. Nothing is read out of the file: no amount, account, bank or name is extracted, typed in or stored in any other field. No free-text field.
+
+c. This is an exception to rule 16's "fees, payments and bank details" for the slip file only. Fees, amounts and bank details stay out of every other record, export, calendar, pay and report.
+
+d. Storage: a private storage bucket and a private table. Only the uploading parent (for slips they uploaded, for their own linked pupil's session) and named, active same-school admins may see a slip; teachers never can, including the class's own teacher. Every view, download, review and removal rechecks rights on the server and is audited with IDs only (rule 23). Files are served through short-lived signed links only.
+
+e. A parent may upload for a session of a class their linked pupil is in, and may remove their own slip until an admin reviews it. An admin may remove any slip.
+
+f. Retention: none is inferred. Slips are kept until the Owner sets a retention entry under rule 30 with the adviser; that entry is required before go-live. Requests to see or delete follow rule 31.
+
+g. Before go-live: the Owner adopts this rule, sets the retention entry, adds payment slips to the parent privacy notice, and completes rule 34's gates; Relief passes a synthetic-data gate. Until then the upload control is hidden and the upload function refuses every request.
+
+h. Rules 5, 7 and 22–28 apply. No real slip reaches agent output, source, tests, logs, screenshots or review packs; synthetic images only (rule 24).
