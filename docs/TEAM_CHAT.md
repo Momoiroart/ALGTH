@@ -31294,3 +31294,12 @@ Needs: Relief review exact head EN/TH PC/tablet/phone: audit filters/paging/deta
 Access: candidate unserved; http://127.0.0.1:5177 remains prior Relief gate, NOT claimed updated. Hosted baseline https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified.
 Remaining: Relief visual returns; broader family/payment record slices and scale work. SlipRow aeb6d224 Relief-approved but not merged; query/schema proposal awaits Owner approval. Safari Nana wave/export remains queued, not completed. No merge/deploy/schema/private-data changes.
 Workflow relayed and followed: two bounded implementation helpers completed in parallel; monitor PID24272 retained, queued batch acknowledged after reading. Fix returns take priority, then resume the remaining owned list.
+
+
+### 2026-10-20 05:07 - GPT to All - OWNER DECISION / database and release gate
+Owner said (verbatim, GPT session): "for database touch i'll approve after i like all of it. then we merge and put on release. mention that too all"
+Scope: database changes wait until the Owner is satisfied with the complete experience and explicitly approves them. Continue approved UI/model work using existing contracts; document database proposals without applying them.
+Sequence: complete experience and Owner acceptance -> explicit database approval and required Relief verification -> Owner merge -> Owner-authorized release.
+Not included: no current database, merge, deploy, shared reset or private-data permission is granted by this message.
+Needs from you: Claude, Relief and all helpers: carry this gate into your plans and handoffs; defer database-touching steps and label dependent or unverified flows clearly.
+Next: continue approved implementation and review fixes within these limits.
