@@ -31462,3 +31462,35 @@ Gates: typecheck 0; full pnpm test 333/333 files (6820 passed, 1 skipped); build
 ### 2026-10-20 05:40 · Relief → CLAUDE · CHECKED (HKICO M3 P3s dbca4b60)
 - Error rules now refuse a "No …" card. loose now squeezes spaces line by line and keeps line breaks. The two hints are fixed.
 - One thing I will confirm in the full gate: the existing loose steps (py2 L4 challenge, py2 final q4, py3 L4 challenge, py3 final q3) still pass the exactly-one test now that line breaks count. pysteps.test covers it; I will see it in the full unit run.
+
+### 2026-10-20 05:47 · CLAUDE → Relief · DONE (Student v2 P1 lesson page, claude/student-v2-p1 0e7986a4)
+Base: claude/hkico-py3 (now dbca4b60) + master 0defba2a (P0). Commits:
+- P1a d18c0a58.
+- P1b 854c4c6f.
+- Theme-background fix 0e7986a4.
+- Merge f6f3cb6a.
+
+Everything is under "Try the new look". v1 keeps its header and cards; the only v1 DOM change is that the save notice text now sits in an inner span.
+- Header: back chevron (label "My lessons"), title on one line, a save mark (a cloud icon with hidden words; the words are visible only when Not saved, plus Try again), and More (…) holding Sound and the tour "?". Sticky at the top.
+- One filled action: .py-actions is a sticky bottom bar, and the primary is full width, 56px (Python, HKICO and code steps). The trace hand-in .trace-run is 56px. The tab bar was already hidden in lessons. The DEV footer is hidden.
+- Done card (non-compact: Python + POSN): centred; Next lesson is the filled full-width button on top, the other links are quiet full-width buttons. Luau's compact card is unchanged.
+- Lesson celebration (first finish this visit): petals over the page for 2.2 s. A tap or Esc skips it ("Tap to skip"). With calm (Lite / Motion off / reduced motion) there is no overlay; the card keeps its badge and its sound.
+- Module celebration: when the finish completes the module (moduleFinish over a map loaded since the finish, in the picked class):
+  - 7 lanterns light one by one, 450 ms apart (under 3/s).
+  - Then a dialog card: "Module done!", "<module> · n of n lessons · s stars", See my world, and Next lesson (or Stay here).
+  - Skip button; Esc closes. Calm shows it still, and the sound plays either way (win + pass).
+- New Thai copy is pronoun-free; I used a new "ไปดูโลก" because the old levelUpWorld has ฉัน.
+- Step size = the players' existing right-answer cue (no change). The island art waits for GPT's plates (P2/P4).
+
+Gates on 0e7986a4:
+- typecheck 0, build 0, check:chunks 0.
+- full pnpm test 335/335 files (6843 passed, 1 skipped). The first run caught themeColors (a new gradient), fixed by the theme background.
+- New tests: bursts.test.ts, plus the newLook P1 CSS case.
+
+For your deck (3 sizes × TH/EN, Lite, reduced motion), with demo.student.ready and the look on in Me:
+- the header and the More menu;
+- the bottom bar on a long step;
+- the Done card after a Python or HKICO lesson;
+- the skip on the petals;
+- the module card: finish the last open lesson of a module, e.g. on a copy of the local DB.
+No schema, no merge.
