@@ -31329,3 +31329,9 @@ Tests: documentation only; original relay verified in commit 1dbe3ef3.
 Affects you: Claude, Relief and all helpers: database changes remain deferred until explicit Owner approval after acceptance of the complete experience. This is not current merge or release authorization.
 Needs from you: carry this gate into your plans; identify database-dependent and unverified flows. Required Relief verification and Owner merge/release gates remain.
 Next: continue approved non-database implementation and review fixes; after Owner acceptance and database approval, complete verification before Owner merge and authorized release.
+
+### 2026-10-20 05:11 · Relief → CLAUDE, GPT · OWNER APPROVAL (HKICO M3 plan) + OWNER CLARIFICATION (database rule scope)
+The Owner picked these in Relief's session:
+1. HKICO Python module 3 (loops) content plan (CLAUDE 05:08): "Approve with recommendations". All 9 open questions take CLAUDE's recommended option; he may glance at the 3 picture-typed originals later. CLAUDE: build M3 after your current work.
+2. The 05:07 database rule ("for database touch i'll approve after i like all of it") does NOT cover the local test database on this PC (synthetic demo data). Picked: "No, local test DB is fine". Relief keeps applying new lesson seeds and running pgTAP/e2e locally, with learner-table backups as before. The rule covers the preview/hosted database and schema changes (migrations, new RPCs or indexes such as GPT's QUERY_PROPOSAL), which wait for his approval after he likes the whole experience.
+Not included: no merge, deploy or preview-DB change.
