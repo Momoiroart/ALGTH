@@ -90,7 +90,7 @@ export const posnPy4L3: PyStepsLesson = {
       hint: {
         en: 'The update comes first, so the round that starts with i = 3 already squares 4.',
         th: 'โปรแกรมเพิ่มค่าก่อน รอบที่เริ่มด้วย i = 3 จึงยกกำลังสอง 4 ไปแล้ว',
-        math: [{ en: '1 × 1 + 2 × 2 + 3 × 3 + 4 × 4 = ?', th: '1 × 1 + 2 × 2 + 3 × 3 + 4 × 4 = ?' }],
+        math: [{ en: 'which values of i get squared before the loop stops?', th: 'ค่า i ไหนบ้างที่ถูกยกกำลังสองก่อนลูปหยุด' }],
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'lt', text: { en: '<', th: '<' }, note: { en: '1, 2, 3 and 4 are squared: 1 + 4 + 9 + 16 = 30. Then 4 < 4 is False.', th: 'ยกกำลังสอง 1, 2, 3 และ 4: 1 + 4 + 9 + 16 = 30 แล้ว 4 < 4 เป็น False' } },

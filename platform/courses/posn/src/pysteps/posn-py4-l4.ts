@@ -38,7 +38,7 @@ export const posnPy4L4: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'After each round, a holds the old b.', th: 'หลังจบแต่ละรอบ a เก็บค่า b เดิม' }, note: { en: 'That is the line a = b.', th: 'นั่นคือบรรทัด a = b' } },
-        { id: 'b', text: { en: 'Without c (a = b, then b = a + b), b would double every round.', th: 'ถ้าไม่มี c (a = b แล้ว b = a + b) b จะเพิ่มเป็นสองเท่าทุกรอบ' }, note: { en: 'After a = b, a + b is b + b: that version goes 3 → 6 → 12 → 24.', th: 'หลัง a = b แล้ว a + b ก็คือ b + b' } },
+        { id: 'b', text: { en: 'Without c (a = b, then b = a + b), b would double every round.', th: 'ถ้าไม่มี c (a = b แล้ว b = a + b) b จะเพิ่มเป็นสองเท่าทุกรอบ' }, note: { en: 'After a = b, a + b is b + b: that version goes 3 → 6 → 12 → 24.', th: 'หลัง a = b แล้ว a + b ก็คือ b + b: แบบนั้นจะเป็น 3 → 6 → 12 → 24' } },
         { id: 'c', text: { en: 'The program prints 3 lines.', th: 'โปรแกรมนี้พิมพ์ 3 บรรทัด' }, note: { en: 'print is after the loop, so it runs once.', th: 'print อยู่หลังลูป จึงทำงานครั้งเดียว' } },
         { id: 'd', text: { en: 'b doubles every round.', th: 'b เพิ่มเป็นสองเท่าทุกรอบ' }, note: { en: 'b goes 3, 5, 8, 13: each new b is the sum of the last two.', th: 'b เป็น 3, 5, 8, 13 แต่ละค่าใหม่คือผลบวกของสองค่าก่อนหน้า' } },
       ] },
@@ -92,7 +92,7 @@ export const posnPy4L4: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'a', text: { en: 'a', th: 'a' }, note: { en: 'a never moves (a = a), so b grows by only 1 each round.', th: 'a ไม่เคยขยับ (a = a) b จึงเพิ่มแค่ทีละ 1' } },
-        { id: 'b', text: { en: 'b', th: 'b' }, note: { en: 'a takes the old b, and b takes the new sum: 1, 1 → 1, 2 → 2, 3 → 3, 5 → 5, 8.', th: 'a รับ b เดิม b รับผลบวกใหม่' } },
+        { id: 'b', text: { en: 'b', th: 'b' }, note: { en: 'a takes the old b, and b takes the new sum: 1, 1 → 1, 2 → 2, 3 → 3, 5 → 5, 8.', th: 'a รับ b เดิม b รับผลบวกใหม่: 1, 1 → 1, 2 → 2, 3 → 3, 5 → 5, 8' } },
         { id: 'c', text: { en: 'c', th: 'c' }, note: { en: 'a and b both become the new sum, so the board doubles.', th: 'a และ b เป็นผลบวกใหม่ทั้งคู่ กระดานจึงเพิ่มเป็นสองเท่า' } },
       ] },
     },
@@ -153,7 +153,7 @@ export const posnPy4L4: PyStepsLesson = {
         { id: 'a', text: { en: '5', th: '5' }, note: { en: '5 is a Fibonacci number (1, 1, 2, 3, 5), but this pattern starts with a = 2 and b = 1, so the new numbers are 3, 4, 7.', th: '5 เป็นจำนวนฟีโบนัชชี (1, 1, 2, 3, 5) แต่รูปแบบนี้เริ่มที่ a = 2 และ b = 1 จำนวนใหม่จึงเป็น 3, 4, 7' } },
         { id: 'b', text: { en: '7', th: '7' }, note: { en: 'c = 3, then 4, then 7: three rounds (i = 3, 4, 5), and print(c) shows the last one.', th: 'c = 3 แล้ว 4 แล้ว 7: สามรอบ (i = 3, 4, 5) และ print(c) แสดงค่าสุดท้าย' } },
         { id: 'c', text: { en: '8', th: '8' }, note: { en: '8 comes from starting with a = 1 and b = 2, or from losing a value in the update (no c). Start from the printed a = 2, b = 1 and keep c first.', th: '8 ได้จากการเริ่มที่ a = 1 และ b = 2 หรือจากการทำค่าหายตอนอัปเดต (ไม่มี c) ให้เริ่มจาก a = 2, b = 1 ตามที่พิมพ์ และเก็บ c ก่อน' } },
-        { id: 'd', text: { en: '9', th: '9' }, note: { en: '9 would need another round, but i = 6 makes 6 <= 5 False.', th: '9 ต้องมีอีกรอบ แต่พอ i = 6 การตรวจ 6 <= 5 เป็น False' } },
+        { id: 'd', text: { en: '9', th: '9' }, note: { en: '9 is not in this pattern: one more round would give 4 + 7 = 11, but 6 <= 5 is False.', th: '9 ไม่อยู่ในลำดับนี้: ถ้ามีอีกรอบจะได้ 4 + 7 = 11 แต่ 6 <= 5 เป็น False' } },
       ] },
     },
   ],

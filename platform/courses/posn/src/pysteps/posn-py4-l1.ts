@@ -38,7 +38,7 @@ export const posnPy4L1: PyStepsLesson = {
         math: [{ en: 'n = 10: n % 2 == 0 is True, n % 5 == 0 is True → True or True = ?', th: 'n = 10: n % 2 == 0 เป็น True และ n % 5 == 0 เป็น True → True or True = ?' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'count goes up only in the rounds where the if is True.', th: 'count เพิ่มขึ้นเฉพาะรอบที่ if เป็น True' }, note: { en: 'The loop runs 10 rounds (a version that counts every round prints 10), but count moves 6 times: 2, 4, 5, 6, 8, 10.', th: 'ลูปทำงาน 10 รอบ แต่ count ขยับแค่ 6 ครั้ง: 2, 4, 5, 6, 8, 10' } },
+        { id: 'a', text: { en: 'count goes up only in the rounds where the if is True.', th: 'count เพิ่มขึ้นเฉพาะรอบที่ if เป็น True' }, note: { en: 'The loop runs 10 rounds, but count moves only 6 times: 2, 4, 5, 6, 8, 10.', th: 'ลูปทำงาน 10 รอบ แต่ count ขยับแค่ 6 ครั้ง: 2, 4, 5, 6, 8, 10' } },
         { id: 'b', text: { en: '10 is counted twice, because it passes both tests.', th: '10 ถูกนับ 2 ครั้ง เพราะผ่านทั้งสองเงื่อนไข' }, note: { en: 'or asks one question: is at least one test True? For 10 the answer is yes, once, so count goes up by 1.', th: 'or ถามคำถามเดียวว่ามีอย่างน้อยหนึ่งเงื่อนไขที่เป็น True ไหม สำหรับ 10 คำตอบคือใช่ ครั้งเดียว count จึงเพิ่มแค่ 1' } },
         { id: 'c', text: { en: 'With or, a number is counted when at least one of the two tests is True.', th: 'เมื่อใช้ or จำนวนจะถูกนับถ้ามีอย่างน้อยหนึ่งเงื่อนไขเป็น True' }, note: { en: '5 is counted for % 5, and 4 for % 2.', th: '5 ถูกนับเพราะ % 5 ส่วน 4 ถูกนับเพราะ % 2' } },
         { id: 'd', text: { en: 'The loop runs 6 rounds.', th: 'ลูปทำงาน 6 รอบ' }, note: { en: 'n goes from 1 to 10, so there are 10 rounds; 6 is how many matched.', th: 'n วิ่งจาก 1 ถึง 10 จึงมี 10 รอบ ส่วน 6 คือจำนวนที่ตรงเงื่อนไข' } },
@@ -74,7 +74,7 @@ export const posnPy4L1: PyStepsLesson = {
         math: [{ en: 'a > 0 is checked before every round: a = 1 → ?, a = 0 → ?', th: 'ตรวจ a > 0 ก่อนทุกรอบ: a = 1 → ?, a = 0 → ?' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'Counting down from 20 finds the same matches as counting up from 1 to 20.', th: 'การนับถอยหลังจาก 20 เจอตัวที่ตรงเงื่อนไขชุดเดียวกับการนับขึ้นจาก 1 ถึง 20' }, note: { en: 'Both visit 1 to 20, and the order does not change which numbers pass. The counting-up version also counts 3 (there a ends at 21).', th: 'ทั้งสองแบบไปครบ 1 ถึง 20 ลำดับไม่ได้เปลี่ยนว่าจำนวนไหนผ่าน' } },
+        { id: 'a', text: { en: 'Counting down from 20 finds the same matches as counting up from 1 to 20.', th: 'การนับถอยหลังจาก 20 เจอตัวที่ตรงเงื่อนไขชุดเดียวกับการนับขึ้นจาก 1 ถึง 20' }, note: { en: 'Both visit 1 to 20, and the order does not change which numbers pass.', th: 'ทั้งสองแบบไปครบ 1 ถึง 20 ลำดับไม่ได้เปลี่ยนว่าจำนวนไหนผ่าน' } },
         { id: 'b', text: { en: 'The loop stops when a is 1.', th: 'ลูปหยุดตอน a เป็น 1' }, note: { en: 'The round with a = 1 runs (1 > 0 is True). Then a becomes 0, and 0 > 0 is False.', th: 'รอบที่ a = 1 ยังทำงาน (1 > 0 เป็น True) แล้ว a กลายเป็น 0 และ 0 > 0 เป็น False' } },
         { id: 'c', text: { en: '0 is counted, because 0 % 6 == 0.', th: '0 ถูกนับด้วย เพราะ 0 % 6 == 0' }, note: { en: 'When a is 0 the loop has already stopped, so the if never sees 0.', th: 'ตอน a เป็น 0 ลูปหยุดไปแล้ว if จึงไม่เคยเห็น 0' } },
         { id: 'd', text: { en: 'After the loop, a is 0.', th: 'หลังลูปจบ a เป็น 0' }, note: { en: '0 is the first value that makes a > 0 False.', th: '0 คือค่าแรกที่ทำให้ a > 0 เป็น False' } },
@@ -89,7 +89,7 @@ export const posnPy4L1: PyStepsLesson = {
       hint: {
         en: 'Is the last number, 35, one of the matches? Which sign lets n = 35 in?',
         th: '35 ซึ่งเป็นจำนวนสุดท้ายตรงเงื่อนไขไหม เครื่องหมายไหนให้ n = 35 ผ่านเข้าไป',
-        math: [{ en: '< leaves 35 out; <= lets 35 in', th: '< ไม่รวม 35 ส่วน <= รวม 35 ด้วย' }],
+        math: [{ en: 'is 35 < 35 True or False? and 35 <= 35?', th: '35 < 35 เป็น True หรือ False แล้ว 35 <= 35 ล่ะ' }],
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'lt', text: { en: '<', th: '<' }, note: { en: '35 < 35 is False, so 35 is never checked.', th: '35 < 35 เป็น False จึงไม่เคยตรวจ 35' } },

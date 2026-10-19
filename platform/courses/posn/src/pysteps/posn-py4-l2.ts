@@ -89,7 +89,7 @@ export const posnPy4L2: PyStepsLesson = {
       hint: {
         en: 'Which start value changes nothing when something is multiplied by it?',
         th: 'ค่าเริ่มต้นไหนที่คูณแล้วไม่ทำให้อะไรเปลี่ยน',
-        math: [{ en: '1 × a = a; 0 × a = 0', th: '1 × a = a; 0 × a = 0' }],
+        math: [{ en: 'what is 0 × a? what is 1 × a?', th: '0 × a ได้เท่าไร แล้ว 1 × a ล่ะ' }],
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'zero', text: { en: '0', th: '0' }, note: { en: '0 times anything stays 0, round after round.', th: '0 คูณอะไรก็ยังเป็น 0 ทุกรอบ' } },
