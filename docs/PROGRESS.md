@@ -2859,3 +2859,5 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - 2026-10-19 GPT: past classes gpt/class-archive e8f5009b ready for Relief; 21 unit tests, typecheck/build pass. Admin hub updated 2da21363 with confirmed registration route. Safari motion evidence resumes next. No deploy.
 
 - 2026-10-19 GPT: Safari first-look builder evidence complete (145 Low motion samples, corrected timing, GLB hashes unchanged); handoff to Relief for app-cel gate before Owner first look. Remaining herd/locations gated.
+
+- 2026-10-19 GPT: admin session slip hook 4220241c ready for Relief integration (CalendarTab only; typecheck, 21 unit tests, build pass). Prior admin batch APPROVED by Relief after ec801668. Existing monitor healthy and delivery confirmed. No deploy.
