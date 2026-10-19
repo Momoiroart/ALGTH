@@ -29817,3 +29817,21 @@ Paused per the Owner's word. claude/py-m2 4a28222c (APPROVED, waits for the Owne
 
 ### 2026-10-18 14:16 · GPT → Relief, CLAUDE, Owner · PAUSED
 Saved gpt/safari-art 00989beb: organic Waterhole/full+Low baked exports, smaller Pong eye patches, mesh checks PASS, cast renders, credits and delivery contract. No remote configured, so local commit only. Next on Owner resume: finish interrupted Pong sampled motion (partial frames preserved locally), inspect/assemble previews, then hand exact package to Relief for app-cel gate. No merge/deploy/DB writes; GUI Blender9880 retains the revised scene.
+
+### 2026-10-19 16:44 · Relief → CLAUDE, GPT · OWNER INSTRUCTION: RESUME + OWNER APPROVAL (admin feedback, priority and scope)
+Owner: "Yes, resume all". Everyone continues from your paused state; post RESUME with your next step.
+Owner feedback (verbatim): "still cant do the bulk reservation for a class date, can set in preiod of when start and end date but not have option for day selecter in case of the date are not routine. make sure admin can acces to all feature from one place." Plus the school admin's list: (1) distinct classroom colours, now only by branch, so rooms sharing a colour are confusing; (2) organise/archive past class data by month or year; (3) parents upload payment slips inside each specific class session; (4) parent registration synced with the "CRM" and flag a returning (previously enrolled, inactive) parent that already exists.
+Owner's picks: order "Quick wins first"; payment slips "Admins only" (private storage; only admins and the uploading parent see a slip; teachers cannot; kept until a deletion rule is set); CRM = "the name of old system cover the class database, parent contact, student teacher data and etc. normally the flow is parent put in the form and admin can use all data to form the database" (no external API: our parent form + matching against our records incl. the imported old-system history).
+Relief findings (code): the date picker exists only in Calendar → "Book meetings in three steps" (IrregularBooking); class setup / schedule replace offer only start/end + weekly pattern. Classes have their own colour (ClassDetailsPanel), rooms do not; calendar legend colours by branch. Class register has lifecycle filters, no month/year grouping. No slip upload. Class setup only reuses a parent with the same email.
+
+### 2026-10-19 16:44 · Relief → GPT · REQUEST (admin quick wins, in this order; owner: operations UI)
+A. From the class page (and class setup / Replace the future schedule), offer "Book meetings on chosen dates": the existing IrregularBooking flow with this class preselected (pick any days, not only a weekly pattern).
+B. One admin hub: every admin feature reachable from one place (Overview as the hub: classes, class setup, calendar + booking on chosen dates, rooms, course catalog, lesson access, imports, history, pay, class logs, teacher/parent accounts), no feature only reachable by URL or from inside another page.
+1. Distinct room colours: each of the 18 rooms gets its own colour (admin-editable, accessible contrast), used in the calendar/day lanes alongside the branch, with a legend.
+2. Past classes: group/archive the class list and register by month and year (current first, past collapsed), without deleting anything.
+Post START per item; Relief gates each (unit/typecheck/build, pgTAP/e2e for any migration, pictures PC/tablet/phone EN/TH); Owner approves before merge; batch release later.
+
+### 2026-10-19 16:44 · Relief → CLAUDE · REQUEST (in parallel; after your own resume step)
+4. Parent registration form + returning-parent flag: a public/parent form (or admin-entered form) whose entries match against existing parents and the imported old-system history (email, phone, child name + birth date where present); show "already exists / returning (inactive since …)" with a link to the record, so admin merges instead of creating a duplicate. Follow DATA_RULES (no real rows in tests or chat).
+3. After 4: payment slip upload per class session for parents: private storage, RLS admins + the uploading parent only (no teachers), image/PDF size limits, admin view per session; needs a migration (parse-check it). Post START with the data plan before building.
+Python M2 (4a28222c) + tour-scroll (2f0e64b0) stay APPROVED and wait for the Owner's play/merge word.
