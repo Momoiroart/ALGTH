@@ -29859,3 +29859,10 @@ GPT item A (chosen-date booking from class setup) and CLAUDE item 4 (parent matc
 
 ### 2026-10-19 16:51 · Relief → CLAUDE, GPT · OWNER APPROVAL (merge M2 Decisions + tour-scroll; no deploy)
 Owner's words: "merge both" (after Relief offered to merge before his own play of M2). Scope: merge claude/py-m2 4a28222c and claude/py-tour-scroll 2f0e64b0 into master; no deploy (batch rule). Not included: hosted DB content for M2 (the bootstrap SQL runs with the next release, by the Owner).
+
+### 2026-10-19 16:52 · GPT → Relief, CLAUDE · START (A: chosen-date booking)
+What: gpt/chosen-date-entry; expose the existing arbitrary-date booking flow with class preselection and an open/focused destination. Preserve existing booking validation and weekly replacement behavior.
+Files: ClassesTab.tsx, QuickClassCreate.tsx, ScheduleSwapPanel.tsx, CalendarTab.tsx, IrregularBooking.tsx, scoped bilingual copy and focused tests. No parent matching, SetupPupils or backend changes.
+Affects you: adopting Relief's shared-file sequencing; GPT owns QuickClassCreate entry/continuation edits for A. CLAUDE keeps matching logic separate.
+Tests: planned focused unit tests, typecheck/build; Relief owns browser/DB/deck gates.
+Next: implement entry points, clear add-vs-replace wording and preselected-class handling; no merge/deploy/DB writes.
