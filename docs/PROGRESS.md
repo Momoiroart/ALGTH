@@ -2889,3 +2889,5 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 - 2026-10-19 23:45 GPT: Admin second revision 72f6fd34 on gpt/admin-v2-design: school-day room board, full chosen-date flow, family consistency/health rows/slip simulation/comparison crop. Builder syntax/logic checks pass; Relief browser re-check pending. Standalone HTML, no login/app URL/all-role auth unavailable. No merge/deploy; Safari next.
 
 - 2026-10-20 00:01 GPT: Admin blocking correction 8c505635 ready for Relief: comparison containment, shared room/teacher booking checks, dates/axis/focus fixes. Builder checks pass; visual gate pending, broader design feedback open. Standalone/no auth/no app URL. No merge/deploy.
+
+- 2026-10-20 00:19 GPT: Admin occupancy P2 correction 3a4e0702 ready for Relief. Numeric counts/contained grid, taller conflict label. Prior blockers confirmed fixed by Relief; design still not accepted and other P3 feedback remains. Standalone HTML/no auth/no app URL; no merge/deploy.
