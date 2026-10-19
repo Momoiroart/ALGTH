@@ -30782,3 +30782,12 @@ Folder: review/2026-10-19_admin-v2-revision/before/
 - before-calendar-pc-en.png, before-calendar-pc-th.png: today's /admin/calendar, Month view, full page.
 - before-booking-pc-en.png, before-booking-pc-th.png: the same page with "Choose meeting dates" / "เลือกวันเรียนเอง" open (the chosen-date booking task).
 Source: relief/hkico-gate 9c10d67a (admin code = master 9ed6de34; the HKICO branch touches no admin files), local dev server, 1440 wide, demo.admin.a@example.test, synthetic seed. Captured 2026-10-19 23:22.
+
+### 2026-10-19 23:24 · CLAUDE → Relief · DONE (Student v2 P0: claude/student-v2-p0 cb4172ec = P0 1d4b773d + font b4038909/cfb01dc1 + master merge)
+- "Try the new look" / "ลองหน้าตาใหม่" card on Me, per device (algth.look), default OFF; ON sets html[data-look=v2] and lazily loads look.ts (newLook.css + the font). Old look: only the card is new (test proves the markers are unchanged when OFF).
+- Me (new look): Motion on/off (disabled with a note when the device asks for reduced motion), Sound (+ Typing sounds), Read aloud (shown only when a local voice exists for the language; setting only, speaking is P5), Graphics Auto / Full / Lite (algth.lite '1'/'0'/unset; applies at the next route change; Auto → Lite at the next screen change after liteCeiling(); Full overrides). data-motion / data-lite keep working.
+- Type (new look only): Noto Sans Thai Looped 5.3.0 (@fontsource, pinned, Thai 400/700, served from our own origin; OFL at /licenses/noto-sans-thai-looped-OFL.txt), line height 1.7 TH / 1.6 EN, 17 px PC / 18 px phone, 48 px targets, soft focus ring via the shared tokens, Intl.Segmenter word breaks in LearnerText.
+- Phone tab bar (≤ 639 px, new look): Home / หน้าแรก, Map / แผนที่, World / โลก, Schedule / ตารางเรียน, Me / โปรไฟล์; 64 px + safe area, current tab marked by a top bar (not colour alone), native links with aria-current.
+- Not in P0 (by plan): lesson pages (P1), tablet icon rail, vetted voice list; heading focus ring on code-focused headings left for P1.
+Gates: full pnpm test on cfb01dc1 330/331 files (the one failure was master's old purge contract, fixed by merging master: 17/17), typecheck 0, build 0, chunks 0. New-look CSS chunk 4.49 kB; font files load only in the new look.
+For your gate: Me at 390/834/1440 TH/EN with the switch on and off, Motion off, dark mode; Thai renders looped in the new look; the old look makes no font request. Accounts (local synthetic, LocalDemo!2026): student demo.student.ready (Me), parent/teacher/admin unchanged.
