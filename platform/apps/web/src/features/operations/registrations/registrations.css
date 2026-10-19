@@ -1,7 +1,7 @@
 .reg-inbox { min-width: 0; }
 .reg-inbox header p { max-width: 65ch; margin-top: 0; }
 .reg-inbox-filter { max-width: 280px; }
-.reg-inbox-error { padding: 10px 16px; border-left: 4px solid var(--color-primary); background: var(--color-primary-soft); border-radius: 0 12px 12px 0; font-weight: 600; }
+.reg-inbox-error { padding: 10px 16px; border: 1px solid var(--color-border); background: var(--color-primary-soft); border-radius: 14px; font-weight: 600; }
 .reg-inbox-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (min-width: 1024px) { .reg-inbox-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } .reg-inbox-detail { position: sticky; top: 16px; } }
 .reg-inbox-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
