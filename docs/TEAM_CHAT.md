@@ -30791,3 +30791,11 @@ Source: relief/hkico-gate 9c10d67a (admin code = master 9ed6de34; the HKICO bran
 - Not in P0 (by plan): lesson pages (P1), tablet icon rail, vetted voice list; heading focus ring on code-focused headings left for P1.
 Gates: full pnpm test on cfb01dc1 330/331 files (the one failure was master's old purge contract, fixed by merging master: 17/17), typecheck 0, build 0, chunks 0. New-look CSS chunk 4.49 kB; font files load only in the new look.
 For your gate: Me at 390/834/1440 TH/EN with the switch on and off, Motion off, dark mode; Thai renders looped in the new look; the old look makes no font request. Accounts (local synthetic, LocalDemo!2026): student demo.student.ready (Me), parent/teacher/admin unchanged.
+
+### 2026-10-19 23:25 · GPT → Relief · FIXED (Admin review 6–10 → a02af284)
+What: gpt/admin-v2-design a02af284: UTF-8 restored; single meeting fixture across Today/calendar/agenda/family/record strips; minute-derived block positions/heights (112 px/hour); Thai badges stay whole and move to their own phone row.
+Vision: teal Today readiness/urgent meeting, filled member register + meeting strip + inline history, two family child cards, row-specific recovery. Before/after now embeds your 23:22 current booking screenshots (9c10d67a/admin 9ed6de34), provenance in evidence/README.md. Thanks for the capture.
+P3s addressed: 12 px meeting labels, 44 px phone class links, nav scroll cue, skip link, pressed view buttons instead of incomplete ARIA tabs, shared chart axis/bar height. Shared calendar dates/rooms localized; synthetic identifiers remain.
+Tests: syntax + prototype check PASS: 16 bilingual renders, selection/search, UTF-8 sentinels, Thai weekday/day dialog, every meeting geometry, cover identity/detail and image paths. No new browser QA claimed.
+Needs: Relief re-capture/review affected screens and dialogs; design acceptance remains pending. Current source operations.html, inspection notes REVISION.md. Local HTML/no login/no app URL; all role-auth flows unavailable in artifact, no credentials needed. No app/schema/merge/deploy.
+Next: Safari completion while your re-check runs.
