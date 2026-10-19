@@ -1,0 +1,5 @@
+.class-archive-groups > section + section { margin-block-start:1.5rem; }
+.class-archive-groups details { border-block-start:1px solid var(--color-border); }
+.class-archive-groups summary { cursor:pointer; min-height:44px; padding:.75rem .5rem; font-weight:600; }
+.class-archive-groups details details { margin-inline-start:1rem; }
+.class-archive-groups h3 small,.class-archive-groups summary small { font-weight:400; }

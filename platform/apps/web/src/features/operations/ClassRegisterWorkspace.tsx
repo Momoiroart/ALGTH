@@ -1,3 +1,5 @@
+import { ClassArchiveGroups } from './ClassArchiveGroups';
+import { archiveOrder } from './classArchiveModel';
 import { AuditEventDetails } from './AuditHistoryPanel';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -75,7 +77,7 @@ function Directory({ data, filter, onFilter, today, onOpen, launchers }: { data:
   const filterKey = JSON.stringify(filter);
   const [position, setPosition] = useState({ key: filterKey, page: 1 });
   const rows = registerRows(data, filter, today, locale);
-  const result = classPage(rows, position.key === filterKey ? position.page : 1);
+  const result = classPage(archiveOrder(rows, today), position.key === filterKey ? position.page : 1);
   const catalog = calendarCourseCatalog(data);
   const teachers = new Set(data.classes.map(row => row.teacher_id));
   const names = new Map(data.profiles.map(row => [row.id, row.display_name]));
@@ -105,14 +107,14 @@ function Directory({ data, filter, onFilter, today, onOpen, launchers }: { data:
     <div className="register-results"><p role="status">{copy.count(rows.length)}</p>{filtered && <button type="button" onClick={clear}>{copy.clear}</button>}
       <RecordPages page={result.page} pages={result.pages} onPage={page => setPosition({ key: filterKey, page })} />
     </div>
-    {rows.length ? <ul className="register-list">{result.rows.map(row => <li key={row.id}>
+    {rows.length ? <ClassArchiveGroups key={filterKey} rows={result.rows} today={today} locale={locale} listClass="register-list" searching={filtered} renderRow={row => <li key={row.id}>
       <div className="register-identity"><button type="button" ref={node => { if (node) launchers.set(row.id, node); else launchers.delete(row.id); }} data-record-id={row.id} onClick={() => onOpen(row.id)}><strong>{row.code || row.name}</strong><span aria-hidden="true"> →</span></button>
         {row.code && <span>{row.name}</span>}<small>{row.branch || copy.noBranch} · {courseNameFor(data, row.id, locale) || copy.noCourse}</small></div>
       <div><span className="register-field-label">{copy.teacher}</span><span>{names.get(row.teacher_id) || copy.noTeacher}</span>
         <small>{weeklyText(row.weekly_pattern, locale) || copy.noSchedule}</small></div>
       <div><span className="register-field-label">{copy.dates}</span><span>{dateText(row.starts_on, locale, copy.unknown)} – {dateText(row.ends_on, locale, copy.openEnded)}</span></div>
       <div><LifeBadge row={row} today={today} />{row.needs_admin_review && !row.declined_at && <small>{copy.review}</small>}</div>
-    </li>)}</ul> : <div className="register-empty"><h3>{copy.empty}</h3><p>{copy.emptyHelp}</p></div>}
+    </li>} /> : <div className="register-empty"><h3>{copy.empty}</h3><p>{copy.emptyHelp}</p></div>}
   </>;
 }
 
