@@ -112,7 +112,7 @@ export const hkicoPy1L2: PyStepsLesson = {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
         th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
-      hint: { en: 'Only "empty" values are False: zero and the empty text.', th: 'เฉพาะค่าที่ "ว่างเปล่า" เท่านั้นที่เป็น False: ศูนย์ และข้อความว่าง' },
+      hint: { en: '"Empty" values are False: zero, the empty text, None and empty lists.', th: 'ค่าที่ "ว่างเปล่า" เป็น False: ศูนย์ ข้อความว่าง None และลิสต์ว่าง' },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -309,8 +309,8 @@ export const hkicoPy1L2: PyStepsLesson = {
     },
   ],
   recap: {
-    en: '== and != compare values, so 5 == 5.0 is True. A chain like 1 < x < 10 means 1 < x and x < 10, and so does 3 > 2 == True (3 > 2 and 2 == True). bool() is False only for zero and empty text. True counts as 1 in sums.',
-    th: '== และ != เปรียบเทียบค่า 5 == 5.0 จึงเป็น True การเขียนต่อกันอย่าง 1 < x < 10 แปลว่า 1 < x and x < 10 และ 3 > 2 == True ก็เช่นกัน (3 > 2 and 2 == True) bool() เป็น False เฉพาะศูนย์และข้อความว่าง True นับเป็น 1 ในการคำนวณ',
+    en: '== and != compare values, so 5 == 5.0 is True. A chain like 1 < x < 10 means 1 < x and x < 10, and so does 3 > 2 == True (3 > 2 and 2 == True). bool() is False for empty values: zero, empty text, None and empty lists. True counts as 1 in sums.',
+    th: '== และ != เปรียบเทียบค่า 5 == 5.0 จึงเป็น True การเขียนต่อกันอย่าง 1 < x < 10 แปลว่า 1 < x and x < 10 และ 3 > 2 == True ก็เช่นกัน (3 > 2 and 2 == True) bool() เป็น False สำหรับค่าว่าง: ศูนย์ ข้อความว่าง None และลิสต์ว่าง True นับเป็น 1 ในการคำนวณ',
   },
   notePrompt: { en: 'Which values count as False in Python?', th: 'ค่าอะไรบ้างที่ Python นับว่าเป็น False' },
   trap: {

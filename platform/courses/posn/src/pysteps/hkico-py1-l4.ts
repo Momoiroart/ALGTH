@@ -121,7 +121,7 @@ export const hkicoPy1L4: PyStepsLesson = {
             text: { en: 'Error', th: 'Error' },
             note: { en: 'Text times a whole number works, and so does a whole number times text.', th: 'ข้อความคูณจำนวนเต็มทำได้ และจำนวนเต็มคูณข้อความก็ทำได้' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card 1 matches.', th: 'ข้อแรกตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card C matches.', th: 'ข้อ C ตรง' } },
         ],
       },
     },
@@ -265,8 +265,8 @@ export const hkicoPy1L4: PyStepsLesson = {
     },
   ],
   recap: {
-    en: '+ joins texts and * repeats a text, worked left to right, with * before +. input() always gives text, so "4" + "5" is 45; int() and str() change the type, and text + number stops with a TypeError. len() counts characters; upper(), lower() and capitalize() give new text.',
-    th: '+ ต่อข้อความ และ * ทำซ้ำข้อความ คิดจากซ้ายไปขวา โดย * ทำก่อน + input() ให้ข้อความเสมอ "4" + "5" จึงได้ 45 int() และ str() เปลี่ยนชนิดข้อมูล และข้อความ + ตัวเลขจะหยุดพร้อม TypeError len() นับจำนวนอักขระ ส่วน upper(), lower() และ capitalize() ให้ข้อความใหม่',
+    en: '+ joins texts and * repeats a text, worked left to right, with * before +. input() always gives text: entering 4 and 5 and adding them gives 45, not 9; int() and str() change the type, and text + number stops with a TypeError. len() counts characters; upper(), lower() and capitalize() give new text.',
+    th: '+ ต่อข้อความ และ * ทำซ้ำข้อความ คิดจากซ้ายไปขวา โดย * ทำก่อน + input() ให้ข้อความเสมอ ถ้าป้อน 4 กับ 5 แล้วบวกกันจะได้ 45 ไม่ใช่ 9 int() และ str() เปลี่ยนชนิดข้อมูล และข้อความ + ตัวเลขจะหยุดพร้อม TypeError len() นับจำนวนอักขระ ส่วน upper(), lower() และ capitalize() ให้ข้อความใหม่',
   },
   notePrompt: { en: 'When is + adding, and when is it joining?', th: '+ เป็นการบวกเมื่อไร และเป็นการต่อข้อความเมื่อไร' },
   trap: {

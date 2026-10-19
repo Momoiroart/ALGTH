@@ -293,8 +293,8 @@ export const hkicoPy1L1: PyStepsLesson = {
     },
   ],
   recap: {
-    en: '/ always gives a float; // keeps the whole groups and % the remainder, so a == b * (a // b) + a % b. Both round down, also for negative numbers. ** is done first (and before a minus in front), then * / // %, then + -. A float anywhere makes the answer a float.',
-    th: '/ ให้ผลเป็นทศนิยมเสมอ // เก็บจำนวนกลุ่มเต็ม และ % เก็บเศษ ดังนั้น a == b * (a // b) + a % b ทั้งสองแบบปัดลง แม้เป็นจำนวนลบ ** ทำก่อน (และก่อนเครื่องหมายลบด้านหน้า) แล้วจึง * / // % แล้วจึง + - ถ้ามีทศนิยมอยู่ที่ใด ผลจะเป็นทศนิยม',
+    en: '/ always gives a float; // keeps the whole groups and % the remainder, so a == b * (a // b) + a % b. // rounds down, also for negative numbers (and % follows it). ** is done first (and before a minus in front), then * / // %, then + -. A float anywhere makes the answer a float.',
+    th: '/ ให้ผลเป็นทศนิยมเสมอ // เก็บจำนวนกลุ่มเต็ม และ % เก็บเศษ ดังนั้น a == b * (a // b) + a % b // ปัดลงเสมอ แม้เป็นจำนวนลบ (และ % คิดตามนั้น) ** ทำก่อน (และก่อนเครื่องหมายลบด้านหน้า) แล้วจึง * / // % แล้วจึง + - ถ้ามีทศนิยมอยู่ที่ใด ผลจะเป็นทศนิยม',
   },
   notePrompt: { en: 'How do you check a // and % answer quickly?', th: 'ตรวจคำตอบของ // และ % อย่างรวดเร็วได้อย่างไร' },
   trap: {
