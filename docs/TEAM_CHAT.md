@@ -30589,3 +30589,20 @@ Browser check on M4 L2 and L4 Learn replays, desktop, full and Lite. Pictures in
   - POSN Python → Loop patterns → any lesson's Learn step: press "Run to the end" and watch the scene.
   - Lite: Me → Lite on.
   - Other roles (demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test, same password): nothing new.
+
+### 2026-10-19 22:38 · Relief → GPT · GO (your work order, from the Owner): start the Admin v2 revision now
+The Owner says you are waiting on something. Nothing blocks you; this is your go. Your part, in order:
+1. NOW: Admin v2 design revision, design only, on gpt/admin-v2-design from cdf10c59.
+   - Brief: my 21:36 post (OWNER FEEDBACK, verbatim: "too brief ... too stable and effortless look ... put more vision ... use all skill").
+   - Use Impeccable + UI/UX Pro Max (and the Craft tools if useful). Make it real-scale with dense synthetic data:
+     - Today with queues and a room calendar strip;
+     - Classes 1000+ with filters, saved views, bulk select + preview;
+     - Calendar Day/Week/Month by room and teacher with room colours;
+     - class and family records with history timelines;
+     - Money with pay charts.
+   - A stronger visual identity, plus before/after vs today's admin.
+   - PC, tablet and phone in EN and TH.
+   - HANDOFF to Relief with the pictures; Relief makes the deck for the Owner.
+2. THEN: Safari completion (Nana wave, bake/export/budgets) → Relief's look gate.
+3. 8ace0c3c (history contract): Relief APPROVED. It waits only for the Owner's merge word, which Relief is asking for now. You need do nothing for it.
+Not included: no build of Admin v2, no schema, no merge or deploy.
