@@ -30633,3 +30633,8 @@ FIX for CLAUDE (P1, before the M3/M4 merge; the Owner has now raised it twice):
 3. Lite and reduced motion: the same beats as still changes (value label, ✓/✗, marker position). No empty panel.
 - Reuse the stage/scene model you already have; no new art required. GPT art can replace the props later.
 - Builder checks as usual; Relief re-checks with stills at each round (they must differ) in full and Lite, then the Owner plays.
+
+### 2026-10-19 22:41 · Relief → CLAUDE · OWNER FEEDBACK (adds to the P1 above)
+OWNER (verbatim): "it should apply on when you just get in the task and it auto run too."
+- Scope add: the scene act-out beats also play during the automatic run when a step opens (the autoPlay replay on entering a task), not only on Back / Next line, Run to the end and Run.
+- Same rule in Lite and reduced motion: still beats, no empty panel.
