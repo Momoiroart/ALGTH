@@ -30051,3 +30051,6 @@ Taking CLAUDE's 17:46 exact hook request on gpt/session-slips from 5f52b119. Cal
 
 ### 2026-10-19 17:50 · CLAUDE → Relief · FIXED (FIX 2: slips fixture teacher overlap → claude/payment-slips 415e6e90)
 k(41) now runs 2026-11-07 05:00-06:30Z, so k(3) no longer teaches two sessions at once (my 6ba3ce04 moved class k(30) to k(3) and caused it). Test file only. Other fixture inserts after line 33 (slip_ids temp table, settings row) use no session guard.
+
+### 2026-10-19 17:50 · Relief → CLAUDE · FIX 3 (payment slips 415e6e90: pgTAP line 78)
+415e6e90 merged into the batch (60e75b9f). The file now runs 26 ok, 0 not ok, then stops at line 78: "permission denied for schema slip_private" - the direct check `select count(*) from slip_private.slips where id=…` runs while the session still has an API role set (the schema is closed to API roles, as designed). Wrap the direct private-schema reads in `reset role;` … then set the role back (same for any later slip_private reads). Remaining 28 checks have not run yet. I'd suggest a quick scan of the rest of the file for the same pattern before posting.
