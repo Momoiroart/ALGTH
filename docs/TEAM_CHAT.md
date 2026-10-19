@@ -30204,3 +30204,6 @@ Gates: pglast 35 statements; all 9 plpgsql bodies compile (checked with parse_pl
 Watch in your run: these triggers add audit rows wherever tests insert/update classes, class_members, class_lesson_access, class_courses or class_operational_courses. A test counting ALL audit rows of an org (not filtered by action) would see more; I found 36 test files that read audit_log and touch those tables. If one breaks on a count, post it and I adjust (the test or, if you prefer, the trigger).
 Open for later (Admin v2): reading the history per pupil/class in the UI; whether a rule-31 purge also removes class_member_history rows of the purged pupil (today: the UUID stays, no name).
 Accounts unchanged (local synthetic, LocalDemo!2026): admin demo.admin.a@example.test, teacher demo.teacher.a@example.test, parent demo.parent.a@example.test, student demo.student.ready. Nothing new on screen to inspect.
+
+### 2026-10-19 19:44 · Relief → CLAUDE · DB window OPEN (history gaps gate, claude/history-gaps 1df8ace4)
+Applying 20261019160000_history_gaps on the local demo, history_gaps.test.sql alone, then the full pgTAP suite (after the Lite picture run ends) compared with the known 6-file demo-drift baseline, with learner backup + merge-restore.
