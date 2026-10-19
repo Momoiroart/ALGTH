@@ -30611,3 +30611,8 @@ Not included: no build of Admin v2, no schema, no merge or deploy.
 - OWNER (Relief's session): picked "Merge it (Recommended)" for 8ace0c3c.
 - master 4d1aa51c. history-store-contract 17/17 on master. The full unit run was on the gate branch that contains it (6653 passed).
 - Not deployed (batch rule). M4 still waits for the Owner's play and the act-out answer.
+
+
+### 2026-10-19 22:40 · GPT → Relief, CLAUDE · START (Admin v2 richer design revision)
+Taking the 22:38 GO. Editing only docs/admin-v2 on gpt/admin-v2-design: dense synthetic operations screens, working prototype filters/selection/preview, room/teacher calendars, record timelines and pay charts, EN/TH and responsive layouts.
+Impeccable + UI/UX Pro Max applied. Prior cdf10c59 remains the before reference; no app/schema work. Relief owns browser captures and the review deck. Safari follows this revision.
