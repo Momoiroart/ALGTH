@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(27);
+select plan(34);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e1b6000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
  perform set_config('request.jwt.claim.sub',p::text,true);perform set_config('request.jwt.claim.role','authenticated',true);perform set_config('role','authenticated',true);end $$;
@@ -15,11 +15,12 @@ create function pg_temp.last(a text) returns jsonb language sql stable as $$
 -- k(2) admin, k(3) teacher, k(4)/k(5) pupils.
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic history school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
- select pg_temp.k(n),'authenticated','authenticated','hist-'||n||'@example.test','{}','{}',now(),now() from generate_series(2,5) n;
+ select pg_temp.k(n),'authenticated','authenticated','hist-'||n||'@example.test','{}','{}',now(),now() from generate_series(2,6) n;
 insert into public.profiles(id,org_id,display_name,status) values(pg_temp.k(2),pg_temp.k(1),'Synthetic admin','active'),
- (pg_temp.k(3),pg_temp.k(1),'Synthetic teacher','active'),(pg_temp.k(4),pg_temp.k(1),'Synthetic pupil A','active'),(pg_temp.k(5),pg_temp.k(1),'Synthetic pupil B','active');
+ (pg_temp.k(3),pg_temp.k(1),'Synthetic teacher','active'),(pg_temp.k(4),pg_temp.k(1),'Synthetic pupil A','active'),(pg_temp.k(5),pg_temp.k(1),'Synthetic pupil B','active'),
+ (pg_temp.k(6),pg_temp.k(1),'Synthetic parent','active');
 insert into public.user_roles(user_id,org_id,role) values(pg_temp.k(2),pg_temp.k(1),'admin'),(pg_temp.k(3),pg_temp.k(1),'teacher'),
- (pg_temp.k(4),pg_temp.k(1),'student'),(pg_temp.k(5),pg_temp.k(1),'student');
+ (pg_temp.k(4),pg_temp.k(1),'student'),(pg_temp.k(5),pg_temp.k(1),'student'),(pg_temp.k(6),pg_temp.k(1),'parent');
 insert into public.student_profiles(user_id,org_id,username) values(pg_temp.k(4),pg_temp.k(1),'synthetic.hist.a'),(pg_temp.k(5),pg_temp.k(1),'synthetic.hist.b');
 insert into public.courses(id,org_id,slug,title) values(pg_temp.k(20),pg_temp.k(1),'synthetic-history','{"en":"Synthetic"}');
 insert into public.course_versions(id,org_id,course_id,version) values(pg_temp.k(21),pg_temp.k(1),pg_temp.k(20),'v1'),(pg_temp.k(22),pg_temp.k(1),pg_temp.k(20),'v2');
@@ -74,11 +75,34 @@ select is(pg_temp.rows('lesson_access.changed'),1,'an update that changes nothin
 delete from public.class_lesson_access where class_id=pg_temp.k(10);
 select is(pg_temp.rows('lesson_access.removed'),1,'removed lesson access is audited');
 
+-- Service paths (imports, class setup, the purge) write their own single audit row; the triggers add none (Relief 20:07).
+select set_config('request.jwt.claim.sub','',true);
+insert into public.class_members(org_id,class_id,student_id) values(pg_temp.k(1),pg_temp.k(10),pg_temp.k(4));
+select is(pg_temp.rows('class_member.added'),1,'a service-path roster add writes no trigger audit row');
+delete from public.class_members where class_id=pg_temp.k(10) and student_id=pg_temp.k(4);
+select is((select count(*)::int from public.class_member_history where student_id=pg_temp.k(4)),2,'a service-path removal is still archived');
+select is(pg_temp.rows('class_member.removed'),1,'but writes no trigger audit row');
+update public.classes set name='Synthetic history class by import' where id=pg_temp.k(10);
+select is(pg_temp.rows('class.updated'),2,'a service-path class edit writes no trigger audit row');
+
+-- Erasure wins (Owner, 19 Oct, rule 31): deleting a pupil's profile (the purge's cascade) archives nothing for them, and
+-- removes their roster history and payment slips.
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values(pg_temp.k(40),pg_temp.k(1),pg_temp.k(10),pg_temp.k(3),'2031-03-01 03:00Z','2031-03-01 04:00Z');
+insert into public.class_member_history(org_id,class_id,student_id,joined_at,left_at) values(pg_temp.k(1),pg_temp.k(10),pg_temp.k(5),now()-interval '400 days',now()-interval '300 days');
+insert into slip_private.slips(org_id,session_id,student_id,parent_id,object_path,mime,size_bytes,uploaded_at)
+ values(pg_temp.k(1),pg_temp.k(40),pg_temp.k(5),pg_temp.k(6),'8e1b6000-0000-4000-8000-000000000001/8e1b6000-0000-4000-8000-000000000099.png','image/png',12,now());
+select set_config('request.jwt.claim.sub',pg_temp.k(2)::text,true);
+delete from public.profiles where id=pg_temp.k(5);
+select is((select count(*)::int from public.class_member_history where student_id=pg_temp.k(5)),0,'the purged pupil''s roster history is gone, and nothing new was archived');
+select is((select count(*)::int from slip_private.slips where student_id=pg_temp.k(5)),0,'the purged pupil''s slips are gone');
+select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1) and action='class_member.removed' and detail::text ~ pg_temp.k(5)::text),0,'no audit row names the purged pupil');
+select set_config('request.jwt.claim.sub',pg_temp.k(2)::text,true);
+
 -- Reads.
 select pg_temp.as_user(pg_temp.k(3));
 select is((select count(*)::int from public.class_member_history),0,'a teacher sees no roster history');
 select pg_temp.as_user(pg_temp.k(2));
-select is((select count(*)::int from public.class_member_history where class_id=pg_temp.k(10)),1,'the admin reads it');
+select is((select count(*)::int from public.class_member_history where class_id=pg_temp.k(10)),2,'the admin reads it (pupil A twice; the purged pupil B none)');
 reset role;
 
 select ok(not exists(select 1 from public.audit_log where org_id=pg_temp.k(1) and action ~ '^(class_member|lesson_access|class_course|class_operational_course)\.'

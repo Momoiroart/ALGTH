@@ -517,7 +517,9 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    'import_private.import_batches(org_id,created_by)','import_private.import_staging(org_id,updated_by)','import_private.migration_runs(org_id,created_by)',
    'operational_course_teachers(org_id,teacher_id)',
    -- The 16th: a history person linked to a profile (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
-   'history_private.people(org_id,profile_id)')),
+   'history_private.people(org_id,profile_id)',
+   -- Staff references (CLAUDE 19 Oct): the class setup's admin, and the admin who reviewed a payment slip.
+   'class_setup_requests(org_id,actor_id)','slip_private.slips(org_id,reviewed_by)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
   from pg_constraint c where c.contype='f' and (
@@ -550,8 +552,11 @@ select is('blocking: '||coalesce((select string_agg(x,',' order by x collate "C"
 -- Pin 6: no trigger fires on DELETE in that closure (one that raises, or writes a row that points back, would block
 -- E7 in the same way).
 select is((select coalesce(string_agg(tg.tgrelid::regclass::text||'.'||tg.tgname,',' order by tg.tgrelid::regclass::text collate "C",tg.tgname),'none')
-  from pg_trigger tg where tg.tgrelid in (select pg_temp.e7_closure()) and not tg.tgisinternal and (tg.tgtype::integer & 8)<>0),'none',
- 'pin: no trigger fires on DELETE in E7''s cascade');
+  from pg_trigger tg where tg.tgrelid in (select pg_temp.e7_closure()) and not tg.tgisinternal and (tg.tgtype::integer & 8)<>0
+   -- The roster archive (history gaps, 19 Oct) writes nothing for a pupil whose profile is gone, so in E7's cascade it is a no-op
+   -- (the others fingerprint below proves nothing else changes).
+   and tg.tgrelid::regclass::text||'.'||tg.tgname <> 'class_members.archive_class_members'),'none',
+ 'pin: no trigger fires on DELETE in E7''s cascade (but the no-op roster archive)');
 
 -- Fixtures (owner-level code, like record_people_without_login and add_class_members_by_ref would leave them).
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at)
