@@ -77,6 +77,14 @@ describe('parent payment slip', () => {
     expect(backend.rpc.mock.calls).toEqual([['payment_slips_enabled', {}], ['list_my_payment_slips', { p_session: 's1' }],
       ['list_payment_slips', { p_session: 's1', p_class: null }], ['review_payment_slip', { p_slip: 'slip-1', p_status: 'rejected' }]]);
   });
+  it('the admin QR calls: the switch RPC and the "Check again" edge action (rule 39i)', async () => {
+    await slipApi.qrEnabled(); await slipApi.qrCheck('slip-1');
+    expect(backend.rpc.mock.calls).toEqual([['payment_slip_qr_enabled', {}]]);
+    expect(backend.invoke.mock.calls).toEqual([['payment-slip', { body: { action: 'qr-check', slip_id: 'slip-1' } }]]);
+    expect(slipError({ code: 'qr_check_off' })).toBe('qrOff');
+    expect(Object.keys(slipTh.check.reasons).sort()).toEqual(Object.keys(slipEn.check.reasons).sort());
+    expect(Object.keys(slipTh.check.verdicts).sort()).toEqual(Object.keys(slipEn.check.verdicts).sort());
+  });
   it('maps every refusal to a message, in both languages', () => {
     expect(['slips_off', 'slip_access_denied', 'already_reviewed', 'bad_file', 'too_many_slips', 'not_found', 'upload_failed', 'edge_failed'].map(code => slipError({ code })))
       .toEqual(['off', 'denied', 'reviewed', 'badFile', 'limit', 'missing', 'upload_failed', 'failed']);

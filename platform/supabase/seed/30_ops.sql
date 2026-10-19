@@ -48,11 +48,11 @@ insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends
 select ('5e100000-0000-4000-8000-'||lpad(w::text,12,'0'))::uuid,'11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000002',
  t,t+interval '90 minutes','{python-start}'
 from generate_series(1,6) w, lateral (select ((date_trunc('week',now() at time zone 'Asia/Bangkok')+interval '5 days 10 hours 30 minutes'+(w-4)*interval '7 days') at time zone 'Asia/Bangkok') t) x
-on conflict do nothing;
+on conflict (id) do nothing;
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,course_levels)
 select ('5e100000-0000-4000-8000-'||lpad((10+w)::text,12,'0'))::uuid,'11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','b1000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000003',
  t,t+interval '90 minutes','{coding-knight}'
 from generate_series(1,6) w, lateral (select ((date_trunc('week',now() at time zone 'Asia/Bangkok')+interval '5 days 10 hours 30 minutes'+(w-4)*interval '7 days') at time zone 'Asia/Bangkok') t) x
-on conflict do nothing;
+on conflict (id) do nothing;
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at)
-values('5e200000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','c2000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000008',now()-interval '2 days',now()-interval '2 days'+interval '90 minutes') on conflict do nothing;
+values('5e200000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','c2000000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000008',now()-interval '2 days',now()-interval '2 days'+interval '90 minutes') on conflict (id) do nothing;

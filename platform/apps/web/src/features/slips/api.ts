@@ -6,7 +6,11 @@ export const SLIP_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application
 export const SLIP_MAX_BYTES = 5 * 1024 * 1024;
 export type SlipStatus = 'submitted' | 'accepted' | 'rejected';
 export type OwnSlip = { id: string; session_id: string; student_id: string; mime: string; size_bytes: number; status: SlipStatus; uploaded_at: string; reviewed_at: string | null };
-export type AdminSlip = OwnSlip & { starts_at: string; student_name: string; parent_id: string; parent_name: string };
+/** Rule 39i: the automatic QR check of a slip (admin list only; parents never get it). amount_match stays null: no fee
+ * per session exists, so the amount is not compared. */
+export type SlipCheck = { verdict: 'valid' | 'invalid' | 'not_found' | 'not_checked'; reason: string | null; amount: number | null; transferred_at: string | null;
+  amount_match: boolean | null; receiver_match: boolean | null; processor: 'easyslip'; checked_at: string; reused_of: string | null };
+export type AdminSlip = OwnSlip & { starts_at: string; student_name: string; parent_id: string; parent_name: string; check?: SlipCheck | null };
 
 /** Why a chosen file cannot be sent, checked before anything is uploaded (the server checks again). */
 export function fileProblem(file: { type: string; size: number }): 'type' | 'size' | null {
@@ -40,6 +44,9 @@ export const slipApi = {
   review: (slip: string, status: Exclude<SlipStatus, 'submitted'>) => rpc<void>('review_payment_slip', { p_slip: slip, p_status: status }),
   view: (slip: string) => edge<{ url: string }>({ action: 'view', slip_id: slip }).then(r => r.url),
   remove: (slip: string) => edge<unknown>({ action: 'remove', slip_id: slip }),
+  qrEnabled: () => rpc<boolean>('payment_slip_qr_enabled', {}).then(Boolean),
+  /** An admin's "Check again" (rule 39i); the result shows in the reloaded list. */
+  qrCheck: (slip: string) => edge<unknown>({ action: 'qr-check', slip_id: slip }),
   /** Prepare, upload to the signed link, then let the server check the stored file. `step` reports each stage. */
   async upload(session: string, student: string, file: File, step: (stage: 'uploading' | 'checking') => void) {
     step('uploading');
@@ -53,9 +60,9 @@ export const slipApi = {
 };
 
 /** A refusal code to a message key. */
-export function slipError(error: unknown): 'off' | 'denied' | 'reviewed' | 'badFile' | 'limit' | 'missing' | 'upload_failed' | 'failed' {
+export function slipError(error: unknown): 'off' | 'qrOff' | 'denied' | 'reviewed' | 'badFile' | 'limit' | 'missing' | 'upload_failed' | 'failed' {
   const code = (error as { code?: string })?.code;
-  return code === 'upload_failed' ? 'upload_failed' : code === 'slips_off' || code === '55000' ? 'off' : code === 'slip_access_denied' || code === '42501' ? 'denied'
+  return code === 'upload_failed' ? 'upload_failed' : code === 'qr_check_off' ? 'qrOff' : code === 'slips_off' || code === '55000' ? 'off' : code === 'slip_access_denied' || code === '42501' ? 'denied'
     : code === 'already_reviewed' ? 'reviewed' : code === 'bad_file' ? 'badFile' : code === 'too_many_slips' ? 'limit'
       : code === 'not_found' || code === 'P0002' ? 'missing' : 'failed';
 }

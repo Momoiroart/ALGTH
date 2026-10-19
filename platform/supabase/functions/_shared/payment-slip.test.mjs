@@ -122,3 +122,32 @@ test('an unknown action is 404 and no reply carries a path or a database text', 
   const f = fixture({ rpc: { payment_slip_view_path: { data: null, error: { code: '42501', message: `private ${path}` } } } });
   assert.ok(!JSON.stringify((await f.send({ action: 'view', slip_id: slip })).body).includes('private'));
 });
+
+test('sweep-orphans: an admin lists the school folder page by page and removes only the files the RPC names', async () => {
+  const org = '55555555-5555-4555-8555-555555555555';
+  const calls = [];
+  const names = Array.from({ length: 1001 }, (_, i) => ({ id: `obj-${i}`, name: `${String(i).padStart(8, '0')}-0000-4000-8000-000000000000.png` }));
+  const client = {
+    auth: { getUser: async () => ({ data: { user: { id: actor } }, error: null }) },
+    rpc: async (name, args) => { calls.push(['rpc', name, args]);
+      return name === 'payment_slip_sweep_org' ? { data: org, error: null } : { data: [args.p_paths[0], args.p_paths[1000]], error: null }; },
+    storage: { from: () => ({
+      list: async (folder, options) => { calls.push(['list', folder, options]); return { data: [...names, { id: null, name: 'folder' }].slice(options.offset, options.offset + options.limit), error: null }; },
+      remove: async paths => { calls.push(['remove', paths]); return { data: [], error: null }; },
+    }) },
+  };
+  const handler = createPaymentSlipHandler(client, { origins, log: () => {} });
+  const response = await handler(new Request('http://localhost/payment-slip', { method: 'POST', body: JSON.stringify({ action: 'sweep-orphans' }),
+    headers: { 'content-type': 'application/json', authorization: 'Bearer synthetic.jwt.token', origin: origins } }));
+  assert.deepEqual([response.status, await response.json()], [200, { ok: true, removed: 2 }]);
+  assert.deepEqual(calls.filter(call => call[0] === 'list').map(call => call[2].offset), [0, 1000]);
+  const sent = calls.find(call => call[1] === 'payment_slip_orphan_paths')[2];
+  assert.equal(sent.p_paths.length, 1001, 'folder entries (no id) are skipped');
+  assert.ok(sent.p_paths.every(p => p.startsWith(`${org}/`)));
+  assert.deepEqual(calls.find(call => call[0] === 'remove')[1], [`${org}/${names[0].name}`, `${org}/${names[1000].name}`]);
+
+  const refused = { ...client, rpc: async () => ({ data: null, error: { code: '42501' } }) };
+  const r = await createPaymentSlipHandler(refused, { origins, log: () => {} })(new Request('http://localhost/payment-slip', { method: 'POST', body: JSON.stringify({ action: 'sweep-orphans' }),
+    headers: { 'content-type': 'application/json', authorization: 'Bearer synthetic.jwt.token', origin: origins } }));
+  assert.deepEqual([r.status, await r.json()], [403, { error: 'slip_access_denied' }], 'a non-admin lists and removes nothing');
+});

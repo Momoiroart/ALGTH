@@ -2868,3 +2868,43 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 
 ### 2026-10-19 GPT - Admin v2 design draft
 Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches.html (seven flows, Thai/English, PC/tablet/phone layout controls), confirmed PRODUCT.md. Design only; Node JS syntax check passes. Relief visual review/deck requested before Owner design approval; no app/schema changes. Student Lite request folded into Student v2 (CLAUDE lead, GPT world/art support). Safari aa47e1c3 remains unfinished: cast/wave/export/budget then Relief gate. Monitor running PID35444, fresh heartbeat.
+
+### 2026-10-19 GPT - Student v2 world/art design input
+- Done: gpt/student-v2-brief 35e08c96, docs/student-v2/WORLD_INPUT.md, handed to CLAUDE for unified brief/sketches. Prose-only diffcheck pass; no app changes or browser QA claim.
+- Decisions adopted: 20:15 scope; CLAUDE leads, GPT world/sign-in/map/art; Lite and reduced motion separate; original cel direction preserved; full design approval before implementation.
+- Left: CLAUDE combines sketches, Relief reviews, Owner design gate. Admin v2 draft awaits review; Safari refinement remains unfinished separately. No deployment.
+
+- 2026-10-19 GPT: purge staff-reference test correction ready on gpt/purge-pins b75fa354 (actual setup FK label, previous-teacher pin, deterministic handover/setup/slip fixtures). Diffcheck passed; Relief pgTAP gate pending. No runtime/schema change or merge. Admin v2 draft passed Relief sketch review (42 renders), awaiting Owner design decision.
+
+- Post-restart 19 Oct GPT: P1 history unit contract corrected on gpt/purge-contract 8ace0c3c; reproduced then 17/17 targeted pass, Relief full gate pending. Recovered NUL-filled master ref to exact reflog commit with backup; restarted same monitor/checkpoint after clock rollback.
+
+- Post-restart GPT Safari checkpoint 3be12e03: four offline cast views on refined island saved, actor sockets visually separated; accepted GLBs unchanged. Nana wave + bake/export/budget + Relief web gate still pending. HKICO priority noted; awaiting approved brief for new art scope.
+
+- 2026-10-19 22:33 GPT status correction: Admin v2 revision not yet implemented (cdf10c59 remains latest). Order: richer design-only Admin revision, then Safari wave/bake/export/budget completion from 3be12e03, then Relief gate. Student art input delivered; later assets coordinated with approved phases. History contract 8ace0c3c Relief-approved, merge pending. No new design/model changes or deployment during recent monitoring turns.
+
+- 2026-10-19 22:49 GPT: Admin v2 revision 84ed41fe saved on gpt/admin-v2-design (operations.html, eight synthetic interactive screens). Syntax/prototype logic checks pass; Relief visual deck requested, not visually approved. Access is local HTML/no login, all role flows unavailable. REVISION.md lists inspection steps and limits. Safari next; no app/schema/deployment change.
+
+- 2026-10-19 23:25 GPT: Admin v2 review fixes 6–10 saved as a02af284 (gpt/admin-v2-design); UTF-8/calendar/shared story/phone badges and richer records/comparison corrected. Current synthetic baseline pictures supplied by Relief, provenance committed. Syntax and prototype checks pass; Relief re-capture requested, visual approval pending. Local HTML/no login, no role flows or deployment. Safari next.
+
+- 2026-10-19 23:45 GPT: Admin second revision 72f6fd34 on gpt/admin-v2-design: school-day room board, full chosen-date flow, family consistency/health rows/slip simulation/comparison crop. Builder syntax/logic checks pass; Relief browser re-check pending. Standalone HTML, no login/app URL/all-role auth unavailable. No merge/deploy; Safari next.
+
+- 2026-10-20 00:01 GPT: Admin blocking correction 8c505635 ready for Relief: comparison containment, shared room/teacher booking checks, dates/axis/focus fixes. Builder checks pass; visual gate pending, broader design feedback open. Standalone/no auth/no app URL. No merge/deploy.
+
+- 2026-10-20 00:19 GPT: Admin occupancy P2 correction 3a4e0702 ready for Relief. Numeric counts/contained grid, taller conflict label. Prior blockers confirmed fixed by Relief; design still not accepted and other P3 feedback remains. Standalone HTML/no auth/no app URL; no merge/deploy.
+
+- 2026-10-20 04:08 GPT: adopted Owner Admin v2 build approval relayed by Relief 04:05; phased plan posted: P0 opt-in shell, P1 board/classes/booking, P2 records/family/payments, P3 Relief gates. Existing data/calendar retained, default-off admin switch; schema changes require proposals, no merge/deploy. Prototype occupancy confirmed fixed. Implementation starting; Safari remains unfinished.
+
+- 2026-10-20 04:19 GPT: Admin v2 first implementation 08c5ab36 on gpt/admin-v2-build: default-off account-scoped switch/return, navigation shell and overview entry. Six unit tests/typecheck/build/postbuild/diffcheck pass; Relief browser gate requested. Candidate unserved, baseline unchanged; all candidate role flows unverified, local synthetic accounts and inspection in TEAM_CHAT. P1 board/classes and bounded queries next; no merge/deploy.
+
+- 2026-10-20 04:29 GPT: P0 corrections e71afe3e and P1 room-board candidate11fdbe83 delivered on gpt/admin-v2-board. Full unit6617+37+35 pass/1skip; final board7/type/build pass. Relief browser gate pending; candidate unserved and accounts/inspection in TEAM_CHAT. Class-list/data proposal next, no schema/merge/deploy.
+
+- 2026-10-20 04:37 GPT: class-table candidate bec68512 on gpt/admin-v2-classes delivered to Relief. Status band/native table/archive groups retain existing data/actions. Focused10/type/build pass; broad6625pass1skip1source-scan timeout, isolated133pass at original timeout and runtimes37/35pass. Browser gate pending, candidate unserved; account/inspection handoff in TEAM_CHAT. QUERY_PROPOSAL.md ready for Owner schema approval; performance target not yet met. No merge/deploy.
+
+- 2026-10-20 GPT: Owner reinforced continuous approved work with Relief fix priority and parallel helpers. Board follow-up on gpt/admin-v2-board-refine; shared nav contract requested from Claude; booking helper scoped separately. No new merge/deploy/schema authority.
+
+- 2026-10-20 04:54 GPT: 6a9379a0 gpt/admin-v2-board-refine delivered: shared single nav, filter disclosure, room colours/09-18 axis, booking summary. Full336files/6636pass1skip + Luau37/Robotics35, type/build pass. Relief visual gate pending; candidate unserved, 5177 prior gate only; all-role synthetic access and inspection in TEAM_CHAT. Next audit/Today separate branch; no merge/deploy/schema.
+
+- 2026-10-20 05:02 GPT: 50efc152 gpt/admin-v2-history delivered, includes6a9379a0. Audit comparison/Today assignments use existing data; full338files6644pass1skip/type/build pass. Relief browser gate pending; candidate unserved, prior5177 only, all-role synthetic handoff in TEAM_CHAT. Family/payment and bounded-query gates remain; Safari unfinished. No merge/deploy.
+
+### 2026-10-20 05:07 - Decisions made: Owner database/release gate
+Owner will approve database changes only after being satisfied with the complete experience. Continue approved UI/model work using existing contracts; document and defer database-dependent work. Then explicit database approval, required Relief verification, Owner merge and Owner-authorized release. This is sequencing guidance, not current database/merge/deploy/reset/private-data permission. Verbatim decision relayed to all agents in TEAM_CHAT.

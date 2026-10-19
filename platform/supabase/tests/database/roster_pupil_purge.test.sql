@@ -517,7 +517,9 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    'import_private.import_batches(org_id,created_by)','import_private.import_staging(org_id,updated_by)','import_private.migration_runs(org_id,created_by)',
    'operational_course_teachers(org_id,teacher_id)',
    -- The 16th: a history person linked to a profile (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
-   'history_private.people(org_id,profile_id)')),
+   'history_private.people(org_id,profile_id)',
+   -- Staff references (CLAUDE 19 Oct): the admin of a class setup, and the admin who reviewed a payment slip.
+   'class_setup_requests(actor_id)','classes(org_id,previous_teacher_id)','slip_private.slips(org_id,reviewed_by)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
   from pg_constraint c where c.contype='f' and (
@@ -541,7 +543,9 @@ select is('blocking: '||coalesce((select string_agg(x,',' order by x collate "C"
   from pg_constraint c join pg_class r on r.oid=c.conrelid join pg_namespace n on n.oid=r.relnamespace
   where c.contype='f' and c.confrelid in (select pg_temp.e7_closure()) and c.confdeltype<>'c'
    and c.confrelid not in ('public.profiles'::regclass,'public.student_profiles'::regclass)
-   and not (n.nspname='auth' and c.confdeltype='n')) s),'none')
+   and not (n.nspname='auth' and c.confdeltype='n')
+   -- A slip check's link to the earlier slip it reuses is cleared, not kept, when that slip goes (erasure wins, 19 Oct).
+   and not (n.nspname||'.'||r.relname='slip_private.slip_checks' and c.confdeltype='n')) s),'none')
   ||'; reaches '||(select count(*) from pg_temp.e7_closure() e where e in ('public.profiles'::regclass,'public.student_profiles'::regclass,
    'public.user_roles'::regclass,'public.person_refs'::regclass,'public.class_members'::regclass,'public.attendance'::regclass,
    'public.guardian_links'::regclass,'public.parent_invites'::regclass)),
@@ -550,8 +554,11 @@ select is('blocking: '||coalesce((select string_agg(x,',' order by x collate "C"
 -- Pin 6: no trigger fires on DELETE in that closure (one that raises, or writes a row that points back, would block
 -- E7 in the same way).
 select is((select coalesce(string_agg(tg.tgrelid::regclass::text||'.'||tg.tgname,',' order by tg.tgrelid::regclass::text collate "C",tg.tgname),'none')
-  from pg_trigger tg where tg.tgrelid in (select pg_temp.e7_closure()) and not tg.tgisinternal and (tg.tgtype::integer & 8)<>0),'none',
- 'pin: no trigger fires on DELETE in E7''s cascade');
+  from pg_trigger tg where tg.tgrelid in (select pg_temp.e7_closure()) and not tg.tgisinternal and (tg.tgtype::integer & 8)<>0
+   -- The roster archive (history gaps, 19 Oct) writes nothing for a pupil whose profile is gone, so in E7's cascade it is a no-op
+   -- (the others fingerprint below proves nothing else changes).
+   and tg.tgrelid::regclass::text||'.'||tg.tgname <> 'class_members.archive_class_members'),'none',
+ 'pin: no trigger fires on DELETE in E7''s cascade (but the no-op roster archive)');
 
 -- Fixtures (owner-level code, like record_people_without_login and add_class_members_by_ref would leave them).
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at)
@@ -647,6 +654,19 @@ insert into public.user_roles(user_id,org_id,role) values ('00000000-0000-4000-8
 insert into public.classes(id,org_id,name,teacher_id,status,needs_admin_review,declined_at,declined_by,decline_reason) values
  ('c1000000-0000-4000-8000-000000000c01','11111111-1111-4111-8111-111111111111','Synthetic declined class','00000000-0000-4000-8000-000000000002',
   'archived',true,'1998-05-01 02:00Z','00000000-0000-4000-8000-000000000001','Synthetic decline');
+-- A populated handover satisfies its CHECK while staff_refusals substitutes the pupil.
+update public.classes set previous_teacher_id='00000000-0000-4000-8000-000000000002', teacher_effective_from='1998-05-01'
+ where id='c1000000-0000-4000-8000-000000000c01';
+insert into public.class_setup_requests(org_id,request_id,actor_id,class_id,expected_rows,payload_hash) values
+ ('11111111-1111-4111-8111-111111111111','c4000000-0000-4000-8000-000000000c01','00000000-0000-4000-8000-000000000001',
+  'c1000000-0000-4000-8000-000000000c01',0,repeat('a',64));
+-- No storage object is needed: this transaction-only row exercises reviewed_by refusal.
+insert into slip_private.slips(org_id,id,session_id,student_id,parent_id,object_path,mime,size_bytes,status,uploaded_at,reviewed_by,reviewed_at)
+ select '11111111-1111-4111-8111-111111111111','c5000000-0000-4000-8000-000000000c01',s.id,
+  '00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001',
+  '11111111-1111-4111-8111-111111111111/c5000000-0000-4000-8000-000000000c01.png','image/png',1,'accepted',now(),
+  '00000000-0000-4000-8000-000000000001',now()
+ from public.sessions s where s.org_id='11111111-1111-4111-8111-111111111111' order by s.id limit 1;
 insert into public.payouts(org_id,period_start,teacher_id,amount,log_count) values
  ('11111111-1111-4111-8111-111111111111','1998-05-01','00000000-0000-4000-8000-000000000002',0,0);
 insert into public.pay_periods(org_id,start_date,end_date,payday) values

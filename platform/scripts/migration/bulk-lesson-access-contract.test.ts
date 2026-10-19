@@ -182,8 +182,19 @@ describe('bulk lesson access migration (static contract, not DB evidence)', () =
     expect(foundation).toContain('primary key(org_id,class_id,lesson_id),');
     expect(foundation).toContain('foreign key(org_id,class_id,course_id) references public.class_courses(org_id,class_id,course_id) on delete cascade,');
     expect(foundation).toContain('foreign key(org_id,course_id,lesson_id) references public.lessons(org_id,course_id,id) on delete cascade');
-    // No trigger on class_lesson_access takes other locks behind the RPC's back.
-    expect(all).not.toMatch(/create trigger [a-z_]+ [^;]*? on public\.class_lesson_access/);
+    // No trigger on class_lesson_access takes other locks behind the RPC's back. The only ones allowed are the history-gap
+    // audit triggers (19 Oct), statement-level, whose functions do nothing but append audit_log rows.
+    const triggers = [...all.matchAll(/create trigger ([a-z_]+) [^;]*? on public\.class_lesson_access[^;]*?execute function public\.([a-z_]+)\(\)/g)];
+    expect(triggers.map(t => t[1]).sort()).toEqual(['audit_lesson_access_added', 'audit_lesson_access_changed', 'audit_lesson_access_removed']);
+    const gaps = strip(read('20261019160000_history_gaps.sql'));
+    for (const [, , fn] of triggers) {
+      const body = gaps.slice(gaps.indexOf(`create function public.${fn}()`), gaps.indexOf('end $$;', gaps.indexOf(`create function public.${fn}()`)));
+      expect(body).toContain('perform public.audit_lesson_access_rows(');
+      expect(body).not.toMatch(/\b(update|delete|lock|for update|insert into public\.(?!audit_log))/);
+    }
+    const rows = gaps.slice(gaps.indexOf('create function public.audit_lesson_access_rows('), gaps.indexOf('end $$;', gaps.indexOf('create function public.audit_lesson_access_rows(')));
+    expect(rows.match(/insert into [a-z_.]+/g)).toEqual(['insert into public.audit_log']);
+    expect(rows).not.toMatch(/\b(update|delete|lock)\b/);
     // The class screen shows a missing row as locked, the same default the RPC uses.
     const screen = readFileSync(new URL('../../apps/web/src/features/operations/ClassesTab.tsx', import.meta.url), 'utf8');
     expect(screen).toContain("defaultValue={access?.state ?? 'locked'}");
