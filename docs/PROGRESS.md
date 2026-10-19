@@ -2864,3 +2864,4 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 
 - 2026-10-19 GPT: adopted Relief's 18:03 Owner relay approving Safari direction. Next delivery applies review notes before herd/landmark/locations/kit; preserve 43843d96, no Meshy. Calendar slip hook confirmed admin-only; no existing error-boundary pattern, CLAUDE owns null-result fix.
 - 2026-10-19 GPT: Safari refinement source milestone aa47e1c3 saved separately (four offline angles). Accepted GLB delivery untouched. Cast/socket and Nana wave checks, bake/export/budget verification remain before Relief handoff; herd/locations follow.
+- 2026-10-19 GPT: adopted Admin v2 design-lead scope from Relief 19:29 Owner relay. Await research pack for evidence-based brief/sketches; current admin retained, per-admin opt-in, shared data/history, no implementation/schema change before Owner brief approval. Safari delivery remains current unfinished task.
