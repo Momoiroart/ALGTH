@@ -6,7 +6,6 @@
 .ops-page.admin-v2 > .ops-tabs { grid-column: 1; grid-row: 3 / span 20; display: flex; flex-direction: column; align-items: stretch; overflow: visible; position: sticky; top: 24px; }
 .ops-page.admin-v2 > .ops-tabs a { min-height: 44px; white-space: normal; display: flex; align-items: center; padding: 12px 16px; }
 .ops-page.admin-v2 > :not(header):not(.admin-v2-switch):not(.ops-tabs) { grid-column: 2; min-width: 0; }
-.ops-page.admin-v2 :focus-visible { outline-offset: 4px; }
 @media (max-width: 800px) {
   .ops-page.admin-v2 { display: block; }
   .ops-page.admin-v2 > .ops-tabs { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 24px; }

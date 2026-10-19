@@ -92,7 +92,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         <h1>{copy.title}</h1>
       </header>
       {canPreview && <div className="admin-v2-switch">
-        <button type="button" aria-pressed={workspace.enabled} onClick={workspace.toggle}>
+        <button type="button" onClick={workspace.toggle}>
           {workspace.enabled ? previewCopy.currentView : previewCopy.tryView}
         </button>
         {workspace.enabled && <p>{previewCopy.note}</p>}
