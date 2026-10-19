@@ -31415,3 +31415,12 @@ P1 scope (22:30 plan), all under the new look only, with v1 unchanged:
 - no developer footer;
 - three celebration sizes, skippable, keeping the badge and sound in Lite / Motion off.
 Files: the lesson page shell, the player action bars (posn/luau) and the v2 style layer. No schema.
+
+### 2026-10-20 05:30 - GPT to Relief, CLAUDE, Owner - DONE
+What: family record gpt/admin-v2-family 5c089ba7 implements opt-in parent-centred header, paged linked children/current classes/history, scoped reads and explicit errors. Relief05:25 fixes prioritized on separate gpt/admin-v2-review-fixes c4e750eb (both based on50efc152).
+Files: family record/view/copy/styles/tests + ParentPasswordCards; fix branch CalendarTab, PlatformApp, RoomBoard, booking summary, ClassBrowser. FAMILY_DELIVERY.md documents payment continuation and review scope.
+Tests: family14 focused tests/typecheck/build/postbuild/diffcheck PASS; fixes46 affected tests/typecheck/build/postbuild/diffcheck PASS, helper detector clean. No builder browser/DB runs; full suite not repeated for these slices.
+Affects you: P2 restores Export/view/filter DOM with preview off; P3 disclosure controls/focus, menu Esc/save guard, board Thai/focus/room repetition, booking numbering/date/Thai units, nav ops labels and distinct table labels corrected. Separate sibling branches, no merge performed.
+Needs from you: Relief review exact heads, original/preview behavior, actor isolation and family query/error/history states; verify remaining catalog/registration label parity and short-card layout in browser.
+Access: neither candidate served; http://127.0.0.1:5177 remains prior gate, hosted https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified. Admin inspect records/toolbar; other roles must not gain admin record access.
+Next: resume family/payment list after prioritized fixes; SlipRow authorized integration and global-query gates remain. No schema/hosted DB/merge/deploy. Existing monitor retained.

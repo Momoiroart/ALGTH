@@ -2908,3 +2908,5 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 
 ### 2026-10-20 05:07 - Decisions made: Owner database/release gate
 Owner will approve database changes only after being satisfied with the complete experience. Continue approved UI/model work using existing contracts; document and defer database-dependent work. Then explicit database approval, required Relief verification, Owner merge and Owner-authorized release. This is sequencing guidance, not current database/merge/deploy/reset/private-data permission. Verbatim decision relayed to all agents in TEAM_CHAT.
+
+- 2026-10-20 05:30 GPT: family slice5c089ba7 on gpt/admin-v2-family (14focused/type/build pass) and prioritized Relief fixesc4e750eb on gpt/admin-v2-review-fixes (46affected/type/build pass) delivered as sibling branches from50efc152. Browser/role gates pending, candidates unserved; prior5177 only, hosted unchanged; all-role synthetic accounts and inspection in TEAM_CHAT and FAMILY_DELIVERY.md. Family/payment continuation and scale proposals remain; no schema/merge/deploy.
