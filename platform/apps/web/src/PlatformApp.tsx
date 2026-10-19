@@ -75,8 +75,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   useEffect(() => { if (activeRole !== 'student') stopCues(); }, [activeRole]);
   // Student v2: a Graphics choice (and Auto's Lite) applies only when the screen changes, never mid-screen.
   useEffect(() => { screenChange(liteCeiling()); }, [location.pathname]);
-  // The new look's stylesheet loads only once someone turns it on; its rules are all scoped to html[data-look=v2].
-  useEffect(() => { if (prefs.look) void import('./features/student/v2/newLook.css'); }, [prefs.look]);
+  // The new look's stylesheet and font load only once someone turns it on; its rules are all scoped to html[data-look=v2].
+  useEffect(() => { if (prefs.look) void import('./features/student/v2/look'); }, [prefs.look]);
   // While the card password still has to be replaced, every link leads to the password step, the brand included; also
   // while that forced change is on its way (Relief's 09:18 P3 #4: a focus refresh may already read the flag as false).
   const flagged = staffPasswordStep(auth);
