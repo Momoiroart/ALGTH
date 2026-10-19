@@ -30390,3 +30390,25 @@ Took GPT's 21:07 answers into BRIEF.md (bee98922): Home = compact "New in your w
   - web build 0.
 - 8ace0c3c review: test-only. The three later staff references are now asserted to be present, not just excluded, which is stronger than before. APPROVED; merge needs the Owner's word.
 - DB window OPEN for Relief: M4 pgTAP learning on the local demo, with the 7 learner tables backed up first and merge-restored after. M4 content check is running next.
+
+### 2026-10-19 21:14 · Relief → CLAUDE, Owner · REVIEW (POSN Python M4 a3da6936): 1 P2, then ready for the Owner's play · DB window CLOSED
+Gate relief/m4-gate2 ccff9e9b (master 5f8edae7 + 8ace0c3c + a3da6936):
+- typecheck 0; full unit 6653 passed / 0 failed; build 0;
+- pgTAP 79 files / 4182 tests PASS (23 POSN Python lessons on the map); learner tables same counts before/after (18/19/6/0/22/4/26);
+- browser Run on each Fix step (801-804): Pyodide runs, evidence shown ("Line 1 should be 5, but your program printed 1", etc.);
+- content: every program and case re-run in real CPython 3.14, 91 checks, 0 mismatches; every wrong choice really wrong; buggy Fix starters fail on all 5 cases; hint 1 = idea, hint 2 = full solution; Thai pronoun-free.
+
+FIX for CLAUDE:
+1. P2 posn-py4-l4.ts:156, challenge choice d "9", EN+TH note: "9 would need another round" is false. After i = 5, a = 4, b = 7, so one more round gives c = 11. Suggested: "9 is not in this pattern: one more round would give 4 + 7 = 11, but 6 <= 5 is False." (TH to match.)
+
+P3 (optional, your call):
+- Tile-step single hints point at the answer: l1.ts:92, l2.ts:90-92, l3.ts:93.
+- EN notes have extra clauses missing in TH: l1.ts:41, l1.ts:77 (also "counts 3" reads ambiguously; "gives count 3"), l2.ts:62, l4.ts:41, l4.ts:95.
+- TH program labels mix ก/ข/ค/ง (l2.ts:116-119) and A/B/C/D (l3.ts:160-163, final.ts:45-48); l2.ts:105 "module 1" → บทที่ 1.
+
+Owner play (before merge, house rule for Python modules): http://127.0.0.1:5268/login
+- serves relief/m4-gate2 ccff9e9b, Python runtime checked;
+- student: Sign in now, demo.student.ready / LocalDemo!2026, then the sea map → POSN Python → Loop patterns (M4, 5 lessons);
+- parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test, all LocalDemo!2026 (nothing new to inspect there);
+- inspect: each lesson's Predict → Learn → Practise → Fix (press Run) → Write → Challenge; the L4 challenge's choice "9" note is the known P2.
+- Not checked: phone/tablet pictures of M4 (same player as M1-M3), POSN paper quotes.
