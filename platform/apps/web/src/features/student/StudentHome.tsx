@@ -14,7 +14,8 @@ import { LEARNER_SLOT } from '@algorithmics/course-sdk';
 import { RevisedFriendArt as FriendArt } from '../auth/journey/RevisedFriendArt';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
-import { DevicePreferences } from '../shell/DevicePreferences';
+import { DevicePreferences, DeviceSettings, NewLookCard } from '../shell/DevicePreferences';
+import { useDevicePrefs } from '../../lib/devicePrefs';
 import { Avatar } from './Avatar';
 import { LearnerText } from './LearnerText';
 import { Onboarding } from './Onboarding';
@@ -213,7 +214,7 @@ export function StudentWorld() {
 }
 
 export function StudentMe() {
-  const t = useStudentCopy();
-  // Wide screens: explorer editor and colours side by side, so the page uses its width.
-  return <div className="me-page"><header className="lesson-header"><h1><Palette size={24}/> {t.makeItYours}</h1></header><Onboarding editing/><ThemePreferences/><DevicePreferences/></div>;
+  const t = useStudentCopy(); const { look } = useDevicePrefs();
+  // Wide screens: explorer editor and colours side by side, so the page uses its width. The new-look switch sits on top (v2 brief section 10).
+  return <div className="me-page"><header className="lesson-header"><h1><Palette size={24}/> {t.makeItYours}</h1></header><NewLookCard/><Onboarding editing/><ThemePreferences/>{look ? <DeviceSettings/> : <DevicePreferences/>}</div>;
 }

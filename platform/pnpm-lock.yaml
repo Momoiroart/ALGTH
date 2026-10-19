@@ -65,6 +65,9 @@ importers:
       '@fontsource/noto-sans-thai':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource/noto-sans-thai-looped':
+        specifier: 5.3.0
+        version: 5.3.0
       '@fontsource/nunito':
         specifier: 5.3.0
         version: 5.3.0
@@ -102,12 +105,12 @@ importers:
 
   courses/luau:
     dependencies:
-      '@algorithmics/lantern-art':
-        specifier: workspace:*
-        version: link:../../packages/lantern-art
       '@algorithmics/course-sdk':
         specifier: workspace:*
         version: link:../../packages/course-sdk
+      '@algorithmics/lantern-art':
+        specifier: workspace:*
+        version: link:../../packages/lantern-art
       '@algorithmics/stage3d':
         specifier: workspace:*
         version: link:../../packages/stage3d
@@ -309,6 +312,9 @@ packages:
 
   '@fontsource/mitr@5.3.0':
     resolution: {integrity: sha512-94SSDRpCqQppyPist8DRrF02iu0ri9i0SJ8X7WtKvUpV8d2aSLBhZdT6i9YIoEgbGzZED88YiJ2ph1RrlhOavQ==}
+
+  '@fontsource/noto-sans-thai-looped@5.3.0':
+    resolution: {integrity: sha512-10a1WIfSNARWUlkiHC709gUF92WyduKdspctM352s3WLt7EXVlf7HwQycjpQ3j17AfCZG/upu4mUtGADF+ppaw==}
 
   '@fontsource/noto-sans-thai@5.3.0':
     resolution: {integrity: sha512-ngqUyvDukkZUHypQbUJvUdAeYa2aYZsyeDTsdqMudf7GK2F2TK19OZ5kbo+37qsBtkNpmAMhEObQnWnzPqzKUw==}
@@ -1156,6 +1162,8 @@ snapshots:
       '@noble/ciphers': 1.3.0
 
   '@fontsource/mitr@5.3.0': {}
+
+  '@fontsource/noto-sans-thai-looped@5.3.0': {}
 
   '@fontsource/noto-sans-thai@5.3.0': {}
 
