@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(46);
+select plan(50);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e1b5200-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
  perform set_config('request.jwt.claim.sub',p::text,true);perform set_config('request.jwt.claim.role','authenticated',true);perform set_config('role','authenticated',true);end $$;
@@ -131,6 +131,18 @@ update slip_private.settings set qr_check=false where org_id=pg_temp.k(1);
 set local role service_role;
 select throws_ok($$select public.payment_slip_qr_start(pg_temp.k(2),(select id from slip_ids where name='b'),true)$$,'55000',null,'QR switch off again: Check again is refused');
 reset role;
+
+-- Orphan sweep (migration 20261019171000): only an admin; only unnamed files of the own school's folder; count-only audit.
+set local role service_role;
+select is(public.payment_slip_sweep_org(pg_temp.k(2)),pg_temp.k(1),'the admin sweeps the own school''s folder');
+select throws_ok($$select public.payment_slip_sweep_org(pg_temp.k(4))$$,'42501',null,'a parent cannot sweep');
+reset role; -- the owner reads the stored path of slip b inline
+select is(public.payment_slip_orphan_paths(pg_temp.k(2),array[
+  (select object_path from slip_private.slips where id=(select id from slip_ids where name='b')),
+  pg_temp.k(1)::text||'/00000000-0000-4000-8000-00000000dead.png',
+  pg_temp.k(9)::text||'/00000000-0000-4000-8000-00000000beef.png']),
+ array[pg_temp.k(1)::text||'/00000000-0000-4000-8000-00000000dead.png'],'only the unnamed file of the own folder is an orphan');
+select is((select detail from public.audit_log where org_id=pg_temp.k(1) and action='payment_slip.orphans_swept'),'{"count": 1}'::jsonb,'the sweep is audited with the count only');
 
 select * from finish();
 rollback;

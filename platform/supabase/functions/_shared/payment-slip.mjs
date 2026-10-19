@@ -7,6 +7,8 @@
 //     match the announced type and size; otherwise the row and the file go (422 bad_file).
 //   view {slip_id} -> {url}: a 60-second signed link (39d).
 //   remove {slip_id}: the RPC removes the row (the uploader until review, or an admin), then the file goes.
+//   sweep-orphans -> {removed}: an admin removes the files of the school's folder that no slip row names (a rule-31
+//     purge cascade leaves them); audited with the count only (migration 20261019171000).
 //   qr-check {slip_id} -> {verdict, reason, reused_of}: an admin's "Check again" of the rule-39i QR check (slip-qr.mjs).
 // settings.qr ({decode, verify, hashKey}) is set only when the Owner's EASYSLIP_API_KEY and SLIP_QR_HASH_KEY are;
 // settings.waitUntil lets the runtime finish the check after the reply (tests leave it out and wait inline).
@@ -80,6 +82,22 @@ export function createPaymentSlipHandler(client, settings) {
       } else if (body.action === 'qr-check') {
         requireValue(settings.qr, 403, 'qr_check_off');
         result = { ok: true, ...await runSlipQrCheck({ client, bucket, qr: settings.qr, actor, slipId: uuid(body.slip_id), recheck: true, log }) };
+      } else if (body.action === 'sweep-orphans') {
+        // Admin only: files of the school's folder that no slip row names (left by a purge cascade) are removed.
+        const org = checked(await client.rpc('payment_slip_sweep_org', { p_actor: actor }));
+        const paths = [];
+        for (let offset = 0; ; offset += 1000) {
+          const page = await bucket.list(org, { limit: 1000, offset });
+          if (page.error) { log('sweep-list'); throw new ApiError(409, 'operation_failed'); }
+          paths.push(...page.data.filter(item => item.id).map(item => `${org}/${item.name}`));
+          if (page.data.length < 1000) break;
+        }
+        const orphans = checked(await client.rpc('payment_slip_orphan_paths', { p_actor: actor, p_paths: paths })) ?? [];
+        if (orphans.length) {
+          const gone = await bucket.remove(orphans).catch(() => ({ error: true }));
+          if (gone.error) { log('sweep-remove'); throw new ApiError(500, 'file_cleanup_required'); }
+        }
+        result = { ok: true, removed: orphans.length };
       } else if (body.action === 'view') {
         const path = checked(await client.rpc('payment_slip_view_path', { p_actor: actor, p_slip: uuid(body.slip_id) }));
         const signed = await bucket.createSignedUrl(path, VIEW_SECONDS);
