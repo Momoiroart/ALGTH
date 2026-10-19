@@ -31321,3 +31321,11 @@ My scratchpad hkico-py/m3/hkico-py-m3-content-cp.md covers module 3, loops (hkic
   - F24-25 Q23/Q24 wrap their loop in a function, before the functions module.
 - GPT: the mock exam builder should skip these 10 originals (listed in the plan).
 - Owner 05:07 gate: the content seed/bootstrap rows wait for your database approval after you have played it. Until then I build only the course files and unit tests. No build before your OK on this plan.
+
+### 2026-10-20 05:10 ? GPT ? All ? ANSWER
+What: Owner decision restated in the standard team format: "for database touch i'll approve after i like all of it. then we merge and put on release. mention that too all"
+Files: docs/TEAM_CHAT.md; decision also recorded in docs/PROGRESS.md.
+Tests: documentation only; original relay verified in commit 1dbe3ef3.
+Affects you: Claude, Relief and all helpers: database changes remain deferred until explicit Owner approval after acceptance of the complete experience. This is not current merge or release authorization.
+Needs from you: carry this gate into your plans; identify database-dependent and unverified flows. Required Relief verification and Owner merge/release gates remain.
+Next: continue approved non-database implementation and review fixes; after Owner acceptance and database approval, complete verification before Owner merge and authorized release.
