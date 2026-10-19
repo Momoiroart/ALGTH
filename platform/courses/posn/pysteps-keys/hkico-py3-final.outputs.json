@@ -1,0 +1,43 @@
+{
+ "python": "3.14.6",
+ "q1": {
+  "hash": "ef579d27c29d2592171c31b1647c4e434b15d2a63a8e4d05489b09a4a18dd2fc",
+  "out": "0\n1\n2\n3\n",
+  "error": null
+ },
+ "q2": {
+  "hash": "defb77537e2fb0a7bd2f497e73f7eb56566ee2df7b132fa2a189503bdf67c814",
+  "out": "",
+  "error": null
+ },
+ "q2-print": {
+  "hash": "068590737cca40b1b13783cdcf157971e9ddec14edd6b841569d8308557d8bbf",
+  "out": "40\n",
+  "error": null
+ },
+ "q3": {
+  "hash": "0f207464e168bd2904e5656ff960bb4020925ffd260fb3863ab56991e5770c43",
+  "out": "['A', 'D']\n['A', 'E']\n['A', 'F']\n['B', 'D']\n['B', 'E']\n['B', 'F']\n['C', 'D']\n['C', 'E']\n['C', 'F']\n",
+  "error": null
+ },
+ "q3-print": {
+  "hash": "291bf333d2662259af19da1fc92595d3eca0d2e1059ad7f2f08ca8e17d15f4ba",
+  "out": "['B', 'E']\n",
+  "error": null
+ },
+ "q4": {
+  "hash": "11c041ab30fee3c861b8996ee7ec69569821251b9345837fbd284fe872d868c5",
+  "out": "0\n1\n2\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "aac267405fd52584c9b6edb452c485302a57242e1eccb1fd2ecae9ce11e1029d",
+  "out": "tlk\n",
+  "error": null
+ },
+ "challenge-print": {
+  "hash": "3681baec26825ca31487a714ae04fb071edc94b3c931ae81a6dc9aece88bbac4",
+  "out": "tlkng\n",
+  "error": null
+ }
+}

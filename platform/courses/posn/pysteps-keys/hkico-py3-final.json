@@ -1,0 +1,14 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000306",
+ "gate": "challenge",
+ "answers": {
+  "q1": "a",
+  "q2": "b",
+  "q3": "d",
+  "q4": "b",
+  "challenge": "d"
+ },
+ "cards": {
+  "q3": "loose"
+ }
+}

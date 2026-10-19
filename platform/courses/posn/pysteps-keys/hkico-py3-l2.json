@@ -1,0 +1,111 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000302",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "checked-at-top": "b,d",
+  "odd-steps": "a",
+  "enumerate": "d",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "total = 0\ncount = 0\nx = int(input())\nwhile x != 0:\n    total = total + x\n    count = count + 1\n    x = int(input())\nprint(count, total)\n",
+   "how": "total = 0\n# no numbers counted yet: start at 0\ncount = 0\nx = int(input())\n# stop at 0; the 0 itself is not added\nwhile x != 0:\n    # total = x would forget the earlier numbers\n    total = total + x\n    count = count + 1\n    # read the next number, or the loop would never end\n    x = int(input())\nprint(count, total)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4",
+      "6",
+      "0"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "-3",
+      "8",
+      "0"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\nsteps = 0\nwhile n > 1:\n    n = n // 2\n    steps = steps + 1\n    print(n)\nprint('steps', steps)\n",
+   "how": "# Plan: a counter steps = 0; a while loop that runs while n > 1;\n# inside: n = n // 2, steps = steps + 1, print(n). After the loop: print('steps', steps)\nwhile n > 1:\n    n = n // 2\n    steps = steps + 1\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "20"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "64"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "3"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

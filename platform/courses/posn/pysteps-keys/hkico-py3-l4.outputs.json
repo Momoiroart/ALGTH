@@ -1,0 +1,137 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "a4280e1288f19efceca47278696dfb8ba15b5e466e5812de8b08fc994c1aef5d",
+  "out": "0\n1\n2\ndone\n",
+  "error": null
+ },
+ "break-skips-else": {
+  "hash": "f434c0d4eab8c25ea42e7a5c8f2fd8bbbf0807a3a82d4358192a73f7d43a10d6",
+  "out": "odd 9\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {
+     "n": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "6"
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {
+     "n": "6"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "9"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "n": "9"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "n": "9"
+    },
+    "out": "odd 9\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "n": "9"
+    },
+    "out": "odd 9\n"
+   }
+  ]
+ },
+ "while-else": {
+  "hash": "c72b4deb85ee7477e67f662221b071ea890872f684d431f6c30a53eb7decf62a",
+  "out": "else 0\nend\n",
+  "error": null
+ },
+ "search": {
+  "hash": "da9e5f83a901647f210dd397e44b1df9a0fa0b919fe72fd08cedf45054b25aa8",
+  "out": "found 3\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "933aca9ba716ef83e6522e697c56c673d8087c83527fd21f98725443c9652014",
+  "out": "0, 1, 2, ",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "prime\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "divisible by 3\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "divisible by 2\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "divisible by 5\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "divisible by 7\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "no vowel\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "4 e\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "0 o\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "2 u\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "4 o\n",
+    "error": null
+   }
+  }
+ }
+}

@@ -1,0 +1,312 @@
+// HKICO PY3 L5: Nested loops (HKICO Python module 3, loops; the Owner-approved
+// module 3 plan). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Preliminary Round 2021-2022 sample paper (Python) 0.2, question 14 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py3-l5.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy3L5: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py3-l5',
+  module: 'hkico-py-loops',
+  order: 5,
+  time: 20,
+  language: 'python',
+  title: { en: 'Nested loops', th: 'ลูปซ้อนลูป' },
+  story: {
+    en: 'The Beacon has floors, and every floor has windows. Wun checks floor by floor; on each floor, every window: a loop inside a loop.',
+    th: 'ประภาคารมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง วุ่นตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูปซ้อนอยู่ในลูป',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '0 0\n1 1', th: '0 0\n1 1' },
+            note: { en: 'The loops do not move together: for each a, b runs through 0, 1, 2.', th: 'ลูปทั้งสองไม่ได้ขยับไปพร้อมกัน สำหรับ a แต่ละค่า b จะวิ่ง 0, 1, 2 ครบ' },
+          },
+          {
+            id: 'b',
+            text: { en: '0 0\n0 1\n0 2', th: '0 0\n0 1\n0 2' },
+            note: { en: 'That is one outer round only. The outer loop runs twice: a = 0, then a = 1.', th: 'นั่นคือลูปนอกแค่รอบเดียว แต่ลูปนอกทำงาน 2 รอบ: a = 0 แล้ว a = 1' },
+          },
+          {
+            id: 'c',
+            text: { en: '0 0\n0 1\n0 2\n1 0\n1 1\n1 2', th: '0 0\n0 1\n0 2\n1 0\n1 1\n1 2' },
+            note: {
+              en: 'For a = 0, b runs 0, 1, 2; then for a = 1, b runs 0, 1, 2 again: 2 × 3 = 6 lines.',
+              th: 'ตอน a = 0 ตัวแปร b วิ่ง 0, 1, 2 แล้วตอน a = 1 b ก็วิ่ง 0, 1, 2 อีกครั้ง: 2 × 3 = 6 บรรทัด',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '0 0\n1 0\n0 1\n1 1\n0 2\n1 2', th: '0 0\n1 0\n0 1\n1 1\n0 2\n1 2' },
+            note: {
+              en: 'That is what you get with the loops swapped (b outside). Here a is the outer loop, so a changes slowest.',
+              th: 'นั่นคือผลเมื่อสลับลูป (b อยู่นอก) แต่ข้อนี้ a เป็นลูปนอก a จึงเปลี่ยนช้าที่สุด',
+            },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'stairs',
+      phase: 'learn',
+      program: 'stairs',
+      runner: 'stairs',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'For each r, line starts empty again, and the inner loop adds r stars.', th: 'สำหรับ r แต่ละค่า line เริ่มเป็นข้อความว่างใหม่ และลูปในเติม \'*\' r ตัว' },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'The inner loop runs 1, then 2, then 3 times.', th: 'ลูปในทำงาน 1 รอบ แล้ว 2 รอบ แล้ว 3 รอบ' },
+            note: { en: 'range(r) has r rounds, and r is 1, 2, 3.', th: 'range(r) มี r รอบ และ r เป็น 1, 2, 3' },
+          },
+          {
+            id: 'b',
+            text: { en: 'line keeps growing across rows, so the last row has 6 stars.', th: 'line ยาวขึ้นเรื่อย ๆ ข้ามแถว แถวสุดท้ายจึงมี 6 ดาว' },
+            note: { en: 'line = \'\' runs at the start of every row, so each row starts empty.', th: 'line = \'\' ทำงานตอนต้นทุกแถว แต่ละแถวจึงเริ่มจากว่าง' },
+          },
+          {
+            id: 'c',
+            text: { en: 'The program prints 4 lines.', th: 'โปรแกรมพิมพ์ 4 บรรทัด' },
+            note: { en: 'range(1, 4) gives r = 1, 2, 3: three lines.', th: 'range(1, 4) ให้ r = 1, 2, 3 รวม 3 บรรทัด' },
+          },
+          {
+            id: 'd',
+            text: { en: 'The last line printed is ***.', th: 'บรรทัดสุดท้ายที่พิมพ์คือ ***' },
+            note: { en: 'For r = 3 the inner loop adds 3 stars.', th: 'ตอน r = 3 ลูปในเติม \'*\' 3 ตัว' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'inner-break',
+      phase: 'practise',
+      program: 'inner-break',
+      points: 2,
+      prompt: {
+        en: 'Careful: the break is inside the inner loop. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ระวัง break อยู่ในลูปใน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'break ends the loop it stands in, and only that one.', th: 'break จบเฉพาะลูปที่ break อยู่ข้างในเท่านั้น' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '0 0', th: '0 0' },
+            note: { en: 'break leaves only the inner loop; the outer loop goes on with i = 1 and i = 2.', th: 'break ออกจากลูปในเท่านั้น ลูปนอกยังทำต่อที่ i = 1 และ i = 2' },
+          },
+          {
+            id: 'b',
+            text: { en: '0 0\n0 2\n1 0\n1 2\n2 0\n2 2', th: '0 0\n0 2\n1 0\n1 2\n2 0\n2 2' },
+            note: { en: 'That is continue: it skips only j = 1. break ends the inner loop at j = 1.', th: 'นั่นคือ continue ซึ่งข้ามแค่ j = 1 แต่ break จบลูปในตอน j = 1' },
+          },
+          { id: 'c', text: { en: '1 0\n2 0', th: '1 0\n2 0' }, note: { en: 'i starts at 0, so 0 0 is printed first.', th: 'i เริ่มที่ 0 จึงพิมพ์ 0 0 ก่อน' } },
+          {
+            id: 'd',
+            text: { en: '0 0\n1 0\n2 0', th: '0 0\n1 0\n2 0' },
+            note: {
+              en: 'In every outer round, j = 0 is printed, then at j = 1 break ends the inner loop and the next i starts.',
+              th: 'ทุกรอบของลูปนอก พิมพ์ j = 0 แล้วพอ j = 1 คำสั่ง break จบลูปใน แล้วเริ่ม i ถัดไป',
+            },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'count-pairs',
+      phase: 'practise',
+      program: 'count-pairs',
+      points: 2,
+      prompt: {
+        en: 'The inner range starts at x. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'range ของลูปในเริ่มที่ x What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Count the inner rounds for each x, then add them up.',
+        th: 'นับรอบของลูปในสำหรับ x แต่ละค่า แล้วนำมาบวกกัน',
+        math: [{ en: 'x = 1: y = 1, 2, 3; x = 2: y = 2, 3; x = 3: y = 3', th: 'x = 1: y = 1, 2, 3; x = 2: y = 2, 3; x = 3: y = 3' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '6', th: '6' },
+            note: { en: 'x = 1 gives 3 rounds, x = 2 gives 2, x = 3 gives 1: 3 + 2 + 1 = 6.', th: 'x = 1 ได้ 3 รอบ x = 2 ได้ 2 รอบ x = 3 ได้ 1 รอบ: 3 + 2 + 1 = 6' },
+          },
+          {
+            id: 'b',
+            text: { en: '9', th: '9' },
+            note: {
+              en: 'That is 3 × 3, as range(1, 4) inside would give. Here the inner loop starts at x, so it gets shorter.',
+              th: 'นั่นคือ 3 × 3 เหมือนใช้ range(1, 4) ในลูปใน แต่ข้อนี้ลูปในเริ่มที่ x จึงสั้นลงเรื่อย ๆ',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '3', th: '3' },
+            note: { en: 'That counts the outer rounds only. count grows in every inner round.', th: 'นั่นคือนับแค่รอบของลูปนอก แต่ count เพิ่มขึ้นทุกรอบของลูปใน' },
+          },
+          {
+            id: 'd',
+            text: { en: '4', th: '4' },
+            note: {
+              en: 'range(1, 4) gives x = 1, 2, 3; for each x, y runs from x to 3: 3 + 2 + 1 rounds.',
+              th: 'range(1, 4) ให้ x = 1, 2, 3 และสำหรับ x แต่ละค่า y วิ่งจาก x ถึง 3: 3 + 2 + 1 รอบ',
+            },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'The Beacon has n floors with n windows each, and window c on floor r has the number r * c. Read n and print one list per floor, floor 1 first, each with windows 1 to n. In the example we enter 3, so the screen should show [1, 2, 3], [2, 4, 6] and [3, 6, 9] on three lines. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ประภาคารมี n ชั้น ชั้นละ n หน้าต่าง หน้าต่าง c ของชั้น r มีหมายเลข r * c รับ n แล้วพิมพ์ลิสต์ชั้นละ 1 ลิสต์ เริ่มจากชั้น 1 แต่ละลิสต์มีหน้าต่าง 1 ถึง n ในตัวอย่าง ป้อน 3 จอจึงควรขึ้น [1, 2, 3], [2, 4, 6] และ [3, 6, 9] รวม 3 บรรทัด {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with 3. Every floor should start with an empty list: where must that empty list be made? And the inner range must reach n.',
+        th: 'กด \'รัน\' ด้วย 3 ทุกชั้นควรเริ่มจากลิสต์ว่าง ลิสต์ว่างนั้นต้องสร้างตรงไหน และ range ของลูปในต้องไปถึง n',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'n = int(input())\nrow = []\nfor r in range(1, n + 1):\n    for c in range(1, n):\n        row.append(r * c)\n    print(row)\n',
+        visibleCases: [{ id: 'case-1', input: ['3'], expected: ['[1, 2, 3]', '[2, 4, 6]', '[3, 6, 9]'] }],
+        skeleton: 'n = int(input())\nfor r in range(1, n + 1):\n    # a new, empty row for every floor\n    row = ___\n    # windows 1 to n: range stops before its end\n    for c in range(1, ___):\n        row.append(r * c)\n    print(row)\n',
+        skeletonTh: 'n = int(input())\nfor r in range(1, n + 1):\n    # ลิสต์ว่างใหม่สำหรับทุกชั้น\n    row = ___\n    # หน้าต่าง 1 ถึง n: range หยุดก่อนตัวเลขปลาย\n    for c in range(1, ___):\n        row.append(r * c)\n    print(row)\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a program. Read a whole number n. Print n lines: line r shows the digits 1 to r with no spaces. In the example we enter 3, so the screen should show 1, 12 and 123 on three lines. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n แล้วพิมพ์ n บรรทัด บรรทัดที่ r แสดงเลข 1 ถึง r ติดกันไม่มีช่องว่าง ในตัวอย่าง ป้อน 3 จอควรขึ้น 1, 12 และ 123 รวม 3 บรรทัด กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'An outer loop for the lines and an inner loop for the digits. str(c) turns a number into text that + can join.',
+        th: 'ใช้ลูปนอกสำหรับบรรทัด และลูปในสำหรับตัวเลข str(c) แปลงตัวเลขเป็นข้อความที่ + ต่อกันได้',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '# 1. Read n\n\n# 2. For each line r: build the digits 1 to r, then print the line\n',
+        visibleCases: [{ id: 'case-1', input: ['3'], expected: ['1', '12', '123'] }],
+        skeleton: 'n = int(input())\nfor r in range(1, n + 1):\n    line = \'\'\n    # the digits 1 to r\n    for c in range(1, ___):\n        line = line + str(c)\n    print(line)\n',
+        skeletonTh: 'n = int(input())\nfor r in range(1, n + 1):\n    line = \'\'\n    # เลข 1 ถึง r\n    for c in range(1, ___):\n        line = line + str(c)\n    print(line)\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Preliminary Round 2021-2022 sample paper (Python) 0.2, question 14: the code and the 5 choices as printed.',
+        th: 'ข้อสอบตัวอย่าง HKICO รอบคัดเลือก 2021-2022 (Python) ชุด 0.2 ข้อ 14: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! What is the output of the following nested loop Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! What is the output of the following nested loop {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '10 Chair\n10 Table\n20 Chair\n20 Table', th: '10 Chair\n10 Table\n20 Chair\n20 Table' },
+            note: {
+              en: 'For each x, the inner loop runs through both items: 10 Chair, 10 Table, then 20 Chair, 20 Table.',
+              th: 'สำหรับ x แต่ละค่า ลูปในวิ่งผ่านทั้งสองชิ้น: 10 Chair, 10 Table แล้ว 20 Chair, 20 Table',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '10 Chair\n10 Table', th: '10 Chair\n10 Table' },
+            note: { en: 'That is only the first outer round. The outer loop runs for 20 as well.', th: 'นั่นคือลูปนอกแค่รอบแรก แต่ลูปนอกทำงานกับ 20 ด้วย' },
+          },
+          {
+            id: 'c',
+            text: { en: '20 Chair\n20 Table', th: '20 Chair\n20 Table' },
+            note: { en: 'That is only the last outer round; the first round (x = 10) prints too.', th: 'นั่นคือลูปนอกแค่รอบสุดท้าย รอบแรก (x = 10) ก็พิมพ์ด้วย' },
+          },
+          {
+            id: 'd',
+            text: { en: '10 Chair\n20 Table', th: '10 Chair\n20 Table' },
+            note: {
+              en: 'That pairs the lists side by side, one item from each. Nested loops pair every x with every y.',
+              th: 'นั่นคือจับคู่ลิสต์แบบเคียงกันทีละตัว แต่ลูปซ้อนจับคู่ x ทุกตัวกับ y ทุกตัว',
+            },
+          },
+          {
+            id: 'e',
+            text: { en: '20 Chair\n10 Table', th: '20 Chair\n10 Table' },
+            note: { en: 'The outer loop starts with 10, and each x gets both items.', th: 'ลูปนอกเริ่มที่ 10 และ x แต่ละตัวได้ครบทั้งสองชิ้น' },
+          },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'The inner loop runs all its rounds for each round of the outer loop. Count the lines first.',
+      th: 'ลูปในทำงานครบทุกรอบ สำหรับลูปนอกแต่ละรอบ ลองนับจำนวนบรรทัดก่อน',
+      math: [{ en: '2 numbers × 2 items = 4 lines', th: '2 ตัวเลข × 2 ชิ้น = 4 บรรทัด' }],
+    },
+    {
+      en: 'Round by round:',
+      th: 'ทีละรอบ:',
+      math: [
+        { en: 'x = 10: y = Chair, Table → 10 Chair, 10 Table', th: 'x = 10: y = Chair, Table → 10 Chair, 10 Table' },
+        { en: 'x = 20: y = Chair, Table → 20 Chair, 20 Table', th: 'x = 20: y = Chair, Table → 20 Chair, 20 Table' },
+        { en: 'Answer: A', th: 'ตอบข้อ A' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'In nested loops the inner loop runs all its rounds, from the start, for every round of the outer loop, so the total is outer × inner rounds (fewer when the inner range uses the outer variable). A break inside the inner loop ends only the inner loop. Start a fresh row inside the outer loop.',
+    th: 'ในลูปซ้อน ลูปในทำงานครบทุกรอบตั้งแต่ต้น สำหรับลูปนอกแต่ละรอบ จำนวนรอบทั้งหมดจึงเป็น รอบลูปนอก × รอบลูปใน (น้อยลงถ้า range ของลูปในใช้ตัวแปรของลูปนอก) break ในลูปในจบแค่ลูปใน และควรเริ่มแถวใหม่ไว้ในลูปนอก',
+  },
+  notePrompt: { en: 'How many lines does a loop of 3 rounds inside a loop of 4 rounds print?', th: 'ลูป 3 รอบที่ซ้อนอยู่ในลูป 4 รอบ พิมพ์ทั้งหมดกี่บรรทัด' },
+  trap: {
+    line: 4,
+    code: '  for y in items:',
+    habit: null,
+    trap: { en: 'Pairing 10 with Chair and 20 with Table only.', th: 'จับคู่แค่ 10 กับ Chair และ 20 กับ Table' },
+    rule: { en: 'In nested loops the inner loop starts again from its beginning in every round of the outer loop.', th: 'ในลูปซ้อน ลูปในจะเริ่มใหม่ตั้งแต่ต้นทุกรอบของลูปนอก' },
+  },
+};

@@ -108,6 +108,7 @@ describe('the Order lines in the lessons', () => {
       'print("ab" * 2 * 2 + "c", 2 * "ab" + "c") -> print((("ab" * 2) * 2) + "c", (2 * "ab") + "c")',
       'print(s, "n=" + "3" * 2) -> print(s, "n=" + ("3" * 2))',
       'var = "James" * 2  * 3 -> var = ("James" * 2) * 3',
+      's = s + i * v -> s = s + (i * v)',
     ]);
   });
   const python = spawnSync(process.env.PYTHON ?? 'python', ['-I', '-c', 'print(1)'], { encoding: 'utf8' }).stdout?.trim() === '1';
