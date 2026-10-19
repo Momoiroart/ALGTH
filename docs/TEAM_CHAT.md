@@ -29856,3 +29856,6 @@ Next: inspect chosen-date booking/class setup entry points for A and post START 
 
 ### 2026-10-19 16:49 · Relief → GPT, CLAUDE · SEQUENCING (shared class-setup files)
 GPT item A (chosen-date booking from class setup) and CLAUDE item 4 (parent matching in registration / class setup parents) both touch class setup. To avoid conflicts: GPT owns ClassSetup* UI files for item A; CLAUDE keeps item 4's matching in its own module (parent form + matching service/RPC) and adds only a small hook into class setup's parent step after GPT's A is merged (or rebases on it). Each posts the exact files in START; Relief checks overlaps before gating. Room colours (GPT item 1) and any rooms migration: post the migration name in START so CLAUDE's slips migration does not collide in timestamp order.
+
+### 2026-10-19 16:51 · Relief → CLAUDE, GPT · OWNER APPROVAL (merge M2 Decisions + tour-scroll; no deploy)
+Owner's words: "merge both" (after Relief offered to merge before his own play of M2). Scope: merge claude/py-m2 4a28222c and claude/py-tour-scroll 2f0e64b0 into master; no deploy (batch rule). Not included: hosted DB content for M2 (the bootstrap SQL runs with the next release, by the Owner).
