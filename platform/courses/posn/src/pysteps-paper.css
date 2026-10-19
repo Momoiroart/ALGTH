@@ -1,0 +1,27 @@
+/* HKICO paper steps (5 cards A-E, Relief 20 Oct). Its own file: pysteps.css is hash-pinned (pycode/coderail.test.ts), and
+   every rule here is scoped to [data-paper], so POSN steps (4 cards at most) keep their layout.
+   P1: the cards are full-width rows, one per line like the paper; printed output keeps its one line (pre) and scrolls
+   inside its own card only when truly wider, never the page. An outcome card ("None of the above") is body text. */
+.py-choice[data-paper] ul,.py-choice[data-paper][data-mode] ul{grid-template-columns:minmax(0,1fr);grid-auto-flow:row}
+.py-choice[data-paper] li{min-width:0}
+.py-choice[data-paper] label{min-width:0;gap:8px;padding-inline:10px}
+/* The type shrinks with a phone's width so the paper's longest answer (30 characters, L4's B) fits a 390 px row whole. */
+.py-choice[data-paper] label>code{display:block;flex:1;min-width:0;overflow-x:auto;white-space:pre;font-size:clamp(.75rem,3.3vw,1.05rem)}
+.py-choice[data-paper] .py-option-plain{flex:1;font-size:1.05rem}
+
+/* P2: on a wide screen the step reads top to bottom in the left column (question, code, cards, as on the paper and the
+   phone), with the scene beside it, so no column stands empty under a short program. */
+@media (min-width:1024px){
+  .py-player[data-paper][data-program]{grid-template-rows:auto auto auto 1fr}
+  .py-player[data-paper][data-program] .py-top{grid-column:1;grid-row:2}
+  .py-player[data-paper][data-program] .py-program{grid-column:1;grid-row:3;position:static}
+  .py-player[data-paper][data-program] .py-task{grid-column:1;grid-row:4}
+  .py-player[data-paper][data-program] .py-scene{grid-column:2;grid-row:2/span 3;position:sticky;top:12px;aspect-ratio:auto;height:min(60vh,560px);max-height:none}
+}
+@media (min-width:1600px){
+  .py-player[data-paper][data-program] :is(.py-top,.py-program,.py-task){grid-column:1/span 2}
+  .py-player[data-paper][data-program] .py-scene{grid-column:3}
+}
+@media (min-width:2200px){
+  .py-player[data-paper][data-program] .py-scene{height:min(70vh,720px)}
+}

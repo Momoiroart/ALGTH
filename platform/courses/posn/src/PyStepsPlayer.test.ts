@@ -3,7 +3,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mathPieces, PyStepsPlayer, reachedPhase, type StepVerdict } from './PyStepsPlayer.tsx';
-import { choiceAnswer, differingLines } from './components/ChoiceCard.tsx';
+import { choiceAnswer, differingLines, plainCard } from './components/ChoiceCard.tsx';
+import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import type { PlayerCopy } from './components/shared.ts';
 import { pyCopy } from './pysteps/copy.ts';
@@ -133,6 +134,20 @@ describe('the clarity pass', () => {
     expect(page.match(/class="py-option-letter"/g)).toHaveLength(5);
     for (const letter of 'ABCDE') expect(page).toContain(`translate="no">${letter}</span>`);
     expect(render()).not.toContain('py-option-letter');
+  });
+  it('Relief 20 Oct: an HKICO paper step is marked for its own layout, outcome cards are body text, the English question is prose in Thai', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1L1, locale: 'th' }));
+    expect(page).toMatch(/class="py-player trace-player"[^>]*data-paper="true"/);
+    expect(page).toContain('class="py-choice" data-mode="output" data-paper="true"');
+    expect(render()).not.toContain('data-paper');
+    expect(['None of the above', 'Runtime Error', 'No Output', 'Error', 'Error: invalid syntax'].every(plainCard)).toBe(true);
+    expect(['James', 't', '3.5 3.5 1', '(6.0, 16.0)', 'dnoB semaJ'].some(plainCard)).toBe(false);
+    const code = (text: string) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text);
+    expect(code('จากข้อสอบ HKICO จริง! What is the output of the following code? เลือก 1 ข้อ')).toEqual([]);
+    expect(code('ค่า 4 ค่าถูกแปลงเป็น True หรือ False What is the output of the following code? ')).toEqual(['True', 'False']);
+    expect(code('What does expression ~~~~~~~6 evaluate to? เลือก')).toEqual(['~~~~~~~6']);
+    expect(code('What is the value of  “Hello”.lower().capitalize() ? เลือก')).toEqual(['“Hello”.lower().capitalize()']);
+    expect(code('ส่วน 3 > 2 == True ก็แปลว่า 3 > 2 and 2 == True เช่นกัน')).toEqual(['3 > 2 == True', '3 > 2 and 2 == True']);
   });
   it('a pick-the-program step highlights only the lines that differ', () => {
     expect([...differingLines(['n = 1\ns = s + k\nprint(s)', 'n = 1\ns = k\nprint(s)'])]).toEqual([1]);

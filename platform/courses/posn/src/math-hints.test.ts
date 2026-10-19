@@ -401,6 +401,8 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // pseudo-class alone).
     const reachesChip = (selector: string) => selector.split(',').some(part => /^(?:code|li|\*)?(?:[[:]|$)|^(?:code|li)\b/i.test(part.trim().split(/[\s>+~]+/).at(-1) ?? ''));
     expect(spaces.filter(({ file, selector }) => file !== 'courses/posn/src/trace.css' && reachesChip(selector)).map(({ file, selector }) => `${file}: ${selector}`)).toEqual([
+      // An HKICO paper card's printed output stays on its one line (pre, Relief 20 Oct P1): spaces as printed.
+      'courses/posn/src/pysteps-paper.css: .py-choice[data-paper] label>code',
       // The Python step player's code lines and choice codes keep every space too (pre / pre-wrap): printed output and code as written.
       'courses/posn/src/pysteps.css: .py-code code',
       'courses/posn/src/pysteps.css: .py-choice code',
