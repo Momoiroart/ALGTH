@@ -1,0 +1,285 @@
+// HKICO PY1 L3: Binary, hex and bit operators (HKICO Python module 1, operators and strings; the Owner-approved plan of
+// 19 Oct). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Final Round 2024-2025 (Python), question 4 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py1-l3.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy1L3: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py1-l3',
+  module: 'hkico-py-operators',
+  order: 3,
+  time: 20,
+  language: 'python',
+  title: { en: 'Binary, hex and bit operators', th: 'เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต' },
+  story: {
+    en: 'The Beacon sends its signal as a row of lamps, on or off: a number in base 2. Wun learns to read the lamps, flip them with ^, and why ~ makes a number negative.',
+    th: 'ประภาคารส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด ซึ่งก็คือจำนวนในฐานสอง วุ่นฝึกอ่านแถวตะเกียง สลับด้วย ^ และดูว่าทำไม ~ ทำให้จำนวนติดลบ',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '101 1F', th: '101 1F' },
+            note: { en: 'The digits are how the number is written in the code. print shows the value in base 10.', th: 'เลขโดดเหล่านี้คือวิธีเขียนจำนวนในโค้ด แต่ print แสดงค่าในฐานสิบ' },
+          },
+          {
+            id: 'b',
+            text: { en: '0b101 0x1F', th: '0b101 0x1F' },
+            note: { en: 'Only bin() and hex() give text with 0b / 0x. A plain number prints in base 10.', th: 'มีแค่ bin() กับ hex() ที่ให้ข้อความที่มี 0b / 0x จำนวนธรรมดาพิมพ์ในฐานสิบ' },
+          },
+          { id: 'c', text: { en: '5 16', th: '5 16' }, note: { en: '0x1F is 1 × 16 + F, and F is 15: 31.', th: '0x1F คือ 1 × 16 + F และ F คือ 15 ได้ 31' } },
+          { id: 'd', text: { en: '3 31', th: '3 31' }, note: { en: '0b101 has places worth 4, 2, 1: 4 + 1 = 5.', th: '0b101 มีหลักที่มีค่า 4, 2, 1 ได้ 4 + 1 = 5' } },
+          {
+            id: 'e',
+            text: { en: '5 31', th: '5 31' },
+            note: { en: '0b101 = 4 + 0 + 1 = 5 and 0x1F = 16 + 15 = 31. print shows numbers in base 10.', th: '0b101 = 4 + 0 + 1 = 5 และ 0x1F = 16 + 15 = 31 print แสดงจำนวนในฐานสิบ' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'bits',
+      phase: 'learn',
+      program: 'bits',
+      runner: 'bits',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Write 12 and 10 in base 2 one above the other and compare the columns.',
+        th: 'เขียน 12 กับ 10 ในฐานสองซ้อนกัน แล้วเทียบทีละหลัก',
+        math: [{ en: '1100 / 1010: & both 1, | at least one 1, ^ different', th: '1100 / 1010: & เป็น 1 ทั้งคู่, | มี 1 อย่างน้อยหนึ่งตัว, ^ ต่างกัน' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: '^ keeps the bits where a and b differ.', th: '^ เก็บบิตที่ a กับ b ต่างกัน' },
+            note: { en: '1100 ^ 1010 = 0110, which is 6.', th: '1100 ^ 1010 = 0110 ซึ่งคือ 6' },
+          },
+          {
+            id: 'b',
+            text: { en: 'a ^ b means a to the power b.', th: 'a ^ b แปลว่า a ยกกำลัง b' },
+            note: { en: 'Power is **. ^ is XOR, bit by bit.', th: 'การยกกำลังคือ ** ส่วน ^ คือ XOR ทีละบิต' },
+          },
+          {
+            id: 'c',
+            text: { en: 'a | b adds them: 12 + 10 = 22.', th: 'a | b คือการบวก: 12 + 10 = 22' },
+            note: { en: '| sets a bit when either number has it: 1100 | 1010 = 1110, which is 14.', th: '| ให้บิตเป็น 1 เมื่อจำนวนใดจำนวนหนึ่งมีบิตนั้น: 1100 | 1010 = 1110 ซึ่งคือ 14' },
+          },
+          {
+            id: 'd',
+            text: { en: 'bin() gives text that starts with 0b.', th: 'bin() ให้ข้อความที่ขึ้นต้นด้วย 0b' },
+            note: { en: 'bin(12) is the text 0b1100.', th: 'bin(12) คือข้อความ 0b1100' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'tilde',
+      phase: 'practise',
+      program: 'tilde',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '~ flips every bit. For whole numbers in Python that always gives -x - 1.',
+        th: '~ สลับทุกบิต สำหรับจำนวนเต็มใน Python จะได้ -x - 1 เสมอ',
+        math: [{ en: '~x = -x - 1', th: '~x = -x - 1' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '-5 3', th: '-5 3' },
+            note: { en: '~ is not just a minus sign: it also takes 1 away. ~x = -x - 1.', th: '~ ไม่ใช่แค่เครื่องหมายลบ แต่ยังลบออกอีก 1 ด้วย ~x = -x - 1' },
+          },
+          { id: 'b', text: { en: '-6 2', th: '-6 2' }, note: { en: '~5 = -5 - 1 = -6 and ~-3 = 3 - 1 = 2.', th: '~5 = -5 - 1 = -6 และ ~-3 = 3 - 1 = 2' } },
+          { id: 'c', text: { en: '-4 2', th: '-4 2' }, note: { en: '~5 = -5 - 1, which is -6, not -5 + 1.', th: '~5 = -5 - 1 ซึ่งคือ -6 ไม่ใช่ -5 + 1' } },
+          {
+            id: 'd',
+            text: { en: '6 -2', th: '6 -2' },
+            note: { en: 'The signs are swapped: ~ of a positive number is negative.', th: 'เครื่องหมายสลับกัน ~ ของจำนวนบวกได้จำนวนลบ' },
+          },
+          { id: 'e', text: { en: '-6 -4', th: '-6 -4' }, note: { en: '~-3 = -(-3) - 1 = 3 - 1 = 2.', th: '~-3 = -(-3) - 1 = 3 - 1 = 2' } },
+        ],
+      },
+    },
+    {
+      id: 'xor',
+      phase: 'practise',
+      program: 'xor',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: '5 is 101 and 3 is 011 in base 2. Keep the places that differ.', th: '5 คือ 101 และ 3 คือ 011 ในฐานสอง เก็บหลักที่ต่างกันไว้' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '0b111 False', th: '0b111 False' },
+            note: { en: 'That is 5 | 3, which is 7. ^ drops the place where both have a 1.', th: 'นั่นคือผลของ 5 | 3 ซึ่งได้ 7 แต่ ^ ตัดหลักที่มี 1 ทั้งคู่ออก' },
+          },
+          {
+            id: 'b',
+            text: { en: '0b1 False', th: '0b1 False' },
+            note: { en: 'That is 5 & 3: only the last place has a 1 in both.', th: 'นั่นคือผลของ 5 & 3 ที่มีแค่หลักสุดท้ายเป็น 1 ทั้งคู่' },
+          },
+          {
+            id: 'c',
+            text: { en: '0b1111101 False', th: '0b1111101 False' },
+            note: { en: 'That is 5 ** 3 = 125. ^ is not a power in Python.', th: 'นั่นคือผลของ 5 ** 3 = 125 แต่ใน Python ^ ไม่ใช่การยกกำลัง' },
+          },
+          {
+            id: 'd',
+            text: { en: '0b110 True', th: '0b110 True' },
+            note: { en: '101 ^ 011 = 110, which is 6. bin(6) is 0b110, and 6 == 6 is True.', th: '101 ^ 011 = 110 ซึ่งคือ 6 bin(6) คือ 0b110 และ 6 == 6 เป็น True' },
+          },
+          {
+            id: 'e',
+            text: { en: '6 True', th: '6 True' },
+            note: { en: 'bin() gives the text in base 2 with 0b in front, not the number 6.', th: 'bin() ให้ข้อความฐานสองที่มี 0b นำหน้า ไม่ใช่เลข 6' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'Read a, then b (whole numbers, 0 or more). Print a XOR b, then a AND b, bit by bit. In the example we enter 12 and 10, so the screen should show 6 8. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) พิมพ์ a XOR b แล้วตามด้วย a AND b แบบทีละบิต ในตัวอย่าง ป้อน 12 และ 10 จอจึงควรขึ้น 6 8 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with 12 and 10: the first number is huge. Which sign is XOR, and is the word and the same as the sign &?',
+        th: 'กด \'รัน\' ด้วย 12 และ 10 ค่าแรกใหญ่มาก เครื่องหมายไหนคือ XOR และคำว่า and เหมือนกับเครื่องหมาย & ไหม',
+        math: [{ en: 'XOR → ^, AND bit by bit → &', th: 'XOR → ^, AND ทีละบิต → &' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'a = int(input())\nb = int(input())\nprint(a ** b, a and b)\n',
+        visibleCases: [{ id: 'case-1', input: ['12', '10'], expected: ['6 8'] }],
+        skeleton: 'a = int(input())\nb = int(input())\n# check: which sign is XOR, and which is AND bit by bit?\nprint(a ___ b, a ___ b)\n',
+        skeletonTh: 'a = int(input())\nb = int(input())\n# ตรวจดู: เครื่องหมายไหนคือ XOR และเครื่องหมายไหนคือ AND ทีละบิต\nprint(a ___ b, a ___ b)\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a program. The Beacon\'s lamps are the bits of a. Read a, then b (whole numbers, 0 or more): b says which lamps to flip. Print the new lamps with bin(). In the example we enter 10 and 6, so the screen should show 0b1100. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม ตะเกียงของประภาคารคือบิตของ a รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) b บอกว่าต้องสลับตะเกียงดวงไหน พิมพ์แถวตะเกียงใหม่ด้วย bin() ในตัวอย่าง ป้อน 10 และ 6 จอควรขึ้น 0b1100 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Flipping a lamp where b has a 1 is XOR. bin() writes the answer in base 2.',
+        th: 'การสลับตะเกียงตรงที่ b เป็น 1 คือ XOR และ bin() เขียนคำตอบเป็นฐานสอง',
+        math: [{ en: '1010 ^ 0110 = ?', th: '1010 ^ 0110 = ?' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        showHow: 'partial',
+        starter: '# 1. Read a, then b\n\n# 2. Flip the lamps of a where b has a 1\n\n# 3. Print the new lamps with bin()\n',
+        visibleCases: [{ id: 'case-1', input: ['10', '6'], expected: ['0b1100'] }],
+        skeleton: '# 1. Read a, then b\na = int(input())\nb = int(input())\n# 2-3. Flip, then print in base 2\nprint(___(a ___ b))\n',
+        skeletonTh: '# 1. รับค่า a แล้วตามด้วย b\na = int(input())\nb = int(input())\n# 2-3. สลับ แล้วพิมพ์เป็นฐานสอง\nprint(___(a ___ b))\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Final Round 2024-2025 (Python), question 4: the code and the 5 choices as printed.',
+        th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 4: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! Count the ~ signs. What does expression ~~~~~~~6 evaluate to? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! นับเครื่องหมาย ~ ให้ดี What does expression ~~~~~~~6 evaluate to? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '6', th: '6' },
+            note: { en: 'Two ~ cancel out, but there are 7 here, an odd number, so one ~ is left.', th: '~ สองตัวหักล้างกัน แต่ข้อนี้มี 7 ตัว เป็นจำนวนคี่ จึงเหลือ ~ อยู่ 1 ตัว' },
+          },
+          { id: 'b', text: { en: '-6', th: '-6' }, note: { en: '~ is not a plain minus: ~6 = -6 - 1.', th: '~ ไม่ใช่เครื่องหมายลบธรรมดา ~6 = -6 - 1' } },
+          { id: 'c', text: { en: '7', th: '7' }, note: { en: '7 is the number of ~ signs, not the value.', th: '7 คือจำนวนเครื่องหมาย ~ ไม่ใช่ค่าของนิพจน์' } },
+          {
+            id: 'd',
+            text: { en: '-7', th: '-7' },
+            note: {
+              en: 'Each pair ~~ gives back the same number. 7 signs = 3 pairs + 1, so the value is ~6 = -7.',
+              th: '~~ แต่ละคู่ให้จำนวนเดิมกลับมา 7 ตัว = 3 คู่ + 1 ค่าจึงเป็น ~6 = -7',
+            },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches: ~6 = -7.', th: 'ข้อ D ตรง: ~6 = -7' } },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: '~ twice gives the number back. How many ~ are left after the pairs cancel?',
+      th: '~ สองครั้งได้จำนวนเดิมกลับมา หลังจากจับคู่หักล้างกันแล้ว เหลือ ~ กี่ตัว',
+      math: [{ en: '~~x = x; ~x = -x - 1', th: '~~x = x; ~x = -x - 1' }],
+    },
+    {
+      en: 'Count and cancel:',
+      th: 'นับแล้วหักล้าง:',
+      math: [
+        { en: '7 signs = 3 pairs + 1', th: '7 ตัว = 3 คู่ + 1' },
+        { en: '~~~~~~~6 = ~6', th: '~~~~~~~6 = ~6' },
+        { en: '~6 = -6 - 1 = -7. Answer: D', th: '~6 = -6 - 1 = -7 ตอบข้อ D' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'In base 2 each place is worth twice the one to its right. 0b and 0x numbers print in base 10; bin() and hex() give text with 0b / 0x. & keeps bits set in both, | in either, ^ in exactly one (^ is not power). ~x = -x - 1, and two ~ cancel.',
+    th: 'ในฐานสอง แต่ละหลักมีค่าเป็นสองเท่าของหลักทางขวา จำนวนที่เขียนแบบ 0b และ 0x พิมพ์ออกมาในฐานสิบ bin() และ hex() ให้ข้อความที่มี 0b / 0x & เก็บบิตที่เป็น 1 ทั้งคู่ | เก็บบิตที่เป็น 1 ตัวใดตัวหนึ่ง ^ เก็บบิตที่เป็น 1 ตัวเดียว (^ ไม่ใช่การยกกำลัง) ~x = -x - 1 และ ~ สองตัวหักล้างกัน',
+  },
+  notePrompt: { en: 'How do you tell ^ and ** apart in a question?', th: 'แยก ^ กับ ** ในโจทย์อย่างไร' },
+  trap: {
+    line: 1,
+    code: '~~~~~~~6',
+    habit: null,
+    trap: { en: 'Reading ~ as a plain minus (-6 or 6), or giving the count of signs (7).', th: 'อ่าน ~ เป็นเครื่องหมายลบธรรมดา (-6 หรือ 6) หรือตอบเป็นจำนวนเครื่องหมาย (7)' },
+    rule: { en: '~x = -x - 1, and ~~x = x: an odd number of ~ leaves one ~.', th: '~x = -x - 1 และ ~~x = x: ถ้ามี ~ เป็นจำนวนคี่ จะเหลือ ~ 1 ตัว' },
+  },
+};

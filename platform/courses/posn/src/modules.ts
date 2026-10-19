@@ -10,6 +10,8 @@ import type { Copy } from './types.ts';
 /** POSN C (the C topic modules) and POSN Python, its own course since the Owner's 16 Oct decision. */
 export const POSN_COURSE_ID = 'd1000000-0000-4000-8000-000000000003';
 export const POSN_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000004';
+/** HKICO Python (the Owner 19 Oct): its own course, built in this package so the py-steps player, keys and recorder are reused. */
+export const HKICO_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000005';
 
 export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy;
   /** A module of the POSN Python course (POSN_PYTHON_COURSE_ID; the Owner 16 Oct): ids e1400000-…-N and sort_order
@@ -38,6 +40,12 @@ export const posnModules: readonly PosnModule[] = [
   pythonModule(4, 'posn-py-loops', 'POSN Python · while loops', 'สอวน. Python · วนซ้ำด้วย while'),
   // Loop patterns (the M4 content checkpoint, the Owner 19 Oct): topic 8, sorted right after while loops (240) by its own sort_order.
   pythonModule(8, 'posn-py-patterns', 'POSN Python · Loop patterns', 'สอวน. Python · รูปแบบการวนซ้ำ', 245),
+];
+
+/** The HKICO Python course's modules (not POSN topics): module N has id e1500000-…-N and sort_order 300 + 10 × N; its lessons'
+ * sort_order is 100 × N + their place. The seed and supabase/bootstrap/hkico-python-course.sql insert exactly these rows. */
+export const hkicoModules: readonly { id: string; slug: string; sortOrder: number; title: Copy }[] = [
+  { id: 'e1500000-0000-4000-8000-000000000001', slug: 'hkico-py-operators', sortOrder: 310, title: { en: 'HKICO Python · Operators and strings', th: 'HKICO Python · ตัวดำเนินการและข้อความ' } },
 ];
 
 /**

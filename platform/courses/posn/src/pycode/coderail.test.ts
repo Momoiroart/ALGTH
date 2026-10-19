@@ -14,7 +14,8 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(steps.indexOf(marker)).toBeGreaterThan(0);
     expect(code.indexOf(marker)).toBeGreaterThan(0);
     // pysteps.css re-pinned for the Order panel (the Owner 18 Oct: .py-order rules only; was 290fc5f4bd5f…)
-    expect(sha(split(steps).before)).toBe('4b657023a88daaa091996456e735fa348a1568630dc712d01c9ef62b775e03c7');
+    // and for the HKICO card letters (19 Oct: the .py-option-letter rule only; was 4b657023a88d…)
+    expect(sha(split(steps).before)).toBe('0e3df838101755a995847b86a565624fdbae9804d458d36dfdab8cdca00ede87');
     expect(sha(split(code).before)).toBe('a570455e3cca6fe4387c7ea5433f9bf36c193d509d473d01e5829eb6384cdd14');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {

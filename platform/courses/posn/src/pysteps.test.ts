@@ -39,8 +39,11 @@ describe('Python step lessons', () => {
       expect(seed.slice(at + 1, seed.indexOf(`-- end py-step keys ${lesson.id}`, at)).join('\n')).toBe(keyRows(lesson, outputs, keys, code));
     });
     it('has the fixed steps: a predict first, a guided step, and the challenge last as the only gate', () => {
-      expect(lesson.steps[0]!.phase).toBe('predict');
-      expect(lesson.steps.some(step => step.phase === 'learn')).toBe(true);
+      // An HKICO module's final lesson is real paper questions only (the Owner-approved plan of 19 Oct): practise steps, then the challenge.
+      if (!/^hkico-.*-final$/.test(lesson.id)) {
+        expect(lesson.steps[0]!.phase).toBe('predict');
+        expect(lesson.steps.some(step => step.phase === 'learn')).toBe(true);
+      }
       expect(lesson.steps.at(-1)!.phase).toBe('challenge');
       expect(keys.gate).toBe(lesson.steps.at(-1)!.id);
     });
@@ -52,6 +55,16 @@ describe('Python step lessons', () => {
         expect(bundled, step.id).not.toContain(normalize(rightAnswer(keys, step.id, outputs)).replace(/\n/g, '\\n'));
       }
       expect(readdirSync(new URL('./pysteps/', import.meta.url)).some(name => name.endsWith('.outputs.json'))).toBe(false);
+    });
+    if (lesson.id.startsWith('hkico-')) it('HKICO: every output card set has the paper’s 5 cards and its right card is what CPython printed', () => {
+      for (const step of lesson.steps) if (step.ask.kind === 'choice' && step.ask.mode === 'output') {
+        expect(step.ask.options, step.id).toHaveLength(5);
+        // A paper question that asks for an expression's value is recorded with print around it (<program>-print).
+        const run = outputs[`${step.program}-print`] ?? outputs[step.program!]!;
+        const right = step.ask.options.find(option => option.id === keys.answers[step.id])!;
+        expect(run.error, step.id).toBeNull();
+        expect(right.text!.en.replace(/[“”]/g, ''), step.id).toBe(normalize(run.out));
+      }
     });
     it('the bundle shapes carry no answer (Relief 07:57 #13)', () => {
       const programText = readFileSync(new URL(`./pysteps/${lesson.id}.programs.json`, import.meta.url), 'utf8');

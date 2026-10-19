@@ -53,6 +53,8 @@ const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> =
   posn: { version: posnVersion, slugs: posnSlugs },
   // POSN Python (the Owner 16 Oct: its own course): its lessons carry POSN's content version and ship in the POSN package.
   'posn-python': { version: posnVersion, slugs: posnSlugs },
+  // HKICO Python (the Owner 19 Oct: its own course) ships in the POSN package the same way.
+  'hkico-python': { version: posnVersion, slugs: posnSlugs },
 };
 export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_version'>) => {
   const course = shipped[row.course_slug];

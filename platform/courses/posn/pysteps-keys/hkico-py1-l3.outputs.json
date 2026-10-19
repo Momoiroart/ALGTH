@@ -1,0 +1,117 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "1456ad38afc8cfd9739a44a13b33d4f4b80f1b898792d3b68d14d6cb9c55f2c0",
+  "out": "5 31\n",
+  "error": null
+ },
+ "bits": {
+  "hash": "c0e0f23b30af4c5079eeec34c0bc52888d14d82d31f1a397304b91c1daba9817",
+  "out": "0b1100 0b1010\n8 14 6\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "12",
+     "b": "10"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "12",
+     "b": "10"
+    },
+    "out": "0b1100 0b1010\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "12",
+     "b": "10"
+    },
+    "out": "0b1100 0b1010\n8 14 6\n"
+   }
+  ]
+ },
+ "tilde": {
+  "hash": "3b431755b222eea36de08714c5bc82f2f9ff64130ead48b12feec3c5d0ee8a52",
+  "out": "-6 2\n",
+  "error": null
+ },
+ "xor": {
+  "hash": "3c5a3878d30231c32d02be377dd5e7b578f3e4d61d83319f995d3c68a3114751",
+  "out": "0b110 True\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "a048b8aae32348ed7c2aff378ac587733123db89cc2d20c69b44223f610f3236",
+  "out": "",
+  "error": null
+ },
+ "challenge-print": {
+  "hash": "68e9b578fcf63c8834792d5922d52cc882c5001df04986ee0f7abe19cb4b3c5e",
+  "out": "-7\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "6 8\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "0 7\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "5 0\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "238 17\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "15 0\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "0b1100\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "0b1001\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "0b0\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0b11111110\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "0b100011\n",
+    "error": null
+   }
+  }
+ }
+}

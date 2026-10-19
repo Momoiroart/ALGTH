@@ -10,6 +10,7 @@ import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { posnPy1L1 } from './pysteps/posn-py1-l1.ts';
 import { posnPy1L3 } from './pysteps/posn-py1-l3.ts';
+import { hkicoPy1L1 } from './pysteps/hkico-py1-l1.ts';
 import type { PyStep, PyStepsLesson } from './pysteps/types.ts';
 
 // fastx phase 1: the step player opens on the predict step, shows the program and the options with no right answer
@@ -126,6 +127,12 @@ describe('the clarity pass', () => {
     expect(page).toContain('placeholder="line 1\nline 2"');
     const seen = JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] });
     expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: seen }))).not.toContain(t.remind);
+  });
+  it('an HKICO 5-card step letters its cards A-E like the paper; a POSN step (4 cards at most) has no letters', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1L1, locale: 'th' }));
+    expect(page.match(/class="py-option-letter"/g)).toHaveLength(5);
+    for (const letter of 'ABCDE') expect(page).toContain(`translate="no">${letter}</span>`);
+    expect(render()).not.toContain('py-option-letter');
   });
   it('a pick-the-program step highlights only the lines that differ', () => {
     expect([...differingLines(['n = 1\ns = s + k\nprint(s)', 'n = 1\ns = k\nprint(s)'])]).toEqual([1]);

@@ -9,6 +9,9 @@ import type { PyAsk } from '../pysteps/types.ts';
 
 type Choice = Extract<PyAsk, { kind: 'choice' }>;
 
+/** An HKICO paper-style card set: 5 cards, lettered A-E like the paper, so hint 2 can say "Answer: B" (POSN steps have 4 at most). */
+export const paperCards = (ask: Choice) => ask.options.length === 5;
+
 /** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
 
@@ -28,6 +31,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
+  const letters = paperCards(ask);
   const differ = ask.mode === 'program' ? differingLines(ask.options.map(option => option.code ?? '')) : new Set<number>();
   const toggle = (option: string) => {
     if (!many) return onPick(new Set([option]));
@@ -38,12 +42,13 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
       <legend className="trace-sr">{howMany}</legend>
       <p className="trace-help" aria-hidden="true">{howMany}</p>
       <ul>
-        {ask.options.map(option => {
+        {ask.options.map((option, index) => {
           const on = picked.has(option.id);
           return (
             <li key={option.id} data-picked={on || undefined}>
               <label>
                 <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
+                {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
                 {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
                   <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
                   : ask.mode === 'output' || ask.mode === 'tile' ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>

@@ -14,7 +14,9 @@ const seed = read('seed/20_learning.sql').split('\n');
 const ORG = "'11111111-1111-4111-8111-111111111111'";
 const COURSE = POSN_PYTHON_COURSE_ID;
 const python = traceLessons.filter(lesson => lesson.language === 'python');
-const all = [...pyStepLessons, ...python];
+// HKICO Python's step lessons are in their own course (bootstrap-hkico.test.ts).
+const posnSteps = pyStepLessons.filter(lesson => lesson.id.startsWith('posn-'));
+const all = [...posnSteps, ...python];
 const sortOrder = (line: string) => Number(/\}',(\d+),'trace',/.exec(line)?.[1]);
 const slugOf = (line: string) => /,'(posn-py[^']+)','\{/.exec(line)?.[1];
 
@@ -69,7 +71,7 @@ describe('posn-python-course.sql', () => {
     const keyRows = lessons.flatMap(line => keysOf(slugOf(line)!)).filter(line => line.startsWith(' ('));
     // One row per step; a code step has one per case plus its how row instead.
     const codeKeys = (id: string) => (JSON.parse(read(`../courses/posn/pysteps-keys/${id}.json`)) as { code?: Record<string, { cases: unknown[] }> }).code ?? {};
-    expect(keyRows.length).toBe(pyStepLessons.reduce((sum, lesson) => sum + lesson.steps.reduce((rows, step) => rows + (step.ask.kind === 'code' ? codeKeys(lesson.id)[step.id]!.cases.length + 1 : 1), 0), 0));
+    expect(keyRows.length).toBe(posnSteps.reduce((sum, lesson) => sum + lesson.steps.reduce((rows, step) => rows + (step.ask.kind === 'code' ? codeKeys(lesson.id)[step.id]!.cases.length + 1 : 1), 0), 0));
     const statements = script.filter(line => /^ (insert|update|delete)/.test(line)).map(line => line.trim().split('(')[0]!.replace(/\s+/g, ' ').replace(/ where lesson_id=.*$/, '').replace(/ set .*$/, '').trim());
     expect(new Set(statements)).toEqual(new Set(['insert into public.courses', 'insert into public.course_versions', 'insert into public.modules', 'update public.modules', 'insert into public.lessons', 'update public.lessons', 'insert into public.lesson_step_keys', 'delete from public.lesson_step_keys']));
     expect(titleUpdates.length).toBeGreaterThan(0);

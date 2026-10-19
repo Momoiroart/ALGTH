@@ -35,7 +35,7 @@ describe('content.sql carries every POSN lesson from the seed', () => {
     expect(createHash('sha256').update(content).digest('hex')).toBe('c73fb0dc44620bd170004501a923275277827f615f80a08589396495a716ca37');
   });
   it('the seed inserts every shipped lesson once: content.sql’s 20, then the lessons the add-ons bring', () => {
-    const slugs = seedLines.filter(isTraceRow).map(line => /,'(posn-[0-9a-z-]+)','\{/.exec(line)?.[1]);
+    const slugs = seedLines.filter(isTraceRow).map(line => /,'((?:posn|hkico)-[0-9a-z-]+)','\{/.exec(line)?.[1]);
     // fastx phase 1: the Python step lessons are trace rows too (lessons.kind 'trace', format py-steps).
     expect(slugs).toHaveLength(traceLessons.length + pyStepLessons.length);
     expect([...slugs].sort()).toEqual([...traceLessons, ...pyStepLessons].map(lesson => lesson.id).sort());

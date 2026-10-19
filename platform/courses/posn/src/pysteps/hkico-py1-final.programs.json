@@ -1,0 +1,9 @@
+{
+ "q1": {"code": "3 ^ 4\n"},
+ "q1-print": {"code": "print(3 ^ 4)\n"},
+ "q2": {"code": "print(bin(10-2)+bin(12^4))\n['f', 't'][bool('spam')]\n"},
+ "q3": {"code": "print(['f', 't'][bool('spam')])\n"},
+ "q4": {"code": "str = \"pynative\"\nprint (str[1:3])\n"},
+ "challenge": {"code": "\"Hello\".lower().capitalize()\n"},
+ "challenge-print": {"code": "print(\"Hello\".lower().capitalize())\n"}
+}

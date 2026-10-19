@@ -1,0 +1,1 @@
+{"repeat":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"word":"'py'"},"out":""},{"line":3,"vars":{"word":"'py'","line":"'pypypy!'"},"out":""},{"line":4,"vars":{"word":"'py'","line":"'pypypy!'"},"out":"pypypy!\n"},{"line":0,"vars":{"word":"'py'","line":"'pypypy!'"},"out":"pypypy!\n7 PYPYPY!\n"}]}

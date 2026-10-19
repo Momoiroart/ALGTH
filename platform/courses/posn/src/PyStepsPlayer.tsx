@@ -10,7 +10,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, Component, type R
 import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { fill } from './trace-core.ts';
-import { ChoiceCard, choiceAnswer } from './components/ChoiceCard.tsx';
+import { ChoiceCard, choiceAnswer, paperCards } from './components/ChoiceCard.tsx';
 import { IntroCard } from './components/IntroCard.tsx';
 import { CodeBlock, LineRunner } from './components/LineRunner.tsx';
 import { OrderLines } from './components/OrderLines.tsx';
@@ -80,8 +80,9 @@ export const reachedPhase = (lesson: PyStepsLesson, at: number) => { const phase
 /** The intro a step opens with: its own, or AT-8 (fix the bug) / AT-7 (write and run) for a code step. */
 const introIdOf = (step: PyStep | undefined) => step?.intro ?? (step?.ask.kind === 'code' ? (step.ask.mode === 'fix' ? 'AT-8' : 'AT-7') : undefined);
 /** The Owner 18 Oct: an exam-style step (a Challenge, or any pick-the-program step) holds its Order lines back until it is
- * answered, right or wrong, so the exam stays a test; Predict, Learn and Practise steps show them before answering. */
-export const orderWaits = (step: PyStep) => step.phase === 'challenge' || (step.ask.kind === 'choice' && step.ask.mode === 'program');
+ * answered, right or wrong, so the exam stays a test; Predict, Learn and Practise steps show them before answering. An HKICO
+ * paper-style step (5 cards, A-E) is exam-style too: its Order line would give away the precedence it asks about. */
+export const orderWaits = (step: PyStep) => step.phase === 'challenge' || (step.ask.kind === 'choice' && (step.ask.mode === 'program' || paperCards(step.ask)));
 const canShow = (phase: PyPhase) => phase !== 'predict' && phase !== 'challenge';
 /** Lines of a typed answer as the server compares them (CRLF -> LF, trailing newlines dropped). */
 const lineCount = (text: string) => text.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n').length;

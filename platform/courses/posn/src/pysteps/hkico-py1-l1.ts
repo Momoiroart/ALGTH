@@ -1,0 +1,310 @@
+// HKICO PY1 L1: Division, remainder and power (HKICO Python module 1, operators and strings; the Owner-approved plan of
+// 19 Oct). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Final Round 2024-2025 (Python), question 18 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py1-l1.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy1L1: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py1-l1',
+  module: 'hkico-py-operators',
+  order: 1,
+  time: 20,
+  language: 'python',
+  title: { en: 'Division, remainder and power', th: 'การหาร เศษ และการยกกำลัง' },
+  story: {
+    en: 'Wun is training for the HKICO paper at the Beacon. Today the keeper\'s lamp counts in three ways: / shares out exactly, // counts whole groups, and % keeps what is left.',
+    th: 'วุ่นฝึกทำข้อสอบ HKICO ที่ประภาคาร วันนี้ตะเกียงของผู้ดูแลนับได้ 3 แบบ: / แบ่งได้ละเอียดเป๊ะ // นับกลุ่มเต็ม และ % เก็บเศษที่เหลือ',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '3 3 1', th: '3 3 1' },
+            note: { en: '/ never drops the .5: in Python 3, / always gives a float.', th: '/ ไม่ตัด .5 ทิ้ง ใน Python 3 เครื่องหมาย / ให้ผลเป็นทศนิยมเสมอ' },
+          },
+          {
+            id: 'b',
+            text: { en: '3.5 3.5 1', th: '3.5 3.5 1' },
+            note: { en: '// is floor division: it keeps only the whole part, 3.', th: '// คือการหารปัดลง เก็บแค่ส่วนจำนวนเต็ม คือ 3' },
+          },
+          {
+            id: 'c',
+            text: { en: '3.5 3 1', th: '3.5 3 1' },
+            note: { en: '/ gives 3.5 (always a float), // keeps the whole groups (3), % the remainder (1).', th: '/ ได้ 3.5 (ได้ทศนิยมเสมอ) // เก็บจำนวนกลุ่มเต็ม (3) และ % เก็บเศษ (1)' },
+          },
+          {
+            id: 'd',
+            text: { en: '3.5 3 0.5', th: '3.5 3 0.5' },
+            note: { en: '% gives the remainder of 7 ÷ 2 as a whole number: 7 = 2 × 3 + 1.', th: '% ให้เศษของ 7 ÷ 2 เป็นจำนวนเต็ม: 7 = 2 × 3 + 1' },
+          },
+          { id: 'e', text: { en: '3 4 1', th: '3 4 1' }, note: { en: '7 // 2 rounds down to 3, never up to 4.', th: '7 // 2 ปัดลงเป็น 3 ไม่ปัดขึ้นเป็น 4' } },
+        ],
+      },
+    },
+    {
+      id: 'groups',
+      phase: 'learn',
+      program: 'groups',
+      runner: 'groups',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Write 17 as 5 × something + something smaller than 5.',
+        th: 'เขียน 17 ให้อยู่ในรูป 5 × บางจำนวน + จำนวนที่น้อยกว่า 5',
+        math: [{ en: 'a = b × (a // b) + a % b', th: 'a = b × (a // b) + a % b' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'q * b + r gives back a.', th: 'q * b + r ได้ค่า a กลับมา' },
+            note: { en: '3 × 5 + 2 = 17: whole groups times the size, plus the rest.', th: '3 × 5 + 2 = 17: จำนวนกลุ่มคูณขนาดกลุ่ม แล้วบวกเศษ' },
+          },
+          {
+            id: 'b',
+            text: { en: 'a / b would print 3.', th: 'ถ้าใช้ a / b จะพิมพ์ 3' },
+            note: { en: '/ keeps the decimal part: 17 / 5 is 3.4.', th: '/ เก็บส่วนทศนิยมไว้ 17 / 5 ได้ 3.4' },
+          },
+          { id: 'c', text: { en: '% gives the remainder, 2.', th: '% ให้เศษ คือ 2' }, note: { en: '17 = 5 × 3 + 2, so 17 % 5 is 2.', th: '17 = 5 × 3 + 2 ดังนั้น 17 % 5 ได้ 2' } },
+          { id: 'd', text: { en: 'a // b would print 3.4.', th: 'a // b จะพิมพ์ 3.4' }, note: { en: '// keeps only the whole groups: 3.', th: '// เก็บแค่จำนวนกลุ่มเต็ม คือ 3' } },
+        ],
+      },
+    },
+    {
+      id: 'order',
+      phase: 'practise',
+      program: 'order',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Do ** first, then * and // from left to right, then +.',
+        th: 'ทำ ** ก่อน แล้วทำ * กับ // จากซ้ายไปขวา แล้วจึงบวก',
+        math: [{ en: '** before * / // %, and those before + -', th: '** มาก่อน * / // % และกลุ่มนี้มาก่อน + -' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '16', th: '16' },
+            note: {
+              en: 'That is (2 + 3) * 4 ** 2 // 5: the + was done first. Without brackets, + comes last.',
+              th: 'นั่นคือผลของ (2 + 3) * 4 ** 2 // 5 ที่ทำ + ก่อน ถ้าไม่มีวงเล็บ + ทำทีหลังสุด',
+            },
+          },
+          { id: 'b', text: { en: '11.6', th: '11.6' }, note: { en: 'That is what / would give. // throws the decimal part away.', th: 'นั่นคือผลของ / แต่ // ทิ้งส่วนทศนิยม' } },
+          {
+            id: 'c',
+            text: { en: '39', th: '39' },
+            note: { en: 'That is (2 + 3 * 4) ** 2 // 5: ** binds only to the 4 next to it.', th: 'นั่นคือผลของ (2 + 3 * 4) ** 2 // 5 แต่ ** จับแค่เลข 4 ที่อยู่ติดกัน' },
+          },
+          {
+            id: 'd',
+            text: { en: '30', th: '30' },
+            note: {
+              en: 'That is 2 + (3 * 4) ** 2 // 5: ** comes before *, so it is 3 * 16, not 12 ** 2.',
+              th: 'นั่นคือผลของ 2 + (3 * 4) ** 2 // 5 แต่ ** มาก่อน * จึงเป็น 3 * 16 ไม่ใช่ 12 ** 2',
+            },
+          },
+          { id: 'e', text: { en: '11', th: '11' }, note: { en: '4 ** 2 = 16, 3 * 16 = 48, 48 // 5 = 9, 2 + 9 = 11.', th: '4 ** 2 = 16, 3 * 16 = 48, 48 // 5 = 9, 2 + 9 = 11' } },
+        ],
+      },
+    },
+    {
+      id: 'negative',
+      phase: 'practise',
+      program: 'negative',
+      points: 2,
+      prompt: {
+        en: 'Careful with the minus signs. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ระวังเครื่องหมายลบ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '// rounds down, towards the smaller number. ** is done before the minus in front of 2.',
+        th: '// ปัดลงไปทางจำนวนที่น้อยกว่า และ ** ทำก่อนเครื่องหมายลบหน้าเลข 2',
+        math: [{ en: '-7 = 2 × (-7 // 2) + (-7 % 2)', th: '-7 = 2 × (-7 // 2) + (-7 % 2)' }, { en: '-2 ** 2 = -(2 ** 2)', th: '-2 ** 2 = -(2 ** 2)' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '-3 -1 4', th: '-3 -1 4' },
+            note: {
+              en: 'That is cutting towards 0 and squaring -2. Python\'s // rounds down, and ** comes before the minus.',
+              th: 'นั่นคือการตัดเข้าหา 0 และยกกำลัง -2 แต่ // ของ Python ปัดลง และ ** ทำก่อนเครื่องหมายลบ',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '-4 1 -4', th: '-4 1 -4' },
+            note: { en: '-3.5 rounds down to -4; then -7 = 2 × (-4) + 1; and -2 ** 2 is -(2 ** 2).', th: '-3.5 ปัดลงเป็น -4 แล้ว -7 = 2 × (-4) + 1 และ -2 ** 2 คือ -(2 ** 2)' },
+          },
+          {
+            id: 'c',
+            text: { en: '-4 1 4', th: '-4 1 4' },
+            note: {
+              en: 'The first two are right. (-2) ** 2 would be 4, but without brackets the minus comes after **.',
+              th: 'สองค่าแรกถูก (-2) ** 2 จะได้ 4 แต่ถ้าไม่มีวงเล็บ เครื่องหมายลบทำหลัง **',
+            },
+          },
+          { id: 'd', text: { en: '-3 1 -4', th: '-3 1 -4' }, note: { en: '-3.5 rounds down to -4, not up to -3.', th: '-3.5 ปัดลงเป็น -4 ไม่ใช่ปัดขึ้นเป็น -3' } },
+          {
+            id: 'e',
+            text: { en: '-4 -1 -4', th: '-4 -1 -4' },
+            note: { en: 'With a positive number after %, the remainder is never negative: -7 = 2 × (-4) + 1.', th: 'เมื่อตัวหารหลัง % เป็นบวก เศษจะไม่ติดลบ: -7 = 2 × (-4) + 1' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'The Beacon clock counts minutes. Read m (a whole number, 0 or more). Print the hours and the minutes left over, as two whole numbers. In the example we enter 135, so the screen should show 2 15. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'นาฬิกาประภาคารนับเป็นนาที รับค่า m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมง และนาทีที่เหลือ เป็นจำนวนเต็ม 2 ค่า ในตัวอย่าง ป้อน 135 จอจึงควรขึ้น 2 15 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with 135: the screen shows 2.25 2. Which sign gives whole hours, and which gives what is left?',
+        th: 'กด \'รัน\' ด้วย 135 จอขึ้น 2.25 2 เครื่องหมายไหนให้ชั่วโมงเต็ม และเครื่องหมายไหนให้ส่วนที่เหลือ',
+        math: [{ en: 'whole hours: m // 60; left over: m % 60', th: 'ชั่วโมงเต็ม: m // 60 ส่วนที่เหลือ: m % 60' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        starter: 'm = int(input())\nh = m / 60\nr = m // 60\nprint(h, r)\n',
+        visibleCases: [{ id: 'case-1', input: ['135'], expected: ['2 15'] }],
+        skeleton: 'm = int(input())\n# whole hours: which sign drops the decimal part?\nh = m ___ 60\n# minutes left over: which sign keeps the rest?\nr = m ___ 60\nprint(h, r)\n',
+        skeletonTh: 'm = int(input())\n# ชั่วโมงเต็ม: เครื่องหมายไหนทิ้งส่วนทศนิยม\nh = m ___ 60\n# นาทีที่เหลือ: เครื่องหมายไหนเก็บเศษไว้\nr = m ___ 60\nprint(h, r)\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a program. Read a whole number from 0 to 999. Print the sum of its digits. In the example we enter 472, so the screen should show 13. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็มตั้งแต่ 0 ถึง 999 แล้วพิมพ์ผลบวกของเลขโดดทุกหลัก ในตัวอย่าง ป้อน 472 จอควรขึ้น 13 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '// 100 gives the hundreds digit, % 10 the units digit. For the tens: drop the units first, then keep the last digit.',
+        th: '// 100 ได้เลขหลักร้อย % 10 ได้เลขหลักหน่วย ส่วนหลักสิบ: ตัดหลักหน่วยทิ้งก่อน แล้วเก็บเลขหลักสุดท้าย',
+        math: [{ en: 'tens digit: n // 10 % 10', th: 'เลขหลักสิบ: n // 10 % 10' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '# 1. Read the number\n\n# 2. Find the hundreds, tens and units digits\n\n# 3. Print their sum\n',
+        visibleCases: [{ id: 'case-1', input: ['472'], expected: ['13'] }],
+        skeleton: '# 1. Read the number\nn = int(input())\n# 2. The three digits\na = n ___ 100\nb = n // 10 ___ 10\nc = n ___ 10\n# 3. Their sum\nprint(___)\n',
+        skeletonTh: '# 1. รับค่าจำนวน\nn = int(input())\n# 2. เลขโดดทั้ง 3 หลัก\na = n ___ 100\nb = n // 10 ___ 10\nc = n ___ 10\n# 3. ผลบวก\nprint(___)\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Final Round 2024-2025 (Python), question 18: the code and the 5 choices as printed.',
+        th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 18: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! Two numbers are printed as a pair in brackets. Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! โปรแกรมพิมพ์ตัวเลข 2 ค่าเป็นคู่ในวงเล็บ Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '(6.0, 16.0)', th: '(6.0, 16.0)' },
+            note: {
+              en: 'A float in a sum or as a power makes the result a float, and Python prints 6.0, not 6.00: the zeros typed in 4.00 are not kept.',
+              th: 'ถ้ามีทศนิยมอยู่ในการบวกหรือการยกกำลัง ผลจะเป็นทศนิยม และ Python พิมพ์ 6.0 ไม่ใช่ 6.00 เลขศูนย์ที่พิมพ์ใน 4.00 ไม่ถูกเก็บไว้',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '(6.00, 16.00)', th: '(6.00, 16.00)' },
+            note: { en: 'Python does not remember how many zeros were typed. 4.00 is the float 4.0.', th: 'Python ไม่จำว่าพิมพ์เลขศูนย์มากี่ตัว 4.00 คือทศนิยม 4.0' },
+          },
+          {
+            id: 'c',
+            text: { en: '(6, 16)', th: '(6, 16)' },
+            note: { en: 'That would need two whole numbers: 2+4 and 2**4. Here each part has a float.', th: 'แบบนั้นต้องเป็นจำนวนเต็มทั้งคู่ คือ 2+4 และ 2**4 แต่ข้อนี้แต่ละส่วนมีทศนิยม' },
+          },
+          {
+            id: 'd',
+            text: { en: '(6.00, 16.0)', th: '(6.00, 16.0)' },
+            note: { en: 'Python prints each float in its shortest form, so 6.0, never 6.00.', th: 'Python พิมพ์ทศนิยมแต่ละค่าในรูปที่สั้นที่สุด จึงเป็น 6.0 ไม่ใช่ 6.00' },
+          },
+          {
+            id: 'e',
+            text: { en: 'None of the above', th: 'None of the above' },
+            note: { en: 'One of the cards matches: 2+4.00 is 6.0 and 2**4.0 is 16.0.', th: 'มีข้อหนึ่งที่ตรง: 2+4.00 ได้ 6.0 และ 2**4.0 ได้ 16.0' },
+          },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'If one side is a float, the answer is a float. Python prints a float in its shortest form.',
+      th: 'ถ้าข้างใดข้างหนึ่งเป็นทศนิยม ผลจะเป็นทศนิยม และ Python พิมพ์ทศนิยมในรูปที่สั้นที่สุด',
+      math: [{ en: 'int + float → float; int ** float → float', th: 'จำนวนเต็ม + ทศนิยม → ทศนิยม; จำนวนเต็ม ** ทศนิยม → ทศนิยม' }],
+    },
+    {
+      en: 'Part by part:',
+      th: 'คิดทีละส่วน:',
+      math: [
+        { en: '2+4.00 = 6.0 (4.00 is the float 4.0)', th: '2+4.00 = 6.0 (4.00 คือทศนิยม 4.0)' },
+        { en: '2**4.0 = 16.0', th: '2**4.0 = 16.0' },
+        { en: 'the pair prints as (6.0, 16.0). Answer: A', th: 'คู่นี้พิมพ์เป็น (6.0, 16.0) ตอบข้อ A' },
+      ],
+    },
+  ],
+  recap: {
+    en: '/ always gives a float; // keeps the whole groups and % the remainder, so a == b * (a // b) + a % b. Both round down, also for negative numbers. ** is done first (and before a minus in front), then * / // %, then + -. A float anywhere makes the answer a float.',
+    th: '/ ให้ผลเป็นทศนิยมเสมอ // เก็บจำนวนกลุ่มเต็ม และ % เก็บเศษ ดังนั้น a == b * (a // b) + a % b ทั้งสองแบบปัดลง แม้เป็นจำนวนลบ ** ทำก่อน (และก่อนเครื่องหมายลบด้านหน้า) แล้วจึง * / // % แล้วจึง + - ถ้ามีทศนิยมอยู่ที่ใด ผลจะเป็นทศนิยม',
+  },
+  notePrompt: { en: 'How do you check a // and % answer quickly?', th: 'ตรวจคำตอบของ // และ % อย่างรวดเร็วได้อย่างไร' },
+  trap: {
+    line: 1,
+    code: 'print((2+4.00, 2**4.0))',
+    habit: null,
+    trap: { en: 'Keeping the typed zeros (6.00) or dropping the float (6).', th: 'คิดว่าเลขศูนย์ที่พิมพ์ไว้ยังอยู่ (6.00) หรือคิดว่าทศนิยมหายไป (6)' },
+    rule: {
+      en: 'A float anywhere in + or ** gives a float, printed in its shortest form: 6.0 and 16.0.',
+      th: 'มีทศนิยมอยู่ใน + หรือ ** ผลเป็นทศนิยม และพิมพ์ในรูปสั้นที่สุด: 6.0 และ 16.0',
+    },
+  },
+};
