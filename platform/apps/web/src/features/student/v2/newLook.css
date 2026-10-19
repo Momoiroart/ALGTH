@@ -2,9 +2,13 @@
    Loaded only once the look is turned on (PlatformApp); every rule is scoped to html[data-look=v2] and the learner
    frame (data-learner-sound), so the old look and the staff and parent screens never change. Lesson pages
    (.workspace) keep their fitted type until the lesson shell phase. */
+/* Noto Sans Thai Looped (SIL OFL 1.1, Owner OK 19 Oct), Thai subset only, bundled from @fontsource and served from our
+   own origin; it downloads only with this sheet. Licence: public/licenses/noto-sans-thai-looped-OFL.txt. */
+@import "@fontsource/noto-sans-thai-looped/thai-400.css";
+@import "@fontsource/noto-sans-thai-looped/thai-700.css";
 html[data-look=v2] .app-frame[data-learner-sound] {
-  /* Noto Sans Thai Looped is named first for when it is bundled; until then Tahoma (looped Thai on Windows) and the
-     bundled Noto Sans Thai follow. */
+  /* Nunito has Latin only, so every Thai character takes the looped face first; Tahoma and the old Thai face follow
+     while it loads. */
   --font-learner: Nunito, "Noto Sans Thai Looped", "IBM Plex Sans Thai Looped", Tahoma, "Noto Sans Thai", sans-serif;
   /* The soft ring: 3px #5b8def with a 2px gap, drawn by lantern.css's shared focus-visible rule through its tokens. */
   --color-focus: #5b8def;
