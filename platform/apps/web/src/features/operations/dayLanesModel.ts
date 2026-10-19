@@ -1,3 +1,4 @@
+import { roomColour } from './roomColours';
 import { buildDenseDay, denseBranchIdentity, type DenseDayEntry, type DenseDayInput } from './denseDayModel';
 import { reportUuid } from './meetingReportsModel';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
@@ -50,7 +51,7 @@ export function buildSafeDay(input: DenseDayInput, courseForSession?: (s: Row) =
     // metadata is a fallback; never derive a branch from a title or colour.
     const branch=denseBranchIdentity(e.branchName || safeRoom(classes.get(e.classId)).branch);
     const roomName=e.roomName || (e.session.room_id?t.roomUnavailable:t.roomUnassigned);
-    return {...e,branchKey:branch.key,branchName:branch.name,roomName,
+    return {...e,roomColour:roomColour(rooms.get(e.session.room_id)),branchKey:branch.key,branchName:branch.name,roomName,
       searchText:`${e.searchText} ${branch.name} ${branchCopy.branchNames[branch.key] ?? ''} ${roomName}`.normalize('NFKC').toLocaleLowerCase()};
   });
 }
