@@ -114,22 +114,27 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
 }
 
 /** The cast's move for the line that just ran (the Owner 20 Oct P1: the characters act every step, not only the chips). */
-export type ActorBeat = { kind: 'var'; name: string; slime: number } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error' } | { kind: 'idle' };
+/** round: the loop round the line belongs to (any kind), so each new round pops its slime once (Relief 06:28 P2 4). */
+export type ActorBeat = ({ kind: 'var'; name: string; slime: number } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error' } | { kind: 'idle' })
+  & { round?: { n: number; slime: number } };
 /** How many slimes the step player's meadow has: box names map onto them in order of first appearance, cycling. */
 export const CAST_SLIMES = 3;
 
-/** One beat per stepped line, from the same beat as the chips: an error, a condition, a box, a print, a round. */
+/** One beat per stepped line, from the same beat as the chips: an error, a condition, a box, a print, a round. A run that
+ * stopped acts its error on its last step, also when that is its only one (a SyntaxError: Relief 06:28 P2 3). */
 export function actorBeat(code: string, steps: readonly PyRunnerStep[], at: number, error = false): ActorBeat {
-  if (error && at === steps.length - 1 && at > 0) return { kind: 'error' };
+  if (error && at === steps.length - 1) return { kind: 'error' };
   const { changes, test, round, printed } = sceneBeat(code, steps, at);
-  if (test) return { kind: 'test', ok: test.ok };
+  const inRound = round ? { n: round.n, slime: (round.n - 1) % CAST_SLIMES } : undefined;
+  const withRound = (beat: ActorBeat): ActorBeat => (inRound ? { ...beat, round: inRound } : beat);
+  if (test) return withRound({ kind: 'test', ok: test.ok });
   if (changes.length) {
     const seen: string[] = [];
     for (const step of steps) for (const name of Object.keys(step.vars)) if (!seen.includes(name)) seen.push(name);
-    return { kind: 'var', name: changes[0]!.name, slime: Math.max(0, seen.indexOf(changes[0]!.name)) % CAST_SLIMES };
+    return withRound({ kind: 'var', name: changes[0]!.name, slime: Math.max(0, seen.indexOf(changes[0]!.name)) % CAST_SLIMES });
   }
-  if (printed !== undefined) return { kind: 'print' };
-  if (round) return { kind: 'round', n: round.n, slime: (round.n - 1) % CAST_SLIMES };
+  if (printed !== undefined) return withRound({ kind: 'print' });
+  if (inRound) return { kind: 'round', ...inRound, round: inRound };
   return { kind: 'idle' };
 }
 
@@ -138,7 +143,9 @@ export const actorKey = (beat: ActorBeat) => (beat.kind === 'var' ? `var:${beat.
 
 const MAX_DOTS = 12;
 
-export function SceneBeat({ code, steps, at, t }: { code: string; steps: readonly PyRunnerStep[]; at: number; t: PyCopy }) {
+/** wun: where Wun's head is in the 3D scene (CSS px from its top left): the print bubble hangs there with its tail to her
+ * (Relief 06:28 P1). Without it (the flat cast) the bubble sits beside the flat Wun, tail to her (sceneBeat.css). */
+export function SceneBeat({ code, steps, at, t, wun }: { code: string; steps: readonly PyRunnerStep[]; at: number; t: PyCopy; wun?: { x: number; y: number } }) {
   const { changes, test, round, printed } = sceneBeat(code, steps, at);
   if (!changes.length && !test && !round && printed === undefined) return null;
   // A chip lands again (motion) only when what it shows changes, so Run to the end does not restart every chip each tick; a
@@ -149,7 +156,7 @@ export function SceneBeat({ code, steps, at, t }: { code: string; steps: readonl
         {round && <p className="beat-round" key={`r${round.n}-${round.of}`}><strong>{fill(t.round, { n: round.n })}</strong>
           {round.of <= MAX_DOTS && <span className="beat-dots">{Array.from({ length: round.of }, (_, k) => <i key={k} data-on={k < round.n || undefined} data-new={k === round.n - 1 || undefined}/>)}</span>}
           <span className="beat-of" translate="no" lang="en">{round.n}/{round.of}</span></p>}
-        {printed !== undefined && <p className="beat-print" key={`p${at}`}><span translate="no" lang="en" dir="ltr">{printed || t.logPrintedEmpty}</span></p>}
+        {printed !== undefined && <p className="beat-print" key={`p${at}`} data-wun={wun ? '3d' : 'flat'} style={wun ? { left: `${Math.round(wun.x + 24)}px`, top: `${Math.max(4, Math.round(wun.y - 52))}px`, right: 'auto' } : undefined}><span translate="no" lang="en" dir="ltr">{printed || t.logPrintedEmpty}</span></p>}
         <div className="beat-row">
           {test && <p className="beat-test" key={`t${test.code}-${test.ok}`} data-ok={test.ok}><b>{test.ok ? '✓' : '✗'}</b><code translate="no" lang="en" dir="ltr">{test.code}</code><span translate="no" lang="en">{test.ok ? 'True' : 'False'}</span></p>}
           {changes.slice(0, 3).map(each => <p className="beat-var" key={`v${each.name}=${each.value}`}><code translate="no" lang="en" dir="ltr">{each.name} = {each.value}</code></p>)}

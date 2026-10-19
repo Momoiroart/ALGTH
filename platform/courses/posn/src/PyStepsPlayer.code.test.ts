@@ -653,13 +653,13 @@ describe('code steps, used', () => {
       await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
       expect(text()).toContain('task fix-sum');
       expect(sceneBox().getAttribute('data-actor-beat')).toBe('idle');
-      const wun = () => find(element => element.getAttribute('class') === 'trace-wun' && (element.parentNode as typeof element | null)?.getAttribute('class') === 'py-scene-flat')!;
+      const cast = () => find(element => element.getAttribute('class') === 'flat-cast' && (element.parentNode as typeof element | null)?.getAttribute('class') === 'py-scene-flat')!;
       const seen: string[] = [];
       for (const at of [1, 2, 3]) {
         replay.replayAt = at; await click('replay step');
-        seen.push(`${sceneBox().getAttribute('data-actor-beat')} ${wun().getAttribute('data-mood')} ${wun().getAttribute('data-side')}`);
+        seen.push(`${sceneBox().getAttribute('data-actor-beat')} ${cast().getAttribute('data-pose')} ${cast().getAttribute('data-alt')}`);
       }
-      expect(seen).toEqual(['var:n@0 cheer true', 'var:n@0 cheer null', 'print speak true']);
+      expect(seen).toEqual(['var:n@0 watch true', 'var:n@0 watch null', 'print speak true']);
     } finally { delete replay.replayAt; }
   });
   it('F1 review P3: back from a short-screen code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {

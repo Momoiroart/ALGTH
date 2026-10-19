@@ -67,6 +67,8 @@ export interface CodeTaskProps {
   game?: HTMLElement | null;
   /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
   beat?: HTMLElement | null;
+  /** Wun's head in the 3D scene, for the print bubble (SceneBeat). */
+  beatWun?: { x: number; y: number };
   /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */
   onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
@@ -177,7 +179,10 @@ export function CodeTask(props: CodeTaskProps) {
   const waiting = !!steps && !runner.auto;
   // The player's cast follows the same step as the chips (the Owner 20 Oct P1); null while running or with no replay.
   const onReplayStep = useRef(props.onReplayStep); onReplayStep.current = props.onReplayStep;
-  useEffect(() => { onReplayStep.current?.(steps && run && !running ? { code: run.code, steps, at: runner.at, error: failed } : null); }, [steps, run, running, runner.at, failed]);
+  // A run that stopped before its first traced line (a SyntaxError, IndentationError) still acts: one step on its error line,
+  // so the cast plays the error beat (Relief 06:28 P2 3).
+  const errorOnly = useMemo(() => (run && failed && !steps ? [{ line: run.line ?? 1, vars: {}, out: run.out ?? '' }] : null), [run, failed, steps]);
+  useEffect(() => { onReplayStep.current?.(running || !run ? null : steps ? { code: run.code, steps, at: runner.at, error: failed } : errorOnly ? { code: run.code, steps: errorOnly, at: 0, error: true } : null); }, [steps, run, running, runner.at, failed, errorOnly]);
   useEffect(() => () => onReplayStep.current?.(null), []);
   useEffect(() => { if (run && failed && (crashShown || waiting) && autoError.current !== run.id) { autoError.current = run.id; setConTab('error'); } }, [run, failed, crashShown, waiting]);
 
@@ -379,7 +384,7 @@ export function CodeTask(props: CodeTaskProps) {
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
       {verdictBox}
       {props.game && createPortal(game, props.game)}
-      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t}/>, props.beat)}
+      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} wun={props.beatWun}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>
   );

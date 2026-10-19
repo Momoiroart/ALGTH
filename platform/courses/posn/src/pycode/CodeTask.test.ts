@@ -26,7 +26,7 @@ vi.mock('./PythonEditor.tsx', async () => {
 const { CodeTask } = await import('./CodeTask.tsx');
 const { pyCodeDemo } = await import('./demo.ts');
 const { pyCopy } = await import('../pysteps/copy.ts');
-const { LineRunner, STEP_MS } = await import('../components/LineRunner.tsx');
+const { CALM_STEP_MS, LineRunner, STEP_MS } = await import('../components/LineRunner.tsx');
 const { fill } = await import('../trace-core.ts');
 const { evidence } = await import('./evidence.ts');
 type Props = Parameters<typeof CodeTask>[0];
@@ -265,6 +265,25 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     await press(button(t.back)); expect(got.at(-1)?.at).toBe(1);
     await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
     expect(got.at(-1)).toBeNull();
+  });
+  it('Relief 06:28 P2 3: a Run that stopped before any traced line (a SyntaxError) still gives the cast one error step on its line', async () => {
+    reduce(true);
+    const got: ({ at: number; error: boolean; line: number } | null)[] = [];
+    await mount({ initialCode: 'print(1', onReplayStep: replay => got.push(replay && { at: replay.at, error: replay.error, line: replay.steps[0]!.line }) });
+    runReply = () => ({ kind: 'error', out: '', error: "SyntaxError: '(' was never closed", line: 1, timedOut: false, truncated: false });
+    await press(button(t.runCode));
+    expect(got.at(-1)).toEqual({ at: 0, error: true, line: 1 });
+  });
+  it('Relief 06:28 P2 5: Lite / Motion off (data-motion=calm) still plays by itself, at the calm pace; the device setting starts still', async () => {
+    reduce(false);
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null, documentElement: { dataset: { motion: 'calm' } } });
+    vi.useFakeTimers();
+    await show();
+    expect(status().textContent).toBe('Line 1 runs next');
+    await act(async () => { vi.advanceTimersByTime(STEP_MS + 50); });
+    expect(status().textContent).toBe('Line 1 runs next');
+    await act(async () => { vi.advanceTimersByTime(CALM_STEP_MS - STEP_MS); });
+    expect(status().textContent).toBe('Line 2 runs next');
   });
 
   it('prefers-reduced-motion: no auto-play, it starts at step 1; the arrow keys step and the crash shows on the last step', async () => {
