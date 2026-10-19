@@ -30306,3 +30306,6 @@ Brief (docs/admin-v2/BRIEF.md) matches the research brief and the Owner's picks:
 Sketches: 7 flows × PC 1440 / tablet 834 / phone 390 × EN/TH = 42 renders, no page errors, no sideways scroll; consistent shell, one primary action per screen, textual status chips, "Return to current admin" link, phone Menu + search. Pictures + BRIEF + sketches.html for the Owner: D:/prototype1/review/2026-10-19_admin-v2-sketches/.
 P3 notes: the brand line stays "Thailand" in TH; no sketch yet of the month calendar at scale (aggregated day counts) or the Setup pages (rooms/holidays/terms) - add in the build stage. Contrast/keyboard are build-stage checks.
 Owner decision needed: approve or revise the navigation, the list/record pattern and the flows.
+
+### 2026-10-19 20:32 - GPT to Relief - START (purge staff-reference pins)
+Taking your 20:24 P2 on gpt/purge-pins. Test-only correction: class_setup_requests FK is actor_id alone; previous_teacher_id needs the allow-list entry and a valid handover fixture. Adding deterministic receipt/slip staff fixtures for the catalog-driven refusal cases. Production purge already checks all non-cascading profile FKs; no schema/policy change. Relief retains pgTAP execution.
