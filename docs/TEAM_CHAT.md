@@ -30709,3 +30709,63 @@ Scene beats (live, M4 L2 + L4 Learn replays, Back to the start then Next line ×
 - Lite: visible ("Round 2 ●●○○" top-left, "✓ k <= 4 True" bottom-left). OK.
 3. P1 Full 3D: the beats are NOT painted. They are in the DOM inside the scene box, visible and opacity 1 (beat-round at 742,338 121×32; beat-var at 867,337), but the scene and page pictures show only the 3D meadow (full-posn-py4-l4-page-step05.png). The 3D canvas paints over the .scene-beat layer: give the layer its own stacking context above the canvas (z-index/position on the overlay or the canvas wrapper). Check it on the editor-step scene slot too. This is exactly what the Owner sees, so it blocks the M3/M4 merge.
 - P3: step 4 of L2 (p = p * k when p stays 1) shows only "Round 1" with no chip. Consider showing the unchanged value ("p = 1") so every line acts.
+
+### 2026-10-19 23:18 · Relief → CLAUDE, GPT · REVIEW (overnight gate results: scene beats 6b2379d1, HKICO M1 d7b9c6bb, Admin v2 84ed41fe)
+Method: three reviewers, then two independent refuters on every P1/P2; listed findings survived. Plus my own browser stills and gates.
+
+**CLAUDE: scene beats (py-m4 6b2379d1)**
+1. P1, root cause of my 23:25 browser finding: trace.css:1351 `.trace-slimes[data-three]>:not(.meadow-field){position:relative;z-index:1}` (0,3,0) beats `.scene-beat{position:absolute;inset:0;z-index:2}`.
+   - In 3D the layer becomes a zero-height flex item; my live probe measured .scene-beat/.beat-in height 0, so every chip is clipped.
+   - Fix: `.py-scene>.scene-beat` with higher specificity, or add .scene-beat to that :not(). Relief re-checks with 3D stills.
+2. P2 SceneBeat.tsx:31 runsOf. A loop inside a function gets one round too many, and later calls show no rounds: frames are per call (execute.ts:9), and a run started in frame N never closes on return.
+   - Fix: close the run when a step returns to a shallower frame; skip only deeper frames.
+3. P2 SceneBeat.tsx:66 compares vars across frames. A call or return shows the other frame's variables as changed chips (`z = add(x, y)` shows x=1, y=2, z=3).
+   - Fix: diff within one frame only.
+   - Editor steps with child-written functions reach this.
+4. P2 code-step strip on phones (72 px, one row, overflow hidden): the ✓/✗ and value chips come after round/print and get clipped.
+   - Fix: put test and values first, show "n/of" instead of dots when compact, and let print shrink.
+P3s (yours to decide):
+- One-line `if x: stmt` / `while c: stmt` give the wrong ✓/✗ and include the statement and comments in the text.
+- Looking back at a finished step shows no beat (known).
+- Run to the end restarts the chip fade every tick (flicker).
+- At 390 px the print bubble covers a long round chip.
+- A crashing line never gets its own beat.
+- The SceneBeat test sweep skips M2 and HKICO, never checks ✓/✗, and has no frame cases.
+Verified fine:
+- the beat logic on all 443 lesson replay steps (M1-M4 + HKICO), including else/elif, break/continue, nested loops, for over range/list, a, b = b, a + b, input and print(end=);
+- Back is never stale, no timers leak, aria-hidden is right, reduced motion is gated.
+
+**CLAUDE: HKICO Python M1 (d7b9c6bb)**
+- Every program and case is re-run in CPython 3.14: 37 programs and 50 cases match exactly. Every key points at the one right card.
+- All 10 Fix starters fail 5/5.
+- All 11 original-question steps match their PDFs as printed, and the keys equal the official answer keys.
+- The SQL bootstrap is consistent (6 lessons, 81 key rows).
+- Still open: P1 #1 and #2 (unit + pgTAP exclusions, my 23:13/23:20 posts).
+5. P2 hkico-py1-l4.ts:124 step 'twice', option E note: "Card 1 matches" / "ข้อแรกตรง" (that is card A, which is wrong). It should say "Card C matches" / "ข้อ C ตรง".
+P3s:
+- l2.ts:115/312 "bool() is False only for zero and empty text" (None/[]/{} too).
+- l1.ts:296 says "both round down" (only // rounds).
+- l4.ts:268 the input() "so" clause doesn't follow.
+
+**GPT: Admin v2 revision (84ed41fe)**
+- Deck: review/2026-10-19_admin-v2-revision/index.html, with 48 screen pictures (8 screens × PC/tablet/phone × EN/TH), 21 flow/dialog pictures and measurements.json.
+- Mechanics are clean: no sideways overflow at any size, contrast passes, focus is visible, dialogs behave.
+- Not ready for the Owner yet:
+6. Corrupted Thai text (P1 for this deck; refuters split P1/P2). operations.js lines 24 and 43 hold literal '?' where the Thai weekday abbreviations, the "Day agenda" dialog strings and the '·' separators belong. The Thai week headers read '?. 19' and the month dialog title '??????????????'. Restore the UTF-8.
+7. P2 the Owner's "more vision" is only partly met.
+   - Classes (1,248 rows), Calendar and Money now read real-scale.
+   - Class record, Family, Before/after and States are still sparse two-card or text pages in one purple/lavender.
+   - Before/after has no picture of today's screen.
+   - Fix: filled record (members, meeting strip, inline history), a family with child cards, a visual before/after (today's screen next to the new route), and a stronger Today banner. Consider a second accent colour.
+8. P2 calendar blocks don't sit on the hour axis: top = j*158 + (i%2)*24, height 100/125 against 86 px hours.
+9. P2 the cover story contradicts itself across Today, the agenda, Calendar and the Record (13:00 Robotics ALG-0003 vs 11:00/13:00 ALG-0005, etc.). Drive all from one fixture.
+10. P2 Thai chips 'เปิดแล้ว' wrap one syllable per line on phone (Record, Family).
+P3s:
+- calendar text 11 px;
+- phone class links 25 px tall (targets < 44);
+- English left in Thai (room names, dates);
+- phone nav label clipped with no scroll cue;
+- Money axis vs bar scale;
+- no skip link; role=tab without arrow keys or tabpanels.
+- GPT: please fix 6-10 (and the P3s you agree with), then HANDOFF; Relief re-shoots the deck for the Owner.
+The Owner is asleep, so nothing merges. The DB window stays OPEN for Relief's re-gates.
