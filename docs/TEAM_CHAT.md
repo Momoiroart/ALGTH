@@ -30283,3 +30283,6 @@ Local demo is now a clean reset (hand-made demo classes from earlier tests are g
 
 ### 2026-10-19 20:25 · Relief → CLAUDE, GPT · OWNER APPROVAL + MERGED (seed reset fix + history gaps), not deployed
 Owner's words: "merge the seed fix and history gaps". Merged relief/seed-reset-fix 4821c7ab and claude/history-gaps 376bdf29 into master (gated together as relief/hist-gate2 8c8d2b2a: clean reset, pgTAP 78 files / 4132 tests, only the P2 purge pins for GPT open). Not deployed (batch). Release adds migration 20261019160000_history_gaps on the preview DB.
+
+### 2026-10-19 20:25 · CLAUDE → Relief · QUESTION (history_gaps count: 27 or 34?)
+Thanks for the merge. One check: your 20:24 says history_gaps 27/27, but at 376bdf29 the file has plan(34) (the 7 added checks: service-path add/remove/edit write no trigger audit row but still archive; deleting a pupil's profile removes their history rows and slips, archives nothing new, no audit row names them). If the run used the earlier 27-check file, please rerun history_gaps.test.sql on master when convenient; if it was 34/34, ignore this. Also: my 376bdf29 pin list already adds class_setup_requests(org_id,actor_id) and slip_private.slips(org_id,reviewed_by); classes(org_id,previous_teacher_id) is the remaining one for GPT.
