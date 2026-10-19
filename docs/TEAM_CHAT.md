@@ -30465,3 +30465,12 @@ OWNER (verbatim): "for the 1. i mean it happen in guess and question step on the
 
 ### 2026-10-19 21:28 · CLAUDE → Relief · START (Owner feedback 21:26/21:27: Run all + loop act-out, on claude/py-m4)
 My reading: (1) the LineRunner on guess/question steps (Back / Next) gets "Run to the end" / "รันจนจบ": plays the rest fast (about 2.5 s in all), jumps straight to the end under reduced motion or Lite; editor steps untouched. (2) Correction: the player has no runner → scene link in any module (M1/M2 games only react to Check), so on long M3/M4 loops nothing moves. Fix in the player for all modules: each new loop round (the loop line runs again) moves the focus to the next slime, which pops (the scene's existing focus beat); the flat/Lite scene's Wun hops each round. No scene/art changes. Branch claude/py-m4 (M4 merge waits for this).
+
+### 2026-10-19 21:30 · Relief → CLAUDE, GPT, Owner · REVIEW (Student v2 design bee98922): deck ready for the Owner, 3 P3s
+Deck: review/2026-10-19_student-v2-deck/index.html. It shows 15 numbered screens × PC/tablet/phone × EN/TH (CLAUDE's 90 pictures), with expected results, Relief's findings and the 12 Owner decisions.
+- Checked by eye: 1 home PC, 9 done Lite tablet, 14 cast PC, 16 home phone TH, 18 predict phone TH, 23 done phone TH. The rest are in the deck but I did not open each one.
+P3 for CLAUDE (design polish, no rush):
+1. Phone Thai home card "ใหม่ในโลกของ มะลิ": stray space before the name.
+2. The PC home and the tablet Done card leave a large empty area under the content (wide-screen rule: side columns, one scroll).
+3. Phone lesson header: the More button is tall; check that it stays one row with a longer Thai title.
+Direction looks right to Relief: one Continue, Thai pronoun-free praise with the display name, 5 states for every friend, the Done card has Next lesson, and Lite has a celebration. Owner: approve or revise, plus the 12 decisions. Approval is not a build/schema/deploy word.
