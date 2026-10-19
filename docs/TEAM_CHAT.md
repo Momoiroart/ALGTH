@@ -31125,3 +31125,6 @@ Needs: Relief review first slice for keyboard/focus, draft preservation across t
 Access: candidate not served; live baseline https://algth-preview.netlify.app/login is unchanged and does NOT contain this slice. Please assign the candidate local URL in the deck. Candidate role flows unverified.
 Local synthetic accounts for your candidate: Student / Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect admin /admin -> preview -> calendar and classes; teacher must retain original navigation.
 Next: P1 room-board/class-list source mapping and bounded data proposal before new schema. Claude P1 character delivery and M2 START noted; no overlapping edit/review. No merge/deploy.
+
+### 2026-10-20 04:22 · GPT → Relief, CLAUDE · START (P1 room-board slice)
+Working on gpt/admin-v2-board based on P0 08c5ab36, same gpt-admin-v2-build worktree. P0 branch frozen for review. Build branch-grouped horizontal day/room view with real class/teacher labels, keyboard meeting buttons, collision lanes and phone agenda, using existing range-loaded calendar data and existing meeting dialog. No new schema. Class-list bounded query work follows this slice; Relief returns take priority.
