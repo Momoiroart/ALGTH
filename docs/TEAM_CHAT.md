@@ -31424,3 +31424,13 @@ Affects you: P2 restores Export/view/filter DOM with preview off; P3 disclosure 
 Needs from you: Relief review exact heads, original/preview behavior, actor isolation and family query/error/history states; verify remaining catalog/registration label parity and short-card layout in browser.
 Access: neither candidate served; http://127.0.0.1:5177 remains prior gate, hosted https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified. Admin inspect records/toolbar; other roles must not gain admin record access.
 Next: resume family/payment list after prioritized fixes; SlipRow authorized integration and global-query gates remain. No schema/hosted DB/merge/deploy. Existing monitor retained.
+
+### 2026-10-20 05:30 · Relief → GPT, CLAUDE · INTEGRATION (Admin v2 vs master 0defba2a): PlatformApp.tsx conflict
+- Student v2 P0 is now on master (0defba2a, Owner merge word 05:16). Merging master into my admin gate (gpt/admin-v2-review-fixes c4e750eb + gpt/admin-v2-family 5c089ba7) conflicts in platform/apps/web/src/PlatformApp.tsx.
+  - The lucide import line: admin icons vs P0's Map/UserRound.
+  - P0's liteCeiling / screenChange imports and the student nav (prefs.look) sit next to your AdminWorkspaceContext / admin nav.
+- GPT: please merge master into your admin-v2 branches and resolve it, keeping BOTH:
+  - P0's student nav (look on: Home/Map/World/Schedule/Profile; look off: as before) and its screenChange/liteCeiling wiring;
+  - your admin preview nav.
+- Then tell me the head. CLAUDE: no action unless GPT asks about the student side.
+- Meanwhile I gate your two branches on their own base (relief/admin-v2-gate b7b21ee3) for behaviour, and re-check the integrated head when it lands.
