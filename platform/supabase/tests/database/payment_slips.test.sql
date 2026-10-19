@@ -8,7 +8,7 @@ create function pg_temp.k(n int) returns uuid language sql immutable as $$ selec
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
  perform set_config('request.jwt.claim.sub',p::text,true);perform set_config('request.jwt.claim.role','authenticated',true);perform set_config('role','authenticated',true);end $$;
 
--- k(2) admin, k(3) teacher, k(4) parent of k(5), k(6) parent of k(7), k(8) the class teacher who is also a parent of k(5),
+-- k(2) admin, k(3) teacher, k(4) parent of k(5), k(6) parent of k(7), k(8) a second parent of k(5) (staff can never be parents: staff_not_parents), k(3) also teaches the slip class,
 -- k(10) another school's admin, k(11) a parent whose link to k(5) is not verified.
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic slip school'),(pg_temp.k(9),'Synthetic foreign school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
@@ -17,19 +17,19 @@ insert into public.profiles(id,org_id,display_name,status) values
  (pg_temp.k(2),pg_temp.k(1),'Synthetic admin','active'),(pg_temp.k(3),pg_temp.k(1),'Synthetic teacher','active'),
  (pg_temp.k(4),pg_temp.k(1),'Synthetic parent A','active'),(pg_temp.k(5),pg_temp.k(1),'Synthetic pupil A','active'),
  (pg_temp.k(6),pg_temp.k(1),'Synthetic parent B','active'),(pg_temp.k(7),pg_temp.k(1),'Synthetic pupil B','active'),
- (pg_temp.k(8),pg_temp.k(1),'Synthetic teacher parent','active'),(pg_temp.k(10),pg_temp.k(9),'Synthetic foreign admin','active'),
+ (pg_temp.k(8),pg_temp.k(1),'Synthetic second parent A','active'),(pg_temp.k(10),pg_temp.k(9),'Synthetic foreign admin','active'),
  (pg_temp.k(11),pg_temp.k(1),'Synthetic unverified parent','active');
 insert into public.user_roles(user_id,org_id,role) values(pg_temp.k(2),pg_temp.k(1),'admin'),(pg_temp.k(3),pg_temp.k(1),'teacher'),
  (pg_temp.k(4),pg_temp.k(1),'parent'),(pg_temp.k(5),pg_temp.k(1),'student'),(pg_temp.k(6),pg_temp.k(1),'parent'),(pg_temp.k(7),pg_temp.k(1),'student'),
- (pg_temp.k(8),pg_temp.k(1),'teacher'),(pg_temp.k(8),pg_temp.k(1),'parent'),(pg_temp.k(10),pg_temp.k(9),'admin'),(pg_temp.k(11),pg_temp.k(1),'parent');
+ (pg_temp.k(8),pg_temp.k(1),'parent'),(pg_temp.k(10),pg_temp.k(9),'admin'),(pg_temp.k(11),pg_temp.k(1),'parent');
 insert into public.student_profiles(user_id,org_id,username) values(pg_temp.k(5),pg_temp.k(1),'synthetic.slip.a'),(pg_temp.k(7),pg_temp.k(1),'synthetic.slip.b');
 insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values(pg_temp.k(1),pg_temp.k(4),pg_temp.k(5),now()),
  (pg_temp.k(1),pg_temp.k(6),pg_temp.k(7),now()),(pg_temp.k(1),pg_temp.k(8),pg_temp.k(5),now()),(pg_temp.k(1),pg_temp.k(11),pg_temp.k(5),null);
-insert into public.classes(id,org_id,name,teacher_id,status) values(pg_temp.k(30),pg_temp.k(1),'Synthetic slip class',pg_temp.k(8),'active'),
+insert into public.classes(id,org_id,name,teacher_id,status) values(pg_temp.k(30),pg_temp.k(1),'Synthetic slip class',pg_temp.k(3),'active'),
  (pg_temp.k(31),pg_temp.k(1),'Synthetic other class',pg_temp.k(3),'active');
 insert into public.class_members(org_id,class_id,student_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(5)),(pg_temp.k(1),pg_temp.k(30),pg_temp.k(7));
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values
- (pg_temp.k(40),pg_temp.k(1),pg_temp.k(30),pg_temp.k(8),'2026-11-07 03:00Z','2026-11-07 04:30Z'),
+ (pg_temp.k(40),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-11-07 03:00Z','2026-11-07 04:30Z'),
  (pg_temp.k(41),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),'2026-11-07 03:00Z','2026-11-07 04:30Z');
 create temporary table slip_ids(name text primary key, id uuid not null);
 grant all on slip_ids to authenticated, service_role;
@@ -79,14 +79,14 @@ select is((select count(*)::int from slip_private.slips where id=(select id from
 insert into slip_ids select 'a', (public.prepare_payment_slip(pg_temp.k(4),pg_temp.k(40),pg_temp.k(5),'image/jpeg',2048)->>'id')::uuid;
 select is(public.finish_payment_slip_upload(pg_temp.k(4),(select id from slip_ids where name='a'),'image/jpeg',2048),true,'a matching file is submitted');
 insert into slip_ids select 'dual', (public.prepare_payment_slip(pg_temp.k(8),pg_temp.k(40),pg_temp.k(5),'application/pdf',4096)->>'id')::uuid;
-select is(public.finish_payment_slip_upload(pg_temp.k(8),(select id from slip_ids where name='dual'),'application/pdf',4096),true,'the teacher-parent uploads as a parent');
+select is(public.finish_payment_slip_upload(pg_temp.k(8),(select id from slip_ids where name='dual'),'application/pdf',4096),true,'a second parent of the same pupil uploads');
 
 -- Viewing (39d).
 select ok(public.payment_slip_view_path(pg_temp.k(4),(select id from slip_ids where name='a')) like '%.jpg','the uploader views the own slip');
 select ok(public.payment_slip_view_path(pg_temp.k(2),(select id from slip_ids where name='a')) like '%.jpg','an active admin views it');
-select throws_ok($$select public.payment_slip_view_path(pg_temp.k(3),(select id from slip_ids where name='a'))$$,'42501',null,'a teacher never views a slip');
-select throws_ok($$select public.payment_slip_view_path(pg_temp.k(8),(select id from slip_ids where name='a'))$$,'42501',null,'the class teacher, also a parent of the pupil, cannot view another parent''s slip');
-select ok(public.payment_slip_view_path(pg_temp.k(8),(select id from slip_ids where name='dual')) like '%.pdf','the teacher-parent views only the slip they uploaded');
+select throws_ok($$select public.payment_slip_view_path(pg_temp.k(3),(select id from slip_ids where name='a'))$$,'42501',null,'the class teacher never views a slip');
+select throws_ok($$select public.payment_slip_view_path(pg_temp.k(8),(select id from slip_ids where name='a'))$$,'42501',null,'the pupil''s other parent cannot view this parent''s slip');
+select ok(public.payment_slip_view_path(pg_temp.k(8),(select id from slip_ids where name='dual')) like '%.pdf','the second parent views only the slip they uploaded');
 select throws_ok($$select public.payment_slip_view_path(pg_temp.k(10),(select id from slip_ids where name='a'))$$,'42501',null,'another school''s admin cannot view it');
 select throws_ok($$select public.payment_slip_view_path(pg_temp.k(6),(select id from slip_ids where name='a'))$$,'42501',null,'another parent cannot view it');
 reset role;
@@ -96,10 +96,10 @@ select pg_temp.as_user(pg_temp.k(4));
 select is(jsonb_array_length(public.list_my_payment_slips(pg_temp.k(40))),1,'the parent lists the own slip for the session');
 select throws_ok($$select public.list_payment_slips(pg_temp.k(40),null)$$,'42501',null,'a parent cannot use the admin list');
 select pg_temp.as_user(pg_temp.k(8));
-select is((select array_agg(x->>'id') from jsonb_array_elements(public.list_my_payment_slips(null)) x),array[(select id::text from slip_ids where name='dual')],'the teacher-parent lists only the own upload');
-select throws_ok($$select public.list_payment_slips(pg_temp.k(40),null)$$,'42501',null,'the class teacher cannot list the session''s slips');
+select is((select array_agg(x->>'id') from jsonb_array_elements(public.list_my_payment_slips(null)) x),array[(select id::text from slip_ids where name='dual')],'the second parent lists only the own upload');
+select throws_ok($$select public.list_payment_slips(pg_temp.k(40),null)$$,'42501',null,'a parent cannot list the session''s slips');
 select pg_temp.as_user(pg_temp.k(3));
-select throws_ok($$select public.list_my_payment_slips(null)$$,'42501',null,'a teacher has no own list');
+select throws_ok($$select public.list_my_payment_slips(null)$$,'42501',null,'the class teacher has no own list');
 select pg_temp.as_user(pg_temp.k(2));
 select is(jsonb_array_length(public.list_payment_slips(pg_temp.k(40),null)),2,'the admin lists the session''s two checked slips');
 select is(jsonb_array_length(public.list_payment_slips(null,pg_temp.k(30))),2,'the admin lists them by class');
