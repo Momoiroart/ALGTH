@@ -2875,3 +2875,5 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 - Left: CLAUDE combines sketches, Relief reviews, Owner design gate. Admin v2 draft awaits review; Safari refinement remains unfinished separately. No deployment.
 
 - 2026-10-19 GPT: purge staff-reference test correction ready on gpt/purge-pins b75fa354 (actual setup FK label, previous-teacher pin, deterministic handover/setup/slip fixtures). Diffcheck passed; Relief pgTAP gate pending. No runtime/schema change or merge. Admin v2 draft passed Relief sketch review (42 renders), awaiting Owner design decision.
+
+- Post-restart 19 Oct GPT: P1 history unit contract corrected on gpt/purge-contract 8ace0c3c; reproduced then 17/17 targeted pass, Relief full gate pending. Recovered NUL-filled master ref to exact reflog commit with backup; restarted same monitor/checkpoint after clock rollback.
