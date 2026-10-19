@@ -713,7 +713,7 @@ insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,
 ('f1310000-0000-4000-8000-000000000406'::uuid,'land','1eb7c54d52831bbfe8942af0b1c56b7409523a59ed6ca99c1174fef7eb32c1b5',2,false,'{}'::jsonb,array['a','b'],'{}'::text[]),
 ('f1310000-0000-4000-8000-000000000406'::uuid,'stuck','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',2,false,'{}'::jsonb,array['b'],'{}'::text[]),
 ('f1310000-0000-4000-8000-000000000406'::uuid,'two-herds','3d48721a5665c5356a1d8c70624153c4825fcc7dcd0071d22da611c9021b5bc9',3,false,'{}'::jsonb,'{}'::text[],array['10','15','-1']),
-('f1310000-0000-4000-8000-000000000406'::uuid,'challenge','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',5,true,'{"a":{"out":"10\n7\n4\n1\n","error":null},"b":{"out":"5\n2\n1\n","error":null},"c":{"out":"","error":"timeout"},"d":{"out":"3\n6\n","error":null}}'::jsonb,array['c'],'{}'::text[])
+('f1310000-0000-4000-8000-000000000406'::uuid,'challenge','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',5,true,'{"a":{"out":"10\n7\n4\n1\n","error":null},"b":{"out":"5\n2\n1\n","error":null},"c":{"out":"10\n7\n4\n1\n-2\n-5\n","error":"timeout"},"d":{"out":"3\n6\n","error":null}}'::jsonb,array['c'],'{}'::text[])
 on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
 insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
 ('f1310000-0000-4000-8000-000000000406'::uuid,'fix:case-1','3a1aaba8137503ed359ec90136da1df32ae17edda3af725f6419bfd4bea05b14',1,true,'{}'::jsonb,'{}'::text[],array['7','5','3','1','done'],E'7',true),

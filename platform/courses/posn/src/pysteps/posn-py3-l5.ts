@@ -16,7 +16,7 @@ export const posnPy3L5: PyStepsLesson = {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
         en: 'Each round 4 zebras cross. z is how many still wait. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'แต่ละรอบม้าลายข้ามไป 4 ตัว z คือจำนวนที่ยังรออยู่ จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        th: 'แต่ละรอบม้าลายข้ามไป 4 ตัว z คือจำนวนที่ยังรออยู่ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '8\n4', th: '8\n4' }, note: { en: 'print is after z = z - 4, so the first line is already 4.', th: 'print อยู่หลัง z = z - 4 บรรทัดแรกจึงเป็น 4 แล้ว' } },
@@ -47,7 +47,7 @@ export const posnPy3L5: PyStepsLesson = {
       id: 'peel', phase: 'practise', program: 'peel', points: 2,
       prompt: {
         en: 'a // 3 keeps how many whole 3s fit in a. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'a // 3 เก็บจำนวน 3 เต็ม ๆ ที่อยู่ใน a จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'a // 3 เก็บจำนวน 3 เต็ม ๆ ที่อยู่ใน a จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Work out a // 3 round by round, then check a > 1.',
@@ -70,7 +70,7 @@ export const posnPy3L5: PyStepsLesson = {
       hint: {
         en: '!= is a door that opens on one number only. Will the counter step exactly onto it?',
         th: '!= เหมือนประตูที่เปิดให้ตัวเลขเดียว ตัวนับจะก้าวไปตรงเลขนั้นพอดีไหม',
-        math: [{ en: 'n - 2 keeps n odd or even: from 10, n is always even, so it is never 1', th: 'n - 2 ไม่เปลี่ยนคู่หรือคี่: เริ่มจาก 10 ค่า n เป็นเลขคู่เสมอ จึงไม่มีวันเป็น 1' }],
+        math: [{ en: 'does n - 2 change whether n is odd or even? list the values n takes from 10', th: 'n - 2 เปลี่ยนเลขคู่หรือคี่ของ n หรือไม่ ลองไล่ค่า n ที่เริ่มจาก 10 ดู' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'while n != 1 stops only when n is exactly 1.', th: 'while n != 1 หยุดเมื่อ n เป็น 1 พอดีเท่านั้น' }, note: { en: 'Yes: 11 is odd, so steps of 2 land on 1: 11 → 9 → 7 → 5 → 3 → 1, and 1 != 1 is False.', th: 'ใช่ 11 เป็นเลขคี่ ลดทีละ 2 จึงลงที่ 1 พอดี: 11 → 9 → 7 → 5 → 3 → 1 แล้ว 1 != 1 เป็น False' } },
@@ -83,7 +83,7 @@ export const posnPy3L5: PyStepsLesson = {
       id: 'stuck', phase: 'practise', program: 'stuck', points: 2,
       prompt: {
         en: 'Halving with // in every round. What happens? Pick 1, then press \'Check\'.',
-        th: 'แบ่งครึ่งด้วย // ทุกรอบ จะเกิดอะไรขึ้น เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'แบ่งครึ่งด้วย // ทุกรอบ จะเกิดอะไรขึ้น {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Follow a down to 0, then do one more round in your head.',

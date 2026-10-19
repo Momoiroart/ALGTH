@@ -172,14 +172,14 @@ export const posnPy3L1: PyStepsLesson = {
     { en: 'Each round adds 1 to counter and 3 to x. The loop stops at the first x that fails x < 20.', th: 'แต่ละรอบ counter เพิ่ม 1 และ x เพิ่ม 3 ลูปหยุดที่ค่า x ตัวแรกที่ทำให้ x < 20 ไม่จริง',
       math: [
         { en: 'after k rounds: counter = k, x = 2 + 3k', th: 'หลัง k รอบ: counter = k และ x = 2 + 3k' },
-        { en: 'stop when x < 20 is False (20 itself is not < 20)', th: 'หยุดเมื่อ x < 20 เป็น False (20 เองไม่น้อยกว่า 20)' },
+        { en: 'after k rounds x = 2 + 3k; the loop stops the first time x < 20 is False', th: 'หลัง k รอบ x = 2 + 3k ลูปหยุดครั้งแรกที่ x < 20 เป็น False' },
       ] },
     { en: 'Round by round:', th: 'คิดทีละรอบ:',
       math: [
         { en: 'x: 2 → 5 → 8 → 11 → 14 → 17 → 20', th: 'x: 2 → 5 → 8 → 11 → 14 → 17 → 20' },
         { en: 'counter: 0 → 1 → 2 → 3 → 4 → 5 → 6', th: 'counter: 0 → 1 → 2 → 3 → 4 → 5 → 6' },
         { en: 'by the formula: 2 + 3k ≥ 20 → k ≥ 6 → k = 6, x = 2 + 18 = 20', th: 'คิดด้วยสูตร: 2 + 3k ≥ 20 → k ≥ 6 → k = 6, x = 2 + 18 = 20' },
-        { en: '20 < 20 is False → print shows 6 20 (ค)', th: '20 < 20 เป็น False → จอขึ้น 6 20 (ข้อ ค)' },
+        { en: '20 < 20 is False → print shows 6 20. Answer: C (ค)', th: '20 < 20 เป็น False → จอขึ้น 6 20 (ข้อ ค)' },
       ] },
   ],
   recap: {

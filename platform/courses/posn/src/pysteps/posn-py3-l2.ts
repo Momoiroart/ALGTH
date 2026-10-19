@@ -176,7 +176,7 @@ export const posnPy3L2: PyStepsLesson = {
         { en: 'round 1: 5 > 0 → x = 3, 3 % 2 = 1 → no print', th: 'รอบ 1: 5 > 0 → x = 3, 3 % 2 = 1 → ไม่พิมพ์' },
         { en: 'round 2: 3 > 0 → x = 1, 1 % 2 = 1 → no print', th: 'รอบ 2: 3 > 0 → x = 1, 1 % 2 = 1 → ไม่พิมพ์' },
         { en: 'round 3: 1 > 0 → x = −1, −1 % 2 = 1 → no print', th: 'รอบ 3: 1 > 0 → x = −1, −1 % 2 = 1 → ไม่พิมพ์' },
-        { en: '−1 > 0 is False → stop: nothing is printed (ง)', th: '−1 > 0 เป็น False → หยุด: ไม่มีอะไรขึ้นบนจอ (ข้อ ง)' },
+        { en: '−1 > 0 is False → stop: nothing is printed. Answer: D (ง)', th: '−1 > 0 เป็น False → หยุด: ไม่มีอะไรขึ้นบนจอ (ข้อ ง)' },
       ] },
   ],
   recap: {

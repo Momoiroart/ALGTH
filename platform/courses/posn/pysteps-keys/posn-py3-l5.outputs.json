@@ -238,7 +238,7 @@
  },
  "q41-c": {
   "hash": "90bc45aa50cea3b7973d300c6b96728455be29191d39aa8dcb07900db409e472",
-  "out": "",
+  "out": "10\n7\n4\n1\n-2\n-5\n",
   "error": "timeout"
  },
  "q41-d": {

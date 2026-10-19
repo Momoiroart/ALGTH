@@ -8,8 +8,8 @@ export const posnPy3L3: PyStepsLesson = {
   format: 'py-steps', id: 'posn-py3-l3', module: 'posn-py-loops', order: 3, time: 25, language: 'python',
   title: { en: 'Doubling and halving: loops that grow and shrink fast', th: 'เพิ่มเป็นสองเท่าและแบ่งครึ่ง: ลูปที่โตเร็วและหดเร็ว' },
   story: {
-    en: 'At the wide bend, the herd doubles every round as new zebras join, and Captain Tao counts the rounds until the bank is full. At the ford, the waiting line splits in two each round. One half waits for the next round, and the other half goes back to graze. If one zebra is left over, Pong waves it across and Nana writes 1 in the log. If not, she writes 0.',
-    th: 'ที่โค้งกว้างของแม่น้ำ ฝูงม้าลายเพิ่มเป็นสองเท่าทุกรอบเพราะมีม้าลายตัวใหม่มาสมทบ กัปตันเต่านับรอบจนตลิ่งเต็ม ส่วนที่ท่าข้าม แถวม้าลายที่รออยู่แบ่งเป็นสองส่วนทุกรอบ ครึ่งหนึ่งรอรอบถัดไป อีกครึ่งกลับไปกินหญ้า ถ้ามีม้าลายเหลือ 1 ตัว ป๋องจะโบกให้ข้ามไป แล้วนานาจดเลข 1 ลงสมุด ถ้าไม่มีตัวเหลือ นานาจด 0',
+    en: 'At the wide bend, the herd doubles every round as new zebras join, and Captain Tao counts the rounds until the bank is full. At the ford, the waiting line splits in two each round. One half waits for the next round, and the rest cross. If one zebra is left over, Pong waves it across and Nana writes 1 in the log. If not, she writes 0.',
+    th: 'ที่โค้งกว้างของแม่น้ำ ฝูงม้าลายเพิ่มเป็นสองเท่าทุกรอบเพราะมีม้าลายตัวใหม่มาสมทบ กัปตันเต่านับรอบจนตลิ่งเต็ม ส่วนที่ท่าข้าม แถวม้าลายที่รออยู่แบ่งเป็นสองส่วนทุกรอบ ครึ่งหนึ่งรอรอบถัดไป ที่เหลือข้ามไป ถ้ามีม้าลายเหลือ 1 ตัว ป๋องจะโบกให้ข้ามไป แล้วนานาจดเลข 1 ลงสมุด ถ้าไม่มีตัวเหลือ นานาจด 0',
   },
   steps: [
     {
@@ -19,7 +19,7 @@ export const posnPy3L3: PyStepsLesson = {
         th: 'y = y * 2 ทำให้ y เพิ่มเป็นสองเท่าทุกรอบ จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '8', th: '8' }, note: { en: '8 would be the answer if the loop stopped before going past 10. Here it checks y itself, and 8 < 10 is True.', th: '8 < 10 ยังเป็น True ลูปจึงยังไม่หยุด' } },
+        { id: 'a', text: { en: '8', th: '8' }, note: { en: '8 < 10 is still True, so the loop does not stop yet.', th: '8 < 10 ยังเป็น True ลูปจึงยังไม่หยุด' } },
         { id: 'b', text: { en: '10', th: '10' }, note: { en: 'Doubling 1 never gives 10: only 1, 2, 4, 8, 16 …', th: 'การเพิ่มเป็นสองเท่าจาก 1 ไม่มีทางได้ 10 ได้แค่ 1, 2, 4, 8, 16 …' } },
         { id: 'c', text: { en: '16', th: '16' }, note: { en: '1 → 2 → 4 → 8 → 16. 8 < 10 is still True, so one more round runs. 16 < 10 is False, so the loop stops.', th: '1 → 2 → 4 → 8 → 16 ตอน y เป็น 8 ยังได้ 8 < 10 เป็น True จึงวนอีกรอบ ได้ 16 แล้ว 16 < 10 เป็น False ลูปจึงหยุด' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Each line is fine, and the body is indented.', th: 'ทุกบรรทัดถูกต้อง และส่วนในลูปย่อหน้าแล้ว' } },
