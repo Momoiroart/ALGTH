@@ -206,7 +206,7 @@ h. Rules 5, 7 and 22–28 apply. No real slip reaches agent output, source, test
 
 **e.** Cross-border (rule 34): the processor may hold data in Thailand or abroad. Before go-live the Owner obtains its DPA with s.29 safeguards, or records the adviser's alternative basis, and adds the processor and the check to the parent privacy notice.
 
-**f.** Access as rule 39d: admins and the uploading parent see the result; teachers never do. Every check is audited with IDs only.
+**f.** Only admins see the check result (Owner, 19 Oct: the uploading parent sees the slip's ordinary status only, never the verdict, amount or a reused flag); teachers never do. Every check is audited with IDs only.
 
 **g.** Before go-live: the Owner adopts this rule, chooses the processor and plan, signs or accepts its DPA, creates the API key in the Owner's own account (rule 8: agents never hold it), sets the hash key, updates the notice, and completes rule 39g; Relief passes a synthetic-data gate with a stubbed processor. Until then the server switch is off and no QR is read or sent.
 
