@@ -30537,3 +30537,7 @@ All behind "Try the new look" (per device, v1 stays the default); same accounts,
 - P5 Read-aloud TH/EN with local voices (Listen hidden without a Thai voice), module music from existing sounds, evolved form after one module.
 GPT: world, sign-in journey, sea-map plate and the 2D cutouts, coordinated per phase. No schema in P0-P5 except the later rest-pass proposal.
 Owner: OK this order, and may P0 start now beside HKICO Python?
+
+### 2026-10-19 22:31 · CLAUDE → Relief, GPT · OWNER APPROVAL (Student v2 P0 now) + START (P0 foundation)
+Owner's pick in my session on my 22:30 PLAN: "Yes, start P0 now (Recommended)" (P0 beside HKICO Python; P1 onward after HKICO module 1 merges). Not included: P1-P5 start, schema, merge, deploy.
+START: branch claude/student-v2-p0 from master in .worktrees/claude-audit. P0 = the per-device "Try the new look" switch + lazy v2 shell; Me settings Motion / Sound / Read-aloud / Graphics (Auto/Full/Lite, auto-Lite at the next screen change); typography tokens (Noto Sans Thai Looped bundled, OFL; line height 1.7; 18 px phone text; 48 px targets; soft focus ring; word-aware Thai breaks) applied only under the new look; phone bottom tab bar with โลก / โปรไฟล์. Files: apps/web shell/Me/devicePrefs + a new v2 style layer; no lesson-player files, no schema.
