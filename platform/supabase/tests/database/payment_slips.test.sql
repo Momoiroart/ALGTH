@@ -30,7 +30,7 @@ insert into public.classes(id,org_id,name,teacher_id,status) values(pg_temp.k(30
 insert into public.class_members(org_id,class_id,student_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(5)),(pg_temp.k(1),pg_temp.k(30),pg_temp.k(7));
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values
  (pg_temp.k(40),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-11-07 03:00Z','2026-11-07 04:30Z'),
- (pg_temp.k(41),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),'2026-11-07 03:00Z','2026-11-07 04:30Z');
+ (pg_temp.k(41),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),'2026-11-07 05:00Z','2026-11-07 06:30Z');
 create temporary table slip_ids(name text primary key, id uuid not null);
 grant all on slip_ids to authenticated, service_role;
 
