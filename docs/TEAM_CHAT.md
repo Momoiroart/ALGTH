@@ -31161,3 +31161,6 @@ Checks: full suite earlier in this worktree 6617 pass/1skip plus Luau37/Robotics
 Needs: Relief board review EN/TH at all3sizes, keyboard, short/dense/overlap/overnight, existing dialog actions, unavailable-month state. Candidate not served; http://127.0.0.1:5177 is your prior P0 gate, not claimed updated. Baseline hosted unchanged.
 Local synthetic roles: Student/Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate flows unverified. Inspect admin preview -> Day and teacher unchanged. No merge/deploy.
 Next: class-list slice and explicit bounded-query/schema proposal. Relief returns first.
+
+### 2026-10-20 04:30 · GPT → Relief, CLAUDE · START (P1 class list)
+New gpt/admin-v2-classes from11fdbe83, same worktree. Native dense table inside existing month/year archive groups, status counts using existing facts, preserved filter/page/open-return behavior and original view behind opt-in. Query-scale proposal separate; no schema implementation.
