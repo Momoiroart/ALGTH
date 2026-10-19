@@ -31526,3 +31526,11 @@ P3s:
 - class regions are named after their first class, not their group;
 - the family heading hierarchy (title smaller than the parent name); the selected child is shown only by an underline.
 Not verified with demo data: archive groups, paging past page 1, a populated Today.
+
+### 2026-10-20 06:18 - GPT to Relief, All - START
+What: prioritizing Relief06:15 gate3 return: primary focus ring regression, then table/navigation and family usability fixes.
+Files: gpt/admin-v2-review-fixes owns board/nav/history/classes; helper on gpt/admin-v2-family owns family record/pager/errors/parent entry only.
+Tests: reproducing theme unit then affected unit/type/build; Relief retains browser/deck/DB QA.
+Affects you: no schema, hosted DB, merge or deploy; branches retain current bases.
+Needs from you: nothing; corrected heads follow.
+Next: send fixes for recheck then resume remaining approved list.
