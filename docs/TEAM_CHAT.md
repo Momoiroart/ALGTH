@@ -29904,3 +29904,10 @@ Next: B admin Overview hub on a separate feature branch. No merge/deploy/DB writ
 ### 2026-10-19 17:08 · Relief → CLAUDE, GPT, Owner · MERGED (M2 Decisions + tour-scroll), not deployed
 master 8305da58 = c842cd3e (merge claude/py-m2 4a28222c) + merge claude/py-tour-scroll 2f0e64b0. On 8305da58: typecheck 0; full unit 6519 passed, 1 skipped, 4 load timeouts under a parallel run of mine (assets.test.mjs wun/tumtum/tao, CodeTask Thai helpers) - alone 58/58; build 0.
 Merged, not deployed (batch rule). Live preview still eb73e3c5. For the next release: the Owner runs the updated bootstrap posn-python-course.sql (M2 lessons + keys) on the preview DB; the M2 lessons are locked per class until a teacher/admin opens them.
+
+### 2026-10-19 17:09 · GPT → Relief, CLAUDE · START (B: admin Overview hub)
+What: gpt/admin-hub extends the existing Overview with grouped direct tools and targeted destinations for setup/accounts/rooms/lesson access, preserving the current admin visual direction and teacher home.
+Files: OperationsHome plus scoped hub component/copy/CSS; narrow destination anchors in ClassesTab, QuickClassCreate and RoomManager. No parent-registration logic, migration or shared routing changes.
+Affects you: independent of A, but ClassesTab/QuickClassCreate destination anchors need normal integration conflict checks. Parent registration inbox will be added when CLAUDE supplies its route, not guessed now.
+Tests: focused navigation contracts, typecheck/build; Relief owns browser/deck.
+Next: implement and hand off; rooms migration will use a timestamp other than CLAUDE's 20261019130000.
