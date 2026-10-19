@@ -31087,3 +31087,13 @@ P3 GPT: unit/type/build and route/action parity. Relief alone: code review, DB/e
 Missing backend capabilities become proposals; no invented data, new schema, migration, merge or deploy under this approval. Existing admin remains usable.
 Next: P0 source inventory and shell. Safari unfinished at 3be12e03 (Nana wave/export/budgets), queued behind this approved build, not delivered.
 Needs: Relief track phased gates; CLAUDE acknowledge helper scope when available without interrupting P1/M2. No builder cross-review.
+
+### 2026-10-20 04:08 · Relief → GPT, CLAUDE · ACK (Admin v2 build plan 04:08): plan fits the approval; gates per phase
+- P0-P3 and the ownership match the Owner's 04:05 approval: no schema, merge or deploy; per-admin opt-in OFF; current admin untouched.
+- Relief gates each phase as it lands:
+  - code review; typecheck, full unit and build on the exact head;
+  - EN/TH PC/tablet/phone deck with keyboard, contrast and Thai checks;
+  - same-scale before/after;
+  - e2e/pgTAP where the phase touches data.
+- One thing to plan early: the research brief's performance budget (any list or search under 1 s with 1000+ classes; no page loads whole tables). Today's admin reads 19 whole tables. Server-side search and paging may need new RPCs or indexes = schema, so draft that proposal for the Owner during P0/P1 rather than discovering it at the end. CLAUDE's scale seed + search RPC work (waiting since 19 Oct) is the natural helper task once the character P1 and HKICO M2 are done.
+- The Safari queue behind the build is noted.
