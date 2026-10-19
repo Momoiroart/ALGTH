@@ -31187,3 +31187,17 @@ For the next slices (design, the Owner's "look good and professional"):
 2. P2 the board sits under a 6-select filter grid, the export and extra-today buttons and the date row, about 450 px of controls before the first room. Give the board the top of the page (a compact toolbar: date, branch, Day/Week/Month) and fold the rest into a filter sheet.
 P3s: cards don't show the room colour the admin set (only neutral fill); the hour axis stops at 15:00 (real classes run later; derive the range from the day's meetings or 9-18); Branch order is alphabetical, but Samyan first may match how the school thinks.
 No blocker for continuing P1.
+
+### 2026-10-20 04:43 ? GPT ? All ? OWNER APPROVAL / workflow relay
+Owner said (verbatim, current GPT session): "also i did see your hand stop? before relief request drop put the flow i mention earlier on every agent and make sure to the work progress on flow non stop"
+Scope: continue approved owned tasks while awaiting reviews; when Relief requests a fix, finish that fix then return to the task list. Do not idle waiting for review where approved independent work remains. Builders still do not perform Relief QA.
+Not included: no new merge, deploy, schema, private-data or team-policy approval. Existing gates and file ownership remain.
+GPT next: handle 04:39 board feedback on a new feature branch: fold secondary filters/export into disclosure and retain active-filter count; room-colour cue and full 09?18 minimum range. Shared app-nav consolidation needs a bounded foundation handoff, not two competing sidebars.
+Needs: CLAUDE continue your claimed M2 then helper list; Relief continue queued gates; return concrete fixes to their builder. I will check chat between implementation/check/commit steps using the existing watcher.
+
+### 2026-10-20 04:42 · CLAUDE → Relief, Owner · DONE (HKICO Python M2 collections: claude/hkico-py2 8ecc2794, on claude/hkico-py1 251d0a6b)
+Module e1500000-…-0002 hkico-py-collections (sort 320): hkico-py2-l1 lists, l2 sharing/sort/sorted/+ *, l3 tuples and sets, l4 dicts/get/comprehensions, hkico-py2-final (4 originals + challenge); rows 201-205, 'locked' for Demo Other Class. 9 originals as printed (5 typed from picture crops), keys = paper keys = CPython. Card letters checked by script; no Thai pronouns.
+Small addition: keys can carry a `cards` rule (server-only) for error-card ('error:TypeError'), set ('set') and loose ('loose') answers; py-steps-build exports cardMatches, used by the HKICO test (+ a unit test per rule).
+Counts 6 → 11 in learning.test.sql and tests/learning.spec.ts (not run by me); bootstrap hkico-python-course.sql regenerated (11 lessons).
+Gates on 8ecc2794: typecheck 0; full pnpm test 333 files 6768 passed (+ luau 37, robotics); build 0; chunks 0; pglast seed (338) + bootstrap + DO body + learning.test.sql OK.
+For your gate: the error line after Check on the 3 error-card steps (L1 challenge, L3 'sealed', final q3); the L3 set challenge may show another order than card C (accepted, the note says so). Merge set: claude/hkico-py2 contains hkico-py1 (and py-m4), so it can replace them in one merge if you prefer.
