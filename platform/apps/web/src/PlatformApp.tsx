@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Blocks, BookOpen, CalendarDays, Globe2, Heart, Home, KeyRound, LayoutDashboard, Palette, Users, type LucideIcon } from 'lucide-react';
+import { Blocks, BookOpen, CalendarDays, Globe2, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { liteCeiling } from '@algorithmics/stage3d';
 import { AuthProvider, STAFF_PASSWORD_PATH, heldWhileSaving, staffPasswordStep, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
 import { RoleGate } from './features/auth/RoleGate';
 import { LoginPage } from './features/auth/LoginPage';
@@ -20,7 +21,7 @@ import { usePlatformHealth } from './lib/backend';
 import { en } from './i18n/en';
 import { th } from './i18n/th';
 import './features/shell/platform-shell.css';
-import { calm, useDevicePrefs } from './lib/devicePrefs';
+import { calm, screenChange, useDevicePrefs } from './lib/devicePrefs';
 import { loadLessonPage } from './features/student/LearnerLink';
 import { stopCues } from './lib/sound';
 import { PageTourProvider, TourHelp } from './features/shell/PageTour';
@@ -72,6 +73,10 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const headingUser = activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? auth.session?.user.id ?? null : null;
   const headingFont = useHeadingFont(headingUser);
   useEffect(() => { if (activeRole !== 'student') stopCues(); }, [activeRole]);
+  // Student v2: a Graphics choice (and Auto's Lite) applies only when the screen changes, never mid-screen.
+  useEffect(() => { screenChange(liteCeiling()); }, [location.pathname]);
+  // The new look's stylesheet loads only once someone turns it on; its rules are all scoped to html[data-look=v2].
+  useEffect(() => { if (prefs.look) void import('./features/student/v2/newLook.css'); }, [prefs.look]);
   // While the card password still has to be replaced, every link leads to the password step, the brand included; also
   // while that forced change is on its way (Relief's 09:18 P3 #4: a focus refresh may already read the flag as false).
   const flagged = staffPasswordStep(auth);
@@ -79,7 +84,14 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const pickedClass = activeRole === 'student' ? new URLSearchParams(location.search).get('class') : null;
   const classQuery = pickedClass ? `?class=${encodeURIComponent(pickedClass)}` : '';
   const base = activeRole === 'admin' ? '/admin' : '/teach'; const onAccounts = location.hash === '#accounts';
-  const nav: { to: string; label: string; icon: LucideIcon; end?: boolean; active?: boolean }[] = activeRole === 'student' ? [
+  const nav: { to: string; label: string; icon: LucideIcon; end?: boolean; active?: boolean }[] = activeRole === 'student' ? prefs.look ? [
+    // Student v2 (brief section 4): the same five places in this order, with pronoun-free Thai labels.
+    { to: `/learn${classQuery}`, label: t.nav.home, icon: Home, end: true },
+    { to: `/learn/courses${classQuery}`, label: t.nav.map, icon: MapIcon },
+    { to: '/learn/world', label: t.nav.worldShort, icon: Globe2 },
+    { to: '/learn/schedule', label: t.nav.schedule, icon: CalendarDays },
+    { to: '/learn/me', label: t.nav.profile, icon: UserRound },
+  ] : [
     { to: `/learn${classQuery}`, label: t.nav.home, icon: Home, end: true },
     { to: `/learn/courses${classQuery}`, label: t.nav.learn, icon: BookOpen },
     { to: '/learn/schedule', label: t.nav.schedule, icon: CalendarDays },

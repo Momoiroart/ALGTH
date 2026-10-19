@@ -60,5 +60,5 @@ export const th = {
     teach: ["ชั้นเรียนของฉัน", "การเปิดบทเรียน", "บันทึกการสอน"],
     admin: ["ผู้คนและชั้นเรียน", "ห้องและตารางเรียน", "ตรวจสอบและอนุมัติ"],
   },
-  nav: { main: "เมนูหลัก", home: "หน้าแรก", learn: "บทเรียน", world: "โลกของฉัน", me: "ตัวฉัน", family: "ครอบครัวของฉัน", overview: "ภาพรวม", classes: "ชั้นเรียน", calendar: "ตารางเรียน", schedule: "ตารางเรียน", studentAccounts: "บัญชีนักเรียน" },
+  nav: { main: "เมนูหลัก", home: "หน้าแรก", learn: "บทเรียน", world: "โลกของฉัน", me: "ตัวฉัน", family: "ครอบครัวของฉัน", overview: "ภาพรวม", classes: "ชั้นเรียน", calendar: "ตารางเรียน", schedule: "ตารางเรียน", studentAccounts: "บัญชีนักเรียน", map: "แผนที่", worldShort: "โลก", profile: "โปรไฟล์" },
 } as const;

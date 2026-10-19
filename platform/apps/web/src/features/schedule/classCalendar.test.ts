@@ -337,9 +337,14 @@ describe('the learner’s route and menu', () => {
     expect(app).toContain(`import { StudentSchedule } from './features/schedule/StudentSchedule';`);
   });
   it('the menu item sits between Learn and World, with the calendar icon', () => {
-    const menu = /activeRole === 'student' \? \[([\s\S]*?)\] : activeRole === 'parent'/.exec(app)![1];
-    expect([...menu.matchAll(/to: ['`]([^'`]+)['`], label: t\.nav\.(\w+), icon: (\w+)/g)].map(match => match.slice(1, 4))).toEqual([
+    // Student v2 P0: the new look (opt-in per device) has its own list; the old look's list is unchanged.
+    const [, v2, menu] = /activeRole === 'student' \? prefs\.look \? \[([\s\S]*?)\] : \[([\s\S]*?)\] : activeRole === 'parent'/.exec(app)!;
+    const items = (list: string) => [...list!.matchAll(/to: ['`]([^'`]+)['`], label: t\.nav\.(\w+), icon: (\w+)/g)].map(match => match.slice(1, 4));
+    expect(items(menu!)).toEqual([
       ['/learn${classQuery}', 'home', 'Home'], ['/learn/courses${classQuery}', 'learn', 'BookOpen'], ['/learn/schedule', 'schedule', 'CalendarDays'], ['/learn/world', 'world', 'Globe2'], ['/learn/me', 'me', 'Palette'],
+    ]);
+    expect(items(v2!)).toEqual([
+      ['/learn${classQuery}', 'home', 'Home'], ['/learn/courses${classQuery}', 'map', 'MapIcon'], ['/learn/world', 'worldShort', 'Globe2'], ['/learn/schedule', 'schedule', 'CalendarDays'], ['/learn/me', 'profile', 'UserRound'],
     ]);
     // A short word in the menu (five items share a phone's width); the page itself is titled in full.
     expect([en.nav.schedule, th.nav.schedule, studentEn.schedule.title, studentTh.schedule.title]).toEqual(['Schedule', 'ตารางเรียน', 'My schedule', 'ตารางเรียนของฉัน']);
