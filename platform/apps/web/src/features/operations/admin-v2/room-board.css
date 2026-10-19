@@ -30,4 +30,4 @@
   .admin-room-mobile button { display: grid; width: 100%; text-align: start; gap: 4px; padding: 16px; background: #edf4ef; color: #203c35; border: 1px solid #72958b; border-radius: 8px; font-size: 14px; }
 }
 
-.admin-room-scroll:focus-visible { outline: 3px solid var(--board-ink); outline-offset: 3px; }
+.admin-room-scroll:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }

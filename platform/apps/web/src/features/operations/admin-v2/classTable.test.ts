@@ -22,11 +22,17 @@ describe('admin class table opt-in', () => {
     expect(html).toContain('Past classes');
     expect(html).toContain('October');
     expect(html).toContain('No teacher assigned');
+    expect(html).toContain('aria-label="Class results: Current and upcoming"');
+    expect(html).toContain('aria-label="Class results: Past classes: October 2025"');
+    expect(html).not.toContain('Class results: ALG-1');
+    expect(html.match(/<select/g)).toHaveLength(2);
+    expect(html).toContain('data-label="Status"');
   });
   it('retains the original list when preview is off', () => {
     const html = render(false);
     expect(html).not.toContain('<table');
     expect(html).not.toContain('admin-class-statuses');
     expect(html).toContain('class-browser-list');
+    expect(html.match(/<select/g)).toHaveLength(3);
   });
 });

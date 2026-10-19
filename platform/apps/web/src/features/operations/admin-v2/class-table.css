@@ -15,3 +15,12 @@
 .admin-class-statuses button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
 .admin-class-statuses strong { font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) { .admin-class-statuses { padding: 16px 16px 0; } }
+
+@media (max-width: 639px) {
+  .admin-class-table { min-width: 0; }
+  .admin-class-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-class-table tbody, .admin-class-table tbody tr, .admin-class-table tbody th, .admin-class-table td { display: block; width: auto; }
+  .admin-class-table tbody tr { padding-block: 12px; border-bottom: 1px solid var(--color-border); }
+  .admin-class-table tbody th, .admin-class-table td { border: 0; padding: 6px 12px; overflow-wrap: anywhere; }
+  .admin-class-table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+}

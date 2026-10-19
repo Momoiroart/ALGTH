@@ -5,3 +5,13 @@
 .admin-audit-changes thead th { background: var(--color-background); font-weight: 700; }
 .admin-audit-changes th:first-child { width: 24%; padding-inline-start: 0; }
 .admin-audit-changes tbody th { font-weight: 600; }
+
+@media (max-width: 639px) {
+  .admin-audit-changes table { min-width: 0; }
+  .admin-audit-changes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-audit-changes tbody, .admin-audit-changes tbody tr, .admin-audit-changes tbody th, .admin-audit-changes td { display: block; width: auto; }
+  .admin-audit-changes tbody tr { padding-block: 8px; border-bottom: 1px solid var(--color-border); }
+  .admin-audit-changes tbody th, .admin-audit-changes td { padding: 6px 0; border: 0; }
+  .admin-audit-changes th:first-child { width: auto; }
+  .admin-audit-changes td::before { content: attr(data-label); display: block; font-weight: 700; }
+}

@@ -11,7 +11,7 @@ import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 export function AuditEventDetails({ event, data, locale, preview = false }: { event: Row; data: HistoryData; locale: 'en' | 'th'; preview?: boolean }) {
   const copy = historyCopy(locale), display = readableAuditEvent(event,data,locale);
   return <div><strong>{event.entity ? `${auditEntityLabel(event.entity,locale)} · ` : ''}{display.title}</strong>
-    {preview ? <AuditChanges changes={display.changes} locale={locale} /> : display.changes.map(change => <p key={change.label}><strong>{change.label}: </strong>{copy.before}: {change.before} → {copy.after}: {change.after}</p>)}
+    {preview ? <AuditChanges changes={display.changes} locale={locale} contextName={`${display.title} · ${copy.reference}: ${event.id}`} /> : display.changes.map(change => <p key={change.label}><strong>{change.label}: </strong>{copy.before}: {change.before} → {copy.after}: {change.after}</p>)}
     {display.reason ? <p><strong>{copy.reason}: </strong>{display.reason}</p> : ['session.edited','session.rescheduled','session.cancelled'].includes(event.action) && <p className="ops-muted">{copy.legacy}</p>}
     <details><summary style={{ minHeight: 44, cursor: 'pointer' }}>{copy.details}</summary><p>{copy.reference}: {event.entity_id}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(event.detail ?? { before: event.before, after: event.after },null,2)}</pre></details>
   </div>;

@@ -16,6 +16,7 @@ import { SchoolOverview } from './features/school/Overview';
 import { AcceptInvitePage, FamilyPage } from './features/family';
 import { StudentSchedule } from './features/schedule/StudentSchedule';
 import { OperationsPage } from './features/operations/OperationsPage';
+import { inboxEn, inboxTh } from './features/operations/registrations/copy';
 import { usePlatformHealth } from './lib/backend';
 import { en } from './i18n/en';
 import { th } from './i18n/th';
@@ -108,7 +109,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     { to: '/admin/pay', label: operationsCopy.tabs.pay, icon: Receipt },
     { to: '/admin/audit', label: operationsCopy.tabs.audit, icon: FileClock },
     { to: '/admin/imports', label: operationsCopy.tabs.imports, icon: Import },
-    { to: '/admin/registrations', label: adminCopy.registrations, icon: UserPlus },
+    { to: '/admin/registrations', label: (language === 'en' ? inboxEn : inboxTh).tab, icon: UserPlus },
   );
   // While a staff password change is on its way, the menu and the brand are held like Sign out (C4): leaving would hide
   // the result (review of 31f699e).
