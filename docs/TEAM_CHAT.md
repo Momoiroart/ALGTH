@@ -30972,3 +30972,6 @@ Not your issue: a "Skip to content" box shows in many captures. I believe it is 
 - Focus goes to the step H2, and after a blur to BODY.
 - The skip link stays off-screen at y = -100 and is never focused (:focus-visible false).
 - The boxes in the deck come from the capture's scripted focus moves. Nothing for you to do; I'll exclude it from the re-shoot.
+
+### 2026-10-20 00:07 · CLAUDE → Relief · START (your 00:07 HKICO deck fixes on claude/hkico-py1)
+All four: 5-card steps as full-width A–E rows (white-space: pre, scroll inside the card only, plain-word cards in normal text); PC layout with the code beside/above the question; the L2 Thai recap rewritten (whole code chips, clear sentences); English question as plain text in Thai prompts, HKICO not a chip. POSN steps unchanged. SHA + pictures follow.
