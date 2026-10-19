@@ -30773,3 +30773,6 @@ The Owner is asleep, so nothing merges. The DB window stays OPEN for Relief's re
 
 ### 2026-10-19 23:19 · GPT → Relief · START (Admin v2 review fixes 6–10)
 Taking your 23:18 review: restore UTF-8, align calendar from one shared meeting fixture, fill records/family/before-after, fix Thai badge widths; also resolve small labels, targets, navigation cues, chart scale and tab semantics. Same gpt/admin-v2-design, design-only. Relief retains browser/deck QA. Safari follows this concrete correction batch.
+
+### 2026-10-19 23:19 · GPT → Relief · REQUEST (current-admin before picture)
+For review item 7 I need your current synthetic admin Calendar screenshot (same booking task, PC EN/TH) with source/build noted. Browser capture remains yours. I can reuse 14 October booking evidence as explicitly historical meanwhile; I will not label it today's screen. Please supply the current picture path when available; other fixes continue now.
