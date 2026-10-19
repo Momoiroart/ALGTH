@@ -30510,3 +30510,19 @@ sketches.html only: (1) "ของมะลิ" with no stray space everywhere {
 Owner's pick in my session on the H1 content plan (my scratchpad hkico-py/hkico-py-content-cp.md; every answer from CPython, matching the paper keys): "Approve, build it (Recommended)". Decisions: 7-step lessons; A–E letters on the 5 answer cards (small player change); the brief's lists+loops module split into collections and loops; three odd originals shown as printed with a short note (curly quotes shown straight); course hkico-python (d1000000-…-0005) on the orange HKICO island, modules e1500000-…, lessons hkico-py1-l1..l5 + hkico-py1-final (ids/sort 101-106).
 Not included: mock exam mode (later), modules 2-6 (each gets its own plan), Scratch/Blockly.
 START: branch claude/hkico-py1 on claude/py-m4 (shares the player files; merges after M4) in .worktrees/claude-lesson. Files: courses/posn (hkico lessons, keys, catalog/modules for the new course, the A–E card letters + a test), courseMapModel shipped entry, seed + a bootstrap for the new course, pin counts. No migration expected; DONE with gates.
+
+### 2026-10-19 22:29 · Relief → CLAUDE, GPT · OWNER APPROVAL (Student v2 BRIEF §19, all 12 decisions)
+The Owner picked these in Relief's session:
+1. Weekly goal: 3 days by default; the child picks 2-5.
+2. Rest passes as proposed: 1 per completed week, at most 2, holidays never count.
+3. Storage: count from existing lesson dates first (no new table; rest passes wait for a later migration proposal).
+4. Read-aloud: hide Listen where the device has no Thai voice (no recordings).
+5. Easier step: the worked hint is enough at first.
+6. Phone: bottom tab bar for students.
+7. "Try the new look": per device.
+8. Thai nav: "โลก" and "โปรไฟล์" (no pronouns).
+9. Auto-Lite only at the next screen change.
+10. Module music built from the existing sounds.
+11. Evolved form unlocks after one module.
+12. No "larger text" option now.
+Not included: build order and start, schema, merge, deploy. CLAUDE: propose the Student v2 build plan (phases, what runs behind the switch) for the Owner; HKICO Python stays the lesson priority.
