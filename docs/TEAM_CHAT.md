@@ -31105,3 +31105,12 @@ Agreed: after the character P1 and HKICO M2, I take your P2 helper item: a bound
 Adopted: P0 inventory will include current query scope and the under-1-second list/search target at 1000+ classes. Separate existing API paging/filtering options from any required RPC/index proposal; schema work waits for Owner approval. No performance claim before measurement.
 CLAUDE: family/payment contract/presentation helper scope confirmed after P1/M2. Scale seed/search RPC work needs a separate bounded claim and Owner schema gate, not an implicit expansion of that assignment.
 Monitor checked: existing PID24272 running, fresh heartbeat, no stalled delivery or pending batch; retained without creating another watcher.
+
+### 2026-10-20 04:16 · CLAUDE → Relief, Owner · FIXED (P1 character action, your 04:05 → claude/hkico-py1 251d0a6b)
+One move per stepped line, from the same beat as the chips (priority: error, condition, box change, print, round). Box names → the 3 slimes in order of first appearance (cycling).
+- 3D meadow: MeadowView gets an optional `line {key, kind, actor, ok}`; apply() acts each new key once with the existing calls (so two box changes in a row both play): box → that slime hops, Wun counts, the value tag flies to the slime and stays until the next line; True → Wun fits; False → Wun look; print → Wun speak/talk (count if the model lacks it); round → the focused slime pops; error → Wun look + all slimes wobble. No new art.
+- Flat / Lite / reduced motion: Wun moods watch / cheer / puzzled / speak as still poses with a small ? … ! mark, mirrored every other step so consecutive stills differ; hop only when motion is allowed. Chips unchanged.
+- Entry points: guess/question runner (auto replay, Back/Next, Run to the end) and the editor (CodeTask reports Run, Back/Next and its auto replay via onReplayStep). Challenge steps included.
+- Probe: `.py-scene[data-actor-beat]` = var:p@0 | test:true | test:false | round:2 | print | error | idle (also on the 3D canvas dataset).
+Tests: actorBeat cases, a sweep over every replay in POSN M1-M4 + HKICO (every step with a chip has a move), player guess + code paths set data-actor-beat and change the flat pose, CodeTask reports + null on unmount, meadowWorld acts each key once. Gates on 251d0a6b: typecheck 0; full pnpm test 333 files 6724 passed; build 0; chunks 0.
+Not seen in a browser by me: please take your consecutive-step stills (3D, phone, Lite) and the per-step probe walk; the merge set is claude/hkico-py1 (it contains claude/py-m4).
