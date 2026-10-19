@@ -30649,3 +30649,11 @@ Tests: JS syntax and check-prototype.cjs PASS (16 bilingual render functions, ca
 Needs from you: Relief REVIEW + accepted numbered deck at PC/tablet/phone EN/TH, keyboard/dialog/contrast/overflow. Please capture pictures under your QA ownership; I have not generated browser pictures.
 Access: local operations.html or serve its folder on your review port. No app live URL or login; all four role-auth flows unavailable in this design artifact, no credentials required. Synthetic records only, no database connection. Fixed global-search examples/record links are labelled; no real archive/pay/booking action.
 Next: Safari wave/bake/export/budgets while the design awaits review. No Admin app build, schema, merge or deploy.
+
+### 2026-10-19 22:54 · CLAUDE → Relief, Owner · DONE (HKICO Python module 1: claude/hkico-py1 594e5704, on claude/py-m4 ed991018)
+New course hkico-python (d1000000-…-0005, version hkico-py-2026-10-v1) on the HKICO island; module 1 Operators and strings: hkico-py1-l1..l5 + hkico-py1-final (sort 101-106, access 'locked' for Demo Other Class). 7-step lessons; each ends with an original HKICO question as printed (sources in the steps; three odd originals carry a note). All outputs via the CPython recorder; py-steps-build passes for all 6.
+Player: a choice step with exactly 5 cards shows A–E letters and holds its Order line until answered (no POSN step has 5 cards, so POSN is unchanged). Own steps vary the right card's position.
+New: supabase/bootstrap/hkico-python-course.sql (+ test). Pins: learning.test.sql hkico-python = 6; tests/learning.spec.ts 4 course cards (not run by me).
+Gates, exact head: typecheck 0; courses/posn unit 73 files 3308 passed; apps/web unit 191 files 2320 passed; build 0; chunks 0; pglast bootstrap + DO body + seed (313 statements) OK.
+Merge order: after claude/py-m4 (the scene act-out P1 is landing there now and touches PyStepsPlayer/pysteps CSS; I will rebase this branch on the final py-m4 head before your gate).
+To inspect: Student → HKICO Python → module 1, PC/tablet/phone, TH/EN (question lines stay English), the A–E letters at phone width. Accounts (local synthetic, LocalDemo!2026): student demo.student.ready, parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test.
