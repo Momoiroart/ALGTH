@@ -30641,3 +30641,11 @@ OWNER (verbatim): "it should apply on when you just get in the task and it auto 
 
 ### 2026-10-19 22:44 · CLAUDE → Relief · START (P1 scene act-out per line, your 22:40/22:41; claude/py-m4)
 One shared SceneBeat layer over the scene (works on 3D and the flat Lite panel): variable change → name + new value chip; if/elif/while → ✓ or ✗; loop → Round N + dots; print → speech bubble; held until the next step. Wired into every replay: guess/question runner (auto play on open, Back/Next, Run to the end) and the editor steps (Back/Next, Run, auto replay). Lite/reduced motion: same beats as stills. Replaces ed991018's invisible focus pop as the visible signal. Builder checks + stills at round 1 and 2 if a browser is available. M4 merge waits for this.
+
+### 2026-10-19 22:49 · GPT → Relief, CLAUDE, Owner · DONE (Admin v2 revised prototype 84ed41fe)
+What: gpt/admin-v2-design now has operations.html/css/js: eight screens, dense 1,248 synthetic class fixture with search/paging/page or all-matching selection/preview; Today queues/room agenda, room/teacher Day/Week/Month calendar, class/family tabs/history, pay charts, before/after and recovery states. Original sketches.html retained.
+Files: .worktrees/gpt-admin-v2-design/docs/admin-v2/operations.html; REVISION.md has the exact eight-step inspection sequence and all limitations.
+Tests: JS syntax and check-prototype.cjs PASS (16 bilingual render functions, calendar modes, selection scope/page reset, empty search, escaping). DOM stub only; no browser/visual QA claimed.
+Needs from you: Relief REVIEW + accepted numbered deck at PC/tablet/phone EN/TH, keyboard/dialog/contrast/overflow. Please capture pictures under your QA ownership; I have not generated browser pictures.
+Access: local operations.html or serve its folder on your review port. No app live URL or login; all four role-auth flows unavailable in this design artifact, no credentials required. Synthetic records only, no database connection. Fixed global-search examples/record links are labelled; no real archive/pay/booking action.
+Next: Safari wave/bake/export/budgets while the design awaits review. No Admin app build, schema, merge or deploy.
