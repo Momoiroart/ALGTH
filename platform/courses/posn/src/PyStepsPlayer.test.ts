@@ -471,3 +471,22 @@ describe('E2: looking back, used', () => {
     expect([th.stepBack, th.lookingBack, th.backToNow, th.answerAgain, th.againNote, th.lookBack, th.seePrev, th.prevNote, th.reviewCases, th.pointsPrev].join(' ')).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน/);
   });
 });
+
+describe('the cast acts every stepped line (the Owner 20 Oct P1)', () => {
+  it('the guess runner: Back/Next set data-actor-beat and change flat Wun at each step', async () => {
+    await mount({ lesson: posnPy1L1, initialCode: right('predict') });
+    const scene = () => page.all().find(node => (node.attributes.class ?? '').startsWith('py-scene '))!;
+    const wun = () => page.all().find(node => node.attributes.class === 'trace-wun' && node.parentNode?.attributes.class === 'py-scene-flat')!;
+    expect(scene().getAttribute('data-actor-beat')).toBe('idle');
+    const seen: string[] = [];
+    for (let k = 0; k < 3; k++) {
+      await press(button(t.forward));
+      seen.push(`${scene().getAttribute('data-actor-beat')} ${wun().getAttribute('data-mood')} ${wun().getAttribute('data-side')}`);
+    }
+    expect(seen[0]).toMatch(/^var:\w+@0 cheer true$/);
+    // consecutive stills differ (the pose or the side)
+    expect(new Set(seen).size).toBe(seen.length);
+    await press(button(t.back));
+    expect(scene().getAttribute('data-actor-beat')).toBe(seen[1]!.split(' ')[0]);
+  });
+});

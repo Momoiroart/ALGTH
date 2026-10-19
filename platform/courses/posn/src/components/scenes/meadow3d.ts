@@ -32,6 +32,10 @@ export interface MeadowView {
   /** Each cheer is the full celebration (the Python step player, Relief 16 Oct 09:53: a right step's cheer must read for
    * 1.5-2 s), not a round's beat-fitted one: nothing waits on it, the child reads the verdict meanwhile. */
   longCheer?: boolean;
+  /** The Python step player's stepped line (the Owner 20 Oct P1): a new key acts it out and holds until the next. var: that
+   * slime hops and holds the tag up; test: Wun nods (ok) or looks puzzled; round: the slime in focus perks up; print: Wun
+   * speaks; error: Wun looks puzzled and the slimes wobble. */
+  line?: { key: string; kind: 'var' | 'test' | 'round' | 'print' | 'error' | 'idle'; actor: number; ok?: boolean };
 }
 /** Where each slime's slot goes (over its head), in CSS px from the canvas's top left. */
 export interface MeadowLayout { slimes: { x: number; y: number }[] }
@@ -202,10 +206,22 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     stage.animate((_, now) => { if (id !== leapId) return false; const t = Math.min(1, (now - start) / (ms * times)); wun.root.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * height * (1 - t * 0.35); if (t >= 1) wun.root.position.y = base; return t < 1; });
   };
   const slimeWave = (gap: number) => slimes.forEach((each, k) => setTimeout(() => { if (!disposed && !playFirst(each.cast, ['celebrate', 'fits', 'hop'])) pop(each.cast.root, 0.3, 320); }, gap * k));
+  const actLine = (line: NonNullable<MeadowView['line']>, next: MeadowView) => {
+    const slime = slimes[line.actor];
+    if (line.kind === 'var') deliver({ ...next, actor: line.actor, operation: 'update' });
+    else if (line.kind === 'test' && line.ok) { if (!playFirst(wun, ['fits'])) pop(wun.root, 0.2, 300); }
+    else if (line.kind === 'test' || line.kind === 'error') { if (!playFirst(wun, ['look'])) pop(wun.root, 0.12, 300); if (line.kind === 'error') slimes.forEach((_, k) => wobble(k)); }
+    else if (line.kind === 'print') { if (!playFirst(wun, ['speak', 'talk', 'count'], 2.5)) pop(wun.root, 0.15, 260); }
+    else if (line.kind === 'round' && slime) pop(slime.cast.root, 0.2, 260);
+    if (canvas.dataset) canvas.dataset.actorBeat = line.key;
+  };
   let celebrated = false;
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
   const apply = (next: MeadowView, before: MeadowView | null) => {
-    if (next.phase === 'highlight' || next.phase === 'idle') { delivery++; tag.visible = false; }
+    const newLine = !!next.line && next.line.key !== before?.line?.key;
+    // A var line's tag stays held up over its slime until the next line.
+    if ((next.phase === 'highlight' || next.phase === 'idle') && (newLine || next.line?.kind !== 'var')) { delivery++; tag.visible = false; }
+    if (newLine && next.line) actLine(next.line, next);
     if (next.phase === 'act' && before?.phase !== 'act') deliver(next);
     if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
       const mood = next.moods[next.actor];

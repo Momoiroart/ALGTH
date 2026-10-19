@@ -1,0 +1,9 @@
+/* Wun's per-line poses in the Python step player (the Owner 20 Oct P1): stills, so Lite, calm and reduced motion read them too;
+   only the hop (trace.css) moves, and only when motion is allowed. data-side mirrors her on every other step. */
+.trace-wun[data-mood=watch] .trace-wun-body{transform:rotate(-5deg)}
+.trace-wun[data-mood=cheer] .trace-wun-body{transform:translateY(-3px) scale(1.08)}
+.trace-wun[data-mood=puzzled] .trace-wun-body{transform:rotate(-14deg) translateY(2px)}
+.trace-wun[data-mood=speak] .trace-wun-body{transform:scale(1.04)}
+.trace-wun[data-mood=cheer] .trace-wun-halo{opacity:.55}
+.trace-wun[data-side] .trace-wun-body>img,.trace-wun[data-side] .trace-wun-body>svg{scale:-1 1}
+.trace-wun-mark{position:absolute;top:-8px;left:-6px;min-width:13px;height:13px;padding:0 2px;border-radius:7px;background:#fff;color:#141a2b;border:1.5px solid #141a2b;font:700 9px/10px system-ui,sans-serif;text-align:center}

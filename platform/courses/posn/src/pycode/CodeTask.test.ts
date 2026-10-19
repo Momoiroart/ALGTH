@@ -253,6 +253,20 @@ describe('the Run replay (LineRunner autoPlay)', () => {
   const output = () => dom.all().find(each => each.nodeName === 'PRE' && each.parentNode?.attributes.class === 'py-output')!.textContent;
   const crashLine = () => dom.all().filter(each => each.nodeName === 'LI' && each.attributes['data-error']).map(each => each.textContent);
 
+  it('the Owner 20 Oct P1: each replay step (Run, Next, Back) goes to the player for its cast; a crash marks the last step; gone on unmount', async () => {
+    reduce(true);
+    const got: ({ at: number; error: boolean; n: number } | null)[] = [];
+    await mount({ initialCode: 'x = 1', onReplayStep: replay => got.push(replay && { at: replay.at, error: replay.error, n: replay.steps.length }) });
+    runReply = () => ({ kind: 'error', out: '', error: 'TypeError: x', line: 3, timedOut: false, truncated: false, steps });
+    await press(button(t.runCode));
+    expect(got.at(-1)).toEqual({ at: 0, error: true, n: 3 });
+    await press(button(t.forward)); expect(got.at(-1)?.at).toBe(1);
+    await press(button(t.forward)); expect(got.at(-1)?.at).toBe(2);
+    await press(button(t.back)); expect(got.at(-1)?.at).toBe(1);
+    await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    expect(got.at(-1)).toBeNull();
+  });
+
   it('prefers-reduced-motion: no auto-play, it starts at step 1; the arrow keys step and the crash shows on the last step', async () => {
     reduce(true);
     vi.useFakeTimers();

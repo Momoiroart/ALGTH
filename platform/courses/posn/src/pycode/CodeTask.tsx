@@ -22,7 +22,7 @@ import { ToolPanels, ToolsBar, type Tool, type ToolKey } from '../components/Too
 import { WunHelper } from '../components/WunHelper.tsx';
 import { HintBody } from '../components/HintBody.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
-import type { PyAsk } from '../pysteps/types.ts';
+import type { PyAsk, PyRunnerStep } from '../pysteps/types.ts';
 import type { Copy, Hint, Locale } from '../types.ts';
 import { explain } from './explain.ts';
 import { evidence, type Evidence, type RunEnd } from './evidence.ts';
@@ -67,6 +67,8 @@ export interface CodeTaskProps {
   game?: HTMLElement | null;
   /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
   beat?: HTMLElement | null;
+  /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */
+  onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
   task?: ReactNode;
   /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
@@ -173,6 +175,10 @@ export function CodeTask(props: CodeTaskProps) {
   // (a SyntaxError). A Pause by the child within the first step does not open it early (H1 review).
   const autoError = useRef(-1);
   const waiting = !!steps && !runner.auto;
+  // The player's cast follows the same step as the chips (the Owner 20 Oct P1); null while running or with no replay.
+  const onReplayStep = useRef(props.onReplayStep); onReplayStep.current = props.onReplayStep;
+  useEffect(() => { onReplayStep.current?.(steps && run && !running ? { code: run.code, steps, at: runner.at, error: failed } : null); }, [steps, run, running, runner.at, failed]);
+  useEffect(() => () => onReplayStep.current?.(null), []);
   useEffect(() => { if (run && failed && (crashShown || waiting) && autoError.current !== run.id) { autoError.current = run.id; setConTab('error'); } }, [run, failed, crashShown, waiting]);
 
   const check = async () => {

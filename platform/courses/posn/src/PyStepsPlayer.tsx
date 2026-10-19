@@ -14,12 +14,12 @@ import { ChoiceCard, choiceAnswer, paperCards } from './components/ChoiceCard.ts
 import { IntroCard } from './components/IntroCard.tsx';
 import { CodeBlock, LineRunner } from './components/LineRunner.tsx';
 import { OrderLines } from './components/OrderLines.tsx';
-import { SceneBeat, sceneBeat } from './components/SceneBeat.tsx';
+import { actorBeat, actorKey, SceneBeat } from './components/SceneBeat.tsx';
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { TrapTiles } from './components/TrapCard.tsx';
-import { WunHelper } from './components/WunHelper.tsx';
+import { WunHelper, type WunMood } from './components/WunHelper.tsx';
 import { HintBody, keepMai } from './components/HintBody.tsx';
 import { Meadow3DView } from './components/scenes/SlimeScene.tsx';
 import { island3d } from './components/scenes/islandGate.ts';
@@ -29,7 +29,7 @@ import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners } from './pysteps/lessons.ts';
-import type { PyPhase, PyStep, PyStepsLesson } from './pysteps/types.ts';
+import type { PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
 import { emptyDraft, readDraft, resumeAt, serializeDraft, type DraftLast, type Saved } from './pysteps/draft.ts';
 import type { PyCaseOutput } from './pycode/CodeTask.tsx';
 import type { PyCaseInput, PyCheckResult } from './pycode/types.ts';
@@ -422,8 +422,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Owner 19 Oct: the scene acts out each stepped line (SceneBeat over the scene); in a loop the focus moves to the next
   // slime each round, which pops (the scene's focus beat), and the flat scene's Wun hops.
   const showBeat = !isCode && !!runnerSteps && !!runnerProgram;
-  const round = showBeat ? sceneBeat(runnerProgram!.code, runnerSteps!, runnerAt).round?.n ?? 0 : 0;
-  const meadowView = { count: 3, actor: round ? round % 3 : 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
+  // The Owner 20 Oct P1: the characters act every stepped line, from the guess runner or the editor's replay alike.
+  const [codeReplay, setCodeReplay] = useState<{ code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null>(null);
+  const replay = showBeat ? { code: runnerProgram!.code, steps: runnerSteps!, at: runnerAt, error: false } : isCode ? codeReplay : null;
+  const actor = replay ? actorBeat(replay.code, replay.steps, replay.at, replay.error) : { kind: 'idle' as const };
+  const round = actor.kind === 'round' ? actor.n : 0;
+  const line = replay ? { key: `${replay.at}:${actorKey(actor)}`, kind: actor.kind, actor: 'slime' in actor ? actor.slime : -1, ok: actor.kind === 'test' ? actor.ok : undefined } : undefined;
+  const meadowView = { count: 3, actor: round ? round % 3 : 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true, line };
+  // Flat / Lite: a still pose per beat (watching, cheering, puzzled, speaking); the verdict's mood once the line is quiet.
+  const flatMood: WunMood = completed ? 'glow' : replay && actor.kind !== 'idle' ? (actor.kind === 'print' ? 'speak' : actor.kind === 'error' || (actor.kind === 'test' && !actor.ok) ? 'puzzled' : actor.kind === 'round' ? 'watch' : 'cheer') : verdict?.correct ? 'glow' : verdict ? 'lean' : replay ? 'watch' : 'idle';
   // I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
   // panel when the rail is there and the screen is tall enough for it (CODE_SCENE, as pysteps.css); a short screen or a
   // phone keeps the small flat Wun badge so the editor keeps the height.
@@ -471,9 +478,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
-        <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} aria-hidden="true">
+        <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(_: MeadowLayout) => undefined} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
-          {!(on3d && ready3d) && <div className="py-scene-flat"><WunHelper step={at + cheer + round} mood={completed ? 'glow' : verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/></div>}
+          {!(on3d && ready3d) && <div className="py-scene-flat"><WunHelper step={at + cheer + (replay?.at ?? 0)} mood={flatMood} side={(replay?.at ?? 0) % 2 === 1}/></div>}
           {showBeat && <SceneBeat code={runnerProgram!.code} steps={runnerSteps!} at={runnerAt} t={t}/>}
           {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
           {completed && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
@@ -518,7 +525,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} beat={beatSlot}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} beat={beatSlot} onReplayStep={setCodeReplay} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'

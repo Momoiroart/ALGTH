@@ -113,6 +113,29 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
   return beat;
 }
 
+/** The cast's move for the line that just ran (the Owner 20 Oct P1: the characters act every step, not only the chips). */
+export type ActorBeat = { kind: 'var'; name: string; slime: number } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error' } | { kind: 'idle' };
+/** How many slimes the step player's meadow has: box names map onto them in order of first appearance, cycling. */
+export const CAST_SLIMES = 3;
+
+/** One beat per stepped line, from the same beat as the chips: an error, a condition, a box, a print, a round. */
+export function actorBeat(code: string, steps: readonly PyRunnerStep[], at: number, error = false): ActorBeat {
+  if (error && at === steps.length - 1 && at > 0) return { kind: 'error' };
+  const { changes, test, round, printed } = sceneBeat(code, steps, at);
+  if (test) return { kind: 'test', ok: test.ok };
+  if (changes.length) {
+    const seen: string[] = [];
+    for (const step of steps) for (const name of Object.keys(step.vars)) if (!seen.includes(name)) seen.push(name);
+    return { kind: 'var', name: changes[0]!.name, slime: Math.max(0, seen.indexOf(changes[0]!.name)) % CAST_SLIMES };
+  }
+  if (printed !== undefined) return { kind: 'print' };
+  if (round) return { kind: 'round', n: round.n, slime: (round.n - 1) % CAST_SLIMES };
+  return { kind: 'idle' };
+}
+
+/** The data-actor-beat value (Relief's probe): var:p@0 | test:true | test:false | round:2 | print | error | idle. */
+export const actorKey = (beat: ActorBeat) => (beat.kind === 'var' ? `var:${beat.name}@${beat.slime}` : beat.kind === 'test' ? `test:${beat.ok}` : beat.kind === 'round' ? `round:${beat.n}` : beat.kind);
+
 const MAX_DOTS = 12;
 
 export function SceneBeat({ code, steps, at, t }: { code: string; steps: readonly PyRunnerStep[]; at: number; t: PyCopy }) {

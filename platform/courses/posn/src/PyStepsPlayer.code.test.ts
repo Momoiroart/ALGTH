@@ -27,7 +27,13 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
       react.createElement('i', { className: 'stub-rail' }, props.rail ? 'rail yes' : 'rail no'),
       // H1: the task text the player hands over for the Task tab (with the rail only) and the game slot beside Wun
       react.createElement('div', { className: 'stub-task-tab' }, props.taskTop ?? null, props.task ?? null),
-      react.createElement('i', { className: 'stub-game' }, props.game ? 'game yes' : 'game no')),
+      react.createElement('i', { className: 'stub-game' }, props.game ? 'game yes' : 'game no'),
+      // The editor's replay step (Run, Back/Next, auto replay) reported to the player's cast (the Owner 20 Oct P1).
+      react.createElement('button', { type: 'button', onClick: () => props.onReplayStep?.({ code: `n = 1
+n = n + 1
+print(n)
+`, steps: [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { n: '1' }, out: '' }, { line: 3, vars: { n: '2' }, out: '' }, { line: 0, vars: { n: '2' }, out: `2
+` }], at: Number((globalThis as { replayAt?: number }).replayAt ?? 1), error: false }) }, 'replay step')),
   };
 });
 
@@ -640,6 +646,21 @@ describe('code steps, used', () => {
       expect(sceneBox().getAttribute('data-roomy')).toBe('true');
       expect(meadow()).toBe(true);
     } finally { delete win.matchMedia; delete scene.meadow3d; Reflect.deleteProperty(proto, 'clientWidth'); }
+  });
+  it('the Owner 20 Oct P1: the editor replay drives the cast: data-actor-beat and flat Wun follow each reported step', async () => {
+    const replay = globalThis as { replayAt?: number };
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('task fix-sum');
+      expect(sceneBox().getAttribute('data-actor-beat')).toBe('idle');
+      const wun = () => find(element => element.getAttribute('class') === 'trace-wun' && (element.parentNode as typeof element | null)?.getAttribute('class') === 'py-scene-flat')!;
+      const seen: string[] = [];
+      for (const at of [1, 2, 3]) {
+        replay.replayAt = at; await click('replay step');
+        seen.push(`${sceneBox().getAttribute('data-actor-beat')} ${wun().getAttribute('data-mood')} ${wun().getAttribute('data-side')}`);
+      }
+      expect(seen).toEqual(['var:n@0 cheer true', 'var:n@0 cheer null', 'print speak true']);
+    } finally { delete replay.replayAt; }
   });
   it('F1 review P3: back from a short-screen code step to a choice step shows flat Wun until the meadow is ready again (no blank scene)', async () => {
     const proto = Object.getPrototypeOf(page.body) as object;

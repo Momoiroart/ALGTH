@@ -5,17 +5,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { LanternMark } from '@algorithmics/lantern-art';
 import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
+import './wunPose.css';
 
-export type WunMood = 'idle' | 'lean' | 'glow';
+/** watch, cheer, puzzled, speak: the Python step player's per-line poses (the Owner 20 Oct P1), stills that read in Lite too. */
+export type WunMood = 'idle' | 'lean' | 'glow' | 'watch' | 'cheer' | 'puzzled' | 'speak';
 
-export function WunHelper({ step, mood }: { step: number; mood: WunMood }) {
+export function WunHelper({ step, mood, side = false }: { step: number; mood: WunMood; side?: boolean }) {
   // She hops only when a step is done while she is on screen: not on mount, a layout switch or when she shows again.
   const shown = useRef(step); const [hop, setHop] = useState(false);
   useEffect(() => { if (step !== shown.current) { shown.current = step; setHop(true); } }, [step]);
   return (
-    <span className="trace-wun" data-mood={mood} aria-hidden="true">
+    <span className="trace-wun" data-mood={mood} data-side={side || undefined} aria-hidden="true">
       <span className="trace-wun-body" data-hop={hop || undefined} onAnimationEnd={() => setHop(false)}>
-        <RevisedFriendArt friend="wun" pose={mood === 'lean' ? 'look' : 'idle'}/>
+        <RevisedFriendArt friend="wun" pose={mood === 'lean' || mood === 'puzzled' ? 'look' : 'idle'}/>
+        {(mood === 'puzzled' || mood === 'speak' || mood === 'cheer') && <span className="trace-wun-mark">{mood === 'puzzled' ? '?' : mood === 'speak' ? '…' : '!'}</span>}
         <span className="trace-wun-lantern"><LanternMark size={16}/><span className="trace-wun-halo"/></span>
       </span>
     </span>

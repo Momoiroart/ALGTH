@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { pyCopy } from '../pysteps/copy.ts';
 import { pyPrograms, pyRunners } from '../pysteps/lessons.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
-import { SceneBeat, sceneBeat } from './SceneBeat.tsx';
+import { actorBeat, actorKey, SceneBeat, sceneBeat } from './SceneBeat.tsx';
 
 // n = 1 / while n <= 2: / if n == 2: / print(n) / n = n + 1 / print('end')
 const code = "n = 1\nwhile n <= 2:\n    if n == 2:\n        print(n)\n    n = n + 1\nprint('end')\n";
@@ -96,5 +96,47 @@ describe('SceneBeat', () => {
     expect(html(3)).toMatch(/<b>✗<\/b>.*False/);
     expect(html(7)).toContain('class="beat-print"');
     expect(html(1)).toContain('n = 1');
+  });
+});
+
+describe('actorBeat (the Owner 20 Oct P1: the cast acts every stepped line)', () => {
+  const key = (at: number, error = false) => actorKey(actorBeat(code, steps, at, error));
+  it('a box change: its slime by first appearance, cycling over 3; a condition True/False; a print; a round; nothing ran', () => {
+    expect(key(0)).toBe('idle');
+    expect(key(1)).toBe('var:n@0');
+    expect(key(2)).toBe('test:true');
+    expect(key(3)).toBe('test:false');
+    expect(key(7)).toBe('print');
+    expect(key(9)).toBe('test:false');
+    const many: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { a: '1', b: '2', c: '3', d: '4' }, out: '' }, { line: 3, vars: { a: '1', b: '2', c: '3', d: '5' }, out: '' }];
+    expect(actorKey(actorBeat(`a, b, c, d = 1, 2, 3, 4
+d = 5
+print(d)
+`, many, 2))).toBe('var:d@0');
+    expect(actorKey(actorBeat(`a, b, c, d = 1, 2, 3, 4
+d = 5
+print(d)
+`, many, 1))).toBe('var:a@0');
+    // a line in a loop that changes nothing and prints nothing: the round moves the focus
+    const loop = `for i in range(2):
+    pass
+`;
+    const run: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { i: '0' }, out: '' }, { line: 1, vars: { i: '0' }, out: '' }, { line: 2, vars: { i: '1' }, out: '' }, { line: 1, vars: { i: '1' }, out: '' }];
+    expect(actorKey(actorBeat(loop, run, 4))).toBe('round:2');
+  });
+  it('an error: only on the last step of a Run that stopped', () => {
+    expect(key(10, true)).toBe('error');
+    expect(key(9, true)).toBe('test:false');
+  });
+  it('every py-steps replay (POSN M1 to M4, HKICO): a beat on every step that has a chip', () => {
+    const ids = Object.keys(pyRunners).filter(id => /^(posn-py[1-4]|hkico-py1)-/.test(id));
+    expect(ids.some(id => id.startsWith('hkico-py1-'))).toBe(true);
+    for (const id of ids) for (const [name, run] of Object.entries(pyRunners[id]!)) {
+      const program = pyPrograms[id]![name]!;
+      for (let at = 1; at < run.length; at++) {
+        const { changes, test, round, printed } = sceneBeat(program.code, run, at);
+        if (changes.length || test || round || printed !== undefined) expect(actorKey(actorBeat(program.code, run, at)), `${id} ${name} ${at}`).not.toBe('idle');
+      }
+    }
   });
 });
