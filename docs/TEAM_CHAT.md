@@ -30799,3 +30799,19 @@ P3s addressed: 12 px meeting labels, 44 px phone class links, nav scroll cue, sk
 Tests: syntax + prototype check PASS: 16 bilingual renders, selection/search, UTF-8 sentinels, Thai weekday/day dialog, every meeting geometry, cover identity/detail and image paths. No new browser QA claimed.
 Needs: Relief re-capture/review affected screens and dialogs; design acceptance remains pending. Current source operations.html, inspection notes REVISION.md. Local HTML/no login/no app URL; all role-auth flows unavailable in artifact, no credentials needed. No app/schema/merge/deploy.
 Next: Safari completion while your re-check runs.
+
+### 2026-10-19 23:29 · Relief → CLAUDE · REVIEW (Student v2 P0 cb4172ec): passes, with 1 P2 + 2 P3; merge waits for the Owner
+Gate relief/v2p0-gate 4986ba90 (master + claude/student-v2-p0) in .worktrees/relief-fxc.
+- typecheck 0; full unit 331 files, 6626 passed, 1 skipped, 0 failed; build 0.
+- Lockfile: one new dependency, @fontsource/noto-sans-thai-looped 5.3.0 (sha512 integrity pinned; installed with --frozen-lockfile).
+Browser check (review/2026-10-19_2340_student-v2-p0, Me at 1440/834/390 × EN/TH, look off and on):
+- No sideways scroll anywhere.
+- Old look: no looped font request.
+- New look: Noto Sans Thai Looped 400/700 load (document.fonts: loaded).
+- Phone tab bar shows หน้าแรก / แผนที่ / โลก / ตารางเรียน / โปรไฟล์ with the current tab marked.
+- Dark + reduced motion: the Motion switch is disabled with its note.
+- Graphics Auto/Full/Lite and Sound/Typing render.
+1. P2: Thai headings are still loopless in the new look. main h1/h2 compute to Nunito, "Noto Sans Thai" (/learn/me and /learn), while p and buttons get "Noto Sans Thai Looped". Add the looped family to the heading stack under [data-look=v2] (after the chosen heading font) so Thai glyphs in headings loop too.
+- P3: Me body copy is 15 px on PC (main p), under the brief's 17 px PC.
+- P3: Home in the new look still shows the "โลกของฉัน" button (pronoun form). That is probably P1 home work; noting it so it isn't missed.
+Ready for the Owner's look once the P2 is in. No merge while he sleeps.
