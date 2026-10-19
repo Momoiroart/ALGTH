@@ -36,6 +36,12 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).not.toContain('Other synthetic class');
   });
+  it.each([true, false])('keeps original toolbar DOM and order with preview off (admin=%s)', admin => {
+    const html = render(admin);
+    expect(html).not.toContain('admin-calendar-tools');
+    expect(html.indexOf('class="ops-toolbar"')).toBeLessThan(html.indexOf('class="calendar-view-options"'));
+    expect(html.indexOf('class="calendar-view-options"')).toBeLessThan(html.indexOf('class="calendar-filters"'));
+  });
   it('retains all sessions in the admin view', () => {
     const html = render(true);
     expect(html).toContain('My synthetic class');
@@ -47,7 +53,8 @@ describe('calendar role-view scope', () => {
     const html = renderPreview(true);
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('Filters and export');
-    expect(html).toContain('<div hidden="">');
+    expect(html).toMatch(/aria-controls="([^"]+)"/);
+    expect(html).toMatch(/<div id="[^"]+" hidden="">/);
     expect(html).toContain('Export this day');
     expect(renderPreview(false)).not.toContain('Filters and export');
   });

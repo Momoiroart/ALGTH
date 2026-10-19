@@ -25,6 +25,8 @@ import { loadLessonPage } from './features/student/LearnerLink';
 import { stopCues } from './lib/sound';
 import { AdminWorkspaceContext, useAdminWorkspace } from './features/operations/admin-v2/useAdminWorkspace';
 import { adminHubEn, adminHubTh } from './i18n/admin-hub';
+import { opsEn } from './i18n/ops.en';
+import { opsTh } from './i18n/ops.th';
 import { PageTourProvider, TourHelp } from './features/shell/PageTour';
 
 // The Luau runtime, editor and 3D world load only when a lesson opens.
@@ -73,6 +75,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const activeRole: Role = accountPage ? (staffReturn(location.state, auth.roles).startsWith('/admin') ? 'admin' : staffReturn(location.state, auth.roles).startsWith('/family') ? 'parent' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
   const adminWorkspace = useAdminWorkspace(auth.session?.user.id, activeRole === 'admin' && auth.roles.includes('admin'));
   const adminCopy = language === 'en' ? adminHubEn : adminHubTh;
+  const operationsCopy = language === 'en' ? opsEn : opsTh;
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const adminMenuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => { setAdminMenuOpen(false); }, [location.key, adminWorkspace.enabled]);
@@ -101,10 +104,10 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   ];
   if (adminWorkspace.enabled) nav.push(
     { to: '/admin/courses', label: adminCopy.catalog, icon: BookOpen },
-    { to: '/admin/logs', label: adminCopy.logs, icon: ClipboardList },
-    { to: '/admin/pay', label: adminCopy.pay, icon: Receipt },
-    { to: '/admin/audit', label: adminCopy.audit, icon: FileClock },
-    { to: '/admin/imports', label: adminCopy.imports, icon: Import },
+    { to: '/admin/logs', label: operationsCopy.tabs.logs, icon: ClipboardList },
+    { to: '/admin/pay', label: operationsCopy.tabs.pay, icon: Receipt },
+    { to: '/admin/audit', label: operationsCopy.tabs.audit, icon: FileClock },
+    { to: '/admin/imports', label: operationsCopy.tabs.imports, icon: Import },
     { to: '/admin/registrations', label: adminCopy.registrations, icon: UserPlus },
   );
   // While a staff password change is on its way, the menu and the brand are held like Sign out (C4): leaving would hide
@@ -115,7 +118,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const navLinks = nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>);
-  return <AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${adminWorkspace.enabled ? ' admin-v2-frame' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className={`app-navigation${adminWorkspace.enabled ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main}>{adminWorkspace.enabled && <button ref={adminMenuButton} type="button" className="admin-v2-menu-toggle" aria-expanded={adminMenuOpen} aria-controls="admin-v2-links" onClick={() => setAdminMenuOpen(!adminMenuOpen)}>{t.nav.main}<ChevronDown size={18} aria-hidden="true"/></button>}{adminWorkspace.enabled ? <div id="admin-v2-links" className="admin-v2-nav-links" data-open={adminMenuOpen || undefined} onClick={event => { if (adminWorkspace.enabled && adminMenuOpen && (event.target as HTMLElement).closest('a')) { setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{navLinks}</div> : navLinks}</nav>}<main data-learner={activeRole === 'student' && showNavigation || undefined} className="app-content" id="main-content" tabIndex={-1}><Routes>
+  return <AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${adminWorkspace.enabled ? ' admin-v2-frame' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className={`app-navigation${adminWorkspace.enabled ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled && <button ref={adminMenuButton} type="button" className="admin-v2-menu-toggle" aria-expanded={adminMenuOpen} aria-controls="admin-v2-links" onClick={() => setAdminMenuOpen(!adminMenuOpen)}>{t.nav.main}<ChevronDown size={18} aria-hidden="true"/></button>}{adminWorkspace.enabled ? <div id="admin-v2-links" className="admin-v2-nav-links" data-open={adminMenuOpen || undefined} onClick={event => { if (!event.defaultPrevented && !auth.passwordSaving && adminWorkspace.enabled && adminMenuOpen && (event.target as HTMLElement).closest('a')) { setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{navLinks}</div> : navLinks}</nav>}<main data-learner={activeRole === 'student' && showNavigation || undefined} className="app-content" id="main-content" tabIndex={-1}><Routes>
     <Route path="/login" element={<LoginPage/>}/>
     <Route path="/first-password" element={<RoleGate roles={['student']} allowPasswordChange><FirstPasswordPage/></RoleGate>}/>
     <Route path="/onboarding" element={<RoleGate roles={['student']} allowOnboarding><Onboarding/></RoleGate>}/>

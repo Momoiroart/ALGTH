@@ -12,6 +12,13 @@ const defaults: ComponentProps<typeof BookingSummary> = {
 const render = (props: Partial<typeof defaults> = {}) => renderToStaticMarkup(createElement(BookingSummary, { ...defaults, ...props }));
 
 describe('booking summary status', () => {
+  it('uses supplied stage numbers once and English day-month dates', () => {
+    const html = render({ stages: ['1. Setup', '2. Dates', '3. Review'] });
+    expect(html).toContain('24 Oct 2026');
+    expect(html).toContain('<li>1. Setup</li>');
+    expect(html).not.toContain('aria-hidden');
+  });
+
   it('shows uncertain outcome instead of a successful check', () => {
     const html = render({ checked: true, uncertain: true, hasIssues: true });
     expect(html).toContain(copy.uncertain);
@@ -44,14 +51,14 @@ describe('booking summary status', () => {
     expect(html).toContain(copy.selected(0));
     expect(html).toContain(copy.noDates);
     expect(html).toContain(copy.draft);
-    expect(html).toContain('<li aria-current="step"><span aria-hidden="true">2</span>Dates</li>');
+    expect(html).toContain('<li aria-current="step">Dates</li>');
     expect(html).not.toContain(copy.checked);
   });
 
   it('identifies setup before its data is ready and review only after checking', () => {
-    expect(render({ days: [], setupReady: false })).toContain('<li aria-current="step"><span aria-hidden="true">1</span>Setup</li>');
+    expect(render({ days: [], setupReady: false })).toContain('<li aria-current="step">Setup</li>');
     const html = render({ checked: true });
-    expect(html).toContain('<li aria-current="step"><span aria-hidden="true">3</span>Review</li>');
+    expect(html).toContain('<li aria-current="step">Review</li>');
     expect(html).toContain(copy.checked);
   });
 });

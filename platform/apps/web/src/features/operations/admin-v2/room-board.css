@@ -18,7 +18,7 @@
 .admin-room-name { position: sticky; left: 0; background: var(--board-paper); z-index: 2; padding: 16px 8px; font-weight: 700; border-bottom: 1px solid #d6dfd9; }
 .admin-room-track { position: relative; border-bottom: 1px solid #d6dfd9; }
 .admin-room-tick { position: absolute; inset-block: 0; border-left: 1px solid #e0e7e2; pointer-events: none; }
-.admin-room-board .admin-room-meeting { position: absolute; height: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 44px; border: 1px solid #72958b; border-radius: 8px; padding: 8px; background: #edf4ef; color: #203c35; overflow: auto; text-align: start; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.admin-room-board .admin-room-meeting { position: absolute; height: 128px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 44px; border: 1px solid #72958b; border-radius: 8px; padding: 8px; background: #edf4ef; color: #203c35; overflow: auto; text-align: start; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .admin-room-meeting strong { font-size: 13px; }
 .admin-room-meeting:hover { background: #dcece1; }
 .admin-room-meeting[data-cancelled="true"] { background: #f0ece6; border-style: dashed; color: #534b40; }
@@ -29,3 +29,5 @@
   .admin-room-mobile { display: grid; list-style: none; padding: 0; gap: 12px; }
   .admin-room-mobile button { display: grid; width: 100%; text-align: start; gap: 4px; padding: 16px; background: #edf4ef; color: #203c35; border: 1px solid #72958b; border-radius: 8px; font-size: 14px; }
 }
+
+.admin-room-scroll:focus-visible { outline: 3px solid var(--board-ink); outline-offset: 3px; }

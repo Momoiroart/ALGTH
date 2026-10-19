@@ -10,6 +10,13 @@ const input = { selectedDate: '2026-10-24', locale: 'en' as const,
     starts_at: '2026-10-24T10:00:00+07:00', ends_at: '2026-10-24T11:00:00+07:00' }],
 };
 describe('room board presentation', () => {
+  it('localizes branch text and names a mobile room only in its badge', () => {
+    const html = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, locale: 'th' }, onSelect: () => {} }));
+    expect(html).toContain('สามย่าน');
+    expect(html).not.toContain('>Samyan<');
+    const mobile = html.slice(html.indexOf('<ol class="admin-room-mobile"'));
+    expect(mobile.match(/SY1/g)).toHaveLength(1);
+  });
   it('names the class, teacher and time in keyboard-operable meeting buttons', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, { input, onSelect: () => {} }));
     for (const label of ['ALG-0001', 'Demo Tutor', '10:00', '11:00', 'Samyan', 'SY1']) expect(html).toContain(label);

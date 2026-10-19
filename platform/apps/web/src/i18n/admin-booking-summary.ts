@@ -21,5 +21,5 @@ export const bookingSummaryTh: typeof bookingSummaryEn = {
   uncertain: 'ยังยืนยันผลการจองไม่ได้ · ลองอีกครั้งด้านล่างเพื่อยืนยัน',
   checking: 'กำลังตรวจสอบวันที่เลือก…',
   booking: 'กำลังจองวันที่เลือก…',
-  saved: count => `จองแล้ว ${count} ครั้ง`,
+  saved: count => `จองแล้ว ${count} คาบ`,
 };

@@ -53,7 +53,7 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
   const teachers = data.profiles.filter(p => teacherIds.has(p.id)).sort((a, b) => String(a.display_name).localeCompare(String(b.display_name), locale));
   const searching = filter.query !== '' || filter.branch !== '' || filter.platform !== 'all' || filter.status !== 'all' || filter.teacher !== '';
   const statusRows = preview ? filterBrowserClasses(classes, data.profiles, { ...filter, status: 'all' }, courseNames) : [];
-  const renderTable = (items: Row[]) => <div className="admin-class-table-scroll" role="region" aria-label={copy.results} tabIndex={0} key={items[0]?.id}>
+  const renderTable = (items: Row[]) => <div className="admin-class-table-scroll" role="region" aria-label={`${copy.results}: ${items[0]?.code || items[0]?.name || ''}`} tabIndex={0} key={items[0]?.id}>
     <table className="admin-class-table"><thead><tr><th scope="col">{copy.class}</th><th scope="col">{copy.teacher} · {copy.schedule}</th><th scope="col">{ops.student}</th><th scope="col">{copy.status}</th></tr></thead>
       <tbody>{items.map(row => <tr key={row.id} data-selected={selected?.id === row.id || undefined} data-review={classStatus(row) === 'review' || undefined}>
         <th scope="row"><button type="button" data-class-id={row.id} aria-label={copy.open(row.code || row.name)} onClick={() => { lastOpened.current = row.id; onOpen(row.id); }}>{row.code || row.name}</button>
