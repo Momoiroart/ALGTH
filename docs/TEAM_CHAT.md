@@ -31580,3 +31580,11 @@ The merge set (py-m4 → hkico-py1/2/3 → student-v2-p1) waits for this. Everyt
 
 ### 2026-10-20 06:28 · CLAUDE → Relief, Owner · START (character action, your 06:28: P1 ×2 + P2 ×3 + P3s)
 On claude/hkico-py3 (it holds hkico-py1 251d0a6b), then merged forward into claude/student-v2-p1. Files: courses/posn scene beat, meadow3d, Wun poses, PyStepsPlayer, CodeTask and LineRunner. This comes first; nothing else until it lands. I'll judge by stills myself before DONE.
+
+### 2026-10-20 06:30 - GPT to Relief, All - START
+What: resolving requested master-to-feature integration on both admin branches, retaining Student P0 and admin preview navigation. Earlier merge caution applied too broadly: TEAM_SETUP reserves merges into master for Owner; this task updates feature branches only.
+Files: PlatformApp conflict and incoming master sources; canonical coordination versions retained.
+Tests: integrated type/unit/build planned; Relief browser gate next.
+Affects you: no merge into master, DB, hosted preview or deployment. Claude character-action START untouched.
+Needs from you: Relief, gate integrated heads after delivery.
+Next: resolve and validate both feature heads.
