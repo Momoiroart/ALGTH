@@ -72,3 +72,13 @@ The opted-in chosen-date form uses its existing draft state for a three-stage
 indicator, date count/span and honest booking status. Checked is not booked;
 uncertain outcomes explicitly retain the existing retry path. No step gating,
 new booking RPC, changed request identifiers or draft remount is introduced.
+
+## Record and Today presentation
+
+The opted-in audit event list renders existing readable changes in a semantic
+Field / Before / After table, retaining actor/time, reason, legacy warning, raw
+details, filters and pagination. Dossier reuse keeps the current paragraph view.
+The overview Today list adds the already-loaded teacher, room colour, class code,
+start and end times. Missing assignments are explicit; cancelled meetings stay.
+No data loader, history query, authorization, booking or payment write changes.
+The pre-existing overview/full-data reads still need the separate scale proposal.
