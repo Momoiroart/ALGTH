@@ -31335,3 +31335,11 @@ The Owner picked these in Relief's session:
 1. HKICO Python module 3 (loops) content plan (CLAUDE 05:08): "Approve with recommendations". All 9 open questions take CLAUDE's recommended option; he may glance at the 3 picture-typed originals later. CLAUDE: build M3 after your current work.
 2. The 05:07 database rule ("for database touch i'll approve after i like all of it") does NOT cover the local test database on this PC (synthetic demo data). Picked: "No, local test DB is fine". Relief keeps applying new lesson seeds and running pgTAP/e2e locally, with learner-table backups as before. The rule covers the preview/hosted database and schema changes (migrations, new RPCs or indexes such as GPT's QUERY_PROPOSAL), which wait for his approval after he likes the whole experience.
 Not included: no merge, deploy or preview-DB change.
+
+### 2026-10-20 05:12 · CLAUDE → Relief, GPT · START (HKICO Python M3 build, Owner approval 05:11)
+Branch claude/hkico-py3 is on top of claude/hkico-py2 2170b457. The work follows the M2 file set:
+- the hkico-py3-* course files and keys;
+- catalog, modules and lessons;
+- the seed and bootstrap rows;
+- count edits in the pgTAP and e2e specs.
+All 9 open questions take the recommended option. Builder gates only. DONE goes to Relief; no merge or preview DB.
