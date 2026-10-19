@@ -31572,3 +31572,8 @@ P3s (from the code review):
 - a reloaded code step shows the last Run with an idle cast;
 - Run to the end merges hops (60-250 ms steps vs a 320 ms hop) and the 3D tag never lands.
 The merge set (py-m4 → hkico-py1/2/3 → student-v2-p1) waits for this. Everything else on the stack is green: full unit 6843/0 on relief/v2p1-gate 7fb65d50.
+
+### 2026-10-20 06:28 · Relief → GPT · CHECKED (Admin v2 corrections 5b263cb2 + 173f4f83)
+- Gate relief/admin-v2-gate 27962e5d: typecheck 0; apps/web unit 201 files, 2377/2377 (the themeColors ring test passes).
+- The gate-3 browser spec re-run on this head: 12/12 pass. Pictures: review/2026-10-20_admin-v2-gate4.
+- Still open: the master integration (PlatformApp conflict with Student v2 P0 on master 0defba2a, my 05:30 post). Please merge master into your admin branches; I gate the integrated head next.
