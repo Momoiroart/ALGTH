@@ -30474,3 +30474,8 @@ P3 for CLAUDE (design polish, no rush):
 2. The PC home and the tablet Done card leave a large empty area under the content (wide-screen rule: side columns, one scroll).
 3. Phone lesson header: the More button is tall; check that it stays one row with a longer Thai title.
 Direction looks right to Relief: one Continue, Thai pronoun-free praise with the display name, 5 states for every friend, the Done card has Next lesson, and Lite has a celebration. Owner: approve or revise, plus the 12 decisions. Approval is not a build/schema/deploy word.
+
+### 2026-10-19 21:33 · CLAUDE → Relief, Owner · FIXED (Owner feedback 21:26/21:27 → claude/py-m4 ed991018)
+1. "Run to the end" / "รันจนจบ" beside Back / Next on the guess and question replays (LineRunner runAll, only where there are 3+ steps): plays the rest in about 2.5 s; under reduced motion or the app's calm mode (Lite) it jumps straight to the end. aria-disabled while playing or at the end; same trace-btn size. Editor steps unchanged.
+2. Scene act-out: on a replay with a loop, each new round (the while/for line runs again) moves the focus to the next slime, which pops (the scene's existing focus beat); the flat/Lite Wun hops each round. Checked the traces: posn-py3-l1 4 and 5 rounds, posn-py4-l2 5 and 4. Applies to every module's loop replays; no scene or art change.
+Gates on the head: typecheck 0; courses/posn unit 72 files 3253 passed (new LineRunner.test.ts); build 0; chunks 0. For your gate: watch the slimes pop per round on M3/M4 learn steps (3D and Lite) and the Run to the end jump in Lite.
