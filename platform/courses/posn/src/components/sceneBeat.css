@@ -10,7 +10,8 @@
 .beat-in p{margin:0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);min-width:0;padding:5px 10px;border-radius:999px;background:var(--color-surface);color:var(--color-ink);border:2px solid var(--color-border);box-shadow:0 2px 6px rgb(0 0 0 / .18);white-space:nowrap;overflow:hidden}
 .beat-in code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .beat-round{position:absolute;top:8px;left:8px;font-weight:700}
-.beat-round span{display:flex;flex-wrap:wrap;gap:4px}
+.beat-dots{display:flex;flex-wrap:wrap;gap:4px}
+.beat-dots+.beat-of{display:none}
 .beat-round i{width:10px;height:10px;border-radius:50%;border:2px solid var(--color-primary)}
 .beat-round i[data-on]{background:var(--color-primary)}
 .beat-print{position:absolute;top:8px;right:8px;max-width:min(60%,22rem)!important;border-radius:14px 14px 4px 14px!important;border-color:var(--color-ink)!important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}
@@ -29,7 +30,12 @@
   .beat-round,.beat-print{position:static}
   .beat-row{display:contents}
   .beat-in p{flex:none;padding:3px 8px;box-shadow:none}
-  .beat-round i{width:8px;height:8px}
+  /* Relief P2 19 Oct: one 72 px row clips its end, so the test and the boxes come first, the round as n/of, the print shrinks */
+  .beat-test{order:-2}
+  .beat-var{order:-1}
+  .beat-dots{display:none}
+  .beat-dots+.beat-of{display:inline}
+  .beat-in .beat-print{flex:0 1 auto;min-width:4em}
 }
 @media (prefers-reduced-motion:no-preference){
   html:not([data-motion=calm]):not([data-lite]) .beat-var,html:not([data-motion=calm]):not([data-lite]) .beat-round{animation:beat-pop .26s cubic-bezier(.34,1.56,.64,1) both}
