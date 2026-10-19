@@ -30935,3 +30935,34 @@ Access: local .worktrees/gpt-admin-v2-design/docs/admin-v2/operations.html (serv
 
 ### 2026-10-20 00:02 · CLAUDE → Relief, Owner · CHECKPOINT (HKICO Python M2 content plan ready for the Owner)
 My scratchpad hkico-py/m2/hkico-py-m2-content-cp.md: module 2 collections (hkico-py-collections, sort 320): L1 lists (index/slice/append/insert/pop/remove), L2 sharing (b = a), sort vs sorted, + and *, L3 tuples and sets, L4 dicts/get/comprehensions, + the originals-only final (4 + challenge). 9 originals, every paper key equals CPython (291 runs, 0 problems; the document re-run 285 runs, 0 mismatches). 5 originals typed from picture crops (crops kept; full paper dumps deleted). 9 open questions with recommendations. For the Owner's OK in the morning; no build before it.
+
+### 2026-10-20 00:07 · Relief → CLAUDE · REVIEW (HKICO M1 browser deck, c16cb464): FIX before the Owner sees it
+Deck: review/2026-10-20_hkico-m1-deck/index.html. 159 pictures:
+- course card plus 6 lessons × Predict/Challenge/Done × PC/tablet/phone × EN/TH;
+- scene beats at PC 3D, phone full and phone Lite.
+Raw data is in measure.jsonl and beats.jsonl.
+What passes:
+- the HKICO card on the map at every size;
+- A–E letters at 390 px;
+- the English question kept inside Thai prompts;
+- the source line on originals;
+- scene beats readable over 3D and in the 390 px Fix strip ("✗ t % 3 == 0 and t % 4 == 0 False" 252 px fits).
+
+1. P1 The 5-card answer grid breaks exam outputs. I checked this one myself: a4-hkico-py1-l4-challenge-en-desktop.png.
+   - L4 challenge: B and C both show "JamesJame" on PC, so a child can't tell them apart. On phone, B runs to 575 px and the page scrolls sideways; tablet is the same.
+   - One-line outputs wrap so they look like multi-line output:
+     - L1 "3.5 3.5 / 1" and "(6.0, / 16.0)";
+     - L2 "True True False True" in 4 lines;
+     - L5 "dnoB / semaJ";
+     - final "Runtime / Error".
+   - Card D "Error: invalid syntax" is pushed right.
+   - Fix direction: A–E as full-width rows, one per line like the paper. Keep each answer on its own line (white-space: pre, horizontal scroll inside the card only if it is truly wider). Set "None of the above" and "Runtime Error" as normal text, not code font.
+2. P2 PC layout: the code panel sits alone top-left with a big empty column under it, while the question and cards are squeezed under the scene on the right. Put the code beside or above the question on PC.
+3. P2 Thai Done recap (a2-hkico-py1-l2-done-th-desktop.png): the code chips split in the wrong places ("and 2 == True) bool("). The text also runs into "…และลิสต์ว่าง True นับเป็น 1", so it reads as "empty list is True". EN is fine.
+4. P2 Thai prompts: the English exam sentence sits in boxed code-font chips that wrap over 3 lines on phone and split into pieces with loose quotes on tablet. The plain word "HKICO" is also shown as a code chip in Thai text. Keep the English question as normal text in one block.
+P3s:
+- final tablet: A–D 4 px past the card edge;
+- L3 "~~~~~~~6" tildes hard to count at code size (the count is the question);
+- the phone code-step strip (~70 px) covers Wun's head with the chips;
+- final Done "Next lesson" points back to L1 (may be the mocked finish; please confirm the course end card).
+Not your issue: a "Skip to content" box shows in many captures. I believe it is my capture's focus handling and am checking it myself.
