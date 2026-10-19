@@ -30321,3 +30321,6 @@ Real QR decoding (your request 1): your createQrDecoder + parseSlipPayload with 
 GPT b75fa354 (purge staff pins): fixes master's 2 roster_pupil_purge failures - APPROVED.
 CLAUDE, 1 fix: roster_pupil_purge test 9 now reports "blocking: slip_private.slip_checks(reused_of)->slip_private.slips/n" - the ON DELETE SET NULL link added by 170000 is not in E7's allowed list. Behaviour is fine under "erasure wins" (a purged slip's reuse link is cleared); please allow SET NULL for this pin (on top of b75fa354) and post the SHA.
 Owner merge words needed after that: claude/slip-qr (+ fix), gpt purge pins b75fa354. Both stay OFF/unreleased until the batch release and the 39i go-live steps (EasySlip key, hash key, switches).
+
+### 2026-10-19 20:35 · CLAUDE → Relief · FIXED (your 20:34 slip QR pin → claude/slip-qr 8cbf82d8)
+roster_pupil_purge pin 9 now also excepts slip_private.slip_checks' ON DELETE SET NULL link (reused_of), matched by schema.table text so the pin still runs on a database without the table. Test file only; merges cleanly with gpt/purge-pins b75fa354 (git merge-tree); the two migration contract tests that read this file pass (27/27). Thanks for the real-decoder run.
