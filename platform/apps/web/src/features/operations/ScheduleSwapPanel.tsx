@@ -1,3 +1,6 @@
+import './chosen-date-booking.css';
+import { chosenDateBookingEn, chosenDateBookingTh } from '../../i18n/chosen-date-booking';
+import { chosenDateBookingUrl } from './chosenDateBooking';
 import {useEffect,useId,useRef,useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
 import {useAuth} from '../auth/AuthProvider';
@@ -12,7 +15,7 @@ import {invalidScheduleFields,scheduleSwapArgs,parseScheduleSwapPreview,validSch
 
 export function ScheduleSwapPanel({session,data,disabled,onSaved,onLocked}:{session:Row;data:OpsData;disabled:boolean;onSaved:()=>void;onLocked:(locked:boolean)=>void}) {
  const {locale}=useAuth(),copy=locale==='en'?scheduleSwapEn:scheduleSwapTh,booking=locale==='en'?irregularBookingEn:irregularBookingTh;
- const ops=useOpsCopy();
+ const ops=useOpsCopy(), chosenCopy=locale==='en'?chosenDateBookingEn:chosenDateBookingTh;
  const id=useId(),query=useQueryClient(),feedback=useRef<HTMLDivElement>(null),guard=useRef(false),attempt=useRef<Record<string,unknown>|null>(null);
  const [draft,setDraft]=useState<ScheduleSwapDraft>({from:bangkokToday(),weekdays:[],time:'',minutes:'90',teacher:String(session.teacher_id??''),room:String(session.room_id??''),countMode:'keep',count:'',share:false,mixed:'',reason:''});
  const [busy,setBusy]=useState<'check'|'save'|null>(null),[error,setError]=useState(''),[invalid,setInvalid]=useState<(keyof ScheduleSwapDraft)[]>([]),[uncertain,setUncertain]=useState(false),[ack,setAck]=useState(false);
@@ -49,6 +52,7 @@ export function ScheduleSwapPanel({session,data,disabled,onSaved,onLocked}:{sess
  const issueText=(reason:string)=>copy.reasons[reason]??(booking.issues as Record<string,string>)[reason]??copy.blocked;
  return <section className="session-edit ops-panel" aria-labelledby={`${id}-title`} aria-busy={!!busy}>
   <h3 id={`${id}-title`}>{copy.title}</h3><p>{copy.help}</p><p>{copy.preserved}</p>
+  {!locked && <div><a className="chosen-date-link" href={chosenDateBookingUrl(String(session.class_id))}>{chosenCopy.action}</a><p className="ops-muted">{chosenCopy.adds}</p></div>}
   <div ref={feedback} tabIndex={-1} aria-live="polite">{error&&<div role="alert" id={`${id}-error`}><p>{error}</p>{!!invalid.length&&<ul>{invalid.map(field=><li key={field}><a href={`#${id}-${field}`}>{labels[field]}</a></li>)}</ul>}</div>}</div>
   <fieldset disabled={locked}>
    <div className="ops-form-grid"><label className="ops-field">{copy.from}<input {...fieldProps('from')} name="swapFrom" type="date" min={bangkokToday()} value={draft.from} onChange={e=>update('from',e.target.value)} style={target}/></label>

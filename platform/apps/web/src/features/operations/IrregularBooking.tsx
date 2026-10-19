@@ -1,3 +1,4 @@
+import { chosenDateBookingEn, chosenDateBookingTh } from '../../i18n/chosen-date-booking';
 import { classTeacherAt } from './classTeacherAccess';
 import { adminRefinementEn } from '../../i18n/adminRefinement.en';
 import { adminRefinementTh } from '../../i18n/adminRefinement.th';
@@ -25,16 +26,21 @@ import { SessionCalendar } from './SessionCalendar';
 import { calendarDaySummaries } from './CalendarAppearance';
 import './irregular-booking.css';
 
-export function IrregularBooking({ data, disabled = false, initialClassId = '' }: { data: OpsData; disabled?: boolean; initialClassId?: string }) {
+export function IrregularBooking({ data, disabled = false, initialClassId = '', initiallyOpen = false }: { data: OpsData; disabled?: boolean; initialClassId?: string; initiallyOpen?: boolean }) {
   const auth = useAuth(), ops = useOpsCopy(), copy = auth.locale === 'en' ? irregularBookingEn : irregularBookingTh;
   const classes = data.classes.filter(c => c.status === 'active' && !c.declined_at), [choice, setChoice] = useState(() => (initialClassId || classes[0]?.id) ?? '');
-  const [open, setOpen] = useState(false), [locked, setLocked] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen), [locked, setLocked] = useState(false);
   const previousRow = useRef<Row | undefined>(undefined);
-  const row = classes.find(c => c.id === choice) ?? (locked ? previousRow.current : classes[0]);
+  const summary = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDetailsElement>(null);
+  const entryCopy = auth.locale === 'en' ? chosenDateBookingEn : chosenDateBookingTh;
+  useEffect(() => { if (initiallyOpen) { panel.current?.setAttribute('open', ''); summary.current?.focus(); summary.current?.scrollIntoView?.({ block: 'center' }); } }, [initiallyOpen]);
+  const row = classes.find(c => c.id === choice) ?? (locked ? previousRow.current : !choice && !initialClassId ? classes[0] : undefined);
   if (row) previousRow.current = row;
-  return <details className="ops-panel irregular-booking" onToggle={e => { if (e.currentTarget.open) setOpen(true); }}>
-    <summary>{copy.title}</summary>
-    <label className="ops-field">{ops.classLabel}<select disabled={disabled || locked} value={row?.id ?? ''} onChange={e => setChoice(e.target.value)}>{row && !classes.some(c => c.id === row.id) && <option value={row.id}>{row.name}</option>}{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+  return <details ref={panel} className="ops-panel irregular-booking" onToggle={e => { if (e.currentTarget.open) setOpen(true); }}>
+    <summary ref={summary}>{initiallyOpen ? entryCopy.action : copy.title}</summary>
+    {!row && <p role="status">{entryCopy.unavailable}</p>}
+    <label className="ops-field">{ops.classLabel}<select disabled={disabled || locked} value={row?.id ?? ''} onChange={e => setChoice(e.target.value)}>{!row && <option value="">{entryCopy.choose}</option>}{row && !classes.some(c => c.id === row.id) && <option value={row.id}>{row.name}</option>}{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
     {row && open && <IrregularClassDraft key={`${auth.session?.user.id}:${row.id}`} row={row} data={data} disabled={disabled} onLocked={setLocked} />}
   </details>;
 }

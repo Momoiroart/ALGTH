@@ -1,3 +1,6 @@
+import './chosen-date-booking.css';
+import { chosenDateBookingEn, chosenDateBookingTh } from '../../i18n/chosen-date-booking';
+import { chosenDateBookingUrl } from './chosenDateBooking';
 import { hasClassTeacherAccess, classTeacherEdit } from './classTeacherAccess';
 import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -194,8 +197,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const formNote = (form: FormNote['form']) => note?.form === form && (
     <p id={`${ids}-${form}-note`} className={note.kind === 'error' ? 'ops-flag ops-form-note' : 'ops-muted ops-form-note'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>
   );
-  const newClass = admin ? <QuickClassCreate key={auth.session?.user.id} teachers={teachers} onCreated={id => {
-    setClassId(id); setBrowsing(false); navigate(base + '/classes?class=' + encodeURIComponent(id), { replace: true }); setDetailFocus(n => n + 1);
+  const newClass = admin ? <QuickClassCreate key={auth.session?.user.id} teachers={teachers} onCreated={(id, chosenDates) => {
+    setClassId(id); setBrowsing(false); navigate(chosenDates ? chosenDateBookingUrl(id) : base + '/classes?class=' + encodeURIComponent(id), { replace: true }); setDetailFocus(n => n + 1);
     void run(async () => ({ error: null }), copy.saved);
   }} /> : null;
   const finder = admin ? <ClassBrowser key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
@@ -427,6 +430,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
       </div>
+      {admin && !declined && selected.status === 'active' && <div className="ops-toolbar"><Link className="chosen-date-link" to={chosenDateBookingUrl(current)}>{(locale === 'en' ? chosenDateBookingEn : chosenDateBookingTh).action}</Link></div>}
       <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={selected} data={data} admin={admin} />
       {!declined && <>{admin && <h3 className="ops-class-group" id={`${ids}-people`}><b>2</b>{t.groupPeople}</h3>}{admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
         <form key={current + selected.name + selected.starts_on + selected.ends_on + selected.teacher_id + selected.status + (selected.code ?? '') + (selected.branch ?? '') + (selected.learning_platform ?? '')} className="ops-form-grid" onSubmit={e=>{

@@ -1,0 +1,22 @@
+.chosen-date-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+.chosen-date-link:hover { background: var(--color-primary-soft); }
+.chosen-date-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.chosen-date-next { margin-block: 16px; min-width: 0; }
+.ops-page .chosen-date-next input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  flex: 0 0 20px;
+  accent-color: var(--color-primary);
+}

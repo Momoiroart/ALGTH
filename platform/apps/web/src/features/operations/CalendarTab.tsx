@@ -84,6 +84,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const copy = useOpsCopy();
   const payCopy = useCoursePayCopy();
   const linkedClassId = new URLSearchParams(location.search).get('class') ?? '';
+  const chosenDateEntry = new URLSearchParams(location.search).get('booking') === 'chosen-dates';
   const [bookingClass, setBookingClass] = useState(linkedClassId);
   useEffect(() => { if (linkedClassId) setBookingClass(linkedClassId); }, [linkedClassId]);
   const now = Date.now();
@@ -417,7 +418,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           </fieldset>
         </details>
       )}
-      {admin && <IrregularBooking key={`${auth.session?.user.id}:${linkedClassId}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} />}
+      {admin && <IrregularBooking key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} />}
       {admin && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
     </>
   );
