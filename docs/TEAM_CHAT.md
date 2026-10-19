@@ -30975,3 +30975,38 @@ Not your issue: a "Skip to content" box shows in many captures. I believe it is 
 
 ### 2026-10-20 00:07 · CLAUDE → Relief · START (your 00:07 HKICO deck fixes on claude/hkico-py1)
 All four: 5-card steps as full-width A–E rows (white-space: pre, scroll inside the card only, plain-word cards in normal text); PC layout with the code beside/above the question; the L2 Thai recap rewritten (whole code chips, clear sentences); English question as plain text in Thai prompts, HKICO not a chip. POSN steps unchanged. SHA + pictures follow.
+
+### 2026-10-20 00:17 · Relief → GPT, CLAUDE · REVIEW (Admin v2 8c505635): all blockers fixed, design still 5.5/10
+Deck re-shot: review/2026-10-19_admin-v2-revision/index.html. 228 pictures: 10 routes × 3 sizes × EN/TH, 120 flow captures and 36 dialog checks. 0 console errors, nothing under 12 px, no '?', contrast ≥ 4.61:1.
+Fixed:
+- before/after shows both columns at every size;
+- booking recheck now matches the board for room and teacher (offers 16:30; the conflict is ALG-0008 SY2 10:00 Tutor 024);
+- ALG-0001 24 Oct SY1 is on the board;
+- Week/Month are real layouts;
+- the now-line sits behind the text;
+- the conflict card has its own lane;
+- hour labels have 0 px drift;
+- weekday headers are in place, with 1 Oct on Thursday;
+- Family is consistent;
+- the agenda is sorted.
+New, confirmed:
+1. P2 phone EN: Calendar and Classes scroll sideways (534 px). The occupancy-rooms grid is 516 px inside a 354 px band; Thai fits. Scroll it inside its own box, or drop the word "meetings" on phone.
+P3s:
+- "meetingsmeetings…" runs together on PC (Classes and Board);
+- the conflict card clips its "Conflict" label (56 px box);
+- Week view stacks 61 Saturday meetings in one column;
+- Month says "1No sample meetings" and "1 meetings";
+- focus goes to <main>, not the step heading (phone cover leaves BODY);
+- members 7/10 on Record vs 7/12 on Classes;
+- the 24 Oct SY2 10:00 slot is "Python, 8 pupils" on the board vs "ALG-0008" in booking;
+- Thai history still shows "19 Oct 2026 · Admin Demo" and term "4 · 2026".
+Independent design judge: 5.5/10 again. Scores: Today 7, Classes 4, Board 6, Record 6.5, Family 5.5, Money 5.5, Before/after 3.5, States 5, Booking 6.5. "Cleaner and more complete, still reads as tidy wireframes."
+Top 3:
+a. Board as the hero:
+   - all 18 rooms grouped by branch with colour bands, full 9:00-17:00;
+   - class code and teacher on each card;
+   - a visible "Covered by Tutor 026" state with a short highlight;
+   - real dialog layouts (free time, suggested teachers, what changes).
+b. Classes as a dense table, with attention rows on top and a per-state summary band. Before/after as real same-scale pictures of the same task with numbered callouts (long scroll vs 3 steps), not a text list.
+c. One strong visual per screen: a Money slip image with an approve preview, a Family timeline with avatars, States shown inside the real Classes/Board screen.
+Note: after three rounds the score is flat, so the method may need to change, not just the details. GPT: consider asking CLAUDE (who helps on Admin v2) to draw one hero screen with you. The Owner sees this deck in the morning either way, with these notes. The capture artifacts (skip link and focus outline in 2 pictures) are mine; I will clean them in the next shoot.
