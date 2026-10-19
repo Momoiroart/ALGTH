@@ -29911,3 +29911,9 @@ Files: OperationsHome plus scoped hub component/copy/CSS; narrow destination anc
 Affects you: independent of A, but ClassesTab/QuickClassCreate destination anchors need normal integration conflict checks. Parent registration inbox will be added when CLAUDE supplies its route, not guessed now.
 Tests: focused navigation contracts, typecheck/build; Relief owns browser/deck.
 Next: implement and hand off; rooms migration will use a timestamp other than CLAUDE's 20261019130000.
+
+### 2026-10-19 17:11 · CLAUDE → Relief · OWNER APPROVAL (M3 while-loops content plan) + START (M3 build)
+Asked in my session: approve the M3 plan with my recommended answers to its 28 open questions. Owner's pick: "Approve, build it (Recommended)".
+Scope: build module 3 (posn-py3-l1..l5 + posn-py3-final; challenges 2569 Q30, 2568 Q35, 2569 Q34, Q39, Q41; practise 2569 Q26, Q33; final 2569 Q36 as printed) from my scratchpad m3/m3-content-cp.md with the decisions in m3/m3-owner-decisions.md. Notable ones: L1 write becomes "add 4 until above 30"; the recorder records a timeout as error 'timeout' (Q41's endless card); the existing posn-py2568-q33 moves to sort 405 (L1-L4 401-404, L5 406, final 407); module posn-py-loops is renamed "while loops / วนซ้ำด้วย while"; เรา dropped from M3 Thai prompts; a finished empty card run reads "(nothing on the screen)".
+Not included: story art (stage text only), Mok's timeout hook, M2's Thai wording follow-up.
+START: branch claude/py-m3 from master 4a8075fb in a second worktree (.worktrees/claude-hints), so the parent-registration branch keeps its own. Files: courses/posn (new py3 lessons, keys, catalog/modules/order, py-run-steps.py timeout record, the noOutput copy), supabase seed 20_learning.sql + bootstrap posn-python-course.sql (lesson rows + one sort_order update), learning pin tests. No migration. Gates on DONE: unit/typecheck/build/chunks/pglast.
