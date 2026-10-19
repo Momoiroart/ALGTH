@@ -155,3 +155,41 @@ g. The Owner approves the purpose-specific retention entries under rule 30 befor
 h. Before the feature is enabled, the Owner must adopt this rule, approve the final Thai/English notice and consent wording, approve retention and access/export/delete procedures with the school's adviser under rule 34, and approve the independent synthetic-data gate and separate rollout. Relief must verify org/role boundaries, current-teacher link-only access and revocation, audited reads, consent/withdrawal, error/log canaries, export scoping and deletion/restore. The feature defaults off. Policy adoption alone does not approve a merge, cloud command, real-data window, contact import, parent/student account rollout or paid service.
 
 i. A disclosed invitation link is an incident under rule 36. The Owner revokes/replaces it in LINE and updates the protected record through the authorized admin process; agents never receive either link. The Owner follows the existing incident runbook for further action.
+
+**38. Parent registration form (adopted by the Owner 19 Oct 2026; the feature stays off until 38h).**
+
+a. Purpose: a parent asks for a place for a child. Parents fill in a public form; it creates no account and no pupil. An admin reviews each entry, checks whether the parent or child is already known, plans the class dates and creates or links records through class setup.
+
+b. Fields, and only these: parent email; parent contact name; parent contact phone; one or more children, each with a nickname and a birth year (never a surname, full name, birth date, school, grade or photo); course wanted; preferred weekdays and time of day; the notice/consent version and time. No free-text field.
+
+c. This is an exception to rule 13 ("Enquiries bring in nothing"), to rule 16 for the parent contact name and phone and for a child's birth year, and to rule 34's "public sign-up off" for this form only. Auth sign-up stays off; the form never creates a login. Rules 12, 15 and 37b are unchanged: nothing is read or imported from the originals for this form.
+
+d. Storage: a dedicated private schema no API role can read. Contact name and phone are kept apart from the entry and are shown only through an audited reveal (rule 37e). Every list, reveal, match, link, decline and delete rechecks admin rights on the server and writes an audit event with IDs only (rule 23).
+
+e. Matching is a suggestion an admin confirms (rule 20): the email against existing parent accounts; a child's nickname and birth year against that parent's children; the phone, as a keyed hash (rule 23), against earlier form entries only. "Returning" means a matched parent or child has no active class; the platform shows the end date of the last class from platform and history records.
+
+f. Abuse protection before go-live: origin allow-list, Cloudflare Turnstile (the Owner's choice, 19 Oct 2026), per-network and per-email rate limits stored as keyed hashes, size limits, and the same reply whether or not the email is known.
+
+g. Retention (the Owner set 180 days on 19 Oct 2026; confirmed with the adviser under rule 30 before go-live): an entry not linked within 180 days is deleted with its contact; a linked entry's contact moves into the rule-37 contact record when rule 37 is live, otherwise it is deleted at linking; declined and spam entries are deleted within 180 days at most. Requests to see or delete follow rule 31.
+
+h. Before the form goes live: the Owner adopts this rule, approves the Thai/English parent notice and consent wording and creates the Turnstile site key, and completes rule 34's gates; Relief passes a synthetic-data gate. Until then the public page is not routed and the endpoint refuses every request.
+
+i. Rules 5, 7 and 22–28 apply. No real entry reaches agent output, source, tests, logs, screenshots or review packs; synthetic values only (rule 24).
+
+**39. Payment slips (adopted by the Owner 19 Oct 2026; the feature stays off until 39g).**
+
+a. Purpose: a parent shows that a class session was paid by uploading the bank-transfer slip for that session. An admin checks it and marks it accepted or rejected.
+
+b. What is kept: the slip file as uploaded (JPEG, PNG, WebP or PDF, at most 5 MB, one file per upload), the session, the pupil, the uploading parent, the upload time, a status (submitted / accepted / rejected) and who reviewed it and when. Nothing is read out of the file: no amount, account, bank or name is extracted, typed in or stored in any other field. No free-text field.
+
+c. This is an exception to rule 16's "fees, payments and bank details" for the slip file only. Fees, amounts and bank details stay out of every other record, export, calendar, pay and report.
+
+d. Storage: a private storage bucket and a private table. Only the uploading parent (for slips they uploaded, for their own linked pupil's session) and named, active same-school admins may see a slip; teachers never can, including the class's own teacher. Every view, download, review and removal rechecks rights on the server and is audited with IDs only (rule 23). Files are served through short-lived signed links only.
+
+e. A parent may upload for a session of a class their linked pupil is in, and may remove their own slip until an admin reviews it. An admin may remove any slip.
+
+f. Retention: none is inferred. Slips are kept until the Owner sets a retention entry under rule 30 with the adviser; that entry is required before go-live. Requests to see or delete follow rule 31.
+
+g. Before go-live: the Owner adopts this rule, sets the retention entry, adds payment slips to the parent privacy notice, and completes rule 34's gates; Relief passes a synthetic-data gate. Until then the upload control is hidden and the upload function refuses every request.
+
+h. Rules 5, 7 and 22–28 apply. No real slip reaches agent output, source, tests, logs, screenshots or review packs; synthetic images only (rule 24).

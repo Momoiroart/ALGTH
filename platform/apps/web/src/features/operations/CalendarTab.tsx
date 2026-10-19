@@ -1,3 +1,5 @@
+import { focusAdminDestination } from './adminDestination';
+import { RoomColour, RoomColourLegend } from './RoomColour';
 import { hasClassTeacherAccess, classTeacherAt } from './classTeacherAccess';
 import { SessionChangeWorkspace } from './SessionChangeWorkspace';
 import { historyCopy } from './auditHistory';
@@ -7,6 +9,7 @@ import { IrregularBooking } from './IrregularBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
+import { SessionSlips } from './slips/SessionSlips';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BookingClassTeacher } from './BookingClassTeacher';
@@ -81,9 +84,11 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const auth = useAuth();
   const queryClient = useQueryClient();
   const location = useLocation();
+  useEffect(() => { if (admin) focusAdminDestination(location.hash); }, [admin, location.hash]);
   const copy = useOpsCopy();
   const payCopy = useCoursePayCopy();
   const linkedClassId = new URLSearchParams(location.search).get('class') ?? '';
+  const chosenDateEntry = new URLSearchParams(location.search).get('booking') === 'chosen-dates';
   const [bookingClass, setBookingClass] = useState(linkedClassId);
   useEffect(() => { if (linkedClassId) setBookingClass(linkedClassId); }, [linkedClassId]);
   const now = Date.now();
@@ -258,9 +263,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           onDate={changeDate} onOpenDay={changeDate} onSelect={session => setSelectedId(session.id)} unavailableText={unavailableText} courseForSession={resolveCourse} roomUse={admin} />} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           filters={weekFilters} onFilters={setWeekFilters} onDisplayFilters={setDayDisplayFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />
       </> : <div className="ops-calendar-board">
+        <RoomColourLegend rooms={data.rooms} locale={auth.locale}/>
         <SessionCalendar board onSelectSession={session => setSelectedId(session.id)}
           branchForSession={session => calendarBranchTone(denseBranchIdentity(safeRoom(data.rooms.find(r => r.id === session.room_id)).branch || safeRoom(data.classes.find(c => c.id === session.class_id)).branch).key)}
-          renderSession={session => session.status !== 'cancelled' && <><CalendarMixedStatus session={session} locale={auth.locale}/><CalendarClassStatus compact row={data.classes.find(c => c.id === session.class_id)} locale={auth.locale}/></>} daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={date => { chooseDay(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} locale={auth.locale} titleForSession={(s) => safeClassCode(data.classes.find(c => c.id === s.class_id))} />
+          renderSession={session => session.status !== 'cancelled' && <><RoomColour room={data.rooms.find(r => r.id === session.room_id)}/><CalendarMixedStatus session={session} locale={auth.locale}/><CalendarClassStatus compact row={data.classes.find(c => c.id === session.class_id)} locale={auth.locale}/></>} daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={date => { chooseDay(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} locale={auth.locale} titleForSession={(s) => safeClassCode(data.classes.find(c => c.id === s.class_id))} />
         <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda showLegend={false} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
       </div>}
       <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onCancel={e => { if (editLocked) e.preventDefault(); }} onClose={() => setSelectedId(null)}>
@@ -285,6 +291,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
           {data.classes.find(c => c.id === selected.class_id) && <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={data.classes.find(c => c.id === selected.class_id)!} data={data} admin={admin} meeting={selected} disabled={mutationsDisabled || !!unavailableText || editLocked} />}
+          {admin && <SessionSlips key={selected.id} sessionId={selected.id}/>}
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
           {minePanel === 'checking' && <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>}
@@ -417,7 +424,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           </fieldset>
         </details>
       )}
-      {admin && <IrregularBooking key={`${auth.session?.user.id}:${linkedClassId}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} />}
+      {admin && <IrregularBooking key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} />}
       {admin && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
     </>
   );

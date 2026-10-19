@@ -27,6 +27,8 @@ import { PageTourProvider, TourHelp } from './features/shell/PageTour';
 
 // The Luau runtime, editor and 3D world load only when a lesson opens.
 const LessonPage = lazy(loadLessonPage);
+// Rule 38h: the public registration page is not routed in production builds until the Owner's gates are done.
+const RegisterPage = import.meta.env.DEV ? lazy(() => import('./features/registration/RegisterPage').then(m => ({ default: m.RegisterPage }))) : null;
 
 type Language = 'th' | 'en';
 const roleHome: Record<Role, string> = { student: '/learn', parent: '/family', teacher: '/teach', admin: '/admin' };
@@ -110,6 +112,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/learn/me" element={<RoleGate roles={['student']}><StudentMe/></RoleGate>}/>
     <Route path="/family/*" element={<RoleGate roles={['parent']}><FamilyPage/></RoleGate>}/>
     <Route path="/invite" element={<AcceptInvitePage/>}/>
+    {RegisterPage && <Route path="/register" element={<Suspense fallback={<DataState loading/>}><RegisterPage/></Suspense>}/>}
     <Route path="/teach" element={<RoleGate roles={['teacher']}><SchoolOverview/></RoleGate>}/>
     <Route path="/teach/*" element={<RoleGate roles={['teacher']}><OperationsPage/></RoleGate>}/>
     <Route path="/admin" element={<RoleGate roles={['admin']}><SchoolOverview admin/></RoleGate>}/>

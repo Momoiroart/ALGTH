@@ -1,3 +1,4 @@
+import { RoomColour, RoomColourLegend } from './RoomColour';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, CircleSlash, Columns3, MapPin, Search, TriangleAlert } from 'lucide-react';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
@@ -124,7 +125,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
         <span className="day-lane-sr">{branchName(group)}</span>
         <span className="dense-day-time"><span><time dateTime={entry.session.starts_at}>{entry.startTime}</time>{entry.startsBeforeDay && <small>{copy.previousDay}</small>}</span><span>–</span><span><time dateTime={entry.session.ends_at}>{entry.endTime}</time>{entry.endsOnLaterDay && <small>{copy.laterDay}</small>}</span></span>
         <span className="dense-day-class"><strong>{entry.classCode || copy.missingClass}</strong><span className="dense-day-identity"><span title={entry.classId}>{copy.classId}: {denseShortClassId(entry.classId)}</span><span>{entry.courseName || laneCopy.otherCourse}</span></span></span>
-        <span className="dense-day-people"><span>{copy.teacher}: {entry.teacherName || laneCopy.unassigned}</span><span>{copy.room}: {entry.roomName || copy.missingRoom}</span></span>
+        <span className="dense-day-people"><span>{copy.teacher}: {entry.teacherName || laneCopy.unassigned}</span><span>{copy.room}: <RoomColour room={{name:entry.roomName || copy.missingRoom,colour:entry.roomColour}}/></span></span>
         <span className="dense-day-state"><CalendarMixedStatus session={entry.session} shared={entry.sharedRoom} locale={props.locale}/><CalendarClassStatus row={classes.get(entry.classId)} locale={props.locale}/><span className="dense-day-badge">{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{copy.cancelled}</>:copy.scheduled}</span><DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={props.locale}/>{report(entry.session.id)}</span>
         <span className="dense-day-open"><ChevronRight size={20} aria-hidden="true"/><span className="day-lane-sr">{copy.details}</span></span>
       </button><DayRelationList entry={entry} context={relationContext} locale={props.locale}/></li>)}</ul>
@@ -146,7 +147,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
           <option key={room.id} value={room.id}>{safeRoom(room).name}</option>)}
       </select></label>}
     </div>
-    {props.showLegend !== false && <CalendarLegend locale={props.locale} />}
+    {props.showLegend !== false && <><CalendarLegend locale={props.locale} /><RoomColourLegend rooms={props.rooms} locale={props.locale}/></>}
     <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers','times'] as const).map(mode=><button type="button" key={mode} ref={mode==='times'?timesRef:mode==='list'?listRef:undefined} className={mode==='times'?'day-view-phone':undefined} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
     {/* A crowded day on a phone points to Same time (shown below 768 px only). */}
     {view === 'list' && !props.unavailableText && busiest && busiest.peak >= WEEK_CROWDED_COLUMNS && <div className="day-crowded-callout"><Columns3 size={20} aria-hidden="true"/><p>{laneCopy.crowded(busiest.peak, busiest.atTime)}</p><button type="button" onClick={showSameTime}>{laneCopy.seeTimes}</button></div>}

@@ -1,3 +1,4 @@
+import { RoomColour } from './RoomColour';
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CircleSlash, TriangleAlert } from 'lucide-react';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
@@ -79,7 +80,7 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
               {mode==='times' && (lane.scheduled ?? 0)>1 && (()=>{ const lf=lane.spanFrom ?? start,lt=lane.spanTo ?? end,all=Math.max(1,lt-lf);
                 return <span className="day-lane-span" aria-hidden="true"><i style={{ insetInlineStart:`${(start-lf)/all*100}%`,inlineSize:`${Math.max(2,(end-start)/all*100)}%` }}/></span>; })()}
               {(entry.startsBeforeDay || entry.endsOnLaterDay) && <small>{entry.startsBeforeDay && t.earlier}{entry.startsBeforeDay && entry.endsOnLaterDay && ' · '}{entry.endsOnLaterDay && t.later}</small>}
-              <span className="day-lane-detail">{entry.roomName || dc.missingRoom}</span>
+              <span className="day-lane-detail"><RoomColour room={{ name: entry.roomName || dc.missingRoom, colour: entry.roomColour }}/></span>
               <span className="day-lane-detail">{dc.teacher}: {entry.teacherName || t.unassigned}</span>
               <span className="day-lane-sr">{dc.branchNames[entry.branchKey] || entry.branchName || dc.unassigned}</span>
               <span className="day-lane-status" data-status={entry.session.status}>{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{t.cancelled}</>:t.scheduled}</span>
