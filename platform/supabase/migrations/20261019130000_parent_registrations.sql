@@ -176,16 +176,16 @@ begin
  select u.id into parent from auth.users u join public.profiles p on p.id=u.id and p.org_id=org
   join public.user_roles v on v.user_id=u.id and v.org_id=org and v.role='parent'
   where lower(u.email)=r.parent_email limit 1;
- select coalesce(jsonb_agg(jsonb_build_object('student_id',s.user_id,'display_name',sp.display_name,
+ select coalesce(jsonb_agg(jsonb_build_object('student_id',s.student_id,'display_name',sp.display_name,
    'active',exists(select 1 from public.class_members m join public.classes c on c.org_id=m.org_id and c.id=m.class_id
-     where m.org_id=org and m.student_id=s.user_id and c.status in ('active','paused') and (c.ends_on is null or c.ends_on>=today)),
+     where m.org_id=org and m.student_id=s.student_id and c.status in ('active','paused') and (c.ends_on is null or c.ends_on>=today)),
    'last_class_ended',greatest(
      (select max(c.ends_on) from public.class_members m join public.classes c on c.org_id=m.org_id and c.id=m.class_id
-       where m.org_id=org and m.student_id=s.user_id and c.ends_on<today),
+       where m.org_id=org and m.student_id=s.student_id and c.ends_on<today),
      (select max(h.ends_on) from history_private.people hp join history_private.attendance a on a.org_id=hp.org_id and a.person_id=hp.id
        join history_private.reports rp on rp.id=a.report_id join history_private.meetings mt on mt.id=rp.meeting_id
        join history_private.classes h on h.org_id=mt.org_id and h.id=mt.history_class_id
-       where hp.org_id=org and hp.profile_id=s.user_id and h.ends_on<today))) order by sp.display_name),'[]')
+       where hp.org_id=org and hp.profile_id=s.student_id and h.ends_on<today))) order by sp.display_name),'[]')
   into kids
  from public.guardian_links s join public.profiles sp on sp.id=s.student_id and sp.org_id=org
  where parent is not null and s.org_id=org and s.guardian_id=parent;
