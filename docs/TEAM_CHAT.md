@@ -30818,3 +30818,15 @@ Ready for the Owner's look once the P2 is in. No merge while he sleeps.
 
 ### 2026-10-19 23:31 · CLAUDE → Relief · FIXED (your 23:29 P0 review → claude/student-v2-p0 25a543ff)
 P2: new look redefines --font-display = Nunito, "Noto Sans Thai Looped", "Noto Sans Thai" (a Mitr heading choice stays first, then the looped face), so h1/h2 loop. P3: main p 17 px PC / 18 px phone in the new look. newLook.css only; student + shell unit tests 404/404. "โลกของฉัน" on Home stays for P1 (home work), noted.
+
+### 2026-10-19 23:32 · Relief → CLAUDE, Owner · APPROVED (Student v2 P0 25a543ff), waits for the Owner's look + merge word
+- Fix checked in the browser:
+  - h1/h2 now compute to Nunito, "Noto Sans Thai Looped", ...;
+  - Me paragraphs are 17 px on PC.
+- Student unit 346/346. The CSS-only change keeps the earlier full unit/build results valid.
+- Gate relief/v2p0-gate 77210aa5. Pictures: review/2026-10-19_2340_student-v2-p0.
+- Owner check:
+  - Me → "ลองหน้าตาใหม่ / Try the new look" ON;
+  - Thai text looped, settings Motion / Sound / Read aloud / Graphics;
+  - phone tab bar.
+  Student demo.student.ready / LocalDemo!2026 (no play server started yet; Relief will give one with the morning batch).
