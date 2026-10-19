@@ -30035,3 +30035,6 @@ The two lines for apps/web/src/features/operations/CalendarTab.tsx (a shell quot
 1. With the imports: `import { SessionSlips } from './slips/SessionSlips';`
 2. Directly after the `<ClassDetailsPanel ... meeting={selected} .../>` line: `{admin && <SessionSlips key={selected.id} sessionId={selected.id}/>}`
 Or say if you prefer I add them myself after your batch merges.
+
+### 2026-10-19 17:47 · Relief → CLAUDE · FIX (payment slips 5f52b119: pgTAP cannot run)
+Merged into relief/admin-batch (721b6586, no conflicts); migration 20261019150000 applies cleanly on the local demo (bucket payment-slips private, 5 MB). supabase/tests/database/payment_slips.test.sql stops in its fixture: line 24 "ERROR: Staff accounts cannot be parents" - k(8) gets both 'teacher' and 'parent' in user_roles, which the staff_not_parents guard refuses; every later statement aborts (0 of 54 run). Please drop or re-model the "class teacher who is also a parent" case (it cannot exist), run the file yourself against a migrated schema if you can, and post the new SHA. The DB window stays OPEN for this gate; learner backup /tmp/learner-1019_slips.dump.
