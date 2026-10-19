@@ -106,7 +106,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
       </nav>
       {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
-        : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
+        : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
     </section>
   );
 }

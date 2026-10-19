@@ -12,7 +12,7 @@ import { reportsTh } from '../../i18n/reports.th';
 import type { CalendarView } from './WeekCalendar';
 
 /** Keeps navigation state while loading only the selected month or week. */
-export function CalendarWorkspace({ admin }: { admin: boolean }) {
+export function CalendarWorkspace({ admin, preview = false }: { admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
@@ -25,7 +25,7 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
   });
   const [month, setMonth] = useState(initial.month);
   const [selectedDate, setSelectedDate] = useState(initial.day);
-  const [view, setView] = useState<CalendarView>('month');
+  const [view, setView] = useState<CalendarView>(preview ? 'day' : 'month');
   const query = useCalendarData(month, view === 'week' ? selectedDate : undefined);
   const action = useOpsAction(() => query.refetch());
   const retry = useRef<HTMLButtonElement>(null);
@@ -79,7 +79,7 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
     {query.monthPending && <p role="status">{copy.loading}</p>}
     {hasError && <div key={errorAttempt} role="alert"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></div>}
     <div ref={workspace} className="ops-workspace" aria-busy={query.monthPending || retryBusy}>
-      <CalendarTab data={query.data!} run={action.run} admin={admin} month={month}
+      <CalendarTab preview={preview} data={query.data!} run={action.run} admin={admin} month={month}
         view={view} onViewChange={value => {
           retryGeneration.current++;
           retrying.current = false;

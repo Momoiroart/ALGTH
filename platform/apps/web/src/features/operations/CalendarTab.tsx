@@ -1,3 +1,4 @@
+import { RoomBoard } from './admin-v2/RoomBoard';
 import { focusAdminDestination } from './adminDestination';
 import { RoomColour, RoomColourLegend } from './RoomColour';
 import { hasClassTeacherAccess, classTeacherAt } from './classTeacherAccess';
@@ -49,6 +50,7 @@ type RpcError = { code?: string; message?: string };
 type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean; reloadOnFailure?: boolean }) => Promise<boolean>;
 
 export interface CalendarTabProps {
+  preview?: boolean;
   data: OpsData; run: Run; admin: boolean;
   month?: string; onMonthChange?: (value: string) => void;
   selectedDate?: string; onSelectDate?: (value: string) => void;
@@ -80,7 +82,7 @@ export function MeetingTeacherSelect({ profiles, roles, teacherId, label, paused
     <option key={p.id} value={p.id}>{teacherOptionText(p, paused)}</option>)}</select></label>;
 }
 
-export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate, view: controlledView, onViewChange, unavailableText, mutationsDisabled = false, onStaleDialogClosed }: CalendarTabProps) {
+export function CalendarTab({ data, run, admin, preview = false, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate, view: controlledView, onViewChange, unavailableText, mutationsDisabled = false, onStaleDialogClosed }: CalendarTabProps) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const location = useLocation();
@@ -258,10 +260,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           <button type="button" aria-label={weekCopy.previousDay} disabled={!moveCalendarDay(selectedDate, -1)} onClick={() => changeDate(moveCalendarDay(selectedDate, -1))}><ChevronLeft size={18} aria-hidden="true" /></button>
           <button type="button" onClick={() => changeDate(bangkokDay(Date.now()))}>{weekCopy.today}</button>
           <button type="button" aria-label={weekCopy.nextDay} disabled={!moveCalendarDay(selectedDate, 1)} onClick={() => changeDate(moveCalendarDay(selectedDate, 1))}><ChevronRight size={18} aria-hidden="true" /></button></div>
-        <DenseDayAgenda timeline={<WeekCalendar dayOnly sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
+        <>{preview && admin ? <RoomBoard input={{sessions: filtered, classes: data.classes, rooms: data.rooms, profiles: data.profiles, selectedDate, locale: auth.locale}} unavailableText={unavailableText} onSelect={session => setSelectedId(session.id)} /> : <DenseDayAgenda timeline={<WeekCalendar dayOnly sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           selectedDate={selectedDate} locale={auth.locale} filters={{ ...weekDisplayFilters, ...dayDisplayFilters }} onFilters={setWeekFilters}
           onDate={changeDate} onOpenDay={changeDate} onSelect={session => setSelectedId(session.id)} unavailableText={unavailableText} courseForSession={resolveCourse} roomUse={admin} />} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
-          filters={weekFilters} onFilters={setWeekFilters} onDisplayFilters={setDayDisplayFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />
+          filters={weekFilters} onFilters={setWeekFilters} onDisplayFilters={setDayDisplayFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />}</>
       </> : <div className="ops-calendar-board">
         <RoomColourLegend rooms={data.rooms} locale={auth.locale}/>
         <SessionCalendar board onSelectSession={session => setSelectedId(session.id)}

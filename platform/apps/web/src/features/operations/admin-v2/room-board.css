@@ -1,0 +1,31 @@
+.admin-room-board { --board-paper: #fffdf7; --board-ink: #243c43; color: var(--board-ink); background: var(--board-paper); border: 1px solid #aebebb; border-radius: 12px; padding: 24px; }
+.admin-room-board > header { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.admin-room-board h2 { margin: 0 0 8px; }
+.admin-room-board p { max-width: 65ch; margin: 0; }
+.admin-room-board select { display: block; min-height: 44px; }
+.admin-room-scroll { overflow-x: auto; padding: 4px 16px 16px 0; scrollbar-color: #56766e #eaf0eb; }
+.admin-room-sheet { min-width: 1120px; }
+.admin-room-axis, .admin-room-row { display: grid; grid-template-columns: 100px minmax(0, 1fr); }
+.admin-room-axis { height: 40px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.admin-room-axis > div { position: relative; margin-right: 0; }
+.admin-room-axis > div > span { position: absolute; transform: translateX(-50%); }
+.admin-room-axis > div > span:first-child { transform: none; }
+.admin-room-axis > div > span:last-child { transform: translateX(-100%); }
+.admin-room-branch { background: #dce9e4; color: #25483d; padding: 12px 16px; margin: 16px 0 0; font-size: 16px; }
+.admin-room-branch[data-branch="Pinklao"] { background: #f2e6d5; color: #614826; }
+.admin-room-branch[data-branch="Ekkamai"] { background: #e0e9f1; color: #304b65; }
+.admin-room-branch[data-branch="Online"] { background: #ece4f0; color: #554062; }
+.admin-room-name { position: sticky; left: 0; background: var(--board-paper); z-index: 2; padding: 16px 8px; font-weight: 700; border-bottom: 1px solid #d6dfd9; }
+.admin-room-track { position: relative; border-bottom: 1px solid #d6dfd9; }
+.admin-room-tick { position: absolute; inset-block: 0; border-left: 1px solid #e0e7e2; pointer-events: none; }
+.admin-room-board .admin-room-meeting { position: absolute; height: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 44px; border: 1px solid #72958b; border-radius: 8px; padding: 8px; background: #edf4ef; color: #203c35; overflow: auto; text-align: start; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.admin-room-meeting strong { font-size: 13px; }
+.admin-room-meeting:hover { background: #dcece1; }
+.admin-room-meeting[data-cancelled="true"] { background: #f0ece6; border-style: dashed; color: #534b40; }
+.admin-room-mobile { display: none; }
+@media (max-width: 700px) {
+  .admin-room-board { padding: 16px; }
+  .admin-room-scroll { display: none; }
+  .admin-room-mobile { display: grid; list-style: none; padding: 0; gap: 12px; }
+  .admin-room-mobile button { display: grid; width: 100%; text-align: start; gap: 4px; padding: 16px; background: #edf4ef; color: #203c35; border: 1px solid #72958b; border-radius: 8px; font-size: 14px; }
+}
