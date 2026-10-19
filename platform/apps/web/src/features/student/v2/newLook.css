@@ -9,6 +9,8 @@ html[data-look=v2] .app-frame[data-learner-sound] {
   /* Nunito has Latin only, so every Thai character takes the looped face first; Tahoma and the old Thai face follow
      while it loads. */
   --font-learner: Nunito, "Noto Sans Thai Looped", "IBM Plex Sans Thai Looped", Tahoma, "Noto Sans Thai", sans-serif;
+  /* Headings too (Relief P2 19 Oct: h1/h2 stayed loopless): the looped face before the old Thai one. */
+  --font-display: Nunito, "Noto Sans Thai Looped", "Noto Sans Thai", sans-serif;
   /* The soft ring: 3px #5b8def with a 2px gap, drawn by lantern.css's shared focus-visible rule through its tokens. */
   --color-focus: #5b8def;
   --focus-width: 3px;
@@ -22,6 +24,10 @@ html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) .app-content {
   line-height: 1.6;
 }
 html[data-look=v2]:lang(th) .app-frame[data-learner-sound]:not(.workspace) .app-content { line-height: 1.7; }
+/* A child's Mitr heading choice stays first; Thai glyphs Mitr lacks fall to the looped face. */
+html[data-look=v2] .app-frame[data-learner-sound][data-heading-font=mitr] { --font-display: Mitr, Nunito, "Noto Sans Thai Looped", "Noto Sans Thai", sans-serif; }
+/* Body copy at the brief's size (Relief P3: Me paragraphs were 15px on PC); phones get 18px below. */
+html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) main p { font-size: 17px; }
 html[data-look=v2] .v2-word { white-space: nowrap; }
 
 /* Me: standard switches that read as on or off by their shape, and the Graphics choice as a three-way control. */
@@ -102,6 +108,7 @@ html[data-look=v2] .app-frame .device-settings .device-note:empty { display: non
 /* Phones: the bottom tab bar (brief section 4: 64px plus the safe area, 48px targets, labels under icons). Today's
    bar starts at 639px, so the new look takes the same range and no width is left without a bar. */
 @media (max-width: 639px) {
+  html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) main p { font-size: 18px; }
   html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) .app-content { font-size: 18px; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px); }
   html[data-look=v2] .app-frame[data-learner-sound] .app-navigation {
     height: auto;
