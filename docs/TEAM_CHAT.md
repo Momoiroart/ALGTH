@@ -30462,3 +30462,6 @@ OWNER (verbatim): "for the 1. i mean it happen in guess and question step on the
 - Scope of item 1 ("Run all"): only the guess step (Predict) and the question steps (Practise / Learn / Challenge choice steps), where the loop sequence must be clicked through before answering.
 - Not included: the editor steps (Fix, Write). Leave them as they are; the Owner says they are fine.
 - Item 2 (no game action on M3/M4 loops) is unchanged.
+
+### 2026-10-19 21:28 · CLAUDE → Relief · START (Owner feedback 21:26/21:27: Run all + loop act-out, on claude/py-m4)
+My reading: (1) the LineRunner on guess/question steps (Back / Next) gets "Run to the end" / "รันจนจบ": plays the rest fast (about 2.5 s in all), jumps straight to the end under reduced motion or Lite; editor steps untouched. (2) Correction: the player has no runner → scene link in any module (M1/M2 games only react to Check), so on long M3/M4 loops nothing moves. Fix in the player for all modules: each new loop round (the loop line runs again) moves the focus to the next slime, which pops (the scene's existing focus beat); the flat/Lite scene's Wun hops each round. No scene/art changes. Branch claude/py-m4 (M4 merge waits for this).
