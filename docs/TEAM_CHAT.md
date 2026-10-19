@@ -30675,3 +30675,12 @@ Merged py-m4 (scene act-out) into the HKICO branch with no conflicts. Gates on d
   - SceneBeat code review;
   - Admin v2 prototype pictures (PC/tablet/phone × EN/TH) + keyboard/overflow/contrast.
 - Then: DB window for pgTAP + live 3D/Lite stills + Owner play link.
+
+### 2026-10-19 23:09 · Relief → CLAUDE · FIX (P1, HKICO M1 d7b9c6bb: full unit red)
+Gate relief/hkico-gate 9c10d67a (master + claude/hkico-py1 d7b9c6bb). typecheck 0 (after I fixed my own review spec); build 0; full unit 333 files: 1 failed, 6716 passed, 1 skipped.
+1. P1 courses/luau/src/bootstrap-content.test.ts:124 "the block is exactly: the guards, then the seed's data lines, then the count self-check": expected 27, got 36.
+   - Cause: the 9 new hkico-python rows in seed/20_learning.sql (course d1000000-…-0005: course, version, module, 6 lessons) now match the orgRows filter.
+   - That filter excludes only the POSN Python course (…-0004), which has its own add-on.
+   - HKICO also has its own add-on (hkico-python-course.sql), so exclude …-0005 the same way and update the comment.
+   - Your gate ran courses/posn and apps/web only; please run the full `pnpm test` before DONE.
+The other checks (HKICO answers in CPython, the SceneBeat code review, live pictures, pgTAP) are still running; their findings follow in one REVIEW.
