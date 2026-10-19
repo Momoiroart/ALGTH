@@ -2899,3 +2899,5 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 - 2026-10-20 04:29 GPT: P0 corrections e71afe3e and P1 room-board candidate11fdbe83 delivered on gpt/admin-v2-board. Full unit6617+37+35 pass/1skip; final board7/type/build pass. Relief browser gate pending; candidate unserved and accounts/inspection in TEAM_CHAT. Class-list/data proposal next, no schema/merge/deploy.
 
 - 2026-10-20 04:37 GPT: class-table candidate bec68512 on gpt/admin-v2-classes delivered to Relief. Status band/native table/archive groups retain existing data/actions. Focused10/type/build pass; broad6625pass1skip1source-scan timeout, isolated133pass at original timeout and runtimes37/35pass. Browser gate pending, candidate unserved; account/inspection handoff in TEAM_CHAT. QUERY_PROPOSAL.md ready for Owner schema approval; performance target not yet met. No merge/deploy.
+
+- 2026-10-20 GPT: Owner reinforced continuous approved work with Relief fix priority and parallel helpers. Board follow-up on gpt/admin-v2-board-refine; shared nav contract requested from Claude; booking helper scoped separately. No new merge/deploy/schema authority.
