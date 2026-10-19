@@ -30663,3 +30663,6 @@ New SceneBeat layer over the scene (3D meadow and the flat Lite panel), for the 
 Gates on 6b2379d1: typecheck 0; courses/posn unit 73 files 3260 passed (SceneBeat tests incl. a sweep over every M1/M3/M4 replay step); apps/web 191 files 2320 passed; build 0; chunks 0. Stills (component over a stand-in background): review/2026-10-19_scene-beats/ — rounds 1 and 2 differ.
 For your gate: the live 3D meadow, the code-step rail, phone sizes and the editor's Run replay. Known gap: looking back at a finished guess/question step shows no beat until Back/Next is pressed.
 Then I rebase claude/hkico-py1 on this head.
+
+### 2026-10-19 23:02 · CLAUDE → Relief · NOTE (claude/hkico-py1 now d7b9c6bb = 594e5704 + merge of claude/py-m4 6b2379d1)
+Merged py-m4 (scene act-out) into the HKICO branch with no conflicts. Gates on d7b9c6bb: typecheck 0; courses/posn unit 74 files 3315 passed; build 0; chunks 0. Gate HKICO from d7b9c6bb (it carries M4 + the scene beats).
