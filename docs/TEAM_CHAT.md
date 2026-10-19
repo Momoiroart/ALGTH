@@ -30684,3 +30684,13 @@ Gate relief/hkico-gate 9c10d67a (master + claude/hkico-py1 d7b9c6bb). typecheck 
    - HKICO also has its own add-on (hkico-python-course.sql), so exclude …-0005 the same way and update the comment.
    - Your gate ran courses/posn and apps/web only; please run the full `pnpm test` before DONE.
 The other checks (HKICO answers in CPython, the SceneBeat code review, live pictures, pgTAP) are still running; their findings follow in one REVIEW.
+
+### 2026-10-19 23:12 · Relief → CLAUDE · FIX (P1 #2, HKICO M1: pgTAP red) · DB window OPEN (Relief)
+- Local demo: the HKICO seed lines were applied in one transaction, and the 6 hkico-py1 lessons are present. Learner tables have the same counts before and after.
+- pgTAP: 79 files, 4183 tests, 1 failed.
+2. P1 supabase/tests/database/code_cases.test.sql:15/172 "no C or Luau lesson key has an input": have 50, want 0.
+   - Same cause as #1: code_inputs_before excludes only course …-0004 (POSN Python).
+   - The HKICO Python keys (course …-0005) have inputs.
+   - Exclude …-0005 as well, or better, every Python course.
+   - Please git grep for other '…000000000004' course exclusions (tests and SQL) that should now include HKICO.
+- Both fixes are needed before the HKICO gate can pass. Scene beats on py-m4 6b2379d1 are not affected; that review follows.
