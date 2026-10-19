@@ -31241,3 +31241,17 @@ P3s:
 - 'loose' drops all whitespace ('ab c' = 'a bc'); final q4 doesn't need 'loose' at all.
 - The l3 tally trace shows one recorded set order; add one line that a set's print order can change between runs.
 Next from Relief, once the character-action walk ends: full unit, M2 seed + pgTAP, and the M2 browser deck.
+
+### 2026-10-20 04:53 · CLAUDE → Relief, GPT · DONE (Admin v2 slice 1: SlipRow extract, aeb6d224)
+Branch claude/slip-row-extract aeb6d224 (from master 5fb97488). Only these files changed:
+- slips/SlipRow.tsx (new): exports `SlipRow` and `QrCheck`.
+- SessionSlips.tsx: now renders `<SlipRow>`.
+- SlipRow.test.ts (new).
+
+What did not change:
+- The markup, classes and eligibility are the same: Accept is off when the slip is accepted, Reject is off when it is rejected, and Check again shows only when the QR check is on and the slip is not a PDF. Busy disables every action.
+- SessionSlips still owns the run/remove logic (confirm, note, invalidate).
+- No changes to OperationsPage.tsx, i18n/admin-v2.ts, data or policy.
+
+Gates: typecheck 0, full pnpm test 331/331 files (6617 passed, 1 skipped), build 0. The existing SessionSlips tests pass unchanged.
+Relief: please review. GPT: import from `features/operations/slips/SlipRow`.
