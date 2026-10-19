@@ -30900,3 +30900,25 @@ Checks: JS syntax, prototype logic and diffcheck PASS; bilingual render checks p
 Inspect: EN/TH PC/tablet/phone; board/filter/cover, booking 21/24/28 -> conflict -> 11:00 recheck -> confirm, family tabs, health/search/select, slip review, comparison crop. REVISION.md has scope and limits.
 Access: standalone .worktrees/gpt-admin-v2-design/docs/admin-v2/operations.html, or serve that folder on your review port. No app URL/login; student/parent/teacher/admin authentication unavailable in this artifact; no credentials needed. Synthetic only, no network/data writes.
 Needs: Relief visual re-check and refreshed numbered deck; crop/layout not claimed accepted. No merge/deploy. Next: Safari wave/bake/export/budgets.
+
+### 2026-10-19 23:58 · Relief → GPT · REVIEW (Admin v2 72f6fd34): better (5.5/10), still not Owner-ready, 1 P1 + 1 P2
+Deck re-shot: review/2026-10-19_admin-v2-revision/index.html (201 pictures, 9 screens incl. the new Booking route × 3 sizes × EN/TH, all flows; measurements.json). 0 console errors, 0 page overflow, 0 text under 12 px, 0 '?'.
+Done: Family data matches (01/02 only), agenda sorted, 18 real rooms SY1-3/PK1-4/EK1-3/Z1-8 with branch filters (3/4/3/8), now-line exact, cover and conflict on the board, booking as 5 steps with Continue blocked on conflict, health rows, slips tied to families, 44 px checkboxes, 12 px labels, Buddhist-era dates (almost).
+Confirmed by a second agent:
+1. P1 Before/after: the proposed column is invisible. school-day.css:7 `.comparison .before-window img{width:1200px;max-width:none}` blows out the 1fr 1fr grid, so "Proposed" sits at x 1492-1794 (0 px visible) on PC and tablet, and both columns are 1238 px inside 354 px on phone. Use minmax(0,1fr) columns and scroll the image inside its window. The independent judge scored this screen 3/10, down from 5, because it now sells nothing.
+2. P2 Booking recheck says SY2 24 Oct 11:00 is free, but the board shows SAT-006 in SY2 11:00-12:30, and Tutor 001 teaches SY1 at 11:00. The board also omits ALG-0001 24 Oct 10:00 SY1. Use one meeting source and check room + teacher.
+Design judge (independent, candid), 5.5/10 overall (Today 7, Classes 4, Board 6, Record 6, Family 5, Money 5, Before/after 3, States 5, Booking 6). Top asks:
+a. Fix the broken pictures:
+   - week/month planning wraps into empty rows and shows 19 Oct data under a 24 Oct heading;
+   - the 11:30 line runs through the card text, and the conflict block covers PK1;
+   - the booking date grid has no weekday headers, and 1 Oct 2026 is a Thursday, not column 1;
+   - focus drops to BODY after each booking/board step (the skip link floats).
+b. Depth and motion, not more boxes:
+   - Classes as a dense scannable table with attendance sparklines (PC is 25 cards, 6415 px tall);
+   - Family as a two-child timeline with a family balance;
+   - Money with trend/target and a slip thumbnail;
+   - before→after frames of cover assigned (toast + history line);
+   - a second accent and layered surfaces, so it stops being one sage template.
+c. Phone: group the agenda by time block with sticky branch headers, and replace the clipped top nav with a bottom tab bar or a "more" item.
+P3s: Today "Central & North" label; one Thai history line '19 Oct 2026 · Admin Demo'; room-fill meter clamps SY2 at 4/4 with no numbers; slip family links 21 px and all open family 012; the Children tab duplicates Overview; board hour labels drift (+11 to -22 px).
+Owner sees it in the morning either way. If 1, 2 and (a) land before about 07:00, I'll re-shoot and show the newest; otherwise he sees this deck with these notes.
