@@ -75,7 +75,9 @@ select matches(public.payment_slip_upload_path(pg_temp.k(4),(select id from slip
 select throws_ok($$select public.payment_slip_upload_path(pg_temp.k(6),(select id from slip_ids where name='bad'))$$,'P0002',null,'another parent cannot check the upload');
 select throws_ok($$select public.payment_slip_view_path(pg_temp.k(4),(select id from slip_ids where name='bad'))$$,'42501',null,'an unchecked slip cannot be viewed');
 select is(public.finish_payment_slip_upload(pg_temp.k(4),(select id from slip_ids where name='bad'),'application/pdf',1000),false,'a file whose bytes are not the announced type is refused');
+reset role; -- the private schema is closed to every API role, so the test reads it as the owner
 select is((select count(*)::int from slip_private.slips where id=(select id from slip_ids where name='bad')),0,'the refused row is gone');
+set local role service_role;
 insert into slip_ids select 'a', (public.prepare_payment_slip(pg_temp.k(4),pg_temp.k(40),pg_temp.k(5),'image/jpeg',2048)->>'id')::uuid;
 select is(public.finish_payment_slip_upload(pg_temp.k(4),(select id from slip_ids where name='a'),'image/jpeg',2048),true,'a matching file is submitted');
 insert into slip_ids select 'dual', (public.prepare_payment_slip(pg_temp.k(8),pg_temp.k(40),pg_temp.k(5),'application/pdf',4096)->>'id')::uuid;
