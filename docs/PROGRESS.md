@@ -2847,3 +2847,9 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - In progress: Relief review requested; candidate not served. Live baseline https://algth-preview.netlify.app/login unchanged; build used synthetic nonfunctional backend settings.
 - Handoff: TEAM_CHAT contains inspection targets and local synthetic roles (Student/Sign in now demo.student.ready; Parent or teacher? demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026). Candidate role flows unverified.
 - Left: B hub, room colours, past-class grouping, Safari motion/cel handoff; no merge/deploy.
+
+### 2026-10-19 GPT - B admin Overview hub candidate
+- Done: gpt/admin-hub 1af791bb, grouped existing tools, direct setup/accounts/rooms/booking anchors and lesson-access class picker; teacher home preserved.
+- Checks: 10 focused unit tests, typecheck/build/postbuild/diffcheck PASS; detector clean. Relief browser/deck gate pending.
+- Handoff: TEAM_CHAT has exact inspection scope, unchanged baseline https://algth-preview.netlify.app/login and all-role local synthetic accounts (all LocalDemo!2026). Candidate not served; role flows unverified. A/B integration needs normal overlap checks.
+- Left: room colours, past-class grouping, Safari motion/cel handoff. Registration inbox link waits for Claude's stable route. No merge/deploy.
