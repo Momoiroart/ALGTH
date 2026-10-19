@@ -266,3 +266,12 @@ begin
 end $$;
 revoke all on function public.delete_parent_registration(uuid) from public,anon,authenticated,service_role;
 grant execute on function public.delete_parent_registration(uuid) to authenticated;
+
+-- The public page's course list, read by the edge function (service role): names of active courses only.
+create function public.registration_courses(p_org uuid) returns jsonb
+language sql stable security definer set search_path=pg_catalog as $$
+ select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'name',c.name) order by lower(c.name)),'[]')
+ from public.operational_courses c where c.org_id=p_org and c.status='active';
+$$;
+revoke all on function public.registration_courses(uuid) from public,anon,authenticated,service_role;
+grant execute on function public.registration_courses(uuid) to service_role;
