@@ -471,3 +471,8 @@ verify_jwt = false
 # REGISTRATION_OPEN=true and its settings are set (38h).
 [functions.submit-registration]
 verify_jwt = false
+
+# Rule 39: payment slips. Verifies the Bearer JWT with Auth.getUser itself; every upload is refused while the school's
+# switch (slip_private.settings) is off (39g).
+[functions.payment-slip]
+verify_jwt = false

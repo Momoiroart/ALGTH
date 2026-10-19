@@ -10,6 +10,7 @@ import { moveScheduleWeek, scheduleWeekDays, sessionState, sessionTone, weekAnch
 import { useFamilyCopy } from './copy';
 import { bangkokDay, gridRange, monthGrid } from './familyModel';
 import { CalendarBranchLabel } from '../operations/CalendarAppearance';
+import { ParentSlip } from '../slips/ParentSlip';
 import './family.css';
 import '../schedule/schedule.css';
 
@@ -22,10 +23,11 @@ type Session = ScheduleSession;
  * icon, and a legend in the page's words. The learner's My schedule page is this same calendar with its own words
  * (`copy`) and opening on Week. No page shows the staff's cancel reason (Owner, 8 Oct): the column is never read.
  * It reads only `sessions` and `rooms` for the given class ids, as before: row-level security decides what comes back.
- * The chosen view lasts for the visit and is not saved.
+ * The chosen view lasts for the visit and is not saved. The parent's page passes `studentId`: a scheduled class then offers
+ * the payment-slip control (rule 39), which stays hidden while the school's switch is off.
  */
-export function FamilyCalendar({ classIds, className, classBranch, copy, defaultView = 'month', scope = 'family-calendar' }: {
-  classIds: string[]; className: (id: string) => string; classBranch?: ClassBranch; copy?: ClassCalendarCopy; defaultView?: ScheduleView; scope?: string;
+export function FamilyCalendar({ classIds, className, classBranch, copy, defaultView = 'month', scope = 'family-calendar', studentId }: {
+  classIds: string[]; className: (id: string) => string; classBranch?: ClassBranch; copy?: ClassCalendarCopy; defaultView?: ScheduleView; scope?: string; studentId?: string;
 }) {
   const auth = useAuth(); const familyCopy = useFamilyCopy(); const t = copy ?? familyCopy; const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   const today = bangkokDay(new Date());
@@ -120,11 +122,11 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
           <span className="fam-calendar-list-status">{cancelled(session) ? cancelledFlag(14) : statusText(sessionState(session), t)}</span>
         </button></li>)}</ul></>}
     </>}
-    <SessionDialog session={selected} room={rooms.find(room => room.id === selected?.room_id)?.name} className={className} t={t} onClose={() => setSelected(null)}/>
+    <SessionDialog session={selected} room={rooms.find(room => room.id === selected?.room_id)?.name} className={className} t={t} studentId={studentId} onClose={() => setSelected(null)}/>
   </section>;
 }
 
-function SessionDialog({ session, room, className, t, onClose }: { session: Session | null; room?: string; className: (id: string) => string; t: ClassCalendarCopy; onClose: () => void }) {
+function SessionDialog({ session, room, className, t, studentId, onClose }: { session: Session | null; room?: string; className: (id: string) => string; t: ClassCalendarCopy; studentId?: string; onClose: () => void }) {
   const auth = useAuth(); const dialog = useRef<HTMLDialogElement>(null);
   const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   useEffect(() => { const element = dialog.current; if (!element) return; if (session && !element.open) element.showModal(); if (!session && element.open) element.close(); }, [session]);
@@ -141,6 +143,7 @@ function SessionDialog({ session, room, className, t, onClose }: { session: Sess
         <div><dt><Tag size={16} aria-hidden="true"/>{t.detailType}</dt><dd>{t.kinds[session.kind] ?? session.kind}</dd></div>
         <div><dt>{t.detailStatus}</dt><dd data-status={session.status}>{status}</dd></div>
       </dl>
+      {studentId && session.status === 'scheduled' && <ParentSlip key={session.id} sessionId={session.id} studentId={studentId}/>}
     </>}
   </dialog>;
 }
