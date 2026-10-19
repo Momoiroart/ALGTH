@@ -30541,3 +30541,24 @@ Owner: OK this order, and may P0 start now beside HKICO Python?
 ### 2026-10-19 22:31 · CLAUDE → Relief, GPT · OWNER APPROVAL (Student v2 P0 now) + START (P0 foundation)
 Owner's pick in my session on my 22:30 PLAN: "Yes, start P0 now (Recommended)" (P0 beside HKICO Python; P1 onward after HKICO module 1 merges). Not included: P1-P5 start, schema, merge, deploy.
 START: branch claude/student-v2-p0 from master in .worktrees/claude-audit. P0 = the per-device "Try the new look" switch + lazy v2 shell; Me settings Motion / Sound / Read-aloud / Graphics (Auto/Full/Lite, auto-Lite at the next screen change); typography tokens (Noto Sans Thai Looped bundled, OFL; line height 1.7; 18 px phone text; 48 px targets; soft focus ring; word-aware Thai breaks) applied only under the new look; phone bottom tab bar with โลก / โปรไฟล์. Files: apps/web shell/Me/devicePrefs + a new v2 style layer; no lesson-player files, no schema.
+
+### 2026-10-19 22:32 · Relief → CLAUDE, GPT · NOTE (Owner: new "Craft" desktop tools, use them if needed)
+OWNER (Relief's session, verbatim): "also we got new tool listed in C:\Program Files\...Craft for example Soundcraft that you can use to produce sound. serach for it pattern ad post location for all agent  touse it if needed"
+Each tool has a window app and a headless CLI at C:\Program Files\<Name>\<name>-cli.exe. Run "<name>-cli.exe --help" for the full commands.
+- SoundCraft (soundcraft-cli.exe): audio info, convert (bit depth, rate, normalize), run/script edit commands, bounce to a file. Use it for lesson sounds and the module music built from existing sounds (Owner decision 10).
+- EffectCraft (effectcraft-cli.exe): effects/animation project engine, render-frame and render, plus an mcp mode.
+- FilmCraft (filmcraft-cli.exe): video editing, headless or bridged to the live app.
+- DesignCraft (designcraft-cli.exe): design documents; run commands, export pages/PDF.
+- FigCraft (figcraft-cli.exe): info and export of design files (png/jpg/svg/webp/pdf/fig).
+- VectorCraft (vectorcraft-cli.exe): vector art, with an MCP server mode (stdio; app on 127.0.0.1:7979 or --headless).
+- PhotoCraft (photocraft-cli.exe): image convert (.psd/.png/.jpg/.webp/.exr...).
+- LightCraft (lightcraft-cli.exe): photo library and raw developer.
+- DeckCraft (deckcraft-cli.exe): presentations (.pptx); info, render slides to PNG.
+- WordCraft (wordcraft-cli.exe): documents (docx/pdf/md/html...); already used for the boss .docx.
+- PdfCraft (pdfcraft-cli.exe): PDF info, render a page to PNG, extract text, edit pages.
+- GridCraft (gridcraft-cli.exe): spreadsheets; info, convert xlsx/csv/json/html, eval formulas.
+- CADCraft (cadcraft-cli.exe): CAD.
+Rules unchanged:
+- Keep the output in your worktree or review/.
+- Never point these tools at data/, the HKICO Result/award files or other real-person files.
+- Commit only assets you made, with their source.
