@@ -384,9 +384,9 @@ describe('history store migration, H0a (static contract, not DB evidence)', () =
     expect(pin, 'pin 2 of roster_pupil_purge.test.sql').toBeDefined();
     const pinned = [...(pin ?? '').matchAll(/'([^']+)'/g)].map(match => match[1]);
     const added = 'history_private.people(org_id,profile_id)';
-    // 15 before Relief's pgTAP edit, 16 after it; this migration adds exactly the one entry either way. Two later staff
-    // references join the list (history gaps, 19 Oct: the class setup's admin and a slip's reviewer).
-    const later = ['class_setup_requests(org_id,actor_id)', 'slip_private.slips(org_id,reviewed_by)'];
+    // H0a adds one entry to the original 15; subsequent migrations add these three staff references.
+    const later = ['class_setup_requests(actor_id)', 'classes(org_id,previous_teacher_id)', 'slip_private.slips(org_id,reviewed_by)'];
+    for (const entry of later) expect(pinned).toContain(entry);
     expect(pinned.filter(entry => entry !== added && !later.includes(entry))).toHaveLength(15);
     expect(new Set([...pinned, added]).size).toBe(16 + later.length);
     // purge_roster_pupil reads every non-cascading FK to profiles from the catalog at call time, so it covers the new one
