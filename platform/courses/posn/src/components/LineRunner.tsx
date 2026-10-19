@@ -35,7 +35,11 @@ export function CodeBlock({ code, current, errorLine, label }: { code: string; c
  * out = the run's whole screen (the stopping line may print before it stops, e.g. input('Name: ') before EOFError). */
 export interface RunnerError { line: number | null; text: string; detail?: string; out?: string }
 export const STEP_MS = 700;
-const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// Reduced motion, or the app's calm mode (Lite sets data-motion=calm too).
+const reducedMotion = () => typeof window !== 'undefined' && (!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  || document.documentElement?.dataset?.motion === 'calm');
+/** "Run to the end" plays the rest in about this long in all (Owner 19 Oct: too many clicks before a child can answer). */
+const RUN_ALL_MS = 2500;
 
 /**
  * Where a replay is: the step on screen, auto-play (700 ms a step, never with prefers-reduced-motion), Back/Next and the
@@ -49,7 +53,7 @@ export function useLineRunner(count: number, { autoPlay = false, startAtEnd = fa
   const fresh = () => {
     const playing = autoPlay && !startAtEnd && last > 0 && !reducedMotion();
     // auto: this replay started playing by itself (a later Pause or Play does not change it)
-    return { key, at: startAtEnd ? last : Math.min(startAt, last), playing, auto: playing, ended: startAtEnd || last === 0 || startAt >= last };
+    return { key, at: startAtEnd ? last : Math.min(startAt, last), playing, auto: playing, ended: startAtEnd || last === 0 || startAt >= last, ms: STEP_MS };
   };
   const [kept, setState] = useState(fresh);
   let state = kept;
@@ -65,17 +69,22 @@ export function useLineRunner(count: number, { autoPlay = false, startAtEnd = fa
   const { at, playing } = state;
   useEffect(() => {
     if (!playing) return;
-    const timer = setTimeout(() => go(at + 1), STEP_MS);
+    const timer = setTimeout(() => go(at + 1), state.ms);
     return () => clearTimeout(timer);
-  }, [playing, at, go]);
+  }, [playing, at, go, state.ms]);
   const manual = useCallback((next: number) => { setState(was => ({ ...was, playing: false })); go(next); }, [go]);
-  const toggle = () => { if (playing) setState(was => ({ ...was, playing: false })); else { if (at >= last) go(0); setState(was => ({ ...was, playing: true })); } };
+  const toggle = () => { if (playing) setState(was => ({ ...was, playing: false })); else { if (at >= last) go(0); setState(was => ({ ...was, playing: true, ms: STEP_MS })); } };
+  const runAll = () => {
+    if (at >= last) return;
+    if (reducedMotion()) { manual(last); return; }
+    setState(was => ({ ...was, playing: true, ms: Math.max(60, Math.min(250, Math.round(RUN_ALL_MS / (last - at)))) }));
+  };
   // ArrowLeft/Right step; a key a tab list or a run-log row already used (defaultPrevented) is theirs
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.defaultPrevented || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault(); manual(at + (event.key === 'ArrowRight' ? 1 : -1));
   };
-  return { at, last, playing, ended: state.ended, auto: state.auto, go, manual, toggle, onKeyDown };
+  return { at, last, playing, ended: state.ended, auto: state.auto, go, manual, toggle, runAll, onKeyDown };
 }
 
 /** The status line: the line that runs next, the line a crash stopped on, or the end. */
@@ -99,8 +108,10 @@ export function debugNotes(rows: readonly LogRow[], at: number, last: number): M
   return notes;
 }
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false }: {
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, runAll: offerRunAll = false }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
+  /** A "Run to the end" button beside Back/Next (guess and question steps; Owner 19 Oct). */
+  runAll?: boolean;
   /** Play the steps by themselves (700 ms each) with a Play/Pause button; never with prefers-reduced-motion. */
   autoPlay?: boolean; error?: RunnerError;
   /** Open on the last step without auto-play (a replay cut at the step cap: 1000 steps are too many to play). */
@@ -112,7 +123,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
 }) {
   const detailId = useId();
   const rows = useMemo(() => runLog(steps, code, error, t, cut), [steps, code, error, t, cut]);
-  const { at, last, playing, ended, manual, toggle, onKeyDown } = useLineRunner(steps.length, { autoPlay, startAtEnd, startAt, onStep });
+  const { at, last, playing, ended, manual, toggle, runAll, onKeyDown } = useLineRunner(steps.length, { autoPlay, startAtEnd, startAt, onStep });
   const state = steps[Math.min(at, last)]!;
   const crashed = at === last ? error : undefined;
   const names = Object.entries(state.vars);
@@ -146,6 +157,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           <button type="button" className="trace-btn" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) manual(at - 1); }}>{t.back}</button>
           {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}>{playing ? t.pause : t.play}</button>}
           <button type="button" className="trace-btn primary" aria-disabled={at >= last || undefined} onClick={() => { if (at < last) manual(at + 1); }}>{t.forward}</button>
+          {offerRunAll && last > 1 && <button type="button" className="trace-btn" aria-disabled={at >= last || playing || undefined} onClick={runAll}>{t.runAll}</button>}
         </div>
       </div>
     </section>

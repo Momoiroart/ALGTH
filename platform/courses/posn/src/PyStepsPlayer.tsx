@@ -415,7 +415,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // step still gives the later choice steps their 3D when the column is wide enough.
   useEffect(() => { if (want3d && !isCode) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d, isCode]);
   const mood = verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
-  const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
+  // Owner 19 Oct: the scene acts out a loop. Each time the runner reaches a loop line again (a new round), the focus moves
+  // to the next slime, which pops (the scene's focus beat); the flat scene's Wun hops.
+  const loopLines = runnerProgram ? new Set(runnerProgram.code.split('\n').flatMap((text, i) => (/^\s*(while|for)\b/.test(text) ? [i + 1] : []))) : null;
+  const round = runnerSteps && loopLines?.size ? runnerSteps.slice(0, runnerAt + 1).filter(each => loopLines.has(each.line)).length : 0;
+  const meadowView = { count: 3, actor: round ? round % 3 : 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
   // I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
   // panel when the rail is there and the screen is tall enough for it (CODE_SCENE, as pysteps.css); a short screen or a
   // phone keeps the small flat Wun badge so the editor keeps the height.
@@ -465,7 +469,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         </header>
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(_: MeadowLayout) => undefined} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
-          {!(on3d && ready3d) && <div className="py-scene-flat"><WunHelper step={at + cheer} mood={completed ? 'glow' : verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/></div>}
+          {!(on3d && ready3d) && <div className="py-scene-flat"><WunHelper step={at + cheer + round} mood={completed ? 'glow' : verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/></div>}
           {completed && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
         </div>
         {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}
@@ -488,7 +492,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             </div>
             {(runnerSteps && runnerProgram) || program ? (
               <div className="py-program">
-                {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }}/>{order && <OrderLines code={runnerProgram.code} t={t}/>}</>
+                {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }} runAll/>{order && <OrderLines code={runnerProgram.code} t={t}/>}</>
                   : program && <><CodeBlock code={program.code} label={t.code}/>{order && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
               </div>
             ) : null}
