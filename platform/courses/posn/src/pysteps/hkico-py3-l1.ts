@@ -113,7 +113,7 @@ export const hkicoPy3L1: PyStepsLesson = {
       hint: {
         en: 'A negative step counts down. range still stops before its end.',
         th: 'step ติดลบคือการนับถอยหลัง และ range ยังคงหยุดก่อนตัวเลขปลาย',
-        math: [{ en: 'range(5, 0, -2): 5, 3, 1, ... while the number is above 0', th: 'range(5, 0, -2): 5, 3, 1, ... ตราบที่ยังมากกว่า 0' }],
+        math: [{ en: 'range(start, stop, -k): start, start − k, start − 2k, ... while the number is above stop', th: 'range(start, stop, -k): start, start − k, start − 2k, ... ตราบที่ยังมากกว่า stop' }],
       },
       ask: {
         kind: 'choice',

@@ -285,7 +285,7 @@ export const hkicoPy3L5: PyStepsLesson = {
     {
       en: 'The inner loop runs all its rounds for each round of the outer loop. Count the lines first.',
       th: 'ลูปในทำงานครบทุกรอบ สำหรับลูปนอกแต่ละรอบ ลองนับจำนวนบรรทัดก่อน',
-      math: [{ en: '2 numbers × 2 items = 4 lines', th: '2 ตัวเลข × 2 ชิ้น = 4 บรรทัด' }],
+      math: [{ en: 'lines = rounds of the outer loop × rounds of the inner loop', th: 'จำนวนบรรทัด = รอบของลูปนอก × รอบของลูปใน' }],
     },
     {
       en: 'Round by round:',

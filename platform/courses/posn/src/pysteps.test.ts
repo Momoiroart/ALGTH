@@ -153,6 +153,8 @@ describe('HKICO card rules (cardMatches, the module 2 plan)', () => {
     expect(cardMatches('Yes, an error: no second argument', noUpdate, 'error:AttributeError:immutable')).toBe(false);
     expect(cardMatches('Yes, an error: tuples are immutable', noUpdate, 'error:AttributeError:immutable')).toBe(true);
     expect(cardMatches('ab c', ok('a bc\n'), 'loose')).toBe(false);
+    expect(cardMatches('1 2', ok('1\n2\n'), 'loose')).toBe(false);
+    expect(cardMatches('No error: the program prints 3', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
     expect(cardMatches('{(1, 4), (3, 2)}', ok('{(1, 2), (3, 4)}\n'), 'set')).toBe(false);
     expect(cardMatches('{(3, 4), (1, 2)}', ok('{(1, 2), (3, 4)}\n'), 'set')).toBe(true);
   });
