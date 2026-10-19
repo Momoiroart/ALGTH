@@ -1,13 +1,22 @@
 import { useId, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { adminHubEn, adminHubTh } from '../../i18n/admin-hub';
 import type { Row } from './useOps';
 import './admin-hub.css';
+import { adminV2En, adminV2Th } from '../../i18n/admin-v2';
+import { writePreference } from './admin-v2/preference';
 
 export function AdminHub({ classes }: { classes: Row[] }) {
-  const { locale } = useAuth(), copy = locale === 'en' ? adminHubEn : adminHubTh;
+  const { locale, roles, session } = useAuth(), copy = locale === 'en' ? adminHubEn : adminHubTh;
+  const navigate = useNavigate();
+  const previewCopy = locale === 'en' ? adminV2En : adminV2Th;
+  const openPreview = () => {
+    if (!roles.includes('admin') || !session?.user.id) return;
+    try { writePreference(window.localStorage, session.user.id, true); } catch { /* The destination still offers its session-only switch. */ }
+    navigate('/admin/calendar');
+  };
   const id = useId(), [chosen, setChosen] = useState('');
   const eligible = classes.filter(row => !row.declined_at && row.learning_platform !== 'algonova');
   const classId = eligible.some(row => row.id === chosen) ? chosen : eligible[0]?.id ?? '';
@@ -24,6 +33,7 @@ export function AdminHub({ classes }: { classes: Row[] }) {
   ];
   return <nav className="admin-hub" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{copy.title}</h2>
+    {roles.includes('admin') && session?.user.id && <button type="button" onClick={openPreview}>{previewCopy.tryView}</button>}
     <div className="admin-hub-groups">{groups.map((group, index) => <section key={group.title} aria-labelledby={`${id}-${index}`}>
       <h3 id={`${id}-${index}`}>{group.title}</h3>
       <ul>{group.links.map(([label, to]) => <li key={to}><Link to={to}><span>{label}</span><ArrowRight size={18} aria-hidden="true" /></Link></li>)}</ul>
