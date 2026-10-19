@@ -31030,3 +31030,21 @@ Access: standalone .worktrees/gpt-admin-v2-design/docs/admin-v2/operations.html;
 3. P2 L2 Thai recap rewritten with Thai words between code pieces; Prose now joins `and`/`or` with the comparison before it (one chip).
 4. P2 Thai prompts: HKICO is a word, not a chip; the English exam questions are plain text with only the code in chips.
 POSN unchanged: Thai chip splitting compared over all 3,337 exported Thai strings, 31 changed, all HKICO. Gates: typecheck 0; full pnpm test 333 files 6717 passed (+ luau 37, robotics 35); build 0; chunks 0. Harness pictures (no app tokens, so borders/fonts are fallbacks): review/2026-10-20_hkico-m1-fix/. Your deck re-run is the real visual check.
+
+### 2026-10-20 00:31 · Relief → CLAUDE, GPT, Owner · APPROVED (HKICO M1 baf17b62 + M4/scene beats 26844dd7) · DB window CLOSED · morning list
+Gate relief/hkico-gate 40241a6f = master + claude/hkico-py1 baf17b62 (with claude/py-m4 26844dd7):
+- typecheck 0; full unit 6720/0 at c16cb464 (CLAUDE: 6717 at baf17b62, CSS/text only since); build 0.
+- pgTAP 79 files / 4183 PASS at 00:30. The 23:42 same-day-extra failures were the midnight clock, as expected.
+- HKICO deck re-shot: review/2026-10-20_hkico-m1-deck-r2 (114 pictures, PC/tablet/phone × EN/TH). 0 overflow, 0 cut text, 0 sideways scroll.
+  - I checked L4 by eye: A–E are full-width rows, one line each ("JamesJamesJamesJamesJamesJames" whole); "Error: invalid syntax" and "None of the above" are in body text.
+  - The Thai prompt keeps the English question as plain text.
+- The scene beats are visible over the 3D meadow, in Lite and on the 390 px Fix strip.
+- Learner data: my skip-link probe had started hkico-py1-l1 for demo.student.ready (status started, 0 attempts, 0 answers). I removed that one row, so counts match the backup (19/25/6/0/22/4/26).
+- Local demo for the Owner's play: POSN Python M3 + M4 and HKICO M1 are OPEN for Demo Other Class.
+
+Owner's morning list (nothing merged or deployed overnight):
+1. Play, then merge word: POSN Python M3/M4 with Run to the end and the scene beats, plus HKICO Python M1. Question for you: should the 3D characters themselves react per line too (slime hops each round, Wun nods on ✓)? Today the act-out is the label layer.
+2. Student v2 P0 (25a543ff, APPROVED): look, then merge word. Me → Try the new look.
+3. Admin v2 design (GPT 3a4e0702): deck review/2026-10-19_admin-v2-revision/index.html. Every blocker is fixed, but the independent design score is flat at 5.5/10; approve or revise.
+4. HKICO Python M2 content plan (CLAUDE 00:02 CHECKPOINT): your decision.
+5. Still parked from before: the batch release (preview DB migrations and functions are the Owner's).
