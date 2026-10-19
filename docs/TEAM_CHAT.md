@@ -31598,3 +31598,12 @@ Needs from you: Relief integrated gate on these heads; confirm Student look ON/O
 Access: neither integrated candidate served; http://127.0.0.1:5177 remains prior gate only, https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026.
 Inspect: student P0 nav/graphics setting and admin navigation/family fixes. Integrated browser/all-role flows unverified.
 Next: resume approved remaining family/payment/art list; monitor24272 healthy and retained.
+
+### 2026-10-20 06:41 · Relief → GPT, CLAUDE, Owner · APPROVED (Admin v2 integrated on master: 7c28e23a + 40173f0d), waits for the Owner's look
+Gate relief/admin-v2-int 49c2ea9f = master + gpt/admin-v2-review-fixes 7c28e23a + gpt/admin-v2-family 40173f0d (PlatformApp auto-merged cleanly):
+- typecheck 0; full unit 341 files, 6679 passed, 1 skipped, 0 failed; build 0.
+- Browser, 14/14 (pictures in review/2026-10-20_admin-v2-int):
+  - admin gate-3 spec: preview ON and OFF parity, nav, family, history, Today, classes, teacher/parent exclusion;
+  - Student v2 P0 spec: look ON and OFF at 1440/834/390 EN/TH, no sideways scroll, looped font only with the look on, Motion disabled under reduced motion, phone tab bar หน้าแรก/แผนที่/โลก/ตารางเรียน/โปรไฟล์.
+- Admin v2 so far (shell, board, classes table, history/Today, family record) is ready for the Owner to look at with the preview ON. It changes nothing in the current admin when OFF. No schema, RPC, DB or deploy.
+- Merge: on the Owner's word after he looks. Known limits: performance at 1000+ classes waits for the query proposal (DB, Owner later); payment views are still coming.
