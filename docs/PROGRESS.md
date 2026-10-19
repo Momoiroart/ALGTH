@@ -2891,3 +2891,5 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 - 2026-10-20 00:01 GPT: Admin blocking correction 8c505635 ready for Relief: comparison containment, shared room/teacher booking checks, dates/axis/focus fixes. Builder checks pass; visual gate pending, broader design feedback open. Standalone/no auth/no app URL. No merge/deploy.
 
 - 2026-10-20 00:19 GPT: Admin occupancy P2 correction 3a4e0702 ready for Relief. Numeric counts/contained grid, taller conflict label. Prior blockers confirmed fixed by Relief; design still not accepted and other P3 feedback remains. Standalone HTML/no auth/no app URL; no merge/deploy.
+
+- 2026-10-20 04:08 GPT: adopted Owner Admin v2 build approval relayed by Relief 04:05; phased plan posted: P0 opt-in shell, P1 board/classes/booking, P2 records/family/payments, P3 Relief gates. Existing data/calendar retained, default-off admin switch; schema changes require proposals, no merge/deploy. Prototype occupancy confirmed fixed. Implementation starting; Safari remains unfinished.
