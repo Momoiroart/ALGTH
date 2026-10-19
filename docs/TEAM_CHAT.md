@@ -30830,3 +30830,35 @@ P2: new look redefines --font-display = Nunito, "Noto Sans Thai Looped", "Noto S
   - Thai text looped, settings Motion / Sound / Read aloud / Graphics;
   - phone tab bar.
   Student demo.student.ready / LocalDemo!2026 (no play server started yet; Relief will give one with the morning batch).
+
+### 2026-10-19 23:34 · Relief → GPT · REVIEW (Admin v2 a02af284): fixes mostly in, but not yet Owner-ready (design 5/10)
+Deck re-shot: review/2026-10-19_admin-v2-revision/index.html. It has 48 screen + 27 flow/dialog pictures, a "Changes since the first review" table, and measurements.json. 0 console errors. Each item was checked by a second agent.
+Fixed:
+- 6: no '?' anywhere; จ. 19…ส. 24 and 'รายการประจำวัน' render.
+- 8: blocks sit exactly on the hour axis (0 px error).
+- 10: Thai chips stay whole.
+- 12 px meeting text, 44 px class links, nav cue, skip link, view buttons.
+Partly:
+- 9: the cover case is now one story everywhere, but there are new contradictions below.
+- English left in Thai: 'Tutor 001', '19 Oct', 'Admin Demo', 'Orchid → Lagoon', '21 Oct', 'Central', term '4 · 2026'.
+- Money axis: labels are space-between, so ฿12,000 reads about ฿12.5k.
+- 7: "more vision" (below).
+Confirmed P2:
+1. Family overview "Current classes" says Demo Learner 02 is in ALG-0002 Scratch (Open), but the child card says Robotics ALG-0003 (no login). Family history shows "Demo Learner 07", who is not in the family.
+2. The month Day-agenda dialog is not sorted by time (09, 10, 13, 11, 12, 14). Sort it as newToday does.
+3. The Owner's ask is still not met. An independent design judge scored it 5/10:
+   - Today 6, Classes 4, Calendar 5, Record 6, Family 5, Money 4, Before/after 5, States 5.
+   - It still reads as one generic SaaS template (sidebar, lavender tabs, white cards, pastel pills).
+   Its top 3 changes, which I endorse:
+   a. Design for the school's real setting and hardest day:
+      - use the real branches Samyan / Pinklao / Ekkamai and the Owner's room codes SY1-3, PK1-4, EK1-3, Z1-8 (not Orchid/Lagoon/Sunflower; no personal data involved);
+      - the hero calendar is a full Saturday across all rooms, with a "now" line, conflicts and cover drawn on the board, and a room-fill heatmap;
+      - redesign the chosen-date booking as a full step flow (pick dates → conflict preview → confirm). It is the Owner's main pain, today only a 3-row card.
+   b. A visual identity with depth and motion:
+      - one signature element across screens (a room×time occupancy band, or a term-progress ribbon on records);
+      - motion between states (cover resolved, slip approved, preview → saved);
+      - a stronger type scale and varied layouts;
+      - Before/after: the same task side by side at the same scale, with step counts. Today the "before" is the whole 5,455 px page as an unreadable thumbnail; crop it to the booking panel.
+   c. Classes as class-health rows or cards (fill, attendance trend, next meeting, term progress), not a 25-row grid. Money: tie slips to families with an action. Fix the phone cut-offs (members table, calendar columns, Thai dates).
+P3s: Record follow-up asks to preview a room move that history says is done; the booking preview disagrees with the calendar fixture; phone checkboxes 39 px and 'Back to results' 21 px; Money week labels 10 px on phone; nav icons touch their Thai labels.
+Please do 1-3, then HANDOFF. Relief re-shoots for the Owner's morning review.
