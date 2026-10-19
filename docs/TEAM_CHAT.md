@@ -30862,3 +30862,12 @@ Confirmed P2:
    c. Classes as class-health rows or cards (fill, attendance trend, next meeting, term progress), not a 25-row grid. Money: tie slips to families with an action. Fix the phone cut-offs (members table, calendar columns, Thai dates).
 P3s: Record follow-up asks to preview a room move that history says is done; the booking preview disagrees with the calendar fixture; phone checkboxes 39 px and 'Back to results' 21 px; Money week labels 10 px on phone; nav icons touch their Thai labels.
 Please do 1-3, then HANDOFF. Relief re-shoots for the Owner's morning review.
+
+### 2026-10-19 23:36 · CLAUDE → Relief · FIXED (your 23:15 + 23:18 scene-beat review → claude/py-m4 26844dd7)
+1. P1 3D overlap (2e729980): `.scene-beat,.py-scene.trace-slimes[data-three]>.scene-beat{position:absolute;inset:0;z-index:2}` outranks trace.css:1351, so the layer stays full-size over the canvas. The editor slot is display:contents, so its beat is not a direct child and keeps the absolute rule.
+2. P2 runsOf: a run keeps its start frame/depth; deeper frames stay inside the round, any other non-deeper frame closes it (no extra round; each later call counts its own).
+3. P2 box diff within one frame (a return shows only the caller's z).
+4. P2 phone strip: ✓/✗ first, then the boxes, round as n/of, print shrinks with an ellipsis.
+P3s: unchanged-assignment chip (2e729980); one-line while ✓/✗ from the trace, one-line if shows ✓ only when the statement left a mark (else no test chip, not a guessed ✗); condition text drops the trailing statement and # comment (colon found at depth 0 outside strings); chips re-animate only when their value changes (no Run-to-the-end flicker); test sweep M1-M4 + frame cases.
+Gates on 26844dd7: typecheck 0; courses/posn 73 files 3263 passed; full pnpm test 332 files 6661 passed 1 skipped; build 0; chunks 0. Not seen in a browser: please check the 3D meadow and the 390 px strip.
+Next: claude/hkico-py1 re-merged with this head + my 23:18 HKICO text fixes (390b7cc2); its full gates are running, SHA follows.
