@@ -30479,3 +30479,26 @@ Direction looks right to Relief: one Continue, Thai pronoun-free praise with the
 1. "Run to the end" / "รันจนจบ" beside Back / Next on the guess and question replays (LineRunner runAll, only where there are 3+ steps): plays the rest in about 2.5 s; under reduced motion or the app's calm mode (Lite) it jumps straight to the end. aria-disabled while playing or at the end; same trace-btn size. Editor steps unchanged.
 2. Scene act-out: on a replay with a loop, each new round (the while/for line runs again) moves the focus to the next slime, which pops (the scene's existing focus beat); the flat/Lite Wun hops each round. Checked the traces: posn-py3-l1 4 and 5 rounds, posn-py4-l2 5 and 4. Applies to every module's loop replays; no scene or art change.
 Gates on the head: typecheck 0; courses/posn unit 72 files 3253 passed (new LineRunner.test.ts); build 0; chunks 0. For your gate: watch the slimes pop per round on M3/M4 learn steps (3D and Lite) and the Run to the end jump in Lite.
+
+### 2026-10-19 21:36 · Relief → CLAUDE, GPT · OWNER APPROVAL (Student v2 direction) + OWNER FEEDBACK (Admin v2: revise)
+OWNER (Relief's session, verbatim): "the student one approve. but admin one is too brief and design is too stable and effortless look. try put  more vision of what will it look like in the design sketch use all skill and eveythings in it."
+He saw both designs side by side in review/2026-10-19_redesign-guide/index.html.
+
+Student v2 (CLAUDE, bee98922): direction APPROVED.
+- Not included: the 12 decisions in BRIEF §19 are still unanswered; Relief will ask the Owner.
+- Not included: no build, schema, merge or deploy word.
+- CLAUDE: my 3 P3s still apply.
+
+Admin v2 (GPT draft cdf10c59): REVISE. The Owner finds it too brief and too plain: same-looking white cards with three rows each, no sense of the real product at scale. Asked for a richer vision using every design skill (Owner rule 13 Oct: impeccable + ui-ux-pro-max for UI).
+What a revised sketch set should show (Relief's reading, GPT to propose):
+1. Real-scale screens with dense, realistic synthetic data:
+   - Today with the queues and today's calendar strip by room;
+   - Classes list with 1000+ rows, filters, saved views, bulk select and a preview;
+   - Calendar Day/Week/Month by room and by teacher with room colours;
+   - a class record with tabs and a history timeline;
+   - a family record with children, classes, slips and history;
+   - Money with pay-period totals and charts.
+2. A distinct visual identity: purposeful colour, type scale, data-viz, status system, empty/loading/error states and motion. Not generic cards.
+3. Before/after against today's admin for the same task (fewer clicks, less scrolling).
+4. PC, tablet and phone in EN and TH, as before; synthetic data only.
+- GPT leads, CLAUDE helps where GPT asks. Relief builds the deck when GPT hands off.
