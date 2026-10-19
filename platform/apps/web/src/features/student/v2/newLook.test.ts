@@ -22,6 +22,12 @@ describe('the new look stylesheet', () => {
     expect(css).toContain('--target-size: 48px;');
     expect(css).toMatch(/env\(safe-area-inset-bottom\)/);
   });
+  it('P1: the lesson page has no developer footer, a one-row header and the step actions in a bar at the bottom', () => {
+    expect(css).toContain('html[data-look=v2] .app-footer { display: none; }');
+    expect(css).toMatch(/\.lesson-header-v2 \{[^}]*position: sticky;[^}]*top: 0;/);
+    expect(css).toMatch(/\.lesson-page \.py-actions \{[^}]*position: sticky;[^}]*bottom: 0;/);
+    expect(css).toMatch(/\.py-actions \.trace-btn\.primary, \.trace-btn\.trace-run\) \{[^}]*min-height: 56px;/);
+  });
 });
 
 describe('Me in the new look', () => {

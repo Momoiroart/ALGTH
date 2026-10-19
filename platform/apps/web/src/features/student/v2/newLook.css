@@ -139,3 +139,73 @@ html[data-look=v2] .app-frame .device-settings .device-note:empty { display: non
   /* Focused controls scrolled into view stay above the bar. */
   html[data-look=v2] { scroll-padding-bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 16px); }
 }
+
+/* P1, the lesson page (brief section 5): back, title, a quiet save mark and More in one row; one filled action in a
+   bar that stays at the bottom of the step while it scrolls; no developer footer. The tab bar is already hidden in
+   lessons (.workspace). */
+html[data-look=v2] .app-footer { display: none; }
+html[data-look=v2] .lesson-header-v2 {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-block: 6px;
+  background: var(--color-background);
+}
+html[data-look=v2] .lesson-header-v2 > a { min-width: var(--target-size); justify-content: center; border-radius: 50%; }
+html[data-look=v2] .lesson-header-v2 h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-look=v2] .lesson-header-v2 .save-notice { display: inline-flex; align-items: center; min-height: var(--target-size); }
+html[data-look=v2] .lesson-header-v2 .save-notice[data-state=saving] svg { opacity: .45; }
+html[data-look=v2] .lesson-header-v2 .save-notice[data-state=error] { color: var(--color-ink); font-size: 14px; font-weight: 700; }
+html[data-look=v2] .lesson-more { position: relative; }
+html[data-look=v2] .lesson-more > summary {
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  list-style: none;
+  border: 2px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+html[data-look=v2] .lesson-more > summary::-webkit-details-marker { display: none; }
+html[data-look=v2] .lesson-more > div {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  z-index: 6;
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .14);
+}
+html[data-look=v2] .lesson-more .lesson-sound-toggle { min-height: var(--target-size); }
+html[data-look=v2] .lesson-page .py-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+html[data-look=v2] .lesson-page :is(.py-actions .trace-btn.primary, .trace-btn.trace-run) {
+  flex: 1 1 100%;
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 18px;
+}
