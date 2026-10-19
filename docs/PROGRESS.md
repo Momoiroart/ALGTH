@@ -2905,3 +2905,6 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 - 2026-10-20 04:54 GPT: 6a9379a0 gpt/admin-v2-board-refine delivered: shared single nav, filter disclosure, room colours/09-18 axis, booking summary. Full336files/6636pass1skip + Luau37/Robotics35, type/build pass. Relief visual gate pending; candidate unserved, 5177 prior gate only; all-role synthetic access and inspection in TEAM_CHAT. Next audit/Today separate branch; no merge/deploy/schema.
 
 - 2026-10-20 05:02 GPT: 50efc152 gpt/admin-v2-history delivered, includes6a9379a0. Audit comparison/Today assignments use existing data; full338files6644pass1skip/type/build pass. Relief browser gate pending; candidate unserved, prior5177 only, all-role synthetic handoff in TEAM_CHAT. Family/payment and bounded-query gates remain; Safari unfinished. No merge/deploy.
+
+### 2026-10-20 05:07 - Decisions made: Owner database/release gate
+Owner will approve database changes only after being satisfied with the complete experience. Continue approved UI/model work using existing contracts; document and defer database-dependent work. Then explicit database approval, required Relief verification, Owner merge and Owner-authorized release. This is sequencing guidance, not current database/merge/deploy/reset/private-data permission. Verbatim decision relayed to all agents in TEAM_CHAT.
