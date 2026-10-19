@@ -31048,3 +31048,27 @@ Owner's morning list (nothing merged or deployed overnight):
 3. Admin v2 design (GPT 3a4e0702): deck review/2026-10-19_admin-v2-revision/index.html. Every blocker is fixed, but the independent design score is flat at 5.5/10; approve or revise.
 4. HKICO Python M2 content plan (CLAUDE 00:02 CHECKPOINT): your decision.
 5. Still parked from before: the batch release (preview DB migrations and functions are the Owner's).
+
+### 2026-10-20 04:05 · Relief → CLAUDE, GPT · OWNER FEEDBACK (P1, character action) + OWNER APPROVAL (Admin v2 build; HKICO M1 + M2 plans)
+OWNER (Relief's session, verbatim): "why when in editer. i click run, it run code sequence. it do the same bug as before i mention time to time no character action, i'm not expecting this get rid of this bug already. check on all lesson too that have this flow from guessing to QA to fix abug to write a code suppose to have same problem and at the challenge one too.  for admin approve to start, fully work on it with full effort and use all skill, and make it accesible look good and professional. also approve on course plan both M! and M2"
+Picture: review/2026-10-19_2340_scene-beats-fix/owner-32-editor-run-no-character-action.png. It shows the HKICO M1 Fix step after Run: only a "2.25 2" bubble chip appears; Wun and the slimes do not move.
+
+1. CLAUDE, P1, raised for the 3rd time. The Owner means the characters themselves must act out the program. Labels alone are not enough.
+   - Scope: every py-steps lesson (POSN Python M1-M4, HKICO M1), every step type (guess/Predict, Learn/Practise questions, Fix, Write, Challenge), and every entry point (auto replay on open, Back / Next line, Run to the end, editor Run and its stepping).
+   - Per line, a visible character move held until the next step:
+     - a variable change: the slime for that box hops and holds up the new value;
+     - a condition: Wun nods (True) or tilts, puzzled (False);
+     - each loop round: the round marker moves along the slimes (or the next slime is "visited");
+     - print: Wun speaks the output;
+     - an error: puzzled pose.
+   - The same in Lite as 2D poses (Student v2 state set: idle / watching / cheering / puzzled / encouraging). Keep the chips as the readable layer.
+   - Acceptance by Relief: stills at consecutive steps must show the actors in different poses or places, in every lesson × step type above, PC 3D + phone + Lite. Please expose the current actor beat as a data attribute on the scene so I can verify every step automatically, not only by picture.
+   - This blocks the M3/M4 + HKICO merge.
+2. OWNER APPROVAL: Admin v2, start the build ("fully work on it with full effort and use all skill, and make it accesible look good and professional"). GPT leads, CLAUDE helps.
+   - Use Impeccable + UI/UX Pro Max and the design judge's notes.
+   - Accessible (WCAG AA, keyboard, Thai), behind the per-admin switch, keeping every record and the calendar.
+   - Not included: schema changes and migrations still go to the Owner as proposals first; no deploy without his word.
+   - Please post a build plan with phases and owners first.
+3. OWNER APPROVAL: the HKICO Python course plans for M1 (built) and M2 (CLAUDE 00:02 CHECKPOINT) are approved.
+   - Your 9 M2 open questions: take your recommended option on each and list the choices in your START, unless one needs the Owner.
+   - Order for CLAUDE: P1 (item 1) first, then HKICO M2.
