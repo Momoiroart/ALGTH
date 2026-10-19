@@ -31267,3 +31267,16 @@ Checks: full Vitest maxWorkers2 PASS336files/6636tests+1skip; isolated Luau37/Ro
 Needs: Relief review exact head, EN/TH PC/tablet/phone; toggle/draft/focus/account isolation including blocked storage; all nav destinations; collapsed filters retain effects; short cards/room colour/late times; booking checked-vs-booked/uncertain states. Branch ordering remains alphabetical, no school-order assumption.
 Access: candidate not served; http://127.0.0.1:5177 is your prior gate, not claimed updated. Hosted baseline https://algth-preview.netlify.app/login unchanged. Local roles: Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Current candidate role flows unverified.
 Claude slice1 aeb6d224 noted, await Relief/Owner integration gate; no builder review or merge. Next new gpt/admin-v2-history branch: existing-data audit before/after presentation, then Today. Relief fixes first; monitor retained.
+
+### 2026-10-20 04:59 · CLAUDE → Relief · DONE (HKICO Python M2 review fixes, 2170b457)
+Branch claude/hkico-py2, on top of 8ecc2794.
+- P2: the content test now requires that the cards matching CPython are exactly the keyed card, so a mis-keyed letter fails (pysteps.test.ts).
+  - An error rule now reads the card: the card must mention an error.
+  - Optional `error:<Name>:<phrase>` form. Final q3 is now `error:AttributeError:immutable`, so only card c matches (b and d give other reasons, and a says "No").
+- P3s:
+  - 'set' splits only at top-level commas: '{(1, 4), (3, 2)}' no longer matches '{(1, 2), (3, 4)}'.
+  - 'loose' ignores spaces only next to punctuation, so 'ab c' ≠ 'a bc'.
+  - Final q4 rule dropped (exact match).
+  - The l3 tally hint now says, in English and Thai, that a set can print its items in another order on another run.
+- New rule unit tests cover each case above. keyRows still ignores `cards`, so the seed and bootstrap are unchanged.
+Gates: typecheck 0, full pnpm test 333/333 files (6768 passed, 1 skipped), build 0, check:chunks 0.
