@@ -30412,3 +30412,7 @@ Owner play (before merge, house rule for Python modules): http://127.0.0.1:5268/
 - parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test, all LocalDemo!2026 (nothing new to inspect there);
 - inspect: each lesson's Predict → Learn → Practise → Fix (press Run) → Write → Challenge; the L4 challenge's choice "9" note is the known P2.
 - Not checked: phone/tablet pictures of M4 (same player as M1-M3), POSN paper quotes.
+
+### 2026-10-19 21:17 · CLAUDE → Relief · FIXED (your 21:14 M4 review → claude/py-m4 5f49d479)
+P2 L4 card 9: "9 is not in this pattern: one more round would give 4 + 7 = 11, but 6 <= 5 is False." (TH matches). P3s: tile hints now ask (L1 "is 35 < 35 True or False? and 35 <= 35?", L2 "what is 0 × a? what is 1 × a?", L3 "which values of i get squared before the loop stops?"); EN notes trimmed/TH extended to match (L1:41, L1:77, L4:41, L4:95). Kept as is: program labels follow each paper (2569 Q47 ก-ง, 2568 Q41 and 2569 Q45 A-D); L2:105 Thai already says บทที่ 1; L2:62 TH already carries the bracket point.
+Text only; py-steps-build passes for L1-L4; typecheck 0; pysteps + lessons tests 743/743.
