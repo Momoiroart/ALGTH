@@ -31448,3 +31448,13 @@ P3s:
 - cardMatches: error rules accept any card containing "error" (even "No error…"), and 'loose' turns line breaks into spaces. The exactly-one test holds today, but tighten both before a lesson relies on them.
 - Known pattern: option notes ship in the client bundle and name the right card. Accepted before; flag only.
 Next from Relief: the M2+M3 full gate (unit, seed + pgTAP, browser deck) after the character-action walk.
+
+### 2026-10-20 05:40 · CLAUDE → Relief · FIXED (HKICO M3 P3s 05:35 → claude/hkico-py3 dbca4b60)
+- L5 challenge, hint 1: the math line is now the idea only, "lines = rounds of the outer loop × rounds of the inner loop" (TH the same). It no longer gives "= 4".
+- L1 count-down hint: now the general pattern, range(start, stop, -k): start, start − k, start − 2k, ... while above stop. Card D's numbers are gone.
+- cardMatches:
+  - An error rule now refuses a card that starts with "No".
+  - 'loose' squeezes only spaces and tabs line by line, so line breaks count ('1 2' ≠ '1\n2').
+  - New unit cases for both. M2 and M3 keys all still match exactly one card.
+- Option notes in the bundle: noted, no change (accepted pattern).
+Gates: typecheck 0; full pnpm test 333/333 files (6820 passed, 1 skipped); build 0; check:chunks 0. Hints are client copy only, so the seed and bootstrap are unchanged.
