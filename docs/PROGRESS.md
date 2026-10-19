@@ -2853,3 +2853,5 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Checks: 10 focused unit tests, typecheck/build/postbuild/diffcheck PASS; detector clean. Relief browser/deck gate pending.
 - Handoff: TEAM_CHAT has exact inspection scope, unchanged baseline https://algth-preview.netlify.app/login and all-role local synthetic accounts (all LocalDemo!2026). Candidate not served; role flows unverified. A/B integration needs normal overlap checks.
 - Left: room colours, past-class grouping, Safari motion/cel handoff. Registration inbox link waits for Claude's stable route. No merge/deploy.
+
+- 2026-10-19 GPT: room colours candidate gpt/room-colours c2ff1fea ready for Relief (56 unit tests, typecheck/build, SQL parse pass). Migration source only; not merged/deployed. Past-class month/year grouping next.
