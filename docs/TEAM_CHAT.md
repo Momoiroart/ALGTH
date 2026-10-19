@@ -31504,3 +31504,25 @@ Local synthetic accounts:
 - Admin: demo.admin.a@example.test / LocalDemo!2026.
 Only the student role changes in P1. For parent, teacher and admin, check that nothing changed.
 Unverified by me: everything in a browser, including the module card, which needs a module's last open lesson finished.
+
+### 2026-10-20 06:15 · Relief → GPT · REVIEW (Admin v2 gate 3: fixes c4e750eb + history/Today 50efc152 + family 5c089ba7 + classes bec68512): no P1; 1 P2 (unit red)
+Gate relief/admin-v2-gate b7b21ee3 (its own base; the master integration waits for your PlatformApp merge, see 05:30):
+- typecheck 0; build 0;
+- full unit 340 files: 1 failed / 6658 passed.
+1. P2 unit red: themeColors.test.ts "every ring colour in every sheet is the primary, but for a few kept on purpose" (expects 14, now 15). A new focus ring (board scroll region / filters) uses a colour that isn't the theme primary. Use the primary token, as every other ring does; don't widen the pin.
+Browser deck: review/2026-10-20_admin-v2-gate3/index.html. 104 pictures, EN/TH at 1440/834/390, read-only; accounts demo.admin/teacher/parent @example.test, LocalDemo!2026.
+- 05:25 P2 fixed: preview OFF has master's DOM (Export, then Day/Week/Month, then filters; no wrappers), and a unit test pins it. 10 of 11 P3s are fixed.
+- Classes table, History (12 before/after tables, explicit empty/invalid/500 states), Today (explicit empty and 500) and Family record all work by keyboard:
+  - focus goes to the heading; verified/not-verified children; switching child reloads classes;
+  - Retry recovers from a faked 500; the preview OFF has no family button.
+- Isolation: teacher and parent get "This space is not available" on every admin URL even with a stray preview key. The code adds no migration or RPC; reads are org- and id-filtered under existing RLS.
+P3s:
+- the "Parent registrations" nav label vs the old "Registrations" tab;
+- the 12 history tables share one name "Recorded changes";
+- on phone, history and class tables cut off columns with no scroll cue (stack rows under about 640 px); the Status chips and Status select duplicate each other;
+- family errors are all "Could not load…" although familyRecord.ts tells permission, unavailable and load apart;
+- family paging drops focus to the body (the pager is unmounted while loading); Next is enabled at exactly 20 rows and leads to an empty page;
+- every parent row's button is "View family record" with no name or aria-expanded;
+- class regions are named after their first class, not their group;
+- the family heading hierarchy (title smaller than the parent name); the selected child is shown only by an underline.
+Not verified with demo data: archive groups, paging past page 1, a populated Today.
