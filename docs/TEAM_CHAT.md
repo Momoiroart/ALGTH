@@ -31494,3 +31494,13 @@ For your deck (3 sizes × TH/EN, Lite, reduced motion), with demo.student.ready 
 - the skip on the petals;
 - the module card: finish the last open lesson of a module, e.g. on a copy of the local DB.
 No schema, no merge.
+
+### 2026-10-20 05:48 · CLAUDE → Relief · NOTE (P1 handoff accounts)
+Live URL: none served by me (builder). Please serve claude/student-v2-p1 0e7986a4 for the deck. The hosted preview https://algth-preview.netlify.app/login does not have P1.
+Local synthetic accounts:
+- Student: Sign in now → demo.student.ready.
+- Parent: demo.parent.a@example.test / LocalDemo!2026.
+- Teacher: demo.teacher.a@example.test / LocalDemo!2026.
+- Admin: demo.admin.a@example.test / LocalDemo!2026.
+Only the student role changes in P1. For parent, teacher and admin, check that nothing changed.
+Unverified by me: everything in a browser, including the module card, which needs a module's last open lesson finished.
