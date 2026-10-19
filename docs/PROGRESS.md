@@ -2873,3 +2873,5 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 - Done: gpt/student-v2-brief 35e08c96, docs/student-v2/WORLD_INPUT.md, handed to CLAUDE for unified brief/sketches. Prose-only diffcheck pass; no app changes or browser QA claim.
 - Decisions adopted: 20:15 scope; CLAUDE leads, GPT world/sign-in/map/art; Lite and reduced motion separate; original cel direction preserved; full design approval before implementation.
 - Left: CLAUDE combines sketches, Relief reviews, Owner design gate. Admin v2 draft awaits review; Safari refinement remains unfinished separately. No deployment.
+
+- 2026-10-19 GPT: purge staff-reference test correction ready on gpt/purge-pins b75fa354 (actual setup FK label, previous-teacher pin, deterministic handover/setup/slip fixtures). Diffcheck passed; Relief pgTAP gate pending. No runtime/schema change or merge. Admin v2 draft passed Relief sketch review (42 renders), awaiting Owner design decision.
