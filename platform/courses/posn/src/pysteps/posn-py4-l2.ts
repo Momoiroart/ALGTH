@@ -1,0 +1,200 @@
+// PY4 L2: sum and product accumulators (module 4, loop patterns; the Owner-approved content checkpoint of 19 Oct). Our
+// own programs, POSN camp 1 selection test 2569 Q47 as a pick-the-program practise step (its four programs as printed),
+// fix and write code steps, and the challenge on 2569 Q28 (its code, spacing as printed, and its 4 choices as printed),
+// recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans
+// are in pysteps-keys/posn-py4-l2.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const posnPy4L2: PyStepsLesson = {
+  format: 'py-steps', id: 'posn-py4-l2', module: 'posn-py-patterns', order: 2, time: 25, language: 'python',
+  title: { en: 'Sums and products: the water board and the growth board', th: 'ผลบวกและผลคูณ: กระดานน้ำและกระดานการเติบโต' },
+  story: {
+    en: 'At the waterhole, Nana keeps two boards. The water board adds up the buckets drunk each day, so it starts at 0. The growth board multiplies the herd\'s growth each season, so it starts at 1: a board that started at 0 would stay 0 forever. Captain Tao reads the brackets aloud, because a missing bracket changes what is multiplied.',
+    th: 'ที่แหล่งน้ำ นานาดูแลกระดาน 2 แผ่น กระดานน้ำบวกจำนวนถังน้ำที่ดื่มในแต่ละวัน จึงเริ่มที่ 0 ส่วนกระดานการเติบโตคูณการเติบโตของฝูงในแต่ละฤดู จึงเริ่มที่ 1 ถ้าเริ่มที่ 0 กระดานจะเป็น 0 ตลอดไป กัปตันเต่าอ่านวงเล็บออกเสียง เพราะวงเล็บที่หายไปทำให้สิ่งที่ถูกคูณเปลี่ยนไป',
+  },
+  steps: [
+    {
+      id: 'predict', phase: 'predict', program: 'predict', points: 0,
+      prompt: {
+        en: 'total collects a number in every round. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
+        th: 'total เก็บสะสมตัวเลขทุกรอบ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+      },
+      ask: { kind: 'choice', mode: 'output', options: [
+        { id: 'a', text: { en: '4', th: '4' }, note: { en: '4 is the last number added, not the total.', th: '4 คือตัวเลขสุดท้ายที่บวก ไม่ใช่ผลรวม' } },
+        { id: 'b', text: { en: '5', th: '5' }, note: { en: '5 is k after the loop. print shows total.', th: '5 คือค่า k หลังลูป แต่ print แสดงค่า total' } },
+        { id: 'c', text: { en: '6', th: '6' }, note: { en: 'That is what while k < 4 would give. <= lets k = 4 in.', th: 'นั่นคือผลของ while k < 4 แต่ <= ให้ k = 4 ผ่านเข้าไปด้วย' } },
+        { id: 'd', text: { en: '10', th: '10' }, note: { en: 'total adds 1 + 2 + 3 + 4 = 10.', th: 'total บวก 1 + 2 + 3 + 4 = 10' } },
+      ] },
+    },
+    {
+      id: 'product', phase: 'learn', program: 'product', runner: 'product', points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. Watch p after every round. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่า p หลังจบแต่ละรอบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Write p after every round.',
+        th: 'เขียนค่า p หลังจบแต่ละรอบ',
+        math: [{ en: '0 × k = ?   1 × k = ?', th: '0 × k = ?   1 × k = ?' }],
+      },
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
+        { id: 'a', text: { en: 'p starts at 1, because multiplying by 1 changes nothing.', th: 'p เริ่มที่ 1 เพราะการคูณด้วย 1 ไม่ทำให้อะไรเปลี่ยน' }, note: { en: '1 × 1 × 2 × 3 × 4 = 24.', th: '1 × 1 × 2 × 3 × 4 = 24' } },
+        { id: 'b', text: { en: 'Starting with p = 0 would also print 24.', th: 'ถ้าเริ่มที่ p = 0 ก็จะพิมพ์ 24 เหมือนกัน' }, note: { en: '0 times anything is 0: with p = 0, the screen shows 0.', th: '0 คูณอะไรก็ได้ 0 ถ้าเริ่มที่ p = 0 จอจะขึ้น 0' } },
+        { id: 'c', text: { en: 'After round 2, p is 2.', th: 'หลังรอบที่ 2 p เป็น 2' }, note: { en: 'Round 1: p = 1 × 1 = 1. Round 2: p = 1 × 2 = 2.', th: 'รอบที่ 1: p = 1 × 1 = 1 รอบที่ 2: p = 1 × 2 = 2' } },
+        { id: 'd', text: { en: 'p = p * k adds k to p.', th: 'p = p * k คือการบวก k เข้าไปใน p' }, note: { en: 'It multiplies: p becomes p times k.', th: 'บรรทัดนี้คูณ p กลายเป็น p คูณ k' } },
+      ] },
+    },
+    {
+      id: 'bracket', phase: 'practise', program: 'bracket', points: 2,
+      prompt: {
+        en: 'There is no bracket in the update line. What shows on the screen? Pick 1, then press \'Check\'.',
+        th: 'บรรทัดอัปเดตไม่มีวงเล็บ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'In every round, do the * first, then the + 1.',
+        th: 'ทุกรอบให้คูณก่อน แล้วค่อยบวก 1',
+        math: [{ en: 'ans * x + 1 = (ans * x) + 1', th: 'ans * x + 1 = (ans * x) + 1' }],
+      },
+      ask: { kind: 'choice', mode: 'output', options: [
+        { id: 'a', text: { en: '5', th: '5' }, note: { en: '5 is ans after round 2. The round with x = 3 still runs, because 3 <= 3.', th: '5 คือค่า ans หลังรอบที่ 2 แต่รอบที่ x = 3 ยังทำงาน เพราะ 3 <= 3' } },
+        { id: 'b', text: { en: '6', th: '6' }, note: { en: '1 × 2 × 3 = 6 forgets the + 1 in every round.', th: '1 × 2 × 3 = 6 ลืมบวก 1 ในทุกรอบ' } },
+        { id: 'c', text: { en: '16', th: '16' }, note: { en: 'No bracket, so * comes first: 1 × 1 + 1 = 2, 2 × 2 + 1 = 5, 5 × 3 + 1 = 16.', th: 'ไม่มีวงเล็บ จึงคูณก่อน: 1 × 1 + 1 = 2, 2 × 2 + 1 = 5, 5 × 3 + 1 = 16' } },
+        { id: 'd', text: { en: '24', th: '24' }, note: { en: 'That needs brackets: ans * (x + 1) gives 2 × 3 × 4 = 24. Without them, * is done before +.', th: 'ต้องมีวงเล็บถึงจะได้ 24: ans * (x + 1) ได้ 2 × 3 × 4 แต่ถ้าไม่มีวงเล็บ จะคูณก่อนบวก' } },
+      ] },
+    },
+    {
+      id: 'water', phase: 'learn', program: 'water', runner: 'water', points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' to the end. Watch the bracket\'s value and water in every round. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูค่าในวงเล็บและค่า water ทุกรอบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Work out the bracket for day = 1, 2 and 3 first.',
+        th: 'หาค่าในวงเล็บตอน day = 1, 2 และ 3 ก่อน',
+        math: [{ en: '2 × day + 1: day = 1 → 3', th: '2 × day + 1: day = 1 → 3' }],
+      },
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
+        { id: 'a', text: { en: 'In round 2, the bracket gives 5.', th: 'ในรอบที่ 2 วงเล็บมีค่าเป็น 5' }, note: { en: 'day = 2: 2 × 2 + 1 = 5.', th: 'day = 2: 2 × 2 + 1 = 5' } },
+        { id: 'b', text: { en: 'Without the bracket, water + 2 * day + 1 gives a different total.', th: 'ถ้าไม่มีวงเล็บ water + 2 * day + 1 จะได้ผลรวมไม่เท่าเดิม' }, note: { en: 'In a sum the bracket changes nothing: * is done first anyway, and adding in any order gives the same total.', th: 'ในการบวก วงเล็บไม่ทำให้อะไรเปลี่ยน เพราะคูณก่อนอยู่แล้ว และบวกลำดับไหนก็ได้ผลเท่าเดิม' } },
+        { id: 'c', text: { en: 'water starts at 0, because adding 0 changes nothing.', th: 'water เริ่มที่ 0 เพราะการบวก 0 ไม่ทำให้อะไรเปลี่ยน' }, note: { en: '0 + 3 + 5 + 7 = 15.', th: '0 + 3 + 5 + 7 = 15' } },
+        { id: 'd', text: { en: 'The loop adds 4 numbers.', th: 'ลูปนี้บวกตัวเลข 4 ตัว' }, note: { en: 'day is 1, 2, 3: three rounds and three numbers, 3, 5 and 7.', th: 'day เป็น 1, 2, 3: สามรอบ บวกสามจำนวนคือ 3, 5 และ 7' } },
+      ] },
+    },
+    {
+      id: 'tile', phase: 'practise', program: 'tile', points: 2,
+      prompt: {
+        en: 'The start value is missing (the ____). Pick the value that makes the screen show 48, then press \'Check\'. If it is not right, you will see what that value really does, and you can try another.',
+        th: 'ค่าเริ่มต้นหายไป (ตรง ____) {learner} เลือกค่าที่ทำให้จอขึ้น 48 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าค่านั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+      },
+      hint: {
+        en: 'Which start value changes nothing when something is multiplied by it?',
+        th: 'ค่าเริ่มต้นไหนที่คูณแล้วไม่ทำให้อะไรเปลี่ยน',
+        math: [{ en: '1 × a = a; 0 × a = 0', th: '1 × a = a; 0 × a = 0' }],
+      },
+      ask: { kind: 'choice', mode: 'tile', options: [
+        { id: 'zero', text: { en: '0', th: '0' }, note: { en: '0 times anything stays 0, round after round.', th: '0 คูณอะไรก็ยังเป็น 0 ทุกรอบ' } },
+        { id: 'one', text: { en: '1', th: '1' }, note: { en: '1 × 2 × 4 × 6 = 48.', th: '1 × 2 × 4 × 6 = 48' } },
+        { id: 'two', text: { en: '2', th: '2' }, note: { en: 'Starting at 2 doubles the whole product.', th: 'เริ่มที่ 2 ทำให้ผลคูณทั้งหมดเป็นสองเท่า' } },
+      ] },
+    },
+    {
+      id: 'q47', phase: 'practise', points: 2,
+      source: { en: 'POSN camp 1 selection test 2569, question 47: the four programs as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47: โปรแกรมทั้งสี่ตามที่พิมพ์ในข้อสอบ' },
+      prompt: {
+        en: 'From a real POSN paper! Which program shows the product of (2i + 1) for i = 1 to 29, that is 3 × 5 × 7 × … × 59? You met two of these lines in module 1; now they loop. Pick 1 program, then press \'Check\'.',
+        th: 'จากข้อสอบ สอวน. จริง! โปรแกรมไหนแสดงผลคูณของ (2i + 1) ตั้งแต่ i = 1 ถึง 29 คือ 3 × 5 × 7 × … × 59 บางบรรทัดเคยเจอแล้วในบทที่ 1 คราวนี้อยู่ในลูป {learner} เลือก 1 โปรแกรม แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Check two things in each program: the start value of ans, and what each round multiplies by.',
+        th: 'ตรวจสองอย่างในแต่ละโปรแกรม: ค่าเริ่มต้นของ ans และสิ่งที่ถูกคูณในแต่ละรอบ',
+        math: [
+          { en: 'ans * 2*i+1 = ((ans × 2) × i) + 1', th: 'ans * 2*i+1 = ((ans × 2) × i) + 1' },
+          { en: 'a product starts at 1', th: 'ผลคูณเริ่มที่ 1' },
+        ],
+      },
+      ask: { kind: 'choice', mode: 'program', options: [
+        { id: 'a', text: { en: 'Program A', th: 'โปรแกรม ก' }, code: 'ans =1\ni = 1\nwhile i <= 29:\n     ans = ans * (2*i+1)\n     i = i+1\nprint(ans)', note: { en: 'ans starts at 1, and the bracket multiplies by the whole (2i + 1): 3 × 5 × … × 59.', th: 'ans เริ่มที่ 1 และวงเล็บทำให้คูณด้วย (2i + 1) ทั้งก้อน: 3 × 5 × … × 59' } },
+        { id: 'b', text: { en: 'Program B', th: 'โปรแกรม ข' }, code: 'ans =1\ni = 1\nwhile i <= 29:\n     ans = ans * 2*i+1\n     i = i+1\nprint(ans)', note: { en: 'No bracket: ans * 2*i+1 is (ans × 2 × i) + 1, so each round multiplies by 2i and then adds 1.', th: 'ไม่มีวงเล็บ: ans * 2*i+1 คือ (ans × 2 × i) + 1 แต่ละรอบจึงคูณด้วย 2i แล้วค่อยบวก 1' } },
+        { id: 'c', text: { en: 'Program C', th: 'โปรแกรม ค' }, code: 'ans =1\ni = 1\nwhile i <= 29:\n     ans = 2*i+1\n     i = i+1\nprint(ans)', note: { en: 'ans = 2*i+1 replaces ans every round instead of multiplying, so only the last value, 59, is left.', th: 'ans = 2*i+1 แทนค่า ans ใหม่ทุกรอบแทนที่จะคูณ จึงเหลือแค่ค่าสุดท้ายคือ 59' } },
+        { id: 'd', text: { en: 'Program D', th: 'โปรแกรม ง' }, code: 'ans =0\ni = 1\nwhile i <= 29:\n     ans = ans * (2*i+1)\n     i = i+1\nprint(ans)', note: { en: 'ans starts at 0, and 0 times anything stays 0.', th: 'ans เริ่มที่ 0 และ 0 คูณอะไรก็ยังเป็น 0' } },
+      ] },
+    },
+    {
+      id: 'fix', phase: 'fix', points: 5,
+      prompt: {
+        en: 'Nana\'s growth board: on day i the herd grows by a factor of (i + 1). Read n, the number of days (a whole number, at least 1). Multiply the factors of days 1 to n and print the board. In the example we enter 3, so the screen should show 24 (2 × 3 × 4). Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'กระดานการเติบโตของนานา: วันที่ i ฝูงโตขึ้น (i + 1) เท่า รับค่า n คือจำนวนวัน (เลขจำนวนเต็ม อย่างน้อย 1) คูณตัวคูณของวันที่ 1 ถึง n แล้วพิมพ์ค่าบนกระดาน ในตัวอย่าง ป้อน 3 จอจึงควรขึ้น 24 (2 × 3 × 4) {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with 3: the board shows 10, not 2 × 3 × 4. Look at the start value first, then at what each round multiplies by.',
+        th: 'กด \'รัน\' ด้วย 3 กระดานขึ้น 10 ไม่ใช่ 2 × 3 × 4 ดูค่าเริ่มต้นก่อน แล้วดูว่าแต่ละรอบคูณด้วยอะไร',
+        math: [
+          { en: 'a product starts at 1', th: 'ผลคูณเริ่มที่ 1' },
+          { en: 'ans * i + 1 = (ans × i) + 1, but the factor is (i + 1)', th: 'ans * i + 1 = (ans × i) + 1 แต่ตัวคูณคือ (i + 1)' },
+        ],
+      },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial',
+        starter: 'n = int(input())\nans = 0\ni = 1\nwhile i <= n:\n    ans = ans * i + 1\n    i = i + 1\nprint(ans)\n',
+        visibleCases: [{ id: 'case-1', input: ['3'], expected: ['24'] }], skeleton: 'n = int(input())\n# check: what start value leaves a product unchanged?\nans = ___\ni = 1\nwhile i <= n:\n    # check: the factor is (i + 1). What does Python do first without brackets?\n    ans = ans * ___\n    i = i + 1\nprint(ans)\n', skeletonTh: 'n = int(input())\n# ตรวจดู: ค่าเริ่มต้นแบบไหนที่คูณแล้วผลไม่เปลี่ยน\nans = ___\ni = 1\nwhile i <= n:\n    # ตรวจดู: ตัวคูณคือ (i + 1) ถ้าไม่มีวงเล็บ Python ทำอะไรก่อน\n    ans = ans * ___\n    i = i + 1\nprint(ans)\n' },
+    },
+    {
+      id: 'write', phase: 'write', points: 5,
+      prompt: {
+        en: 'Write a program. Read a, then b (whole numbers). Add up the numbers from a to b, and multiply them too. Print one line: the sum, then the product. If a is bigger than b, there are no numbers, so each board keeps its start value. In the example we enter 2 and then 5, so the screen should show 14 120. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับค่า a แล้วตามด้วย b (เลขจำนวนเต็ม) บวกจำนวนตั้งแต่ a ถึง b และคูณจำนวนชุดเดียวกันด้วย พิมพ์ 1 บรรทัด: ผลบวก ตามด้วยผลคูณ ถ้า a มากกว่า b ก็ไม่มีจำนวนเลย กระดานแต่ละแผ่นจึงคงค่าเริ่มต้นไว้ ในตัวอย่าง ป้อน 2 แล้วตามด้วย 5 จอควรขึ้น 14 120 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Two boards: a sum and a product. Each starts at the value that changes nothing.',
+        th: 'กระดาน 2 แผ่น: ผลบวกกับผลคูณ แต่ละแผ่นเริ่มที่ค่าที่ไม่ทำให้อะไรเปลี่ยน',
+        math: [
+          { en: 'sum: 0 + a = a', th: 'ผลบวก: 0 + a = a' },
+          { en: 'product: 1 × a = a', th: 'ผลคูณ: 1 × a = a' },
+          { en: 'from a to b → while a <= b', th: 'ตั้งแต่ a ถึง b → while a <= b' },
+        ],
+      },
+      ask: { kind: 'code', mode: 'write', showHow: 'partial',
+        starter: '# 1. Read a, then b (whole numbers)\n\n# 2. Add up the numbers from a to b, and multiply them too\n\n# 3. Print the sum, then the product, on one line\n',
+        visibleCases: [{ id: 'case-1', input: ['2', '5'], expected: ['14 120'] }], skeleton: '# 1. Read a, then b\na = int(input())\nb = int(input())\n# a sum starts at ___, a product starts at ___\ntotal = ___\nproduct = ___\n# 2. One round for each number from a to b\nwhile a <= b:\n    total = total + a\n    product = product * a\n    a = a + 1\n# 3. The sum, then the product\nprint(total, product)\n', skeletonTh: '# 1. รับค่า a แล้วตามด้วย b\na = int(input())\nb = int(input())\n# ผลบวกเริ่มที่ ___ ผลคูณเริ่มที่ ___\ntotal = ___\nproduct = ___\n# 2. วนหนึ่งรอบต่อหนึ่งจำนวน ตั้งแต่ a ถึง b\nwhile a <= b:\n    total = total + a\n    product = product * a\n    a = a + 1\n# 3. ผลบวก แล้วตามด้วยผลคูณ\nprint(total, product)\n' },
+    },
+    {
+      id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
+      source: { en: 'POSN camp 1 selection test 2569, question 28: the code (spacing as printed) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 28: โค้ด (เว้นวรรคตามที่พิมพ์) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
+      prompt: {
+        en: 'Challenge from a real POSN paper! ans multiplies a new factor in every round. What shows on the screen? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ans คูณตัวคูณใหม่ทุกรอบ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: { kind: 'choice', mode: 'output', options: [
+        { id: 'a', text: { en: '105', th: '105' }, note: { en: 'That is 1 × 3 × 5 × 7, one round short (what x < 5 would give). x <= 5 lets x = 5 in, with the factor 9.', th: 'นั่นคือ 1 × 3 × 5 × 7 ขาดไป 1 รอบ (ผลของ x < 5) แต่ x <= 5 ให้ x = 5 ผ่านเข้าไปด้วย ซึ่งได้ตัวคูณ 9' } },
+        { id: 'b', text: { en: '315', th: '315' }, note: { en: '315 is 5 × 7 × 9: the factor 3 is missing. Every x from 1 to 5 gives a factor: 1, 3, 5, 7, 9.', th: '315 คือ 5 × 7 × 9 ซึ่งขาดตัวคูณ 3 ไป x ทุกค่าตั้งแต่ 1 ถึง 5 ให้ตัวคูณ: 1, 3, 5, 7, 9' } },
+        { id: 'c', text: { en: '945', th: '945' }, note: { en: 'x = 1 to 5 gives 2x − 1 = 1, 3, 5, 7, 9, and 1 × 3 × 5 × 7 × 9 = 945.', th: 'x = 1 ถึง 5 ได้ 2x − 1 = 1, 3, 5, 7, 9 และ 1 × 3 × 5 × 7 × 9 = 945' } },
+        { id: 'd', text: { en: '10395', th: '10395' }, note: { en: 'One round too many: × 11 for x = 6 (what x <= 6 would give). 6 <= 5 is False.', th: 'เกินมา 1 รอบ คือคูณ 11 ตอน x = 6 (ผลของ x <= 6) แต่ 6 <= 5 เป็น False' } },
+      ] },
+    },
+  ],
+  hints: [
+    { en: 'Write the factor 2 * x - 1 for each x from 1 to 5, then multiply them.', th: 'เขียนตัวคูณ 2 * x - 1 ของ x แต่ละค่าตั้งแต่ 1 ถึง 5 แล้วคูณกัน',
+      math: [
+        { en: 'ans starts at 1, so the first factor changes nothing', th: 'ans เริ่มที่ 1 ตัวคูณตัวแรกจึงไม่ทำให้อะไรเปลี่ยน' },
+        { en: 'x = 1, 2, 3, 4, 5 → 2x − 1 = ?', th: 'x = 1, 2, 3, 4, 5 → 2x − 1 = ?' },
+      ] },
+    { en: 'Round by round:', th: 'คิดทีละรอบ:',
+      math: [
+        { en: 'x = 1: ans = 1 × 1 = 1', th: 'x = 1: ans = 1 × 1 = 1' },
+        { en: 'x = 2: ans = 1 × 3 = 3', th: 'x = 2: ans = 1 × 3 = 3' },
+        { en: 'x = 3: ans = 3 × 5 = 15', th: 'x = 3: ans = 3 × 5 = 15' },
+        { en: 'x = 4: ans = 15 × 7 = 105', th: 'x = 4: ans = 15 × 7 = 105' },
+        { en: 'x = 5: ans = 105 × 9 = 945', th: 'x = 5: ans = 105 × 9 = 945' },
+        { en: 'x = 6: 6 <= 5 is False → print(ans) shows 945. Answer: C (ค)', th: 'x = 6: 6 <= 5 เป็น False → จอขึ้น 945 (ข้อ ค)' },
+      ] },
+  ],
+  recap: {
+    en: 'A sum starts at 0 and a product at 1: the start value must change nothing. If the loop runs no round, the board keeps its start value. Brackets decide what is multiplied: ans * x + 1 multiplies first and then adds 1, while ans * (x + 1) multiplies by the whole bracket. In a sum, a bracket around an added term changes nothing.',
+    th: 'ผลบวกเริ่มที่ 0 ผลคูณเริ่มที่ 1 ค่าเริ่มต้นต้องไม่ทำให้อะไรเปลี่ยน ถ้าลูปไม่ทำงานเลยสักรอบ กระดานจะคงค่าเริ่มต้นไว้ วงเล็บเป็นตัวกำหนดว่าคูณอะไร ans * x + 1 คูณก่อนแล้วค่อยบวก 1 ส่วน ans * (x + 1) คูณด้วยทั้งวงเล็บ ในการบวก วงเล็บรอบจำนวนที่บวกไม่ทำให้อะไรเปลี่ยน',
+  },
+  notePrompt: { en: 'Why does a product start at 1 and a sum at 0?', th: 'ทำไมผลคูณเริ่มที่ 1 แต่ผลบวกเริ่มที่ 0' },
+  trap: {
+    line: 3, code: 'while  x <= 5:', habit: null,
+    trap: { en: 'Stopping at x = 4 gives 105, or running on to x = 6 gives 10395.', th: 'หยุดตอน x = 4 ได้ 105 หรือทำต่อไปถึง x = 6 ได้ 10395' },
+    rule: { en: 'x <= 5 includes 5 and stops before 6: five factors, 1, 3, 5, 7 and 9.', th: 'x <= 5 รวม 5 ด้วย และหยุดก่อน 6: ตัวคูณ 5 ตัวคือ 1, 3, 5, 7 และ 9' },
+  },
+};

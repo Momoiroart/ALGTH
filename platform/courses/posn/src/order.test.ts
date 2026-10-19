@@ -89,6 +89,15 @@ describe('the Order lines in the lessons', () => {
       'x = a + c *2 **a**b -> x = a + (c * (2 ** (a ** b)))',
       // module 2 (PY2 L3 flags): the only shown line outside an if that mixes operators
       'even = x % 2 == 0 -> even = (x % 2) == 0',
+      // module 4 (loop patterns): the accumulator lines, 2569 Q28, 2568 Q41 and 2569 Q45
+      'ans = ans * x + 1 -> ans = (ans * x) + 1',
+      'water = water + (2 * day + 1) -> water = water + ((2 * day) + 1)',
+      'ans = ans * (2 * x -1) -> ans = ans * ((2 * x) - 1)',
+      's = s + i * i -> s = s + (i * i)',
+      'ans = ans + (i+1)*(i+1) -> ans = ans + ((i + 1) * (i + 1))',
+      'ans = ans + i * i -> ans = ans + (i * i)',
+      'total = total + (2*n + 1) -> total = total + ((2 * n) + 1)',
+      'total = total + (2*(n-1) + 1) -> total = total + ((2 * (n - 1)) + 1)',
     ]);
   });
   const python = spawnSync(process.env.PYTHON ?? 'python', ['-I', '-c', 'print(1)'], { encoding: 'utf8' }).stdout?.trim() === '1';

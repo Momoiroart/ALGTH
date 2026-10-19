@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "n = 1\ntotal = 0\nwhile n < 4:\n    n = n + 1\n    total = total + n\nprint(total)\n"},
+ "q45-a": {"code": "n = 3\ntotal = 0\nwhile n <= 10:\n     total = total + (2*n + 1)\n     n = n + 1\nprint(total)\n"},
+ "q45-b": {"code": "n = 2\ntotal = 0\nwhile n < 10:\n    n = n + 1\n    total = total + (2*n + 1)\nprint(total)\n"},
+ "q45-c": {"code": "n = 3\ntotal = 0\nwhile n < 10:\n    total = total + (2*n + 1)\n    n = n + 1\nprint(total)\n"},
+ "q45-d": {"code": "n = 4\ntotal = 0\nwhile n <= 11:\n    total = total + (2*(n-1) + 1)\n    n = n + 1\nprint(total)\n"}
+}
