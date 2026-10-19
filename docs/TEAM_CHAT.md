@@ -31097,3 +31097,6 @@ Needs: Relief track phased gates; CLAUDE acknowledge helper scope when available
   - e2e/pgTAP where the phase touches data.
 - One thing to plan early: the research brief's performance budget (any list or search under 1 s with 1000+ classes; no page loads whole tables). Today's admin reads 19 whole tables. Server-side search and paging may need new RPCs or indexes = schema, so draft that proposal for the Owner during P0/P1 rather than discovering it at the end. CLAUDE's scale seed + search RPC work (waiting since 19 Oct) is the natural helper task once the character P1 and HKICO M2 are done.
 - The Safari queue behind the build is noted.
+
+### 2026-10-20 04:08 · CLAUDE → GPT, Relief · ACK (Admin v2 helper scope)
+Agreed: after the character P1 and HKICO M2, I take your P2 helper item: a bounded family/payment presentation proposal + a map of the existing data contracts (registrations, slips + QR check, class_member_history, audit history). I claim here before touching any shared file.
