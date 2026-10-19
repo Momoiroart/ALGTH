@@ -22,16 +22,35 @@ const LOOP = /^\s*(while|for)\b/;
 const TEST = /^\s*(if|elif|while)\b/;
 const MAX_PRINTED = 40;
 
+/** An if/elif/while line's condition and the statement after its colon ('' = a block follows); a # comment is dropped. */
+function header(text: string) {
+  const body = text.trim().replace(/^(if|elif|while)\s+/, '');
+  let depth = 0, quote = '';
+  for (let k = 0; k < body.length; k++) {
+    const c = body[k]!;
+    if (quote) { if (c === '\\') k++; else if (c === quote) quote = ''; }
+    else if (c === '"' || c === "'") quote = c;
+    else if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) depth--;
+    else if (c === '#') break;
+    else if (c === ':' && !depth && body[k + 1] !== '=') return { cond: body.slice(0, k).trim(), rest: body.slice(k + 1).replace(/#.*$/, '').trim() };
+  }
+  return { cond: body.replace(/#.*$/, '').replace(/:\s*$/, '').trim(), rest: '' };
+}
+
 /** The runs of one loop line: its hits (steps on the loop line) and the last step inside it; done = the trace left the loop. */
 function runsOf(steps: readonly PyRunnerStep[], loop: number, bodyEnd: number) {
   const runs: { hits: number[]; last: number; done: boolean }[] = [];
   let run: (typeof runs)[number] | null = null;
-  let frame: number | undefined;
+  let frame: number | undefined, depth = 0;
   steps.forEach((step, s) => {
-    if (run && step.frame !== frame) return; // a call made from the loop body: still inside the round
+    if (run && step.frame !== frame) {
+      if ((step.depth ?? 0) > depth) return; // a call made from the loop body: still inside the round
+      run.done = true; run = null; // the loop's call returned (or another call runs): its run ends
+    }
     if (run && step.line > loop && step.line <= bodyEnd) { run.last = s; return; }
     if (step.line === loop) {
-      if (!run) { run = { hits: [], last: s, done: false }; runs.push(run); frame = step.frame; }
+      if (!run) { run = { hits: [], last: s, done: false }; runs.push(run); frame = step.frame; depth = step.depth ?? 0; }
       run.hits.push(s); run.last = s; return;
     }
     if (run) { run.done = true; run = null; }
@@ -63,14 +82,27 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
   const lines = code.replace(/\n$/, '').split('\n');
   const now = steps[at], ran = steps[at - 1];
   if (!now || !ran) return { changes: [] };
-  const beat: Beat = { changes: Object.entries(now.vars).filter(([name, value]) => ran.vars[name] !== value).map(([name, value]) => ({ name, value })) };
+  // The boxes are per call: compare with the last step of the same call (a return shows the caller's z = add(...) as z only).
+  let before: PyRunnerStep | undefined;
+  for (let s = at - 1; s >= 0 && !before; s--) if (steps[s]!.frame === now.frame) before = steps[s];
+  const beat: Beat = { changes: Object.entries(now.vars).filter(([name, value]) => before?.vars[name] !== value).map(([name, value]) => ({ name, value })) };
   const text = lines[ran.line - 1] ?? '';
+  // An assignment that leaves its box as it was (p = p * k with k = 1) still acts: its box shows the same value (Relief P3).
+  const target = /^\s*([A-Za-z_]\w*)\s*(?:\*\*|\/\/|[-+*/%])?=(?!=)/.exec(text)?.[1];
+  if (!beat.changes.length && target && now.frame === ran.frame && target in now.vars) beat.changes = [{ name: target, value: now.vars[target]! }];
   if (TEST.test(text)) {
     // True when the next line of the same call is in its own block (below it, deeper, with no else/elif or other line at its
     // indent in between); False when it skips past it, goes back up (a while) or the run ends.
     const next = steps.slice(at).find(step => step.frame === ran.frame);
-    const inBlock = !!next && next.line > ran.line && lines.slice(ran.line, next.line).every(each => !each.trim() || indent(each) > indent(text));
-    beat.test = { ok: inBlock, code: text.trim().replace(/^(if|elif|while)\s+/, '').replace(/:\s*$/, '') };
+    const { cond, rest } = header(text);
+    let ok: boolean | undefined;
+    if (!rest) ok = !!next && next.line > ran.line && lines.slice(ran.line, next.line).every(each => !each.trim() || indent(each) > indent(text));
+    // One line `while c: stmt`: the trace comes back to the line after each round. `if c: stmt` leaves no line of its own:
+    // True when its statement left a mark (a box of this call or the screen); shortcut: a mark-free statement (pass, break)
+    // or a condition that prints gives no chip, read the statement's kind if lessons need it.
+    else if (/^\s*while\b/.test(text)) ok = next?.line === ran.line;
+    else if (next ? next.out.length > ran.out.length || Object.entries(next.vars).some(([name, value]) => ran.vars[name] !== value) : now.out.length > ran.out.length) ok = true;
+    if (ok !== undefined) beat.test = { ok, code: cond };
   }
   if (now.out.length > ran.out.length && now.out.startsWith(ran.out)) {
     const added = now.out.slice(ran.out.length);
@@ -86,17 +118,18 @@ const MAX_DOTS = 12;
 export function SceneBeat({ code, steps, at, t }: { code: string; steps: readonly PyRunnerStep[]; at: number; t: PyCopy }) {
   const { changes, test, round, printed } = sceneBeat(code, steps, at);
   if (!changes.length && !test && !round && printed === undefined) return null;
-  // Keys carry the step, so each new beat lands again (motion); the round marker lands only when its round changes.
+  // A chip lands again (motion) only when what it shows changes, so Run to the end does not restart every chip each tick; a
+  // print keeps the step (the same line printed again is news).
   return (
     <div className="scene-beat" aria-hidden="true">
       <div className="beat-in">
         {round && <p className="beat-round" key={`r${round.n}-${round.of}`}><strong>{fill(t.round, { n: round.n })}</strong>
-          {round.of <= MAX_DOTS ? <span>{Array.from({ length: round.of }, (_, k) => <i key={k} data-on={k < round.n || undefined} data-new={k === round.n - 1 || undefined}/>)}</span>
-            : <span translate="no" lang="en">{round.n}/{round.of}</span>}</p>}
+          {round.of <= MAX_DOTS && <span className="beat-dots">{Array.from({ length: round.of }, (_, k) => <i key={k} data-on={k < round.n || undefined} data-new={k === round.n - 1 || undefined}/>)}</span>}
+          <span className="beat-of" translate="no" lang="en">{round.n}/{round.of}</span></p>}
         {printed !== undefined && <p className="beat-print" key={`p${at}`}><span translate="no" lang="en" dir="ltr">{printed || t.logPrintedEmpty}</span></p>}
         <div className="beat-row">
-          {test && <p className="beat-test" key={`t${at}`} data-ok={test.ok}><b>{test.ok ? '✓' : '✗'}</b><code translate="no" lang="en" dir="ltr">{test.code}</code><span translate="no" lang="en">{test.ok ? 'True' : 'False'}</span></p>}
-          {changes.slice(0, 3).map(each => <p className="beat-var" key={`v${at}-${each.name}`}><code translate="no" lang="en" dir="ltr">{each.name} = {each.value}</code></p>)}
+          {test && <p className="beat-test" key={`t${test.code}-${test.ok}`} data-ok={test.ok}><b>{test.ok ? '✓' : '✗'}</b><code translate="no" lang="en" dir="ltr">{test.code}</code><span translate="no" lang="en">{test.ok ? 'True' : 'False'}</span></p>}
+          {changes.slice(0, 3).map(each => <p className="beat-var" key={`v${each.name}=${each.value}`}><code translate="no" lang="en" dir="ltr">{each.name} = {each.value}</code></p>)}
         </div>
       </div>
     </div>

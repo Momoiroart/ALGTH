@@ -18,6 +18,11 @@ describe('sceneBeat', () => {
     expect(sceneBeat(code, steps, 1).changes).toEqual([{ name: 'n', value: '1' }]);
     expect(sceneBeat(code, steps, 4).changes).toEqual([{ name: 'n', value: '2' }]);
   });
+  it('an assignment that keeps its value still shows its box (p = p * k with k = 1)', () => {
+    const keep: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { p: '1', k: '1' }, out: '' }, { line: 3, vars: { p: '1', k: '1' }, out: '' }];
+    expect(sceneBeat('p = 1; k = 1\np = p * k\nprint(p)\n', keep, 2).changes).toEqual([{ name: 'p', value: '1' }]);
+    expect(sceneBeat('p = 1; k = 1\nif p == k:\nprint(p)\n', keep, 2).changes).toEqual([]);
+  });
   it('a condition is True when the trace goes into its block, False when it skips it', () => {
     expect(sceneBeat(code, steps, 2).test).toEqual({ ok: true, code: 'n <= 2' });
     expect(sceneBeat(code, steps, 3).test).toEqual({ ok: false, code: 'n == 2' });
@@ -41,8 +46,31 @@ describe('sceneBeat', () => {
     expect(sceneBeat(code, steps, 10).printed).toBe('end');
     expect(sceneBeat(code, steps, 8).printed).toBeUndefined();
   });
-  it('every M1, M3 and M4 replay gives sound beats on every step', () => {
-    const ids = Object.keys(pyRunners).filter(id => /^posn-py[134]-/.test(id));
+  it('a loop in a function called twice: each call counts its own rounds; the caller shows no rounds', () => {
+    // def f(): / k = 0 / while k < 2: / k = k + 1 / a = f() / b = f()  (the loop is the call's last line)
+    const fn = 'def f():\n    k = 0\n    while k < 2:\n        k = k + 1\na = f()\nb = f()\n';
+    const f = (line: number, frame: number, vars: Record<string, string>): PyRunnerStep => ({ line, vars, out: '', frame, depth: frame === 1 ? 1 : 2 });
+    const call = (frame: number) => [f(2, frame, {}), f(3, frame, { k: '0' }), f(4, frame, { k: '0' }), f(3, frame, { k: '1' }), f(4, frame, { k: '1' }), f(3, frame, { k: '2' })];
+    const run = [f(1, 1, { x: '1' }), f(5, 1, { x: '1' }), ...call(2), f(6, 1, { x: '1', a: 'None' }), ...call(3), f(0, 1, { x: '1', a: 'None', b: 'None' })];
+    expect(sceneBeat(fn, run, 4).round).toEqual({ n: 1, of: 2 }); // first call, k < 2 checked once
+    expect(sceneBeat(fn, run, 8).round).toEqual({ n: 2, of: 2 }); // its last (False) check: still 2 rounds, not 3
+    expect(sceneBeat(fn, run, 9).round).toBeUndefined(); // b = f() in the caller
+    expect(sceneBeat(fn, run, 11).round).toEqual({ n: 1, of: 2 }); // the second call has its own rounds
+    // the return shows the caller's new box only, not x again nor the call's k; the call shows its own boxes
+    expect(sceneBeat(fn, run, 8).changes).toEqual([{ name: 'a', value: 'None' }]);
+    expect(sceneBeat(fn, run, 3).changes).toEqual([{ name: 'k', value: '0' }]);
+  });
+  it('one-line if and while: the condition without its statement or comment, and the right ✓/✗', () => {
+    const one = 'n = 0\nwhile n < 2: n = n + 1  # count\nif n == 2: print(n)\nif n == 5: print(0)\n';
+    const run = [s(1, undefined), s(2, '0'), s(2, '1'), s(2, '2'), s(3, '2'), s(4, '2', '2\n'), s(0, '2', '2\n')];
+    expect(sceneBeat(one, run, 2).test).toEqual({ ok: true, code: 'n < 2' });
+    expect(sceneBeat(one, run, 4).test).toEqual({ ok: false, code: 'n < 2' });
+    expect(sceneBeat(one, run, 5).test).toEqual({ ok: true, code: 'n == 2' });
+    expect(sceneBeat(one, run, 6).test).toBeUndefined(); // nothing to show it ran or not
+    expect(sceneBeat('d = {1: 2}\nif d[1] == 2:  # ok: yes\n    d = 0\n', [s(1, undefined), s(2, '1'), s(3, '1')], 2).test?.code).toBe('d[1] == 2');
+  });
+  it('every M1 to M4 replay gives sound beats on every step', () => {
+    const ids = Object.keys(pyRunners).filter(id => /^posn-py[1-4]-/.test(id));
     expect(ids.length).toBeGreaterThan(15);
     for (const id of ids) for (const [name, run] of Object.entries(pyRunners[id]!)) {
       const program = pyPrograms[id]![name]!;
