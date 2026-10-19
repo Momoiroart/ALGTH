@@ -155,3 +155,23 @@ g. The Owner approves the purpose-specific retention entries under rule 30 befor
 h. Before the feature is enabled, the Owner must adopt this rule, approve the final Thai/English notice and consent wording, approve retention and access/export/delete procedures with the school's adviser under rule 34, and approve the independent synthetic-data gate and separate rollout. Relief must verify org/role boundaries, current-teacher link-only access and revocation, audited reads, consent/withdrawal, error/log canaries, export scoping and deletion/restore. The feature defaults off. Policy adoption alone does not approve a merge, cloud command, real-data window, contact import, parent/student account rollout or paid service.
 
 i. A disclosed invitation link is an incident under rule 36. The Owner revokes/replaces it in LINE and updates the protected record through the authorized admin process; agents never receive either link. The Owner follows the existing incident runbook for further action.
+
+**38. Parent registration form (DRAFT, 19 Oct 2026: not adopted until the Owner approves this text; the feature stays off until 38h).**
+
+a. Purpose: a parent asks for a place for a child. Parents fill in a public form; it creates no account and no pupil. An admin reviews each entry, checks whether the parent or child is already known, plans the class dates and creates or links records through class setup.
+
+b. Fields, and only these: parent email; parent contact name; parent contact phone; one or more children, each with a nickname and a birth year (never a surname, full name, birth date, school, grade or photo); course wanted; preferred weekdays and time of day; the notice/consent version and time. No free-text field.
+
+c. This is an exception to rule 13 ("Enquiries bring in nothing"), to rule 16 for the parent contact name and phone and for a child's birth year, and to rule 34's "public sign-up off" for this form only. Auth sign-up stays off; the form never creates a login. Rules 12, 15 and 37b are unchanged: nothing is read or imported from the originals for this form.
+
+d. Storage: a dedicated private schema no API role can read. Contact name and phone are kept apart from the entry and are shown only through an audited reveal (rule 37e). Every list, reveal, match, link, decline and delete rechecks admin rights on the server and writes an audit event with IDs only (rule 23).
+
+e. Matching is a suggestion an admin confirms (rule 20): the email against existing parent accounts; a child's nickname and birth year against that parent's children; the phone, as a keyed hash (rule 23), against earlier form entries only. "Returning" means a matched parent or child has no active class; the platform shows the end date of the last class from platform and history records.
+
+f. Abuse protection before go-live: origin allow-list, a captcha the Owner chooses, per-network and per-email rate limits stored as keyed hashes, size limits, and the same reply whether or not the email is known.
+
+g. Retention (Owner sets the numbers with the adviser under rule 30): an entry not linked within N days is deleted with its contact; a linked entry's contact moves into the rule-37 contact record when rule 37 is live, otherwise it is deleted at linking; declined and spam entries are deleted within N days. Requests to see or delete follow rule 31.
+
+h. Before the form goes live: the Owner adopts this rule, approves the Thai/English parent notice and consent wording, the retention numbers and the captcha, and completes rule 34's gates; Relief passes a synthetic-data gate. Until then the public page is not routed and the endpoint refuses every request.
+
+i. Rules 5, 7 and 22–28 apply. No real entry reaches agent output, source, tests, logs, screenshots or review packs; synthetic values only (rule 24).
