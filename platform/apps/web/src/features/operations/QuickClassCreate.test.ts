@@ -146,3 +146,13 @@ describe('one-screen setup', () => {
   });
 
 });
+
+ it('continues to chosen-date booking only after class creation succeeds', async () => {
+    vi.mocked(createClassOnce).mockResolvedValue({ error: null, uncertain: false });
+    const onCreated = await mount();
+    const choice = find(e => e.tagName === 'INPUT' && reactProps(e).name === 'afterCreate' && e.parentElement?.textContent === 'Book meetings on chosen dates');
+    await act(async () => { reactProps(choice).onChange(); await settle(); });
+    expect(onCreated).not.toHaveBeenCalled();
+    await submit();
+    expect(onCreated).toHaveBeenCalledWith(vi.mocked(createClassOnce).mock.calls[0][1].id, true);
+  });

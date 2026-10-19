@@ -1,3 +1,5 @@
+import './chosen-date-booking.css';
+import { chosenDateBookingEn, chosenDateBookingTh } from '../../i18n/chosen-date-booking';
 import { SetupPupils, SetupResults } from './SetupPupils';
 import { classSetupEn } from '../../i18n/class-setup.en';
 import { classSetupTh } from '../../i18n/class-setup.th';
@@ -13,8 +15,11 @@ import { createClassOnce, validClassDates, type QuickClassPayload } from './clas
 import { useOpsCopy, type Row } from './useOps';
 import './class-details.css';
 
-export function QuickClassCreate({ teachers, onCreated }: { teachers: Row[]; onCreated: (id: string) => void }) {
+export function QuickClassCreate({ teachers, onCreated }: { teachers: Row[]; onCreated: (id: string, chosenDates?: boolean) => void }) {
   const auth = useAuth(), copy = useOpsCopy(), t = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
+  const bookingCopy = auth.locale === 'en' ? chosenDateBookingEn : chosenDateBookingTh;
+  const [chosenDates, setChosenDates] = useState(false);
+  const continueCreated = (id: string) => chosenDates ? onCreated(id, true) : onCreated(id);
   const setupCopy = auth.locale === 'en' ? classSetupEn : classSetupTh;
   const [pupils, setPupils] = useState<SetupPupil[]>([]), [platform, setPlatform] = useState('ours'), [consent, setConsent] = useState(false);
   const [issues, setIssues] = useState<SetupPupilIssue[]>([]);
@@ -105,7 +110,7 @@ export function QuickClassCreate({ teachers, onCreated }: { teachers: Row[]; onC
           setError(result.uncertain ? t.createUncertain : code === '23505' ? t.codeTaken : code === '23502' && !pending.current.teacher_id ? t.nullablePending : t.createFailed);
           if (!result.uncertain) pending.current = null;
         } else {
-          const id = pending.current.id; pending.current = null; setUncertain(false); form.current?.reset(); onCreated(id);
+          const id = pending.current.id; pending.current = null; setUncertain(false); form.current?.reset(); continueCreated(id);
         }
       } catch { if (mounted.current && actor.current === requestedActor) { setUncertain(true); setError(setupRequest.current ? setupCopy.setupUncertain : t.createUncertain); } }
       finally { guard.current = false; setBusy(false); }
@@ -123,12 +128,17 @@ export function QuickClassCreate({ teachers, onCreated }: { teachers: Row[]; onC
           <label className="ops-field">{t.starts}<input name="starts_on" type="date" /></label>
           <label className="ops-field">{t.ends}<input name="ends_on" type="date" /></label>
         </div><p className="ops-muted">{t.datesHelp}</p></details>
+        <fieldset className="chosen-date-next"><legend>{bookingCopy.setup}</legend>
+          <label className="ops-check" style={{minHeight:44}}><input type="radio" name="afterCreate" checked={!chosenDates} onChange={()=>setChosenDates(false)}/>{bookingCopy.details}</label>
+          <label className="ops-check" style={{minHeight:44}}><input type="radio" name="afterCreate" checked={chosenDates} onChange={()=>setChosenDates(true)}/>{bookingCopy.action}</label>
+          {chosenDates && <p className="ops-muted">{bookingCopy.setupHelp}</p>}
+        </fieldset>
         <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} consent={consent} onConsent={setConsent} issues={issues}/>
       </fieldset>
       {error && <p ref={failure} tabIndex={-1} role="alert" className="ops-flag">{error}</p>}
       {!!issues.length && <ul>{issues.map((issue,index) => <li key={`${issue.row_id}-${index}`}>{pupils.find(row => row.row_id === issue.row_id)?.display_name ?? setupCopy.pupils}: {Object.hasOwn(setupCopy.errors,issue.code) ? setupCopy.errors[issue.code as keyof typeof setupCopy.errors] : setupCopy.errors.conflict}</li>)}</ul>}
       {!setupResult?.ok && <button disabled={busy || (!!pupils.length&&!!recoveryId&&!setupRequest.current)}>{busy ? t.saving : uncertain ? t.retry : pupils.length ? setupCopy.setupSave : copy.createClass}</button>}
-      {setupResult && setupRequest.current && <SetupResults request={setupRequest.current} result={setupResult} onClear={()=>{if(setupRequest.current)setupRequest.current={...setupRequest.current,pupils:setupRequest.current.pupils.map(({temporary_password:_s,parent_password:_p,...row})=>row)};remember(null);}} onContinue={() => { const classId = setupResult.class_id; remember(null);setupRequest.current = null; pending.current = null; setSetupResult(null); setPupils([]); setConsent(false); setUncertain(false); form.current?.reset(); onCreated(classId); }} />}
+      {setupResult && setupRequest.current && <SetupResults request={setupRequest.current} result={setupResult} onClear={()=>{if(setupRequest.current)setupRequest.current={...setupRequest.current,pupils:setupRequest.current.pupils.map(({temporary_password:_s,parent_password:_p,...row})=>row)};remember(null);}} onContinue={() => { const classId = setupResult.class_id; remember(null);setupRequest.current = null; pending.current = null; setSetupResult(null); setPupils([]); setConsent(false); setUncertain(false); form.current?.reset(); continueCreated(classId); }} />}
     </form>
   </details>;
 }

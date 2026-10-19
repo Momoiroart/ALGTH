@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IrregularClassDraft } from './IrregularBooking';
+import { IrregularBooking, IrregularClassDraft } from './IrregularBooking';
 import { irregularBookingEn as copy } from '../../i18n/irregular-booking.en';
 import { coursePayEn as payCopy } from '../../i18n/course-pay.en';
 import type { OpsData } from './useOps';
@@ -303,5 +303,29 @@ describe('irregular booking interaction', () => {
     expect(mock.rpc).toHaveBeenCalledTimes(2);
     await act(async () => { resolve({ data: { count: 1, session_ids: ['session'] } }); await settle(); });
     expect(dom.document.body.textContent).toContain(copy.saved(1));
+  });
+});
+
+describe('chosen-date entry', () => {
+  async function entry(classId: string) {
+    const node = dom.document.createElement('div'); dom.document.body.appendChild(node);
+    root = createRoot(node as unknown as HTMLElement);
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const source = { ...data, classes: [{ ...row, status: 'active' }, { ...row, id: 'second', name: 'Second synthetic class', status: 'active' }] };
+    await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null,
+      createElement(IrregularBooking, { data: source, initialClassId: classId, initiallyOpen: true })))); await settle(); });
+    for (let i = 0; i < 3; i++) await act(settle);
+  }
+  it('opens and focuses booking for the requested class instead of the first class', async () => {
+    await entry('second');
+    expect(dom.document.activeElement?.textContent).toBe('Book meetings on chosen dates');
+    expect(reactProps(find(e => e.tagName === 'SELECT')).value).toBe('second');
+    expect(find(e => e.tagName === 'DETAILS')).toHaveProperty('open', true);
+  });
+  it('does not silently book another class when a deep-linked class is unavailable', async () => {
+    await entry('missing');
+    expect(reactProps(find(e => e.tagName === 'SELECT')).value).toBe('');
+    expect(dom.document.body.textContent).toContain('This class is not available for booking');
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.check)).toBeNull();
   });
 });
