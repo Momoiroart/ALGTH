@@ -19,7 +19,7 @@ export function RoomManager({ data, run }: { data: OpsData; run: Run }) {
   const catalogCopy = roomCatalogCopy[auth.locale === 'en' ? 'en' : 'th'];
   const selected = schoolRooms.find(row => row.name === roomName)!;
   const room = data.rooms.find(row => row.name === roomName);
-  return <details className="ops-panel room-manager">
+  return <details id="rooms" className="ops-panel room-manager">
     <summary>{copy.rooms}</summary>
     <label className="ops-field">{roomCopy.manageRoom}<select value={roomName} disabled={saving} onChange={event => { setRoomName(event.target.value); setError(''); }}>
       {schoolRooms.map(row => {

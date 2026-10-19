@@ -1,3 +1,4 @@
+import { focusAdminDestination } from './adminDestination';
 import { hasClassTeacherAccess, classTeacherEdit } from './classTeacherAccess';
 import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -80,6 +81,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const [filter, setFilter] = useState<BrowserFilter>(NO_BROWSER_FILTER);
   const [browsing, setBrowsing] = useState(!params.get('class') && location.hash !== '#accounts');
   const [detailFocus, setDetailFocus] = useState(0);
+  useEffect(() => { if (admin) focusAdminDestination(location.hash); }, [admin, location.hash, classId, browsing]);
   // The "Add pupil (no login)" attempt in progress: its new: ref belongs to one name in one class (P3 #9).
   const [pendingPupil, setPendingPupil] = useState<PendingPupil | null>(null);
   const [note, setNote] = useState<FormNote | null>(null);
@@ -277,9 +279,9 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const areas = (hidden: boolean) => admin ? <div key="areas" className="ops-class-areas" hidden={hidden}>
     <section className="ops-class-area" data-area="classes" aria-labelledby={`${ids}-area-classes`}>
       <h2 id={`${ids}-area-classes`}><Users size={20} aria-hidden="true" />{t.areaClasses}</h2><p className="ops-muted">{t.areaClassesHelp}</p>{finder}</section>
-    <section className="ops-class-area" data-area="new" aria-labelledby={`${ids}-area-new`}>
+    <section id="class-setup" className="ops-class-area" data-area="new" aria-labelledby={`${ids}-area-new`}>
       <h2 id={`${ids}-area-new`}><Plus size={20} aria-hidden="true" />{t.areaNew}</h2><p className="ops-muted">{t.areaNewHelp}</p>{newClass}</section>
-    <section className="ops-class-area" data-area="accounts" aria-labelledby={`${ids}-area-accounts`}>
+    <section id="staff-accounts" className="ops-class-area" data-area="accounts" aria-labelledby={`${ids}-area-accounts`}>
       <h2 id={`${ids}-area-accounts`}><KeyRound size={20} aria-hidden="true" />{t.areaAccounts}</h2><p className="ops-muted">{t.areaAccountsHelp}</p>{accounts}</section>
   </div> : null;
   if (!selected || (admin && browsing)) return <>{areas(false)}
@@ -596,7 +598,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </aside>
       )}
 
-      {canManageAccounts && !algonova && <><h3 className="ops-class-group" id={`${ids}-lessons`}><b>{admin ? 3 : 1}</b>{t.groupLessons}</h3><h3>{copy.lessonAccess}</h3>
+      {canManageAccounts && !algonova && <><h3 className="ops-class-group" id={`${ids}-lessons`}><b>{admin ? 3 : 1}</b>{t.groupLessons}</h3><h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
       <BulkLessonAccessSection data={data} classId={current}>
       <p className="ops-muted">{t.accessHelp}</p>
       <div className="ops-list">

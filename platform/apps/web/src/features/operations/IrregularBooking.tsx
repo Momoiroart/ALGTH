@@ -32,7 +32,7 @@ export function IrregularBooking({ data, disabled = false, initialClassId = '' }
   const previousRow = useRef<Row | undefined>(undefined);
   const row = classes.find(c => c.id === choice) ?? (locked ? previousRow.current : classes[0]);
   if (row) previousRow.current = row;
-  return <details className="ops-panel irregular-booking" onToggle={e => { if (e.currentTarget.open) setOpen(true); }}>
+  return <details id="chosen-booking" className="ops-panel irregular-booking" onToggle={e => { if (e.currentTarget.open) setOpen(true); }}>
     <summary>{copy.title}</summary>
     <label className="ops-field">{ops.classLabel}<select disabled={disabled || locked} value={row?.id ?? ''} onChange={e => setChoice(e.target.value)}>{row && !classes.some(c => c.id === row.id) && <option value={row.id}>{row.name}</option>}{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
     {row && open && <IrregularClassDraft key={`${auth.session?.user.id}:${row.id}`} row={row} data={data} disabled={disabled} onLocked={setLocked} />}

@@ -1,3 +1,4 @@
+import { AdminHub } from './AdminHub';
 import { hasClassTeacherAccess } from './classTeacherAccess';
 import { adminRefinementEn } from '../../i18n/adminRefinement.en';
 import { adminRefinementTh } from '../../i18n/adminRefinement.th';
@@ -37,7 +38,7 @@ export function OperationsHome({ admin = false }: { admin?: boolean }) {
   const daySessions=sessions.filter(s=>new Date(Date.parse(s.starts_at)+7*3600000).toISOString().slice(0,10)===today).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
   return <section className="ops-page ops-home">
     <header><p className="eyebrow">{auth.profile?.display_name}</p><h1>{admin?t.adminTitle:t.teacherTitle}</h1><p>{admin?t.adminIntro:t.teacherIntro}</p></header>
-    <div className="ops-task-grid">{tasks.map(({to,title,help,icon:Icon})=><Link className="ops-task" key={to} to={to}><Icon size={26} aria-hidden="true"/><span><strong>{title}</strong><small>{help}</small></span><ArrowUpRight size={20} aria-hidden="true"/></Link>)}</div>
+    {admin ? <AdminHub classes={classes} /> : <div className="ops-task-grid">{tasks.map(({to,title,help,icon:Icon})=><Link className="ops-task" key={to} to={to}><Icon size={26} aria-hidden="true"/><span><strong>{title}</strong><small>{help}</small></span><ArrowUpRight size={20} aria-hidden="true"/></Link>)}</div>}
     <dl className="ops-home-metrics">{(admin ? [[t.liveClasses,live.classes],[t.liveStudents,live.students],[t.availableTeachers,live.available],[t.pending,pending]] : [[t.missing,missing],[t.pending,pending]]).map(([title,value])=><div key={title}><dt>{title}</dt><dd>{value}</dd></div>)}</dl>
     <section><h2>{t.today}</h2>{!daySessions.length?<p className="ops-muted">{t.noToday}</p>:<ul className="ops-home-sessions">{daySessions.map(s=><li key={s.id}><div><strong>{data.classes.find(c=>c.id===s.class_id)?.name}</strong><small>{formatBangkok(s.starts_at,auth.locale)} · {s.status==='cancelled'?t.cancelled:t.scheduled}</small></div><Link to={`${base}/calendar?class=${encodeURIComponent(s.class_id)}`}>{t.openCalendar}<ArrowUpRight size={16} aria-hidden="true"/></Link></li>)}</ul>}</section>
     <section><h2>{t.classTools}</h2>{!classes.length?<p>{t.noClasses}</p>:<div className="ops-class-cards">{classes.map(c=><article key={c.id}><span className="ops-badge">{c.status==='active'?t.active:c.status==='paused'?t.paused:t.archived}</span><h3>{c.name}</h3><p>{data.class_members.filter(m=>m.class_id===c.id).length} {t.students}</p><Link to={`${base}/classes?class=${encodeURIComponent(c.id)}`}>{t.openClass}<ArrowUpRight size={18} aria-hidden="true"/></Link></article>)}</div>}</section>
