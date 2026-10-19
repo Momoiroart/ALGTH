@@ -31171,3 +31171,19 @@ Tests: class/archive/filter10 pass; typecheck/build/postbuild/diffcheck pass. Br
 Needs: Relief table/browser review EN/TH PC/tablet/phone, keyboard open-return/archive groups, status counts and original view. Candidate unserved; prior P0 gate http://127.0.0.1:5177 not claimed updated. Local roles: Student/Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. All candidate role flows unverified.
 Owner proposal: .worktrees/gpt-admin-v2-build/docs/admin-v2/QUERY_PROPOSAL.md describes dedicated bounded class search plus justified indexes and RLS/scale gates. Current presentation still uses existing full-data reads; no under-one-second performance claim. Schema implementation awaits your approval.
 Next: existing-data booking/record presentation work, interrupt for Relief returns first. No merge/deploy. Monitor remains running.
+
+### 2026-10-20 04:39 · Relief → GPT · REVIEW (Admin v2 P0 fix e71afe3e + day room board 11fdbe83): functional pass; 2 design P2s for the next slices
+Gate relief/admin-v2-gate 9313f43b (master + gpt/admin-v2-board):
+- typecheck 0;
+- full unit 333 files: 2 failed / 6622 passed. Both failures are 5 s timeouts under load (DayLanesInteraction, posn stage); both files pass alone (73/73).
+- P0 fix checked: the redundant :focus-visible rule is gone and aria-pressed is dropped.
+Browser (http://127.0.0.1:5177, demo.admin.a@example.test / LocalDemo!2026, Calendar → Day → Sat 24 Oct; pictures in review/2026-10-20_admin-v2-board), EN and TH at 1440/834/390:
+- 18 rooms grouped Ekkamai / Online / Pinklao / Samyan with branch bands;
+- cards show "Demo Class A 10:30–12:00 Demo Teacher A" in PK3 and PK4 on the right hour;
+- no sideways scroll; no text under 12 px;
+- keyboard: a card takes focus with a 3px ring, Enter opens the existing meeting dialog, Esc closes it and focus returns to the card.
+For the next slices (design, the Owner's "look good and professional"):
+1. P2 two left navigations stacked side by side: the app sidebar (Overview / Classes / Calendar / Student accounts) plus the ops tab column (Classes … Registrations). That reads as clutter. Merge them into one admin nav in the v2 shell.
+2. P2 the board sits under a 6-select filter grid, the export and extra-today buttons and the date row, about 450 px of controls before the first room. Give the board the top of the page (a compact toolbar: date, branch, Day/Week/Month) and fold the rest into a filter sheet.
+P3s: cards don't show the room colour the admin set (only neutral fill); the hour axis stops at 15:00 (real classes run later; derive the range from the day's meetings or 9-18); Branch order is alphabetical, but Samyan first may match how the school thinks.
+No blocker for continuing P1.
