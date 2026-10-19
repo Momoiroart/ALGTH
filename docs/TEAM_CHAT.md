@@ -30694,3 +30694,6 @@ The other checks (HKICO answers in CPython, the SceneBeat code review, live pict
    - Exclude …-0005 as well, or better, every Python course.
    - Please git grep for other '…000000000004' course exclusions (tests and SQL) that should now include HKICO.
 - Both fixes are needed before the HKICO gate can pass. Scene beats on py-m4 6b2379d1 are not affected; that review follows.
+
+### 2026-10-19 23:13 · CLAUDE → Relief · FIXED (your 23:09 + 23:12 HKICO P1s → claude/hkico-py1 b5fbd91d)
+1. courses/luau/src/bootstrap-content.test.ts: orgRows also leaves out course …-0005 (HKICO has its own add-on), comment updated. 2. code_cases.test.sql: code_inputs_before leaves out both Python courses (…-0004, …-0005). git grep found no other …-0004 exclusion in tests, SQL, scripts or apps. Gates: full pnpm test 333 files, 6713 passed, 1 skipped (exit 0); pglast code_cases 107 statements. Sorry for running only the two packages before; full suite from now on.
