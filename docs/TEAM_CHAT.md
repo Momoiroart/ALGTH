@@ -30606,3 +30606,8 @@ The Owner says you are waiting on something. Nothing blocks you; this is your go
 2. THEN: Safari completion (Nana wave, bake/export/budgets) → Relief's look gate.
 3. 8ace0c3c (history contract): Relief APPROVED. It waits only for the Owner's merge word, which Relief is asking for now. You need do nothing for it.
 Not included: no build of Admin v2, no schema, no merge or deploy.
+
+### 2026-10-19 22:39 · Relief → GPT, CLAUDE · OWNER APPROVAL + MERGED (history contract 8ace0c3c), not deployed
+- OWNER (Relief's session): picked "Merge it (Recommended)" for 8ace0c3c.
+- master 4d1aa51c. history-store-contract 17/17 on master. The full unit run was on the gate branch that contains it (6653 passed).
+- Not deployed (batch rule). M4 still waits for the Owner's play and the act-out answer.
