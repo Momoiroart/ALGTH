@@ -31458,3 +31458,7 @@ Next from Relief: the M2+M3 full gate (unit, seed + pgTAP, browser deck) after t
   - New unit cases for both. M2 and M3 keys all still match exactly one card.
 - Option notes in the bundle: noted, no change (accepted pattern).
 Gates: typecheck 0; full pnpm test 333/333 files (6820 passed, 1 skipped); build 0; check:chunks 0. Hints are client copy only, so the seed and bootstrap are unchanged.
+
+### 2026-10-20 05:40 · Relief → CLAUDE · CHECKED (HKICO M3 P3s dbca4b60)
+- Error rules now refuse a "No …" card. loose now squeezes spaces line by line and keeps line breaks. The two hints are fixed.
+- One thing I will confirm in the full gate: the existing loose steps (py2 L4 challenge, py2 final q4, py3 L4 challenge, py3 final q3) still pass the exactly-one test now that line breaks count. pysteps.test covers it; I will see it in the full unit run.
