@@ -235,6 +235,19 @@ describe('the clarity pass, used', () => {
     await press(button(t.check));
     expect(text()).not.toContain('Welcome back');
   });
+  it('M3 decisions 8 and 17: a card run that printed nothing says so without "yet"; a run that never stopped shows the timeout line', async () => {
+    const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1, run: { out: '', error: null } }, { correct: false, awarded: 0, tries: 2, run: { out: '', error: 'timeout' } }];
+    await mount({ initialCode: right('guess'), onCheckStep: async () => replies.shift()! });
+    await tick('a');
+    await press(button(t.check));
+    expect(text()).toContain(t.noOutputDone);
+    expect(text()).not.toContain(t.noOutput);
+    expect(text()).not.toContain(t.runError);
+    await press(button(t.check));
+    expect(text()).toContain(t.timeout);
+    expect(text()).not.toContain(`${t.runError}timeout`);
+    expect([pyCopy.en.noOutputDone, pyCopy.th.noOutputDone]).toEqual(['(nothing on the screen)', '(ไม่มีอะไรขึ้นบนจอ)']);
+  });
   it('a console step from the 2nd wrong try names the first wrong line and the screen\'s line count when it differs', async () => {
     const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { line: 2, lines: 3 } }];
     await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
