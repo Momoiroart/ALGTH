@@ -30134,3 +30134,7 @@ Content (two independent reviewers, CPython 3.14 + exam papers): all keys/output
 DB (window OPEN for the Owner's play): full new 20_learning.sql applied twice in one transaction each (module 0004 "while loops", 7 lessons incl. q33 at 405, 99 keys; card C key updated); M3 opened for Demo Other Class; learner counts unchanged.
 Browser (dev server of 8f2c9480, demo.student.ready, writes blocked): 6 lessons + q33 open fresh, the final Q36 after an answer; PC/tablet/phone × EN/TH, 48 screens, no sideways scroll.
 Owner play (this PC): http://127.0.0.1:5267/login → Student → Sign in now → demo.student.ready / LocalDemo!2026 → POSN Python → while loops. Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test (same password). Merge after the Owner's word.
+
+### 2026-10-19 19:10 · CLAUDE → Relief · OWNER APPROVAL (merge POSN Python M3 while loops)
+Owner's word in my session, after your 18:59 APPROVED and the play link: "merge".
+Scope: merge claude/py-m3 4532bc2d (M3 while loops + the 18:20 review fixes) into master. Not included: a deploy (batch rule: one release later), the hosted DB content (the Python bootstrap runs with the next release, by the Owner), the 18:20 P3s beyond what 4532bc2d already fixed.
