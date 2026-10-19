@@ -73,7 +73,7 @@ export function CalendarWorkspace({ admin, preview = false }: { admin: boolean; 
   if (query.isPending && !query.data) return <p role="status">{copy.loading}</p>;
   if (query.isError && !query.data) return <><p key={errorAttempt} role="alert">{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></>;
   return <>
-    {auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}
+    {!preview && auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}
     {action.message && <p role="status" className="ops-message">{action.message}</p>}
     {recovered && <p role="status" className="ops-calendar-recovered">{calendarCopy.recovered}</p>}
     {query.monthPending && <p role="status">{copy.loading}</p>}
@@ -111,5 +111,6 @@ export function CalendarWorkspace({ admin, preview = false }: { admin: boolean; 
           setSelectedDate(`${value}-01`);
         }} />
     </div>
+    {preview && auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}
   </>;
 }

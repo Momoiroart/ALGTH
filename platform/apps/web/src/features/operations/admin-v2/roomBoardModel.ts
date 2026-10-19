@@ -6,7 +6,7 @@ export function buildRoomBoard(input: DenseDayInput) {
   const entries = buildDenseDay(input);
   const minutes = (value: string) => (new Date(value).getTime() - midnight) / 60000;
   const start = Math.min(540, ...entries.map(e => Math.max(0, Math.floor(minutes(e.session.starts_at) / 60) * 60)));
-  const end = Math.max(1020, ...entries.map(e => Math.min(1440, Math.ceil(minutes(e.session.ends_at) / 60) * 60)));
+  const end = Math.max(1080, ...entries.map(e => Math.min(1440, Math.ceil(minutes(e.session.ends_at) / 60) * 60)));
   const rooms = input.rooms.filter(room => room.active !== false || entries.some(e => e.session.room_id === room.id));
   const known = new Set(rooms.map(room => room.id));
   const rows = [...rooms.map(room => ({ id: String(room.id), name: String(room.name ?? ''), branch: denseBranchIdentity(room.branch) })),

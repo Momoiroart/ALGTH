@@ -1,3 +1,4 @@
+import { RoomColour } from '../RoomColour';
 import { useId, useMemo, useState } from 'react';
 import { buildRoomBoard } from './roomBoardModel';
 import type { DenseDayInput } from '../denseDayModel';
@@ -19,6 +20,7 @@ export function RoomBoard({ input, unavailableText, onSelect }: {
   const agenda = rows.flatMap(row => row.meetings.map(meeting => ({ ...meeting, room: row.name, branch: row.branch.name })))
     .sort((a, b) => a.start - b.start || a.room.localeCompare(b.room));
   const label = (meeting: typeof agenda[number] | typeof rows[number]['meetings'][number]) => <>
+    <RoomColour room={input.rooms.find(room => room.id === meeting.entry.session.room_id)} />
     <strong>{meeting.entry.classCode || meeting.entry.className || copy.unknownClass}</strong>
     <span>{meeting.entry.startTime}–{meeting.entry.endTime}</span>
     <span>{meeting.entry.teacherName || copy.unassignedTeacher}</span>

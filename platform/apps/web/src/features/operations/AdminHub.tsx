@@ -6,15 +6,16 @@ import { adminHubEn, adminHubTh } from '../../i18n/admin-hub';
 import type { Row } from './useOps';
 import './admin-hub.css';
 import { adminV2En, adminV2Th } from '../../i18n/admin-v2';
-import { writePreference } from './admin-v2/preference';
+import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 
 export function AdminHub({ classes }: { classes: Row[] }) {
   const { locale, roles, session } = useAuth(), copy = locale === 'en' ? adminHubEn : adminHubTh;
   const navigate = useNavigate();
+  const workspace = useSharedAdminWorkspace();
   const previewCopy = locale === 'en' ? adminV2En : adminV2Th;
   const openPreview = () => {
     if (!roles.includes('admin') || !session?.user.id) return;
-    try { writePreference(window.localStorage, session.user.id, true); } catch { /* The destination still offers its session-only switch. */ }
+    workspace.setEnabled(true);
     navigate('/admin/calendar');
   };
   const id = useId(), [chosen, setChosen] = useState('');

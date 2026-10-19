@@ -9,7 +9,7 @@ const session = (id: string, start: string, end: string, room = 'r1') => ({ id, 
 describe('room board geometry', () => {
   it('shows empty active rooms across the full school day', () => {
     const board = buildRoomBoard(input);
-    expect([board.start, board.end]).toEqual([540, 1020]);
+    expect([board.start, board.end]).toEqual([540, 1080]);
     expect(board.rows).toHaveLength(2);
   });
   it('separates overlaps while reusing lanes for adjoining meetings', () => {

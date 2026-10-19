@@ -4,16 +4,18 @@ Owner approval: TEAM_CHAT 20 October 2026, 04:05 (Relief relay).
 
 ## P0: separate presentation, shared records
 
-OperationsPage owns the first opt-in shell. Only a signed-in admin on an admin
+PlatformApp Shell owns the shared opt-in state. Only a signed-in admin on an admin
 route sees the control. The default is off; the browser preference is keyed to
 the account. Switching keeps the child workspace mounted, its route, query,
 hash, pending form values and existing authorization. Blocked storage permits a
 session-only choice. Teacher routes cannot enable the shell.
 
-This first slice changes navigation layout, not the room board or class table.
-Those are P1. The overview offers an entry to the calendar preview. Cross-tab
+The overview offers an entry to the calendar preview. Cross-tab
 preference synchronization is not implemented; reloading reads the saved choice.
-If browser storage is blocked, the destination offers its session-only switch.
+If browser storage is blocked, the shared context retains the choice when the
+overview navigates to operations. The v2 primary navigation includes all operations
+destinations; its phone disclosure replaces the crowded bottom strip. Current
+admin, teacher and student navigation retain their original structure.
 Browser focus and draft preservation need
 Relief verification; unit tests alone do not establish them.
 
@@ -47,3 +49,26 @@ browser/database verification. No production or private data is needed.
 
 Preserve current admin access throughout. No schema, merge or deployment is
 authorized by the design/build approval alone.
+
+## Board follow-up (20 October)
+
+Secondary class/course/teacher/status filters and ICS export are retained behind
+an explicit disclosure in the opt-in view. Its active-filter count stays visible;
+closing it does not clear filters. Teacher/current view retains visible controls.
+The extra-today reporting link moves below the calendar in the preview.
+Room labels reuse the saved room colour with the existing contrast-aware badge;
+text remains the identifier. The timeline minimum is 09:00-18:00 and expands
+for earlier/later or overnight meetings. Horizontal scrolling remains necessary
+on narrow desktop/tablet layouts; phones use the chronological agenda.
+
+Relief still owns visual acceptance of toolbar height, short meeting readability,
+keyboard disclosure and the combined navigation. Branch order remains alphabetical
+until school ordering is specified; the suggested Samyan-first order was not
+treated as a product requirement.
+
+## Booking orientation
+
+The opted-in chosen-date form uses its existing draft state for a three-stage
+indicator, date count/span and honest booking status. Checked is not booked;
+uncertain outcomes explicitly retain the existing retry path. No step gating,
+new booking RPC, changed request identifiers or draft remount is introduced.

@@ -41,6 +41,16 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).toContain('Other synthetic class');
   });
+  it('collapses secondary controls only in the opted-in admin view', () => {
+    const renderPreview = (admin: boolean) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin, preview: true, run: async () => true, view: 'day', selectedDate: '2026-10-05' }))));
+    const html = renderPreview(true);
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('Filters and export');
+    expect(html).toContain('<div hidden="">');
+    expect(html).toContain('Export this day');
+    expect(renderPreview(false)).not.toContain('Filters and export');
+  });
   it('provides previous and next controls in Day view', () => {
     const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
       createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin: false, run: async () => true, view: 'day', selectedDate: '2026-10-05' }))));

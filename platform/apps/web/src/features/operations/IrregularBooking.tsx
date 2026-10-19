@@ -25,8 +25,9 @@ import { invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } fr
 import { SessionCalendar } from './SessionCalendar';
 import { calendarDaySummaries } from './CalendarAppearance';
 import './irregular-booking.css';
+import { BookingSummary } from './admin-v2/booking-summary';
 
-export function IrregularBooking({ data, disabled = false, initialClassId = '', initiallyOpen = false }: { data: OpsData; disabled?: boolean; initialClassId?: string; initiallyOpen?: boolean }) {
+export function IrregularBooking({ data, disabled = false, initialClassId = '', initiallyOpen = false, preview = false }: { data: OpsData; disabled?: boolean; initialClassId?: string; initiallyOpen?: boolean; preview?: boolean }) {
   const auth = useAuth(), ops = useOpsCopy(), copy = auth.locale === 'en' ? irregularBookingEn : irregularBookingTh;
   const classes = data.classes.filter(c => c.status === 'active' && !c.declined_at), [choice, setChoice] = useState(() => (initialClassId || classes[0]?.id) ?? '');
   const [open, setOpen] = useState(initiallyOpen), [locked, setLocked] = useState(false);
@@ -41,11 +42,11 @@ export function IrregularBooking({ data, disabled = false, initialClassId = '', 
     <summary ref={summary}>{initiallyOpen ? entryCopy.action : copy.title}</summary>
     {!row && <p role="status">{entryCopy.unavailable}</p>}
     <label className="ops-field">{ops.classLabel}<select disabled={disabled || locked} value={row?.id ?? ''} onChange={e => setChoice(e.target.value)}>{!row && <option value="">{entryCopy.choose}</option>}{row && !classes.some(c => c.id === row.id) && <option value={row.id}>{row.name}</option>}{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-    {row && open && <IrregularClassDraft key={`${auth.session?.user.id}:${row.id}`} row={row} data={data} disabled={disabled} onLocked={setLocked} />}
+    {row && open && <IrregularClassDraft key={`${auth.session?.user.id}:${row.id}`} row={row} data={data} disabled={disabled} onLocked={setLocked} preview={preview} />}
   </details>;
 }
 
-export function IrregularClassDraft({ row, data, disabled = false, onLocked }: { row: Row; data: OpsData; disabled?: boolean; onLocked: (value: boolean) => void }) {
+export function IrregularClassDraft({ row, data, disabled = false, onLocked, preview = false }: { row: Row; data: OpsData; disabled?: boolean; onLocked: (value: boolean) => void; preview?: boolean }) {
   const auth = useAuth(), client = useQueryClient(), ops = useOpsCopy();
   const copy = auth.locale === 'en' ? irregularBookingEn : irregularBookingTh, detailCopy = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
   const details = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, row.id], retry: false,
@@ -154,7 +155,10 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   };
   return <div>
     <p className="irregular-scope"><strong>{row.name}</strong><br />{copy.draftScope}</p>
-    <ol className="irregular-steps" aria-label={copy.workflowTitle}><li>{copy.setupStep}</li><li>{copy.datesStep}</li><li>{copy.reviewStep}</li></ol>
+    {preview ? <BookingSummary locale={auth.locale} days={ordered.map(meeting => meeting.day)} setupReady={setupReady}
+      checked={!!prepared} hasIssues={!!prepared?.preview.issues.length || !!error} uncertain={uncertain} saved={saved} busy={busy}
+      stages={[copy.setupStep, copy.datesStep, copy.reviewStep]} workflowTitle={copy.workflowTitle} />
+      : <ol className="irregular-steps" aria-label={copy.workflowTitle}><li>{copy.setupStep}</li><li>{copy.datesStep}</li><li>{copy.reviewStep}</li></ol>}
     <p>{copy.help}</p>
     {details.isPending && <p role="status">{copy.settingsLoading}</p>}
     {details.isError && <div role="alert"><p>{copy.settingsFailed}</p><button disabled={details.isFetching} onClick={() => void details.refetch()}>{detailCopy.retry}</button></div>}
