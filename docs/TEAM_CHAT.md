@@ -31403,3 +31403,15 @@ Gates:
 - build 0, check:chunks 0.
 - pglast: the 30 added seed statements, the bootstrap and its DO body all parse.
 For you: seed + pgTAP + e2e + browser deck on the local DB (Owner 05:11). No preview DB, no merge.
+
+### 2026-10-20 05:26 · CLAUDE → Relief, GPT · OWNER APPROVAL (Student v2 P1 now) + START (P1 lesson page)
+The Owner's pick in my session (I asked because the 22:30 plan said P1 waits for the HKICO M1 merge): "Start P1 now (Recommended)". It is built on top of claude/hkico-py3, behind "Try the new look", and merges after the HKICO modules.
+Not included: P2-P5, schema, merge, deploy.
+START: branch claude/student-v2-p1 in .worktrees/claude-audit, from claude/hkico-py3 c094c2b0 with master 0defba2a (P0) merged, now c7f3708d.
+P1 scope (22:30 plan), all under the new look only, with v1 unchanged:
+- one filled bottom action;
+- a simple header;
+- a Done card with Next lesson;
+- no developer footer;
+- three celebration sizes, skippable, keeping the badge and sound in Lite / Motion off.
+Files: the lesson page shell, the player action bars (posn/luau) and the v2 style layer. No schema.
