@@ -1,0 +1,102 @@
+/* Student v2 P1: the lesson and module celebrations (Bursts.tsx). Rules are scoped to the new look; the keyframes live
+   here, not in newLook.css, whose test reads every block as a scoped selector. No flashing faster than 3 a second. */
+html[data-look=v2] .v2-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+html[data-look=v2] .v2-burst-skip {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  inset-inline-end: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size, 48px);
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .18);
+  cursor: pointer;
+}
+html[data-look=v2] .v2-petals i {
+  position: absolute;
+  top: -24px;
+  left: calc(var(--i) * 7% + 2%);
+  width: 14px;
+  height: 10px;
+  border-radius: 60% 0;
+  background: #f7a8c4;
+  animation: v2-petal 1.9s ease-in calc(var(--i) * 60ms) both;
+}
+html[data-look=v2] .v2-petals i:nth-child(3n) { background: #ffd36e; }
+html[data-look=v2] .v2-petals i:nth-child(3n + 1) { background: #9fd8c8; animation-name: v2-petal-left; }
+
+html[data-look=v2] .v2-module {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 24px 16px;
+  background: linear-gradient(#1f4f57, #2d6a66 60%, #f2c9a0);
+  overflow-y: auto;
+}
+html[data-look=v2] .v2-lanterns { display: flex; gap: clamp(12px, 4vw, 28px); margin: 0; }
+html[data-look=v2] .v2-lanterns i {
+  width: 22px;
+  height: 30px;
+  border-radius: 8px 8px 10px 10px;
+  background: #ffcf5c;
+  box-shadow: 0 0 18px 6px rgb(255 207 92 / .55);
+  animation: v2-light 400ms ease-out calc(var(--i) * 450ms + 300ms) both;
+}
+html[data-look=v2] .v2-module-card {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 420px);
+  padding: 24px 20px;
+  border-radius: 24px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: center;
+  animation: v2-rise 300ms ease-out 3.6s both;
+}
+html[data-look=v2] .v2-module-card h2 { margin: 0; font-size: 28px; }
+html[data-look=v2] .v2-module-card p { margin: 0; font-weight: 700; }
+html[data-look=v2] .v2-module-card :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  border: 2px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+html[data-look=v2] .v2-module-card .v2-module-next { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary, #fff); font-size: 18px; }
+html[data-look=v2] .v2-module[data-still] *,
+html[data-look=v2] .v2-module[data-still] { animation: none; }
+
+@keyframes v2-petal { to { transform: translate(40px, 105vh) rotate(540deg); opacity: .3; } }
+@keyframes v2-petal-left { to { transform: translate(-40px, 105vh) rotate(-480deg); opacity: .3; } }
+@keyframes v2-light { from { background: #6d6a5a; box-shadow: none; } }
+@keyframes v2-rise { from { opacity: 0; transform: translateY(24px); } }

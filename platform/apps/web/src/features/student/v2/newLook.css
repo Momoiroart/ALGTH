@@ -209,3 +209,33 @@ html[data-look=v2] .lesson-page :is(.py-actions .trace-btn.primary, .trace-btn.t
   border-radius: 16px;
   font-size: 18px;
 }
+
+/* P1, the Done card (brief section 7): one card for Python and POSN, centred, Next lesson the one filled button and
+   full width, the other links as quiet full-width buttons under it. Luau's compact card keeps its one-screen layout. */
+html[data-look=v2] .lesson-celebration:is([data-kind=award], [data-kind=repeat], [data-kind=finished]):not([data-compact]) {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 20px;
+  border: 2px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-surface);
+  text-align: center;
+}
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-head { justify-content: center; font-size: 26px; }
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-level { width: 100%; }
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-actions { display: grid; width: 100%; margin: 0; gap: 10px; }
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-actions a {
+  justify-content: center;
+  min-height: var(--target-size);
+  border: 2px solid var(--color-border);
+  border-radius: 16px;
+  color: var(--color-ink);
+}
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-actions a.lesson-next {
+  order: -1;
+  min-height: 56px;
+  border-color: var(--color-primary);
+  color: var(--color-on-primary, #fff);
+  font-size: 18px;
+}

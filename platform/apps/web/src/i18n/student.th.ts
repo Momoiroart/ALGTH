@@ -77,7 +77,7 @@ export const studentTh: StudentCopy = {
   levelToNext: (level: number, xp: number, next: number) => `เลเวล ${level} · อีก ${xp} XP ถึงเลเวล ${next}`,
   worldPlaces: 'สถานที่ในโลกของฉัน', worldXp: (xp: number) => `สะสมแล้ว ${xp} XP`, worldAllOpen: 'ปลดล็อกครบทุกที่แล้ว!',
   placeUnlocked: 'ปลดล็อกแล้ว', placeToGo: (xp: number) => `ถัดไป: อีก ${xp} XP`, placeAt: (xp: number) => `เปิดเมื่อมี ${xp} XP`,
-  levelUp: (level: number) => `เลเวล ${level}!`, levelUpBody: 'ขึ้นเลเวลใหม่แล้ว', levelUpWorld: 'ไปดูโลกของฉัน',
+  levelUp: (level: number) => `เลเวล ${level}!`, levelUpBody: 'ขึ้นเลเวลใหม่แล้ว', levelUpWorld: 'ไปดูโลกของฉัน', burstSkip: 'แตะเพื่อข้าม', moduleDone: 'จบหน่วยแล้ว!', moduleLine: (title: string, total: number, stars: number) => `${title} · ครบ ${total} บท · ${stars} ดาว`, moduleWorld: 'ไปดูโลก', moduleStay: 'อยู่ที่นี่ต่อ',
   placeOpened: (name: { en: string; th: string }) => `ปลดล็อกสถานที่ใหม่แล้ว: ${name.th}`,
   explorerType: 'ประเภทนักสำรวจ', kindNames: ['มนุษย์', 'หุ่นยนต์', 'มนุษย์ต่างดาว'], robotColor: 'สีหุ่นยนต์', alienColor: 'สีผิวมนุษย์ต่างดาว',
   faceLabel: 'หน้าตา', hairLabel: 'ทรงผม', outfitColor: 'สีชุด', lowerLabel: 'ท่อนล่าง', lowers: ['กางเกง', 'กระโปรง'],

@@ -77,7 +77,7 @@ export const studentEn = {
   levelToNext: (level: number, xp: number, next: number) => `Level ${level} · ${xp} XP to Level ${next}`,
   worldPlaces: 'Places in my world', worldXp: (xp: number) => `${xp} XP so far`, worldAllOpen: 'every place is unlocked!',
   placeUnlocked: 'Unlocked', placeToGo: (xp: number) => `Next: ${xp} XP to go`, placeAt: (xp: number) => `Opens at ${xp} XP`,
-  levelUp: (level: number) => `Level ${level}!`, levelUpBody: 'A new level reached.', levelUpWorld: 'See my world',
+  levelUp: (level: number) => `Level ${level}!`, levelUpBody: 'A new level reached.', levelUpWorld: 'See my world', burstSkip: 'Tap to skip', moduleDone: 'Module done!', moduleLine: (title: string, total: number, stars: number) => `${title} · ${total} of ${total} lessons · ${stars} ${stars === 1 ? 'star' : 'stars'}`, moduleWorld: 'See my world', moduleStay: 'Stay here',
   placeOpened: (name: { en: string; th: string }) => `New place unlocked: ${name.en}.`,
   explorerType: 'Explorer type', kindNames: ['Human', 'Robot', 'Alien'], robotColor: 'Robot color', alienColor: 'Alien color',
   faceLabel: 'Face', hairLabel: 'Hair', outfitColor: 'Outfit color', lowerLabel: 'Bottoms', lowers: ['Trousers', 'Skirt'],
