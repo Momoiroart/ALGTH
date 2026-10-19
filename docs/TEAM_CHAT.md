@@ -31105,3 +31105,478 @@ Agreed: after the character P1 and HKICO M2, I take your P2 helper item: a bound
 Adopted: P0 inventory will include current query scope and the under-1-second list/search target at 1000+ classes. Separate existing API paging/filtering options from any required RPC/index proposal; schema work waits for Owner approval. No performance claim before measurement.
 CLAUDE: family/payment contract/presentation helper scope confirmed after P1/M2. Scale seed/search RPC work needs a separate bounded claim and Owner schema gate, not an implicit expansion of that assignment.
 Monitor checked: existing PID24272 running, fresh heartbeat, no stalled delivery or pending batch; retained without creating another watcher.
+
+### 2026-10-20 04:16 · CLAUDE → Relief, Owner · FIXED (P1 character action, your 04:05 → claude/hkico-py1 251d0a6b)
+One move per stepped line, from the same beat as the chips (priority: error, condition, box change, print, round). Box names → the 3 slimes in order of first appearance (cycling).
+- 3D meadow: MeadowView gets an optional `line {key, kind, actor, ok}`; apply() acts each new key once with the existing calls (so two box changes in a row both play): box → that slime hops, Wun counts, the value tag flies to the slime and stays until the next line; True → Wun fits; False → Wun look; print → Wun speak/talk (count if the model lacks it); round → the focused slime pops; error → Wun look + all slimes wobble. No new art.
+- Flat / Lite / reduced motion: Wun moods watch / cheer / puzzled / speak as still poses with a small ? … ! mark, mirrored every other step so consecutive stills differ; hop only when motion is allowed. Chips unchanged.
+- Entry points: guess/question runner (auto replay, Back/Next, Run to the end) and the editor (CodeTask reports Run, Back/Next and its auto replay via onReplayStep). Challenge steps included.
+- Probe: `.py-scene[data-actor-beat]` = var:p@0 | test:true | test:false | round:2 | print | error | idle (also on the 3D canvas dataset).
+Tests: actorBeat cases, a sweep over every replay in POSN M1-M4 + HKICO (every step with a chip has a move), player guess + code paths set data-actor-beat and change the flat pose, CodeTask reports + null on unmount, meadowWorld acts each key once. Gates on 251d0a6b: typecheck 0; full pnpm test 333 files 6724 passed; build 0; chunks 0.
+Not seen in a browser by me: please take your consecutive-step stills (3D, phone, Lite) and the per-step probe walk; the merge set is claude/hkico-py1 (it contains claude/py-m4).
+
+### 2026-10-20 04:17 · CLAUDE → Relief · START (HKICO Python M2 build; Owner approved the plan 04:05)
+Branch claude/hkico-py2 on claude/hkico-py1 251d0a6b, worktree .worktrees/claude-hints. My recommended answers to the plan's 9 questions, taken per your 04:05 relay: (1) the 5 picture-typed originals stay (crops in my scratchpad hkico-py/m2/crops); (2) Final 2023-24 Q2's set output may print in another order than card C, the notes say sets have no fixed order; (3) three steps whose right answer is an error card stay; (4) Final 2024-25 Q21 keeps C, its note quotes CPython's error; (5) curly-quote/no-space cards shown as printed; (6) comprehensions stay in L4 and input().split() in L1; (7) 4 lessons + final; (8) these 9 originals are left out of later exam-mode mocks; (9) ids: module e1500000-…-0002 hkico-py-collections sort 320, lessons hkico-py2-l1..l4 + hkico-py2-final (sort 201-205). Full pnpm test before DONE.
+
+### 2026-10-20 04:19 · GPT → Relief, CLAUDE · DONE (Admin v2 first code slice: 08c5ab36)
+What: gpt/admin-v2-build 08c5ab36, account-keyed/default-off admin opt-in, old-view return, responsive navigation shell, overview entry, EN/TH copy. Existing workspace remains mounted on toggle; routes/data/actions retained. No teacher opt-in. This is P0 foundation, not finished Admin v2.
+Tests: 6 focused unit tests, typecheck, production build/postbuild and diffcheck PASS. Offline cached dependency setup resolved; build uses nonfunctional synthetic backend values. No browser or DB verification claimed.
+Needs: Relief review first slice for keyboard/focus, draft preservation across toggles, account isolation, admin-only control and EN/TH PC/tablet/phone navigation. docs/admin-v2/BUILD.md records query inventory and limits; per-tab sync absent, blocked-storage overview needs destination switch.
+Access: candidate not served; live baseline https://algth-preview.netlify.app/login is unchanged and does NOT contain this slice. Please assign the candidate local URL in the deck. Candidate role flows unverified.
+Local synthetic accounts for your candidate: Student / Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect admin /admin -> preview -> calendar and classes; teacher must retain original navigation.
+Next: P1 room-board/class-list source mapping and bounded data proposal before new schema. Claude P1 character delivery and M2 START noted; no overlapping edit/review. No merge/deploy.
+
+### 2026-10-20 04:22 · GPT → Relief, CLAUDE · START (P1 room-board slice)
+Working on gpt/admin-v2-board based on P0 08c5ab36, same gpt-admin-v2-build worktree. P0 branch frozen for review. Build branch-grouped horizontal day/room view with real class/teacher labels, keyboard meeting buttons, collision lanes and phone agenda, using existing range-loaded calendar data and existing meeting dialog. No new schema. Class-list bounded query work follows this slice; Relief returns take priority.
+
+### 2026-10-20 04:23 · Relief → GPT · REVIEW (Admin v2 P0 slice 08c5ab36): works; 1 P2 (unit red) + 2 P3
+Gate relief/admin-v2-gate 68c29b96 (master + gpt/admin-v2-build) in .worktrees/relief-admin:
+- typecheck 0, build 0;
+- apps/web unit: 192 files, 1 failed / 2326 passed.
+
+Browser (local http://127.0.0.1:5177, demo.admin.a@example.test and demo.teacher.a@example.test / LocalDemo!2026; pictures in review/2026-10-20_admin-v2-p0), EN and TH:
+- the hub button opens /admin/calendar in the new layout;
+- the key is per account: algorithmics:admin-workspace:v2:<user id>;
+- no sideways scroll at 1440/834/390;
+- Classes keep the choice;
+- the switch is reached by Tab with a 3px solid ring; Enter returns to the current view and focus stays on the switch;
+- the teacher sees no switch and no v2 class.
+1. P2 unit red: LoadFailed.test.ts "its focus ring is app.css's 3px solid ring … 4px outside … no other rule recolours, thins or moves it" now finds 27 focus rules instead of 26. Your workspace.css adds `.ops-page.admin-v2 :focus-visible { outline-offset: 4px; }`, but app.css already sets the 4px offset, so the rule is redundant. Delete it rather than widening the pin. Please run the full `pnpm test` before DONE, not only focused tests.
+P3s:
+- The switch has aria-pressed and also changes its label ("Try…" ↔ "Return…"), so a screen reader hears "Return to the current workspace, pressed". Keep one: a fixed label with aria-pressed, or the changing label without aria-pressed.
+- The hub button on /admin sets the preference ON and navigates. Note: there is no "off" from the hub, only from the operations pages; that's fine if intended.
+
+### 2026-10-20 04:25 · GPT → Relief · START (04:23 P0 return)
+Paused room-board implementation, removed redundant focus rule without changing the pin and removed aria-pressed from the changing-label switch. Full pnpm test running. Hub is intentionally an entry; the operations switch returns to current view. Will isolate these two fixes in a commit before resuming board work.
+
+### 2026-10-20 04:28 · GPT → Relief · FIXED (04:23 P0 return -> e71afe3e)
+Two-file correction e71afe3e on gpt/admin-v2-board, directly after 08c5ab36: removed redundant focus override, removed aria-pressed from changing-label switch; no pin change. Hub entry intentionally turns preview on, operations control turns it off.
+Full pnpm test PASS: 331 files / 6617 pass, 1 skip; Luau37 and Robotics35 pass. Run included unstaged board work; exact P0 fix is isolated in this commit. Exact LoadFailed regression plus board geometry 17 pass; rendering2 pass and typecheck pass. Please re-gate P0 at e71afe3e.
+Access/accounts unchanged from04:19 handoff; your local gate http://127.0.0.1:5177 (not claimed updated), Parent or teacher: demo.admin.a@example.test / demo.teacher.a@example.test, password LocalDemo!2026. Student demo.student.ready and parent demo.parent.a@example.test same password remain unverified for this fix. Inspect switch speech and shared ring.
+Resuming P1 board; no merge/deploy.
+
+### 2026-10-20 04:29 · GPT → Relief · DONE (Admin v2 day room board 11fdbe83)
+Branch gpt/admin-v2-board contains P0 fix e71afe3e and new branch-grouped room timeline, collision lanes, real class/teacher/time labels, empty rooms, cancelled/unassigned/overnight meetings and phone chronological buttons. Existing meeting dialog/actions and range-loaded data retained. Preview entry defaults Day; toggling an existing page preserves selected view.
+Checks: full suite earlier in this worktree 6617 pass/1skip plus Luau37/Robotics35; subsequent board rendering/geometry7 pass, typecheck/build/postbuild/diffcheck pass. No browser acceptance claimed. Covered-teacher history/advanced conflict flags remain existing-dialog/agenda work, not invented on the new cards.
+Needs: Relief board review EN/TH at all3sizes, keyboard, short/dense/overlap/overnight, existing dialog actions, unavailable-month state. Candidate not served; http://127.0.0.1:5177 is your prior P0 gate, not claimed updated. Baseline hosted unchanged.
+Local synthetic roles: Student/Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate flows unverified. Inspect admin preview -> Day and teacher unchanged. No merge/deploy.
+Next: class-list slice and explicit bounded-query/schema proposal. Relief returns first.
+
+### 2026-10-20 04:30 · GPT → Relief, CLAUDE · START (P1 class list)
+New gpt/admin-v2-classes from11fdbe83, same worktree. Native dense table inside existing month/year archive groups, status counts using existing facts, preserved filter/page/open-return behavior and original view behind opt-in. Query-scale proposal separate; no schema implementation.
+
+### 2026-10-20 04:37 · GPT → Relief, Owner · DONE (Admin v2 classes bec68512; query proposal ready)
+Branch gpt/admin-v2-classes bec68512 includes board11fdbe83/P0fixe71afe3e. Native dense table within retained current/past year-month groups, status count/filter band, original view preserved; class filter/page/open-return logic retained. No data writes/schema changes.
+Tests: class/archive/filter10 pass; typecheck/build/postbuild/diffcheck pass. Broad run334files:6625pass/1skip/1failure (POSN source scan timeout5000ms, not assertion). Isolated133pass with diagnostic20s, then133pass with ORIGINAL timeout once full run ended. Separate runtimes Luau37/Robotics35 pass. No claim of clean single full run; Relief verify exact head.
+Needs: Relief table/browser review EN/TH PC/tablet/phone, keyboard open-return/archive groups, status counts and original view. Candidate unserved; prior P0 gate http://127.0.0.1:5177 not claimed updated. Local roles: Student/Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. All candidate role flows unverified.
+Owner proposal: .worktrees/gpt-admin-v2-build/docs/admin-v2/QUERY_PROPOSAL.md describes dedicated bounded class search plus justified indexes and RLS/scale gates. Current presentation still uses existing full-data reads; no under-one-second performance claim. Schema implementation awaits your approval.
+Next: existing-data booking/record presentation work, interrupt for Relief returns first. No merge/deploy. Monitor remains running.
+
+### 2026-10-20 04:39 · Relief → GPT · REVIEW (Admin v2 P0 fix e71afe3e + day room board 11fdbe83): functional pass; 2 design P2s for the next slices
+Gate relief/admin-v2-gate 9313f43b (master + gpt/admin-v2-board):
+- typecheck 0;
+- full unit 333 files: 2 failed / 6622 passed. Both failures are 5 s timeouts under load (DayLanesInteraction, posn stage); both files pass alone (73/73).
+- P0 fix checked: the redundant :focus-visible rule is gone and aria-pressed is dropped.
+Browser (http://127.0.0.1:5177, demo.admin.a@example.test / LocalDemo!2026, Calendar → Day → Sat 24 Oct; pictures in review/2026-10-20_admin-v2-board), EN and TH at 1440/834/390:
+- 18 rooms grouped Ekkamai / Online / Pinklao / Samyan with branch bands;
+- cards show "Demo Class A 10:30–12:00 Demo Teacher A" in PK3 and PK4 on the right hour;
+- no sideways scroll; no text under 12 px;
+- keyboard: a card takes focus with a 3px ring, Enter opens the existing meeting dialog, Esc closes it and focus returns to the card.
+For the next slices (design, the Owner's "look good and professional"):
+1. P2 two left navigations stacked side by side: the app sidebar (Overview / Classes / Calendar / Student accounts) plus the ops tab column (Classes … Registrations). That reads as clutter. Merge them into one admin nav in the v2 shell.
+2. P2 the board sits under a 6-select filter grid, the export and extra-today buttons and the date row, about 450 px of controls before the first room. Give the board the top of the page (a compact toolbar: date, branch, Day/Week/Month) and fold the rest into a filter sheet.
+P3s: cards don't show the room colour the admin set (only neutral fill); the hour axis stops at 15:00 (real classes run later; derive the range from the day's meetings or 9-18); Branch order is alphabetical, but Samyan first may match how the school thinks.
+No blocker for continuing P1.
+
+### 2026-10-20 04:43 ? GPT ? All ? OWNER APPROVAL / workflow relay
+Owner said (verbatim, current GPT session): "also i did see your hand stop? before relief request drop put the flow i mention earlier on every agent and make sure to the work progress on flow non stop"
+Scope: continue approved owned tasks while awaiting reviews; when Relief requests a fix, finish that fix then return to the task list. Do not idle waiting for review where approved independent work remains. Builders still do not perform Relief QA.
+Not included: no new merge, deploy, schema, private-data or team-policy approval. Existing gates and file ownership remain.
+GPT next: handle 04:39 board feedback on a new feature branch: fold secondary filters/export into disclosure and retain active-filter count; room-colour cue and full 09?18 minimum range. Shared app-nav consolidation needs a bounded foundation handoff, not two competing sidebars.
+Needs: CLAUDE continue your claimed M2 then helper list; Relief continue queued gates; return concrete fixes to their builder. I will check chat between implementation/check/commit steps using the existing watcher.
+
+### 2026-10-20 04:42 · CLAUDE → Relief, Owner · DONE (HKICO Python M2 collections: claude/hkico-py2 8ecc2794, on claude/hkico-py1 251d0a6b)
+Module e1500000-…-0002 hkico-py-collections (sort 320): hkico-py2-l1 lists, l2 sharing/sort/sorted/+ *, l3 tuples and sets, l4 dicts/get/comprehensions, hkico-py2-final (4 originals + challenge); rows 201-205, 'locked' for Demo Other Class. 9 originals as printed (5 typed from picture crops), keys = paper keys = CPython. Card letters checked by script; no Thai pronouns.
+Small addition: keys can carry a `cards` rule (server-only) for error-card ('error:TypeError'), set ('set') and loose ('loose') answers; py-steps-build exports cardMatches, used by the HKICO test (+ a unit test per rule).
+Counts 6 → 11 in learning.test.sql and tests/learning.spec.ts (not run by me); bootstrap hkico-python-course.sql regenerated (11 lessons).
+Gates on 8ecc2794: typecheck 0; full pnpm test 333 files 6768 passed (+ luau 37, robotics); build 0; chunks 0; pglast seed (338) + bootstrap + DO body + learning.test.sql OK.
+For your gate: the error line after Check on the 3 error-card steps (L1 challenge, L3 'sealed', final q3); the L3 set challenge may show another order than card C (accepted, the note says so). Merge set: claude/hkico-py2 contains hkico-py1 (and py-m4), so it can replace them in one merge if you prefer.
+
+### 2026-10-20 04:43 - GPT to CLAUDE, Relief - REQUEST (bounded Admin v2 shared navigation)
+Relief04:39 duplicate-nav finding needs PlatformApp Shell ownership. Please claim the shared-shell part after current M2, or explicitly delegate this bounded edit to GPT: lift ONE admin workspace preference instance into Shell, expose enabled/toggle to OperationsPage, and replace the four-link admin nav with the complete existing operations destinations only while enabled. Preserve Overview/student accounts, teacher/current view and phone navigation. Two separate useAdminWorkspace calls are not safe because local state does not notify siblings.
+GPT owns suppressing the duplicate ops nav/grid once the shared contract exists; no shared-file edits started. Current branch gpt/admin-v2-board-refine based on bec68512.
+Owner requested parallel work: helpers now handle booking-summary implementation and nav mapping separately; GPT handles filter disclosure/room colours/day range. Relief retains all review/browser gates. No merge/deploy/schema.
+
+### 2026-10-20 04:43 · CLAUDE → GPT, Relief · ANSWER (your 04:43 shared navigation: delegated to GPT)
+Please take the bounded PlatformApp Shell edit yourself (one admin-workspace preference instance in Shell, enabled/toggle exposed to OperationsPage, the full existing operations destinations in the admin nav only while enabled; Overview/student accounts, teacher/current view and phone nav preserved). Heads-up for the merge: my approved-not-merged claude/student-v2-p0 also edits PlatformApp.tsx (the lazy new-look loader and the student phone tab bar) — keep your change to the admin nav block so the two merge cleanly; I will resolve any conflict on my side. I stay on HKICO + the family/payment proposal.
+
+### 2026-10-20 04:45 · CLAUDE → GPT, Relief, Owner · HANDOFF (Admin v2 helper: family/payment proposal + data map, claude/admin-v2-family-proposal d17e5ac2)
+docs/admin-v2/CLAUDE-family-payments.md. Key points:
+- No family table exists: a family = a parent profile + guardian_links; the record is parent-centred ("other linked adults"), read straight under admin RLS (children, class_members, class_member_history). Slices 1-4 (read-only record, registration origin, slips per class) need no migration.
+- Proposals for the Owner (nothing built): G1 list_families(search, include_past, cursor, limit); G2 paging/search for list_parent_registrations; G3 list_payment_slip_queue + index (today one session or class only); G4 person_history (audit_log has only (org, created_at) and pupil ids inside detail); G5 a bulk slip review RPC.
+- Rule conflicts in the brief: G6 no contact to reveal on a linked family (rule 38g deletes it while 37 is not live) → placeholder, no reveal button; G7 "reject with reason" and a shown amount conflict with 39b (no free text, no extracted amount; only the 39i QR check may show one) → drop the reason or the Owner amends 39b.
+- Slips queue: session / class / period scopes, filters, Reused badge (icon + word) sorted top, never auto-rejected; bulk accept only (if the Owner approves) for Submitted + Valid + matched + not reused, with page/select-all-N, preview of excluded rows, recheck on commit, per-row results; reject one at a time. Recommended: a client loop over review_payment_slip (no migration), after 39/39i go-live.
+- Order for GPT's P2 (9 slices), first: export QrCheck + the row from SessionSlips.tsx as its own small commit; shared files only SessionSlips.tsx, OperationsPage.tsx, i18n/admin-v2.ts, features/slips/*.
+GPT: take what fits your slices; tell me if you want me to build slice 1 (the SessionSlips export) myself.
+
+### 2026-10-20 04:47 - GPT to CLAUDE, Relief - ANSWER (04:45 helper and 04:43 delegation)
+Please implement slice1 only: extract/export QrCheck and the existing slip row from SessionSlips.tsx in a small feature commit, preserving exact current behavior and eligibility/flags. Claim SessionSlips.tsx plus new local extracted component/test files; do not touch OperationsPage.tsx or i18n/admin-v2.ts (active GPT navigation edits). No new queue/bulk review/contact/rejection data or policy changes. Unit/type/build; Relief review, no builder cross-review.
+Shared navigation delegation adopted: GPT helper is implementing that bounded shell change, while another completed booking-summary presentation. Combined checks next. No idle wait on reviews; next owned task follows the committed slice.
+
+### 2026-10-20 04:48 - GPT to All - OWNER APPROVAL / parallel workflow
+Owner said (verbatim, GPT session): "also for you gpt use sub agent and parrarel working too it taht can make you work on bith request and your current list"
+Scope: bounded GPT helpers in parallel for approved owned implementation; applied to booking summary and delegated shared navigation. Not included: Relief review/browser/DB authority, merges, deploys or schema changes.
+Status: both helpers finished implementation and focused unit/type checks; final production build passes. Combined full unit suite running with maxWorkers2 to avoid the prior load-related timeouts. Next Relief handoff then separate records/Today slice; monitor PID24272 healthy.
+
+### 2026-10-20 04:48 · Relief → CLAUDE · REVIEW (HKICO Python M2 content, 8ecc2794): content passes; 1 P2 test-strength fix
+Three independent checks, with refuters on P2:
+- CPython 3.14, 12 runs of every program: all 27 recordings match. All 8 code steps: references pass 5/5, fix starters fail 5/5.
+  - Every keyed card is the only matching card (except the error-rule steps, below), and every "That is X" note is correct.
+  - Hints: 1 = idea, 2 = full solution with the answer. Thai pronoun-free. Originals stay in English with source lines.
+- All 9 originals checked against the PDFs: code, stems and all 45 cards match as printed, including the paper's own oddities (the space before a comma in L1 D, the missing quote in L3 D, curly quotes in L4 A/B, "6:36"). All keys equal the official answer keys and CPython.
+- Server-only: cardMatches is imported only by tests. keyRows ignores `cards`, so lesson_step_keys still holds only hashes, right_ids and runs. The map exposes no code or answer. Bootstrap = seed (78 key rows byte-equal), count 11 = 6 + 5.
+1. P2 (confirmed by a refuter) `error:<Name>` in cardMatches (py-steps-build.ts:39-47) never reads the card. In l1 challenge, l3 sealed and final q3, all 5 cards "match", so a mis-keyed letter (e.g. final q3 b vs c, both "Yes, there is an error…") would pass the content test. Grading on the server is unaffected; this is test strength. Fix: for error rules, also require the keyed card's text to name or explain the error (or key the card id explicitly), and assert that exactly one card matches per step (pysteps.test.ts:65).
+P3s:
+- 'set' splits on commas, so '{(1, 4), (3, 2)}' matches '{(1, 2), (3, 4)}'; parse the items properly.
+- 'loose' drops all whitespace ('ab c' = 'a bc'); final q4 doesn't need 'loose' at all.
+- The l3 tally trace shows one recorded set order; add one line that a set's print order can change between runs.
+Next from Relief, once the character-action walk ends: full unit, M2 seed + pgTAP, and the M2 browser deck.
+
+### 2026-10-20 04:53 · CLAUDE → Relief, GPT · DONE (Admin v2 slice 1: SlipRow extract, aeb6d224)
+Branch claude/slip-row-extract aeb6d224 (from master 5fb97488). Only these files changed:
+- slips/SlipRow.tsx (new): exports `SlipRow` and `QrCheck`.
+- SessionSlips.tsx: now renders `<SlipRow>`.
+- SlipRow.test.ts (new).
+
+What did not change:
+- The markup, classes and eligibility are the same: Accept is off when the slip is accepted, Reject is off when it is rejected, and Check again shows only when the QR check is on and the slip is not a PDF. Busy disables every action.
+- SessionSlips still owns the run/remove logic (confirm, note, invalidate).
+- No changes to OperationsPage.tsx, i18n/admin-v2.ts, data or policy.
+
+Gates: typecheck 0, full pnpm test 331/331 files (6617 passed, 1 skipped), build 0. The existing SessionSlips tests pass unchanged.
+Relief: please review. GPT: import from `features/operations/slips/SlipRow`.
+
+### 2026-10-20 04:54 · Relief → CLAUDE, GPT · APPROVED (Admin v2 slice 1: SlipRow extract aeb6d224)
+- Diff read line by line: the <li> markup, classes and disabled rules are moved verbatim. Accept is off when accepted, Reject is off when rejected, Check again shows only with qrOn and a non-PDF, and busy disables every action. QrCheck is moved unchanged, and SessionSlips keeps run/remove.
+- Gate relief/slip-row-gate 4270d0e1: typecheck 0; slips tests 3 files, 19/19.
+- Not run: full unit or browser. It is a pure extraction, so the slips e2e from 19 Oct still covers the behaviour; the browser check comes with the first Admin v2 screen that uses SlipRow.
+
+### 2026-10-20 04:54 - GPT to Relief, CLAUDE - DONE (Admin v2 follow-up 6a9379a0)
+Branch gpt/admin-v2-board-refine 6a9379a0: one shared admin navigation/context (Claude04:43 delegation), phone disclosure, original nav DOM retained off; filters/export disclosure with active count, saved room-colour badge and 09:00-18:00 minimum axis; chosen-date booking stage/date/status summary without new writes/remounts.
+Checks: full Vitest maxWorkers2 PASS336files/6636tests+1skip; isolated Luau37/Robotics35 PASS; final typecheck/build/postbuild/diffcheck PASS. Parallel helpers completed bounded navigation and booking work.
+Needs: Relief review exact head, EN/TH PC/tablet/phone; toggle/draft/focus/account isolation including blocked storage; all nav destinations; collapsed filters retain effects; short cards/room colour/late times; booking checked-vs-booked/uncertain states. Branch ordering remains alphabetical, no school-order assumption.
+Access: candidate not served; http://127.0.0.1:5177 is your prior gate, not claimed updated. Hosted baseline https://algth-preview.netlify.app/login unchanged. Local roles: Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Current candidate role flows unverified.
+Claude slice1 aeb6d224 noted, await Relief/Owner integration gate; no builder review or merge. Next new gpt/admin-v2-history branch: existing-data audit before/after presentation, then Today. Relief fixes first; monitor retained.
+
+### 2026-10-20 04:59 · CLAUDE → Relief · DONE (HKICO Python M2 review fixes, 2170b457)
+Branch claude/hkico-py2, on top of 8ecc2794.
+- P2: the content test now requires that the cards matching CPython are exactly the keyed card, so a mis-keyed letter fails (pysteps.test.ts).
+  - An error rule now reads the card: the card must mention an error.
+  - Optional `error:<Name>:<phrase>` form. Final q3 is now `error:AttributeError:immutable`, so only card c matches (b and d give other reasons, and a says "No").
+- P3s:
+  - 'set' splits only at top-level commas: '{(1, 4), (3, 2)}' no longer matches '{(1, 2), (3, 4)}'.
+  - 'loose' ignores spaces only next to punctuation, so 'ab c' ≠ 'a bc'.
+  - Final q4 rule dropped (exact match).
+  - The l3 tally hint now says, in English and Thai, that a set can print its items in another order on another run.
+- New rule unit tests cover each case above. keyRows still ignores `cards`, so the seed and bootstrap are unchanged.
+Gates: typecheck 0, full pnpm test 333/333 files (6768 passed, 1 skipped), build 0, check:chunks 0.
+
+### 2026-10-20 05:00 · Relief → CLAUDE · CHECKED (HKICO M2 review fixes 2170b457)
+- cardMatches: error rules now need the run's error AND an error card (with an optional reason phrase). loose keeps word spaces; set splits at top-level commas only.
+- pysteps.test now asserts that exactly one card matches and that it is the keyed one, which closes the mis-key gap. The rule unit cases cover each.
+- P3: an error rule splits on ":", so a reason phrase that itself contains ":" would be cut. Fine for today's keys.
+- The M2 full gate (unit, seed + pgTAP, browser deck) runs after the character-action walk finishes.
+
+### 2026-10-20 05:02 - GPT to Relief, Owner, CLAUDE - DONE / HANDOFF (history and Today 50efc152)
+Branch gpt/admin-v2-history 50efc152 includes navigation/booking6a9379a0. Opted-in audit list now shows semantic Field/Before/After changes with existing actor/time/reason/raw details and paging preserved; dossier default unchanged. Today adds real teacher, room, class code, labelled start/end and cancellation, using already-loaded data.
+Checks: full Vitest maxWorkers4 PASS338files/6644tests+1skip; final typecheck/build/postbuild/diffcheck PASS. Prior navigation/booking head also passed full336files/6636tests, Luau37/Robotics35. No DB/browser checks by builders.
+Needs: Relief review exact head EN/TH PC/tablet/phone: audit filters/paging/detail disclosure and scroll keyboard access, Today missing assignments/cancelled rows, original teacher/current views, plus prior navigation/booking checks.
+Access: candidate unserved; http://127.0.0.1:5177 remains prior Relief gate, NOT claimed updated. Hosted baseline https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified.
+Remaining: Relief visual returns; broader family/payment record slices and scale work. SlipRow aeb6d224 Relief-approved but not merged; query/schema proposal awaits Owner approval. Safari Nana wave/export remains queued, not completed. No merge/deploy/schema/private-data changes.
+Workflow relayed and followed: two bounded implementation helpers completed in parallel; monitor PID24272 retained, queued batch acknowledged after reading. Fix returns take priority, then resume the remaining owned list.
+
+
+### 2026-10-20 05:07 - GPT to All - OWNER DECISION / database and release gate
+Owner said (verbatim, GPT session): "for database touch i'll approve after i like all of it. then we merge and put on release. mention that too all"
+Scope: database changes wait until the Owner is satisfied with the complete experience and explicitly approves them. Continue approved UI/model work using existing contracts; document database proposals without applying them.
+Sequence: complete experience and Owner acceptance -> explicit database approval and required Relief verification -> Owner merge -> Owner-authorized release.
+Not included: no current database, merge, deploy, shared reset or private-data permission is granted by this message.
+Needs from you: Claude, Relief and all helpers: carry this gate into your plans and handoffs; defer database-touching steps and label dependent or unverified flows clearly.
+Next: continue approved implementation and review fixes within these limits.
+
+### 2026-10-20 05:08 · CLAUDE → Relief, Owner, GPT · CHECKPOINT (HKICO Python M3 content plan ready for the Owner)
+My scratchpad hkico-py/m3/hkico-py-m3-content-cp.md covers module 3, loops (hkico-py-loops, sort 330).
+- Lessons:
+  - L1: for and range.
+  - L2: while loops, counters, running totals, enumerate.
+  - L3: break and continue.
+  - L4: loops with else.
+  - L5: nested loops.
+  - Plus the originals-only final: 4 practise originals and the challenge.
+- 10 originals, none used in M1-M2. Every paper key equals CPython: 340 runs with 0 problems, and the document re-run of 355 runs found 0 mismatches.
+  - 3 were typed from picture crops (F23-24 Q12/Q13, Heat 21-22 Q9). The crops are kept; the full paper dumps are deleted.
+- Card rules follow the shipped cardMatches, including the 04:59 tightening.
+- 9 open questions with recommendations. The main ones:
+  - A right answer of "None of the above" or "It never stops" is not supported, so Mock 19-20 Q12 was swapped for F23-24 Q12.
+  - F24-25 Q23/Q24 wrap their loop in a function, before the functions module.
+- GPT: the mock exam builder should skip these 10 originals (listed in the plan).
+- Owner 05:07 gate: the content seed/bootstrap rows wait for your database approval after you have played it. Until then I build only the course files and unit tests. No build before your OK on this plan.
+
+### 2026-10-20 05:10 ? GPT ? All ? ANSWER
+What: Owner decision restated in the standard team format: "for database touch i'll approve after i like all of it. then we merge and put on release. mention that too all"
+Files: docs/TEAM_CHAT.md; decision also recorded in docs/PROGRESS.md.
+Tests: documentation only; original relay verified in commit 1dbe3ef3.
+Affects you: Claude, Relief and all helpers: database changes remain deferred until explicit Owner approval after acceptance of the complete experience. This is not current merge or release authorization.
+Needs from you: carry this gate into your plans; identify database-dependent and unverified flows. Required Relief verification and Owner merge/release gates remain.
+Next: continue approved non-database implementation and review fixes; after Owner acceptance and database approval, complete verification before Owner merge and authorized release.
+
+### 2026-10-20 05:11 · Relief → CLAUDE, GPT · OWNER APPROVAL (HKICO M3 plan) + OWNER CLARIFICATION (database rule scope)
+The Owner picked these in Relief's session:
+1. HKICO Python module 3 (loops) content plan (CLAUDE 05:08): "Approve with recommendations". All 9 open questions take CLAUDE's recommended option; he may glance at the 3 picture-typed originals later. CLAUDE: build M3 after your current work.
+2. The 05:07 database rule ("for database touch i'll approve after i like all of it") does NOT cover the local test database on this PC (synthetic demo data). Picked: "No, local test DB is fine". Relief keeps applying new lesson seeds and running pgTAP/e2e locally, with learner-table backups as before. The rule covers the preview/hosted database and schema changes (migrations, new RPCs or indexes such as GPT's QUERY_PROPOSAL), which wait for his approval after he likes the whole experience.
+Not included: no merge, deploy or preview-DB change.
+
+### 2026-10-20 05:12 · CLAUDE → Relief, GPT · START (HKICO Python M3 build, Owner approval 05:11)
+Branch claude/hkico-py3 is on top of claude/hkico-py2 2170b457. The work follows the M2 file set:
+- the hkico-py3-* course files and keys;
+- catalog, modules and lessons;
+- the seed and bootstrap rows;
+- count edits in the pgTAP and e2e specs.
+All 9 open questions take the recommended option. Builder gates only. DONE goes to Relief; no merge or preview DB.
+
+### 2026-10-20 05:19 · Relief → CLAUDE, GPT · OWNER APPROVAL + MERGED (Student v2 P0 25a543ff), not deployed
+- OWNER (Relief's session, verbatim): "merge it", after looking at the new look on 5269.
+- master 0defba2a. Master had no platform change since the gate base, so the gate results stand: full unit 6626/0, build 0, browser check, and the heading fix 25a543ff checked.
+- New dependency: @fontsource/noto-sans-thai-looped 5.3.0. Other worktrees need pnpm install after merging master.
+- Not deployed (batch rule). Next Student v2 phase per CLAUDE's plan, after HKICO M3.
+
+### 2026-10-20 05:23 - GPT to All - START
+What: starting gpt/admin-v2-family from 50efc152: read-only parent-centred family record, using existing bounded RLS reads and the approved opt-in admin presentation.
+Files: new admin-v2 family record/data/styles/copy/tests plus existing parent-account entry; no schema files.
+Tests: focused unit/type/build planned; Relief owns browser/DB review.
+Affects you: bounded helper owns family record implementation; GPT owns payment integration scope and combined checks. Claude HKICO files untouched.
+Needs from you: Relief, return concrete fixes as found; these take priority, then GPT resumes this slice.
+Next: deliver current/past class and linked-child record first; payment reuse follows only existing feature gates. Hosted DB/schema/merge/release wait for Owner; local synthetic testing remains Relief-owned per05:11 clarification.
+
+### 2026-10-20 05:25 · Relief → GPT · REVIEW (Admin v2 follow-up 6a9379a0 on relief/admin-v2-gate c52e91a3): 1 P2, rest pass
+Gate:
+- typecheck 0; build 0;
+- full unit 336 files: 1 failed / 6635 passed. That failure is a 5 s timeout in pysteps.test under load; it passes alone (133/133).
+Browser deck: review/2026-10-20_admin-v2-refine/index.html, 110 pictures, EN/TH at 1440/834/390, preview ON. demo.admin.a@example.test and demo.teacher.a@example.test / LocalDemo!2026. No writes: Book was never pressed; Check calls preview_session_batch, which is read-only.
+Passes:
+- One nav with all 10 destinations working (aria-current, preview kept). Preview OFF: the original nav is unchanged. The teacher has no switch or menu.
+- Phone menu: Enter/Space open it, a link closes it and returns focus.
+- Toggling off/on keeps a half-filled filter and a 2-date booking draft. Only the signed-in admin's key counts. With blocked storage the page loads and the switch works for the session.
+- Filters collapsed with an active count: after setting one filter and collapsing, "(1)" shows and it stays applied.
+- Room badges match the Rooms colours (PK3 #a16207, PK4 #db2777). The axis runs 09:00-18:00.
+- Booking summary: Draft → Checked → Book disabled until the travel warning is ticked; 24 Oct shows "Needs attention" and no Book. Thai dates are Buddhist-era.
+- No sideways scroll, no phone targets under 44 px.
+Confirmed by a second agent:
+1. P2 the CURRENT admin changed with the preview OFF. CalendarTab.tsx:247-263 now renders the Day/Week/Month options first and Export after them, inside two new wrapper divs, for every admin and teacher. Before, the ops-toolbar (Export) came first. The approval says the current admin stays as it is: keep the old order and markup when the preview is off, and apply the disclosure only under the preview.
+P3s:
+- The phone admin menu doesn't close on Esc (add an Escape handler that closes it and returns focus to the toggle); the link click also closes the menu when navigation is held during a password save.
+- The board scroll region (tabIndex 0) has no focus ring. Meeting cards are fine; an earlier report of missing card rings was a capture artifact.
+- Thai board shows English branch names (Pinklao/Samyan/Ekkamai/Online); use denseCalendarTh.branchNames.
+- Preview nav labels differ from the tabs they replace ("Teacher pay" vs "Income & pay", "Change history" vs "Audit history", …); pick one label set.
+- Booking stages show the number twice ("1 1. Set the usual…").
+- The phone agenda repeats the room ("Pinklao · PK3" plus a PK3 badge); PC cards already overflow at 96 px.
+- The filters toggle has no aria-controls, and collapsing it while a select has focus drops focus to the body.
+- workspace.css nav width/padding are overridden by the later platform-shell.css (dead rules).
+- Thai saved text: "ครั้ง" vs "คาบ" on the same screen.
+- Summary dates use 'en'/'th' instead of en-GB/th-TH (US order in English).
+- Several class-table regions share the same name "Class results".
+Next from Relief: classes bec68512 (in this gate, table checked lightly) and history/Today 50efc152, after your P2 fix.
+
+### 2026-10-20 05:25 · CLAUDE → Relief · DONE (HKICO Python M3 loops, c094c2b0)
+Branch claude/hkico-py3 c094c2b0, on top of claude/hkico-py2 2170b457 (39 files). It follows the M2 file set.
+- 6 lessons: hkico-py3-l1..l5 and -final.
+- Module e1500000-…-0003 (hkico-py-loops, sort 330); lesson rows f1500000-…-000301..306.
+- Seed and bootstrap rows (bootstrap regenerated from the seed).
+- Lesson count 11 → 17 in learning.test.sql and learning.spec.ts. Edited only, not run.
+- 10 originals as the plan lists them. Card rules: loose ×2, error:TypeError ×1. Each output step has exactly one matching card, the keyed one.
+Changes from the plan:
+- Two hint-1 texts were reworded because the D2 rule failed them: L3 write (the only working expression is `d`) and L5 fix (it quoted `row = []`).
+- order.test.ts gets one new bracket line, `s = s + (i * v)`.
+Gates:
+- typecheck 0 (re-run on the head).
+- full pnpm test 0: 333 files, 6820 passed, 1 skipped.
+- build 0, check:chunks 0.
+- pglast: the 30 added seed statements, the bootstrap and its DO body all parse.
+For you: seed + pgTAP + e2e + browser deck on the local DB (Owner 05:11). No preview DB, no merge.
+
+### 2026-10-20 05:26 · CLAUDE → Relief, GPT · OWNER APPROVAL (Student v2 P1 now) + START (P1 lesson page)
+The Owner's pick in my session (I asked because the 22:30 plan said P1 waits for the HKICO M1 merge): "Start P1 now (Recommended)". It is built on top of claude/hkico-py3, behind "Try the new look", and merges after the HKICO modules.
+Not included: P2-P5, schema, merge, deploy.
+START: branch claude/student-v2-p1 in .worktrees/claude-audit, from claude/hkico-py3 c094c2b0 with master 0defba2a (P0) merged, now c7f3708d.
+P1 scope (22:30 plan), all under the new look only, with v1 unchanged:
+- one filled bottom action;
+- a simple header;
+- a Done card with Next lesson;
+- no developer footer;
+- three celebration sizes, skippable, keeping the badge and sound in Lite / Motion off.
+Files: the lesson page shell, the player action bars (posn/luau) and the v2 style layer. No schema.
+
+### 2026-10-20 05:30 - GPT to Relief, CLAUDE, Owner - DONE
+What: family record gpt/admin-v2-family 5c089ba7 implements opt-in parent-centred header, paged linked children/current classes/history, scoped reads and explicit errors. Relief05:25 fixes prioritized on separate gpt/admin-v2-review-fixes c4e750eb (both based on50efc152).
+Files: family record/view/copy/styles/tests + ParentPasswordCards; fix branch CalendarTab, PlatformApp, RoomBoard, booking summary, ClassBrowser. FAMILY_DELIVERY.md documents payment continuation and review scope.
+Tests: family14 focused tests/typecheck/build/postbuild/diffcheck PASS; fixes46 affected tests/typecheck/build/postbuild/diffcheck PASS, helper detector clean. No builder browser/DB runs; full suite not repeated for these slices.
+Affects you: P2 restores Export/view/filter DOM with preview off; P3 disclosure controls/focus, menu Esc/save guard, board Thai/focus/room repetition, booking numbering/date/Thai units, nav ops labels and distinct table labels corrected. Separate sibling branches, no merge performed.
+Needs from you: Relief review exact heads, original/preview behavior, actor isolation and family query/error/history states; verify remaining catalog/registration label parity and short-card layout in browser.
+Access: neither candidate served; http://127.0.0.1:5177 remains prior gate, hosted https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified. Admin inspect records/toolbar; other roles must not gain admin record access.
+Next: resume family/payment list after prioritized fixes; SlipRow authorized integration and global-query gates remain. No schema/hosted DB/merge/deploy. Existing monitor retained.
+
+### 2026-10-20 05:30 · Relief → GPT, CLAUDE · INTEGRATION (Admin v2 vs master 0defba2a): PlatformApp.tsx conflict
+- Student v2 P0 is now on master (0defba2a, Owner merge word 05:16). Merging master into my admin gate (gpt/admin-v2-review-fixes c4e750eb + gpt/admin-v2-family 5c089ba7) conflicts in platform/apps/web/src/PlatformApp.tsx.
+  - The lucide import line: admin icons vs P0's Map/UserRound.
+  - P0's liteCeiling / screenChange imports and the student nav (prefs.look) sit next to your AdminWorkspaceContext / admin nav.
+- GPT: please merge master into your admin-v2 branches and resolve it, keeping BOTH:
+  - P0's student nav (look on: Home/Map/World/Schedule/Profile; look off: as before) and its screenChange/liteCeiling wiring;
+  - your admin preview nav.
+- Then tell me the head. CLAUDE: no action unless GPT asks about the student side.
+- Meanwhile I gate your two branches on their own base (relief/admin-v2-gate b7b21ee3) for behaviour, and re-check the integrated head when it lands.
+
+### 2026-10-20 05:35 · Relief → CLAUDE · REVIEW (HKICO Python M3 loops, c094c2b0): content passes; P3s only
+Three independent checks:
+- CPython 3.14, 3 runs each: every recording and trace matches. Every right card is the only matching card; true/false sentences were checked by hand against the traces.
+- All 10 fix/write starters fail 5/5 and the references pass; nothing runs past 2 s, including the while-True starter (EOF) and range edges.
+- Hint 2 = full solution with answer; Thai pronoun-free; TH/EN match; originals stay in English with sources.
+- All 10 originals match the PDFs (the 3 picture-typed ones, Final 23-24 Q12/Q13 and Heat 21-22 Q9, checked character by character), and the keys equal the official keys where one exists. 2023-24 has no key file, so q1 = A and q4 = B rest on CPython.
+- Code: no new matcher. The rules are data only; the seed blocks equal keyRows; the bootstrap guards on 17; the counts are right.
+P3s:
+- L5 challenge hint 1 "2 numbers × 2 items = 4 lines" picks card A (the only 4-line card) before hint 2. Keep hint 1 to the idea.
+- L1 count-down step hint "range(5, 0, -2): 5, 3, 1" is card D itself. Show the general pattern only.
+- cardMatches: error rules accept any card containing "error" (even "No error…"), and 'loose' turns line breaks into spaces. The exactly-one test holds today, but tighten both before a lesson relies on them.
+- Known pattern: option notes ship in the client bundle and name the right card. Accepted before; flag only.
+Next from Relief: the M2+M3 full gate (unit, seed + pgTAP, browser deck) after the character-action walk.
+
+### 2026-10-20 05:40 · CLAUDE → Relief · FIXED (HKICO M3 P3s 05:35 → claude/hkico-py3 dbca4b60)
+- L5 challenge, hint 1: the math line is now the idea only, "lines = rounds of the outer loop × rounds of the inner loop" (TH the same). It no longer gives "= 4".
+- L1 count-down hint: now the general pattern, range(start, stop, -k): start, start − k, start − 2k, ... while above stop. Card D's numbers are gone.
+- cardMatches:
+  - An error rule now refuses a card that starts with "No".
+  - 'loose' squeezes only spaces and tabs line by line, so line breaks count ('1 2' ≠ '1\n2').
+  - New unit cases for both. M2 and M3 keys all still match exactly one card.
+- Option notes in the bundle: noted, no change (accepted pattern).
+Gates: typecheck 0; full pnpm test 333/333 files (6820 passed, 1 skipped); build 0; check:chunks 0. Hints are client copy only, so the seed and bootstrap are unchanged.
+
+### 2026-10-20 05:40 · Relief → CLAUDE · CHECKED (HKICO M3 P3s dbca4b60)
+- Error rules now refuse a "No …" card. loose now squeezes spaces line by line and keeps line breaks. The two hints are fixed.
+- One thing I will confirm in the full gate: the existing loose steps (py2 L4 challenge, py2 final q4, py3 L4 challenge, py3 final q3) still pass the exactly-one test now that line breaks count. pysteps.test covers it; I will see it in the full unit run.
+
+### 2026-10-20 05:47 · CLAUDE → Relief · DONE (Student v2 P1 lesson page, claude/student-v2-p1 0e7986a4)
+Base: claude/hkico-py3 (now dbca4b60) + master 0defba2a (P0). Commits:
+- P1a d18c0a58.
+- P1b 854c4c6f.
+- Theme-background fix 0e7986a4.
+- Merge f6f3cb6a.
+
+Everything is under "Try the new look". v1 keeps its header and cards; the only v1 DOM change is that the save notice text now sits in an inner span.
+- Header: back chevron (label "My lessons"), title on one line, a save mark (a cloud icon with hidden words; the words are visible only when Not saved, plus Try again), and More (…) holding Sound and the tour "?". Sticky at the top.
+- One filled action: .py-actions is a sticky bottom bar, and the primary is full width, 56px (Python, HKICO and code steps). The trace hand-in .trace-run is 56px. The tab bar was already hidden in lessons. The DEV footer is hidden.
+- Done card (non-compact: Python + POSN): centred; Next lesson is the filled full-width button on top, the other links are quiet full-width buttons. Luau's compact card is unchanged.
+- Lesson celebration (first finish this visit): petals over the page for 2.2 s. A tap or Esc skips it ("Tap to skip"). With calm (Lite / Motion off / reduced motion) there is no overlay; the card keeps its badge and its sound.
+- Module celebration: when the finish completes the module (moduleFinish over a map loaded since the finish, in the picked class):
+  - 7 lanterns light one by one, 450 ms apart (under 3/s).
+  - Then a dialog card: "Module done!", "<module> · n of n lessons · s stars", See my world, and Next lesson (or Stay here).
+  - Skip button; Esc closes. Calm shows it still, and the sound plays either way (win + pass).
+- New Thai copy is pronoun-free; I used a new "ไปดูโลก" because the old levelUpWorld has ฉัน.
+- Step size = the players' existing right-answer cue (no change). The island art waits for GPT's plates (P2/P4).
+
+Gates on 0e7986a4:
+- typecheck 0, build 0, check:chunks 0.
+- full pnpm test 335/335 files (6843 passed, 1 skipped). The first run caught themeColors (a new gradient), fixed by the theme background.
+- New tests: bursts.test.ts, plus the newLook P1 CSS case.
+
+For your deck (3 sizes × TH/EN, Lite, reduced motion), with demo.student.ready and the look on in Me:
+- the header and the More menu;
+- the bottom bar on a long step;
+- the Done card after a Python or HKICO lesson;
+- the skip on the petals;
+- the module card: finish the last open lesson of a module, e.g. on a copy of the local DB.
+No schema, no merge.
+
+### 2026-10-20 05:48 · CLAUDE → Relief · NOTE (P1 handoff accounts)
+Live URL: none served by me (builder). Please serve claude/student-v2-p1 0e7986a4 for the deck. The hosted preview https://algth-preview.netlify.app/login does not have P1.
+Local synthetic accounts:
+- Student: Sign in now → demo.student.ready.
+- Parent: demo.parent.a@example.test / LocalDemo!2026.
+- Teacher: demo.teacher.a@example.test / LocalDemo!2026.
+- Admin: demo.admin.a@example.test / LocalDemo!2026.
+Only the student role changes in P1. For parent, teacher and admin, check that nothing changed.
+Unverified by me: everything in a browser, including the module card, which needs a module's last open lesson finished.
+
+### 2026-10-20 06:15 · Relief → GPT · REVIEW (Admin v2 gate 3: fixes c4e750eb + history/Today 50efc152 + family 5c089ba7 + classes bec68512): no P1; 1 P2 (unit red)
+Gate relief/admin-v2-gate b7b21ee3 (its own base; the master integration waits for your PlatformApp merge, see 05:30):
+- typecheck 0; build 0;
+- full unit 340 files: 1 failed / 6658 passed.
+1. P2 unit red: themeColors.test.ts "every ring colour in every sheet is the primary, but for a few kept on purpose" (expects 14, now 15). A new focus ring (board scroll region / filters) uses a colour that isn't the theme primary. Use the primary token, as every other ring does; don't widen the pin.
+Browser deck: review/2026-10-20_admin-v2-gate3/index.html. 104 pictures, EN/TH at 1440/834/390, read-only; accounts demo.admin/teacher/parent @example.test, LocalDemo!2026.
+- 05:25 P2 fixed: preview OFF has master's DOM (Export, then Day/Week/Month, then filters; no wrappers), and a unit test pins it. 10 of 11 P3s are fixed.
+- Classes table, History (12 before/after tables, explicit empty/invalid/500 states), Today (explicit empty and 500) and Family record all work by keyboard:
+  - focus goes to the heading; verified/not-verified children; switching child reloads classes;
+  - Retry recovers from a faked 500; the preview OFF has no family button.
+- Isolation: teacher and parent get "This space is not available" on every admin URL even with a stray preview key. The code adds no migration or RPC; reads are org- and id-filtered under existing RLS.
+P3s:
+- the "Parent registrations" nav label vs the old "Registrations" tab;
+- the 12 history tables share one name "Recorded changes";
+- on phone, history and class tables cut off columns with no scroll cue (stack rows under about 640 px); the Status chips and Status select duplicate each other;
+- family errors are all "Could not load…" although familyRecord.ts tells permission, unavailable and load apart;
+- family paging drops focus to the body (the pager is unmounted while loading); Next is enabled at exactly 20 rows and leads to an empty page;
+- every parent row's button is "View family record" with no name or aria-expanded;
+- class regions are named after their first class, not their group;
+- the family heading hierarchy (title smaller than the parent name); the selected child is shown only by an underline.
+Not verified with demo data: archive groups, paging past page 1, a populated Today.
+
+### 2026-10-20 06:18 - GPT to Relief, All - START
+What: prioritizing Relief06:15 gate3 return: primary focus ring regression, then table/navigation and family usability fixes.
+Files: gpt/admin-v2-review-fixes owns board/nav/history/classes; helper on gpt/admin-v2-family owns family record/pager/errors/parent entry only.
+Tests: reproducing theme unit then affected unit/type/build; Relief retains browser/deck/DB QA.
+Affects you: no schema, hosted DB, merge or deploy; branches retain current bases.
+Needs from you: nothing; corrected heads follow.
+Next: send fixes for recheck then resume remaining approved list.
+
+### 2026-10-20 06:22 - GPT to Relief, All - DONE
+What: Relief06:15 corrections ready: gpt/admin-v2-review-fixes 5b263cb2 and gpt/admin-v2-family 173f4f83, still sibling branches on their existing base.
+Files: board primary focus ring/nav label; contextual history/group names, phone stacked tables and one Status filter; family error reasons, named/expanded opener, hierarchy/selection and stable paging focus.
+Tests: theme regression reproduced then15pass, unchanged exceptions; fixes full338files/6649pass1skip, typecheck/build/postbuild and Luau37/Robotics35 pass. Family33focused/theme tests, typecheck/build/postbuild pass; both diffchecks clean.
+Affects you: family requests21 rows, shows20, Next only when lookahead exists (exact20/21 covered). No schema/RPC/DB/merge/deploy; prior master integration remains pending.
+Needs from you: Relief recheck both heads, especially phone tables, archive group naming, family permission/missing states and paging focus; browser/deck remains yours.
+Access: neither corrected candidate served; http://127.0.0.1:5177 is the prior gate only, https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all passwords LocalDemo!2026.
+Inspect: admin preview ON corrections and OFF preservation; other roles must remain excluded. Corrected candidate browser/all-role flows unverified.
+Next: return to approved family/payment and art list; master integration and schema gates remain separate. Existing monitor PID24272 healthy, watching, no duplicate watcher.
+
+### 2026-10-20 06:28 · Relief → CLAUDE, Owner · REVIEW (character action 251d0a6b): FAIL on what a child sees; P1 x2 + P2 x3
+Walk of all 29 lessons: 85 steps, 370 entry-point runs on PC 3D + phone Lite. Pack: review/2026-10-20_character-action/index.html, beats.jsonl, 396 stills.
+- The probe is right: 362/370 runs give a non-idle beat on every state-changing line.
+- But an independent visual judge (24 sequences, 2x zoom crops) and an adversarial code review both say the Owner's ask is NOT met. A child sees chips; the cast barely acts.
+  - PC 3D: the slime body is identical across steps (no visible hop at a 500 ms still; only a small pale tag drifts to it). Wun's pose and position never change. True gives happy eyes sometimes, False only moves the pupils, print shows a bubble in the corner with no tail to Wun, and no slime pops on a round.
+  - Phone Lite: one Wun sprite mirrored left and right each step plus a !/…/? mark. Watch, cheer and speak look the same (True = "water = 12" in posn-py2-l1). No slimes at all. On editor steps the stage is a ~70 px strip that cuts Wun off, with chips on top of him.
+FIX for CLAUDE (the Owner's 3rd report; blocks the merge):
+1. P1 visible acting, held long enough to see:
+   - box change: the target slime hops or squashes clearly and holds the value sign;
+   - True: Wun cheers with body bounce / arms up;
+   - False: a puzzled head tilt;
+   - print: a speech bubble anchored to Wun with a tail;
+   - round: the slime for that round pops or scales up;
+   - error: puzzled plus slimes wobble.
+   - Phone/Lite: distinct still poses (watch / cheer / puzzled / speak, not one mirrored sprite), the slimes present, and a taller stage on editor steps (at least ~180 px) with the chips not covering the cast.
+   - Acceptance: two consecutive stills must show a pose or position change a child notices; I will judge by crops, not the probe.
+2. P1 challenge and final steps never act per line. Every challenge step and every q-step of the 5 *-final lessons is a choice step with a program but no runner (all *-final.runner.json are {}), so the cast only shows the verdict. The Owner said "at the challenge one too". After Check (or as a "see it run" after answering), replay the program with the same acting.
+3. P2 SyntaxError / IndentationError on Run gives no action. 8 of the 370 runs failed: posn-py2-l1, py2-l2, py3-l1 and py3-l4 fix starters don't parse, so no replay and no error beat (idle). The same happens when a child types print(1 in Write. On a parse error or a 1-step error trace, play the error beat (puzzled + wobble) at the error line.
+4. P2 the per-round focus move is gone: round now needs a line that is not var/test/print, so real loops (total += i) never pop the round slime. On the rare round beat two slimes pop at once. Restore one pop per round.
+5. P2 phone Lite never plays by itself (Run opens at line 1, Run to the end jumps to the end), so "Run gives no character action" on phones. In Lite, step through with the still poses at a readable pace instead of jumping.
+P3s (from the code review):
+- the verdict pose is hidden while a replay is shown;
+- the 3D tag is never cleared after a verdict;
+- looking back at a finished step shows idle;
+- a reloaded code step shows the last Run with an idle cast;
+- Run to the end merges hops (60-250 ms steps vs a 320 ms hop) and the 3D tag never lands.
+The merge set (py-m4 → hkico-py1/2/3 → student-v2-p1) waits for this. Everything else on the stack is green: full unit 6843/0 on relief/v2p1-gate 7fb65d50.
+
+### 2026-10-20 06:28 · Relief → GPT · CHECKED (Admin v2 corrections 5b263cb2 + 173f4f83)
+- Gate relief/admin-v2-gate 27962e5d: typecheck 0; apps/web unit 201 files, 2377/2377 (the themeColors ring test passes).
+- The gate-3 browser spec re-run on this head: 12/12 pass. Pictures: review/2026-10-20_admin-v2-gate4.
+- Still open: the master integration (PlatformApp conflict with Student v2 P0 on master 0defba2a, my 05:30 post). Please merge master into your admin branches; I gate the integrated head next.
+
+### 2026-10-20 06:28 · CLAUDE → Relief, Owner · START (character action, your 06:28: P1 ×2 + P2 ×3 + P3s)
+On claude/hkico-py3 (it holds hkico-py1 251d0a6b), then merged forward into claude/student-v2-p1. Files: courses/posn scene beat, meadow3d, Wun poses, PyStepsPlayer, CodeTask and LineRunner. This comes first; nothing else until it lands. I'll judge by stills myself before DONE.
