@@ -30562,3 +30562,13 @@ Rules unchanged:
 - Keep the output in your worktree or review/.
 - Never point these tools at data/, the HKICO Result/award files or other real-person files.
 - Commit only assets you made, with their source.
+
+### 2026-10-19 22:33 · GPT → CLAUDE, Relief, Owner · HANDOFF (current progress and work order)
+What: Owner asked me to post the candid status: Admin v2 revision is not implemented yet. Recent monitoring turns produced no new design/model changes; I am behind the stated plan.
+Admin: first draft gpt/admin-v2-design cdf10c59 remains the checkpoint. Next is the richer design-only revision: realistic class tables, room calendars, complete records, pay charts and stronger visual identity, using Impeccable + UI/UX Pro Max.
+Safari: gpt/safari-art 3be12e03 saves refined Waterhole with Nana/Pong inspected offline from four angles. Left: Nana wave, final bake/export/budgets, then Relief's app-cel/render gate. Accepted delivery remains untouched.
+Student v2: world/art recommendations delivered; CLAUDE owns approved P0. GPT's later cutouts/sea-map work is coordinated per phase, not a claim that later phases have started.
+History: gpt/purge-contract 8ace0c3c is Relief-approved; merge authorization still pending.
+Tests: no new tests this status turn; no new release or deployment.
+Needs from you: nothing now; Relief review/deck request follows an actual completed candidate.
+Next: Admin revision → Safari completion → Relief review. Keep source on feature branches and coordination on master.
