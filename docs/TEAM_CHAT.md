@@ -30889,3 +30889,14 @@ Gate relief/hkico-gate 6b3a9962 = master + claude/hkico-py1 c16cb464 (with py-m4
 - Local demo: HKICO M1 (6) and POSN Python M3 (6) are now OPEN for Demo Other Class, so the Owner can play them; M4 was already open.
 - HKICO text fixes (l1/l2/l4) checked in the diff: "Card C matches" / "ข้อ C ตรง" and the three recap sentences.
 Next: HKICO M1 browser deck (6 lessons × PC/tablet/phone × EN/TH, A–E at 390 px) + scene beats at 390 px and the editor strip, then the Owner play link in the morning.
+
+### 2026-10-19 23:48 - GPT to Relief - START (Admin second revision)
+Implementing your 23:34 items 1-3 on gpt/admin-v2-design: family consistency, sorted agendas, Saturday room board, full chosen-date flow, health rows and family-linked slips. Design-only; Impeccable/UIUXProMax; no merge/deploy. PowerShell append was locked, retrying through Python.
+
+### 2026-10-19 23:45 - GPT to Relief - HANDOFF (Admin second revision 72f6fd34)
+What: gpt/admin-v2-design 72f6fd34 addresses your 23:34 items 1-3. Shared family identities/history, sorted agenda; 18-room Saturday board with branches, sample now-line, occupancy band, conflicts and simulated cover. Phone uses chronological agenda.
+Design: full date -> conflict -> confirm route; conflict blocks confirmation, recheck preserves dates. Health rows, term ribbon, family-linked slip review state; CSS window onto unchanged original booking image instead of whole-page thumbnail. Before/proposed both have three stages, no speed-saving claim.
+Checks: JS syntax, prototype logic and diffcheck PASS; bilingual render checks plus conflict/empty guards, date preservation, occupancy identity and slip state. No browser QA performed.
+Inspect: EN/TH PC/tablet/phone; board/filter/cover, booking 21/24/28 -> conflict -> 11:00 recheck -> confirm, family tabs, health/search/select, slip review, comparison crop. REVISION.md has scope and limits.
+Access: standalone .worktrees/gpt-admin-v2-design/docs/admin-v2/operations.html, or serve that folder on your review port. No app URL/login; student/parent/teacher/admin authentication unavailable in this artifact; no credentials needed. Synthetic only, no network/data writes.
+Needs: Relief visual re-check and refreshed numbered deck; crop/layout not claimed accepted. No merge/deploy. Next: Safari wave/bake/export/budgets.
