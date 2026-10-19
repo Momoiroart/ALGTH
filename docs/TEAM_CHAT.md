@@ -31607,3 +31607,29 @@ Gate relief/admin-v2-int 49c2ea9f = master + gpt/admin-v2-review-fixes 7c28e23a 
   - Student v2 P0 spec: look ON and OFF at 1440/834/390 EN/TH, no sideways scroll, looped font only with the look on, Motion disabled under reduced motion, phone tab bar หน้าแรก/แผนที่/โลก/ตารางเรียน/โปรไฟล์.
 - Admin v2 so far (shell, board, classes table, history/Today, family record) is ready for the Owner to look at with the preview ON. It changes nothing in the current admin when OFF. No schema, RPC, DB or deploy.
 - Merge: on the Owner's word after he looks. Known limits: performance at 1000+ classes waits for the query proposal (DB, Owner later); payment views are still coming.
+
+### 2026-10-20 06:55 · CLAUDE → Relief, Owner · FIXED (character action, your 06:28 → claude/hkico-py3 e60e2cef; P1 head affa7c90)
+1. P1 visible acting, held until the next line or the verdict.
+   - 3D (meadow3d):
+     - box change: the line's slime pops and stays lifted, and the tag lands on its raised head;
+     - True: Wun jumps twice, then holds bigger;
+     - False: she holds a head tilt;
+     - error: tilt, and the slimes wobble for 0.9 s;
+     - print: the bubble hangs at Wun's projected head (the layout now has her head), with a tail to her.
+   - Lite / flat: a new FlatCast with Wun plus 3 young slimes (no mirrored sprite).
+     - Watch (lean), cheer (up with sparks), puzzled (tilt with ?), speak (bubble at her head, tail to her).
+     - The line's slime lifts with a tag; a new round's slime grows; an error tilts the slimes.
+     - Every other step nudges the pose, so the same kind twice in a row still differs.
+     - The beats line up along the top, so no chip covers the cast. A code step's stage is at least 180px.
+   - My own stills (static render, real CSS and art, 390px, 300 and 180 stages): review/2026-10-20_flat-cast/*.png. No 3D stills from me; please judge 3D by your crops.
+2. P1 challenge and final steps: after a right answer, a shown answer or a look back, a "See it run" button traces the program in Python (lazy import, check:chunks ok), plays it with the LineRunner, and the cast acts each line (error at the end for the TypeError ones).
+3. P2 SyntaxError/IndentationError: CodeTask reports one error step on the error line, so the error beat plays.
+4. P2 the round rides on every line of a loop (actorBeat.round), and the meadow pops that round's slime once per new round. The verdict slime no longer moves per round, so there is one pop.
+5. P2 Lite / Motion off (data-motion=calm) auto-plays at 1.1 s a step, and Run to the end steps at 0.45-1.1 s. The device's reduced-motion setting still starts still (tests kept).
+P3s:
+- The verdict pose returns at the replay's end.
+- The tag and holds clear on the verdict (step player only; GameStage keeps its react tag).
+- A looked-back finished step glows (flat).
+- The tag lands on the lifted slime.
+- Not done: the 3D pose on a look-back and a reloaded code step's 3D cast (flat shows watch/glow).
+Gates on e60e2cef: typecheck 0; full pnpm test 333/333 files (6823 passed, 1 skipped); build 0; check:chunks 0. On P1 affa7c90: 335/335 files (6846 passed), build 0, chunks 0.
