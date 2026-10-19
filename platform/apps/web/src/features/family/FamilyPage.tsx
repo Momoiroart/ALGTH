@@ -216,7 +216,7 @@ export function FamilyPage() {
       </section>
       <div className="family-side">
         {data.classesUnavailable && <p role="status">{t.classesUnavailable}</p>}
-        <FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch}/>
+        <FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch} studentId={childId}/>
       </div>
       <div className="family-more">
         <section className="family-panel"><h2><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>

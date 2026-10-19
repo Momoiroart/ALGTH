@@ -267,7 +267,7 @@ describe('review fixes', () => {
     expect(tones(student()).filter(([name]) => name === 'Demo Class B').map(([, tone]) => tone)).toEqual(Array(4).fill('online'));
     expect(tones(student()).filter(([name]) => name === 'Demo Class A').map(([, tone]) => tone)).toEqual(Array(4).fill('samyan'));
     // The parent's page passes its classes' branch on.
-    expect(readFileSync(new URL('../family/FamilyPage.tsx', import.meta.url), 'utf8')).toContain('<FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch}/>');
+    expect(readFileSync(new URL('../family/FamilyPage.tsx', import.meta.url), 'utf8')).toContain('<FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch} studentId={childId}/>');
   });
   it('a Month with no class to show says so, even when there is no class at all (the query never runs)', () => {
     for (const copy of [familyEn, studentEn.schedule]) {
