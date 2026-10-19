@@ -2855,3 +2855,5 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Left: room colours, past-class grouping, Safari motion/cel handoff. Registration inbox link waits for Claude's stable route. No merge/deploy.
 
 - 2026-10-19 GPT: room colours candidate gpt/room-colours c2ff1fea ready for Relief (56 unit tests, typecheck/build, SQL parse pass). Migration source only; not merged/deployed. Past-class month/year grouping next.
+
+- 2026-10-19 GPT: past classes gpt/class-archive e8f5009b ready for Relief; 21 unit tests, typecheck/build pass. Admin hub updated 2da21363 with confirmed registration route. Safari motion evidence resumes next. No deploy.
