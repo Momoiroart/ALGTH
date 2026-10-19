@@ -1,0 +1,72 @@
+// The scene's beats (the Owner 19 Oct P1): what each stepped line did, from the recorded steps only.
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { pyCopy } from '../pysteps/copy.ts';
+import { pyPrograms, pyRunners } from '../pysteps/lessons.ts';
+import type { PyRunnerStep } from '../pysteps/types.ts';
+import { SceneBeat, sceneBeat } from './SceneBeat.tsx';
+
+// n = 1 / while n <= 2: / if n == 2: / print(n) / n = n + 1 / print('end')
+const code = "n = 1\nwhile n <= 2:\n    if n == 2:\n        print(n)\n    n = n + 1\nprint('end')\n";
+const s = (line: number, n: string | undefined, out = ''): PyRunnerStep => ({ line, vars: n ? { n } : {}, out });
+const steps = [s(1, undefined), s(2, '1'), s(3, '1'), s(5, '1'), s(2, '2'), s(3, '2'), s(4, '2'), s(5, '2', '2\n'), s(2, '3', '2\n'), s(6, '3', '2\n'), s(0, '3', '2\nend\n')];
+
+describe('sceneBeat', () => {
+  it('nothing has run on the first step', () => expect(sceneBeat(code, steps, 0)).toEqual({ changes: [] }));
+  it('a box that changes shows its name and new value', () => {
+    expect(sceneBeat(code, steps, 1).changes).toEqual([{ name: 'n', value: '1' }]);
+    expect(sceneBeat(code, steps, 4).changes).toEqual([{ name: 'n', value: '2' }]);
+  });
+  it('a condition is True when the trace goes into its block, False when it skips it', () => {
+    expect(sceneBeat(code, steps, 2).test).toEqual({ ok: true, code: 'n <= 2' });
+    expect(sceneBeat(code, steps, 3).test).toEqual({ ok: false, code: 'n == 2' });
+    expect(sceneBeat(code, steps, 6).test).toEqual({ ok: true, code: 'n == 2' });
+    expect(sceneBeat(code, steps, 9).test).toEqual({ ok: false, code: 'n <= 2' });
+    // a jump into the else block is deeper too, but not the if's own block
+    const branch = 'k = 1\nif k == 2:\n    k = 10\nelse:\n    k = 0\n';
+    const run = [s(1, undefined), s(2, '1'), s(5, '1'), s(0, '0')];
+    expect(sceneBeat(branch, run, 2).test).toEqual({ ok: false, code: 'k == 2' });
+  });
+  it('counts the rounds: the loop line runs once more than the rounds', () => {
+    expect(sceneBeat(code, steps, 1).round).toBeUndefined();
+    expect(sceneBeat(code, steps, 2).round).toEqual({ n: 1, of: 2 });
+    expect(sceneBeat(code, steps, 4).round).toEqual({ n: 1, of: 2 });
+    expect(sceneBeat(code, steps, 5).round).toEqual({ n: 2, of: 2 });
+    expect(sceneBeat(code, steps, 9).round).toEqual({ n: 2, of: 2 });
+    expect(sceneBeat(code, steps, 10).round).toBeUndefined();
+  });
+  it('a print shows the new line only', () => {
+    expect(sceneBeat(code, steps, 7).printed).toBe('2');
+    expect(sceneBeat(code, steps, 10).printed).toBe('end');
+    expect(sceneBeat(code, steps, 8).printed).toBeUndefined();
+  });
+  it('every M1, M3 and M4 replay gives sound beats on every step', () => {
+    const ids = Object.keys(pyRunners).filter(id => /^posn-py[134]-/.test(id));
+    expect(ids.length).toBeGreaterThan(15);
+    for (const id of ids) for (const [name, run] of Object.entries(pyRunners[id]!)) {
+      const program = pyPrograms[id]![name]!;
+      let rounds = 0;
+      for (let at = 0; at < run.length; at++) {
+        const beat = sceneBeat(program.code, run, at);
+        if (beat.round) { expect(beat.round.n, `${id} ${name} ${at}`).toBeLessThanOrEqual(beat.round.of); rounds++; }
+      }
+      if (/^\s*(while|for)\b/m.test(program.code) && run.length > 4 && /^posn-py[34]-/.test(id)) expect(rounds, `${id} ${name}`).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('SceneBeat', () => {
+  it('draws the beats with symbol and words (never colour alone), hidden from screen readers, and nothing before a line ran', () => {
+    const html = (at: number) => renderToStaticMarkup(createElement(SceneBeat, { code, steps, at, t: pyCopy.en }));
+    expect(html(0)).toBe('');
+    const round2 = html(6);
+    expect(round2).toContain('aria-hidden="true"');
+    expect(round2).toContain('Round 2');
+    expect(round2.match(/<i data-on="true"/g)).toHaveLength(2);
+    expect(round2).toMatch(/data-ok="true"><b>✓<\/b><code[^>]*>n == 2<\/code><span[^>]*>True<\/span>/);
+    expect(html(3)).toMatch(/<b>✗<\/b>.*False/);
+    expect(html(7)).toContain('class="beat-print"');
+    expect(html(1)).toContain('n = 1');
+  });
+});

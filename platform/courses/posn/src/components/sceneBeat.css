@@ -1,0 +1,41 @@
+/* The scene's beats (SceneBeat.tsx, the Owner 19 Oct P1): solid chips over the 3D meadow or the flat Lite panel, symbol and
+   text (never colour alone). A tall scene spreads them (round top left, the screen top right, the line's effects bottom);
+   a short one (a code step's strip) lines them up in one row. Motion only with motion allowed: transform and opacity,
+   320 ms at most; Lite, calm and reduced motion show the same beats still. */
+.scene-beat{position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size;font-size:.9rem;line-height:1.2}
+.scene-beat-slot{display:contents}
+.beat-in{position:absolute;inset:0}
+.beat-in p{margin:0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);min-width:0;padding:5px 10px;border-radius:999px;background:var(--color-surface);color:var(--color-ink);border:2px solid var(--color-border);box-shadow:0 2px 6px rgb(0 0 0 / .18);white-space:nowrap;overflow:hidden}
+.beat-in code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.beat-round{position:absolute;top:8px;left:8px;font-weight:700}
+.beat-round span{display:flex;flex-wrap:wrap;gap:4px}
+.beat-round i{width:10px;height:10px;border-radius:50%;border:2px solid var(--color-primary)}
+.beat-round i[data-on]{background:var(--color-primary)}
+.beat-print{position:absolute;top:8px;right:8px;max-width:min(60%,22rem)!important;border-radius:14px 14px 4px 14px!important;border-color:var(--color-ink)!important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}
+.beat-print span{overflow:hidden;text-overflow:ellipsis}
+.beat-row{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.beat-row p{max-width:100%}
+.beat-var{border-color:var(--color-primary)!important}
+.beat-test b{font-size:1.15em;line-height:1}
+.beat-test span{font-weight:700}
+.beat-test[data-ok=true]{border-color:var(--color-success,#1f7a4d)!important}
+.beat-test[data-ok=true] b,.beat-test[data-ok=true] span{color:var(--color-success,#1f7a4d)}
+.beat-test[data-ok=false]{border-color:var(--color-danger,#b4233c)!important}
+.beat-test[data-ok=false] b,.beat-test[data-ok=false] span{color:var(--color-danger,#b4233c)}
+@container (max-height:150px){
+  .beat-in{display:flex;align-items:center;gap:4px;padding:0 6px;overflow:hidden;font-size:.8rem}
+  .beat-round,.beat-print{position:static}
+  .beat-row{display:contents}
+  .beat-in p{flex:none;padding:3px 8px;box-shadow:none}
+  .beat-round i{width:8px;height:8px}
+}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .beat-var,html:not([data-motion=calm]):not([data-lite]) .beat-round{animation:beat-pop .26s cubic-bezier(.34,1.56,.64,1) both}
+  html:not([data-motion=calm]):not([data-lite]) .beat-test{animation:beat-stamp .22s cubic-bezier(.34,1.56,.64,1) both}
+  html:not([data-motion=calm]):not([data-lite]) .beat-print{animation:beat-rise .24s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]):not([data-lite]) .beat-round i[data-new]{animation:beat-dot .3s cubic-bezier(.34,1.56,.64,1) both}
+}
+@keyframes beat-pop{from{opacity:0;transform:translateY(6px) scale(.6)}}
+@keyframes beat-stamp{from{opacity:0;transform:scale(1.6) rotate(-8deg)}}
+@keyframes beat-rise{from{opacity:0;transform:translateY(8px) scale(.9)}}
+@keyframes beat-dot{from{transform:scale(.2)}50%{transform:scale(1.5)}}

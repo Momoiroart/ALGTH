@@ -16,6 +16,7 @@ import { cue } from '@algorithmics/course-sdk';
 import { fill } from '../trace-core.ts';
 import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
 import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
+import { SceneBeat } from '../components/SceneBeat.tsx';
 import { Prose } from '../components/Prose.tsx';
 import { ToolPanels, ToolsBar, type Tool, type ToolKey } from '../components/ToolsTray.tsx';
 import { WunHelper } from '../components/WunHelper.tsx';
@@ -64,6 +65,8 @@ export interface CodeTaskProps {
   rail?: HTMLElement | null;
   /** H1: the player's game slot beside Wun: the boxes go there (absent: they stay first in the task). */
   game?: HTMLElement | null;
+  /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
+  beat?: HTMLElement | null;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
   task?: ReactNode;
   /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
@@ -370,6 +373,7 @@ export function CodeTask(props: CodeTaskProps) {
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
       {verdictBox}
       {props.game && createPortal(game, props.game)}
+      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>
   );

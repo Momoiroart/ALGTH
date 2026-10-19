@@ -14,6 +14,7 @@ import { ChoiceCard, choiceAnswer, paperCards } from './components/ChoiceCard.ts
 import { IntroCard } from './components/IntroCard.tsx';
 import { CodeBlock, LineRunner } from './components/LineRunner.tsx';
 import { OrderLines } from './components/OrderLines.tsx';
+import { SceneBeat, sceneBeat } from './components/SceneBeat.tsx';
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
@@ -201,6 +202,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const wide = useMedia(CODE_RAIL); const [rail, setRail] = useState<HTMLDivElement | null>(null);
   // H1: the game slot beside Wun (the boxes of CodeTask's replay); with the rail, the task text moves into its Task tab.
   const [gameSlot, setGameSlot] = useState<HTMLDivElement | null>(null);
+  const [beatSlot, setBeatSlot] = useState<HTMLDivElement | null>(null);
   const railTask = isCode && wide && !prevView && !!rail;
   // A fix/write step opened on a wide screen brings the lesson header to the window top once, so the console fits
   // under it (the site header scrolls away). The editor loads lazily, so the page may first be too short: the header is
@@ -416,10 +418,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // step still gives the later choice steps their 3D when the column is wide enough.
   useEffect(() => { if (want3d && !isCode) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d, isCode]);
   const mood = verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
-  // Owner 19 Oct: the scene acts out a loop. Each time the runner reaches a loop line again (a new round), the focus moves
-  // to the next slime, which pops (the scene's focus beat); the flat scene's Wun hops.
-  const loopLines = runnerProgram ? new Set(runnerProgram.code.split('\n').flatMap((text, i) => (/^\s*(while|for)\b/.test(text) ? [i + 1] : []))) : null;
-  const round = runnerSteps && loopLines?.size ? runnerSteps.slice(0, runnerAt + 1).filter(each => loopLines.has(each.line)).length : 0;
+  // Owner 19 Oct: the scene acts out each stepped line (SceneBeat over the scene); in a loop the focus moves to the next
+  // slime each round, which pops (the scene's focus beat), and the flat scene's Wun hops.
+  const showBeat = !isCode && !!runnerSteps && !!runnerProgram;
+  const round = showBeat ? sceneBeat(runnerProgram!.code, runnerSteps!, runnerAt).round?.n ?? 0 : 0;
   const meadowView = { count: 3, actor: round ? round % 3 : 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true };
   // I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
   // panel when the rail is there and the screen is tall enough for it (CODE_SCENE, as pysteps.css); a short screen or a
@@ -471,6 +473,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(_: MeadowLayout) => undefined} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
           {!(on3d && ready3d) && <div className="py-scene-flat"><WunHelper step={at + cheer + round} mood={completed ? 'glow' : verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/></div>}
+          {showBeat && <SceneBeat code={runnerProgram!.code} steps={runnerSteps!} at={runnerAt} t={t}/>}
+          {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
           {completed && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
         </div>
         {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}
@@ -513,7 +517,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} beat={beatSlot}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
