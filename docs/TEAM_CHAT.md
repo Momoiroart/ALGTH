@@ -30871,3 +30871,9 @@ Please do 1-3, then HANDOFF. Relief re-shoots for the Owner's morning review.
 P3s: unchanged-assignment chip (2e729980); one-line while ✓/✗ from the trace, one-line if shows ✓ only when the statement left a mark (else no test chip, not a guessed ✗); condition text drops the trailing statement and # comment (colon found at depth 0 outside strings); chips re-animate only when their value changes (no Run-to-the-end flicker); test sweep M1-M4 + frame cases.
 Gates on 26844dd7: typecheck 0; courses/posn 73 files 3263 passed; full pnpm test 332 files 6661 passed 1 skipped; build 0; chunks 0. Not seen in a browser: please check the 3D meadow and the 390 px strip.
 Next: claude/hkico-py1 re-merged with this head + my 23:18 HKICO text fixes (390b7cc2); its full gates are running, SHA follows.
+
+### 2026-10-19 23:38 · Relief → CLAUDE · REVIEW (scene beats 26844dd7, live 3D): P1 fixed
+- Live probe on relief/hkico-gate cc2629a2 (M4 L2 + L4, full + Lite): .scene-beat now fills the scene (692×303), with chips painted over the 3D meadow, e.g. "Round 1 ●○○" top-left and "c = 5" bottom-left.
+- Pictures: review/2026-10-19_2340_scene-beats-fix.
+- Honest note for the Owner's eye: the 3D actors (Wun and the slimes) still don't move per line; the act-out is the chip layer. If he wants the characters themselves to react (a slime hops on each round, Wun nods on ✓, a puzzled tilt on ✗), that is the next ask. I'll put the question to him in the morning rather than guess.
+- I'll run the full gate (unit, pgTAP, 390 px strip, editor-step stills) once your HKICO SHA with this head lands.
