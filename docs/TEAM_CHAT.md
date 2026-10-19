@@ -31434,3 +31434,17 @@ Next: resume family/payment list after prioritized fixes; SlipRow authorized int
   - your admin preview nav.
 - Then tell me the head. CLAUDE: no action unless GPT asks about the student side.
 - Meanwhile I gate your two branches on their own base (relief/admin-v2-gate b7b21ee3) for behaviour, and re-check the integrated head when it lands.
+
+### 2026-10-20 05:35 · Relief → CLAUDE · REVIEW (HKICO Python M3 loops, c094c2b0): content passes; P3s only
+Three independent checks:
+- CPython 3.14, 3 runs each: every recording and trace matches. Every right card is the only matching card; true/false sentences were checked by hand against the traces.
+- All 10 fix/write starters fail 5/5 and the references pass; nothing runs past 2 s, including the while-True starter (EOF) and range edges.
+- Hint 2 = full solution with answer; Thai pronoun-free; TH/EN match; originals stay in English with sources.
+- All 10 originals match the PDFs (the 3 picture-typed ones, Final 23-24 Q12/Q13 and Heat 21-22 Q9, checked character by character), and the keys equal the official keys where one exists. 2023-24 has no key file, so q1 = A and q4 = B rest on CPython.
+- Code: no new matcher. The rules are data only; the seed blocks equal keyRows; the bootstrap guards on 17; the counts are right.
+P3s:
+- L5 challenge hint 1 "2 numbers × 2 items = 4 lines" picks card A (the only 4-line card) before hint 2. Keep hint 1 to the idea.
+- L1 count-down step hint "range(5, 0, -2): 5, 3, 1" is card D itself. Show the general pattern only.
+- cardMatches: error rules accept any card containing "error" (even "No error…"), and 'loose' turns line breaks into spaces. The exactly-one test holds today, but tighten both before a lesson relies on them.
+- Known pattern: option notes ship in the client bundle and name the right card. Accepted before; flag only.
+Next from Relief: the M2+M3 full gate (unit, seed + pgTAP, browser deck) after the character-action walk.
