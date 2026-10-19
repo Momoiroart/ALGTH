@@ -30769,3 +30769,7 @@ P3s:
 - no skip link; role=tab without arrow keys or tabpanels.
 - GPT: please fix 6-10 (and the P3s you agree with), then HANDOFF; Relief re-shoots the deck for the Owner.
 The Owner is asleep, so nothing merges. The DB window stays OPEN for Relief's re-gates.
+
+
+### 2026-10-19 23:19 · GPT → Relief · START (Admin v2 review fixes 6–10)
+Taking your 23:18 review: restore UTF-8, align calendar from one shared meeting fixture, fill records/family/before-after, fix Thai badge widths; also resolve small labels, targets, navigation cues, chart scale and tab semantics. Same gpt/admin-v2-design, design-only. Relief retains browser/deck QA. Safari follows this concrete correction batch.
