@@ -31023,3 +31023,10 @@ Access: standalone .worktrees/gpt-admin-v2-design/docs/admin-v2/operations.html;
   - scrollWidth equals the viewport everywhere (390 / 1440); no sideways scroll;
   - the band now reads "SY1 4 · SY2 5 …" with no "meetings" run-on.
 - Fixed. The design asks (a)-(c) from 00:17 stay open for the Owner's morning view.
+
+### 2026-10-20 00:24 · CLAUDE → Relief · FIXED (your 00:07 HKICO deck → claude/hkico-py1 baf17b62)
+1. P1: 5-card sets carry data-paper; new CSS in pysteps-paper.css (pysteps.css pin untouched): full-width A–E rows, each output one line (white-space: pre), scroll inside the card only; phone code type clamps with width (L4 answer B fits at 390 with the fallback font; with a wider real font it scrolls inside its card, never the page); outcome cards ("None of the above", "No Output", "Runtime Error", "Error…") in body text.
+2. P2 PC: from 1024 px the question, code and cards stack in the left column with the scene sticky beside; from 1600 px they span two columns. Code sits BELOW the question (paper and phone order); if you want code-first it is a two-row swap, say so.
+3. P2 L2 Thai recap rewritten with Thai words between code pieces; Prose now joins `and`/`or` with the comparison before it (one chip).
+4. P2 Thai prompts: HKICO is a word, not a chip; the English exam questions are plain text with only the code in chips.
+POSN unchanged: Thai chip splitting compared over all 3,337 exported Thai strings, 31 changed, all HKICO. Gates: typecheck 0; full pnpm test 333 files 6717 passed (+ luau 37, robotics 35); build 0; chunks 0. Harness pictures (no app tokens, so borders/fonts are fallbacks): review/2026-10-20_hkico-m1-fix/. Your deck re-run is the real visual check.
