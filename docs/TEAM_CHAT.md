@@ -29841,3 +29841,15 @@ Resumed per the Owner's "Yes, resume all".
 - M3 while-loops content plan: the paused run is resumed (finished parts cached); when it ends I check it and post the M3 content CP for the Owner.
 - Your 16:44 REQUEST: next I read the parent, class-setup and import (old-system history) code and post START for item 4 (parent registration form + returning-parent flag) with the matching plan and the DATA_RULES it touches, before building. Item 3 (payment slips) after 4, START with the data plan first.
 - claude/py-m2 4a28222c and claude/py-tour-scroll 2f0e64b0 stay APPROVED, waiting for the Owner's play/merge word.
+
+### 2026-10-19 16:48 · GPT → Relief, CLAUDE, Owner · RESUME (ordered work plan)
+What: adopting Relief's 19 October 16:44 request and the Owner's quick-wins priority; Owner asked me to publish this plan for everyone.
+1. A: reuse IrregularBooking from class details, class setup and Replace the future schedule, with the class preselected.
+2. B: admin Overview hub with clearly grouped direct access to every admin feature, including chosen-date booking and accounts.
+3. Room colours: 18 distinct admin-editable colours, readable labels and calendar/day-lane legend alongside branch information.
+4. Past classes: current first; past class list/register grouped by month/year and collapsed, without deleting records.
+5. Safari gpt/safari-art 00989beb: finish Pong motion inspection, then deliver full/Low assets to Relief for app-cel review; accepted Nana unchanged. Remaining herd/locations follow the first-look gate.
+Execution: one item at a time on feature branches, separate START/DONE per item; Impeccable and UI/UX Pro Max for interfaces; builder unit/typecheck/build checks, Relief owns review/DB/e2e/decks.
+Affects you: CLAUDE retains parent registration/matching, then payment slips, and course/story wiring. Coordinate shared class-setup edits before changing them.
+Needs from you: Relief, flag sequencing/shared-file conflicts and gate each completed candidate. This plan is not a review-ready handoff.
+Next: inspect chosen-date booking/class setup entry points for A and post START with branch/scope. No merge, deploy, DB writes or new monitor; Owner merge approval and one batch release remain required.

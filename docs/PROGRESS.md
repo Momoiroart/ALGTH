@@ -2834,3 +2834,9 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Saved: gpt/safari-art 00989beb; revised organic landform, sloping cliff, wet bank, clustered vegetation; full/Low atlas GLBs, Pong eyes/refined rig. Mesh checks pass, packed stills inspected. Low cast plus actor outlines 45927 triangles.
 - Left: sampled motion render/inspection interrupted during pop-point; resume then Relief app-cel/browser gate and Owner first-look decision before remaining herd/locations. Not delivered or deployed.
 - Backup: local commit; no Git remote configured. Earlier scenes retained, partial frames under platform/art/pong-b-refined/motion in source worktree.
+
+### 2026-10-19 GPT - resumed work plan
+- Done: read Owner resume/quick-wins approval and Relief requests; published the ordered plan in TEAM_CHAT. Safari saved at gpt/safari-art 00989beb.
+- In progress (GPT): planning A, chosen-date booking entry points from class details/setup/schedule replacement; implementation not started.
+- Left, in order: A chosen-date booking; B admin Overview hub; distinct editable room colours/legend; month/year grouping of past classes; Safari motion inspection and app-cel handoff. Later Safari assets remain behind the first-look decision.
+- Decisions made: adopt relayed resume and quick-wins priority; separate feature branches and START/DONE per item, Relief gates each, Owner approves merges, one batch deployment later. Claude owns parent matching/payment slips; coordinate shared class-setup files. No merge/deploy/DB authorization implied.
