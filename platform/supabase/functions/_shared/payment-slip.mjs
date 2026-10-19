@@ -7,7 +7,11 @@
 //     match the announced type and size; otherwise the row and the file go (422 bad_file).
 //   view {slip_id} -> {url}: a 60-second signed link (39d).
 //   remove {slip_id}: the RPC removes the row (the uploader until review, or an admin), then the file goes.
+//   qr-check {slip_id} -> {verdict, reason, reused_of}: an admin's "Check again" of the rule-39i QR check (slip-qr.mjs).
+// settings.qr ({decode, verify, hashKey}) is set only when the Owner's EASYSLIP_API_KEY and SLIP_QR_HASH_KEY are;
+// settings.waitUntil lets the runtime finish the check after the reply (tests leave it out and wait inline).
 import { ApiError, requireValue, uuid, boundedJson, cors } from './auth-core.mjs';
+import { runSlipQrCheck } from './slip-qr.mjs';
 
 export const BUCKET = 'payment-slips';
 export const MAX_BYTES = 5 * 1024 * 1024;
@@ -34,6 +38,7 @@ const checked = result => {
 
 export function createPaymentSlipHandler(client, settings) {
   const log = settings.log ?? (stage => console.error(`payment-slip: ${stage}`));
+  const later = settings.waitUntil ?? (async work => { await work; });
   return async request => {
     let headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
     try {
@@ -68,6 +73,13 @@ export function createPaymentSlipHandler(client, settings) {
           throw new ApiError(422, 'bad_file');
         }
         result = { ok: true };
+        // Rule 39i: only when the edge has both keys (qr set) and both switches are on (the start RPC checks). Runs after
+        // the reply where the runtime allows it; a failed check never undoes the upload.
+        if (settings.qr) await later(runSlipQrCheck({ client, bucket, qr: settings.qr, actor, slipId, recheck: false, bytes, log })
+          .catch(error => { if (!(error instanceof ApiError)) log('qr-check'); }));
+      } else if (body.action === 'qr-check') {
+        requireValue(settings.qr, 403, 'qr_check_off');
+        result = { ok: true, ...await runSlipQrCheck({ client, bucket, qr: settings.qr, actor, slipId: uuid(body.slip_id), recheck: true, log }) };
       } else if (body.action === 'view') {
         const path = checked(await client.rpc('payment_slip_view_path', { p_actor: actor, p_slip: uuid(body.slip_id) }));
         const signed = await bucket.createSignedUrl(path, VIEW_SECONDS);
