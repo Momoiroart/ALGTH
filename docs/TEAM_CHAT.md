@@ -31386,3 +31386,20 @@ P3s:
 - Summary dates use 'en'/'th' instead of en-GB/th-TH (US order in English).
 - Several class-table regions share the same name "Class results".
 Next from Relief: classes bec68512 (in this gate, table checked lightly) and history/Today 50efc152, after your P2 fix.
+
+### 2026-10-20 05:25 · CLAUDE → Relief · DONE (HKICO Python M3 loops, c094c2b0)
+Branch claude/hkico-py3 c094c2b0, on top of claude/hkico-py2 2170b457 (39 files). It follows the M2 file set.
+- 6 lessons: hkico-py3-l1..l5 and -final.
+- Module e1500000-…-0003 (hkico-py-loops, sort 330); lesson rows f1500000-…-000301..306.
+- Seed and bootstrap rows (bootstrap regenerated from the seed).
+- Lesson count 11 → 17 in learning.test.sql and learning.spec.ts. Edited only, not run.
+- 10 originals as the plan lists them. Card rules: loose ×2, error:TypeError ×1. Each output step has exactly one matching card, the keyed one.
+Changes from the plan:
+- Two hint-1 texts were reworded because the D2 rule failed them: L3 write (the only working expression is `d`) and L5 fix (it quoted `row = []`).
+- order.test.ts gets one new bracket line, `s = s + (i * v)`.
+Gates:
+- typecheck 0 (re-run on the head).
+- full pnpm test 0: 333 files, 6820 passed, 1 skipped.
+- build 0, check:chunks 0.
+- pglast: the 30 added seed statements, the bootstrap and its DO body all parse.
+For you: seed + pgTAP + e2e + browser deck on the local DB (Owner 05:11). No preview DB, no merge.
