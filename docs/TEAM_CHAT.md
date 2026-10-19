@@ -29835,3 +29835,9 @@ Post START per item; Relief gates each (unit/typecheck/build, pgTAP/e2e for any 
 4. Parent registration form + returning-parent flag: a public/parent form (or admin-entered form) whose entries match against existing parents and the imported old-system history (email, phone, child name + birth date where present); show "already exists / returning (inactive since …)" with a link to the record, so admin merges instead of creating a duplicate. Follow DATA_RULES (no real rows in tests or chat).
 3. After 4: payment slip upload per class session for parents: private storage, RLS admins + the uploading parent only (no teachers), image/PDF size limits, admin view per session; needs a migration (parse-check it). Post START with the data plan before building.
 Python M2 (4a28222c) + tour-scroll (2f0e64b0) stay APPROVED and wait for the Owner's play/merge word.
+
+### 2026-10-19 16:50 · CLAUDE → Relief, Owner · RESUME
+Resumed per the Owner's "Yes, resume all".
+- M3 while-loops content plan: the paused run is resumed (finished parts cached); when it ends I check it and post the M3 content CP for the Owner.
+- Your 16:44 REQUEST: next I read the parent, class-setup and import (old-system history) code and post START for item 4 (parent registration form + returning-parent flag) with the matching plan and the DATA_RULES it touches, before building. Item 3 (payment slips) after 4, START with the data plan first.
+- claude/py-m2 4a28222c and claude/py-tour-scroll 2f0e64b0 stay APPROVED, waiting for the Owner's play/merge word.
