@@ -1,0 +1,23 @@
+.admin-v2-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-block: 16px 24px; }
+.admin-v2-switch p { flex: 1 1 28ch; max-width: 68ch; margin: 0; }
+.admin-v2-switch button { min-height: 44px; }
+.ops-page.admin-v2 { display: block; }
+.admin-v2-nav-links { display: flex; flex-direction: column; gap: 4px; }
+.admin-v2-menu-toggle { display: none; }
+.admin-v2-navigation a { font-size: 14px; line-height: 1.6; border-radius: 8px; }
+.admin-v2-frame .admin-v2-navigation { width: 220px; padding: 20px 12px; }
+@media (max-width: 800px) {
+  .admin-v2-frame .app-body { display: block; }
+  .admin-v2-frame .admin-v2-navigation { position: static; width: auto; height: auto; padding: 8px 16px; border: 0; border-bottom: 1px solid var(--color-border); display: block; }
+  .admin-v2-menu-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; width: 100%; background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px; font: inherit; }
+  .admin-v2-nav-links { display: none; padding-top: 8px; }
+  .admin-v2-nav-links[data-open] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-v2-frame .admin-v2-navigation a { flex-direction: row; justify-content: flex-start; padding: 10px 12px; gap: 8px; min-height: 44px; font-size: 14px; }
+  .admin-v2-frame .app-content { padding-bottom: 24px; }
+}
+
+.ops-page.admin-v2 .admin-calendar-tools { margin-block: 8px; }
+.ops-page.admin-v2 .admin-calendar-tools > button { min-height: 44px; }
+.ops-page.admin-v2 .admin-calendar-tools > div:not([hidden]) { padding-block: 12px; }
+.ops-page.admin-v2 .calendar-day-controls { margin-block: 12px; }
+.ops-page.admin-v2 .admin-room-board > header { margin-bottom: 16px; gap: 16px; }

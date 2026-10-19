@@ -3,12 +3,18 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminHub } from './AdminHub';
-const auth = vi.hoisted(() => ({ locale: 'en' }));
+const auth = vi.hoisted(() => ({ locale: 'en', roles: ['admin'], session: { user: { id: 'admin-demo' } } }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => auth }));
 const render = (classes: { id: string; name: string; learning_platform?: string }[] = []) =>
   renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AdminHub, { classes })));
 
 describe('admin tool hub', () => {
+  it('offers the preview only to an admin account', () => {
+    expect(render()).toContain('Try the new admin workspace');
+    auth.roles = ['teacher'];
+    expect(render()).not.toContain('Try the new admin workspace');
+    auth.roles = ['admin'];
+  });
   it('exposes every existing admin workspace and specific nested tool', () => {
     const html = render();
     for (const path of ['/admin/classes', '/admin/classes#class-setup', '/admin/calendar', '/admin/calendar#chosen-booking', '/admin/calendar#rooms', '/admin/courses', '/admin/classes#staff-accounts', '/admin/classes?view=register', '/admin/imports', '/admin/logs', '/admin/pay', '/admin/audit'])

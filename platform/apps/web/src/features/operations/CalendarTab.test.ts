@@ -36,10 +36,27 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).not.toContain('Other synthetic class');
   });
+  it.each([true, false])('keeps original toolbar DOM and order with preview off (admin=%s)', admin => {
+    const html = render(admin);
+    expect(html).not.toContain('admin-calendar-tools');
+    expect(html.indexOf('class="ops-toolbar"')).toBeLessThan(html.indexOf('class="calendar-view-options"'));
+    expect(html.indexOf('class="calendar-view-options"')).toBeLessThan(html.indexOf('class="calendar-filters"'));
+  });
   it('retains all sessions in the admin view', () => {
     const html = render(true);
     expect(html).toContain('My synthetic class');
     expect(html).toContain('Other synthetic class');
+  });
+  it('collapses secondary controls only in the opted-in admin view', () => {
+    const renderPreview = (admin: boolean) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin, preview: true, run: async () => true, view: 'day', selectedDate: '2026-10-05' }))));
+    const html = renderPreview(true);
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('Filters and export');
+    expect(html).toMatch(/aria-controls="([^"]+)"/);
+    expect(html).toMatch(/<div id="[^"]+" hidden="">/);
+    expect(html).toContain('Export this day');
+    expect(renderPreview(false)).not.toContain('Filters and export');
   });
   it('provides previous and next controls in Day view', () => {
     const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },

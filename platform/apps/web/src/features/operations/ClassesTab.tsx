@@ -44,7 +44,7 @@ type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; tex
 const NO_CARDS = { classId: '', list: [] as Card[] }, NO_INVITE = { classId: '', token: '' };
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
-export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
+export function ClassesTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   // C4 (Claude 30 Sep 07:46): the staff still to replace the card password. Before C4 is installed the function is
   // missing, and then there is neither the list nor New card.
@@ -203,7 +203,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     setClassId(id); setBrowsing(false); navigate(chosenDates ? chosenDateBookingUrl(id) : base + '/classes?class=' + encodeURIComponent(id), { replace: true }); setDetailFocus(n => n + 1);
     void run(async () => ({ error: null }), copy.saved);
   }} /> : null;
-  const finder = admin ? <ClassBrowser key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
+  const finder = admin ? <ClassBrowser preview={preview} key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
     selected={selected} browsing={browsing || !selected} searchRef={searchInput}
     onOpen={id => { setClassId(id); setBrowsing(false); navigate(`${base}/classes?class=${encodeURIComponent(id)}`, { replace: true }); setDetailFocus(n => n + 1); }} /> : null;
   // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
