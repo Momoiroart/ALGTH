@@ -37,7 +37,7 @@ describe('family record bounded reads', () => {
     expect(result.mayHaveMore).toBe(false);
     for (const call of db.calls) expect(call.operations).toContainEqual(['eq', 'org_id', 'org']);
     expect(db.calls[2].operations).toContainEqual(['eq', 'guardian_id', 'parent']);
-    expect(db.calls[2].operations).toContainEqual(['range', 20, 39]);
+    expect(db.calls[2].operations).toContainEqual(['range', 20, 40]);
     expect(db.calls[3].operations).toContainEqual(['in', 'id', ['child']]);
     expect(db.calls[4].operations).toContainEqual(['limit', FAMILY_PAGE_SIZE]);
   });
@@ -45,6 +45,26 @@ describe('family record bounded reads', () => {
     const db = database([{ data: [] }]);
     await expect(loadFamily(db.client, 'org', 'parent', 0)).rejects.toThrow('unavailable');
     expect(db.calls).toHaveLength(1);
+  });
+  it.each([20, 21])('uses a lookahead child without hydrating it (%i rows)', async count => {
+    const links = Array.from({ length: count }, (_, i) => ({ student_id: `child-${i}`, verified_at: null }));
+    const db = database([{ data: [{ user_id: 'parent' }] }, { data: person }, { data: links }, { data: [] }, { data: [] }]);
+    const result = await loadFamily(db.client, 'org', 'parent', 0);
+    expect(result.children).toHaveLength(20);
+    expect(result.mayHaveMore).toBe(count > 20);
+    expect(db.calls[3].operations).toContainEqual(['in', 'id', links.slice(0, 20).map(row => row.student_id)]);
+  });
+  it.each([20, 21])('uses a lookahead membership without hydrating it (%i rows)', async count => {
+    const members = Array.from({ length: count }, (_, i) => ({ class_id: `class-${i}`, joined_at: '2026-01-01' }));
+    const db = database([{ data: [{ student_id: 'child' }] }, { data: members }, { data: [] }]);
+    const result = await loadFamilyClasses(db.client, 'org', 'parent', 'child', false, 0);
+    expect(result.classes).toHaveLength(20);
+    expect(result.mayHaveMore).toBe(count > 20);
+    expect(db.calls[2].operations).toContainEqual(['in', 'id', members.slice(0, 20).map(row => row.class_id)]);
+  });
+  it('labels a missing parent profile as unavailable', async () => {
+    const db = database([{ data: [{ user_id: 'parent' }] }, { data: null, error: { code: 'PGRST116' } }]);
+    await expect(loadFamily(db.client, 'org', 'parent', 0)).rejects.toThrow('unavailable');
   });
   it('rejects invalid pagination before any query', async () => {
     const db = database([]);

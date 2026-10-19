@@ -1,8 +1,17 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import { FamilyClassRows } from './FamilyRecordView';
+import { FamilyClassRows, FamilyError } from './FamilyRecordView';
 import { familyRecordEn, familyRecordTh } from './family-record.i18n';
+
+it.each(['en', 'th'] as const)('distinguishes permission, unavailable and retryable errors in %s', locale => {
+  const copy = locale === 'th' ? familyRecordTh : familyRecordEn;
+  for (const [reason, message] of [['permission', copy.permissionError], ['unavailable', copy.unavailableError], ['load', copy.error]]) {
+    const html = renderToStaticMarkup(createElement(FamilyError, { error: new Error(reason), copy, retry() {} }));
+    expect(html).toContain(message);
+    expect(html.includes('<button')).toBe(reason === 'load');
+  }
+});
 
 it.each(['en', 'th'] as const)('labels missing historical records without inventing a class or teacher in %s', locale => {
   const copy = locale === 'th' ? familyRecordTh : familyRecordEn;

@@ -43,7 +43,7 @@ export function ParentPasswordCards({ data }: { data: OpsData }) {
       const label = `${person.display_name} — ${identity ?? ''} · ${String(person.id).slice(-8)}`;
       return <li key={person.id}>
       <span><strong>{person.display_name}</strong><small>{identity ? label : text.unidentified}</small></span>
-      {preview && auth.roles.includes('admin') && actor.current && <button type="button" onClick={event => {
+      {preview && auth.roles.includes('admin') && actor.current && <button type="button" aria-label={familyCopy.openFor(person.display_name)} aria-expanded={family?.parent === person.id && family?.actor === actor.current} aria-controls={family?.parent === person.id ? `family-record-${person.id}` : undefined} onClick={event => {
         familyTrigger.current = event.currentTarget; setFamily({ actor: actor.current!, parent: person.id });
       }}>{familyCopy.open}</button>}
       <button type="button" disabled={state.busy !== null || !identity} onClick={() => void runNewCard({ state, dispatch, copy,

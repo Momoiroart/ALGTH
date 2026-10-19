@@ -1,4 +1,8 @@
 export const familyRecordEn = {
+  openFor: (name: string) => `View family record for ${name}`,
+  selected: 'Selected child',
+  permissionError: 'You do not have permission to view this record. Ask an administrator to check your access.',
+  unavailableError: 'This record or family link is no longer available. Close the record and choose a parent again.',
   open: 'View family record', close: 'Close family record', title: 'Family record', since: 'Parent since',
   children: 'Linked children', noChildren: 'No linked children on this page.', unknownChild: 'Child record unavailable',
   verified: 'Verified link', unverified: 'Link not verified', noLogin: 'No student username',
@@ -13,6 +17,10 @@ export const familyRecordEn = {
   teacherHelp: 'Teacher shown is the current class assignment.', invalidDate: 'Date unavailable',
 };
 export const familyRecordTh: typeof familyRecordEn = {
+  openFor: (name: string) => `ดูข้อมูลครอบครัวของ ${name}`,
+  selected: 'เด็กที่เลือก',
+  permissionError: 'คุณไม่มีสิทธิ์ดูข้อมูลนี้ โปรดติดต่อผู้ดูแลระบบเพื่อตรวจสอบสิทธิ์',
+  unavailableError: 'ไม่พบข้อมูลหรือการเชื่อมโยงครอบครัวนี้แล้ว โปรดปิดข้อมูลและเลือกผู้ปกครองอีกครั้ง',
   open: 'ดูข้อมูลครอบครัว', close: 'ปิดข้อมูลครอบครัว', title: 'ข้อมูลครอบครัว', since: 'เป็นผู้ปกครองตั้งแต่',
   children: 'เด็กที่เชื่อมโยง', noChildren: 'ไม่มีเด็กที่เชื่อมโยงในหน้านี้', unknownChild: 'ไม่พบข้อมูลเด็ก',
   verified: 'ยืนยันการเชื่อมโยงแล้ว', unverified: 'ยังไม่ยืนยันการเชื่อมโยง', noLogin: 'ไม่มีชื่อผู้ใช้ของนักเรียน',
