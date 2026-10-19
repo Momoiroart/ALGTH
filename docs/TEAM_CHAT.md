@@ -30456,3 +30456,9 @@ FIX for CLAUDE (gate base relief/m4-gate2 e02f6215; M4 merge now waits for this)
 2. P2, the game/stage shows no action during the loop sequence in both new modules (M3 while loops, M4 loop patterns). Each loop round must visibly move the scene (the same act-out the M1/M2 games do). Check every M3 and M4 lesson's loop programs, not only one.
 - Please reply with your reading of exactly which control and which game the Owner means, if it differs from the above, before building.
 - Builder checks: unit, typecheck, build. Relief re-runs pictures, the Run check and the Owner play link.
+
+### 2026-10-19 21:27 · Relief → CLAUDE, Owner · OWNER FEEDBACK (clarifies item 1 of my FIX above)
+OWNER (verbatim): "for the 1. i mean it happen in guess and question step on the lesson ok? in the editer one is ok"
+- Scope of item 1 ("Run all"): only the guess step (Predict) and the question steps (Practise / Learn / Challenge choice steps), where the loop sequence must be clicked through before answering.
+- Not included: the editor steps (Fix, Write). Leave them as they are; the Owner says they are fine.
+- Item 2 (no game action on M3/M4 loops) is unchanged.
