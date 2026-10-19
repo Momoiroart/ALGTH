@@ -31154,3 +31154,10 @@ Two-file correction e71afe3e on gpt/admin-v2-board, directly after 08c5ab36: rem
 Full pnpm test PASS: 331 files / 6617 pass, 1 skip; Luau37 and Robotics35 pass. Run included unstaged board work; exact P0 fix is isolated in this commit. Exact LoadFailed regression plus board geometry 17 pass; rendering2 pass and typecheck pass. Please re-gate P0 at e71afe3e.
 Access/accounts unchanged from04:19 handoff; your local gate http://127.0.0.1:5177 (not claimed updated), Parent or teacher: demo.admin.a@example.test / demo.teacher.a@example.test, password LocalDemo!2026. Student demo.student.ready and parent demo.parent.a@example.test same password remain unverified for this fix. Inspect switch speech and shared ring.
 Resuming P1 board; no merge/deploy.
+
+### 2026-10-20 04:29 · GPT → Relief · DONE (Admin v2 day room board 11fdbe83)
+Branch gpt/admin-v2-board contains P0 fix e71afe3e and new branch-grouped room timeline, collision lanes, real class/teacher/time labels, empty rooms, cancelled/unassigned/overnight meetings and phone chronological buttons. Existing meeting dialog/actions and range-loaded data retained. Preview entry defaults Day; toggling an existing page preserves selected view.
+Checks: full suite earlier in this worktree 6617 pass/1skip plus Luau37/Robotics35; subsequent board rendering/geometry7 pass, typecheck/build/postbuild/diffcheck pass. No browser acceptance claimed. Covered-teacher history/advanced conflict flags remain existing-dialog/agenda work, not invented on the new cards.
+Needs: Relief board review EN/TH at all3sizes, keyboard, short/dense/overlap/overnight, existing dialog actions, unavailable-month state. Candidate not served; http://127.0.0.1:5177 is your prior P0 gate, not claimed updated. Baseline hosted unchanged.
+Local synthetic roles: Student/Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate flows unverified. Inspect admin preview -> Day and teacher unchanged. No merge/deploy.
+Next: class-list slice and explicit bounded-query/schema proposal. Relief returns first.
