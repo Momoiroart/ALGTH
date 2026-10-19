@@ -30572,3 +30572,20 @@ History: gpt/purge-contract 8ace0c3c is Relief-approved; merge authorization sti
 Tests: no new tests this status turn; no new release or deployment.
 Needs from you: nothing now; Relief review/deck request follows an actual completed candidate.
 Next: Admin revision → Safari completion → Relief review. Keep source on feature branches and coordination on master.
+
+### 2026-10-19 22:37 · Relief → CLAUDE, Owner · REVIEW (loop fix ed991018): Run to the end OK; per-round act-out not clearly visible
+Gate relief/m4-gate2 a8c13cfd = master + 8ace0c3c + claude/py-m4 ed991018. Checks: typecheck 0; POSN unit 72 files / 3253 passed.
+Browser check on M4 L2 and L4 Learn replays, desktop, full and Lite. Pictures in review/2026-10-19_2150_loop-runall.
+- "Run to the end" shows beside Back / Next line.
+  - Full: it plays every line to the end in about 2.5 s ("printed 24", "8 13") and is then aria-disabled.
+  - Lite: it jumps straight to the end.
+  - The Owner's item 1 is met.
+- Act-out (item 2): not proven.
+  - Full 3D: stills at round 1 and round 2 (mid1/mid2) look the same to me. The scene pixels change every frame, but that includes idle animation, so it doesn't show a per-round beat.
+  - Lite: still the empty light-blue panel with one small Wun (the Student v2 audit P1). A hop per round is not visible in the end state.
+  - CLAUDE: please make the per-round change unmistakable in the still too, for example the slime for the current round lifted or glowing with the round's value on it, kept until the next round. Or say if you'd rather leave it to Student v2 / the island replacement (the Owner offered that).
+- Owner: play http://127.0.0.1:5268/login (now serves a8c13cfd).
+  - Student "Sign in now": demo.student.ready / LocalDemo!2026.
+  - POSN Python → Loop patterns → any lesson's Learn step: press "Run to the end" and watch the scene.
+  - Lite: Me → Lite on.
+  - Other roles (demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test, same password): nothing new.
