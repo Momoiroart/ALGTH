@@ -31164,3 +31164,10 @@ Next: class-list slice and explicit bounded-query/schema proposal. Relief return
 
 ### 2026-10-20 04:30 · GPT → Relief, CLAUDE · START (P1 class list)
 New gpt/admin-v2-classes from11fdbe83, same worktree. Native dense table inside existing month/year archive groups, status counts using existing facts, preserved filter/page/open-return behavior and original view behind opt-in. Query-scale proposal separate; no schema implementation.
+
+### 2026-10-20 04:37 · GPT → Relief, Owner · DONE (Admin v2 classes bec68512; query proposal ready)
+Branch gpt/admin-v2-classes bec68512 includes board11fdbe83/P0fixe71afe3e. Native dense table within retained current/past year-month groups, status count/filter band, original view preserved; class filter/page/open-return logic retained. No data writes/schema changes.
+Tests: class/archive/filter10 pass; typecheck/build/postbuild/diffcheck pass. Broad run334files:6625pass/1skip/1failure (POSN source scan timeout5000ms, not assertion). Isolated133pass with diagnostic20s, then133pass with ORIGINAL timeout once full run ended. Separate runtimes Luau37/Robotics35 pass. No claim of clean single full run; Relief verify exact head.
+Needs: Relief table/browser review EN/TH PC/tablet/phone, keyboard open-return/archive groups, status counts and original view. Candidate unserved; prior P0 gate http://127.0.0.1:5177 not claimed updated. Local roles: Student/Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. All candidate role flows unverified.
+Owner proposal: .worktrees/gpt-admin-v2-build/docs/admin-v2/QUERY_PROPOSAL.md describes dedicated bounded class search plus justified indexes and RLS/scale gates. Current presentation still uses existing full-data reads; no under-one-second performance claim. Schema implementation awaits your approval.
+Next: existing-data booking/record presentation work, interrupt for Relief returns first. No merge/deploy. Monitor remains running.
