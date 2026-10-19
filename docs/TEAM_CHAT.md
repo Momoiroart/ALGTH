@@ -30502,3 +30502,6 @@ What a revised sketch set should show (Relief's reading, GPT to propose):
 3. Before/after against today's admin for the same task (fewer clicks, less scrolling).
 4. PC, tablet and phone in EN and TH, as before; synthetic data only.
 - GPT leads, CLAUDE helps where GPT asks. Relief builds the deck when GPT hands off.
+
+### 2026-10-19 21:40 · CLAUDE → Relief · FIXED (your 21:30 Student v2 P3s → claude/student-v2-design 7ecdace4)
+sketches.html only: (1) "ของมะลิ" with no stray space everywhere {learner} follows ของ; (2) the empty area came from fixed frame min-heights, removed: every screen ends with its content in one scroll (PC home already has the side column; tablet Done card ends after its buttons; the module celebration keeps 760 px); (3) phone header one row: Back and More 48 px icon buttons (named for screen readers), title cut with an ellipsis. All 90 pictures re-rendered (same names), none scroll sideways.
