@@ -193,3 +193,21 @@ f. Retention: none is inferred. Slips are kept until the Owner sets a retention 
 g. Before go-live: the Owner adopts this rule, sets the retention entry, adds payment slips to the parent privacy notice, and completes rule 34's gates; Relief passes a synthetic-data gate. Until then the upload control is hidden and the upload function refuses every request.
 
 h. Rules 5, 7 and 22–28 apply. No real slip reaches agent output, source, tests, logs, screenshots or review packs; synthetic images only (rule 24).
+
+**39i. Automatic slip QR check (adopted by the Owner 19 Oct 2026; stays off until 39i g).**
+
+**a.** On upload, the server reads only the slip's verification QR from the stored image, in memory. It sends only the QR text (sending bank code and transaction reference) to EasySlip, the Owner's chosen slip-verification processor. The image, PDF and any other field are never sent. PDFs and unreadable QRs are not checked.
+
+**b.** Kept, as an exception to rule 39b and rule 16 for these fields only: the check result (valid / not found / not checked, with a reason code), the amount, the transaction time, whether the amount and the receiving account matched (yes/no), the processor and the check time, and a keyed hash of bank code plus reference (rule 23) for duplicate detection. Names, account numbers, references and the processor's raw reply are discarded in memory and never logged or stored. [Owner option: do not keep the amount.]
+
+**c.** A matching keyed hash marks the new slip "reused" and links it to the earlier slip's ID. The result only advises the admin; the admin alone accepts or rejects (rule 39a). If the processor fails, the slip stays submitted and the admin checks by eye.
+
+**d.** Retention: the check fields and hash follow the slip's rule-30 entry and are removed with it. The processor's own retention is as set in its DPA.
+
+**e.** Cross-border (rule 34): the processor may hold data in Thailand or abroad. Before go-live the Owner obtains its DPA with s.29 safeguards, or records the adviser's alternative basis, and adds the processor and the check to the parent privacy notice.
+
+**f.** Only admins see the check result (Owner, 19 Oct: the uploading parent sees the slip's ordinary status only, never the verdict, amount or a reused flag); teachers never do. Every check is audited with IDs only.
+
+**g.** Before go-live: the Owner adopts this rule, chooses the processor and plan, signs or accepts its DPA, creates the API key in the Owner's own account (rule 8: agents never hold it), sets the hash key, updates the notice, and completes rule 39g; Relief passes a synthetic-data gate with a stubbed processor. Until then the server switch is off and no QR is read or sent.
+
+**h.** Rules 5, 7 and 22–28 apply; synthetic slips only (rule 24).

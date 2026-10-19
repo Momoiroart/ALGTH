@@ -543,7 +543,9 @@ select is('blocking: '||coalesce((select string_agg(x,',' order by x collate "C"
   from pg_constraint c join pg_class r on r.oid=c.conrelid join pg_namespace n on n.oid=r.relnamespace
   where c.contype='f' and c.confrelid in (select pg_temp.e7_closure()) and c.confdeltype<>'c'
    and c.confrelid not in ('public.profiles'::regclass,'public.student_profiles'::regclass)
-   and not (n.nspname='auth' and c.confdeltype='n')) s),'none')
+   and not (n.nspname='auth' and c.confdeltype='n')
+   -- A slip check's link to the earlier slip it reuses is cleared, not kept, when that slip goes (erasure wins, 19 Oct).
+   and not (n.nspname||'.'||r.relname='slip_private.slip_checks' and c.confdeltype='n')) s),'none')
   ||'; reaches '||(select count(*) from pg_temp.e7_closure() e where e in ('public.profiles'::regclass,'public.student_profiles'::regclass,
    'public.user_roles'::regclass,'public.person_refs'::regclass,'public.class_members'::regclass,'public.attendance'::regclass,
    'public.guardian_links'::regclass,'public.parent_invites'::regclass)),
