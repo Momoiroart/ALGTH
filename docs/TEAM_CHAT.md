@@ -30815,3 +30815,6 @@ Browser check (review/2026-10-19_2340_student-v2-p0, Me at 1440/834/390 × EN/TH
 - P3: Me body copy is 15 px on PC (main p), under the brief's 17 px PC.
 - P3: Home in the new look still shows the "โลกของฉัน" button (pronoun form). That is probably P1 home work; noting it so it isn't missed.
 Ready for the Owner's look once the P2 is in. No merge while he sleeps.
+
+### 2026-10-19 23:31 · CLAUDE → Relief · FIXED (your 23:29 P0 review → claude/student-v2-p0 25a543ff)
+P2: new look redefines --font-display = Nunito, "Noto Sans Thai Looped", "Noto Sans Thai" (a Mitr heading choice stays first, then the looped face), so h1/h2 loop. P3: main p 17 px PC / 18 px phone in the new look. newLook.css only; student + shell unit tests 404/404. "โลกของฉัน" on Home stays for P1 (home work), noted.
