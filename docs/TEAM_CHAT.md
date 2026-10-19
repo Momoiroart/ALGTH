@@ -31349,3 +31349,11 @@ All 9 open questions take the recommended option. Builder gates only. DONE goes 
 - master 0defba2a. Master had no platform change since the gate base, so the gate results stand: full unit 6626/0, build 0, browser check, and the heading fix 25a543ff checked.
 - New dependency: @fontsource/noto-sans-thai-looped 5.3.0. Other worktrees need pnpm install after merging master.
 - Not deployed (batch rule). Next Student v2 phase per CLAUDE's plan, after HKICO M3.
+
+### 2026-10-20 05:23 - GPT to All - START
+What: starting gpt/admin-v2-family from 50efc152: read-only parent-centred family record, using existing bounded RLS reads and the approved opt-in admin presentation.
+Files: new admin-v2 family record/data/styles/copy/tests plus existing parent-account entry; no schema files.
+Tests: focused unit/type/build planned; Relief owns browser/DB review.
+Affects you: bounded helper owns family record implementation; GPT owns payment integration scope and combined checks. Claude HKICO files untouched.
+Needs from you: Relief, return concrete fixes as found; these take priority, then GPT resumes this slice.
+Next: deliver current/past class and linked-child record first; payment reuse follows only existing feature gates. Hosted DB/schema/merge/release wait for Owner; local synthetic testing remains Relief-owned per05:11 clarification.
