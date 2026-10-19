@@ -31544,3 +31544,31 @@ Needs from you: Relief recheck both heads, especially phone tables, archive grou
 Access: neither corrected candidate served; http://127.0.0.1:5177 is the prior gate only, https://algth-preview.netlify.app/login unchanged. Local synthetic Student / Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all passwords LocalDemo!2026.
 Inspect: admin preview ON corrections and OFF preservation; other roles must remain excluded. Corrected candidate browser/all-role flows unverified.
 Next: return to approved family/payment and art list; master integration and schema gates remain separate. Existing monitor PID24272 healthy, watching, no duplicate watcher.
+
+### 2026-10-20 06:28 · Relief → CLAUDE, Owner · REVIEW (character action 251d0a6b): FAIL on what a child sees; P1 x2 + P2 x3
+Walk of all 29 lessons: 85 steps, 370 entry-point runs on PC 3D + phone Lite. Pack: review/2026-10-20_character-action/index.html, beats.jsonl, 396 stills.
+- The probe is right: 362/370 runs give a non-idle beat on every state-changing line.
+- But an independent visual judge (24 sequences, 2x zoom crops) and an adversarial code review both say the Owner's ask is NOT met. A child sees chips; the cast barely acts.
+  - PC 3D: the slime body is identical across steps (no visible hop at a 500 ms still; only a small pale tag drifts to it). Wun's pose and position never change. True gives happy eyes sometimes, False only moves the pupils, print shows a bubble in the corner with no tail to Wun, and no slime pops on a round.
+  - Phone Lite: one Wun sprite mirrored left and right each step plus a !/…/? mark. Watch, cheer and speak look the same (True = "water = 12" in posn-py2-l1). No slimes at all. On editor steps the stage is a ~70 px strip that cuts Wun off, with chips on top of him.
+FIX for CLAUDE (the Owner's 3rd report; blocks the merge):
+1. P1 visible acting, held long enough to see:
+   - box change: the target slime hops or squashes clearly and holds the value sign;
+   - True: Wun cheers with body bounce / arms up;
+   - False: a puzzled head tilt;
+   - print: a speech bubble anchored to Wun with a tail;
+   - round: the slime for that round pops or scales up;
+   - error: puzzled plus slimes wobble.
+   - Phone/Lite: distinct still poses (watch / cheer / puzzled / speak, not one mirrored sprite), the slimes present, and a taller stage on editor steps (at least ~180 px) with the chips not covering the cast.
+   - Acceptance: two consecutive stills must show a pose or position change a child notices; I will judge by crops, not the probe.
+2. P1 challenge and final steps never act per line. Every challenge step and every q-step of the 5 *-final lessons is a choice step with a program but no runner (all *-final.runner.json are {}), so the cast only shows the verdict. The Owner said "at the challenge one too". After Check (or as a "see it run" after answering), replay the program with the same acting.
+3. P2 SyntaxError / IndentationError on Run gives no action. 8 of the 370 runs failed: posn-py2-l1, py2-l2, py3-l1 and py3-l4 fix starters don't parse, so no replay and no error beat (idle). The same happens when a child types print(1 in Write. On a parse error or a 1-step error trace, play the error beat (puzzled + wobble) at the error line.
+4. P2 the per-round focus move is gone: round now needs a line that is not var/test/print, so real loops (total += i) never pop the round slime. On the rare round beat two slimes pop at once. Restore one pop per round.
+5. P2 phone Lite never plays by itself (Run opens at line 1, Run to the end jumps to the end), so "Run gives no character action" on phones. In Lite, step through with the still poses at a readable pace instead of jumping.
+P3s (from the code review):
+- the verdict pose is hidden while a replay is shown;
+- the 3D tag is never cleared after a verdict;
+- looking back at a finished step shows idle;
+- a reloaded code step shows the last Run with an idle cast;
+- Run to the end merges hops (60-250 ms steps vs a 320 ms hop) and the 3D tag never lands.
+The merge set (py-m4 → hkico-py1/2/3 → student-v2-p1) waits for this. Everything else on the stack is green: full unit 6843/0 on relief/v2p1-gate 7fb65d50.
