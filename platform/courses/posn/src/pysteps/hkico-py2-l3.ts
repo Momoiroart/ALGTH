@@ -68,7 +68,7 @@ export const hkicoPy2L3: PyStepsLesson = {
         en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
         th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
-      hint: { en: 'Write the set down after each line. Does a set ever hold the same item twice?', th: 'เขียนเซตใหม่หลังแต่ละบรรทัด เซตเก็บสมาชิกซ้ำกันได้ไหม' },
+      hint: { en: 'Write the set down after each line. Does a set ever hold the same item twice? On another run a set can print its items in a different order: only the items count.', th: 'เขียนเซตใหม่หลังแต่ละบรรทัด เซตเก็บสมาชิกซ้ำกันได้ไหม ถ้ารันใหม่ เซตอาจพิมพ์สมาชิกเรียงต่างไปจากเดิม ให้ดูแค่ว่ามีสมาชิกอะไรบ้าง' },
       ask: {
         kind: 'choice',
         mode: 'true',

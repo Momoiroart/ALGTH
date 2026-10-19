@@ -24,7 +24,8 @@ export type Keys = { lessonUuid: string; gate: string; answers: Record<string, s
   code?: Record<string, CodeKeys>;
   /** HKICO paper cards that are not the output exactly (cardMatches), by step id. */
   cards?: Record<string, CardRule> };
-/** 'loose': curly quotes and spaces ignored; 'set': the same items in any order; 'error:<Name>': the program stops with that error. */
+/** 'loose': curly quotes and spaces beside punctuation ignored; 'set': the same items in any order; 'error:<Name>[:<phrase>]': the program
+ * stops with that error and the card says so (and holds <phrase> when several cards name an error but give different reasons). */
 export type CardRule = 'loose' | 'set' | `error:${string}`;
 /** The reference's run per case of each code step (outputs.json `code`), by step id then case id. */
 export type CodeOutputs = Record<string, Record<string, CaseRun>>;
@@ -37,11 +38,23 @@ const recordingHash = (program: Program) => createHash('sha256').update(JSON.str
 /** Whether an HKICO right card is what CPython did (the module 2 plan's card rules; no rule = the printed output exactly,
  * curly double quotes as printed dropped). A set's print order changes from run to run, so 'set' compares the items. */
 export function cardMatches(card: string, run: Pick<Recording, 'out' | 'error'>, rule?: CardRule): boolean {
-  if (rule?.startsWith('error:')) return run.error?.startsWith(`${rule.slice(6)}: `) ?? false;
+  if (rule?.startsWith('error:')) {
+    const [name, phrase] = rule.slice(6).split(':');
+    return (run.error?.startsWith(`${name}: `) ?? false) && /error/i.test(card) && (!phrase || card.includes(phrase));
+  }
   if (run.error) return false;
   const out = normalize(run.out); const plain = (text: string) => text.replace(/[“”]/g, '').replace(/[‘’]/g, "'");
-  if (rule === 'loose') return plain(card).replace(/\s/g, '') === plain(out).replace(/\s/g, '');
-  const items = (text: string) => plain(text).replace(/^\{|\}$/g, '').split(',').map(item => item.trim()).sort().join(',');
+  const squeeze = (text: string) => plain(text).replace(/\s*([,:[\](){}])\s*/g, '$1').replace(/\s+/g, ' ').trim();
+  if (rule === 'loose') return squeeze(card) === squeeze(out);
+  // Split at top-level commas only, so a tuple or list inside the set stays one item.
+  const items = (text: string) => {
+    const parts = ['']; let depth = 0;
+    for (const ch of plain(text).trim().replace(/^\{|\}$/g, '')) {
+      if ('([{'.includes(ch)) depth++; else if (')]}'.includes(ch)) depth--;
+      if (ch === ',' && !depth) parts.push(''); else parts[parts.length - 1] += ch;
+    }
+    return parts.map(item => item.trim()).sort().join(',');
+  };
   if (rule === 'set') return items(card) === items(out);
   return card.replace(/[“”]/g, '') === out;
 }

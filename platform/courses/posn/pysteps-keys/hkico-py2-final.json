@@ -9,7 +9,6 @@
   "challenge": "a"
  },
  "cards": {
-  "q3": "error:AttributeError",
-  "q4": "loose"
+  "q3": "error:AttributeError:immutable"
  }
 }

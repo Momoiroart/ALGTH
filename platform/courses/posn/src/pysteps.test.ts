@@ -61,8 +61,9 @@ describe('Python step lessons', () => {
         expect(step.ask.options, step.id).toHaveLength(5);
         // A paper question that asks for an expression's value is recorded with print around it (<program>-print).
         const run = outputs[`${step.program}-print`] ?? outputs[step.program!]!;
-        const right = step.ask.options.find(option => option.id === keys.answers[step.id])!;
-        expect(cardMatches(right.text!.en, run, keys.cards?.[step.id]), `${step.id}: ${right.text!.en} | ${run.out}${run.error ?? ''}`).toBe(true);
+        // Exactly one card matches, and it is the keyed one (Relief 04:48 P2: a mis-keyed letter must fail here).
+        const matching = step.ask.options.filter(option => cardMatches(option.text!.en, run, keys.cards?.[step.id])).map(option => option.id);
+        expect(matching, `${step.id}: ${run.out}${run.error ?? ''}`).toEqual([keys.answers[step.id]]);
       }
     });
     it('the bundle shapes carry no answer (Relief 07:57 #13)', () => {
@@ -146,5 +147,13 @@ describe('HKICO card rules (cardMatches, the module 2 plan)', () => {
     expect(cardMatches('The program executed with errors', ok('', 'TypeError: list.append() takes exactly one argument (2 given)'), 'error:TypeError')).toBe(true);
     expect(cardMatches('The program executed with errors', ok('', 'KeyError: 1'), 'error:TypeError')).toBe(false);
     expect(cardMatches('[1, 2]', ok('[1, 2]\n', 'TypeError: x'))).toBe(false);
+    // Relief 04:48: an error card must say so (and give the keyed reason); loose keeps word spaces; set items may be tuples.
+    expect(cardMatches('[1, 2]', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
+    const noUpdate = ok('', "AttributeError: 'tuple' object has no attribute 'update'");
+    expect(cardMatches('Yes, an error: no second argument', noUpdate, 'error:AttributeError:immutable')).toBe(false);
+    expect(cardMatches('Yes, an error: tuples are immutable', noUpdate, 'error:AttributeError:immutable')).toBe(true);
+    expect(cardMatches('ab c', ok('a bc\n'), 'loose')).toBe(false);
+    expect(cardMatches('{(1, 4), (3, 2)}', ok('{(1, 2), (3, 4)}\n'), 'set')).toBe(false);
+    expect(cardMatches('{(3, 4), (1, 2)}', ok('{(1, 2), (3, 4)}\n'), 'set')).toBe(true);
   });
 });
