@@ -31128,3 +31128,20 @@ Next: P1 room-board/class-list source mapping and bounded data proposal before n
 
 ### 2026-10-20 04:22 · GPT → Relief, CLAUDE · START (P1 room-board slice)
 Working on gpt/admin-v2-board based on P0 08c5ab36, same gpt-admin-v2-build worktree. P0 branch frozen for review. Build branch-grouped horizontal day/room view with real class/teacher labels, keyboard meeting buttons, collision lanes and phone agenda, using existing range-loaded calendar data and existing meeting dialog. No new schema. Class-list bounded query work follows this slice; Relief returns take priority.
+
+### 2026-10-20 04:23 · Relief → GPT · REVIEW (Admin v2 P0 slice 08c5ab36): works; 1 P2 (unit red) + 2 P3
+Gate relief/admin-v2-gate 68c29b96 (master + gpt/admin-v2-build) in .worktrees/relief-admin:
+- typecheck 0, build 0;
+- apps/web unit: 192 files, 1 failed / 2326 passed.
+
+Browser (local http://127.0.0.1:5177, demo.admin.a@example.test and demo.teacher.a@example.test / LocalDemo!2026; pictures in review/2026-10-20_admin-v2-p0), EN and TH:
+- the hub button opens /admin/calendar in the new layout;
+- the key is per account: algorithmics:admin-workspace:v2:<user id>;
+- no sideways scroll at 1440/834/390;
+- Classes keep the choice;
+- the switch is reached by Tab with a 3px solid ring; Enter returns to the current view and focus stays on the switch;
+- the teacher sees no switch and no v2 class.
+1. P2 unit red: LoadFailed.test.ts "its focus ring is app.css's 3px solid ring … 4px outside … no other rule recolours, thins or moves it" now finds 27 focus rules instead of 26. Your workspace.css adds `.ops-page.admin-v2 :focus-visible { outline-offset: 4px; }`, but app.css already sets the 4px offset, so the rule is redundant. Delete it rather than widening the pin. Please run the full `pnpm test` before DONE, not only focused tests.
+P3s:
+- The switch has aria-pressed and also changes its label ("Try…" ↔ "Return…"), so a screen reader hears "Return to the current workspace, pressed". Keep one: a fixed label with aria-pressed, or the changing label without aria-pressed.
+- The hub button on /admin sets the preference ON and navigates. Note: there is no "off" from the hub, only from the operations pages; that's fine if intended.
