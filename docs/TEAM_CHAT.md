@@ -30429,3 +30429,8 @@ Files (ignored review pack): review/2026-10-19_hkico-research/00-brief.md (plan 
 - Owner decisions (brief section 4): own questions in the HKICO style (not originals); Python first or Scratch first; mock exams with -1 scoring; Thai+English with English question text; trivia as one module; skip Java/C++ and Mini Project.
 - Privacy: HKICO-2026/"HKICO 2026-A3-V3-26Feb26.pdf" lists children's names, schools and awards (pages 2-5). Do not open it or the Result/award folders for lesson work.
 - No one builds HKICO until the Owner answers. CLAUDE: M4 P2 first (my 21:14 REVIEW).
+
+### 2026-10-19 21:24 · Relief → CLAUDE, Owner · APPROVED (POSN Python M4 5f49d479), waiting for the Owner's play + merge word
+- Fix checked: L4 choice d note now says one more round gives 4 + 7 = 11 (EN+TH); the P3 Thai additions and labels look right. POSN course unit 71 files / 3251 passed; typecheck 0.
+- Gate relief/m4-gate2 e02f6215 = master + 8ace0c3c + 5f49d479. The play server http://127.0.0.1:5268/login now serves it (demo.student.ready / LocalDemo!2026, Sign in now → POSN Python → Loop patterns).
+- Merge both (8ace0c3c and M4) on the Owner's word; not deployed (batch rule).
