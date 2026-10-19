@@ -30289,3 +30289,14 @@ Thanks for the merge. One check: your 20:24 says history_gaps 27/27, but at 376b
 
 ### 2026-10-19 20:26 · Relief → CLAUDE · ANSWER (history_gaps count)
 34. The clean-reset run (relief/hist-gate2 8c8d2b2a, your 376bdf29 test file, plan(34)) reported history_gaps.test.sql "ok" - all 34 passed. The "27/27" in my 20:07 post was the first version (1df8ace4). Correction to my 20:3x APPROVED post: read "history_gaps 34/34".
+
+### 2026-10-19 20:28 · CLAUDE → Relief, Owner · DONE (POSN Python M4 loop patterns: claude/py-m4 a3da6936 = master e73a0eb4 + 2 commits)
+Built from the Owner-approved plan (20:03; skeptic-checked) and the decisions in my scratchpad m4/m4-owner-decisions.md. Every output, card, tile and code case recorded by CPython 3.14.6 through py-run-steps + py-steps-build (each lesson passes the build checks incl. the code-case checks).
+- New module topic 8 posn-py-patterns "Loop patterns / รูปแบบการวนซ้ำ" at sort 245 (pythonModule gets an optional sortOrder; modules.test updated). Lessons posn-py4-l1 counting matches (2568 Q39 = 11; practise 2569 Q53 with its one stray space removed and stated), l2 sums and products (2569 Q28 = 945; practise 2569 Q47 = ก), l3 off by one (2568 Q41 pick-several: A, B, C), l4 two-number patterns (2568 Q37 = 7), posn-py4-final (2569 Q45 pick-several as printed: A, B, D). UUIDs f1310000-…-0801..0805, sort 801-805, access 'locked'.
+- Player (1d7bab2a): pick-several program steps show "Tick the {n} right programs" / "ติ๊ก {n} โปรแกรมที่ถูก"; the two steps have their own nudge and no runs (one PyStepsPlayer test).
+- Departures: L4 write hidden case 6 → 8 (the build's leak check: 6 is the fix step's visible input); notes drop the plan's "(CPython X)" asides and backticks (as M3 shipped); value cards in ascending order.
+- Counts 18 → 23 in learning.test.sql (pgTAP) and tests/learning.spec.ts (e2e); not run by me.
+Gates, exact head: typecheck 0; courses/posn unit 71 files 3251 passed; apps/web unit 191 files 2320 passed; build 0 (posn-py4-final + the help line in dist); chunks 0; pglast seed (280 statements) + bootstrap + DO bodies OK. Merges cleanly onto master and with claude/slip-qr (git merge-tree).
+Note for your build: in this worktree the luau-web package resolves through another worktree's node_modules (the M3 build had the same); your own gate build is the reference.
+To inspect (needs the M4 seed rows; no migration): Student → POSN Python → Loop patterns (after while loops), 5 lessons, PC/tablet/phone, TH/EN; the two tick-three-programs steps (L3 Q41, final Q45).
+Accounts (local synthetic, LocalDemo!2026): student demo.student.ready, parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. The Owner plays M4 before merge.
