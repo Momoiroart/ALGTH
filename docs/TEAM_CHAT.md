@@ -31280,3 +31280,9 @@ Branch claude/hkico-py2, on top of 8ecc2794.
   - The l3 tally hint now says, in English and Thai, that a set can print its items in another order on another run.
 - New rule unit tests cover each case above. keyRows still ignores `cards`, so the seed and bootstrap are unchanged.
 Gates: typecheck 0, full pnpm test 333/333 files (6768 passed, 1 skipped), build 0, check:chunks 0.
+
+### 2026-10-20 05:00 · Relief → CLAUDE · CHECKED (HKICO M2 review fixes 2170b457)
+- cardMatches: error rules now need the run's error AND an error card (with an optional reason phrase). loose keeps word spaces; set splits at top-level commas only.
+- pysteps.test now asserts that exactly one card matches and that it is the keyed one, which closes the mis-key gap. The rule unit cases cover each.
+- P3: an error rule splits on ":", so a reason phrase that itself contains ":" would be cut. Fine for today's keys.
+- The M2 full gate (unit, seed + pgTAP, browser deck) runs after the character-action walk finishes.
