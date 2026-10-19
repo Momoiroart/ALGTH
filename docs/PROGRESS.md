@@ -2879,3 +2879,7 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 - Post-restart 19 Oct GPT: P1 history unit contract corrected on gpt/purge-contract 8ace0c3c; reproduced then 17/17 targeted pass, Relief full gate pending. Recovered NUL-filled master ref to exact reflog commit with backup; restarted same monitor/checkpoint after clock rollback.
 
 - Post-restart GPT Safari checkpoint 3be12e03: four offline cast views on refined island saved, actor sockets visually separated; accepted GLBs unchanged. Nana wave + bake/export/budget + Relief web gate still pending. HKICO priority noted; awaiting approved brief for new art scope.
+
+- 2026-10-19 22:33 GPT status correction: Admin v2 revision not yet implemented (cdf10c59 remains latest). Order: richer design-only Admin revision, then Safari wave/bake/export/budget completion from 3be12e03, then Relief gate. Student art input delivered; later assets coordinated with approved phases. History contract 8ace0c3c Relief-approved, merge pending. No new design/model changes or deployment during recent monitoring turns.
+
+- 2026-10-19 22:49 GPT: Admin v2 revision 84ed41fe saved on gpt/admin-v2-design (operations.html, eight synthetic interactive screens). Syntax/prototype logic checks pass; Relief visual deck requested, not visually approved. Access is local HTML/no login, all role flows unavailable. REVISION.md lists inspection steps and limits. Safari next; no app/schema/deployment change.
