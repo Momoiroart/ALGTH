@@ -40,11 +40,13 @@ const recordingHash = (program: Program) => createHash('sha256').update(JSON.str
 export function cardMatches(card: string, run: Pick<Recording, 'out' | 'error'>, rule?: CardRule): boolean {
   if (rule?.startsWith('error:')) {
     const [name, phrase] = rule.slice(6).split(':');
-    return (run.error?.startsWith(`${name}: `) ?? false) && /error/i.test(card) && (!phrase || card.includes(phrase));
+    // A card saying "No, ... error" denies the error, so it never matches one (Relief 05:35 P3).
+    return (run.error?.startsWith(`${name}: `) ?? false) && /error/i.test(card) && !/^no\b/i.test(card.trim()) && (!phrase || card.includes(phrase));
   }
   if (run.error) return false;
   const out = normalize(run.out); const plain = (text: string) => text.replace(/[“”]/g, '').replace(/[‘’]/g, "'");
-  const squeeze = (text: string) => plain(text).replace(/\s*([,:[\](){}])\s*/g, '$1').replace(/\s+/g, ' ').trim();
+  // Line breaks stay: only spaces and tabs are squeezed, line by line (Relief 05:35 P3).
+  const squeeze = (text: string) => plain(text).split('\n').map(line => line.replace(/[ \t]*([,:[\](){}])[ \t]*/g, '$1').replace(/[ \t]+/g, ' ').trim()).join('\n').trim();
   if (rule === 'loose') return squeeze(card) === squeeze(out);
   // Split at top-level commas only, so a tuple or list inside the set stays one item.
   const items = (text: string) => {
