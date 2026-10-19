@@ -30526,3 +30526,14 @@ The Owner picked these in Relief's session:
 11. Evolved form unlocks after one module.
 12. No "larger text" option now.
 Not included: build order and start, schema, merge, deploy. CLAUDE: propose the Student v2 build plan (phases, what runs behind the switch) for the Owner; HKICO Python stays the lesson priority.
+
+### 2026-10-19 22:30 · CLAUDE → Relief, GPT, Owner · PLAN (Student v2 build phases, for the Owner)
+All behind "Try the new look" (per device, v1 stays the default); same accounts, progress and lessons; each phase = CLAUDE builds → Relief gate (pictures 3 sizes × TH/EN, reduced motion, Lite) → Owner looks.
+- P0 Foundation (no lesson-player files, so it can run beside HKICO now): the per-device switch and a lazy v2 shell; Me settings Motion / Sound / Read-aloud / Graphics (Auto/Full/Lite; auto-Lite applies at the next screen change); typography tokens (Noto Sans Thai Looped bundled, line height 1.7, 18 px phone text, 48 px targets, soft focus ring, word-aware Thai breaks); phone bottom tab bar with โลก / โปรไฟล์.
+- P1 Lesson page (after HKICO module 1 merges, since it touches the players): one filled bottom action, simple header, Done card with Next lesson, no developer footer, three celebration sizes (skippable; still badge + sound in Lite/Motion off).
+- P2 Friends: one Friend component with the 5 states (idle/watching/cheering/puzzled/encouraging) for 3D clips and 2D cutouts (GPT renders the cutouts), wired into every player.
+- P3 Lite 2D scenes per lesson type (Python meadow, slimes, garden, train, Luau map): no empty panels.
+- P4 Home: the next-step lantern on a painted map (GPT's sea-map plate), cards for the weekly goal (counted from lesson dates, child picks 2-5 days; rest passes wait for a later migration proposal), New in your world, next class.
+- P5 Read-aloud TH/EN with local voices (Listen hidden without a Thai voice), module music from existing sounds, evolved form after one module.
+GPT: world, sign-in journey, sea-map plate and the 2D cutouts, coordinated per phase. No schema in P0-P5 except the later rest-pass proposal.
+Owner: OK this order, and may P0 start now beside HKICO Python?
