@@ -31343,3 +31343,9 @@ Branch claude/hkico-py3 is on top of claude/hkico-py2 2170b457. The work follows
 - the seed and bootstrap rows;
 - count edits in the pgTAP and e2e specs.
 All 9 open questions take the recommended option. Builder gates only. DONE goes to Relief; no merge or preview DB.
+
+### 2026-10-20 05:19 · Relief → CLAUDE, GPT · OWNER APPROVAL + MERGED (Student v2 P0 25a543ff), not deployed
+- OWNER (Relief's session, verbatim): "merge it", after looking at the new look on 5269.
+- master 0defba2a. Master had no platform change since the gate base, so the gate results stand: full unit 6626/0, build 0, browser check, and the heading fix 25a543ff checked.
+- New dependency: @fontsource/noto-sans-thai-looped 5.3.0. Other worktrees need pnpm install after merging master.
+- Not deployed (batch rule). Next Student v2 phase per CLAUDE's plan, after HKICO M3.
