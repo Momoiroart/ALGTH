@@ -65,6 +65,9 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
   if (!now || !ran) return { changes: [] };
   const beat: Beat = { changes: Object.entries(now.vars).filter(([name, value]) => ran.vars[name] !== value).map(([name, value]) => ({ name, value })) };
   const text = lines[ran.line - 1] ?? '';
+  // An assignment that leaves its box as it was (p = p * k with k = 1) still acts: its box shows the same value (Relief P3).
+  const target = /^\s*([A-Za-z_]\w*)\s*(?:\*\*|\/\/|[-+*/%])?=(?!=)/.exec(text)?.[1];
+  if (!beat.changes.length && target && target in now.vars) beat.changes = [{ name: target, value: now.vars[target]! }];
   if (TEST.test(text)) {
     // True when the next line of the same call is in its own block (below it, deeper, with no else/elif or other line at its
     // indent in between); False when it skips past it, goes back up (a while) or the run ends.

@@ -18,6 +18,11 @@ describe('sceneBeat', () => {
     expect(sceneBeat(code, steps, 1).changes).toEqual([{ name: 'n', value: '1' }]);
     expect(sceneBeat(code, steps, 4).changes).toEqual([{ name: 'n', value: '2' }]);
   });
+  it('an assignment that keeps its value still shows its box (p = p * k with k = 1)', () => {
+    const keep: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { p: '1', k: '1' }, out: '' }, { line: 3, vars: { p: '1', k: '1' }, out: '' }];
+    expect(sceneBeat('p = 1; k = 1\np = p * k\nprint(p)\n', keep, 2).changes).toEqual([{ name: 'p', value: '1' }]);
+    expect(sceneBeat('p = 1; k = 1\nif p == k:\nprint(p)\n', keep, 2).changes).toEqual([]);
+  });
   it('a condition is True when the trace goes into its block, False when it skips it', () => {
     expect(sceneBeat(code, steps, 2).test).toEqual({ ok: true, code: 'n <= 2' });
     expect(sceneBeat(code, steps, 3).test).toEqual({ ok: false, code: 'n == 2' });

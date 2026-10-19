@@ -2,7 +2,9 @@
    text (never colour alone). A tall scene spreads them (round top left, the screen top right, the line's effects bottom);
    a short one (a code step's strip) lines them up in one row. Motion only with motion allowed: transform and opacity,
    320 ms at most; Lite, calm and reduced motion show the same beats still. */
-.scene-beat{position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size;font-size:.9rem;line-height:1.2}
+/* .trace-slimes[data-three]>:not(.meadow-field) (trace.css) makes the scene's children relative in 3D; this overlay must stay
+   absolute and above the 3D canvas (Relief P1 19 Oct: in full 3D the beats were not painted). */
+.scene-beat,.py-scene.trace-slimes[data-three]>.scene-beat{position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size;font-size:.9rem;line-height:1.2}
 .scene-beat-slot{display:contents}
 .beat-in{position:absolute;inset:0}
 .beat-in p{margin:0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);min-width:0;padding:5px 10px;border-radius:999px;background:var(--color-surface);color:var(--color-ink);border:2px solid var(--color-border);box-shadow:0 2px 6px rgb(0 0 0 / .18);white-space:nowrap;overflow:hidden}
