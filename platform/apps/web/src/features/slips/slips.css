@@ -10,8 +10,8 @@
 :root[data-theme=dark] .slip-status[data-status=accepted] { background: #1d4d2e; color: #d8f3e0; }
 :root[data-theme=dark] .slip-status[data-status=rejected] { background: #5c1d19; color: #fde2e0; }
 .slip-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.slip-actions button, .slip-open, .slip-upload { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-.slip-actions button { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-ink); }
+.slip-actions button, .slip-check-box button, .slip-open, .slip-upload { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.slip-actions button, .slip-check-box button { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-ink); }
 .slip-open { border: 1px solid var(--color-primary); color: var(--color-primary); text-decoration: none; }
 .slip-actions button.slip-remove { border-color: #b3261e; color: #b3261e; }
 :root[data-theme=dark] .slip-actions button.slip-remove { border-color: #f2b8b5; color: #f2b8b5; }
@@ -26,3 +26,11 @@
 .slip-admin { display: grid; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--color-border); min-width: 0; overflow-wrap: anywhere; }
 .slip-admin .slip-list li { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 768px) { .slip-admin .slip-list li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+/* Rule 39i QR check: calm pills (advice, not alarm); amber for "look closer", never red. */
+.slip-check-box { display: grid; gap: 2px; justify-items: start; margin-top: 4px; }
+.slip-check { padding: 2px 10px; border-radius: 99px; font-weight: 600; font-size: 14px; border: 1px solid var(--color-border); color: var(--color-ink); background: transparent; }
+.slip-check[data-kind=valid] { background: #e6f4ea; border-color: #b7dfc3; color: #0f5129; }
+.slip-check[data-kind=invalid], .slip-check[data-kind=not_found], .slip-check[data-kind=reused] { background: #fdf3dc; border-color: #ecd59a; color: #6b4a00; }
+:root[data-theme=dark] .slip-check[data-kind=valid] { background: #1d4d2e; border-color: #2f6b44; color: #d8f3e0; }
+:root[data-theme=dark] .slip-check[data-kind=invalid], :root[data-theme=dark] .slip-check[data-kind=not_found], :root[data-theme=dark] .slip-check[data-kind=reused] { background: #4a3a10; border-color: #6b5518; color: #fdf3dc; }
+.slip-check-facts { display: flex; flex-wrap: wrap; column-gap: 12px; }

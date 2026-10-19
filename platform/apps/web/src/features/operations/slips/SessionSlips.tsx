@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../auth/AuthProvider';
-import { slipApi, slipError, type AdminSlip } from '../../slips/api';
-import { slipDate, useSlipCopy } from '../../slips/copy';
+import { slipApi, slipError, type AdminSlip, type SlipCheck } from '../../slips/api';
+import { slipDate, useSlipCopy, type SlipCopy } from '../../slips/copy';
 import { SlipView } from '../../slips/ParentSlip';
 import '../../slips/slips.css';
 
@@ -14,6 +14,7 @@ export function SessionSlips({ sessionId }: { sessionId: string }) {
   const admin = auth.roles.includes('admin');
   const key = ['payment-slips-session', auth.session?.user.id, sessionId];
   const slips = useQuery({ queryKey: key, enabled: admin, queryFn: () => slipApi.listSession(sessionId) });
+  const qrOn = useQuery({ queryKey: ['payment-slip-qr-enabled', auth.session?.user.id], enabled: admin, queryFn: slipApi.qrEnabled }).data === true;
   const [busy, setBusy] = useState(false), [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   if (!admin) return null;
   // A finished query with no data (null, as a shared query mock gives) is an empty list, never a crash in the dialog.
@@ -36,14 +37,36 @@ export function SessionSlips({ sessionId }: { sessionId: string }) {
           <strong>{t.pupil}: {slip.student_name}</strong><br/>
           <small>{t.uploader}: {slip.parent_name} · {t.sent(slipDate(slip.uploaded_at, locale))}</small><br/>
           <span className="slip-status" data-status={slip.status}>{t.statuses[slip.status]}</span>
+          {slip.check && <QrCheck check={slip.check} t={t} locale={locale}/>}
         </span>
         <span className="slip-actions">
           <SlipView slipId={slip.id} t={t}/>
           <button type="button" disabled={busy || slip.status === 'accepted'} onClick={() => void run(() => slipApi.review(slip.id, 'accepted'), t.reviewed)}>{t.accept}</button>
           <button type="button" disabled={busy || slip.status === 'rejected'} onClick={() => void run(() => slipApi.review(slip.id, 'rejected'), t.reviewed)}>{t.reject}</button>
+          {qrOn && slip.mime !== 'application/pdf' && <button type="button" disabled={busy} onClick={() => void run(() => slipApi.qrCheck(slip.id), t.check.done)}>{t.check.again}</button>}
           <button type="button" className="slip-remove" disabled={busy} onClick={() => remove(slip)}>{t.remove}</button>
         </span>
       </li>)}</ul>}
+    {qrOn && <p className="slip-help">{t.check.advisory}</p>}
     <p className="slip-note" data-kind={note?.kind} role={note?.kind === 'error' ? 'alert' : 'status'} aria-live="polite">{note?.text}</p>
   </section>;
+}
+
+/** Rule 39i: the QR check result beside a slip. Calm by design: it advises, the admin decides. */
+function QrCheck({ check, t, locale }: { check: SlipCheck; t: SlipCopy; locale: 'th' | 'en' }) {
+  const c = t.check, kind = check.reused_of ? 'reused' : check.verdict;
+  const mark = (value: boolean | null) => value === null ? c.unknown : value ? `✓ ${c.yes}` : `✗ ${c.no}`;
+  const money = (value: number) => new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+  return <span className="slip-check-box">
+    <span className="slip-check" data-kind={kind}>{c.verdicts[kind]}</span>
+    {check.reason && <small> · {c.reasons[check.reason] ?? check.reason}</small>}
+    {check.verdict === 'valid' && <small className="slip-check-facts">
+      {check.amount !== null && <span>{c.amount(money(check.amount))}</span>}
+      {check.transferred_at && <span>{c.transferred(slipDate(check.transferred_at, locale))}</span>}
+      <span>{c.receiver}: {mark(check.receiver_match)}</span>
+      <span>{c.amountMatch}: {check.amount_match === null ? c.notCompared : mark(check.amount_match)}</span>
+    </small>}
+    <small className="slip-check-facts"><span>{c.checked(slipDate(check.checked_at, locale))}</span></small>
+    {check.reused_of && <SlipView slipId={check.reused_of} t={t} label={c.earlier}/>}
+  </span>;
 }

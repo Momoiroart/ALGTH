@@ -62,7 +62,7 @@ export function ParentSlip({ sessionId, studentId }: { sessionId: string; studen
 }
 
 /** "Show slip" asks for a 60-second link, then offers it as a plain link (a pop-up after a wait is often blocked). */
-export function SlipView({ slipId, t }: { slipId: string; t: SlipCopy }) {
+export function SlipView({ slipId, t, label }: { slipId: string; t: SlipCopy; label?: string }) {
   const [state, setState] = useState<{ url?: string; error?: string; busy?: boolean }>({});
   if (state.url) return <a className="slip-open" href={state.url} target="_blank" rel="noopener noreferrer" onClick={() => window.setTimeout(() => setState({}), 0)}>
     <ExternalLink size={16} aria-hidden="true"/>{t.open}</a>;
@@ -71,7 +71,7 @@ export function SlipView({ slipId, t }: { slipId: string; t: SlipCopy }) {
       setState({ busy: true });
       try { const url = await slipApi.view(slipId); setState({ url }); window.setTimeout(() => setState(current => current.url === url ? {} : current), 55_000); }
       catch (error) { setState({ error: t.errors[slipError(error)] }); }
-    }}>{t.view}</button>
+    }}>{label ?? t.view}</button>
     {state.error && <span role="alert" className="slip-inline-error">{state.error}</span>}
   </>;
 }
