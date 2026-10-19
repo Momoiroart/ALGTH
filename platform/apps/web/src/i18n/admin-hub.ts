@@ -1,5 +1,6 @@
 export const adminHubEn = {
   title: 'School tools',
+  registrations: 'Parent registrations',
   planning: 'Classes and scheduling',
   people: 'People and learning',
   records: 'Records and payments',
@@ -11,6 +12,7 @@ export const adminHubEn = {
 };
 export const adminHubTh: typeof adminHubEn = {
   title: 'เครื่องมือจัดการโรงเรียน',
+  registrations: 'ใบสมัครผู้ปกครอง',
   planning: 'คลาสและตารางเรียน', people: 'บัญชีและการเรียนรู้', records: 'ข้อมูลและการจ่ายเงิน',
   classes: 'จัดการคลาส', setup: 'สร้างคลาส', calendar: 'ปฏิทิน', booking: 'จองคาบเรียนในวันที่เลือก', rooms: 'จัดการห้องเรียน',
   catalog: 'รายการหลักสูตร', accounts: 'บัญชีครูและผู้ปกครอง', lessons: 'เปิดหน้าสิทธิ์เข้าเรียน', choose: 'เลือกคลาสเพื่อจัดการสิทธิ์เข้าเรียน', empty: 'ยังไม่มีคลาสที่เรียนบนแพลตฟอร์มนี้',

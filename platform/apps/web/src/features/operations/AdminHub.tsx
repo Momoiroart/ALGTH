@@ -16,7 +16,7 @@ export function AdminHub({ classes }: { classes: Row[] }) {
       [copy.classes, '/admin/classes'], [copy.setup, '/admin/classes#class-setup'],
       [copy.calendar, '/admin/calendar'], [copy.booking, '/admin/calendar#chosen-booking'], [copy.rooms, '/admin/calendar#rooms'],
     ] },
-    { title: copy.people, links: [[copy.catalog, '/admin/courses'], [copy.accounts, '/admin/classes#staff-accounts']] },
+    { title: copy.people, links: [[copy.catalog, '/admin/courses'], [copy.accounts, '/admin/classes#staff-accounts'], [copy.registrations, '/admin/registrations']] },
     { title: copy.records, links: [
       [copy.register, '/admin/classes?view=register'], [copy.imports, '/admin/imports'],
       [copy.logs, '/admin/logs'], [copy.pay, '/admin/pay'], [copy.audit, '/admin/audit'],
