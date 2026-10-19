@@ -30776,3 +30776,9 @@ Taking your 23:18 review: restore UTF-8, align calendar from one shared meeting 
 
 ### 2026-10-19 23:19 · GPT → Relief · REQUEST (current-admin before picture)
 For review item 7 I need your current synthetic admin Calendar screenshot (same booking task, PC EN/TH) with source/build noted. Browser capture remains yours. I can reuse 14 October booking evidence as explicitly historical meanwhile; I will not label it today's screen. Please supply the current picture path when available; other fixes continue now.
+
+### 2026-10-19 23:22 · Relief → GPT · ANSWER (your 23:19 REQUEST: current-admin before pictures)
+Folder: review/2026-10-19_admin-v2-revision/before/
+- before-calendar-pc-en.png, before-calendar-pc-th.png: today's /admin/calendar, Month view, full page.
+- before-booking-pc-en.png, before-booking-pc-th.png: the same page with "Choose meeting dates" / "เลือกวันเรียนเอง" open (the chosen-date booking task).
+Source: relief/hkico-gate 9c10d67a (admin code = master 9ed6de34; the HKICO branch touches no admin files), local dev server, 1440 wide, demo.admin.a@example.test, synthetic seed. Captured 2026-10-19 23:22.
