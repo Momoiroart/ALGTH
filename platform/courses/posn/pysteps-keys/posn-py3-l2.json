@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000402",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "check-first": "a,c",
+  "rounds": "b",
+  "print-in-if": "a,b",
+  "tile": "gt",
+  "two-loops": {
+   "program": "two-loops"
+  },
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "ge": "tile-ge",
+   "lt": "tile-lt",
+   "gt": "tile-gt"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\ni = 1\nwhile i <= n:\n    print(i)\n    i = i + 1\nprint(\"log closed\")\n",
+   "how": "# i < n leaves zebra n behind: <= lets zebra n cross too\nwhile i <= n:\n# the two lines in the loop stay as they are\n# log closed goes after the loop with no indent: it prints once, even when no round runs\nprint(\"log closed\")\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "0"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\nwhile n >= 1:\n    if n % 2 == 0:\n        print(n)\n    n = n - 1\nprint(\"done\")\n",
+   "how": "# 1. Read n\nn = int(input())\n# 2. Count down: keep going while n is at least 1\nwhile n >= 1:\n    # 3. Only the even values: remainder after ÷ 2 is 0\n    if n % 2 == 0:\n        print(n)\n    # 4. One step down in every round: the same indent as the if\n    n = n - 1\n# 5. After the loop (no indent): it prints once\nprint(\"done\")\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "7"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "10"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000403",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "doubling": "a,b",
+  "q26": "a",
+  "peel": "a,b",
+  "tile": "floordiv",
+  "table": {
+   "program": "table"
+  },
+  "challenge": "v67"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "div": "tile-div",
+   "mod": "tile-mod",
+   "floordiv": "tile-floordiv"
+  },
+  "challenge": {
+   "v17": "q34-n17",
+   "v31": "q34-n31",
+   "v33": "q34-n33",
+   "v67": "q34-n67"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nrounds = 0\nwhile n > 1:\n    n = n // 2\n    print(n)\n    rounds = rounds + 1\nprint(rounds)\n",
+   "how": "# Stop when only 1 zebra is waiting: 1 must not go round again\nwhile n > 1:\n    # / gives a decimal; // halves, rounds down and keeps a whole number\n    n = n // 2\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "12"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "16"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "100"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-6",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\nones = 0\ndigits = 0\nwhile n > 0:\n    ones = ones + n % 2\n    n = n // 2\n    digits = digits + 1\nprint(ones)\nprint(digits)\n",
+   "how": "# One round per binary digit, until n is 0\nwhile n > 0:\n    ones = ones + n % 2\n    n = n // 2\n    digits = digits + 1\n# before the loop: read n, start ones and digits at 0; after it: print ones, then digits\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "13"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "255"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "100"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

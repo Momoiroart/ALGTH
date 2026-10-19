@@ -1,0 +1,12 @@
+{
+ "predict": {"code": "z = 8\nwhile z != 0:\n    z = z - 4\n    print(z)\n"},
+ "shrink": {"code": "k = 9\nwhile k > 0:\n    k = k - 4\nprint(k)\n", "trace": true},
+ "peel": {"code": "a = 40\nwhile a > 1:\n    a = a // 3\n    print(a)\n"},
+ "land": {"code": "n = 11\nwhile n != 1:\n    n = n - 2\n    print(n)\n", "trace": true},
+ "stuck": {"code": "a = 20\nwhile a >= 0:\n    a = a // 2\nprint(\"bank full\")\n"},
+ "two-herds": {"code": "x = 5\nwhile x != 15:\n    x = x + 5\n    print(x)\ny = 20\nwhile y > 0:\n    y = y - 7\nprint(y)\n"},
+ "q41-a": {"code": "x = 10\nwhile x > 0:\n    print(x)\n    x =  x - 3\n"},
+ "q41-b": {"code": "a = 5\nwhile a > 0:\n    print(a)\n    a = a // 2\n"},
+ "q41-c": {"code": "n = 10\nwhile n != 0:\n    print(n)\n    n = n - 3\n"},
+ "q41-d": {"code": "k = 0\nwhile k < 5:\n    i = 0\n    while i <= 2:\n        k = k + 1\n        i  = i + 1\n    print(k)\n"}
+}

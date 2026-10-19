@@ -1,0 +1,13 @@
+{
+ "predict": {"code": "n = 1\nwhile n <= 4:\n    if n % 2 == 0:\n        print(\"even\")\n    else:\n        print(\"odd\")\n    n = n + 1\n"},
+ "branch": {"code": "k = 1\ntotal = 0\nwhile k <= 3:\n    if k == 2:\n        total = total + 10\n    else:\n        total = total + 1\n    k = k + 1\nprint(total)\n", "trace": true},
+ "odd-sum": {"code": "s = 0\ni = 1\nwhile i <= 5:\n    if i % 2 == 1:\n        s = s + i\n    i = i + 1\nprint(s)\n"},
+ "update": {"code": "x = 1\nc = 0\nwhile x <= 4:\n    if x % 2 == 0:\n        c = c + 1\n    x = x + 1\nprint(c, x)\n", "trace": true},
+ "tile": {"code": "n = 1\nt = 0\nwhile n <= 6:\n    if n ____:\n        t = t + n\n    n = n + 1\nprint(t)\n", "show": true},
+ "tile-even": {"code": "n = 1\nt = 0\nwhile n <= 6:\n    if n % 2 == 0:\n        t = t + n\n    n = n + 1\nprint(t)\n"},
+ "tile-odd": {"code": "n = 1\nt = 0\nwhile n <= 6:\n    if n % 2 == 1:\n        t = t + n\n    n = n + 1\nprint(t)\n"},
+ "tile-big": {"code": "n = 1\nt = 0\nwhile n <= 6:\n    if n > 3:\n        t = t + n\n    n = n + 1\nprint(t)\n"},
+ "tile-assign": {"code": "n = 1\nt = 0\nwhile n <= 6:\n    if n % 2 = 0:\n        t = t + n\n    n = n + 1\nprint(t)\n"},
+ "q33": {"code": "x = 0\ncounter = 0\nwhile x < 20:\n     x = x + 1\n     if   x%5 !=0:\n          counter = counter +1\nprint(counter)\n"},
+ "challenge": {"code": "x = 3\ny = 0\nwhile x <= 7:\n    if x % 2 == 0:\n        y = y + x\n    else:\n        y = y + 1\n    x = x + 1\nprint(x+y)\n"}
+}
