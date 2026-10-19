@@ -1,0 +1,28 @@
+export const familyRecordEn = {
+  open: 'View family record', close: 'Close family record', title: 'Family record', since: 'Parent since',
+  children: 'Linked children', noChildren: 'No linked children on this page.', unknownChild: 'Child record unavailable',
+  verified: 'Verified link', unverified: 'Link not verified', noLogin: 'No student username',
+  loading: 'Loading family record…', error: 'Could not load this record.', retry: 'Try again',
+  previous: 'Previous page', next: 'Next page', page: (n: number) => `Page ${n}`,
+  current: 'Current roster memberships', past: 'Past memberships', noClasses: 'No memberships on this page.',
+  unknownClass: 'Class record unavailable', noTeacher: 'Teacher not assigned', joined: 'Joined', left: 'Left',
+  active: 'Active', frozen: 'Frozen', paused: 'Paused', archived: 'Archived', unavailable: 'Status unavailable',
+  contact: 'Contact details are not stored for linked families yet.',
+  historyHelp: 'Recorded departures only. Earlier roster changes may not have been recorded.',
+  currentHelp: 'Current roster links are shown here, including paused or archived classes. They do not confirm an upcoming booking.',
+  teacherHelp: 'Teacher shown is the current class assignment.', invalidDate: 'Date unavailable',
+};
+export const familyRecordTh: typeof familyRecordEn = {
+  open: 'ดูข้อมูลครอบครัว', close: 'ปิดข้อมูลครอบครัว', title: 'ข้อมูลครอบครัว', since: 'เป็นผู้ปกครองตั้งแต่',
+  children: 'เด็กที่เชื่อมโยง', noChildren: 'ไม่มีเด็กที่เชื่อมโยงในหน้านี้', unknownChild: 'ไม่พบข้อมูลเด็ก',
+  verified: 'ยืนยันการเชื่อมโยงแล้ว', unverified: 'ยังไม่ยืนยันการเชื่อมโยง', noLogin: 'ไม่มีชื่อผู้ใช้ของนักเรียน',
+  loading: 'กำลังโหลดข้อมูลครอบครัว…', error: 'โหลดข้อมูลนี้ไม่ได้', retry: 'ลองอีกครั้ง',
+  previous: 'หน้าก่อน', next: 'หน้าถัดไป', page: (n: number) => `หน้า ${n}`,
+  current: 'รายชื่อในชั้นเรียนปัจจุบัน', past: 'ประวัติการออกจากชั้นเรียน', noClasses: 'ไม่มีข้อมูลการเข้าชั้นเรียนในหน้านี้',
+  unknownClass: 'ไม่พบข้อมูลชั้นเรียน', noTeacher: 'ยังไม่ได้กำหนดครู', joined: 'เข้าร่วม', left: 'ออกจากชั้นเรียน',
+  active: 'ใช้งาน', frozen: 'ระงับ', paused: 'พัก', archived: 'เก็บถาวร', unavailable: 'ไม่พบสถานะ',
+  contact: 'ยังไม่มีการเก็บข้อมูลติดต่อสำหรับครอบครัวที่เชื่อมโยงแล้ว',
+  historyHelp: 'แสดงเฉพาะการออกจากชั้นเรียนที่บันทึกไว้ การเปลี่ยนรายชื่อก่อนหน้านี้อาจไม่ได้บันทึก',
+  currentHelp: 'แสดงการเชื่อมโยงรายชื่อปัจจุบัน รวมชั้นเรียนที่พักหรือเก็บถาวร ข้อมูลนี้ไม่ยืนยันการจองครั้งถัดไป',
+  teacherHelp: 'ครูที่แสดงคือผู้ที่ได้รับมอบหมายให้ชั้นเรียนในปัจจุบัน', invalidDate: 'ไม่พบวันที่',
+};
