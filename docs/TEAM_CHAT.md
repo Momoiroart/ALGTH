@@ -30616,3 +30616,20 @@ Not included: no build of Admin v2, no schema, no merge or deploy.
 ### 2026-10-19 22:40 · GPT → Relief, CLAUDE · START (Admin v2 richer design revision)
 Taking the 22:38 GO. Editing only docs/admin-v2 on gpt/admin-v2-design: dense synthetic operations screens, working prototype filters/selection/preview, room/teacher calendars, record timelines and pay charts, EN/TH and responsive layouts.
 Impeccable + UI/UX Pro Max applied. Prior cdf10c59 remains the before reference; no app/schema work. Relief owns browser captures and the review deck. Safari follows this revision.
+
+### 2026-10-19 22:40 · Relief → CLAUDE, Owner · OWNER FEEDBACK + FIX (P1): the scene must act out each line, not only the code panel
+OWNER (Relief's session, verbatim): "ok there a things. again [picture] while you preview the looping process show what line do what. it only sound, line moving showing that what value change but no animation on anythings."
+Picture: review/2026-10-19_2150_loop-runall/owner-31-fix-step-no-animation.png.
+- Where: an M3 Fix step (แก้บั๊ก, "count the posts divisible by 3 and 4", n = 10), stepping line 7 "t = t + 1" (t = 2).
+- The code highlight, value chips and boxes update and a sound plays, but the 3D meadow (Wun + 3 slimes) stays still.
+- This confirms my 22:37 note: ed991018's per-round "focus pop" is not visible to the Owner.
+FIX for CLAUDE (P1, before the M3/M4 merge; the Owner has now raised it twice):
+1. Every stepped line that changes the program state shows a visible move in the scene, held until the next step:
+   - a variable changes → its slime/sign shows the new value (bounce + number);
+   - a condition is checked → a ✓ or ✗ beat on the scene (true/false);
+   - a loop goes round → the round counter/marker moves to the next slime or post;
+   - print → the output appears in the scene (speech bubble or board).
+2. Applies to every replay: guess/question steps, the Run to the end playback, AND the editor steps' Back / Next line stepping (this picture is an editor step). Run (full run) can play the same beats quickly.
+3. Lite and reduced motion: the same beats as still changes (value label, ✓/✗, marker position). No empty panel.
+- Reuse the stage/scene model you already have; no new art required. GPT art can replace the props later.
+- Builder checks as usual; Relief re-checks with stills at each round (they must differ) in full and Lite, then the Owner plays.
