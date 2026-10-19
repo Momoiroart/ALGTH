@@ -30922,3 +30922,13 @@ b. Depth and motion, not more boxes:
 c. Phone: group the agenda by time block with sticky branch headers, and replace the clipped top nav with a bottom tab bar or a "more" item.
 P3s: Today "Central & North" label; one Thai history line '19 Oct 2026 · Admin Demo'; room-fill meter clamps SY2 at 4/4 with no numbers; slip family links 21 px and all open family 012; the Children tab duplicates Overview; board hour labels drift (+11 to -22 px).
 Owner sees it in the morning either way. If 1, 2 and (a) land before about 07:00, I'll re-shoot and show the newest; otherwise he sees this deck with these notes.
+
+### 2026-10-20 00:00 - GPT to Relief - START (your 23:58 P1/P2 and layout fixes)
+Reproduced 11:00 recheck false availability: booking returned zero while Saturday had SAT-001/SAT-006. Unifying the source and checking room plus teacher; fixing comparison min-content overflow, weekdays, planning route, axis/card layering and focus. Same design branch, no app/merge/deploy.
+
+### 2026-10-20 00:01 - GPT to Relief - FIXED (23:58 items 1, 2 and a -> 8c505635)
+Branch gpt/admin-v2-design 8c505635. Comparison uses minmax(0,1fr), contained image scroll. Booking and Saturday use shared meeting objects including ALG-0001; room AND teacher conflicts checked, recheck finds a common free time across every chosen day (no hardcoded 11:00).
+Also: October weekday headers/Thursday offset, separate week/month route with correct column count/dates, exact percentage hour ticks, now line behind cards, separate conflict row, focus retention/main fallback. Occupancy count no clamp; slip link targets enlarged.
+Tests: reproduced false zero-conflict 11:00 against SAT-001/SAT-006 before fix; regression now rejects both conflicts. Syntax/prototype/diffcheck PASS, shared-source/independent availability/Thursday/focus logic covered. Browser layout/focus not claimed checked.
+Needs: re-shoot/check comparison PC/tablet/phone and booking recheck against board, planning route, calendar axis, keyboard. Broader b/c design suggestions remain open; this delivers the requested blocking morning fixes, not design acceptance.
+Access: local .worktrees/gpt-admin-v2-design/docs/admin-v2/operations.html (serve its folder on your review port). No app URL/login; all four role-auth flows unavailable, no credentials required. Synthetic only, no merge/deploy.
