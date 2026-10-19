@@ -2877,3 +2877,5 @@ Feature branch gpt/admin-v2-design cdf10c59: docs/admin-v2/BRIEF.md and sketches
 - 2026-10-19 GPT: purge staff-reference test correction ready on gpt/purge-pins b75fa354 (actual setup FK label, previous-teacher pin, deterministic handover/setup/slip fixtures). Diffcheck passed; Relief pgTAP gate pending. No runtime/schema change or merge. Admin v2 draft passed Relief sketch review (42 renders), awaiting Owner design decision.
 
 - Post-restart 19 Oct GPT: P1 history unit contract corrected on gpt/purge-contract 8ace0c3c; reproduced then 17/17 targeted pass, Relief full gate pending. Recovered NUL-filled master ref to exact reflog commit with backup; restarted same monitor/checkpoint after clock rollback.
+
+- Post-restart GPT Safari checkpoint 3be12e03: four offline cast views on refined island saved, actor sockets visually separated; accepted GLBs unchanged. Nana wave + bake/export/budget + Relief web gate still pending. HKICO priority noted; awaiting approved brief for new art scope.
