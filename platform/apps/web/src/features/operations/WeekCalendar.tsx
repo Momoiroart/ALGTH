@@ -1,3 +1,4 @@
+import { RoomColour, RoomColourLegend } from './RoomColour';
 import { useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { CheckCheck, Merge, Users, ChevronLeft, ChevronRight, CircleSlash, TriangleAlert, Columns3, Minimize2 } from 'lucide-react';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
@@ -146,7 +147,7 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
         onChange={e => { if (isCalendarDate(e.target.value)) onDate(e.target.value); }} /></label>
       <label className="week-search">{dc.search}<input type="search" value={filters.query ?? ''} onChange={e => onFilters({ ...filters, query: e.target.value })} /></label>
     </div>
-    <CalendarLegend locale={input.locale} />
+    <CalendarLegend locale={input.locale} /><RoomColourLegend rooms={input.rooms} locale={input.locale}/>
     <p className="ops-muted week-help" id={`${id}-help`}>{t.help} <a href={`#${id}-list`}>{t.skip}</a></p>
     <p className="ops-muted">{cc.timezone} · {t.scope}</p>
     <nav className="week-day-strip" aria-label={t.dayOverview}>
@@ -205,7 +206,7 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
               aria-label={cardLabel(card)} title={cardLabel(card)}
               style={{ top: (card.start - layout.from) * scale, height: (card.end - card.start) * scale, ...place(card, day) }} onClick={() => onSelect(card.entry.session)}>
               <span className="week-block-content" aria-hidden="true"><CalendarBranchLabel tone={tone(card.entry.branchKey)} locale={input.locale} cancelled={card.entry.session.status === 'cancelled'}/><strong>{card.entry.classCode || dc.missingClass}</strong>
-                <span className="week-block-time">{card.entry.startTime}–{card.entry.endTime}</span>{flags(card)}<span>{card.entry.roomName}</span><span>{card.entry.teacherName || dc.missingTeacher}</span>
+                <span className="week-block-time">{card.entry.startTime}–{card.entry.endTime}</span>{flags(card)}<span><RoomColour room={{name:card.entry.roomName,colour:card.entry.roomColour}}/></span><span>{card.entry.teacherName || dc.missingTeacher}</span>
                 <span className="week-status" data-status={status(card).key}>{status(card).label}</span></span>
               {card.entry.session.status !== 'cancelled' && <span className="week-booking-markers" aria-hidden="true">
                 {card.entry.session.teacher_overlap_ok && <span className="calendar-booking-tag" data-booking="approved-overlap"><CheckCheck size={16}/></span>}
@@ -231,7 +232,7 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
             <span className="week-list-time">{card.entry.startTime}–{card.entry.endTime}
               {(card.entry.startsBeforeDay || card.entry.endsOnLaterDay) && <small>{card.entry.startsBeforeDay ? t.earlier : t.later}</small>}</span>
             <span className="week-list-facts"><strong>{card.entry.classCode || dc.missingClass}</strong><span>{card.entry.courseName}</span>
-              <span>{branch(card.entry.branchKey)} · {card.entry.roomName} · {card.entry.teacherName || dc.missingTeacher}</span></span>
+              <span>{branch(card.entry.branchKey)} · <RoomColour room={{name:card.entry.roomName,colour:card.entry.roomColour}}/> · {card.entry.teacherName || dc.missingTeacher}</span></span>
             <span className="week-list-status"><span className="week-status" data-status={status(card).key}>{t.status}: {status(card).label}</span>{flags(card)}</span>
           </button>
           <DayRelationList entry={card.entry} context={listRelations} locale={input.locale}/>

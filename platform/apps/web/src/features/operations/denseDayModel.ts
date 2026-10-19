@@ -20,6 +20,7 @@ export interface DenseDayEntry {
   teacherId: string;
   teacherName: string;
   roomName: string;
+  roomColour?: string;
   branchKey: string;
   branchName: string;
   sharedRoom: boolean;

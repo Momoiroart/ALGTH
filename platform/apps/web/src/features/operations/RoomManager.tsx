@@ -1,3 +1,5 @@
+import { roomColour } from './roomColours';
+import { RoomColour } from './RoomColour';
 import { useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
@@ -33,12 +35,14 @@ export function RoomManager({ data, run }: { data: OpsData; run: Run }) {
       const form = new FormData(event.currentTarget);
       setError(''); setSaving(true);
       try { await run(async () => {
-        const result = await rpc('save_room', { p_id: room?.id ?? null, p_name: selected.name, p_branch: selected.branch, p_capacity: Number(form.get('capacity')), p_allow_shared: form.get('shared') === 'on', p_active: form.get('active') === 'on' });
+        const result = await rpc('save_room_with_colour', { p_id: room?.id ?? null, p_name: selected.name, p_branch: selected.branch, p_capacity: Number(form.get('capacity')), p_allow_shared: form.get('shared') === 'on', p_active: form.get('active') === 'on', p_colour: String(form.get('colour')) });
         if (result.error) setError(result.error.code === '23P01' ? roomCopy.sharingConflict : copy.saveError);
         return result;
       }, catalogCopy.saved); } finally { setSaving(false); }
     }}>
       <p>{copy.branch}: {roomCopy.branchNames[`branch:${selected.branch.toLowerCase()}`] ?? selected.branch}</p>
+      <label className="ops-field room-colour-control">{auth.locale === 'en' ? 'Room colour' : 'สีประจำห้องเรียน'}<input type="color" name="colour" defaultValue={roomColour(room ?? selected)} required /></label>
+      <p>{auth.locale === 'en' ? 'Current calendar label:' : 'ป้ายห้องในปฏิทินปัจจุบัน:'} <RoomColour room={room ?? selected}/></p>
       <label className="ops-field">{copy.capacity}<input type="number" name="capacity" min={1} max={200} required defaultValue={room?.capacity ?? 8} /></label>
       <label className="ops-check"><input type="checkbox" name="active" defaultChecked={room?.active !== false} />{catalogCopy.active}</label>
       <p className="ops-muted">{catalogCopy.help}</p>

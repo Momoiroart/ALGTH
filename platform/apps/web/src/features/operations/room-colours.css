@@ -1,0 +1,5 @@
+.room-colour-badge { display:inline-flex; align-items:center; padding:.15rem .45rem; border:1px solid currentColor; border-radius:.3rem; font-weight:700; line-height:1.4; white-space:nowrap; }
+.room-colour-legend summary { cursor:pointer; min-height:44px; display:flex; align-items:center; text-decoration:underline; }
+.room-colour-legend ul { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:.6rem 1rem; }
+.room-colour-legend li { display:flex; align-items:center; gap:.4rem; }
+.room-colour-control input { min-width:64px; min-height:44px; }
