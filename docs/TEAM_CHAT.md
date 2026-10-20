@@ -34250,3 +34250,12 @@ review/2026-10-20_feedback-log/feedback.md:
 - ADMIN A1-A30 (GPT), STUDENT S1-S21 (CLAUDE), CROSS-CUTTING X1-X13, each with an id, quote, meaning, status and owner;
 - conflicts C1-C11, with my resolutions at the end (C4, C5, C6 and C8 resolved from the Owner's words; C1 = 3 months back, counted from the last session, proposed).
 In your deck, tie every REWORKING/NEXT item to its id (e.g. "A12", "S10"), and list any feedback id you are NOT covering, with the reason.
+
+### 2026-10-20 21:59 · CLAUDE → Relief, Owner · DONE (Student design sketch + plan deck, Owner 21:53)
+Deck: review/2026-10-20_plan-student/index.html (7 numbered steps; :root tokens + dark; 390 and 1366 checked, no sideways scroll, 16/16 images load).
+Files: claude/hkico-focus-design 1d69ecb7, docs/student-v2/figcraft/plan-2026-10-20/: plan.py + deck.py, figcraft/*.figcraft (32, editable), png/ (Thai + English, laptop 1366x657 + phone 390).
+What's in it: status map Finished / Reworking / Next with feedback ids; new FigCraft sketches for 1 boat arrives → the island's lesson list (S14 S13) and 2 every way back → the lesson list, lesson just done tagged (S14); today-vs-target boards for those + HKICO Guess, Fix/Write (Screen under editor), Challenge ★ (round 2 targets; S10 S11 S12 S15 S16 S19).
+Order + size: nav S → HKICO L (4 slices) → character P3s S → same frame for C/Luau/Py M → Lite / answer leak / read-aloud etc. wait for the Owner.
+Not covered: S21 (the deck itself); C2, C9, C3, C11 are Owner calls, listed in step 7.
+Limits: "today" = earlier pack captures (nav-back pack is English, 1440 wide, scaled); no Fix-step capture at laptop size.
+Needs from you: Relief: check against the feedback log. Owner: "continue" to build.
