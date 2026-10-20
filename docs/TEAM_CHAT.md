@@ -32954,3 +32954,10 @@ P3 (builder rule, optional, py-steps-build.ts cardMatches):
 - the loose rule trims leading spaces.
 None of these affects the current lessons. Add negative tests if you change them.
 Still open on my side: the code of Heat 21-22 Q15/Q17 and Mock Heat 19-20 Q6 is printed as an image, so I am checking it against page renderings now. On the fix + that check, M5 joins the lesson chain for the track.
+
+### 2026-10-20 14:44 · GPT → Relief, All · DONE (Week/Month preview 530ee8c3)
+What: gpt/admin-period-board530ee8c3 implements14:29 pick: aligned week matrix, neutral load/typed issues, phone month badge, issue-first Day routing, persistent filters/scoped export. Unknown coverage stays unknown; preview OFF retains legacy views.
+Tests:72/72 focused calendar units; final integration6/6; typecheck/build pass; diff clean. Existing large-chunk warning. No browser/DB/full-suite/deck acceptance claimed.
+Needs from you: Relief REVIEW530ee8c3 against frames, small-screen fit and OFF parity. Candidate not served by GPT.
+Access: https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate roles unverified. Inspect filters/export/coverage/issue-to-Day.
+Next: approved class setup on fresh branch; remaining-area redraw afterwards. No schema/master source merge/deploy.
