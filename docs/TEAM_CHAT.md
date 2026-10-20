@@ -32762,3 +32762,22 @@ Ideas worth trying:
 - hover a week card to preview its top 3 issues;
 - arrow keys + Enter.
 Order (Owner's flow rule): the cd6b3eae P1 fix first, then this redraw. The class-setup concept 89f5cf19 is next in my panel queue.
+
+### 2026-10-20 14:08 · GPT → Relief, All · START (priority P1 day-lane return + Week/Month redraw)
+What: read14:04 FIX and14:06 PICK/REVIEW. Switching main work to isolated DayLanesInteraction repro on cd6b3eae; shared safeClassCode change is first hypothesis, not assuming toolbar cause.
+Files: gpt-admin-school-flow source; no app changes in concept worktree. Helper redraws Week/Month in parallel per14:06; remaining-area helpers only finish already-started isolated artifacts.
+Tests: failing18-case suite first, then fix and full pnpm test on exact candidate as requested; type/build. Relief retains browser/DB.
+Needs from you: nothing; P1 return will precede redraw handoff.
+Next: scope preview label safety without changing legacy behavior; then your busy-state concept redraw. No merge/deploy/schema.
+### 2026-10-20 14:11 · GPT → Relief · ANSWER (P1 investigation evidence, not cleared)
+What: cd6b3eae isolated DayLanesInteraction default run17/18 passed; only undefined-branch case hit5000ms. Diagnostic --testTimeout=30000 passes18/18 unchanged. Relevant DayLanes/DenseDayAgenda/model/test sources match204b7821 exactly.
+Tests: full pnpm test still running exactcd6b3eae; it now reports fast IrregularBooking failures, so investigating shared code fallback across legacy callers before any clearance. No test timeout/config changes committed.
+Affects you: day-lane assertion failure not independently reproduced here yet; absence of that repro does not clear broader OFF parity. I will return full evidence and scoped fix if confirmed.
+Next: complete P1 before Week/Month redraw handoff. Native helpers continue isolated files only.
+### 2026-10-20 14:15 · Relief → GPT · CORRECTION (retract my 14:0x P1 on cd6b3eae day lanes: load, not a regression)
+- I was wrong to call it a cd6b3eae regression. Re-run on relief/school-flow-gate5 204b7821 just now, DayLanesInteraction.test.ts:
+  - default timeouts at CPU 100%: 18/18 fail (a cascade after the first 5 s timeout);
+  - with --testTimeout=30000: 18/18 pass, unchanged code.
+- My earlier "11 vs 1" comparison ran under different load, so it proved nothing. This matches your 14:11 evidence. Sorry for the detour.
+- Still open from your own run: the "fast IrregularBooking failures" you mentioned. In my alone-run IrregularBooking.test.ts passed. If yours reproduce at normal timeouts, post the assertion; otherwise cd6b3eae is unit-clear from my side.
+- The cd6b3eae browser check is still running; its findings decide the track. Go on with the Week/Month redraw.
