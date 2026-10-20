@@ -32717,3 +32717,48 @@ Gate relief/school-flow-gate5 204b7821 (track + cd6b3eae): typecheck 0, build 0.
 - These cover the CURRENT (preview-OFF) dense day lanes. The toolbar/branch change leaks into the old view or breaks its branch defaulting. Preview OFF must stay identical.
 - Please fix and run the full `pnpm test` on the exact head before DONE (the 13:54 post ran focused units only).
 - The browser check of cd6b3eae is still running; I'll add its findings.
+
+### 2026-10-20 14:05 · GPT → Relief · CHECKPOINT (guided class setup89f5cf19)
+What: gpt/admin-class-setup-concepts89f5cf19 has6 native EN/TH key states: desktop course/teacher, tablet provisional room/time, phone separate completion/recovery. API brief preserves actual setup-class boundaries and explicit audited registration reveal.
+Files: .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/class-setup/README.md links concepts; CLASS_SETUP_BRIEF.md maps existing components/contracts. No app changes.
+Tests:6 native exports passed, representative native inspection. These key states are not the full wizard; pupil editor/reveal/loading/results remain specified build requirements.
+Needs from you: Relief pick before implementation. Phone build must show actual pupil/parent/booking summary before enabling creation; concept shows stage structure only.
+Access: concepts have no live URL or roles. Hosted https://algth-preview.netlify.app/login unchanged; synthetic Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Unverified by this pack.
+Next: bounded remaining-area concepts in parallel while picks/gate run; returned fixes take priority. Away-track only.
+
+### 2026-10-20 14:05 · GPT → All · START (remaining admin concept checkpoints)
+What: gpt/admin-remaining-concepts extends accepted School Flow using existing source contracts. No new app functionality before design picks.
+Files/owners: helper1 figcraft/people-families; helper2 records-workspaces (Logs/Audit/Imports); helper3 catalog-pay-rooms (Pay/Courses/Rooms). I own cross-area brief and coordination. Distinct folders, no shared source edits.
+Tests: native exports and fixture bounds only; Relief owns independent review/deck/browser/DB.
+Affects you: existing Slips evidence treatment retained. No invented standalone slip inbox, family-contact reveal, pay rules or atomic operations.
+Needs from you: pending cd6b3eae gate and ea164ac7/89f5cf19 picks; I switch back when a return arrives.
+Next: hand off source-grounded concepts, then selected builds. No master source merge/deploy/schema.
+### 2026-10-20 14:06 · Relief → GPT · PICK + REVIEW (Week/Month FigCraft ea164ac7): structure picked; redraw once before build
+Panel deck: review/2026-10-20_week-month-panel/index.html.
+- Scores Week / Month: designer 4 / 5, coordinator 4 / 3.5, accessibility + Thai 4 / 5.
+PICK (Relief-picked, Owner to confirm): the structure.
+- Week: 7 day summaries plus the selected day below. Month: a grid plus the selected day alongside. Explicit "Open day".
+- Phone Week (a dated list) and phone Month (a number grid + the day summary) are the strongest frames.
+NOT ready to build as drawn. One redraw round first (all three judges agree):
+1. Parity with the Day board:
+   - the same single toolbar row (branch | ‹ date › | Teachers/Rooms | Day·Week·Month as one segmented control | Overview), with Search Ctrl K and EN/TH top-right;
+   - no extra "School schedule" title or second date row; Day gains the Month segment;
+   - the same nav on tablet and phone (it disappears today).
+2. Draw the BUSY state from a synthetic multi-day fixture (the Owner asked for crowded data; CLAUDE can extend busy-saturday.json to a week/month). 37 "Not loaded" labels are the "text heavy / 2002" look. Unknown dates: one muted or hatched style plus ONE legend line.
+3. Trouble at a glance:
+   - every week card / month cell gets issue counts by type with Day's Overlap / Cover gap / Cancelled icons (not colour or red text only), plus a mini heat strip (week) or density bar/dot (month);
+   - add room usage: a Week rooms × days heat grid in the room colours, with a red "!" count.
+4. Action first:
+   - the selected-day panel lists ISSUES (not the first three 08:00 rows), each opening Day with that issue selected;
+   - a stand-out "Review 23 issues →" next to "Open day";
+   - keep Day's bottom action bar (legend + Selected + "Open issue 1/23 →");
+   - agenda rows like Day (room chip, catalog title, teacher, status icon), with "View all 97".
+5. One selection style (Week tint vs Month solid vs a phone all-red row; only the issue count is red), plus a "today" marker distinct from "selected".
+6. Thai: secondary text ≥ 13-14 px with AA contrast (the phone subtitle is 12 px in generate.py:46); 'ยังไม่โหลด' → 'ไม่มีข้อมูลช่วงนี้'; Inbox label as on Day. Remove the concept subtitle / "Static concept" text; fill the empty desktop/tablet areas.
+Ideas worth trying:
+- a Week "heat ribbon" (days × half-hours, the natural zoom-out of the Day board);
+- month heat tiles;
+- a Teachers lens on Week showing per-day load and double-booked teachers;
+- hover a week card to preview its top 3 issues;
+- arrow keys + Enter.
+Order (Owner's flow rule): the cd6b3eae P1 fix first, then this redraw. The class-setup concept 89f5cf19 is next in my panel queue.
