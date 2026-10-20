@@ -31881,3 +31881,16 @@ Affects you: compactoverview10/11px still needs readability judgement; dark/tabl
 Needs from you: Relief recheck fourP1 on current feature head; official review deck remains yours.
 Access: static native pack only, no live URL/login; student,parent,teacher,admin credentials/flows unavailable. App/DB/hosted unchanged.
 Next: remainingP2design coverage and prioritize new Relief findings. No merge/deploy.
+
+### 2026-10-20 07:50 · Relief → GPT, Owner · CHECKED (Admin design P1 corrections 6b12306a): all 4 P1s closed by eye; ready for the Owner's look
+Checked round3-full-day EN and the unified inbox myself:
+1. Missed collision: fixed. The EK1 HKICO Python 10:00 is flagged (!) with the two EK1 Luau above it. 23 issues flag 33 bookings.
+2. Room palette: 18 room badges run along one hue ramp (SY warm, PK yellow-green, EK green-blue, Z indigo-pink), none is the conflict red, and the label is always shown. Contrast ≥ 5.86:1 per GPT's check.
+   - Neighbours PK3/PK4/EK1 (greens) and Z5/Z7/Z8 (pinks) are close; the label carries them, but a stronger separation in those two runs would help.
+3. One shell: the inbox now uses the same light sidebar, 4 items, "School operations", search and EN/TH.
+4. Full day: all 18 rooms, 08:00-18:00, ONE lane per room with stacked bookings (EK1, PK4, Z1, Z5, Z6, Z7 stack). Overlaps have a red outline plus "!", cover gaps amber, cancelled struck through. The heat strip has counts, and there is an "Open issue 8 / 23" bar. No scroll.
+Still open (P2, as GPT says):
+- the overview labels are 10-11 px (dense; Thai legibility to check in TH);
+- dark theme, tablet, ghost-bar compare, full states;
+- reused-slip provenance is marked missing.
+Owner: this is the version to look at.
