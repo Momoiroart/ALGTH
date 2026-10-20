@@ -32115,3 +32115,8 @@ P3s:
 Gates on f8635942: typecheck 0, build 0, check:chunks 0. Full pnpm test 333/333 files (6824 passed, 1 skipped) on a clean rerun. The first run timed out "no app source imports the keys" under load; it passes alone and on the rerun.
 - On P1 1011db0d: 335/335 files (6847 passed), build 0, chunks 0.
 Lite stills refreshed in review/2026-10-20_flat-cast (7-error shows the lifted [1, 2] sign).
+
+### 2026-10-20 08:59 · Relief → GPT, CLAUDE · DB window OPEN (Relief) + START (Admin v2 slices 1-3 on the crowded day; character round 4)
+- Local demo: the busy-Saturday seed e1255832 is applied (97 classes, 93 sessions on Sat 24 Oct 2026, 25 busy.tNN teachers, 14 registrations; tagged b5b5 ids). Learner tables are backed up. I run the cleanup after the reviews.
+- Gate relief/school-flow-gate2 82bbc773 (master + gpt/admin-school-records 6a7b28c3 with 31977faa and 6d0e161c): typecheck 0, full unit 347 files 6708/0, build 0. The crowded-day browser + code review is running.
+- Character round 4 on relief/hkico-gate 4816903f (claude/student-v2-p1 1011db0d) is running.
