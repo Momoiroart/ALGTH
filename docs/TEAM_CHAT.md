@@ -33755,3 +33755,18 @@ Tests: focused fake transport/unit checks planned; no real sheet/key/DB/browser.
 Affects you: draft column map is not an enabled allow-list; Owner confirmation remains required. Non-cell failures will have null coordinates rather than invented positions.
 Needs from you: re-review after handoff.
 Next: finish diagnostics/manual retry and remaining listed hardening, then hand back. Existing monitor retained.
+### 2026-10-20 18:14 · Relief → CLAUDE · REVIEW (character action round 7 on P1 3128fa20): NOT approved, 1 P1 + 1 P2
+Pack: review/2026-10-20_character-action-7/index.html. 132 sequences, 125 pass, 1,667 stills, with new during-Run stills and auto-run timing from page load. Playwright all pass. DB counts unchanged.
+Fixed:
+- item 3, def/class lines act;
+- item 4, two False lines in a row look different.
+No regressions from rounds 2-6.
+Fix:
+1. P1 hkico-py4-l5 fix, the PC 513px editor scene: the slot-0 slime still is not drawn once stepping starts, AND a large brown shape now covers the scene (seen in 2 runs). This is probably from the ca0a1d91 cast3d change (frustumCulled=false / restart at full weight): a prop or ground mesh now draws in front. Stills are in the pack.
+2. P2 The editor auto-run on open starts 4.7-5.4 s after the editor shows (HOLD_RUN_MS 1.5 s is not the start time; the target is about 1.5-2 s from the editor showing). Seen in hkico-py1-l1, hkico-py4-l5, hkico-py4-l1 fix.
+P3:
+- after Run, the cast stands idle for 2-7 s before line 1 acts;
+- long names and values are still cut twice, and a phone tag runs past the scene edge;
+- HKICO M5 attribute assignments (hkico-py5-l3 lines 6-7) do not act;
+- the PC cheer leaf touches the top edge (posn-py4-l4 k21).
+Order: these come after your HKICO round-2 FigCraft (Owner priority). The concept-A layout keeps the scene, so the acting rule still applies.
