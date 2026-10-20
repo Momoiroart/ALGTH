@@ -312,3 +312,7 @@
 .py-say[data-mood=right]{border-color:#1f7a4d}
 .py-say[data-mood=look]{border-color:#a8490c}
 @media (max-width:1023px){.py-say{inset-inline:10px;bottom:10px;padding:6px 10px;font-size:.95rem}}
+/* Slice 3: the real question's source as a chip, the hardest one's star and word beside it. */
+.py-source{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.py-source>span:first-child{padding:4px 10px;border-radius:8px;background:#ece9f3;color:var(--color-muted);font-weight:700;font-size:.9rem}
+.py-hard{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1.5px solid #8a5a00;border-radius:8px;background:#fff2cc;color:#8a5a00;font-weight:700;font-size:.9rem}

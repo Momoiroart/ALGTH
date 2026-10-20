@@ -18,7 +18,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Check, Lightbulb, X } from 'lucide-react';
+import { Check, Lightbulb, Star, X } from 'lucide-react';
 import { TrapTiles } from './components/TrapCard.tsx';
 import { WunHelper, type WunMood } from './components/WunHelper.tsx';
 import { FlatCast } from './components/FlatCast.tsx';
@@ -201,10 +201,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const goTo = (index: number) => <button key={index} type="button" className="trace-btn" onClick={() => show(index, false)}>{fill(t.goTo, { step: t.phase[lesson.steps[index]!.phase] })}</button>;
   // The lesson map (round 2): each phase with its question count, the one on screen outlined with "q/n", ★ on the Challenge.
   const viewedPhase = done ? -1 : phases.indexOf(step!.phase);
-  const mapItems = phases.map((phase, i) => ({ name: t.phase[phase], count: lesson.steps.filter(each => each.phase === phase).length, done: doneBar[i]!, reach: reachBar[i]!, star: phase === 'challenge' }));
+  const final = lesson.id.endsWith('-final');
+  const mapItems = final
+    ? lesson.steps.map((each, i) => ({ name: fill(t.mapQ, { n: i + 1 }), count: 1, done: finished || (i < at && rightNow(each)), reach: i <= at || rightNow(each) || rightPrev(each), star: each.phase === 'challenge' }))
+    : phases.map((phase, i) => ({ name: t.phase[phase], count: lesson.steps.filter(each => each.phase === phase).length, done: doneBar[i]!, reach: reachBar[i]!, star: phase === 'challenge' }));
   // A phase's steps need not sit together (Learn, Practise, Learn): count this phase's steps up to the one on screen.
-  const mapQ = done ? 0 : lesson.steps.slice(0, view + 1).filter(each => each.phase === step!.phase).length;
-  const mapLine = done ? t.doneStep : fill(t.mapLine, { n: viewedPhase + 1, total: phases.length, name: t.phase[step!.phase], q: mapQ, k: mapItems[viewedPhase]!.count });
+  const mapQ = done ? 0 : final ? 1 : lesson.steps.slice(0, view + 1).filter(each => each.phase === step!.phase).length;
+  const mapLine = done ? t.doneStep : final ? fill(t.mapLineFinal, { n: view + 1, total: lesson.steps.length })
+    : fill(t.mapLine, { n: viewedPhase + 1, total: phases.length, name: t.phase[step!.phase], q: mapQ, k: mapItems[viewedPhase]!.count });
   const isCode = step?.ask.kind === 'code';
   // F1: the rail slot in .py-top; CodeTask portals its tabs (Task, the hints, Compare) there while the screen is wide.
   const wide = useMedia(CODE_RAIL); const [rail, setRail] = useState<HTMLDivElement | null>(null);
@@ -494,7 +498,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Round 2: on a one-pick step the judged card's note is the verdict's reason, in the strip, not under the card.
   const why = verdict && step?.ask.kind === 'choice' && !many ? step.ask.options.find(option => picked.has(option.id))?.note : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
-  const say = !step || isCode || done ? '' : verdict ? (verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.ask.kind === 'console' ? t.sayType : t.sayPick;
+  const say = !step || isCode || done ? '' : verdict ? (verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard : step.ask.kind === 'console' ? t.sayType : t.sayPick;
   // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
   // Check, and on a wrong one only those the server names in its rescue are marked (it never says which tick is wrong before).
   const judged = !verdict || !step || step.ask.kind !== 'choice' ? undefined
@@ -503,7 +507,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The task text: in .py-top, or in the code step's Task tab when the rail is there (H1).
   const taskText = step && <>
     <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>
-    {step.source && <p className="py-source trace-help">{step.source[locale]}</p>}
+    {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.4} aria-hidden="true"/>{t.hardest}</span>}</p>}
   </>;
   // H1 P3 (Relief 16:50): on a wide code step the Welcome back line, the intro card and its reopen link open the Task tab,
   // so the rail reads Wun and the boxes, the step heading, the tab strip, then the open tab, all in view on a first visit.
@@ -516,7 +520,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <ProseContext.Provider value={prose}>
       <div ref={playerRef} className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined}>
         <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
-          <LessonMap items={mapItems} current={phaseAt} viewed={done ? -1 : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={pickBar}/>
+          <LessonMap items={mapItems} current={final ? at : phaseAt} viewed={done ? -1 : final ? view : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={final ? (i => show(i, false)) : pickBar}/>
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
@@ -618,8 +622,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               </div>
               {/* Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points). */}
               {step.phase === 'challenge' && (!past || (review && hints > 0)) && (
-                <details className="py-hints">
-                  <summary>{t.hints}</summary>
+                <details className="py-hints py-step-hint">
+                  <summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary>
                   {!past && <button type="button" className="trace-btn" onClick={() => openHint(1)}>{t.hint1}</button>}
                   {hints >= 1 && <HintBody hint={lesson.hints[0]} locale={locale}/>}
                   {!past && <p className="trace-help">{t.hint2Warn}</p>}
