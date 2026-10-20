@@ -20,7 +20,11 @@ const COURSES = [
 const TEACHER_NAMES = ['กอไผ่', 'ใบหญ้า', 'เมฆขาว', 'ฟ้าใส', 'ต้นข้าว', 'สายรุ้ง', 'ดอกแก้ว', 'น้ำค้าง', 'แสงดาว', 'ลมเย็น', 'ใบบัว', 'ต้นสน'];
 const pad = n => String(n).padStart(2, '0');
 
-export function createClassDbFixture({ count = 1200 } = {}) {
+export function createClassDbFixture({ count = 1200, cutoffDate = '2026-07-21' } = {}) {
+  if (typeof cutoffDate !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(cutoffDate)
+      || !Number.isFinite(Date.parse(cutoffDate)) || new Date(cutoffDate).toISOString().slice(0, 10) !== cutoffDate) {
+    throw new RangeError('Synthetic cutoff must be a valid 20YY-MM-DD date');
+  }
   if (!Number.isSafeInteger(count) || count < 0 || count > 10_000) {
     throw new RangeError('Synthetic fixture count must be an integer from 0 to 10000');
   }
@@ -30,6 +34,11 @@ export function createClassDbFixture({ count = 1200 } = {}) {
     const room = ROOMS[i % ROOMS.length];
     const date = new Date(i % 4 === 0 ? Date.UTC(2022, 8, 17) : Date.UTC(2026, 9, 24));
     date.setUTCDate(date.getUTCDate() + (Math.floor(i / 120) % 12) * 7);
+    // Finished examples straddle the proposed boundary; status is fixture data, not a derived policy.
+    if (i % 4 === 2 || i % 4 === 3) {
+      date.setTime(Date.parse(cutoffDate));
+      date.setUTCDate(date.getUTCDate() + (i % 4 === 2 ? -28 : 7));
+    }
     const start = `${pad(date.getUTCDate())}${MONTHS[date.getUTCMonth()].toLowerCase()}${String(date.getUTCFullYear()).slice(-2)}`;
     const lessons = Array.from({ length: 3 }, (_, lesson) => {
       const day = new Date(date);
@@ -37,7 +46,7 @@ export function createClassDbFixture({ count = 1200 } = {}) {
       return `${lesson + 1}. ${DAYS[day.getUTCDay()]} ${pad(day.getUTCDate())}-${MONTHS[day.getUTCMonth()]}${String(day.getUTCFullYear()).slice(-2)} 9.00-10.30`;
     });
     return [
-      'Active',
+      ['Archived', 'Active', 'Finished', 'Finished'][i % 4],
       `ครูทดสอบ${TEACHER_NAMES[teacher % TEACHER_NAMES.length]} ${String(teacher + 1).padStart(3, '0')}`,
       courseCode,
       start,

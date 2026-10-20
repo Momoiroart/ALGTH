@@ -109,3 +109,36 @@ Related: [proposal](../../docs/LIVE_SHEETS_SYNC_PROPOSAL.md), [withdrawn draft n
 ### Profiler launch regression, 20 October
 
 Relief reproduced an empty successful response when the script was launched through a directory junction. The entry guard compared the unresolved argv path with Node's resolved module URL, so the CLI body never ran. A regression test compares direct and junction invocation on the same invented CSV. Canonicalizing both paths fixes the guard. The first asynchronous realpath attempt failed the existing startup-crash canary because it yielded before installing error handlers; synchronous realpath preserves that protection. All 13 profiler tests pass on Windows. No real file was used, and ordinary module imports still do not execute the CLI.
+
+
+## ClassDB synthetic mapping review corrections (21 October)
+
+`createClassDbFixture({count:1200, cutoffDate:'2026-07-21'})` produces Active,
+Finished and Archived examples, including finished schedules on both sides of the
+supplied cutoff. Status labels are invented source data, not a production classification.
+`mapSyntheticClassDb(JSON.stringify(fixture), {cutoffDate:'2026-07-21'})` reports
+`archiveCutoff` with `basis: CUTOFF_BASIS_UNDECIDED` and `splitApplied:false`.
+The option validates a boundary only: **no rows are partitioned or discarded** until
+the Owner chooses last-session versus end-date basis. Default mapper boundary is null.
+The example date is deterministic fixture input, not a rolling production calculation.
+
+TID is excluded from ordinary `records`. `adminContactsByClassId` is a separate
+admin-only map: **Show phone + audit only**. Do not serialize it into board payloads,
+ordinary exports or logs. These offline functions have no authenticated route; a
+future caller must enforce admin authorization and audited reveal before serving it.
+Only non-dialable TEST-CONTACT placeholders are accepted. A failed snapshot returns
+neither records nor contacts. Coordinate-only course-heading mismatches are needs-check
+warnings pending an authorized rehearsal; column21 remains the record label.
+Timetable months require title casing, for example Oct rather than OCT.
+
+`publishable` means the stateless synthetic parser found no structural error. It is
+not permission to replace a live snapshot. A future live reader must compare against
+the last accepted snapshot and enforce rule40h deletion holds before publication.
+
+Regression reproduction found contacts on ordinary records, only Active statuses,
+and accepted uppercase months. Focused tests now cover each defect, atomic contact
+discard, cutoff non-partitioning and warning-only label mismatch.
+
+```powershell
+node --test --test-isolation=none scripts/sheet-sync/classdb-fixture.test.mjs scripts/sheet-sync/classdb-mapping.test.mjs
+```

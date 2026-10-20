@@ -103,3 +103,19 @@ test('empty fixture is held rather than published as an empty school', () => {
   assert.deepEqual(result.records, []);
   assert.deepEqual(result.issues.map(issue => issue.code), ['SOURCE_EMPTY']);
 });
+
+
+test('history examples span statuses and both sides of an explicit cutoff without filtering', () => {
+  const cutoffDate = '2026-07-21';
+  const fixture = createClassDbFixture({count:1200, cutoffDate});
+  const r = mapSyntheticClassDb(JSON.stringify(fixture), {cutoffDate});
+  assert.equal(r.publishable, true);
+  assert.deepEqual(new Set(r.records.map(r=>r.status)), new Set(['Archived','Active','Finished']));
+  const finished = r.records.filter(r=>r.status === 'Finished');
+  assert.ok(finished.some(r=>r.sessions.at(-1).date < cutoffDate));
+  assert.ok(finished.some(r=>r.sessions.at(-1).date > cutoffDate));
+  assert.equal(r.records.length,1200);
+  assert.equal(r.archiveCutoff.splitApplied,false);
+  assert.notDeepEqual(createClassDbFixture({count:4,cutoffDate:'2026-08-21'}).rows, fixture.rows.slice(0,4));
+  for (const cutoffDate of ['2026-02-30','garbage',null]) assert.throws(()=>createClassDbFixture({cutoffDate}),RangeError);
+});

@@ -100,7 +100,47 @@ test('strict structural/size guards and empty reads never publish', () => {
   assert.equal(mapSyntheticClassDb(' '.repeat(8*1024*1024+1)).issues[0].code, 'SOURCE_SIZE');
 });
 
-test('course mismatch and malformed pupil count are held rather than guessed', () => {
+test('malformed pupil count still holds while course mismatch is a coordinate-only warning', () => {
   const d = doc(); d.rows[0][8] = 'หลักสูตรอื่น'; d.rows[0][9] = '8 people';
-  assert.deepEqual(mapped(d).issues.map(i=>i.code), ['PUPIL_COUNT','COURSE_MISMATCH']);
+  assert.deepEqual(mapped(d).issues.map(i=>i.code), ['PUPIL_COUNT']);
+  assert.equal(mapped(d).warnings[0].code, 'COURSE_MISMATCH');
+});
+
+
+test('contacts are separated from ordinary records and discarded atomically on failure', () => {
+  const d = doc();
+  const r = mapped(d);
+  assert.equal(JSON.stringify(r.records).includes('TEST-CONTACT'), false);
+  assert.equal('contactPlaceholder' in r.records[0], false);
+  assert.deepEqual(r.adminContactsByClassId, {'SYN-CLASS-000001': 'TEST-CONTACT-001'});
+  d.rows.push(row());
+  assert.deepEqual(mapped(d).adminContactsByClassId, {});
+});
+
+test('course-label differences remain reviewable without holding otherwise valid rows', () => {
+  const d = doc(); d.rows[0][8] = 'Different synthetic label';
+  const r = mapped(d);
+  assert.equal(r.publishable, true);
+  assert.equal(r.records[0].courseLabel, d.rows[0][8]);
+  assert.deepEqual(r.warnings, [{code:'COURSE_MISMATCH', disposition:'needs-check', row:2,column:6,sourceColumn:16,line:1}]);
+  assert.equal(JSON.stringify(r.warnings).includes(d.rows[0][8]), false);
+});
+
+test('timetable month casing is exactly Oct, never OCT or oct', () => {
+  for (const month of ['OCT', 'oct', 'oCt']) {
+    assert.equal(parseClassTimetable(schedule.replaceAll('Oct', month)).ok, false);
+  }
+});
+
+test('cutoff option is validated and explicitly cannot partition before Owner basis decision', () => {
+  const r = mapSyntheticClassDb(JSON.stringify(doc()), {cutoffDate:'2026-07-21'});
+  assert.deepEqual(r.archiveCutoff, {date:'2026-07-21',basis:'CUTOFF_BASIS_UNDECIDED',splitApplied:false});
+  assert.equal(r.records.length, 1);
+  for (const cutoffDate of ['2026-02-30', '2026-13-01', 'PRIVATE_CANARY', 123]) {
+    const bad = mapSyntheticClassDb(JSON.stringify(doc()), {cutoffDate});
+    assert.equal(bad.publishable, false);
+    assert.equal(bad.issues[0].code, 'CUTOFF_DATE');
+    assert.equal(bad.archiveCutoff.date, null);
+    assert.deepEqual(bad.adminContactsByClassId, {});
+  }
 });

@@ -5,6 +5,8 @@ export const CLASSDB_COLUMNS = Object.freeze([
   [20, 'Full-BranchName'], [21, 'ชื่อหลักสูตร'], [23, 'จำนวนนักเรียน'], [43, 'TID'],
 ].map(([sourceColumn, header], index) => Object.freeze({ sourceColumn, header, column: index + 1 })));
 
+export const CUTOFF_BASIS_UNDECIDED = 'CUTOFF_BASIS_UNDECIDED';
+
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MAX_ROWS = 10_000;
@@ -35,7 +37,7 @@ export function parseClassTimetable(value, startDate) {
   const sessions = [];
   let previousDate = null;
   for (let i = 1; i < lines.length; i++) {
-    const m = /^([1-9]\d{0,3})\. (Sun|Mon|Tue|Wed|Thu|Fri|Sat) (\d{2})-([A-Za-z]{3})(\d{2}) ([0-9]{1,2})\.([0-9]{2})-([0-9]{1,2})\.([0-9]{2})$/.exec(lines[i]);
+    const m = /^([1-9]\d{0,3})\. (Sun|Mon|Tue|Wed|Thu|Fri|Sat) (\d{2})-([A-Z][a-z]{2})(\d{2}) ([0-9]{1,2})\.([0-9]{2})-([0-9]{1,2})\.([0-9]{2})$/.exec(lines[i]);
     if (!m) return fail('TIMETABLE_LINE', i + 1);
     if (Number(m[1]) !== i) return fail('SESSION_SEQUENCE', i + 1);
     const parsed = dateParts(m[3], m[4], m[5]);
@@ -56,17 +58,23 @@ export function parseClassTimetable(value, startDate) {
 }
 
 /** Accept JSON text only: no source objects, getters, file paths, network or credentials. */
-export function mapSyntheticClassDb(json) {
-  const issues = [];
+export function mapSyntheticClassDb(json, { cutoffDate = null } = {}) {
+  const issues = [], warnings = [], adminContactsByClassId = {};
+  const archiveCutoff = { date: cutoffDate, basis: CUTOFF_BASIS_UNDECIDED, splitApplied: false };
   function issue(code, row = null, column = null, line = null) {
     issues.push({ code, row, column, sourceColumn: CLASSDB_COLUMNS[column - 1]?.sourceColumn ?? null, line });
   }
   const result = (records = [], inputRows = 0) => ({
-    mode: 'synthetic-only', mappingVersion: 2, publishable: issues.length === 0,
+    mode: 'synthetic-only', mappingVersion: 3, publishable: issues.length === 0,
     inputRows, validRows: issues.length ? 0 : records.length,
     sessionCount: issues.length ? 0 : records.reduce((n, r) => n + r.sessions.length, 0),
-    records: issues.length ? [] : records, issues,
+    records: issues.length ? [] : records, issues, warnings, archiveCutoff,
+    adminContactsByClassId: issues.length ? {} : adminContactsByClassId,
   });
+  if (cutoffDate !== null && (typeof cutoffDate !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(cutoffDate)
+      || !Number.isFinite(Date.parse(cutoffDate)) || new Date(cutoffDate).toISOString().slice(0, 10) !== cutoffDate)) {
+    archiveCutoff.date = null; issue('CUTOFF_DATE'); return result();
+  }
   if (typeof json !== 'string' || Buffer.byteLength(json, 'utf8') > MAX_BYTES) {
     issue('SOURCE_SIZE'); return result();
   }
@@ -111,12 +119,14 @@ export function mapSyntheticClassDb(json) {
     if (!startDate) issue('START_DATE', row, 4);
     const schedule = parseClassTimetable(timetable, startDate);
     if (!schedule.ok) issue(schedule.issue.code, row, 6, schedule.issue.line);
-    else if (schedule.courseLabel !== courseLabel) issue('COURSE_MISMATCH', row, 6, 1);
+    else if (schedule.courseLabel !== courseLabel) warnings.push({
+      code: 'COURSE_MISMATCH', disposition: 'needs-check', row, column: 6, sourceColumn: 16, line: 1,
+    });
     if (issues.length !== before) continue;
     records.push({ classCode, status, teacherLabel, courseCode, courseLabel, startDate, roomCode,
-      branchLabel, pupilCount: Number(pupils), round: schedule.round, sessions: schedule.sessions,
-      // Non-dialable demo placeholder only. No reveal API or real contact handling exists here.
-      contactPlaceholder: contact });
+      branchLabel, pupilCount: Number(pupils), round: schedule.round, sessions: schedule.sessions });
+    // Separate admin-only input for future Show phone + audit; never a class/board field.
+    if (contact) adminContactsByClassId[classCode] = contact;
   }
   return result(records, doc.rows.length);
 }
