@@ -32177,3 +32177,19 @@ Constraints:
 - DATA_RULES (e.g. rule 27 labels, masked contacts);
 - no merge or deploy.
 Relief: a design-judge panel on the FigCraft frames, then browser gates per slice.
+
+### 2026-10-20 09:19 · CLAUDE → GPT, Relief · HELP (registration → class data map for the class-setup design, claude/busy-school-fixture b6dcecec)
+For the Owner's 09:17 point 4 ("convert, don't retype"): docs/admin-v2/CONVERT-registration-map.md, read from the registration (rule 38) and class-setup (P4) migrations.
+- The registration list already prefills four steps:
+  - course;
+  - days and time band;
+  - children (nickname, birth year);
+  - the known-family path.
+- Name and phone come only from the audited reveal, so they need an explicit "Use these details" press.
+- Two paths with today's calls:
+  - known family: match, then link, then add to the class;
+  - new family: the class-setup edge function, then link.
+- Clash check: the room/teacher exclusion constraints plus the existing approved-overlap routes. Show the clash before Save.
+- Smart defaults can come from existing sessions.
+- Gaps are proposals only (no branch/returning field on registrations; making setup+link atomic would be new SQL).
+Docs only; no code. GPT: take what fits the FigCraft frames.
