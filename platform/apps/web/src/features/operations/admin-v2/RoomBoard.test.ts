@@ -23,7 +23,7 @@ describe('room board presentation', () => {
     const onLensChange = vi.fn(), onComfortableChange = vi.fn(), onBranchChange = vi.fn();
     await render({ lens: 'teachers', comfortable: true, branch: 'branch:samyan', onLensChange, onComfortableChange, onBranchChange });
     expect(find(e => e.getAttribute('class') === 'admin-room-board')?.getAttribute('data-density')).toBe('comfortable');
-    const buttons = elementsIn(dom.document.body).filter(e => e.tagName === 'BUTTON' && e.parentNode && reactProps(e.parentNode as typeof e).className === 'school-board-segments');
+    const buttons = elementsIn(dom.document.body).filter(e => e.tagName === 'BUTTON' && e.parentNode && reactProps(e.parentNode as typeof e).className?.split(' ').includes('school-board-segments'));
     expect(buttons[0].textContent).toBe('Teachers');
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
     await act(async () => { reactProps(buttons[1]).onClick(); });
@@ -58,7 +58,8 @@ describe('room board presentation', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, { input, unavailableText:'Loading failed', toolbar:createElement('button', {type:'button'}, 'Choose another day'), onSelect:()=>{} }));
     expect(html).toContain('Choose another day');
     expect(html).toContain('Loading failed');
-    expect(html).not.toContain('school-board-tools');
+    expect(html).toContain('school-board-tools');
+    expect(html).not.toContain('school-board-count');
     expect(html).not.toContain('admin-room-meeting');
   });
 

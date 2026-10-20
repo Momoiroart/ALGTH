@@ -41,6 +41,32 @@ describe('period board', () => {
     expect(html).toContain('period-phone-total');
     expect(html).toContain('Thursday');
   });
+  it('shares the Day header and applies density changes', async () => {
+    const onComfortableChange = vi.fn();
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(AdminPeriodBoard, { ...base, onComfortableChange })));
+    expect(find(el => el.getAttribute('class') === 'school-board-header')).toBeTruthy();
+    expect(find(el => el.getAttribute('class') === 'school-board-title')!.textContent).toBe('Rooms at a glance');
+    await act(async () => find(el => el.tagName === 'BUTTON' && el.textContent === 'Comfortable')!.dispatchEvent(dom.click()));
+    expect(onComfortableChange).toHaveBeenCalledWith(true);
+    expect(find(el => el.getAttribute('data-admin-period') === 'week')!.getAttribute('data-density')).toBe('comfortable');
+  });
+  it('marks even one overlap urgent, keeps cancellations neutral, and leaves empty dates blank', () => {
+    const sessions = [input.sessions[0], { ...input.sessions[0], id: 's2' },
+      ...Array.from({ length: 4 }, (_, index) => ({ ...input.sessions[0], id: `cancel-${index}`, status: 'cancelled' }))];
+    const html = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...base, input: { ...input, sessions } }));
+    expect(html).toContain('data-kind="overlap" data-level="high"');
+    expect(html).toContain('data-kind="cancelled" data-level="neutral"');
+    const emptyDate = html.match(/<button[^>]*class="period-day"[^>]*data-empty="true"[^>]*>[\s\S]*?<\/button>/)?.[0];
+    expect(emptyDate).toBeTruthy();
+    expect(emptyDate).not.toContain('period-counts');
+    expect(emptyDate).not.toContain('period-records');
+  });
+  it('selects a visual date independently from the model period anchor', () => {
+    const html = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...base, input: { ...input, selectedDate: '2026-10-18' }, selectedDate: '2026-10-24' }));
+    expect(html).toContain('Python Start');
+    expect(html).toContain('Saturday, 24 October');
+  });
   it('opens the selected issue in Day and emits controlled date and lens changes', async () => {
     const onOpenDay = vi.fn(), onDate = vi.fn(), onLensChange = vi.fn();
     root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);

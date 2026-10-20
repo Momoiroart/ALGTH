@@ -12,6 +12,7 @@ import { compareRooms } from './roomCompare';
 import { roomCompareEn, roomCompareTh } from './room-compare.i18n';
 import { CoverDetail } from './CoverDetail';
 import { safeCourseName } from '../dayLanesModel';
+import { SchoolBoardHeader } from './SchoolBoardHeader';
 import './room-board.css';
 
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`;
@@ -95,16 +96,10 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
     if (event.key === 'j' || event.key === 'k') { event.preventDefault(); moveIssue(event.key === 'j' ? 1 : -1); }
     if (event.key === 'Escape' && selected) { event.preventDefault(); closeIssue(); }
   }}>
-    <header className="school-board-header"><h2 id={`${id}-title`}>{copy.title}</h2>{toolbar}
-      <label>{copy.branch}<select value={selectedBranch} onChange={event => setBranch(event.target.value)}><option value="">{copy.allBranches}</option>
-        {branches.map(([key, name]) => <option key={key} value={key}>{name || copy.unassignedRoom}</option>)}
-      </select></label>
-      {!unavailableText && <div className="school-board-tools">
-        <div className="school-board-segments" role="group" aria-label={text.lens}>{(['teachers', 'rooms'] as const).map(value => <button type="button" key={value} aria-pressed={lens === value} onClick={() => setLens(value)}>{text[value]}</button>)}</div>
-        <div className="school-board-segments" role="group" aria-label={text.density}>{[false, true].map(value => <button type="button" key={String(value)} aria-pressed={comfortable === value} onClick={() => setComfortable(value)}>{value ? text.comfortable : text.overview}</button>)}</div>
-        <span className="school-board-count">{agenda.length} {text.all} · {issues.length} {text.issueCount}</span>
-      </div>}
-      </header>
+    <SchoolBoardHeader id={`${id}-title`} locale={input.locale ?? 'en'} toolbar={toolbar}
+      branches={branches.map(([key, name]) => ({ key, name }))} branch={selectedBranch} onBranchChange={setBranch}
+      lens={lens} onLensChange={setLens} comfortable={comfortable} onComfortableChange={setComfortable}
+      records={unavailableText ? undefined : agenda.length} issues={unavailableText ? undefined : issues.length} />
     {unavailableText ? <p role="status">{unavailableText}</p> : <>
       <div className="school-board-layout">
       <div className="admin-room-scroll" role="region" aria-label={copy.timeline} tabIndex={0}>

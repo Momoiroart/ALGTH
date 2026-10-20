@@ -1,5 +1,5 @@
 import { dom, elementsIn, find, reactProps, removeDom, resetDom, settle } from './payDialogTestDom';
-import { act, createElement } from 'react';
+import { act, createElement, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,8 +7,13 @@ import { afterAll, afterEach, expect, it, vi } from 'vitest';
 import { CalendarTab } from './CalendarTab';
 import { downloadText } from './domain';
 import type { OpsData } from './useOps';
+import { buildPeriodBoard } from './admin-v2/periodBoardModel';
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', roles: ['teacher'], session: { user: { id: 'me' } } }) }));
 vi.mock('./domain', async original => ({ ...await original<typeof import('./domain')>(), downloadText: vi.fn() }));
+vi.mock('./admin-v2/periodBoardModel', async original => {
+  const actual = await original<typeof import('./admin-v2/periodBoardModel')>();
+  return { ...actual, buildPeriodBoard: vi.fn(actual.buildPeriodBoard) };
+});
 const fixture = (): OpsData => ({
   classes: [1,2,3].map(n => ({ id: `c${n}`, code: `DEMO-${n}`, name: `DEMO-${n}`, status: 'active', teacher_id: 'me', branch: n===3?'Online':'Samyan' })),
   profiles: [{ id: 'me', display_name: 'Demo Teacher' }], user_roles: [], modules: [], class_courses: [], courses: [],
@@ -19,9 +24,14 @@ let root: Root | undefined, client: QueryClient | undefined;
 async function mount(data=fixture(), preview=false) {
   const node=dom.document.createElement('div'); dom.document.body.appendChild(node); root=createRoot(node as unknown as HTMLElement);
   client=new QueryClient({ defaultOptions: { queries: { retry:false } } });
+  const coverage={from:'2026-09-30T17:00:00Z',to:'2026-10-31T17:00:00Z'};
+  function Harness() {
+    const [date,setDate]=useState('2026-10-05');
+    return createElement(CalendarTab,{data,admin:preview,preview,run:async()=>true,selectedDate:date,
+      onSelectDate:setDate,month:'2026-10',coverage});
+  }
   await act(async()=> { root!.render(createElement(QueryClientProvider,{client:client!},createElement(MemoryRouter,null,
-    createElement(CalendarTab,{data,admin:preview,preview,run:async()=>true,selectedDate:'2026-10-05',month:'2026-10',
-      coverage:{from:'2026-09-30T17:00:00Z',to:'2026-10-31T17:00:00Z'}})))); await settle(); });
+    createElement(Harness)))); await settle(); });
 }
 const click = (text:string) => act(async()=>{reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent===text)!).onClick(); await settle();});
 const change = (label:string,value:string) => act(async()=>{
@@ -31,6 +41,15 @@ const change = (label:string,value:string) => act(async()=>{
 const cards = (className:string) => elementsIn(dom.document.body).filter(e=>e.tagName==='BUTTON'&&reactProps(e).className===className);
 afterEach(async()=>{if(root)await act(async()=>root!.unmount());root=undefined;client?.clear();resetDom();vi.clearAllMocks();});
 afterAll(removeDom);
+
+it('changes selected Month day without rebuilding the period projection', async()=>{
+  await mount(fixture(),true); await click('Month');
+  vi.mocked(buildPeriodBoard).mockClear();
+  const days=cards('period-day');
+  await act(async()=>{reactProps(days[6]).onClick();await settle();});
+  expect(reactProps(cards('period-day')[6])['aria-pressed']).toBe(true);
+  expect(buildPeriodBoard).not.toHaveBeenCalled();
+});
 
 it('preserves preview controls and export scope across periods, then opens the selected issue in Day', async()=>{
   await mount(fixture(),true); await click('Week');

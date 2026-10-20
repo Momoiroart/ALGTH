@@ -30,3 +30,11 @@ it('states missing assignments without inventing them', () => {
   expect(html).toContain('Teacher not assigned');
   expect(render([])).not.toContain('<ol');
 });
+it('uses an opaque class reference when a stored code is missing', () => {
+  const id='70000000-0000-0000-0000-000000000123';
+  const html=renderToStaticMarkup(createElement(MemoryRouter,null,createElement(TodayAgenda,{
+    sessions:[{...meeting,class_id:id}],data:{...data,classes:[{id,name:'NAME_CANARY'}]},locale:'en',
+  })));
+  expect(html).toContain('C-00000123');
+  expect(html).not.toContain('NAME_CANARY');
+});

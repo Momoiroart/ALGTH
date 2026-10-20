@@ -46,7 +46,7 @@ import { BookingPayFields } from './BookingPayFields';
 import { useCoursePayCopy } from './CoursePayEditor';
 import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 import { WeekCalendar, type CalendarView } from './WeekCalendar';
-import { buildWeekCalendar, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekFilters } from './weekCalendarModel';
+import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekFilters } from './weekCalendarModel';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
 import { MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH, shiftMonth } from './calendarModel';
@@ -183,6 +183,12 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
   const visibleSessions = useMemo(() => data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id), [data.sessions, admin, auth.session?.user.id]);
   const filtered = useMemo(() => filterCalendarSessions(visibleSessions, data.classes, catalog.links, filters)
     .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus)), [visibleSessions, data.classes, data.profiles, catalog.links, filters, accountStatus]);
+  // Selection within a period does not change its records or conflict projection.
+  const periodAnchor = view === 'month' ? `${selectedDate.slice(0, 7)}-01`
+    : view === 'week' ? calendarWeek(selectedDate).days[0].date : selectedDate;
+  const periodInput = useMemo(() => ({ sessions: filtered, classes: data.classes, rooms: data.rooms,
+    profiles: data.profiles, selectedDate: periodAnchor, locale: auth.locale }),
+    [filtered, data.classes, data.rooms, data.profiles, periodAnchor, auth.locale]);
   const weekDisplayFilters = useMemo(() => ({ ...weekFilters, scopeIds: new Set(visibleSessions.map(s => s.id)), visibleIds: new Set(filtered.map(s => s.id)) }), [weekFilters, visibleSessions, filtered]);
   const monthDaySummaries = useMemo(() => calendarDaySummaries({sessions: filtered, rooms: data.rooms, classes: data.classes, month, locale: auth.locale}), [filtered, data.rooms, data.classes, month, auth.locale]);
   const monthDayConflicts = useMemo(() => calendarDayConflictCounts({sessions: filtered, allSessions: data.sessions, rooms: data.rooms, month}), [filtered, data.sessions, data.rooms, month]);
@@ -316,7 +322,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
           }}>{exportToolbar}{filterFields}</div>
       </> : <>{exportToolbar}{viewOptions}{filterFields}</>}
       {preview && admin && view !== 'day' ? <AdminPeriodBoard view={view} toolbar={calendarToolbar}
-        input={{ sessions: filtered, classes: data.classes, rooms: data.rooms, profiles: data.profiles, selectedDate, locale: auth.locale }}
+        input={periodInput} selectedDate={selectedDate}
         allSessions={data.sessions} catalogCourseTitles={catalogCourseTitles} courseForSession={resolveCourse}
         branch={previewBranch} onBranchChange={setPreviewBranch} lens={previewLens} onLensChange={setPreviewLens}
         comfortable={previewComfortable} onComfortableChange={setPreviewComfortable}
