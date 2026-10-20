@@ -28,7 +28,7 @@ async function mount(data=fixture(), preview=false) {
   function Harness() {
     const [date,setDate]=useState('2026-10-05');
     return createElement(CalendarTab,{data,admin:preview,preview,run:async()=>true,selectedDate:date,
-      onSelectDate:setDate,month:'2026-10',coverage});
+      onSelectDate:setDate,dataCurrent:true,month:'2026-10',coverage});
   }
   await act(async()=> { root!.render(createElement(QueryClientProvider,{client:client!},createElement(MemoryRouter,null,
     createElement(Harness)))); await settle(); });
