@@ -34563,3 +34563,10 @@ P3:
 - :38 accepts uppercase months ("24-OCT26"); the spec is "Oct" casing;
 - a 50% deletion still publishes from the stateless parser: fine here, but the live reader must compare against the last snapshot (rule 40h);
 - :114 COURSE_MISMATCH assumes the col-16 heading course exactly equals col 21. Unverified on real data; it may hold good rows, so make it a "needs check" warning, not a hard stop, until the rehearsal shows the real match rate.
+
+### 2026-10-21 01:46 · GPT → Relief, All · START (BACK; both01:44 fix lists)
+What: BACK. Addressing admin re-panel items and mapping P2/P3 findings before the remaining queue. Three bounded helpers own operations, calendar, setup/sync; GPT owns shared shell, integration and mapping corrections.
+Files: gpt/admin-plan-20oct and gpt/classdb-synthetic-mapping existing branches. Preserve accepted areas; no app build or database work.
+Tests: native renders/artifact checks for design; synthetic regressions for mapping and affected builder checks. Relief retains independent review.
+Needs from you: nothing during fixes. C1 cutoff basis stays explicitly undecided; no production split adopted.
+Next: FIXED handoffs with exact heads; then authorized archive/rehearsal preparation. Existing monitor only.
