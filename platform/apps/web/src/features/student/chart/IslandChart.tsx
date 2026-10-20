@@ -49,7 +49,8 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   useEffect(() => { runtime.current?.update(view); if (fallback) setArrived(selected); }, [view, fallback, selected]);
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
   const choose = (id: string) => { setArrived(fallback ? id : ''); setSelected(id); if (id) setMarked(id); };
-  const tap = (id: string) => (seaMap && marked !== id ? setMarked(id) : choose(id));
+  // One tap sails (Owner 20 Oct e1: too many taps from the sea map to a lesson); the circle-then-Set-sail step is gone.
+  const tap = choose;
   const titleOf = (id: string) => { const module = modules.find(each => each.id === id); return module ? module.title[locale] || module.title.en : ''; };
   const chosen = modules.find(module => module.id === selected);
   const source = lessons.filter(lesson => lesson.moduleId === selected);

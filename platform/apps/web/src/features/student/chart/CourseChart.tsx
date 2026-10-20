@@ -78,7 +78,8 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   const counts = countLessons(chosenLessons);
   const moduleCount = modules.filter(module => module.courseId === selected && chosenLessons.some(lesson => lesson.moduleId === module.id)).length;
   const choose = (id: string) => { setArrived(''); setSelected(id); if (id) setMarked(id); };
-  const tap = (id: string) => (seaMap && marked !== id ? setMarked(id) : choose(id));
+  // One tap sails (Owner 20 Oct e1: too many taps from the sea map to a lesson); the circle-then-Set-sail step is gone.
+  const tap = choose;
   return <section className="island-chart course-chart" aria-labelledby="course-chart-title">
     <header><div><h2 id="course-chart-title">{t.chooseCourse}</h2><p>{t.chooseCourseGuide}</p></div></header>
     <div className="module-voyage" data-mode="3d" data-selected={!!chosen}>
