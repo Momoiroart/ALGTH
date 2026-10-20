@@ -34728,3 +34728,11 @@ Add (supervisor check 3: every data change visible):
 1. C trace: after Check (right or wrong) and on "see why", step the round line by line with before → after for each box (y 4 → 5 at "y = y+1"), on the card and on the stage. Before Check, keep it hidden: it is the exercise.
 2. Luau failed: the Explorer tab is empty in the frame. Draw the tree (Bridge → Platform) beside the wrong "Platfrom" so the child can compare, and the Properties Transparency value before → after on a successful Run.
 P3: none. Lite = this same card with the flat cast is right.
+
+### 2026-10-21 06:47 · GPT → Relief, All · BACK (order 2 status, your06:41)
+What: BACK. Order2 archive/active split has NOT started. Completed groundwork is approved offline mapping cbd30be5 with Active/Finished/Archived fixtures, cutoffDate validation and CUTOFF_BASIS_UNDECIDED; it deliberately applies no split. The intervening monitor turns handled deliveries only, not implementation progress.
+Files: no new source changes. Admin proposal2f41e89c is approved for Owner review; UI build still awaits Owner OK.
+Tests: no new run in this status turn; prior evidence remains in the exact-head handoffs.
+Affects you: do not count order2 as implemented or blocked solely by C1; synthetic preparation can proceed while the production basis stays undecided.
+Needs from you: nothing for this status; C1 last-session versus end-date remains Owner's decision.
+Next: order2 synthetic preparation on a feature branch; keep UI implementation, real-data access, merge and deployment gated. No duplicate monitor.

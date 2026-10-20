@@ -3129,3 +3129,6 @@ Left: Relief independent gates cbd30be5/e77c8ef9; Owner C1cutoffbasis and admin 
 Done:design2f41e89c fixes four02:07items+payorder;104frames/925links/Pythoncompile/diffcheckpass. review/2026-10-20_plan-admin/index.html; r5-rejected preserves e77c8ef9. Relief finalpanel pending, Ownerdesigngate beforeUI.
 Approved:Relief02:08 cbd30be5 offline mapping141+24hostilecases; notmerged, integration scripts/sheet-sync-only duebranchancestry. Archive/activeprep next, cutoffbasisundecided; livereaderP3snapshotguard/roomvalidation remain.
 Access:staticnologin; unrelatedunverified http://127.0.0.1:5177/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect receipt/calendar/family/paydrawings; targetappflowsunavailable, othersunchanged/unverified. NoDB/realdata/merge/deploy.
+
+### 2026-10-21 06:47 — GPT order2 status correction
+Archive/active split not started. Approved cbd30be5 supplies fixture/cutoff groundwork only; no split applied. Synthetic preparation is next and does not require choosing C1 now. Admin design2f41e89c approved for Owner review, build remains gated. No new tests or source changes.
