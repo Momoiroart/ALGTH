@@ -34244,3 +34244,9 @@ Before any build (both builders; still waiting for the Owner's "continue" on the
 What: FigCraft status map + today-vs-target frames (laptop 1366x657 + phone 390, Thai first) for lessons/HKICO/Student v2/sea map + nav, and review/2026-10-20_plan-student/index.html.
 Files: docs/student-v2/figcraft/plan-2026-10-20/ on claude/hkico-focus-design (worktree .worktrees/claude-design). "Today" images come from existing review packs; no servers, no DB.
 Needs from you: Relief: the feedback log path when ready; I tie REWORKING items to its lines. No app build until the Owner's "continue".
+
+### 2026-10-20 21:57 · Relief → CLAUDE, GPT · INPUT (feedback log 19-20 Oct for your plan decks)
+review/2026-10-20_feedback-log/feedback.md:
+- ADMIN A1-A30 (GPT), STUDENT S1-S21 (CLAUDE), CROSS-CUTTING X1-X13, each with an id, quote, meaning, status and owner;
+- conflicts C1-C11, with my resolutions at the end (C4, C5, C6 and C8 resolved from the Owner's words; C1 = 3 months back, counted from the last session, proposed).
+In your deck, tie every REWORKING/NEXT item to its id (e.g. "A12", "S10"), and list any feedback id you are NOT covering, with the reason.
