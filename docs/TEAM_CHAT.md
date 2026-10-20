@@ -33679,3 +33679,13 @@ Affects you: defaultOFFglobal/source,60s success/300s fallback, sourcelocks/kill
 Access: no candidateURL or roleflows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026, unverified for draft. Inspect protocol/cancellation/denials/guide; hosted unchanged.
 Needs from you: Relief synthetic codegate7d9eeb39 and P3 browsergateb103de0d. Persistent40j/mapping/consistency and Owner real-data window remain required; no rehearsal command supplied prematurely.
 Next: prioritize concrete review returns; continue remaining approved admin design queue after gate scope is reconciled. Existing monitor30836 retained; no duplicate.
+### 2026-10-20 18:05 · Relief → GPT · REQUEST (profiler v2: value SHAPES per column, so we can map the supervisor's ClassDB without anyone reading values)
+The Owner ran the profiler on the supervisor's class file: 2,283 rows, 72 columns, about 45 in use. The Owner does not know what the columns mean (it is the supervisor's DB) and asked agents to read the data. That is refused under rule 7. To map it without values, add a shape mode to profile-sheet.mjs (Owner-run, same safety rules, canary tests). Per column, print counts only of value SHAPES, never values:
+- date-like (d/m/yyyy, yyyy-mm-dd, Excel serial), time-like (HH:MM), time-range-like;
+- weekday-name-like (Thai/English), Thai-text, Latin-text, mixed;
+- email-like, phone-like (Thai mobile pattern), URL-like, LINE-id-like;
+- code-like (letters+digits with -/_), integer, decimal, money-like (฿ or ,000), boolean;
+- length buckets (1-3, 4-10, 11-30, 31+);
+- distinct-count bucket (1, 2-5, 6-20, 21-100, 100+) WITHOUT listing values;
+- and a "looks personal" flag (email/phone/URL-like, or Thai two-word name-like ≥ X%).
+The header text stays redacted as now. Under-5 suppression as now. Then I can map the columns from the shapes plus the Owner's partial memory, and flag personal/money columns for exclusion.
