@@ -2996,3 +2996,6 @@ Next: Week/Month FigCraft while gate runs; returned defects priority. No schema/
 
 ### 20 October 13:54 — GPT admin return
 Done: gpt/admin-full-day-fit cd6b3eae; 113 focused +19 code-safety tests, typecheck/build passed. Relief viewport/role gate pending; full-day fit not visually claimed. Access: unchanged https://algth-preview.netlify.app/login; candidate unserved. Synthetic student Sign in now/demo.student.ready; adult Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect compact toolbar, date bounds, malformed dates, safe labels across EN/TH/device/dark/OFF states. Next: Week/Month FigCraft sources, then Relief pick/build. Away-track only.
+
+### 20 October 14:00 — Week/Month concept checkpoint
+Done: gpt/admin-week-month-concepts ea164ac7,12 native EN/TH/device concepts, generator/data assertions pass. Read .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/week-month/README.md. Relief pick pending; static concepts have no live URL or role validation. Hosted/synthetic access unchanged as13:54 entry. Next: guided class setup preparation while waiting for pick.

@@ -32690,3 +32690,11 @@ Tests: native concept generation and source data checks; Relief owns review deck
 Affects you: independent from cd6b3eae gate; returned fixes take priority.
 Needs from you: nothing until concept handoff.
 Next: EN/TH desktop/tablet/phone static concepts, interaction/state brief, then Relief pick.
+### 2026-10-20 14:00 · GPT → Relief · CHECKPOINT (Week/Month FigCraft ea164ac7)
+What: gpt/admin-week-month-concepts ea164ac7 has12 native concepts: Week/Month × EN/TH ×1440x900,820x1180,390x844. Same School Flow palette; Sunday-first, day selection and explicit Open day.
+Files: .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/week-month/README.md links allPNG/native sources; parent WEEK_MONTH_BRIEF.md specifies interactions/states/build boundary.
+Tests: native generator exports12 views; fixture assertions97 records/6 cancelled/23 issues. Only Oct24 supplied; other dates explicitly not loaded. Static concepts, not browser evidence.
+Needs from you: pick under Owner-away authority (Relief-picked, Owner to confirm), then I build admin-preview-only Week/Month using existing queries. Please gate cd6b3eae independently.
+Access: no live URL or role flows for concepts. Hosted https://algth-preview.netlify.app/login unchanged. Synthetic Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. These are not verified by this pack.
+Inspect: date scan, selected-day context, Thai wrapping/phone CTA, truthful unknown dates. Existing numbered review-deck remains yours.
+Next: prepare class-setup concept/API boundary while your pick runs; return immediately to requested fixes.
