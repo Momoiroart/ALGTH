@@ -157,11 +157,17 @@ export const actorKey = (beat: ActorBeat) => (beat.kind === 'var' ? `var:${beat.
 
 const MAX_DOTS = 12;
 
-/** wun: where Wun's head is in the 3D scene (CSS px from its top left): the print bubble hangs there with its tail to her
- * (Relief 06:28 P1). Without it (the flat cast) the bubble sits beside the flat Wun, tail to her (sceneBeat.css). */
-export function SceneBeat({ code, steps, at, t, wun }: { code: string; steps: readonly PyRunnerStep[]; at: number; t: PyCopy; wun?: { x: number; y: number } }) {
+/** layout: the 3D scene's projected heads (CSS px from its top left). The print bubble hangs at Wun's head with its tail
+ * to her (Relief 06:28 P1); the line's box sign hangs at its own slime, kept inside the scene and below the chips
+ * (Relief 12:58 P2 1). Without it (the flat cast) the bubble sits beside the flat Wun and the flat slime holds its tag.
+ * error: the run stopped, so its last step is the error beat. */
+export function SceneBeat({ code, steps, at, t, layout, error = false }: { code: string; steps: readonly PyRunnerStep[]; at: number; t: PyCopy; layout?: { wun?: { x: number; y: number }; slimes: readonly { x: number; y: number }[] }; error?: boolean }) {
+  const wun = layout?.wun;
+  const actor = layout ? actorBeat(code, steps, at, error) : null;
+  const signed = actor && (actor.kind === 'var' || actor.kind === 'error') && actor.name !== undefined && actor.value !== undefined && actor.slime !== undefined ? actor : null;
+  const spot = signed ? layout!.slimes[signed.slime!] : undefined;
   const { changes, test, round, printed } = sceneBeat(code, steps, at);
-  if (!changes.length && !test && !round && printed === undefined) return null;
+  if (!changes.length && !test && !round && printed === undefined && !spot) return null;
   // A chip lands again (motion) only when what it shows changes, so Run to the end does not restart every chip each tick; a
   // print keeps the step (the same line printed again is news).
   return (
@@ -171,6 +177,7 @@ export function SceneBeat({ code, steps, at, t, wun }: { code: string; steps: re
           {round.of <= MAX_DOTS && <span className="beat-dots">{Array.from({ length: round.of }, (_, k) => <i key={k} data-on={k < round.n || undefined} data-new={k === round.n - 1 || undefined}/>)}</span>}
           <span className="beat-of" translate="no" lang="en">{round.n}/{round.of}</span></p>}
         {printed !== undefined && <p className="beat-print" key={`p${at}`} data-wun={wun ? '3d' : 'flat'} style={wun ? { left: `${Math.round(wun.x + 24)}px`, top: `${Math.max(4, Math.round(wun.y - 52))}px`, right: 'auto' } : undefined}><span translate="no" lang="en" dir="ltr">{printed || t.logPrintedEmpty}</span></p>}
+        {signed && spot && spot.x > -900 && <p className="beat-sign" key={`s${at}`} style={{ ['--x' as string]: `${Math.round(spot.x)}px`, ['--y' as string]: `${Math.round(spot.y)}px` }}><code translate="no" lang="en" dir="ltr">{signLabel(signed.name!, signed.value!)}</code></p>}
         <div className="beat-row">
           {test && <p className="beat-test" key={`t${test.code}-${test.ok}`} data-ok={test.ok}><b>{test.ok ? '✓' : '✗'}</b><code translate="no" lang="en" dir="ltr">{test.code}</code><span translate="no" lang="en">{test.ok ? 'True' : 'False'}</span></p>}
           {changes.slice(0, 3).map(each => <p className="beat-var" key={`v${each.name}=${each.value}`}><code translate="no" lang="en" dir="ltr">{each.name} = {each.value}</code></p>)}

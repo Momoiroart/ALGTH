@@ -28,7 +28,6 @@
 .flat-tag{position:absolute;left:50%;top:-34%;min-width:40%;min-height:24%;padding:1px 5px;transform:translateX(-50%);border-radius:5px;background:#fff1cd;border:2px solid #547c43;color:#141a2b;font:700 12px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;text-align:center}
 .flat-cast[data-error] .flat-slime:nth-child(odd){transform:rotate(-14deg)}
 .flat-cast[data-error] .flat-slime:nth-child(even){transform:rotate(14deg)}
-.py-player[data-kind=code] .py-scene:not([data-three]){min-height:180px}
 /* The print bubble beside Wun (SceneBeat data-wun): its tail points down-left to her, flat and 3D alike. */
 .beat-in .beat-print[data-wun]{overflow:visible;border-radius:14px!important}
 .beat-in .beat-print[data-wun=flat]{margin-left:10px}
@@ -49,3 +48,8 @@
 .flat-cast[data-error] .flat-slime[data-lifted]{transform:translateY(-38%) scale(1.15) rotate(-12deg)}
 /* An error tilts the slimes, so they get more room (Relief 09:33 P3: 2 and 3 sat about 12 px apart). */
 .flat-cast[data-error] .flat-slimes{gap:14px}
+/* Relief 12:58 P3s: a second puzzled pose that reads as new; long phone signs stop short of Wun; a little more room. */
+.flat-cast[data-alt][data-pose=puzzled] .flat-wun{transform:rotate(-26deg) translate(12%,4%)}
+.flat-cast[data-alt][data-pose=puzzled] .flat-mark{left:58%;top:-36%}
+.flat-tag{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.py-player[data-kind=code] .py-scene:not([data-three]){min-height:200px}

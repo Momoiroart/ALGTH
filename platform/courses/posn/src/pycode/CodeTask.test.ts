@@ -145,6 +145,14 @@ describe('a code step, used', () => {
     expect(text()).toContain(t.wrongFirst);
     expect(text()).toContain('23');
   });
+  it('Relief 12:58 P2 2: the starter waits while the 3D scene loads (holdAutoRun), then runs once', async () => {
+    await mount({ holdAutoRun: true });
+    expect(runs).toEqual([]);
+    await mount({ holdAutoRun: false });
+    expect(runs).toEqual([[pyCodeDemo.starter, '2\n3']]);
+    await mount({ holdAutoRun: false });
+    expect(runs).toHaveLength(1);
+  });
   it('E1 review: the starter\'s Run is saved with starter, and a restored starter Run keeps its "wrong first" heading', async () => {
     const saved: unknown[] = [];
     await mount({ onRun: summary => { saved.push(summary); } });

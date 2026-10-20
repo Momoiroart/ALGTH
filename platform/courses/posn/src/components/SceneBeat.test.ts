@@ -148,6 +148,13 @@ print(d)
     const pop: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { c: '[1, 2]' }, out: '' }, { line: 2, vars: { c: '[1]', x: '2' }, out: '' }];
     expect(actorBeat('c = [1, 2]\nx = c.pop()\n', pop, 2)).toMatchObject({ kind: 'var', name: 'x', value: '2' });
     expect(signLabel('x', '2')).toBe('x = 2');
+    // Relief 12:58 P2 1: in 3D the box sign is DOM at its own slime's projected head (clamped by CSS); flat has no DOM sign.
+    const layout = { wun: { x: 200, y: 60 }, slimes: [{ x: 40, y: 120 }, { x: 260, y: 120 }, { x: 360, y: 120 }] };
+    const withSign = renderToStaticMarkup(createElement(SceneBeat, { code, steps, at: 1, t: pyCopy.en, layout }));
+    expect(withSign).toContain('class="beat-sign"');
+    expect(withSign).toContain('--x:40px');
+    expect(withSign).toContain('n = 1');
+    expect(renderToStaticMarkup(createElement(SceneBeat, { code, steps, at: 1, t: pyCopy.en }))).not.toContain('beat-sign');
     // Relief 11:25 P3: a function box reads "function down", not its address.
     expect(shownValue('<function down at 0x7f3a9c2b1e40>')).toBe('function down');
     expect(shownValue("'<function>'")).toBe("'<function>'");

@@ -69,8 +69,10 @@ export interface CodeTaskProps {
   game?: HTMLElement | null;
   /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
   beat?: HTMLElement | null;
-  /** Wun's head in the 3D scene, for the print bubble (SceneBeat). */
-  beatWun?: { x: number; y: number };
+  /** The 3D scene's projected heads, for the print bubble and the box sign (SceneBeat). */
+  beatLayout?: { wun?: { x: number; y: number }; slimes: readonly { x: number; y: number }[] };
+  /** Wait with the fix step's first run until the 3D scene is ready, so its replay acts on screen (Relief 12:58 P2 2). */
+  holdAutoRun?: boolean;
   /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */
   onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
@@ -146,11 +148,11 @@ export function CodeTask(props: CodeTaskProps) {
   // Fix mode shows the wrong output first: the starter runs once when the step opens on it.
   const autoRan = useRef(false);
   useEffect(() => {
-    if (autoRan.current || ask.mode !== 'fix' || passed || code !== ask.starter) return;
+    if (autoRan.current || ask.mode !== 'fix' || passed || code !== ask.starter || props.holdAutoRun) return;
     autoRan.current = true; void doRun(ask.starter);
-    // Once, on open.
+    // Once, on open (or once the 3D scene it waited for is ready).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [props.holdAutoRun]);
   useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
 
   const failed = run?.kind === 'error' || run?.kind === 'stepCap';
@@ -387,7 +389,7 @@ export function CodeTask(props: CodeTaskProps) {
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
       {verdictBox}
       {props.game && createPortal(game, props.game)}
-      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} wun={props.beatWun}/>, props.beat)}
+      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>
   );
