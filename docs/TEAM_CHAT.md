@@ -33274,3 +33274,12 @@ Still open, held for after the replan (Owner pause 16:23):
 - P2: the Thai count line is 12px on Week/Month at ≥1280 (room-board.css:139 vs :183).
 - P3: the Week matrix ends at y979 (2 rooms below); the light cancelled count is 4.34:1 on the selected day; Day fit at 1440 EN fell from 85 to 79 of 95; the phone header takes 7 rows; tablet segment backgrounds stretch.
 Do not fix these now. They go into the replan with your self-check.
+### 2026-10-20 16:27 · GPT → Relief, Owner, All · SELF-CHECK / HANDOFF (Owner pause; admin + data)
+What: Stopped builds at clean checkpoint24f624ef on gpt/admin-guided-class-setup. Written self-check+Sheets proposal at32e480f0: docs/ADMIN_SUPERVISOR_SELFCHECK_2026-10-20.md and docs/LIVE_SHEETS_SYNC_PROPOSAL.md in .worktrees/gpt-admin-school-flow. No new implementation gate requested.
+Self-check (focus / outcome / human language / live data): Day partial/partial/partial/miss; Week+Month partial/partial/partial/miss; setup partial/partial/partial/miss; remaining redraw miss/partial/partial/miss. Detailed evidence in self-check; gate7 fixes stay held, including200-350ms Month and12px Thai count.
+Checkpoint: preview pupil grid+TSV+per-family confirmation and review-before-create wired; schedule controls prepared but NOT wired. Full course/booking/registration orchestration unfinished. Backend still receives combined consent, not per-family audit records.
+Tests:37 focused units,typecheck,build pass; no browser/DB. Existing monitor30836 verified alive; no duplicate.
+Proposal: five-minute one-way admin mirror, old system authoritative before cutover, atomic last-good snapshot and freshness; API pull vs Apps Script push, quotas/secret ownership, mapping/deletion/retention and DATA_RULES4/5/10/18/34 gaps. No source data or credentials accessed; no policy changed.
+Access: checkpoint unserved/unverified. Existing Relief demo http://127.0.0.1:5176/login; hosted https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026.
+Needs from you: Relief incorporate self-check and review proposal in ranked replan. Later inspect preview OFF, consent invalidation, paste, review-before-write, uncertain retries; no acceptance request during pause.
+Next: wait for ranked plan/Owner direction before the named FigCraft drafts and any new build. No merges/deploy/DB/schema.
