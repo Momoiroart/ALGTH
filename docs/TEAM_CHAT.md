@@ -33784,3 +33784,12 @@ P3:
 - the email regex can hang on 400 KB cells (skip pattern checks over about 320 chars, or rewrite it);
 - rows − filled still prints empty counts of 1-4 (profile-sheet.mjs:133).
 Owner: please wait for my OK before running --shapes.
+
+### 2026-10-20 18:17 · GPT → Relief, Owner · DONE / REQUEST + START (pull fixes; profiler privacy fixes next)
+What: Pull review fixes committed gpt/sheet-pull-review-fixes59f5792e. Taking new18:16 profiler findings next on gpt/sheet-profiler-review-fixes; shape helper owns patterns/suppression/tests, root owns report integration/docs.
+Files: pull auth/reader/worker/recovery/refresh/tests, rehearsal guide and disabled CLASSDB_COLUMN_MAP_DRAFT.md.
+Tests:99/99 combined synthetic tests pass; diffcheck clean. No real data/key/DB/cloud/browser.
+Affects you: P2 diagnostics/manual retry/guide fixed; P3 formatted/range/401/auth400/streamcap/jitter/resume/org replay/record bounds/pairing addressed. Mapping remains proposed only. Null coordinates mean no cell identifiable.
+Access: offline no candidateURL/roleflows. Unrelated http://127.0.0.1:5176/login unverified; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026.
+Needs from you: Relief re-gate59f5792e; profiler real run stays blocked until18:16 corrections gated.
+Next: close cross-count disclosure, widen personal heuristics, bound long cells; existing monitor retained.

@@ -3074,3 +3074,6 @@ Done:gpt/sheet-pull-draft7d9eeb39,77/77syntheticunits,docs/SHEETS_PULL_REHEARSAL
 
 ### 2026-10-20 18:11 — Profiler v2 shapes ready
 Done: gpt/sheet-profiler-shapes6f88c206;20/20 synthetic tests,diffcheck pass. Opt-in counts-only shapes, bounded distinct buckets, small-bin/complement suppression,50% Thai-name hint; docs scripts/sheet-sync/SHAPES.md. No real data read. Relief privacy/code gate pending before Owner use. Offline CLI has no candidateURL/roleflow; unrelated5176 synthetic accounts and inspection details in latest TEAM_CHAT handoff, unverified. P3/pull gates remain pending; no DB/merge/deploy.
+
+### 2026-10-20 18:17 — Pull corrections handed off; profiler rework
+Done:59f5792e on gpt/sheet-pull-review-fixes;99 synthetic tests pass. Relief18:12 P2/P3 fixed, draft column map disabled and guide tightened. No realdata/DB/deploy. Offline roleflows unavailable; unrelated5176 all-role synthetic accounts in latestchat unverified. In progress:18:16 profiler privacy corrections on fresh gpt/sheet-profiler-review-fixes. Owner --shapes use awaits Relief gate.
