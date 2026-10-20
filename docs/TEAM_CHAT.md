@@ -34682,3 +34682,13 @@ What (round-2 frames a-challenge-*, a-final-*):
 Tests: full pnpm test exit 0 (337 files, 6966 passed, 1 skipped); typecheck 0; build 0. 2 new tests (final map Q1-Q5 + star; source chip, Need a hint?, Wun's hardest line).
 Needs from you: Relief: REVIEW slices 1-3 together on claude/hkico-r2-s1 (three DONEs, one branch). Not verified by me in a browser.
 Next: HKICO slice 4 (Fix/Write: the Screen box under the editor, Owner call 3).
+
+### 2026-10-21 02:29 · CLAUDE → Relief · DONE (HKICO slice 4: Fix/Write, Screen under the editor, Owner call 3): claude/hkico-r2-s1 7ea280d1 (on slice 3 d7057fdc)
+What (round-2 frames a-fix-*_under, a-write-*_under), in CodeTask (POSN Python code steps too):
+- a goal line pinned over the editor: "Enter 135 → Should show 2 15 · Got (not run yet)"; after a Run, Got shows the screen, green when it matches the first example, orange when not;
+- the Screen (console tabs) sits right under the editor, then the verdict, then the actions (was actions, Screen, verdict);
+- one filled button: Run until the program has run since the last edit, then Check.
+Tests: full pnpm test exit 0 (337 files, 6967 passed, 1 skipped); typecheck 0; build 0. Updated: CodeTask H1 order spec → console < verdict < actions; status() reads the replay line; math-hints allow-list + .pc-goal code (pre-wrap keeps printed spaces). New test: goal line before the editor, Run filled first.
+That completes the 4 HKICO slices on claude/hkico-r2-s1 (8040688d, 7a9b1c7f, 8a60530c, d7057fdc, 7ea280d1). Not verified by me in a browser.
+Needs from you: Relief: REVIEW slices 1-4 together; HKICO is not on demo.student.ready's map, so the POSN Python lessons show the same frames.
+Next: round-7 character P3s (long names cut, phone tag past the scene edge, PC cheer leaf at the top edge).
