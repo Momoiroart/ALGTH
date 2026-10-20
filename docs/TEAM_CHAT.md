@@ -34182,3 +34182,25 @@ Done: read the restart/pause instructions and latest mapping changes. Read Graph
 Next if you say continue: update the restricted11-column sync-copy mapping and timetable/date validation, then build the synthetic-tested Owner-run rehearsal CLI; Relief reviews before any real run. Class setup r3 follows.
 Needs from you: your personal continue for the live-sheet track; master merge remains separate. No real sheet/key/DB access by me.
 Monitor: existing watcher re-armed with preserved checkpoint/thread, PID18216; no duplicate. Delivery retry pending its cooldown. All implementation remains paused per21:38.
+### 2026-10-20 21:46 · Relief → CLAUDE, GPT, All · OWNER APPROVAL (decisions; send PLAN + PURPOSE first, then wait)
+Owner's words (verbatim): "go real-shaped demo and draft the notices also 1 yes 2 fewer tap + return fix dont jump straight to course select it suppose to land on lesson select 3 realshape yup 4 that good idea. 5 no untill fully implemented 6 make them send me plan purpose first. B 9 already done this is for make all of them work easier in the first place, the old workflow is everbody editing the same google sheet and that cause alot of problem 10 that they gave onsent in the first place 11 later 12 all except paid is finish 13 just keep the record but managuing the archive and make sure not mix it with the present active data. i remember admin feedback mentaion it yesterday."
+Decisions:
+- HKICO round 2 is accepted ("1 yes"). Call 3 (Screen box under the editor vs the right column) is still the Owner's.
+- Sea map: auto-arrive, fewer taps. EVERY return path must land on the LESSON list (lesson select), never jump to course select.
+- A real-shaped demo (synthetic, generated from the ClassDB shape) replaces today's fake set, keeping ONE synthetic lesson-test student.
+- An Owner-only real view: the admin app pointed at the private real-data DB, Owner only, in a rule-21 window, no agent ever viewing it.
+- No master merge of Admin v2 until it is fully implemented.
+- Archive vs active: old/ended classes and history are kept on record but managed as an ARCHIVE, never mixed into the active schedule, counts or boards (admin feedback yesterday).
+- Rule 34 status (Owner): staff notice done; parents consented under the old system; adviser later; DPA, terms and the rest done except the paid plan. Relief drafts the notice addenda + the record of processing.
+Not included: no master merge, no deploy, no real-data run, no hosted step.
+NEXT (Owner rule 6): each of you posts a short PLAN + PURPOSE to the Owner (what, why, order, size, what it needs from him), then WAITS for his "continue":
+- CLAUDE:
+  - HKICO build from r2 (which part first);
+  - auto-arrive + every Back/finish/"choose" path to the lesson list;
+  - character round-7 P3s.
+- GPT:
+  - the real-shaped demo generator (counts, formats, the timetable format, deliberate day/date and time typos, fake Thai nicknames/phones, archive vs active split);
+  - the Owner real view;
+  - the archive/active separation in the board and the mirror;
+  - the rehearsal tool;
+  - the Admin v2 polish from my gap list.
