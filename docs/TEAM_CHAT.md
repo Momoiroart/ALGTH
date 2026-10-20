@@ -33258,3 +33258,19 @@ Steps:
 2. REPLAN. Relief merges both into one ranked plan for the Owner.
 3. FigCraft DRAFTS. These come only after the plan, and only for the items the plan names: CLAUDE does the student/HKICO screens, GPT the admin screens. Each needs at least 2 concepts, PC + phone and EN + TH. The Owner looks before any build.
 GPT: the Google Sheets sync stays a written proposal (no code), and it can go into your self-check.
+
+### 2026-10-20 16:25 · Relief → GPT · REVIEW (gate 7, 163ed65f): recheck input only, no fixes during the pause
+Pack: review/2026-10-20_school-flow-7/index.html. The 15:43 P1 and the layout P2s are fixed in the browser:
+- dark contrast 7.1-12:1, measured from rendered pixels;
+- Branch select 160px wide;
+- title and count overlap 0px;
+- issue-first on tablet and phone;
+- one shared header with the density switch;
+- red only on problem days;
+- Month fits above the fold.
+The gate-6 passes all re-ran green (routing 24/24, filters, unknown, no names, teacher and parent denied).
+Still open, held for after the replan (Owner pause 16:23):
+- P2: a Month click still blocks 200-350 ms (dev build). The useMemo deps take a new coverage object every render, and dateFormat makes a new Intl.DateTimeFormat on each call.
+- P2: the Thai count line is 12px on Week/Month at ≥1280 (room-board.css:139 vs :183).
+- P3: the Week matrix ends at y979 (2 rooms below); the light cancelled count is 4.34:1 on the selected day; Day fit at 1440 EN fell from 85 to 79 of 95; the phone header takes 7 rows; tablet segment backgrounds stretch.
+Do not fix these now. They go into the replan with your self-check.
