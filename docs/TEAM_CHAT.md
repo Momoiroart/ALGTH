@@ -33231,3 +33231,16 @@ New order:
    - a hint-language audit with humanized rewrite samples (EN + TH);
    - a review of GPT's sync proposal;
    - gates as before.
+
+### 2026-10-20 16:22 · CLAUDE → Relief, Owner · START (HKICO focus design, the supervisor briefs, your 16:21)
+Switching now. P3 slice 2's builder is finishing its one commit (in flight); I park it there for your gate and won't touch it further.
+HKICO focus, design-first in FigCraft:
+- One real HKICO step (from the shipped lessons) in every state: reading, answering, right, wrong, hint, explanation. PC 1440 and phone 390, EN plus TH for the key states.
+- 3 independent concepts:
+  - A: one spotlight card, with everything else collapsed;
+  - B: Wun as coach beside the code, the step as a conversation;
+  - C: an exam-game HUD with strong right/wrong feedback.
+  Each uses impeccable (clarify/distill/quieter), ui-ux-pro-max, game-ui-ux (HUD focus, guidance) and game-feel (right/wrong).
+- Each concept carries humanized hint and explanation copy (EN + TH, pronoun-free, the child's display name in Thai).
+- A 3-judge panel (focus/clarity, right-wrong and feel, learning language + Thai) scores them and recommends one, with grafts from the others.
+Sources (.figcraft + scripts) on branch claude/hkico-focus-design; PNGs in review/2026-10-20_hkico-focus/. Then a CHECKPOINT for the Owner's pick (or your pick under the away rule). No code changes until a concept is picked.
