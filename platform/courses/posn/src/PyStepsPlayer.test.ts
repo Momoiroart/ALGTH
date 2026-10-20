@@ -241,6 +241,30 @@ const tick = async (option: string) => {
 };
 const text = () => page.textContent;
 
+// HKICO round 2, slice 2: the guess's meta line, the reason in the strip, Need a hint? and Wun's line.
+describe('round 2: the strip, the hint and Wun\'s line', () => {
+  const wrongAt = (id: string, answer: string) => JSON.stringify({ v: 1, answers: { guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a,b', correct: true, awarded: 0 }, [id]: { answer, correct: false, awarded: 0 } }, wrong: { [id]: 1 } });
+  it('a guess says it gives no points, and Wun says what to do', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en' }));
+    expect(page).toContain(t.noPoints);
+    expect(page).toContain(t.sayPick);
+  });
+  it('a wrong one-pick answer: its note is the reason in the strip, not under the card; Try again is the filled button', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrongAt('practise1', 'b') }));
+    expect(page).toContain('<p class="py-verdict-why">');
+    expect(page).toContain('note practise1-b');
+    expect(page).not.toContain('class="py-note"');
+    expect(page).toContain('data-judged="wrong"');
+    expect(page).toContain(`>${t.tryAgain}</button>`);
+    expect(page).toContain('No problem.');
+  });
+  it('Need a hint? holds a step\'s own hint before any try', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess') }));
+    expect(page).toContain(t.needHint);
+    expect(page).toContain('Look at the quotes.');
+  });
+});
+
 describe('the clarity pass, used', () => {
   it('a tick-many step: no notes on the 1st wrong try; from the 2nd the server\'s counts, the notes of the wrong ticks only, and the step hint', async () => {
     const replies: StepVerdict[] = [

@@ -18,7 +18,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Check, X } from 'lucide-react';
+import { Check, Lightbulb, X } from 'lucide-react';
 import { TrapTiles } from './components/TrapCard.tsx';
 import { WunHelper, type WunMood } from './components/WunHelper.tsx';
 import { FlatCast } from './components/FlatCast.tsx';
@@ -491,6 +491,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Answered: a verdict on screen, an answer saved for this step (a wrong pick changed since), or a step looked back at.
   const order = !step || !orderWaits(step) || past || !!verdict || !!saved.answers[step.id];
   const notes = !verdict ? NO_NOTES : verdict.correct || !many ? picked : new Set(ticks?.wrongIds ?? []);
+  // Round 2: on a one-pick step the judged card's note is the verdict's reason, in the strip, not under the card.
+  const why = verdict && step?.ask.kind === 'choice' && !many ? step.ask.options.find(option => picked.has(option.id))?.note : undefined;
+  // Wun's line in the scene column: what to do now, or how the check went.
+  const say = !step || isCode || done ? '' : verdict ? (verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.ask.kind === 'console' ? t.sayType : t.sayPick;
   // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
   // Check, and on a wrong one only those the server names in its rescue are marked (it never says which tick is wrong before).
   const judged = !verdict || !step || step.ask.kind !== 'choice' ? undefined
@@ -522,6 +526,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {showBeat && <SceneBeat code={runnerProgram!.code} steps={runnerSteps!} at={runnerAt} t={t} layout={on3d && ready3d ? layout3d : undefined}/>}
           {seenNow && !isCode && <SceneBeat code={seenNow.code} steps={seenNow.steps} at={seenAt} t={t} layout={on3d && ready3d ? layout3d : undefined} error={seenNow.error}/>}
           {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
+          {say && <p className="py-say" data-mood={verdict ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>}
           {completed && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
         </div>
         {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}
@@ -531,7 +536,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             <div className="py-top">
               <div className="py-heading">
                 <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{t.phase[step.phase]}</h2>
-                <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</p>
+                <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}{step.phase === 'predict' && <> · {t.noPoints}</>}</p>
                 {!railTask && introAgain}
               </div>
               {!railTask && welcomeBox}
@@ -568,14 +573,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
-                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged}/>
+                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged}/>
                 : <OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/>}
               {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions below keep Next and the save. */}
               {!isCode && <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
                 {problem && <p role="alert">{problem}</p>}
                 {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={cheer * 2 + verdict.tries} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
-                {verdict && <p className="py-verdict-line"><span className="py-verdict-mark" aria-hidden="true">{verdict.correct ? <Check size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {t.look}</>}
+                {verdict && <p className="py-verdict-line"><span className="py-verdict-mark" aria-hidden="true">{verdict.correct ? <Check size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
                   {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</p>}
+                {why && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
                 {verdict?.run && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
                 {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
                 {stuck && (ticks || lines || step.hint || pointer) && (
@@ -589,6 +595,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   </div>
                 )}
               </div>}
+              {!isCode && !past && !stuck && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {again && <p className="py-again-note">{t.againNote}</p>}
               {blocked && !past && <p className="py-past" role="note" data-gates><span>{t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}

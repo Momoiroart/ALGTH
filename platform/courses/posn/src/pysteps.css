@@ -302,3 +302,13 @@
 @media (max-width:1023px){
   .py-player:not([data-kind=code]) .py-step .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
 }
+/* Slice 2: the reason in the strip, "Need a hint?" and Wun's line at the foot of the scene. */
+.py-verdict-why{margin:0;font-weight:500}
+.py-step-hint{justify-self:end}
+.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--color-primary);font-weight:700;cursor:pointer;list-style:none}
+.py-step-hint summary::-webkit-details-marker{display:none}
+.py-step-hint[open]{justify-self:stretch;padding:8px 12px;border-radius:12px;background:var(--color-primary-soft)}
+.py-say{position:absolute;inset-inline:16px;bottom:16px;z-index:2;margin:0;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);font-weight:700;font-size:1.05rem;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.py-say[data-mood=right]{border-color:#1f7a4d}
+.py-say[data-mood=look]{border-color:#a8490c}
+@media (max-width:1023px){.py-say{inset-inline:10px;bottom:10px;padding:6px 10px;font-size:.95rem}}

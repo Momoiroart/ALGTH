@@ -9,6 +9,10 @@ export const pyCopy = {
     // The lesson map and the verdict on the card (HKICO round 2).
     mapLabel: 'Lesson map', mapQuestions: '{n} questions', hardest: 'Hardest', mapLine: 'Step {n}/{total} · {name} · question {q} of {k}',
     notYet: 'Not yet', tryAgain: 'Try again', judgedRight: 'this one is right', judgedWrong: 'not this one',
+    noPoints: 'no points, just a guess', needHint: 'Need a hint?',
+    // Wun's line in the scene (round 2): what to do now, in a friend's words.
+    sayPick: 'Pick the answer you think is right.', sayType: 'Type what you think shows on the screen.', sayPicked: 'Got your answer? Press Check.',
+    sayRight: 'Well done! On we go.', sayWrong: 'No problem. Let\'s look at it again together.',
     stepDone: 'done', task: 'Question {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
     // A card's finished run that printed nothing (the Owner 19 Oct, M3 decision 17): no "yet".
     noOutputDone: '(nothing on the screen)',
@@ -87,6 +91,9 @@ export const pyCopy = {
     stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก {total} · {name}', notNeeded: 'ไม่ต้องทำ',
     mapLabel: 'แผนที่บทเรียน', mapQuestions: '{n} ข้อ', hardest: 'ยากสุด', mapLine: 'ขั้น {n}/{total} · {name} · ข้อ {q} จาก {k}',
     notYet: 'ยังไม่ใช่', tryAgain: 'ลองอีกครั้ง', judgedRight: 'ข้อนี้ถูก', judgedWrong: 'ไม่ใช่ข้อนี้',
+    noPoints: 'ไม่คิดคะแนน ทายเล่น ๆ', needHint: 'ต้องการคำใบ้?',
+    sayPick: 'เลือกข้อที่คิดว่าใช่ได้เลย', sayType: 'พิมพ์สิ่งที่คิดว่าจะขึ้นบนจอได้เลย', sayPicked: 'ได้คำตอบแล้ว กดตรวจได้เลย',
+    sayRight: 'เก่งมาก ไปต่อกันเลย', sayWrong: 'ไม่เป็นไร มาดูด้วยกันอีกทีนะ',
     stepDone: 'เสร็จแล้ว', task: 'ข้อ {n} จาก {total}', code: 'โปรแกรม', input: 'สิ่งที่เราป้อน', output: 'สิ่งที่ขึ้นบนจอ', noOutput: '(จอยังว่างอยู่)', noOutputDone: '(ไม่มีอะไรขึ้นบนจอ)',
     boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', runAll: 'รันจนจบ', seeItRun: 'ดูโปรแกรมทำงาน', round: 'รอบที่ {n}', line: 'บรรทัด {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บรรทัด {n}', end: 'โปรแกรมทำงานจบแล้ว',
     check: 'ตรวจคำตอบ', checking: 'กำลังตรวจ…', pickOne: 'เลือก 1 ข้อ', pickMany: 'ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ)', pickCount: 'ติ๊ก {n} ข้อที่ถูก', pickCountProgram: 'ติ๊ก {n} โปรแกรมที่ถูก',
