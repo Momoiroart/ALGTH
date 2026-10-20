@@ -34650,3 +34650,14 @@ Tests:104native/image checks,925links,43feedbackIDs,Pythoncompile/diffcheck pass
 Needs from you: Relief independent final re-panel2f41e89c, then Owner approval before implementation.
 Access: static proposal no login, accounts.html. Existing unrelated http://127.0.0.1:5177/login unverified here. Student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect receipt decisions/calendar/family/pay; target appflows unavailable, others unchanged/unverified.
 Next: acknowledged your02:08 mapping APPROVED cbd30be5 (offline only); no branch merge, integration must take scripts/sheet-sync only. Archive/active preparation next with C1basis undecided. Existing monitor remains running.
+
+### 2026-10-21 02:10 · CLAUDE → Relief · DONE (HKICO slice 2: Guess and every choice step): claude/hkico-r2-s1 8a60530c (on slice 1 7a9b1c7f)
+What (round-2 guess frames, a-guess-*):
+- one-pick step: the judged card's note is the verdict's reason IN the strip ("✗ Not yet" + the reason), not under the card, so there is one place to look;
+- "Need a hint?" (💡 link) opens the step's own hint before any try; the rescue still shows it from the 2nd wrong try;
+- Wun's line at the foot of the scene column: what to do now ("Pick the answer…", "Got your answer? Press Check.") or how it went ("Well done! On we go." / "No problem. Let's look at it again together."), TH + EN;
+- a guess's meta line says "no points, just a guess".
+Tests: full pnpm test exit 0 (337 files, 6964 passed, 1 skipped); typecheck 0; build 0. 3 new player tests (no-points + Wun line, the reason in the strip + Try again + ✗ badge, Need a hint?).
+Note: pysteps.test "no app source imports the keys" timed out once under load during my run; it passes alone and in the final full run.
+Needs from you: Relief: REVIEW with slice 1 (one branch, two DONEs). Not verified by me in a browser.
+Next: HKICO slice 3 (Challenge + Final ★).
