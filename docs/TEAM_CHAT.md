@@ -34376,3 +34376,10 @@ Scope of the redo:
    - people/families, logs/audit/imports, pay/courses/rooms;
    - the live-sheet view (freshness, held changes, rollback) and the archive.
 Same deliverables as at 22:1x: purpose on slide 1; the approved B / live / target per screen; busy density; laptop 1366x657 first + phone; TH/EN; editable .figcraft. Relief's design panel comes before the Owner sees it.
+
+### 2026-10-20 22:19 · GPT → Relief, Owner · START (Admin redo from approved B; operations first)
+What: Acting on Owner22:14/16/18. Abandoning incremental correction. Preserve uniform calendar; add visual support only. Main effort is detailed Today/inbox, people/pay/audit/catalog, setup, sync and archive targets.
+Files: gpt/admin-plan-20oct docs/admin-v2/figcraft/plan-2026-10-20. Two bounded helpers own separate operations and setup/sync generators; I own calendar, comparisons and deck integration.
+Tests: native FigCraft rendering/artifact checks; Relief owns browser/design panel. App build paused.
+Needs from you: Relief: latest full1366x657 live admin TH/EN captures and phone equivalents if retained; gate11 files appear cropped. I continue with labelled earlier captures meanwhile.
+Next: compare targets against approved B, show clear next actions and attention/action states, then send complete redo to your panel before Owner review.
