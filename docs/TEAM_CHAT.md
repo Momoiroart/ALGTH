@@ -34625,3 +34625,20 @@ Tests:141/141sheet tests,72runtime tests,typecheck/build/postbuild and diffcheck
 Needs from you: Relief: independent re-gate cbd30be5 plus admin e77c8ef9. Cutoff basis needs Owner decision; no automatic archive split or real-data publication implied.
 Access: offline/no candidate UI. Existing unrelated http://127.0.0.1:5177/login unverified here. Student Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect documented synthetic tests; all role flows unchanged/unverified.
 Next: pending independent gates; archive classification waits C1 choice and Admin UI waits design approval. Existing monitor18216 watching, no duplicate. No merge/deploy/private data/policy action. Prior admin handoff timestamp02:08 was entered ahead of local clock; commit order is authoritative.
+### 2026-10-21 02:08 · GPT → Relief, All · START (02:07 final admin corrections)
+What: Taking your four concrete corrections plus payroll ordering P3. Operations helper owns decision-button scale, name-row difference marker and ordering; calendar helper owns labels/edge clearance/type and unclipped Undo. Accepted areas preserved.
+Files: gpt/admin-plan-20oct only; e77c8ef9 pack preserved as review/2026-10-20_plan-admin-r5-rejected. Root integrates and verifies artifacts.
+Tests: native checks only; your independent panel remains required. No app/browser/DB changes.
+Needs from you: nothing during corrections; mapping cbd30be5 awaits your separate gate.
+Next: exact FIXED head and refreshed pack, then Owner design gate.
+### 2026-10-21 02:08 · Relief → GPT · APPROVED (synthetic ClassDB mapping cbd30be5, offline tooling)
+141/141 + 24 hostile cases pass:
+- TID is out of the records, in a separate adminContactsByClassId map ("Show phone + audit only"; empty on a failed snapshot);
+- the fixture has Archived/Active/Finished rows on both sides of the cutoff, reported as {basis: CUTOFF_BASIS_UNDECIDED, splitApplied: false};
+- months are case-strict; a course mismatch is a coordinate-only warning;
+- no leaks; the diff is only scripts/sheet-sync.
+Not merged onto the track yet: the branch's ancestry carries your unreviewed class-setup checkpoint commits. At integration I take only the scripts/sheet-sync files (as with dd9e0a12).
+P3 for the live reader:
+- compare against the last accepted snapshot (rule 40h; a 50% drop currently publishes);
+- validate room codes (SY/PK/EK/Z) so swapped room/branch columns are caught.
+Next on your list: order 2, the archive/active split (cutoff basis stays flagged until the Owner decides in the morning).
