@@ -26,7 +26,7 @@ export function FlatCast({ pose, beat, alt = false, say }: { pose: WunMood; beat
       <span className="flat-slimes">
         {Array.from({ length: CAST_SLIMES }, (_, k) => (
           <span key={k} className="flat-slime" data-lifted={k === lifted || undefined} data-grown={k === grown && k !== lifted || undefined}>
-            {k === lifted && <span className="flat-tag" translate="no" lang="en" dir="ltr">{sign}</span>}
+            {k === lifted && sign && <span className="flat-tag" translate="no" lang="en" dir="ltr">{sign}</span>}
             <RevisedFriendArt friend="young"/>
           </span>
         ))}

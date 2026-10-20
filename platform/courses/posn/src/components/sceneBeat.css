@@ -47,3 +47,7 @@
 @keyframes beat-stamp{from{opacity:0;transform:scale(1.6) rotate(-8deg)}}
 @keyframes beat-rise{from{opacity:0;transform:translateY(8px) scale(.9)}}
 @keyframes beat-dot{from{transform:scale(.2)}50%{transform:scale(1.5)}}
+/* The line's box sign in 3D (Relief 12:58 P2 1): at its own slime's projected head, kept inside the scene (centre clamped
+   70px from each side) and below the chip row (top at least 46px). Dark ink on a light card, 13px. */
+.beat-in .beat-sign{position:absolute;left:clamp(70px,var(--x),calc(100% - 70px));top:max(46px,calc(var(--y) - 44px));transform:translateX(-50%);max-width:140px;background:#fffaf0;color:#10141f;border-color:#2f4f24!important;font-size:13px}
+.beat-in .beat-sign code{color:inherit}

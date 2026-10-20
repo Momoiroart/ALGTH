@@ -1,0 +1,1 @@
+{"return-or-print":[{"line":1,"vars":{},"out":""},{"line":4,"vars":{"greet":"<function greet at 0x0000026EB85FCBF0>"},"out":""},{"line":5,"vars":{"greet":"<function greet at 0x0000026EB85FCBF0>","r":"None"},"out":"Hi Wun\n"},{"line":0,"vars":{"greet":"<function greet at 0x0000026EB85FCBF0>","r":"None"},"out":"Hi Wun\nNone\n"}]}

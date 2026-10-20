@@ -13,7 +13,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
-import { fill } from '../trace-core.ts';
+import { fill, shownValue } from '../trace-core.ts';
 import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
 import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
 import { SceneBeat } from '../components/SceneBeat.tsx';
@@ -49,6 +49,8 @@ export interface CodeTaskProps {
   /** Show me how is offered here (fix and write steps; never in the challenge). */
   canShow: boolean;
   nudge?: Copy; hint?: Hint;
+  /** Shown under a pass (the step's passNote). */
+  passNote?: Copy;
   onCaseInputs?: (step: string) => Promise<readonly PyCaseInput[]>;
   onCheckCases?: (step: string, code: string, outputs: readonly PyCaseOutput[]) => Promise<PyCheckResult>;
   onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
@@ -67,8 +69,10 @@ export interface CodeTaskProps {
   game?: HTMLElement | null;
   /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
   beat?: HTMLElement | null;
-  /** Wun's head in the 3D scene, for the print bubble (SceneBeat). */
-  beatWun?: { x: number; y: number };
+  /** The 3D scene's projected heads, for the print bubble and the box sign (SceneBeat). */
+  beatLayout?: { wun?: { x: number; y: number }; slimes: readonly { x: number; y: number }[] };
+  /** Wait with the fix step's first run until the 3D scene is ready, so its replay acts on screen (Relief 12:58 P2 2). */
+  holdAutoRun?: boolean;
   /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */
   onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
@@ -144,11 +148,11 @@ export function CodeTask(props: CodeTaskProps) {
   // Fix mode shows the wrong output first: the starter runs once when the step opens on it.
   const autoRan = useRef(false);
   useEffect(() => {
-    if (autoRan.current || ask.mode !== 'fix' || passed || code !== ask.starter) return;
+    if (autoRan.current || ask.mode !== 'fix' || passed || code !== ask.starter || props.holdAutoRun) return;
     autoRan.current = true; void doRun(ask.starter);
-    // Once, on open.
+    // Once, on open (or once the 3D scene it waited for is ready).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [props.holdAutoRun]);
   useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
 
   const failed = run?.kind === 'error' || run?.kind === 'stepCap';
@@ -229,6 +233,7 @@ export function CodeTask(props: CodeTaskProps) {
     <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
       {problem && <p role="alert">{problem}</p>}
       {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
+      {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
       {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
         {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
       {verdict && (
@@ -295,7 +300,7 @@ export function CodeTask(props: CodeTaskProps) {
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
-        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{value}</span></li>
+        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
     </section>
   );
@@ -384,7 +389,7 @@ export function CodeTask(props: CodeTaskProps) {
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
       {verdictBox}
       {props.game && createPortal(game, props.game)}
-      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} wun={props.beatWun}/>, props.beat)}
+      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>
   );

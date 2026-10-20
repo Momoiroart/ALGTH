@@ -1,0 +1,324 @@
+// HKICO PY4 L3: Scope and changing a list (HKICO Python module 4, functions; the Owner-approved
+// module 4 plan). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Python Preliminary Round 2021-2022 sample paper (0.2), question 13 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py4-l3.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy4L3: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py4-l3',
+  module: 'hkico-py-functions',
+  order: 3,
+  time: 20,
+  language: 'python',
+  title: { en: 'Scope and changing a list', th: 'ขอบเขตตัวแปรและการแก้ลิสต์' },
+  story: {
+    en: 'Each machine in the workshop has its own drawer of names. A name put in the drawer inside a machine stays there; but a list handed to a machine is the same list, so the machine can change it.',
+    th: 'เครื่องแต่ละเครื่องในโรงช่างมีลิ้นชักชื่อของตัวเอง ชื่อที่ตั้งไว้ในเครื่องจะอยู่ในลิ้นชักนั้น แต่ลิสต์ที่ส่งให้เครื่องเป็นลิสต์เดียวกัน เครื่องจึงแก้ลิสต์นั้นได้',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '9\n9', th: '9\n9' },
+            note: {
+              en: 'That needs global x inside change. Without it, x = 9 makes a new local x.',
+              th: 'แบบนั้นต้องมี global x ใน change ถ้าไม่มี x = 9 จะสร้าง x ตัวใหม่ที่เป็นตัวแปรภายใน',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '5\n5', th: '5\n5' },
+            note: { en: 'Inside change, x = 9 runs before print(x), so the first line is 9.', th: 'ใน change บรรทัด x = 9 ทำงานก่อน print(x) บรรทัดแรกจึงเป็น 9' },
+          },
+          {
+            id: 'c',
+            text: { en: '5\n9', th: '5\n9' },
+            note: { en: 'The call prints first, and it prints its own x, 9. The global x stays 5.', th: 'การเรียกพิมพ์ก่อน และพิมพ์ x ของตัวเองคือ 9 ส่วน x ด้านนอกยังเป็น 5' },
+          },
+          {
+            id: 'd',
+            text: { en: '9\n5', th: '9\n5' },
+            note: {
+              en: 'x = 9 inside change makes a local x, printed as 9. The global x is untouched, so the last line is 5.',
+              th: 'x = 9 ใน change สร้าง x ภายในและพิมพ์ 9 ส่วน x ด้านนอกไม่ถูกแตะ บรรทัดสุดท้ายจึงเป็น 5',
+            },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'same-list',
+      phase: 'learn',
+      program: 'same-list',
+      runner: 'same-list',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Ask for each line: does it change the list itself, or does it make a new list and point the name at it?',
+        th: 'ถามทุกบรรทัดว่า แก้ตัวลิสต์เอง หรือสร้างลิสต์ใหม่แล้วให้ชื่อชี้ไปที่ลิสต์ใหม่',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'a and p are two different lists.', th: 'a กับ p เป็นลิสต์คนละลิสต์' },
+            note: { en: 'The call makes a a second name for the same list as p.', th: 'การเรียกทำให้ a เป็นอีกชื่อหนึ่งของลิสต์เดียวกับ p' },
+          },
+          {
+            id: 'b',
+            text: { en: 'b = b + [4] changes q.', th: 'b = b + [4] ทำให้ q เปลี่ยน' },
+            note: { en: 'b + [4] builds a new list and only b points at it; q is untouched.', th: 'b + [4] สร้างลิสต์ใหม่ และมีแค่ b ที่ชี้ไปที่ลิสต์นั้น q ไม่ถูกแตะ' },
+          },
+          {
+            id: 'c',
+            text: { en: 'a.append(4) changes p.', th: 'a.append(4) ทำให้ p เปลี่ยน' },
+            note: { en: 'a and p name the same list, so appending through a changes p.', th: 'a กับ p เป็นชื่อของลิสต์เดียวกัน การเติมผ่าน a จึงทำให้ p เปลี่ยน' },
+          },
+          {
+            id: 'd',
+            text: { en: 'The program prints [1, 4] [1].', th: 'โปรแกรมพิมพ์ [1, 4] [1]' },
+            note: { en: 'p was changed by append; q was not.', th: 'p ถูกแก้ด้วย append ส่วน q ไม่ถูกแก้' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'global-count',
+      phase: 'practise',
+      program: 'global-count',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'What does the global line let tick do? Count the calls.', th: 'บรรทัด global ทำให้ tick ทำอะไรได้ แล้วนับจำนวนครั้งที่เรียก' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '0', th: '0' },
+            note: {
+              en: 'global count lets tick change the global count. (Without the global line, count = count + 1 would stop with UnboundLocalError, not print 0.)',
+              th: 'global count ทำให้ tick แก้ count ด้านนอกได้ (ถ้าไม่มีบรรทัด global บรรทัด count = count + 1 จะหยุดพร้อม UnboundLocalError ไม่ได้พิมพ์ 0)',
+            },
+          },
+          { id: 'b', text: { en: '1', th: '1' }, note: { en: 'tick() is called twice, adding 1 each time.', th: 'tick() ถูกเรียก 2 ครั้ง บวก 1 ทุกครั้ง' } },
+          {
+            id: 'c',
+            text: { en: '2', th: '2' },
+            note: { en: 'With global count, each call adds 1 to the global count: 0 → 1 → 2.', th: 'เมื่อมี global count การเรียกแต่ละครั้งบวก 1 ให้ count ด้านนอก: 0 → 1 → 2' },
+          },
+          {
+            id: 'd',
+            text: { en: 'None', th: 'None' },
+            note: { en: 'print(count) prints the global number count, not what tick returns.', th: 'print(count) พิมพ์ตัวเลข count ด้านนอก ไม่ใช่ค่าที่ tick คืนมา' },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'plus-equals',
+      phase: 'practise',
+      program: 'plus-equals',
+      points: 2,
+      prompt: {
+        en: 'Careful: one line changes the list, the next one does not. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ระวัง บรรทัดหนึ่งแก้ลิสต์ แต่อีกบรรทัดไม่ได้แก้ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'For a list, += adds to the same list. What does nums = [9] do to data?', th: 'สำหรับลิสต์ += เติมลงในลิสต์เดิม แล้ว nums = [9] ทำอะไรกับ data' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '[9]', th: '[9]' },
+            note: {
+              en: 'nums = [9] only points the local name nums at a new list; data still names the first list.',
+              th: 'nums = [9] แค่ทำให้ชื่อ nums ภายในชี้ไปที่ลิสต์ใหม่ data ยังเป็นชื่อของลิสต์เดิม',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '[7, 8, 0]', th: '[7, 8, 0]' },
+            note: {
+              en: 'nums += [0] adds 0 to the very list data names; nums = [9] then only moves the local name, so data is [7, 8, 0].',
+              th: 'nums += [0] เติม 0 ลงในลิสต์เดียวกับที่ data ชี้อยู่ แล้ว nums = [9] แค่ย้ายชื่อภายใน data จึงเป็น [7, 8, 0]',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '[7, 8]', th: '[7, 8]' },
+            note: {
+              en: 'That is nums = nums + [0], which builds a new list. For a list, += changes the list itself.',
+              th: 'นั่นคือ nums = nums + [0] ซึ่งสร้างลิสต์ใหม่ แต่สำหรับลิสต์ += แก้ตัวลิสต์เอง',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '[7, 8, 0, 9]', th: '[7, 8, 0, 9]' },
+            note: { en: 'nums = [9] does not add 9; it points nums at a new list and leaves data alone.', th: 'nums = [9] ไม่ได้เติม 9 แต่ทำให้ nums ชี้ไปที่ลิสต์ใหม่ และไม่แตะ data' },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'Wun logs lamp flashes. Read whole numbers, one per line, until 0. The function log(n) must keep every number in the list seen and add it to total. At the end print how many numbers were logged and their total. In the example we enter 3, 4 and 0, so the screen should show 2 7. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'วุ่นจดบันทึกการกะพริบไฟ รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ฟังก์ชัน log(n) ต้องเก็บทุกตัวไว้ในลิสต์ seen และบวกเข้า total ตอนจบให้พิมพ์จำนวนตัวเลขที่บันทึกและผลรวม ในตัวอย่าง ป้อน 3, 4 และ 0 จอจึงควรขึ้น 2 7 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' and read the error: assigning to a name inside a function makes it local. Which name should change the list itself, and which name needs the global line?',
+        th: 'กด \'รัน\' แล้วอ่านข้อผิดพลาด การกำหนดค่าให้ชื่อในฟังก์ชันทำให้ชื่อนั้นเป็นตัวแปรภายใน ชื่อไหนควรแก้ตัวลิสต์เอง และชื่อไหนต้องใช้บรรทัด global',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'seen = []\ntotal = 0\ndef log(n):\n    seen = seen + [n]\n    total = total + n\n\nn = int(input())\nwhile n != 0:\n    log(n)\n    n = int(input())\nprint(len(seen), total)\n',
+        visibleCases: [{ id: 'case-1', input: ['3', '4', '0'], expected: ['2 7'] }],
+        skeleton: 'seen = []\ntotal = 0\ndef log(n):\n    # total is assigned here, so it must be declared global\n    ___ total\n    # change the list itself instead of making a new one\n    seen.___(n)\n    total = total + n\n\nn = int(input())\nwhile n != 0:\n    log(n)\n    n = int(input())\nprint(len(seen), total)\n',
+        skeletonTh: 'seen = []\ntotal = 0\ndef log(n):\n    # total ถูกกำหนดค่าตรงนี้ จึงต้องประกาศว่าเป็น global\n    ___ total\n    # แก้ตัวลิสต์เอง แทนการสร้างลิสต์ใหม่\n    seen.___(n)\n    total = total + n\n\nn = int(input())\nwhile n != 0:\n    log(n)\n    n = int(input())\nprint(len(seen), total)\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a function double_all(nums) that doubles every number in the list it is given, changing that list itself (it returns nothing). The starter reads whole numbers on one line, calls double_all and prints the list. In the example we enter 3 1 4, so the screen should show [6, 2, 8]. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนฟังก์ชัน double_all(nums) ที่คูณ 2 ให้ทุกตัวในลิสต์ที่ได้รับ โดยแก้ลิสต์นั้นเอง (ไม่ต้องคืนค่า) โค้ดเริ่มต้นรับจำนวนเต็มในบรรทัดเดียว เรียก double_all แล้วพิมพ์ลิสต์ ในตัวอย่าง ป้อน 3 1 4 จอควรขึ้น [6, 2, 8] กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'A new list made inside the function (nums = [...]) would only move the local name. Change each place of the list instead, position by position.',
+        th: 'ลิสต์ใหม่ที่สร้างในฟังก์ชัน (nums = [...]) แค่ย้ายชื่อภายใน ให้แก้ทีละตำแหน่งของลิสต์เดิมแทน',
+        math: [{ en: 'positions 0 to len(nums) - 1: range(len(nums))', th: 'ตำแหน่ง 0 ถึง len(nums) - 1: range(len(nums))' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        showHow: 'partial',
+        starter: 'def double_all(nums):\n    # change every item of nums in place\n    pass\n\nnums = [int(t) for t in input().split()]\ndouble_all(nums)\nprint(nums)\n',
+        visibleCases: [{ id: 'case-1', input: ['3 1 4'], expected: ['[6, 2, 8]'] }],
+        skeleton: 'def double_all(nums):\n    # visit every position and store the doubled value there\n    for i in range(___):\n        nums[i] = ___\n\nnums = [int(t) for t in input().split()]\ndouble_all(nums)\nprint(nums)\n',
+        skeletonTh: 'def double_all(nums):\n    # ไปทุกตำแหน่ง แล้วเก็บค่าที่คูณ 2 แล้วไว้ที่ตำแหน่งนั้น\n    for i in range(___):\n        nums[i] = ___\n\nnums = [int(t) for t in input().split()]\ndouble_all(nums)\nprint(nums)\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Python Preliminary Round 2021-2022 sample paper (0.2), question 13: the code and the 5 choices as printed.',
+        th: 'ข้อสอบตัวอย่าง HKICO Python รอบคัดเลือก 2021-2022 (ชุด 0.2) ข้อ 13: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! Look at the line inside myfunc that assigns x. What is the output of the following variable assignment Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูบรรทัดใน myfunc ที่กำหนดค่าให้ x What is the output of the following variable assignment {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'Error', th: 'Error' },
+            note: {
+              en: 'x = x + 1 assigns x inside myfunc, so x is local in the whole function; reading it on the right before it has a value stops Python with UnboundLocalError: cannot access local variable \'x\' where it is not associated with a value.',
+              th: 'x = x + 1 กำหนดค่า x ใน myfunc ทำให้ x เป็นตัวแปรภายในทั้งฟังก์ชัน การอ่าน x ทางขวาก่อนที่จะมีค่าจึงทำให้ Python หยุดพร้อม UnboundLocalError: cannot access local variable \'x\' where it is not associated with a value',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '76', th: '76' },
+            note: {
+              en: 'That would need global x in myfunc. Without it, the x on the right is the local x, which has no value yet.',
+              th: 'แบบนั้นต้องมี global x ใน myfunc ถ้าไม่มี x ทางขวาคือ x ภายในซึ่งยังไม่มีค่า',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '1', th: '1' },
+            note: { en: 'A local name does not start at 0: reading it before it has a value is an error.', th: 'ตัวแปรภายในไม่ได้เริ่มที่ 0 การอ่านก่อนมีค่าคือข้อผิดพลาด' },
+          },
+          {
+            id: 'd',
+            text: { en: '75', th: '75' },
+            note: { en: 'The program stops inside myfunc, so print(x) at the end never runs.', th: 'โปรแกรมหยุดใน myfunc บรรทัด print(x) ท้ายสุดจึงไม่ได้ทำงาน' },
+          },
+          {
+            id: 'e',
+            text: { en: 'None', th: 'None' },
+            note: { en: 'myfunc never finishes: it stops with an error at x = x + 1.', th: 'myfunc ทำงานไม่จบ เพราะหยุดพร้อมข้อผิดพลาดที่ x = x + 1' },
+          },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'Inside myfunc, x is assigned. What does that make x for the whole function, and does that x have a value when x + 1 is worked out?',
+      th: 'ใน myfunc มีการกำหนดค่าให้ x ซึ่งทำให้ x เป็นอะไรทั้งฟังก์ชัน และ x ตัวนั้นมีค่าแล้วหรือยังตอนคำนวณ x + 1',
+      math: [
+        {
+          en: 'assigning a name anywhere in a function makes it local there (unless global is used)',
+          th: 'การกำหนดค่าให้ชื่อตรงไหนก็ได้ในฟังก์ชัน ทำให้ชื่อนั้นเป็นตัวแปรภายใน (ยกเว้นใช้ global)',
+        },
+      ],
+    },
+    {
+      en: 'Step by step:',
+      th: 'ทีละขั้น:',
+      math: [
+        { en: 'x = x + 1 makes x local in myfunc', th: 'x = x + 1 ทำให้ x เป็นตัวแปรภายในของ myfunc' },
+        { en: 'x + 1 reads the local x, which has no value yet → UnboundLocalError', th: 'x + 1 อ่าน x ภายในซึ่งยังไม่มีค่า → UnboundLocalError' },
+        { en: 'the program stops; nothing is printed. Answer: A', th: 'โปรแกรมหยุด ไม่มีอะไรถูกพิมพ์ ตอบข้อ A' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'A name assigned in a function is local: it hides the global and disappears after the call, and reading it before it has a value is an UnboundLocalError. global x lets the function assign the outer x. A list passed in is the same list: append, item assignment and += change it for the caller; nums = ... only moves the local name.',
+    th: 'ชื่อที่ถูกกำหนดค่าในฟังก์ชันเป็นตัวแปรภายใน บังตัวด้านนอกและหายไปหลังการเรียก ถ้าอ่านก่อนมีค่าจะเกิด UnboundLocalError ส่วน global x ทำให้ฟังก์ชันกำหนดค่า x ด้านนอกได้ ลิสต์ที่ส่งเข้าไปเป็นลิสต์เดียวกัน append การแก้ทีละตำแหน่ง และ += แก้ลิสต์ของผู้เรียกด้วย แต่ nums = ... แค่ย้ายชื่อภายใน',
+  },
+  notePrompt: { en: 'Why does nums.append(1) change the caller\'s list while nums = nums + [1] does not?', th: 'ทำไม nums.append(1) แก้ลิสต์ของผู้เรียก แต่ nums = nums + [1] ไม่แก้' },
+  trap: {
+    line: 3,
+    code: 'x = x + 1',
+    habit: null,
+    trap: { en: 'Reading x on the right as the global 75.', th: 'อ่าน x ทางขวาว่าเป็น 75 จากด้านนอก' },
+    rule: {
+      en: 'An assignment anywhere in a function makes that name local for the whole function; use global to change the outer one.',
+      th: 'การกำหนดค่าที่ไหนก็ได้ในฟังก์ชันทำให้ชื่อนั้นเป็นตัวแปรภายในทั้งฟังก์ชัน ถ้าจะแก้ตัวด้านนอกให้ใช้ global',
+    },
+  },
+};

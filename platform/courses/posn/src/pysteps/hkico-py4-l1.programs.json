@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "def double(n):\n    return n * 2\n\nprint(double(4) + 1)\n"},
+ "return-or-print": {"code": "def greet(name):\n    print('Hi', name)\n\nr = greet('Wun')\nprint(r)\n", "trace": true},
+ "early-return": {"code": "def check(x):\n    if x > 5:\n        return 'big'\n    return 'small'\n    print('done')\n\nprint(check(7))\nprint(check(2))\n"},
+ "print-not-return": {"code": "def add(a, b):\n    print(a + b)\n\ntotal = add(2, 3)\nprint(total)\n"},
+ "challenge": {"code": "def outerFun(a, b):\n    def innerFun(c, d):\n        return c + d\n    return innerFun(a, b)\n    return a\n\nresult = outerFun(5, 10)\nprint(result)\n"}
+}

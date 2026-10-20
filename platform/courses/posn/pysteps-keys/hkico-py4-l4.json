@@ -1,0 +1,102 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000404",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "belt": "a,b",
+  "by-length": "d",
+  "sort-pairs": "c",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "nums = list(map(int, input().split()))\nevens = list(filter(lambda n: n % 2 == 0, nums))\nprint(list(map(lambda n: n * n, evens)))\n",
+   "how": "# Plan: filter keeps n where n % 2 == 0 (even); map squares each one with n * n.\nevens = list(filter(lambda n: n % 2 == 0, nums))\n...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "1 2 3 4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5 7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "10 11 12"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "-2 3 8"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "nums = [int(t) for t in input().split()]\nprint(sorted(nums, key=lambda n: n % 10))\n",
+   "how": "# Plan: read the list, then sorted(..., key=lambda n: <last digit>).\nnums = [int(t) for t in input().split()]\n...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "25 31 47"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "18 4 63 70"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "56 12"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "39 101 85 22"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

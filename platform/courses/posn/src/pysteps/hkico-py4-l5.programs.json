@@ -1,0 +1,8 @@
+{
+ "predict": {"code": "def count(n):\n    if n == 0:\n        return 0\n    return 1 + count(n - 1)\n\nprint(count(3))\n"},
+ "call-stack": {"code": "def down(n):\n    if n == 0:\n        print('go')\n        return\n    print('in', n)\n    down(n - 1)\n    print('out', n)\n\ndown(2)\n", "trace": true},
+ "power": {"code": "def power(b, e):\n    if e == 0:\n        return 1\n    return b * power(b, e - 1)\n\nprint(power(2, 4))\n"},
+ "reverse": {"code": "def rev(s):\n    if s == '':\n        return ''\n    return rev(s[1:]) + s[0]\n\nprint(rev('cat'))\n"},
+ "challenge": {"code": "def func(a):\n     if a == 1:\n         return 1\n     elif a % 2 == 0:\n         return func(a / 2)\n     else:\n         return func(3 * a + 1)\n"},
+ "challenge-print": {"code": "def func(a):\n     if a == 1:\n         return 1\n     elif a % 2 == 0:\n         return func(a / 2)\n     else:\n         return func(3 * a + 1)\nprint(func(24))\n"}
+}

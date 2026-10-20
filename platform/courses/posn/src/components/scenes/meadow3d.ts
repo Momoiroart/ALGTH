@@ -114,22 +114,6 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   for (const y of [-0.04, 0.04]) { const ink = new THREE.Mesh(own(new THREE.BoxGeometry(0.18, 0.018, 0.01)), toon(0x547c43)); ink.position.set(0, y, 0.03); tag.add(ink); }
   }
   tag.visible = false; scene.add(tag);
-  // The value the slime holds up, written on the tag (Relief 07:48 P2 4: the sign was blank). A sprite, so it faces the camera.
-  const signCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-  const signTexture = signCanvas ? own(new THREE.CanvasTexture(signCanvas)) : null;
-  // Unlit and untoned, so the card stays light and the ink dark (Relief 09:33 P2 3: grey on grey at about 2.9:1).
-  const signSprite = signTexture ? new THREE.Sprite(own(new THREE.SpriteMaterial({ map: signTexture, transparent: true, depthTest: false, toneMapped: false, fog: false }))) : null;
-  if (signCanvas && signSprite) { signCanvas.width = 384; signCanvas.height = 112; signSprite.center.set(0.5, 0); signSprite.renderOrder = 5; signSprite.visible = false; }
-  /** The sign ("name = value", PyStepsPlayer) hangs over slime k itself, nudged toward the middle so it stays in the scene. */
-  const sign = (text: string, k: number) => {
-    const ctx = signCanvas?.getContext('2d'); const slime = slimes[k]; if (!ctx || !signCanvas || !signTexture || !signSprite || !slime) return;
-    ctx.clearRect(0, 0, 384, 112); ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#2f4f24'; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.roundRect(5, 5, 374, 102, 18); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#10141f'; ctx.font = '800 60px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, 192, 58, 350); signTexture.needsUpdate = true;
-    const scale = slime.cast.root.scale.x || 1; const side = k < (slimes.length - 1) / 2 ? 1 : k > (slimes.length - 1) / 2 ? -1 : 0;
-    slime.cast.root.add(signSprite); signSprite.position.set((side * 0.55) / scale, 1.35 / scale, 0); signSprite.scale.set(1.5 / scale, 0.44 / scale, 1); signSprite.visible = true;
-  };
   const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
   let disposed = false, buildGeneration = 0;
   const build = async (count: number) => {
@@ -249,9 +233,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     held.slime = line.kind === 'var' || line.kind === 'round' || line.kind === 'error' ? line.actor : -1;
     held.wun = line.kind === 'test' ? (line.ok ? 'cheer' : 'puzzled') : line.kind === 'error' ? 'puzzled' : line.kind === 'print' ? 'speak' : 'rest';
     held.alt = !!line.alt; held.shaken = line.kind === 'error';
-    // A line's box: its slime holds the sign itself (no tag flying from Wun, which read as Wun holding the value).
-    if (signSprite) signSprite.visible = false;
-    if ((line.kind === 'var' || line.kind === 'error') && line.value !== undefined && line.actor >= 0) sign(line.value, line.actor);
+    // The line's box sign is DOM over the scene (SceneBeat), placed at this slime from the layout and kept inside the scene.
     if (line.kind === 'var') { const slime = slimes[line.actor]; if (slime) { slime.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS }); pop(slime.cast.root, 0.34, 380); } }
     else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.4, 360, 2); }
     else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') slimes.forEach((_, k) => wobble(k, 0.3, 900)); }
@@ -262,7 +244,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     lastRound = round;
     if (canvas.dataset) canvas.dataset.actorBeat = line.key;
   };
-  const rest = () => { held.slime = -1; held.wun = 'rest'; held.alt = false; held.shaken = false; lastRound = 0; if (signSprite) signSprite.visible = false; };
+  const rest = () => { held.slime = -1; held.wun = 'rest'; held.alt = false; held.shaken = false; lastRound = 0; };
   let celebrated = false;
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
   const apply = (next: MeadowView, before: MeadowView | null) => {

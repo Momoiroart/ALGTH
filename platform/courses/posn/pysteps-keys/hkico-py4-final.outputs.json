@@ -1,0 +1,38 @@
+{
+ "python": "3.14.6",
+ "q1": {
+  "hash": "d5642dd0c78f043d682eae970fccb2f49e6e40303e409fe54df492a5f97506bf",
+  "out": "6\n",
+  "error": null
+ },
+ "q2": {
+  "hash": "fc860b7df673f06b5f4d624e3552ba43574fbe6e8fd93c1bb759bc5f031c52da",
+  "out": "",
+  "error": "TypeError: displayPerson() got an unexpected keyword argument 'name'"
+ },
+ "q3": {
+  "hash": "e18fe570304ff11b73a374149804e6ff9f2e0a417129d23ba26c5bb9740632d3",
+  "out": "",
+  "error": null
+ },
+ "q3-print": {
+  "hash": "cd9b223611377a401370c8eb85c6206b0cfc99995efef56ce16d7ae121e161ca",
+  "out": "27\n",
+  "error": null
+ },
+ "q4": {
+  "hash": "0826d38553b214f8d360db98623507bab7d55733b8cb707221fc0e8cb822d99e",
+  "out": "12\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "91f2c574065aa3053cac9256074f40d358943daf21df1f084d365221b7309d5a",
+  "out": "",
+  "error": null
+ },
+ "challenge-print": {
+  "hash": "9ad33e9eec6c1c55fd8d72d0c37a5b8c7cf61957a466e6178827b9d6ea89afc2",
+  "out": "0\n",
+  "error": null
+ }
+}
