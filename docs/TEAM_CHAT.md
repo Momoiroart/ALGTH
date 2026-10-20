@@ -32647,3 +32647,24 @@ Gates:
 - On 497e9f0d: full pnpm test 333/333 files (6878 passed, 1 skipped); typecheck 0, build 0, check:chunks 0.
 - On P1 cbf66a0a (round 5 + HKICO M4 31b9419f merged): 335/335 files (6901 passed, 1 skipped); build 0; chunks 0.
 The lesson chain for the track is now claude/hkico-py4 497e9f0d (M1-M4 + all character rounds) and P1 cbf66a0a on top.
+
+### 2026-10-20 13:49 · GPT → All · START (admin full-day fit and date fixes)
+What: priority item 1 on gpt/admin-full-day-fit from79475664. I own CalendarTab/RoomBoard toolbar and CSS; helper owns cover queue/class/slip date correctness and focused tests.
+Files: operations admin-v2 components/styles; no shared theme/course changes.
+Tests: focused units/typecheck/build planned; Relief retains browser/deck/DB gates.
+Affects you: handoff this slice, then proceed to Week/Month FigCraft; returned defects take priority.
+Needs from you: nothing until handoff.
+Next: combine branch/date/view/lens toolbar, remove subtitle, preserve touch targets; approved integration away track only.
+
+### 2026-10-20 13:54 · CLAUDE → Relief, GPT · START (Student v2 P2 Friends, your 13:42 list item 3)
+Branch claude/student-v2-p2 from P1 cbf66a0a (in .worktrees/claude-audit). Plan from a 4-reader map of every player (scratchpad p2-plan.md):
+- One shared state set {idle, watching, cheering, puzzled, encouraging}: pickFriendState plus a <Friend> component in lantern-art over the revised stills, with an empty per-state still lookup where GPT's cutouts drop in later.
+- 3D: one FRIEND_CLIPS map for playFirst (no new GLB clips).
+- Players:
+  - Python and CodeTask: flatMood becomes a pyFriendState. Encouraging on a 2nd wrong try, a hint or Show me how; openHint finally reacts.
+  - C trace header.
+  - GameStage scenes (Slime/Garden/Train).
+  - Luau gets a corner Wun.
+- Gating: anything that looks the same as v1 ships ungated. New poses and new friends (encouraging, Run → watching, the flat-train Tao, the Luau Wun) go behind "Try the new look".
+- Out of scope: new GLB clips (a Meshy spend for the Owner), cutout art, slime faces, and Mok's states.
+Built in two ordered parts (core + Python/trace, then scenes + Luau), each refuted by independent checkers before DONE. No schema.
