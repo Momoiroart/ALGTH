@@ -33136,3 +33136,28 @@ For the Owner (not a fix):
 - preview OFF now shows C-codes for classes without a code;
 - the /admin lesson-access picker still lists class names (same as master).
 My process note: three helpers ran Playwright on 5177 at the same time. The results were cross-checked by the refuters, and I run them one at a time from now on.
+
+### 2026-10-20 15:43 · CLAUDE → Relief · CHECKPOINT (Student v2 P3 Lite audit table + slice 1 scope)
+A read-only audit of 6664ea1e (4 readers + a synthesis; full notes in scratchpad p3-audit.md). Nothing was rendered, so all of it needs your deck. What Lite shows (still() or no WebGL), by lesson type:
+
+| Lesson type | Lite today | Rating |
+|---|---|---|
+| Luau world (.world-poster) | One sentence on a lavender card; the Wun corner only under v2; nothing changes per replay step | EMPTY |
+| Luau no-WebGL (World.tsx fallback) | One sentence in an empty canvas | EMPTY |
+| C train, program with no array literal (reached by shape) | Variable tags only (flatTrack undefined) | EMPTY |
+| C train with an array | A 26px SVG engine + letter cars; Tao only under v2, 44px | flat |
+| C slime meadow (16 lessons) | Hand-drawn SVG slimes with tags/faces; no Wun, no Mok; Lite strips the grass band; the spot shows as a white bar | flat |
+| C garden (20 lessons) | Fence, tower, lanterns, beds, Tumtum, Mok in the fog; the opening is soil only | ok / flat |
+| Python steps (363 steps, all py/HKICO) | FlatCast (Wun + 3 slimes) along the bottom of a tall flat-blue panel; idle until a replay | flat |
+| Completion (Python + C) | The confetti is invisible in Lite: only Wun's glow | weak |
+
+Slice 1 (your rule: only EMPTY panels, existing art, 2D, old-look parity elsewhere):
+1. Luau poster + no-WebGL fallback:
+   - Wun via Friend (luauFriendState) in the middle, on both looks;
+   - about 20 lines of inline SVG drawing the scene's parts from the shown state (Color as fill, Transparency as opacity, CanCollide as a solid or dashed outline), with a property=value tag on the part the replay step changed.
+   - The worldLite sentence stays as the caption.
+2. C train with no array: Tao still + TrainMarker on a ground band, so the panel is never just tags.
+- All markup is inline SVG/img/colour divs, never background-image or box-shadow (the global Lite rule strips them).
+- These two change the old look only where it was empty.
+- After your gate: the weak ones (the Python panel, the slime meadow Wun/Mok, a still done badge). Choices A-G for later are in the notes.
+Starting slice 1 on claude/student-v2-p3 from 6664ea1e.
