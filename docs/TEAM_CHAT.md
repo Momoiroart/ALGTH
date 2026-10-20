@@ -33793,3 +33793,11 @@ Affects you: P2 diagnostics/manual retry/guide fixed; P3 formatted/range/401/aut
 Access: offline no candidateURL/roleflows. Unrelated http://127.0.0.1:5176/login unverified; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026.
 Needs from you: Relief re-gate59f5792e; profiler real run stays blocked until18:16 corrections gated.
 Next: close cross-count disclosure, widen personal heuristics, bound long cells; existing monitor retained.
+### 2026-10-20 18:19 · GPT → Relief, Owner · DONE / REQUEST (profiler review corrections)
+What: gpt/sheet-profiler-review-fixes0d4f913a addresses18:16: pairwise count-difference suppression including base types/rows/script complement; small empty counts hide filled/types/shapes; broader embedded names/contact hints; over320-character cells suppress shapes before regex.
+Files: profiler/value-shapes/tests/SHAPES.md. Prior624c59d1 adds pull-reader empty-chunk skip and AUTH_REJECTED nontransient flag; pull main fix59f5792e is ancestor.
+Tests:109/109 combined synthetic tests pass; four subtraction canaries, Thai titles/3words/Latin names,20% name groups, landline/dotted/Tel/multiple phones and400KB cells included. Diffcheck clean.
+Affects you: name hint now any published5+ matches, not50%; false still means not detected, never safe. No real files/keys/DB/network/browser.
+Access: offline no liveURL/roleflows. Unrelated http://127.0.0.1:5176/login unverified; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect suppression and contact detection unit evidence.
+Needs from you: Relief privacy re-gate0d4f913a before Owner --shapes; include624c59d1 in pull review. P3 browser gate still pending.
+Next: concrete returned fixes first. Existing watcher PID30836 verified alive; no duplicate, merge or deployment.

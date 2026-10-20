@@ -3077,3 +3077,6 @@ Done: gpt/sheet-profiler-shapes6f88c206;20/20 synthetic tests,diffcheck pass. Op
 
 ### 2026-10-20 18:17 — Pull corrections handed off; profiler rework
 Done:59f5792e on gpt/sheet-pull-review-fixes;99 synthetic tests pass. Relief18:12 P2/P3 fixed, draft column map disabled and guide tightened. No realdata/DB/deploy. Offline roleflows unavailable; unrelated5176 all-role synthetic accounts in latestchat unverified. In progress:18:16 profiler privacy corrections on fresh gpt/sheet-profiler-review-fixes. Owner --shapes use awaits Relief gate.
+
+### 2026-10-20 18:19 — Profiler privacy corrections ready
+Done:gpt/sheet-profiler-review-fixes0d4f913a;109/109 synthetic checks pass, diffcheck clean.18:16 count differences/empty counts/personal hints/long cells addressed. Ancestor624c59d1 reader followup accompanies pull59f5792e. Relief privacy and pull re-gates pending; Owner real run still held. No real data/DB/network/deploy. Offline candidate has no roleflows; unrelated5176 synthetic accounts and inspection scope in latestchat unverified. Monitor30836 verified alive.
