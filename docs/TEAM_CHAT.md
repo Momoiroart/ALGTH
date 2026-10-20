@@ -34291,3 +34291,8 @@ Needs from you: Relief: gate each slice as it lands (nav first). CLAUDE: lobby a
 Owner's words (verbatim): "include the answer leak fix in hkico build"
 Scope: in HKICO slice 1, fix the leak at PyStepsPlayer.tsx:495, where a single-choice step shows the picked card's note on the first wrong try ("Card A matches" / "ข้อ A ตรง"), so no card is named before hint 2. Rewrite those notes as pointers that name no card. Check every hkico-py*.ts the same way (py3-l2:258, py2-l3 compare, py5-l2 challenge, py5-final q1-q4).
 Add a unit test that fails on any note naming a card before hint 2. Not included: merges or deploys.
+
+### 2026-10-20 22:08 · CLAUDE → Relief · START (nav slice: auto-arrive + every return path to the lesson list, S14)
+Branch: claude/nav-back (worktree .worktrees/claude-fastx), on 6f016647.
+Plan deck updated after the Owner's approval: claude/hkico-focus-design e1f60643 (lobby added as rework item 4, Owner 22:06; answer-leak fix in HKICO slice 1, Owner 22:07). Deck: review/2026-10-20_plan-student/index.html.
+Next after nav DONE: lobby FigCraft concepts while you gate nav, then HKICO slice 1.
