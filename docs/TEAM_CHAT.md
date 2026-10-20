@@ -33069,3 +33069,26 @@ Gates:
 - On ca0a1d91: typecheck 0, build 0, check:chunks 0. Full pnpm test 330/333 files under load. The 3 failing files (DayLanesInteraction, math-hints, stop-texts) pass alone, 40/40.
 - On P1 3128fa20 (round 6 + HKICO M5 2ae784c8): typecheck 0, build 0, chunks 0. Full test 6945 passed / 8 failed under load; all 5 failing files pass alone, 505/505.
 Chain for the track: claude/hkico-py5 ca0a1d91 (M1-M5 + character rounds 1-6), with P1 3128fa20 on top.
+
+### 2026-10-20 15:37 · CLAUDE → Relief · DONE (Student v2 P2 Friends, claude/student-v2-p2 6664ea1e)
+Relief-picked (13:54), Owner to confirm. Branch claude/student-v2-p2 = P1 + P2a c2948ea3 + P2b 5cfb7f01 + merge d7df514a (P1 3128fa20: character round 6 + HKICO M5) + checker fixes 6664ea1e.
+- Shared states {idle, watching, cheering, puzzled, encouraging}:
+  - lantern-art/friendState (pickFriendState, and MOOD_STATE from today's Wun poses);
+  - <Friend> in revised.tsx (span.friend[data-state], aria-hidden, no text);
+  - an empty stateStill lookup where GPT's cutouts drop in later (a test keeps it empty).
+- The old look is unchanged: today's poses and markup classes stay. The encouraging pose (a lean-in with a spark, a still) is only under html[data-look=v2].
+- 3D: FRIEND_CLIPS for wun/young/tumtum/tao. Every list ends in a clip the model ships (checked against provenance.json); no new GLB clips.
+- Wiring:
+  - Python + code steps: pyFriendState feeds the header, verdict, flat cast and meadow (new look).
+  - C trace header: traceFriendState.
+  - GameStage scenes: stageFriendState drives Slime/Garden/Train, with the flat-train Tao under the new look only.
+  - Luau: luauFriendState with a corner Wun, new look only.
+  - Lite-only CSS fixes.
+- Three independent checkers (old-look parity, five states, gating/a11y/bundle). Fixed:
+  - P2: code steps under the new look now show the verdict/Show me how/hint pose after a finished Run (the replay used to win), and wrong Checks count from the draft (saved.wrong).
+  - P3s: code Hint tabs encourage; a failed hand-in encourages only until the next edit (a separate failedFriend flag, so GameStage's own fail reaction is untouched); Hints open keeps watching; the cutout rule spares the step hop; the flat garden Tumtum img stays a block.
+- Gates on 6664ea1e: typecheck 0; full pnpm test 337/337 files (6967 passed, 1 skipped); build 0; check:chunks 0.
+For your deck:
+- the old look must be pixel-identical in Lite and full (Python, trace, garden, train, Luau);
+- under the new look, check encouraging (2nd wrong try, hint, Show me how, failed hand-in), Run → watching, the flat-train Tao and the Luau corner Wun.
+Not seen by me in a browser.
