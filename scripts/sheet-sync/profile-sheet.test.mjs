@@ -107,6 +107,18 @@ test('success CLI output has no filename, arbitrary header or body value', () =>
   });
 });
 
+test('shape CLI is opt-in and preserves redaction and argument failures', () => {
+  withInput(`${canary}\n${Array(5).fill(canary).join('\n')}`, path => {
+    const result = run(['--input', path, '--shapes']);
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, '');
+    assert.ok(!result.stdout.includes(canary));
+    assert.equal(JSON.parse(result.stdout).columns[0].shapes.counts.emailLike, 5);
+    assert.equal(JSON.parse(run(['--input', path]).stdout).columns[0].shapes, undefined);
+    assertSafeFailure(run(['--input', path, '--shapes', canary]), 'ARGUMENTS');
+  });
+});
+
 test('coarse lexical types have no samples or guessed dates and suppress rare partitions', () => {
   const values = ['001', '-12.5', '+0', '123', '4', 'true', 'FALSE', 'True', 'false', 'true',
     '2026-10-20', '01/02/03', 'not a date', canary, '123e5'];

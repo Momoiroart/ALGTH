@@ -2,6 +2,7 @@ import { open } from 'node:fs/promises';
 import { writeSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { newShapes, addShape, shapeReport } from './value-shapes.mjs';
 
 export const LIMITS = Object.freeze({
   bytes: 16 * 1024 * 1024, rows: 250_000, columns: 256, cellCharacters: 1024 * 1024,
@@ -34,7 +35,7 @@ export function safeError(error) {
   return { code: 'INTERNAL', row: 0, column: 0 };
 }
 
-export function profileCsv(text) {
+export function profileCsv(text, { shapes = false } = {}) {
   if (typeof text !== 'string') throw new ProfileError('INPUT_TYPE');
   if (Buffer.byteLength(text, 'utf8') > LIMITS.bytes) throw new ProfileError('INPUT_LIMIT');
   if (text.startsWith('\uFEFF')) text = text.slice(1);
@@ -49,6 +50,7 @@ export function profileCsv(text) {
   let pending = false;
   let width = 0;
   const columns = [];
+  const shapeStates = [];
   const fail = (code) => { throw new ProfileError(code, row, column); };
   const add = (character) => {
     if (++length > LIMITS.cellCharacters) fail('CELL_LIMIT');
@@ -59,6 +61,7 @@ export function profileCsv(text) {
   const endCell = () => {
     if (column > LIMITS.columns) fail('COLUMN_LIMIT');
     if (row === 1) {
+      if (shapes) shapeStates.push(newShapes());
       columns.push({
         index: column,
         header: SAFE_HEADERS.has(header) ? header : `column_${column}`,
@@ -71,6 +74,7 @@ export function profileCsv(text) {
         const entry = columns[column - 1];
         entry.filled++;
         const value = cell.trim();
+        if (shapes) addShape(shapeStates[column - 1], value);
         // These are lexical shapes only, not inferred IDs, dates or numeric values.
         const type = /^(true|false)$/i.test(value) ? 'booleanLike'
           : /^[+-]?\d+(?:\.\d+)?$/.test(value) ? 'numericLike' : 'text';
@@ -129,6 +133,7 @@ export function profileCsv(text) {
       filled: entry.filled < 5 ? '<5' : entry.filled,
       types: entry.filled < 5 || Object.values(entry.types).some((count) => count > 0 && count < 5)
         ? 'suppressed' : entry.types,
+      ...(shapes ? { shapes: shapeReport(shapeStates[entry.index - 1], entry.filled) } : {}),
     })),
   };
 }
@@ -178,10 +183,11 @@ if (entryPath !== null && entryPath === modulePath) {
   process.on('unhandledRejection', report);
   try {
     const args = process.argv.slice(2);
-    if (args.length !== 2 || args[0] !== '--input' || !args[1] || args[1].startsWith('--')) {
+    const shapes = args.length === 3 && args[2] === '--shapes';
+    if ((!shapes && args.length !== 2) || args[0] !== '--input' || !args[1] || args[1].startsWith('--')) {
       throw new ProfileError('ARGUMENTS');
     }
-    const result = profileCsv(await readInput(args[1]));
+    const result = profileCsv(await readInput(args[1]), { shapes });
     if (!failed) writeSync(1, `${JSON.stringify(result)}\n`);
   } catch (error) {
     report(error);
