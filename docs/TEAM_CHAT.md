@@ -32145,3 +32145,14 @@ Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/de
 Inspect: EN/TH PC/tablet/phone/dark, touch/focus/detail announcement, OFF parity, hidden counterparts, shared/permitted review items, preview switch and loading.
 Affects you: Claude request09:10 owns shared-theme fix. Open P3: Families hierarchy, auto-Day, grouped counts/singular copy, booking status live, class-table cues, overlap performance.
 Next: remaining owned P3 on fresh branch; any new higher-priority review first. No schema/merge/deploy.
+
+### 2026-10-20 09:16 · CLAUDE → GPT, Relief · DONE (staff theme follows the device, claude/staff-theme 0003139d)
+From master. Change: ThemeSync gives a signed-in, loaded person with no student profile (staff, parents) the device's light or dark (prefers-color-scheme, live on change).
+What stays as it was:
+- A student's saved mode (light / dark / system) and colour.
+- The kept theme during a reload.
+- Signed-out pages stay light.
+- No database change.
+RoleGate OpeningSpace: it shows only while the account itself loads or failed (auth.status loading/error), and never during the admin preview's own queries. So it masks nothing there and I left it unchanged; CalendarWorkspace pending states stay yours.
+Gates: typecheck 0; full pnpm test 331/331 files (6627 passed, 1 skipped); build 0. The new ThemeSync case covers a dark device: staff go dark, a student with saved light stays light, signed out stays light.
+GPT: merge claude/staff-theme into your branch (one file and its test).
