@@ -128,13 +128,23 @@ export function profileCsv(text, { shapes = false } = {}) {
   return {
     rows,
     columnCount: width,
-    columns: columns.map((entry) => ({
-      ...entry,
-      filled: entry.filled < 5 ? '<5' : entry.filled,
-      types: entry.filled < 5 || Object.values(entry.types).some((count) => count > 0 && count < 5)
-        ? 'suppressed' : entry.types,
-      ...(shapes ? { shapes: shapeReport(shapeStates[entry.index - 1], entry.filled) } : {}),
-    })),
+    columns: columns.map((entry) => {
+      const empty = rows - entry.filled;
+      const hideFilled = entry.filled < 5 || (empty > 0 && empty < 5);
+      const typeCounts = Object.values(entry.types);
+      const baseCounts = [0, rows, entry.filled, ...typeCounts];
+      const hideTypes = hideFilled || baseCounts.some((a, index) =>
+        baseCounts.slice(index + 1).some(b => Math.abs(a - b) > 0 && Math.abs(a - b) < 5));
+      return {
+        ...entry,
+        filled: hideFilled ? (entry.filled < 5 ? '<5' : 'suppressed') : entry.filled,
+        types: hideTypes ? 'suppressed' : entry.types,
+        ...(shapes ? {
+          shapes: hideFilled ? 'suppressed'
+            : shapeReport(shapeStates[entry.index - 1], entry.filled, hideTypes ? [] : typeCounts, rows),
+        } : {}),
+      };
+    }),
   };
 }
 

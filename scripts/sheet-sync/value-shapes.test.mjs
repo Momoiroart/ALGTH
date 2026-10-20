@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { newShapes, addShape, shapeReport } from './value-shapes.mjs';
 import { profileCsv } from './profile-sheet.mjs';
 
 const quote = value => `"${value.replaceAll('"', '""')}"`;
@@ -48,13 +49,13 @@ test('rare bins and small complements suppress all shape metadata', () => {
   }
 });
 
-test('personal hint includes contact shapes and 50 percent Thai two-word heuristic', () => {
+test('personal hint includes contact shapes and conservative name heuristic', () => {
   for (const value of ['canary@example.invalid', '0812345678', '@fake_line', 'https://example.invalid', 'สมมติ ทดสอบ']) {
     assert.equal(repeated(value).looksPersonal, true);
   }
   assert.equal(repeated('SYN-123').looksPersonal, false);
   assert.equal(report([...Array(5).fill('สมมติ ทดสอบ'), ...Array(5).fill('ทดสอบข้อความ')]).columns[0].shapes.looksPersonal, true);
-  assert.equal(report([...Array(5).fill('สมมติ ทดสอบ'), ...Array(10).fill('ทดสอบข้อความ')]).columns[0].shapes.looksPersonal, false);
+  assert.equal(report([...Array(5).fill('สมมติ ทดสอบ'), ...Array(10).fill('ทดสอบข้อความ')]).columns[0].shapes.looksPersonal, true);
 });
 
 test('no values, headers, samples or distinct values are serialized', () => {
@@ -68,5 +69,37 @@ test('no values, headers, samples or distinct values are serialized', () => {
 
 test('large unrecognized cells stay bounded and do not match code', () => {
   const value = `${'a1'.repeat(10000)}!`;
-  assert.equal(repeated(value).counts.codeLike, 0);
+  assert.equal(repeated(value), 'suppressed');
+});
+for (const [name, counts, base] of [
+  ['integer minus Excel serial', {integer:20,excelSerialLike:17}, []],
+  ['shape boolean minus base boolean', {boolean:20}, [17]],
+  ['integer minus phone', {integer:20,phoneLike:17}, []],
+  ['filled minus Thai minus Latin', {thaiText:17,latinText:20}, []],
+]) {
+  test(`suppresses subtraction disclosure: ${name}`, () => {
+    const state = newShapes(); Object.assign(state.counts,counts);
+    state.lengths['4-10']=40; state.distinct.add('PRIVATE_COUNT_CANARY');
+    assert.ok(Object.values(state.counts).every(n=>n===0 || (n>=5 && 40-n>=5)));
+    assert.equal(shapeReport(state,40,base,40),'suppressed');
+  });
+}
+test('names and contact patterns are found anywhere in bounded cells', () => {
+  for (const value of [
+    '\u0e14.\u0e0a.\u0e2a\u0e21\u0e21\u0e15\u0e34 \u0e17\u0e14\u0e2a\u0e2d\u0e1a',
+    '\u0e14.\u0e0d.\u0e2a\u0e21\u0e21\u0e15\u0e34 \u0e17\u0e14\u0e2a\u0e2d\u0e1a',
+    '\u0e40\u0e14\u0e47\u0e01\u0e2b\u0e0d\u0e34\u0e07 \u0e2a\u0e21\u0e21\u0e15\u0e34 \u0e17\u0e14\u0e2a\u0e2d\u0e1a',
+    'Student: First Last (synthetic)', 'Tel 081.234.5678', '02-123-4567',
+    'Call 0812345678 / 0898765432', 'mail fake@example.invalid please',
+  ]) assert.equal(repeated(value).looksPersonal,true,value);
+});
+test('names in only twenty percent of a column still raise the personal hint', () => {
+  assert.equal(report([...Array(5).fill('First Last'),...Array(20).fill('SYNTHETIC')]).columns[0].shapes.looksPersonal,true);
+});
+test('oversized cells suppress rather than return a false-safe personal flag', () => {
+  const state=newShapes(); addShape(state,'a'.repeat(400000)+'@private.invalid');
+  for(let i=0;i<9;i++)addShape(state,'SYN-123');
+  assert.equal(shapeReport(state,10),'suppressed');
+  assert.equal(state.distinct.size,1);
+  assert.equal(JSON.stringify(state).includes('private.invalid'),false);
 });

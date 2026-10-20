@@ -7,28 +7,30 @@ const patterns = {
   timeLike: new RegExp(`^${clock}$`),
   timeRangeLike: new RegExp(`^${clock}\\s*[-–—]\\s*${clock}$`),
   weekdayNameLike: weekday,
-  emailLike: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-  phoneLike: /^(?:0[689]\d{8}|\+66[689]\d{8})$/,
-  urlLike: /^(?:https?:\/\/|www\.)\S+$/i,
-  lineIdLike: /^(?:line\s*[:=]\s*|@)[a-z0-9._-]{4,20}$/i,
+  emailLike: /[^\s@]+@[^\s@]+\.[^\s@]+/,
+  phoneLike: /(?:^|[^\d])(?:0[2-9](?:[ .()-]*\d){7,8}|\+66[2-9](?:[ .()-]*\d){7,8})(?!\d)/,
+  urlLike: /(?:https?:\/\/|www\.)\S+/i,
+  lineIdLike: /(?:line\s*[:=]\s*|@)[a-z0-9._-]{4,20}/i,
   codeLike: /^(?=[a-z0-9/_-]*[a-z])(?=[a-z0-9/_-]*\d)[a-z0-9/_-]+$/i,
   integer: /^[+-]?\d+$/,
   decimal: /^[+-]?\d+\.\d+$/,
   moneyLike: /^(?:฿\s*[+-]?\d+(?:,\d{3})*(?:\.\d{1,2})?|[+-]?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?)$/,
   boolean: /^(?:true|false|yes|no|ใช่|ไม่ใช่)$/i,
-  thaiTwoWordNameLike: /^[\u0E01-\u0E3A\u0E40-\u0E4E]{2,}\s+[\u0E01-\u0E3A\u0E40-\u0E4E]{2,}$/,
+  latinNameLike: /(?:^|[^A-Za-z])[A-Z][a-z]+[ \t]+[A-Z][a-z]+(?:$|[^A-Za-z])/,
+  thaiTwoWordNameLike: /[\u0E01-\u0E3A\u0E40-\u0E4E]{2,}\s+[\u0E01-\u0E3A\u0E40-\u0E4E]{2,}/,
 };
 export function newShapes() {
   return {
     counts: Object.fromEntries([...Object.keys(patterns), 'thaiText', 'latinText', 'mixedText'].map(key => [key, 0])),
     lengths: { '1-3': 0, '4-10': 0, '11-30': 0, '31+': 0 },
     distinct: new Set(),
+    oversized: false,
   };
 }
 export function addShape(state, value) {
+  if (value.length > 320) { state.oversized = true; return; }
   for (const [key, pattern] of Object.entries(patterns)) {
-    const candidate = key === 'phoneLike' ? value.replace(/[ ()-]/g, '') : value;
-    if (pattern.test(candidate)) state.counts[key]++;
+    if (pattern.test(value)) state.counts[key]++;
   }
   const thai = /[\u0E01-\u0E3A\u0E40-\u0E4E]/.test(value);
   const latin = /[a-z]/i.test(value);
@@ -40,18 +42,19 @@ export function addShape(state, value) {
   // Only enough distinct values to establish the final bucket; never serialize.
   if (state.distinct.size <= 100) state.distinct.add(value);
 }
-export function shapeReport(state, filled) {
-  const counts = Object.values(state.counts);
-  // Overlapping predicates also need complement suppression (e.g. 99 of 100).
-  // Suppress the whole extension so length/flag/distinct cannot undo suppression.
-  if (filled < 5 || [...counts, ...Object.values(state.lengths)].some(n =>
-    (n > 0 && n < 5) || (filled - n > 0 && filled - n < 5))) return 'suppressed';
+export function shapeReport(state, filled, basePrintedCounts = [], rows = filled) {
+  const scriptComplement = filled - state.counts.thaiText - state.counts.latinText - state.counts.mixedText;
+  const printed = [0, rows, filled, ...basePrintedCounts, ...Object.values(state.counts), ...Object.values(state.lengths), scriptComplement];
+  // Published aggregates can disclose rare populations through subtraction.
+  if (state.oversized || filled < 5 || printed.some((a, index) => printed.slice(index + 1).some(b => {
+    const difference = Math.abs(a - b);
+    return difference > 0 && difference < 5;
+  }))) return 'suppressed';
   const n = state.distinct.size;
   return {
     counts: state.counts,
     lengths: state.lengths,
     distinctBucket: n === 1 ? '1' : n <= 5 ? '2-5' : n <= 20 ? '6-20' : n <= 100 ? '21-100' : '100+',
-    looksPersonal: ['emailLike', 'phoneLike', 'urlLike', 'lineIdLike'].some(key => state.counts[key] >= 5)
-      || state.counts.thaiTwoWordNameLike / filled >= 0.5,
+    looksPersonal: ['emailLike', 'phoneLike', 'urlLike', 'lineIdLike', 'thaiTwoWordNameLike', 'latinNameLike'].some(key => state.counts[key] >= 5),
   };
 }

@@ -72,6 +72,21 @@ test('suppresses small fill counts and exposes no complementary counts or percen
   assert.deepEqual(Object.keys(result.columns[1]), ['index', 'header', 'filled', 'types']);
 });
 
+test('small empty counts cannot be reconstructed from rows minus filled or type bins', () => {
+  for (const shapes of [false, true]) {
+    const result = profileCsv(`id\n${Array(10).fill('synthetic').join('\n')}\n\n\n\n`, { shapes });
+    assert.equal(result.rows, 13);
+    assert.equal(result.columns[0].filled, 'suppressed');
+    assert.equal(result.columns[0].types, 'suppressed');
+    if (shapes) assert.equal(result.columns[0].shapes, 'suppressed');
+  }
+});
+
+test('base type totals also suppress small differences even without shape mode', () => {
+  const input = `id\n${[...Array(8).fill('123'), ...Array(5).fill('synthetic')].join('\n')}`;
+  assert.equal(profileCsv(input).columns[0].types, 'suppressed');
+});
+
 test('header only, trailing empty cell, blank records and line endings have defined counts', () => {
   assert.equal(profileCsv('id').rows, 0);
   assert.equal(profileCsv('id,room\nx,').rows, 1);
