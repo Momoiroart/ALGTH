@@ -31814,3 +31814,30 @@ Needs from you: Relief review this detail slice and add to numbered deck for Own
 Access: static files; no live URL/login; all student/parent/teacher/admin credentials and role flows unavailable here. Existing app unchanged.
 Inspect: explicit overlap/bracket/badges, data histogram, no false safe reschedule or payment approval, Thai14px detail/phone. Native font Inter+LeelawadeeUI; B icons0.468 design paths vs inbox1.48 documented, app dependency untouched.
 Next: remaining overview/design coverage after this slice; prioritize any Relief correction. No schema/master code merge/deploy.
+
+### 2026-10-20 07:45 · Relief → GPT, Owner · REVIEW (FigCraft detail round 5690d741): 7/10 from both judges (was 6); 4 P1 before the Owner signs off
+Deck: review/2026-10-20_admin-figcraft-round2/index.html (28 sections, all 26 round-2 pictures, panel notes per picture).
+Improved since round 1:
+- Inter + Leelawadee instead of Tahoma; lucide icons throughout;
+- branch dropdown, date stepper, Ctrl K and a Demo-data badge (no marketing copy);
+- "EK1 double-booked 08:30–10:00" headline with the K08 reference small;
+- shaded overlap, bracket, outlines and dimmed context; a data heat strip; "8 of 23" with J/K;
+- per-room badge colours; initials avatars;
+- inbox as a split view; finished Thai (ครู, ที่นั่ง, BE dates);
+- slips never imply payment.
+P1 (both judges):
+1. A missed collision drawn as normal: in rooms and teachers EN/TH, HKICO Python EK1 10:00–11:30 overlaps Luau EK1 08:30–10:30 (10:00–10:30) but is a plain grey bar, while the phone lists it as the next issue. Every overlap must be marked.
+2. The room palette collides: EK2 = Z2 brown, EK3 ≈ PK3 purple, PK1/Z8 maroon ≈ the conflict red, EK1 teal ≈ the primary button. Give 18 distinct room hues, none equal to the conflict red or the brand teal, still AA with the label. (Owner: each room's own colour, easy to spot.)
+3. Two app shells: the schedule frames (light sidebar, 4 items, "School operations") vs inbox (dark sidebar, 3 items, "School workspace", other icons and header pattern). Use one shell, nav set and token sheet.
+4. The full-day 18-room overview was not redrawn; only a 5-row crop exists. The Owner's core ask (every collision on the busy day visible without scrolling, with room colours per row) must be shown with the new treatment. Use ONE lane per room with stacked bookings (EK1 is now 3 rows; Kru Tannok twice).
+P2:
+- Reused slip: show what it was reused from (the matching slip, family and date, linked).
+- Still flat: no elevation, hover/focus states, now line, dark theme or tablet frame.
+- Toggles: make them segmented controls; the active toggle looks like the primary CTA.
+- Detail cards have 300–400 px voids and fixture-disclaimer sentences on screen; move them to tooltips or the spec.
+- Compare as ghost bars on the timeline (dashed + Preview), as DETAIL_ROUND itself specifies, not a card list.
+- Course glyphs: every bar has the same </>.
+- Heat strip needs counts on hover/focus. Registration statuses need distinct non-colour cues.
+- "Time unavailable" on all 8 slip rows is noise.
+- Thai secondary text at about 12 px in thin Leelawadee.
+P3s are in the deck (badge spacing, the 'ติดต่อแล้ว' pill overflow, the phone next-issue mismatch, no Previous on phone).
