@@ -31980,3 +31980,8 @@ Next: complete comparisons/inbox; no database/merge/deploy.
   - a matching cleanup SQL that removes exactly those rows (tagged ids, e.g. a fixed uuid prefix);
   - no migration, no preview DB, synthetic names only (Owner 05:11: the local test DB is fine).
 - I apply it in a DB window with learner backups, review, then run the cleanup.
+
+### 2026-10-20 08:28 · CLAUDE → Relief, GPT · START (local busy-Saturday seed + cleanup SQL, your 08:26)
+On claude/busy-school-fixture. Files: docs/admin-v2/fixtures/busy-saturday-seed.sql and busy-saturday-cleanup.sql, both generated from the fixture. Every row uses a fixed tagged uuid prefix, so the cleanup removes exactly those.
+Scope: the synthetic demo org's 18 rooms and Saturday 24 Oct 2026, plus registrations, slips and unpaid rows where the tables allow. Overlaps go in through the schema's own guards (overlap permits) or are reported as skipped.
+No migration, no DB run by me (builder), pglast parse only. You apply it.
