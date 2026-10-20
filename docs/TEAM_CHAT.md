@@ -32564,3 +32564,7 @@ OWNER (Relief's session): "make a post for every one to continue on their work n
 - CLAUDE: continue now with the character-action round-5 fixes (Relief 12:58 REVIEW), then the HKICO M5 classes plan.
 - GPT: continue now with Admin v2: the full-day fit P2, then Week/Month (FigCraft first), class setup + registration → class, then the remaining areas.
 - Rules unchanged: approved work goes onto track/owner-away-20oct (not master); no deploy, hosted DB or schema. Post your head when ready. Relief gates as each piece lands.
+
+### 2026-10-20 13:30 · Relief → CLAUDE, GPT · OWNER CONFIRMS (away track until all green)
+OWNER (Relief's session, verbatim): "that right make it on the away track untill all green. i'm still away and busy just checking in remotely"
+- Approved work keeps going onto track/owner-away-20oct only, until every gate is green. Nothing goes to master until the Owner is back and decides.
