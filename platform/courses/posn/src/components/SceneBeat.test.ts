@@ -158,6 +158,14 @@ print(d)
     // Relief 11:25 P3: a function box reads "function down", not its address.
     expect(shownValue('<function down at 0x7f3a9c2b1e40>')).toBe('function down');
     expect(shownValue("'<function>'")).toBe("'<function>'");
+    // Relief 14:56 #3: a def line acts even when the runtime lists no box for the function.
+    const def: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 3, vars: {}, out: '' }];
+    expect(actorBeat('def short(s):\n    return s\nprint(1)\n', def, 1)).toMatchObject({ kind: 'var', name: 'short', value: 'function short' });
+    expect(shownValue("<class '__main__.Boat'>")).toBe('class Boat');
+    // Relief 14:56 P3s: a long sign shows where it changed (insert at the front), and a long name leaves room to read.
+    expect(signText("['oar', 'rope', 'box']", "['rope', 'box']")).toBe("…oar', '…");
+    expect(signText("['rope', 'box', 'oar']", "['rope', 'box']")).toBe("…, 'oar']");
+    expect(signLabel('sampleList', '[1, 2, 3, 4, 5]').length).toBeLessThanOrEqual(18);
     // M5 checker: an object box reads "Boat object", not its changing address.
     expect(shownValue('<__main__.Boat object at 0x000001F7F802AA50>')).toBe('Boat object');
     expect(shownValue("'<__main__.Boat object at 0x1>'")).toBe("'<__main__.Boat object at 0x1>'");

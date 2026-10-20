@@ -49,6 +49,8 @@ const PHASES: readonly PyPhase[] = ['predict', 'learn', 'practise', 'fix', 'writ
 /** "Practise again: only the coding steps" plays these phases; the others are carried from the finished round. */
 const CODING: readonly PyPhase[] = ['fix', 'write', 'challenge'];
 const MEADOW_MIN_PX = 480;
+/** The longest a code step's first run waits for the 3D scene before it runs on the flat cast (Relief 14:56 #2). */
+const HOLD_RUN_MS = 1500;
 /** F1: from here a code step puts the editor and the run in the centre and the task, hints and Wun in a side rail
  * (pysteps.css, the same width). */
 export const CODE_RAIL = '(min-width: 1024px)';
@@ -430,6 +432,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // out line by line like any runner (Relief 06:28 P1 2: "at the challenge one too").
   const [seenRun, setSeenRun] = useState<{ id: string; code: string; steps: readonly PyRunnerStep[]; input: readonly string[]; error: boolean; stopped?: { line: number | null; text: string } } | null>(null);
   const [seenAt, setSeenAt] = useState(0); const [seeing, setSeeing] = useState(false); const [layout3d, setLayout3d] = useState<MeadowLayout>();
+  // The code step's first run waits for the 3D scene at most HOLD_RUN_MS, then runs on the flat cast (Relief 14:56 #2).
+  const [holdOver, setHoldOver] = useState(false);
+  useEffect(() => { setHoldOver(false); if (!isCode) return; const timer = setTimeout(() => setHoldOver(true), HOLD_RUN_MS); return () => clearTimeout(timer); }, [isCode, step?.id]);
   const seenNow = seenRun && seenRun.id === step?.id ? seenRun : null;
   const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || past);
   const seeItRun = async () => {
@@ -551,7 +556,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d} onReplayStep={setCodeReplay} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
