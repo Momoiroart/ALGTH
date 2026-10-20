@@ -10,13 +10,18 @@ const input = { selectedDate: '2026-10-24', locale: 'en' as const,
     starts_at: '2026-10-24T10:00:00+07:00', ends_at: '2026-10-24T11:00:00+07:00' }],
 };
 describe('room board presentation', () => {
+  it('does not bypass safe labels through the course resolver', () => {
+    const html = renderToStaticMarkup(createElement(RoomBoard, {input, courseForSession:() => 'Synthetic pupil private lesson', onSelect:() => {}}));
+    expect(html).not.toContain('Synthetic pupil');
+    expect(html).toContain('ALG-0001');
+  });
   it('keeps hidden-filter counterparts in issue evidence and uses course titles', () => {
     const other = { ...input.sessions[0], id:'other', starts_at:'2026-10-24T10:30:00+07:00' };
-    const html = renderToStaticMarkup(createElement(RoomBoard, { input, allSessions:[...input.sessions,other], courseForSession:() => 'Python foundations', onSelect:() => {} }));
+    const html = renderToStaticMarkup(createElement(RoomBoard, { input, allSessions:[...input.sessions,other], courseForSession:() => 'Python', onSelect:() => {} }));
     expect(html).toContain('Room overlap');
     expect(html).toContain('Teacher overlap');
     expect(html).toContain('data-issue="true"');
-    expect(html).toContain('Python foundations');
+    expect(html).toContain('Python');
     expect(html).toContain('aria-pressed="true"');
   });
   it('localizes branch text and names a mobile room only in its badge', () => {

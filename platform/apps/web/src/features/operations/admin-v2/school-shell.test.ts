@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
-import PlatformApp from '../../../PlatformApp';
+import PlatformApp, { adminSecondaryRoute } from '../../../PlatformApp';
 import * as auth from '../../auth/AuthProvider';
 import { authEn } from '../../../i18n/auth.en';
 import { authTh } from '../../../i18n/auth.th';
@@ -28,6 +28,14 @@ function render({ preview = true, role = 'admin', locale = 'en', hash = '', savi
     createElement(MemoryRouter, { initialEntries: [`/${role === 'admin' ? 'admin' : 'teach'}/classes${hash}`] }, createElement(PlatformApp))));
 }
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+it('opens More tools for its current destinations including account anchors', () => {
+  for (const path of ['/admin', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports']) expect(adminSecondaryRoute(path, '')).toBe(true);
+  expect(adminSecondaryRoute('/admin/classes', '#accounts')).toBe(true);
+  for (const path of ['/admin/calendar', '/admin/classes', '/admin/registrations', '/teach/pay']) expect(adminSecondaryRoute(path, '')).toBe(false);
+  expect(adminSecondaryRoute('/admin/classes', '#families')).toBe(false);
+  expect(render({ hash: '#accounts' })).toContain('aria-expanded="true" aria-controls="admin-v2-links"');
+});
 
 for (const locale of ['en', 'th'] as const) it(`${locale}: preview has four primary destinations and retains operations in More tools`, () => {
   const html = render({ locale, hash: '#families' });

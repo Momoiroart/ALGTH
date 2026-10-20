@@ -78,7 +78,7 @@ export function CalendarWorkspace({ admin, preview = false }: { admin: boolean; 
     {!preview && auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}
     {action.message && <p role="status" className="ops-message">{action.message}</p>}
     {recovered && <p role="status" className="ops-calendar-recovered">{calendarCopy.recovered}</p>}
-    {query.monthPending && <p role="status">{copy.loading}</p>}
+    {query.monthPending && (preview ? <div className="admin-calendar-skeleton" role="status" aria-busy="true"><p>{copy.loading}</p><div aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <span key={index}/>)}</div></div> : <p role="status">{copy.loading}</p>)}
     {hasError && <div key={errorAttempt} role="alert"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></div>}
     <div ref={workspace} className="ops-workspace" aria-busy={query.monthPending || retryBusy}>
       <CalendarTab preview={preview} data={query.data!} run={action.run} admin={admin} month={month}

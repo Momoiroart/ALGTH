@@ -35,6 +35,16 @@ Builder checks are unit tests, typecheck and build. Relief owns browser, accessi
 Compact pointer-fine rows are 28px high; coarse pointers expand rows to give 44px booking targets. Phone uses the list/detail presentation. Dense full-day visibility versus readable text must be evaluated in Relief's actual viewport deck; no no-scroll acceptance is claimed yet. Comparison ghosts, richer inbox and detail layout are still pending, and this first slice is not the full Admin v2 delivery.
 # Second slice: comparison and inbox details
 
+## Relief 08:53 correction record
+
+`gpt/admin-school-review-fixes` reproduces the P1 with a synthetic session course containing a pupil label: the original board returned that string. Cause: the new board used `buildDenseDay` directly and the component preferred an unchecked resolver result, bypassing the existing administrative projection. The board, comparison and cover models now use `buildSafeDay`; the component resolver uses `safeCourseName`. Regression tests prove session pupil/notes fields are excluded and unrecognized resolver text is not rendered. Previous tests covered layout/conflicts but lacked an adversarial label fixture.
+
+P2 changes compact the preview controls and branch rows, with a selected-detail side column at desktop widths. Relief must confirm actual crowded-day fit. Permitted teacher overlaps and shared rooms are retained as neutral review items, not unresolved errors.
+
+P3 corrections: Thai axis/heat 13px, coarse-pointer controls 44px, detail region/live announcement, active More tools destination visible, correct AdminHub preview toggle, month-loading skeleton, Thai inbox term. Shared staff theme/RoleGate request sent to Claude. Families hierarchy, automatic Day switch, grouped collision counting/singular copy, booking-live status, class-table selection/review-status cues and repeated overlap-computation performance remain open. Do not treat this return as full acceptance.
+
+Validation: original synthetic repro failed before correction and passes after; 115 focused units pass. Browser/DB/deck remain Relief-only. No production-data exposure was tested or claimed.
+
 ## Third slice: class and cover details
 
 `gpt/admin-school-records` extends the second slice. Class details now group actual course/teacher/status and selected-meeting identity separately from defaults. Preview OFF and teacher presentation remain unchanged. Cover issues show active teachers' loaded booking overlaps and adjacent cross-branch gaps, with explicit qualification, working-availability and travel limits. The existing booking editor remains the only edit path. No teacher is automatically assigned and no availability guarantee is made. Missing schedule/teacher inputs display an unavailable state.

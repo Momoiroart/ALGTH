@@ -1,13 +1,13 @@
-import { buildDenseDay, denseBranchIdentity, type DenseDayInput, type DenseDayEntry } from '../denseDayModel';
+import { denseBranchIdentity, type DenseDayInput, type DenseDayEntry } from '../denseDayModel';
 
-import { dayConflicts } from '../dayLanesModel';
+import { buildSafeDay, dayConflicts } from '../dayLanesModel';
 
 export interface BoardMeeting { entry: DenseDayEntry; start: number; end: number; lane: number }
-export interface BoardIssue { id: string; kind: 'room' | 'teacher' | 'cover'; entries: DenseDayEntry[]; start: number; end: number }
+export interface BoardIssue { id: string; kind: 'room' | 'teacher' | 'cover' | 'shared' | 'permitted'; entries: DenseDayEntry[]; start: number; end: number }
 export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' = 'rooms', branchKey = '') {
   const midnight = new Date(`${input.selectedDate}T00:00:00+07:00`).getTime();
   const roomsById = new Map(input.rooms.map(room => [room.id, room]));
-  const allEntries = buildDenseDay({ ...input, sessions: input.sessions.map(session => ({ ...session, room_shared: typeof session.room_shared === 'boolean' ? session.room_shared : roomsById.get(session.room_id)?.allow_shared })) });
+  const allEntries = buildSafeDay({ ...input, sessions: input.sessions.map(session => ({ ...session, room_shared: typeof session.room_shared === 'boolean' ? session.room_shared : roomsById.get(session.room_id)?.allow_shared })) });
   const entries = allEntries.filter(e => !branchKey || e.branchKey === branchKey);
   const minutes = (value: string) => (new Date(value).getTime() - midnight) / 60000;
   const start = Math.min(480, ...entries.map(e => Math.max(0, Math.floor(minutes(e.session.starts_at) / 60) * 60)));
@@ -24,6 +24,8 @@ export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' 
       if (from >= to) continue;
       const pair = [a, b].sort((x, y) => String(x.session.id).localeCompare(String(y.session.id)));
       const conflicts = dayConflicts(pair).get(a.session.id)!;
+      if (conflicts.shared) issues.push({ id: `shared:${pair.map(e => e.session.id).join(':')}`, kind:'shared', entries:pair, start:from, end:to });
+      if (a.teacherId && a.teacherId === b.teacherId && !conflicts.teacher) issues.push({ id: `permitted:${pair.map(e => e.session.id).join(':')}`, kind:'permitted', entries:pair, start:from, end:to });
       for (const kind of ['room', 'teacher'] as const) {
         const conflict = conflicts[kind];
         if (conflict) issues.push({ id: `${kind}:${pair.map(e => e.session.id).join(':')}`, kind, entries: pair, start: from, end: to });

@@ -100,3 +100,62 @@
 .admin-room-board[lang="th"] .school-board-ghost { font-size:13px; }
 .school-board-preview-summary { display:grid; justify-items:start; gap:6px; margin-bottom:12px; padding:12px; border:2px dashed var(--board-ink); border-radius:6px; font-size:14px; }
 .school-board-preview-summary button { min-height:44px; padding:6px 12px; border:1px solid var(--board-line); border-radius:6px; background:var(--board-paper); color:var(--board-ink); font:inherit; }
+/* The preview toolbar replaces stacked legacy controls; preview OFF is untouched. */
+.ops-page.admin-v2 .school-calendar-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:0 0 8px; }
+.ops-page.admin-v2 .school-calendar-toolbar .calendar-view-options,
+.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls,
+.ops-page.admin-v2 .school-calendar-toolbar .admin-calendar-tools { margin:0; padding:0; }
+.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls label { display:flex; align-items:center; gap:8px; }
+.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls input { min-height:44px; margin:0; }
+.ops-page.admin-v2 .school-calendar-toolbar button { min-height:44px; min-width:44px; padding:6px 10px; }
+.ops-page.admin-v2 .school-calendar-toolbar + div:not([hidden]) { padding:12px 0; }
+.ops-page.admin-v2 .admin-room-board { padding:12px; --board-lane-height:24px; }
+.ops-page.admin-v2 .admin-room-board[data-density="comfortable"] { --board-lane-height:64px; }
+.ops-page.admin-v2 .admin-room-board > header { gap:8px; margin-bottom:8px; align-items:center; }
+.ops-page.admin-v2 .admin-room-board > header h2 { margin:0; font-size:18px; }
+.ops-page.admin-v2 .admin-room-board > header p { font-size:13px; margin-top:2px; }
+.ops-page.admin-v2 .admin-room-board > header > label { display:flex; align-items:center; gap:8px; font-size:13px; }
+.ops-page.admin-v2 .admin-room-board .school-board-tools { gap:8px; margin:0 0 8px; }
+.ops-page.admin-v2 .admin-room-board .school-board-segments { padding:2px; }
+.ops-page.admin-v2 .admin-room-board .school-board-segments button { min-width:44px; min-height:44px; padding:4px 10px; }
+.ops-page.admin-v2 .admin-room-board .admin-room-branch { margin:0; padding:0 6px; line-height:20px; font-size:12px; }
+.ops-page.admin-v2 .admin-room-board .admin-room-name { padding:0 6px; }
+.ops-page.admin-v2 .admin-room-board .admin-room-meeting { padding:0 4px; height:calc(var(--board-lane-height) - 2px); line-height:1.5; }
+.ops-page.admin-v2 .admin-room-board .admin-room-axis { height:24px; }
+.ops-page.admin-v2 .admin-room-board .school-board-heat button { min-height:44px; min-width:0; border-radius:3px; }
+.ops-page.admin-v2 .admin-room-board[lang="th"] .admin-room-axis,
+.ops-page.admin-v2 .admin-room-board[lang="th"] .school-board-heat { font-size:13px; }
+.ops-page.admin-v2 .admin-room-board .school-board-detail > header > button { min-width:44px; }
+.school-board-layout { min-width:0; }
+.school-board-announcement { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(min-width:1280px) {
+ .admin-room-board[data-has-selection="true"] .school-board-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; align-items:start; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .admin-room-scroll { min-width:0; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .admin-room-sheet { min-width:680px; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .admin-room-axis,.school-board-layout .admin-room-row,.school-board-layout .school-board-heat { grid-template-columns:68px minmax(0,1fr); }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-issues { margin:0; padding:0 0 0 12px; border-top:0; border-left:1px solid var(--board-line); min-width:0; position:sticky; top:12px; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-issue-nav { display:flex; gap:4px; justify-content:space-between; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-issue-nav button { font-size:12px; padding:4px; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-issue-list { flex-direction:column; max-height:180px; overflow:auto; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-issue-list button { flex-shrink:0; white-space:normal; text-align:start; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-detail { padding:12px; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-detail h3 { font-size:14px; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-detail > div { gap:12px; }
+ .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-detail article { flex-basis:100%; }
+}
+@media(pointer:coarse) {
+ .ops-page.admin-v2 .admin-room-board[data-density="overview"] { --board-lane-height:48px; }
+ .school-board-heat > div { overflow-x:auto; }
+ .ops-page.admin-v2 .admin-room-board .school-board-heat button { min-width:44px; }
+}
+@media(max-width:700px) {
+ .ops-page.admin-v2 .school-calendar-toolbar { gap:8px; }
+ .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { width:100%; }
+ .ops-page.admin-v2 .admin-room-board > header > label { width:100%; }
+ .ops-page.admin-v2 .admin-room-board > header select { flex:1; }
+}
+.ops-page.admin-v2 .admin-room-board .admin-room-meeting[data-review="true"][data-cover="false"] { border-style:dashed; border-color:var(--board-muted); }
+.ops-page.admin-v2 .admin-room-board .admin-room-meeting[data-review="true"][data-cover="false"][data-selected="true"] { border-color:var(--board-ink); background:var(--board-selected); }
+.school-board-overlap[data-review="true"] { border-color:var(--board-muted); background:var(--board-selected); }
+.school-board-heat button[data-active="true"][data-urgent="false"] { color:var(--board-ink); background:var(--board-selected); }

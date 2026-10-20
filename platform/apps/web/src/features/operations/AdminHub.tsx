@@ -34,7 +34,7 @@ export function AdminHub({ classes }: { classes: Row[] }) {
   ];
   return <nav className="admin-hub" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{copy.title}</h2>
-    {roles.includes('admin') && session?.user.id && <button type="button" onClick={openPreview}>{previewCopy.tryView}</button>}
+    {roles.includes('admin') && session?.user.id && <button type="button" onClick={workspace.enabled ? workspace.toggle : openPreview}>{workspace.enabled ? previewCopy.currentView : previewCopy.tryView}</button>}
     <div className="admin-hub-groups">{groups.map((group, index) => <section key={group.title} aria-labelledby={`${id}-${index}`}>
       <h3 id={`${id}-${index}`}>{group.title}</h3>
       <ul>{group.links.map(([label, to]) => <li key={to}><Link to={to}><span>{label}</span><ArrowRight size={18} aria-hidden="true" /></Link></li>)}</ul>

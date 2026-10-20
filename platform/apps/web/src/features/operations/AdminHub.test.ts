@@ -3,12 +3,19 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminHub } from './AdminHub';
+import { AdminWorkspaceContext } from './admin-v2/useAdminWorkspace';
 const auth = vi.hoisted(() => ({ locale: 'en', roles: ['admin'], session: { user: { id: 'admin-demo' } } }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => auth }));
 const render = (classes: { id: string; name: string; learning_platform?: string }[] = []) =>
   renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AdminHub, { classes })));
 
 describe('admin tool hub', () => {
+  it('offers returning to the current workspace when preview is already on', () => {
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AdminWorkspaceContext.Provider,
+      { value: { enabled: true, toggle() {}, setEnabled() {} } }, createElement(AdminHub, { classes: [] }))));
+    expect(html).toContain('Return to the current workspace');
+    expect(html).not.toContain('Try the new admin workspace');
+  });
   it('offers the preview only to an admin account', () => {
     expect(render()).toContain('Try the new admin workspace');
     auth.roles = ['teacher'];

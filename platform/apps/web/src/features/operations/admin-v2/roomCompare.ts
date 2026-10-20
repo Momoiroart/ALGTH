@@ -1,5 +1,5 @@
-import { dayConflicts } from '../dayLanesModel';
-import { buildDenseDay, denseBranchIdentity, type DenseDayInput } from '../denseDayModel';
+import { buildSafeDay, dayConflicts } from '../dayLanesModel';
+import { denseBranchIdentity, type DenseDayInput } from '../denseDayModel';
 
 type Row = Record<string, any>;
 export interface RoomCandidate { room: Row; shared: boolean; remainingIssues: number }
@@ -13,7 +13,7 @@ export function compareRooms(input: DenseDayInput, session: Row): RoomCandidate[
   const roomById = new Map(input.rooms.map(room => [room.id, room]));
   const entryFor = (row: Row) => {
     if (!Number.isFinite(Date.parse(row.starts_at))) return [];
-    return buildDenseDay({ ...input, selectedDate: new Date(Date.parse(row.starts_at) + 7 * 3600000).toISOString().slice(0, 10),
+    return buildSafeDay({ ...input, selectedDate: new Date(Date.parse(row.starts_at) + 7 * 3600000).toISOString().slice(0, 10),
       sessions: [{ ...row, room_shared: typeof row.room_shared === 'boolean' ? row.room_shared : roomById.get(row.room_id)?.allow_shared }] });
   };
   const original = entryFor(session)[0];

@@ -3,6 +3,6 @@ export const schoolShellEn = {
   more: 'More tools', overview: 'Overview',
 };
 export const schoolShellTh: typeof schoolShellEn = {
-  title: 'งานโรงเรียน', schedule: 'ตารางเวลา', classes: 'ชั้นเรียน', families: 'ครอบครัว', inbox: 'รายการเข้า',
+  title: 'งานโรงเรียน', schedule: 'ตารางเวลา', classes: 'ชั้นเรียน', families: 'ครอบครัว', inbox: 'กล่องคำขอ',
   more: 'เครื่องมือเพิ่มเติม', overview: 'ภาพรวม',
 };

@@ -6,10 +6,21 @@ const input = { selectedDate: '2026-10-24', classes: [], profiles: [], rooms: [
 ], sessions: [] as Record<string, any>[] };
 const session = (id: string, start: string, end: string, room = 'r1') => ({ id, room_id: room, status: 'scheduled',
   starts_at: `2026-10-24T${start}:00+07:00`, ends_at: `2026-10-24T${end}:00+07:00` });
+it('uses safe administrative projection instead of session course labels or pupil metadata', () => {
+  const board = buildRoomBoard({ ...input, classes:[{id:'c',code:'C101',course_name:'Python'}], sessions:[{
+    ...session('private','10:00','11:00'), class_id:'c', course_name:'Synthetic child private lesson',
+    student_name:'Synthetic child', notes:'Private note',
+  }] });
+  const entry = board.rows[0].meetings[0].entry;
+  expect(entry.courseName).not.toContain('Synthetic child');
+  expect(entry.classCode).toBe('C101');
+  expect(entry.session).not.toHaveProperty('student_name');
+  expect(entry.session).not.toHaveProperty('notes');
+});
 describe('room board geometry', () => {
   it('honours saved sharing overrides and approved teacher overlaps', () => {
     const board = buildRoomBoard({ ...input, rooms:[{...input.rooms[0],allow_shared:true}], sessions:[{...session('a','10:00','11:00'),room_shared:false,teacher_id:'t',teacher_overlap_ok:true},{...session('b','10:00','11:00'),room_shared:false,teacher_id:'t'}] });
-    expect(board.issues.map(issue => issue.kind)).toEqual(['room']);
+    expect(board.issues.map(issue => issue.kind)).toEqual(['permitted','room']);
   });
   it('marks every actual overlap, including a third booking beyond the first pair', () => {
     const board = buildRoomBoard({ ...input, sessions: [session('a','08:00','10:00'), session('b','08:30','10:30'), session('c','10:00','11:30')] });
@@ -23,7 +34,11 @@ describe('room board geometry', () => {
   });
   it('does not invent conflicts between unassigned rooms or mutually shared bookings', () => {
     const board = buildRoomBoard({ ...input, sessions: [{ ...session('a','10:00','11:00'), room_shared:true, teacher_id:'a' }, { ...session('b','10:00','11:00'), room_shared:true, teacher_id:'b' }, { ...session('c','10:00','11:00'), room_id:null, teacher_id:'c' }, { ...session('d','10:00','11:00'), room_id:null, teacher_id:'d' }] });
-    expect(board.issues).toEqual([]);
+    expect(board.issues.map(issue => issue.kind)).toEqual(['shared']);
+  });
+  it('retains permitted teacher overlaps as review items rather than unresolved conflicts', () => {
+    const board = buildRoomBoard({ ...input, sessions:[{...session('a','10:00','11:00'),teacher_id:'t',teacher_overlap_ok:true},{...session('b','10:30','11:30','r2'),teacher_id:'t'}] });
+    expect(board.issues.map(issue => issue.kind)).toEqual(['permitted']);
   });
   it('retains a cross-branch teacher counterpart when selecting one branch', () => {
     const board = buildRoomBoard({ ...input, rooms:[...input.rooms, {id:'r3',name:'EK1',branch:'Ekkamai'}], sessions:[{ ...session('a','10:00','11:00'), teacher_id:'t' },{ ...session('b','10:30','11:30','r3'), teacher_id:'t' }] }, 'rooms', 'branch:samyan');

@@ -50,6 +50,10 @@ export function brandTarget(signedIn: boolean, flagged: boolean, roles: Role[], 
   if (flagged) return location.pathname === STAFF_PASSWORD_PATH ? { to: STAFF_PASSWORD_PATH, state: location.state } : { to: STAFF_PASSWORD_PATH };
   return { to: roles.includes(activeRole) ? roleHome[activeRole] : homeFor(roles) };
 }
+export function adminSecondaryRoute(pathname: string, hash: string) {
+  return pathname === '/admin' || ['/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports'].includes(pathname)
+    || (pathname === '/admin/classes' && hash === '#accounts');
+}
 /** Scroll to the element named by the URL hash once it has rendered (pages load their data first). */
 function useHashScroll() {
   // Keyed on the navigation itself, so choosing the same link again scrolls back to the target.
@@ -79,9 +83,9 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const adminCopy = language === 'en' ? adminHubEn : adminHubTh;
   const operationsCopy = language === 'en' ? opsEn : opsTh;
   const schoolCopy = language === 'en' ? schoolShellEn : schoolShellTh;
-  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+  const [adminMenuOpen, setAdminMenuOpen] = useState(() => adminWorkspace.enabled && adminSecondaryRoute(location.pathname, location.hash));
   const adminMenuButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => { setAdminMenuOpen(false); }, [location.key, adminWorkspace.enabled]);
+  useEffect(() => { setAdminMenuOpen(adminWorkspace.enabled && adminSecondaryRoute(location.pathname, location.hash)); }, [location.key, location.pathname, location.hash, adminWorkspace.enabled]);
   const headingUser = activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? auth.session?.user.id ?? null : null;
   const headingFont = useHeadingFont(headingUser);
   useEffect(() => { if (activeRole !== 'student') stopCues(); }, [activeRole]);
