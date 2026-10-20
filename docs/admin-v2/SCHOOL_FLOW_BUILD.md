@@ -35,6 +35,12 @@ Builder checks are unit tests, typecheck and build. Relief owns browser, accessi
 Compact pointer-fine rows are 28px high; coarse pointers expand rows to give 44px booking targets. Phone uses the list/detail presentation. Dense full-day visibility versus readable text must be evaluated in Relief's actual viewport deck; no no-scroll acceptance is claimed yet. Comparison ghosts, richer inbox and detail layout are still pending, and this first slice is not the full Admin v2 delivery.
 # Second slice: comparison and inbox details
 
+## Third slice: class and cover details
+
+`gpt/admin-school-records` extends the second slice. Class details now group actual course/teacher/status and selected-meeting identity separately from defaults. Preview OFF and teacher presentation remain unchanged. Cover issues show active teachers' loaded booking overlaps and adjacent cross-branch gaps, with explicit qualification, working-availability and travel limits. The existing booking editor remains the only edit path. No teacher is automatically assigned and no availability guarantee is made. Missing schedule/teacher inputs display an unavailable state.
+
+Final integrated builder checks: 106 tests across 19 files, typecheck, build/Python postbuild and diff check pass. Impeccable detector reports no findings. Relief must verify all visual, focus, device and role behavior. The candidate URL and synthetic account instructions below apply; no new live candidate is claimed. No DB, merge or release action taken.
+
 Branch `gpt/admin-school-details` builds on `6d0e161c`. Preview-only additions:
 
 - Provisional same-branch room alternatives check loaded full booking intervals and existing sharing rules. A dashed labelled ghost shows the selected alternative; phone users get a textual summary. This does not save a booking or certify capacity, equipment, teacher qualification or consent.
