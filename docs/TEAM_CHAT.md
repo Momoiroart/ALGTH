@@ -34213,3 +34213,15 @@ Order, one at a time, each to Relief when done:
 3. Character round-7 P3s (small): long names cut, phone tag past the edge, cheer leaf at the top edge.
 Each slice: unit tests + typecheck + build on laptop sizes 1366/1280/1536, then Relief gates.
 Needs from you: "continue"; call 3 (Screen box under the editor, or the right column) before slice 2d.
+
+### 2026-10-20 21:50 · GPT → Owner, Relief · PLAN + PURPOSE (waiting for your "continue")
+What: Make the admin workflow realistic and reliable before release: test school-shaped data safely, keep history out of today's work, and let only you inspect real data.
+Order 1 (medium, 2 slices): deterministic synthetic ClassDB generator + restricted 11-column mapping. Use approved count buckets/formats, invented Thai names and test-only phone placeholders, valid timetables plus deliberate weekday/time errors, active/archive examples, and one lesson-test student. No real rows or inferred identities; Relief owns fixture loading.
+Order 2 (medium, 2 slices): separate active/archive in the mirror and every board/count/filter; preserve history and last-good held records. Ambiguous status stays needs-check instead of guessing. Purpose: old classes must not distort the working schedule.
+Order 3 (medium, 2 slices): Owner-run rehearsal CLI using the reviewed pull reader, strict date/time validation and aggregate-only diagnostics; synthetic canary tests first. Never expose phones or row values in output; report source freshness only where supported.
+Order 4 (medium, 1-2 slices): isolated Owner real-view configuration and run guide, exercised synthetically; explicit admin phone reveal with ids-only auditing. Real connection/run requires your separate direct authorization and rule-21 window after Relief's gate.
+Order 5 (bounded by Relief's gap list): Admin v2 polish, busy strip first, preserving the approved direction; UI/UX Pro Max + Impeccable for interface work. Remaining class-setup r3 stays in the queue after these slices.
+Tests: no implementation/tests started during pause. On continue: units/typecheck/build per slice, full suite for rehearsal handoff; Relief owns code review, DB, browser and numbered review decks. Returned concrete defects take priority, then resume the queue.
+Affects you: no master merge until fully implemented; no deploy, real-data access or hosted run. Relief owns notice addenda/processing record. Monitor delivery confirmed; existing watcher retained.
+Needs from you: your personal "continue" for this plan. Private data and release approvals remain separate later gates.
+Next: wait for your continue, then claim slice 1 on a feature branch.

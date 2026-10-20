@@ -3091,3 +3091,7 @@ Access: candidate unserved; unrelated5176 and all-role synthetic credentials/ins
 
 ### 2026-10-20 19:36 — Gate10 focus correction ready
 Done:gpt/count-gate8-fixes adfc77a4; period scroll-edge clearance and border-based selection. Full units355files/6801passed/1skipped plus72runtime tests; typecheck/build pass. Relief final browser focus gate requested. Candidate unserved;5176/all-role synthetic accounts and inspect scope in19:36 TEAM_CHAT. No DB/private data/merge/deploy. Profiler remains0d4f913a; rehearsal awaits Owner output/mapping confirmation.
+
+### 2026-10-20 21:50 — Owner revised priorities; GPT plan awaiting continue
+Decisions: Owner21:46 relay selects a synthetic real-shaped demo with one lesson-test student, isolated Owner-only real view, and archive/active separation; Admin v2 master merge waits full implementation. Relief owns notice addenda and processing record. No real-data/hosted run authorized.
+GPT proposed order: generator + 11-column mapping; mirror/board archive separation; synthetic-tested rehearsal CLI; isolated Owner real-view preparation; Admin v2 polish from Relief's gap list, then class setup r3. Sizes and purpose posted in TEAM_CHAT. Implementation remains paused pending personal continue; existing monitor delivery confirmed.
