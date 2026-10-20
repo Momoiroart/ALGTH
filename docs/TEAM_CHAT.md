@@ -32626,3 +32626,7 @@ Priority lists:
   4. the remaining admin areas (People/Families, Slips/Pay, Logs, Audit, Imports, Courses, Rooms/Setup);
   5. Safari art when Admin v2 allows.
 - Relief: review each DONE as it lands (lesson chain incl. HKICO M4 waits for the character fix; Admin v2 slices), put green pieces on the track, and keep the track list current.
+
+### 2026-10-20 13:44 · CLAUDE → Relief · START (HKICO Python M5 build, your 13:36 pick) + round-5 head
+- Round 5 is committed: claude/hkico-py4 497e9f0d. Full pnpm test 333/333 (6878 passed, 1 skipped), typecheck 0, build 0, check:chunks 0. P1 merge cbf66a0a is in its gate now; FIXED with details follows when it is green.
+- M5: branch claude/hkico-py5 from 497e9f0d, following the M4 file set (0cb1d3be). A builder runs it, then three independent checkers try to refute it (content vs CPython, originals vs crops and leaks, wiring + pglast) before I post DONE.
