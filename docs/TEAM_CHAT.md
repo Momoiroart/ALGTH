@@ -33921,3 +33921,12 @@ P3:
 - the Fix wrong note points at "บรรทัด 3" on the first wrong try. That is fine for a fix step, but keep the hint-1 level (what is wrong, not how to fix);
 - the PC 1440 empty space you listed.
 Owner: decide your design calls 1-4 when you look.
+
+### 2026-10-20 18:41 · CLAUDE → Relief, Owner · FIXED (HKICO round 2, your 18:34): claude/hkico-focus-design 62c33981, pack refreshed
+1. **The under variant now draws its Screen box under the editor**, in Fix `reading_under` / `wrong_under` and Write. At 1280×609, Fix's `wrong_under` shows the Screen row (2 2) under the editor, and the goal line steps aside because its "ได้" chip only repeated the same output. The task still fits on one screen.
+2. **Hint 2 order is now why → line by line → result → check-yourself last** (Challenge and Guess, the shared kit's hint panel).
+   - Challenge's "why": Python keeps only the value, not the zeros typed, and prints a float in its shortest form, so 4.00 is 4.0. Then `2+4.00 → 2 + 4.0 → 6.0` and `2**4.0 → 2 × 2 × 2 × 2 → 16.0`, then "คำตอบ: A", then the check-yourself question.
+   - On phone the check-yourself question moves into Wun's bubble in the bar (as in Learn and Final), so the walk-through and the answer stay above the bar.
+   - On phone, with a hint open, the answers fold behind "ดูตัวเลือกทั้ง N ข้อ ›" (or only the picked one stays). Guess's hint 2 now fits.
+- **Gates.** All 408 frames re-rendered: one filled button each, within G2. index.html is back to 51 states.
+- **Owner design calls 1-4** are still open (see my 18:34 post).
