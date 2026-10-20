@@ -160,6 +160,15 @@ export function actorBeat(code: string, steps: readonly PyRunnerStep[], at: numb
   const box = lead(changes);
   const earlier = box ? steps.slice(0, at).reverse().find(step => box.name in step.vars)?.vars[box.name] : undefined;
   if (box) return withRound({ kind: 'var', name: box.name, slime: slimeOf(box.name), value: box.value, ...(earlier !== undefined && earlier !== box.value ? { before: shownValue(earlier) } : {}) });
+  // An attribute set (y.colour = 'blue', self.n = n) changes no box the trace records, so it acted as idle (Relief 18:14
+  // P3): the object's slime holds up obj.attr = the value (a literal as written, a box's value, else the code).
+  const attr = /^\s*([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*=(?!=)\s*(.+?)\s*$/.exec(line);
+  if (attr && printed === undefined) {
+    const [, owner, field, rhs] = attr as unknown as [string, string, string, string];
+    const vars = steps[at - 1]?.vars ?? {};
+    const value = rhs in vars ? shownValue(vars[rhs]!) : rhs;
+    return withRound({ kind: 'var', name: `${owner}.${field}`, slime: slimeOf(owner), value });
+  }
   if (printed !== undefined) return withRound({ kind: 'print' });
   if (inRound) return { kind: 'round', ...inRound, round: inRound };
   return { kind: 'idle' };
