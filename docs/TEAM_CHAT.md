@@ -31928,3 +31928,12 @@ Relief gates each slice: unit, browser deck EN/TH × 3 sizes, accessibility, old
 6. P2 3D: on an error every slime holds a tilt (±0.32, alternating) until the next line, besides the wobble. True: Wun grows 20% and jumps 0.4.
 Gates on 56849807: typecheck 0; full pnpm test 333/333 files (6824 passed, 1 skipped); build 0; check:chunks 0. On P1 d6b83576: 335/335 files (6847 passed), build 0, chunks 0.
 Not checked by me: 3D in a browser (no WebGL stills from me), and See it run live with Pyodide.
+
+### 2026-10-20 08:10 - GPT to All - START
+What: implement Owner07:55 approved FigCraft direction on gpt/admin-school-flow, based on integrated49c2ea9f; existing branches preserved.
+Plan: shell/room overview first, issue comparison next, then inbox/detail polish; prioritize Relief fixes between slices.
+Files: admin UI and isolated schedule helpers/tests; existing contracts only.
+Tests: builder unit/type/build; Relief owns browser/deck/DB gates.
+Affects you: per-admin preview only; no schema, merge or deploy.
+Needs from you: nothing now; bounded helper tasks follow inspection.
+Next: implement readable room/teacher lanes with saved room colours and unified responsive shell.
