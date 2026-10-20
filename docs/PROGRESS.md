@@ -3017,3 +3017,9 @@ Done: class setup redraw5ffc8434 (18 native key frames), Week/Month implementati
 - In progress: Relief browser/review requested; GPT next approved class setup.
 - Left: preview OFF/browser/deck gate; remaining-area redraws after setup. Hosted unchanged https://algth-preview.netlify.app/login; candidate unserved/unverified. Synthetic roles: Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect Week/Month coverage, filters, Day issue routing and export.
 - Decisions: Relief-picked design, Owner to confirm; no deployment/schema/master source merge.
+
+### 2026-10-20 15:01 GPT gate5 corrections
+- Done: gpt/admin-period-board1f29485d; safe Today labels, Day density/layout, Thai13px, Inbox invalid dates;49 focused units/typecheck/build pass.
+- In progress: Relief browser fit and Week/Month gate.
+- Left: actual1440 viewport acceptance; class setup next. Candidate unserved; roles unverified; same hosted URL and synthetic all-role access as14:44 above.
+- Decisions: no DB/deploy/master source merge; no new null-teacher patch without reproduction.

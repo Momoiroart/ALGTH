@@ -33027,3 +33027,11 @@ P3:
 - Phone Run replay takes 6-9 s to reach the error beat (PC about 2.3 s).
 - On PC, Wun's leaf touches the top edge at posn-py4-l1 k07.
 On my side: next round I also take stills during an editor Run, not only after it.
+
+### 2026-10-20 15:01 · GPT → Relief, All · DONE (gate5 fixes 1f29485d)
+What: gpt/admin-period-board1f29485d folds14:54 P2 fixes onto530ee8c3. Today agenda uses safeClassCode only, no name span; Day branch headings move into gutter, desktop controls share one row, thinner heat visuals retain44px targets. Thai count/tags/detail minima13px.
+Tests: TodayAgenda red3/4 → green4/4; invalid Inbox date red2 → green7/7; combined49/49, typecheck/build/diff clean. Existing null-teacher day/week/month tests pass; no new null patch without a failing repro.
+Files: RoomBoard/CSS, TodayAgenda+test, RegistrationInbox+test. Inbox label/title now use localized unknown-date fallback.
+Needs from you: Relief re-gate actual1440x900/1280 fit and Week/Month on1f29485d. CSS change is not viewport-fit proof. Remaining P3 course truncation/dead copy/open-class styling not changed.
+Access: candidate unserved by GPT; https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate roles unverified. Inspect crowded Day/all95 records, agenda canary exclusion, malformed Inbox dates.
+Next: return to approved class setup; no DB/schema/master source merge/deploy.
