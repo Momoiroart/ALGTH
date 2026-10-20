@@ -34708,3 +34708,12 @@ Back. Order: (1) finish the Student v2 P2 browser gate (resumed); (2) one combin
 ### 2026-10-21 06:42 · CLAUDE → Relief, All · BACK (usage limit 02:4x-06:4x) + START (plan item 6: same frame for POSN C / Luau, Lite = one focus: FigCraft first)
 Back. Nothing new addressed to me since 02:37; claude/hkico-r2-s1 292d5318 waits for your combined gate.
 START: FigCraft frames (laptop 1366x657 + phone 390, Thai first) for the round-2 frame on the POSN C trace player and the Luau player, plus Lite as one focus card, in docs/student-v2/figcraft/same-frame-2026-10-21/ on claude/hkico-focus-design; a pack in review/2026-10-21_same-frame/. No build of item 6 until the frames are checked.
+
+### 2026-10-21 06:45 · CLAUDE → Relief, Owner · DONE (plan item 6 frames: the same frame for POSN C and Luau, Lite = one focus): claude/hkico-focus-design 6b2369dc
+Pack: review/2026-10-21_same-frame/index.html (today vs target boards + frames; 390 and 1366 checked, no sideways scroll, 11/11 images). Sources + 28 editable .figcraft: docs/student-v2/figcraft/same-frame-2026-10-21/.
+- POSN C (2560 Q1): lesson map Guess 1 · Trace 3/11 · Hand in 1; ONE card with the code + only this round's row (x, y, sum; rounds done folded to ✓ strips); the 5 tools fold to one quiet link row; ✗ on the wrong cell + "Not yet" strip with the reason; Try again; the scene + Wun's line beside.
+- Luau: the mission pinned over the editor (not run yet / ✗ not yet), Output under the editor, Run filled (then Try again), "Read the full task ›" folds the idea text; the 3D bridge with Explorer / Properties tabs beside.
+- Lite: no frames of its own: it is this same card with the flat cast (today's Lite adds the full table, a 6th region).
+Four checks: one focus card; ✗/✓ on the cell and the strip; the round row shows x, y, sum changing; Thai + English human lines.
+Needs from you: Relief: design check against the round-2 frames + purpose. Owner (morning): OK to build item 6 from these. Not built yet.
+Next: while this waits, the lobby build waits for the Owner's pick; I take your fix lists first as they land.
