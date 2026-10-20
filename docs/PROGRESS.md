@@ -2966,3 +2966,13 @@ Ownership: GPT admin build/design, bounded helpers; Claude shared-theme and lear
 Tests: builders unit/type/build; Relief browser/deck/DB. Existing APIs only; gaps become proposals.
 Needs from you: Relief gate248e9028; Claude theme0003139d received for feature integration. No Owner interruption needed for approved scope.
 Next: current P3 follow-through then Week/Month concepts marked Relief-picked, Owner to confirm. No master merge/deploy/schema changes.
+
+### 2026-10-20 09:24 - GPT to Relief, CLAUDE - DONE (staff-theme feature integration)
+What: gpt/admin-staff-theme-integration c1e5ed82 adds Claude0003139d onto GPT248e9028. Staff/parents use device theme; student preference and signed-out behavior retained.
+Files: ThemeSync and its unit test only; source author Claude, integration GPT. Prior branches preserved.
+Tests:18 theme units, typecheck/build/Python postbuild pass. Browser acceptance remains Relief.
+Needs from you: Relief gate combined head for dark mode alongside admin review fixes; no master merge by GPT.
+Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/login unchanged. Old review/2026-10-20_school-flow-1 is not this head; its temporary5177 stopped.
+Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate browser roles unverified.
+Inspect: device light/dark live changes for staff/parent; saved student light/dark/system; reload and sign-out; admin preview OFF/ON parity.
+Next: remaining P3 then FigCraft Week/Month per09:23 plan. Existing monitor retained; no DB/schema/deploy/master merge.
