@@ -19,7 +19,7 @@ import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
 import { SceneBeat } from '../components/SceneBeat.tsx';
 import { Prose } from '../components/Prose.tsx';
 import { ToolPanels, ToolsBar, type Tool, type ToolKey } from '../components/ToolsTray.tsx';
-import { WunHelper } from '../components/WunHelper.tsx';
+import { WunHelper, type WunMood } from '../components/WunHelper.tsx';
 import { HintBody } from '../components/HintBody.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk, PyRunnerStep } from '../pysteps/types.ts';
@@ -75,6 +75,10 @@ export interface CodeTaskProps {
   holdAutoRun?: boolean;
   /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */
   onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
+  /** Whether a Run is going (the player's new-look Wun watches it start). */
+  onRunning?: (running: boolean) => void;
+  /** The player's Wun pose for the verdict under the new look (the old look keeps glow / lean). */
+  friend?: WunMood;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
   task?: ReactNode;
   /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
@@ -188,6 +192,8 @@ export function CodeTask(props: CodeTaskProps) {
   const errorOnly = useMemo(() => (run && failed && !steps ? [{ line: run.line ?? 1, vars: {}, out: run.out ?? '' }] : null), [run, failed, steps]);
   useEffect(() => { onReplayStep.current?.(running || !run ? null : steps ? { code: run.code, steps, at: runner.at, error: failed } : errorOnly ? { code: run.code, steps: errorOnly, at: 0, error: true } : null); }, [steps, run, running, runner.at, failed, errorOnly]);
   useEffect(() => () => onReplayStep.current?.(null), []);
+  const onRunning = useRef(props.onRunning); onRunning.current = props.onRunning;
+  useEffect(() => { onRunning.current?.(running); return () => onRunning.current?.(false); }, [running]);
   useEffect(() => { if (run && failed && (crashShown || waiting) && autoError.current !== run.id) { autoError.current = run.id; setConTab('error'); } }, [run, failed, crashShown, waiting]);
 
   const check = async () => {
@@ -232,7 +238,7 @@ export function CodeTask(props: CodeTaskProps) {
   const verdictBox = (
     <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
       {problem && <p role="alert">{problem}</p>}
-      {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
+      {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={props.friend ?? (verdict.correct ? 'glow' : 'lean')}/></span>}
       {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
       {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
         {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}

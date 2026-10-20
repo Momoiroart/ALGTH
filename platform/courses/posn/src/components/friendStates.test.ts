@@ -1,0 +1,60 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { pyFriendState, traceFriendState, type PyFriendInput } from './friendStates.ts';
+import { FRIEND_CLIPS } from './scenes/cast3d.ts';
+
+type Actor = PyFriendInput['actor'];
+const quiet: PyFriendInput = { actor: { kind: 'idle' }, replay: false, verdict: null, wrong: 0, completed: false, past: false, shown: false, hinted: false, running: false, look: false };
+const py = (over: Partial<PyFriendInput>) => pyFriendState({ ...quiet, ...over });
+
+describe('Wun in the Python players', () => {
+  it('the old look keeps every pose it had', () => {
+    expect(py({})).toBe('idle');
+    expect(py({ replay: true, actor: { kind: 'print' } as Actor })).toBe('speak');
+    expect(py({ replay: true, actor: { kind: 'test', ok: false } as Actor })).toBe('puzzled');
+    expect(py({ replay: true, actor: { kind: 'test', ok: true } as Actor })).toBe('cheer');
+    expect(py({ replay: true, actor: { kind: 'var', slime: 0 } as Actor })).toBe('watch');
+    expect(py({ verdict: { correct: true } })).toBe('glow');
+    expect(py({ verdict: { correct: false }, wrong: 3, hinted: true })).toBe('lean');
+    expect(py({ shown: true, hinted: true, running: true })).toBe('idle');
+    expect(py({ replay: true })).toBe('watch');
+  });
+  it('the new look: puzzled on the 1st wrong try, encouraging from the 2nd, after a hint or Show me how; watching a Run start', () => {
+    const look = true;
+    expect(py({ look, verdict: { correct: false }, wrong: 1 })).toBe('puzzled');
+    expect(py({ look, verdict: { correct: false }, wrong: 2 })).toBe('encouraging');
+    expect(py({ look, verdict: { correct: false }, wrong: 1, hinted: true })).toBe('encouraging');
+    expect(py({ look, hinted: true })).toBe('encouraging');
+    expect(py({ look, shown: true, verdict: { correct: true } })).toBe('encouraging');
+    expect(py({ look, verdict: { correct: true }, hinted: true })).toBe('glow');
+    expect(py({ look, running: true })).toBe('watch');
+    expect(py({ look, shown: true, past: true })).toBe('glow');
+  });
+});
+
+describe('Wun in the C trace player', () => {
+  const base = { glow: false, hintsOpen: false, failedSend: false, revealed: false, look: false };
+  it('keeps Hints-open as lean and a saved pass as glow; encourages only under the new look', () => {
+    expect(traceFriendState(base)).toBe('idle');
+    expect(traceFriendState({ ...base, hintsOpen: true })).toBe('lean');
+    expect(traceFriendState({ ...base, glow: true, failedSend: true, look: true })).toBe('glow');
+    expect(traceFriendState({ ...base, failedSend: true, revealed: true, hintsOpen: true })).toBe('lean');
+    expect(traceFriendState({ ...base, failedSend: true, look: true })).toBe('encouraging');
+    expect(traceFriendState({ ...base, revealed: true, hintsOpen: true, look: true })).toBe('encouraging');
+  });
+});
+
+describe('the 3D clip map', () => {
+  const clips = (dir: string, file: string): string[] => {
+    const entry = JSON.parse(readFileSync(new URL(`./scenes/${dir}/provenance.json`, import.meta.url), 'utf8'));
+    const listed = (entry.files ?? entry)[file].clips;
+    return Array.isArray(listed) ? listed : Object.keys(listed);
+  };
+  const shipped: Record<string, string[]> = { wun: clips('island-assets', 'wun.glb'), young: clips('island-assets', 'young.glb'), tao: clips('island-assets', 'tao.glb'), tumtum: clips('garden-assets', 'tumtum.glb') };
+  it('gives every friend all five states, each ending in a clip its model ships', () => {
+    for (const [friend, states] of Object.entries(FRIEND_CLIPS)) {
+      expect(Object.keys(states).sort(), friend).toEqual(['cheering', 'encouraging', 'idle', 'puzzled', 'watching']);
+      for (const [state, names] of Object.entries(states)) expect(shipped[friend], `${friend} ${state}`).toContain(names.at(-1));
+    }
+  });
+});

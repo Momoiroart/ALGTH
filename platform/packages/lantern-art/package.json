@@ -7,7 +7,8 @@
     ".": "./src/index.tsx",
     "./tumtum": "./src/tumtum.ts",
     "./revised": "./src/revised.tsx",
-    "./models": "./src/models.ts"
+    "./models": "./src/models.ts",
+    "./friendState": "./src/friendState.ts"
   },
   "peerDependencies": {
     "react": "^19.3.0"

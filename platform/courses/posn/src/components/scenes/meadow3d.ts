@@ -6,7 +6,7 @@
 // moods): never a value, the run or the answer. The slots (tags, names, buttons) stay DOM, placed from onLayout.
 import * as THREE from 'three';
 import type { BeatPhase } from './beat.ts';
-import { loadCast, loadModel, type CastMember } from './cast3d.ts';
+import { FRIEND_CLIPS, loadCast, loadModel, type CastMember, type FriendState } from './cast3d.ts';
 import { buildDusk } from './dusk.ts';
 import { seeded, softTexture } from './gardenWorld.ts';
 import { createStage } from './stage3d.ts';
@@ -36,6 +36,8 @@ export interface MeadowView {
    * slime hops and holds the tag up; test: Wun nods (ok) or looks puzzled; round: the slime in focus perks up; print: Wun
    * speaks; error: Wun looks puzzled and the slimes wobble. */
   line?: { key: string; kind: 'var' | 'test' | 'round' | 'print' | 'error' | 'idle'; actor: number; ok?: boolean; round?: { n: number; slime: number }; value?: string; alt?: boolean };
+  /** Wun's shared state, sent under the new look only (Student v2 P2). */
+  friend?: FriendState;
 }
 /** Where each slime's slot goes (over its head), and Wun's head (the print bubble's anchor), in CSS px from the canvas's top left. */
 export interface MeadowLayout { slimes: { x: number; y: number }[]; wun?: { x: number; y: number } }
@@ -244,6 +246,9 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     lastRound = round;
     if (canvas.dataset) canvas.dataset.actorBeat = line.key;
   };
+  // The new look's states no beat acts out (a hint, Show me how, the 2nd wrong try, a Run starting): Wun plays the state's
+  // clip (FRIEND_CLIPS), or a small pop when the model has none.
+  const setFriendState = (state: FriendState) => { if (!playFirst(wun, FRIEND_CLIPS.wun[state])) pop(wun.root, 0.16, 220); };
   const rest = () => { held.slime = -1; held.wun = 'rest'; held.alt = false; held.shaken = false; lastRound = 0; };
   let celebrated = false;
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
@@ -255,6 +260,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     // Only the step player sends lines; GameStage's tag still rides through its react as before.
     if ((before?.line && !next.line) || (next.line && next.phase === 'react' && before?.phase !== 'react')) { delivery++; tag.visible = false; rest(); }
     if (newLine && next.line) actLine(next.line);
+    else if (next.friend !== before?.friend && (next.friend === 'encouraging' || next.friend === 'watching')) setFriendState(next.friend);
     if (next.phase === 'act' && before?.phase !== 'act') deliver(next);
     if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
       const mood = next.moods[next.actor];
