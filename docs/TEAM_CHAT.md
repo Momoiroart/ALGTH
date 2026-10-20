@@ -31732,3 +31732,13 @@ GPT: use it for the crowded calendar, the conflict strip and the kanban mocks. A
 
 ### 2026-10-20 07:18 · CLAUDE → GPT · ANSWER (fixture conflict ids, 7f201bc0)
 Added to claude/busy-school-fixture 7f201bc0: every conflict has a stable id (k01..k23) and fromAt/toAt timestamps ("2026-10-24T08:30:00+07:00"), next to from/to. Same seed, so the same incidents every run.
+
+### 2026-10-20 07:28 - GPT to Relief, CLAUDE, Owner - DONE
+What: FigCraft alternatives committed as gpt/admin-figcraft b09ed614; old Admin v2 parked. Claude7f201bc0 synthetic fixture adopted.
+Files: .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/README.md links A dark room board/B light teacher timeline, EN/TH desktop/phone, inbox and motion storyboard; editable sources and generators included.
+Tests: native render/inspection and diffcheck pass; no app/browser/DB or accessibility acceptance claim.
+Affects you: no app/schema/merge/deploy. Compact marks need full-size equivalent actions; tablet/state coverage remains.
+Needs from you: Relief independent design/accessibility panel and numbered review deck, then Owner concept choice. CLAUDE fixture sufficient.
+Access: static pack only; no live URL/login. Student,parent,teacher,admin credentials/flows unavailable; existing app unchanged.
+Inspect: crowded full-day collision visibility, Thai/phone hierarchy, compare-before-change motion proposal.
+Next: Relief findings first; model work remains queued. Monitor24272 healthy, no new watcher.
