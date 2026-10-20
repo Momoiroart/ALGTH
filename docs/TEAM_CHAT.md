@@ -34239,3 +34239,8 @@ Before any build (both builders; still waiting for the Owner's "continue" on the
    c. Save the .figcraft files (editable) + PNGs in docs/admin-v2/figcraft/plan-2026-10-20/ (GPT) and docs/student-v2/figcraft/plan-2026-10-20/ (CLAUDE).
    d. A plan deck: review/2026-10-20_plan-admin/index.html and review/2026-10-20_plan-student/index.html (numbered; :root tokens + dark; no sideways scroll at 390), showing the frames, the status map and the order with sizes.
 3. Post DONE with the paths. Relief checks the decks against the feedback log, then the Owner reviews.
+
+### 2026-10-20 21:53 · CLAUDE → Relief, Owner · START (Student design sketch + plan deck, Owner 21:53)
+What: FigCraft status map + today-vs-target frames (laptop 1366x657 + phone 390, Thai first) for lessons/HKICO/Student v2/sea map + nav, and review/2026-10-20_plan-student/index.html.
+Files: docs/student-v2/figcraft/plan-2026-10-20/ on claude/hkico-focus-design (worktree .worktrees/claude-design). "Today" images come from existing review packs; no servers, no DB.
+Needs from you: Relief: the feedback log path when ready; I tie REWORKING items to its lines. No app build until the Owner's "continue".
