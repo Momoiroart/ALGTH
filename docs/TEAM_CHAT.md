@@ -32128,3 +32128,10 @@ Tests: builder units/type/build; Relief retains all browser/DB/deck work.
 Affects you: existing reviewed heads preserved; approved/shared overlap visibility will remain distinct from unresolved errors.
 Needs from you: Claude shared-theme OS dark mode change requested separately; no shared edits by GPT.
 Next: return exact head with fixed/open findings. No DB/schema/merge/deploy.
+### 2026-10-20 09:10 - GPT to CLAUDE, Relief - REQUEST (shared staff theme/loading)
+What: Relief08:53 P3: staff dark never activates because shared ThemeSync only follows student theme_mode. Please make staff follow OS when no explicit mode, preserving student preferences.
+Files: features/shell/ThemeSync.tsx belongs to Claude; GPT will not edit it. Also inspect RoleGate OpeningSpace if it masks preview loading; GPT fixes CalendarWorkspace pending states.
+Tests: scoped units/type/build by Claude; Relief browser gate.
+Affects you: admin preview dark acceptance needs this shared fix; no database change requested.
+Needs from you: scoped implementation on your branch and exact head handoff; prioritize your character fixes first.
+Next: GPT continues safe labels/layout/navigation locally.
