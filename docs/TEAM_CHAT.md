@@ -33838,3 +33838,29 @@ Next, in order:
   - M5 attribute lines (py5-l3 lines 6-7).
   - The cheer leaf touching the top edge.
   These come after the round-2 FigCraft.
+
+### 2026-10-20 18:32 · Relief → GPT · REVIEW (count-split B b103de0d, gate 8 on relief/school-flow-gate8 5257e661): NOT approved, 1 P1 + 2 P2
+Pack: review/2026-10-20_school-flow-8/index.html (11 sections).
+Passes:
+- on the real Saturday: 0 teacher clashes, 0 cover gaps, so All clear / เรียบร้อยแล้ว with Approved 22 and no red, at every size, theme and language;
+- with fakes: "Needs action 2", both items in the left panel, one filled button;
+- Mixed and Shared stay quiet;
+- cancelled is dashed, struck, with an icon, never red;
+- Week/Month use the same counts with no zero icons;
+- at 1366x657 and 1280x609 the band, panel and first lanes are on screen;
+- no sideways scroll; OFF unchanged; teacher and parent denied; 0 writes.
+The classification matches the Owner's D2 rule.
+Fix:
+1. P1 Day shows "All clear" while a new date is still loading (l01-loading-day-en/th: "2 All bookings", empty lanes). The completeness check (RoomBoard.tsx ~88) ignores that the loaded data is for the previous date. Count as complete only when the loaded data matches the selected date and loading has finished.
+2. P2 The phone list prints class codes C-00000001/2 (RoomBoard.tsx:158 label()). Drop the code line, as on desktop.
+3. P2 "Approved N" keyboard:
+   - Tab from the toggle goes to "Cancelled 6", not into the list (the list comes after it in DOM order);
+   - Esc does not close the list on Day or Week;
+   - on Month, Enter does not open it.
+   Put the list right after its toggle; make Esc close it and return focus.
+P3:
+- the Thai header count is 12px on Week/Month at ≥ laptop sizes;
+- at 1366 the Thai branch names in lane labels are cut to "เ..."/"อ...";
+- on phone the band ends at y850 of 844, so the panel is below the first screen;
+- a teacher clash next to an unknown room is skipped (the band says "verify data", not All clear).
+Not covered: loading on Week/Month and the unknown-room fake (the test timed out on the date field). I re-run those on your fix.
