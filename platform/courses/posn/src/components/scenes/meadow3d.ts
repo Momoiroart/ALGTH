@@ -35,7 +35,7 @@ export interface MeadowView {
   /** The Python step player's stepped line (the Owner 20 Oct P1): a new key acts it out and holds until the next. var: that
    * slime hops and holds the tag up; test: Wun nods (ok) or looks puzzled; round: the slime in focus perks up; print: Wun
    * speaks; error: Wun looks puzzled and the slimes wobble. */
-  line?: { key: string; kind: 'var' | 'test' | 'round' | 'print' | 'error' | 'idle'; actor: number; ok?: boolean; round?: { n: number; slime: number } };
+  line?: { key: string; kind: 'var' | 'test' | 'round' | 'print' | 'error' | 'idle'; actor: number; ok?: boolean; round?: { n: number; slime: number }; value?: string; alt?: boolean };
 }
 /** Where each slime's slot goes (over its head), and Wun's head (the print bubble's anchor), in CSS px from the canvas's top left. */
 export interface MeadowLayout { slimes: { x: number; y: number }[]; wun?: { x: number; y: number } }
@@ -114,6 +114,19 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   for (const y of [-0.04, 0.04]) { const ink = new THREE.Mesh(own(new THREE.BoxGeometry(0.18, 0.018, 0.01)), toon(0x547c43)); ink.position.set(0, y, 0.03); tag.add(ink); }
   }
   tag.visible = false; scene.add(tag);
+  // The value the slime holds up, written on the tag (Relief 07:48 P2 4: the sign was blank). A sprite, so it faces the camera.
+  const signCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  const signTexture = signCanvas ? own(new THREE.CanvasTexture(signCanvas)) : null;
+  const signSprite = signTexture ? new THREE.Sprite(own(new THREE.SpriteMaterial({ map: signTexture, transparent: true, depthTest: false }))) : null;
+  if (signCanvas && signSprite) { signCanvas.width = 256; signCanvas.height = 96; signSprite.scale.set(0.62, 0.23, 1); signSprite.position.set(0, 0.02, 0.08); signSprite.renderOrder = 5; tag.add(signSprite); }
+  const sign = (value: string) => {
+    const ctx = signCanvas?.getContext('2d'); if (!ctx || !signCanvas || !signTexture) return;
+    const text = value.length > 9 ? `${value.slice(0, 8)}…` : value;
+    ctx.clearRect(0, 0, 256, 96); ctx.fillStyle = '#fff1cd'; ctx.strokeStyle = '#547c43'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(4, 4, 248, 88, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#141a2b'; ctx.font = '700 48px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 50, 232); signTexture.needsUpdate = true;
+  };
   const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
   let disposed = false, buildGeneration = 0;
   const build = async (count: number) => {
@@ -209,35 +222,41 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // Held poses (Relief 06:28 P1: two stills in a row must show what the line did): the line's slime stays lifted with its
   // tag, Wun stays tilted (puzzled) or bigger (cheer, speak) until the next line or the verdict. Eased every frame; written
   // only while moving or held, so the other moves (steps into the ring, leaps, pops) own the rest of the time.
-  const HOLD = { lift: 0.42, tilt: 0.34, cheer: 0.14, speak: 0.07, ease: 0.2 } as const;
-  const held = { slime: -1, wun: 'rest' as 'rest' | 'cheer' | 'puzzled' | 'speak' };
-  const lifts: number[] = []; let tilt = 0, grow = 0; const wunScale = wun.root.scale.x;
+  // alt (every other line): the same beat twice in a row takes the other pose, so a repeat still reads as new (Relief 07:48 P1 1).
+  const HOLD = { lift: 0.42, liftAlt: 0.26, lean: 0.22, tilt: 0.34, nod: 0.14, cheer: 0.2, speak: 0.08, shaken: 0.32, ease: 0.2 } as const;
+  const held = { slime: -1, wun: 'rest' as 'rest' | 'cheer' | 'puzzled' | 'speak', alt: false, shaken: false };
+  const lifts: number[] = [], leans: number[] = []; let tilt = 0, grow = 0; const wunScale = wun.root.scale.x;
   stage.onFrame(() => {
     slimes.forEach((each, i) => {
-      const goal = held.slime === i ? HOLD.lift : 0; const was = lifts[i] ?? 0;
+      const mine = held.slime === i;
+      const goal = mine ? (held.alt ? HOLD.liftAlt : HOLD.lift) : 0; const was = lifts[i] ?? 0;
+      // An error leaves every slime tilted (alternate ways) until the next line (Relief 07:48 P2 6: no wobble in any still).
+      const leanGoal = held.shaken ? (i % 2 ? -HOLD.shaken : HOLD.shaken) : mine && held.alt ? HOLD.lean : 0; const leaned = leans[i] ?? 0;
+      if (leanGoal || Math.abs(leaned) > 0.002) { leans[i] = leaned + (leanGoal - leaned) * HOLD.ease; each.cast.root.rotation.z = leans[i]!; } else leans[i] = 0;
       if (!goal && was < 0.002) { lifts[i] = 0; return; }
       lifts[i] = was + (goal - was) * HOLD.ease; each.cast.root.position.y = lifts[i]!;
     });
-    const tiltGoal = held.wun === 'puzzled' ? HOLD.tilt : 0, growGoal = held.wun === 'cheer' ? HOLD.cheer : held.wun === 'speak' ? HOLD.speak : 0;
+    const tiltGoal = held.wun === 'puzzled' ? HOLD.tilt : held.wun === 'speak' ? (held.alt ? -HOLD.nod : HOLD.nod) : 0, growGoal = held.wun === 'cheer' ? HOLD.cheer : held.wun === 'speak' ? HOLD.speak : 0;
     if (tiltGoal || Math.abs(tilt) > 0.002) { tilt += (tiltGoal - tilt) * HOLD.ease; wun.root.rotation.z = tilt; }
     if (growGoal || Math.abs(grow) > 0.002) { grow += (growGoal - grow) * HOLD.ease; wun.root.scale.setScalar(wunScale * (1 + grow)); }
   });
   const slimeWave = (gap: number) => slimes.forEach((each, k) => setTimeout(() => { if (!disposed && !playFirst(each.cast, ['celebrate', 'fits', 'hop'])) pop(each.cast.root, 0.3, 320); }, gap * k));
   let lastRound = 0;
   const actLine = (line: NonNullable<MeadowView['line']>, next: MeadowView) => {
-    held.slime = line.kind === 'var' || line.kind === 'round' ? line.actor : -1;
+    held.slime = line.kind === 'var' || line.kind === 'round' || line.kind === 'error' ? line.actor : -1;
     held.wun = line.kind === 'test' ? (line.ok ? 'cheer' : 'puzzled') : line.kind === 'error' ? 'puzzled' : line.kind === 'print' ? 'speak' : 'rest';
-    if (line.kind === 'var') { deliver({ ...next, actor: line.actor, operation: 'update' }); const slime = slimes[line.actor]; if (slime) pop(slime.cast.root, 0.3, 360); }
-    else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.34, 360, 2); }
+    held.alt = !!line.alt; held.shaken = line.kind === 'error';
+    if (line.kind === 'var') { sign(line.value ?? ''); deliver({ ...next, actor: line.actor, operation: 'update' }); const slime = slimes[line.actor]; if (slime) pop(slime.cast.root, 0.34, 380); }
+    else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.4, 360, 2); }
     else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') slimes.forEach((_, k) => wobble(k, 0.3, 900)); }
-    else if (line.kind === 'print') playFirst(wun, ['speak', 'talk', 'count'], 2.5);
+    else if (line.kind === 'print') { playFirst(wun, ['speak', 'talk', 'count'], 2.5); leap(0.12, 220); }
     // One pop per round, when the line opens a new one (any kind of line, Relief 06:28 P2 4).
     const round = line.round?.n ?? 0;
     if (round && round !== lastRound) { const slime = slimes[line.round!.slime]; if (slime && line.round!.slime !== held.slime) pop(slime.cast.root, 0.38, 420); }
     lastRound = round;
     if (canvas.dataset) canvas.dataset.actorBeat = line.key;
   };
-  const rest = () => { held.slime = -1; held.wun = 'rest'; lastRound = 0; };
+  const rest = () => { held.slime = -1; held.wun = 'rest'; held.alt = false; held.shaken = false; lastRound = 0; };
   let celebrated = false;
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
   const apply = (next: MeadowView, before: MeadowView | null) => {

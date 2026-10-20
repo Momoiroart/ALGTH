@@ -137,6 +137,11 @@ print(d)
     expect(actorBeat(loop, run, 5)).toMatchObject({ kind: 'var', name: 'total', round: { n: 2, slime: 1 } });
     expect(actorBeat(loop, run, 1).round).toBeUndefined();
   });
+  it('Relief 07:48: a box change carries the value for the sign; a stop keeps the box its last line changed', () => {
+    expect(actorBeat(code, steps, 1)).toMatchObject({ kind: 'var', name: 'n', value: steps[1]!.vars.n });
+    const stop: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { sampleList: '[1, 2]' }, out: '' }];
+    expect(actorBeat('sampleList = [1, 2]\nsampleList.add(3)\n', stop, 1, true)).toEqual({ kind: 'error', slime: 0 });
+  });
   it('every py-steps replay (POSN M1 to M4, HKICO): a beat on every step that has a chip', () => {
     const ids = Object.keys(pyRunners).filter(id => /^(posn-py[1-4]|hkico-py[1-3])-/.test(id));
     expect(ids.some(id => id.startsWith('hkico-py1-'))).toBe(true);
