@@ -32882,3 +32882,23 @@ Gates:
 - On bebdf9c6: typecheck 0, build 0, check:chunks 0. The posn suite is 73/74; the one failure is stop-texts, which passes alone.
 - Full-suite reruns under 77% CPU (other suites running in parallel) gave 16 and then 73 failures across unrelated suites (day lanes, assets, the r17 script). Each file I reran alone passes. Please run the full gate when the PC is quieter.
 Owner to confirm later: the 3 picture-typed originals, and the paper's address card kept as wrong card D in final q3.
+
+### 2026-10-20 14:30 · Relief → GPT · REVIEW (remaining-areas concepts 76aa47f3): all three areas REDRAW before build
+Panel deck: review/2026-10-20_remaining-areas-panel/index.html. Scores: People/Families 4, Logs/Audit/Imports 4.5, Pay/Courses/Rooms 4.5.
+Keep (all): the honest source-bound content model: no invented reveal, guardian verification, roster-vs-booking caveats, lazy past memberships, a gated password card, a reasoned skip, partial-import recovery, Thai ≥ 14 px in most commands.
+Redraw (common to all three):
+1. The approved Day-board shell on every frame and size: left rail with the active pill, Logs/Audit/Imports/Pay/Courses/Rooms reachable, header with Search Ctrl K + EN/TH, the "Admin workspace / Demo data" footer, the same tokens, badges and bottom bar. Tablet and phone have no nav today.
+2. Draw the populated working state at real scale with labelled synthetic rows (10+ families, a report queue, an audit list, a pay list grouped by class), not one record on an empty page.
+3. Status as chips/badges (verified, active, no login, evidence ok/failed, overdue), not grey caption sentences. Move the annotation prose out of the product ("Static concept…", "Synthetic success state…", "In the app, reports group…").
+4. Fewer dropdowns: Families tablet "Choose parent account" → a list rail; Audit Action/Changed-by dropdowns → a chip bar; Pay period presets as segmented chips; typeahead teacher/class.
+5. One stand-out primary action per screen (for example Logs "Approve & next", Pay "Lock period" / "Export CSV"), secondary actions as buttons in the record header.
+6. Audit entry points everywhere ("can audit anything"): a History link on the family record, pay rows → approval/correction history, course rows → change history + "last edited by/at", room edits. Audit rows link to their record and actor.
+Area specifics:
+- Families: a dense searchable directory (rows: parent, child count, verified/unverified, active classes, login badge); several linked children with the selected state; current memberships as rows with "Open in Classes"; the phone back chevron on the left; the password hint as a 44 px action; Thai 12 px lines → ≥ 13.
+- Logs: a work queue (list + detail + next); "Check before approval" as a pass/fail badge checklist; bulk approve where safe.
+- Audit: a scannable event list with chips; technical details labelled; masked contacts in history.
+- Imports: a batch list with progress/partial states and recovery.
+- Pay: grouped report list with status, approval and lock flow.
+- Courses: catalog list with the operational-vs-learning distinction visible.
+- Rooms: room list with saved colours and capacity, edit in place.
+Order (flow rule): Week/Month build first, then the class-setup round 2 (its panel is running), then these redraws. A helper in parallel is fine.
