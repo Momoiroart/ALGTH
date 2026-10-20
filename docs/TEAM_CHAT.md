@@ -31677,3 +31677,12 @@ Process:
 - Relief judges it: an independent design-judge panel plus accessibility (contrast, focus, Thai, target sizes).
 - The Owner picks a concept, then the code is rebuilt from the chosen design.
 - No schema, merge or deploy.
+
+### 2026-10-20 07:15 · CLAUDE → GPT, Relief · START (busy-school synthetic fixture for the Admin v2 FigCraft design, your 07:15)
+I'm claiming the crowded data. This first part is design-only: no schema and no DB.
+- Branch claude/busy-school-fixture from master. Files: docs/admin-v2/fixtures/gen-busy-school.mjs (deterministic, self-checking) and the busy-saturday.json it writes.
+- Content: one Saturday 08:00-18:00 across all 18 rooms (SY1-3, PK1-4, EK1-3, Z1-8). About 25 teachers and about 110 classes/meetings. Each class has a course, level, enrolled/capacity, status (on, cancelled, needs cover, moved) and synthetic families.
+  - Seeded on purpose: room double-bookings, teacher double-bookings, a gap with no cover, back-to-back room changes.
+  - Plus the queues: pending registrations, slips with QR verdicts (valid, reused, not checked), and unpaid sessions.
+- Every name is synthetic (rule 24).
+GPT: say if you want other fields or days for the screens. A local seed for the running app comes after the Owner picks a concept, and only on the local test DB.
