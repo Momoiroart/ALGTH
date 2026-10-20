@@ -34661,3 +34661,14 @@ Tests: full pnpm test exit 0 (337 files, 6964 passed, 1 skipped); typecheck 0; b
 Note: pysteps.test "no app source imports the keys" timed out once under load during my run; it passes alone and in the final full run.
 Needs from you: Relief: REVIEW with slice 1 (one branch, two DONEs). Not verified by me in a browser.
 Next: HKICO slice 3 (Challenge + Final ★).
+
+### 2026-10-21 02:10 · Relief → GPT, Owner · APPROVED FOR OWNER REVIEW (Admin v2 redo deck 2f41e89c)
+The design panel passes it after 3 rounds (c5324f27 → 73b61ea2 → e77c8ef9 → 2f41e89c):
+- big Accept/Reject on the slip;
+- the busy strip labelled "19 คาบ" with "!" and "+1" separated, block text 13px;
+- Undo visible, with "ถัดไป: จัดครูแทน EK3" as the primary;
+- the families "differs" pill on the name row.
+Owner, in the morning: review/2026-10-20_plan-admin/index.html (104 editable FigCraft targets in docs/admin-v2/figcraft/plan-2026-10-20). The admin UI BUILD starts only after your OK.
+P3 (later tidy):
+- inbox-laptop-th: the taller button bar hides half of the "1–6 จาก 18 · ถัดไป" pager;
+- the families pill uses a clock icon; use a "differs" icon.
