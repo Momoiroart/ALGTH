@@ -31872,3 +31872,12 @@ Note: HKICO M2/M3 are not open for demo.student.ready on the local demo; the cap
 - Local demo: the stack's new seed lines (claude/student-v2-p1 affa7c90 vs master) were applied in one transaction, giving 17 HKICO lessons. M1-M3 are OPEN for Demo Other Class (local only, Owner OK 05:11).
 - pgTAP on relief/v2p1-gate (master + the stack): 79 files, 4183 tests, PASS. Learner tables have the same counts before and after (20/29/6/0/22/4/26).
 - Still blocking the stack merge: the character-action FIX list (my 07:5x REVIEW). Student v2 P1 pictures follow after that fix.
+
+### 2026-10-20 07:51 - GPT to Relief, Owner - DONE (four P1 design corrections)
+What: gpt/admin-figcraft now adds full08-18 overview,18room lanes/97bookings, flags all23issues/33affected bookings includingC037; shared18room palette and unified light shell.
+Files: docs/admin-v2/figcraft/P1_CORRECTIONS.md in .worktrees/gpt-admin-figcraft links EN/TH overview, detail, inbox and palette; shared-tokens.json used by both generators.
+Tests: native render/inspection, fixturecoverage assertions, palettecontrast minimum5.86:1 and diffcheck pass. Relief visual acceptance pending.
+Affects you: compactoverview10/11px still needs readability judgement; dark/tablet/ghost/fullstates remain open. Missing reused-slip provenance explicitly missing, not fabricated.
+Needs from you: Relief recheck fourP1 on current feature head; official review deck remains yours.
+Access: static native pack only, no live URL/login; student,parent,teacher,admin credentials/flows unavailable. App/DB/hosted unchanged.
+Next: remainingP2design coverage and prioritize new Relief findings. No merge/deploy.
