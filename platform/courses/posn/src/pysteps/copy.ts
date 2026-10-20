@@ -11,6 +11,8 @@ export const pyCopy = {
     notYet: 'Not yet', tryAgain: 'Try again', judgedRight: 'this one is right', judgedWrong: 'not this one',
     noPoints: 'no points, just a guess', needHint: 'Need a hint?', mapQ: 'Q{n}', mapLineFinal: 'Question {n} of {total}',
     sayHard: 'This is the hardest one. Go one line at a time.',
+    // The goal line pinned over the editor (round 2, Fix/Write): what goes in, what should show, what showed.
+    goalEnter: 'Enter', goalWant: 'Should show', goalGot: 'Got', goalNotRun: '(not run yet)', goalLabel: 'The goal for the first example',
     // Wun's line in the scene (round 2): what to do now, in a friend's words.
     sayPick: 'Pick the answer you think is right.', sayType: 'Type what you think shows on the screen.', sayPicked: 'Got your answer? Press Check.',
     sayRight: 'Well done! On we go.', sayWrong: 'No problem. Let\'s look at it again together.',
@@ -94,6 +96,7 @@ export const pyCopy = {
     notYet: 'ยังไม่ใช่', tryAgain: 'ลองอีกครั้ง', judgedRight: 'ข้อนี้ถูก', judgedWrong: 'ไม่ใช่ข้อนี้',
     noPoints: 'ไม่คิดคะแนน ทายเล่น ๆ', needHint: 'ต้องการคำใบ้?', mapQ: 'ข้อ {n}', mapLineFinal: 'ข้อ {n} จาก {total}',
     sayHard: 'ข้อนี้ยากสุดแล้ว ไล่ทีละบรรทัดนะ',
+    goalEnter: 'ป้อน', goalWant: 'ควรขึ้น', goalGot: 'ได้', goalNotRun: '(ยังไม่รัน)', goalLabel: 'เป้าหมายของตัวอย่างแรก',
     sayPick: 'เลือกข้อที่คิดว่าใช่ได้เลย', sayType: 'พิมพ์สิ่งที่คิดว่าจะขึ้นบนจอได้เลย', sayPicked: 'ได้คำตอบแล้ว กดตรวจได้เลย',
     sayRight: 'เก่งมาก ไปต่อกันเลย', sayWrong: 'ไม่เป็นไร มาดูด้วยกันอีกทีนะ',
     stepDone: 'เสร็จแล้ว', task: 'ข้อ {n} จาก {total}', code: 'โปรแกรม', input: 'สิ่งที่เราป้อน', output: 'สิ่งที่ขึ้นบนจอ', noOutput: '(จอยังว่างอยู่)', noOutputDone: '(ไม่มีอะไรขึ้นบนจอ)',

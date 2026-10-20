@@ -41,6 +41,19 @@ const base = (extra: Partial<Props> = {}): Props => ({
 });
 const page = (extra: Partial<Props> = {}) => renderToStaticMarkup(createElement(CodeTask, base(extra)));
 
+describe('round 2: the goal line and Run first (Owner call 3)', () => {
+  it('the goal line over the editor says what goes in, what should show and that nothing ran yet; Run is the filled button', () => {
+    const html = page();
+    const goal = html.indexOf('class="pc-goal"');
+    expect(goal).toBeGreaterThan(0);
+    expect(goal).toBeLessThan(html.indexOf('class="pc-editor"'));
+    expect(html).toContain(t.goalWant);
+    expect(html).toContain(t.goalNotRun);
+    expect(html).toContain(`class="trace-btn primary">${t.runCode}</button>`);
+    expect(html).toContain(`class="trace-btn">${t.check}</button>`);
+  });
+});
+
 describe('a code step, static', () => {
   it('in English: the editor holds the starter, Run and Check, the fix-mode wording and the example input', () => {
     const html = page();
@@ -266,7 +279,8 @@ describe('the Run replay (LineRunner autoPlay)', () => {
   const reduce = (matches: boolean) => vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches, addEventListener() {}, removeEventListener() {} }) });
   const show = async () => { await act(async () => { root!.render(createElement(LineRunner, { code, steps, input: ['12', '8'], t, autoPlay: true, error })); }); };
   const node = (name: string) => dom.all().find(each => each.nodeName === name)!;
-  const status = () => dom.all().find(each => each.attributes.role === 'status')!;
+  // The replay's own line (round 2 moved the action row under the Screen, so it is no longer the first status).
+  const status = () => dom.all().find(each => each.attributes.role === 'status' && each.attributes.class === 'py-runner-now')!;
   const key = async (name: string, extra: object = {}) => { await act(async () => { reactProps(node('SECTION')).onKeyDown?.({ key: name, preventDefault() {}, ...extra }); }); };
   const announced = () => dom.all().find(each => each.attributes.class === 'py-sr')!.textContent;
   const output = () => dom.all().find(each => each.nodeName === 'PRE' && each.parentNode?.attributes.class === 'py-output')!.textContent;
@@ -453,7 +467,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(status().textContent).toBe('Line 2 runs next');
     expect(editor().debug?.line).toBe(2);
     // ArrowRight on the action row steps the replay; one a tab list used is not stepped again
-    await act(async () => { reactProps(node('BUTTON').parentNode!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
+    await act(async () => { reactProps(dom.all().find(each => (each.attributes.class ?? '').split(' ').includes('pc-actions'))!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
     expect(status().textContent).toBe('Line 3 runs next');
     await act(async () => { reactProps(dom.all().find(each => (each.attributes.class ?? '').startsWith('pc-console'))!).onKeyDown?.({ key: 'ArrowLeft', defaultPrevented: true, preventDefault() {} }); });
     expect(status().textContent).toBe('Line 3 runs next');
@@ -464,8 +478,9 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     const verdict = dom.all().find(each => each.attributes.class === 'py-verdict')!;
     expect(focused.at(-1)).toBe(verdict);
     expect(verdict.parentNode!.attributes.class).toBe('pc-task-body');
-    expect(at('pc-actions')).toBeLessThan(at('pc-console'));
+    // Round 2 (Owner call 3): the Screen right under the editor, then the verdict, then the actions.
     expect(at('pc-console')).toBeLessThan(at('py-verdict'));
+    expect(at('py-verdict')).toBeLessThan(at('pc-actions'));
   });
 
   it("a code step passes the run's whole screen to the crash step and opens the Error tab; a stepCap Run opens on its last step", async () => {

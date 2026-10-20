@@ -136,3 +136,11 @@
   .py-player[data-kind=code] .pc-game .py-box-name{font-size:1.15rem}
   .py-player[data-kind=code] .pc-game .py-box-value{font-size:1.35rem}
 }
+
+/* HKICO round 2, Fix/Write (Owner call 3: the Screen under the editor): the goal line pinned over the editor. */
+.pc-goal{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0;padding:8px 12px;border-radius:12px;background:var(--color-primary-soft);font-weight:700}
+.pc-goal code{display:inline-block;padding:2px 8px;border:1.5px solid #1f7a4d;border-radius:8px;background:var(--color-surface);color:#1f7a4d;font:700 15px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+.pc-goal kbd{padding:2px 8px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface)}
+.pc-goal-got{color:var(--color-muted);font-weight:500}
+.pc-goal-got code{border-color:var(--color-border);color:var(--color-ink)}
+.pc-goal[data-match=false] .pc-goal-got code{border-color:#a8490c;color:#a8490c}
