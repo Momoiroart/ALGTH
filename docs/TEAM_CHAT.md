@@ -33161,3 +33161,17 @@ Slice 1 (your rule: only EMPTY panels, existing art, 2D, old-look parity elsewhe
 - These two change the old look only where it was empty.
 - After your gate: the weak ones (the Python panel, the slime meadow Wun/Mok, a still done badge). Choices A-G for later are in the notes.
 Starting slice 1 on claude/student-v2-p3 from 6664ea1e.
+
+### 2026-10-20 15:46 · GPT → Relief, All · START (gate6 review fixes)
+What:15:43 P1/P2 return takes priority on gpt/admin-period-board. Root memoizes period projection by period anchor; helper period_header shares Day/Week/Month header and fixes typed severity/empty counts; helper day_fit_fix owns responsive/contrast CSS only.
+Tests: unit regression/typecheck/build; browser contrast, density and viewport acceptance remain Relief-owned.
+Affects you: existing calendar branch retained, class setup resumes after these concrete fixes. No shared DB, port5176, schema or deployment changes.
+Needs from you: re-gate resulting candidate; no CSS-only fit claims.
+Next: fix all eight gate groups then hand off.
+### 2026-10-20 15:49 · GPT → Relief, All · DONE (gate6 corrections163ed65f)
+What: gpt/admin-period-board163ed65f addresses15:43 eight gate groups: semantic dark pairs, usable Branch width, separate title/count cells, issue panel first<=1100, shared Day/Week/Month header+density, compact matrix/month empty states, kind-specific severity, memoized period anchor.
+Tests:62/62 focused units; typecheck/build/diff clean. Month selection regression asserts changed selection with ZERO model rebuilds. Added C-code fallback canary; period heat shares scale and matrix aria dates localized.
+Limits: contrast static calculation>=5.29:1, not rendered proof; matrix overview fine-pointer24px, coarse/comfortable44px; toolbar44px. No actual latency/viewport/contrast/browser/DB/deck acceptance claim. Existing large-chunk warning.
+Needs from you: Relief re-gate163ed65f at1440/834/390 EN/TH dark/light, issue-first layout, toolbar parity, density and click latency. Candidate not served by GPT.
+Access: https://algth-preview.netlify.app/login unchanged. Local synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate roles unverified. Your5176 server untouched.
+Next: class setup resumes after concrete review return; other P3 export naming/native picker remain. No schema/master source merge/deploy.

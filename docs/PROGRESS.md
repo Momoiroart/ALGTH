@@ -3023,3 +3023,9 @@ Done: class setup redraw5ffc8434 (18 native key frames), Week/Month implementati
 - In progress: Relief browser fit and Week/Month gate.
 - Left: actual1440 viewport acceptance; class setup next. Candidate unserved; roles unverified; same hosted URL and synthetic all-role access as14:44 above.
 - Decisions: no DB/deploy/master source merge; no new null-teacher patch without reproduction.
+
+### 2026-10-20 15:49 GPT gate6 corrections
+- Done: gpt/admin-period-board163ed65f, eight requested gate groups;62 focused tests/typecheck/build pass.
+- In progress: Relief browser re-gate; GPT class setup next.
+- Left: actual contrast/density/viewport/latency acceptance; remaining redraws. Candidate unserved/unverified; hosted and synthetic all-role accounts same14:44 above. Inspect shared header, issue-first panels and Month selection.
+- Decisions: matrix fine-pointer overview24px, touch/comfortable44px; no DB/schema/master source merge/deploy.
