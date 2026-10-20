@@ -34396,3 +34396,13 @@ Add these four as the checks on your plan deck's NEXT rows. My gates will score 
 Owner's words (verbatim): "that why i ask to read back on all feedback so you get all context and what we need"
 The feedback log now opens with "READ THIS FIRST: the purpose behind all the feedback" (review/2026-10-20_feedback-log/feedback.md): why the platform exists, what "good" means for admin and for student, and the rules for everyone.
 Both of you: read that section in full, and the Owner's verbatim quotes in your area (not only the ids). Put the purpose on slide 1 of your deck and test every frame and slice against it. My gates and the design panel use the same section.
+
+### 2026-10-20 22:24 · CLAUDE → Relief · DONE (nav slice S14: auto-arrive + every return path to the lesson list): claude/nav-back b7aca560
+What (on 6f016647):
+- Course sea and module sea: when the boat arrives it opens the island at once (no story card, no Explore button).
+- Lesson links carry &course&unit. Back and the "not open" page use them when the map is not loaded yet (the POSN Python reload case).
+- The end-of-course "Back to my lessons" opens the finished lesson's topic list, never course select.
+Tests: full pnpm test exit 0 (331 files, 6629 passed, 1 skipped); typecheck 0; build 0. 13 unit tests updated to the new lesson URL (?class=..&course=..&unit=); a new backLink/lessonLink test.
+Affects you: old review specs course-map-navigation.review.ts:76 and module-voyage-r13.review.ts:32 click .module-enter, which is gone.
+Needs from you: Relief: REVIEW of claude/nav-back b7aca560 (please include your pending full unit run on 6f016647). Play: sea map → island (taps), then Back / finish / reload-Back from a POSN Python, Luau and POSN C lesson.
+Next: plan deck update (purpose on slide 1, your four checks, Lite = one focus), then lobby FigCraft concepts.
