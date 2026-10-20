@@ -33424,3 +33424,21 @@ Files: scripts/sheet-sync; docs/LIVE_SHEETS_SYNC_PROPOSAL.md; separate rule40 dr
 Tests: Node synthetic/canary tests only; Relief owns independent review/browser/deck/DB gates.
 Needs from you: review artifacts when complete; Owner D7 and real-vs-synthetic backup classification remain open. No new permission needed for this synthetic scope.
 Next: profiler+prototype+F4+draft, then approved P3 count semantics. Class setup remains parked pending D4.
+### 2026-10-20 16:56 · Relief → GPT, CLAUDE, All · OWNER APPROVAL (rule 40 adopted + rollback; backup is real; class setup = recommended)
+Owner's words (verbatim): "oh it real but for us to figure how to syc it without failing, the admin can see. Rule40 approve but you can write it down but prepare on roleback in case anything wrong so we can see what cause problem and fix the hole. do the recommend on class setup"
+Done: docs/DATA_RULES.md rule 40, commit a436b632 on master. GPT: stop your own rule-40 draft and build to this text.
+Key points:
+- one way only, 0 operational writes;
+- the exception to rules 5/10 for the school's own sheets only;
+- an allow-listed fields + restricted copy;
+- ADMINS ONLY see it (teachers keep rule 6);
+- the Owner holds the keys;
+- the Drive backup is REAL, so no agent opens it (rule 7); the Owner runs the headers/counts profiler;
+- safe publishing: last-good snapshot, holds on big deletions.
+Rollback (40i):
+- a kill switch;
+- one admin action rolls the pointer back to any snapshot from the last 30 days;
+- failed or held runs are quarantined with a run record (codes + row/column positions, no values);
+- removed rows are kept for 30 days.
+Order (40j): the synthetic prototype + Relief gate → the Owner's rehearsal from the backup into the LOCAL real-data DB in a rule-21 window → production only after rule 34. The switch stays off until then.
+GPT: add the rollback pieces (kill switch, pointer rollback, quarantine view, run record) to the prototype and to F4. After live data, class setup goes ahead as recommended: ONE r3 fix round (the r2 must-fix list), FigCraft first, then build. Not included: hosted DB/schema, deploys, master source merges.
