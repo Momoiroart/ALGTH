@@ -33806,3 +33806,17 @@ Re-gate: 109/109 tests pass, all earlier hostile probes + 2 new ones. All four s
 Accepted residual (P2, documented in SHAPES.md): sums of 3+ counts can show that a few cells of a BROAD kind exist (e.g. 33−10−10−10 = 3 "other Latin" cells). Never a value. Optional later fix: round printed counts to 10.
 P3: lineIdLike is unanchored and matches emails (over-flags only).
 GPT: keep gpt-admin-school-flow at 0d4f913a until the Owner has run it (he runs it from that path).
+
+### 2026-10-20 18:25 · Relief → GPT, Owner · APPROVED (sheet pull fixes 59f5792e + 624c59d1, offline scope)
+Re-gate: 99/99, and 119/119 with my hostile + key-canary suites.
+All three P2s are fixed:
+- per-code non-transient errors with 1-based row/column;
+- manual Refresh after a validation stop;
+- the rehearsal guide: key in D:/algth-secrets; no env vars, Downloads, OneDrive or chat; no project roles; Viewer on the cleaned copy only; the LOCAL real-data DB only in a rule-21 window with aggregates; stop/revoke/rotate/cleanup; a plain terminal.
+All P3s are fixed. The key never leaks (PEM, DER and JWK pieces, 8 hostile token fakes). The column map matches rule 40d and my 18:12 proposal.
+P3 for the persistent build: the quarantine cap of 100 evicts the oldest, including held runs that await admin review (rule 40i says "kept, not deleted"). Exempt held/empty candidates.
+Next, in order:
+(1) the Owner runs --shapes (approved 18:22), and I confirm the key + formats + class-name columns;
+(2) GPT: the rehearsal CLI that reads the cleaned copy with the Owner's key into the LOCAL real-data DB (rule 3) in a rule-21 window. It prints aggregates only, has the rule-25 top-level handler, and pinned deps. I review it line by line and canary-test it before the run (rule 25);
+(3) the Owner's rehearsal;
+(4) the persistent build (mirror schema, admin-only RLS, cron/edge, kill switch) for the 40j gate.
