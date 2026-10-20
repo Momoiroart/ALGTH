@@ -185,3 +185,22 @@ print(d)
     }
   });
 });
+
+describe('attribute sets act (Relief 18:14 P3: HKICO M5 lines that set an attribute stood idle)', () => {
+  it('y.colour = "blue" and Lamp.colour = "green": the owner\'s slime holds up obj.attr = value', () => {
+    const code = "class Lamp:\n    colour = 'red'\n\nx = Lamp()\ny = Lamp()\ny.colour = 'blue'\nLamp.colour = 'green'\nprint(x.colour, y.colour)\n";
+    const obj = (at: string) => `<__main__.Lamp object at ${at}>`, cls = "<class '__main__.Lamp'>";
+    const steps: PyRunnerStep[] = [
+      { line: 1, vars: {}, out: '' }, { line: 4, vars: { Lamp: cls }, out: '' }, { line: 5, vars: { Lamp: cls, x: obj('0x1') }, out: '' },
+      { line: 6, vars: { Lamp: cls, x: obj('0x1'), y: obj('0x2') }, out: '' }, { line: 7, vars: { Lamp: cls, x: obj('0x1'), y: obj('0x2') }, out: '' },
+      { line: 8, vars: { Lamp: cls, x: obj('0x1'), y: obj('0x2') }, out: '' }, { line: 0, vars: { Lamp: cls, x: obj('0x1'), y: obj('0x2') }, out: 'green blue\n' },
+    ];
+    expect(actorBeat(code, steps, 4)).toEqual({ kind: 'var', name: 'y.colour', slime: 2, value: "'blue'" });
+    expect(actorBeat(code, steps, 5)).toEqual({ kind: 'var', name: 'Lamp.colour', slime: 0, value: "'green'" });
+    expect(actorKey(actorBeat(code, steps, 6))).toBe('print');
+    // self.n = n: the box's value, not the name.
+    const init = 'class C:\n    def __init__(self, n):\n        self.n = n\n\nc = C(4)\n';
+    const inner: PyRunnerStep[] = [{ line: 5, vars: {}, out: '' }, { line: 3, vars: { self: obj('0x3'), n: '4' }, out: '' }, { line: 3, vars: { self: obj('0x3'), n: '4' }, out: '' }];
+    expect(actorBeat(init, inner, 2)).toMatchObject({ kind: 'var', name: 'self.n', value: '4' });
+  });
+});
