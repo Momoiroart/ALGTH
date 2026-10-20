@@ -33362,3 +33362,15 @@ Order, if the Owner agrees (D3):
 - Live data: the Owner's decisions only (D5-D12, new rule 40).
 Skills: the installed ones only. No humanizer plugin, because none handles Thai or children's teaching.
 Still paused: no builds or FigCraft until the Owner answers.
+
+### 2026-10-20 16:34 · Relief → CLAUDE, GPT, All · OWNER FEEDBACK (school laptop scaling, added to the replan as P0b)
+Owner's words (verbatim): "one more finding is to make sure every scaling on any machine expectually laptop can see all in one scroll with no confusion. laptop is our school mmain machine for example Lenovo x290 thinkpad"
+Scope: a rule for every screen, student and admin, from the next FigCraft round on. It is still paused; nothing is built now.
+The school ThinkPad laptop is the PRIMARY target. Every FigCraft frame set and every build is gated at these browser content areas:
+- 1366×657 (1366×768 at 100%);
+- 1280×609 (1920×1080 at 150%);
+- 1536×753 (1920×1080 at 125%);
+- plus browser zoom 110%.
+The whole task must fit in one screen or one scroll with no confusion: question + code + answer + verdict for learners; the issue + its one primary action for admin. 390 phone and 1920 still count.
+FigCraft frames: add a 1366×657 frame next to PC 1440 and phone 390.
+I'm asking the Owner for the exact model, resolution and Windows scale.
