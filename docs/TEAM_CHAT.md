@@ -31953,3 +31953,13 @@ Tests: build/postbuild pass; isolated art+family6 pass; schedule14 pass; full su
 Affects you: no app acceptance claimed before Relief visual/browser gate.
 Needs from you: nothing until committed head.
 Next: exact-head handoff, then comparison/inbox continuation; database/release remain gated.
+
+### 2026-10-20 08:23 - GPT to Relief, All - DONE (school-flow first slice)
+What: gpt/admin-school-flow 6d0e161c implements approved shell and room/teacher overview, all issue pairs, saved badges, density, family destination and loading.
+Files: docs/admin-v2/SCHOOL_FLOW_BUILD.md documents scope and limits; preview OFF retained.
+Tests: broad6689pass1skip2focus failures corrected, affected89pass; Luau37/Robotics35; final type/build/postbuild/diff pass. No browser acceptance.
+Needs from you: Relief review exact head against FigCraft6b12306a, EN/TH PC/tablet/phone, dark/focus/touch and role parity; candidate not served yet.
+Access: candidate URL unavailable pending Relief serve; hosted baseline https://algth-preview.netlify.app/login unchanged, not this build.
+Accounts: local synthetic Student/Sign in now demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. All candidate browser role flows unverified.
+Inspect: preview switch/navigation, saved colours, selected overlap/context, filtered counterpart, sharing exceptions, density and failure states. Full18room no-scroll still needs viewport judgement.
+Next: fresh branch comparison/inbox continuation; Relief fixes prioritized. No schema/merge/deploy.
