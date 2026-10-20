@@ -70,7 +70,9 @@ export function CalendarWorkspace({ admin, preview = false }: { admin: boolean; 
     if (hasError) setRecovered(false);
     previousError.current = hasError;
   }, [hasError, !!query.data, query.monthPending, retryBusy]);
-  if (query.isPending && !query.data) return <p role="status">{copy.loading}</p>;
+  if (query.isPending && !query.data) return preview ? <div className="admin-calendar-skeleton" role="status" aria-busy="true">
+    <p>{copy.loading}</p><div aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <span key={index} />)}</div>
+  </div> : <p role="status">{copy.loading}</p>;
   if (query.isError && !query.data) return <><p key={errorAttempt} role="alert">{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></>;
   return <>
     {!preview && auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}

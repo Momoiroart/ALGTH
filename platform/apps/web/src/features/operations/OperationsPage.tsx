@@ -17,6 +17,7 @@ import './operations.css';
 import { adminV2En, adminV2Th } from '../../i18n/admin-v2';
 import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 import './admin-v2/workspace.css';
+import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
 
 type Tab = 'classes' | 'class-database' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports' | 'courses' | 'registrations';
 const segments: Record<Tab, { teach: string; admin: string }> = {
@@ -55,6 +56,11 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const location = useLocation();
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
+  const shellCopy = auth.locale === 'en' ? schoolShellEn : schoolShellTh;
+  const previewTitle = tab === 'calendar' ? shellCopy.schedule : tab === 'classes'
+    ? location.hash === '#families' ? shellCopy.families : shellCopy.classes
+    : tab === 'registrations' ? shellCopy.inbox : tab === 'courses' ? courseCopy.tab
+    : tab === 'class-database' ? registerCopy.tab : copy.tabs[tab];
   const base = admin ? '/admin' : '/teach';
   const tabs = (Object.keys(segments) as Tab[]).filter((t) => t !== 'class-database' && (admin || (t !== 'audit' && t !== 'imports' && t !== 'courses' && t !== 'registrations' && (t !== 'pay' || teacherIncomeShown()))));
 
@@ -90,7 +96,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
     <section className={`ops-page${workspace.enabled ? ' admin-v2' : ''}`}>
       <header>
         {!workspace.enabled && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
-        <h1>{copy.title}</h1>
+        <h1>{workspace.enabled ? previewTitle : copy.title}</h1>
       </header>
       {canPreview && <div className="admin-v2-switch">
         <button type="button" onClick={workspace.toggle}>

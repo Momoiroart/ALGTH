@@ -1,4 +1,5 @@
 export const familyRecordEn = {
+  noParents: 'No parent accounts are available. Create a parent account to start a family record.',
   openFor: (name: string) => `View family record for ${name}`,
   selected: 'Selected child',
   permissionError: 'You do not have permission to view this record. Ask an administrator to check your access.',
@@ -17,6 +18,7 @@ export const familyRecordEn = {
   teacherHelp: 'Teacher shown is the current class assignment.', invalidDate: 'Date unavailable',
 };
 export const familyRecordTh: typeof familyRecordEn = {
+  noParents: 'ยังไม่มีบัญชีผู้ปกครอง สร้างบัญชีผู้ปกครองเพื่อเริ่มข้อมูลครอบครัว',
   openFor: (name: string) => `ดูข้อมูลครอบครัวของ ${name}`,
   selected: 'เด็กที่เลือก',
   permissionError: 'คุณไม่มีสิทธิ์ดูข้อมูลนี้ โปรดติดต่อผู้ดูแลระบบเพื่อตรวจสอบสิทธิ์',

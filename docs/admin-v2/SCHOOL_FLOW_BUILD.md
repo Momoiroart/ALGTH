@@ -1,0 +1,35 @@
+# Approved school-flow implementation
+
+Source direction: `gpt/admin-figcraft` at `6b12306a`, approved by Owner in Relief's session and relayed on 20 October at 07:55. Implementation starts from the preserved integrated build `49c2ea9f`.
+
+## Direction contract
+
+THESIS: Coordinators scan a real school day, identify a collision and inspect the affected bookings together. The timetable leads; summary cards do not replace it.
+
+OWN-WORLD: Restrained green ink and light neutral surfaces, with a matching dark theme. Saved room colours remain authoritative; labels, outlines and icons carry meaning independently of colour. Existing Lucide icons and Thai/English typography remain consistent.
+
+STORY: Choose the date and branch, switch Rooms/Teachers without losing the issue, inspect the overlap, then open the existing booking workflow. Missing evidence never becomes a claim of safety or payment.
+
+FIRST VIEWPORT: Narrow shared navigation, date controls and segmented view switches above a full-day timeline. One lane per room with stacked simultaneous bookings. Issue details sit beside the timeline on desktop and below it on narrow screens.
+
+FORM: Owner-selected concept B with the Rooms lens from A; no new concept seed is required for this already-approved direction. Preview OFF preserves the current admin experience.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+
+## Delivery boundaries
+
+First slice: shared shell, day overview, room/teacher lenses, issue selection, existing saved room badges, family navigation and loading presentation. Existing data contracts only. Compare ghost bars, richer inbox/detail work and full visual acceptance remain subsequent work. No schema, deployment or master merge is authorized.
+
+Builder checks are unit tests, typecheck and build. Relief owns browser, accessibility, role parity and the numbered EN/TH desktop/tablet/phone deck, including comparison to the approved FigCraft frames. No new raster assets are shipped by this slice.
+
+## Builder evidence and review access
+
+- Full unit run: 343 files, 6689 passing tests, one skipped, two focus-style guard failures. Both failures were corrected without widening the guards; all 89 tests across the 14 affected files then passed. Initial artwork failures came from a missing local React peer link, confirmed by module resolution and fixed in ignored local dependency links; isolated artwork tests passed afterward.
+- Isolated course runtimes: Luau 37 and Robotics 35 passing tests.
+- Typecheck and production build/postbuild passed with synthetic, nonfunctional build configuration. This is compilation evidence, not a connected preview.
+- Impeccable mechanical scan: no findings. Visual verification remains Relief-owned.
+- Candidate URL: not served yet. Hosted baseline remains `https://algth-preview.netlify.app/login`; it does not contain this candidate.
+- Local synthetic access for Relief's candidate: student `demo.student.ready` through **Sign in now**; parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` through **Parent or teacher**. Password for all: `LocalDemo!2026`. All candidate browser role flows remain unverified until Relief serves and checks this head.
+- Inspect preview ON/OFF, primary/secondary navigation, Families disclosure, the date and Rooms/Teachers lenses, saved room colours, hidden conflict counterparts, approved sharing exceptions, empty/error/loading states, Thai text, dark theme, keyboard and touch layout.
+
+Compact pointer-fine rows are 28px high; coarse pointers expand rows to give 44px booking targets. Phone uses the list/detail presentation. Dense full-day visibility versus readable text must be evaluated in Relief's actual viewport deck; no no-scroll acceptance is claimed yet. Comparison ghosts, richer inbox and detail layout are still pending, and this first slice is not the full Admin v2 delivery.

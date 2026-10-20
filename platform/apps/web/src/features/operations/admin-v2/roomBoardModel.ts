@@ -1,30 +1,53 @@
 import { buildDenseDay, denseBranchIdentity, type DenseDayInput, type DenseDayEntry } from '../denseDayModel';
 
+import { dayConflicts } from '../dayLanesModel';
+
 export interface BoardMeeting { entry: DenseDayEntry; start: number; end: number; lane: number }
-export function buildRoomBoard(input: DenseDayInput) {
+export interface BoardIssue { id: string; kind: 'room' | 'teacher' | 'cover'; entries: DenseDayEntry[]; start: number; end: number }
+export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' = 'rooms', branchKey = '') {
   const midnight = new Date(`${input.selectedDate}T00:00:00+07:00`).getTime();
-  const entries = buildDenseDay(input);
+  const roomsById = new Map(input.rooms.map(room => [room.id, room]));
+  const allEntries = buildDenseDay({ ...input, sessions: input.sessions.map(session => ({ ...session, room_shared: typeof session.room_shared === 'boolean' ? session.room_shared : roomsById.get(session.room_id)?.allow_shared })) });
+  const entries = allEntries.filter(e => !branchKey || e.branchKey === branchKey);
   const minutes = (value: string) => (new Date(value).getTime() - midnight) / 60000;
-  const start = Math.min(540, ...entries.map(e => Math.max(0, Math.floor(minutes(e.session.starts_at) / 60) * 60)));
+  const start = Math.min(480, ...entries.map(e => Math.max(0, Math.floor(minutes(e.session.starts_at) / 60) * 60)));
   const end = Math.max(1080, ...entries.map(e => Math.min(1440, Math.ceil(minutes(e.session.ends_at) / 60) * 60)));
-  const rooms = input.rooms.filter(room => room.active !== false || entries.some(e => e.session.room_id === room.id));
-  const known = new Set(rooms.map(room => room.id));
-  const rows = [...rooms.map(room => ({ id: String(room.id), name: String(room.name ?? ''), branch: denseBranchIdentity(room.branch) })),
+  const issues: BoardIssue[] = [];
+  const live = allEntries.filter(e => e.session.status === 'scheduled');
+  for (let i = 0; i < live.length; i++) {
+    const a = live[i];
+    if (!a.teacherId) issues.push({ id: `cover:${a.session.id}`, kind: 'cover', entries: [a], start: Math.max(0, minutes(a.session.starts_at)), end: Math.min(1440, minutes(a.session.ends_at)) });
+    for (let j = i + 1; j < live.length; j++) {
+      const b = live[j];
+      const from = Math.max(0, minutes(a.session.starts_at), minutes(b.session.starts_at));
+      const to = Math.min(1440, minutes(a.session.ends_at), minutes(b.session.ends_at));
+      if (from >= to) continue;
+      const pair = [a, b].sort((x, y) => String(x.session.id).localeCompare(String(y.session.id)));
+      const conflicts = dayConflicts(pair).get(a.session.id)!;
+      for (const kind of ['room', 'teacher'] as const) {
+        const conflict = conflicts[kind];
+        if (conflict) issues.push({ id: `${kind}:${pair.map(e => e.session.id).join(':')}`, kind, entries: pair, start: from, end: to });
+      }
+    }
+  }
+  const rooms = input.rooms.filter(room => (room.active !== false || entries.some(e => e.session.room_id === room.id)) && (!branchKey || denseBranchIdentity(room.branch).key === branchKey));
+  const known = new Set(input.rooms.map(room => room.id));
+  const roomRows = [...rooms.map(room => ({ id: String(room.id), name: String(room.name ?? ''), branch: denseBranchIdentity(room.branch) })),
     ...(entries.some(e => !known.has(e.session.room_id)) ? [{ id: '__unassigned', name: '', branch: denseBranchIdentity('') }] : [])];
+  const teacherRows = [...new Map(entries.map(e => [e.teacherId || '__unassigned', { id: e.teacherId || '__unassigned', name: e.teacherName, branch: denseBranchIdentity('') }])).values()];
+  const rows = lens === 'rooms' ? roomRows : teacherRows;
   rows.sort((a, b) => a.branch.name.localeCompare(b.branch.name) || a.name.localeCompare(b.name, undefined, { numeric: true }));
-  return { start, end, rows: rows.map(room => {
+  return { start, end, issues: issues.filter(issue => issue.entries.some(e => !branchKey || e.branchKey === branchKey)).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id)), rows: rows.map(row => {
     const ends: number[] = [];
-    const meetings: BoardMeeting[] = entries.filter(e => room.id === '__unassigned' ? !known.has(e.session.room_id) : e.session.room_id === room.id)
+    const meetings: BoardMeeting[] = entries.filter(e => lens === 'teachers' ? (e.teacherId || '__unassigned') === row.id : row.id === '__unassigned' ? !known.has(e.session.room_id) : e.session.room_id === row.id)
       .sort((a, b) => minutes(a.session.starts_at) - minutes(b.session.starts_at) || String(a.session.id).localeCompare(String(b.session.id)))
       .map(entry => {
         const from = Math.max(0, minutes(entry.session.starts_at)), to = Math.min(1440, minutes(entry.session.ends_at));
         let lane = ends.findIndex(value => value <= from);
         if (lane < 0) lane = ends.length;
-        // The narrowest desktop track is 1020px. Reserve the 44px hit target
-        // as well as the real duration, so very short meetings do not overlap.
         ends[lane] = Math.max(to, from + (end - start) * 44 / 1020);
         return { entry, start: from, end: to, lane };
       });
-    return { ...room, meetings, lanes: Math.max(1, ends.length) };
+    return { ...row, meetings, lanes: Math.max(1, ends.length) };
   }) };
 }

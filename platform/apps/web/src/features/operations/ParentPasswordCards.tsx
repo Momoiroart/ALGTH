@@ -33,8 +33,8 @@ export function ParentPasswordCards({ data }: { data: OpsData }) {
       return readAllRows<ParentLink>(() => client.from('guardian_links').select('guardian_id,student_id,org_id,verified_at').eq('org_id', org!), uuidKeys('guardian_id', 'student_id', 'org_id'));
     },
   });
-  if (!parents.length) return null;
-  return <details className="ops-panel">
+  if (!parents.length) return preview ? <section id="families" tabIndex={-1} className="ops-panel"><h2>{familyCopy.title}</h2><p>{familyCopy.noParents}</p></section> : null;
+  return <details id={preview ? 'families' : undefined} className="ops-panel">
     <summary ref={summary}>{text.title}</summary><p>{text.help}</p>
     {links.isPending && <p role="status">{text.loading}</p>}
     {links.isError && <p role="alert">{text.error} <button type="button" onClick={() => void links.refetch()}>{copy.retry}</button></p>}
