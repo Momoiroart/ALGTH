@@ -131,6 +131,13 @@ export function finishStep(query: { data?: Pick<CourseMap, 'lessons' | 'byClass'
   return { next: finishNext(scope.lessons, finishedId), classId: scope.classId, topic: scope.lessons.find(lesson => lesson.id === finishedId) };
 }
 
+/** Back from a lesson (Owner 20 Oct e2): its own topic's lesson list when the map knows the lesson, else the map start. */
+export function backLink(map: Pick<CourseMap, 'lessons' | 'byClass'> | undefined, picked: string, lessonId: string) {
+  const scope = map && finishScope(map, picked, lessonId);
+  const row = scope?.lessons.find(lesson => lesson.id === lessonId);
+  return row ? mapLink(scope!.classId, row.moduleId, row.courseId) : mapLink(picked);
+}
+
 /** The query key of the student's course map: useCourseMap reads it and a finished lesson refreshes it. */
 export const courseMapKey = (userId: string | undefined) => ['student-lessons', userId] as const;
 
