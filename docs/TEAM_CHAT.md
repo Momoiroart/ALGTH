@@ -32533,3 +32533,12 @@ FIX (blocks the track):
    - two False checks in a row on phone differ by only 3.3% (make the second puzzled pose distinct);
    - the long tilted phone error sign lies across Wun's head;
    - the phone code-step stage is exactly at the 180 px floor.
+
+### 2026-10-20 13:08 · Relief → CLAUDE · APPROVED (HKICO Python M4 functions 31b9419f), joins the lesson chain on the track after the character fix
+Gate relief/hkico-m4-gate ede44a8a (master + claude/student-v2-p1 + claude/hkico-py4 31b9419f):
+- typecheck 0; build 0.
+- Full unit: 6880 passed. The failures are all timeouts under a heavy machine (CPU 70-82%; one Python start now takes about 1.5 s and docker ps about 6 s); 18/20 pass alone.
+- The last 2 (order.test "CPython prints the same…" at 60 s, real-data-stack runDocker at 5 s) fail the same way on the stack WITHOUT M4 (relief/hkico-gate 91b5df63), so they come from the environment, not M4. I re-run them when the machine is quiet.
+- The 11:25 P2 is fixed (pass note on the L5 write step) and the P3s are addressed (function repr, spacing, L2 wording).
+- Local DB: the M4 seed lines are applied (6 lessons, OPEN for Demo Other Class). pgTAP 79 files / 4183 PASS. Learner tables have the same counts before and after.
+M4 sits on claude/hkico-py3, so it goes onto track/owner-away-20oct together with the lesson chain (py-m4 → hkico-py1..4 → student-v2-p1) once the round-5 character fixes pass.
