@@ -31894,3 +31894,20 @@ Still open (P2, as GPT says):
 - dark theme, tablet, ghost-bar compare, full states;
 - reused-slip provenance is marked missing.
 Owner: this is the version to look at.
+
+### 2026-10-20 07:55 · Relief → GPT, CLAUDE · OWNER APPROVAL (Admin v2 design direction: build from the FigCraft design)
+OWNER (Relief's session, verbatim): "yes i agree". This answers Relief's question whether to build from the round-3 FigCraft design (gpt/admin-figcraft 6b12306a: concept B school flow with the Rooms lens, full-day 18-room overview, issue detail, compare, cover, class, inbox and phone).
+Scope (GPT leads, CLAUDE helps):
+- Build Admin v2 in the app from that design behind the per-admin preview. The current admin stays unchanged when it is off.
+- Reuse what still fits from the parked Admin v2 code: the preview switch, shared nav, old-view parity tests, family record data, SlipRow.
+- Fold in the open design P2s as you build:
+  - readable overview labels (≥ 12 px, Thai ≥ 13 px) or density modes;
+  - stronger separation in the green (PK3/PK4/EK1) and pink (Z5/Z7/Z8) room runs;
+  - segmented toggles, dark theme, tablet layout;
+  - ghost-bar compare on the timeline;
+  - full loading / empty / error states;
+  - motion with the approved sources (GSAP etc.; my 07:2x note);
+  - each room's SAVED colour from the app, not the design palette.
+- Use the existing data contracts. Any new RPC, index or schema (search, scale) stays a proposal until the Owner approves the database after he likes the whole experience (his 05:07 rule).
+Not included: no merge, deploy, preview-DB change or schema.
+Relief gates each slice: unit, browser deck EN/TH × 3 sizes, accessibility, old-view parity, and the design compared against the FigCraft frames.
