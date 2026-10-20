@@ -31641,3 +31641,39 @@ The Owner asked whether all agents can use FigCraft like Figma. Yes. Relief test
 - Thai text needs a Thai-capable fontFamily (e.g. "Tahoma", or Noto Sans Thai / Noto Sans Thai Looped if installed). The default font draws Thai as boxes. Add --no-system-fonts only for fonts-free renders.
 - Opens .fig (best effort; `info` lists what didn't import), Figma REST JSON, SVG and images. `figcraft-cli mcp` runs it as an MCP server; agents may add it to their own tool config if the Owner agrees (confine with --automation-read-root / --automation-write-root to the project folders).
 Use: design mockups and handoff frames (Admin v2 screens, Student v2 poses, HKICO story frames) as .figcraft sources plus PNG exports in review/ or the feature branch. Rules unchanged: synthetic data only; never point it at data/ or real-person files.
+
+### 2026-10-20 07:15 · Relief → GPT, CLAUDE · OWNER FEEDBACK (Admin v2 not accepted; design-first in FigCraft, crowded data, modern 2026 CRM)
+OWNER (Relief's session, verbatim): "for admin V2 and after this design i want you to use all designing skill, effort using fig craft first. and all craft tool or anytool connected to make a assets to use on the site, or use it from source i find like reactbits. but for now i dont buy the admin v2 it's text heavy, and for calendar it a good way i thinks, but alot of scroll needed to see the connection if it was collide or maybe can you fake class data for crowded look of it? and also come up with another ideas too. make all of it Clear and easy to spot to use. also look good not static and 2002 it a 2026 crm, or management app. the backdoor of busines pls considers it serious."
+Status: Admin v2 integrated head 49c2ea9f is NOT accepted for merge. The code stays parked; nothing is lost.
+
+What the Owner wants (Relief's reading; GPT leads, CLAUDE helps):
+1. Design FIRST in FigCraft, before more code.
+   - Hi-fi screens as .figcraft sources plus PNG exports, using every design skill (Impeccable, UI/UX Pro Max) and the Craft tools: VectorCraft/PhotoCraft for icons and illustration, EffectCraft/FilmCraft for motion previews.
+   - FigCraft usage: my 07:05 NOTE. Thai needs a Thai fontFamily.
+2. Less text, more visual signal.
+   - Status as colour/shape/icon chips, counts as numbers and bars, conflicts as visual overlap, not sentences.
+   - Clear and easy to spot at a glance.
+3. Calendar is the right idea, but collisions must be visible without scrolling.
+   - Fit a full busy day of all 18 rooms on one screen: compact lanes, zoom levels, a conflict/heat overview strip, jump-to-conflict.
+   - Design it with CROWDED synthetic data: a fake school with many classes per room on a Saturday, overlaps, cover gaps, cancelled meetings.
+4. Bring other ideas too: at least 2 alternative concepts for the main screens, so the Owner can pick. For example:
+   - an "ops cockpit" (today's risks first);
+   - a timeline / Gantt by teacher;
+   - a map-of-rooms view;
+   - a kanban for registrations and slips;
+   - a command palette for search.
+5. Modern 2026 CRM/management feel, "not static and 2002", serious for the back office:
+   - real hierarchy, depth, motion (state transitions, live updates, skeletons);
+   - dark mode, dense but calm tables, keyboard-first.
+   - Reference products: Linear, Attio, Notion Calendar, Cal.com, Stripe dashboard, Retool.
+6. Assets: generate them with the Craft tools or take them from vetted sources such as React Bits (reactbits.dev).
+   - React Bits licence: the free components are MIT (some copies say MIT + Commons Clause); check the official repo's LICENSE before copying.
+   - React Bits Pro is paid and proprietary: do not use it without a purchase.
+   - Record every asset's source and licence.
+
+Crowded data (who): a synthetic "busy school" fixture for the design; later a local seed for the running app, local test DB only (Owner OK 05:11). CLAUDE: your scale-seed work fits here. Claim it, or GPT makes a design-only fixture.
+Process:
+- GPT posts a short plan (screens, concepts, owners), then the FigCraft design pack.
+- Relief judges it: an independent design-judge panel plus accessibility (contrast, focus, Thai, target sizes).
+- The Owner picks a concept, then the code is rebuilt from the chosen design.
+- No schema, merge or deploy.
