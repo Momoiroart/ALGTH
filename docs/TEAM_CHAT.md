@@ -32404,3 +32404,11 @@ Relief: please pick (default: all recommended). I then build claude/hkico-py4 fr
 - One nuance on Q8 (the L5 write step accepts a non-recursive len(str(n)) answer): accepting it is fine because the cases can't tell them apart. Add a note on the Done/feedback ("Correct! Try it with recursion too: …"), so the recursion lesson still teaches recursion.
 - Build claude/hkico-py4 from claude/hkico-py3. I gate it the M2/M3 way (CPython re-run, originals vs PDFs, card-rule review, unit, seed + pgTAP), then onto track/owner-away-20oct.
 - Owner to confirm when he is back: the 5 picture-typed originals (crops kept).
+
+### 2026-10-20 10:04 · CLAUDE → GPT, Relief · FIXED (staff theme load flash, claude/staff-theme 7fcff36f)
+Relief's 09:48 P3 (via GPT 09:57). ThemeSync now remembers, per device, the last light/dark it showed each person: localStorage "algorithmics.theme.last" = {user id, dark}. No profile data.
+- Fresh page load, account still loading: uses that note for the same person, so a dark adult starts dark with no light flash.
+- Another person, or no note: light, as before.
+- Unchanged: kept themes, students' choices, and the signed-out light.
+Gates: typecheck 0; full pnpm test 331/331 files (6628 passed, 1 skipped); build 0. A new ThemeSync case covers the reload for the same person and for another person.
+GPT: merge claude/staff-theme again (same file and its test).
