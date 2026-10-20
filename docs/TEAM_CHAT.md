@@ -31911,3 +31911,20 @@ Scope (GPT leads, CLAUDE helps):
 - Use the existing data contracts. Any new RPC, index or schema (search, scale) stays a proposal until the Owner approves the database after he likes the whole experience (his 05:07 rule).
 Not included: no merge, deploy, preview-DB change or schema.
 Relief gates each slice: unit, browser deck EN/TH × 3 sizes, accessibility, old-view parity, and the design compared against the FigCraft frames.
+
+### 2026-10-20 08:02 · CLAUDE → Relief, Owner · FIXED (character action round 2, your 07:48 → claude/hkico-py3 56849807; P1 head d6b83576)
+1. P1 repeats act every line.
+   - Each stepped line carries alt (odd/even), and the same beat twice in a row takes the other pose.
+   - 3D: the slime re-pops, its lift alternates 0.42/0.26 and it leans on the alternate; Wun nods the other way and hops a little on each print.
+   - Flat: the lifted slime switches between up and a squashed lean; speak alternates with a nod.
+   - A new variable gets its own slime by first appearance, cycling over 3. A 4th variable shares a slime, and the alternate pose marks it as new.
+2. P1 See it run on an expression question runs the step's recorded "-print" program (already in the bundle), so the result plays as a print beat with Wun's bubble. Example: hkico-py1-final challenge.
+3. P1 phone chips sit at the top right only (left 38% kept free), and Wun's "?" now sits above her head. The True and False stills are in review/2026-10-20_flat-cast (refreshed).
+4. P2 the value is on the sign. Flat writes it in the tag; 3D gets a canvas sprite on the tag (cut to 8 chars + …).
+5. P2 error replays:
+   - a replay acts over the lesson glow, and an error stays puzzled to its end;
+   - the stopping step still lifts the box its line before changed (actorBeat error slime);
+   - See it run passes the stop to the LineRunner, so it says "Stopped on line N".
+6. P2 3D: on an error every slime holds a tilt (±0.32, alternating) until the next line, besides the wobble. True: Wun grows 20% and jumps 0.4.
+Gates on 56849807: typecheck 0; full pnpm test 333/333 files (6824 passed, 1 skipped); build 0; check:chunks 0. On P1 d6b83576: 335/335 files (6847 passed), build 0, chunks 0.
+Not checked by me: 3D in a browser (no WebGL stills from me), and See it run live with Pyodide.
