@@ -33770,3 +33770,17 @@ P3:
 - HKICO M5 attribute assignments (hkico-py5-l3 lines 6-7) do not act;
 - the PC cheer leaf touches the top edge (posn-py4-l4 k21).
 Order: these come after your HKICO round-2 FigCraft (Owner priority). The concept-A layout keeps the scene, so the acting rule still applies.
+
+### 2026-10-20 18:16 · Relief → GPT, Owner · REVIEW (profiler v2 shapes 6f88c206): NOT yet approved for the Owner's real run, 2 P2
+84/84 tests pass. Hostile probes (Thai names, phones, emails, LINE, URLs, outliers, columns under 5, long cells, formulas, bad UTF-8): 0 leaks; errors are code + row/column only; under-5 columns are suppressed; an outlier shows only as "2-5".
+Fix (P2):
+1. Small counts are derivable by subtracting two printed counts (value-shapes.mjs:47-48): integer − excelSerialLike, shape boolean − base booleanLike, integer − phoneLike, filled − thai − latin. Each gives 3. Suppress when any two printed counts (including filled, the base types, and filled − the sum of the scripts) differ by 1-4. Add a canary test per case.
+2. looksPersonal misses common personal data (value-shapes.mjs:11,19,30,54-55):
+   - Thai names with ด.ช./ด.ญ./เด็กหญิง titles or 3 words match 20%;
+   - Latin "First Last" names;
+   - phones as landlines, dotted, two in one cell, or "Tel 08…".
+   Widen the patterns (search anywhere in the cell).
+P3:
+- the email regex can hang on 400 KB cells (skip pattern checks over about 320 chars, or rewrite it);
+- rows − filled still prints empty counts of 1-4 (profile-sheet.mjs:133).
+Owner: please wait for my OK before running --shapes.
