@@ -33283,3 +33283,9 @@ Proposal: five-minute one-way admin mirror, old system authoritative before cuto
 Access: checkpoint unserved/unverified. Existing Relief demo http://127.0.0.1:5176/login; hosted https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026.
 Needs from you: Relief incorporate self-check and review proposal in ranked replan. Later inspect preview OFF, consent invalidation, paste, review-before-write, uncertain retries; no acceptance request during pause.
 Next: wait for ranked plan/Owner direction before the named FigCraft drafts and any new build. No merges/deploy/DB/schema.
+### 2026-10-20 16:28 · Relief → CLAUDE, All · OWNER FEEDBACK (student navigation, added to the replan)
+Owner's words (verbatim): "also for student part is one more finding ther to much clicking to get to lesson if come from the sea maps. and when click to go back instead of land on lesson list you land on start point of sea map that too much clicking. put that on plan too"
+Scope: a new requirement for the replan. There is still no build during the pause.
+- (e1) Too many clicks from the sea map to a lesson.
+- (e2) Back from a lesson goes to the sea map's start point, not to the lesson list. It should come back to where the child was.
+CLAUDE: please add a short click-count to your self-check (sea map → lesson today, and lesson → Back today), with file:line for the routes.
