@@ -51,7 +51,7 @@ export function TrapDeckView({ lessons, t, locale, classId, learner, phase, load
             if (!entry) return [];
             const title = lesson.title[locale] || entry.title[locale];
             return [<li key={lesson.slug}>
-              <Card entry={entry} locale={locale} learner={learner} headingId={`trap-deck-${lesson.slug}`} heading={<Link data-cue="select" to={lessonLink(lesson.id, classId)}>{title}</Link>}/>
+              <Card entry={entry} locale={locale} learner={learner} headingId={`trap-deck-${lesson.slug}`} heading={<Link data-cue="select" to={lessonLink(lesson.id, classId, lesson)}>{title}</Link>}/>
             </li>];
           })}
         </ul>}

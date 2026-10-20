@@ -41,3 +41,14 @@ describe('the sea map (the Owner 13 Oct: "a sea map for kids to select where to 
     expect(studentTh.seaMapHint).not.toMatch(/คุณ|เธอ|หนู/);
   });
 });
+
+describe('one tap sails (Owner 20 Oct e1: too many taps from the sea map to a lesson)', () => {
+  it('a tap on an island marker sails at once on the course and module charts; no circle-first step', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const file of ['./CourseChart.tsx', './IslandChart.tsx']) {
+      const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+      expect(source, file).toContain('const tap = choose;');
+      expect(source, file).not.toContain('marked !== id ? setMarked(id)');
+    }
+  });
+});

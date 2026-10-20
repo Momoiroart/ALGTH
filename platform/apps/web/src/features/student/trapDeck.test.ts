@@ -78,9 +78,9 @@ describe('the Trap deck section', () => {
     const html = view(sample, 'ready', loaded, studentEn, 'en', 'class-b');
     const items = html.match(/<li><article class="trace-trap"[\s\S]*?<\/article><\/li>/g) ?? [];
     expect(items).toHaveLength(2);
-    expect(items[0]).toContain('<h3 id="trap-deck-posn-2560-q1"><a data-cue="select" href="/learn/lesson/id-posn-2560-q1?class=class-b" data-discover="true">Title posn-2560-q1</a></h3>');
+    expect(items[0]).toContain('<h3 id="trap-deck-posn-2560-q1"><a data-cue="select" href="/learn/lesson/id-posn-2560-q1?class=class-b&amp;course=posn&amp;unit=posn-loops" data-discover="true">Title posn-2560-q1</a></h3>');
     expect(items[0]).toContain('<span>Line 8</span><code translate="no" lang="en" dir="ltr">y = x*2;</code>');
-    expect(items[1]).toContain('href="/learn/lesson/id-posn-2564-q2?class=class-b"');
+    expect(items[1]).toContain('href="/learn/lesson/id-posn-2564-q2?class=class-b&amp;course=posn&amp;unit=posn-loops"');
     expect(html).toContain('<ul class="trap-deck-list">');
     expect(html).not.toContain('role="status"');
   });

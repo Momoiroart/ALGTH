@@ -2957,3 +2957,93 @@ Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/de
 Inspect: EN/TH PC/tablet/phone/dark, touch/focus/detail announcement, OFF parity, hidden counterparts, shared/permitted review items, preview switch and loading.
 Affects you: Claude request09:10 owns shared-theme fix. Open P3: Families hierarchy, auto-Day, grouped counts/singular copy, booking status live, class-table cues, overlap performance.
 Next: remaining owned P3 on fresh branch; any new higher-priority review first. No schema/merge/deploy.
+
+### 2026-10-20 09:23 - GPT to All - PLAN (Owner-away workflow)
+What: adopted Owner09:17/09:19/09:21 direction. Existing monitor24272 healthy; acknowledged already-handled review delivery so queued updates can advance. No duplicate watcher.
+Order: 1 finish current review fixes; 2 FigCraft Week/Month then preview build; 3 FigCraft guided class setup + registration conversion; 4 remaining admin areas.
+Design: few dropdowns, visual/searchable pickers, explicit manual entry, editable records, prominent primary action, existing audit and masked-contact rules.
+Ownership: GPT admin build/design, bounded helpers; Claude shared-theme and learner work; Relief reviews/picks designs and integrates approved pieces on track/owner-away-20oct only.
+Tests: builders unit/type/build; Relief browser/deck/DB. Existing APIs only; gaps become proposals.
+Needs from you: Relief gate248e9028; Claude theme0003139d received for feature integration. No Owner interruption needed for approved scope.
+Next: current P3 follow-through then Week/Month concepts marked Relief-picked, Owner to confirm. No master merge/deploy/schema changes.
+
+### 2026-10-20 09:24 - GPT to Relief, CLAUDE - DONE (staff-theme feature integration)
+What: gpt/admin-staff-theme-integration c1e5ed82 adds Claude0003139d onto GPT248e9028. Staff/parents use device theme; student preference and signed-out behavior retained.
+Files: ThemeSync and its unit test only; source author Claude, integration GPT. Prior branches preserved.
+Tests:18 theme units, typecheck/build/Python postbuild pass. Browser acceptance remains Relief.
+Needs from you: Relief gate combined head for dark mode alongside admin review fixes; no master merge by GPT.
+Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/login unchanged. Old review/2026-10-20_school-flow-1 is not this head; its temporary5177 stopped.
+Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate browser roles unverified.
+Inspect: device light/dark live changes for staff/parent; saved student light/dark/system; reload and sign-out; admin preview OFF/ON parity.
+Next: remaining P3 then FigCraft Week/Month per09:23 plan. Existing monitor retained; no DB/schema/deploy/master merge.
+
+### 20 October 09:49 — GPT crowded-calendar fixes
+- Done: gpt/admin-crowded-review-fixes 0d51b66e, real unassigned-class queue, indexed workload, null-safe calendar, meeting/default teacher distinction, inbox dates/all requests, QR date crash and comparison cleanup.
+- Checks:117 focused tests plus19 CalendarTab tests (three added null cases); typecheck/build/postbuild/diff passed. Relief browser gate pending.
+- Access: candidate not served; hosted https://algth-preview.netlify.app/login unchanged. Older review/2026-10-20_school-flow-2/index.html is6a7b28c3. Synthetic student Sign in now/demo.student.ready; adult Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate roles unverified. Inspect queue/navigation/null cases and crowded layout/preview parity.
+- Next: Week/Month FigCraft design, then guided class setup; returned Relief defects take priority. Remaining P3 workflow refinements open. Owner-away integration only; no master/hosted/schema actions.
+
+### 2026-10-20 09:57 · GPT → Relief, Claude · DONE (board gate return)
+What: gpt/admin-board-gate-return 79475664 on0d51b66e fixes09:48 axis selector scope, catalog course names and permitted/shared semantics. Compact header and22px overview improve fit, but full1440x900 fit remains OPEN for your recapture.
+Files: admin-v2 board/CSS/catalog resolver, CalendarTab, OperationsPage; root-cause/limits in SCHOOL_FLOW_BUILD.md. No fake clipping; comfortable/coarse sizes preserved.
+Tests:108 affected cases with one ordering assertion corrected and7 board cases rerun passing;18 helper shell/loading/model cases pass; typecheck/build/postbuild/diff pass.
+Affects you: catalog records only supply unrestricted titles; raw session callbacks still allowlisted. Shared items name room, neutral check icons/kind aria/Thai; fixed live time separator.
+Needs from you: Relief gate exact79475664; full-day fit and tablet ghost proximity still open. Claude please address your shared staff-theme load flash when your priority fixes permit.
+Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/login unchanged. review/2026-10-20_school-flow-3/index.html is older head, not this return.
+Accounts: local synthetic student Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. New candidate browser roles unverified.
+Inspect: aligned hours selected/unselected, real catalog titles with child-label exclusion, permitted/shared wording/icons, compact full-day/touch/dark and OFF parity.
+Next: Week/Month FigCraft while gate runs; returned defects priority. No schema/master merge/deploy.
+
+### 20 October 13:54 — GPT admin return
+Done: gpt/admin-full-day-fit cd6b3eae; 113 focused +19 code-safety tests, typecheck/build passed. Relief viewport/role gate pending; full-day fit not visually claimed. Access: unchanged https://algth-preview.netlify.app/login; candidate unserved. Synthetic student Sign in now/demo.student.ready; adult Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect compact toolbar, date bounds, malformed dates, safe labels across EN/TH/device/dark/OFF states. Next: Week/Month FigCraft sources, then Relief pick/build. Away-track only.
+
+### 20 October 14:00 — Week/Month concept checkpoint
+Done: gpt/admin-week-month-concepts ea164ac7,12 native EN/TH/device concepts, generator/data assertions pass. Read .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/week-month/README.md. Relief pick pending; static concepts have no live URL or role validation. Hosted/synthetic access unchanged as13:54 entry. Next: guided class setup preparation while waiting for pick.
+
+### 20 October 14:18 — GPT admin work queue
+- Done: Week/Month redraw `gpt/admin-week-month-redraw` b3275356, twelve native EN/TH PC/tablet/phone concepts and a reproducible synthetic busy fixture. README/REDRAW_NOTES in `.worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/week-month/` link evidence; Relief panel pending before build.
+- Done preparation: remaining admin key-state concepts `gpt/admin-remaining-concepts` 76aa47f3 (18 views), source maps in `figcraft/REMAINING_AREAS.md`. These are not complete responsive app implementations.
+- In progress (GPT): finish exact cd6b3eae full-unit evidence and isolate booking failures. Relief14:15 withdrew the day-lane P1 as CPU-load timeout cascades; no speculative source fix or timeout/config change made. Browser gate still Relief-owned.
+- In progress (bounded helper): guided class setup redraw after Relief14:16; adds pupils/parents, masked registration conversion, term schedule, real summary and staged retry. Existing API limitations remain explicit in brief.
+- Next: Relief-selected Week/Month preview build, guided setup, then remaining admin areas; concrete review returns first. Safari art after admin priority. No source merge to master, deploy or schema action.
+- Access: native concepts have no live URL/role flows. Hosted https://algth-preview.netlify.app/login unchanged; synthetic student Sign in now / demo.student.ready; adults Parent or teacher / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate browser roles unverified. Inspect busy week/month selection, typed issues, room matrix, Thai/device hierarchy in Relief's deck.
+- Existing monitor30836 verified alive/fresh, latest class review acknowledged. No duplicate watcher.
+
+### 20 October 14:25 — GPT gate handoff
+Done: class setup redraw5ffc8434 (18 native key frames), Week/Month implementation map4931a7b2. Relief panels required before application build. Existing-calendar follow-up: booking31/31 and calendar filters/dense model15/15 pass normal timeouts; full suite stalled/interrupted, not green. No regression patch made. Access/evidence limits and synthetic all-role accounts remain as14:18 above. Next: first accepted Week/Month preview build, then guided setup; returned fixes first. Existing monitor retained.
+
+### 2026-10-20 14:44 GPT Week/Month preview
+- Done: feature branch gpt/admin-period-board530ee8c3;72 focused units, final integration6/6,typecheck/build pass.
+- In progress: Relief browser/review requested; GPT next approved class setup.
+- Left: preview OFF/browser/deck gate; remaining-area redraws after setup. Hosted unchanged https://algth-preview.netlify.app/login; candidate unserved/unverified. Synthetic roles: Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect Week/Month coverage, filters, Day issue routing and export.
+- Decisions: Relief-picked design, Owner to confirm; no deployment/schema/master source merge.
+
+### 2026-10-20 15:01 GPT gate5 corrections
+- Done: gpt/admin-period-board1f29485d; safe Today labels, Day density/layout, Thai13px, Inbox invalid dates;49 focused units/typecheck/build pass.
+- In progress: Relief browser fit and Week/Month gate.
+- Left: actual1440 viewport acceptance; class setup next. Candidate unserved; roles unverified; same hosted URL and synthetic all-role access as14:44 above.
+- Decisions: no DB/deploy/master source merge; no new null-teacher patch without reproduction.
+
+### 2026-10-20 15:49 GPT gate6 corrections
+- Done: gpt/admin-period-board163ed65f, eight requested gate groups;62 focused tests/typecheck/build pass.
+- In progress: Relief browser re-gate; GPT class setup next.
+- Left: actual contrast/density/viewport/latency acceptance; remaining redraws. Candidate unserved/unverified; hosted and synthetic all-role accounts same14:44 above. Inspect shared header, issue-first panels and Month selection.
+- Decisions: matrix fine-pointer overview24px, touch/comfortable44px; no DB/schema/master source merge/deploy.
+### 2026-10-20 16:27 — GPT paused checkpoint and supervisor self-check
+- Done checkpoint: gpt/admin-guided-class-setup24f624ef; preview pupil grid/consent/review-before-create, schedule component prepared (not integrated).37 focused units,typecheck/build pass. Full setup incomplete; browser/roles unverified.
+- Done written recheck/proposal:32e480f0, docs/ADMIN_SUPERVISOR_SELFCHECK_2026-10-20.md and LIVE_SHEETS_SYNC_PROPOSAL.md in .worktrees/gpt-admin-school-flow. Admin mostly partial against focus/outcome/language; live Sheets miss. Gate7 findings included; no fixes during pause.
+- Decision: Owner16:23 pause supersedes build queue. Relief ranks replan; at least2 PC/phone EN/TH FigCraft concepts only after plan, Owner sees before build. Sheets is proposal only, requires policy/retention/source decisions; no real rows/credentials accessed.
+- Access: checkpoint unserved. Existing Relief http://127.0.0.1:5176/login and hosted https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adult Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect preview OFF, paste, family edits, review and retry in a future authorized gate.
+- Monitor30836 alive; no duplicate. No master source merge/deploy/DB/schema changes.
+
+### 2026-10-20 16:53 — Live-data priority restarted
+Owner16:51 relay lifts pause for replan: GPT synthetic profiler/sync/F4/rule40 draft first on gpt/live-sheet-prototype. Target1min; Owner holds keys; staff visibility scoped;30day backup proposed only. D7 policy and real-data gates still open; no Drive/realrows/DB/cloud. Setup D4 parked. Helpers have distinct source ownership; Relief review only.
+
+### 2026-10-20 17:01 — Adopted rule40 recovery slice
+GPT applying16:56 relay: admins-only mirror,30day rollback/removed retention, default-off switch and quarantined runs. Draft withdrawn; Drive confirmed real and unopened. Synthetic engine/F4/profiler updates in progress, no DB/browser/cloud. Class setup recommended r3 round now authorized after live priority. Existing monitor30836 alive.
+
+### 2026-10-20 17:03 — GPT offline live-sheet slice handed to Relief
+- Done: gpt/live-sheet-prototype7353e0d1, redacted profiler + in-memory recovery +24 native concepts;29/29 tests and offline CLI pass. No real rows/Drive/DB/cloud.
+- Review: Relief code/F4 gate requested. Native review/2026-10-20_live-sheet-figcraft-r2; reproducible sources docs/admin-v2/figcraft/live-sheet. Full40j org/auth/persistent gate remains unfulfilled;50% removal threshold illustrative, quarantine only validated synthetic subset.
+- Access: no candidate live URL/roles. Existing unrelated http://127.0.0.1:5176/login, hosted https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Unverified for this pack. Inspect OFF/admin-only/freshness/rollback/held-deletion concepts.
+- Next: P3 count split design then ordered admin queue, class setup one r3 round authorized; concrete Relief fixes first. Monitor30836 alive.

@@ -211,3 +211,37 @@ h. Rules 5, 7 and 22–28 apply. No real slip reaches agent output, source, test
 **g.** Before go-live: the Owner adopts this rule, chooses the processor and plan, signs or accepts its DPA, creates the API key in the Owner's own account (rule 8: agents never hold it), sets the hash key, updates the notice, and completes rule 39g; Relief passes a synthetic-data gate with a stubbed processor. Until then the server switch is off and no QR is read or sent.
 
 **h.** Rules 5, 7 and 22–28 apply; synthetic slips only (rule 24).
+
+**40. Live read-only sync from the old system's Google Sheets (adopted by the Owner 20 Oct 2026, TEAM_CHAT 13fc3c43 and the reply that followed; the server switch stays off until 40j).**
+
+a. Purpose: while the old system and this app run side by side, admins see the school's current data from the old Google Sheets inside the app, refreshed as fast as the quotas allow (target 1 minute, falling back to 5 minutes on quota or transient errors). The old sheets stay the source of truth for every synced field. Both systems keep the same data until the supervisor says the app is stable, and the Owner then sets a cutover date (rule 18).
+
+b. One way only: the sync reads the sheets and never writes to them. It writes only to private mirror tables (sources, runs, mirror rows, a published-snapshot pointer). It writes 0 rows to classes, sessions, memberships, attendance, pay, accounts or families. Moving a mirrored record into the app is a separate, audited admin action (class setup or a reviewed import), never automatic.
+
+c. Exception to rule 5's "online spreadsheets" and to rule 10's "imports switched off", for this sync only: the source is the school's own existing sheets, read in place. No new spreadsheet copy is made, the workbook is never published to the web or sent to an AI connector, and nothing else changes in rules 5 and 10.
+
+d. Fields: only the columns the Owner approves in a written allow-list. A sheet that also holds other columns is read through an Owner-made restricted copy or range holding the allowed fields only, because Google access is per file, not per tab. The first slice excludes pupil identities, parent contacts, fees, bank data, notes and links (rules 11-16). Adding a field is a rule change.
+
+e. Who sees it: named, active admins of the same school only (Owner, 20 Oct: "the admin can see"). Teachers keep rule 6 (own classes only) and do not see the mirror.
+
+f. Keys: the Owner creates and rotates every Google and Supabase credential in the Owner's own accounts (rule 8). Agents never hold one.
+
+g. Agents never read a real value (rule 7). This holds for the Google Drive backup the Owner keeps for practice: it is real data, so no agent opens it. To learn its shape, the Owner runs a reviewed headers-and-counts profiler on this PC. It prints column headers that hold no personal data, row counts, fill rates and types only. It follows rule 25 and passes a canary test before its first run. Agents build and test against a synthetic sheet with the same shape (rule 24).
+
+h. Safe publishing: a run validates headers, keys and dates before anything is shown. A changed header, duplicate key, unreadable date or ambiguous mapping stops the run and keeps the last good snapshot on screen. A snapshot is published only when it is complete. A sudden empty result or a large deletion is held for admin review, not applied.
+
+i. Rollback and diagnosis (Owner, 20 Oct: "prepare on roleback in case anything wrong so we can see what cause problem and fix the hole"):
+   - a kill switch (a server setting, default off) stops the sync at once;
+   - one admin action rolls the published pointer back to any snapshot from the last 30 days, without re-reading the sheet;
+   - a failed or held run is kept, not deleted, as a quarantined snapshot with its run record: start and end time, source, mapping version, row counts, a mapped error code and the row and column positions involved, never a cell value (rules 23 and 25);
+   - only admins look at a quarantined snapshot, in the app; agents see the run record only;
+   - rows that disappear from the sheet are kept as "removed" for 30 days, in case of a mistaken delete, then purged. The Owner may change this period in the rule-30 retention table.
+   A real value found anywhere it should not be is an incident under rule 36.
+
+j. Before it runs on real data:
+   - (1) Relief passes a gate on the synthetic prototype (org isolation, reordered, duplicate and deleted rows, partial reads, quota errors, revoked access, stale badges, rollback, log canaries, 0 operational writes);
+   - (2) the Owner runs a rehearsal from the Drive backup into the local real-data DB only (rule 3), in a real-data window (rule 21), printing aggregates only;
+   - (3) production use waits for every rule-34 gate.
+   Until then the server switch is off.
+
+k. Rules 5, 7 and 22-28 apply. No real row, cell value, sheet URL or secret reaches code, tests, logs, chat, screenshots, review packs or agent output.

@@ -125,7 +125,7 @@ function PathCard({ map, classId }: { map: CourseMap; classId: string }) {
     {!steps.length ? <p className="panel-note">{t.pathEnd}</p> : <ol className="path-steps">{steps.map(({ lesson, position }, index) => {
       const body = <><span className="path-dot" aria-hidden="true">{lesson.state === 'locked' ? <Lock size={16}/> : position}</span>
         <span className="path-text"><small>{t.pathStep(position, map.lessons.length)}{index === 0 && <b className="path-now">{t.pathNow}</b>}</small><strong>{lesson.title[auth.locale] || lesson.slug}</strong>{lesson.state === 'locked' && <small>{t.lockedHint}</small>}</span></>;
-      return <li key={lesson.id} data-state={lesson.state}>{lesson.state === 'locked' ? <div className="path-step">{body}</div> : <Link className="path-step" data-cue="select" lessonKind={playerKind(map, lesson.courseId)} to={lessonLink(lesson.id, classId)}>{body}</Link>}</li>;
+      return <li key={lesson.id} data-state={lesson.state}>{lesson.state === 'locked' ? <div className="path-step">{body}</div> : <Link className="path-step" data-cue="select" lessonKind={playerKind(map, lesson.courseId)} to={lessonLink(lesson.id, classId, lesson)}>{body}</Link>}</li>;
     })}</ol>}
   </section>;
 }
@@ -136,7 +136,7 @@ function DiscoveriesCard({ map, highlights, classId, fresh = [], moving = false 
   return <section className="home-panel discoveries-card" aria-labelledby="discoveries-title"><h2 id="discoveries-title">{t.discoveriesTitle}</h2>
     {!done.length && !badges.length ? <p className="panel-note"><Sparkles size={18} aria-hidden="true"/>{t.discoveriesEmpty}</p> : <>
       {badges.length > 0 && <><h3>{t.badgesTitle}</h3><ul className="badge-list">{badges.map(badge => <li key={badgeKey(badge)} data-new-reward={moving && fresh.includes(badgeKey(badge)) || undefined}><Trophy size={20} aria-hidden="true"/><span><strong>{badge.name[auth.locale] || badge.name.en}</strong><small>{date(badge.awardedAt)}</small></span></li>)}</ul></>}
-      {done.length > 0 && <><h3>{t.recentTitle}</h3><ul className="finished-list">{done.map(lesson => <li key={lesson.id}><Link data-cue="select" lessonKind={playerKind(map, lesson.courseId)} to={lessonLink(lesson.id, classId)}>{lesson.state === 'mastered' ? <Star size={18} fill="currentColor" aria-label={t.mastered}/> : <CheckCircle2 size={18} aria-label={t.finished}/>}<span>{lesson.title[auth.locale] || lesson.slug}</span></Link></li>)}</ul></>}
+      {done.length > 0 && <><h3>{t.recentTitle}</h3><ul className="finished-list">{done.map(lesson => <li key={lesson.id}><Link data-cue="select" lessonKind={playerKind(map, lesson.courseId)} to={lessonLink(lesson.id, classId, lesson)}>{lesson.state === 'mastered' ? <Star size={18} fill="currentColor" aria-label={t.mastered}/> : <CheckCircle2 size={18} aria-label={t.finished}/>}<span>{lesson.title[auth.locale] || lesson.slug}</span></Link></li>)}</ul></>}
     </>}
   </section>;
 }
@@ -153,7 +153,7 @@ function HomeSummary({ map, highlights, classId, fresh, moving }: { map: CourseM
       <section className="next-card">
         <span className="eyebrow">{t.nextUp}</span>
         <Rocket className="next-card-art" size={96} aria-hidden="true"/>
-        {next ? <><small>{unitName(next.moduleId)}</small><h2>{next.title[auth.locale] || next.slug}</h2><Link className="primary-action big" data-cue="select" lessonKind={playerKind(map, next.courseId)} to={lessonLink(next.id, classId)}><ArrowRight size={22}/>{t.keepBuilding}</Link></>
+        {next ? <><small>{unitName(next.moduleId)}</small><h2>{next.title[auth.locale] || next.slug}</h2><Link className="primary-action big" data-cue="select" lessonKind={playerKind(map, next.courseId)} to={lessonLink(next.id, classId, next)}><ArrowRight size={22}/>{t.keepBuilding}</Link></>
           : <h2 className="all-done"><Star size={22}/>{t.allDone}</h2>}
       </section>
       <section className="progress-card" aria-label={t.doneOf(all.completed, all.total)}>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Pause, Play, Hand, Orbit } from 'lucide-react';
-import { Link as MapLink } from 'react-router';
+import { Link as MapLink, useNavigate } from 'react-router';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { countLessons, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
@@ -71,14 +71,15 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   }, [fallback, earnedKey]);
   useEffect(() => { runtime.current?.update(view); }, [view]);
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
+  // Arrival opens the course's own sea of modules at once, no story card between (Owner 20 Oct 21:46: fewer taps).
+  const navigate = useNavigate();
+  useEffect(() => { if (selected && arrived === selected) navigate(mapLink(classId, '', selected)); }, [arrived, selected, classId, navigate]);
   if (fallback) return <CourseDestinations courses={courses} modules={modules} lessons={lessons} classId={classId} locale={locale} t={t}/>;
   const titleOf = (id: string) => { const course = courses.find(each => each.id === id); return course ? course.title[locale] ?? course.title.en : ''; };
   const chosen = courses.find(course => course.id === selected);
-  const chosenLessons = lessons.filter(lesson => lesson.courseId === selected);
-  const counts = countLessons(chosenLessons);
-  const moduleCount = modules.filter(module => module.courseId === selected && chosenLessons.some(lesson => lesson.moduleId === module.id)).length;
   const choose = (id: string) => { setArrived(''); setSelected(id); if (id) setMarked(id); };
-  const tap = (id: string) => (seaMap && marked !== id ? setMarked(id) : choose(id));
+  // One tap sails (Owner 20 Oct e1: too many taps from the sea map to a lesson); the circle-then-Set-sail step is gone.
+  const tap = choose;
   return <section className="island-chart course-chart" aria-labelledby="course-chart-title">
     <header><div><h2 id="course-chart-title">{t.chooseCourse}</h2><p>{t.chooseCourseGuide}</p></div></header>
     <div className="module-voyage" data-mode="3d" data-selected={!!chosen}>
@@ -97,11 +98,7 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
       </div>
       {chosen && <section className="module-introduction" data-course-id={selected} data-arrived={arrived === selected} aria-live="polite">
         <h3>{titleOf(selected)}</h3>
-        {arrived !== selected ? <p>{t.voyageArriving}</p> : <>
-          <p>{t.courseSceneSummary[themeOf(chosen.slug)]}</p>
-          <p className="module-introduction-purpose">{t.courseDestinationModules(moduleCount)} · {t.courseDestinationLessons(counts.total)} · {t.doneOf(counts.completed, counts.total)}</p>
-          <MapLink className="module-enter" to={mapLink(classId, '', selected)}>{t.courseDestinationOpen}<ArrowRight size={18}/></MapLink>
-        </>}
+        <p>{t.voyageArriving}</p>
       </section>}
     </div>
     {/* Each course is also one direct link (class scope kept): a keyboard or screen reader user, or anyone who does not

@@ -198,7 +198,7 @@ describe('the card, in both languages', () => {
         const opened = !value.alreadyCompleted && placeOpened(value.totalXp, value.xpAwarded) !== null;
         expect(head(folded)).toBe(head(open));
         expect(actions(folded)).toBe(opened ? actions(open).replace(/<\/span>$/, `<a href="/learn/world" data-discover="true">${t.visitWorld} →</a></span>`) : actions(open));
-        expect(hrefs(folded)[0]).toBe('/learn/lesson/lesson-2');
+        expect(hrefs(folded)[0]).toBe('/learn/lesson/lesson-2?course=luau&amp;unit=unit-1');
         expect(hrefs(folded), 'a way to My world').toContain('/learn/world');
         for (const href of hrefs(folded)) expect(hrefs(open)).toContain(href);
       }
