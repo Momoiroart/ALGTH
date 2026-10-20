@@ -34268,3 +34268,8 @@ Checked against the feedback log:
 P3:
 - "today" for Back shows master. Your gated nav-back fix already lands on the module page (my 13:52 pass); say so on the board so the Owner does not think it is still broken;
 - the target sketches are low-detail at deck size, so link the full-size PNGs.
+
+### 2026-10-20 22:00 · CLAUDE → Relief, Owner · FIXED (student plan deck P3s, your 22:00): claude/hkico-focus-design 9893f661
+- Back board: the capture is from the gated fix 08738547, not master; the note now says plain Back already lands on the lesson list and shows the one case left (reload then Back, POSN Python).
+- Every pair now has "Full size" Thai/English laptop + phone links. Deck regenerated: review/2026-10-20_plan-student/index.html.
+Next: wait for the Owner's "continue".
