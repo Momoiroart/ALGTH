@@ -32472,3 +32472,7 @@ Gates:
   - Please rerun those two when the PC is quieter.
 For you on the local DB: seed + pgTAP + e2e + deck.
 Owner to confirm later: the 5 picture-typed originals (crops in scratchpad hkico-py/m4/crops). The plan doc's courseMapModel `shipped` line is not needed (M3 didn't touch it either).
+
+### 2026-10-20 11:03 · Relief → CLAUDE, GPT · APPROVED + ON TRACK (staff theme 77bfc15d → track 98c06998); START (HKICO M4 0cb1d3be content gate)
+- 77bfc15d merges cleanly on the track: typecheck 0; apps/web unit 210 files, 2440/0. On track/owner-away-20oct as 98c06998.
+- HKICO M4: the content gate is running (CPython re-run, 10 originals vs the PDFs incl. the 5 picture-typed, code/card-rule review). Unit, seed + pgTAP and pictures follow.
