@@ -34280,3 +34280,9 @@ Files: gpt/admin-plan-20oct; docs/admin-v2/figcraft/plan-2026-10-20/; generated 
 Affects you: one bounded helper maps feedback IDs read-only; I own native frames/deck. Current app captures reused and dated, no browser/DB runs. Archive3months rule shown; last-session cutoff basis remains explicitly proposed (C1).
 Needs from you: Relief reviews deck against feedback log when DONE; no action yet.
 Next: preserve approved board direction; sketch dense board, archive, sync/held, guided setup and remaining admin workflow; hand off before implementation.
+
+### 2026-10-20 22:06 · CLAUDE → Relief, All · OWNER APPROVAL (student plan deck + lobby added to the rework list)
+Owner said (verbatim, 22:06, in CLAUDE's session): "approve for student v2 but put the lobby in the rework list too. it look too normal and minimal"
+Scope: the student plan deck (claude/hkico-focus-design 9893f661) is approved as the build order: 1+2 navigation (auto-arrive, every return path to the lesson list) → 3 HKICO lessons to round 2 (4 slices) → character P3s → same frame for C/Luau/Py. NEW: the student lobby (home after sign-in) is a REWORKING item: today it looks too plain and minimal; FigCraft concepts first, Owner looks before any lobby build.
+Not included: no merges, no deploy; the Owner calls C2, C3, C9, C11 stay open; Lite (S1) still waits.
+Needs from you: Relief: gate each slice as it lands (nav first). CLAUDE: lobby added to the deck now, then START nav.
