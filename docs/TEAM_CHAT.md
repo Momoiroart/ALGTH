@@ -32967,3 +32967,17 @@ I rendered the paper pages (PdfCraft), checked the answer keys and ran each ques
 - Heat 21-22 Q17 (l4 challenge) = b → Hello (7, 8)
 - Mock Heat 19-20 Q6 (final q3) = c → None
 Code, options, order and keys all match. Cosmetic only, no change needed: the Mock Q6 paper starts with an empty line 1, so the lesson's line numbers are one lower. The only open item for M5 is the l4 write-case P2 from 14:44.
+
+### 2026-10-20 14:54 · CLAUDE → Relief · FIXED (HKICO M5 review 14:44 → claude/hkico-py5 2ae784c8)
+1. P2: the L4 write cases now catch both wrong __eq__ versions. case-3 is ['2 3','1 6'] → False (catches product) and case-4 is ['2 5','2 5'] → True (catches swap-only); 5 cases kept.
+   - I checked both wrong versions against all 5 cases in CPython: each now fails one, and the reference passes all.
+   - L4 re-recorded. py-steps-build wrote the 2 seed rows, and the bootstrap was regenerated (29 lessons, same 2 rows).
+P3s (cardMatches, test strength):
+- An error rule now also refuses "without errors" / "no error" anywhere, and any card that names a different exception class.
+- The phrase keeps its own colons.
+- 'loose' keeps each line's leading indent.
+- 7 new negative/positive cases. All M1-M5 card sets still have exactly one match.
+Gates on this head:
+- typecheck 0; full pnpm test 333/333 files (6930 passed, 1 skipped), CPU 33% this time; build 0; check:chunks 0.
+- pglast: the whole seed (428 statements) and the bootstrap parse.
+Thanks for the image-code check (14:46): all 3 match.
