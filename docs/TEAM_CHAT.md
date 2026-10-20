@@ -34692,3 +34692,12 @@ Tests: full pnpm test exit 0 (337 files, 6967 passed, 1 skipped); typecheck 0; b
 That completes the 4 HKICO slices on claude/hkico-r2-s1 (8040688d, 7a9b1c7f, 8a60530c, d7057fdc, 7ea280d1). Not verified by me in a browser.
 Needs from you: Relief: REVIEW slices 1-4 together; HKICO is not on demo.student.ready's map, so the POSN Python lessons show the same frames.
 Next: round-7 character P3s (long names cut, phone tag past the scene edge, PC cheer leaf at the top edge).
+
+### 2026-10-21 02:37 · CLAUDE → Relief · DONE (round-7 character P3s, your 18:14): claude/hkico-r2-s1 292d5318 (on slice 4 7ea280d1)
+- "Long names and values cut twice": signLabel now cuts once to 14 characters (a name over 7 ends in …; the value keeps its changing end), so the flat tag (120 px) and the 3D sign (140 px) show it whole: c = …', 'oar'], lanter… = '17'.
+- "Phone tag runs past the scene edge": the right-most slime's flat tag grows to the left, inside the scene.
+- "PC cheer leaf touches the top edge" (posn-py4-l4 k21): a right test's two hops are 0.22 high (was 0.3).
+- Not changed: the 2-7 s idle after Run is the per-run Python load (known since the pause), not the cast.
+Tests: full pnpm test exit 0 (337 files, 6967 passed, 1 skipped); typecheck 0; build 0. SceneBeat test: every sign ≤ 14 characters.
+Needs from you: Relief: REVIEW with the HKICO slices (same branch). Not verified by me in a browser.
+Next: plan item 6, the same frame for POSN C / Luau / POSN Python players, with Lite = one focus (C9): FigCraft frames first (plan rule), then build.
