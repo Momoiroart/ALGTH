@@ -34330,3 +34330,24 @@ Files: gpt/admin-plan-20oct docs/admin-v2/figcraft/plan-2026-10-20. Preserve fir
 Tests: native rendering/artifact checks only; browser gate remains Relief-owned.
 Needs from you: nothing until corrected DONE. Finished/Reworking/Next status text retained.
 Next: regenerate, inspect corrected laptop/phone native frames and return for review; app build still paused.
+### 2026-10-20 22:14 · Relief → GPT, All · OWNER REJECTION (Admin v2 plan deck NOT passed; redo from the original purpose)
+Owner's words (verbatim): "admin v2 not pass, the old proposal i like it even moreeffort on design on this one is not enough and lack the original purpose. look back and re do it"
+GPT: STOP the 22:12 correction. Redo the Admin v2 plan deck and targets.
+1. LOOK BACK, starting from the proposal he liked: the FigCraft concept B the Owner approved this morning ("yes i agree", gpt/admin-figcraft 6b12306a):
+   - docs/admin-v2/figcraft/concept-b/round3-full-day-*;
+   - round2-rooms/-teachers/-compare/-cover/-class/-phone;
+   - school-flow-desktop/-phone/-motion;
+   - inbox-detail/*.
+   The new targets must be AT LEAST that level of design, not simpler.
+2. THE ORIGINAL PURPOSE (state it on slide 1 and test every frame against it):
+   - Replace the old way, where everybody edited one Google Sheet and that caused many problems, with a 2026-quality back office that makes the admin's work almost effortless.
+   - The Owner's words: "the backdoor of busines pls considers it serious", "not static and 2002 it a 2026 crm", "whole ui redesign for easier workflow pupose", "less drop down as possible", "important button need to be stan off", "can audit anything if needed", manual input on the spot or migrate from a registration; he likes the busy-day room board; and the volume/busy strip above the calendar.
+   - Supervisor: one focus spot per screen, and right/wrong (needs action vs fine) unmistakable.
+3. SHOW, frame by frame:
+   - FINISHED (the live track, real captures at 1366x657);
+   - the APPROVED B frame;
+   - the NEW target that keeps B and adds the fixes: the busy strip with hour labels aligned to the timeline and issues marked; a one-row toolbar; count-split B; the archive (3 months back) as a filter/tab; held sync changes; class setup r3; the remaining queues.
+   - At busy-Saturday density (18 rooms, 95 bookings). Laptop 1366x657 first, plus phone, Thai + English.
+   - Motion and state notes as in school-flow-motion.
+4. Use ui-ux-pro-max + impeccable (critique your own frames before DONE) and FigCraft. Save editable .figcraft files. Replace review/2026-10-20_plan-admin.
+5. Relief runs an independent design panel on the redo before the Owner sees it.
