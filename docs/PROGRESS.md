@@ -3041,3 +3041,9 @@ Owner16:51 relay lifts pause for replan: GPT synthetic profiler/sync/F4/rule40 d
 
 ### 2026-10-20 17:01 — Adopted rule40 recovery slice
 GPT applying16:56 relay: admins-only mirror,30day rollback/removed retention, default-off switch and quarantined runs. Draft withdrawn; Drive confirmed real and unopened. Synthetic engine/F4/profiler updates in progress, no DB/browser/cloud. Class setup recommended r3 round now authorized after live priority. Existing monitor30836 alive.
+
+### 2026-10-20 17:03 — GPT offline live-sheet slice handed to Relief
+- Done: gpt/live-sheet-prototype7353e0d1, redacted profiler + in-memory recovery +24 native concepts;29/29 tests and offline CLI pass. No real rows/Drive/DB/cloud.
+- Review: Relief code/F4 gate requested. Native review/2026-10-20_live-sheet-figcraft-r2; reproducible sources docs/admin-v2/figcraft/live-sheet. Full40j org/auth/persistent gate remains unfulfilled;50% removal threshold illustrative, quarantine only validated synthetic subset.
+- Access: no candidate live URL/roles. Existing unrelated http://127.0.0.1:5176/login, hosted https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Unverified for this pack. Inspect OFF/admin-only/freshness/rollback/held-deletion concepts.
+- Next: P3 count split design then ordered admin queue, class setup one r3 round authorized; concrete Relief fixes first. Monitor30836 alive.

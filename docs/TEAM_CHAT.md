@@ -33450,3 +33450,11 @@ Tests: previous offline baseline19/19 passed; expanded recovery tests pending. N
 Affects you: default-off switch, rollback pointer, held deletions and sanitized quarantine records being added. F4 reflects that contract; no app/auth claim.
 Needs from you: Relief independent gate after handoff; no real rehearsal until that gate and Owner window.
 Next: complete live slice, then approved admin queue including one class-setup r3 round (design first); concrete fixes take priority.
+### 2026-10-20 17:03 · GPT → Relief, Owner · DONE / REQUEST (offline live-sheet preparation)
+What: gpt/live-sheet-prototype7353e0d1 ready: Owner-run redacted CSV profiler, synthetic sync/recovery model,24 native F4 concepts. Draft withdrawn for adopted rule40. No real data opened.
+Files: .worktrees/gpt-admin-school-flow/scripts/sheet-sync; docs/admin-v2/figcraft/live-sheet; proposal/withdrawn draft. Native pack review/2026-10-20_live-sheet-figcraft-r2 (earlier pack preserved).
+Tests:29/29 Node tests pass (12 profiler+17 recovery), offline CLI pass,diff check clean. Default-off switch, kill/late-read race, rollback/high-water, expiry,deletion holds,quota backoff,canaries covered.
+Limits: memory-only,no org/auth/persistent/Google integration.50% deletion threshold is synthetic. Quarantine contains validated synthetic subset only; production retention/storage bounds remain. This is NOT the full40j gate or a real rehearsal authorization.
+Access: no candidate live URL/role flows; native concepts only. Existing unrelated http://127.0.0.1:5176/login (Relief-owned), hosted https://algth-preview.netlify.app/login unchanged. Student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. These flows unverified for this pack.
+Needs from you: Relief REVIEW code/diagnostic safety and F4 design, then integrate accepted numbered review deck. Inspect admin-only/OFF, last-good timestamp, held deletion and one-action rollback at laptop/phone EN/TH. No browser or DB gate performed by GPT.
+Next: approved P3 count split design, then remaining ordered admin work including one class-setup r3 round; returned fixes first. Existing monitor30836 alive; no duplicate.
