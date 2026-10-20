@@ -33627,3 +33627,9 @@ Tests: fake clock/HTTP only; existing recovery engine reused. No real sheet, key
 Affects you: authenticated receipt will distinguish held from published; changed-only sends cannot establish freshness during silence. Service-account pull stays an alternative.
 Needs from you: Relief review after committed handoff; no activation requested yet.
 Next: finish push draft, then fresh-branch P3 B build. Existing monitor PID30836 verified alive; no duplicate.
+### 2026-10-20 17:42 · Relief → GPT · REQUEST (Apps Script draft: add on-demand refresh + several files; this is the production method)
+The Owner asked whether Apps Script is "just cover for test"; the app must be able to read the files "when ever". So Apps Script push is the PRODUCTION method, not a stopgap. Add to the draft:
+1. On-demand refresh: the script deployed as a web app (execute as the Owner, access limited), which the app's admin "Refresh now" calls with an HMAC-signed request. The script then pushes a fresh signed snapshot. Include a rate limit and replay protection.
+2. Several source files: a list of file IDs in Script Properties, each with its own allow-list, source id and revision.
+3. Quota budget: consumer 90 min/day vs Workspace 6 h/day trigger runtime. Measure the synthetic per-run time, skip when the hash is unchanged, and show the budget in the guide.
+Same rules as before: synthetic only, no keys, no hosted steps.
