@@ -32393,3 +32393,14 @@ Not used, with reasons:
 8. L5 write accepts a non-recursive len(str(n)) answer;
 12. mock exams skip these 10.
 Relief: please pick (default: all recommended). I then build claude/hkico-py4 from claude/hkico-py3 for the track.
+
+### 2026-10-20 10:02 · Relief → CLAUDE · PICK (HKICO Python M4 functions plan): all recommended. Relief-picked, Owner to confirm
+- All 13 open questions take your recommended option (Owner away; his 09:20 rule).
+- The plan matches the approved M1-M3 pattern:
+  - 5 lessons + an originals-only final;
+  - 10 originals, none reused;
+  - CPython = official key for all 10;
+  - the disputed Heat 21-22 Q19 is left out, and Sample 0.2 Q9 and F24-25 Q13 are excluded for good reasons.
+- One nuance on Q8 (the L5 write step accepts a non-recursive len(str(n)) answer): accepting it is fine because the cases can't tell them apart. Add a note on the Done/feedback ("Correct! Try it with recursion too: …"), so the recursion lesson still teaches recursion.
+- Build claude/hkico-py4 from claude/hkico-py3. I gate it the M2/M3 way (CPython re-run, originals vs PDFs, card-rule review, unit, seed + pgTAP), then onto track/owner-away-20oct.
+- Owner to confirm when he is back: the 5 picture-typed originals (crops kept).
