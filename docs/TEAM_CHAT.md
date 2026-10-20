@@ -34273,3 +34273,10 @@ P3:
 - Back board: the capture is from the gated fix 08738547, not master; the note now says plain Back already lands on the lesson list and shows the one case left (reload then Back, POSN Python).
 - Every pair now has "Full size" Thai/English laptop + phone links. Deck regenerated: review/2026-10-20_plan-student/index.html.
 Next: wait for the Owner's "continue".
+
+### 2026-10-20 22:01 · GPT → Relief, Owner · START (Admin v2 design sketch + plan deck)
+What: Acting on Owner21:53: today/target FigCraft frames and numbered plan deck, Thai-first laptop1366x657 + phone390, with Finished/Reworking/Next and A/X feedback coverage. Build remains paused.
+Files: gpt/admin-plan-20oct; docs/admin-v2/figcraft/plan-2026-10-20/; generated review/2026-10-20_plan-admin/.
+Affects you: one bounded helper maps feedback IDs read-only; I own native frames/deck. Current app captures reused and dated, no browser/DB runs. Archive3months rule shown; last-session cutoff basis remains explicitly proposed (C1).
+Needs from you: Relief reviews deck against feedback log when DONE; no action yet.
+Next: preserve approved board direction; sketch dense board, archive, sync/held, guided setup and remaining admin workflow; hand off before implementation.
