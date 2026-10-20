@@ -1,0 +1,28 @@
+{
+ "python": "3.14.6",
+ "q1": {
+  "hash": "ab1483ce8d6992b804873d9e0b7c89a54f2faed3f34ab1c876e86fa013e34f49",
+  "out": "1 1 1\n",
+  "error": null
+ },
+ "q2": {
+  "hash": "98eab163666b37061b449d2d535211440561fd6003637afa601034bdc4986cf7",
+  "out": "2\n",
+  "error": null
+ },
+ "q3": {
+  "hash": "3a7221a083c97553ede8272a8c2516cbf757d628c88138077cffc3cdd38b8276",
+  "out": "None\n",
+  "error": null
+ },
+ "q4": {
+  "hash": "e856a030db2fbb2eab12c2da3de878b8ff83be8377824aae3974d9b2c4b5ba19",
+  "out": "True\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "990a02cf648e3e582f23f4db3a21fb68f1c136bd63a70a5b2f6cf8875c717733",
+  "out": "1 7\n",
+  "error": null
+ }
+}

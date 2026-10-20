@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000504",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "same-or-equal": "b,c",
+  "coin-eq": "a",
+  "min-max": "b",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "class Frac:\n    def __init__(self, top, bottom):\n        self.top = top\n        self.bottom = bottom\n    def __str__(self):\n        return str(self.top) + '/' + str(self.bottom)\n\ntop = int(input())\nbottom = int(input())\nf = Frac(top, bottom)\nprint(f)\n",
+   "how": "# Plan: __init__ stores bottom in self.bottom; __str__ returns one str (top, '/', bottom joined) instead of printing.\n        self.bottom = bottom\n    def __str__(self):\n        return ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3",
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1",
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "11",
+      "3"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "-5",
+      "8"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7",
+      "100"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "class Pair:\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n    def __eq__(self, other):\n        return sorted([self.a, self.b]) == sorted([other.a, other.b])\n\na, b = input().split()\nc, d = input().split()\np = Pair(int(a), int(b))\nq = Pair(int(c), int(d))\nprint(p == q)\n",
+   "how": "# Plan: __eq__ sorts the two numbers of each pair and compares the sorted lists; print p == q.\n    def __eq__(self, other):\n        return sorted([self.a, self.b]) == ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4 9",
+      "9 4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2 5",
+      "2 6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1 6",
+      "3 4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "3 3",
+      "3 3"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7 1",
+      "1 7"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

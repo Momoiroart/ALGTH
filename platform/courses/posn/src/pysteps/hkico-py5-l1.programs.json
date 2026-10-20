@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "class Boat:\n    def __init__(self, name, seats):\n        self.name = name\n        self.seats = seats\n\nb = Boat('Kite', 4)\nprint(b.name, b.seats)\n"},
+ "blueprint": {"code": "class Boat:\n    def __init__(self, name):\n        self.name = name\n        self.cargo = 0\n\na = Boat('Kite')\nb = Boat('Swan')\nb.cargo = 5\nprint(a.name, a.cargo)\nprint(b.name, b.cargo)\n", "trace": true},
+ "same-object": {"code": "class Box:\n    def __init__(self, n):\n        self.n = n\n\np = Box(3)\nq = p\nq.n = 8\nprint(p.n)\n"},
+ "two-lamps": {"code": "class Lamp:\n    def __init__(self, colour='red'):\n        self.colour = colour\n        self.on = False\n\nx = Lamp()\ny = Lamp('blue')\ny.on = True\nprint(x.colour, x.on)\nprint(y.colour, y.on)\n"},
+ "challenge": {"code": "class change:\n    def __init__(self, x, y, z):\n        self.a = x + y + z\nx = change(1,2,3)\ny = getattr(x, 'a')\nsetattr(x, 'a', y+1)\nprint(x.a)\n"}
+}

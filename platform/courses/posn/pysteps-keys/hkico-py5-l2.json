@@ -1,0 +1,127 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000502",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "trips": "b,d",
+  "local-name": "c",
+  "fleet": "d",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "class Purse:\n    def __init__(self):\n        self.money = 0\n    def put(self, n):\n        self.money = self.money + n\n\np = Purse()\nn = int(input())\nwhile n != 0:\n    p.put(n)\n    n = int(input())\nprint(p.money)\n",
+   "how": "# Plan: put needs self as its first parameter (p.put(n) passes p as self);\n# the coins live on the purse, so print the purse's attribute.\n    def put(self, n):\n        ...\nprint(p.money)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "5",
+      "8",
+      "-3",
+      "0"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "40",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7",
+      "-7",
+      "4",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "-6",
+      "9",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "17",
+      "17",
+      "17",
+      "0"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "class Boat:\n    def __init__(self, name, length):\n        self.name = name\n        self.length = length\n\nn = int(input())\nfleet = []\nfor i in range(n):\n    name, length = input().split()\n    fleet.append(Boat(name, int(length)))\nbest = fleet[0]\nfor b in fleet:\n    if b.length > best.length:\n        best = b\nprint(best.name)\n",
+   "how": "# Plan: best starts as the first boat; a loop over fleet swaps in any strictly longer boat; print best's name.\nbest = fleet[0]\nfor b in fleet:\n    if b.length > best.length:\n        ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3",
+      "Kite 4",
+      "Swan 9",
+      "Gull 6"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1",
+      "Raft 2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "4",
+      "Ark 5",
+      "Brig 8",
+      "Eel 8",
+      "Pram 1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2",
+      "Tug 3",
+      "Yacht 12"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "3",
+      "Junk 7",
+      "Dory 7",
+      "Skiff 7"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

@@ -49,6 +49,7 @@ export const hkicoModules: readonly { id: string; slug: string; sortOrder: numbe
   { id: 'e1500000-0000-4000-8000-000000000002', slug: 'hkico-py-collections', sortOrder: 320, title: { en: 'HKICO Python · Lists, tuples, dicts and sets', th: 'HKICO Python · ลิสต์ ทูเพิล ดิกชันนารี และเซต' } },
   { id: 'e1500000-0000-4000-8000-000000000003', slug: 'hkico-py-loops', sortOrder: 330, title: { en: 'HKICO Python · Loops', th: 'HKICO Python · ลูป' } },
   { id: 'e1500000-0000-4000-8000-000000000004', slug: 'hkico-py-functions', sortOrder: 340, title: { en: 'HKICO Python · Functions', th: 'HKICO Python · ฟังก์ชัน' } },
+  { id: 'e1500000-0000-4000-8000-000000000005', slug: 'hkico-py-classes', sortOrder: 350, title: { en: 'HKICO Python · Classes and objects', th: 'HKICO Python · คลาสและออบเจกต์' } },
 ];
 
 /**

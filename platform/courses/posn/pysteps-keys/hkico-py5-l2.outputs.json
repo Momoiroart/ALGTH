@@ -1,0 +1,120 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "fb44f5cb3939db82e5c632e8917b513e994ad6faf3b925c8a58d54d5677797d9",
+  "out": "7\n",
+  "error": null
+ },
+ "trips": {
+  "hash": "f38e56a5790f7e05a6d0163d13d6fb5f1fdf0cdd64e2ab8781b3cf1044e0938e",
+  "out": "Kite sails\n2\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 9,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>"
+    },
+    "out": ""
+   },
+   {
+    "line": 10,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "k": "<__main__.Boat object at 0x000001F9B4F1AA50>"
+    },
+    "out": ""
+   },
+   {
+    "line": 11,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "k": "<__main__.Boat object at 0x000001F9B4F1AA50>"
+    },
+    "out": "Kite sails\n"
+   },
+   {
+    "line": 12,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "k": "<__main__.Boat object at 0x000001F9B4F1AA50>"
+    },
+    "out": "Kite sails\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "k": "<__main__.Boat object at 0x000001F9B4F1AA50>"
+    },
+    "out": "Kite sails\n2\n"
+   }
+  ]
+ },
+ "local-name": {
+  "hash": "c2cd398e684b39a6f4b5c84fc5f20c11e0fd49fa5e0eb3c496246e0c2ea59b7d",
+  "out": "15\n10\n",
+  "error": null
+ },
+ "fleet": {
+  "hash": "7818a128f9116a41ee2a644256761b0030caca4b928e2a4287e309face7dc89b",
+  "out": "Swan 6\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "6323901cc0a8358ee8061855b5525dec1c0cc6dfef67e21f7112308fa09a0e8c",
+  "out": "Old\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "10\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "40\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "4\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "3\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "51\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "Swan\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "Raft\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "Brig\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "Yacht\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "Junk\n",
+    "error": null
+   }
+  }
+ }
+}

@@ -1,0 +1,319 @@
+// HKICO PY5 L3: Class attributes and instance attributes (HKICO Python module 5, classes and objects; the Owner-approved
+// module 5 plan). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Heat Round 2021-2022 (Python), question 15 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py5-l3.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy5L3: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py5-l3',
+  module: 'hkico-py-classes',
+  order: 3,
+  time: 20,
+  language: 'python',
+  title: { en: 'Class attributes and instance attributes', th: 'แอตทริบิวต์ของคลาสและของออบเจกต์' },
+  story: {
+    en: 'The shipyard has one big board on the wall that every boat shares: how many boats were built. Each boat also has its own logbook. Wun learns which writing goes on the shared board and which goes in a logbook.',
+    th: 'อู่ต่อเรือมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง วุ่นเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '0', th: '0' },
+            note: {
+              en: 'That is self.built += 1, which writes an own attribute on each boat and leaves Boat.built at 0. Here Boat.built += 1 changes the shared value.',
+              th: 'นั่นคือ self.built += 1 ซึ่งเขียนแอตทริบิวต์ของเรือแต่ละลำเอง และปล่อยให้ Boat.built เป็น 0 แต่ข้อนี้ Boat.built += 1 แก้ค่าที่ใช้ร่วมกัน',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '1', th: '1' },
+            note: {
+              en: 'built belongs to the class, shared by both boats, so both calls add to the same number.',
+              th: 'built เป็นของคลาส ใช้ร่วมกันทั้งสองลำ การเรียกทั้งสองครั้งจึงบวกเข้าตัวเลขตัวเดียวกัน',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: 'None', th: 'None' },
+            note: { en: 'Boat.built is the number written in the class body, 0 at the start.', th: 'Boat.built คือตัวเลขที่เขียนไว้ในตัวคลาส เริ่มต้นเป็น 0' },
+          },
+          {
+            id: 'd',
+            text: { en: '2', th: '2' },
+            note: {
+              en: 'built = 0 is one shared class attribute; each Boat(...) runs Boat.built += 1, so after two boats it is 2.',
+              th: 'built = 0 เป็นแอตทริบิวต์ของคลาสที่ใช้ร่วมกัน Boat(...) แต่ละครั้งทำ Boat.built += 1 พอสร้าง 2 ลำจึงเป็น 2',
+            },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'shared-board',
+      phase: 'learn',
+      program: 'shared-board',
+      runner: 'shared-board',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'For each lamp, ask: does it have its own colour, or does it read the class one?',
+        th: 'ถามหลอดไฟแต่ละดวงว่า มี colour ของตัวเองไหม หรืออ่านค่าจากคลาส',
+        math: [{ en: 'obj.x looks on the object first, then on the class', th: 'obj.x ดูที่ออบเจกต์ก่อน แล้วจึงดูที่คลาส' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'x has no colour of its own, so x.colour reads Lamp.colour.', th: 'x ไม่มี colour ของตัวเอง x.colour จึงอ่านค่า Lamp.colour' },
+            note: { en: 'Nothing ever writes x.colour, so Python looks it up on the class.', th: 'ไม่มีบรรทัดไหนเขียน x.colour Python จึงไปหาที่คลาส' },
+          },
+          {
+            id: 'b',
+            text: { en: 'y.colour = \'blue\' changes the colour of every lamp.', th: 'y.colour = \'blue\' เปลี่ยนสีของหลอดไฟทุกดวง' },
+            note: { en: 'It writes an own colour on y only; the class still says red at that point.', th: 'บรรทัดนี้เขียน colour ของ y เองเท่านั้น ตอนนั้นคลาสยังเป็น red' },
+          },
+          {
+            id: 'c',
+            text: { en: 'Lamp.colour = \'green\' changes y.colour too.', th: 'Lamp.colour = \'green\' ทำให้ y.colour เปลี่ยนด้วย' },
+            note: { en: 'y has its own colour, blue, which hides the class one.', th: 'y มี colour ของตัวเองคือ blue ซึ่งบังค่าของคลาสไว้' },
+          },
+          {
+            id: 'd',
+            text: { en: 'The program prints green blue.', th: 'โปรแกรมพิมพ์ green blue' },
+            note: { en: 'x reads the class colour, now green; y keeps its own blue.', th: 'x อ่านสีของคลาสซึ่งตอนนี้เป็น green ส่วน y ใช้สี blue ของตัวเอง' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'own-count',
+      phase: 'practise',
+      program: 'own-count',
+      points: 2,
+      prompt: {
+        en: 'Careful: self.count += 1 is not the same as Tally.count += 1. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ระวัง self.count += 1 ไม่เหมือนกับ Tally.count += 1 What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'self.count += 1 means self.count = self.count + 1. Where is the new value written: on t or on the class?',
+        th: 'self.count += 1 หมายถึง self.count = self.count + 1 ค่าใหม่ถูกเขียนไว้ที่ไหน ที่ t หรือที่คลาส',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '2 2', th: '2 2' },
+            note: {
+              en: 'That is Tally.count += 1, which changes the shared value. self.count = ... writes on t only.',
+              th: 'นั่นคือ Tally.count += 1 ซึ่งแก้ค่าที่ใช้ร่วมกัน แต่ self.count = ... เขียนไว้ที่ t เท่านั้น',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '2 0', th: '2 0' },
+            note: {
+              en: 'The first hit reads the class 0 and writes t.count = 1 on t; the second makes t.count 2. Tally.count was never written, so it stays 0.',
+              th: 'hit ครั้งแรกอ่าน 0 จากคลาสแล้วเขียน t.count = 1 ไว้ที่ t ครั้งที่สองทำให้ t.count เป็น 2 ส่วน Tally.count ไม่เคยถูกเขียน จึงยังเป็น 0',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '0 0', th: '0 0' },
+            note: { en: 'self.count += 1 does write a value: an own count on t.', th: 'self.count += 1 เขียนค่าจริง คือ count ของ t เอง' },
+          },
+          {
+            id: 'd',
+            text: { en: '1 0', th: '1 0' },
+            note: { en: 'hit runs twice, and the second time it reads t\'s own 1 and writes 2.', th: 'hit ทำงาน 2 ครั้ง ครั้งที่สองอ่าน 1 ของ t เองแล้วเขียน 2' },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'shared-list',
+      phase: 'practise',
+      program: 'shared-list',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Where does the list items live: in the class body or in __init__? How many lists are there?',
+        th: 'ลิสต์ items อยู่ที่ไหน ในตัวคลาสหรือใน __init__ แล้วมีลิสต์อยู่กี่ลิสต์',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '[\'pen\']', th: '[\'pen\']' },
+            note: {
+              en: 'items = [] in the class body is one list shared by every Bag. p.items.append changes that list, so q.items shows it too.',
+              th: 'items = [] ในตัวคลาสเป็นลิสต์เดียวที่ Bag ทุกใบใช้ร่วมกัน p.items.append แก้ลิสต์นั้น q.items จึงเห็นด้วย',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '[]', th: '[]' },
+            note: {
+              en: 'That needs self.items = [] in __init__, which gives each bag its own list. Here the list is in the class body.',
+              th: 'แบบนั้นต้องมี self.items = [] ใน __init__ ซึ่งให้กระเป๋าแต่ละใบมีลิสต์ของตัวเอง แต่ข้อนี้ลิสต์อยู่ในตัวคลาส',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '[\'pen\', \'pen\']', th: '[\'pen\', \'pen\']' },
+            note: { en: 'append runs once, so the shared list holds one \'pen\'.', th: 'append ทำงานครั้งเดียว ลิสต์ที่ใช้ร่วมกันจึงมี \'pen\' แค่ตัวเดียว' },
+          },
+          { id: 'd', text: { en: 'None', th: 'None' }, note: { en: 'q.items is the shared list, not None.', th: 'q.items คือลิสต์ที่ใช้ร่วมกัน ไม่ใช่ None' } },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'The ferry office gives every Ticket the next number: 1, 2, 3, ... Read n, then n names, one per line. Print each name with its ticket number, then Total: and how many tickets were made. In the example we enter 2, Kite and Swan, so the screen should show Kite 1, Swan 2 and Total: 2 on three lines. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ห้องขายตั๋วเรือข้ามฟากให้ Ticket ทุกใบได้เลขถัดไป: 1, 2, 3, ... รับ n แล้วรับชื่ออีก n ชื่อ บรรทัดละชื่อ พิมพ์ชื่อแต่ละชื่อพร้อมเลขตั๋ว แล้วพิมพ์ Total: ตามด้วยจำนวนตั๋วที่ออกทั้งหมด ในตัวอย่าง ป้อน 2, Kite และ Swan จอจึงควรขึ้น Kite 1, Swan 2 และ Total: 2 รวม 3 บรรทัด {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with the example. Is the counter written on the class or on each ticket? And which lines run once for every name?',
+        th: 'กด \'รัน\' ด้วยตัวอย่าง ตัวนับถูกเขียนไว้ที่คลาสหรือที่ตั๋วแต่ละใบ แล้วบรรทัดไหนบ้างที่ทำงานทุกครั้งที่มีชื่อ',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'class Ticket:\n    issued = 0\n    def __init__(self, name):\n        self.name = name\n        self.issued += 1\n        self.number = Ticket.issued\n\nn = int(input())\nfor i in range(n):\n    t = Ticket(input())\nprint(t.name, t.number)\nprint(\'Total:\', Ticket.issued)\n',
+        visibleCases: [{ id: 'case-1', input: ['2', 'Kite', 'Swan'], expected: ['Kite 1', 'Swan 2', 'Total: 2'] }],
+        skeleton: 'class Ticket:\n    issued = 0\n    def __init__(self, name):\n        self.name = name\n        # add 1 to the counter that every ticket shares\n        ___ += 1\n        self.number = Ticket.issued\n\nn = int(input())\nfor i in range(n):\n    t = Ticket(input())\n    # print each ticket inside the loop\n    print(___)\nprint(\'Total:\', Ticket.issued)\n',
+        skeletonTh: 'class Ticket:\n    issued = 0\n    def __init__(self, name):\n        self.name = name\n        # บวก 1 ให้ตัวนับที่ตั๋วทุกใบใช้ร่วมกัน\n        ___ += 1\n        self.number = Ticket.issued\n\nn = int(input())\nfor i in range(n):\n    t = Ticket(input())\n    # พิมพ์ตั๋วแต่ละใบในลูป\n    print(___)\nprint(\'Total:\', Ticket.issued)\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a class Vote: every Vote made adds 1 to the class attribute count, and Vote(\'Y\') also adds 1 to the class attribute yes. Read votes, one per line, until 0 (each vote is Y or N); make a Vote for each, then print the yes votes and all the votes on one line. In the example we enter Y, N, Y and 0, so the screen should show 2 3. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนคลาส Vote: ทุกครั้งที่สร้าง Vote ให้บวก 1 ที่แอตทริบิวต์ของคลาส count และ Vote(\'Y\') ให้บวก 1 ที่แอตทริบิวต์ของคลาส yes ด้วย รับคะแนนโหวตบรรทัดละตัวจนกว่าจะเจอ 0 (แต่ละตัวเป็น Y หรือ N) สร้าง Vote ให้ทุกตัว แล้วพิมพ์จำนวนโหวต yes และจำนวนโหวตทั้งหมดในบรรทัดเดียว ในตัวอย่าง ป้อน Y, N, Y และ 0 จอควรขึ้น 2 3 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Both counters are shared, so write them in the class body and change them through the class name inside __init__, never through self.',
+        th: 'ตัวนับทั้งสองใช้ร่วมกัน จึงเขียนไว้ในตัวคลาส และใน __init__ ให้แก้ผ่านชื่อคลาส ห้ามแก้ผ่าน self',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        showHow: 'partial',
+        starter: '# 1. class Vote: class attributes count and yes; __init__(self, choice) updates them\n\n# 2. Read votes until 0, make a Vote for each, then print yes and count\n',
+        visibleCases: [{ id: 'case-1', input: ['Y', 'N', 'Y', '0'], expected: ['2 3'] }],
+        skeleton: 'class Vote:\n    count = 0\n    yes = 0\n    def __init__(self, choice):\n        # change the shared counters through the class name\n        ___ += 1\n        if choice == \'Y\':\n            ___ += 1\n\nv = input()\nwhile v != \'0\':\n    Vote(v)\n    v = input()\nprint(___, ___)\n',
+        skeletonTh: 'class Vote:\n    count = 0\n    yes = 0\n    def __init__(self, choice):\n        # แก้ตัวนับที่ใช้ร่วมกันผ่านชื่อคลาส\n        ___ += 1\n        if choice == \'Y\':\n            ___ += 1\n\nv = input()\nwhile v != \'0\':\n    Vote(v)\n    v = input()\nprint(___, ___)\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Heat Round 2021-2022 (Python), question 15: the code and the 5 choices as printed.',
+        th: 'HKICO รอบแรก 2021-2022 (Python) ข้อ 15: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! Look closely at which methods are called. What is the expected output? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่าเมธอดไหนบ้างที่ถูกเรียก What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          { id: 'a', text: { en: '1000', th: '1000' }, note: { en: 'dis prints self.ans, not self.fir.', th: 'dis พิมพ์ self.ans ไม่ใช่ self.fir' } },
+          { id: 'b', text: { en: '2000', th: '2000' }, note: { en: 'dis prints self.ans, not self.sen.', th: 'dis พิมพ์ self.ans ไม่ใช่ self.sen' } },
+          {
+            id: 'c',
+            text: { en: '3000', th: '3000' },
+            note: {
+              en: 'That needs obj.cal() before obj.dis(). cal is never called, so the sum is never stored.',
+              th: 'แบบนั้นต้องเรียก obj.cal() ก่อน obj.dis() แต่ cal ไม่เคยถูกเรียก ผลรวมจึงไม่เคยถูกเก็บ',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '0', th: '0' },
+            note: {
+              en: '__init__ gives obj its own fir and sen, but only cal would give it its own ans, and cal is never called. So self.ans reads the class attribute ans = 0.',
+              th: '__init__ ให้ obj มี fir และ sen ของตัวเอง แต่มีแค่ cal ที่จะให้ ans ของตัวเอง และ cal ไม่เคยถูกเรียก self.ans จึงอ่านแอตทริบิวต์ของคลาส ans = 0',
+            },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'obj.dis() prints self.ans. Has any line given this object an ans of its own before that? If not, where does Python look next?',
+      th: 'obj.dis() พิมพ์ self.ans มีบรรทัดไหนให้ ans ของตัวเองกับออบเจกต์นี้ก่อนหน้านั้นไหม ถ้าไม่มี Python ไปหาต่อที่ไหน',
+      math: [{ en: 'obj.attr reads the object\'s own attribute first, then the class attribute', th: 'obj.attr อ่านแอตทริบิวต์ของออบเจกต์เองก่อน แล้วจึงอ่านแอตทริบิวต์ของคลาส' }],
+    },
+    {
+      en: 'Step by step:',
+      th: 'ทีละขั้น:',
+      math: [
+        { en: 'obj=Add(1000,2000): obj gets its own fir = 1000 and sen = 2000', th: 'obj=Add(1000,2000): obj ได้ fir = 1000 และ sen = 2000 ของตัวเอง' },
+        { en: 'cal is never called, so obj has no ans of its own', th: 'cal ไม่เคยถูกเรียก obj จึงไม่มี ans ของตัวเอง' },
+        { en: 'obj.dis() prints self.ans → the class attribute ans = 0. Answer: D', th: 'obj.dis() พิมพ์ self.ans → แอตทริบิวต์ของคลาส ans = 0 ตอบข้อ D' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'A name in the class body is a class attribute, shared by all objects. obj.x looks on the object first, then on the class. obj.x = v writes an own attribute on one object and hides the class one; Class.x = v changes the shared value. Change a shared counter with Class.count += 1: self.count += 1 writes an own attribute instead. A list in the class body is one list for everyone.',
+    th: 'ชื่อที่อยู่ในตัวคลาสเป็นแอตทริบิวต์ของคลาส ใช้ร่วมกันทุกออบเจกต์ obj.x ดูที่ออบเจกต์ก่อน แล้วจึงดูที่คลาส obj.x = v เขียนแอตทริบิวต์ของออบเจกต์ตัวเดียวและบังค่าของคลาส ส่วน Class.x = v แก้ค่าที่ใช้ร่วมกัน ตัวนับที่ใช้ร่วมกันให้แก้ด้วย Class.count += 1 เพราะ self.count += 1 จะเขียนแอตทริบิวต์ของออบเจกต์เองแทน ลิสต์ในตัวคลาสเป็นลิสต์เดียวที่ทุกตัวใช้ร่วมกัน',
+  },
+  notePrompt: {
+    en: 'Why does self.count += 1 not change the shared counter, while Tally.count += 1 does?',
+    th: 'ทำไม self.count += 1 ไม่แก้ตัวนับที่ใช้ร่วมกัน แต่ Tally.count += 1 แก้',
+  },
+  trap: {
+    line: 14,
+    code: 'obj.dis()',
+    habit: null,
+    trap: { en: 'Thinking cal runs by itself and answering 3000.', th: 'คิดว่า cal ทำงานเองแล้วตอบ 3000' },
+    rule: {
+      en: 'A method runs only when it is called. An attribute the object never got is read from the class.',
+      th: 'เมธอดทำงานก็ต่อเมื่อถูกเรียก แอตทริบิวต์ที่ออบเจกต์ไม่เคยได้รับจะอ่านจากคลาส',
+    },
+  },
+};

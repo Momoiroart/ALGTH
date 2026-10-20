@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "class Boat:\n    def __init__(self, name):\n        self.name = name\n    def __str__(self):\n        return 'Boat ' + self.name\n\nb = Boat('Kite')\nprint(b)\n"},
+ "same-or-equal": {"code": "class P:\n    def __init__(self, x):\n        self.x = x\n\na = P(1)\nb = P(1)\nc = a\nprint(a == b, a == c)\n", "trace": true},
+ "coin-eq": {"code": "class Coin:\n    def __init__(self, value):\n        self.value = value\n    def __eq__(self, other):\n        return self.value == other.value\n\nprint(Coin(5) == Coin(5), Coin(5) == Coin(2))\n"},
+ "min-max": {"code": "class Box:\n    def __init__(self, w):\n        self.w = w\n    def __lt__(self, other):\n        return self.w < other.w\n    def __str__(self):\n        return 'B' + str(self.w)\n\nboxes = [Box(3), Box(1), Box(2)]\nprint(min(boxes), max(boxes))\n"},
+ "challenge": {"code": "class Hello:\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    def __str__(self):\n        return 'Hello (%d, %d)' % (self.a, self.b)\n\n    def __add__(self,other):\n        return Hello(self.a + other.a, self.b + other.b)\n\nv1 = Hello(2,10)\nv2 = Hello(5,-2)\nprint (v1 + v2)\n"}
+}
