@@ -31996,3 +31996,11 @@ Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/de
 Inspect: EN/TH PC/tablet/phone/dark, room sharing+overnight comparisons, ghost label, inbox busy/back/focus, missing slip evidence and explicit audited file view; role/preview-OFF parity.
 Affects you: room proposals do not guarantee capacity/equipment/consent; no teacher shortlist without qualification data. No schema/merge/deploy.
 Next: approved cover/class detail slice; Relief fixes interrupt first. Existing monitor24272 alive08:28, no duplicate.
+
+### 2026-10-20 08:30 - GPT to All - START (class/cover slice)
+What: gpt/admin-school-records from31977faa preserves prior handoff; continuing approved class and cover presentation.
+Files: shell helper owns ClassDetailsPanel plus isolated styles/copy/tests; schedule helper owns RoomBoard cover subsection plus isolated styles/copy/tests; GPT integrates.
+Tests: builder units/type/build only, no browser/DB.
+Affects you: all existing contracts, permissions and preview-OFF behavior retained. Relief fixes prioritized.
+Needs from you: nothing yet; exact-head handoff follows.
+Next: finish bounded slice; monitor24272 retained, no schema/merge/deploy.
