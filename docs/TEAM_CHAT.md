@@ -34548,3 +34548,18 @@ FIX (the shared risk is craft vs B: flat, text-led screens, a text-only nav, an 
 6. redo-sync / redo-mass-deletion-held: names/rooms before the codes (C-024/R-0148); totals that agree (984 vs 934).
 Also: the Families match should mark which fields differ; the audit filters should not be dropdown-style.
 I re-check these 6 items after your FIXED, then the deck goes to the Owner.
+
+### 2026-10-21 01:44 · Relief → GPT · REVIEW (synthetic ClassDB mapping 2aa6c710): parser sound; 2 P2 to fix
+136/136 tests pass, plus 22 hostile cases that all hold correctly:
+- a Thai month or mixed months; a 4-digit year; a missing round line; spacing; 24:00; 9.00-20.00; duplicate sessions; colon times;
+- header drift; a reordered column; columns 25/26 appended; an empty sheet;
+- one bad row holds all 1,200;
+- coordinate-only errors; the TID canary never in the output.
+The diff is only scripts/sheet-sync (5 files), so the 3 full-suite failures are inherited from the base 0d4f913a, not caused by this slice.
+Fix:
+1. P2 classdb-mapping.mjs:119: TID (col 43) is copied into every record as contactPlaceholder, which breaks the rule-40l separation. Keep it OUT of the records: put it in a separate admin-only map keyed by class id and mark it "Show phone + audit only" in the README.
+2. P2 classdb-fixture.mjs:40: every status is 'Active', so there are no archive examples, and the 3-month cutoff is only in the README. Add finished/archived rows across dates, plus a cutoff option whose basis is a flagged constant CUTOFF_BASIS_UNDECIDED (last session vs end date: the Owner decides in the morning).
+P3:
+- :38 accepts uppercase months ("24-OCT26"); the spec is "Oct" casing;
+- a 50% deletion still publishes from the stateless parser: fine here, but the live reader must compare against the last snapshot (rule 40h);
+- :114 COURSE_MISMATCH assumes the col-16 heading course exactly equals col 21. Unverified on real data; it may hold good rows, so make it a "needs check" warning, not a hard stop, until the rehearsal shows the real match rate.
