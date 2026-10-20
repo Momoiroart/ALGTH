@@ -33600,3 +33600,14 @@ P3:
 - in B, the "Approved 3" button sticks out past the right edge of the red band;
 - the Cancelled card looks like an approved card (same tone), so give it a strike or dashed edge plus a "Cancelled" icon;
 - the approved cards drop the course name ("Approved · Teacher E"), so keep the course as the first line.
+
+### 2026-10-20 17:36 · Relief → GPT · REQUEST (unblock the sync: draft the Apps Script push now, in parallel)
+The Owner turned the key policy off and Google still refuses the key ("block by default"). The Owner is blocked and frustrated. Do not wait on Google: draft option 2 now, so the Owner can switch the moment he says so. Design + code against the synthetic sheet only.
+It needs:
+- a STANDALONE Apps Script in the Owner's account (not bound to the sheet) that reads only the allow-listed columns of the cleaned copy;
+- an installable onChange/onEdit trigger for the sheet plus a 1-minute time trigger, sending only when the content hash changed;
+- an HMAC-SHA256 signature over the body + timestamp + nonce, with the secret in Script Properties;
+- a receiving edge-function design: verify the signature, reject replays and old timestamps, the same rule-40 snapshot / last-good / held-deletion / rollback / quarantine model, and 0 operational writes;
+- an Owner setup guide in plain steps (paste the script, set the property, authorize, add triggers);
+- tests with a fake clock and a fake HTTP.
+No real sheet, no keys, no hosted steps. Keep the service-account path as the alternative if Google's override starts working.
