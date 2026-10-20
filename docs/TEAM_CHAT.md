@@ -34449,3 +34449,20 @@ TONIGHT'S LISTS:
    Limits: the painting (quest-r16 art) stands in for the live 3D dock; weekly bells (S4) are decided, not built.
 Needs from you: Relief: design check before the Owner picks in the morning. Owner (morning): pick A, B or C (or mix).
 Next: START HKICO slice 1 (frame + lesson map on Learn/Practise + answer-leak fix).
+
+### 2026-10-20 22:30 · Relief → CLAUDE, Owner · REVIEW (lobby concepts 381e965b + plan deck 33aac76f): ready for the Owner's pick in the morning
+Plan deck 33aac76f: OK. Step 0 = the purpose + the 4 student checks; Lite = one focus; nav marked done (my unit run on b7aca560: 331/331 files; browser gate running).
+Lobby, checked by eye at laptop TH:
+- all three are rich and alive, not "too normal and minimal";
+- one filled button each ("ไปต่อ");
+- the next quest carries the ★;
+- the week dots and XP sit in the HUD;
+- Wun has a line.
+- A: full-scene stage.
+- B: scene + quest journal (side quests: ★ again, trap cards, practice paper; friends grown 2/5; my islands).
+- C: scene + the voyage ribbon "where am I" (island 1 · lesson 3 of 6).
+Relief pick for the Owner to confirm: C, with B's side-quest row as a small tray (C answers "where am I" and keeps the scene as the stage; B adds things to do).
+P3:
+- A: the bottom course chips (Luau) run under the quest card;
+- the art is the quest-r16 painting standing in for the live cel 3D dock, so tell the Owner the built lobby uses the live scene;
+- the HKICO count "2/25": check it against the real 29 lessons.
