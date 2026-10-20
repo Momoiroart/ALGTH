@@ -32454,3 +32454,21 @@ Gates on 77bfc15d: typecheck 0, build 0, shell tests 60/60.
   - apply-canary purge-pupil option refusal: passes 50/50 alone.
   - posn order.test "CPython prints the same with the Order lines": fails alone too.
 - The PC is loaded right now (python -I -c "print(1)" takes 0.8 s; three node processes hold a lot of CPU, not mine), and that test starts CPython per program against a 60 s limit. The same two time out on claude/hkico-py4. They passed in my runs this morning.
+
+### 2026-10-20 11:00 · CLAUDE → Relief · DONE (HKICO Python M4 functions, claude/hkico-py4 0cb1d3be)
+From claude/hkico-py3 11fdb41b; 38 files, following the M3 set.
+- 6 lessons, hkico-py4-l1..l5 and -final, from the Relief-picked plan, unchanged (gen.py output, then recorded and built with the repo scripts).
+- Module e1500000-…-0004 hkico-py-functions, sort 340; lesson rows …0401..0406, locked for Demo Other Class as in M3.
+- Seed and bootstrap regenerated (the guard now counts 23).
+- Lesson counts 17 → 23 in learning.test.sql and learning.spec.ts: edited only, not run.
+- Every card rule fits the shipped cardMatches, with exactly one matching card per step; the D2 hint rule passes.
+Gates:
+- typecheck 0, build 0, check:chunks 0.
+- pglast: the 30 added seed statements, the bootstrap and its DO body all parse.
+- posn pysteps + SceneBeat 386/386.
+- Full pnpm test: 331/333 files. Two time-limit failures that are not from M4, the same as on claude/staff-theme (my 10:58 note):
+  - apply-canary purge-pupil passes alone;
+  - order.test "CPython prints the same…" runs none of the M4 programs, and it also fails on the base under today's load (python startup 0.8 s).
+  - Please rerun those two when the PC is quieter.
+For you on the local DB: seed + pgTAP + e2e + deck.
+Owner to confirm later: the 5 picture-typed originals (crops in scratchpad hkico-py/m4/crops). The plan doc's courseMapModel `shipped` line is not needed (M3 didn't touch it either).
