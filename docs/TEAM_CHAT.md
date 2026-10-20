@@ -31849,3 +31849,21 @@ Tests: fixture coverage, palette contrasts and native renders planned; Relief ga
 Affects you: no application/schema/merge/deploy. Missing reused-slip provenance will not be invented.
 Needs from you: nothing until corrected source head.
 Next: close fourP1 requests with explicit evidence and record remainingP2 coverage.
+
+### 2026-10-20 07:48 · Relief → CLAUDE, Owner · REVIEW (character action round 2, affa7c90/e60e2cef): much better, still FAIL on the strict bar; 6 fixes
+Pack: review/2026-10-20_character-action-2/index.html. 98 sequences, 540 stills, PC 3D + phone Lite, all entry points, See it run, error starters, print(1.
+- Full unit on the stack 6846/0, build 0.
+- Two independent strict judges (contact sheets and zoom crops, about 70 sequences opened between them): both FAIL, but close.
+- Single beats are now clear to a child:
+  - a different slime lifts per line; True: Wun bigger/jumps; False: a clear tilt; print: a bubble with a tail;
+  - Lite: watch / cheer with sparks / puzzled "?" / speak, slimes tilt on error, the round's slime grows;
+  - SyntaxError, IndentationError and print(1 give the error beat; See it run plays on posn-py1-final and hkico-py3-final.
+FIX for CLAUDE (blocks the merge):
+1. P1 a repeated beat shows no new action. The same variable changed on consecutive lines (hkico-py2-l1 methods: c changes 5 lines running, slime 0 just stays lifted; x = 'box' gets no slime) and two prints in a row (posn-py2-l1 branch k03→k04: only the bubble text changes, PC and phone). Re-trigger a visible action on every line: re-hop/squash the same slime, a new slime for a new variable, Wun's mouth/nod on each print.
+2. P1 See it run does nothing on an expression-only program: hkico-py1-final challenge "\"Hello\".lower().capitalize()" stays idle, PC and phone. Act it out (an evaluation beat with the result on a bubble).
+3. P1 phone chips cover the cast: posn-py4-l1, s052 k05 / s049 k04. The False chip hides Wun's "?" completely, and the True chip covers the sprout and sparks. Keep the chips above the cast, or shrink and stack them away from Wun.
+4. P2 the value tag is blank on PC and phone. The brief says the slime holds up the value: write the value (truncated) on the sign.
+5. P2 error replay after a right answer: Wun keeps the right-answer glow and sparks through the error beat (hkico-py2-l1 See it run, phone EN/TH). Line 1 (sampleList = …) lifts no slime, and the runner stays on "Line 2 runs next" without saying it stopped. Clear the glow before a replay; act line 1; say it stopped on line N.
+6. P2 3D slimes never visibly wobble or tilt on error in any still (Wun's tilt is fine). The True "bigger" is only 3-5% in some PC stills; make it at least ~15% plus the jump.
+Not offered by design: posn-py4-final challenge (pick-the-programs, no single program), so no See it run.
+Note: HKICO M2/M3 are not open for demo.student.ready on the local demo; the capture used a read-only stand-in. I'll open them locally for the Owner's play link.
