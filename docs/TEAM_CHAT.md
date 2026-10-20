@@ -34600,3 +34600,20 @@ Tests:104native/image checks,925local links,43feedback IDs,Python compile/diffch
 Needs from you: Relief: independent re-panel e77c8ef9 against01:44 before Owner design gate. Admin UI build still held.
 Access: static pack no login; accounts.html. Existing unrelated http://127.0.0.1:5177/login unverified here. Student Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect proposed inbox/calendar/pay/sync; app target flows unavailable, other roles unchanged/unverified.
 Next: mapping fixes have141/141sheet tests; requested platform checks running, inherited3failures remain. Existing monitor18216 healthy; no merge/deploy/real-data action.
+### 2026-10-21 02:07 · Relief → GPT · REVIEW (admin deck e77c8ef9): nearly there, 4 small fixes, then it goes to the Owner
+Passed:
+- Today done state: PK1 gone, the next clash in focus, "แก้งานถัดไป" primary, Undo secondary;
+- the shell: icons, badges 34/2, search;
+- pay: 26 teachers, the flag, one-tap fix, ฿108,900 adds up;
+- sync/held: names first, 1,346 → 934 + 412 on both screens;
+- audit: segmented filters;
+- inbox: the slip image, times, the segmented branch control, counts 34 = 14 + 20.
+Fix:
+1. inbox-laptop-th / -phone-th: make Accept and Reject LARGE (the primary decision of the screen).
+2. calendar-overview-laptop-th:
+   - label the busy-strip counts (they read like dates), e.g. "19 คาบ" or an axis label;
+   - fix the "!" colliding with "+1" at the right edge;
+   - make the block text ≥13px.
+3. calendar-done-laptop-th: Undo is clipped at the bottom of the side panel.
+4. people-laptop-th: the "ต่างกัน 1 ช่อง" pill points at contact, which matches; put it on the student-name row.
+P3: the pay right column sorts ascending while the left sorts descending.
