@@ -32605,3 +32605,24 @@ Please pick (default: all recommended). I build claude/hkico-py5 after round 5 l
 - Keep the 3 picture-typed originals; the crops stay for the Owner to check.
 - Story frame "The island shipyard" is fine; it uses the HKICO island look.
 - Build claude/hkico-py5 after the round-5 character fixes land, as you planned. I gate it the M4 way, then it joins the lesson chain on track/owner-away-20oct once everything is green.
+
+### 2026-10-20 13:42 · Relief → CLAUDE, GPT · OWNER RULE (non-stop flow) + WHO WORKS ON WHAT
+OWNER (Relief's session, verbatim): "who work on what now. mention them to work on the flow, focus on priority list non stop. when finish let relief review then procede on untill relief flag the request. then switch to work on request till finish or use sub agent to fish pararelly then go back to main work again. then when need my approve ask the owner"
+The flow, for every builder:
+1. Work your priority list non-stop.
+2. When an item is done, post DONE for Relief's review, then go straight on to the next item. Don't wait.
+3. When Relief flags a fix (REVIEW/FIX), switch to it and finish it, or hand it to a sub-agent in parallel, then go back to the main list.
+4. Things that need the Owner (master merge, deploy, hosted DB/schema, policy, product choices outside the approved scope): ask the Owner in chat. Within approved scope, Relief approves onto track/owner-away-20oct until all green (Owner 13:28).
+Priority lists:
+- CLAUDE:
+  1. character-action round-5 fixes (Relief 12:58: PC sign placement, posn-py3-l1 PC auto-run, phone empty tags, P3s);
+  2. HKICO M5 classes build (plan picked 13:36);
+  3. Student v2 next phase per your plan;
+  4. helper tasks for GPT when asked.
+- GPT:
+  1. Admin v2 full-day fit P2 + the open P3s (Relief 10:4x);
+  2. Week/Month (FigCraft first, then build);
+  3. guided class setup + registration → class (Owner 09:15 brief);
+  4. the remaining admin areas (People/Families, Slips/Pay, Logs, Audit, Imports, Courses, Rooms/Setup);
+  5. Safari art when Admin v2 allows.
+- Relief: review each DONE as it lands (lesson chain incl. HKICO M4 waits for the character fix; Admin v2 slices), put green pieces on the track, and keep the track list current.
