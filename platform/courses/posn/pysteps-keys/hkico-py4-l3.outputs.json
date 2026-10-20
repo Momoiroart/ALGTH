@@ -1,0 +1,123 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "75949fe0fe92d1d6404fce55dafff19ee56afdd72e9a395edf0fc9c6c5febc19",
+  "out": "9\n5\n",
+  "error": null
+ },
+ "same-list": {
+  "hash": "99effff4fd1b39235d916a5604df07bcd9d7468bc3343723b8082f0bceb92299",
+  "out": "[1, 4] [1]\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "grow": "<function grow at 0x000001591CB2CBF0>"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "grow": "<function grow at 0x000001591CB2CBF0>",
+     "p": "[1]"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "grow": "<function grow at 0x000001591CB2CBF0>",
+     "p": "[1]",
+     "q": "[1]"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "grow": "<function grow at 0x000001591CB2CBF0>",
+     "p": "[1, 4]",
+     "q": "[1]"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "grow": "<function grow at 0x000001591CB2CBF0>",
+     "p": "[1, 4]",
+     "q": "[1]"
+    },
+    "out": "[1, 4] [1]\n"
+   }
+  ]
+ },
+ "global-count": {
+  "hash": "a2c6059f1bebb3548275d2a7af31c18d92554b28c3d2a0e2786deedf60bfe580",
+  "out": "2\n",
+  "error": null
+ },
+ "plus-equals": {
+  "hash": "49c5b3e27cf9e1ef991fb3af8237cab28eadf0dd85792a6d6672a4d4d2a41c44",
+  "out": "[7, 8, 0]\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "2a659c1ffbb597fa596d2b382e5468b0d5b2fbdb451cae778224c7219079e162",
+  "out": "",
+  "error": "UnboundLocalError: cannot access local variable 'x' where it is not associated with a value"
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "2 7\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1 11\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "3 15\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "2 13\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "4 10\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "[6, 2, 8]\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "[10]\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "[-2, 0, 4]\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "[14, 14]\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "[24, 6, 18, 2]\n",
+    "error": null
+   }
+  }
+ }
+}

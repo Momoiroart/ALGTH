@@ -1,0 +1,320 @@
+// HKICO PY4 L2: Default and keyword arguments, several return values (HKICO Python module 4, functions; the Owner-approved
+// module 4 plan). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Python sample question paper 0.1, question 15 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py4-l2.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy4L2: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py4-l2',
+  module: 'hkico-py-functions',
+  order: 2,
+  time: 20,
+  language: 'python',
+  title: { en: 'Default and keyword arguments, several return values', th: 'ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า' },
+  story: {
+    en: 'At the workshop each machine has knobs with a usual setting. Wun turns a knob only when the usual setting is not right, and some machines hand back two parts at once.',
+    th: 'ในโรงช่าง เครื่องแต่ละเครื่องมีปุ่มที่ตั้งค่าปกติไว้แล้ว วุ่นหมุนปุ่มเฉพาะเมื่อค่าปกติไม่เหมาะ และบางเครื่องส่งชิ้นงานกลับมา 2 ชิ้นพร้อมกัน',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '3\n2 0', th: '3\n2 0' },
+            note: { en: 'tea(3) leaves sugar out, so sugar takes its default 1 and both are printed.', th: 'tea(3) ไม่ได้ส่ง sugar มา sugar จึงใช้ค่าเริ่มต้น 1 และพิมพ์ทั้งสองค่า' },
+          },
+          {
+            id: 'b',
+            text: { en: '3 1\n2 0', th: '3 1\n2 0' },
+            note: {
+              en: 'tea(3) uses the default sugar = 1; tea(2, 0) gives sugar the 0, so the default is not used.',
+              th: 'tea(3) ใช้ค่าเริ่มต้น sugar = 1 ส่วน tea(2, 0) ส่ง 0 ให้ sugar จึงไม่ใช้ค่าเริ่มต้น',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '3 1\n2 1', th: '3 1\n2 1' },
+            note: {
+              en: 'That is tea(2). A default is used only when the call leaves the argument out; tea(2, 0) gives 0.',
+              th: 'นั่นคือ tea(2) ค่าเริ่มต้นใช้เฉพาะเมื่อการเรียกไม่ได้ส่งอาร์กิวเมนต์นั้นมา แต่ tea(2, 0) ส่ง 0',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '1 3\n0 2', th: '1 3\n0 2' },
+            note: { en: 'That is print(sugar, cups). print shows cups first.', th: 'นั่นคือ print(sugar, cups) แต่ข้อนี้พิมพ์ cups ก่อน' },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'knobs',
+      phase: 'learn',
+      program: 'knobs',
+      runner: 'knobs',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'For each call, write down w, h and fill before working out the result.',
+        th: 'สำหรับการเรียกแต่ละครั้ง ให้เขียน w, h และ fill ก่อน แล้วค่อยคำนวณผลลัพธ์',
+        math: [{ en: 'fill * w repeats the text w times; str(h) turns h into text', th: 'fill * w คือข้อความซ้ำ w ครั้ง และ str(h) เปลี่ยน h เป็นข้อความ' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'box(3) uses h = 2 and fill = \'#\', so it prints ###2.', th: 'box(3) ใช้ h = 2 และ fill = \'#\' จึงพิมพ์ ###2' },
+            note: { en: 'Only w is given; h and fill keep their defaults: \'#\' * 3 + \'2\'.', th: 'ส่งมาแค่ w ส่วน h และ fill ใช้ค่าเริ่มต้น: \'#\' * 3 + \'2\'' },
+          },
+          {
+            id: 'b',
+            text: { en: 'box(2, fill=\'*\') sets h to \'*\'.', th: 'box(2, fill=\'*\') ทำให้ h เป็น \'*\'' },
+            note: { en: 'fill=\'*\' is matched by name, so h keeps its default 2 and the line is **2.', th: 'fill=\'*\' จับคู่ตามชื่อ h จึงยังเป็นค่าเริ่มต้น 2 และบรรทัดนั้นคือ **2' },
+          },
+          {
+            id: 'c',
+            text: { en: 'box(h=5, w=1) is an error, because w comes first in the def.', th: 'box(h=5, w=1) เกิดข้อผิดพลาด เพราะ w มาก่อนใน def' },
+            note: { en: 'Keyword arguments are matched by name, so their order in the call does not matter.', th: 'อาร์กิวเมนต์แบบระบุชื่อจับคู่ตามชื่อ ลำดับในการเรียกจึงไม่สำคัญ' },
+          },
+          {
+            id: 'd',
+            text: { en: 'The last line printed is #5.', th: 'บรรทัดสุดท้ายที่พิมพ์คือ #5' },
+            note: { en: 'w = 1, h = 5 and fill keeps \'#\': \'#\' * 1 + \'5\'.', th: 'w = 1, h = 5 และ fill ยังเป็น \'#\': \'#\' * 1 + \'5\'' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'two-values',
+      phase: 'practise',
+      program: 'two-values',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'return with two values separated by a comma hands back one thing. What kind of thing is it, and how does print show it?',
+        th: 'return ที่มี 2 ค่าคั่นด้วยจุลภาคส่งกลับมา 1 สิ่ง สิ่งนั้นเป็นชนิดอะไร และ print แสดงอย่างไร',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '1 9', th: '1 9' },
+            note: {
+              en: 'That is what two names would give: lo, hi = min_max(...) and print(lo, hi). Here r holds the whole tuple.',
+              th: 'นั่นคือผลของการใช้ 2 ชื่อ: lo, hi = min_max(...) แล้ว print(lo, hi) แต่ข้อนี้ r เก็บทูเพิลทั้งก้อน',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '[1, 9]', th: '[1, 9]' },
+            note: { en: 'return a, b makes a tuple with round brackets, not a list.', th: 'return a, b สร้างทูเพิลที่ใช้วงเล็บโค้ง ไม่ใช่ลิสต์' },
+          },
+          {
+            id: 'c',
+            text: { en: '1', th: '1' },
+            note: { en: 'return hands back both values at once; it does not stop after the first.', th: 'return ส่งกลับทั้งสองค่าพร้อมกัน ไม่ได้หยุดหลังค่าแรก' },
+          },
+          {
+            id: 'd',
+            text: { en: '(1, 9)', th: '(1, 9)' },
+            note: {
+              en: 'min gives 1 and max gives 9; return 1, 9 hands back the tuple (1, 9), and print(r) shows it with brackets.',
+              th: 'min ให้ 1 และ max ให้ 9 แล้ว return 1, 9 ส่งทูเพิล (1, 9) กลับมา print(r) จึงแสดงพร้อมวงเล็บ',
+            },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'star-args',
+      phase: 'practise',
+      program: 'star-args',
+      points: 2,
+      prompt: {
+        en: 'Careful: one call has no arguments at all. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ระวัง มีการเรียกครั้งหนึ่งที่ไม่ส่งอาร์กิวเมนต์เลย What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '*nums collects every positional argument of a call into one tuple. How many items does it hold in each call?',
+        th: '*nums รวบอาร์กิวเมนต์ตามตำแหน่งทุกตัวของการเรียกไว้ในทูเพิลเดียว แต่ละการเรียกมีสมาชิกกี่ตัว',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '3 15\n0 0', th: '3 15\n0 0' },
+            note: {
+              en: 'The first call packs (4, 5, 6): 3 items, sum 15. total() packs an empty tuple: 0 items, sum 0.',
+              th: 'การเรียกแรกได้ (4, 5, 6): 3 ตัว ผลรวม 15 ส่วน total() ได้ทูเพิลว่าง: 0 ตัว ผลรวม 0',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '1 15\n0 0', th: '1 15\n0 0' },
+            note: { en: 'nums is one tuple holding all three numbers, so len(nums) is 3, not 1.', th: 'nums เป็นทูเพิลเดียวที่เก็บตัวเลขทั้งสามตัว len(nums) จึงเป็น 3 ไม่ใช่ 1' },
+          },
+          {
+            id: 'c',
+            text: { en: '3 15', th: '3 15' },
+            note: {
+              en: 'total() runs too: with no arguments nums is an empty tuple, which is not an error.',
+              th: 'total() ก็ทำงานด้วย เมื่อไม่มีอาร์กิวเมนต์ nums เป็นทูเพิลว่าง ซึ่งไม่ใช่ข้อผิดพลาด',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '(4, 5, 6) 15\n() 0', th: '(4, 5, 6) 15\n() 0' },
+            note: { en: 'That is print(nums, sum(nums)). Here len(nums) counts the items.', th: 'นั่นคือ print(nums, sum(nums)) แต่ข้อนี้ len(nums) นับจำนวนสมาชิก' },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'The workshop shop takes 5 off every price, and 20 off when the code is VIP. Read a whole-number price and a code on two lines, and print the price to pay, using pay(price, discount=5). In the example we enter 50 and VIP, so the screen should show 30. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ร้านของโรงช่างลดราคาทุกชิ้น 5 และลด 20 ถ้ารหัสคือ VIP รับราคาเป็นจำนวนเต็มและรหัส คนละบรรทัด แล้วพิมพ์ราคาที่ต้องจ่าย โดยใช้ pay(price, discount=5) ในตัวอย่าง ป้อน 50 และ VIP จอจึงควรขึ้น 30 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with 50 and VIP: which argument goes into price? Then try a code that is not VIP: which default does discount have?',
+        th: 'กด \'รัน\' ด้วย 50 และ VIP อาร์กิวเมนต์ไหนเข้าไปใน price แล้วลองรหัสที่ไม่ใช่ VIP ดูว่า discount มีค่าเริ่มต้นเท่าไร',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'def pay(price, discount=0):\n    return price - discount\n\nprice = int(input())\ncode = input()\nif code == \'VIP\':\n    print(pay(20, price))\nelse:\n    print(pay(price))\n',
+        visibleCases: [{ id: 'case-1', input: ['50', 'VIP'], expected: ['30'] }],
+        skeleton: 'def pay(price, discount=___):\n    return price - discount\n\nprice = int(input())\ncode = input()\nif code == \'VIP\':\n    # the price goes first; name the discount\n    print(pay(___, discount=___))\nelse:\n    print(pay(price))\n',
+        skeletonTh: 'def pay(price, discount=___):\n    return price - discount\n\nprice = int(input())\ncode = input()\nif code == \'VIP\':\n    # ราคามาก่อน แล้วระบุชื่อ discount\n    print(pay(___, discount=___))\nelse:\n    print(pay(price))\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a function stats(a, b, c) that returns two values: the total of the three numbers and the largest of them. Read three whole numbers on three lines, then print the total and the largest on one line. In the example we enter 4, 9 and 2, so the screen should show 15 9. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนฟังก์ชัน stats(a, b, c) ที่คืนค่า 2 ค่า คือผลรวมของตัวเลขทั้งสามและตัวที่มากที่สุด รับจำนวนเต็ม 3 ตัว บรรทัดละตัว แล้วพิมพ์ผลรวมและตัวที่มากที่สุดในบรรทัดเดียว ในตัวอย่าง ป้อน 4, 9 และ 2 จอควรขึ้น 15 9 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'return can hand back two values separated by a comma, and two names on the left of = take them apart again.',
+        th: 'return ส่งกลับ 2 ค่าที่คั่นด้วยจุลภาคได้ และ 2 ชื่อทางซ้ายของ = จะแยกค่าทั้งสองออกจากกันอีกครั้ง',
+        math: [{ en: 'total = a + b + c; largest = max(a, b, c)', th: 'ผลรวม = a + b + c และตัวที่มากที่สุด = max(a, b, c)' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        showHow: 'partial',
+        starter: '# 1. def stats(a, b, c): return the total and the largest\n\n# 2. Read three numbers, call stats, print both results on one line\n',
+        visibleCases: [{ id: 'case-1', input: ['4', '9', '2'], expected: ['15 9'] }],
+        skeleton: 'def stats(a, b, c):\n    # two values, separated by a comma\n    return ___, ___\n\na = int(input())\nb = int(input())\nc = int(input())\nt, big = stats(a, b, c)\nprint(t, big)\n',
+        skeletonTh: 'def stats(a, b, c):\n    # 2 ค่า คั่นด้วยจุลภาค\n    return ___, ___\n\na = int(input())\nb = int(input())\nc = int(input())\nt, big = stats(a, b, c)\nprint(t, big)\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Python sample question paper 0.1, question 15: the code and the 5 choices as printed.',
+        th: 'ข้อสอบตัวอย่าง HKICO Python ชุด 0.1 ข้อ 15: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! Look at what the return line hands back. What is the output of the add() function call Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูว่าบรรทัด return ส่งอะไรกลับมา What is the output of the add() function call {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '8', th: '8' },
+            note: { en: 'return hands back both values, a+5 and b+5, not only the first.', th: 'return ส่งกลับทั้งสองค่า คือ a+5 และ b+5 ไม่ใช่แค่ค่าแรก' },
+          },
+          {
+            id: 'b',
+            text: { en: '15', th: '15' },
+            note: { en: 'The two values are not added together: the comma makes a tuple.', th: 'สองค่านี้ไม่ได้ถูกบวกกัน จุลภาคทำให้เป็นทูเพิล' },
+          },
+          {
+            id: 'c',
+            text: { en: '(8, 7)', th: '(8, 7)' },
+            note: {
+              en: 'a = 3 and b = 2, so return a+5, b+5 hands back the tuple (8, 7), and print(result) shows it with brackets.',
+              th: 'a = 3 และ b = 2 ดังนั้น return a+5, b+5 ส่งทูเพิล (8, 7) กลับมา และ print(result) แสดงพร้อมวงเล็บ',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: 'Syntax Error', th: 'Syntax Error' },
+            note: { en: 'A return with two values separated by a comma is allowed in Python.', th: 'return ที่มี 2 ค่าคั่นด้วยจุลภาคเขียนได้ใน Python' },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card C matches.', th: 'ข้อ C ตรง' } },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'Work out a+5 and b+5 for add(3, 2). What does a comma between two returned values make?',
+      th: 'คำนวณ a+5 และ b+5 สำหรับ add(3, 2) จุลภาคระหว่าง 2 ค่าที่คืนกลับสร้างอะไร',
+      math: [{ en: 'return x, y hands back the tuple (x, y)', th: 'return x, y ส่งทูเพิล (x, y) กลับมา' }],
+    },
+    {
+      en: 'Step by step:',
+      th: 'ทีละขั้น:',
+      math: [
+        { en: 'add(3, 2): a = 3, b = 2', th: 'add(3, 2): a = 3, b = 2' },
+        { en: 'return a+5, b+5 → (8, 7), one tuple', th: 'return a+5, b+5 → (8, 7) ทูเพิลเดียว' },
+        { en: 'print(result) shows (8, 7). Answer: C', th: 'print(result) แสดง (8, 7) ตอบข้อ C' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'A default (b=2 in the def) is used only when the call leaves that argument out. Keyword arguments are matched by name, so their order does not matter; positional ones come first. *nums packs all positional arguments into a tuple. return x, y hands back one tuple; p, q = f() unpacks it.',
+    th: 'ค่าเริ่มต้น (b=2 ใน def) ใช้เฉพาะเมื่อการเรียกไม่ได้ส่งอาร์กิวเมนต์นั้นมา อาร์กิวเมนต์แบบระบุชื่อจับคู่ตามชื่อ ลำดับจึงไม่สำคัญ และอาร์กิวเมนต์ตามตำแหน่งต้องมาก่อน *nums รวบอาร์กิวเมนต์ตามตำแหน่งทั้งหมดไว้ในทูเพิล return x, y ส่งทูเพิลเดียวกลับมา และ p, q = f() แยกค่าออกมา',
+  },
+  notePrompt: { en: 'When is a default value used, and when is it not?', th: 'ค่าเริ่มต้นถูกใช้เมื่อไร และไม่ถูกใช้เมื่อไร' },
+  trap: {
+    line: 2,
+    code: 'return a+5, b+5',
+    habit: null,
+    trap: { en: 'Thinking return stops after the first value, or adds the two values.', th: 'คิดว่า return หยุดหลังค่าแรก หรือบวกสองค่าเข้าด้วยกัน' },
+    rule: { en: 'return x, y hands back one tuple (x, y); print shows it with round brackets.', th: 'return x, y ส่งทูเพิลเดียว (x, y) กลับมา และ print แสดงพร้อมวงเล็บโค้ง' },
+  },
+};

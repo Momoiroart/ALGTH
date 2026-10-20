@@ -1,0 +1,8 @@
+{
+ "predict": {"code": "f = lambda n: n + 10\nprint(f(5))\n"},
+ "belt": {"code": "nums = [3, 8, 1, 6]\nbig = list(filter(lambda n: n > 4, nums))\ntwice = list(map(lambda n: n * 2, big))\nprint(big)\nprint(twice)\n", "trace": true},
+ "by-length": {"code": "words = ['kiwi', 'fig', 'banana']\nprint(sorted(words, key=len))\n"},
+ "sort-pairs": {"code": "pairs = [('Wun', 3), ('Tao', 1), ('Kai', 2)]\npairs.sort(key=lambda p: p[1])\nprint(pairs[0][0])\n"},
+ "challenge": {"code": "sum(set(map(lambda x: x % 3 == 0, range(30))))\n"},
+ "challenge-print": {"code": "print(sum(set(map(lambda x: x % 3 == 0, range(30)))))\n"}
+}

@@ -1,0 +1,271 @@
+// HKICO PY4 final: module 4's closing lesson is five real HKICO questions on functions, each with its code and its 5
+// choices (A-E) as printed: four practise steps with one hint each, then the challenge with the lesson's hint pair
+// (the Owner-approved module 4 plan).
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py4-final.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy4Final: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py4-final',
+  module: 'hkico-py-functions',
+  order: 6,
+  time: 10,
+  language: 'python',
+  title: { en: 'Module 4 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 4: ข้อสอบ HKICO จริง' },
+  story: {
+    en: 'Exam day at the Beacon. Five real HKICO questions on functions, each with five cards A to E.',
+    th: 'วันสอบที่ประภาคาร ข้อสอบ HKICO จริง 5 ข้อ เรื่องฟังก์ชัน แต่ละข้อมีตัวเลือก A ถึง E',
+  },
+  steps: [
+    {
+      id: 'q1',
+      phase: 'practise',
+      program: 'q1',
+      points: 2,
+      source: {
+        en: 'HKICO Final Round 2023-2024 (Python), question 14: the code and the 5 choices as printed.',
+        th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 14: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! Which of the following is the output of the program below? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! Which of the following is the output of the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'listParam is a second name for mylist. For a list, does += change the same list or make a new one?',
+        th: 'listParam เป็นอีกชื่อหนึ่งของ mylist สำหรับลิสต์ += แก้ลิสต์เดิมหรือสร้างลิสต์ใหม่',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '2', th: '2' },
+            note: { en: 'len(mylist) counts the whole list, not only the two items added.', th: 'len(mylist) นับทั้งลิสต์ ไม่ใช่แค่ 2 ตัวที่เติมเข้าไป' },
+          },
+          {
+            id: 'b',
+            text: { en: '4', th: '4' },
+            note: {
+              en: 'That would be right for listParam = listParam + [0,1], which builds a new list. For a list, += changes the list itself.',
+              th: 'แบบนั้นจะถูกถ้าเป็น listParam = listParam + [0,1] ซึ่งสร้างลิสต์ใหม่ แต่สำหรับลิสต์ += แก้ตัวลิสต์เอง',
+            },
+          },
+          { id: 'c', text: { en: '5', th: '5' }, note: { en: '[0,1] holds two items, and += adds both.', th: '[0,1] มี 2 ตัว และ += เติมทั้งสองตัว' } },
+          {
+            id: 'd',
+            text: { en: '6', th: '6' },
+            note: {
+              en: 'listParam and mylist are the same list; += adds 0 and 1 to it, so mylist is [1, 2, 3, 4, 0, 1] and its length is 6.',
+              th: 'listParam กับ mylist เป็นลิสต์เดียวกัน += เติม 0 และ 1 เข้าไป mylist จึงเป็น [1, 2, 3, 4, 0, 1] และยาว 6',
+            },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+        ],
+      },
+    },
+    {
+      id: 'q2',
+      phase: 'practise',
+      program: 'q2',
+      points: 2,
+      source: {
+        en: 'HKICO Python sample question paper 0.1, question 5: the code and the 5 choices as printed.',
+        th: 'ข้อสอบตัวอย่าง HKICO Python ชุด 0.1 ข้อ 5: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! What is the output of the following displayPerson() function call Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! What is the output of the following displayPerson() function call {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '*args collects positional arguments only. The call passes name= and age=: what kind of arguments are those?',
+        th: '*args รวบเฉพาะอาร์กิวเมนต์ตามตำแหน่ง การเรียกนี้ส่ง name= และ age= ซึ่งเป็นอาร์กิวเมนต์แบบไหน',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'Emma\n25', th: 'Emma\n25' },
+            note: {
+              en: 'That is displayPerson("Emma", "25"), with positional arguments. Keyword arguments do not go into *args.',
+              th: 'นั่นคือ displayPerson("Emma", "25") ที่ส่งตามตำแหน่ง อาร์กิวเมนต์แบบระบุชื่อไม่ได้เข้าไปใน *args',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: 'name\nage', th: 'name\nage' },
+            note: {
+              en: 'Those are the keywords, and *args would not take them either: the call stops before the loop.',
+              th: 'นั่นคือชื่อของอาร์กิวเมนต์ และ *args ก็รับไม่ได้เช่นกัน การเรียกหยุดก่อนถึงลูป',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '25', th: '25' },
+            note: { en: 'Nothing is printed: the call fails before the body runs.', th: 'ไม่มีอะไรถูกพิมพ์ เพราะการเรียกล้มเหลวก่อนส่วนในจะทำงาน' },
+          },
+          {
+            id: 'd',
+            text: { en: 'TypeError', th: 'TypeError' },
+            note: {
+              en: '*args takes positional arguments only, so name="Emma" stops the call with TypeError: displayPerson() got an unexpected keyword argument \'name\'.',
+              th: '*args รับเฉพาะอาร์กิวเมนต์ตามตำแหน่ง name="Emma" จึงทำให้การเรียกหยุดพร้อม TypeError: displayPerson() got an unexpected keyword argument \'name\'',
+            },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+        ],
+      },
+    },
+    {
+      id: 'q3',
+      phase: 'practise',
+      program: 'q3',
+      points: 2,
+      source: {
+        en: 'HKICO Final Round 2019-2020 mock paper (Python), question 16: the code and the 5 choices as printed.',
+        th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 16: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! What is the value of (lambda a, b=3: a ** b)(3) ? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! What is the value of (lambda a, b=3: a ** b)(3) ? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'The lambda is called at once with one argument. Which parameter gets the 3, and which keeps its default?',
+        th: 'lambda ถูกเรียกทันทีด้วยอาร์กิวเมนต์ 1 ตัว พารามิเตอร์ไหนได้ 3 และตัวไหนใช้ค่าเริ่มต้น',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          { id: 'a', text: { en: '1', th: '1' }, note: { en: 'a ** b is 3 ** 3 here, not anything to the power 0.', th: 'a ** b ในข้อนี้คือ 3 ** 3 ไม่ใช่การยกกำลัง 0' } },
+          { id: 'b', text: { en: '3', th: '3' }, note: { en: 'The lambda does not hand back a alone: it returns a ** b.', th: 'lambda ไม่ได้คืนค่า a ตัวเดียว แต่คืนค่า a ** b' } },
+          {
+            id: 'c',
+            text: { en: '9', th: '9' },
+            note: { en: 'That is 3 ** 2. b keeps its default 3, so it is 3 ** 3.', th: 'นั่นคือ 3 ** 2 แต่ b ใช้ค่าเริ่มต้น 3 จึงเป็น 3 ** 3' },
+          },
+          {
+            id: 'd',
+            text: { en: '27', th: '27' },
+            note: { en: 'The 3 goes into a and b keeps its default 3, so a ** b = 3 ** 3 = 27.', th: '3 เข้าไปใน a และ b ใช้ค่าเริ่มต้น 3 ดังนั้น a ** b = 3 ** 3 = 27' },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+        ],
+      },
+    },
+    {
+      id: 'q4',
+      phase: 'practise',
+      program: 'q4',
+      points: 2,
+      source: {
+        en: 'HKICO Final Round 2019-2020 mock paper (Python), question 17: the code and the 5 choices as printed.',
+        th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 17: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Work from the inside out: b(c) first, then a of that. What does b do with its argument?',
+        th: 'ไล่จากข้างในออกมา: b(c) ก่อน แล้วจึง a ของผลนั้น b ทำอะไรกับอาร์กิวเมนต์ของตัวเอง',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          { id: 'a', text: { en: '2', th: '2' }, note: { en: 'a doubles its argument; it does not give back 2 alone.', th: 'a คูณ 2 ให้อาร์กิวเมนต์ ไม่ได้คืนค่า 2 ตัวเดียว' } },
+          {
+            id: 'b',
+            text: { en: '6', th: '6' },
+            note: { en: '6 is b(3), only the inside call. a then doubles it.', th: '6 คือ b(3) ซึ่งเป็นแค่การเรียกข้างใน จากนั้น a คูณ 2 อีกครั้ง' },
+          },
+          { id: 'c', text: { en: '12', th: '12' }, note: { en: 'b(3) calls a(3) = 6; then a(6) = 12.', th: 'b(3) เรียก a(3) = 6 จากนั้น a(6) = 12' } },
+          { id: 'd', text: { en: '8', th: '8' }, note: { en: 'Nothing here adds; both steps multiply by 2: 3 → 6 → 12.', th: 'ไม่มีการบวกในข้อนี้ ทั้งสองขั้นคูณ 2: 3 → 6 → 12' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card C matches.', th: 'ข้อ C ตรง' } },
+        ],
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Heat Round 2019-2020 mock paper (Python), question 5: the code and the 5 choices as printed. The paper gives the definition and asks for the value of recur(-14).',
+        th: 'ข้อสอบจำลอง HKICO รอบแรก 2019-2020 (Python) ข้อ 5: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบให้นิยามของฟังก์ชันและถามค่าของ recur(-14)',
+      },
+      prompt: {
+        en: 'From a real HKICO paper! Following is a definition of a recursive function, what is the value of recur(-14)? Pick 1, then press \'Check\'.',
+        th: 'จากข้อสอบ HKICO จริง! Following is a definition of a recursive function, what is the value of recur(-14)? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'The recursive function never terminates', th: 'The recursive function never terminates' },
+            note: {
+              en: 'recur(-14) jumps to recur(5), and from 5 the calls count down to 0, where return i ends them.',
+              th: 'recur(-14) กระโดดไปที่ recur(5) และจาก 5 การเรียกนับลงจนถึง 0 ซึ่ง return i จบการเรียก',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '-1', th: '-1' },
+            note: { en: 'recur(-14) does not count up to -1: i < 0 sends it straight to recur(5).', th: 'recur(-14) ไม่ได้นับขึ้นไปที่ -1 เพราะ i < 0 ส่งไปที่ recur(5) ทันที' },
+          },
+          {
+            id: 'c',
+            text: { en: '5', th: '5' },
+            note: { en: 'recur(5) is not the end: 5 > 0, so it calls recur(4), and so on down to recur(0).', th: 'recur(5) ยังไม่จบ เพราะ 5 > 0 จึงเรียก recur(4) และต่อไปจนถึง recur(0)' },
+          },
+          {
+            id: 'd',
+            text: { en: '0', th: '0' },
+            note: {
+              en: 'recur(-14) → recur(5) → recur(4) → ... → recur(0). At 0 neither if is True, so return i gives 0, and every call hands that 0 back.',
+              th: 'recur(-14) → recur(5) → recur(4) → ... → recur(0) ที่ 0 ไม่มี if ไหนเป็น True จึง return i ได้ 0 และทุกการเรียกส่ง 0 นั้นกลับมา',
+            },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'Follow the calls: which if is True for -14, and where does that lead? Then follow the new calls until neither if is True.',
+      th: 'ไล่การเรียก: if ไหนเป็น True สำหรับ -14 และพาไปที่ไหน จากนั้นไล่การเรียกใหม่จนไม่มี if ไหนเป็น True',
+      math: [{ en: 'i > 0 → recur(i - 1); i < 0 → recur(5); i == 0 → return i', th: 'i > 0 → recur(i - 1) และ i < 0 → recur(5) และ i == 0 → return i' }],
+    },
+    {
+      en: 'Step by step:',
+      th: 'ทีละขั้น:',
+      math: [
+        { en: 'recur(-14): i < 0 → recur(5)', th: 'recur(-14): i < 0 → recur(5)' },
+        { en: 'recur(5) → recur(4) → recur(3) → recur(2) → recur(1) → recur(0)', th: 'recur(5) → recur(4) → recur(3) → recur(2) → recur(1) → recur(0)' },
+        { en: 'recur(0): return 0, handed back by every call. Answer: D', th: 'recur(0): return 0 และทุกการเรียกส่งค่านี้กลับมา ตอบข้อ D' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'Exam habits for functions: return ends the call and a function with no return gives None; defaults fill only the arguments a call leaves out, and *args takes no keyword arguments; return x, y gives a tuple; assigning a name in a function makes it local; a list passed in is the same list (+= and append change it); a lambda returns its expression; follow recursion to its base case. In the real paper a wrong answer costs 1 point and a blank costs 0.',
+    th: 'นิสัยในห้องสอบเรื่องฟังก์ชัน: return จบการเรียก และฟังก์ชันที่ไม่มี return ให้ None ค่าเริ่มต้นเติมเฉพาะอาร์กิวเมนต์ที่การเรียกไม่ได้ส่งมา และ *args ไม่รับอาร์กิวเมนต์แบบระบุชื่อ return x, y ให้ทูเพิล การกำหนดค่าให้ชื่อในฟังก์ชันทำให้เป็นตัวแปรภายใน ลิสต์ที่ส่งเข้าไปเป็นลิสต์เดียวกัน (+= และ append แก้ลิสต์นั้น) lambda คืนค่านิพจน์ของตัวเอง และไล่ recursion ไปจนถึงกรณีฐาน ในข้อสอบจริง ตอบผิดเสีย 1 คะแนน เว้นว่างได้ 0 คะแนน',
+  },
+  notePrompt: { en: 'Which function trap from module 4 do you most need to watch for?', th: 'กับดักเรื่องฟังก์ชันข้อไหนในบทที่ 4 ที่ต้องระวังมากที่สุด' },
+  trap: {
+    line: 5,
+    code: 'return recur(5)',
+    habit: null,
+    trap: { en: 'Thinking the jump to recur(5) makes the calls go on for ever.', th: 'คิดว่าการกระโดดไปที่ recur(5) ทำให้การเรียกไม่มีวันจบ' },
+    rule: {
+      en: 'Follow every call to a base case: from 5 the calls count down to 0, where return i ends them.',
+      th: 'ไล่ทุกการเรียกไปจนถึงกรณีฐาน: จาก 5 การเรียกนับลงจนถึง 0 ซึ่ง return i จบการเรียก',
+    },
+  },
+};

@@ -152,7 +152,7 @@ print(d)
     expect(signText('17')).toBe('17');
   });
   it('every py-steps replay (POSN M1 to M4, HKICO): a beat on every step that has a chip', () => {
-    const ids = Object.keys(pyRunners).filter(id => /^(posn-py[1-4]|hkico-py[1-3])-/.test(id));
+    const ids = Object.keys(pyRunners).filter(id => /^(posn-py[1-4]|hkico-py[1-4])-/.test(id));
     expect(ids.some(id => id.startsWith('hkico-py1-'))).toBe(true);
     for (const id of ids) for (const [name, run] of Object.entries(pyRunners[id]!)) {
       const program = pyPrograms[id]![name]!;
