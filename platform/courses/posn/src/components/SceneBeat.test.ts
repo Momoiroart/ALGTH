@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { pyCopy } from '../pysteps/copy.ts';
 import { pyPrograms, pyRunners } from '../pysteps/lessons.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
-import { actorBeat, actorKey, SceneBeat, sceneBeat, signText } from './SceneBeat.tsx';
+import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel, signText } from './SceneBeat.tsx';
 
 // n = 1 / while n <= 2: / if n == 2: / print(n) / n = n + 1 / print('end')
 const code = "n = 1\nwhile n <= 2:\n    if n == 2:\n        print(n)\n    n = n + 1\nprint('end')\n";
@@ -140,7 +140,13 @@ print(d)
   it('Relief 07:48: a box change carries the value for the sign; a stop keeps the box its last line changed', () => {
     expect(actorBeat(code, steps, 1)).toMatchObject({ kind: 'var', name: 'n', value: steps[1]!.vars.n });
     const stop: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { sampleList: '[1, 2]' }, out: '' }];
-    expect(actorBeat('sampleList = [1, 2]\nsampleList.add(3)\n', stop, 1, true)).toEqual({ kind: 'error', slime: 0, value: '[1, 2]' });
+    expect(actorBeat('sampleList = [1, 2]\nsampleList.add(3)\n', stop, 1, true)).toEqual({ kind: 'error', name: 'sampleList', slime: 0, value: '[1, 2]' });
+    // Relief 09:33 P2 2: See it run repeats the stopping step; the stop still shows the box the line before changed.
+    expect(actorBeat('sampleList = [1, 2]\nsampleList.add(3)\n', [...stop, stop[1]!], 2, true)).toMatchObject({ kind: 'error', name: 'sampleList', value: '[1, 2]' });
+    // Relief 09:33 P2 1: the line's own box leads (x = c.pop() changes c and x), and the sign names it.
+    const pop: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { c: '[1, 2]' }, out: '' }, { line: 2, vars: { c: '[1]', x: '2' }, out: '' }];
+    expect(actorBeat('c = [1, 2]\nx = c.pop()\n', pop, 2)).toMatchObject({ kind: 'var', name: 'x', value: '2' });
+    expect(signLabel('x', '2')).toBe('x = 2');
     // Relief 08:37 P3: a long sign shows the end that changes.
     expect(signText("['rope', 'oar', 'box']")).toBe("…, 'box']");
     expect(signText('17')).toBe('17');

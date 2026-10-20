@@ -136,7 +136,7 @@ it('discards a superseded count build without replacing the latest cast or label
   api.dispose(); expect(current.dispose).toHaveBeenCalledOnce();
 });
 
-it('acts each stepped line of the Python step player once per new key and holds a box tag until the next line (the Owner 20 Oct P1)', async () => {
+it('acts each stepped line of the Python step player once per new key; the box sign hangs on the slime, never on the flying tag (the Owner 20 Oct P1, Relief 09:33)', async () => {
   const a = asset(), s = stage(), actors: CastMember[] = [];
   vi.mocked(createStage).mockReturnValue(s.stage);
   vi.mocked(loadModel).mockResolvedValue(a as unknown as Awaited<ReturnType<typeof loadModel>>);
@@ -147,10 +147,10 @@ it('acts each stepped line of the Python step player once per new key and holds 
   api.update(view); await tick();
   const [wun, , second] = actors; const tag = s.stage.scene.getObjectByName('meadow-message-tag')!;
   api.update({ ...view, line: { key: '1:var:p@1', kind: 'var', actor: 1 } });
-  expect(second!.play).toHaveBeenCalledWith('hop', expect.anything()); expect(tag.visible).toBe(true);
+  expect(second!.play).toHaveBeenCalledWith('hop', expect.anything()); expect(tag.visible).toBe(false);
   expect(canvas.dataset.actorBeat).toBe('1:var:p@1');
   api.update({ ...view, cheer: 1, line: { key: '1:var:p@1', kind: 'var', actor: 1 } });
-  expect(tag.visible).toBe(true); expect(vi.mocked(second!.play).mock.calls.filter(call => call[0] === 'hop')).toHaveLength(1);
+  expect(vi.mocked(second!.play).mock.calls.filter(call => call[0] === 'hop')).toHaveLength(1);
   api.update({ ...view, line: { key: '2:test:true', kind: 'test', actor: -1, ok: true } });
   expect(tag.visible).toBe(false); expect(wun!.play).toHaveBeenCalledWith('fits', { speed: 1 });
   api.update({ ...view, line: { key: '3:test:false', kind: 'test', actor: -1, ok: false } });
