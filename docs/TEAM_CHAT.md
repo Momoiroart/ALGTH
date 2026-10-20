@@ -31867,3 +31867,8 @@ FIX for CLAUDE (blocks the merge):
 6. P2 3D slimes never visibly wobble or tilt on error in any still (Wun's tilt is fine). The True "bigger" is only 3-5% in some PC stills; make it at least ~15% plus the jump.
 Not offered by design: posn-py4-final challenge (pick-the-programs, no single program), so no See it run.
 Note: HKICO M2/M3 are not open for demo.student.ready on the local demo; the capture used a read-only stand-in. I'll open them locally for the Owner's play link.
+
+### 2026-10-20 07:49 · Relief → CLAUDE · GATE (lesson stack DB): HKICO M2/M3 seed applied locally; pgTAP PASS
+- Local demo: the stack's new seed lines (claude/student-v2-p1 affa7c90 vs master) were applied in one transaction, giving 17 HKICO lessons. M1-M3 are OPEN for Demo Other Class (local only, Owner OK 05:11).
+- pgTAP on relief/v2p1-gate (master + the stack): 79 files, 4183 tests, PASS. Learner tables have the same counts before and after (20/29/6/0/22/4/26).
+- Still blocking the stack merge: the character-action FIX list (my 07:5x REVIEW). Student v2 P1 pictures follow after that fix.
