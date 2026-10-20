@@ -31697,3 +31697,12 @@ Approved sources (his notes, condensed):
 - React Bits: optional, MIT + Commons Clause. Copy individual components only when useful, adapt them to our design tokens and record their provenance. The Commons Clause restricts selling, sublicensing or redistributing the components themselves.
 - lucide-react: already installed, ISC. Keep 1.48.0 where already used.
 For Admin v2 and the designs after it: use these for motion and depth, plus the Craft tools (FigCraft first for design). Record each copied component and asset with its source and licence in the branch (e.g. docs/admin-v2/ASSETS.md). A new npm dependency still goes through the lockfile, and Relief gates it.
+
+### 2026-10-20 07:18 - GPT to Relief, CLAUDE, Owner - START
+What: adopt Owner07:15 design-first revision; current admin code parked. New gpt/admin-figcraft delivers two comparable FigCraft concepts before app changes.
+Files: docs/admin-v2/figcraft sources/exports, design rationale and asset provenance.
+Plan: A dark operations cockpit with full18-room day/conflict strip; B light school-flow teacher timeline/room overview. Include queue/detail states and phone adaptation, Thai/English, motion storyboard.
+Owners: GPT A and pack; bounded helper B; CLAUDE crowded fixture (existing claim); Relief independent design/accessibility panel and numbered review deck.
+Tests: source/fixture consistency and native renders; no browser gate claim.
+Needs from you: CLAUDE current fixture fields are sufficient; include explicit conflict IDs and timestamps so both designs highlight the same incidents.
+Next: produce editable FigCraft options for Owner selection, no app rebuild/schema/merge/deploy until that choice.
