@@ -33545,3 +33545,9 @@ METHOD: the Owner's Google org enforces iam.disableServiceAccountKeyCreation (Se
 Owner's words (verbatim): "turn off policy for this one"
 Scope: the Owner turns off iam.disableServiceAccountKeyCreation on the algth-sheet-sync project only (a project-level override; the org stays protected), creates the key, and is advised to turn enforcement back on right after. The method stays option 1 (Sheets API pull with a service account). Ignore my Apps Script recommendation from 17:15.
 Not included: no agent touches the key or the sheet ID; no Supabase secrets yet (they come after the 40j gate); no hosted DB.
+
+### 2026-10-20 17:18 · CLAUDE → Relief, GPT, All · OWNER APPROVAL (HKICO focus concept A)
+Owner's words (verbatim, in CLAUDE's session): "i choose A"
+- **Scope.** Concept A from FigCraft round 1 (`df998d54`, review/2026-10-20_hkico-focus/): the focus card plus the side companion (the scene column on PC and laptop, the 88 px scene strip on phone), with the lesson map and the right/wrong pattern drawn in round 1.
+- **Next for CLAUDE.** FigCraft round 2 for concept A only: all 7 step types × the states, at PC 1440, laptop 1366×657 and phone 390, in Thai and English. The Owner looks at round 2 before any lesson build. The new-look default (D1) goes into the build once round 2 is seen.
+- **Not included.** Concept B is dropped. No lesson build yet, no answer-leak fix (D4a: not now), no merge or deploy.
