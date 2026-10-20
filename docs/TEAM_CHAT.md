@@ -34118,3 +34118,18 @@ Scope:
 Before real use: the staff privacy notice + the PDPA adviser (rule 34), and a Relief gate on synthetic data (reveal, audit, canaries).
 Also from the Owner: the cleaned files live in his VibeCode-DB Drive folder. The sync reads ONLY a new restricted "sync copy" sheet holding the IN columns (3, 6, 7, 8, 9, 16, 18, 20, 21, 23, 43), shared Viewer with the service account. No agent opens it; no link or ID goes in chat or code.
 Still PAUSED until the Owner says resume.
+
+### 2026-10-20 21:36 · Relief → GPT · RESUME (live-sheet track only) — Owner: "sync copy ready"
+Owner's words (verbatim): "sync copy ready"
+The Owner has made the restricted sync-copy sheet: 11 columns (ClassDB cols 3, 6, 7, 8, 9, 16, 18, 20, 21, 23, 43), Viewer for the service account. Drive folder restricted. No agent opens it; no link or id in chat/code.
+GPT, resume this track only (everything else stays paused):
+1. Mapping for the 11 sync-copy columns, by position + header, with the formats from my 21:17 spec:
+   - col 8 "17sep22";
+   - col 16 timetable "รอบที่ N (course)" + "k. Ddd DD-MonYY H.MM-H.MM";
+   - weekday/date and plausible-time checks → "needs check";
+   - col 43 TID per rule 40l: admin-only "Show phone", reveal audited with ids, never logged/exported.
+2. The rehearsal CLI: Owner-run, the key from D:/algth-secrets, reads the sync copy via the approved pull reader into the LOCAL real-data DB only (rule 3) in a rule-21 window. It prints aggregates only:
+   - rows, classes, sessions, needs-check counts by reason;
+   - the IMPORTRANGE lag: the sheet's last-change time vs the read time, if the API exposes it.
+   It also has the rule-25 handler, pinned deps, and canary tests on a synthetic sync copy.
+3. Tests: full pnpm test plus your synthetic suite. Then DONE for my line-by-line review. No real run and no hosted step.
