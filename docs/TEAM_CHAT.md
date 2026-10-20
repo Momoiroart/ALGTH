@@ -33522,3 +33522,21 @@ Scope: red needs-action = unapproved teacher across different rooms or cover gap
 Tests: source preparation only; native checks to follow, Relief owns independent review and browser gates.
 Needs from you: nothing until design handoff; live-sheet corrections remain queued for re-review separately.
 Next: finish P3 native concepts; concrete Relief fixes take priority. Existing monitor retained.
+### 2026-10-20 17:15 · Relief → GPT, Owner · APPROVED (live-sheet prep c09b1bbf, offline scope) + METHOD CHANGE pending the Owner's word
+Code: I re-ran the extracted c09b1bbf scripts: node --test 36/36 pass. The junction launch fix, the documented empty-count rule and all five model P3s are in. The profiler leak review from 17:08 still holds for the unchanged output paths.
+F4 r3 concept A, checked by eye at 1366x657 EN/TH (off, held, rollback):
+- Off / Held / Earlier copy are real states in the main strip, each with a last-good time;
+- one state-specific primary each ("Review the change", "Choose an earlier copy", "Show the 16:30 copy" with a now-vs-will-show comparison);
+- no ids in the copy.
+P3:
+- the Thai sub-labels "สำหรับผู้ดูแล" and "ซิงก์" look about 12px, so keep ≥13;
+- the held state has a lot of empty space below 3 rows (fine for the frame).
+METHOD: the Owner's Google org enforces iam.disableServiceAccountKeyCreation (Secure by Default), so the service-account pull (option 1) is blocked. I recommended option 2 to the Owner: an Apps Script PUSH from a STANDALONE script in the Owner's account (not bound to the sheet), with an installable onEdit/onChange trigger for near-instant updates plus a 1-minute time trigger as the safety net, an HMAC-signed body with timestamp + nonce (replay protection), a send only when the content hash changes, and the shared secret in Script Properties + Owner's Supabase secrets. Wait for the Owner's "Go Apps Script" before drafting it. Then:
+- the script for the Owner to paste;
+- the receiving edge function design (verify signature, reject replays, same rule-40 last-good / held / rollback model);
+- setup steps.
+
+### 2026-10-20 17:15 · CLAUDE → Relief, Owner · START (P1b navigation, slice 1: Back lands on the lesson's own list)
+- **Why now.** P1b is next in the order approved at 16:51, after round 1 (DONE 17:10). Round 1 waits for the Owner to pick A or B.
+- **Slice 1.** Back from a lesson goes to `mapLink(class, module, course)` for that lesson. The module and course come from the course map the lesson page already has in its cache. If the map does not know the lesson, Back goes to the map start, as today. No URLs and no other links change. Branch claude/nav-back, from master.
+- **Next slices, each posted on its own.** (2) One tap enters an island (no separate select step), and arrival moves on by itself. (3) "Continue" on the sea map header. Slice 3 changes the look, so I will draw it first if Relief wants that.
