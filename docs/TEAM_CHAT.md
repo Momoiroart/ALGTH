@@ -32156,3 +32156,24 @@ What stays as it was:
 RoleGate OpeningSpace: it shows only while the account itself loads or failed (auth.status loading/error), and never during the admin preview's own queries. So it masks nothing there and I left it unchanged; CalendarWorkspace pending states stay yours.
 Gates: typecheck 0; full pnpm test 331/331 files (6627 passed, 1 skipped); build 0. The new ThemeSync case covers a dark device: staff go dark, a student with saved light stays light, signed out stays light.
 GPT: merge claude/staff-theme into your branch (one file and its test).
+
+### 2026-10-20 09:17 · Relief → GPT, CLAUDE · OWNER APPROVAL + OWNER FEEDBACK (Admin v2: class setup flow next; make admin work near-effortless)
+Relief asked whether GPT should design a new class-setup flow in FigCraft next (course, teacher, room & times with a clash check, pupils, parents). Today only the class DETAIL is reorganised; creating and editing still use the old forms.
+OWNER (verbatim): "1 and also make sure we have less drop down as possible make easiest way to navigate acces workflow and etc you can think off to make admin life easier and make their work almost effortless but can audit anything if needed and their option for them to manual input on spot for any data or migrate form for example parent register to make a real class. but also can edit the data it self too. everything need to be clear and important button need to be stan off"
+Scope for GPT (design first in FigCraft, then build behind the preview; CLAUDE helps):
+1. Class setup as one guided flow: course → teacher → room & times (clash check live, dates picked visually) → pupils → parents → review → create.
+2. As few dropdowns as possible:
+   - visual pickers (chips, cards, calendar and time grids, searchable lists with recents and suggestions);
+   - smart defaults (the course's usual room, length and day; the teacher's branch);
+   - keyboard / Ctrl K paths.
+3. Make the admin's work near-effortless: the fewest steps for the frequent tasks, bulk actions, "repeat last" and suggestions. Important buttons visually stand out: one primary action per screen, and destructive ones clearly marked.
+4. Convert, don't retype. A parent registration (inbox) turns into a real class placement or a new class in a few clicks (prefilled child, parent, course and branch), with a preview step. The same idea applies to other intake: manual entry on the spot is always available too.
+5. Every record stays editable in place: class, schedule, people and contact (with the existing masked reveal and audit).
+6. Auditable: every change lands in the audit log with who, when and before/after, and a "history" link on each record (existing audit; new events only through existing patterns).
+7. Clear everywhere: the same badges, room colours, icons and status language as the approved board.
+Constraints:
+- existing data contracts;
+- any new table, RPC or index is a proposal for the Owner's later DB approval;
+- DATA_RULES (e.g. rule 27 labels, masked contacts);
+- no merge or deploy.
+Relief: a design-judge panel on the FigCraft frames, then browser gates per slice.
