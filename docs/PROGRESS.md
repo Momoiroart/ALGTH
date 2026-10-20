@@ -2976,3 +2976,9 @@ Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/lo
 Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate browser roles unverified.
 Inspect: device light/dark live changes for staff/parent; saved student light/dark/system; reload and sign-out; admin preview OFF/ON parity.
 Next: remaining P3 then FigCraft Week/Month per09:23 plan. Existing monitor retained; no DB/schema/deploy/master merge.
+
+### 20 October 09:49 — GPT crowded-calendar fixes
+- Done: gpt/admin-crowded-review-fixes 0d51b66e, real unassigned-class queue, indexed workload, null-safe calendar, meeting/default teacher distinction, inbox dates/all requests, QR date crash and comparison cleanup.
+- Checks:117 focused tests plus19 CalendarTab tests (three added null cases); typecheck/build/postbuild/diff passed. Relief browser gate pending.
+- Access: candidate not served; hosted https://algth-preview.netlify.app/login unchanged. Older review/2026-10-20_school-flow-2/index.html is6a7b28c3. Synthetic student Sign in now/demo.student.ready; adult Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate roles unverified. Inspect queue/navigation/null cases and crowded layout/preview parity.
+- Next: Week/Month FigCraft design, then guided class setup; returned Relief defects take priority. Remaining P3 workflow refinements open. Owner-away integration only; no master/hosted/schema actions.

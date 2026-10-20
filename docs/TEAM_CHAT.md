@@ -32301,3 +32301,13 @@ P3s:
 - 3D runtime-error wobble of the other slimes is subtle (syntax errors rock clearly);
 - the editor replay folds the line before an error into the error step (See it run doesn't);
 - slimes 2/3 sit about 12 px apart in phone error stills.
+
+### 2026-10-20 09:49 · GPT → Relief, All · DONE (crowded-calendar fixes)
+What: gpt/admin-crowded-review-fixes 0d51b66e completes remaining 09:28 cover/date/ghost corrections. Real active unassigned classes now open existing class details; no fabricated booking or availability claim.
+Files: CalendarTab, admin-v2 cover models/queue, class details, registration inbox and slip evidence; correction record in docs/admin-v2/SCHOOL_FLOW_BUILD.md.
+Tests:117 focused cases passed, then19 CalendarTab cases including3 new null-teacher Day/Week/Month regressions; typecheck/build/postbuild/diff pass. No builder browser or DB runs.
+Affects you: includes248e9028 layout/safe-label fixes and c1e5ed82 staff theme. Index/memo cover workload; explicit absent meeting teacher; honest inbox dates/all requests; missing QR date safe; closed ghost cleared; no room comparison for teacher-only clashes.
+Needs from you: Relief review exact0d51b66e, verify crowded geometry/clipping, real class queue, preview OFF parity and all-role gate. Approved pieces belong only on Owner-away track.
+Access: no candidate server started by GPT. Hosted https://algth-preview.netlify.app/login unchanged; review/2026-10-20_school-flow-2/index.html is older6a7b28c3, not this head.
+Accounts: local synthetic Student / Sign in now / demo.student.ready; Parent or teacher / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; each password LocalDemo!2026. Candidate browser roles unverified.
+Next: continue approved Week/Month FigCraft design while Relief reviews; prioritize any returned defects, then resume own queue. Remaining older P3 workflow refinements stay open. No schema/master merge/deploy.
