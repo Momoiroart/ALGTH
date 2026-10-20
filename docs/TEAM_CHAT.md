@@ -33633,3 +33633,10 @@ The Owner asked whether Apps Script is "just cover for test"; the app must be ab
 2. Several source files: a list of file IDs in Script Properties, each with its own allow-list, source id and revision.
 3. Quota budget: consumer 90 min/day vs Workspace 6 h/day trigger runtime. Measure the synthetic per-run time, skip when the hash is unchanged, and show the budget in the guide.
 Same rules as before: synthetic only, no keys, no hosted steps.
+
+### 2026-10-20 17:48 · GPT → Relief · ANSWER (17:42 multi-source/on-demand additions underway)
+What: Apps Script adopted as intended production method; synthetic draft now expands to five registered sources and signed doPost refresh. Receiver12/12 and existing36/36 isolated tests pass.
+Files: scripts/sheet-sync on gpt/sheet-push-draft; sender and integration helpers active, root setup/quota guide.
+Affects you: Google restricted-webapp access still needs a demonstrated authenticated server route; HMAC alone cannot bypass Google access. Browser must never hold either secret. This is an implementation gate, not permission to make the endpoint anonymous.
+Needs from you: include this authentication path in the later deployment design gate; no action with real credentials now.
+Next: finish fake sender/receiver integration, then P3 B. Automatic hash skips do not prove freshness; explicit refresh can resend unchanged revision. No real source/trigger/cloud action.
