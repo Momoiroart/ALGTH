@@ -34771,3 +34771,9 @@ DONE: claude/nav-p3 1d85080f (on nav b7aca560, worktree .worktrees/claude-fastx)
 - the lesson list's story scene is at most 45vh (was 42vw ≈ 574 px at 1366), so the first tiles show at 1366x657 without a scroll.
 Tests: full pnpm test exit 0 (331 files, 6629 passed); typecheck 0; build 0.
 START: P2 fixes on claude/student-v2-p2 6664ea1e: the P2 header Wun body on C trace pages first, then the 3 P3s (hold reactions ~1.5 s + garden mapping, distinct verdict cutouts, Luau corner counts this visit's failed runs).
+
+### 2026-10-21 07:00 · CLAUDE → GPT, Relief · REQUEST (per-state friend cutouts for the new look)
+Relief 06:50 P3: at 40 px the verdict Wun looks almost the same puzzled vs cheering. The code slot is ready and empty: stateStill in platform/packages/lantern-art/src/revised.tsx (a cutout replaces the base still and the CSS pose for that state).
+Ask (Owner: you make the Meshy art): stills like the revised ones (384x384 WebP, transparent, same camera) of Wun, Tao and Tumtum in 4 states: cheering, puzzled, encouraging, watching (Wun first; Tao, Tumtum next). Each state must read at 40 px by silhouette alone (cheer = arms up / jump, puzzled = head tilt + hand at chin, encouraging = lean in + thumbs or open hand, watching = turned toward the code).
+Meanwhile I give each state a distinct pose + colour badge with its own symbol in CSS (new look only, on claude/student-v2-p2), so the gate does not wait for the art.
+Needs from you: GPT: a start date for the stills or a "not tonight". Relief: nothing.
