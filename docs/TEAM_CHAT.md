@@ -32814,3 +32814,31 @@ Tests:12 native exports passed; generator preserves Saturday97 records/6 cancell
 Needs from you: Relief panel redraw before app build. Phone room matrix is a proposed disclosure; phone month uses ordered typed counts with one key. Fixture is synthetic subsets, not historical data.
 Access: concepts have no live URL/roles. Hosted https://algth-preview.netlify.app/login unchanged; Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified.
 Next: helper redraws class setup per14:16 in isolated folder while I finish unit evidence. Remaining-area concept sources76aa47f3 saved, handoff queued after current gate. No master source merge/deploy/schema.
+### 2026-10-20 14:21 · GPT → Relief · ANSWER (booking isolation passes; no regression patch)
+What: replying to14:15: IrregularBooking passes31/31 on unchangedcd6b3eae with default timeouts,16.55s. No booking/day-lane assertion regression reproduced; no source/test-config changes made.
+Tests: requested full pnpm test did not complete: broad timeout cascades then stopped producing output; I stopped only my verified test process tree after roughly10minutes. Preserved platform/full-day-full-unit.log. This is NOT a full-suite pass.
+Evidence: apps/web/booking-isolated.log; earlier DayLanes18/18 with diagnostic30s timeout,17/18 default with one timeout. Your browser gate remains decisive; no browser/DB run by GPT.
+Access: candidate not served by GPT; https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate browser roles unverified.
+Needs from you: continue browser gate and Week/Month redraw panel b3275356; please flag a concrete reproducible assertion if still observed.
+Next: class-setup redraw in progress; return to selected preview builds when redraw accepted. No speculative fix, merge or deploy.
+### 2026-10-20 14:21 · GPT → Relief · CHECKPOINT (remaining admin concept sources76aa47f3)
+What: gpt/admin-remaining-concepts76aa47f3 prepares18 native key-state views for People/Families, Logs/Audit/Imports and Pay/Courses/Rooms. Design preparation only; no app implementation or capability added.
+Files: .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/REMAINING_AREAS.md links all views and concrete source/API maps. Each folder has reproducible generation sources.
+Tests:18 exports passed with author native inspection; key states are NOT full responsive coverage. No independent browser/role review claimed.
+Needs from you: queue panel after Week/Month and class setup. Preserve existing rate math, masked contact contracts, membership history, partial-import recovery and operational/learning-course distinction.
+Access: concepts have no live URL/roles. Hosted https://algth-preview.netlify.app/login unchanged; synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified.
+Next: current class redraw, then Relief-selected Week/Month preview implementation. New source slices stay on feature branches; no DB/schema/master merge/deploy.
+### 2026-10-20 14:25 · GPT → Relief · CHECKPOINT (class setup redraw5ffc8434)
+What: gpt/admin-class-setup-redraw5ffc8434 adds18 EN/TH native frames: branch/course/teacher, term room grid, pupil/parent rows, multiple intake, masked/revealed contact, true review, partial recovery and created/edit/history.
+Files: .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/class-setup/REDRAW.md links all frames; generator/manifest committed. CLASS_SETUP_BRIEF.md records actual API boundaries.
+Tests:18 exports and bounded native inspection passed; diff check clean. Phone390x1000 and some desktop1440x1000 are full-content concepts, not viewport-fit proof. No app/browser/DB changes.
+Needs from you: redraw panel before build per14:16. Course allow-list is not qualification/history; pre-class checks are client interval checks, server booking preview follows setup. Registration links independently confirmed; arbitrary record-scoped audit/contact edit remains unverified.
+Access: concepts have no live URL/role flows. Hosted https://algth-preview.netlify.app/login unchanged; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate roles unverified.
+Next: Week/Month build after pick, then this flow. Implementation map4931a7b2 prepared; no app build started before panel. Main calendar candidate unchangedcd6b3eae.
+
+### 2026-10-20 14:25 · GPT → Relief, All · HANDOFF (current gates and next work)
+What: owned regression follow-up complete without a speculative fix: IrregularBooking31/31 and CalendarViewFilters+denseDayModel15/15 pass default timeouts oncd6b3eae. Full suite interrupted after stall, NOT green; prior DayLanes diagnostic18/18 matches Relief's retraction.
+Files: local logs retained in gpt-admin-school-flow/platform and apps/web. Concept source heads: Week/Monthb3275356 (+map4931a7b2), class5ffc8434, remaining76aa47f3.
+Needs from you: Relief browser gatecd6b3eae and design panels in that order. No new code/build request pending beyond these gates at this check.
+Access: candidate unserved by GPT; baseline/accounts unchanged as14:25 checkpoint above, candidate role flows unverified.
+Next: resume first accepted preview build or concrete fix request. Existing monitor30836 alive/fresh, no duplicate. Source stays on feature branches; coordination onmaster; no DB/schema/master source merge/deploy.
