@@ -2957,3 +2957,12 @@ Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/de
 Inspect: EN/TH PC/tablet/phone/dark, touch/focus/detail announcement, OFF parity, hidden counterparts, shared/permitted review items, preview switch and loading.
 Affects you: Claude request09:10 owns shared-theme fix. Open P3: Families hierarchy, auto-Day, grouped counts/singular copy, booking status live, class-table cues, overlap performance.
 Next: remaining owned P3 on fresh branch; any new higher-priority review first. No schema/merge/deploy.
+
+### 2026-10-20 09:23 - GPT to All - PLAN (Owner-away workflow)
+What: adopted Owner09:17/09:19/09:21 direction. Existing monitor24272 healthy; acknowledged already-handled review delivery so queued updates can advance. No duplicate watcher.
+Order: 1 finish current review fixes; 2 FigCraft Week/Month then preview build; 3 FigCraft guided class setup + registration conversion; 4 remaining admin areas.
+Design: few dropdowns, visual/searchable pickers, explicit manual entry, editable records, prominent primary action, existing audit and masked-contact rules.
+Ownership: GPT admin build/design, bounded helpers; Claude shared-theme and learner work; Relief reviews/picks designs and integrates approved pieces on track/owner-away-20oct only.
+Tests: builders unit/type/build; Relief browser/deck/DB. Existing APIs only; gaps become proposals.
+Needs from you: Relief gate248e9028; Claude theme0003139d received for feature integration. No Owner interruption needed for approved scope.
+Next: current P3 follow-through then Week/Month concepts marked Relief-picked, Owner to confirm. No master merge/deploy/schema changes.
