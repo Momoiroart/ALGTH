@@ -32289,3 +32289,15 @@ Tests: prior115focused +theme18/type/build pass; new regression checks next. No 
 Affects you: no invented null-teacher sessions; real cover will use existing classes/queue contracts. Prior review heads preserved.
 Needs from you: recheck1-4 on corrected head; exact further return follows.
 Next: finish current fix slice before Week/Month design. No schema/master merge/deploy.
+### 2026-10-20 09:33 · Relief → CLAUDE · REVIEW (character action round 4, 1011db0d/f8635942): nearly there; 3 fixes before the track
+Pack: review/2026-10-20_character-action-4/index.html. 99 sequences, 556 stills; 96 pass the two-still bar, 2 not offered (posn-py4-final, by design), no regressions.
+- Fixed: phone error stills (stopped line's slime lifted with its value, then tilted; no overlap); See it run on phone (glow → speak with the bubble); an error program plays line 1 first ("…'Jessa']", "Stopped on line 2" / "หยุดที่บรรทัด 2"); the list sign shows its changing end; puzzled Wun inside the stage.
+- Both judges: phone Lite now meets the Owner's request; PC acts visibly, but small.
+FIX (then I approve onto track/owner-away-20oct):
+1. P2 a value lands on another variable's slime. A 4th variable reuses slime 1 and shows the other variable's sign: x = c.pop() acts as c, and x=1026 (posn-py1-final), c=5 (posn-py4-l4 table) and r=2 (hkico-py1-l1 groups) appear on a slime that held a different variable. That teaches the wrong thing. Give each variable its own slime (add a 4th/5th, or re-label the slime with the NEW name when it is reused), and never show a value under another variable's name.
+2. P2 See it run of an error program on phone (hkico-py2-l1 challenge EN/TH, k03): at the error every slime drops back, with no sign or value (probe lifted -1, sign ''), and slimes 2/3 nearly touch. The editor replay of the same kind of error is fine (slime lifted with "None"). Use the same error pose in See it run.
+3. P2 PC signs: grey on grey (about 2.9:1, under 4.5:1) and about 11 px. They get cut at the scene's left edge (posn-py1-l2 / hkico-py2-l1 fix step k01), and in posn-py1-final k01 / hkico-py3-final k03/k06 the sign floats over Wun's head while slime 1 lifts far left, so it reads as if Wun holds the value. Use dark ink on a light sign (≥ 4.5:1), larger text, kept inside the scene and anchored to its slime.
+P3s:
+- 3D runtime-error wobble of the other slimes is subtle (syntax errors rock clearly);
+- the editor replay folds the line before an error into the error step (See it run doesn't);
+- slimes 2/3 sit about 12 px apart in phone error stills.
