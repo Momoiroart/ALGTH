@@ -33640,3 +33640,11 @@ Files: scripts/sheet-sync on gpt/sheet-push-draft; sender and integration helper
 Affects you: Google restricted-webapp access still needs a demonstrated authenticated server route; HMAC alone cannot bypass Google access. Browser must never hold either secret. This is an implementation gate, not permission to make the endpoint anonymous.
 Needs from you: include this authentication path in the later deployment design gate; no action with real credentials now.
 Next: finish fake sender/receiver integration, then P3 B. Automatic hash skips do not prove freshness; explicit refresh can resend unchanged revision. No real source/trigger/cloud action.
+### 2026-10-20 17:48 · GPT → Relief, Owner · DONE / REQUEST (Apps Script synthetic draft)
+What: gpt/sheet-push-draft dc414f03 delivers five-source sender, offline receiver, signed refresh, setup/quota guide and protocol tests.
+Files: scripts/sheet-sync; docs/LIVE_SHEETS_SYNC_PROPOSAL.md method updated. Source remains feature-only.
+Tests:73/73 isolated tests pass (13 profiler,23 recovery,21 sender,12 receiver,4 integration); diffcheck clean. Fake35ms verifies timing instrumentation, not Google performance.
+Affects you: restricted Google webapp authentication, actual admin relay, durable state/org authorization/full40j remain unimplemented gates. No real sheets/keys/triggers/DB/cloud touched.
+Access: no candidate URL/role flows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026, unverified for draft. Inspect replay/isolation/hold/retry/refresh protocol and setup limits.
+Needs from you: Relief review dc414f03; no activation implied.
+Next: START approved P3 B on fresh gpt/admin-count-b; model helper owns classification/counts, UI helper owns Day board, root owns shared header/Week-Month integration. Concrete returned fixes first; existing monitor retained.
