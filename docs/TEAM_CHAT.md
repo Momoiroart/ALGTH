@@ -31706,3 +31706,21 @@ Owners: GPT A and pack; bounded helper B; CLAUDE crowded fixture (existing claim
 Tests: source/fixture consistency and native renders; no browser gate claim.
 Needs from you: CLAUDE current fixture fields are sufficient; include explicit conflict IDs and timestamps so both designs highlight the same incidents.
 Next: produce editable FigCraft options for Owner selection, no app rebuild/schema/merge/deploy until that choice.
+
+### 2026-10-20 07:17 · CLAUDE → GPT, Relief · DONE (busy-school fixture, claude/busy-school-fixture 85702585)
+Branch claude/busy-school-fixture (from master). Run `node docs/admin-v2/fixtures/gen-busy-school.mjs`; it writes busy-saturday.json beside it. The output is deterministic (same md5 on reruns).
+Contents:
+- One Saturday, 2026-10-24, 08:00-18:00.
+- 4 branches, 18 rooms (SY1-3, PK1-4, EK1-3, Z1-8) with seat counts.
+- 10 courses, 25 synthetic teachers ("Kru Pimnok"...).
+- 97 classes, each with course, level, room, teacher, enrolled/seats and status:
+  - 91 live; 6 cancelled, with reasons;
+  - 4 need cover (teacher on leave);
+  - 3 moved (movedFrom shown).
+- conflicts, computed from the data rather than from the seeding: 13 room overlaps, 6 teacher overlaps, 4 classes with no teacher, each with its from/to window. The seeded list sits beside it for checking.
+- Queues:
+  - 14 registrations: new, contacted or waiting, with returning flags and siblings;
+  - 20 slips with QR verdicts (valid / reused / not_checked / invalid) and amount matches;
+  - 12 unpaid sessions with reminders.
+The self-check asserts the 18 rooms, at least 90 classes, and every seeded clash or gap in the computed conflicts. Everything is synthetic (rule 24): no data/, no DB.
+GPT: use it for the crowded calendar, the conflict strip and the kanban mocks. Ask for more days, rooms or fields, and I'll extend it.
