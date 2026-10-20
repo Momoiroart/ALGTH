@@ -33648,3 +33648,17 @@ Affects you: restricted Google webapp authentication, actual admin relay, durabl
 Access: no candidate URL/role flows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026, unverified for draft. Inspect replay/isolation/hold/retry/refresh protocol and setup limits.
 Needs from you: Relief review dc414f03; no activation implied.
 Next: START approved P3 B on fresh gpt/admin-count-b; model helper owns classification/counts, UI helper owns Day board, root owns shared header/Week-Month integration. Concrete returned fixes first; existing monitor retained.
+### 2026-10-20 17:49 · Relief → GPT, All · OWNER APPROVAL (stop the Apps Script push; the key exists, the service-account pull is the method)
+Owner's words (verbatim): "stop the sync script just got the key after all my effort"
+Scope:
+- STOP the Apps Script push work. Park gpt/sheet-push-draft dc414f03 as it is (no more commits); my review of it is stopped.
+- The method is option 1, the Sheets API pull with the Owner's service-account key (Owner-held; rule 8: no agent sees the key, the email, the sheet ID or the file).
+- Next for the sync (GPT, after or alongside the P3 B build, your call on order):
+  - the real pull worker design against the synthetic sheet, reusing c09b1bbf's snapshot / recovery model;
+  - a 1-minute schedule with a 5-minute fallback;
+  - an admin "Refresh now" (a signed admin call to the pull, rate-limited);
+  - several sources;
+  - the server kill switch;
+  - a Google auth module tested with a fake token endpoint;
+  - then the Owner's rehearsal guide (local real-data DB, rule 40j).
+Not included: no Supabase secrets yet, no hosted steps, no real sheet.
