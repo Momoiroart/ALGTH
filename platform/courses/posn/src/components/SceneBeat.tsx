@@ -2,7 +2,7 @@
 // boxes. A DOM layer over the scene (the 3D meadow or the flat Lite panel alike) shows what the line that just ran did, held
 // until the next step: the boxes it changed, a condition's ✓/✗, the loop's round, what it printed. Built only from the
 // recorded steps; the scene stays aria-hidden (the runner announces the lines).
-import { fill } from '../trace-core.ts';
+import { fill, shownValue } from '../trace-core.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 import './sceneBeat.css';
@@ -85,11 +85,11 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
   // The boxes are per call: compare with the last step of the same call (a return shows the caller's z = add(...) as z only).
   let before: PyRunnerStep | undefined;
   for (let s = at - 1; s >= 0 && !before; s--) if (steps[s]!.frame === now.frame) before = steps[s];
-  const beat: Beat = { changes: Object.entries(now.vars).filter(([name, value]) => before?.vars[name] !== value).map(([name, value]) => ({ name, value })) };
+  const beat: Beat = { changes: Object.entries(now.vars).filter(([name, value]) => before?.vars[name] !== value).map(([name, value]) => ({ name, value: shownValue(value) })) };
   const text = lines[ran.line - 1] ?? '';
   // An assignment that leaves its box as it was (p = p * k with k = 1) still acts: its box shows the same value (Relief P3).
   const target = /^\s*([A-Za-z_]\w*)\s*(?:\*\*|\/\/|[-+*/%])?=(?!=)/.exec(text)?.[1];
-  if (!beat.changes.length && target && now.frame === ran.frame && target in now.vars) beat.changes = [{ name: target, value: now.vars[target]! }];
+  if (!beat.changes.length && target && now.frame === ran.frame && target in now.vars) beat.changes = [{ name: target, value: shownValue(now.vars[target]!) }];
   if (TEST.test(text)) {
     // True when the next line of the same call is in its own block (below it, deeper, with no else/elif or other line at its
     // indent in between); False when it skips past it, goes back up (a while) or the run ends.

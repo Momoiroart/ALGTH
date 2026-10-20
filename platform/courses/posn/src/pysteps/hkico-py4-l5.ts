@@ -230,6 +230,11 @@ export const hkicoPy4L5: PyStepsLesson = {
       id: 'write',
       phase: 'write',
       points: 5,
+      // Relief 11:25 P2: a pass with len(str(n)) or a loop still points to recursion.
+      passNote: {
+        en: 'Right! If your digits(n) did not call itself, try it again with recursion: a number below 10 has 1 digit, otherwise it has 1 + digits(n // 10).',
+        th: 'ถูกแล้ว! ถ้า digits(n) ที่เขียนยังไม่ได้เรียกตัวเอง ลองเขียนใหม่แบบเรียกตัวเอง: จำนวนที่น้อยกว่า 10 มี 1 หลัก นอกนั้นมี 1 + digits(n // 10) หลัก',
+      },
       prompt: {
         en: 'Write a recursive function digits(n) that returns how many digits a whole number n (0 or more) has. Read n and print digits(n). In the example we enter 4071, so the screen should show 4. Press \'Run\' to try it, then press \'Check\'.',
         th: '{learner} ช่วยเขียนฟังก์ชันเรียกตัวเอง digits(n) ที่คืนค่าจำนวนหลักของจำนวนเต็ม n (ตั้งแต่ 0 ขึ้นไป) รับ n แล้วพิมพ์ digits(n) ในตัวอย่าง ป้อน 4071 จอควรขึ้น 4 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',

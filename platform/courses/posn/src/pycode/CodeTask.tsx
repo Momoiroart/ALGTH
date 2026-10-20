@@ -13,7 +13,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
-import { fill } from '../trace-core.ts';
+import { fill, shownValue } from '../trace-core.ts';
 import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
 import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
 import { SceneBeat } from '../components/SceneBeat.tsx';
@@ -49,6 +49,8 @@ export interface CodeTaskProps {
   /** Show me how is offered here (fix and write steps; never in the challenge). */
   canShow: boolean;
   nudge?: Copy; hint?: Hint;
+  /** Shown under a pass (the step's passNote). */
+  passNote?: Copy;
   onCaseInputs?: (step: string) => Promise<readonly PyCaseInput[]>;
   onCheckCases?: (step: string, code: string, outputs: readonly PyCaseOutput[]) => Promise<PyCheckResult>;
   onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
@@ -229,6 +231,7 @@ export function CodeTask(props: CodeTaskProps) {
     <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
       {problem && <p role="alert">{problem}</p>}
       {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
+      {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
       {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
         {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
       {verdict && (
@@ -295,7 +298,7 @@ export function CodeTask(props: CodeTaskProps) {
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
-        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{value}</span></li>
+        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
     </section>
   );

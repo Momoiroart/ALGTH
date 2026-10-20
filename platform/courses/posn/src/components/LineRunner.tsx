@@ -3,7 +3,7 @@
 // states are recorded by scripts/py-run-steps.py; a code step's Run (D1) records the child's own program in the worker.
 // Nothing here evaluates Python.
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { fill } from '../trace-core.ts';
+import { fill, shownValue } from '../trace-core.ts';
 import { PyRunLog, runLog, type LogRow } from './PyRunLog.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
@@ -139,7 +139,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
       <div className="py-runner-side">
         {input.length > 0 && <div className="py-tape"><h4>{t.input}</h4><ol translate="no" lang="en">{input.map((value, i) => <li key={i}><kbd>{value}</kbd></li>)}</ol></div>}
         <div className="py-boxes"><h4>{t.boxes}</h4>
-          {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{value}</span></li>)}</ul>
+          {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{shownValue(value)}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
         </div>
         <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>

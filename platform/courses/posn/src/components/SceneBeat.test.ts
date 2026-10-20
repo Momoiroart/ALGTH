@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { pyCopy } from '../pysteps/copy.ts';
 import { pyPrograms, pyRunners } from '../pysteps/lessons.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
+import { shownValue } from '../trace-core.ts';
 import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel, signText } from './SceneBeat.tsx';
 
 // n = 1 / while n <= 2: / if n == 2: / print(n) / n = n + 1 / print('end')
@@ -147,6 +148,9 @@ print(d)
     const pop: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { c: '[1, 2]' }, out: '' }, { line: 2, vars: { c: '[1]', x: '2' }, out: '' }];
     expect(actorBeat('c = [1, 2]\nx = c.pop()\n', pop, 2)).toMatchObject({ kind: 'var', name: 'x', value: '2' });
     expect(signLabel('x', '2')).toBe('x = 2');
+    // Relief 11:25 P3: a function box reads "function down", not its address.
+    expect(shownValue('<function down at 0x7f3a9c2b1e40>')).toBe('function down');
+    expect(shownValue("'<function>'")).toBe("'<function>'");
     // Relief 08:37 P3: a long sign shows the end that changes.
     expect(signText("['rope', 'oar', 'box']")).toBe("…, 'box']");
     expect(signText('17')).toBe('17');

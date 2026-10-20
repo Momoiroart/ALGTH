@@ -204,8 +204,8 @@ export const hkicoPy4L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The workshop shop takes 5 off every price, and 20 off when the code is VIP. Read a whole-number price and a code on two lines, and print the price to pay, using pay(price, discount=5). In the example we enter 50 and VIP, so the screen should show 30. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ร้านของโรงช่างลดราคาทุกชิ้น 5 และลด 20 ถ้ารหัสคือ VIP รับราคาเป็นจำนวนเต็มและรหัส คนละบรรทัด แล้วพิมพ์ราคาที่ต้องจ่าย โดยใช้ pay(price, discount=5) ในตัวอย่าง ป้อน 50 และ VIP จอจึงควรขึ้น 30 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The workshop shop takes 5 off a price; with the code VIP it takes 20 off instead (not 25). Read a whole-number price and a code on two lines, and print the price to pay, using pay(price, discount=5). In the example we enter 50 and VIP, so the screen should show 30. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ร้านของโรงช่างลดราคา 5 แต่ถ้ารหัสคือ VIP จะลด 20 แทน (ไม่ใช่ 25) รับราคาเป็นจำนวนเต็มและรหัส คนละบรรทัด แล้วพิมพ์ราคาที่ต้องจ่าย โดยใช้ pay(price, discount=5) ในตัวอย่าง ป้อน 50 และ VIP จอจึงควรขึ้น 30 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 50 and VIP: which argument goes into price? Then try a code that is not VIP: which default does discount have?',

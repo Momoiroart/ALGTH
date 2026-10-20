@@ -207,6 +207,15 @@ describe('a code step, used', () => {
     expect(checked.map(each => each.correct)).toEqual([false, false, false, true]);
     expect(() => button(t.check)).toThrow();
   });
+  it('Relief 11:25 P2: a step\'s pass note shows under a right Check only', async () => {
+    const replies: PyCheckResult[] = [{ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }, { correct: true, awarded: 5, cases: [{ id: 'case-1', passed: true, visible: true }] }];
+    await mount({ passNote: { en: 'Now try it with recursion.', th: 'ลองแบบเรียกตัวเอง' },
+      onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => replies.shift()! });
+    await press(button(t.check));
+    expect(text()).not.toContain('Now try it with recursion.');
+    await press(button(t.check));
+    expect(text()).toContain('Now try it with recursion.');
+  });
   it('the challenge never offers Show me how; a partial model is titled as a plan', async () => {
     const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
     await mount({ canShow: false, onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => wrong, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
