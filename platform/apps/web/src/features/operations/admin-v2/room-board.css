@@ -110,7 +110,7 @@
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls input { min-height:44px; margin:0; }
 .ops-page.admin-v2 .school-calendar-toolbar button { min-height:44px; min-width:44px; padding:6px 10px; }
 .ops-page.admin-v2 .school-calendar-toolbar + div:not([hidden]) { padding:12px 0; }
-.ops-page.admin-v2 .admin-room-board { padding:12px; --board-lane-height:24px; }
+.ops-page.admin-v2 .admin-room-board { padding:12px; --board-lane-height:22px; }
 .ops-page.admin-v2 .admin-room-board[data-density="comfortable"] { --board-lane-height:64px; }
 .ops-page.admin-v2 .admin-room-board > header { gap:8px; margin-bottom:8px; align-items:center; }
 .ops-page.admin-v2 .admin-room-board > header h2 { margin:0; font-size:18px; }
@@ -119,7 +119,7 @@
 .ops-page.admin-v2 .admin-room-board .school-board-tools { gap:8px; margin:0 0 8px; }
 .ops-page.admin-v2 .admin-room-board .school-board-segments { padding:2px; }
 .ops-page.admin-v2 .admin-room-board .school-board-segments button { min-width:44px; min-height:44px; padding:4px 10px; }
-.ops-page.admin-v2 .admin-room-board .admin-room-branch { margin:0; padding:0 6px; line-height:20px; font-size:12px; }
+.ops-page.admin-v2 .admin-room-board .admin-room-branch { margin:0; padding:0 6px; line-height:20px; font-size:13px; }
 .ops-page.admin-v2 .admin-room-board .admin-room-name { padding:0 6px; }
 .ops-page.admin-v2 .admin-room-board .admin-room-meeting { padding:0 4px; height:calc(var(--board-lane-height) - 2px); line-height:1.5; }
 .ops-page.admin-v2 .admin-room-board .admin-room-axis { height:24px; }
@@ -130,10 +130,15 @@
 .school-board-layout { min-width:0; }
 .school-board-announcement { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media(min-width:1280px) {
+ /* Branch and view controls share the board header, without shrinking targets. */
+ .ops-page.admin-v2 .admin-room-board { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:16px; }
+ .ops-page.admin-v2 .admin-room-board > * { grid-column:1 / -1; }
+ .ops-page.admin-v2 .admin-room-board > header { grid-column:1; grid-row:1; }
+ .ops-page.admin-v2 .admin-room-board > .school-board-tools { grid-column:2; grid-row:1; align-self:center; }
  .admin-room-board[data-has-selection="true"] .school-board-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; align-items:start; }
  .admin-room-board[data-has-selection="true"] .school-board-layout .admin-room-scroll { min-width:0; }
  .admin-room-board[data-has-selection="true"] .school-board-layout .admin-room-sheet { min-width:680px; }
- .admin-room-board[data-has-selection="true"] .school-board-layout .admin-room-axis,.school-board-layout .admin-room-row,.school-board-layout .school-board-heat { grid-template-columns:68px minmax(0,1fr); }
+ .admin-room-board[data-has-selection="true"] .school-board-layout :is(.admin-room-axis,.admin-room-row,.school-board-heat) { grid-template-columns:68px minmax(0,1fr); }
  .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-issues { margin:0; padding:0 0 0 12px; border-top:0; border-left:1px solid var(--board-line); min-width:0; position:sticky; top:12px; }
  .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-issue-nav { display:flex; gap:4px; justify-content:space-between; }
  .admin-room-board[data-has-selection="true"] .school-board-layout .school-board-issue-nav button { font-size:12px; padding:4px; }

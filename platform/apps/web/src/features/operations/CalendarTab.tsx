@@ -38,6 +38,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
 import { friendlyError, invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { calendarCourseCatalog, courseNameFor, operationalCourseFor } from './operationalCourses';
+import { buildCatalogCourseTitles } from './admin-v2/catalogCourseTitles';
 import { bookingPayArgs, bookingPayChoice, latestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
 import { BookingPayFields } from './BookingPayFields';
 import { useCoursePayCopy } from './CoursePayEditor';
@@ -164,6 +165,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
   const courseName = useCallback((classId: string) => courseNameFor(data, classId, auth.locale), [data, auth.locale]);
   const resolveCourse = useCallback((session: Row) => courseName(session.class_id), [courseName]);
+  const catalogCourseTitles = useMemo(() => buildCatalogCourseTitles(data, auth.locale), [data.courses, data.class_courses, data.operational_courses, data.class_operational_courses, auth.locale]);
   const catalog = useMemo(() => calendarCourseCatalog(data), [data]);
   const visibleSessions = useMemo(() => data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id), [data.sessions, admin, auth.session?.user.id]);
   const filtered = useMemo(() => filterCalendarSessions(visibleSessions, data.classes, catalog.links, filters)
@@ -285,7 +287,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
         onDate={changeDate} onOpenDay={date => { changeDate(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} onSelect={session => setSelectedId(session.id)}
         unavailableText={unavailableText} courseForSession={resolveCourse} roomUse={admin} /> : view === 'day' ? <>
         {!(preview && admin) && dayControls}
-        <>{preview && admin ? <RoomBoard eligibleTeachers={teachers} allSessions={data.sessions} courseForSession={resolveCourse} input={{sessions: filtered, classes: data.classes, rooms: data.rooms, profiles: data.profiles, selectedDate, locale: auth.locale}} unavailableText={unavailableText} onSelect={session => setSelectedId(session.id)} /> : <DenseDayAgenda timeline={<WeekCalendar dayOnly sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
+        <>{preview && admin ? <RoomBoard catalogCourseTitles={catalogCourseTitles} eligibleTeachers={teachers} allSessions={data.sessions} courseForSession={resolveCourse} input={{sessions: filtered, classes: data.classes, rooms: data.rooms, profiles: data.profiles, selectedDate, locale: auth.locale}} unavailableText={unavailableText} onSelect={session => setSelectedId(session.id)} /> : <DenseDayAgenda timeline={<WeekCalendar dayOnly sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           selectedDate={selectedDate} locale={auth.locale} filters={{ ...weekDisplayFilters, ...dayDisplayFilters }} onFilters={setWeekFilters}
           onDate={changeDate} onOpenDay={changeDate} onSelect={session => setSelectedId(session.id)} unavailableText={unavailableText} courseForSession={resolveCourse} roomUse={admin} />} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           filters={weekFilters} onFilters={setWeekFilters} onDisplayFilters={setDayDisplayFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />}</>

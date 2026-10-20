@@ -2,7 +2,7 @@ import { denseCalendarEn } from '../../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../../i18n/denseCalendar.th';
 import { RoomColour } from '../RoomColour';
 import { useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { AlertTriangle, CircleCheck, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { buildRoomBoard } from './roomBoardModel';
 import type { DenseDayInput, DenseDayEntry } from '../denseDayModel';
 import { CalendarMixedStatus } from '../CalendarAppearance';
@@ -15,10 +15,10 @@ import { safeCourseName } from '../dayLanesModel';
 import './room-board.css';
 
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`;
-export function RoomBoard({ input, unavailableText, onSelect, allSessions, courseForSession, eligibleTeachers }: {
+export function RoomBoard({ input, unavailableText, onSelect, allSessions, courseForSession, eligibleTeachers, catalogCourseTitles }: {
   input: DenseDayInput; unavailableText?: string; onSelect: (session: Record<string, any>) => void;
   allSessions?: Record<string, any>[]; courseForSession?: (session: Record<string, any>) => string;
-  eligibleTeachers?: Record<string, any>[];
+  eligibleTeachers?: Record<string, any>[]; catalogCourseTitles?: ReadonlyMap<string, string>;
 }) {
   const copy = input.locale === 'th' ? adminBoardTh : adminBoardEn;
   const text = input.locale === 'th' ? schoolBoardTh : schoolBoardEn;
@@ -57,8 +57,9 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
     return { start, issues: issues.filter(issue => issue.start < start + 30 && issue.end > start) };
   });
   const agenda = rows.flatMap(row => row.meetings).sort((a, b) => a.start - b.start);
-  const name = (entry: DenseDayEntry) => safeCourseName(courseForSession?.(entry.session)) || entry.courseName || entry.className || entry.classCode || copy.unknownClass;
-  const fullLabel = (entry: DenseDayEntry) => `${name(entry)}, ${entry.startTime}–${entry.endTime}, ${entry.roomName || copy.unassignedRoom}, ${entry.teacherName || copy.unassignedTeacher}${entry.session.status === 'cancelled' ? `, ${copy.cancelled}` : ''}${affected.has(entry.session.id) ? `, ${text.issues}` : ''}`;
+  const name = (entry: DenseDayEntry) => catalogCourseTitles?.get(entry.classId) || safeCourseName(courseForSession?.(entry.session)) || entry.courseName || entry.className || entry.classCode || copy.unknownClass;
+  const reviewLabel = (entry: DenseDayEntry) => [...new Set(issues.filter(issue => issue.entries.some(value => value.session.id === entry.session.id)).map(issue => text[issue.kind]))].join(', ');
+  const fullLabel = (entry: DenseDayEntry) => `${name(entry)}, ${entry.startTime}–${entry.endTime}, ${entry.roomName || copy.unassignedRoom}, ${entry.teacherName || copy.unassignedTeacher}${entry.session.status === 'cancelled' ? `, ${copy.cancelled}` : ''}${affected.has(entry.session.id) ? `, ${reviewLabel(entry)}` : ''}`;
   const moveIssue = (delta: number) => { if (issues.length) setIssueId(issues[selectedIndex < 0 ? (delta > 0 ? 0 : issues.length - 1) : (selectedIndex + delta + issues.length) % issues.length].id); };
   const closeIssue = () => { setComparison({ issueId:'', sessionId:'', roomId:'' }); setIssueId(''); origin.current?.focus(); };
   const label = (entry: DenseDayEntry) => <>
@@ -96,15 +97,15 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
                 {selected && row.meetings.some(m => selectedIds.has(m.entry.session.id)) && <span aria-hidden="true" className="school-board-overlap" data-cover={selected.kind === 'cover'} data-review={['shared', 'permitted'].includes(selected.kind)} style={{ left: `${(selected.start - board.start) / (board.end - board.start) * 100}%`, width: `${(selected.end - selected.start) / (board.end - board.start) * 100}%` }} />}
                 {row.meetings.map(meeting => <button type="button" key={meeting.entry.session.id} className="admin-room-meeting" data-cancelled={meeting.entry.session.status === 'cancelled'} data-issue={clashes.has(meeting.entry.session.id)} data-review={affected.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} data-selected={selectedIds.has(meeting.entry.session.id)} aria-label={fullLabel(meeting.entry)} title={fullLabel(meeting.entry)}
                   data-cover={coverIds.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} style={{ left: `${(meeting.start - board.start) / (board.end - board.start) * 100}%`, width: `${(meeting.end - meeting.start) / (board.end - board.start) * 100}%`, top: `calc(${meeting.lane} * var(--board-lane-height) + 2px)` }}
-                  onClick={() => onSelect(meeting.entry.session)}>{affected.has(meeting.entry.session.id) && <AlertTriangle aria-hidden="true" size={13} />}<RoomColour room={input.rooms.find(room => room.id === meeting.entry.session.room_id)} /><strong>{name(meeting.entry)}</strong>{comfortable && <span className="school-board-meeting-meta">{meeting.entry.startTime}–{meeting.entry.endTime} · {meeting.entry.teacherName || copy.unassignedTeacher}</span>}</button>)}
+                  onClick={() => onSelect(meeting.entry.session)}>{affected.has(meeting.entry.session.id) && (clashes.has(meeting.entry.session.id) || coverIds.has(meeting.entry.session.id) ? <AlertTriangle aria-hidden="true" size={13} /> : <CircleCheck aria-hidden="true" size={13} />)}<RoomColour room={input.rooms.find(room => room.id === meeting.entry.session.room_id)} /><strong>{name(meeting.entry)}</strong>{comfortable && <span className="school-board-meeting-meta">{meeting.entry.startTime}–{meeting.entry.endTime} · {meeting.entry.teacherName || copy.unassignedTeacher}</span>}</button>)}
                 {candidate && compareEntry && lens === 'rooms' && candidate.room.id === row.id && <div className="school-board-ghost" role="img" aria-label={`${compareCopy.preview}: ${name(compareEntry)}, ${candidate.room.name}, ${compareEntry.startTime}–${compareEntry.endTime}. ${compareCopy.provisional}`} style={{ left: `${(previewStart - board.start) / (board.end - board.start) * 100}%`, width: `${(previewEnd - previewStart) / (board.end - board.start) * 100}%`, top: `calc(${row.meetings.length ? row.lanes : 0} * var(--board-lane-height) + 4px)` }}><strong>{compareCopy.preview}</strong><span>{name(compareEntry)}</span></div>}
               </div></div>
           </div>)}
         </div>
       </div>
-      <div className="school-board-issues"><p className="school-board-announcement" role="status" aria-live="polite">{selected ? `${text[selected.kind]} ${clock(selected.start)}?${clock(selected.end)}` : ''}</p><h3>{text.issues} <span>{issues.length}</span></h3>
+      <div className="school-board-issues"><p className="school-board-announcement" role="status" aria-live="polite">{selected ? `${text[selected.kind]} ${clock(selected.start)}–${clock(selected.end)}` : ''}</p><h3>{text.issues} <span>{issues.length}</span></h3>
         <div className="school-board-issue-nav"><button type="button" disabled={!issues.length} onClick={() => moveIssue(-1)}><ChevronLeft size={16} aria-hidden="true" />{text.previous}</button><span aria-live="polite">{selectedIndex >= 0 ? `${selectedIndex + 1} / ${issues.length}` : issues.length}</span><button type="button" disabled={!issues.length} onClick={() => moveIssue(1)}>{text.next}<ChevronRight size={16} aria-hidden="true" /></button></div>
-        <div className="school-board-issue-list">{issues.map(issue => <button type="button" key={issue.id} aria-pressed={issue.id === selected?.id} onClick={event => { origin.current = event.currentTarget; setIssueId(issue.id); }}><AlertTriangle size={15} aria-hidden="true" />{text[issue.kind]} · {issue.kind === 'room' ? issue.entries[0].roomName : issue.entries[0].teacherName || copy.unassignedTeacher} · {clock(issue.start)}–{clock(issue.end)}</button>)}</div>
+        <div className="school-board-issue-list">{issues.map(issue => <button type="button" key={issue.id} aria-pressed={issue.id === selected?.id} onClick={event => { origin.current = event.currentTarget; setIssueId(issue.id); }}>{['shared','permitted'].includes(issue.kind) ? <CircleCheck size={15} aria-hidden="true" /> : <AlertTriangle size={15} aria-hidden="true" />}{text[issue.kind]} · {(issue.kind === 'room' || issue.kind === 'shared') ? issue.entries[0].roomName : issue.entries[0].teacherName || copy.unassignedTeacher} · {clock(issue.start)}–{clock(issue.end)}</button>)}</div>
         {!issues.length && <p>{text.noIssues}</p>}
         {selected && <div className="school-board-detail" role="region" aria-label={text[selected.kind]}><header><h3>{text[selected.kind]} · {clock(selected.start)}–{clock(selected.end)}</h3><button type="button" aria-label={text.close} onClick={closeIssue}><X size={18} aria-hidden="true" /></button></header><div>{selected.entries.map(entry => <article key={entry.session.id}>{label(entry)}<button type="button" onClick={() => onSelect(entry.session)}>{text.open}</button></article>)}</div></div>}
         {selected?.kind === 'cover' && <CoverDetail input={input} entry={selected.entries[0]} teachers={eligibleTeachers} allSessions={allSessions} onSelect={onSelect} />}
@@ -119,7 +120,7 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
         </section>}
       </div>
       </div>
-      <ol className="admin-room-mobile">{agenda.map(meeting => <li key={meeting.entry.session.id}><button type="button" onClick={() => onSelect(meeting.entry.session)}><span>{branchName({ key: meeting.entry.branchKey, name: meeting.entry.branchName }) || denseCopy.unassigned}</span>{label(meeting.entry)}{affected.has(meeting.entry.session.id) && <span><AlertTriangle size={15} aria-hidden="true" /> {text.issues}</span>}</button></li>)}</ol>
+      <ol className="admin-room-mobile">{agenda.map(meeting => <li key={meeting.entry.session.id}><button type="button" onClick={() => onSelect(meeting.entry.session)}><span>{branchName({ key: meeting.entry.branchKey, name: meeting.entry.branchName }) || denseCopy.unassigned}</span>{label(meeting.entry)}{affected.has(meeting.entry.session.id) && <span>{clashes.has(meeting.entry.session.id) || coverIds.has(meeting.entry.session.id) ? <AlertTriangle size={15} aria-hidden="true" /> : <CircleCheck size={15} aria-hidden="true" />} {reviewLabel(meeting.entry)}</span>}</button></li>)}</ol>
       {!agenda.length && <p>{copy.noMeetings}</p>}
     </>}
   </section>;

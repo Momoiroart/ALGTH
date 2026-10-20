@@ -10,6 +10,19 @@ const input = { selectedDate: '2026-10-24', locale: 'en' as const,
     starts_at: '2026-10-24T10:00:00+07:00', ends_at: '2026-10-24T11:00:00+07:00' }],
 };
 describe('room board presentation', () => {
+  it('shows catalog titles outside the legacy allowlist without accepting raw labels', () => {
+    const html = renderToStaticMarkup(createElement(RoomBoard, {input, catalogCourseTitles:new Map([['class','Creative Python Explorers']]), courseForSession:() => 'Synthetic pupil private lesson', onSelect:() => {}}));
+    expect(html).toContain('Creative Python Explorers');
+    expect(html).not.toContain('Synthetic pupil');
+  });
+  it('names permitted kinds and their room without presenting them as warnings', () => {
+    const sessions = [input.sessions[0], {...input.sessions[0], id:'second'}].map(s=>({...s, room_shared:true, teacher_overlap_ok:true}));
+    const html = renderToStaticMarkup(createElement(RoomBoard, {input:{...input,sessions}, onSelect:()=>{}}));
+    expect(html).toMatch(/aria-label="[^"]*Teacher overlap · permitted, Shared room · permitted/);
+    expect(html).toContain('Shared room · permitted · SY1');
+    expect(html).toContain('lucide-circle-check');
+    expect(html).not.toContain('lucide-triangle-alert');
+  });
   it('does not bypass safe labels through the course resolver', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, {input, courseForSession:() => 'Synthetic pupil private lesson', onSelect:() => {}}));
     expect(html).not.toContain('Synthetic pupil');

@@ -94,11 +94,11 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
 
   return (
     <section className={`ops-page${workspace.enabled ? ' admin-v2' : ''}`}>
-      <header>
+      <header className={workspace.enabled && tab === 'calendar' ? 'school-calendar-page-heading' : undefined}>
         {!workspace.enabled && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
         <h1>{workspace.enabled ? previewTitle : copy.title}</h1>
       </header>
-      {canPreview && <div className="admin-v2-switch">
+      {canPreview && !(workspace.enabled && tab === 'calendar') && <div className="admin-v2-switch">
         <button type="button" onClick={workspace.toggle}>
           {workspace.enabled ? previewCopy.currentView : previewCopy.tryView}
         </button>
@@ -114,6 +114,10 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
       {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
         : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields preview={workspace.enabled} tab={tab} admin={admin && auth.roles.includes('admin')} />}
+      {workspace.enabled && tab === 'calendar' && <div className="admin-v2-switch school-calendar-preview-note">
+        <button type="button" onClick={workspace.toggle}>{previewCopy.currentView}</button>
+        <p>{previewCopy.note}</p>
+      </div>}
     </section>
   );
 }

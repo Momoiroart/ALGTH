@@ -2,6 +2,9 @@
 .admin-v2-switch p { flex: 1 1 28ch; max-width: 68ch; margin: 0; }
 .admin-v2-switch button { min-height: 44px; }
 .ops-page.admin-v2 { display: block; }
+/* The day controls are the schedule header. Retain its page heading for AT. */
+.ops-page.admin-v2 > .school-calendar-page-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
+.ops-page.admin-v2 .school-calendar-preview-note { margin-block:16px 0; }
 /* The opt-in shell owns its palette; legacy admin and other roles inherit no changes. */
 .admin-v2-frame {
   --color-background: #f3f6f4;
@@ -75,7 +78,6 @@
 .ops-page.admin-v2 .admin-calendar-tools > button { min-height: 44px; }
 .ops-page.admin-v2 .admin-calendar-tools > div:not([hidden]) { padding-block: 12px; }
 .ops-page.admin-v2 .calendar-day-controls { margin-block: 12px; }
-.ops-page.admin-v2 .admin-room-board > header { margin-bottom: 16px; gap: 16px; }
 .admin-v2-frame .admin-calendar-skeleton { min-height: 400px; padding: 20px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
 .admin-v2-frame .admin-calendar-skeleton p { margin: 0 0 20px; color: var(--color-muted); }
 .admin-v2-frame .admin-calendar-skeleton > div { display: grid; gap: 12px; }

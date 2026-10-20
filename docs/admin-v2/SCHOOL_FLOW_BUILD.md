@@ -72,3 +72,11 @@ The follow-up uses active classes without an effective teacher for the cover que
 Inbox age uses Bangkok calendar dates, labels future timestamps explicitly, and offers All requests only in preview. Missing/invalid QR check dates display Unknown (the missing checked_at regression reproduced RangeError before the fix). Closing comparison clears its ghost; teacher-only clashes no longer offer a room comparison.
 
 Validation: 117 focused tests passed, then all 19 CalendarTab tests passed including three added null-teacher Day/Week/Month regressions (120 affected cases total). Typecheck and build/postbuild passed. Browser geometry, clipping, touch, dark mode and all-role review remain Relief-owned and unverified on this head. Earlier open P3 workflow items remain tracked; this is not full Admin v2 completion.
+
+## Relief 09:48 board return
+
+Axis offset traced to an unscoped comma-separated selector: selected-state axis used68px only with selection, while rows/heat always did. One grouped selector now applies the same condition. Catalog titles are resolved from linked operational/learning catalog records, never raw session/class metadata; the legacy raw callback remains allowlisted. Arbitrary catalog-title and raw-label rejection tests cover both paths.
+
+Shared/permitted items have neutral check icons, specific accessible kind labels, and shared entries name their room. Thai review wording is neutral; the live interval separator is restored. Preview note/return controls move below calendar; accessible h1 remains, board header/tools share a desktop row, overview22px retains comfortable64px/coarse48px. No content is clipped to pretend viewport fit.
+
+Validation:108 affected tests with one test-order assertion corrected and all7 board tests rerun passing; helper18 shell/loading/model tests pass. Typecheck/build/postbuild/diff pass. Full-day1440x900 fit and tablet comparison proximity remain OPEN until Relief recaptures; this correction does not claim complete layout acceptance. Staff initial-theme flash belongs to Claude.
