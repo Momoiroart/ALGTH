@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000505",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "ferry": "a,b",
+  "override": "d",
+  "barge": "a",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "class Boat:\n    def __init__(self, name):\n        self.name = name\n    def info(self):\n        return self.name\n\nclass Ferry(Boat):\n    def __init__(self, name, seats):\n        super().__init__(name)\n        self.seats = seats\n    def info(self):\n        return self.name + ' has ' + str(self.seats) + ' seats'\n\nf = Ferry(input(), int(input()))\nprint(f.info())\n",
+   "how": "# Plan: Ferry's __init__ calls super().__init__(name) so self.name is set;\n# the method must be called info (lower case) to override Boat's info.\n        super().__init__(name)\n        ...\n    def info(self):\n        ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "Swan",
+      "40"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "Gull",
+      "12"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "Ark",
+      "150"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "Mast",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "Keel",
+      "7"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "class Rect:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n    def area(self):\n        return self.w * self.h\n\nclass Square(Rect):\n    def __init__(self, s):\n        super().__init__(s, s)\n\ns = int(input())\nsq = Square(s)\nprint(sq.area())\n",
+   "how": "# Plan: class Square(Rect) with an __init__ that calls super().__init__(s, s); area is inherited.\nclass Square(Rect):\n    def __init__(self, s):\n        ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "12"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "31"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

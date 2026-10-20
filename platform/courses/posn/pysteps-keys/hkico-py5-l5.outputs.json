@@ -1,0 +1,112 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "d4a181781fe6320bad9e8c62e3af0b091e39faf66248ad072163a04a7d96c29f",
+  "out": "toot\n",
+  "error": null
+ },
+ "ferry": {
+  "hash": "4f6600d31c06e9afc68954e0d9e3bdb72d58e14784d0dd57bde6679b5c079ea5",
+  "out": "Kite sails\nSwan carries 40\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>"
+    },
+    "out": ""
+   },
+   {
+    "line": 14,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "Ferry": "<class '__main__.Ferry'>"
+    },
+    "out": ""
+   },
+   {
+    "line": 15,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "Ferry": "<class '__main__.Ferry'>"
+    },
+    "out": "Kite sails\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "Ferry": "<class '__main__.Ferry'>"
+    },
+    "out": "Kite sails\nSwan carries 40\n"
+   }
+  ]
+ },
+ "override": {
+  "hash": "5399b2da2d55510ba32f5b16ec9617d751f486c78644604e52e78313ae197069",
+  "out": "HONK, bye\n",
+  "error": null
+ },
+ "barge": {
+  "hash": "a700714aac24914d426875852ff9b9cf0014c4a4451ff4f5300eb935e38aa7e3",
+  "out": "10 True\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "093e5f152b3405767aafadc94099748a5e1b179909d8f35776d1b7cf51a75cde",
+  "out": "3 1\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "Swan has 40 seats\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "Gull has 12 seats\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "Ark has 150 seats\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "Mast has 0 seats\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "Keel has 7 seats\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "9\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "144\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "961\n",
+    "error": null
+   }
+  }
+ }
+}

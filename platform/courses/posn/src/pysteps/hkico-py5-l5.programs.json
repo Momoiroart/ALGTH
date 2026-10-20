@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "class Boat:\n    def horn(self):\n        return 'toot'\n\nclass Ferry(Boat):\n    pass\n\nf = Ferry()\nprint(f.horn())\n"},
+ "ferry": {"code": "class Boat:\n    def __init__(self, name):\n        self.name = name\n    def info(self):\n        return self.name + ' sails'\n\nclass Ferry(Boat):\n    def __init__(self, name, seats):\n        super().__init__(name)\n        self.seats = seats\n    def info(self):\n        return self.name + ' carries ' + str(self.seats)\n\nprint(Boat('Kite').info())\nprint(Ferry('Swan', 40).info())\n", "trace": true},
+ "override": {"code": "class Boat:\n    def horn(self):\n        return 'toot'\n    def leave(self):\n        return self.horn() + ', bye'\n\nclass Ship(Boat):\n    def horn(self):\n        return 'HONK'\n\nprint(Ship().leave())\n"},
+ "barge": {"code": "class Boat:\n    def __init__(self):\n        self.load = 1\n\nclass Barge(Boat):\n    def __init__(self):\n        super().__init__()\n        self.load = self.load * 10\n\nb = Barge()\nprint(b.load, isinstance(b, Boat))\n"},
+ "challenge": {"code": "class A:\n    def __init__(self,x):\n        self.x = x\n    def count(self,x):\n        self.x = self.x+1\nclass B(A):\n    def __init__(self, y=0):\n        A.__init__(self, 3)\n        self.y = y\n    def count(self):\n        self.y += 1\ndef main():\n    obj = B()\n    obj.count()\n    print(obj.x, obj.y)\nmain()\n"}
+}

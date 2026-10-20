@@ -155,6 +155,14 @@ describe('HKICO card rules (cardMatches, the module 2 plan)', () => {
     expect(cardMatches('ab c', ok('a bc\n'), 'loose')).toBe(false);
     expect(cardMatches('1 2', ok('1\n2\n'), 'loose')).toBe(false);
     expect(cardMatches('No error: the program prints 3', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
+    // Relief 14:44 P3s: a denial anywhere, another exception named, a phrase with a colon, a loose line's indent.
+    expect(cardMatches('The program runs without errors', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
+    expect(cardMatches('ValueError: the program stops with an error', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
+    expect(cardMatches('TypeError: the program stops with an error', ok('', 'TypeError: x'), 'error:TypeError')).toBe(true);
+    expect(cardMatches('Error: a = b: no', ok('', 'TypeError: x'), 'error:TypeError:a = b: no')).toBe(true);
+    expect(cardMatches('Error: a = b', ok('', 'TypeError: x'), 'error:TypeError:a = b: no')).toBe(false);
+    expect(cardMatches('a\n  b', ok('a\n  b\n'), 'loose')).toBe(true);
+    expect(cardMatches('a\nb', ok('a\n  b\n'), 'loose')).toBe(false);
     expect(cardMatches('{(1, 4), (3, 2)}', ok('{(1, 2), (3, 4)}\n'), 'set')).toBe(false);
     expect(cardMatches('{(3, 4), (1, 2)}', ok('{(1, 2), (3, 4)}\n'), 'set')).toBe(true);
   });

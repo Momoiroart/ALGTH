@@ -1,0 +1,132 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "ebd44477f4a3a903bbe8eac603ade253688878e67cb413b768ac61668e89c3a3",
+  "out": "2\n",
+  "error": null
+ },
+ "shared-board": {
+  "hash": "0fc0e1b119ed85a67786975626c0926ed01c4b07d33408d0140d9b17cada549e",
+  "out": "green blue\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "Lamp": "<class '__main__.Lamp'>"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "Lamp": "<class '__main__.Lamp'>",
+     "x": "<__main__.Lamp object at 0x0000023165CAAA50>"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "Lamp": "<class '__main__.Lamp'>",
+     "x": "<__main__.Lamp object at 0x0000023165CAAA50>",
+     "y": "<__main__.Lamp object at 0x0000023165C9A350>"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "Lamp": "<class '__main__.Lamp'>",
+     "x": "<__main__.Lamp object at 0x0000023165CAAA50>",
+     "y": "<__main__.Lamp object at 0x0000023165C9A350>"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "Lamp": "<class '__main__.Lamp'>",
+     "x": "<__main__.Lamp object at 0x0000023165CAAA50>",
+     "y": "<__main__.Lamp object at 0x0000023165C9A350>"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "Lamp": "<class '__main__.Lamp'>",
+     "x": "<__main__.Lamp object at 0x0000023165CAAA50>",
+     "y": "<__main__.Lamp object at 0x0000023165C9A350>"
+    },
+    "out": "green blue\n"
+   }
+  ]
+ },
+ "own-count": {
+  "hash": "fc26d81c031d1c577befcabb8276c79f65df5588028e8382364c63a18d159c63",
+  "out": "2 0\n",
+  "error": null
+ },
+ "shared-list": {
+  "hash": "09a922311278c16fbd165da8bc7f34c2b2cd2d7f9568e1bcc16154d668c9b132",
+  "out": "['pen']\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "fbefbbf4d97b658918e68ffcac50cd58f507035bcdae5d1a5867b8ea3d0fceba",
+  "out": "0\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "Kite 1\nSwan 2\nTotal: 2\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "Gull 1\nTotal: 1\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "Ark 1\nBrig 2\nPram 3\nTotal: 3\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "A 1\nB 2\nC 3\nD 4\nTotal: 4\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "Mast 1\nKeel 2\nTotal: 2\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "2 3\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "0 1\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "4 4\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "2 5\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "1 1\n",
+    "error": null
+   }
+  }
+ }
+}

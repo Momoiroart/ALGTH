@@ -1,0 +1,128 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000503",
+ "gate": "challenge",
+ "answers": {
+  "predict": "d",
+  "shared-board": "a,d",
+  "own-count": "b",
+  "shared-list": "a",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "class Ticket:\n    issued = 0\n    def __init__(self, name):\n        self.name = name\n        Ticket.issued += 1\n        self.number = Ticket.issued\n\nn = int(input())\nfor i in range(n):\n    t = Ticket(input())\n    print(t.name, t.number)\nprint('Total:', Ticket.issued)\n",
+   "how": "# Plan: the shared counter is changed through the class (Ticket.issued += 1);\n# the print of each ticket moves inside the for loop.\n        Ticket.issued += 1\n...\nfor i in range(n):\n    t = Ticket(input())\n    print(t.name, t.number)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "2",
+      "Kite",
+      "Swan"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1",
+      "Gull"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "3",
+      "Ark",
+      "Brig",
+      "Pram"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "4",
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "2",
+      "Mast",
+      "Keel"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "class Vote:\n    count = 0\n    yes = 0\n    def __init__(self, choice):\n        Vote.count += 1\n        if choice == 'Y':\n            Vote.yes += 1\n\nv = input()\nwhile v != '0':\n    Vote(v)\n    v = input()\nprint(Vote.yes, Vote.count)\n",
+   "how": "# Plan: count and yes live in the class body; __init__ adds to them through Vote.;\n# read until '0', then print the two class attributes.\nclass Vote:\n    count = 0\n    yes = 0\n    def __init__(self, choice):\n        Vote.count += 1\n        ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "Y",
+      "N",
+      "Y",
+      "0"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "N",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "Y",
+      "Y",
+      "Y",
+      "Y",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "N",
+      "Y",
+      "N",
+      "N",
+      "Y",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "Y",
+      "0"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

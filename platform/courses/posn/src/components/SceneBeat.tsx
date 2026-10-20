@@ -90,6 +90,10 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
   // An assignment that leaves its box as it was (p = p * k with k = 1) still acts: its box shows the same value (Relief P3).
   const target = /^\s*([A-Za-z_]\w*)\s*(?:\*\*|\/\/|[-+*/%])?=(?!=)/.exec(text)?.[1];
   if (!beat.changes.length && target && now.frame === ran.frame && target in now.vars) beat.changes = [{ name: target, value: shownValue(now.vars[target]!) }];
+  // A def or class line makes a name the runtime does not list (only plain values are boxes): it still acts, as the
+  // recorded runner shows it (Relief 14:56 #3).
+  const defined = /^\s*(def|class)\s+([A-Za-z_]\w*)/.exec(text);
+  if (!beat.changes.length && defined && now.frame === ran.frame) beat.changes = [{ name: defined[2]!, value: `${defined[1] === 'def' ? 'function' : 'class'} ${defined[2]}` }];
   if (TEST.test(text)) {
     // True when the next line of the same call is in its own block (below it, deeper, with no else/elif or other line at its
     // indent in between); False when it skips past it, goes back up (a while) or the run ends.
@@ -116,14 +120,22 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
 /** The cast's move for the line that just ran (the Owner 20 Oct P1: the characters act every step, not only the chips). */
 /** round: the loop round the line belongs to (any kind), so each new round pops its slime once (Relief 06:28 P2 4). */
 // var: name and value are what the slime holds up on its sign. error: the box the last line changed before it stopped, if any.
-export type ActorBeat = ({ kind: 'var'; name: string; slime: number; value: string } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error'; name?: string; slime?: number; value?: string } | { kind: 'idle' })
+export type ActorBeat = ({ kind: 'var'; name: string; slime: number; value: string; before?: string } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error'; name?: string; slime?: number; value?: string } | { kind: 'idle' })
   & { round?: { n: number; slime: number } };
 /** How many slimes the step player's meadow has: box names map onto them in order of first appearance, cycling. */
 export const CAST_SLIMES = 3;
 /** A sign's text: a long value shows its end, where a list or text grows, so each change reads (Relief 08:37 P3). */
-export const signText = (value: string) => (value.length > 9 ? `…${value.slice(-8)}` : value);
-/** The sign names its box, so a slime shared by two boxes never shows one box's value as the other's (Relief 09:33 P2 1). */
-export const signLabel = (name: string, value: string) => `${name} = ${signText(value)}`;
+export function signText(value: string, before?: string, room = 9) {
+  if (value.length <= room) return value;
+  // Where the value changed, when that is not its end (a list grew at the front: Relief 14:56 P3).
+  let at = 0;
+  if (before !== undefined) while (at < value.length && value[at] === before[at]) at++;
+  const end = before === undefined || at >= value.length - room + 1;
+  return end ? `…${value.slice(-(room - 1))}` : `${at > 0 ? '…' : ''}${value.slice(at, at + room - 2)}…`;
+}
+/** The sign names its box, so a slime shared by two boxes never shows one box's value as the other's (Relief 09:33 P2 1);
+ * a long name leaves less room for the value, so the whole sign reads (Relief 14:56 P3). */
+export const signLabel = (name: string, value: string, before?: string) => `${name} = ${signText(value, before, Math.max(5, 15 - name.length))}`;
 
 /** One beat per stepped line, from the same beat as the chips: an error, a condition, a box, a print, a round. A run that
  * stopped acts its error on its last step, also when that is its only one (a SyntaxError: Relief 06:28 P2 3). */
@@ -146,7 +158,8 @@ export function actorBeat(code: string, steps: readonly PyRunnerStep[], at: numb
   const withRound = (beat: ActorBeat): ActorBeat => (inRound ? { ...beat, round: inRound } : beat);
   if (test) return withRound({ kind: 'test', ok: test.ok });
   const box = lead(changes);
-  if (box) return withRound({ kind: 'var', name: box.name, slime: slimeOf(box.name), value: box.value });
+  const earlier = box ? steps.slice(0, at).reverse().find(step => box.name in step.vars)?.vars[box.name] : undefined;
+  if (box) return withRound({ kind: 'var', name: box.name, slime: slimeOf(box.name), value: box.value, ...(earlier !== undefined && earlier !== box.value ? { before: shownValue(earlier) } : {}) });
   if (printed !== undefined) return withRound({ kind: 'print' });
   if (inRound) return { kind: 'round', ...inRound, round: inRound };
   return { kind: 'idle' };
@@ -177,7 +190,7 @@ export function SceneBeat({ code, steps, at, t, layout, error = false }: { code:
           {round.of <= MAX_DOTS && <span className="beat-dots">{Array.from({ length: round.of }, (_, k) => <i key={k} data-on={k < round.n || undefined} data-new={k === round.n - 1 || undefined}/>)}</span>}
           <span className="beat-of" translate="no" lang="en">{round.n}/{round.of}</span></p>}
         {printed !== undefined && <p className="beat-print" key={`p${at}`} data-wun={wun ? '3d' : 'flat'} style={wun ? { left: `${Math.round(wun.x + 24)}px`, top: `${Math.max(4, Math.round(wun.y - 52))}px`, right: 'auto' } : undefined}><span translate="no" lang="en" dir="ltr">{printed || t.logPrintedEmpty}</span></p>}
-        {signed && spot && spot.x > -900 && <p className="beat-sign" key={`s${at}`} style={{ ['--x' as string]: `${Math.round(spot.x)}px`, ['--y' as string]: `${Math.round(spot.y)}px` }}><code translate="no" lang="en" dir="ltr">{signLabel(signed.name!, signed.value!)}</code></p>}
+        {signed && spot && spot.x > -900 && <p className="beat-sign" key={`s${at}`} style={{ ['--x' as string]: `${Math.round(spot.x)}px`, ['--y' as string]: `${Math.round(spot.y)}px` }}><code translate="no" lang="en" dir="ltr">{signLabel(signed.name!, signed.value!, signed.kind === 'var' ? signed.before : undefined)}</code></p>}
         <div className="beat-row">
           {test && <p className="beat-test" key={`t${test.code}-${test.ok}`} data-ok={test.ok}><b>{test.ok ? '✓' : '✗'}</b><code translate="no" lang="en" dir="ltr">{test.code}</code><span translate="no" lang="en">{test.ok ? 'True' : 'False'}</span></p>}
           {changes.slice(0, 3).map(each => <p className="beat-var" key={`v${each.name}=${each.value}`}><code translate="no" lang="en" dir="ltr">{each.name} = {each.value}</code></p>)}
