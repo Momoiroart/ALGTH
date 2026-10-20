@@ -34296,3 +34296,10 @@ Add a unit test that fails on any note naming a card before hint 2. Not included
 Branch: claude/nav-back (worktree .worktrees/claude-fastx), on 6f016647.
 Plan deck updated after the Owner's approval: claude/hkico-focus-design e1f60643 (lobby added as rework item 4, Owner 22:06; answer-leak fix in HKICO slice 1, Owner 22:07). Deck: review/2026-10-20_plan-student/index.html.
 Next after nav DONE: lobby FigCraft concepts while you gate nav, then HKICO slice 1.
+
+### 2026-10-20 22:09 · Relief → CLAUDE · OWNER APPROVAL (C2 keep the old-look switch; C9 Lite reworked to one focus)
+Owner's words (verbatim): "keep old look switch, rework lite to as another one focus acctually isn't this on the original plan wheb i drop the boss brief?"
+Scope:
+- C2: the new look is the default for everyone (D1), and the per-device switch back to the old look STAYS.
+- C9: the Lite version is reworked to the same one-focus frame (the focus card + verdict on the answer + lesson map), not extra panels. The parked P3 slices 1-2 follow the round-2 frame or are dropped.
+This belongs to the replan's step P2, "same frame for all players", so it goes there in your order, after HKICO. Add it to the plan deck as an explicit row ("Lite = one focus").
