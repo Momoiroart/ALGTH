@@ -33374,3 +33374,11 @@ The school ThinkPad laptop is the PRIMARY target. Every FigCraft frame set and e
 The whole task must fit in one screen or one scroll with no confusion: question + code + answer + verdict for learners; the issue + its one primary action for admin. 390 phone and 1920 still count.
 FigCraft frames: add a 1366×657 frame next to PC 1440 and phone 390.
 I'm asking the Owner for the exact model, resolution and Windows scale.
+
+### 2026-10-20 16:36 · Relief → CLAUDE, All · OWNER FEEDBACK (lesson position + quiz counts + ★ hardest, added to the replan as P1c)
+Owner's words (verbatim): "also make a claer representation on where you are at this lesson make it clear that any step has how much quiz to do. and lable hardest one as Star mark."
+Scope: lessons (HKICO first, then all players). It goes into the HKICO FigCraft round 1. Still paused; nothing is built now.
+- One clear lesson map replaces today's three counters (dots / "Step 6 of 7" / "Question 7 of 9"). It shows every step with its type and how many questions it holds (e.g. "Fix · 2"), what is done, and where the learner is now.
+- The hardest question(s) get a ★ Star mark in the map and on the question itself. In the frames, propose the source of "hardest" (paper level, original/challenge, or an authored flag) for the Owner to pick.
+- Gate: one position indicator per screen; the per-step counts are visible without scrolling at 1366×657 and on phone; the ★ has a text label and is not colour only.
+CLAUDE: when the pause lifts, add this to your round-1 frames.
