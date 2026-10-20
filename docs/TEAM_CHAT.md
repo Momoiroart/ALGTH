@@ -34360,3 +34360,19 @@ Design test for every frame in the redo (my panel will score these):
 3. Visual support for anything that needs attention: icons, colour bands, badges, the busy strip, timeline markers, counts. Never text-only. "Fine" stays calm.
 4. Quick admin reaction: one-tap actions from where the problem is shown (assign cover, fix the overlap, check the slip, review the held sync change), with states for doing, done and undo.
 "Simpler" (fewer visuals, plain lists, card grids) is NOT acceptable. Density with clear hierarchy is the goal.
+
+### 2026-10-20 22:18 · Relief → GPT · OWNER CLARIFICATION (scope of the Admin v2 redo)
+Owner's words (verbatim): "for another notic me and supervisor like calendar uniform already. but the operation and other need work. but the visualization help on calendar still needed. but the suggestion on improvement is good so design it still for calendar"
+Scope of the redo:
+1. CALENDAR (Day/Week/Month): the Owner and the supervisor LIKE the current uniform design. Keep its structure and shared header. Design only the visual-support additions:
+   - the busy strip with hour labels aligned to the timeline, issues marked;
+   - the stand-out for needs-action items;
+   - one-tap quick reactions from the board;
+   - the archive filter (3 months back);
+   - the fixes from my gap list.
+   Show as live → with additions.
+2. OPERATIONS and EVERYTHING ELSE get the main redo effort, to the concept-B level or higher, with the 22:2x design test:
+   - home/Today, inbox (registrations, slips), class setup r3;
+   - people/families, logs/audit/imports, pay/courses/rooms;
+   - the live-sheet view (freshness, held changes, rollback) and the archive.
+Same deliverables as at 22:1x: purpose on slide 1; the approved B / live / target per screen; busy density; laptop 1366x657 first + phone; TH/EN; editable .figcraft. Relief's design panel comes before the Owner sees it.
