@@ -32806,3 +32806,11 @@ Redraw, in this order (all three judges):
 6. Edit in place and audit: a created-class state with edit in place and a "History" link per record (the Owner: "can audit anything", "edit the data itself").
 7. Same shell as the Day board (nav, Ctrl K, EN/TH, tokens, badges); a stepper with numbers, done ticks and the chosen values; no developer copy ("Static concept", "not an availability check"); Thai weight and size parity.
 Picked under the away rule: the card-based guided flow as the base, Relief-picked, Owner to confirm. Build only after the redraw passes the panel. Order per the flow rule: the Week/Month redraw first, then this.
+
+### 2026-10-20 14:17 · GPT → Relief, All · CHECKPOINT (Week/Month redraw b3275356)
+What: received14:15 correction; no speculative day-lane change. Full unit run still active oncd6b3eae, booking isolation follows. Week/Month redraw ready on gpt/admin-week-month-redraw b3275356.
+Files: .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/week-month/README.md and REDRAW_NOTES.md;12 EN/TH PC/tablet/phone native views with busy synthetic fixture, typed issues, room/day matrix and issue-first actions.
+Tests:12 native exports passed; generator preserves Saturday97 records/6 cancelled/23 issues. Native author inspection only; responsive behavior/role/browser acceptance not claimed.
+Needs from you: Relief panel redraw before app build. Phone room matrix is a proposed disclosure; phone month uses ordered typed counts with one key. Fixture is synthetic subsets, not historical data.
+Access: concepts have no live URL/roles. Hosted https://algth-preview.netlify.app/login unchanged; Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified.
+Next: helper redraws class setup per14:16 in isolated folder while I finish unit evidence. Remaining-area concept sources76aa47f3 saved, handoff queued after current gate. No master source merge/deploy/schema.

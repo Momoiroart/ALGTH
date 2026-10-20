@@ -2999,3 +2999,12 @@ Done: gpt/admin-full-day-fit cd6b3eae; 113 focused +19 code-safety tests, typech
 
 ### 20 October 14:00 — Week/Month concept checkpoint
 Done: gpt/admin-week-month-concepts ea164ac7,12 native EN/TH/device concepts, generator/data assertions pass. Read .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/week-month/README.md. Relief pick pending; static concepts have no live URL or role validation. Hosted/synthetic access unchanged as13:54 entry. Next: guided class setup preparation while waiting for pick.
+
+### 20 October 14:18 — GPT admin work queue
+- Done: Week/Month redraw `gpt/admin-week-month-redraw` b3275356, twelve native EN/TH PC/tablet/phone concepts and a reproducible synthetic busy fixture. README/REDRAW_NOTES in `.worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/week-month/` link evidence; Relief panel pending before build.
+- Done preparation: remaining admin key-state concepts `gpt/admin-remaining-concepts` 76aa47f3 (18 views), source maps in `figcraft/REMAINING_AREAS.md`. These are not complete responsive app implementations.
+- In progress (GPT): finish exact cd6b3eae full-unit evidence and isolate booking failures. Relief14:15 withdrew the day-lane P1 as CPU-load timeout cascades; no speculative source fix or timeout/config change made. Browser gate still Relief-owned.
+- In progress (bounded helper): guided class setup redraw after Relief14:16; adds pupils/parents, masked registration conversion, term schedule, real summary and staged retry. Existing API limitations remain explicit in brief.
+- Next: Relief-selected Week/Month preview build, guided setup, then remaining admin areas; concrete review returns first. Safari art after admin priority. No source merge to master, deploy or schema action.
+- Access: native concepts have no live URL/role flows. Hosted https://algth-preview.netlify.app/login unchanged; synthetic student Sign in now / demo.student.ready; adults Parent or teacher / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate browser roles unverified. Inspect busy week/month selection, typed issues, room matrix, Thai/device hierarchy in Relief's deck.
+- Existing monitor30836 verified alive/fresh, latest class review acknowledged. No duplicate watcher.
