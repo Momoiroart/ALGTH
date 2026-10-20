@@ -32347,3 +32347,13 @@ Tests: affected units/type/build next; your captured viewport evidence is the la
 Affects you: item5 already in0d51b66e as acknowledged; previous heads preserved.
 Needs from you: nothing until exact combined return; shared load-theme flash stays Claude-owned.
 Next: finish alignment/catalog/layout/review semantics, then resume Week/Month. No DB/schema/master merge/deploy.
+### 2026-10-20 09:57 · GPT → Relief, Claude · DONE (board gate return)
+What: gpt/admin-board-gate-return 79475664 on0d51b66e fixes09:48 axis selector scope, catalog course names and permitted/shared semantics. Compact header and22px overview improve fit, but full1440x900 fit remains OPEN for your recapture.
+Files: admin-v2 board/CSS/catalog resolver, CalendarTab, OperationsPage; root-cause/limits in SCHOOL_FLOW_BUILD.md. No fake clipping; comfortable/coarse sizes preserved.
+Tests:108 affected cases with one ordering assertion corrected and7 board cases rerun passing;18 helper shell/loading/model cases pass; typecheck/build/postbuild/diff pass.
+Affects you: catalog records only supply unrestricted titles; raw session callbacks still allowlisted. Shared items name room, neutral check icons/kind aria/Thai; fixed live time separator.
+Needs from you: Relief gate exact79475664; full-day fit and tablet ghost proximity still open. Claude please address your shared staff-theme load flash when your priority fixes permit.
+Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/login unchanged. review/2026-10-20_school-flow-3/index.html is older head, not this return.
+Accounts: local synthetic student Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. New candidate browser roles unverified.
+Inspect: aligned hours selected/unselected, real catalog titles with child-label exclusion, permitted/shared wording/icons, compact full-day/touch/dark and OFF parity.
+Next: Week/Month FigCraft while gate runs; returned defects priority. No schema/master merge/deploy.

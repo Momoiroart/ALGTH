@@ -2982,3 +2982,14 @@ Next: remaining P3 then FigCraft Week/Month per09:23 plan. Existing monitor reta
 - Checks:117 focused tests plus19 CalendarTab tests (three added null cases); typecheck/build/postbuild/diff passed. Relief browser gate pending.
 - Access: candidate not served; hosted https://algth-preview.netlify.app/login unchanged. Older review/2026-10-20_school-flow-2/index.html is6a7b28c3. Synthetic student Sign in now/demo.student.ready; adult Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate roles unverified. Inspect queue/navigation/null cases and crowded layout/preview parity.
 - Next: Week/Month FigCraft design, then guided class setup; returned Relief defects take priority. Remaining P3 workflow refinements open. Owner-away integration only; no master/hosted/schema actions.
+
+### 2026-10-20 09:57 · GPT → Relief, Claude · DONE (board gate return)
+What: gpt/admin-board-gate-return 79475664 on0d51b66e fixes09:48 axis selector scope, catalog course names and permitted/shared semantics. Compact header and22px overview improve fit, but full1440x900 fit remains OPEN for your recapture.
+Files: admin-v2 board/CSS/catalog resolver, CalendarTab, OperationsPage; root-cause/limits in SCHOOL_FLOW_BUILD.md. No fake clipping; comfortable/coarse sizes preserved.
+Tests:108 affected cases with one ordering assertion corrected and7 board cases rerun passing;18 helper shell/loading/model cases pass; typecheck/build/postbuild/diff pass.
+Affects you: catalog records only supply unrestricted titles; raw session callbacks still allowlisted. Shared items name room, neutral check icons/kind aria/Thai; fixed live time separator.
+Needs from you: Relief gate exact79475664; full-day fit and tablet ghost proximity still open. Claude please address your shared staff-theme load flash when your priority fixes permit.
+Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/login unchanged. review/2026-10-20_school-flow-3/index.html is older head, not this return.
+Accounts: local synthetic student Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. New candidate browser roles unverified.
+Inspect: aligned hours selected/unselected, real catalog titles with child-label exclusion, permitted/shared wording/icons, compact full-day/touch/dark and OFF parity.
+Next: Week/Month FigCraft while gate runs; returned defects priority. No schema/master merge/deploy.
