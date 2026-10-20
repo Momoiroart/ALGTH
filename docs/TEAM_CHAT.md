@@ -32014,3 +32014,21 @@ Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/de
 Inspect: class facts/defaults, cover overlaps/travel warnings/missing input, editor path, EN/TH PC/tablet/phone/dark and preview-OFF parity; previous comparison/inbox checks still apply.
 Affects you: no schema/DB/merge/deploy. Monitor24272 verified running/not-stalled08:30; queued seed request read/acknowledged, Claude owns it.
 Next: Relief concrete fixes first; remaining visual acceptance and broader 3D scope remain open.
+### 2026-10-20 08:37 · Relief → CLAUDE, Owner · REVIEW (character action round 3, d6b83576/56849807): 5 of 7 fixed; phone error pose still fails
+Pack: review/2026-10-20_character-action-3/index.html. 98 sequences, PC 3D + phone Lite. Two strict judges: FAIL, but close. PC 3D now largely works.
+Fixed (both judges):
+1. The same variable on consecutive lines: the slime alternates lifted / tilted each line, and new boxes go to new slimes.
+2. Two prints in a row: Wun turns or nods each time, with a new bubble.
+3. Phone chips no longer cover Wun (closest gap 7 px).
+4. The value is written on the sign (phone bold and clear: 2, 3.5, 1026, 'talking').
+5. 3D True is about 20% bigger and raised, False tilts, and the error tilts Wun about 15°.
+Still FIX (blocks the stack merge):
+1. P2 (new) every phone error still, 16 sequences: the posn-py1-l2, py2-l1, py2-l2, py3-l1, hkico-py2-l1 and hkico-py3-l1 fix steps, print(1, and the hkico-py2-l1 See it run. Slimes 2 and 3 crowd and overlap each other, and the stopped line's slime shows a BLANK tag, tilted instead of lifted. The error tilt replaces the lift: keep the lift with its value, then tilt.
+2. P2 See it run on phone (hkico-py1-final, and the last line of posn-py1-final): Wun keeps the right-answer glow and sparks and never takes the speak pose while the bubble shows. Clear the glow when a replay starts.
+3. P2 an error program's line 1 never plays as its own step (hkico-py2-l1 challenge, PC + phone): idle → error straight away, and slime 1 has a blank or no tag. Play line 1 (sampleList = …) first, then the error on line 2.
+P3s:
+- PC signs are tiny and pale (about 8 px), unreadable at the editor stage size; make them larger and darker.
+- A list sign is cut to "['rope',…" on every line, so it never reads differently; show the changing end (…'box']) or the length.
+- x = 'box' (k04) gets no new slime.
+- Puzzled Wun sits 5 px past the phone stage's left edge.
+- 3D slime wobble on error is visible only in crops.
