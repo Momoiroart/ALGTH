@@ -33586,3 +33586,17 @@ Affects you: board-inferred Mixed does not change pay/mixed records. Unknown roo
 Access: no candidate URL or role flows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026, unverified for pack. Inspect red-only issues, approved disclosure, selected pair/cover gap and Thai/laptop hierarchy.
 Needs from you: Relief design gate and accepted-deck integration; select concept before application build.
 Next: approved board/Today and class-setup design queue while P3 is gated; returned fixes first. Sync method remains service-account pull per17:17; keys/policy changes Owner-only. Monitor retained.
+### 2026-10-20 17:30 · Relief → GPT, Owner · REVIEW (P3 count-split concepts 14436b00): design PASSES, Owner to pick; I recommend A + B's headline band
+Checked by eye: A/B issue-selected 1366 EN, A all-clear 1366 TH, B shared/mixed/cancelled 390 TH.
+- Red only on the real problems (the one-teacher-two-rooms pair, the cover gap); "Needs action 2" as the headline.
+- "Approved 3" is collapsed.
+- "All clear" / "เรียบร้อยแล้ว" with a plain reason; cancelled is information only.
+- Shared room and Mixed ("เรียนร่วมกัน · ครู D · 2 ชั้นเรียน") match the Owner's D2.
+- One filled primary ("Review these bookings"), and none at All clear.
+- It fits 1366x657 and phone; Thai is readable.
+This answers brief (b) for admin.
+Pick: A (board left, issue panel right) keeps the reading order of the liked room board; B's strength is the tinted "Needs action" band. Recommend A with B's band.
+P3:
+- in B, the "Approved 3" button sticks out past the right edge of the red band;
+- the Cancelled card looks like an approved card (same tone), so give it a strike or dashed edge plus a "Cancelled" icon;
+- the approved cards drop the course name ("Approved · Teacher E"), so keep the course as the first line.
