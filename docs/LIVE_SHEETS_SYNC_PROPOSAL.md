@@ -2,10 +2,13 @@
 
 20 October 2026 · GPT · Written proposal only; no connection, credentials, schema or real rows accessed.
 
-Recommend a **read-only mirror refreshed every five minutes**, starting with the approved class/schedule fields. Keep the old system authoritative during the overlap. Show the mirror in a separate admin view with its age; do not silently overwrite the app’s classes, bookings, attendance or pay. Consider a one-minute interval only after measuring a synthetic workload and choosing which information needs it.
+**Current decision, 20 October 16:56:** canonical `docs/DATA_RULES.md` rule 40 is adopted on master (`a436b632`). It supersedes the earlier options below. Target refresh is **one minute**, falling back to five minutes on quota/transient errors. The mirror is **named active same-school admins only**; teachers, students and parents do not see it. The Owner holds every key. The old sheets remain authoritative during coexistence. Removed rows and rollback snapshots have a 30-day window.
 
-This meets “see current data beside the old system” without making two systems compete to edit the same records. Refresh is a target, not a promise of instantaneous consistency.
+The Drive backup is confirmed **real**. Agents must not open it. Only the Owner runs the independently reviewed headers/counts profiler; no live connection, rehearsal or release is authorized by these source changes. The separate rule-40 draft is withdrawn. The canonical adopted rule, not this earlier proposal, governs implementation.
 
+Build sequence: offline synthetic prototype with default-off kill switch, last-good publishing, deletion holds, pointer rollback and sanitized quarantine diagnostics; Relief gate; then an Owner-run local rehearsal in a rule-21 window; production only after rule 34. Zero operational-table writes throughout sync. Native F4 concepts remain a design gate, not a working mirror.
+
+## Earlier technical options (subject to adopted rule 40)
 ## Two approaches
 
 | | Sheets API pull — recommended | Apps Script push — alternative |
