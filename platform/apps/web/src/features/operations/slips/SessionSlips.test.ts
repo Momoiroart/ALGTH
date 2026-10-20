@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { slipEn } from '../../slips/copy';
 import type { AdminSlip, SlipCheck } from '../../slips/api';
+import { AdminWorkspaceContext } from '../admin-v2/useAdminWorkspace';
+import { SlipEvidence } from '../admin-v2/SlipEvidence';
+import { schoolSlipsEn } from '../admin-v2/school-slips.i18n';
 
 // Synthetic values only (rule 39h).
 const auth = vi.hoisted(() => ({ roles: ['admin'] as string[] }));
@@ -15,14 +18,41 @@ const row = (status: AdminSlip['status']): AdminSlip => ({ id: `slip-${status}`,
   parent_id: 'g1', parent_name: 'Synthetic Parent', mime: 'image/png', size_bytes: 12, status, uploaded_at: '2026-11-07T04:00:00Z', reviewed_at: null });
 const check = (over: Partial<SlipCheck>): SlipCheck => ({ verdict: 'not_checked', reason: null, amount: null, transferred_at: null, amount_match: null, receiver_match: null,
   processor: 'easyslip', checked_at: '2026-11-07T04:01:00Z', reused_of: null, ...over });
-const render = (rows?: AdminSlip[] | null, qrOn?: boolean) => {
+const render = (rows?: AdminSlip[] | null, qrOn?: boolean, preview = false) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   if (qrOn !== undefined) client.setQueryData(['payment-slip-qr-enabled', 'synthetic-admin'], qrOn);
   if (rows !== undefined) client.setQueryData(['payment-slips-session', 'synthetic-admin', 's1'], rows);
-  return renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(SessionSlips, { sessionId: 's1' })));
+  return renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(AdminWorkspaceContext.Provider, { value: { enabled: preview, toggle: () => {}, setEnabled: () => {} } }, createElement(SessionSlips, { sessionId: 's1' }))));
 };
 
 describe('admin session slips', () => {
+  it('keeps incomplete QR dates readable without crashing', () => {
+    const html = render([{...row('submitted'), check:check({checked_at:undefined as unknown as string,transferred_at:'invalid',verdict:'valid'})}]);
+    expect(html).toContain(slipEn.check.unknown);
+    expect(html).not.toContain('Invalid Date');
+  });
+  it('preview starts with an explicit choice and no payment decision or file opened', () => {
+    const html = render([row('submitted')], false, true);
+    expect(html).toContain('school-slip-picker');
+    expect(html).toContain(schoolSlipsEn.choose);
+    expect(html).not.toContain('>Accept</button>');
+    expect(html).not.toContain('href=');
+    auth.roles = ['parent'];
+    expect(render([row('submitted')], false, true)).toBe('');
+    auth.roles = ['admin'];
+  });
+  it('does not invent missing transfer evidence or reused-slip provenance', () => {
+    const slip = row('submitted');
+    const empty = renderToStaticMarkup(createElement(SlipEvidence, { slip, rows: [slip], locale: 'en' }));
+    expect(empty).toContain(schoolSlipsEn.noCheck);
+    expect(empty.match(/Not available/g)).toHaveLength(2);
+    const reused = { ...slip, check: check({ reused_of: 'earlier' }) };
+    expect(renderToStaticMarkup(createElement(SlipEvidence, { slip: reused, rows: [reused], locale: 'en' }))).toContain(schoolSlipsEn.missingEarlier);
+    const known = { ...slip, id: 'earlier', parent_name: 'Earlier synthetic parent' };
+    const available = renderToStaticMarkup(createElement(SlipEvidence, { slip: reused, rows: [reused, known], locale: 'en' }));
+    expect(available).toContain(known.parent_name);
+    expect(available).not.toContain(schoolSlipsEn.missingEarlier);
+  });
   it('lists pupil, sender, status and the actions; an accepted slip cannot be accepted again', () => {
     const html = render([row('submitted'), row('accepted')]);
     for (const text of ['Synthetic Pupil', 'Synthetic Parent', slipEn.statuses.submitted, slipEn.statuses.accepted, slipEn.view, slipEn.adminNote]) expect(html).toContain(text);

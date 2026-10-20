@@ -1,0 +1,22 @@
+.school-class-detail { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: 16px 24px; padding: 24px; background: var(--color-surface); }
+.school-class-detail > * { grid-column: 1 / -1; min-width: 0; }
+.school-class-detail .school-class-summary { grid-column: 1; padding: 20px; background: var(--color-background); border-radius: 12px; overflow-wrap: anywhere; }
+.school-class-summary h4 { margin: 0 0 8px; font-size: 1.25rem; line-height: 1.45; }
+.school-class-summary dl { display: grid; gap: 16px; margin: 20px 0 0; }
+.school-class-summary dt { color: var(--color-muted); font-size: 14px; }
+.school-class-summary dd { margin: 2px 0 0; font-weight: 600; }
+.school-class-summary time { display: block; margin-top: 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.school-class-detail .class-detail-facts { grid-column: 2; grid-template-columns: minmax(0, 1fr); align-content: start; margin: 0; gap: 0; }
+.school-class-detail .class-detail-facts > div { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr); gap: 16px; padding-block: 16px; border-bottom: 1px solid var(--color-border); }
+.school-class-detail .class-detail-facts dd { font-weight: 600; }
+.school-class-detail .school-class-defaults { color: var(--color-muted); font-size: 14px; max-width: 70ch; margin: 0; }
+.school-class-detail > button { justify-self: start; }
+.school-class-detail .class-round-disclosure { border-top: 1px solid var(--color-border); padding-top: 16px; }
+.school-class-detail .class-round-disclosure > summary { font-weight: 700; }
+.school-class-detail .class-meeting-list { gap: 0; }
+.school-class-detail .class-meeting-list li { border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; padding: 16px 0; gap: 8px 16px; }
+@media (max-width: 767px) {
+  .school-class-detail { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 16px; }
+  .school-class-detail .class-detail-facts, .school-class-detail .school-class-summary { grid-column: 1; }
+  .school-class-detail .class-detail-facts > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

@@ -5,11 +5,13 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import type { OpsData, Row } from './useOps';
 import { auditActionLabel, auditActionLabels, auditEntityLabel, auditMeetingTitle, historyCopy, loadAuditPage, readableAuditEvent, validAuditFilters, type AuditFilters, type HistoryData } from './auditHistory';
+import { AuditChanges } from './admin-v2/audit-changes';
+import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 
-export function AuditEventDetails({ event, data, locale }: { event: Row; data: HistoryData; locale: 'en' | 'th' }) {
+export function AuditEventDetails({ event, data, locale, preview = false }: { event: Row; data: HistoryData; locale: 'en' | 'th'; preview?: boolean }) {
   const copy = historyCopy(locale), display = readableAuditEvent(event,data,locale);
   return <div><strong>{event.entity ? `${auditEntityLabel(event.entity,locale)} · ` : ''}{display.title}</strong>
-    {display.changes.map(change => <p key={change.label}><strong>{change.label}: </strong>{copy.before}: {change.before} → {copy.after}: {change.after}</p>)}
+    {preview ? <AuditChanges changes={display.changes} locale={locale} contextName={`${display.title} · ${copy.reference}: ${event.id}`} /> : display.changes.map(change => <p key={change.label}><strong>{change.label}: </strong>{copy.before}: {change.before} → {copy.after}: {change.after}</p>)}
     {display.reason ? <p><strong>{copy.reason}: </strong>{display.reason}</p> : ['session.edited','session.rescheduled','session.cancelled'].includes(event.action) && <p className="ops-muted">{copy.legacy}</p>}
     <details><summary style={{ minHeight: 44, cursor: 'pointer' }}>{copy.details}</summary><p>{copy.reference}: {event.entity_id}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(event.detail ?? { before: event.before, after: event.after },null,2)}</pre></details>
   </div>;
@@ -27,6 +29,8 @@ export function AuditHistory({ data }: { data: OpsData }) {
 
 function AuditHistoryView({ data, initial, apply }: { data: OpsData; initial: AuditFilters; apply: (filters: AuditFilters) => void }) {
   const auth = useAuth(), copy = historyCopy(auth.locale);
+  const workspace = useSharedAdminWorkspace();
+  const preview = workspace.enabled && auth.roles.includes('admin');
   const [draft,setDraft] = useState(initial), [page,setPage] = useState(0);
   const valid = validAuditFilters(initial);
   const query = useQuery({ queryKey: ['audit-history',auth.session?.user.id,auth.profile?.org_id,initial,page], enabled: !!auth.profile && auth.roles.includes('admin') && valid,
@@ -46,7 +50,7 @@ function AuditHistoryView({ data, initial, apply }: { data: OpsData; initial: Au
     </form>
     {!valid ? <p role="alert">{copy.invalid}</p> : query.isPending ? <p role="status">{copy.loading}</p> : query.isError ? <div role="alert"><p>{copy.error}</p><button style={control} type="button" onClick={() => void query.refetch()}>{copy.retry}</button></div> : <>
       <p role="status">{query.isPlaceholderData ? copy.loading : copy.page(page+1)}{query.isFetching && !query.isPlaceholderData ? ` · ${copy.loading}` : ''}</p>
-      {!query.data?.rows.length ? <p>{copy.empty}</p> : <ol className="ops-sessions" aria-busy={query.isFetching}>{query.data.rows.map(event => <li key={event.id} style={{ display: 'block', overflowWrap: 'anywhere' }}><p><time dateTime={event.created_at}>{date(event.created_at)}</time> · {event.actor_id ? data.profiles.find(p => p.id === event.actor_id)?.display_name ?? event.actor_id : copy.system}</p><AuditEventDetails event={event} data={data} locale={auth.locale}/></li>)}</ol>}
+      {!query.data?.rows.length ? <p>{copy.empty}</p> : <ol className="ops-sessions" aria-busy={query.isFetching}>{query.data.rows.map(event => <li key={event.id} style={{ display: 'block', overflowWrap: 'anywhere' }}><p><time dateTime={event.created_at}>{date(event.created_at)}</time> · {event.actor_id ? data.profiles.find(p => p.id === event.actor_id)?.display_name ?? event.actor_id : copy.system}</p><AuditEventDetails event={event} data={data} locale={auth.locale} preview={preview}/></li>)}</ol>}
     </>}
     <nav aria-label={copy.title} style={{ display: 'flex', gap: 12 }}><button style={control} type="button" aria-disabled={page === 0 || query.isFetching} onClick={() => { if (page > 0 && !query.isFetching) setPage(page-1); }}>{copy.previous}</button><button style={control} type="button" aria-disabled={!valid || !query.data?.hasNext || query.isFetching || query.isError} onClick={() => { if (valid && query.data?.hasNext && !query.isFetching && !query.isError) setPage(page+1); }}>{copy.next}</button></nav>
   </section>;

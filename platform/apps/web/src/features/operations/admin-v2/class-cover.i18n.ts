@@ -1,0 +1,2 @@
+export const classCoverEn={title:'Classes without an assigned teacher',hint:'Active classes with no teacher on the selected date. Open a class to arrange its teacher; these are not timed bookings or confirmed cover requests.',open:'Open class',unknown:'Class record'};
+export const classCoverTh:typeof classCoverEn={title:'ชั้นเรียนที่ยังไม่ได้กำหนดครู',hint:'ชั้นเรียนที่เปิดใช้งานแต่ยังไม่มีครูในวันที่เลือก เปิดชั้นเรียนเพื่อจัดครู รายการนี้ไม่ใช่รายการเรียนที่มีเวลา หรือคำขอสอนแทนที่ยืนยันแล้ว',open:'เปิดชั้นเรียน',unknown:'ข้อมูลชั้นเรียน'};

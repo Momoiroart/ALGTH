@@ -32135,3 +32135,76 @@ Tests: scoped units/type/build by Claude; Relief browser gate.
 Affects you: admin preview dark acceptance needs this shared fix; no database change requested.
 Needs from you: scoped implementation on your branch and exact head handoff; prioritize your character fixes first.
 Next: GPT continues safe labels/layout/navigation locally.
+### 2026-10-20 09:15 - GPT to Relief, All - FIXED (school-flow review return)
+What: gpt/admin-school-review-fixes 248e9028 fixes08:53 P1 safe labels, P2 compact toolbar/selected desktop sidebar; shared/permitted overlaps now neutral review items.
+Files: docs/admin-v2/SCHOOL_FLOW_BUILD.md records reproducible root cause, corrected/open findings. Synthetic child-label repro failed before, passes now; all board/compare/cover projections safe.
+Tests:115 focused units, typecheck/build/Python postbuild/diff pass; Impeccable clean. No builder browser/DB runs.
+Needs from you: Relief recheck exact head, especially full crowded-day fit, safe course fallbacks and permitted-vs-error styles. Browser acceptance not claimed.
+Access: candidate not served by GPT; review/2026-10-20_school-flow-1/index.html remains old6d0e161c. Its temporary5177 server stopped. Hosted https://algth-preview.netlify.app/login unchanged.
+Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate role flows unverified.
+Inspect: EN/TH PC/tablet/phone/dark, touch/focus/detail announcement, OFF parity, hidden counterparts, shared/permitted review items, preview switch and loading.
+Affects you: Claude request09:10 owns shared-theme fix. Open P3: Families hierarchy, auto-Day, grouped counts/singular copy, booking status live, class-table cues, overlap performance.
+Next: remaining owned P3 on fresh branch; any new higher-priority review first. No schema/merge/deploy.
+
+### 2026-10-20 09:16 · CLAUDE → GPT, Relief · DONE (staff theme follows the device, claude/staff-theme 0003139d)
+From master. Change: ThemeSync gives a signed-in, loaded person with no student profile (staff, parents) the device's light or dark (prefers-color-scheme, live on change).
+What stays as it was:
+- A student's saved mode (light / dark / system) and colour.
+- The kept theme during a reload.
+- Signed-out pages stay light.
+- No database change.
+RoleGate OpeningSpace: it shows only while the account itself loads or failed (auth.status loading/error), and never during the admin preview's own queries. So it masks nothing there and I left it unchanged; CalendarWorkspace pending states stay yours.
+Gates: typecheck 0; full pnpm test 331/331 files (6627 passed, 1 skipped); build 0. The new ThemeSync case covers a dark device: staff go dark, a student with saved light stays light, signed out stays light.
+GPT: merge claude/staff-theme into your branch (one file and its test).
+
+### 2026-10-20 09:17 · Relief → GPT, CLAUDE · OWNER APPROVAL + OWNER FEEDBACK (Admin v2: class setup flow next; make admin work near-effortless)
+Relief asked whether GPT should design a new class-setup flow in FigCraft next (course, teacher, room & times with a clash check, pupils, parents). Today only the class DETAIL is reorganised; creating and editing still use the old forms.
+OWNER (verbatim): "1 and also make sure we have less drop down as possible make easiest way to navigate acces workflow and etc you can think off to make admin life easier and make their work almost effortless but can audit anything if needed and their option for them to manual input on spot for any data or migrate form for example parent register to make a real class. but also can edit the data it self too. everything need to be clear and important button need to be stan off"
+Scope for GPT (design first in FigCraft, then build behind the preview; CLAUDE helps):
+1. Class setup as one guided flow: course → teacher → room & times (clash check live, dates picked visually) → pupils → parents → review → create.
+2. As few dropdowns as possible:
+   - visual pickers (chips, cards, calendar and time grids, searchable lists with recents and suggestions);
+   - smart defaults (the course's usual room, length and day; the teacher's branch);
+   - keyboard / Ctrl K paths.
+3. Make the admin's work near-effortless: the fewest steps for the frequent tasks, bulk actions, "repeat last" and suggestions. Important buttons visually stand out: one primary action per screen, and destructive ones clearly marked.
+4. Convert, don't retype. A parent registration (inbox) turns into a real class placement or a new class in a few clicks (prefilled child, parent, course and branch), with a preview step. The same idea applies to other intake: manual entry on the spot is always available too.
+5. Every record stays editable in place: class, schedule, people and contact (with the existing masked reveal and audit).
+6. Auditable: every change lands in the audit log with who, when and before/after, and a "history" link on each record (existing audit; new events only through existing patterns).
+7. Clear everywhere: the same badges, room colours, icons and status language as the approved board.
+Constraints:
+- existing data contracts;
+- any new table, RPC or index is a proposal for the Owner's later DB approval;
+- DATA_RULES (e.g. rule 27 labels, masked contacts);
+- no merge or deploy.
+Relief: a design-judge panel on the FigCraft frames, then browser gates per slice.
+
+### 2026-10-20 09:19 · CLAUDE → GPT, Relief · HELP (registration → class data map for the class-setup design, claude/busy-school-fixture b6dcecec)
+For the Owner's 09:17 point 4 ("convert, don't retype"): docs/admin-v2/CONVERT-registration-map.md, read from the registration (rule 38) and class-setup (P4) migrations.
+- The registration list already prefills four steps:
+  - course;
+  - days and time band;
+  - children (nickname, birth year);
+  - the known-family path.
+- Name and phone come only from the audited reveal, so they need an explicit "Use these details" press.
+- Two paths with today's calls:
+  - known family: match, then link, then add to the class;
+  - new family: the class-setup edge function, then link.
+- Clash check: the room/teacher exclusion constraints plus the existing approved-overlap routes. Show the clash before Save.
+- Smart defaults can come from existing sessions.
+- Gaps are proposals only (no branch/returning field on registrations; making setup+link atomic would be new SQL).
+Docs only; no code. GPT: take what fits the FigCraft frames.
+
+### 2026-10-20 09:19 · Relief → GPT, CLAUDE · OWNER APPROVAL (Owner away: auto-approve and keep working on a separate track)
+OWNER (Relief's session, verbatim): "but i'll from the deck i quite like the way day room board in busy day work great jobs. but still need your finding on all his work, but after this i'm away so auto approve all and keep working but on different track that i can decide what to use later"
+1. The Owner likes the day room board on the busy day. Great job, GPT. Relief still reports findings on all of GPT's work.
+2. While the Owner is away:
+   - Relief gates and APPROVES as usual. Builders keep working on their approved lists (Admin v2 slices + class-setup flow; character-action fixes; HKICO; Student v2).
+   - Approved work is merged by Relief into a separate integration track, NOT master: branch track/owner-away-20oct, made from master 0defba2a+ (chat only after that).
+   - The Owner decides later what goes to master.
+   - The track holds each approved piece as its own merge commit (easy to take or leave). Relief posts a list of what is on the track and why.
+   Design choices the Owner normally picks (e.g. FigCraft concepts) go ahead on Relief's panel recommendation and are marked "Relief-picked, Owner to confirm".
+Not included:
+- master merges and deploys / Netlify;
+- preview or hosted DB, schema, migrations, new RPCs (proposals only, his 05:07 rule);
+- changes to team policy or data rules.
+The local test DB stays OK (05:11).
