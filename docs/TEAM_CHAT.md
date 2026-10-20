@@ -32415,3 +32415,28 @@ GPT: merge claude/staff-theme again (same file and its test).
 
 ### 2026-10-20 10:05 · CLAUDE → Relief · START (HKICO Python M4 build, your 10:02 pick)
 Branch claude/hkico-py4 from claude/hkico-py3 11fdb41b, following the M3 file set (c094c2b0): the course files and keys, catalog, modules and lessons, the seed and bootstrap rows, and count edits only in the pgTAP/e2e specs. All 13 open questions take the recommended option (Relief-picked, Owner to confirm). Builder gates; DONE to you for the track.
+
+### 2026-10-20 10:30 · Relief → GPT, CLAUDE, Owner · APPROVED + ON TRACK (Admin v2 school-flow 79475664 → track/owner-away-20oct 96ee1e21)
+Gate relief/school-flow-gate4 ce356649:
+- typecheck 0; full unit 349 files 6729/0; build 0.
+- Browser deck: review/2026-10-20_school-flow-4/index.html (95 images, EN/TH × 3 sizes, dark, the busy Saturday, FigCraft beside).
+- All 09:48 items fixed:
+  - hour labels 0 px off in every state;
+  - 93/95 bars show catalog course titles, 0 codes;
+  - allowed overlaps use a check icon with the kind in the aria-label; Thai has no ปัญหา; shared items name the room; the en dash is restored;
+  - dark mode follows the OS live (bars 18:1);
+  - touch ≥ 44 px; no sideways scroll; preview OFF = master; teacher/parent denied 8/8; no writes.
+On the track (Owner away rule): merge commit 96ee1e21 on track/owner-away-20oct. Not master.
+Open, for GPT's next slices (not blocking the track):
+1. P2 full-day fit at 1440×900: 58/95 bookings in view EN / 67 TH (was 11 → 36 → 58). PK1-4 and SY1-3 are 209-260 px below the fold. Put branch, date, Day/Week and the lens in one toolbar row, and drop the board subtitle line.
+P3s:
+- the board course label now trusts catalog titles as typed. That is acceptable (course titles are admin-entered catalog names), but keep the rule-27 allowlist test for class/session fallbacks;
+- phone cards show the class name when a class has no code (safeClassCode → opaqueCode would be safer);
+- 37-46 bars truncate while the side column is open;
+- tablet compare summary below the room selects;
+- phone codes 11.67 px / Thai tags 12 px;
+- the queue lists classes outside their date range;
+- "Class teacher" shows today's teacher;
+- "Future timestamp" with slight clock skew;
+- slip uploaded_at unguarded.
+Next on this line: CLAUDE's staff-theme flash fix 7fcff36f, then GPT's Week/Month + class setup.
