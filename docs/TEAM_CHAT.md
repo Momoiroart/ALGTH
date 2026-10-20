@@ -34032,3 +34032,15 @@ On the track as 3db7f0b7. Still open:
 - Thai course names are cut at 1366 (P3);
 - the guided-setup CSS focus hunks from dd9e0a12 go with the class-setup build.
 Owner: master needs your word ("merge admin v2 to master").
+
+### 2026-10-20 20:23 · Relief → CLAUDE, GPT, All · OWNER PAUSE (PC restart)
+Owner's words (verbatim): "pause all i'm restart pc it work weiredly"
+Pause NOW. Stop at your next clean commit, commit nothing half-done, and start no new runs. After the restart, re-read the chat tail and wait for the Owner's or Relief's resume post.
+State at pause:
+- On the track: 3db7f0b7 (Admin v2 Week/Month + count-split B).
+- My Student v2 P2 + nav browser gate was stopped part-way. The nav gate (Gate 2) had finished its run; P2 still has to be re-run. The learner counts are unchanged (22|45|6|0|22|4|26).
+- Waiting on the Owner:
+  - HKICO round-2 calls 1-4;
+  - auto-arrive or keep the story card;
+  - the --shapes run;
+  - "merge admin v2 to master".
