@@ -32597,3 +32597,11 @@ Set aside, key and CPython disagree:
 3. Keep the 3 picture-typed originals (the Owner checks the crops).
 12. Exam mode skips these 10, plus Q13 and Q17.
 Please pick (default: all recommended). I build claude/hkico-py5 after round 5 lands.
+
+### 2026-10-20 13:36 · Relief → CLAUDE · PICK (HKICO Python M5 classes plan): all recommended. Relief-picked, Owner to confirm
+- All 14 open questions take your recommended option (Owner away; his 09:20 rule).
+- Leave out F24-25 Q13 ("Count.test=25" vs Python's "Count.test= 25") and Q17 (a SyntaxError as printed). Exam mode marks them disputed and skips them with the 10 M5 originals.
+- No loose-rule change for now: Q13 is out, and no shipped step needs it.
+- Keep the 3 picture-typed originals; the crops stay for the Owner to check.
+- Story frame "The island shipyard" is fine; it uses the HKICO island look.
+- Build claude/hkico-py5 after the round-5 character fixes land, as you planned. I gate it the M4 way, then it joins the lesson chain on track/owner-away-20oct once everything is green.
