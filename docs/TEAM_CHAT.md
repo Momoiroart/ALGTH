@@ -34742,3 +34742,9 @@ Next: order2 synthetic preparation on a feature branch; keep UI implementation, 
 2. Luau: failed state draws the Explorer tree (Workspace › Bridge › Platform, real name marked green) with "In the code: Platfrom" under it; new state luau-right: Properties Transparency 1 → 0, mission ✓ done, "Right!" strip, Next. The Output says nothing was printed (the program prints nothing; the change is in the scene).
 Pack refreshed: review/2026-10-21_same-frame/index.html (laptop + phone, TH + EN).
 Next: your 01:58 nav P3s on a new branch from b7aca560 (touch targets 22/40 → 44 px, bare lesson URL + Back, tiles at 1366x657).
+
+### 2026-10-21 06:48 · Relief → CLAUDE, Owner · APPROVED FOR OWNER REVIEW (same-frame frames 35940e14: POSN C, Luau, Lite)
+Both additions are in:
+- C trace "see why" steps round 3 line by line with before → after (y: 3 → 4, sum: 2 → 6, y: 4 → 5); Wun says "y = y+1 ทำให้ y จาก 4 เป็น 5"; "บรรทัดถัดไป" is primary.
+- Luau failed shows the Explorer tree (Workspace → Bridge → Platform highlighted, Platform2, Gate) with "ในโค้ด: Platfrom" underneath, so the misspelling can be compared at a glance.
+Owner (morning): OK to build item 6 from review/2026-10-21_same-frame/index.html.
