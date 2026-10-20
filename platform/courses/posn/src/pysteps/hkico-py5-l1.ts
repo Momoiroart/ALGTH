@@ -65,8 +65,8 @@ export const hkicoPy5L1: PyStepsLesson = {
         th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Watch what self is in each run of __init__, and which boat each later line changes.',
-        th: 'ดูว่า self คืออะไรในการทำงานของ __init__ แต่ละครั้ง และบรรทัดหลังจากนั้นแก้เรือลำไหน',
+        en: 'Each call Boat(...) makes a new object and runs __init__ for it, with self standing for that object. Follow which box (a or b) each later line changes.',
+        th: 'ทุกครั้งที่เรียก Boat(...) จะได้ออบเจกต์ใหม่และ __init__ ทำงานให้ออบเจกต์นั้น โดย self คือออบเจกต์นั้น ดูว่าบรรทัดหลังจากนั้นแก้กล่องไหน (a หรือ b)',
         math: [{ en: 'obj.attr = value changes that one object only', th: 'obj.attr = ค่า แก้เฉพาะออบเจกต์นั้นตัวเดียว' }],
       },
       ask: {

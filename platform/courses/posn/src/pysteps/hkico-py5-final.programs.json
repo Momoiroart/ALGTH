@@ -3,5 +3,5 @@
  "q2": {"code": "class A:\n    x = 3\n\ndef func(a):\n    print(a.x)\n\na = A()\na.x = 2\nA.func = func\na.func()\n"},
  "q3": {"code": "class C:\n    a = 5\n    def __init__(self):\n        self.c = None\n\n    def b(self, c = a):\n        self.c = c\n        return C()\n\nprint(C().b().c)\n"},
  "q4": {"code": "class Truth:\n pass\nx=Truth()\nprint(bool(x))\n"},
- "challenge": {"code": "class A:\n    def __init__(self):\n        self.__i = 1\n        self.j = 5\n    def display(self):\n        print(self.__i, self.j)\nclass B(A):\n    def __init__(self):\n        super().__init__()\n        self.__i = 2\n        self.j = 7\nc = B()\nc.display()\n"}
+ "challenge": {"code": "class A:\n    def __init__(self):\n        self.__i = 1\n        self.j = 5\n\n    def display(self):\n        print(self.__i, self.j)\nclass B(A):\n    def __init__(self):\n        super().__init__()\n        self.__i = 2\n        self.j = 7\nc = B()\nc.display()\n"}
 }

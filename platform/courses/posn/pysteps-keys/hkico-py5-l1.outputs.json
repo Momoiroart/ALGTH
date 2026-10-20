@@ -26,7 +26,7 @@
     "line": 7,
     "vars": {
      "Boat": "<class '__main__.Boat'>",
-     "a": "<__main__.Boat object at 0x000001F7F802AA50>"
+     "a": "<__main__.Boat object at 0x000001630F44AA50>"
     },
     "out": ""
    },
@@ -34,8 +34,8 @@
     "line": 8,
     "vars": {
      "Boat": "<class '__main__.Boat'>",
-     "a": "<__main__.Boat object at 0x000001F7F802AA50>",
-     "b": "<__main__.Boat object at 0x000001F7F801A350>"
+     "a": "<__main__.Boat object at 0x000001630F44AA50>",
+     "b": "<__main__.Boat object at 0x000001630F43A350>"
     },
     "out": ""
    },
@@ -43,8 +43,8 @@
     "line": 9,
     "vars": {
      "Boat": "<class '__main__.Boat'>",
-     "a": "<__main__.Boat object at 0x000001F7F802AA50>",
-     "b": "<__main__.Boat object at 0x000001F7F801A350>"
+     "a": "<__main__.Boat object at 0x000001630F44AA50>",
+     "b": "<__main__.Boat object at 0x000001630F43A350>"
     },
     "out": ""
    },
@@ -52,8 +52,8 @@
     "line": 10,
     "vars": {
      "Boat": "<class '__main__.Boat'>",
-     "a": "<__main__.Boat object at 0x000001F7F802AA50>",
-     "b": "<__main__.Boat object at 0x000001F7F801A350>"
+     "a": "<__main__.Boat object at 0x000001630F44AA50>",
+     "b": "<__main__.Boat object at 0x000001630F43A350>"
     },
     "out": "Kite 0\n"
    },
@@ -61,8 +61,8 @@
     "line": 0,
     "vars": {
      "Boat": "<class '__main__.Boat'>",
-     "a": "<__main__.Boat object at 0x000001F7F802AA50>",
-     "b": "<__main__.Boat object at 0x000001F7F801A350>"
+     "a": "<__main__.Boat object at 0x000001630F44AA50>",
+     "b": "<__main__.Boat object at 0x000001630F43A350>"
     },
     "out": "Kite 0\nSwan 5\n"
    }
@@ -79,7 +79,7 @@
   "error": null
  },
  "challenge": {
-  "hash": "0f46def3ca4b53d44ab1883214138d7b0dec09fe6a57c11a112222fb47a05677",
+  "hash": "ec05b2f10104827448a28cacc65cd79f76c2ab76acd52c4845d0b619b951765d",
   "out": "7\n",
   "error": null
  },

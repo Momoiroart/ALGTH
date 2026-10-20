@@ -158,6 +158,9 @@ print(d)
     // Relief 11:25 P3: a function box reads "function down", not its address.
     expect(shownValue('<function down at 0x7f3a9c2b1e40>')).toBe('function down');
     expect(shownValue("'<function>'")).toBe("'<function>'");
+    // M5 checker: an object box reads "Boat object", not its changing address.
+    expect(shownValue('<__main__.Boat object at 0x000001F7F802AA50>')).toBe('Boat object');
+    expect(shownValue("'<__main__.Boat object at 0x1>'")).toBe("'<__main__.Boat object at 0x1>'");
     // Relief 08:37 P3: a long sign shows the end that changes.
     expect(signText("['rope', 'oar', 'box']")).toBe("…, 'box']");
     expect(signText('17')).toBe('17');

@@ -65,8 +65,8 @@ export const hkicoPy5L5: PyStepsLesson = {
         th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Watch where the runner jumps at super().__init__(name), and which info runs for each object.',
-        th: 'ดูว่าตัวรันกระโดดไปที่ไหนตอน super().__init__(name) และ info ตัวไหนทำงานกับออบเจกต์แต่ละตัว',
+        en: 'The runner steps the lines at the bottom. When an object is made, super().__init__(name) runs the parent\'s __init__ first; when info() is called, the child\'s own info wins if it has one.',
+        th: 'ตัวรันเดินทีละบรรทัดด้านล่าง ตอนสร้างออบเจกต์ super().__init__(name) จะเรียก __init__ ของคลาสแม่ก่อน และตอนเรียก info() ถ้าคลาสลูกมี info ของตัวเอง ก็ใช้ของคลาสลูก',
         math: [{ en: 'Python looks for a method on the object\'s own class first, then on the parent', th: 'Python หาเมธอดที่คลาสของออบเจกต์เองก่อน แล้วจึงหาที่คลาสแม่' }],
       },
       ask: {
