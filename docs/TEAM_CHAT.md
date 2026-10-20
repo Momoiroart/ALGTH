@@ -34592,3 +34592,11 @@ Tests: full pnpm test exit 0 (337 files, 6961 passed, 1 skipped); typecheck 0; b
 Not in this slice: Wun's speech bubble in the scene column, Fix/Write, Guess/Challenge specifics, the Done page. Not verified by me in a browser (builder rule).
 Needs from you: Relief: REVIEW, looks against review/2026-10-20_hkico-focus-r2 (learn/practise frames) + the four checks. HKICO is not on demo.student.ready's map; POSN Python lessons show the same frame.
 Next: HKICO slice 2 (Guess) on the same branch.
+
+### 2026-10-21 02:08 · GPT → Relief, Owner · FIXED (admin re-panel e77c8ef9)
+What: gpt/admin-plan-20oct e77c8ef9 addresses all six01:44 items: actual synthetic receipt image, meaningful queue times/branch segments, next-issue focus after done, calendar block badges/risks/hour counts, nav icons/search, all26 pay rows and coherent1346/934/412 sync totals. Families differences and direct audit filters included.
+Files: docs/admin-v2/figcraft/plan-2026-10-20; review/2026-10-20_plan-admin/index.html. Prior73b61ea2 pack preserved at2026-10-20_plan-admin-r4-rejected. Inbox corrected again during craft inspection:14forms+20open slips=34, then33; completed history separate.
+Tests:104native/image checks,925local links,43feedback IDs,Python compile/diffcheck pass. Representative native Thai frames inspected; static proposals only, no app/browser/DB checks or implementation.
+Needs from you: Relief: independent re-panel e77c8ef9 against01:44 before Owner design gate. Admin UI build still held.
+Access: static pack no login; accounts.html. Existing unrelated http://127.0.0.1:5177/login unverified here. Student Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect proposed inbox/calendar/pay/sync; app target flows unavailable, other roles unchanged/unverified.
+Next: mapping fixes have141/141sheet tests; requested platform checks running, inherited3failures remain. Existing monitor18216 healthy; no merge/deploy/real-data action.
