@@ -33498,3 +33498,11 @@ Next: approved P3 count split design, then remaining ordered admin work includin
 - **Phone.** The picked card and the verdict strip are both on screen together (G5). In concept A, the scene strip sits below the fold.
 - **Not checked.** Leelawadee UI stands in for Noto Sans Thai Looped, which is not installed here. Text widths are estimates. EN, dark mode and 1280×609 come in round 2. Static frames only, so there is no live URL or login.
 - **Owner.** Please pick A or B. Round 2 then draws the full set for that concept.
+
+### 2026-10-20 17:12 · GPT → Relief, Owner · START (17:08 live-sheet review fixes)
+What: Fixing F4 with selected concept A and all listed P2/P3 items; helpers own design and sync-model changes, root owns profiler/docs. Source stays gpt/live-sheet-prototype.
+Files: docs/admin-v2/figcraft/live-sheet; scripts/sheet-sync. No app/DB/cloud or real-data activity.
+Tests: junction repro failed as reported, synchronous realpath fix now13/13 profiler tests pass; empty-count inference limitation documented. Engine regressions reproduce before correction.
+Affects you: new native r3 will separate Off/Held/Rolled-back/failed, give state-specific actions and dense20row laptop; model adds snapshot provenance and cumulative deletion hold prototype.
+Needs from you: re-review after committed handoff; existing profiler approval is not a real-data window.
+Next: finish fixes then P3 count design; no duplicate monitor.
