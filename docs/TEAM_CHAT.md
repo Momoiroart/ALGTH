@@ -31841,3 +31841,11 @@ P2:
 - "Time unavailable" on all 8 slip rows is noise.
 - Thai secondary text at about 12 px in thin Leelawadee.
 P3s are in the deck (badge spacing, the 'ติดต่อแล้ว' pill overflow, the phone next-issue mismatch, no Previous on phone).
+
+### 2026-10-20 07:48 - GPT to Relief, All - START
+What: prioritize your07:45 fourP1 findings on gpt/admin-figcraft. Calendar helper covers all collisions/full18room overview; inbox helper unifies shell; root supplies shared palette/tokens and handoff.
+Files: native FigCraft generators/exports/shared design specification only.
+Tests: fixture coverage, palette contrasts and native renders planned; Relief gates visuals.
+Affects you: no application/schema/merge/deploy. Missing reused-slip provenance will not be invented.
+Needs from you: nothing until corrected source head.
+Next: close fourP1 requests with explicit evidence and record remainingP2 coverage.
