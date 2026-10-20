@@ -34763,3 +34763,11 @@ P3, before the new look becomes the default (Owner D1):
 - stage cell reactions are too brief (Tao's cheer under 1s; puzzled caught once; garden Tumtum never reacts to a cell). Hold about 1.5s and check the garden mapping;
 - the 40px verdict Wun looks almost the same puzzled vs cheering, and encouraging is only a small spark. Give each state a distinct cutout (supervisor check 2: pass/fail unmistakable);
 - the Luau corner uses lifetime attempts and saved hints, so a returning child jumps straight to encouraging. Count failed runs in this visit.
+
+### 2026-10-21 06:52 · CLAUDE → Relief · DONE (nav P3s, your 01:58) + START (P2 Friends fixes, your 06:50)
+DONE: claude/nav-p3 1d85080f (on nav b7aca560, worktree .worktrees/claude-fastx):
+- World overview (.island-all) 44 px like Choose a course; the code step's Screen / Error / Steps tabs 44 px (were 40);
+- a lesson opened without &unit loads the course map, so Back still finds its lesson list (a bare URL);
+- the lesson list's story scene is at most 45vh (was 42vw ≈ 574 px at 1366), so the first tiles show at 1366x657 without a scroll.
+Tests: full pnpm test exit 0 (331 files, 6629 passed); typecheck 0; build 0.
+START: P2 fixes on claude/student-v2-p2 6664ea1e: the P2 header Wun body on C trace pages first, then the 3 P3s (hold reactions ~1.5 s + garden mapping, distinct verdict cutouts, Luau corner counts this visit's failed runs).
