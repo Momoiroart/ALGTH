@@ -53,3 +53,7 @@
 .flat-cast[data-alt][data-pose=puzzled] .flat-mark{left:58%;top:-36%}
 .flat-tag{max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .py-player[data-kind=code] .py-scene:not([data-three]){min-height:200px}
+/* Round 7 P3 (Relief 18:14): the right-most slime's tag grows to the left, inside the scene; the sign text already fits
+   (signLabel, 14 characters), so the tag shows it whole. */
+.flat-slime:last-child .flat-tag{left:auto;right:-4px;transform:none}
+.flat-tag{max-width:none;text-overflow:clip}

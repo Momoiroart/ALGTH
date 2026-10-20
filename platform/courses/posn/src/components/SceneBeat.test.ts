@@ -6,7 +6,7 @@ import { pyCopy } from '../pysteps/copy.ts';
 import { pyPrograms, pyRunners } from '../pysteps/lessons.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 import { shownValue } from '../trace-core.ts';
-import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel, signText } from './SceneBeat.tsx';
+import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel, SIGN_CHARS, signText } from './SceneBeat.tsx';
 
 // n = 1 / while n <= 2: / if n == 2: / print(n) / n = n + 1 / print('end')
 const code = "n = 1\nwhile n <= 2:\n    if n == 2:\n        print(n)\n    n = n + 1\nprint('end')\n";
@@ -165,7 +165,12 @@ print(d)
     // Relief 14:56 P3s: a long sign shows where it changed (insert at the front), and a long name leaves room to read.
     expect(signText("['oar', 'rope', 'box']", "['rope', 'box']")).toBe("…oar', '…");
     expect(signText("['rope', 'box', 'oar']", "['rope', 'box']")).toBe("…, 'oar']");
-    expect(signLabel('sampleList', '[1, 2, 3, 4, 5]').length).toBeLessThanOrEqual(18);
+    // Round 7 P3: a sign fits its tag whole (cut once, here): a long name ends in …, the value keeps its end.
+    expect(signLabel('sampleList', '[1, 2, 3, 4, 5]')).toBe('sample… = … 5]');
+    expect(signLabel('c', "['rope', 'net', 'oar']")).toBe("c = …', 'oar']");
+    expect(signLabel('lanterns', "'17'")).toBe("lanter… = '17'");
+    for (const [name, value] of [['x', '2'], ['sampleList', '[1, 2, 3, 4, 5]'], ['total_score', '123456789'], ['c', "['rope', 'net', 'oar']"]])
+      expect(signLabel(name!, value!).length, name).toBeLessThanOrEqual(SIGN_CHARS);
     // M5 checker: an object box reads "Boat object", not its changing address.
     expect(shownValue('<__main__.Boat object at 0x000001F7F802AA50>')).toBe('Boat object');
     expect(shownValue("'<__main__.Boat object at 0x1>'")).toBe("'<__main__.Boat object at 0x1>'");

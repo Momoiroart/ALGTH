@@ -135,7 +135,13 @@ export function signText(value: string, before?: string, room = 9) {
 }
 /** The sign names its box, so a slime shared by two boxes never shows one box's value as the other's (Relief 09:33 P2 1);
  * a long name leaves less room for the value, so the whole sign reads (Relief 14:56 P3). */
-export const signLabel = (name: string, value: string, before?: string) => `${name} = ${signText(value, before, Math.max(5, 15 - name.length))}`;
+/** Round 7 P3 (Relief 18:14): the whole sign fits its tag (14 characters: about 120 px of 12 px mono, the flat tag; the 3D
+ * sign is 140 px), so it is cut once, here, never again by the tag's width; a name over 7 characters ends in "…". */
+export const SIGN_CHARS = 14;
+export const signLabel = (name: string, value: string, before?: string) => {
+  const shown = name.length > 7 ? `${name.slice(0, 6)}…` : name;
+  return `${shown} = ${signText(value, before, Math.max(3, SIGN_CHARS - 3 - shown.length))}`;
+};
 
 /** One beat per stepped line, from the same beat as the chips: an error, a condition, a box, a print, a round. A run that
  * stopped acts its error on its last step, also when that is its only one (a SyntaxError: Relief 06:28 P2 3). */

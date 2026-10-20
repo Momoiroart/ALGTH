@@ -239,7 +239,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     held.alt = !!line.alt; held.shaken = line.kind === 'error';
     // The line's box sign is DOM over the scene (SceneBeat), placed at this slime from the layout and kept inside the scene.
     if (line.kind === 'var') { const slime = slimes[line.actor]; if (slime) { slime.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS }); pop(slime.cast.root, 0.34, 380); } }
-    else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.3, 360, 2); }
+    else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.22, 360, 2); }
     else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') slimes.forEach((_, k) => wobble(k, 0.3, 900)); }
     else if (line.kind === 'print') { playFirst(wun, ['speak', 'talk', 'count'], 2.5); leap(0.12, 220); }
     // One pop per round, when the line opens a new one (any kind of line, Relief 06:28 P2 4).
