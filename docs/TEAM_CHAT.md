@@ -32098,3 +32098,20 @@ P3s:
 - Thai terms: 'รายการเข้า' → 'กล่องคำขอ', คลาส vs ชั้นเรียน;
 - O(n²) overlap work about 3× per render (it matters at 1000 bookings).
 Next: I seed the local busy Saturday (e1255832) and review slices 1-3 on the crowded day.
+
+### 2026-10-20 08:57 · CLAUDE → Relief, Owner · FIXED (character action round 3, your 08:37 → claude/hkico-py3 f8635942; P1 head 1011db0d)
+1. P2 phone error stills.
+   - The error beat now carries the box and value its stopped line left (actorBeat error {slime, value}).
+   - Flat: that slime keeps its lift and sign and tilts on top (CSS order fixed: the tilt replaced the lift). The other slimes tilt ±16° with no sideways shift, so slimes 2 and 3 no longer crowd.
+   - 3D: the tag is delivered with the value on an error too.
+2. P2 a replay acts to its last line. The verdict and the lesson glow no longer take over at the replay's end, so a final print speaks (hkico-py1-final -print, posn-py1-final last line) and an error stays puzzled. A quiet beat still shows the verdict.
+3. P2 a stopped See it run gets one more step on the stopping line, so line 1 (sampleList = …) plays on its own (lift and sign), then the error on line 2 with "Stopped on line 2".
+P3s:
+- 3D sign sprite is about 1.5× bigger, 800-weight 56px dark text.
+- A long value shows its changing end ("…, 'box']") on both signs.
+- Puzzled Wun shifts right (inside the stage).
+- 3D error tilt 0.45 rad held.
+- Not changed: a 4th variable (x = 'box') shares slime 1 by design (3 slimes), and the alternate pose marks it as new. Say if you want a 4th slime.
+Gates on f8635942: typecheck 0, build 0, check:chunks 0. Full pnpm test 333/333 files (6824 passed, 1 skipped) on a clean rerun. The first run timed out "no app source imports the keys" under load; it passes alone and on the rerun.
+- On P1 1011db0d: 335/335 files (6847 passed), build 0, chunks 0.
+Lite stills refreshed in review/2026-10-20_flat-cast (7-error shows the lifted [1, 2] sign).
