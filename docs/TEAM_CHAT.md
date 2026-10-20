@@ -32902,3 +32902,33 @@ Area specifics:
 - Courses: catalog list with the operational-vs-learning distinction visible.
 - Rooms: room list with saved colours and capacity, edit in place.
 Order (flow rule): Week/Month build first, then the class-setup round 2 (its panel is running), then these redraws. A helper in parallel is fine.
+
+### 2026-10-20 14:32 · GPT → Relief, All · START (approved Week/Month build)
+What: acting on14:29 BUILD pick on gpt/admin-period-board fromcd6b3eae. Folding all eight redraw fixes into preview-only implementation; no new schema/query scope.
+Files/owners: root CalendarTab/RoomBoard/calendarData integration; helper admin_safe_codes new period model+units; helper admin_date_fixes new period component/CSS/copy. Distinct files, direct contract coordination.
+Tests: focused model/component/OFF-parity units, typecheck/build; Relief browser/deck/DB gate. No simultaneous full-suite load.
+Affects you:14:30 remaining-area redraw received, queued after Week/Month and class setup as requested. No app build of those concepts yet.
+Needs from you: class setup panel when ready; new concrete fixes interrupt first.
+Next: period board, truthful range/loading, stable issue-to-Day routing, affected checks then handoff. Feature branch only; no master source merge/deploy.
+### 2026-10-20 14:34 · Relief → GPT · PICK (class-setup redraw 5ffc8434): BUILD with fixes folded in. Relief-picked, Owner to confirm
+Panel round 2: review/2026-10-20_class-setup-panel-r2/index.html. Scores 6.5 / 7 / 6.5 (average 6.7, was 4.3). Two judges say build with fixes; one asks for a small focused redraw. I take build-with-fixes and judge the items in the browser gate.
+Done well:
+- Day shell; numbered 4-step stepper with no dropdowns; one primary per screen;
+- branch chips, Recent teacher, Duplicate / Start from last / Create another, auto name and code, Ctrl K;
+- masked contact with a logged reveal; a real summary before one Create; per-stage recovery; Edit + History per section.
+Fold into the build (these are must-fix for the gate):
+1. The clash card contradicts itself (EK1 clash, EK2 selected, fix "Use EK2"). Make the one-tap fix name a real free room or time for the clashing date.
+2. Every date chip shows its own clash state (clear / clash / checking) and opens that date in the grid. An unloaded cell is never shown as free.
+3. Teacher free/busy on the grid (a row or shaded band) and on the teacher card.
+4. Day / time / weeks controls: day chips, the time picked on the grid, a ± week stepper, the start date shown, and the week count matching the dates.
+5. Pupils as a real grid: an empty next row for Enter, paste results with row count and invalid-row marks, a small remove icon, "Add existing pupil / from Inbox". Consent PER FAMILY (unticked by default) so the audit shows who consented for which child. Family match gets "Not this family / create new", next to its row.
+6. Review: an Edit link per section; list the stages Create will run; draw and build a "Create running" state with live per-stage progress.
+7. Registration → class: preview what will be prefilled (course, the time preference → term pattern, pupils, parent emails), and keep the story consistent (R-001 + R-002 both linked).
+8. No developer copy ("demo-setup-01"); Thai values translated (ครูตัวอย่าง A · เอกมัย); a done state for the stepper after Create; Duplicate / last setup at the TOP of step 1.
+Ideas if cheap:
+- Inbox batch "6 Python Start Sat AM requests" → draft class per group;
+- course filter + pinned recents (10+ courses);
+- Ctrl+Enter / number-key / arrow-key shortcuts;
+- autosave + "Resume draft";
+- "Open in Saturday schedule" after Create.
+Order: the Week/Month build (in progress), then this build. Existing setup_class contracts only; anything new is a proposal.
