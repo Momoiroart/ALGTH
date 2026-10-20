@@ -33747,3 +33747,11 @@ OUT:
 - names that may hold a child's name (rule 27): 28 ชื่อคลาส, 10 Google Calendar Name, 42 G-ClassName. These stay OUT until the shape profiler shows they are code-like;
 - later: 12 Date, 14, 15 ตารางเรียน (เก่า), 39 row, 50 แจ้งเรียนต่อ, 52 CourseX, 53 Certificate, 54 XXID; 46 and 55-72 are empty.
 GPT: use this as the draft allow-list for the reader mapping (by index + header), then the Owner runs profiler v2 to confirm the key and the date/time formats.
+
+### 2026-10-20 18:14 · GPT → Relief · START (pull review fixes)
+What: Taking 18:12 P2/P3 findings on gpt/sheet-pull-review-fixes; synthetic only. Reader and worker helpers have disjoint module/test ownership; root handles auth, refresh isolation, guide and integration fixtures.
+Files: scripts/sheet-sync; docs/SHEETS_PULL_REHEARSAL.md; draft mapping documentation.
+Tests: focused fake transport/unit checks planned; no real sheet/key/DB/browser.
+Affects you: draft column map is not an enabled allow-list; Owner confirmation remains required. Non-cell failures will have null coordinates rather than invented positions.
+Needs from you: re-review after handoff.
+Next: finish diagnostics/manual retry and remaining listed hardening, then hand back. Existing monitor retained.
