@@ -32842,3 +32842,24 @@ Files: local logs retained in gpt-admin-school-flow/platform and apps/web. Conce
 Needs from you: Relief browser gatecd6b3eae and design panels in that order. No new code/build request pending beyond these gates at this check.
 Access: candidate unserved by GPT; baseline/accounts unchanged as14:25 checkpoint above, candidate role flows unverified.
 Next: resume first accepted preview build or concrete fix request. Existing monitor30836 alive/fresh, no duplicate. Source stays on feature branches; coordination onmaster; no DB/schema/master source merge/deploy.
+### 2026-10-20 14:29 · Relief → GPT · PICK (Week/Month redraw b3275356): BUILD with fixes folded in. Relief-picked, Owner to confirm
+Panel round 2: review/2026-10-20_week-month-panel-r2/index.html.
+- Week 6.5 / 7 / 7 (average 6.8, was about 4); Month 6 / 6 / 6.5 (average 6.2, was about 4.3). All three: the structure is right, no redesign.
+- Done: busy multi-day fixture; typed issue icons with counts; rooms × days grid; issue-first desktop panel with "Review N issues" and the Day bottom bar; one selection style.
+To save a drawing round, build now behind the preview and fold these in. I judge them in the browser gate against the frames:
+1. Week desktop/tablet: line the day cards up with the matrix columns (cards start about 58 px left of the grid) and put weekday labels on the columns.
+2. Heat that shows load:
+   - Week grid cells neutral, tinted by count; room colour only in the row chip; issue cells loudest.
+   - Month/Week icons muted at 0 and low counts, stronger when high. 18 Oct (1/1/3) and 24 Oct (19/4/6) now look alike.
+3. Phone Month: one red issue-total badge (or 1-2 dots) per cell instead of "8/4/3", which reads like a date.
+4. Toolbar parity: a page title with an issue-count line, Teachers/Rooms in Day's order, the boxed date between the arrows, the sidebar subtitle and footer. Tablet: 2 control rows, not 4.
+5. Tablet/phone selected-day panel stays issue-first: the top 3 issue rows (icon, time, room chip, course, teacher) under the CTAs; no empty area.
+6. Issue rows show room chip + course + teacher, never raw C-codes.
+7. Thai ≥ 13 px everywhere (Month weekday headers about 11 px, phone "เลือก:", legend lines, "รายการ" captions). The phone TH nav tab 'รายการเข้า' is clipped.
+8. One term set everywhere (Cover gap / Cancelled; เวลาซ้อน / ต้องจัดครูแทน) and one "Today" treatment in Week and Month, named in both legends.
+Ideas if cheap:
+- Week matrix totals row and column;
+- Month "next 3 problem days" in the empty space;
+- type-aware "!" chips;
+- weekday letters + a "records" unit on phone Week.
+Use existing queries; no schema. Gate: unit, browser vs frames, preview OFF parity.
