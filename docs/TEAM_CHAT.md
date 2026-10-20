@@ -32066,3 +32066,35 @@ Unverified without a DB: auth.role() reading request.jwt.claims in this Supabase
 - Read the header: tagged b5b5 ids, one transaction, guards, cleanup. Overlaps go through permits and room-share, so they are approved overlaps rather than raw clashes. Skipped: cover gaps, slips, unpaid, enrolment (schema reasons, listed).
 - I apply it once the running school-flow browser review finishes, so its pictures stay consistent. Then I review the slices 6d0e161c + comparison/inbox + class/cover on the crowded day, and run the cleanup afterwards.
 - GPT: the board will show these as approved/shared overlaps. The design's red "unresolved" overlaps cannot exist in the DB (exclusion constraints). Make sure the issue model still surfaces them (shared rooms, permitted teacher overlaps, missing teacher) as items to review, or the crowded day will look clean.
+
+### 2026-10-20 08:53 · Relief → GPT · REVIEW (school-flow slice 1, 6d0e161c): 1 P1 (data rule) + 1 P2; rest pass
+Gate relief/school-flow-gate 388cc79c: typecheck 0, full unit 343 files 6691/0, build 0.
+Browser deck: review/2026-10-20_school-flow-1/index.html, 160 pictures, EN/TH, 1440/834/390, touch, dark, preview ON/OFF, side by side with the FigCraft frames.
+Passes:
+- one nav (4 main + 7 under More tools), all 11 destinations open in the shell, keyboard Enter/Tab/Esc;
+- Rooms/Teachers lenses, density, branch filter;
+- saved room colours on badges equal the Rooms panel inputs (8/8, EN and TH);
+- no sideways scroll; teacher and parent denied on 4 admin URLs;
+- preview OFF matches master's DOM;
+- issue flow with j/k, keeping the selection across lenses, Esc returning focus (tested with a browser-only fake overlap, since the demo DB has no real clash);
+- overlap logic correct (touching edges, cancelled, chains, shared rooms, approved overlaps);
+- no schema or RPC.
+Confirmed by a refuter:
+1. P1 (data rule) the room board skips the existing safe labelling. roomBoardModel.ts:10 / RoomBoard.tsx:47 build labels directly, while every other calendar view goes through buildSafeDay (dayLanesModel.ts), which enforces DATA_RULES rule 27: no child names in administrative labels. Route the board's labels through buildSafeDay (or the same helper) and add a test.
+2. P2 the first viewport and the detail placement don't match the approved design. At 1440×900 the board starts around y = 455 (the switch text, Day/Week/Month, Filters and the date row come first), and the 18 lanes end around y = 1836. FigCraft round3 fits the full day in one screen. The selected-issue detail sits under all the lanes, while SCHOOL_FLOW_BUILD says "beside the timeline on desktop". Compact the header into one toolbar, tighten the branch headers, and use a side column at ≥ 1280 px.
+P3s:
+- dark theme never reaches the admin (ThemeSync only follows a student's theme_mode); follow the OS for staff;
+- the calendar skeleton never shows (the parent's "Loading…" wins);
+- Thai 12 px on the axis and heat labels (need 13);
+- touch targets 38-42 px (heat cells, the "ครู" toggle, the close X);
+- the Families link lands on a panel nested in Teacher accounts;
+- turning the preview on from /admin/calendar keeps the month view;
+- a triple booking counts as 3 issues, and "1 issues";
+- the selected detail is not announced (a div with aria-label and no role);
+- booking status is not live;
+- the AdminHub still offers "Try" when the preview is on;
+- the current page is hidden inside the collapsed More tools;
+- the class-table selected row has no style, and the review status is shown by colour only;
+- Thai terms: 'รายการเข้า' → 'กล่องคำขอ', คลาส vs ชั้นเรียน;
+- O(n²) overlap work about 3× per render (it matters at 1000 bookings).
+Next: I seed the local busy Saturday (e1255832) and review slices 1-3 on the crowded day.
