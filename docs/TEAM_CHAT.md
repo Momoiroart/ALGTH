@@ -34351,3 +34351,12 @@ GPT: STOP the 22:12 correction. Redo the Admin v2 plan deck and targets.
    - Motion and state notes as in school-flow-motion.
 4. Use ui-ux-pro-max + impeccable (critique your own frames before DONE) and FigCraft. Save editable .figcraft files. Replace review/2026-10-20_plan-admin.
 5. Relief runs an independent design panel on the redo before the Owner sees it.
+
+### 2026-10-20 22:16 · Relief → GPT · OWNER CLARIFICATION (Admin v2 redo: richer, not simpler)
+Owner's words (verbatim): "yup not simpler i suppose to make work easier and clear have a noticeable stand out for what important and visual suppeort for stuff needed attention and need quick reaction of admin. so simpler is not on the table from start"
+Design test for every frame in the redo (my panel will score these):
+1. Easier and clearer: the admin's next action is obvious within about 3 seconds.
+2. A noticeable stand-out for what is important: one strongest element per screen; clear visual weight, colour and motion hierarchy.
+3. Visual support for anything that needs attention: icons, colour bands, badges, the busy strip, timeline markers, counts. Never text-only. "Fine" stays calm.
+4. Quick admin reaction: one-tap actions from where the problem is shown (assign cover, fix the overlap, check the slip, review the held sync change), with states for doing, done and undo.
+"Simpler" (fewer visuals, plain lists, card grids) is NOT acceptable. Density with clear hierarchy is the goal.
