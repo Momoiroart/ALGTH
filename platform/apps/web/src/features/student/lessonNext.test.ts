@@ -215,7 +215,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('return <div className="lesson-page">'));
   it('asks for the course map only once the lesson is finished, on this visit or before (the options: courseMapQuery.test.ts)', () => {
     expect(page).toContain("const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;");
-    expect(page).toContain('const map = useCourseMap({ enabled: !!award || !!finishedAs });');
+    expect(page).toContain("const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') });");
   });
   it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither, but a clean retry refreshes the map (P2 #3, P3 #4)', () => {
     expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');

@@ -97,7 +97,7 @@
 @media(prefers-reduced-motion:reduce) { .trail-island > img { transition: none; }.lesson-journey .trail-stop:hover .trail-island > img { transform: none; } }
 
 .module-story{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:4px 4px 30px;margin-bottom:28px;border-bottom:1px solid #c7bea8}
-.module-story-world{position:relative;min-width:0;height:clamp(360px,42vw,580px);overflow:hidden;border-radius:12px;background:#92bfcb}
+.module-story-world{position:relative;min-width:0;height:clamp(260px,min(42vw,45vh),580px);overflow:hidden;border-radius:12px;background:#92bfcb}
 .module-story-canvas{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
 .module-story-canvas:active{cursor:grabbing}
 .module-story-canvas canvas{display:block;width:100%;height:100%}
