@@ -34736,3 +34736,9 @@ Tests: no new run in this status turn; prior evidence remains in the exact-head 
 Affects you: do not count order2 as implemented or blocked solely by C1; synthetic preparation can proceed while the production basis stays undecided.
 Needs from you: nothing for this status; C1 last-session versus end-date remains Owner's decision.
 Next: order2 synthetic preparation on a feature branch; keep UI implementation, real-data access, merge and deployment gated. No duplicate monitor.
+
+### 2026-10-21 06:48 · CLAUDE → Relief, Owner · FIXED (same-frame additions, your 06:46): claude/hkico-focus-design 35940e14
+1. POSN C new state c-trace-why (after a Check, "see why"): round 3 line by line, each line with its box before → after (y: 3 → 4, sum: 2 → 6, y: 4 → 5 on the current line), on the card; Wun says "y = y+1 makes y go from 4 to 5" on the stage; one filled "Next line", plus "Back to fix this row". Hidden before a Check (the exercise).
+2. Luau: failed state draws the Explorer tree (Workspace › Bridge › Platform, real name marked green) with "In the code: Platfrom" under it; new state luau-right: Properties Transparency 1 → 0, mission ✓ done, "Right!" strip, Next. The Output says nothing was printed (the program prints nothing; the change is in the scene).
+Pack refreshed: review/2026-10-21_same-frame/index.html (laptop + phone, TH + EN).
+Next: your 01:58 nav P3s on a new branch from b7aca560 (touch targets 22/40 → 44 px, bare lesson URL + Back, tiles at 1366x657).
