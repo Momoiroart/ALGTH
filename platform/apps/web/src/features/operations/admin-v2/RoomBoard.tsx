@@ -8,6 +8,8 @@ import type { DenseDayInput, DenseDayEntry } from '../denseDayModel';
 import { CalendarMixedStatus } from '../CalendarAppearance';
 import { adminBoardEn, adminBoardTh } from '../../../i18n/admin-v2';
 import { schoolBoardEn, schoolBoardTh } from './school-board.i18n';
+import { compareRooms } from './roomCompare';
+import { roomCompareEn, roomCompareTh } from './room-compare.i18n';
 import './room-board.css';
 
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`;
@@ -17,6 +19,7 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
 }) {
   const copy = input.locale === 'th' ? adminBoardTh : adminBoardEn;
   const text = input.locale === 'th' ? schoolBoardTh : schoolBoardEn;
+  const compareCopy = input.locale === 'th' ? roomCompareTh : roomCompareEn;
   const denseCopy = input.locale === 'th' ? denseCalendarTh : denseCalendarEn;
   const branchName = (branch: { key: string; name: string }) => denseCopy.branchNames[branch.key] ?? branch.name;
   const id = useId();
@@ -24,6 +27,7 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
   const [lens, setLens] = useState<'rooms' | 'teachers'>('rooms');
   const [comfortable, setComfortable] = useState(false);
   const [issueId, setIssueId] = useState('');
+  const [comparison, setComparison] = useState({ issueId: '', sessionId: '', roomId: '' });
   const origin = useRef<HTMLButtonElement | null>(null);
   const all = useMemo(() => buildRoomBoard(input), [input.sessions, input.classes, input.rooms, input.profiles, input.selectedDate, input.locale]);
   const branches = [...new Map(all.rows.map(row => [row.branch.key, branchName(row.branch)])).entries()];
@@ -34,6 +38,11 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
   const visibleIds = new Set(rows.flatMap(row => row.meetings.map(meeting => meeting.entry.session.id)));
   const issues = issueBoard.issues.filter(issue => issue.entries.some(entry => visibleIds.has(entry.session.id)));
   const selected = issues.find(issue => issue.id === issueId);
+  const compareEntry = selected?.entries.find(entry => comparison.issueId === issueId && entry.session.id === comparison.sessionId) ?? selected?.entries[0];
+  const candidates = useMemo(() => allSessions && compareEntry ? compareRooms({ ...input, sessions: allSessions }, compareEntry.session) : [], [allSessions, compareEntry, input.rooms, input.selectedDate]);
+  const candidate = comparison.issueId === issueId ? candidates.find(value => value.room.id === comparison.roomId) : undefined;
+  const previewStart = compareEntry ? Math.max(board.start, (Date.parse(compareEntry.session.starts_at) - Date.parse(`${input.selectedDate}T00:00:00+07:00`)) / 60000) : board.start;
+  const previewEnd = compareEntry ? Math.min(board.end, (Date.parse(compareEntry.session.ends_at) - Date.parse(`${input.selectedDate}T00:00:00+07:00`)) / 60000) : board.end;
   const selectedIndex = selected ? issues.indexOf(selected) : -1;
   const affected = new Set(issues.flatMap(issue => issue.entries.map(entry => entry.session.id)));
   const clashes = new Set(issues.filter(issue => issue.kind !== 'cover').flatMap(issue => issue.entries.map(entry => entry.session.id)));
@@ -77,12 +86,13 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
           {rows.map((row, index) => <div key={row.id}>
             {lens === 'rooms' && (index === 0 || row.branch.key !== rows[index - 1].branch.key) && <h3 className="admin-room-branch">{branchName(row.branch) || denseCopy.unassigned}</h3>}
             <div className="admin-room-row"><div className="admin-room-name">{lens === 'rooms' && row.id !== '__unassigned' ? <RoomColour room={input.rooms.find(room => room.id === row.id)} /> : row.name || (lens === 'rooms' ? copy.unassignedRoom : copy.unassignedTeacher)}</div>
-              <div className="admin-room-track" style={{ height: `calc(${row.lanes} * var(--board-lane-height) + 8px)` }}>
+              <div className="admin-room-track" style={{ height: `calc(${row.lanes + (candidate && lens === 'rooms' && candidate.room.id === row.id && row.meetings.length ? 1 : 0)} * var(--board-lane-height) + 8px)` }}>
                 {hours.map(minute => <span aria-hidden="true" className="admin-room-tick" key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }} />)}
                 {selected && row.meetings.some(m => selectedIds.has(m.entry.session.id)) && <span aria-hidden="true" className="school-board-overlap" data-cover={selected.kind === 'cover'} style={{ left: `${(selected.start - board.start) / (board.end - board.start) * 100}%`, width: `${(selected.end - selected.start) / (board.end - board.start) * 100}%` }} />}
                 {row.meetings.map(meeting => <button type="button" key={meeting.entry.session.id} className="admin-room-meeting" data-cancelled={meeting.entry.session.status === 'cancelled'} data-issue={affected.has(meeting.entry.session.id)} data-selected={selectedIds.has(meeting.entry.session.id)} aria-label={fullLabel(meeting.entry)} title={fullLabel(meeting.entry)}
                   data-cover={affected.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} style={{ left: `${(meeting.start - board.start) / (board.end - board.start) * 100}%`, width: `${(meeting.end - meeting.start) / (board.end - board.start) * 100}%`, top: `calc(${meeting.lane} * var(--board-lane-height) + 4px)` }}
                   onClick={() => onSelect(meeting.entry.session)}>{affected.has(meeting.entry.session.id) && <AlertTriangle aria-hidden="true" size={13} />}<RoomColour room={input.rooms.find(room => room.id === meeting.entry.session.room_id)} /><strong>{name(meeting.entry)}</strong>{comfortable && <span className="school-board-meeting-meta">{meeting.entry.startTime}–{meeting.entry.endTime} · {meeting.entry.teacherName || copy.unassignedTeacher}</span>}</button>)}
+                {candidate && compareEntry && lens === 'rooms' && candidate.room.id === row.id && <div className="school-board-ghost" role="img" aria-label={`${compareCopy.preview}: ${name(compareEntry)}, ${candidate.room.name}, ${compareEntry.startTime}–${compareEntry.endTime}. ${compareCopy.provisional}`} style={{ left: `${(previewStart - board.start) / (board.end - board.start) * 100}%`, width: `${(previewEnd - previewStart) / (board.end - board.start) * 100}%`, top: `calc(${row.meetings.length ? row.lanes : 0} * var(--board-lane-height) + 4px)` }}><strong>{compareCopy.preview}</strong><span>{name(compareEntry)}</span></div>}
               </div></div>
           </div>)}
         </div>
@@ -92,6 +102,15 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
         <div className="school-board-issue-list">{issues.map(issue => <button type="button" key={issue.id} aria-pressed={issue.id === selected?.id} onClick={event => { origin.current = event.currentTarget; setIssueId(issue.id); }}><AlertTriangle size={15} aria-hidden="true" />{text[issue.kind]} · {issue.kind === 'room' ? issue.entries[0].roomName : issue.entries[0].teacherName || copy.unassignedTeacher} · {clock(issue.start)}–{clock(issue.end)}</button>)}</div>
         {!issues.length && <p>{text.noIssues}</p>}
         {selected && <div className="school-board-detail" aria-label={text[selected.kind]}><header><h3>{text[selected.kind]} · {clock(selected.start)}–{clock(selected.end)}</h3><button type="button" aria-label={text.close} onClick={closeIssue}><X size={18} aria-hidden="true" /></button></header><div>{selected.entries.map(entry => <article key={entry.session.id}>{label(entry)}<button type="button" onClick={() => onSelect(entry.session)}>{text.open}</button></article>)}</div></div>}
+        {selected && compareEntry && <section className="school-board-compare" aria-labelledby={`${id}-compare`}><h3 id={`${id}-compare`}>{compareCopy.title}</h3>
+          {!allSessions ? <p>{compareCopy.unavailable}</p> : <>
+            <div className="school-board-compare-fields"><label>{compareCopy.booking}<select value={compareEntry.session.id} onChange={event => setComparison({ issueId, sessionId:event.target.value, roomId:'' })}>{selected.entries.map(entry => <option key={entry.session.id} value={entry.session.id}>{name(entry)} · {entry.classCode} · {entry.startTime}</option>)}</select></label>
+              <label>{compareCopy.room}<select value={candidate?.room.id ?? ''} disabled={!candidates.length} onChange={event => { setComparison({ issueId, sessionId:compareEntry.session.id, roomId:event.target.value }); if (event.target.value) { setLens('rooms'); setBranch(''); } }}><option value="">{compareCopy.choose}</option>{candidates.map(value => <option key={value.room.id} value={value.room.id}>{value.room.name}</option>)}</select></label></div>
+            {!candidates.length && <p role="status">{compareCopy.none}</p>}
+            {candidate && <div className="school-board-preview-summary" role="status"><strong>{compareCopy.preview} · <RoomColour room={candidate.room} /></strong><span>{name(compareEntry)} · {compareEntry.startTime}–{compareEntry.endTime}</span><span>{compareCopy.provisional}</span>{candidate.shared && <span>{compareCopy.shared}</span>}{candidate.remainingIssues > 0 && <span>{compareCopy.remaining}: {candidate.remainingIssues}</span>}<button type="button" onClick={() => setComparison({issueId,sessionId:compareEntry.session.id,roomId:''})}>{compareCopy.clear}</button></div>}
+            <p>{compareCopy.limits}</p><p>{compareCopy.keep}</p>
+          </>}
+        </section>}
       </div>
       <ol className="admin-room-mobile">{agenda.map(meeting => <li key={meeting.entry.session.id}><button type="button" onClick={() => onSelect(meeting.entry.session)}><span>{branchName({ key: meeting.entry.branchKey, name: meeting.entry.branchName }) || denseCopy.unassigned}</span>{label(meeting.entry)}{affected.has(meeting.entry.session.id) && <span><AlertTriangle size={15} aria-hidden="true" /> {text.issues}</span>}</button></li>)}</ol>
       {!agenda.length && <p>{copy.noMeetings}</p>}

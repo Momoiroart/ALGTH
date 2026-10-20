@@ -33,3 +33,18 @@ Builder checks are unit tests, typecheck and build. Relief owns browser, accessi
 - Inspect preview ON/OFF, primary/secondary navigation, Families disclosure, the date and Rooms/Teachers lenses, saved room colours, hidden conflict counterparts, approved sharing exceptions, empty/error/loading states, Thai text, dark theme, keyboard and touch layout.
 
 Compact pointer-fine rows are 28px high; coarse pointers expand rows to give 44px booking targets. Phone uses the list/detail presentation. Dense full-day visibility versus readable text must be evaluated in Relief's actual viewport deck; no no-scroll acceptance is claimed yet. Comparison ghosts, richer inbox and detail layout are still pending, and this first slice is not the full Admin v2 delivery.
+# Second slice: comparison and inbox details
+
+Branch `gpt/admin-school-details` builds on `6d0e161c`. Preview-only additions:
+
+- Provisional same-branch room alternatives check loaded full booking intervals and existing sharing rules. A dashed labelled ghost shows the selected alternative; phone users get a textual summary. This does not save a booking or certify capacity, equipment, teacher qualification or consent.
+- Registration list/detail uses existing records and actions, with labelled statuses, relative/absolute received dates, phone Back navigation and focus restoration.
+- Session slip list/detail separates transfer evidence from the decision. Missing QR values and unavailable earlier-family provenance remain explicitly unavailable. Original file access remains an explicit audited action. Existing accept/reject/remove checks are unchanged.
+
+Builder checks: 81 affected tests, 15 theme/focus guards, typecheck, build and Python postbuild pass. Impeccable detector reports no findings. Browser/device/focus acceptance belongs to Relief and is pending. No database, schema, merge or deployment changes.
+
+Candidate is not served yet. Hosted baseline `https://algth-preview.netlify.app/login` is unchanged and does not show this slice. Relief must rebuild with local synthetic configuration; compile-only placeholder configuration is not an authenticated preview.
+
+Local synthetic password for every role: `LocalDemo!2026`. Student uses **Sign in now**, username `demo.student.ready`; adult login **Parent or teacher** uses `demo.parent.a@example.test`, `demo.teacher.a@example.test`, or `demo.admin.a@example.test`. All candidate browser flows remain unverified. Inspect Admin preview ON/OFF, room comparisons with hidden overlaps and overnight sessions, registration busy/back behavior, slip missing evidence and explicit file access; check EN/TH, dark, PC/tablet/phone and adult/learner parity.
+
+Remaining: Relief visual gate with busy-school fixture, subsequent cover/class detail treatment, teacher/time alternatives only where existing data supports honest checks, and outstanding broader 3D work. This is not full Admin v2 completion.

@@ -88,3 +88,15 @@
  .admin-room-board[data-density="overview"] { --board-lane-height:48px; }
  .school-board-segments button,.school-board-heat button { min-height:44px; }
 }
+.school-board-compare { margin-top:16px; padding-top:16px; border-top:1px solid var(--board-line); }
+.school-board-compare h3 { margin:0 0 12px; font-size:16px; }
+.school-board-compare-fields { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+.school-board-compare-fields label { display:grid; gap:4px; flex:1 1 220px; font-size:13px; }
+.school-board-compare-fields select { width:100%; min-width:0; }
+.school-board-compare p + p { margin-top:6px; }
+.school-board-ghost { position:absolute; display:flex; align-items:center; gap:6px; height:calc(var(--board-lane-height) - 4px); min-width:44px; border:2px dashed var(--board-ink); border-radius:4px; background:var(--board-selected); color:var(--board-ink); font-size:12px; padding:2px 6px; overflow:hidden; pointer-events:none; }
+.school-board-ghost strong { flex-shrink:0; }
+.school-board-ghost span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.admin-room-board[lang="th"] .school-board-ghost { font-size:13px; }
+.school-board-preview-summary { display:grid; justify-items:start; gap:6px; margin-bottom:12px; padding:12px; border:2px dashed var(--board-ink); border-radius:6px; font-size:14px; }
+.school-board-preview-summary button { min-height:44px; padding:6px 12px; border:1px solid var(--board-line); border-radius:6px; background:var(--board-paper); color:var(--board-ink); font:inherit; }

@@ -1,0 +1,2 @@
+export const schoolInboxEn = { back: 'Back to requests', list: 'Registration requests', detail: 'Request details', requests: (count: number) => `${count} requests`, emptyHelp: 'Choose another status to find requests already reviewed.', unknownDate: 'Date unavailable' };
+export const schoolInboxTh: typeof schoolInboxEn = { back: 'กลับไปยังรายการ', list: 'คำขอลงทะเบียน', detail: 'รายละเอียดคำขอ', requests: (count: number) => `${count} รายการ`, emptyHelp: 'เลือกสถานะอื่นเพื่อค้นหาคำขอที่ตรวจสอบแล้ว', unknownDate: 'ไม่มีข้อมูลวันที่' };
