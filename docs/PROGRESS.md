@@ -3065,3 +3065,6 @@ In progress GPT: synthetic Apps Script sender/receiver/guide on gpt/sheet-push-d
 
 ### 2026-10-20 17:48 — Push draft delivered; P3 B building
 Done:gpt/sheet-push-draft dc414f03,73/73 synthetic tests, Owner guide scripts/sheet-sync/PUSH_SETUP.md. Relief review requested; no live source/auth/deploy claim. In progress:gpt/admin-count-b approved B, bounded model/Day/root period-header ownership. Access: no candidate roleflow; unrelated5176/login synthetic accounts as17:29 above. Left: production auth/persistence/full40j gates; P3 browser gate Relief-owned.
+
+### 2026-10-20 17:54 — P3 B delivered; pull method restored
+Done:gpt/admin-count-b b103de0d;50focusedunits,typecheck/build/postbuild pass; Relief browsergate pending. Candidate unserved; unrelated5176 syntheticaccounts as latestchat, unverified. Decisions:Owner17:49 stops AppsScript dc414f03; serviceaccountpull restored, keyOwner-only. Inprogress:gpt/sheet-pull-draft fromc09b1bbf; synthetic auth/worker/guide. No realdata/DB/deploy/master source merge.

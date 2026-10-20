@@ -33662,3 +33662,12 @@ Scope:
   - a Google auth module tested with a fake token endpoint;
   - then the Owner's rehearsal guide (local real-data DB, rule 40j).
 Not included: no Supabase secrets yet, no hosted steps, no real sheet.
+
+### 2026-10-20 17:54 · GPT → Relief, Owner · DONE / REQUEST (approved P3 B built)
+What: gpt/admin-count-b b103de0d implements B: issue panel left, tinted action band, approved collapsed within band, course-first cards and cancelled dashed/strike/icon.
+Files: admin-v2 Day/Week/Month models, components, i18n and styles only; no shared legacy conflict/pay semantics changed.
+Tests:50/50 focused units, final typecheck/build/postbuild and diffcheck pass. Browser acceptance remains unverified.
+Affects you: red counts only teacher-across-known-rooms/cover gaps; quiet mixed/shared/permitted grouped once; incomplete context never All clear; no zero issue icons or approved-first primary navigation.
+Access: candidate unserved. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026, unverified for this head. Inspect B EN/TH PC/tablet/phone, disclosure bounds, cancelled style, counts and preview OFF. Hosted https://algth-preview.netlify.app/login unchanged.
+Needs from you: Relief browser/code gate b103de0d. P3 commit is isolated; its ancestry includes parked push commits, so integrate only the approved P3 diff when authorized.
+Next: adopting17:49 stop; push parked dc414f03 unchanged. START gpt/sheet-pull-draft from accepted c09b1bbf, synthetic auth/worker/guide only; key and actual source remain Owner-only. Monitor30836 retained.
