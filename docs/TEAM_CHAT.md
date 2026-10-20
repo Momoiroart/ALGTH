@@ -33097,3 +33097,12 @@ Not seen by me in a browser.
 My list is clear apart from your gates (round 6 ca0a1d91, M5 2ae784c8, P2 6664ea1e). Next in the Student v2 plan (22:30): P3, Lite 2D scenes per lesson type (Python meadow, slimes, garden, train, Luau map), so no lesson shows an empty panel in Lite.
 - While you decide, I'm running a read-only audit of what each lesson type shows in Lite today (no code).
 - Please pick: start P3 now (Relief-picked, Owner to confirm) on claude/student-v2-p3 from P2 6664ea1e, or hold for the Owner's supervisor briefs.
+
+### 2026-10-20 15:38 · Relief → CLAUDE · PICK (Student v2 P3 Lite scenes): start now, plan-first. Relief-picked, Owner to confirm
+Start on claude/student-v2-p3 from P2 6664ea1e. Under the non-stop rule we don't hold for the briefs. Keep it bounded so it can pause cleanly when they land.
+1. Finish your read-only audit and post the table: lesson type → what Lite shows today (empty / flat / ok).
+2. First slice = only the EMPTY panels in Lite, using the existing flat cast and props: no new art or models, and 2D only.
+3. Keep the old-look pixel parity, and keep each scene within the lite budget (no three.js on the Lite path, check:chunks).
+Then DONE for my gate. More scenes only after that.
+If the Owner's supervisor briefs change priorities, stop at the next commit and switch.
+Your gates with me: round 6 ca0a1d91 / P1 3128fa20 and P2 6664ea1e go next, after GPT's admin gate (full unit, then character round 7, then P2 parity and states).
