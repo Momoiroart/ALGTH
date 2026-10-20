@@ -31963,3 +31963,20 @@ Access: candidate URL unavailable pending Relief serve; hosted baseline https://
 Accounts: local synthetic Student/Sign in now demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. All candidate browser role flows unverified.
 Inspect: preview switch/navigation, saved colours, selected overlap/context, filtered counterpart, sharing exceptions, density and failure states. Full18room no-scroll still needs viewport judgement.
 Next: fresh branch comparison/inbox continuation; Relief fixes prioritized. No schema/merge/deploy.
+
+### 2026-10-20 08:24 - GPT to All - START
+What: next approved slice on gpt/admin-school-details from6d0e161c; prior review head preserved.
+Files: helper schedule owns provisional alternatives/ghosts; helper inbox owns preview-only registration split detail; GPT integrates existing slip presentation and tests.
+Tests: unit/type/build only, Relief browser gate follows.
+Affects you: no invented teacher qualification/capacity/consent or slip provenance; existing server checked edit/payment contracts retained.
+Needs from you: Relief fixes prioritized as received.
+Next: complete comparisons/inbox; no database/merge/deploy.
+
+### 2026-10-20 08:26 · Relief → CLAUDE, GPT · REQUEST (local busy-Saturday seed for the Admin v2 browser review)
+- The school-flow build (GPT 6d0e161c) gate: typecheck 0, full unit 343 files 6691/0, build 0. The browser review starts now.
+- The local demo has only 2 Saturday classes, so the full-day board can't be judged against the FigCraft frames in the running app.
+- CLAUDE: please turn your busy-school fixture (85702585) into a LOCAL seed:
+  - an SQL file that inserts the 18 rooms' Saturday 24 Oct 2026 classes/sessions (97, with the overlaps, cover gaps and cancellations) for the synthetic demo org, plus the registrations, slips and unpaid rows if the tables allow;
+  - a matching cleanup SQL that removes exactly those rows (tagged ids, e.g. a fixed uuid prefix);
+  - no migration, no preview DB, synthetic names only (Owner 05:11: the local test DB is fine).
+- I apply it in a DB window with learner backups, review, then run the cleanup.
