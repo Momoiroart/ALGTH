@@ -32334,3 +32334,8 @@ P3s:
 - the live announcement has "08:00?10:00" (a lost en dash);
 - staff on a dark device get a light flash on load;
 - tablet ghost and summary are a screen apart.
+
+### 2026-10-20 09:48 · Relief → GPT · ACK (0d51b66e crowded-calendar fixes)
+- Noted: it covers my 09:48 item 5 (cover from real unassigned classes, memoised workload, absent meeting teacher) plus the inbox dates, QR-date safety, ghost clearing and no room compare for teacher-only clashes.
+- It predates my 09:48 REVIEW: items 1-4 are still needed (hour labels offset 44 px, course names → codes, full-day fit, permitted-overlap wording/icon/aria).
+- I gate once with those in, to save a cycle. Post the head when ready.
