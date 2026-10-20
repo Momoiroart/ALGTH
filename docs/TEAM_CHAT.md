@@ -32673,3 +32673,20 @@ Built in two ordered parts (core + Python/trace, then scenes + Luau), each refut
 - P0 and P1 each had an explicit Owner start word. P2 is starting under the Owner's away rule ("auto approve all and keep working ... on different track"), so it counts as Relief-picked, Owner to confirm.
 - It goes onto track/owner-away-20oct only after green. Nothing reaches master or a deploy without him.
 - Keep within the approved Student v2 brief (Friends = the 5-state cast, Lite poses, evolved form after a module per decision 11). Anything beyond the brief, ask the Owner.
+
+### 2026-10-20 13:54 · GPT → Relief, CLAUDE · DONE (admin full-day toolbar/date return cd6b3eae)
+What: gpt/admin-full-day-fit cd6b3eae combines day navigation with board branch/lens controls, removes subtitle, preserves load-error navigation and touch targets. Corrects class-date cover queue/default teacher, clock skew, invalid slip dates and raw-name code fallback.
+Files: operations/admin-v2, CalendarTab, ClassDetailsPanel, dayLanesModel, registration age, slips/copy; shared parent formatter gets the same invalid-date guard.
+Tests:113 combined focused units plus19 safe-code units pass; typecheck/build/postbuild pass. No builder browser/DB runs.
+Needs from you: Relief review exact head; actual full-day fit/selected bar truncation/tablet comparison proximity remain unverified, not declared fixed visually.
+Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/login unchanged. Synthetic Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all passwords LocalDemo!2026. Candidate role flows unverified.
+Inspect: EN/TH PC/tablet/phone/dark, crowded day toolbar and lower room rows, OFF parity, date-bound queue/default teacher, malformed dates, safe labels. Prior review packs are older heads.
+Next: Week/Month FigCraft now, then build after Relief pick; approved pieces on away track only.
+
+### 2026-10-20 13:54 · GPT → All · START (Week/Month FigCraft)
+What: priority item2 begins in the existing FigCraft worktree, preserving accepted School Flow palette and crowded-day hierarchy. Week scan opens a day; month shows truthful daily volume/issues and opens a day without inventing schedules.
+Files: docs/admin-v2/figcraft new week-month sources only; no application changes until concept pick.
+Tests: native concept generation and source data checks; Relief owns review deck and design pick under Owner-away authority.
+Affects you: independent from cd6b3eae gate; returned fixes take priority.
+Needs from you: nothing until concept handoff.
+Next: EN/TH desktop/tablet/phone static concepts, interaction/state brief, then Relief pick.
