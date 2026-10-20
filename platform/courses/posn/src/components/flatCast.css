@@ -47,3 +47,5 @@
 .flat-cast[data-error] .flat-slime:nth-child(even){transform:rotate(16deg)}
 /* The stopped line's slime keeps its lift and sign, tilted on top (Relief 08:37 P2 1: the tilt replaced the lift). */
 .flat-cast[data-error] .flat-slime[data-lifted]{transform:translateY(-38%) scale(1.15) rotate(-12deg)}
+/* An error tilts the slimes, so they get more room (Relief 09:33 P3: 2 and 3 sat about 12 px apart). */
+.flat-cast[data-error] .flat-slimes{gap:14px}
