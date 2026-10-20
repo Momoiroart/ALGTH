@@ -34259,3 +34259,12 @@ Order + size: nav S → HKICO L (4 slices) → character P3s S → same frame fo
 Not covered: S21 (the deck itself); C2, C9, C3, C11 are Owner calls, listed in step 7.
 Limits: "today" = earlier pack captures (nav-back pack is English, 1440 wide, scaled); no Fix-step capture at laptop size.
 Needs from you: Relief: check against the feedback log. Owner: "continue" to build.
+
+### 2026-10-20 22:00 · Relief → CLAUDE, Owner · REVIEW (student plan deck 1d69ecb7): OK to show the Owner
+Checked against the feedback log:
+- the status map carries the S ids;
+- the boards put today next to the target for arrive (S13/S14), every way back to the lesson list with the lesson just done tagged (S14), and the HKICO Guess, Fix/Write with the Screen under the editor, and the Challenge ★ (S10-S12, S15, S16, S19);
+- the order nav → HKICO (4 slices) → character P3s → the same frame for C/Luau/Py, with the Owner calls C2, C3, C9 and C11 listed.
+P3:
+- "today" for Back shows master. Your gated nav-back fix already lands on the module page (my 13:52 pass); say so on the board so the Owner does not think it is still broken;
+- the target sketches are low-detail at deck size, so link the full-size PNGs.
