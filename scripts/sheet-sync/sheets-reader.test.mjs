@@ -13,7 +13,7 @@ function setup() {
     transport: async request => {
       state.calls.push(request);
       state.hook?.();
-      return state.response ?? { status: 200, body: JSON.stringify({ majorDimension: 'ROWS', values: state.values }) };
+      return state.response ?? { status: 200, body: JSON.stringify({ range: "'SyntheticMirror'!A1:E1001", majorDimension: 'ROWS', values: state.values }) };
     },
   });
   return { state, reader };
@@ -22,11 +22,13 @@ test('reads only configured columns through injected transport and preserves no-
   const { state, reader } = setup();
   const first = await reader.readSource(source.sourceId);
   assert.equal(first.revision, 1);
+  assert.equal(first.requestedSourceId, source.sourceId);
+  assert.equal(first.fileId, source.fileId);
   assert.equal(state.calls.length, 2);
   const url = new URL(state.calls[0].url);
   assert.equal(url.hostname, 'sheets.googleapis.com');
   assert.ok(decodeURIComponent(url.pathname).endsWith("'SyntheticMirror'!A:E"));
-  assert.equal(url.searchParams.get('valueRenderOption'), 'FORMULA');
+  assert.equal(url.searchParams.get('valueRenderOption'), 'FORMATTED_VALUE');
   assert.equal(state.calls[0].redirect, 'error');
   state.values = [headers, row('002'), row('001')];
   assert.equal((await reader.readSource(source.sourceId)).revision, 1);
@@ -71,7 +73,7 @@ test('empty header-only snapshot is complete and left for recovery deletion hold
   assert.equal(result.complete, true);
 });
 test('access, quota and malformed responses have static diagnostics', async () => {
-  for (const [status, body, code] of [[401, 'PRIVATE_CANARY', 'SOURCE_ACCESS'], [429, 'PRIVATE_CANARY', 'QUOTA'],
+  for (const [status, body, code] of [[401, 'PRIVATE_CANARY', 'ACCESS_REVOKED'], [429, 'PRIVATE_CANARY', 'QUOTA'],
     [500, 'PRIVATE_CANARY', 'SOURCE_UNAVAILABLE'], [200, 'PRIVATE_CANARY', 'SOURCE_JSON']]) {
     const { state, reader } = setup();
     state.response = { status, body };
@@ -79,7 +81,7 @@ test('access, quota and malformed responses have static diagnostics', async () =
   }
   const { state, reader } = setup();
   state.response = { status: 403, body: 'PRIVATE_CANARY' };
-  await assert.rejects(reader.readSource(source.sourceId), { message: 'SOURCE_ACCESS', code: 'ACCESS_REVOKED' });
+  await assert.rejects(reader.readSource(source.sourceId), { message: 'ACCESS_REVOKED', code: 'ACCESS_REVOKED' });
   for (const [authCode, expected] of [['AUTH_REVOKED', 'ACCESS_REVOKED'], ['AUTH_QUOTA', 'QUOTA']]) {
     const authReader = createSheetsReader({ sources: [source], auth: { getToken: async () => {
       throw Object.assign(new Error('PRIVATE_CANARY'), { code: authCode });
@@ -114,7 +116,7 @@ test('an aborted hung transport releases the lock and its late response cannot a
   let started;
   const waiting = new Promise(resolve => { started = resolve; });
   let hang = true;
-  const response = { status: 200, body: JSON.stringify({ majorDimension: 'ROWS', values: [headers, row('001')] }) };
+  const response = { status: 200, body: JSON.stringify({ range: "'SyntheticMirror'!A1:E1001", majorDimension: 'ROWS', values: [headers, row('001')] }) };
   const reader = createSheetsReader({ sources: [source], auth: { getToken: async () => 'synthetic-token' },
     transport: async () => {
       if (!hang) return response;
@@ -130,4 +132,70 @@ test('an aborted hung transport releases the lock and its late response cannot a
   assert.equal((await reader.readSource(source.sourceId)).revision, 1);
   release({ status: 200, body: 'PRIVATE_CANARY' });
   assert.equal((await reader.readSource(source.sourceId)).revision, 1);
+});
+test('validation diagnostics use one-based coordinates without cell values', async () => {
+  for (const [values, code, rowNumber, column] of [
+    [[['PRIVATE_CANARY', ...headers.slice(1)]], 'SOURCE_HEADERS', 1, 1],
+    [[headers, row('001').slice(0, 4)], 'SOURCE_ROWS', 2, 5],
+    [[headers, row('001'), row('001')], 'SOURCE_ROWS', 3, 1],
+  ]) {
+    const { state, reader } = setup(); state.values = values;
+    await assert.rejects(reader.readSource(source.sourceId), error => {
+      assert.equal(error.code, code); assert.equal(error.message, code);
+      assert.equal(error.transient, false); assert.equal(error.row, rowNumber); assert.equal(error.column, column);
+      assert.ok(!JSON.stringify(error).includes('PRIVATE_CANARY')); return true;
+    });
+  }
+});
+test('rejects missing, foreign, unbounded and contradictory response ranges', async () => {
+  for (const range of [undefined, 'Other!A1:E3', "'SyntheticMirror'!A:E", "'SyntheticMirror'!A1:F3", "'SyntheticMirror'!A1:E1002", "'SyntheticMirror'!A1:E1"]) {
+    const { state, reader } = setup();
+    state.response = {status: 200, body: JSON.stringify({ range, majorDimension:'ROWS', values:state.values })};
+    await assert.rejects(reader.readSource(source.sourceId), error => {
+      assert.equal(error.transient, false); return ['SOURCE_RANGE','SOURCE_ROWS'].includes(error.code);
+    });
+  }
+});
+test('401 invalidates cached auth, while 403 does not retry authentication', async () => {
+  let invalidations = 0;
+  let status = 401;
+  const reader = createSheetsReader({sources:[source], auth:{getToken:async()=> 'synthetic-token', invalidate:()=>invalidations++},
+    transport:async()=>({status,body:'PRIVATE_CANARY'})});
+  await assert.rejects(reader.readSource(source.sourceId), {code:'ACCESS_REVOKED',message:'ACCESS_REVOKED'});
+  assert.equal(invalidations,1); status = 403;
+  await assert.rejects(reader.readSource(source.sourceId), {code:'ACCESS_REVOKED'});
+  assert.equal(invalidations,1);
+});
+test('one synthetic file cannot silently serve two registered sources', () => {
+  assert.throws(()=>createSheetsReader({sources:[source,{...source,sourceId:'synthetic-other'}],auth:{getToken(){}},transport(){}}),{code:'READER_CONFIG'});
+});
+test('stream is capped before joining, closed on overflow and supports split UTF-8 bytes', async () => {
+  let closed = 0;
+  let oversized = true;
+  let chunksRead = 0;
+  const reader = createSheetsReader({sources:[source],auth:{getToken:async()=> 'synthetic-token'},transport:async()=>({status:200, body:(async function*(){
+    try {
+      if (oversized) { for(let i=0;i<3;i++){chunksRead++; yield Buffer.alloc(600000,120);} }
+      else { const bytes=Buffer.from(JSON.stringify({range:'SyntheticMirror!A1:E3',majorDimension:'ROWS',values:[headers,row('001')]})); yield bytes.subarray(0,51); yield bytes.subarray(51); }
+    } finally {closed++;}
+  })()})});
+  await assert.rejects(reader.readSource(source.sourceId),{code:'SOURCE_SIZE',transient:false});
+  assert.equal(chunksRead,2); assert.equal(closed,1);
+  oversized=false; assert.equal((await reader.readSource(source.sourceId)).rows.length,1);
+  assert.equal(closed,3);
+});
+test('aborting a hung body stream closes it and releases the read lock', async () => {
+  const controller = new AbortController();
+  let started;
+  const ready = new Promise(resolve => {started = resolve;});
+  let returned = 0;
+  const reader = createSheetsReader({sources:[source],auth:{getToken:async()=> 'synthetic-token'},transport:async()=>({status:200,body:{
+    [Symbol.asyncIterator](){return this;},
+    next(){started(); return new Promise(()=>{});},
+    return(){returned++; return Promise.resolve({done:true});},
+  }})});
+  const pending = reader.readSource(source.sourceId,{signal:controller.signal});
+  await ready; controller.abort();
+  await assert.rejects(pending,{code:'READ_ABORTED'});
+  assert.equal(returned,1);
 });

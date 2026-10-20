@@ -61,7 +61,8 @@ export function createGoogleAuth({ privateKey, transport, now = Date.now,
       });
       if (controller.signal.aborted || epoch !== generation) throw failure('AUTH_ABORTED');
       const status = response?.status;
-      if (status === 400 || status === 401 || status === 403) throw failure('AUTH_REVOKED');
+      if (status === 400) throw failure('AUTH_REJECTED');
+      if (status === 401 || status === 403) throw failure('AUTH_REVOKED');
       if (status === 429) throw failure('AUTH_QUOTA');
       if (Number.isInteger(status) && status >= 500 && status <= 599) throw failure('AUTH_TRANSIENT');
       if (status !== 200) throw failure('AUTH_RESPONSE');

@@ -71,7 +71,7 @@ test('concurrent callers share one token exchange', async () => {
 });
 
 test('mapped denied/quota/server errors never expose response details', async () => {
-  for (const [status, code] of [[400,'AUTH_REVOKED'],[401,'AUTH_REVOKED'],[403,'AUTH_REVOKED'],
+  for (const [status, code] of [[400,'AUTH_REJECTED'],[401,'AUTH_REVOKED'],[403,'AUTH_REVOKED'],
     [429,'AUTH_QUOTA'],[503,'AUTH_TRANSIENT'],[302,'AUTH_RESPONSE']]) {
     const { auth } = fixture({ transport: async () => ({ status, get body() { throw new Error(canary); } }) });
     await safeReject(auth.getToken(), code);

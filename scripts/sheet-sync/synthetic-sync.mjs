@@ -22,13 +22,21 @@ const reject = (code, row, column) => { throw new SyncError(code, row, column); 
 const exactKeys = (value, allowed) => value !== null && typeof value === 'object'
   && !Array.isArray(value) && Object.keys(value).length === allowed.length
   && allowed.every((key) => Object.hasOwn(value, key));
+const validationCodes = new Set(['SOURCE_HEADERS', 'SOURCE_ROWS', 'SOURCE_CHANGED', 'SOURCE_SIZE', 'SOURCE_JSON', 'SOURCE_RANGE', 'SOURCE_REVISION', 'SOURCE_PAIRING']);
 const transient = new Set(['SOURCE_READ_FAILED', 'SOURCE_TIMEOUT', 'SOURCE_QUOTA', 'SOURCE_TRANSIENT']);
 function mappedError(error) {
   try {
     const detail = errorDetails.get(error);
     if (detail) return new SyncError(detail.code, detail.row, detail.column);
-    const codes = { QUOTA: 'SOURCE_QUOTA', TRANSIENT: 'SOURCE_TRANSIENT', ACCESS_REVOKED: 'SOURCE_ACCESS_REVOKED' };
+    const codes = { QUOTA: 'SOURCE_QUOTA', TRANSIENT: 'SOURCE_TRANSIENT', ACCESS_REVOKED: 'SOURCE_ACCESS_REVOKED', AUTH_REJECTED: 'AUTH_REJECTED' };
     const code = error?.code;
+    if (validationCodes.has(code)) {
+      const coordinate = (key, max) => {
+        const value = Object.getOwnPropertyDescriptor(error, key)?.value;
+        return Number.isSafeInteger(value) && value >= 1 && value <= max ? value : null;
+      };
+      return new SyncError(code, coordinate('row', 1001), coordinate('column', 5));
+    }
     return new SyncError(typeof code === 'string' && Object.hasOwn(codes, code) ? codes[code] : 'SOURCE_READ_FAILED');
   } catch {
     return new SyncError('SOURCE_READ_FAILED');
@@ -80,9 +88,12 @@ function validate(source, progress) {
 }
 
 /** Offline memory-only demonstration: no authentication, network, database or durable backup. */
-export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs = 10_000, now = Date.now } = {}) {
+export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs = 10_000, now = Date.now, maxRuns = 1000, maxQuarantine = 100 } = {}) {
   if (!Number.isSafeInteger(retentionMs) || retentionMs <= 0) reject('RETENTION_CONFIG');
   if (!Number.isSafeInteger(readTimeoutMs) || readTimeoutMs <= 0 || readTimeoutMs > 2_147_483_647) reject('TIMEOUT_CONFIG');
+  if (![maxRuns, maxQuarantine].every((n) => Number.isSafeInteger(n) && n > 0 && n <= 10000)) reject('RECORD_LIMIT_CONFIG');
+  let droppedRuns = 0;
+  let droppedQuarantine = 0;
   let active = new Map();
   let removed = new Map();
   const history = new Map();
@@ -102,22 +113,24 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
   let lastContentChange = null;
   let contentChanged = false;
   let errorCode = null;
+  let errorRow = null;
+  let errorColumn = null;
   let restoredCount = 0;
   let sequence = 0;
   let retryDelayMs = POLL_MS;
   function expire(at) {
     for (const [key, entry] of removed) if (entry.expiresAt <= at) removed.delete(key);
     for (const [key, entry] of history) if (entry.expiresAt <= at) history.delete(key);
-    // Quarantine is diagnostic evidence and is not silently purged with removed rows.
+    // Diagnostic records have explicit count limits; eviction is reported in status.
   }
   function status() {
     const current = now();
     expire(current);
     return {
       mode: 'synthetic-only', enabled, revision, highWaterRevision, publishedId,
-      lastAttempt, lastSuccess, lastContentChange, contentChanged, errorCode, busy,
+      lastAttempt, lastSuccess, lastContentChange, contentChanged, errorCode, errorRow, errorColumn, busy,
       activeCount: active.size, retainedCount: removed.size, historyCount: history.size,
-      quarantineCount: quarantined.size, restoredCount, retryDelayMs,
+      quarantineCount: quarantined.size, droppedRuns, droppedQuarantine, restoredCount, retryDelayMs,
       freshness: !enabled ? 'paused' : lastSuccess === null ? 'never'
         : errorCode || current - lastSuccess >= 2 * POLL_MS ? 'stale' : 'fresh',
     };
@@ -139,6 +152,7 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
   function finish(run, code = null, row = null, column = null) {
     Object.assign(run, { endedAt: now(), publishedCount: active.size, code, row, column });
     runs.push(run);
+    if (runs.length > maxRuns) { runs.shift(); droppedRuns++; }
   }
   function checkVersion(nextRevision, encoded) {
     if (highWaterRevision !== null && nextRevision < highWaterRevision) reject('SOURCE_ROLLBACK');
@@ -183,6 +197,8 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
     run.toSnapshotId = publishedId;
     lastSuccess = at;
     errorCode = null;
+    errorRow = null;
+    errorColumn = null;
     retryDelayMs = POLL_MS;
   }
   async function poll(readSource) {
@@ -228,6 +244,8 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
     } catch (error) {
       const mapped = mappedError(error);
       errorCode = mapped.message;
+      errorRow = mapped.row;
+      errorColumn = mapped.column;
       retryDelayMs = transient.has(errorCode) ? BACKOFF_MS : POLL_MS;
       Object.assign(run, { inputCount: progress.inputCount, validCount: progress.safeRows.length });
       const heldCandidate = ['EMPTY_REQUIRES_CONFIRMATION', 'LARGE_DELETION_REQUIRES_CONFIRMATION'].includes(errorCode) ? candidate : null;
@@ -243,6 +261,10 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
         repeated.lastSeenAt = run.endedAt;
       } else quarantined.set(run.id, { run: structuredClone(run), rows: structuredClone(progress.safeRows),
         candidate: heldCandidate, accepted: false, occurrences: 1, lastRunId: run.id, lastSeenAt: run.endedAt });
+      while (quarantined.size > maxQuarantine) {
+        quarantined.delete(quarantined.keys().next().value);
+        droppedQuarantine++;
+      }
     } finally {
       clearTimeout(timeout);
       abortRead = undefined;
@@ -283,6 +305,8 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
     contentChanged = true;
     lastContentChange = now();
     errorCode = null;
+    errorRow = null;
+    errorColumn = null;
     // Source high-water and lastSuccess deliberately survive pointer rollback unchanged.
     finish(run);
     return status();

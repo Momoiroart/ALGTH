@@ -7,12 +7,12 @@ import { readBundledFixture } from './synthetic-sync.mjs';
 
 const fixture = await readBundledFixture();
 const secret = 'SYNTHETIC_ADMIN_RELAY_ONLY_0123456789';
-const sources = [{ sourceId: 'synthetic-source-001', orgId: 'SYN-ORG-A' }, { sourceId: 'synthetic-source-002', orgId: 'SYN-ORG-B' }];
+const sources = [{ sourceId: 'synthetic-source-001', orgId: 'SYN-ORG-A', fileId: 'SYNTHETIC_A' }, { sourceId: 'synthetic-source-002', orgId: 'SYN-ORG-B', fileId: 'SYNTHETIC_B' }];
 function setup(options = {}) {
   const state = { time: 1000000, reads: [], actor: { active: true, role: 'admin', orgId: 'SYN-ORG-A', id: 'SYN-ADMIN-001' }, sequence: 0 };
-  const worker = createPullWorker({ sources, now: () => state.time, readSource: (sourceId) => {
+  const worker = createPullWorker({ sources, random: () => 0, now: () => state.time, readSource: (sourceId) => {
     state.reads.push(sourceId);
-    return structuredClone(fixture);
+    return { ...structuredClone(fixture), requestedSourceId: sourceId, fileId: sources.find(s => s.sourceId === sourceId).fileId };
   } });
   worker.setEnabled(true);
   for (const source of sources) worker.setSourceEnabled(source.sourceId, true);
@@ -95,6 +95,15 @@ test('replay capacity is bounded and expired reservations release capacity', asy
   assert.equal((await h.service.handle(h.request())).status, 200);
 });
 
+test('one organization cannot exhaust another organization replay pool', async () => {
+  const h = setup({ maxNonces: 1 });
+  assert.equal((await h.service.handle(h.request())).status, 200);
+  assert.equal((await h.service.handle(h.request())).code, 'REPLAY_CAPACITY');
+  h.state.actor = { ...h.state.actor, orgId: 'SYN-ORG-B' };
+  assert.equal((await h.service.handle(h.request({ action: 'refresh', sourceId: sources[1].sourceId }))).status, 200);
+  assert.equal(h.state.reads.length, 2);
+});
+
 test('authentication failures and hostile request getters never leak diagnostic values', async () => {
   const h = setup({ authenticate: async () => { throw new Error('SYNTHETIC_CANARY_PRIVATE'); } });
   const result = await h.service.handle(h.request());
@@ -127,7 +136,7 @@ test('concurrent duplicate signed calls reserve one nonce and start only one rea
   const h = setup();
   let release;
   let reads = 0;
-  const worker = createPullWorker({ sources, now: () => h.state.time, readSource: () => {
+  const worker = createPullWorker({ sources, random: () => 0, now: () => h.state.time, readSource: () => {
     reads++;
     return new Promise((resolve) => { release = resolve; });
   } });
@@ -139,7 +148,7 @@ test('concurrent duplicate signed calls reserve one nonce and start only one rea
   const second = service.handle(request);
   assert.equal((await second).code, 'REPLAY_REJECTED');
   assert.equal(reads, 1);
-  release(structuredClone(fixture));
+  release({ ...structuredClone(fixture), requestedSourceId: sources[0].sourceId, fileId: sources[0].fileId });
   assert.equal((await first).status, 200);
 });
 

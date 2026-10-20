@@ -443,3 +443,40 @@ test('source proxies and unusual object shapes are refused without invoking row 
   changed.rows[0].time = 'SYNTHETIC_CANARY_AFTER';
   assert.deepEqual(sync.snapshot(), before.rows);
 });
+
+test('reader validation diagnostics keep safe one-based coordinates without leaking source text', async () => {
+  const sync = enabledSync();
+  for (const code of ['SOURCE_HEADERS', 'SOURCE_ROWS', 'SOURCE_CHANGED', 'SOURCE_SIZE', 'SOURCE_JSON', 'SOURCE_RANGE', 'SOURCE_REVISION']) {
+    const status = await sync.poll(() => { throw Object.assign(new Error('PRIVATE_CANARY'), { code, row: 2, column: 5 }); });
+    assert.equal(status.errorCode, code);
+    assert.equal(status.errorRow, 2);
+    assert.equal(status.errorColumn, 5);
+    assert.equal(status.retryDelayMs, POLL_MS);
+    assert.equal(sync.runs().at(-1).row, 2);
+  }
+  await sync.poll(() => { throw Object.assign(new Error('PRIVATE_CANARY'), { code: 'SOURCE_ROWS', row: 0, column: 9999 }); });
+  assert.equal(sync.status().errorRow, null);
+  assert.equal(sync.status().errorColumn, null);
+  assert.doesNotMatch(JSON.stringify([sync.status(), sync.runs(), sync.quarantine()]), /PRIVATE_CANARY/);
+});
+
+test('diagnostic run and quarantine records have explicit bounds and visible eviction counts', async () => {
+  const sync = enabledSync({ maxRuns: 3, maxQuarantine: 2 });
+  for (let index = 0; index < 5; index++) await sync.poll(() => { throw { code: 'SOURCE_JSON' }; });
+  assert.equal(sync.runs().length, 3);
+  assert.equal(sync.quarantine().length, 2);
+  assert.equal(sync.status().droppedRuns, 2);
+  assert.equal(sync.status().droppedQuarantine, 3);
+  assert.deepEqual(sync.runs().map((run) => run.id), [3, 4, 5]);
+  assert.deepEqual(sync.quarantine().map((run) => run.id), [4, 5]);
+  assert.throws(() => createSyntheticSync({ maxQuarantine: 0 }), /RECORD_LIMIT_CONFIG/);
+});
+
+
+test('auth rejection survives as a nontransient actionable code', async () => {
+  const sync = enabledSync();
+  const status = await sync.poll(() => { throw { code: 'AUTH_REJECTED', message: 'PRIVATE_CANARY' }; });
+  assert.equal(status.errorCode, 'AUTH_REJECTED');
+  assert.equal(status.retryDelayMs, POLL_MS);
+  assert.doesNotMatch(JSON.stringify(status), /PRIVATE_CANARY/);
+});

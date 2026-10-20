@@ -14,7 +14,7 @@ const sources = [
 ];
 const secret = 'synthetic-refresh-relay-key-not-production';
 const row = (id) => [`SYN-CLASS-${String(id).padStart(3, '0')}`, 'SYN-COURSE-001', 'SYN-ROOM-001', 'Mon', '09:00'];
-const response = (values) => ({ status: 200, body: JSON.stringify({ majorDimension: 'ROWS', values }) });
+const response = (values) => ({ status: 200, body: JSON.stringify({ majorDimension: 'ROWS', range: "'SyntheticMirror'!A1:E1000", values }) });
 function setup() {
   const state = {
     time: 1_800_000_000_000, tokenCalls: 0, sheetCalls: [], nonce: 0, sheetHook: null,
@@ -46,8 +46,8 @@ function setup() {
       return response(state.values.get(fileId));
     },
   });
-  const worker = createPullWorker({ sources: sources.map(({ sourceId, orgId }) => ({ sourceId, orgId })),
-    readSource: reader.readSource, now });
+  const worker = createPullWorker({ sources: sources.map(({ sourceId, orgId, fileId }) => ({ sourceId, orgId, fileId })),
+    readSource: reader.readSource, now, random: () => 0 });
   const refresh = createAdminRefresh({ worker, authenticate: async () => state.actor, secret, now });
   const enable = () => {
     worker.setEnabled(true);
@@ -138,6 +138,26 @@ test('admin refresh with empty source returns held, retains last-good, and leave
   assert.equal(h.worker.getSync(sources[0].sourceId).status().activeCount, 3);
   assert.equal(h.worker.getSync(sources[0].sourceId).quarantine().length, 1);
   assert.equal(h.worker.getSync(sources[1].sourceId).quarantine().length, 0);
+});
+
+test('reader cell diagnosis reaches admin and corrected source retries before scheduled backoff', async () => {
+  const h = setup();
+  h.enable();
+  await h.worker.tick();
+  h.state.time += 60_000;
+  const invalid = row(1);
+  invalid[4] = 'SYNTHETIC_PRIVATE_CANARY';
+  h.state.values.set(sources[0].fileId, [headers, invalid]);
+  const failed = await h.refresh.handle(h.signed());
+  assert.equal(failed.code, 'SOURCE_ROWS');
+  assert.equal(failed.result.status.errorRow, 2);
+  assert.equal(failed.result.status.errorColumn, 5);
+  assert.doesNotMatch(JSON.stringify(failed), /CANARY/);
+  h.state.values.set(sources[0].fileId, [headers, row(1), row(2), row(3)]);
+  assert.equal((await h.refresh.handle(h.signed())).code, 'RATE_LIMITED');
+  h.state.time += 60_000;
+  assert.ok(h.state.time < failed.result.nextDueAt);
+  assert.equal((await h.refresh.handle(h.signed())).code, 'SYNCED');
 });
 
 test('server kill aborts a hung Sheets read and its late result cannot publish or consume a new revision', async () => {

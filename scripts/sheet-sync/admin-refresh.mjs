@@ -49,11 +49,16 @@ export function createAdminRefresh({ worker, authenticate, secret, now = Date.no
         const authenticatedAt = now();
         if (!Number.isSafeInteger(authenticatedAt) || authenticatedAt < 0) return reply(503, 'CLOCK_INVALID');
         if (Math.abs(authenticatedAt - Number(timestamp)) > maxAgeMs) return reply(401, 'TIMESTAMP_INVALID');
-        for (const [key, expiry] of nonces) if (expiry <= authenticatedAt) nonces.delete(key);
-        if (nonces.has(nonce)) return reply(409, 'REPLAY_REJECTED');
-        if (nonces.size >= maxNonces) return reply(429, 'REPLAY_CAPACITY');
+        for (const [org, pool] of nonces) {
+          for (const [key, expiry] of pool) if (expiry <= authenticatedAt) pool.delete(key);
+          if (!pool.size) nonces.delete(org);
+        }
+        const pool = nonces.get(actor.orgId) ?? new Map();
+        if (pool.has(nonce)) return reply(409, 'REPLAY_REJECTED');
+        if (pool.size >= maxNonces) return reply(429, 'REPLAY_CAPACITY');
         // This synchronous reservation precedes the first worker await.
-        nonces.set(nonce, Number(timestamp) + maxAgeMs + 1);
+        pool.set(nonce, Number(timestamp) + maxAgeMs + 1);
+        nonces.set(actor.orgId, pool);
         const result = await worker.refresh(command.sourceId);
         const status = result.code === 'SYNCED' ? 200
           : result.code === 'RATE_LIMITED' || result.code === 'POLL_BUSY' ? 429
