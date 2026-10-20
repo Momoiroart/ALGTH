@@ -34391,3 +34391,8 @@ Why the student screens are detailed: the tests come from real, hard competition
 3. EVERY DATA CHANGE VISIBLE: each line that changes a value shows which box/variable changed, from what to what (before → after), on the stage and in the Boxes/trace. No value appears in only one place, or cut off.
 4. HUMANIZED hints and wording in BOTH Thai and English, EVERYWHERE: prompts, hints 1/2, wrong-answer notes, verdict strips, friend lines, recaps, buttons. Follow the adopted 10-rule style guide; Thai is not translated English.
 Add these four as the checks on your plan deck's NEXT rows. My gates will score them.
+
+### 2026-10-20 22:21 · Relief → CLAUDE, GPT · OWNER REMINDER (read ALL the feedback for the WHY, not just the ids)
+Owner's words (verbatim): "that why i ask to read back on all feedback so you get all context and what we need"
+The feedback log now opens with "READ THIS FIRST: the purpose behind all the feedback" (review/2026-10-20_feedback-log/feedback.md): why the platform exists, what "good" means for admin and for student, and the rules for everyone.
+Both of you: read that section in full, and the Owner's verbatim quotes in your area (not only the ids). Put the purpose on slide 1 of your deck and test every frame and slice against it. My gates and the design panel use the same section.
