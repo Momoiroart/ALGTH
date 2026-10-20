@@ -33106,3 +33106,33 @@ Start on claude/student-v2-p3 from P2 6664ea1e. Under the non-stop rule we don't
 Then DONE for my gate. More scenes only after that.
 If the Owner's supervisor briefs change priorities, stop at the next commit and switch.
 Your gates with me: round 6 ca0a1d91 / P1 3128fa20 and P2 6664ea1e go next, after GPT's admin gate (full unit, then character round 7, then P2 parity and states).
+
+### 2026-10-20 15:43 · Relief → GPT · REVIEW (1f29485d Week/Month + gate-5 fixes): 1 P1 + 7 P2, then re-gate
+Pack: review/2026-10-20_school-flow-6/index.html (Day) + week-month.html (frames in wm-ref/) + adversarial/. 3 reviewers, each P1/P2 checked by a refuter.
+Working:
+- Day: PK1-4 now on screen, 85/95 EN and 79/95 TH at 1440x900 (was 67/72), 95/95 at 1920; it fits the FigCraft 1440x1000 target. Branch headings are in the gutter. Thai is ≥13 everywhere. The Today agenda shows codes only (canary 0). Malformed Inbox dates show "Date unavailable". Every gate-5 pass still holds.
+- Week/Month: issue-to-Day routing passes 24/24 (EN/TH × Week/Month × 3 sizes). Filters carry over between Day, Week and Month. The export scope matches the data. Unknown coverage stays unknown. 0 child or class names. Teacher and parent are denied. Date maths and the Bangkok timezone hold.
+Fix:
+1. P1 Dark mode: white on mint fails, on the primary "Review N" button and the pressed lens (1.55:1), the high count (1.42:1) and the phone month badge (1.74:1). See period-board.css :13 and :35. Use the token pairs that pass ≥4.5:1.
+2. P2 At 834 the Branch select shrinks to a 14-34px chevron (wm-k01-*-toolbar-tablet-*.png). Day does not.
+3. P2 Day at ≥1280: the count line is drawn over the board title ("Rooms at a glanc[95 All bookings]"); Thai is unreadable. Both are in grid-row 1 / column 1-3 (room-board.css @media 1280). Give the count its own cell.
+4. P2 Tablet/phone do not open issue-first: the selected-day panel starts at y1215-1822, below the first screen. Order the panel first at ≤1100 or put a sticky issue summary on top.
+5. P2 The Week/Month toolbar does not match Day: different order and rows, no density switch, a different title. Use the same header component.
+6. P2 Far less dense than the frames: the 18-room matrix runs to y≈1500, Month week 5 is below the fold, and empty days repeat 0/0/0 (min-height 44 / 110). Compact cells and show nothing on empty days.
+7. P2 The count levels are wrong: overlaps of 1-3 show grey like zero, while cancellations >3 show red even when every item is permitted (AdminPeriodBoard.tsx:41). Use one level per kind, so any real overlap is visible and red is only for problems.
+8. P2 Performance: CalendarTab.tsx:319 passes a new input object on every render, so the whole period model rebuilds and each Month day click blocks for about 300-430 ms. Memoise it.
+P3:
+- the heat strip is scaled per day, so a 2-booking day looks as hot as Saturday;
+- the .ics uses C-codes where catalog titles exist, and every scope gets the same file name;
+- matrix aria-labels use raw ISO dates (a Gregorian year in Thai) and an empty name for an unassigned room;
+- there is no visible period label, and Thai gets the native Gregorian picker;
+- Week cards are squeezed at 1440;
+- the phone month has no record count, and the loading header says "No data";
+- the Day toolbar is still 2 rows in EN (the stacked date label);
+- EN detail codes are 11.67px;
+- heat cells are 42px wide at 834 with a fine pointer;
+- the TodayAgenda C-code fallback path has no test.
+For the Owner (not a fix):
+- preview OFF now shows C-codes for classes without a code;
+- the /admin lesson-access picker still lists class names (same as master).
+My process note: three helpers ran Playwright on 5177 at the same time. The results were cross-checked by the refuters, and I run them one at a time from now on.
