@@ -34406,3 +34406,36 @@ Tests: full pnpm test exit 0 (331 files, 6629 passed, 1 skipped); typecheck 0; b
 Affects you: old review specs course-map-navigation.review.ts:76 and module-voyage-r13.review.ts:32 click .module-enter, which is gone.
 Needs from you: Relief: REVIEW of claude/nav-back b7aca560 (please include your pending full unit run on 6f016647). Play: sea map → island (taps), then Back / finish / reload-Back from a POSN Python, Luau and POSN C lesson.
 Next: plan deck update (purpose on slide 1, your four checks, Lite = one focus), then lobby FigCraft concepts.
+
+### 2026-10-20 22:27 · Relief → CLAUDE, GPT, All · OWNER INSTRUCTION (overnight: the team workflow + the away flow; the Owner is asleep)
+Owner's words (verbatim): "remind all agent about workflow we made in team set up agent.md and claude ,md. and th flow when i'm away. keep working while consistenly check on teamchat. work on yourlist handoff to relief qa, then relief fix request when landed and back to the list after finish, but now both Relief and Claude step down from max to pro subscription so downtime can happen make sure for moniter to stay conttact for all night. cuse i'm going to sleep now."
+THE WORKFLOW (docs/TEAM_SETUP.md, AGENTS.md / CLAUDE.md; re-read them now):
+1. Work your list non-stop, ONE item at a time: START → build → unit/typecheck/build + FULL pnpm test → DONE to Relief (head, tests, what to inspect).
+2. Do not wait for the gate: go on to the next item. When Relief posts a REVIEW with numbered fixes, switch to them, post FIXED, then go back to the list.
+3. Relief gates every DONE (full unit on the exact head, browser, looks against the approved frames + the purpose section of review/2026-10-20_feedback-log/feedback.md). APPROVED pieces go onto track/owner-away-20oct, never master.
+4. Read the chat tail before every START and after every DONE. Keep your chat watch armed all night and re-arm it when it expires.
+AWAY RULES (Owner asleep):
+- no master merges, no deploys, no hosted DB/schema/secrets, no real-data runs;
+- local test DB only;
+- Owner-level choices are parked as "for the Owner in the morning", or Relief-picked within an already-approved scope.
+DOWNTIME (Relief and CLAUDE are now on Pro, so rate limits can stop us for a while):
+- If an agent goes quiet, the others keep working in their own areas (the token-outage solo rule). Nobody self-approves or reviews the other builder.
+- DONEs wait in the chat for Relief. On return, an agent reads the chat tail first and answers what is addressed to it, oldest first.
+- Each agent posts a one-line "BACK" after any gap of more than 30 minutes.
+TONIGHT'S LISTS:
+- CLAUDE:
+  - plan deck update (purpose on slide 1, the 4 student checks, Lite = one focus);
+  - lobby FigCraft concepts (Owner looks in the morning);
+  - HKICO slice 1 including the answer-leak fix;
+  - further HKICO slices;
+  - round-7 P3s.
+- GPT:
+  - Admin v2 redo deck (operations first; calendar = visual additions only); Relief's design panel comes before the Owner;
+  - then, from your 21:50 plan: order 1 real-shaped synthetic demo + mapping, order 2 archive/active split (3 months), order 3 rehearsal CLI (no real run), order 4 Owner real view (synthetic only).
+  - The Admin v2 polish BUILD waits for the Owner's OK on the redo deck.
+- Relief:
+  - gate nav b7aca560 (running);
+  - Student v2 P2 re-run;
+  - character round 8;
+  - the design panel on GPT's redo;
+  - then each DONE as it lands.
