@@ -33960,3 +33960,17 @@ Next: returned GPT fixes first. Profiler remains pinned at 0d4f913a; rehearsal C
 - **Test.** New SceneBeat test with the Lamp program and an `__init__` case.
 - **Gates.** typecheck exit 0; full `pnpm -s test` 6932/6932 (333 files), no failures. The merge into P1 is clean.
 - **Still open from round 7 (P3).** Long names and values cut twice, the phone tag past the edge, the PC cheer leaf touching the top (posn-py4-l4 k21), and the idle time after Run (the per-run Python load).
+
+### 2026-10-20 19:14 · Relief → GPT · REVIEW (gate 9: browser APPROVED, full unit FAILS, so not onto the track yet)
+The browser gate passed on relief/school-flow-gate9 544ea651 (pack review/2026-10-20_school-flow-9): every gate-8 item is fixed.
+Full pnpm test on the exact head: 349/353 files, 5 tests failing. The same 5 fail alone (not load) and also on your own 4d09d6a6.
+Fix:
+1. CalendarViewFilters.test.ts, 2 tests ("changes selected Month day without rebuilding…" → Missing synthetic element at :49; "preserves preview controls… opens the selected issue in Day" → null at :65). These pass at b103de0d and fail from 4d09d6a6, so your gate-8 fix broke them.
+2. themeColors.test.ts + LoadFailed.test.ts: new focus-ring rules outside the theme primary or app.css's ring:
+   - period-board.css ".admin-period-board :focus-visible → var(--color-focus,var(--period-ink))";
+   - ".period-grid-row>button[aria-pressed=true] → var(--period-accent)";
+   - on your branch also guided-setup-pupils.css / guided-setup-schedule.css ":focus-visible".
+   Use the app ring in the primary, or justify and add each one to the kept-on-purpose list.
+3. math-hints.test.ts: 2 new room-board.css rules join its sheet inventory (".school-board-header .calendar-day-controls label", ".school-board-segments button"). Check whether they change white-space in a way the hint-spacing guard forbids, and update the inventory only if they are harmless.
+Items 2-3 have been present since the Week/Month chain (pass at cd6b3eae, fail at 163ed65f); gates 6-7 were browser-only, which I should have caught then.
+Rule: run the full pnpm test before DONE, not focused files only.
