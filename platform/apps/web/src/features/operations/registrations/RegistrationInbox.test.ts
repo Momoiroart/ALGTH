@@ -1,11 +1,14 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inboxEn, inboxTh } from './copy';
+import { schoolInboxEn, schoolInboxTh } from '../admin-v2/school-inbox.i18n';
 import type { MatchResult, RegistrationRow } from './api';
 
-vi.mock('../../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session: { user: { id: 'synthetic-admin' } }, roles: ['admin'] }) }));
+const view = vi.hoisted(() => ({ locale: 'en' as 'en' | 'th', preview: false }));
+vi.mock('../../auth/AuthProvider', () => ({ useAuth: () => ({ locale: view.locale, session: { user: { id: 'synthetic-admin' } }, roles: ['admin'] }) }));
+vi.mock('../admin-v2/useAdminWorkspace', () => ({ useSharedAdminWorkspace: () => ({ enabled: view.preview }) }));
 const rpc = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => ({ data: null as unknown, error: null as unknown })));
 vi.mock('../../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ rpc }) }));
 const { RegistrationInbox, MatchView, formatDay } = await import('./RegistrationInbox');
@@ -16,6 +19,21 @@ const { tabFromPath } = await import('../OperationsPage');
 const row: RegistrationRow = { id: 'r1', created_at: '2026-10-19T03:00:00Z', status: 'new', email: 'parent@example.test', course_id: 'c1', course: 'Python Start', weekdays: [1, 6], time_band: 'any', delete_after: '2027-04-17T03:00:00Z', linked_parent_id: null, known_parent: true, children: [{ position: 1, nickname: 'Mali', birth_year: 2017, linked_student_id: null }] };
 
 describe('registration inbox', () => {
+  afterEach(() => { view.locale = 'en'; view.preview = false; });
+  it.each(['en', 'th'] as const)('keeps invalid dates readable in %s with preview on and off', locale => {
+    view.locale = locale;
+    const unknown = (locale === 'en' ? schoolInboxEn : schoolInboxTh).unknownDate;
+    for (const value of ['invalid', '']) expect(formatDay(value, locale)).toBe(unknown);
+    for (const preview of [false, true]) {
+      view.preview = preview;
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+      client.setQueryData(['parent-registrations', 'synthetic-admin', 'new'], [{ ...row, created_at: 'invalid' }]);
+      const html = renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(RegistrationInbox)));
+      expect(html).toContain(unknown);
+      if (preview) expect(html).toContain(`title="${unknown}"`);
+      expect(html).not.toContain('Invalid Date');
+    }
+  });
   it('lists requests with date, email, course, children and the known-parent badge', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
     client.setQueryData(['parent-registrations', 'synthetic-admin', 'new'], [row]);

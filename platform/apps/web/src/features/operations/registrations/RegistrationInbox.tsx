@@ -14,8 +14,11 @@ type Note = { kind: 'ok' | 'error'; text: string } | null;
 type Run = (work: () => Promise<unknown>, done?: keyof InboxCopy['done']) => Promise<boolean>;
 
 /** A Bangkok calendar date with the year; date-only values are read as that day. */
-export const formatDay = (value: string, locale: Locale) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' })
-  .format(new Date(value.length === 10 ? `${value}T12:00:00Z` : value));
+export const formatDay = (value: string, locale: Locale) => {
+  const date = new Date(value.length === 10 ? `${value}T12:00:00Z` : value);
+  if (!Number.isFinite(date.getTime())) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).unknownDate;
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+};
 export const childLine = (row: RegistrationRow, copy: InboxCopy) => row.children.map(c => `${c.nickname} (${copy.born} ${c.birth_year})`).join(', ');
 
 export function registrationAge(value: string, locale: Locale, now = Date.now()) {

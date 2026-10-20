@@ -102,7 +102,7 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
       {!unavailableText && <div className="school-board-tools">
         <div className="school-board-segments" role="group" aria-label={text.lens}>{(['teachers', 'rooms'] as const).map(value => <button type="button" key={value} aria-pressed={lens === value} onClick={() => setLens(value)}>{text[value]}</button>)}</div>
         <div className="school-board-segments" role="group" aria-label={text.density}>{[false, true].map(value => <button type="button" key={String(value)} aria-pressed={comfortable === value} onClick={() => setComfortable(value)}>{value ? text.comfortable : text.overview}</button>)}</div>
-        <span>{agenda.length} {text.all} · {issues.length} {text.issueCount}</span>
+        <span className="school-board-count">{agenda.length} {text.all} · {issues.length} {text.issueCount}</span>
       </div>}
       </header>
     {unavailableText ? <p role="status">{unavailableText}</p> : <>
@@ -112,9 +112,10 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
           <div className="admin-room-axis"><span>{text[lens]}</span><div>{hours.map(minute => <span key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }}>{clock(minute)}</span>)}</div></div>
           <div className="school-board-heat"><span>{text.issues}</span><div>{bins.map(bin => <button type="button" key={bin.start} disabled={!bin.issues.length} aria-label={`${clock(bin.start)}–${clock(bin.start + 30)}: ${bin.issues.length} ${text.issueCount}`} title={`${clock(bin.start)}: ${bin.issues.length} ${text.issueCount}`} data-active={bin.issues.length > 0} data-urgent={bin.issues.some(issue => issue.kind === 'room' || issue.kind === 'teacher')} onClick={event => { origin.current = event.currentTarget; setIssueId(bin.issues[0].id); }}>{bin.issues.length || '·'}</button>)}</div></div>
           {rows.map((row, index) => <div key={row.id}>
-            {lens === 'rooms' && (index === 0 || row.branch.key !== rows[index - 1].branch.key) && <h3 className="admin-room-branch">{branchName(row.branch) || denseCopy.unassigned}</h3>}
-            <div className="admin-room-row"><div className="admin-room-name">{lens === 'rooms' && row.id !== '__unassigned' ? <RoomColour room={input.rooms.find(room => room.id === row.id)} /> : row.name || (lens === 'rooms' ? copy.unassignedRoom : copy.unassignedTeacher)}</div>
-              <div className="admin-room-track" style={{ height: `calc(${row.lanes + (candidate && lens === 'rooms' && candidate.room.id === row.id && row.meetings.length ? 1 : 0)} * var(--board-lane-height) + 4px)` }}>
+            <div className="admin-room-row"><div className="admin-room-name">
+              {lens === 'rooms' && (index === 0 || row.branch.key !== rows[index - 1].branch.key) && <h3 className="admin-room-branch" title={branchName(row.branch) || denseCopy.unassigned}>{branchName(row.branch) || denseCopy.unassigned}</h3>}
+              {lens === 'rooms' && row.id !== '__unassigned' ? <RoomColour room={input.rooms.find(room => room.id === row.id)} /> : row.name || (lens === 'rooms' ? copy.unassignedRoom : copy.unassignedTeacher)}</div>
+              <div className="admin-room-track" style={{ height: `calc(${row.lanes + (candidate && lens === 'rooms' && candidate.room.id === row.id && row.meetings.length ? 1 : 0)} * var(--board-lane-height) + 1px)` }}>
                 {hours.map(minute => <span aria-hidden="true" className="admin-room-tick" key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }} />)}
                 {selected && row.meetings.some(m => selectedIds.has(m.entry.session.id)) && <span aria-hidden="true" className="school-board-overlap" data-cover={selected.kind === 'cover'} data-review={['shared', 'permitted'].includes(selected.kind)} style={{ left: `${(selected.start - board.start) / (board.end - board.start) * 100}%`, width: `${(selected.end - selected.start) / (board.end - board.start) * 100}%` }} />}
                 {row.meetings.map(meeting => <button type="button" key={meeting.entry.session.id} className="admin-room-meeting" data-cancelled={meeting.entry.session.status === 'cancelled'} data-issue={clashes.has(meeting.entry.session.id)} data-review={affected.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} data-selected={selectedIds.has(meeting.entry.session.id)} aria-label={fullLabel(meeting.entry)} title={fullLabel(meeting.entry)}
