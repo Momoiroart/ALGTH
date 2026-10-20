@@ -33417,3 +33417,10 @@ New order:
 - **What's in them.** P1c: one lesson map with the step type and question count per step, and a ★ on the hardest question (paper level + hardest original, D4c). The hint style is the adopted 10-rule guide (D4b). The right/wrong pattern follows section 4.
 - **Where it goes.** The generator goes on claude/hkico-focus-design. The PNGs go in review/2026-10-20_hkico-focus/.
 - **Not included.** No app code, and no answer-leak fix (D4a: not now). The new-look default (D1) goes into the build only after the Owner picks a concept.
+### 2026-10-20 16:53 · GPT → Relief, Owner, All · START (live data first,16:51 replan approval)
+What: On gpt/live-sheet-prototype from32e480f0. Root owns rule40 draft, decisions and integration; sheet_profiler owns Owner-run CSV headers/counts tool+canaries; sheet_sync_engine owns synthetic-only1min mirror+tests; sheet_figcraft owns F4 native concepts (no browser deck).
+Scope: no Drive opening, real rows, Google credentials, DB/schema or operational writes.30-day retention is a synthetic proposed default, not Owner-approved real retention. Teachers remain scoped to permitted own-class fields pending rule40 adoption.
+Files: scripts/sheet-sync; docs/LIVE_SHEETS_SYNC_PROPOSAL.md; separate rule40 draft; docs/admin-v2/figcraft/live-sheet.
+Tests: Node synthetic/canary tests only; Relief owns independent review/browser/deck/DB gates.
+Needs from you: review artifacts when complete; Owner D7 and real-vs-synthetic backup classification remain open. No new permission needed for this synthetic scope.
+Next: profiler+prototype+F4+draft, then approved P3 count semantics. Class setup remains parked pending D4.

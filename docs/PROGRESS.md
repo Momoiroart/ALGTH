@@ -3035,3 +3035,6 @@ Done: class setup redraw5ffc8434 (18 native key frames), Week/Month implementati
 - Decision: Owner16:23 pause supersedes build queue. Relief ranks replan; at least2 PC/phone EN/TH FigCraft concepts only after plan, Owner sees before build. Sheets is proposal only, requires policy/retention/source decisions; no real rows/credentials accessed.
 - Access: checkpoint unserved. Existing Relief http://127.0.0.1:5176/login and hosted https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adult Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect preview OFF, paste, family edits, review and retry in a future authorized gate.
 - Monitor30836 alive; no duplicate. No master source merge/deploy/DB/schema changes.
+
+### 2026-10-20 16:53 — Live-data priority restarted
+Owner16:51 relay lifts pause for replan: GPT synthetic profiler/sync/F4/rule40 draft first on gpt/live-sheet-prototype. Target1min; Owner holds keys; staff visibility scoped;30day backup proposed only. D7 policy and real-data gates still open; no Drive/realrows/DB/cloud. Setup D4 parked. Helpers have distinct source ownership; Relief review only.
