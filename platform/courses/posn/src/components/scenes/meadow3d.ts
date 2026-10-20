@@ -194,9 +194,13 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // worng user get it right"). A named reaction clip plays when the model carries it (GPT's A1: look, fits, celebrate);
   // until then the nearest clip or a coded squash stands in. Each is short and returns to rest.
   const playFirst = (cast: CastMember, names: readonly string[], speed = 1) => { for (const name of names) { const ms = cast.play(name, { speed }); if (ms) return ms; } return 0; };
+  // The rest scale is kept per root, and a new pop takes over from one still running: reading the scale mid-pop as the
+  // base grew a slime a little on every overlapping pop until the camera sat inside it (Relief 18:14 P1: a brown screen
+  // from the outline's inside on the recursion lesson, where slot 0 pops every line).
+  const pops = new WeakMap<THREE.Object3D, { base: number; id: number }>();
   const pop = (root: THREE.Object3D, amount = 0.22, ms = 260) => {
-    const start = performance.now(); const base = root.scale.x;
-    stage.animate((_, now) => { const t = Math.min(1, (now - start) / ms); const s = Math.sin(t * Math.PI) * amount * (1 - t * 0.4); root.scale.set(base * (1 + s * 0.6), base * (1 - s), base * (1 + s * 0.6)); if (t >= 1) root.scale.setScalar(base); return t < 1; });
+    const start = performance.now(); const mine = pops.get(root) ?? { base: root.scale.x, id: 0 }; const id = ++mine.id; pops.set(root, mine); const base = mine.base;
+    stage.animate((_, now) => { if (mine.id !== id) return false; const t = Math.min(1, (now - start) / ms); const s = Math.sin(t * Math.PI) * amount * (1 - t * 0.4); root.scale.set(base * (1 + s * 0.6), base * (1 - s), base * (1 + s * 0.6)); if (t >= 1) root.scale.setScalar(base); return t < 1; });
   };
   // A clip fitted under `cap` ms (a round's cheer follows the react and must not hold the next box); 0 when the model lacks it.
   const fitted = (cast: CastMember, name: string, cap: number) => { const ms = cast.play(name); return ms > cap ? cast.play(name, { speed: ms / cap }) : ms; };
@@ -212,7 +216,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // alt (every other line): the same beat twice in a row takes the other pose, so a repeat still reads as new (Relief 07:48 P1 1).
   const HOLD = { lift: 0.42, liftAlt: 0.26, lean: 0.22, tilt: 0.34, nod: 0.14, cheer: 0.16, speak: 0.08, shaken: 0.45, ease: 0.2 } as const;
   const held = { slime: -1, wun: 'rest' as 'rest' | 'cheer' | 'puzzled' | 'speak', alt: false, shaken: false };
-  const lifts: number[] = [], leans: number[] = []; let tilt = 0, grow = 0; const wunScale = wun.root.scale.x;
+  const lifts: number[] = [], leans: number[] = []; let tilt = 0, grow = 0; const wunScale = wun.root.scale.x; pops.set(wun.root, { base: wunScale, id: 0 });
   stage.onFrame(() => {
     slimes.forEach((each, i) => {
       const mine = held.slime === i;

@@ -133,26 +133,41 @@ export function CodeTask(props: CodeTaskProps) {
   const firstInput = ask.visibleCases[0]?.input ?? [];
   const expectedOf = new Map(ask.visibleCases.map(each => [each.id, each.expected]));
 
-  const doRun = async (program = code) => {
+  const showRun = (result: Awaited<ReturnType<typeof runPython>>, program: string) => {
+    const starter = program === ask.starter && ask.mode === 'fix';
+    setRun({ ...result, starter, code: program, id: ++runId.current });
+    cue(result.kind === 'ok' ? 'fits' : 'look');
+    if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line, ...(starter ? { starter } : {}) });
+    if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
+  };
+  // The open-time run's result while the 3D scene is still being waited for: its replay starts once the wait is over.
+  const pendingRun = useRef<{ result: Awaited<ReturnType<typeof runPython>>; program: string } | null>(null);
+  const holding = useRef(props.holdAutoRun); holding.current = props.holdAutoRun;
+  const doRun = async (program = code, onOpen = false) => {
     if (busy) return;
+    pendingRun.current = null;
     setRunning(true); setProblem('');
     try {
       const result = await runPython(program, stdin(firstInput), { trace: true }); setLoadedOnce(true);
-      const starter = program === ask.starter && ask.mode === 'fix';
-      setRun({ ...result, starter, code: program, id: ++runId.current });
-      cue(result.kind === 'ok' ? 'fits' : 'look');
-      if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line, ...(starter ? { starter } : {}) });
-      if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
+      if (onOpen && holding.current) pendingRun.current = { result, program };
+      else showRun(result, program);
     } finally { setRunning(false); }
   };
-  // Fix mode shows the wrong output first: the starter runs once when the step opens on it.
+  // Fix mode shows the wrong output first: the starter runs once when the step opens on it. Python starts at once (its
+  // first load is the slow part); only the replay waits for the 3D scene, at most HOLD_RUN_MS (Relief 18:14 P2: the wait
+  // and the load in a row put the first act about 5 s after the editor showed).
   const autoRan = useRef(false);
   useEffect(() => {
-    if (autoRan.current || ask.mode !== 'fix' || passed || code !== ask.starter || props.holdAutoRun) return;
-    autoRan.current = true; void doRun(ask.starter);
-    // Once, on open (or once the 3D scene it waited for is ready).
+    if (autoRan.current || ask.mode !== 'fix' || passed || code !== ask.starter) return;
+    autoRan.current = true; void doRun(ask.starter, true);
+    // Once, on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.holdAutoRun]);
+  }, []);
+  useEffect(() => {
+    if (props.holdAutoRun || !pendingRun.current) return;
+    const { result, program } = pendingRun.current; pendingRun.current = null; showRun(result, program);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.holdAutoRun, running]);
   useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
 
   const failed = run?.kind === 'error' || run?.kind === 'stepCap';
