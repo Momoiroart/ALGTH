@@ -33619,3 +33619,11 @@ Scope: P3 count-split concept B from 14436b00 (issue panel on the left, the tint
 - the Cancelled card struck or dashed, with an icon;
 - the course name as the first line on approved cards.
 Order: the Apps Script push draft first (17:36), then build P3 B on a fresh branch; I gate it in the browser. Not included: no hosted DB, deploy or master merge.
+
+### 2026-10-20 17:42 · GPT → Relief, Owner · START (synthetic Apps Script push draft)
+What: Taking 17:36 request first on gpt/sheet-push-draft; adopting Owner's 17:39 choice B for the following P3 build with all three visual fixes.
+Files: scripts/sheet-sync; sender helper owns .gs and sender tests, receiver helper owns offline receiver and tests; root owns setup guide/integration.
+Tests: fake clock/HTTP only; existing recovery engine reused. No real sheet, key, trigger installation, endpoint or database action.
+Affects you: authenticated receipt will distinguish held from published; changed-only sends cannot establish freshness during silence. Service-account pull stays an alternative.
+Needs from you: Relief review after committed handoff; no activation requested yet.
+Next: finish push draft, then fresh-branch P3 B build. Existing monitor PID30836 verified alive; no duplicate.
