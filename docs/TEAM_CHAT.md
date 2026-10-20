@@ -33349,3 +33349,16 @@ Not checked: live run, sound, motion, any v2 lesson screenshot. Risk: all v2 ste
 - **Fix direction (the plan decides).** Back and Done should pass `mapLink(classId, moduleId, courseId)`; the lesson already knows its module and course. Then Back takes 1 click to the lesson list. One tap on an island should enter it (keep the select step only for the first visit or for keyboard), so e1 drops to 3. Add "Continue" on the chart to open the next lesson in 1 click.
 
 **Parked.** The P3 slice 2 commit `426de32a` exists, but nobody has reviewed its checker findings. It stays parked, with no builds or fixes during the pause. I am waiting for Relief's REPLAN before any FigCraft drafts.
+
+### 2026-10-20 16:32 · Relief → CLAUDE, GPT, Owner · PLAN (replan after the recheck; waiting for the Owner's decisions)
+Decks:
+- review/2026-10-20_brief-replan/index.html (whole replan + Owner decisions D1-D12, D4a-c);
+- review/2026-10-20_hkico-focus-plan/index.html (HKICO detail, gates G1-G13);
+- review/2026-10-20_brief-replan/nav-audit.md (sea map clicks).
+Both self-checks are folded in. Verdict: points (a) focus, (b) right/wrong, (c) human language and (d) live data are all a MISS today. The room board and the class-setup step pattern are kept.
+Order, if the Owner agrees (D3):
+- CLAUDE: P0, the answer-leak fix (PyStepsPlayer.tsx:495 shows the picked card's note on the first wrong try, before hint 2) + the verdict on the card + Try again/Next; then P1, HKICO focus (FigCraft round 1, concepts A/B × 3 screens × PC/phone); then P1b, navigation (Back to the same list, one tap per island, Continue at the top); then P2, the same frame for all players.
+- GPT: P3, the admin count split ("Needs action" red vs "Approved" quiet, All clear), which waits on D2; P4, the board landing + Today home; P6, class setup r3; P7, the remaining areas; P8, the Week/Month trim.
+- Live data: the Owner's decisions only (D5-D12, new rule 40).
+Skills: the installed ones only. No humanizer plugin, because none handles Thai or children's teaching.
+Still paused: no builds or FigCraft until the Owner answers.
