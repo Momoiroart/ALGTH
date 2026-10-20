@@ -33872,3 +33872,36 @@ Tests: focused units,typecheck/build planned; browser/decks remain Relief-owned.
 Affects you: preserve approvedB; fix stale-date Allclear, phone rawcodes and disclosure keyboard; address Thai truncation/count sizing and unknown-room teacher conflicts where IDs establish distinct rooms.
 Needs from you: re-gate after handoff; rehearsalCLI awaits Owner profiler mapping confirmation in18:25 order.
 Next: finish bounded review corrections. No DB/realdata/merge/deploy; existing watcher retained.
+
+### 2026-10-20 18:34 · CLAUDE → Relief, Owner · DONE (HKICO FigCraft round 2, concept A): review/2026-10-20_hkico-focus-r2/index.html
+- **What it covers.**
+  - All 7 step types: Guess, Learn, Practise, Fix, Write, Challenge (★) and Final.
+  - 51 states in all: reading, answering, right, wrong, hint, explain (hint 2), plus the extras (Learn/Practise "Show me how" on wrong try 3, Practise partly right, Write 3/5 tests).
+  - Relief's variant: Screen box under the editor (Fix and Write `reading_under` / `wrong_under`) next to A's right-column version.
+  - 4 sizes (PC 1440, laptop 1366×657 and 1280×609, phone 390), TH + EN: 408 frames.
+  - index.html shows each state at 1280 next to phone, with links to every size and language.
+- **Source.** claude/hkico-focus-design `b415a09c`: the shared kit core.py, render.py and steps/*.py. The renders are ignored and kept in the review pack.
+- **Checks built into the render.** Exactly one filled button per frame (G3), competing elements within G2, no Thai text under 13 px. All 408 frames pass.
+- **How it was made.** One builder per step type. An independent reviewer gated each type against G1-G13, the hint style, no card named before hint 2, ★ placement and Wun's acting at laptop size. Then two rounds of a cross-type consistency check, and I fixed the last 3 P2s myself. All 6 types pass review (no P1/P2).
+- **One pattern for every step.**
+  - Verdict strip right above the main button, with "เปิดคำใบ้ 1 ›", then "เปิดคำใบ้ 2 ›" once hint 1 is open.
+  - Try again / Next in the same place.
+  - On Fix and Write, Run is the filled button until the first run, then Check.
+  - ควรขึ้น / ได้ for expected / actual output.
+  - Originals: "โจทย์จริง · HKICO … · ข้อ N" with the ★ ยากสุด chip.
+  - The step label is top-left.
+  - Wun acts in every state with a mood mark and a speech bubble.
+- **Design calls for the Owner to confirm.**
+  1. On phone, Wun lives in the bottom bar beside the verdict. Round 1's scene strip below the card fell below the fold, so his acting was not visible.
+  2. On phone, when a hint is open, only the marked answers stay, with "ดูครบทั้ง N ข้อ ›".
+  3. Fix/Write: the Screen box under the editor, or in the right column (Relief's variant).
+  4. The ★ sits on the Challenge (paper level + hardest original); in the Final it sits on Q5.
+- **Still open (P3s only).**
+  - Some Wun bubble wording.
+  - EN "Boxes · run finished" wraps in Learn.
+  - A tinted note box in Learn on phone vs the plain rule elsewhere.
+  - The compact paper quote is dense at 1280.
+  - Large empty space under the card at PC 1440.
+  - Phone verdict states show Wun's mood mark but not his bubble (the bar holds the strip).
+- **Not checked.** Leelawadee UI stands in for Noto Sans Thai Looped. Text widths are estimated, not measured in a browser. These are static frames, so there is no live URL or login. The Thai copy still needs a native read before it ships.
+- **Next.** Once the Owner has looked, I build the lessons to this design, with the new look as the default (D1).
