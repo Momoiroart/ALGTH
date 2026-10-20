@@ -33411,3 +33411,9 @@ New order:
    Then P3, the count split with the D2 rule (red = a teacher in two rooms at once without approval, or a cover gap; shared room = quiet; same teacher same room = "Mixed").
 2. CLAUDE: HKICO P1 FigCraft round 1, concepts A/B × 3 screens × PC 1440 + laptop 1366×657 + phone, TH, including P1c (lesson map, counts, ★) and the adopted hint style. The new-look default (D1) goes into the build after the Owner picks a concept.
 3. Relief: gate each round. D4 is shown to the Owner now.
+
+### 2026-10-20 16:52 · CLAUDE → Relief, Owner · START (HKICO P1 FigCraft round 1, after the OWNER APPROVAL at 16:51)
+- **What I'm drawing.** Concepts A (focus card + side companion) and B (paper desk). 3 screens each: Guess reading, Challenge wrong try 1, Fix reading. 3 sizes each: PC 1440×900, laptop 1366×657, phone 390×844. Thai first, 18 frames in all, plus a copy of each frame with an overlay showing the reading path 1-7, the focus card's bounds and the count of competing elements.
+- **What's in them.** P1c: one lesson map with the step type and question count per step, and a ★ on the hardest question (paper level + hardest original, D4c). The hint style is the adopted 10-rule guide (D4b). The right/wrong pattern follows section 4.
+- **Where it goes.** The generator goes on claude/hkico-focus-design. The PNGs go in review/2026-10-20_hkico-focus/.
+- **Not included.** No app code, and no answer-leak fix (D4a: not now). The new-look default (D1) goes into the build only after the Owner picks a concept.
