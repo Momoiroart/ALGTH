@@ -15,6 +15,8 @@ For admin, “right/wrong” means unambiguous saved, blocked, uncertain and fai
 
 ## What is actually parked
 
+Update from Relief's 16:25 gate 7: rendered dark contrast is 7.1–12:1; Branch width, header overlap, issue-first ordering, header parity, typed severity and Month fit pass. Routing 24/24, filters, unknown coverage and role denial rechecks pass. Remaining: Month selection blocks 200–350 ms in development, Thai count is 12px, Week extends to y979, selected cancellation contrast is 4.34:1, Day fits 79/95 EN bookings at 1440, and phone header takes seven rows. These supersede the earlier measured figures above and remain **replan inputs, not permission to fix**. Pack: `review/2026-10-20_school-flow-7/index.html`.
+
 - Calendar `163ed65f`: eight gate-6 correction groups; previous 62 targeted tests/typecheck/build pass. Relief gate 7 measures it.
 - Setup `24f624ef`: preview-only pupil grid, TSV import, per-family confirmation, review-before-create and preserved creation recovery; schedule controls/model prepared but not integrated. Latest 37 targeted tests, typecheck and build pass. Browser behavior unverified.
 - The setup is **not complete**: course-first navigation, saved course association, staged booking execution, registration conversion/existing-family confirmation, duplicate/last setup and completion stepper remain.
