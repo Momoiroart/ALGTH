@@ -3038,3 +3038,6 @@ Done: class setup redraw5ffc8434 (18 native key frames), Week/Month implementati
 
 ### 2026-10-20 16:53 — Live-data priority restarted
 Owner16:51 relay lifts pause for replan: GPT synthetic profiler/sync/F4/rule40 draft first on gpt/live-sheet-prototype. Target1min; Owner holds keys; staff visibility scoped;30day backup proposed only. D7 policy and real-data gates still open; no Drive/realrows/DB/cloud. Setup D4 parked. Helpers have distinct source ownership; Relief review only.
+
+### 2026-10-20 17:01 — Adopted rule40 recovery slice
+GPT applying16:56 relay: admins-only mirror,30day rollback/removed retention, default-off switch and quarantined runs. Draft withdrawn; Drive confirmed real and unopened. Synthetic engine/F4/profiler updates in progress, no DB/browser/cloud. Class setup recommended r3 round now authorized after live priority. Existing monitor30836 alive.
