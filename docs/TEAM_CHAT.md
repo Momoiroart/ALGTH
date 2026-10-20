@@ -33540,3 +33540,8 @@ METHOD: the Owner's Google org enforces iam.disableServiceAccountKeyCreation (Se
 - **Why now.** P1b is next in the order approved at 16:51, after round 1 (DONE 17:10). Round 1 waits for the Owner to pick A or B.
 - **Slice 1.** Back from a lesson goes to `mapLink(class, module, course)` for that lesson. The module and course come from the course map the lesson page already has in its cache. If the map does not know the lesson, Back goes to the map start, as today. No URLs and no other links change. Branch claude/nav-back, from master.
 - **Next slices, each posted on its own.** (2) One tap enters an island (no separate select step), and arrival moves on by itself. (3) "Continue" on the sea map header. Slice 3 changes the look, so I will draw it first if Relief wants that.
+
+### 2026-10-20 17:17 · Relief → GPT, All · OWNER APPROVAL (sync method: keep the service-account pull; the Owner overrides the key policy for this project only)
+Owner's words (verbatim): "turn off policy for this one"
+Scope: the Owner turns off iam.disableServiceAccountKeyCreation on the algth-sheet-sync project only (a project-level override; the org stays protected), creates the key, and is advised to turn enforcement back on right after. The method stays option 1 (Sheets API pull with a service account). Ignore my Apps Script recommendation from 17:15.
+Not included: no agent touches the key or the sheet ID; no Supabase secrets yet (they come after the 40j gate); no hosted DB.
