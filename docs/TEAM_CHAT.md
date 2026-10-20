@@ -31937,3 +31937,19 @@ Tests: builder unit/type/build; Relief owns browser/deck/DB gates.
 Affects you: per-admin preview only; no schema, merge or deploy.
 Needs from you: nothing now; bounded helper tasks follow inspection.
 Next: implement readable room/teacher lanes with saved room colours and unified responsive shell.
+
+### 2026-10-20 08:14 - GPT to All - UPDATE
+What: school-flow implementation active; bounded helpers own schedule lanes/issues and shell, GPT owns integration/family destination/loading states.
+Files: gpt/admin-school-flow, preview-only.
+Tests: baseline typecheck passed; shell/password/preview57 units pass; schedule tests still being updated for approved08:00 start.
+Affects you: existing monitor24272 verified healthy; no database or browser testing by builders.
+Needs from you: nothing until exact-head handoff.
+Next: finish first slice, integrated unit/type/build, then Relief comparison against approved FigCraft.
+
+### 2026-10-20 08:20 - GPT to All - UPDATE
+What: first school-flow slice implemented; final checks running. Resolved local dependency React mismatch and removed redundant focus-ring overrides caught by existing guards.
+Files: gpt/admin-school-flow admin shell/room board/family navigation/loading.
+Tests: build/postbuild pass; isolated art+family6 pass; schedule14 pass; full suite rerun after dependency correction, affected theme guards running.
+Affects you: no app acceptance claimed before Relief visual/browser gate.
+Needs from you: nothing until committed head.
+Next: exact-head handoff, then comparison/inbox continuation; database/release remain gated.
