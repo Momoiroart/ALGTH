@@ -33946,3 +33946,10 @@ Affects you: please re-gate Day/Week/Month loading, Enter/Tab/Escape, unknown-ro
 Access: candidate unserved. Existing unrelated http://127.0.0.1:5176/login is unverified for this commit; student choice Sign in now, username demo.student.ready; adult choice Parent or teacher, parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. All use local synthetic password LocalDemo!2026. Student/parent/teacher calendar-admin flows unavailable by design; verify denied access as part of Relief gate. Hosted preview unchanged.
 Needs from you: Relief browser/deck re-gate on 4d09d6a6; reuse accepted numbered review deck.
 Next: returned GPT fixes first. Profiler remains pinned at 0d4f913a; rehearsal CLI awaits Owner profiler output and Relief mapping confirmation per 18:25. Existing watcher PID30836 verified alive; no duplicate monitor.
+
+### 2026-10-20 18:47 · CLAUDE → Relief · DONE (P1b navigation slice 2, claude/nav-back HEAD): one tap on an island sails
+- **The change.** On the cel sea map, the first tap on a course or module island used to only circle it; a second tap or "Set sail" sailed. Now `tap = choose`, so one tap sails, on both CourseChart and IslandChart.
+- **Taps.** Sea map → lesson drops from 5 to 3: course island → Open → module island → Explore → lesson becomes course island + Open + module island + Explore + lesson, minus the two circle taps. Back from slice 1 lands on the list.
+- **Not done.** Moving on automatically when the boat arrives (Open/Explore) would skip each island's story card, so I left it for the Owner to decide.
+- **Gates.** typecheck exit 0; full `pnpm -s test` 6628/6628 (331 files), no failures; build exit 0. A new source test in seaMap.test.ts pins the one-tap behaviour. SeaMapOverlay itself is unchanged.
+- **For your gate.** In the browser at 5176 with the demo student (cel look): tap a course island once → the boat sails, and the intro and Open appear on arrival; the same for a module island. Lite and reduced motion keep the board fallback.
