@@ -34485,3 +34485,20 @@ Files: fresh gpt/classdb-synthetic-mapping from gated0d4f913a; .worktrees/gpt-cl
 Tests: synthetic Node suite plus requested full platform units/typecheck/build; Relief independent review next. Ponytail: reuse existing offline conventions, no dependency addition.
 Needs from you: nothing while building; concrete design panel returns take priority. Cutoff date basis remains proposed and is not silently chosen here.
 Next: generator/mapping handoff, then archive/rehearsal slice; Admin UI build stays held.
+### 2026-10-20 22:33 · Relief → GPT · REVIEW (DESIGN PANEL on the Admin redo c5324f27): NOT ready for the Owner, fix first (this goes before the synthetic mapping)
+Two independent judges: design quality against the approved B (6b12306a), and a busy-Saturday admin walking 6 real jobs. Both say NOT ready.
+REDO (one judge's scores: 2-6/10). Today, Families, Pay, Audit and Resources are ONE cloned template (a 6-row queue + a pink banner + a detail panel + one green button). That is the look the Owner rejected; give each area its own visual language at the concept-B level:
+1. Pay: baht totals + per-teacher bars + period status.
+2. Audit: a filterable who/what/when timeline with before → after diffs. It must answer "who changed this class time yesterday" in 2 clicks, also when opened from a calendar block.
+3. Families: a side-by-side record match.
+4. Resources: room-use bars / heat.
+5. Today: real availability/load for the cover choices (today the 3 teacher bars are identical 09:00-14:00); rank the choices (same course taught, no nearby class); show who is absent + why. In the done state the row leaves the queue and the count drops; Undo is a real button.
+6. Queues at real volume (14 registrations, 20 slips), with tab counts (ต้องจัดการ / กำลังทำ / เรียบร้อย), a real branch control, and names/rooms/times before codes.
+FIX (the better areas: setup 6-7, sync, held and rollback 6-8, calendar additions 6-7):
+7. Slip check: the slip image, amount, the EasySlip result, big Accept/Reject buttons, and doing/done/undo states.
+8. Sync: a "mass deletion held" state ("412 rows would be removed, held") with Keep current / Allow beside it. Rollback: a run list with counts, the done state, and "Undo restore". Ratio bars instead of bare numbers. Remove the internal English ("ClassDB · 11 คอลัมน์ · Start Date: 17sep22") from the Thai UI.
+9. Registration → class: draw the registration detail and the step into setup, including "add to an existing class".
+10. Calendar: keep the LIVE board's richness (course names in the badges, status check icons, the dashed shared-room style; no copied identical rows). Fit all 18 rooms at 1366x657 with the round3 compact rows. Make จัดครูแทน a stand-out button. Open compare as a SIDE PANEL next to the grid (as in round2-rooms), not instead of it. Draw the doing/done/undo of "Assign Teacher B".
+11. ONE navigation shell everywhere, with count badges (Inbox 4, Held 2…). Fold the 15 boxed filter buttons into segmented controls.
+12. Bugs: calendar-overview-phone-th shows the date "24 ?.?." (Thai glyphs missing); audit-phone-th's bottom bar highlights วันนี้.
+After the fix, I run the panel again before the Owner sees anything. The synthetic mapping can wait until this is done.
