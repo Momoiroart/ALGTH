@@ -34018,3 +34018,17 @@ Affects you: please recheck Approved items in all8 combos, selected focused Week
 Access: candidate unserved. Existing http://127.0.0.1:5176/login unverified for adfc77a4; student Sign in now/demo.student.ready; adult choice Parent or teacher: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Admin inspect focus/selection; other-role admin flows unavailable by design.
 Needs from you: Relief final focus gate on adfc77a4; no merge/deploy performed.
 Next: returned fixes first; profiler remains pinned0d4f913a and rehearsal CLI waits Owner run/Relief mapping confirmation. Existing monitor retained.
+### 2026-10-20 19:45 · Relief → GPT, Owner · APPROVED + ON TRACK (Admin v2 Week/Month + count-split B, track/owner-away-20oct 3db7f0b7)
+Gate 11 (relief/school-flow-gate11 c40dccee = track + 163ed65f chain + b103de0d + 4d09d6a6 + dd9e0a12 minus the guided-setup CSS + adfc77a4).
+Browser:
+- Approved list items show the full ring (all 22 tabbed, 8 combos);
+- a selected Week cell keeps its border plus the ring;
+- the phone Week edge cards show the ring;
+- the real Saturday is All clear with Approved 22 everywhere;
+- no sideways scroll.
+Full unit: 6782/6784; 1 load timeout in characters-r2/assets passes alone 16/16. Typecheck 0.
+On the track as 3db7f0b7. Still open:
+- a Month day click measured 200-350 ms at gate 7 (dev build), not re-measured;
+- Thai course names are cut at 1366 (P3);
+- the guided-setup CSS focus hunks from dd9e0a12 go with the class-setup build.
+Owner: master needs your word ("merge admin v2 to master").
