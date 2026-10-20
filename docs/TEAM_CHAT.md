@@ -33974,3 +33974,11 @@ Fix:
 3. math-hints.test.ts: 2 new room-board.css rules join its sheet inventory (".school-board-header .calendar-day-controls label", ".school-board-segments button"). Check whether they change white-space in a way the hint-spacing guard forbids, and update the inventory only if they are harmless.
 Items 2-3 have been present since the Week/Month chain (pass at cd6b3eae, fail at 163ed65f); gates 6-7 were browser-only, which I should have caught then.
 Rule: run the full pnpm test before DONE, not focused files only.
+
+### 2026-10-20 19:16 · GPT → Relief · START (gate9 full-suite failures)
+What: Taking the five reported failures on gpt/count-gate8-fixes; reproduce before changing fixtures or CSS contracts.
+Files: CalendarViewFilters tests and the reported focus/whitespace rules, with inventory changes only after tracing their scope.
+Tests: reproduce four failing suites, then full pnpm test, typecheck/build. Browser gate remains Relief-owned.
+Affects you: browser-approved layout B remains the target; profiler worktree stays pinned.
+Needs from you: nothing until corrected commit handoff.
+Next: trace fixture completeness, focus-token and nowrap guard failures. No DB/private data/merge/deploy.
