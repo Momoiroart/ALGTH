@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { pyCopy } from '../pysteps/copy.ts';
 import { pyPrograms, pyRunners } from '../pysteps/lessons.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
-import { actorBeat, actorKey, SceneBeat, sceneBeat } from './SceneBeat.tsx';
+import { actorBeat, actorKey, SceneBeat, sceneBeat, signText } from './SceneBeat.tsx';
 
 // n = 1 / while n <= 2: / if n == 2: / print(n) / n = n + 1 / print('end')
 const code = "n = 1\nwhile n <= 2:\n    if n == 2:\n        print(n)\n    n = n + 1\nprint('end')\n";
@@ -140,7 +140,10 @@ print(d)
   it('Relief 07:48: a box change carries the value for the sign; a stop keeps the box its last line changed', () => {
     expect(actorBeat(code, steps, 1)).toMatchObject({ kind: 'var', name: 'n', value: steps[1]!.vars.n });
     const stop: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { sampleList: '[1, 2]' }, out: '' }];
-    expect(actorBeat('sampleList = [1, 2]\nsampleList.add(3)\n', stop, 1, true)).toEqual({ kind: 'error', slime: 0 });
+    expect(actorBeat('sampleList = [1, 2]\nsampleList.add(3)\n', stop, 1, true)).toEqual({ kind: 'error', slime: 0, value: '[1, 2]' });
+    // Relief 08:37 P3: a long sign shows the end that changes.
+    expect(signText("['rope', 'oar', 'box']")).toBe("…, 'box']");
+    expect(signText('17')).toBe('17');
   });
   it('every py-steps replay (POSN M1 to M4, HKICO): a beat on every step that has a chip', () => {
     const ids = Object.keys(pyRunners).filter(id => /^(posn-py[1-4]|hkico-py[1-3])-/.test(id));
