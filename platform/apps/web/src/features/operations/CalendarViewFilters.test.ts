@@ -16,11 +16,12 @@ const fixture = (): OpsData => ({
   sessions: [1,2,3].map(n => ({ id: `s${n}`, class_id: `c${n}`, teacher_id: 'me', room_id: n===3?null:`r${n}`, starts_at: '2026-10-05T10:00:00+07:00', ends_at: '2026-10-05T11:00:00+07:00', status: 'scheduled' })),
 } as unknown as OpsData);
 let root: Root | undefined, client: QueryClient | undefined;
-async function mount(data=fixture()) {
+async function mount(data=fixture(), preview=false) {
   const node=dom.document.createElement('div'); dom.document.body.appendChild(node); root=createRoot(node as unknown as HTMLElement);
   client=new QueryClient({ defaultOptions: { queries: { retry:false } } });
   await act(async()=> { root!.render(createElement(QueryClientProvider,{client:client!},createElement(MemoryRouter,null,
-    createElement(CalendarTab,{data,admin:false,run:async()=>true,selectedDate:'2026-10-05',month:'2026-10'})))); await settle(); });
+    createElement(CalendarTab,{data,admin:preview,preview,run:async()=>true,selectedDate:'2026-10-05',month:'2026-10',
+      coverage:{from:'2026-09-30T17:00:00Z',to:'2026-10-31T17:00:00Z'}})))); await settle(); });
 }
 const click = (text:string) => act(async()=>{reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent===text)!).onClick(); await settle();});
 const change = (label:string,value:string) => act(async()=>{
@@ -30,6 +31,23 @@ const change = (label:string,value:string) => act(async()=>{
 const cards = (className:string) => elementsIn(dom.document.body).filter(e=>e.tagName==='BUTTON'&&reactProps(e).className===className);
 afterEach(async()=>{if(root)await act(async()=>root!.unmount());root=undefined;client?.clear();resetDom();vi.clearAllMocks();});
 afterAll(removeDom);
+
+it('preserves preview controls and export scope across periods, then opens the selected issue in Day', async()=>{
+  await mount(fixture(),true); await click('Week');
+  await change('Branch','branch:samyan'); await click('Teachers');
+  await click('Month'); await click('Week');
+  expect(reactProps(find(e=>e.tagName==='SELECT'&&!!e.parentElement?.textContent.startsWith('Branch'))!).value).toBe('branch:samyan');
+  expect(reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent==='Teachers')!)['aria-pressed']).toBe(true);
+  await click('Export this week');
+  const ics=vi.mocked(downloadText).mock.calls.at(-1)![1];
+  expect(ics).toContain('DEMO-1'); expect(ics).not.toContain('DEMO-3');
+  const issueList=find(e=>e.getAttribute('class')==='period-issue-list');
+  const issue=issueList && elementsIn(issueList).find(e=>e.tagName==='BUTTON');
+  expect(issue).toBeTruthy();
+  await act(async()=>{reactProps(issue!).onClick();await settle();});
+  expect(find(e=>e.getAttribute('class')==='school-board-detail')).toBeTruthy();
+  expect(reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent==='Teachers')!)['aria-pressed']).toBe(true);
+});
 
 it('keeps branch, room and search across Week and Day, including Day export and Online fallback',async()=>{
   await mount(); await click('Week');

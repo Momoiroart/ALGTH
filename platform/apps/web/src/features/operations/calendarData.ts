@@ -93,6 +93,7 @@ export function useCalendarData(month: string, weekDate?: string) {
     return { ...metadata.data, classes: [...classes.values()], profiles: [...profiles.values()], sessions: meetings.isError ? [] : meetings.data?.sessions ?? [] };
   }, [metadata.data, meetings.data, meetings.isError]);
   return {
+    coverage: range,
     data, isPending: metadata.isPending, isError: metadata.isError,
     monthPending: meetings.isPending, monthError: meetings.isError,
     refetch: () => Promise.all([metadata.refetch(), meetings.refetch()]),

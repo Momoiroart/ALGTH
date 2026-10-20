@@ -1,7 +1,7 @@
 import { denseCalendarEn } from '../../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../../i18n/denseCalendar.th';
 import { RoomColour } from '../RoomColour';
-import { type ReactNode, useId, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CircleCheck, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { buildRoomBoard } from './roomBoardModel';
 import type { DenseDayInput, DenseDayEntry } from '../denseDayModel';
@@ -15,10 +15,15 @@ import { safeCourseName } from '../dayLanesModel';
 import './room-board.css';
 
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`;
-export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessions, courseForSession, eligibleTeachers, catalogCourseTitles }: {
+export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessions, courseForSession, eligibleTeachers, catalogCourseTitles,
+  branch: controlledBranch, onBranchChange, lens: controlledLens, onLensChange, comfortable: controlledComfortable, onComfortableChange, requestedIssue }: {
   toolbar?: ReactNode; input: DenseDayInput; unavailableText?: string; onSelect: (session: Record<string, any>) => void;
   allSessions?: Record<string, any>[]; courseForSession?: (session: Record<string, any>) => string;
   eligibleTeachers?: Record<string, any>[]; catalogCourseTitles?: ReadonlyMap<string, string>;
+  branch?: string; onBranchChange?: (value: string) => void;
+  lens?: 'rooms' | 'teachers'; onLensChange?: (value: 'rooms' | 'teachers') => void;
+  comfortable?: boolean; onComfortableChange?: (value: boolean) => void;
+  requestedIssue?: { date: string; issueId: string };
 }) {
   const copy = input.locale === 'th' ? adminBoardTh : adminBoardEn;
   const text = input.locale === 'th' ? schoolBoardTh : schoolBoardEn;
@@ -26,10 +31,17 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
   const denseCopy = input.locale === 'th' ? denseCalendarTh : denseCalendarEn;
   const branchName = (branch: { key: string; name: string }) => denseCopy.branchNames[branch.key] ?? branch.name;
   const id = useId();
-  const [branch, setBranch] = useState('');
-  const [lens, setLens] = useState<'rooms' | 'teachers'>('rooms');
-  const [comfortable, setComfortable] = useState(false);
+  const [localBranch, setLocalBranch] = useState('');
+  const [localLens, setLocalLens] = useState<'rooms' | 'teachers'>('rooms');
+  const [localComfortable, setLocalComfortable] = useState(false);
+  const branch = controlledBranch ?? localBranch;
+  const lens = controlledLens ?? localLens;
+  const comfortable = controlledComfortable ?? localComfortable;
+  const setBranch = (value: string) => { if (controlledBranch === undefined) setLocalBranch(value); onBranchChange?.(value); };
+  const setLens = (value: 'rooms' | 'teachers') => { if (controlledLens === undefined) setLocalLens(value); onLensChange?.(value); };
+  const setComfortable = (value: boolean) => { if (controlledComfortable === undefined) setLocalComfortable(value); onComfortableChange?.(value); };
   const [issueId, setIssueId] = useState('');
+  const consumedRequest = useRef<typeof requestedIssue>(undefined);
   const [comparison, setComparison] = useState({ issueId: '', sessionId: '', roomId: '' });
   const origin = useRef<HTMLButtonElement | null>(null);
   const all = useMemo(() => buildRoomBoard(input), [input.sessions, input.classes, input.rooms, input.profiles, input.selectedDate, input.locale]);
@@ -40,6 +52,15 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
   const issueBoard = useMemo(() => allSessions ? buildRoomBoard({ ...input, sessions: allSessions }, lens, selectedBranch) : board, [allSessions, board, input.classes, input.rooms, input.profiles, input.selectedDate, input.locale, lens, selectedBranch]);
   const visibleIds = new Set(rows.flatMap(row => row.meetings.map(meeting => meeting.entry.session.id)));
   const issues = issueBoard.issues.filter(issue => issue.entries.some(entry => visibleIds.has(entry.session.id)));
+  useEffect(() => {
+    if (!requestedIssue) { consumedRequest.current = undefined; return; }
+    if (unavailableText || requestedIssue.date !== input.selectedDate ||
+      (consumedRequest.current?.date === requestedIssue.date && consumedRequest.current?.issueId === requestedIssue.issueId)) return;
+    // Consume absent issues too: a later refresh must not reopen a resolved issue.
+    consumedRequest.current = requestedIssue;
+    setComparison({ issueId: '', sessionId: '', roomId: '' });
+    setIssueId(issues.some(issue => issue.id === requestedIssue.issueId) ? requestedIssue.issueId : '');
+  }, [requestedIssue, unavailableText, input.selectedDate, issues]);
   const selected = issues.find(issue => issue.id === issueId);
   const compareEntry = selected?.entries.find(entry => comparison.issueId === issueId && entry.session.id === comparison.sessionId) ?? selected?.entries[0];
   const candidates = useMemo(() => allSessions && compareEntry ? compareRooms({ ...input, sessions: allSessions }, compareEntry.session) : [], [allSessions, compareEntry, input.rooms, input.selectedDate]);
@@ -74,12 +95,12 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
     if (event.key === 'j' || event.key === 'k') { event.preventDefault(); moveIssue(event.key === 'j' ? 1 : -1); }
     if (event.key === 'Escape' && selected) { event.preventDefault(); closeIssue(); }
   }}>
-    <header className="school-board-header"><h2 className={toolbar ? 'school-board-announcement' : undefined} id={`${id}-title`}>{copy.title}</h2>{toolbar}
+    <header className="school-board-header"><h2 id={`${id}-title`}>{copy.title}</h2>{toolbar}
       <label>{copy.branch}<select value={selectedBranch} onChange={event => setBranch(event.target.value)}><option value="">{copy.allBranches}</option>
         {branches.map(([key, name]) => <option key={key} value={key}>{name || copy.unassignedRoom}</option>)}
       </select></label>
       {!unavailableText && <div className="school-board-tools">
-        <div className="school-board-segments" role="group" aria-label={text.lens}>{(['rooms', 'teachers'] as const).map(value => <button type="button" key={value} aria-pressed={lens === value} onClick={() => setLens(value)}>{text[value]}</button>)}</div>
+        <div className="school-board-segments" role="group" aria-label={text.lens}>{(['teachers', 'rooms'] as const).map(value => <button type="button" key={value} aria-pressed={lens === value} onClick={() => setLens(value)}>{text[value]}</button>)}</div>
         <div className="school-board-segments" role="group" aria-label={text.density}>{[false, true].map(value => <button type="button" key={String(value)} aria-pressed={comfortable === value} onClick={() => setComfortable(value)}>{value ? text.comfortable : text.overview}</button>)}</div>
         <span>{agenda.length} {text.all} · {issues.length} {text.issueCount}</span>
       </div>}

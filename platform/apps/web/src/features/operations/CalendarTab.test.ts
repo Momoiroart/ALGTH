@@ -42,6 +42,22 @@ describe('calendar role-view scope', () => {
     expect(html.indexOf('class="ops-toolbar"')).toBeLessThan(html.indexOf('class="calendar-view-options"'));
     expect(html.indexOf('class="calendar-view-options"')).toBeLessThan(html.indexOf('class="calendar-filters"'));
   });
+  it.each(['week', 'month'] as const)('gates the %s period board to admin preview and retains navigation while unavailable', view => {
+    const renderPeriod = (admin: boolean, preview: boolean) => renderToStaticMarkup(
+      createElement(QueryClientProvider, { client: new QueryClient() },
+        createElement(MemoryRouter, null, createElement(CalendarTab, {
+          data, admin, preview, run: async () => true, view, selectedDate: '2026-10-24',
+          month: '2026-10', unavailableText: 'Synthetic load failure',
+          coverage: { from: '2026-09-30T17:00:00Z', to: '2026-10-31T17:00:00Z' },
+        }))));
+    const html = renderPeriod(true, true);
+    expect(html).toContain(`data-admin-period="${view}"`);
+    expect(html).toContain('Synthetic load failure');
+    expect(html).toContain(`aria-label="Previous ${view}"`);
+    expect(html).toContain(`aria-label="Next ${view}"`);
+    expect(renderPeriod(true, false)).not.toContain('data-admin-period=');
+    expect(renderPeriod(false, true)).not.toContain('data-admin-period=');
+  });
   it.each(['day', 'week', 'month'] as const)('renders malformed null-teacher meetings safely in %s and exposes real unassigned classes', view => {
     const source = { ...data, classes: [{...data.classes[0], teacher_id: null}], sessions: [{...data.sessions[0], teacher_id: null}] };
     const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },

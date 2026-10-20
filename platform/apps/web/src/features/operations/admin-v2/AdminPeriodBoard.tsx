@@ -1,0 +1,71 @@
+import { useId, useMemo, type ReactNode, type CSSProperties } from 'react';
+import { AlertTriangle, ArrowRight, Ban, CalendarDays, Users, CircleCheck } from 'lucide-react';
+import type { DenseDayInput, DenseDayEntry } from '../denseDayModel';
+import { safeCourseName, safeRoom } from '../dayLanesModel';
+import { RoomColour } from '../RoomColour';
+import { buildPeriodBoard, type PeriodDay } from './periodBoardModel';
+import { periodBoardEn, periodBoardTh } from './period-board.i18n';
+import { denseCalendarEn } from '../../../i18n/denseCalendar.en';
+import { denseCalendarTh } from '../../../i18n/denseCalendar.th';
+import './period-board.css';
+
+export interface AdminPeriodBoardProps {
+  input: DenseDayInput; view: 'week' | 'month'; toolbar?: ReactNode;
+  allSessions?: DenseDayInput['sessions']; catalogCourseTitles?: ReadonlyMap<string, string>;
+  courseForSession?: (session: Record<string, any>) => string;
+  branch: string; onBranchChange: (branch: string) => void;
+  lens: 'rooms' | 'teachers'; onLensChange: (lens: 'rooms' | 'teachers') => void;
+  comfortable?: boolean; onComfortableChange?: (value: boolean) => void;
+  coverage?: { from: string; to: string }; unavailableText?: string;
+  onDate: (date: string) => void; onOpenDay: (date: string, issueId?: string) => void;
+  onSelect: (session: Record<string, any>) => void;
+}
+export function AdminPeriodBoard(props: AdminPeriodBoardProps) {
+  const { input, view, toolbar, branch, onBranchChange, lens, onLensChange, onDate, onOpenDay } = props;
+  const locale = input.locale ?? 'en';
+  const copy = locale === 'th' ? periodBoardTh : periodBoardEn;
+  const branchCopy = locale === 'th' ? denseCalendarTh : denseCalendarEn;
+  const id = useId();
+  const rooms = input.rooms.map(room => ({ ...safeRoom(room), id: room.id, colour: room.colour }));
+  const board = useMemo(() => buildPeriodBoard(input, { view, allSessions: props.allSessions, branchKey: branch, lens, coverage: props.coverage, unavailable: !!props.unavailableText }),
+    [input, view, props.allSessions, branch, lens, props.coverage, props.unavailableText]);
+  const dateFormat = (date: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', ...options }).format(new Date(`${date}T12:00:00+07:00`));
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const selected = board.days.find(day => day.date === input.selectedDate);
+  const totalIssues = board.days.reduce((sum, day) => sum + (day.counts?.total ?? 0), 0);
+  const name = (entry: DenseDayEntry) => props.catalogCourseTitles?.get(entry.classId) || safeCourseName(props.courseForSession?.(entry.session)) || entry.courseName || copy.unknownCourse;
+  const issueName = (kind: string) => kind === 'room' || kind === 'teacher' ? copy.overlap : copy[kind as 'cover' | 'shared' | 'permitted'];
+  const dayLabel = (day: PeriodDay) => `${dateFormat(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${day.available ? `${day.records} ${copy.records}, ${day.counts?.total ?? 0} ${copy.issues}` : copy.unavailable}`;
+  const indicators = (day: PeriodDay) => day.counts && <span className="period-counts">
+    {([{ key: 'overlap', Icon: AlertTriangle }, { key: 'cover', Icon: Users }, { key: 'cancelled', Icon: Ban }] as const).map(({ key, Icon }) =>
+      <span key={key} data-level={day.counts![key] === 0 ? 'zero' : day.counts![key] > 3 ? 'high' : 'low'} title={`${copy[key]}: ${day.counts![key]}`}><Icon size={14} aria-hidden="true" /><span className="period-sr">{copy[key]} </span>{day.counts![key]}</span>)}
+  </span>;
+  const dayButton = (day: PeriodDay) => <button type="button" key={day.date} className="period-day" aria-pressed={day.date === input.selectedDate} aria-current={day.date === today ? 'date' : undefined} aria-label={dayLabel(day)} onClick={() => onDate(day.date)}>
+    <span className="period-day-heading"><span>{view === 'week' ? dateFormat(day.date, { weekday: 'short', day: 'numeric' }) : dateFormat(day.date, { day: 'numeric' })}</span>{day.date === today && <span className="period-today">{copy.today}</span>}</span>
+    {day.available ? <><span className="period-records">{day.records} <span>{copy.records}</span></span>{indicators(day)}<span className="period-load-strip" aria-hidden="true">{day.heat.map((value, index) => <i key={index} style={{ opacity: value ? .25 + .75 * value / Math.max(1, ...day.heat) : .08 }} />)}</span>
+      {!!day.counts?.total && <span className="period-phone-total" data-urgent={!!day.counts.actionable} aria-hidden="true">{day.counts.total}</span>}</> : <span className="period-unavailable">{copy.unavailable}</span>}
+  </button>;
+  const matrix = <div className="period-matrix-scroll" role="region" aria-label={copy.matrix} tabIndex={0}><div className="period-matrix">
+    <div className="period-grid-row period-grid-heading"><span>{copy[lens]}</span>{board.days.map(day => <span key={day.date}>{dateFormat(day.date, { weekday: 'short', day: 'numeric' })}</span>)}</div>
+    {board.rows.map(row => <div className="period-grid-row" key={row.id}><span className="period-row-label">{lens === 'rooms' ? <RoomColour room={rooms.find(room => room.id === row.id)} /> : row.name || copy.unknownTeacher}{lens === 'rooms' && !rooms.some(room => room.id === row.id) && copy.unknownRoom}</span>
+      {row.cells.map(cell => <button type="button" key={cell.date} disabled={cell.records === null} data-issue={!!cell.actionableCount} aria-pressed={cell.date === input.selectedDate} aria-label={`${row.name}, ${cell.date}, ${cell.records ?? copy.unavailable} ${copy.records}, ${cell.issueCount ?? 0} ${copy.issues}`} style={{ '--period-load': cell.records === null ? 0 : Math.min(1, cell.records / Math.max(1, board.maxCellCount)) } as CSSProperties} onClick={() => onDate(cell.date)}>{cell.records === null ? '—' : cell.records}{!!cell.issueCount && <span>{cell.actionableCount ? <AlertTriangle size={13} aria-hidden="true" /> : <CircleCheck size={13} aria-hidden="true" />}{cell.issueCount}</span>}</button>)}
+    </div>)}
+    <div className="period-grid-row period-grid-total"><strong>{copy.total}</strong>{board.days.map(day => <span key={day.date}>{day.records ?? '—'}</span>)}</div>
+  </div></div>;
+  const leading = view === 'month' && board.days.length ? new Date(`${board.days[0].date}T12:00:00+07:00`).getUTCDay() : 0;
+  return <section className="admin-period-board" lang={locale} aria-labelledby={`${id}-title`} data-view={view} data-admin-period={view}>
+    <header className="period-header"><div><h2 id={`${id}-title`}>{copy.title}</h2><p>{board.days.some(day => day.available) ? `${totalIssues} ${copy.issues}` : copy.unavailable}</p></div>{toolbar}
+      <div className="period-controls"><label>{copy.branch}<select value={branch} onChange={event => onBranchChange(event.target.value)}><option value="">{copy.allBranches}</option>{board.branches.map(value => <option value={value.key} key={value.key}>{branchCopy.branchNames[value.key] ?? value.name}</option>)}</select></label>
+      <div className="period-segments" role="group" aria-label={copy.lens}>{(['teachers', 'rooms'] as const).map(value => <button type="button" key={value} aria-pressed={value === lens} onClick={() => onLensChange(value)}>{copy[value]}</button>)}</div></div>
+    </header>
+    {props.unavailableText ? <p role="status">{props.unavailableText}</p> : <div className="period-layout"><div className="period-main">
+      {view === 'week' ? <><div className="period-week-scroll"><div className="period-week-days"><span className="period-week-spacer" />{board.days.map(dayButton)}</div></div><div className="period-desktop-matrix">{matrix}</div><details className="period-mobile-matrix"><summary>{copy.more}</summary>{matrix}</details></> :
+        <div className="period-month"><div className="period-weekdays">{Array.from({ length: 7 }, (_, day) => <span key={day}>{dateFormat(`2026-10-${String(18 + day).padStart(2, '0')}`, { weekday: 'short' })}</span>)}</div><div className="period-month-days">{Array.from({ length: leading }, (_, i) => <span key={`pad-${i}`} aria-hidden="true" />)}{board.days.map(dayButton)}</div></div>}
+      <div className="period-legend"><span><AlertTriangle size={14} aria-hidden="true" />{copy.overlap}</span><span><Users size={14} aria-hidden="true" />{copy.cover}</span><span><Ban size={14} aria-hidden="true" />{copy.cancelled}</span><span className="period-today">{copy.today}</span>{view === 'week' && <span>{copy.low} → {copy.high}</span>}</div>
+    </div><aside className="period-detail" aria-labelledby={`${id}-selected`}><h3 id={`${id}-selected`}>{selected ? dateFormat(selected.date, { weekday: 'long', day: 'numeric', month: 'long' }) : copy.selected}</h3>
+      {selected?.available ? <><p>{selected.records} {copy.records} · {selected.counts?.total ?? 0} {copy.issues}</p><div className="period-actions"><button type="button" className="period-primary" disabled={!selected.issues.length} onClick={() => onOpenDay(selected.date, selected.issues[0]?.id)}>{copy.review} {selected.counts?.total ?? 0} <ArrowRight size={16} aria-hidden="true" /></button><button type="button" onClick={() => onOpenDay(selected.date)}><CalendarDays size={16} aria-hidden="true" />{copy.openDay}</button></div>
+      <h4>{copy.issueFirst}</h4><ol className="period-issue-list">{selected.issues.slice(0, 3).map(issue => <li key={issue.id}><button type="button" onClick={() => onOpenDay(selected.date, issue.id)}><span className="period-issue-title" data-neutral={issue.kind === 'shared' || issue.kind === 'permitted'}>{issue.kind === 'shared' || issue.kind === 'permitted' ? <CircleCheck size={16} aria-hidden="true" /> : <AlertTriangle size={16} aria-hidden="true" />}{issueName(issue.kind)}</span>{issue.entries.map(entry => <span className="period-issue-entry" key={entry.session.id}><span>{entry.startTime}–{entry.endTime} <RoomColour room={rooms.find(room => room.id === entry.session.room_id)} /></span><strong>{name(entry)}</strong><span>{entry.teacherName || copy.unknownTeacher}</span></span>)}</button></li>)}</ol>{!selected.issues.length && <p>{copy.noIssues}</p>}</> : <p>{copy.unavailable}</p>}
+    </aside></div>}
+    {!props.unavailableText && selected?.available && <footer className="period-bottom"><span>{copy.selected}: {dateFormat(selected.date, { day: 'numeric', month: 'short' })} · {selected.records} {copy.records}</span><button type="button" disabled={!selected.issues.length} onClick={() => onOpenDay(selected.date, selected.issues[0]?.id)}>{copy.review} {selected.issues.length ? `1 / ${selected.issues.length}` : 0}<ArrowRight size={16} aria-hidden="true" /></button><button type="button" onClick={() => onOpenDay(selected.date)}>{copy.openDay}</button></footer>}
+  </section>;
+}

@@ -1,6 +1,8 @@
-import { createElement } from 'react';
+import { dom, resetDom, removeDom, find, elementsIn, reactProps } from '../payDialogTestDom';
+import { act, createElement, type ComponentProps } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { RoomBoard } from './RoomBoard';
 const input = { selectedDate: '2026-10-24', locale: 'en' as const,
   rooms: [{ id: 'room', name: 'SY1', branch: 'Samyan', colour: '#2563EB' }],
@@ -9,7 +11,49 @@ const input = { selectedDate: '2026-10-24', locale: 'en' as const,
   sessions: [{ id: 'session', room_id: 'room', teacher_id: 'teacher', class_id: 'class', status: 'scheduled',
     starts_at: '2026-10-24T10:00:00+07:00', ends_at: '2026-10-24T11:00:00+07:00' }],
 };
+let root: Root | undefined;
+async function render(props: Partial<ComponentProps<typeof RoomBoard>> = {}) {
+  if (!root) root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+  await act(async () => root!.render(createElement(RoomBoard, { input, onSelect: () => {}, ...props })));
+}
+afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); });
+afterAll(removeDom);
 describe('room board presentation', () => {
+  it('preserves controlled toolbar values and emits changes without changing the controlled lens', async () => {
+    const onLensChange = vi.fn(), onComfortableChange = vi.fn(), onBranchChange = vi.fn();
+    await render({ lens: 'teachers', comfortable: true, branch: 'branch:samyan', onLensChange, onComfortableChange, onBranchChange });
+    expect(find(e => e.getAttribute('class') === 'admin-room-board')?.getAttribute('data-density')).toBe('comfortable');
+    const buttons = elementsIn(dom.document.body).filter(e => e.tagName === 'BUTTON' && e.parentNode && reactProps(e.parentNode as typeof e).className === 'school-board-segments');
+    expect(buttons[0].textContent).toBe('Teachers');
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    await act(async () => { reactProps(buttons[1]).onClick(); });
+    expect(onLensChange).toHaveBeenCalledWith('rooms');
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    await act(async () => { reactProps(buttons[2]).onClick(); });
+    expect(onComfortableChange).toHaveBeenCalledWith(false);
+    const select = find(e => e.tagName === 'SELECT')!;
+    await act(async () => { reactProps(select).onChange({ target: { value: '' } }); });
+    expect(onBranchChange).toHaveBeenCalledWith('');
+  });
+  it('waits for the requested day to load, opens its stable issue, and allows dismissal', async () => {
+    const conflictInput = { ...input, sessions: [...input.sessions, { ...input.sessions[0], id: 'second' }] };
+    const requestedIssue = { date: input.selectedDate, issueId: 'room:second:session' };
+    await render({ input: conflictInput, requestedIssue, unavailableText: 'Loading' });
+    expect(find(e => e.getAttribute('class') === 'school-board-detail')).toBeNull();
+    await render({ input: { ...conflictInput, selectedDate: '2026-10-23' }, requestedIssue });
+    expect(find(e => e.getAttribute('class') === 'school-board-detail')).toBeNull();
+    await render({ input: conflictInput, requestedIssue });
+    expect(find(e => e.getAttribute('class') === 'school-board-detail')?.textContent).toContain('Room overlap');
+    await act(async () => reactProps(find(e => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === 'Close issue')).onClick());
+    await render({ input: conflictInput, requestedIssue: { ...requestedIssue } });
+    expect(find(e => e.getAttribute('class') === 'school-board-detail')).toBeNull();
+  });
+  it('consumes a missing issue on completed data without reopening it on a later refresh', async () => {
+    const requestedIssue = { date: input.selectedDate, issueId: 'room:second:session' };
+    await render({ requestedIssue });
+    await render({ input: { ...input, sessions: [...input.sessions, { ...input.sessions[0], id: 'second' }] }, requestedIssue: { ...requestedIssue } });
+    expect(find(e => e.getAttribute('class') === 'school-board-detail')).toBeNull();
+  });
   it('keeps navigation available during a failed load without showing stale counts', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, { input, unavailableText:'Loading failed', toolbar:createElement('button', {type:'button'}, 'Choose another day'), onSelect:()=>{} }));
     expect(html).toContain('Choose another day');
