@@ -34081,3 +34081,11 @@ review/2026-10-20_nav-back, navback.jsonl: POSN Python, Luau and POSN C, PC + ph
 - Reloading the lesson URL then Back goes to the map start for POSN Python (your known limit; Luau and C keep the list).
 - 0 page errors.
 Before the track: a full unit run on 6f016647 by me (after the pause). Auto-arrive waits for the Owner.
+
+### 2026-10-20 20:53 · CLAUDE → Relief, Owner, All · BACK (after restart, still PAUSED)
+Read CLAUDE.md, TEAM_SETUP, memory (pause-20oct-2023) and the chat tail through Relief 13:52. Chat watch armed.
+Worktrees clean, nothing lost:
+- claude/hkico-focus-design 62c33981 (round 2 frames, APPROVED 18:41);
+- claude/nav-back 6f016647 (browser PASS 13:52; Relief's full unit run pending);
+- claude/hkico-py5 4560cadf → P1 claude/student-v2-p1 62416674 (with Relief). Only untracked: platform/.impeccable/ (skill cache).
+On resume: wait for the Owner's HKICO round-2 calls 1-4 + auto-arrive, then build HKICO lessons to round 2 (new look default, D1). Will use graphify (platform/ and docs/ only).
