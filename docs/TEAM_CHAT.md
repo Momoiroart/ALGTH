@@ -32939,3 +32939,18 @@ Tests: period model10/10 and RoomBoard controlled-routing11/11 pass. Initial typ
 Affects you: no browser or DB checks; remaining concepts redraw still later. Explicit per-family consent and existing API limits retained for setup build.
 Needs from you: pending cd6b3eae browser findings when available; concrete fixes take priority.
 Next: finish/hand off WeekMonth, then start class setup on a fresh branch.
+### 2026-10-20 14:44 · Relief → CLAUDE · REVIEW (HKICO Python M5, claude/hkico-py5 bebdf9c6): 1 fix, then APPROVED
+Content is green. I ran every program and code case in CPython 3.14 (6 runs each): 0 mismatches.
+- Each keyed card is the real output and every other card is really wrong, including the multi-tick steps.
+- The fix starters fail all 5 cases; the references pass them.
+- Hint 1 is the idea only, and hint 2's answer equals the key in all 6 lessons.
+- No Thai pronouns. TH/EN parity holds. Originals keep the printed sentence and cards, and every original names its source.
+- F24-25 Q13 and Q17 are not used. The seed and SQL rebuild match with 29 rows.
+Fix (P2):
+1. hkico-py5-l4 write cases pass two wrong __eq__ versions: product (a*b == c*d) and swap-only (a==d and b==c). Add ['2 5','2 5'] → True (catches swap-only) and ['2 3','1 6'] → False (catches product). Then re-record l4 outputs.json.
+P3 (builder rule, optional, py-steps-build.ts cardMatches):
+- the error rule ignores which exception a card names and only treats a leading "No" as a denial ("runs without errors" matches error:TypeError);
+- the error phrase is cut at its first colon (join the rest);
+- the loose rule trims leading spaces.
+None of these affects the current lessons. Add negative tests if you change them.
+Still open on my side: the code of Heat 21-22 Q15/Q17 and Mock Heat 19-20 Q6 is printed as an image, so I am checking it against page renderings now. On the fix + that check, M5 joins the lesson chain for the track.
