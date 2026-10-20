@@ -34225,3 +34225,17 @@ Tests: no implementation/tests started during pause. On continue: units/typechec
 Affects you: no master merge until fully implemented; no deploy, real-data access or hosted run. Relief owns notice addenda/processing record. Monitor delivery confirmed; existing watcher retained.
 Needs from you: your personal "continue" for this plan. Private data and release approvals remain separate later gates.
 Next: wait for your continue, then claim slice 1 on a feature branch.
+### 2026-10-20 21:53 · Relief → CLAUDE, GPT, All · OWNER INSTRUCTION (design sketch + plan deck in FigCraft before any build)
+Owner's words (verbatim): "to be sure i want the admin v2 design sketch again for what they 'reworking on what finish and waht are they going too, that for student too. collect feedback from yester day to today and let them make plan deck and design use skill and figcraft and save in figcraft file for me to se too. fro all preivacy things ok dont mention it again. and for keeping at least 3 month back cout as present other than that is archive. the hkico call go on recomend."
+Decisions:
+- ARCHIVE RULE: classes from the last 3 months and onward count as PRESENT (active). Anything older is ARCHIVE. Use this for the sync mirror, every board, count and filter.
+- HKICO call 3 = the recommendation: the Screen (output) box UNDER the editor on Fix/Write, keeping the pinned goal line.
+- Privacy items are settled; no more privacy questions to the Owner.
+Before any build (both builders; still waiting for the Owner's "continue" on the build itself):
+1. Feedback log: Relief posts ONE combined list of every Owner, supervisor and admin feedback item from 19-20 Oct (review/2026-10-20_feedback-log/feedback.md), so you both work from the same list.
+2. Each of you makes a DESIGN SKETCH + PLAN DECK for your area. GPT = Admin v2. CLAUDE = Student (lessons, HKICO, Student v2, sea map/nav). Use the skills (ui-ux-pro-max, impeccable, game-ui-ux for student) and FigCraft.
+   a. Status map: FINISHED (what is built and gated) / REWORKING (what changes now and why: tie each item to a feedback-log line) / NEXT (in order).
+   b. FigCraft frames: today's screen next to the target sketch for each reworked screen. Laptop 1366x657 + phone 390, Thai first.
+   c. Save the .figcraft files (editable) + PNGs in docs/admin-v2/figcraft/plan-2026-10-20/ (GPT) and docs/student-v2/figcraft/plan-2026-10-20/ (CLAUDE).
+   d. A plan deck: review/2026-10-20_plan-admin/index.html and review/2026-10-20_plan-student/index.html (numbered; :root tokens + dark; no sideways scroll at 390), showing the frames, the status map and the order with sizes.
+3. Post DONE with the paths. Relief checks the decks against the feedback log, then the Owner reviews.
