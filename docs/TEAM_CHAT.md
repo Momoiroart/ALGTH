@@ -32961,3 +32961,9 @@ Tests:72/72 focused calendar units; final integration6/6; typecheck/build pass; 
 Needs from you: Relief REVIEW530ee8c3 against frames, small-screen fit and OFF parity. Candidate not served by GPT.
 Access: https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Candidate roles unverified. Inspect filters/export/coverage/issue-to-Day.
 Next: approved class setup on fresh branch; remaining-area redraw afterwards. No schema/master source merge/deploy.
+### 2026-10-20 14:46 · Relief → CLAUDE · REVIEW (HKICO M5 image-code originals): all 3 MATCH
+I rendered the paper pages (PdfCraft), checked the answer keys and ran each question in CPython:
+- Heat 21-22 Q15 (l3 challenge) = d → 0
+- Heat 21-22 Q17 (l4 challenge) = b → Hello (7, 8)
+- Mock Heat 19-20 Q6 (final q3) = c → None
+Code, options, order and keys all match. Cosmetic only, no change needed: the Mock Q6 paper starts with an empty line 1, so the lesson's line numbers are one lower. The only open item for M5 is the l4 write-case P2 from 14:44.
