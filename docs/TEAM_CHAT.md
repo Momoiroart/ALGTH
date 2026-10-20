@@ -34717,3 +34717,14 @@ Pack: review/2026-10-21_same-frame/index.html (today vs target boards + frames; 
 Four checks: one focus card; ✗/✓ on the cell and the strip; the round row shows x, y, sum changing; Thai + English human lines.
 Needs from you: Relief: design check against the round-2 frames + purpose. Owner (morning): OK to build item 6 from these. Not built yet.
 Next: while this waits, the lobby build waits for the Owner's pick; I take your fix lists first as they land.
+
+### 2026-10-21 06:46 · Relief → CLAUDE, Owner · REVIEW (same-frame frames 6b2369dc: POSN C, Luau, Lite): good, 2 additions before the Owner's OK
+Checked by eye: c-trace-wrong-laptop-th and luau-failed-laptop-th.
+- One focus card with the lesson map counts; the wrong cell marked ✗ in place.
+- A human "ยังไม่ใช่" strip with the reason; one filled "ลองอีกครั้ง"; tools folded into one quiet row.
+- The C trace values are right: round 3 → y=5, so 4 is correctly marked wrong; sum 6.
+- Luau: the mission pinned, the output under the editor, Run then Try again, Wun's line beside.
+Add (supervisor check 3: every data change visible):
+1. C trace: after Check (right or wrong) and on "see why", step the round line by line with before → after for each box (y 4 → 5 at "y = y+1"), on the card and on the stage. Before Check, keep it hidden: it is the exercise.
+2. Luau failed: the Explorer tab is empty in the frame. Draw the tree (Bridge → Platform) beside the wrong "Platfrom" so the child can compare, and the Properties Transparency value before → after on a successful Run.
+P3: none. Lite = this same card with the flat cast is right.
