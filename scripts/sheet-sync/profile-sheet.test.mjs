@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, symlinkSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,21 @@ function withInput(contents, callback) {
   }
 }
 const run = (args, nodeArgs = []) => spawnSync(process.execPath, [...nodeArgs, cli, ...args], { encoding: 'utf8' });
+test('CLI runs through a directory junction with the same redacted output', () => {
+  withInput('id\nx', (path) => {
+    const linked = join(dirname(path), 'cli-link');
+    symlinkSync(dirname(cli), linked, 'junction');
+    try {
+      const result = spawnSync(process.execPath, [join(linked, 'profile-sheet.mjs'), '--input', path], { encoding: 'utf8' });
+      assert.equal(result.status, 0);
+      assert.equal(result.stderr, '');
+      assert.equal(result.stdout, run(['--input', path]).stdout);
+      assert.notEqual(result.stdout, '');
+    } finally {
+      unlinkSync(linked);
+    }
+  });
+});
 function assertSafeFailure(result, code) {
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');

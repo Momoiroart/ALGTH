@@ -1,5 +1,5 @@
 import { open } from 'node:fs/promises';
-import { writeSync } from 'node:fs';
+import { writeSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -162,7 +162,11 @@ async function readInput(path) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node resolves module URLs through junctions; argv keeps the launch spelling.
+const canonicalPath = (path) => { try { return realpathSync(path); } catch { return null; } };
+const entryPath = process.argv[1] ? canonicalPath(resolve(process.argv[1])) : null;
+const modulePath = canonicalPath(fileURLToPath(import.meta.url));
+if (entryPath !== null && entryPath === modulePath) {
   let failed = false;
   const report = (error) => {
     process.exitCode = 1;

@@ -14,7 +14,7 @@ From this directory, the Owner’s command (replace the placeholder privately):
 node .\profile-sheet.mjs --input "<Owner-selected private CSV path>"
 ```
 
-Output contains total data rows, column count, one-based column indexes and filled counts. Per-column counts under five are suppressed; no complementary empty counts or percentages are printed. Exact generic headers from a fixed allowlist may appear. All other headers become `column_N`, because even a header may contain a person’s name. No body value, filename, path, raw error, stack or exception cause is printed. Mapped failures include row/column indexes when available.
+Output contains total data rows, column count, one-based column indexes and filled counts. Per-column filled counts under five are suppressed. Empty counts and percentages are not printed, but when filled is exact, empty = total rows minus filled remains derivable; this is not a guarantee that every small aggregate is hidden. The row total is exact, including totals below five, as allowed by rule 23. Exact generic headers from a fixed allowlist may appear. All other headers become `column_N`, because even a header may contain a person’s name. No body value, filename, path, raw error, stack or exception cause is printed. Mapped failures include row/column indexes when available.
 
 Limits: 16 MiB, 250,000 data records, 256 columns, 1 Mi characters per cell. Invalid UTF-8, broken quoting or inconsistent widths stop the profile. The parser supports quoted commas/newlines and doubled quotes. It reports broad lexical types only: numeric-like, boolean-like and text. It does not infer dates, identities, formulas or permitted mappings. The complete type partition is suppressed if any nonzero bin has fewer than five values, so subtraction cannot reveal a small bin. Fill percentages are deliberately omitted when they could reconstruct suppressed counts.
 
@@ -60,3 +60,7 @@ node --test .\profile-sheet.test.mjs .\synthetic-sync.test.mjs
 Tests use invented fixtures and a fake clock. Profiler canaries cover header/body/path leakage, malformed input and uncaught failures. Sync tests cover snapshot preservation, partial/invalid inputs, reordering, duplicate keys, expiry, reappearance, stale state, concurrency and late timed-out reads.
 
 Related: [proposal](../../docs/LIVE_SHEETS_SYNC_PROPOSAL.md), [withdrawn draft notice](../../docs/RULE_40_LIVE_SYNC_DRAFT.md). Canonical master `docs/DATA_RULES.md` rule 40 is adopted. It permits no agent access to real rows and requires an independent synthetic gate before an Owner-run local rehearsal. The Owner holds all keys. This feature branch changes no policy.
+
+### Profiler launch regression, 20 October
+
+Relief reproduced an empty successful response when the script was launched through a directory junction. The entry guard compared the unresolved argv path with Node's resolved module URL, so the CLI body never ran. A regression test compares direct and junction invocation on the same invented CSV. Canonicalizing both paths fixes the guard. The first asynchronous realpath attempt failed the existing startup-crash canary because it yielded before installing error handlers; synchronous realpath preserves that protection. All 13 profiler tests pass on Windows. No real file was used, and ordinary module imports still do not execute the CLI.
