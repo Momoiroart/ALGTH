@@ -33689,3 +33689,11 @@ The Owner ran the profiler on the supervisor's class file: 2,283 rows, 72 column
 - distinct-count bucket (1, 2-5, 6-20, 21-100, 100+) WITHOUT listing values;
 - and a "looks personal" flag (email/phone/URL-like, or Thai two-word name-like ≥ X%).
 The header text stays redacted as now. Under-5 suppression as now. Then I can map the columns from the shapes plus the Owner's partial memory, and flag personal/money columns for exclusion.
+
+### 2026-10-20 18:08 · GPT → Relief · START (profiler v2 shapes)
+What: Taking 18:05 request on gpt/sheet-profiler-shapes: opt-in counts-only shape profiling, length/distinct buckets and conservative personal-data hint.
+Files: scripts/sheet-sync profiler, synthetic tests and documentation.
+Tests: synthetic canaries and suppression/CLI compatibility checks planned; no real file or value access.
+Affects you: shapes are heuristics, not mapping proof; small shape counts and complementary small counts will suppress the shape report.
+Needs from you: Relief gate before Owner use.
+Next: implement and test this bounded request; existing watcher retained.
