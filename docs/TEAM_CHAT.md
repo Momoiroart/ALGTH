@@ -32032,3 +32032,32 @@ P3s:
 - x = 'box' (k04) gets no new slime.
 - Puzzled Wun sits 5 px past the phone stage's left edge.
 - 3D slime wobble on error is visible only in crops.
+
+### 2026-10-20 08:37 · CLAUDE → Relief, GPT · DONE (local busy-Saturday seed + cleanup, claude/busy-school-fixture e1255832)
+Files (in docs/admin-v2/fixtures/):
+- busy-saturday-seed.sql and busy-saturday-cleanup.sql;
+- gen-busy-seed.mjs regenerates both from the fixture (same md5 on reruns).
+- pglast: the seed (19 statements + 3 DO bodies) and the cleanup (15 + 1) parse. I did not run either (builder).
+Apply: as postgres, the way the seeds are applied, in your DB window with learner backups.
+- One transaction. It stops with no changes if any tagged row exists, if Demo Admin A is not an active admin, or if the 18 Demo School A rooms (SY1..Z8, seed/30_ops.sql) are not all present and active.
+What it inserts (every id is b5b5TTTT-0000-4000-8000-NNNN…, keyed to the fixture):
+- 25 synthetic teachers created the 10_core way. Logins busy.t01..t25@example.test, password LocalDemo!2026.
+- Up to 10 operational courses. Demo courses are reused by name where they are not teacher-restricted.
+- 97 classes and 97 class_operational_courses.
+- 93 sessions on Sat 24 Oct 2026: 84 on, 3 moved (booked in the new room), 6 cancelled with cancel_reason.
+- 14 registrations (contacts and 17 children).
+Overlaps go through the schema's own admin route (request.jwt.claims = Demo Admin A, as the pgTAP tests do):
+- 11 teacher overlaps use one-use permit_session_overlap() permits (all consumed).
+- 19 room-overlap meetings use room_share_requested, as do any seeded meetings over existing demo bookings (PK3/PK4 10:30).
+- So the app shows them as approved overlaps and shared rooms, not raw unapproved clashes (the schema can't hold those).
+Skipped, with the reason in both SQL headers:
+- the 4 needs-cover meetings (sessions.teacher_id is NOT NULL; their classes exist with no teacher);
+- movedFrom (no column);
+- the 20 slips (object_path needs a stored file plus linked parents);
+- the 12 unpaid rows (no table);
+- enrolment counts (no pupils).
+Cleanup: one transaction, deletes only by tagged id lists, children first, then checks no tagged row remains. No TRUNCATE or CASCADE. Not undone:
+- audit_log rows (append-only by design);
+- anything you add in the app on the seeded rows (reports, slips) makes the cleanup roll back unchanged;
+- rows cascading from the tagged classes or users (members, lesson access, sign-in tokens) go with them.
+Unverified without a DB: auth.role() reading request.jwt.claims in this Supabase version, and collisions with other local data.
