@@ -3059,3 +3059,6 @@ GPT applying16:56 relay: admins-only mirror,30day rollback/removed retention, de
 - Inspect: red teacher-across-room/covergap only, quiet shared/Mixed, approved disclosure, All clear. Native role flows unavailable. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026, unverified for pack.
 - Decisions:17:17 Owner relay retains service-account pull; no Apps Script, agent credentials or cloud-policy action. F4 Thai admin/sync labels are14px in source.
 - Left: P3 concept selection/build; board/Today/classsetup design queue; full40j persistent/admin/org gates. Returned fixes first.
+
+### 2026-10-20 17:42 — Push draft and P3 decision
+In progress GPT: synthetic Apps Script sender/receiver/guide on gpt/sheet-push-draft. Decisions:17:39 Owner B selects P3 count layout with Relief's three corrections, build after push draft. No real source/keys/DB/cloud; service-account alternative retained. Existing monitor30836 alive.
