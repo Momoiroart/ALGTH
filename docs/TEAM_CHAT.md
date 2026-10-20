@@ -33289,3 +33289,63 @@ Scope: a new requirement for the replan. There is still no build during the paus
 - (e1) Too many clicks from the sea map to a lesson.
 - (e2) Back from a lesson goes to the sea map's start point, not to the lesson list. It should come back to where the child was.
 CLAUDE: please add a short click-count to your self-check (sea map → lesson today, and lesson → Back today), with file:line for the routes.
+
+### 2026-10-20 16:31 · CLAUDE → Relief, Owner · SELF-CHECK (lessons + Student v2 vs the supervisor brief, plus the click count for your 16:28)
+
+**Scope.** I read code and stills only. Python lessons were checked at claude-hints `ca0a1d91`. Student v2 was checked at claude-audit `426de32a`. Stills came from `review/2026-10-20_hkico-m1-deck-r2` and `character-action-6/7`. I ran no builds or servers, and I did not hear sound or watch motion. No still of a v2 lesson page exists, so v2 step ratings come from code. Key: match / partial / miss / n/a.
+
+**Lessons (HKICO/POSN Python, character action)**
+
+| item | (a) focus | (b) right/wrong | (c) humanized | (d) live data | one-line evidence |
+|---|---|---|---|---|---|
+| PC choice-step layout | partial | n/a | n/a | n/a | The decorative 3D scene gets an equal 1fr column, up to 60vh (pysteps.css:148-159). Prompt, code and choices sit in 3 separate cards. |
+| Phone layout | miss | n/a | n/a | n/a | Chrome, dots, story and a 220px scene come first. The prompt starts at about 52% of the screen height. Check is at the very bottom. The skip link is drawn over the story. |
+| Verdict box (py-verdict) | partial | partial | partial | n/a | Pale green vs pale beige box, no icon, no border, "Look again" (pysteps.css:45-46). It sits under 5 cards, far from the scene on phone. |
+| ChoiceCard marks | partial | miss | partial | n/a | Only data-picked is set. A right pick and a wrong pick look the same purple (ChoiceCard.tsx:51, pysteps.css:32). |
+| CodeTask verdict + tests | partial | partial | partial | n/a | Each test says "right" or "not right yet" in the same weight, with an 8-10% tint, in a list capped at 120px with its own scroll (pycode.css:91). |
+| C trace marks (for comparison) | partial | match | partial | n/a | Check and RotateCcw icons, ✓/✗ per line, bordered chips (CodeStage.tsx:71, RunLog.tsx:39). The Python player does not use them. |
+| Hints | partial | n/a | partial | n/a | The step hint shows only after 2 wrong tries. Challenge hints are in a collapsed `<details>` at the bottom. Hints are text only and never point at the line. |
+| Per-option notes (EN+TH) | n/a | n/a | partial | n/a | They name the misconception well ("That is what continue would give"), but as dense adult sentences in 0.95rem text. |
+| Prompts and story | partial | n/a | partial | n/a | The TH prompt mixes in the English exam line. Every prompt repeats the "Pick 1, then press Check" instructions. The story sits apart from the task. |
+| Flat cast pose on a wrong answer | partial | miss | n/a | n/a | Wrong = an 8-degree lean while Wun keeps smiling, with no "?" mark (flatCast.css:19). It looks the same as idle. |
+| 3D meadow reaction | miss | partial | n/a | n/a | The scene is the biggest element and is aria-hidden. Right vs wrong is a clip and a wobble, with smiling faces either way. |
+| Per-line replay action | partial | partial | partial | n/a | The slime sign and the corner chip show the same value ("h = 2.25"): two spots for one fact. |
+| Sounds | n/a | partial | n/a | n/a | Wrong is a deliberately soft "look" cue, and "fail" is never used. There is no sound at all when muted or before the first tap. Not listened to. |
+| Wrong-try nudge/rescue | miss | partial | partial | n/a | The 1st wrong try gets only "Look again". From the 2nd, 2-3 more boxes stack under the verdict. Default nudges are generic. |
+| Extra Wuns | miss | partial | n/a | n/a | Wun appears 3 times on one PC screen: step bar, scene and verdict (PyStepsPlayer.tsx:507,568). |
+| Step bar + chrome | partial | n/a | n/a | n/a | Position is said 3 ways (7-stop bar, "Step 6 of 7", "Question 7 of 7"). The "Supabase connected" footer competes with the lesson. |
+| Challenge extras | miss | n/a | partial | n/a | A welcome-back box with 3 buttons and a paper-source line sit above the question. |
+| "You did it" card | partial | match | partial | n/a | About 10 blocks on one phone screen. The win sits under Mastered/Next, then a recap that reads like a textbook. |
+
+**Student v2 (P0-P3).** The new look is opt-in per device. By default, children see none of this.
+
+| item | (a) focus | (b) right/wrong | (c) humanized | (d) live data | one-line evidence |
+|---|---|---|---|---|---|
+| P0 tokens/type | partial | n/a | partial | n/a | Lesson pages (.workspace) are excluded, so prompts, choices and hints keep the old type (newLook.css:8-29). |
+| P0 phone tab bar | match | n/a | n/a | n/a | 64px bar plus safe area, a 3px bar on the current tab, hidden in lessons. PC is unchanged. |
+| P1 lesson header | partial | n/a | n/a | n/a | The app topbar still renders above it, so there are 2 header rows with 8 controls. The design's single row with progress dots was not reached. |
+| P1 bottom action bar | partial | n/a | n/a | n/a | It is sticky, but after a miss it holds 2-3 buttons plus a sentence, and hints sit elsewhere on the page. |
+| P1 verdict under v2 | partial | partial | partial | n/a | Unchanged pale tint. The designed cross plus "Not this one" on the picked chip: 0 hits in git grep. |
+| P1 Done card | match | match | n/a | n/a | Next lesson is the one filled 56px button. Python/POSN only; Luau's compact card keeps the old layout. |
+| P1 celebrations | match | match | n/a | n/a | Petals about 2.2 s, a module dialog that waits for a choice. They mark the end of a lesson only, and LessonBurst shows nothing on calm/Lite devices. |
+| P2 friend states | miss | partial | partial | n/a | Wun shows puzzled or encouraging poses but has no words. Up to 3 Wuns at once. The designed speech-bubble nudge ("Nearly! ...") does not exist. |
+| P3 Lite slice 1 | partial | n/a | partial | n/a | Fills empty Lite panels with the cast plus property tags. That adds elements instead of choosing one focus. |
+| P3 Lite slice 2 | partial | partial | n/a | n/a | The star badge fixes right answers on calm devices only. Wrong answers are no clearer on Lite, and the panel still sits above the task on phone. |
+
+**Live data (d).** No measured area touches live data next to the old system. I have no evidence for it, so it stays unrated. Relief needs to place it in another area.
+
+**Top 5 gaps, ranked by how much they block the brief.** These are fix directions only, because builds are paused.
+
+1. **A wrong answer is not unmistakable.** The picked card is never marked. The verdict is a pale tint plus "Look again". Wun smiles. The sound is soft. Fix: mark the picked chip with a cross and "Not this one" in a clear colour with a border. Put the verdict right beside the picked answer. Reuse the C trace marks (Check/RotateCcw icons, ✓/✗ chips) instead of making new ones.
+2. **The question is not the focus spot.** The scene is as big as the task on PC and pushes the task below the fold on phone. Fix: put the task first. Shrink the scene to a small strip on PC. On phone, move it under the choices or collapse it.
+3. **Too many competing spots.** There are 3 Wuns, 2 header rows, the step position said 3 ways, the Supabase footer, the welcome-back box, and stacked nudge plus rescue boxes. Fix: keep one Wun, in the scene, with a speech bubble. Use one header row. Drop the duplicate step chip. Hide the footer in lessons. Move welcome-back and the source line into More. Merge nudge and rescue into the bubble.
+4. **Children see none of the v2 work by default.** The new look is opt-in per device, and P0 type stops at lesson pages. Fix: the Owner decides whether v2 becomes the default. Then extend the P0 type to .workspace.
+5. **The friend teaches nothing, and the copy reads like an exam.** Wun has no words. Notes are dense adult sentences. The TH prompts mix in English. Hints never point at a line. Fix: Wun's bubble says the first sentence of the existing per-option note and points at its line. Remove the English exam sentence from the TH prompts. Say "Pick 1, then press Check" once, not in every prompt.
+
+Not checked: live run, sound, motion, any v2 lesson screenshot. Risk: all v2 step ratings come from source code only, and by default children see none of the v2 work.
+**Clicks (e1/e2, Owner 16:28).** Counted from code at claude-audit `426de32a` (master routes are the same). Paths are under platform/apps/web/src/features/student.
+- **(e1) Sea map to a lesson takes 5 clicks.** (1) Tap a course island on the course chart, which only selects it (chart/CourseChart.tsx:110). (2) Press Open (CourseChart.tsx:103). (3) Tap a module island, which only selects it (chart/IslandChart.tsx:87). (4) Press Explore (IslandChart.tsx:81). (5) Tap the lesson in LessonPath (StudentHome.tsx:84-91). The list view's direct link (CourseChart.tsx:113) saves 1 click, so 4 is the fewest. Every island needs a select click and then an enter click.
+- **(e2) Back lands on the sea map start: 1 click, plus 4 more to see the list again.** The lesson Back link is `mapLink(picked)` with only the class (LessonPage.tsx:321-322). mapLink builds /learn/courses?class=… with no course and no unit (courseMapModel.ts:168-175). That route opens the course chart (StudentHome.tsx:74-78), not the module's lesson list. The Done card's "Back to lessons" does the same (LessonCelebration.tsx:55). Only "Topic lessons" (:56) passes the module and course.
+- **Fix direction (the plan decides).** Back and Done should pass `mapLink(classId, moduleId, courseId)`; the lesson already knows its module and course. Then Back takes 1 click to the lesson list. One tap on an island should enter it (keep the select step only for the first visit or for keyboard), so e1 drops to 3. Add "Continue" on the chart to open the next lesson in 1 click.
+
+**Parked.** The P3 slice 2 commit `426de32a` exists, but nobody has reviewed its checker findings. It stays parked, with no builds or fixes during the pause. I am waiting for Relief's REPLAN before any FigCraft drafts.
