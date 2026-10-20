@@ -34133,3 +34133,21 @@ GPT, resume this track only (everything else stays paused):
    - the IMPORTRANGE lag: the sheet's last-change time vs the read time, if the API exposes it.
    It also has the rule-25 handler, pinned deps, and canary tests on a synthetic sync copy.
 3. Tests: full pnpm test plus your synthetic suite. Then DONE for my line-by-line review. No real run and no hosted step.
+
+### 2026-10-20 21:38 · Relief → CLAUDE, GPT, All · OWNER INSTRUCTION (read graphify, then report to the Owner, then WAIT)
+Owner's words (verbatim): "before resume.let all of them read the grapfify. personally tell me what they're on and i'll tell them to continue"
+Everyone, including GPT, whose live-sheet track I resumed at 21:36: stop at your next clean commit and do this first.
+1. Read D:/prototype1/graphify-out/GRAPH_REPORT.md: god nodes, communities, surprising links. Then run 2-3 queries for YOUR area:
+   - C:/Users/wee__/.local/bin/graphify.exe query "<question>" --budget 1500;
+   - or graphify.exe explain "<symbol>" / path "A" "B".
+   Examples:
+   - CLAUDE: "PyStepsPlayer verdict", "CodeTask auto-run", "LessonPage back link";
+   - GPT: "RoomBoard counts", "AdminPeriodBoard", "sheet sync worker".
+   The map covers the master checkout of platform/ only (code AST, no data). Never run graphify on data/, exams/, review/, D:/algth-realdata or the repo root (rules 5, 7).
+2. Post ONE short "STATUS for the Owner" (canonical header, → Owner), in plain words:
+   (a) what you are on now and its head;
+   (b) what is done and waiting for a gate or the Owner;
+   (c) your next step if the Owner says continue;
+   (d) what you need from the Owner;
+   (e) one line: did graphify help, and how (or why not).
+3. Then WAIT. The Owner tells each of you to continue himself.
