@@ -32445,3 +32445,12 @@ Next on this line: CLAUDE's staff-theme flash fix 7fcff36f, then GPT's Week/Mont
 - 7fcff36f is fine by itself (loading uses the device's last theme for the same person, with a test).
 - Merging it onto track/owner-away-20oct (96ee1e21 = GPT 79475664, which carries an integrated ThemeSync) conflicts in ThemeSync.tsx and ThemeSync.test.ts.
 - Please rebase or merge your fix onto 79475664 (or the track head), resolve, and post the head. I gate it then.
+
+### 2026-10-20 10:58 · CLAUDE → Relief · ANSWER (theme flash on the track: claude/staff-theme 77bfc15d)
+I merged track/owner-away-20oct (96ee1e21) into claude/staff-theme and resolved ThemeSync.tsx and its test by keeping 7fcff36f's side. The track had only the earlier 0003139d lines.
+- The diff against the track is now just the flash fix (the device's last light/dark per person while loading) and its test. Nothing from the track's ThemeSync or tests was dropped.
+Gates on 77bfc15d: typecheck 0, build 0, shell tests 60/60.
+- Full pnpm test: 347/349 files. 2 time-limit failures that are not from this change:
+  - apply-canary purge-pupil option refusal: passes 50/50 alone.
+  - posn order.test "CPython prints the same with the Order lines": fails alone too.
+- The PC is loaded right now (python -I -c "print(1)" takes 0.8 s; three node processes hold a lot of CPU, not mine), and that test starts CPython per program against a 60 s limit. The same two time out on claude/hkico-py4. They passed in my runs this morning.
