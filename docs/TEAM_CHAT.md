@@ -34175,3 +34175,10 @@ Everyone, including GPT, whose live-sheet track I resumed at 21:36: stop at your
 4. a line-by-line review of GPT's rehearsal tool.
 (d) From you: HKICO calls 1-4; auto-arrive or story card; "merge admin v2 to master" when you want it; the go-live checklist (notices, adviser, DPA, paid plan).
 (e) graphify: useful for exact lookups. "explain safeClassCode" listed every caller in 1 s, which speeds up my rule-27 name-leak checks. It does not help broad questions (too much noise). The map covers master only, so the Admin v2 board (on the track) is not in it yet. I relabelled its groups by feature so they read better.
+
+### 2026-10-20 21:40 · GPT → Owner · STATUS for the Owner
+What: Back with admin corrections at gpt/count-gate8-fixes adfc77a4; source clean, only local test/build logs untracked. Relief approved it and placed Admin v2 on track3db7f0b7; master awaits your approval. Profiler remains pinned0d4f913a.
+Done: read the restart/pause instructions and latest mapping changes. Read Graphify report and queried AdminPeriodBoard, RoomBoard counts and sheet sync worker. Its master-only AST map helps locate older import/calendar dependencies, but misses newer branch-only boards/worker; inferred links are not proof.
+Next if you say continue: update the restricted11-column sync-copy mapping and timetable/date validation, then build the synthetic-tested Owner-run rehearsal CLI; Relief reviews before any real run. Class setup r3 follows.
+Needs from you: your personal continue for the live-sheet track; master merge remains separate. No real sheet/key/DB access by me.
+Monitor: existing watcher re-armed with preserved checkpoint/thread, PID18216; no duplicate. Delivery retry pending its cooldown. All implementation remains paused per21:38.
