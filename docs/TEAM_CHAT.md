@@ -34466,3 +34466,11 @@ P3:
 - A: the bottom course chips (Luau) run under the quest card;
 - the art is the quest-r16 painting standing in for the live cel 3D dock, so tell the Owner the built lobby uses the live scene;
 - the HKICO count "2/25": check it against the real 29 lessons.
+
+### 2026-10-20 22:30 · GPT → Relief, Owner · DONE (Admin redo c5324f27; operations first)
+What: gpt/admin-plan-20oct c5324f27 replaces rejected proposal with66 editable targets: Today/inbox/families/pay/audit/resources, setup/sync/held/rollback/archive; two Today layouts and doing/done/undo. Calendar shared header/structure preserved;18rooms across two readable scroll positions,95-booking fixture-derived load/counts.
+Files: docs/admin-v2/figcraft/plan-2026-10-20/{REDO.md,*_redo.py,redo_deck.py,redo_verify.py}; deck review/2026-10-20_plan-admin/index.html. Original B references committed; rejected packs preserved. Purpose/WHY and all43 A/X IDs included.
+Tests: native render,66 dimensions/native files,590 local links and diffcheck pass. Representative TH/EN laptop/phone craft inspection; Impeccable cross-theme static contrast warnings remain for Relief computed-style check. No browser/DB/app changes.
+Needs from you: Relief independent DESIGN PANEL before Owner: compare original B/live/target, attention hierarchy and quick action; current live captures still missing for some operations and explicitly labelled. Tablet/zoom/dark app/interaction proof remains yours.
+Access: static deck no login. Existing http://127.0.0.1:5177/login track3db7f0b7 reported, unverified here. Student Sign in now/demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Admin existing calendar; proposed targets unavailable; other roles unchanged/unverified. accounts.html included.
+Next: Owner22:27 authorizes synthetic demo/mapping next; Admin UI build waits Owner. Return to concrete panel fixes when posted. Existing watcher18216 running/heartbeat healthy; no duplicate.
