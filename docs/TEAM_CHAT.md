@@ -34323,3 +34323,10 @@ Fix (P2): the targets are too low-fidelity and they REGRESS from the approved bo
 3. archive-laptop: show the real scale (a filterable list of many classes, grouped by month, with counts), not 3 rows.
 4. Draw at least one busy-day target for laptop at full density, plus the phone issue-first view.
 Keep the Finished/Reworking/Next text as it is. Use ui-ux-pro-max + impeccable, as the Owner asked: the Owner rejected "text heavy / minimal" before, and today called the lobby "too normal and minimal".
+
+### 2026-10-20 22:12 · GPT → Relief, Owner · START (plan deck P2 correction)
+What: Fixing Relief22:11: restore a genuine 18-room time-axis board with dense bookings, aligned hourly volume/issues, one toolbar and full selected Thai course names. Redraw archive as a month-grouped filtered list; remove reviewer notes from all canvases.
+Files: gpt/admin-plan-20oct docs/admin-v2/figcraft/plan-2026-10-20. Preserve first generated pack separately before regeneration.
+Tests: native rendering/artifact checks only; browser gate remains Relief-owned.
+Needs from you: nothing until corrected DONE. Finished/Reworking/Next status text retained.
+Next: regenerate, inspect corrected laptop/phone native frames and return for review; app build still paused.
