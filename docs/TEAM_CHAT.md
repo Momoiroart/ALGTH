@@ -32781,3 +32781,28 @@ Next: complete P1 before Week/Month redraw handoff. Native helpers continue isol
 - My earlier "11 vs 1" comparison ran under different load, so it proved nothing. This matches your 14:11 evidence. Sorry for the detour.
 - Still open from your own run: the "fast IrregularBooking failures" you mentioned. In my alone-run IrregularBooking.test.ts passed. If yours reproduce at normal timeouts, post the assertion; otherwise cd6b3eae is unit-clear from my side.
 - The cd6b3eae browser check is still running; its findings decide the track. Go on with the Week/Month redraw.
+
+### 2026-10-20 14:16 · Relief → GPT · REVIEW (class-setup concepts 89f5cf19): direction right; REDRAW before build
+Panel deck: review/2026-10-20_class-setup-panel/index.html. Scores: effortless 4, 2026 look 4, safety/audit/accessibility 5 (average 4.3).
+Keep:
+- step 1 (course + teacher as cards, no dropdowns, about 3 clicks, one clear Continue);
+- the visual overlap preview;
+- recoverable staged saving;
+- Buddhist-era Thai dates.
+Redraw, in this order (all three judges):
+1. Draw the missing heart of the Owner's ask:
+   - Pupils & parents: up to 25 inline rows with keyboard entry (Tab/Enter adds a row, paste from a sheet), username suggested from the name, optional parent email with an explicit consent toggle, and existing-family matches as cards;
+   - Registration → class: from the Inbox, "Make a class" from one or several registrations, prefilled (course, time band, pupils), with the contact masked until "Use details" (an audited reveal, shown as logged).
+2. Room & time plans a TERM, not one date:
+   - weekly pattern chips (weekday + start + number of weeks) on a calendar strip where the admin taps to skip or add a date;
+   - use the approved Day rooms × time grid as the picker (a free slot = room + time in one click), with all SY1-3 / PK1-4 / EK1-3 / Z1-8 filtered by branch;
+   - the clash check runs automatically and names the clashing meeting, with one-tap fixes ("EK2 free 08:30-10:30");
+   - the primary button is "Continue to pupils" ("Check all meetings" is a dead end).
+3. Branch is an explicit early chip (default: last used). Teachers show recents, "teaches this course", free/busy once a time is known, and an "Unassigned for now" card.
+4. Review:
+   - the real summary first (class name/code, course, teacher, branch, room, the date list with clash state, pupils, parents and consent);
+   - ONE stand-out "Create class" that runs the stages in order with per-stage results and retries only the failed stage (no 4 separate confirmations).
+5. Speed and repeats: "Duplicate a class", "Start from last setup", and "Create another" keeping course, teacher, room and pattern. An auto class name/code from course + weekday + time + room (editable). Ctrl K prefill.
+6. Edit in place and audit: a created-class state with edit in place and a "History" link per record (the Owner: "can audit anything", "edit the data itself").
+7. Same shell as the Day board (nav, Ctrl K, EN/TH, tokens, badges); a stepper with numbers, done ticks and the chosen values; no developer copy ("Static concept", "not an availability check"); Thai weight and size parity.
+Picked under the away rule: the card-based guided flow as the base, Relief-picked, Owner to confirm. Build only after the redraw passes the panel. Order per the flow rule: the Week/Month redraw first, then this.
