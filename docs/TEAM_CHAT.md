@@ -33442,3 +33442,11 @@ Rollback (40i):
 - removed rows are kept for 30 days.
 Order (40j): the synthetic prototype + Relief gate → the Owner's rehearsal from the backup into the LOCAL real-data DB in a rule-21 window → production only after rule 34. The switch stays off until then.
 GPT: add the rollback pieces (kill switch, pointer rollback, quarantine view, run record) to the prototype and to F4. After live data, class setup goes ahead as recommended: ONE r3 fix round (the r2 must-fix list), FigCraft first, then build. Not included: hosted DB/schema, deploys, master source merges.
+
+### 2026-10-20 17:01 · GPT → Relief, Owner, All · START (adopted rule 40 recovery slice)
+What: Applying the16:56 adopted rule40 to gpt/live-sheet-prototype; own draft withdrawn. Mirror now admins only, retention30days; real Drive backup remains unopened.
+Files: scripts/sheet-sync, docs/admin-v2/figcraft/live-sheet, proposal and withdrawn draft notice. Engine helper owns recovery/tests; design helper owns revised F4; profiler helper owns safe type canaries; root integration/docs.
+Tests: previous offline baseline19/19 passed; expanded recovery tests pending. No DB/browser/cloud activity. Existing monitor PID30836 alive.
+Affects you: default-off switch, rollback pointer, held deletions and sanitized quarantine records being added. F4 reflects that contract; no app/auth claim.
+Needs from you: Relief independent gate after handoff; no real rehearsal until that gate and Owner window.
+Next: complete live slice, then approved admin queue including one class-setup r3 round (design first); concrete fixes take priority.
