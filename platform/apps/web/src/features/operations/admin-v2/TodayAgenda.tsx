@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import type { OpsData, Row } from '../useOps';
 import { RoomColour } from '../RoomColour';
 import { formatBangkok } from '../domain';
+import { safeClassCode } from '../dayLanesModel';
 import { workflowEn } from '../../../i18n/workflow.en';
 import { workflowTh } from '../../../i18n/workflow.th';
 import { adminBoardEn, adminBoardTh } from '../../../i18n/admin-v2';
@@ -21,8 +22,7 @@ export function TodayAgenda({ sessions, data, locale }: { sessions: Row[]; data:
     return <li key={session.id}>
       <div className="admin-today-time"><span>{times.starts} <time dateTime={session.starts_at}>{formatBangkok(session.starts_at, locale)}</time></span>
         <span>{times.ends} <time dateTime={session.ends_at}>{formatBangkok(session.ends_at, locale)}</time></span></div>
-      <div className="admin-today-class"><strong>{classroom?.class_code || classroom?.name || board.unknownClass}</strong>
-        {classroom?.class_code && classroom?.name && <span>{classroom.name}</span>}
+      <div className="admin-today-class"><strong>{safeClassCode(classroom) || board.unknownClass}</strong>
         <span>{teacher?.display_name || board.unassignedTeacher}</span>
         <span>{room?.name ? <RoomColour room={room} /> : board.unassignedRoom}</span></div>
       <span>{session.status === 'cancelled' ? copy.cancelled : copy.scheduled}</span>

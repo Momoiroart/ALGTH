@@ -18,6 +18,8 @@ import { schoolClassEn, schoolClassTh } from './admin-v2/school-class.i18n';
 import { safeClassCode } from './dayLanesModel';
 import { MeetingReportSummary, useMeetingReports } from './MeetingReports';
 import { ScheduleCopyPanel } from './ScheduleCopyPanel';
+import { classTeacherAt } from './classTeacherAccess';
+import { bangkokDay } from './calendarModel';
 
 export function ClassDetailsEditor({ details, classId, rooms, onSaved, onClose, onReload }: {
   details: ClassDetails | null; classId: string; rooms: Row[]; onSaved: (r: ClassDetails) => void; onClose: () => void; onReload: () => Promise<ClassDetails | null>;
@@ -100,13 +102,14 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
   const close = () => { returned.current = true; setEditing(false); };
   const name = (teacher: string) => data.profiles.find(p => p.id === teacher)?.display_name || t.unassigned;
   const room = (roomId: string) => data.rooms.find(r => r.id === roomId)?.name || t.unassigned;
-  const line = classInfoLine(row, courseNameFor(data, row.id, auth.locale), row.teacher_id ? name(row.teacher_id) : '', details?.default_room_id ? room(details.default_room_id) : '');
+  const classTeacher = classTeacherAt(row, meeting ? bangkokDay(meeting.starts_at) : undefined);
+  const line = classInfoLine(row, courseNameFor(data, row.id, auth.locale), classTeacher ? name(classTeacher) : '', details?.default_room_id ? room(details.default_room_id) : '');
   const pages = Math.max(1, Math.ceil((meetings.data?.length ?? 0) / 20)), currentPage = Math.min(page, pages);
   const visibleMeetings = meetings.data?.slice((currentPage - 1) * 20, currentPage * 20) ?? [];
   const reports = useMeetingReports([...(meeting ? [meeting.id] : []), ...(expanded && !meetings.isError ? visibleMeetings.map(m => m.id) : [])], admin);
   return <section className={`ops-panel class-detail-panel${preview ? ' school-class-detail' : ''}`} aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`} ref={heading} tabIndex={-1}>{t.title}</h3>
-    {preview && <SchoolClassSummary code={safeClassCode(row)} course={courseNameFor(data, row.id, auth.locale)} teacher={meeting ? (meeting.teacher_id ? name(meeting.teacher_id) : schoolCopy.noTeacher) : name(row.teacher_id)} defaultTeacher={row.teacher_id ? name(row.teacher_id) : undefined} status={statusCopy.classStatuses[row.status] ?? ''} meeting={meeting} locale={auth.locale === 'en' ? 'en' : 'th'}/>}
+    {preview && <SchoolClassSummary code={safeClassCode(row)} course={courseNameFor(data, row.id, auth.locale)} teacher={meeting ? (meeting.teacher_id ? name(meeting.teacher_id) : schoolCopy.noTeacher) : (classTeacher ? name(classTeacher) : schoolCopy.noTeacher)} defaultTeacher={classTeacher ? name(classTeacher) : undefined} status={statusCopy.classStatuses[row.status] ?? ''} meeting={meeting} locale={auth.locale === 'en' ? 'en' : 'th'}/>}
     {!preview && !meeting && <p className="class-info-line" aria-label={t.infoLine} style={{ '--class-colour': details?.colour ?? undefined } as CSSProperties}>{line}</p>}
     <dl className="class-detail-facts">
       {!meeting && (row.starts_on || row.ends_on) && <div><dt>{t.starts} / {t.ends}</dt><dd>{dateRange(row.starts_on, row.ends_on, auth.locale, ops.from)}</dd></div>}

@@ -11,7 +11,7 @@ const text = (v: unknown) => typeof v==='string' ? v.trim() : '';
 export const opaqueCode = (prefix: string, id: unknown) => reportUuid(id) ? `${prefix}-${id.slice(-8).toLowerCase()}` : '';
 // Rule 27 prohibits child names in administrative labels. Valid stored codes,
 // class/room labels and staff display names are permitted (Relief 12:07).
-export const safeClassCode = (row?: Row) => text(row?.code) || text(row?.class_code) || text(row?.name) || opaqueCode('C',row?.id);
+export const safeClassCode = (row?: Row) => text(row?.code) || text(row?.class_code) || opaqueCode('C',row?.id);
 export function safeRoom(row?: Row) {
   const branch=text(row?.branch), canonical:Record<string,string>={samyan:'Samyan',pinklao:'Pinklao',ekkamai:'Ekkamai',eakamai:'Ekkamai',online:'Online'};
   return {name:text(row?.name),branch:canonical[branch.toLowerCase()] ?? branch};

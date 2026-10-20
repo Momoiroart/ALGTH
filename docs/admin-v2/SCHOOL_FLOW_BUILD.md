@@ -80,3 +80,11 @@ Axis offset traced to an unscoped comma-separated selector: selected-state axis 
 Shared/permitted items have neutral check icons, specific accessible kind labels, and shared entries name their room. Thai review wording is neutral; the live interval separator is restored. Preview note/return controls move below calendar; accessible h1 remains, board header/tools share a desktop row, overview22px retains comfortable64px/coarse48px. No content is clipped to pretend viewport fit.
 
 Validation:108 affected tests with one test-order assertion corrected and all7 board tests rerun passing; helper18 shell/loading/model tests pass. Typecheck/build/postbuild/diff pass. Full-day1440x900 fit and tablet comparison proximity remain OPEN until Relief recaptures; this correction does not claim complete layout acceptance. Staff initial-theme flash belongs to Claude.
+
+## Restart follow-through: full-day toolbar and date correctness
+
+The day-only preview toolbar now lives inside RoomBoard beside branch/lens controls; redundant timeline subtitle is removed, heading remains accessible, and coarse-pointer targets keep their spacing and height. Failed-load navigation remains available while stale counts stay hidden. Phone codes/Thai badges use13px. Actual 1440x900 crowded-day fit and selected-sidepanel truncation require Relief's viewport gate; no acceptance claimed from CSS alone.
+
+Date fixes: cover queue uses inclusive class date bounds; class default uses the selected meeting Bangkok date; inbox tolerates60 seconds clock skew; shared slip date formatting returns localized Unknown for invalid timestamps (including parent caller). Class code projection no longer falls back to raw names; opaque IDs preserve safe display/search.
+
+Checks:113 focused units plus19 safe-code tests passed; typecheck and build/postbuild passed. No browser or DB runs by builders. Remaining: viewport fit/truncation/tablet comparison proximity, then Week/Month FigCraft and guided class setup.
