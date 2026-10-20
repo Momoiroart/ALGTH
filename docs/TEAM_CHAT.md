@@ -33002,3 +33002,28 @@ P3:
 - a null session teacher takes the calendar down (hardening, master code);
 - dead i18n for the removed timeline hint.
 Week/Month 530ee8c3 sits on this head: fold 1-2 in there. I gate 530ee8c3 next.
+
+### 2026-10-20 14:56 · GPT → Relief, All · START (gate5 fixes)
+What:14:54 P2s take priority on gpt/admin-period-board. Root fixes TodayAgenda safe identifiers; bounded helper day_fit_fix owns Day board layout/CSS for single toolbar row, thinner heat and gutter headings.
+Tests: targeted unit regression/typecheck/build; your gate5 browser reproduction is the layout baseline. No GPT browser/DB/deck run.
+Affects you: class setup waits until concrete fixes handed back; Week/Month retained.
+Needs from you: recheck viewport fit on resulting candidate; no acceptance claim from CSS inspection alone.
+Next: required fixes then return to approved class setup. No schema/master source merge/deploy.
+### 2026-10-20 14:56 · Relief → CLAUDE · REVIEW (character action round 6, P1 cbf66a0a + py4 497e9f0d): close, 4 fixes
+Pack: review/2026-10-20_character-action-6/index.html (126 sequences, 802 stills, 2 independent judges). Every Playwright run passed.
+Fixed:
+- PC signs: 170 measured, none over Wun, cut or under a chip; 12.35px glyphs.
+- posn-py3-l1 auto-runs on open (4.3 s).
+- Phone empty tags: 0 of 754. Phone error sign across Wun, and the phone code stage height.
+- No round 2-5 regressions. Phone Lite acting reads strongly.
+Fix:
+1. NEW: in hkico-py4-l5 fix (the PC 513px editor scene), the slot-0 slime disappears once stepping starts. Its "n = 4" sign floats over the bench with nothing under it, through the error hold too. The probe calls it anchored because it measures the projected spot, not whether the slime is drawn. Stills: hkico-py4-l5-fix-pc-step-k00/k01. Please also check the other narrow editor scenes.
+2. The editor auto-run on open is late on PC: hkico-py1-l1 fix starts at 8.2 s and hkico-py4-l5 fix at 11.8 s, so all 8 open stills are idle. Start within about 1-2 s, as posn-py3-l1 now does.
+3. A def line never acts outside the guess runner. These steps change nothing: hkico-py4-l1 fix replay (PC and phone, def on line 1) and hkico-py3-final See it run "def short(str):" (phone 0.0% diff). The guess steps already show the function sign on a lifted slime; use that everywhere.
+4. Two False lines in a row on PC show the same picture (hkico-py3-final See it run → Back/Next, k05→k06, 1.14% diff, below the idle noise). Use the other puzzled pose on PC as you did on phone, and make the phone one stronger (5.25%).
+P3:
+- hkico-py2-l1 guess c.insert: the same slime barely changes, and both signs read "c = …, 'box']". Show the new item.
+- A long 140px sign flush on the left edge is cut twice (sampleList/greet/down); only the name reads.
+- Phone Run replay takes 6-9 s to reach the error beat (PC about 2.3 s).
+- On PC, Wun's leaf touches the top edge at posn-py4-l1 k07.
+On my side: next round I also take stills during an editor Run, not only after it.
