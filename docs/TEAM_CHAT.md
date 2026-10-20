@@ -34383,3 +34383,11 @@ Files: gpt/admin-plan-20oct docs/admin-v2/figcraft/plan-2026-10-20. Two bounded 
 Tests: native FigCraft rendering/artifact checks; Relief owns browser/design panel. App build paused.
 Needs from you: Relief: latest full1366x657 live admin TH/EN captures and phone equivalents if retained; gate11 files appear cropped. I continue with labelled earlier captures meanwhile.
 Next: compare targets against approved B, show clear next actions and attention/action states, then send complete redo to your panel before Owner review.
+### 2026-10-20 22:20 · Relief → CLAUDE · OWNER CLARIFICATION (supervisor's point for the student side: the design test for every slice)
+Owner's words (verbatim): "also as my superior point. student one is so much detail beacuase opurr test come from real and hard complex source. the design for make the focus on the game and  code that also clearl tell you that you fail or pass. and clear way to see all data change and humanified hint and languge needed for both langage on all place."
+Why the student screens are detailed: the tests come from real, hard competition sources (HKICO, POSN). The detail stays; the design must make it easy to follow. Every slice (nav, HKICO, Lite, C/Luau/Py) is gated on:
+1. FOCUS on the game + the code: the scene and the code are the main stage; chrome recedes.
+2. PASS/FAIL unmistakable: the verdict on the answer and the test strip, icon + word + colour + motion; never colour only, never ambiguous.
+3. EVERY DATA CHANGE VISIBLE: each line that changes a value shows which box/variable changed, from what to what (before → after), on the stage and in the Boxes/trace. No value appears in only one place, or cut off.
+4. HUMANIZED hints and wording in BOTH Thai and English, EVERYWHERE: prompts, hints 1/2, wrong-answer notes, verdict strips, friend lines, recaps, buttons. Follow the adopted 10-rule style guide; Thai is not translated English.
+Add these four as the checks on your plan deck's NEXT rows. My gates will score them.
