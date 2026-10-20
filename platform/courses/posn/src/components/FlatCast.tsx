@@ -4,7 +4,7 @@
 // her, SceneBeat); the line's slime lifts with its tag, a new round's slime grows, an error makes the slimes wobble still.
 // Decorative only (aria-hidden): the runner announces the lines.
 import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
-import { CAST_SLIMES, signText, type ActorBeat } from './SceneBeat.tsx';
+import { CAST_SLIMES, signLabel, type ActorBeat } from './SceneBeat.tsx';
 import type { WunMood } from './WunHelper.tsx';
 import './flatCast.css';
 
@@ -13,7 +13,7 @@ import './flatCast.css';
 export function FlatCast({ pose, beat, alt = false, say }: { pose: WunMood; beat: ActorBeat; alt?: boolean; say?: string }) {
   const lifted = beat.kind === 'var' || beat.kind === 'round' ? beat.slime : beat.kind === 'error' ? beat.slime ?? -1 : -1;
   // The sign shows the value it holds (Relief 07:48 P2 4), cut short to fit.
-  const sign = (beat.kind === 'var' || beat.kind === 'error') && beat.value !== undefined ? signText(beat.value) : '';
+  const sign = (beat.kind === 'var' || beat.kind === 'error') && beat.name !== undefined && beat.value !== undefined ? signLabel(beat.name, beat.value) : '';
   const grown = beat.round?.slime ?? -1;
   return (
     <div className="flat-cast" data-pose={pose} data-alt={alt || undefined} data-error={beat.kind === 'error' || undefined} aria-hidden="true">

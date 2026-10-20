@@ -14,7 +14,7 @@ import { ChoiceCard, choiceAnswer, paperCards } from './components/ChoiceCard.ts
 import { IntroCard } from './components/IntroCard.tsx';
 import { CodeBlock, LineRunner } from './components/LineRunner.tsx';
 import { OrderLines } from './components/OrderLines.tsx';
-import { actorBeat, actorKey, SceneBeat, sceneBeat } from './components/SceneBeat.tsx';
+import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './components/SceneBeat.tsx';
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
@@ -448,7 +448,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   };
   const replay = showBeat ? { code: runnerProgram!.code, steps: runnerSteps!, at: runnerAt, error: false } : isCode ? codeReplay : seenNow ? { code: seenNow.code, steps: seenNow.steps, at: seenAt, error: seenNow.error } : null;
   const actor = replay ? actorBeat(replay.code, replay.steps, replay.at, replay.error) : { kind: 'idle' as const };
-  const line = replay ? { key: `${replay.at}:${actorKey(actor)}`, kind: actor.kind, actor: 'slime' in actor ? actor.slime ?? -1 : -1, ok: actor.kind === 'test' ? actor.ok : undefined, round: actor.round, value: actor.kind === 'var' || actor.kind === 'error' ? actor.value : undefined, alt: replay.at % 2 === 1 } : undefined;
+  const line = replay ? { key: `${replay.at}:${actorKey(actor)}`, kind: actor.kind, actor: 'slime' in actor ? actor.slime ?? -1 : -1, ok: actor.kind === 'test' ? actor.ok : undefined, round: actor.round, value: (actor.kind === 'var' || actor.kind === 'error') && actor.name !== undefined && actor.value !== undefined ? signLabel(actor.name, actor.value) : undefined, alt: replay.at % 2 === 1 } : undefined;
   // The verdict's slime stays the middle one: the round's pop comes from the line alone, one slime a round (Relief 06:28 P2 4).
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true, line };
   // Flat / Lite: a still pose per beat (watching, cheering, puzzled, speaking); the verdict's mood once the line is quiet.

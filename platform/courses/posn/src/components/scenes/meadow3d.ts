@@ -117,15 +117,18 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // The value the slime holds up, written on the tag (Relief 07:48 P2 4: the sign was blank). A sprite, so it faces the camera.
   const signCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
   const signTexture = signCanvas ? own(new THREE.CanvasTexture(signCanvas)) : null;
-  const signSprite = signTexture ? new THREE.Sprite(own(new THREE.SpriteMaterial({ map: signTexture, transparent: true, depthTest: false }))) : null;
-  if (signCanvas && signSprite) { signCanvas.width = 256; signCanvas.height = 96; signSprite.scale.set(0.96, 0.36, 1); signSprite.position.set(0, 0.02, 0.08); signSprite.renderOrder = 5; tag.add(signSprite); }
-  const sign = (value: string) => {
-    const ctx = signCanvas?.getContext('2d'); if (!ctx || !signCanvas || !signTexture) return;
-    const text = value.length > 9 ? `…${value.slice(-8)}` : value;
-    ctx.clearRect(0, 0, 256, 96); ctx.fillStyle = '#fff1cd'; ctx.strokeStyle = '#547c43'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.roundRect(4, 4, 248, 88, 14); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#141a2b'; ctx.font = '800 56px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, 128, 50, 232); signTexture.needsUpdate = true;
+  // Unlit and untoned, so the card stays light and the ink dark (Relief 09:33 P2 3: grey on grey at about 2.9:1).
+  const signSprite = signTexture ? new THREE.Sprite(own(new THREE.SpriteMaterial({ map: signTexture, transparent: true, depthTest: false, toneMapped: false, fog: false }))) : null;
+  if (signCanvas && signSprite) { signCanvas.width = 384; signCanvas.height = 112; signSprite.center.set(0.5, 0); signSprite.renderOrder = 5; signSprite.visible = false; }
+  /** The sign ("name = value", PyStepsPlayer) hangs over slime k itself, nudged toward the middle so it stays in the scene. */
+  const sign = (text: string, k: number) => {
+    const ctx = signCanvas?.getContext('2d'); const slime = slimes[k]; if (!ctx || !signCanvas || !signTexture || !signSprite || !slime) return;
+    ctx.clearRect(0, 0, 384, 112); ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#2f4f24'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.roundRect(5, 5, 374, 102, 18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#10141f'; ctx.font = '800 60px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 192, 58, 350); signTexture.needsUpdate = true;
+    const scale = slime.cast.root.scale.x || 1; const side = k < (slimes.length - 1) / 2 ? 1 : k > (slimes.length - 1) / 2 ? -1 : 0;
+    slime.cast.root.add(signSprite); signSprite.position.set((side * 0.55) / scale, 1.35 / scale, 0); signSprite.scale.set(1.5 / scale, 0.44 / scale, 1); signSprite.visible = true;
   };
   const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
   let disposed = false, buildGeneration = 0;
@@ -242,14 +245,16 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   });
   const slimeWave = (gap: number) => slimes.forEach((each, k) => setTimeout(() => { if (!disposed && !playFirst(each.cast, ['celebrate', 'fits', 'hop'])) pop(each.cast.root, 0.3, 320); }, gap * k));
   let lastRound = 0;
-  const actLine = (line: NonNullable<MeadowView['line']>, next: MeadowView) => {
+  const actLine = (line: NonNullable<MeadowView['line']>) => {
     held.slime = line.kind === 'var' || line.kind === 'round' || line.kind === 'error' ? line.actor : -1;
     held.wun = line.kind === 'test' ? (line.ok ? 'cheer' : 'puzzled') : line.kind === 'error' ? 'puzzled' : line.kind === 'print' ? 'speak' : 'rest';
     held.alt = !!line.alt; held.shaken = line.kind === 'error';
-    if (line.kind === 'var' || (line.kind === 'error' && line.value !== undefined)) sign(line.value ?? '');
-    if (line.kind === 'var') { deliver({ ...next, actor: line.actor, operation: 'update' }); const slime = slimes[line.actor]; if (slime) pop(slime.cast.root, 0.34, 380); }
+    // A line's box: its slime holds the sign itself (no tag flying from Wun, which read as Wun holding the value).
+    if (signSprite) signSprite.visible = false;
+    if ((line.kind === 'var' || line.kind === 'error') && line.value !== undefined && line.actor >= 0) sign(line.value, line.actor);
+    if (line.kind === 'var') { const slime = slimes[line.actor]; if (slime) { slime.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS }); pop(slime.cast.root, 0.34, 380); } }
     else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.4, 360, 2); }
-    else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') { slimes.forEach((_, k) => wobble(k, 0.3, 900)); if (line.value !== undefined) deliver({ ...next, actor: line.actor, operation: 'update' }); } }
+    else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') slimes.forEach((_, k) => wobble(k, 0.3, 900)); }
     else if (line.kind === 'print') { playFirst(wun, ['speak', 'talk', 'count'], 2.5); leap(0.12, 220); }
     // One pop per round, when the line opens a new one (any kind of line, Relief 06:28 P2 4).
     const round = line.round?.n ?? 0;
@@ -257,7 +262,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     lastRound = round;
     if (canvas.dataset) canvas.dataset.actorBeat = line.key;
   };
-  const rest = () => { held.slime = -1; held.wun = 'rest'; held.alt = false; held.shaken = false; lastRound = 0; };
+  const rest = () => { held.slime = -1; held.wun = 'rest'; held.alt = false; held.shaken = false; lastRound = 0; if (signSprite) signSprite.visible = false; };
   let celebrated = false;
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
   const apply = (next: MeadowView, before: MeadowView | null) => {
@@ -267,7 +272,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     if ((next.phase === 'highlight' || next.phase === 'idle') && (newLine || next.line?.kind !== 'var')) { delivery++; tag.visible = false; }
     // Only the step player sends lines; GameStage's tag still rides through its react as before.
     if ((before?.line && !next.line) || (next.line && next.phase === 'react' && before?.phase !== 'react')) { delivery++; tag.visible = false; rest(); }
-    if (newLine && next.line) actLine(next.line, next);
+    if (newLine && next.line) actLine(next.line);
     if (next.phase === 'act' && before?.phase !== 'act') deliver(next);
     if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
       const mood = next.moods[next.actor];

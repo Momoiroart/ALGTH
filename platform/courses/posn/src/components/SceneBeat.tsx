@@ -115,13 +115,15 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
 
 /** The cast's move for the line that just ran (the Owner 20 Oct P1: the characters act every step, not only the chips). */
 /** round: the loop round the line belongs to (any kind), so each new round pops its slime once (Relief 06:28 P2 4). */
-// var: value is what the slime holds up on its sign. error: slime = the box the last line changed before it stopped, if any.
-export type ActorBeat = ({ kind: 'var'; name: string; slime: number; value: string } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error'; slime?: number; value?: string } | { kind: 'idle' })
+// var: name and value are what the slime holds up on its sign. error: the box the last line changed before it stopped, if any.
+export type ActorBeat = ({ kind: 'var'; name: string; slime: number; value: string } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error'; name?: string; slime?: number; value?: string } | { kind: 'idle' })
   & { round?: { n: number; slime: number } };
 /** How many slimes the step player's meadow has: box names map onto them in order of first appearance, cycling. */
 export const CAST_SLIMES = 3;
 /** A sign's text: a long value shows its end, where a list or text grows, so each change reads (Relief 08:37 P3). */
 export const signText = (value: string) => (value.length > 9 ? `…${value.slice(-8)}` : value);
+/** The sign names its box, so a slime shared by two boxes never shows one box's value as the other's (Relief 09:33 P2 1). */
+export const signLabel = (name: string, value: string) => `${name} = ${signText(value)}`;
 
 /** One beat per stepped line, from the same beat as the chips: an error, a condition, a box, a print, a round. A run that
  * stopped acts its error on its last step, also when that is its only one (a SyntaxError: Relief 06:28 P2 3). */
@@ -130,12 +132,21 @@ export function actorBeat(code: string, steps: readonly PyRunnerStep[], at: numb
   const seen: string[] = [];
   for (const step of steps) for (const name of Object.keys(step.vars)) if (!seen.includes(name)) seen.push(name);
   const slimeOf = (name: string) => Math.max(0, seen.indexOf(name)) % CAST_SLIMES;
-  // The stopping step still shows what the line before it did (Relief 07:48 P2 5: line 1 lifted no slime).
-  if (error && at === steps.length - 1) return changes.length ? { kind: 'error', slime: slimeOf(changes[0]!.name), value: changes[0]!.value } : { kind: 'error' };
+  // The box the line assigned leads (x = c.pop() changes c and x: x is the line's box, Relief 09:33 P2 1).
+  const line = code.replace(/\n$/, '').split('\n')[(steps[at - 1]?.line ?? 0) - 1] ?? '';
+  const target = /^\s*([A-Za-z_]\w*)\s*(?:\*\*|\/\/|[-+*/%])?=(?!=)/.exec(line)?.[1];
+  const lead = (list: typeof changes) => list.find(each => each.name === target) ?? list[0];
+  // The stopping step still shows what the line before it did (Relief 07:48 P2 5), also when the stop is its own step
+  // (See it run repeats the stopping line: Relief 09:33 P2 2).
+  if (error && at === steps.length - 1) {
+    const box = lead(changes.length ? changes : at > 1 ? sceneBeat(code, steps, at - 1).changes : []);
+    return box ? { kind: 'error', name: box.name, slime: slimeOf(box.name), value: box.value } : { kind: 'error' };
+  }
   const inRound = round ? { n: round.n, slime: (round.n - 1) % CAST_SLIMES } : undefined;
   const withRound = (beat: ActorBeat): ActorBeat => (inRound ? { ...beat, round: inRound } : beat);
   if (test) return withRound({ kind: 'test', ok: test.ok });
-  if (changes.length) return withRound({ kind: 'var', name: changes[0]!.name, slime: slimeOf(changes[0]!.name), value: changes[0]!.value });
+  const box = lead(changes);
+  if (box) return withRound({ kind: 'var', name: box.name, slime: slimeOf(box.name), value: box.value });
   if (printed !== undefined) return withRound({ kind: 'print' });
   if (inRound) return { kind: 'round', ...inRound, round: inRound };
   return { kind: 'idle' };
