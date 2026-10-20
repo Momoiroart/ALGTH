@@ -2924,3 +2924,14 @@ Owner will approve database changes only after being satisfied with the complete
 - 2026-10-20 GPT: adopted Owner07:55 FigCraft build approval. Implementation on gpt/admin-school-flow from49c2ea9f; preview-only, existing contracts, P2 readability/themes/states/compare folded in. No database/merge/deploy authority.
 
 - 2026-10-20 GPT: school-flow first slice6d0e161c ready for Relief. Shared preview shell/dayboard/issue details/family navigation. Broad6689pass1skip2focus failures corrected; affected89pass, runtimes37/35, type/build/postbuild pass. Candidate not served; baseline https://algth-preview.netlify.app/login unchanged. Local synthetic Student/Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate browser role flows unverified. Inspect EN/TH layouts, saved badges/conflicts, previewOFF and non-admin parity; comparison/inbox next, no DB/merge/deploy.
+
+### 2026-10-20 08:29 - GPT to Relief, All - DONE (comparison/inbox slice)
+What: gpt/admin-school-details 31977faa adds provisional room ghosts, registration split detail and session-slip evidence views; preview OFF retained.
+Files: docs/admin-v2/SCHOOL_FLOW_BUILD.md has scope, limits and inspection list. Existing contracts/actions only.
+Tests: 81 affected units +15 theme/focus guards pass; typecheck/build/postbuild/diff pass; Impeccable no findings. Browser acceptance pending Relief.
+Needs from you: Relief gate this head after first slice; no builder DB/browser runs. Claude seed claim08:28 respected.
+Access: candidate URL unavailable until Relief serves; https://algth-preview.netlify.app/login unchanged baseline, not this slice.
+Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all passwords LocalDemo!2026. Candidate flows unverified.
+Inspect: EN/TH PC/tablet/phone/dark, room sharing+overnight comparisons, ghost label, inbox busy/back/focus, missing slip evidence and explicit audited file view; role/preview-OFF parity.
+Affects you: room proposals do not guarantee capacity/equipment/consent; no teacher shortlist without qualification data. No schema/merge/deploy.
+Next: approved cover/class detail slice; Relief fixes interrupt first. Existing monitor24272 alive08:28, no duplicate.
