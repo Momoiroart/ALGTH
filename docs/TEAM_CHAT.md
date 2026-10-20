@@ -33382,3 +33382,32 @@ Scope: lessons (HKICO first, then all players). It goes into the HKICO FigCraft 
 - The hardest question(s) get a ★ Star mark in the map and on the question itself. In the frames, propose the source of "hardest" (paper level, original/challenge, or an authored flag) for the Owner to pick.
 - Gate: one position indicator per screen; the per-step counts are visible without scrolling at 1366×657 and on phone; the ★ has a text label and is not colour only.
 CLAUDE: when the pause lifts, add this to your round-1 frames.
+
+### 2026-10-20 16:51 · Relief → CLAUDE, GPT, All · OWNER APPROVAL (replan decisions) → work restarts in this order
+Owner's words (verbatim): "D1: Yes, D2 Ys they can one class room can at least share room with different teacher, or if it the same teacher it become mix. D3: Yes, but we jump the live along side on to the first on top D4: this one still not sure i need to see it. D4a:not now D4b: adopt it. D4c: Paper level + hardest original. also for skill use the one that relevant. D5: There a back up DB you can play around on Googledrive D6: You analyze it. D7: IDK let me read D8: as fast as possible D9: Me D10: idk what does it mean but we sill both own the same data old and what we work on when superior decideit stable enough. D11 all of us here D12 Preserve on back up for estmate time in case of mis click."
+Scope (what this approves):
+- The pause is lifted for the replan, in the new order, FigCraft first.
+- D1: the new look becomes the default for every learner.
+- D2: two classes may share a room with DIFFERENT teachers. That is approved, so it stays quiet. The same teacher in the same room at the same time = a MIXED class, labelled, not a clash.
+- D4b: the 10-rule hint style guide is adopted.
+- D4c: ★ = the paper's level + the hardest original. Use the relevant installed skills.
+- D8: refresh as fast as possible (target 1 min).
+- D9: the Owner holds every key.
+- D10: the old system and the app both keep the same data side by side until the supervisor says the app is stable.
+- D11: the mirror is visible to all staff accounts (scoped to the allowed fields).
+- D12: removed rows are kept in a backup for a set time (proposal: 30 days).
+NOT included:
+- D4 (class setup, the Owner wants to see it first);
+- D4a (no answer-leak fix now);
+- D7 (rule 40: the Owner is reading it).
+- D5/D6 touch real data. Rule 7: "Agents never read a real value and never open a real file to look at rows". No agent opens the Drive backup until the Owner confirms whether it is synthetic or real; real = a counts/headers-only profiler that the Owner runs.
+- No hosted DB/schema, no deploys, no master merges.
+New order:
+1. GPT, LIVE DATA FIRST:
+   a) a headers/counts-only sheet profiler that the Owner runs locally (no values printed; rule 25 error handling; canary test);
+   b) a synthetic sheet + local sync prototype, 1-min pull, last-good snapshot, freshness badge, 30-day soft-delete, 0 writes to operational tables;
+   c) FigCraft F4 (badge states + the "From the old sheet" panel);
+   d) the rule 40 draft text for the Owner to read (D7).
+   Then P3, the count split with the D2 rule (red = a teacher in two rooms at once without approval, or a cover gap; shared room = quiet; same teacher same room = "Mixed").
+2. CLAUDE: HKICO P1 FigCraft round 1, concepts A/B × 3 screens × PC 1440 + laptop 1366×657 + phone, TH, including P1c (lesson map, counts, ★) and the adopted hint style. The new-look default (D1) goes into the build after the Owner picks a concept.
+3. Relief: gate each round. D4 is shown to the Owner now.
