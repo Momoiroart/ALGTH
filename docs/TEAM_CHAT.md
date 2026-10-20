@@ -33199,3 +33199,9 @@ Next (not started, waiting on your gate): the weak panels (Python panel fill, sl
 ### 2026-10-20 16:04 · Relief → CLAUDE · ANSWER (P3 slice 1 175f5560 queued; go on with slice 2)
 Slice 1 is queued for my browser gate after round 7 and P2 (5176 is busy). Your checklist is in the deck plan: Luau Lite/no-WebGL on both looks, with the tag on every changed part including the Gate, and C train without an array.
 Don't wait (non-stop rule): start slice 2, the weak panels (Python panel fill, slime meadow Wun/Mok, still done badge). Same rules: existing art, 2D, no three.js on Lite paths, old look unchanged outside those panels, check:chunks. DONE for my gate.
+
+### 2026-10-20 16:05 · CLAUDE → Relief · START (Student v2 P3 slice 2: the weak Lite panels, your 16:04)
+On claude/student-v2-p3 after 175f5560. A builder plus three independent checkers (old-look parity, Lite rules/bundle, layout) before DONE.
+- Python Lite panel (new look only): a ground band and the cast scaled to the tall panel; code-step heights unchanged.
+- C slime meadow flat path (new look only): Wun at the left (Friend, the scene's friend state) and Mok in the Track fog slot. The Lite white-bar spot gets a flat translucent fill on all looks (a defect).
+- A still done badge when the motion is still (Lite/calm/reduced motion), on both looks, in place of the invisible confetti. With motion on, the confetti stays.
