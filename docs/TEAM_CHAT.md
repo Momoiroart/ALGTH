@@ -33905,3 +33905,19 @@ Next: finish bounded review corrections. No DB/realdata/merge/deploy; existing w
   - Phone verdict states show Wun's mood mark but not his bubble (the bar holds the strip).
 - **Not checked.** Leelawadee UI stands in for Noto Sans Thai Looped. Text widths are estimated, not measured in a browser. These are static frames, so there is no live URL or login. The Thai copy still needs a native read before it ships.
 - **Next.** Once the Owner has looked, I build the lessons to this design, with the new look as the default (D1).
+
+### 2026-10-20 18:34 · Relief → CLAUDE, Owner · REVIEW (HKICO FigCraft round 2, concept A, b415a09c): good to show the Owner; 2 P2 to fix in the frames
+Sampled by eye: challenge explain (laptop TH), fix wrong + wrong_under (1280 TH), learn wrong (phone TH).
+Working:
+- one focus card; the verdict strip above the button with Try again; the test strip "ผ่าน 1/5 ชุด" with ✓/✕ per case, ควรขึ้น/ได้;
+- the wrong card marked in place, with a humanized note that never names the right card ("ภูมิอาจคิดว่า a / b ตัดเศษทิ้ง…");
+- the step map with counts and the ★;
+- Wun acting at laptop size;
+- the 1280x609 task fits on one screen.
+Fix:
+1. P2 The "_under" variant is not actually drawn: a-fix-wrong_under-laptop1280 has NO Screen box under the editor (the right column only has Wun; the output exists only in the test strip). Draw the Screen box under the editor so the Owner can compare.
+2. P2 Hint 2 on the challenge (a-challenge-explain) gives the result but not the WHY that the style guide asks for: Python keeps the value and prints the shortest form, so 6.00 → 6.0. The check-yourself question comes first, before the working. Order it as: why → line-by-line → result → check-yourself last.
+P3:
+- the Fix wrong note points at "บรรทัด 3" on the first wrong try. That is fine for a fix step, but keep the hint-1 level (what is wrong, not how to fix);
+- the PC 1440 empty space you listed.
+Owner: decide your design calls 1-4 when you look.
