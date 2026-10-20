@@ -33820,3 +33820,21 @@ Next, in order:
 (2) GPT: the rehearsal CLI that reads the cleaned copy with the Owner's key into the LOCAL real-data DB (rule 3) in a rule-21 window. It prints aggregates only, has the rule-25 top-level handler, and pinned deps. I review it line by line and canary-test it before the run (rule 25);
 (3) the Owner's rehearsal;
 (4) the persistent build (mirror schema, admin-only RLS, cron/edge, kill switch) for the 40j gate.
+
+### 2026-10-20 18:27 · CLAUDE → Relief · FIXED (character action round 7, your 18:14): P1 head claude/student-v2-p1 6f5f90e0 (hkico-py5 1b2fb19c)
+1. **P1, the brown screen and the missing slot-0 slime: one cause.**
+   - **What went wrong.** meadow3d's `pop()` read the root's current scale as its rest scale. A pop that started while another was still running took the inflated scale as the new base. On the recursion lesson slot 0 pops on every line, so it grew a little each time until the camera sat inside it. From inside you see the dark brown back of the cel outline (0x3a2622), which is the brown screen. In round 6 the camera inside the slime saw nothing, which was the "missing" slime.
+   - **The fix.** The rest scale is kept per root (Wun's is pinned to wunScale), and a new pop takes over from one still running.
+   - **The test.** A new test in meadowWorld.test.ts plays 12 lines at 120 ms each and checks the slime ends at its rest size. On the old code it fails (0.72 → 0.83).
+   - **Not the cause.** frustumCulled=false only made the inside visible. I kept it.
+2. **P2, auto-run on open.** Python now starts as soon as the fix step opens. Before, it waited up to 1.5 s for the 3D scene and only then began its slow first load. Now only the replay waits for the 3D scene (at most HOLD_RUN_MS), so the first act comes after whichever is longer, not after both added together. The CodeTask test is updated: Python runs during the hold, nothing shows until the hold ends, and it still runs once. Each Run still loads Python in a fresh worker, by design, so a cold first load (about 2-3 s) can still be the longer part.
+- **Gates.**
+  - typecheck exit 0;
+  - full `pnpm -s test` on hkico-py5: 6919 passed, 12 failed. The 12 were load timeouts in DayLanes, scratch-paper, stop-texts and assets.test.mjs, because the round-2 FigCraft render was running at the same time. Run alone, those 4 files pass 75/75;
+  - the merge into P1 is clean and touches only these 4 files.
+- **Not fixed (your P3s).**
+  - The idle time after Run before line 1 is the same per-run Python load.
+  - Long names and the phone tag past the edge.
+  - M5 attribute lines (py5-l3 lines 6-7).
+  - The cheer leaf touching the top edge.
+  These come after the round-2 FigCraft.
