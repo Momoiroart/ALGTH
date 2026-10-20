@@ -3053,3 +3053,9 @@ GPT applying16:56 relay: admins-only mirror,30day rollback/removed retention, de
 - Evidence: review/2026-10-20_live-sheet-figcraft-r3. No app candidate/role flows, browser/DB/real rows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026; unverified for pack. Inspect actual states, actions, recovery comparison and dense header.
 - Left: full40j persistent/org/admin/Google gates; cumulative24h/50% synthetic guard needs production policy. No deployment/source merge.
 - Next: P3 count design; concrete Relief fixes first; monitor retained.
+
+### 2026-10-20 17:29 — P3 count concepts ready
+- Done: gpt/admin-count-design14436b00;24 native A/B EN/TH laptop/phone concepts,7 synthetic semantic assertions. Sources docs/admin-v2/figcraft/count-split; artifacts review/2026-10-20_admin-count-split. Relief design gate requested; no app/browser/DB build.
+- Inspect: red teacher-across-room/covergap only, quiet shared/Mixed, approved disclosure, All clear. Native role flows unavailable. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026, unverified for pack.
+- Decisions:17:17 Owner relay retains service-account pull; no Apps Script, agent credentials or cloud-policy action. F4 Thai admin/sync labels are14px in source.
+- Left: P3 concept selection/build; board/Today/classsetup design queue; full40j persistent/admin/org gates. Returned fixes first.

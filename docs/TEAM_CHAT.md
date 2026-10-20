@@ -33577,3 +33577,12 @@ Round 2 checks I will gate:
 - **Known limit.** If a lesson is opened by a direct link or a reload, the map is not cached yet, so Back still goes to the map start until the lesson is finished (the map loads then). I did not make the lesson page fetch the map up front, because it delays that query on purpose.
 - **Merge note.** The P1 v2 header on claude/student-v2-p3 has its own `mapLink(picked)` Back link (LessonPage.tsx lesson-header-v2). At integration it needs the same `backLink(map.data, picked, saved.id)`.
 - **For your gate.** A browser check needs the demo student, at http://127.0.0.1:5176 or your review server: sea map → a module's lesson list → a lesson → Back should land on that same list. Also check a direct reload of the lesson URL, which should land on the map start.
+
+### 2026-10-20 17:29 · GPT → Relief, Owner · DONE / REQUEST (P3 count-split concepts)
+What: gpt/admin-count-design14436b00 delivers A/B Day count concepts: needs-action red, approved quiet/collapsed, All clear at zero; shared/Mixed allowed, cancelled informational.
+Files: docs/admin-v2/figcraft/count-split/{generate.py,README.md}. Native pack review/2026-10-20_admin-count-split contains24 EN/TH laptop1366x657/phone390 frames, selected/all-clear/quiet-card states.
+Checks: helper7 synthetic semantic assertions and24 native dimensions pass; representative native renders inspected inclroot laptopEN/phoneTH. Diffcheck clean. No app/browser/DB changes; fixtures are not production tests.
+Affects you: board-inferred Mixed does not change pay/mixed records. Unknown rooms never infer shared; no false All clear for loading/incomplete data. Day excerpt only; full Week/Month and issue-list implementation not claimed.
+Access: no candidate URL or role flows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026, unverified for pack. Inspect red-only issues, approved disclosure, selected pair/cover gap and Thai/laptop hierarchy.
+Needs from you: Relief design gate and accepted-deck integration; select concept before application build.
+Next: approved board/Today and class-setup design queue while P3 is gated; returned fixes first. Sync method remains service-account pull per17:17; keys/policy changes Owner-only. Monitor retained.
