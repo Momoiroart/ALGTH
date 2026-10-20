@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CLASSDB_COLUMNS, mapSyntheticClassDb, parseClassStartDate, parseClassTimetable } from './classdb-mapping.mjs';
+
+const course = 'หลักสูตรทดสอบ ไพทอน';
+const schedule = `รอบที่ 2 (${course})\n1. Sat 24-Oct26 9.00-10.30\n2. Sat 31-Oct26 9.00-10.30`;
+const row = () => ['กำลังเรียน', 'ครูสมมติ 001', 'SYN-COURSE-001', '17sep22', 'SYN-CLASS-000001',
+  schedule, 'PK1', 'สาขาทดสอบ PK', course, '8', 'TEST-CONTACT-001'];
+const doc = () => ({ synthetic: true, headers: CLASSDB_COLUMNS.map(c => c.header), rows: [row()],
+  lessonStudent: { username: 'demo.student.ready', displayName: 'ผู้เรียนทดสอบ' } });
+const mapped = value => mapSyntheticClassDb(JSON.stringify(value));
+
+test('restricted projection preserves exact source/column correspondence; no Start/End columns', () => {
+  assert.deepEqual(CLASSDB_COLUMNS.map(c => c.sourceColumn), [3,6,7,8,9,16,18,20,21,23,43]);
+  const r = mapped(doc());
+  assert.equal(r.publishable, true);
+  assert.equal(r.sessionCount, 2);
+  assert.equal(r.records[0].startDate, '2022-09-17');
+  assert.equal(r.records[0].sessions[0].durationMinutes, 90);
+});
+
+test('dates require the specified shape and real calendar days', () => {
+  assert.equal(parseClassStartDate('29feb24'), '2024-02-29');
+  for (const v of ['29feb23','31apr26','17sep2022','17/09/22','17SEP22','00jan26','32jan26','17foo22']) {
+    assert.equal(parseClassStartDate(v), null, v);
+  }
+});
+
+test('timetable keeps local calendar dates independent of machine timezone', () => {
+  const r = parseClassTimetable(schedule.replaceAll('\n','\r\n'), '2022-09-17');
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.sessions[0], {number:1,date:'2026-10-24',start:'09:00',end:'10:30',durationMinutes:90});
+});
+
+for (const [name, changed, code, line] of [
+  ['weekday mismatch', schedule.replace('Sat 24', 'Mon 24'), 'SESSION_WEEKDAY', 2],
+  ['eleven-hour class', schedule.replace('9.00-10.30', '9.00-20.00'), 'SESSION_DURATION', 2],
+  ['time reversal', schedule.replace('9.00-10.30', '10.30-9.00'), 'SESSION_DURATION', 2],
+  ['bad minutes', schedule.replace('9.00-10.30', '9.60-10.30'), 'SESSION_TIME', 2],
+  ['bad hours', schedule.replace('9.00-10.30', '24.00-25.00'), 'SESSION_TIME', 2],
+  ['missing session number', schedule.replace('2. Sat', '3. Sat'), 'SESSION_SEQUENCE', 3],
+  ['duplicate date', schedule.replace('31-Oct26', '24-Oct26'), 'SESSION_DATE_ORDER', 3],
+  ['unknown month', schedule.replace('Oct26', 'Foo26'), 'SESSION_DATE', 2],
+  ['invalid leap day', schedule.replace('24-Oct26', '29-Feb26'), 'SESSION_DATE', 2],
+  ['four-digit year', schedule.replace('Oct26', 'Oct2026'), 'TIMETABLE_LINE', 2],
+  ['bad heading', schedule.replace('รอบที่ 2', 'รอบ 2'), 'TIMETABLE_HEADING', 1],
+]) {
+  test(name, () => {
+    const d = doc(); d.rows[0][5] = changed;
+    const r = mapped(d);
+    assert.equal(r.publishable, false);
+    assert.deepEqual(r.records, []);
+    assert.deepEqual(r.issues[0], {code,row:2,column:6,sourceColumn:16,line});
+  });
+}
+
+test('duration boundaries are inclusive; before class start is held', () => {
+  for (const time of ['9.00-9.30','9.00-13.00']) {
+    assert.equal(parseClassTimetable(schedule.replaceAll('9.00-10.30', time), '2022-09-17').ok, true);
+  }
+  assert.equal(parseClassTimetable(schedule, '2026-10-25').issue.code, 'SESSION_DATE_ORDER');
+});
+
+test('changed or reordered headers fail before row mapping', () => {
+  const d = doc(); [d.headers[1],d.headers[2]] = [d.headers[2],d.headers[1]];
+  const r = mapped(d);
+  assert.equal(r.issues[0].code, 'SOURCE_HEADER');
+  assert.equal(r.issues[0].column, 2);
+  assert.deepEqual(r.records, []);
+});
+
+test('all-or-nothing snapshot rejects duplicate keys and malformed later rows', () => {
+  const d = doc(); d.rows.push(row());
+  assert.equal(mapped(d).issues[0].code, 'CLASS_DUPLICATE');
+  d.rows[1][4] = 'SYN-CLASS-000002'; d.rows[1][3] = 'bad';
+  const r = mapped(d);
+  assert.equal(r.publishable, false);
+  assert.equal(r.validRows, 0);
+  assert.deepEqual(r.records, []);
+  assert.equal(r.issues[0].sourceColumn, 8);
+});
+
+test('contact-like values and error canaries cannot escape diagnostics', () => {
+  const d = doc(), canary = 'PRIVATE_CANARY_DO_NOT_ECHO';
+  d.rows[0][10] = canary; d.rows[0][5] = `รอบที่ ${canary}`;
+  const r = mapped(d);
+  assert.equal(r.publishable, false);
+  assert.equal(JSON.stringify(r).includes(canary), false);
+  assert.equal(r.issues.some(i => i.code === 'SYNTHETIC_CONTACT' && i.sourceColumn === 43), true);
+  assert.equal(JSON.stringify(mapSyntheticClassDb(`{"${canary}"`)).includes(canary), false);
+});
+
+test('strict structural/size guards and empty reads never publish', () => {
+  for (const value of [null, [], {}, {synthetic:false}, {...doc(), rows:[]}, {...doc(),rows:[null]},
+    {...doc(),rows:[row().slice(0,10)]}, {...doc(),headers:[...doc().headers,'Start']},
+    {...doc(),rows:[[...row().slice(0,10),{}]]}]) {
+    assert.equal(mapped(value).publishable, false);
+  }
+  assert.equal(mapSyntheticClassDb({get rows(){throw Error('must not execute');}}).publishable, false);
+  assert.equal(mapSyntheticClassDb(' '.repeat(8*1024*1024+1)).issues[0].code, 'SOURCE_SIZE');
+});
+
+test('course mismatch and malformed pupil count are held rather than guessed', () => {
+  const d = doc(); d.rows[0][8] = 'หลักสูตรอื่น'; d.rows[0][9] = '8 people';
+  assert.deepEqual(mapped(d).issues.map(i=>i.code), ['PUPIL_COUNT','COURSE_MISMATCH']);
+});

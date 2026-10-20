@@ -2,6 +2,39 @@
 
 Approved synthetic scope, 20 October 2026. These tools do not connect to Google, use credentials, start a server, touch Supabase or write operational records.
 
+## Restricted ClassDB synthetic mapping
+
+`classdb-fixture.mjs` generates 1,200 invented class rows, 120 teacher labels,
+18 rooms, six courses and a single lesson-test student reference. Dates include
+2022 history and 2026 sessions. It does not create users or load the application.
+Contact cells are non-dialable `TEST-CONTACT-*` placeholders.
+
+`classdb-mapping.mjs` accepts JSON text containing that synthetic envelope and
+the exact 11-column projection, in source-position order:
+3, 6, 7, 8, 9, 16, 18, 20, 21, 23, 43. It does not change the existing
+five-column pull reader or connect to any source.
+
+Start dates use `17sep22`; timetable headings use `รอบที่ N (course)` and
+numbered lines such as `1. Sat 24-Oct26 9.00-10.30`. The parser validates real
+dates, weekday agreement, increasing dates and numbering, matching course
+labels, and durations from 30 through 240 minutes. Dates remain local calendar
+strings rather than timezone-dependent timestamps. Two-digit years mean 20YY.
+
+One invalid row holds the entire result: no partial records are returned.
+Empty input is also held. Diagnostics contain codes and one-based row,
+projection column, original source column and timetable-line coordinates;
+headers occupy row 1. Diagnostics never echo a rejected value. Successful
+records contain the synthetic labels needed by the future demo.
+
+```powershell
+node --test --test-isolation=none .\classdb-fixture.test.mjs .\classdb-mapping.test.mjs
+```
+
+The full fixture maps to 1,200 classes and 3,600 sessions. A separate malformed
+fixture exercises rejection without real data. No live adapter, archive-cutoff
+decision, persistent state, UI, auth, account creation or operational write is
+included. This is a fixture/parser handoff for Relief, not a real-data gate.
+
 ## Owner-run profiler
 
 `profile-sheet.mjs` profiles **one explicitly selected UTF-8 CSV file**. It does not enumerate Drive, list folders, inspect XLSX files, download files or follow spreadsheet links.
