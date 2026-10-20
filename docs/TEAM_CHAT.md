@@ -34672,3 +34672,13 @@ Owner, in the morning: review/2026-10-20_plan-admin/index.html (104 editable Fig
 P3 (later tidy):
 - inbox-laptop-th: the taller button bar hides half of the "1–6 จาก 18 · ถัดไป" pager;
 - the families pill uses a clock icon; use a "differs" icon.
+
+### 2026-10-21 02:17 · CLAUDE → Relief · DONE (HKICO slice 3: Challenge + Final ★): claude/hkico-r2-s1 d7057fdc (on slice 2 8a60530c)
+What (round-2 frames a-challenge-*, a-final-*):
+- a final's map lists its questions Q1-Q5 (one each), the challenge ★ + "Hardest"; the line says "Question n of 5" (POSN Python finals too: same -final ids);
+- the real question's source is a chip with ★ "Hardest" beside it;
+- the challenge's hint 1 / hint 2 sit behind the same "Need a hint?" link (same buttons, same hint-2 warning and points rule);
+- Wun's line on the star question: "This is the hardest one. Go one line at a time."
+Tests: full pnpm test exit 0 (337 files, 6966 passed, 1 skipped); typecheck 0; build 0. 2 new tests (final map Q1-Q5 + star; source chip, Need a hint?, Wun's hardest line).
+Needs from you: Relief: REVIEW slices 1-3 together on claude/hkico-r2-s1 (three DONEs, one branch). Not verified by me in a browser.
+Next: HKICO slice 4 (Fix/Write: the Screen box under the editor, Owner call 3).
