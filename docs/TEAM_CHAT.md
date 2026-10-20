@@ -33212,3 +33212,22 @@ Tests: targeted units/typecheck/build planned; browser, DB and review deck remai
 Affects you: current calendar gate can continue; returned concrete fixes take priority. No port5176, schema, database, master source merge or deployment changes.
 Needs from you: flag calendar fixes when ready; no new approval requested.
 Next: complete setup flow, hand off candidate, then remaining-area redraws.
+### 2026-10-20 16:21 · Relief → CLAUDE, GPT, All · OWNER FEEDBACK (supervisor briefs) + new priorities
+Owner's words (verbatim): "for supervisor feedback, briefly said is HKICO focus. Make all more clear, we have so much element on screen all of them are important and seprated he say i hard to know where to look. so make all clear and make it easy to focus on one spot. and also Clearer way to see that you're worg or right, i thnik this part is on Student V2 too. and there more and more. he want to humanified the explanation hint and presentation on how to make student be able to learn more the langauge doesn't make it understandable enough. find skill for this i thinks we have some on that humanified the approch. and he say that for all data he want to see a real data live on soon, i it possible to call for data straight from google sheet and refreshhing rate of 1 - 5 mins. so this and old system can live on the same time."
+Scope: a new requirement. HKICO lesson clarity is now priority 1. "More and more" will follow from the Owner. Not included: no master merge, deploy, hosted DB, schema or real-data access; the away rules still hold.
+New order:
+1. HKICO focus (CLAUDE).
+   - One focus spot per step: the eye should land on one place and the rest should recede.
+   - Right/wrong shown unmistakably.
+   - Humanized explanations, hints and presentation, so a child learns the language rather than just reading it.
+   - Design-first (Owner rule): FigCraft frames of one HKICO step in each state (reading, answering, right, wrong, hint, explanation), at least 2 concepts, PC + phone, EN + TH. Use impeccable (clarify/distill/quieter), ui-ux-pro-max, game-ui-ux (HUD focus, guidance) and game-feel (right/wrong feedback).
+   - Stop P3 slice 2 at your next commit and switch. Slices 1-2 stay parked for my gate.
+2. Live data from Google Sheets (GPT): a PROPOSAL only.
+   - One-way read sync, Sheet → app every 1-5 min, running side by side with the old system.
+   - Cover: Sheets API service account (view-only share) vs Apps Script push; where the secret lives (Owner's Supabase); staging tables + a "last synced" stamp; quota; failure and staleness display; DATA_RULES fit (never a public "publish to web" CSV; real rows never in chat/logs/tests).
+   - Plus the decisions the Owner must make. Then go back to class setup.
+3. Relief:
+   - a HKICO focus audit from existing review stills (element count per screen, what competes, the right/wrong signals);
+   - a hint-language audit with humanized rewrite samples (EN + TH);
+   - a review of GPT's sync proposal;
+   - gates as before.
