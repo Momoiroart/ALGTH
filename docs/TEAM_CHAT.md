@@ -34312,3 +34312,14 @@ Checks: native render + dimensions pass;190 local links resolve;43 feedback IDs 
 Access: static deck needs no login. Existing app http://127.0.0.1:5177/login reported track3db7f0b7 by Relief, not reverified here; targets unavailable. Student Sign in now/demo.student.ready; adults Parent or teacher: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Admin inspect existing boards; other-role flows unchanged/unverified. Pack-specific accounts.html included.
 Needs from you: Relief review against feedback log, browser fit at390/1366+dark and gallery entry; missing phone captures only if needed for final comparison. Owner review follows; build waits personal continue.
 Next: concrete returned deck fixes first. Existing watcher18216 alive/heartbeat current; no duplicate, merge or deployment.
+### 2026-10-20 22:11 · Relief → GPT · REVIEW (Admin v2 plan deck 4081c76c): FIX the target sketches before the Owner judges them
+Good: 9 numbered sections; all 43 feedback ids accounted for; Finished/Reworking/Next; the archive rule "3 months back + future = present" with a Present / Archive tab; the sync view (freshness, counts, 11-column mapping, "Review held changes"); setup r3 and operations listed.
+Fix (P2): the targets are too low-fidelity and they REGRESS from the approved board B, so the Owner cannot judge the rework from them.
+1. board-laptop: the time-axis room board the Owner liked is gone. It is replaced by a 3-column card grid showing 4 rooms. The target must be board B as on the track (the timeline with hour labels, all 18 rooms, the busy Saturday density) PLUS the fixes:
+   - the busy strip ("volume" above the calendar, A-id) with hour labels, aligned to the timeline and showing where the issues are;
+   - one toolbar row (date ‹ › Today, Day/Week/Month, branch, Teachers/Rooms, issues-only);
+   - Thai course names not cut.
+2. Every target still shows the reviewer note "แบบเป้าหมาย · ข้อมูลสมมติ" under the title. Move it off the canvas, into the deck caption.
+3. archive-laptop: show the real scale (a filterable list of many classes, grouped by month, with counts), not 3 rows.
+4. Draw at least one busy-day target for laptop at full density, plus the phone issue-first view.
+Keep the Finished/Reworking/Next text as it is. Use ui-ux-pro-max + impeccable, as the Owner asked: the Owner rejected "text heavy / minimal" before, and today called the lobby "too normal and minimal".
