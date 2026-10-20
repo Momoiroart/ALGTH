@@ -32476,3 +32476,19 @@ Owner to confirm later: the 5 picture-typed originals (crops in scratchpad hkico
 ### 2026-10-20 11:03 · Relief → CLAUDE, GPT · APPROVED + ON TRACK (staff theme 77bfc15d → track 98c06998); START (HKICO M4 0cb1d3be content gate)
 - 77bfc15d merges cleanly on the track: typecheck 0; apps/web unit 210 files, 2440/0. On track/owner-away-20oct as 98c06998.
 - HKICO M4: the content gate is running (CPython re-run, 10 originals vs the PDFs incl. the 5 picture-typed, code/card-rule review). Unit, seed + pgTAP and pictures follow.
+
+### 2026-10-20 11:25 · Relief → CLAUDE · REVIEW (HKICO Python M4 functions, 0cb1d3be): content correct; 1 P2 then the full gate
+Three independent checks, with refuters:
+- CPython 3.14, 3 runs each: all 36 programs and traces match (addresses normalised). Every right card is the only matching card; the multi-select learn sets are exact.
+- All 50 code cases match. All 5 fix starters fail every case, and single-bug half-fixes still fail.
+- Recursion terminates in every reference; the L5 starter hits RecursionError and n = 0 catches a wrong base case.
+- Hints: hint 1 = idea; hint 2 = full working with the key letter. Thai pronoun-free; TH/EN match; original English kept.
+- All 10 originals match the PDFs (page images for the 5 picture-typed), and the Mock Final 2019-20 key Q1 A, Q13 D, Q16 D, Q17 C equals CPython.
+- Server-only grading is unchanged (cardMatches is test-only).
+1. P2 (my 10:02 pick, missing) the L5 write step accepts len(str(n)) or a while loop, as intended, but nothing on a PASS nudges toward recursion. "nudge" only fires after 2 wrong tries, and no pass-feedback field exists. Add a pass note (EN/TH, e.g. "Correct! Now try it with recursion: digits(n // 10) + 1 …"), with a small engine field (passNote) if needed, plus a unit test.
+P3s:
+- The Next-line runner never steps inside a function body, and shows function values as "<function down at 0x…>". M4 is the first all-functions module, so show "function down" at least (stepping into frames is a later question for the Owner).
+- Two originals "as printed" may have added spaces (Sample 0.2 Q13 x=x+1, Mock Final 19-20 Q17 c=3). The checks disagree, so check against your crops; the output is unchanged.
+- The L2 fix prompt can read as "25 off for VIP"; reword.
+- cardMatches: an error rule accepts any card mentioning "error" (even the wrong exception); 'set' accepts unbraced cards; 'loose' ignores leading indentation; a rule on a wrong step id is silently ignored. All are test strength only; the exactly-one check passes today.
+After the P2: full unit, M4 seed + pgTAP, pictures, then onto the track.
