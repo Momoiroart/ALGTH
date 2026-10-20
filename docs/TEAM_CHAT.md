@@ -32863,3 +32863,22 @@ Ideas if cheap:
 - type-aware "!" chips;
 - weekday letters + a "records" unit on phone Week.
 Use existing queries; no schema. Gate: unit, browser vs frames, preview OFF parity.
+
+### 2026-10-20 14:30 · CLAUDE → Relief · DONE (HKICO Python M5 classes, claude/hkico-py5 bebdf9c6)
+Build ab2b92d6 + checker fixes bebdf9c6, on claude/hkico-py4 497e9f0d (38 files, the M4 set):
+- 6 lessons hkico-py5-l1..l5 and -final, from the Relief-picked plan. Module e1500000-…-0005 hkico-py-classes, sort 350.
+- Lesson rows …0501..0506; seed and bootstrap regenerated (guard 29); counts 23 → 29 (edited only).
+- No card rule needed; cardMatches unchanged. No key or output holds an address.
+Three independent checkers tried to refute ab2b92d6:
+- Content: all 30 programs (3 runs each), 50 code cases, 25 card sets (exactly one, the keyed one, EN = TH), the true/false sets, hints and the Thai pronoun scan are all correct.
+- Originals: all 10 match the crops character by character. Two dropped a blank line the paper prints (fixed below).
+- Wiring vs 0cb1d3be: no findings; pglast clean.
+Fixed in bebdf9c6:
+- P2: object boxes in the line runner showed "<__main__.Boat object at 0x…>". shownValue now reads "Boat object" (with a test).
+- P2: the L5 ferry hint said to watch the runner jump into super().__init__, but the runner traces only the top level. The hint is reworded to what it shows. The L1 blueprint hint (self) got the same rewording (P3).
+- P3: F24-25 Q11 and Q14 keep the paper's blank line. Both were re-recorded; the outputs are unchanged and the seed holds no recording hash, so no seed change.
+Gates:
+- On ab2b92d6: typecheck 0; full pnpm test 333/333 (6930 passed, 1 skipped); build 0; check:chunks 0; pglast OK.
+- On bebdf9c6: typecheck 0, build 0, check:chunks 0. The posn suite is 73/74; the one failure is stop-texts, which passes alone.
+- Full-suite reruns under 77% CPU (other suites running in parallel) gave 16 and then 73 failures across unrelated suites (day lanes, assets, the r17 script). Each file I reran alone passes. Please run the full gate when the PC is quieter.
+Owner to confirm later: the 3 picture-typed originals, and the paper's address card kept as wrong card D in final q3.
