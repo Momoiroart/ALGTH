@@ -1,10 +1,12 @@
 ﻿import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { types } from 'node:util';
 
 export const POLL_MS = 60_000;
 export const BACKOFF_MS = 5 * POLL_MS;
 export const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+export const DELETION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const fields = ['classCode', 'courseCode', 'roomCode', 'day', 'time'];
 const envelopeFields = ['schemaVersion', 'sourceId', 'revision', 'complete', 'rows'];
 const errorDetails = new WeakMap();
@@ -31,6 +33,27 @@ function mappedError(error) {
   } catch {
     return new SyncError('SOURCE_READ_FAILED');
   }
+}
+// Copy descriptors rather than evaluating getters; validation only touches this owned data.
+function copySource(value, depth = 0) {
+  if (value === null || ['string', 'boolean', 'number'].includes(typeof value)) return value;
+  if (typeof value !== 'object' || types.isProxy(value) || depth > 3) reject('SOURCE_NOT_DATA');
+  const array = Array.isArray(value);
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== null && prototype !== (array ? Array.prototype : Object.prototype)) reject('SOURCE_NOT_DATA');
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  const keys = Reflect.ownKeys(descriptors);
+  if (keys.length > 1001) reject('SOURCE_NOT_DATA');
+  const copy = array ? [] : Object.create(null);
+  for (const key of keys) {
+    if (array && key === 'length') continue;
+    const descriptor = descriptors[key];
+    if (typeof key !== 'string' || !Object.hasOwn(descriptor, 'value') || !descriptor.enumerable) reject('SOURCE_NOT_DATA');
+    if (array && !/^(0|[1-9][0-9]*)$/.test(key)) reject('SOURCE_NOT_DATA');
+    Object.defineProperty(copy, key, { value: copySource(descriptor.value, depth + 1), enumerable: true, writable: true, configurable: true });
+  }
+  if (array && (copy.length !== descriptors.length.value || keys.length - 1 !== copy.length)) reject('SOURCE_NOT_DATA');
+  return copy;
 }
 function validate(source, progress) {
   if (!exactKeys(source, envelopeFields)) reject('SOURCE_SHAPE');
@@ -65,6 +88,7 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
   const history = new Map();
   const quarantined = new Map();
   const runs = [];
+  const deletionBaseline = new Map();
   let enabled = false;
   let generation = 0;
   let abortRead;
@@ -108,7 +132,9 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
   function beginRun(kind) {
     return { id: ++sequence, kind, startedAt: now(), endedAt: null, source: 'synthetic-local-only',
       mappingVersion: 1, inputCount: 0, validCount: 0, publishedCount: active.size,
-      removedCount: 0, code: null, row: null, column: null };
+      removedCount: 0, baselineCount: 0, baselineMissingCount: 0,
+      fromSnapshotId: publishedId, toSnapshotId: publishedId, quarantineId: null,
+      code: null, row: null, column: null };
   }
   function finish(run, code = null, row = null, column = null) {
     Object.assign(run, { endedAt: now(), publishedCount: active.size, code, row, column });
@@ -118,10 +144,7 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
     if (highWaterRevision !== null && nextRevision < highWaterRevision) reject('SOURCE_ROLLBACK');
     if (nextRevision === highWaterRevision && encoded !== highWaterContent) reject('SOURCE_VERSION_COLLISION');
   }
-  function publish(next, nextRevision, encoded, run) {
-    checkVersion(nextRevision, encoded);
-    const at = now();
-    expire(at);
+  function reconcileRemoved(next, nextRevision, at) {
     const retained = new Map(removed);
     let restored = 0;
     for (const key of next.keys()) if (retained.delete(key)) restored++;
@@ -130,6 +153,21 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
         row, removedAt: at, expiresAt: at + retentionMs, restorationHandle: `${key}@${nextRevision}`,
       });
     }
+    removed = retained;
+    restoredCount = restored;
+  }
+  function updateBaseline(next, at, reset = false) {
+    if (reset) deletionBaseline.clear();
+    for (const [key, seenAt] of deletionBaseline) {
+      if (seenAt <= at - DELETION_WINDOW_MS) deletionBaseline.delete(key);
+    }
+    for (const key of next.keys()) deletionBaseline.set(key, at);
+  }
+  function publish(next, nextRevision, encoded, run) {
+    checkVersion(nextRevision, encoded);
+    const at = now();
+    expire(at);
+    reconcileRemoved(next, nextRevision, at);
     contentChanged = JSON.stringify([...active.values()]) !== encoded;
     if (contentChanged || publishedId === null) lastContentChange = at;
     if (revision !== nextRevision || contentChanged || !history.has(publishedId)) {
@@ -138,11 +176,11 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
         expiresAt: at + retentionMs, rows: structuredClone([...next.values()]) });
     }
     active = next;
-    removed = retained;
+    updateBaseline(next, at, run.kind === 'accept-held');
     revision = nextRevision;
     highWaterRevision = nextRevision;
     highWaterContent = encoded;
-    restoredCount = restored;
+    run.toSnapshotId = publishedId;
     lastSuccess = at;
     errorCode = null;
     retryDelayMs = POLL_MS;
@@ -159,7 +197,7 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
     let timeout;
     let candidate = null;
     try {
-      const source = await Promise.race([
+      const received = await Promise.race([
         Promise.resolve().then(() => {
           if (!enabled || epoch !== generation) reject('SYNC_DISABLED');
           return readSource(abort.signal);
@@ -170,6 +208,7 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
         }),
       ]);
       if (!enabled || epoch !== generation) reject('SYNC_DISABLED');
+      const source = copySource(received);
       const next = validate(source, progress);
       const encoded = JSON.stringify([...next.values()]);
       Object.assign(run, { inputCount: progress.inputCount, validCount: next.size });
@@ -178,8 +217,12 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
       run.removedCount = deletedCount;
       candidate = { rows: next, revision: source.revision, encoded };
       if (active.size > 0 && next.size === 0) reject('EMPTY_REQUIRES_CONFIRMATION');
-      // Synthetic review threshold only; production needs an explicit approved threshold.
-      if (active.size > 0 && deletedCount / active.size >= 0.5) reject('LARGE_DELETION_REQUIRES_CONFIRMATION');
+      // Synthetic policy: >=50% of keys observed in the last 24h, not just the last poll.
+      const baseline = [...deletionBaseline].filter(([, at]) => at > now() - DELETION_WINDOW_MS).map(([key]) => key);
+      run.baselineCount = baseline.length;
+      run.baselineMissingCount = baseline.filter((key) => !next.has(key)).length;
+      if ((active.size > 0 && deletedCount / active.size >= 0.5)
+        || (baseline.length > 0 && run.baselineMissingCount / baseline.length >= 0.5)) reject('LARGE_DELETION_REQUIRES_CONFIRMATION');
       publish(next, source.revision, encoded, run);
       finish(run);
     } catch (error) {
@@ -187,11 +230,19 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
       errorCode = mapped.message;
       retryDelayMs = transient.has(errorCode) ? BACKOFF_MS : POLL_MS;
       Object.assign(run, { inputCount: progress.inputCount, validCount: progress.safeRows.length });
+      const heldCandidate = ['EMPTY_REQUIRES_CONFIRMATION', 'LARGE_DELETION_REQUIRES_CONFIRMATION'].includes(errorCode) ? candidate : null;
+      const repeated = heldCandidate && [...quarantined.values()].find((entry) => !entry.accepted
+        && entry.run.code === errorCode && entry.run.fromSnapshotId === run.fromSnapshotId
+        && entry.candidate?.revision === heldCandidate.revision && entry.candidate.encoded === heldCandidate.encoded);
+      run.quarantineId = repeated ? repeated.run.id : run.id;
       finish(run, errorCode, mapped.row, mapped.column);
       // Only already validated synthetic rows survive; rejected fields/values are discarded.
-      quarantined.set(run.id, { run: structuredClone(run), rows: structuredClone(progress.safeRows),
-        candidate: ['EMPTY_REQUIRES_CONFIRMATION', 'LARGE_DELETION_REQUIRES_CONFIRMATION'].includes(errorCode) ? candidate : null,
-        accepted: false });
+      if (repeated) {
+        repeated.occurrences++;
+        repeated.lastRunId = run.id;
+        repeated.lastSeenAt = run.endedAt;
+      } else quarantined.set(run.id, { run: structuredClone(run), rows: structuredClone(progress.safeRows),
+        candidate: heldCandidate, accepted: false, occurrences: 1, lastRunId: run.id, lastSeenAt: run.endedAt });
     } finally {
       clearTimeout(timeout);
       abortRead = undefined;
@@ -221,9 +272,14 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
     if (!snapshot) reject('SNAPSHOT_UNAVAILABLE');
     setEnabled(false); // Prevent the next scheduled pull from immediately undoing recovery.
     const run = beginRun('rollback');
-    active = new Map(structuredClone(snapshot.rows).map((row) => [row.classCode, row]));
+    const next = new Map(structuredClone(snapshot.rows).map((row) => [row.classCode, row]));
+    run.removedCount = [...active.keys()].filter((key) => !next.has(key)).length;
+    reconcileRemoved(next, snapshot.revision, now());
+    active = next;
+    updateBaseline(next, now());
     revision = snapshot.revision;
     publishedId = snapshot.id;
+    run.toSnapshotId = publishedId;
     contentChanged = true;
     lastContentChange = now();
     errorCode = null;
@@ -237,7 +293,9 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
     retained: () => { expire(now()); return structuredClone([...removed.values()]); },
     history: () => { expire(now()); return [...history.values()].map(({ rows, ...entry }) => ({ ...entry, rowCount: rows.length })); },
     runs: () => structuredClone(runs),
-    quarantine: () => [...quarantined.values()].map(({ run, rows, accepted }) => ({ ...structuredClone(run), retainedRowCount: rows.length, accepted })),
+    quarantine: () => [...quarantined.values()].map(({ run, rows, accepted, occurrences, lastRunId, lastSeenAt }) => ({
+      ...structuredClone(run), retainedRowCount: rows.length, accepted, occurrences, lastRunId, lastSeenAt,
+    })),
     // Synthetic-only inspection API; this is NOT an admin authorization boundary.
     inspectQuarantine: (runId) => structuredClone(quarantined.get(runId)?.rows ?? []),
   };

@@ -41,14 +41,14 @@ The fixture contains only strict `SYN-CLASS-*`, `SYN-COURSE-*`, `SYN-ROOM-*` cod
 The model demonstrates:
 
 - a default-off switch, cancellation of in-flight publication and one bounded read at a time;
-- complete validated snapshots, stable keys, duplicate detection and source revision checks;
+- complete snapshots validated from an owned plain-data copy, accessor/proxy rejection, stable keys, duplicate detection and source revision checks;
 - last-good data retained on failures; empty or large deletions held for explicit acceptance of the exact run;
-- snapshot metadata and one-action pointer rollback within 30 days, without another source read; rollback pauses syncing;
+- snapshot metadata and one-action pointer rollback within 30 days, without another source read; rollback pauses syncing, reconciles removed rows and records both pointer endpoints;
 - separate attempt, successful-check and content-change timestamps, plus paused/fresh/stale/never states;
 - 30-day removed-row retention, expiry and restoration when a key reappears;
 - failed/held quarantine records containing only mapped codes, counts, times and row/column positions. Only previously validated invented rows survive in the synthetic inspection API; rejected values are discarded.
 
-API: `setEnabled`, `poll`, `status`, `snapshot`, `history`, `rollback(snapshotId)`, `acceptHeld(runId)`, `runs`, `quarantine`, `inspectQuarantine`, `retained`. These are local model methods, **not authenticated endpoints**. A 50% removal threshold is a conservative synthetic example, not an adopted production threshold. Run positions are one-based data rows and schema columns, with null when no location applies.
+API: `setEnabled`, `poll`, `status`, `snapshot`, `history`, `rollback(snapshotId)`, `acceptHeld(runId)`, `runs`, `quarantine`, `inspectQuarantine`, `retained`. These are local model methods, **not authenticated endpoints**. A 50% removal threshold and rolling 24-hour baseline of recently seen keys are conservative synthetic examples, not adopted production policy. Both per-poll and cumulative disappearance are checked; accepting a specific held run resets the baseline. Identical held candidates reuse quarantine storage while retaining separate run records and occurrence counts. Run positions are one-based data rows and schema columns, with null when no location applies.
 
 **Limits:** all state is in process memory, so exiting loses it. This is not a durable backup, Google integration or real-data rehearsal. There is no organization isolation, admin authorization, persistent storage, live UI, source authentication or distributed lease. Quarantine holds only validated synthetic rows; it is not a production failed-payload archive. Production diagnostic retention and storage limits must be specified before persistent implementation. The offline tests cannot pass rule 40j's full org/role gate. Relief must independently review this slice, and the integrated implementation needs a later gate before any real rehearsal. Native F4 is a design proposal, not a connected app.
 ## Reproducible synthetic checks

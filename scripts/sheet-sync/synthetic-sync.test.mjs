@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createSyntheticSync, readBundledFixture, POLL_MS, BACKOFF_MS, RETENTION_MS } from './synthetic-sync.mjs';
+import { createSyntheticSync, readBundledFixture, POLL_MS, BACKOFF_MS, RETENTION_MS, DELETION_WINDOW_MS } from './synthetic-sync.mjs';
 
 const enabledSync = (options) => { const sync = createSyntheticSync(options); sync.setEnabled(true); return sync; };
 const fixture = await readBundledFixture();
@@ -261,6 +261,7 @@ test('quarantine diagnostics contain positions and counts but never arbitrary so
   assert.deepEqual(record, {
     id: 1, kind: 'poll', startedAt: 100, endedAt: 200, source: 'synthetic-local-only',
     mappingVersion: 1, inputCount: 3, validCount: 1, publishedCount: 0, removedCount: 0,
+    baselineCount: 0, baselineMissingCount: 0, fromSnapshotId: null, toSnapshotId: null, quarantineId: 1,
     code: 'ROW_SCHEDULE', row: 2, column: 5,
   });
   assert.equal(sync.inspectQuarantine(1).length, 1);
@@ -346,4 +347,99 @@ test('rollback cancels an active read and late completion cannot overwrite its p
   assert.equal(sync.snapshot()[0].time, '10:00');
   assert.equal(sync.runs().find((run) => run.kind === 'rollback').code, null);
   assert.equal(sync.quarantine().at(-1).code, 'SYNC_DISABLED');
+});
+
+test('source accessors are never invoked or allowed into published rows', async () => {
+  const sync = enabledSync();
+  let reads = 0;
+  const changing = source();
+  Object.defineProperty(changing.rows[0], 'time', { enumerable: true, get() {
+    reads++;
+    return reads < 3 ? '10:00' : 'SYNTHETIC_CANARY_GETTER';
+  } });
+  assert.equal((await sync.poll(() => changing)).errorCode, 'SOURCE_NOT_DATA');
+  assert.equal(reads, 0);
+  assert.equal(sync.snapshot().length, 0);
+});
+
+test('rollback reconciles removed rows and records both pointer endpoints', async () => {
+  const sync = enabledSync();
+  await sync.poll(() => source());
+  const first = sync.status().publishedId;
+  await sync.poll(() => source(2, fixture.rows.slice(1)));
+  const second = sync.status().publishedId;
+  assert.equal(sync.retained().length, 1);
+  sync.rollback(first);
+  assert.equal(sync.retained().length, 0);
+  assert.equal(sync.status().restoredCount, 1);
+  assert.equal(sync.runs().at(-1).fromSnapshotId, second);
+  assert.equal(sync.runs().at(-1).toSnapshotId, first);
+  sync.rollback(second);
+  assert.equal(sync.retained().length, 1);
+  assert.equal(sync.runs().at(-1).removedCount, 1);
+});
+
+test('identical held snapshots share quarantine but keep separate run records', async () => {
+  const sync = enabledSync();
+  await sync.poll(() => source());
+  await sync.poll(() => source(2, []));
+  const heldId = sync.quarantine()[0].id;
+  await sync.poll(() => source(2, []));
+  assert.equal(sync.quarantine().length, 1);
+  assert.equal(sync.runs().length, 3);
+  assert.equal(sync.runs().at(-1).quarantineId, heldId);
+  assert.equal(sync.quarantine()[0].occurrences, 2);
+  sync.acceptHeld(heldId);
+  assert.equal(sync.status().activeCount, 0);
+});
+
+test('gradual deletion is compared against the recent baseline, not only the last poll', async () => {
+  const sync = enabledSync();
+  const rows = Array.from({ length: 8 }, (_, index) => ({
+    ...fixture.rows[0], classCode: `SYN-CLASS-${String(index + 1).padStart(3, '0')}`,
+  }));
+  await sync.poll(() => source(1, rows));
+  assert.equal((await sync.poll(() => source(2, rows.slice(1)))).errorCode, null);
+  assert.equal((await sync.poll(() => source(3, rows.slice(2)))).errorCode, null);
+  assert.equal((await sync.poll(() => source(4, rows.slice(3)))).errorCode, null);
+  assert.equal((await sync.poll(() => source(5, rows.slice(4)))).errorCode, 'LARGE_DELETION_REQUIRES_CONFIRMATION');
+  assert.equal(sync.status().activeCount, 5);
+  const held = sync.quarantine().at(-1);
+  assert.equal(held.baselineCount, 8);
+  assert.equal(held.baselineMissingCount, 4);
+  sync.acceptHeld(held.id);
+  assert.equal((await sync.poll(() => source(6, rows.slice(5)))).errorCode, null);
+});
+
+test('baseline window expires old missing keys but per-poll deletion guard remains', async () => {
+  let time = 0;
+  const sync = enabledSync({ now: () => time });
+  const rows = Array.from({ length: 8 }, (_, index) => ({
+    ...fixture.rows[0], classCode: `SYN-CLASS-${String(index + 1).padStart(3, '0')}`,
+  }));
+  await sync.poll(() => source(1, rows));
+  time = 1;
+  await sync.poll(() => source(2, rows.slice(3)));
+  time = DELETION_WINDOW_MS;
+  const next = await sync.poll(() => source(3, rows.slice(4)));
+  assert.equal(next.errorCode, null);
+  assert.equal(sync.runs().at(-1).baselineCount, 5);
+  assert.equal((await sync.poll(() => source(4, rows.slice(6)))).errorCode, 'LARGE_DELETION_REQUIRES_CONFIRMATION');
+});
+
+test('source proxies and unusual object shapes are refused without invoking row traps', async () => {
+  const sync = enabledSync();
+  let traps = 0;
+  const proxied = source();
+  proxied.rows[0] = new Proxy(proxied.rows[0], { ownKeys() { traps++; return []; } });
+  assert.equal((await sync.poll(() => proxied)).errorCode, 'SOURCE_NOT_DATA');
+  assert.equal(traps, 0);
+  const sparse = source();
+  delete sparse.rows[1];
+  assert.equal((await sync.poll(() => sparse)).errorCode, 'SOURCE_NOT_DATA');
+  const changed = source();
+  const before = structuredClone(changed);
+  await sync.poll(() => changed);
+  changed.rows[0].time = 'SYNTHETIC_CANARY_AFTER';
+  assert.deepEqual(sync.snapshot(), before.rows);
 });
