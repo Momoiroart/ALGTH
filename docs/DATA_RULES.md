@@ -56,7 +56,7 @@ Words: **production** is the Supabase cloud project in Singapore; the **test pro
     - fees, payments and bank details;
     - LINE, LMS and group links, LMS group numbers, Drive and file-share links;
     - CVs, videos and tests;
-    - teacher phones, ages, education, province and social media;
+    - teacher phones (except the admin-only contact mirror in rule 40l), ages, education, province and social media;
     - sales notes, availability, old class labels, status text and any free text not listed above;
     - logins, passwords or learning records from learn.algonova.id.
 
@@ -245,3 +245,9 @@ j. Before it runs on real data:
    Until then the server switch is off.
 
 k. Rules 5, 7 and 22-28 apply. No real row, cell value, sheet URL or secret reaches code, tests, logs, chat, screenshots, review packs or agent output.
+
+**40l. Teacher phones for contact (amended by the Owner 20 Oct 2026: "amend rule 16 for teacher phones").** An exception to rule 16 and to rule 10's "in memory only", for the class database's teacher phone column only (column 43 "TID").
+   - It is mirrored under rule 40, so a named, active admin of the same school can contact a teacher. Teachers, parents and pupils never see it, including the teacher's own colleagues.
+   - It is shown only on an admin's explicit action (a "Show phone" control). Each reveal is audited with IDs only (rule 23). The number never appears in logs, exports, calendar files, notifications, review packs, tests or agent output (rules 5, 7, 24).
+   - It is kept only while the teacher has a class in the mirror, and removed with the mirror row under rule 40i and the rule-30 retention entry.
+   - Before real use: the staff privacy notice says the school keeps teachers' phone numbers to contact them, and the PDPA adviser confirms it (rule 34). Relief gates the reveal, the audit and the canaries on synthetic data.
