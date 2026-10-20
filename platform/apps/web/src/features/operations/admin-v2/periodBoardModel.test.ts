@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { buildPeriodBoard, type PeriodOptions } from './periodBoardModel';
+import type { DenseDayInput } from '../denseDayModel';
+const room = (id: string, branch = 'Samyan') => ({ id, name: id.toUpperCase(), branch, active: true });
+const session = (id: string, date = '2026-10-24', start = '10:00', end = '11:00') => ({
+  id, class_id: 'class', room_id: 'r1', teacher_id: 't1', status: 'scheduled',
+  starts_at: `${date}T${start}:00+07:00`, ends_at: `${date}T${end}:00+07:00`,
+});
+const base: DenseDayInput = { selectedDate: '2026-10-24', classes: [{ id: 'class', code: 'C101' }],
+  profiles: [], rooms: [room('r1'), room('r2', 'Ekkamai')], sessions: [] };
+const options: PeriodOptions = { view: 'week', coverage: { from: '2026-10-18T00:00:00+07:00', to: '2026-10-25T00:00:00+07:00' } };
+
+describe('period board coverage and date bounds', () => {
+  it('keeps loaded empty days at zero and unknown days null', () => {
+    const board = buildPeriodBoard(base, { ...options, coverage: { from: '2026-10-24T00:00:00+07:00', to: options.coverage!.to } });
+    expect(board.days.map(day => day.date)).toEqual(['2026-10-18','2026-10-19','2026-10-20','2026-10-21','2026-10-22','2026-10-23','2026-10-24']);
+    expect(board.days[0]).toMatchObject({ available: false, records: null, counts: null, issues: [], agenda: [], heat: [] });
+    expect(board.days[6]).toMatchObject({ available: true, records: 0, counts: { total: 0, actionable: 0 } });
+    expect(board.rows[0].cells.map(cell => cell.records)).toEqual([null,null,null,null,null,null,0]);
+    expect(board.maxCellCount).toBe(0);
+  });
+  it.each([{}, { unavailable: true }, { coverage: { from: 'bad', to: 'bad' } }])('does not show stale records as loaded for %j', override => {
+    const supplied = Object.keys(override).length ? { ...options, ...override } : { view: 'week' as const };
+    const board = buildPeriodBoard({ ...base, sessions: [session('a')] }, supplied);
+    expect(board.days.every(day => !day.available && day.records === null && day.agenda.length === 0)).toBe(true);
+  });
+  it('requires the entire day and retains cross-month Sunday-first weeks', () => {
+    const board = buildPeriodBoard({ ...base, selectedDate: '2026-10-01' }, {
+      view: 'week', coverage: { from: '2026-09-27T01:00:00+07:00', to: '2026-10-03T23:00:00+07:00' },
+    });
+    expect(board.days[0].date).toBe('2026-09-27'); expect(board.days[6].date).toBe('2026-10-03');
+    expect(board.days.map(day => day.available)).toEqual([false,true,true,true,true,true,false]);
+  });
+  it('uses actual month length and rejects malformed selected dates', () => {
+    expect(buildPeriodBoard({ ...base, selectedDate: '2028-02-14' }, { view: 'month' }).days).toHaveLength(29);
+    expect(() => buildPeriodBoard({ ...base, selectedDate: '2026-02-30' }, options)).toThrow('Invalid calendar date');
+  });
+});
+
+describe('period issue identity and display scope', () => {
+  it('keeps shared-only matrix reviews neutral while preserving the total', () => {
+    const board = buildPeriodBoard({ ...base, sessions: [
+      { ...session('a'), room_shared: true },
+      { ...session('b'), room_shared: true, teacher_id: 't2' },
+    ] }, options);
+    expect(board.rows.find(row => row.id === 'r1')?.cells[6]).toMatchObject({ records: 2, issueCount: 1, actionableCount: 0 });
+    const unknown = buildPeriodBoard(base, { view: 'week' });
+    expect(unknown.rows[0].cells[0].actionableCount).toBeNull();
+  });
+  it('counts pair issues separately from affected records and retains hidden counterparts', () => {
+    const a = session('a'), b = { ...session('b'), room_id: 'r2' };
+    const board = buildPeriodBoard({ ...base, sessions: [a] }, { ...options, allSessions: [b, a], branchKey: 'branch:samyan' });
+    const day = board.days[6];
+    expect(day.records).toBe(1);
+    expect(day.counts).toMatchObject({ total: 1, overlap: 1, cover: 0, actionable: 1 });
+    expect(day.issues[0].id).toBe('teacher:a:b');
+    expect(day.issues[0].entries.map(entry => entry.session.id)).toEqual(['a','b']);
+    expect(day.agenda.map(entry => entry.session.id)).toEqual(['a']);
+    expect(board.rows).toHaveLength(1);
+    expect(board.rows[0].cells[6]).toMatchObject({ records: 1, issueCount: 1 });
+  });
+  it('keeps shared/permitted neutral, cancelled separate, and cover actionable first', () => {
+    const rows = [
+      { ...session('a'), room_shared: true, teacher_overlap_ok: true },
+      { ...session('b'), room_shared: true },
+      { ...session('cover', '2026-10-24', '12:00', '13:00'), teacher_id: null },
+      { ...session('cancel'), status: 'cancelled' },
+    ];
+    const day = buildPeriodBoard({ ...base, sessions: rows }, options).days[6];
+    expect(day.counts).toEqual({ overlap: 0, cover: 1, shared: 1, permitted: 1, cancelled: 1, total: 3, actionable: 1 });
+    expect(day.issues.map(issue => issue.kind)).toEqual(['cover','permitted','shared']);
+    expect(day.heat[10]).toBe(2); expect(day.heat[11]).toBe(0); expect(day.heat[12]).toBe(1);
+  });
+  it('does not count wholly hidden issues and keeps teacher rows aligned by ID', () => {
+    const a = session('a'), b = session('b'), visible = { ...session('v', '2026-10-23'), teacher_id: 't2' };
+    const board = buildPeriodBoard({ ...base, sessions: [visible] }, { ...options, lens: 'teachers', allSessions: [a,b,visible] });
+    expect(board.days[6].counts?.total).toBe(0);
+    expect(board.rows.map(row => row.id)).toEqual(['t2']);
+    expect(board.rows[0].cells.map(cell => cell.records)).toEqual([0,0,0,0,0,1,0]);
+  });
+  it('clips overnight heat per date and never exports raw pupil or note fields', () => {
+    const overnight = { ...session('night', '2026-10-23', '23:30', '23:59'), ends_at: '2026-10-24T01:00:00+07:00',
+      pupil_name: 'PRIVATE_CANARY', notes: 'PRIVATE_CANARY' };
+    const board = buildPeriodBoard({ ...base, sessions: [overnight] }, options);
+    expect(board.days[5].heat[23]).toBe(1);
+    expect(board.days[6].heat[0]).toBe(1); expect(board.days[6].heat[1]).toBe(0);
+    expect(JSON.stringify(board)).not.toContain('PRIVATE_CANARY');
+    expect(board.days[5].agenda[0].session.id).toBe('night');
+    expect(board.days[6].agenda[0].session.id).toBe('night');
+  });
+});

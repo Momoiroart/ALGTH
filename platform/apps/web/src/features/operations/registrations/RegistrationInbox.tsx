@@ -14,15 +14,20 @@ type Note = { kind: 'ok' | 'error'; text: string } | null;
 type Run = (work: () => Promise<unknown>, done?: keyof InboxCopy['done']) => Promise<boolean>;
 
 /** A Bangkok calendar date with the year; date-only values are read as that day. */
-export const formatDay = (value: string, locale: Locale) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' })
-  .format(new Date(value.length === 10 ? `${value}T12:00:00Z` : value));
+export const formatDay = (value: string, locale: Locale) => {
+  const date = new Date(value.length === 10 ? `${value}T12:00:00Z` : value);
+  if (!Number.isFinite(date.getTime())) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).unknownDate;
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+};
 export const childLine = (row: RegistrationRow, copy: InboxCopy) => row.children.map(c => `${c.nickname} (${copy.born} ${c.birth_year})`).join(', ');
 
 export function registrationAge(value: string, locale: Locale, now = Date.now()) {
   const delta = Date.parse(value) - now;
   if (!Number.isFinite(delta)) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).unknownDate;
   const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-  if (delta > 0) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).futureDate(formatDay(value, locale));
+  // Allow one minute of device/server clock skew without flagging a future request.
+  if (delta > 60000) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).futureDate(formatDay(value, locale));
+  if (delta > 0) return formatter.format(0, 'minute');
   const day = (time: number) => Math.floor((time + 7 * 3600000) / 86400000);
   const days = day(Date.parse(value)) - day(now);
   if (Math.abs(days) >= 1) return formatter.format(days, 'day');

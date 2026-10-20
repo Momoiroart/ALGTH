@@ -42,7 +42,9 @@ describe('calendar RPC paging', () => {
     identity.roles = ['teacher'];
     try {
       queries.length = 0;
-      useCalendarData('2026-10', '2026-10-01');
+      const result = useCalendarData('2026-10', '2026-10-01');
+      expect(result.coverage.from).toBe('2026-09-26T17:00:00.000Z');
+      expect(result.coverage.to).toBe('2026-10-03T17:00:00.000Z');
       await queries.find(q => q.queryKey[0] === 'calendar')!.queryFn();
       expect(requested).toEqual(['get_calendar_sessions', 'get_teaching_calendar_context'].map(name => ({
         path: `/rest/v1/rpc/${name}`, body: { p_from: '2026-09-26T17:00:00.000Z', p_to: '2026-10-03T17:00:00.000Z' },

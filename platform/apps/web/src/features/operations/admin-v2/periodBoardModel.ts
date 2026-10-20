@@ -1,0 +1,119 @@
+import { denseBranchIdentity, type DenseDayEntry, type DenseDayInput } from '../denseDayModel';
+import { safeRoom } from '../dayLanesModel';
+import { calendarWeek, isCalendarDate } from '../weekCalendarModel';
+import { buildRoomBoard, type BoardIssue } from './roomBoardModel';
+
+export interface PeriodCounts {
+  overlap: number;
+  cover: number;
+  cancelled: number;
+  shared: number;
+  permitted: number;
+  /** All review items, including neutral shared/permitted overlaps. */
+  total: number;
+  actionable: number;
+}
+export interface PeriodDay {
+  date: string;
+  supported: boolean;
+  /** True only for a completely loaded Bangkok day, not merely a supported date. */
+  available: boolean;
+  records: number | null;
+  counts: PeriodCounts | null;
+  issues: BoardIssue[];
+  agenda: DenseDayEntry[];
+  /** Scheduled meetings intersecting each hour, 00:00 through 23:00. */
+  heat: number[];
+}
+export interface PeriodRow {
+  id: string;
+  name: string;
+  branch: { key: string; name: string };
+  cells: { date: string; records: number | null; issueCount: number | null; actionableCount: number | null }[];
+}
+export interface PeriodBoard {
+  days: PeriodDay[];
+  rows: PeriodRow[];
+  branches: { key: string; name: string }[];
+  maxCellCount: number;
+}
+export interface PeriodOptions {
+  view: 'week' | 'month';
+  allSessions?: DenseDayInput['sessions'];
+  branchKey?: string;
+  lens?: 'rooms' | 'teachers';
+  coverage?: { from: string; to: string };
+  unavailable?: boolean;
+}
+const DAY = 86_400_000;
+const actionable = (issue: BoardIssue) => issue.kind === 'room' || issue.kind === 'teacher' || issue.kind === 'cover';
+
+/** Preview-only projection. Loaded records are distinct from unknown dates;
+ * authorized hidden meetings remain conflict context, never visible totals. */
+export function buildPeriodBoard(input: DenseDayInput, options: PeriodOptions): PeriodBoard {
+  if (!isCalendarDate(input.selectedDate)) throw new RangeError('Invalid calendar date');
+  const year = Number(input.selectedDate.slice(0, 4)), month = Number(input.selectedDate.slice(5, 7));
+  const dates = options.view === 'week' ? calendarWeek(input.selectedDate).days
+    : Array.from({ length: new Date(Date.UTC(year, month, 0)).getUTCDate() }, (_, index) => ({
+      date: `${input.selectedDate.slice(0, 7)}-${String(index + 1).padStart(2, '0')}`, available: true,
+    }));
+  const from = Date.parse(options.coverage?.from ?? ''), to = Date.parse(options.coverage?.to ?? '');
+  const lens = options.lens ?? 'rooms', branch = options.branchKey ?? '';
+  const definitions = new Map<string, Omit<PeriodRow, 'cells'>>();
+  const dailyRows = new Map<string, Map<string, { records: number; issueCount: number; actionableCount: number }>>();
+  // Room choices remain available even when the period has no meetings.
+  const branches = new Map<string, { key: string; name: string }>();
+  for (const room of input.rooms) {
+    const identity = denseBranchIdentity(safeRoom(room).branch);
+    branches.set(identity.key, identity);
+    if (lens === 'rooms' && room.active !== false && (!branch || identity.key === branch))
+      definitions.set(String(room.id), { id: String(room.id), name: safeRoom(room).name, branch: identity });
+  }
+  const days = dates.map(({ date, available: supported }): PeriodDay => {
+    const midnight = Date.parse(`${date}T00:00:00+07:00`);
+    const available = supported && !options.unavailable && Number.isFinite(from) && Number.isFinite(to)
+      && from <= midnight && to >= midnight + DAY;
+    if (!available) return { date, supported, available: false, records: null, counts: null, issues: [], agenda: [], heat: [] };
+    const dayInput = { ...input, selectedDate: date };
+    const display = buildRoomBoard(dayInput, lens, branch);
+    const context = options.allSessions && options.allSessions !== input.sessions
+      ? buildRoomBoard({ ...dayInput, sessions: options.allSessions }, lens, branch) : display;
+    const agenda = display.rows.flatMap(row => row.meetings.map(meeting => meeting.entry))
+      .sort((a, b) => Date.parse(a.session.starts_at) - Date.parse(b.session.starts_at) || String(a.session.id).localeCompare(String(b.session.id)));
+    const visible = new Set(agenda.map(entry => entry.session.id));
+    const issues = context.issues.filter(issue => issue.entries.some(entry => visible.has(entry.session.id)))
+      .sort((a, b) => Number(actionable(b)) - Number(actionable(a)) || a.start - b.start || a.id.localeCompare(b.id));
+    const counts: PeriodCounts = {
+      overlap: issues.filter(issue => issue.kind === 'room' || issue.kind === 'teacher').length,
+      cover: issues.filter(issue => issue.kind === 'cover').length,
+      shared: issues.filter(issue => issue.kind === 'shared').length,
+      permitted: issues.filter(issue => issue.kind === 'permitted').length,
+      cancelled: agenda.filter(entry => entry.session.status === 'cancelled').length,
+      total: issues.length, actionable: issues.filter(actionable).length,
+    };
+    const cells = new Map<string, { records: number; issueCount: number; actionableCount: number }>();
+    for (const row of display.rows) {
+      definitions.set(row.id, { id: row.id, name: row.name, branch: row.branch });
+      const ids = new Set(row.meetings.map(meeting => meeting.entry.session.id));
+      const rowIssues = issues.filter(issue => issue.entries.some(entry => ids.has(entry.session.id)));
+      cells.set(row.id, { records: ids.size, issueCount: rowIssues.length, actionableCount: rowIssues.filter(actionable).length });
+    }
+    for (const entry of agenda) branches.set(entry.branchKey, { key: entry.branchKey, name: entry.branchName });
+    dailyRows.set(date, cells);
+    const live = agenda.filter(entry => entry.session.status === 'scheduled');
+    const heat = Array.from({ length: 24 }, (_, hour) => live.filter(entry =>
+      Date.parse(entry.session.starts_at) < midnight + (hour + 1) * 3_600_000
+      && Date.parse(entry.session.ends_at) > midnight + hour * 3_600_000).length);
+    return { date, supported, available, records: agenda.length, counts, issues, agenda, heat };
+  });
+  const rows = [...definitions.values()].sort((a, b) => a.branch.name.localeCompare(b.branch.name)
+    || a.name.localeCompare(b.name, undefined, { numeric: true }) || a.id.localeCompare(b.id)).map(row => ({
+    ...row, cells: days.map(day => ({ date: day.date,
+      records: day.available ? dailyRows.get(day.date)?.get(row.id)?.records ?? 0 : null,
+      issueCount: day.available ? dailyRows.get(day.date)?.get(row.id)?.issueCount ?? 0 : null,
+      actionableCount: day.available ? dailyRows.get(day.date)?.get(row.id)?.actionableCount ?? 0 : null,
+    })),
+  }));
+  return { days, rows, branches: [...branches.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    maxCellCount: Math.max(0, ...rows.flatMap(row => row.cells.map(cell => cell.records ?? 0))) };
+}
