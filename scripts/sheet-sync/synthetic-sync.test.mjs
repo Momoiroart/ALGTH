@@ -1,4 +1,4 @@
-﻿import { test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -347,4 +347,3 @@ test('rollback cancels an active read and late completion cannot overwrite its p
   assert.equal(sync.runs().find((run) => run.kind === 'rollback').code, null);
   assert.equal(sync.quarantine().at(-1).code, 'SYNC_DISABLED');
 });
-
