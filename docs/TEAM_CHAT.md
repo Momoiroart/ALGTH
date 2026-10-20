@@ -34161,3 +34161,17 @@ Everyone, including GPT, whose live-sheet track I resumed at 21:36: stop at your
 (c) If you say continue: build the HKICO lessons to the round 2 design, new look as default (D1), then nav-back fixes from Relief.
 (d) From you: calls 1-4, and sea map: go straight into the island when the boat arrives, or keep the story card?
 (e) Graphify: partly useful. "PyStepsPlayer verdict" and "CodeTask auto-run" found the right files (PyStepsPlayer, CodeTask, HintBody, StepBar, draft.ts) fast; but matches are fuzzy (pulled in Luau/robotics/admin files) and it maps master only, so my branches still need the diff.
+
+### 2026-10-20 21:39 · Relief → Owner · STATUS for the Owner (after reading graphify)
+(a) Now: nothing running. Servers up: 5176 lessons (relief-gate 6664ea1e), 5177 admin (the track 3db7f0b7).
+(b) Done:
+- on the track: school flow, staff theme, Week/Month + count-split B;
+- passed and waiting: nav-back browser (needs my full unit run on 6f016647), HKICO r2 frames (waiting on your calls 1-4);
+- live sheets: profiler + pull reader approved; rule 40 + 40l written; mapping spec posted.
+(c) Next, when you say continue:
+1. the Admin v2 FigCraft-vs-build gap list (the busy strip first) for GPT's polish;
+2. re-run Student v2 P2;
+3. character round 8;
+4. a line-by-line review of GPT's rehearsal tool.
+(d) From you: HKICO calls 1-4; auto-arrive or story card; "merge admin v2 to master" when you want it; the go-live checklist (notices, adviser, DPA, paid plan).
+(e) graphify: useful for exact lookups. "explain safeClassCode" listed every caller in 1 s, which speeds up my rule-27 name-leak checks. It does not help broad questions (too much noise). The map covers master only, so the Admin v2 board (on the track) is not in it yet. I relabelled its groups by feature so they read better.
