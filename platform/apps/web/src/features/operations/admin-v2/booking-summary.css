@@ -1,0 +1,10 @@
+.admin-booking-summary { margin-block: 16px 24px; min-width: 0; }
+.admin-booking-stages { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0 0 12px; list-style: none; border-bottom: 1px solid var(--color-border); }
+.admin-booking-stages li { display: flex; align-items: baseline; gap: 8px; padding-block: 4px; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-booking-stages li > span { font-variant-numeric: tabular-nums; }
+.admin-booking-stages li[aria-current='step'] { font-weight: 800; text-decoration: underline; text-underline-offset: 6px; }
+.admin-booking-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: start; padding-top: 12px; }
+.admin-booking-facts p { margin: 0; line-height: 1.6; min-width: 0; overflow-wrap: anywhere; }
+.admin-booking-facts p:first-child { flex: 1 1 24ch; }
+.admin-booking-facts strong, .admin-booking-facts p > span { display: block; }
+.admin-booking-status { flex: 0 1 36ch; }

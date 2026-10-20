@@ -1,0 +1,10 @@
+.school-cover-detail { margin-top:16px; padding:16px; background:color-mix(in srgb,var(--board-paper),var(--board-cover) 7%); border-radius:8px; }
+.school-cover-detail h3 { display:flex; align-items:center; gap:8px; font-size:16px; margin:0 0 8px; }
+.school-cover-detail h4 { margin:20px 0 8px; font-size:14px; }
+.school-cover-detail p + p { margin-top:8px; }
+.school-cover-detail ul { list-style:none; margin:0 0 16px; padding:0; max-height:360px; overflow:auto; scrollbar-color:var(--board-muted) var(--board-soft); }
+.school-cover-detail li { padding:12px 0; border-bottom:1px solid var(--board-line); }
+.school-cover-teacher { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:14px; }
+.school-cover-teacher > span { display:flex; align-items:center; gap:6px; color:var(--board-muted); }
+.school-cover-booking { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:6px; font-size:13px; }
+.school-cover-detail button { min-height:44px; margin-bottom:8px; padding:8px 12px; background:var(--board-paper); color:var(--board-ink); border:1px solid var(--board-line); border-radius:6px; font:inherit; }

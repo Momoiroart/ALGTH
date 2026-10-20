@@ -54,4 +54,13 @@ describe('ThemeSync keeps the signed-in person’s theme through a load', () => 
     await show({ session: session('synthetic-a'), student: null, status: 'error' });
     expect(seen(), 'a failed reload after that').toEqual(light);
   });
+  it('Relief 08:53 P3 (GPT 09:10): on a dark device an adult follows it, a student keeps a saved light theme, signed out stays light', async () => {
+    vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }) });
+    await show({ session: session('synthetic-staff'), student: null, status: 'ready' });
+    expect(seen().theme, 'staff on a dark device').toBe('dark');
+    await show({ session: session('synthetic-a'), student: student('synthetic-a', 'light', '#663bc4'), status: 'ready' });
+    expect(seen().theme, 'a student who chose light').toBe('light');
+    await show({ session: null, student: null, status: 'ready' });
+    expect(seen().theme, 'signed out').toBe('light');
+  });
 });

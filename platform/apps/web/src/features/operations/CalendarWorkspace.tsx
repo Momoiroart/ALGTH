@@ -12,7 +12,7 @@ import { reportsTh } from '../../i18n/reports.th';
 import type { CalendarView } from './WeekCalendar';
 
 /** Keeps navigation state while loading only the selected month or week. */
-export function CalendarWorkspace({ admin }: { admin: boolean }) {
+export function CalendarWorkspace({ admin, preview = false }: { admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
@@ -25,7 +25,7 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
   });
   const [month, setMonth] = useState(initial.month);
   const [selectedDate, setSelectedDate] = useState(initial.day);
-  const [view, setView] = useState<CalendarView>('month');
+  const [view, setView] = useState<CalendarView>(preview ? 'day' : 'month');
   const query = useCalendarData(month, view === 'week' ? selectedDate : undefined);
   const action = useOpsAction(() => query.refetch());
   const retry = useRef<HTMLButtonElement>(null);
@@ -70,16 +70,18 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
     if (hasError) setRecovered(false);
     previousError.current = hasError;
   }, [hasError, !!query.data, query.monthPending, retryBusy]);
-  if (query.isPending && !query.data) return <p role="status">{copy.loading}</p>;
+  if (query.isPending && !query.data) return preview ? <div className="admin-calendar-skeleton" role="status" aria-busy="true">
+    <p>{copy.loading}</p><div aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <span key={index} />)}</div>
+  </div> : <p role="status">{copy.loading}</p>;
   if (query.isError && !query.data) return <><p key={errorAttempt} role="alert">{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></>;
   return <>
-    {auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}
+    {!preview && auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}
     {action.message && <p role="status" className="ops-message">{action.message}</p>}
     {recovered && <p role="status" className="ops-calendar-recovered">{calendarCopy.recovered}</p>}
-    {query.monthPending && <p role="status">{copy.loading}</p>}
+    {query.monthPending && (preview ? <div className="admin-calendar-skeleton" role="status" aria-busy="true"><p>{copy.loading}</p><div aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <span key={index}/>)}</div></div> : <p role="status">{copy.loading}</p>)}
     {hasError && <div key={errorAttempt} role="alert"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></div>}
     <div ref={workspace} className="ops-workspace" aria-busy={query.monthPending || retryBusy}>
-      <CalendarTab data={query.data!} run={action.run} admin={admin} month={month}
+      <CalendarTab preview={preview} data={query.data!} run={action.run} admin={admin} month={month}
         view={view} onViewChange={value => {
           retryGeneration.current++;
           retrying.current = false;
@@ -111,5 +113,6 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
           setSelectedDate(`${value}-01`);
         }} />
     </div>
+    {preview && auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}
   </>;
 }

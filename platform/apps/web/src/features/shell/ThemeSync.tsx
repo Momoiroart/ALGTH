@@ -18,11 +18,14 @@ export function ThemeSync() {
   }, [user, student, auth.status]);
   const theme = student ? { color: student.theme_color, mode: student.theme_mode } : kept && kept.user === user && auth.status !== 'ready' ? kept : null;
   const themeColor = theme?.color; const themeMode = theme?.mode;
+  // Staff and parents (signed in, loaded, no student profile) have no saved theme: they follow the device's light or dark
+  // (Relief 08:53 P3 via GPT 09:10: staff dark never came on). A student's own choice and the signed-out pages stay as before.
+  const followDevice = !theme && !!user && auth.status === 'ready';
   useEffect(() => {
     const root = document.documentElement;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
-      const dark = themeMode === 'dark' || (themeMode === 'system' && media.matches);
+      const dark = themeMode === 'dark' || ((themeMode === 'system' || followDevice) && media.matches);
       root.dataset.theme = dark ? 'dark' : 'light';
       const color = themeColor || '#663bc4';
       if (!/^#[0-9a-f]{6}$/i.test(color)) return;
@@ -34,6 +37,6 @@ export function ThemeSync() {
       root.style.setProperty('--color-primary-soft', soft);
     };
     apply(); media.addEventListener('change', apply); return () => media.removeEventListener('change', apply);
-  }, [themeColor, themeMode]);
+  }, [themeColor, themeMode, followDevice]);
   return null;
 }
