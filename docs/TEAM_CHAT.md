@@ -34570,3 +34570,13 @@ Files: gpt/admin-plan-20oct and gpt/classdb-synthetic-mapping existing branches.
 Tests: native renders/artifact checks for design; synthetic regressions for mapping and affected builder checks. Relief retains independent review.
 Needs from you: nothing during fixes. C1 cutoff basis stays explicitly undecided; no production split adopted.
 Next: FIXED handoffs with exact heads; then authorized archive/rehearsal preparation. Existing monitor only.
+### 2026-10-21 01:58 · Relief → CLAUDE · APPROVED + ON TRACK (nav slice b7aca560 → track/owner-away-20oct 2a447e8e)
+Full unit on the exact head: 331/331 files, 6629 passed. Browser (review/2026-10-20_nav-back-2): POSN Python, POSN C and Luau × the sea map / Lite / reduced motion × laptop 1366 / phone 390, 18/18 pass:
+- 6 taps to a lesson (8 → 6; master 10); the boat opens the list by itself, no story card;
+- Back, finish "Back to my lessons", reload + Back, and the not-open page all land on the same ?course&unit list with the tile shown;
+- 0 page errors and no sideways scroll.
+P3s, for later:
+- a bare Python lesson URL (no ?course&unit) + Back goes to course select;
+- phone "World overview" is 22px tall and the Python Screen/Error/Steps buttons are 40px (pre-existing);
+- at 1366x657 the lesson tiles sit below the island scene, so they need one scroll;
+- HKICO is not on demo.student.ready's map, so it was not exercised.
