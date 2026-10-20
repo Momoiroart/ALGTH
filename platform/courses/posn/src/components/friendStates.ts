@@ -15,6 +15,8 @@ export interface PyFriendInput {
   actor: ActorBeat;
   /** A replay (runner, See it run, a code step's Run) is on screen. */
   replay: boolean;
+  /** That replay is on its last step (it stopped stepping). */
+  replayEnd?: boolean;
   verdict: { correct: boolean } | null;
   /** Wrong tries on this step. */
   wrong: number;
@@ -30,9 +32,10 @@ export interface PyFriendInput {
 }
 
 /** The Python step player and its code steps: one pose for the header Wun, the verdict, the flat cast and the 3D meadow. */
-export function pyFriendState({ actor, replay, verdict, wrong, completed, past, shown, hinted, running, look }: PyFriendInput): WunMood {
-  // A replay acts over the verdict and the lesson's glow to its last line (Relief 08:37 P2 2).
-  if (replay && actor.kind !== 'idle') return actor.kind === 'print' ? 'speak' : actor.kind === 'error' || (actor.kind === 'test' && !actor.ok) ? 'puzzled' : actor.kind === 'test' ? 'cheer' : 'watch';
+export function pyFriendState({ actor, replay, replayEnd = false, verdict, wrong, completed, past, shown, hinted, running, look }: PyFriendInput): WunMood {
+  // A replay acts over the verdict and the lesson's glow to its last line (Relief 08:37 P2 2); under the new look a finished
+  // replay gives way to the verdict, Show me how and a hint (P2 checker: a code step's Run stays on screen).
+  if (replay && actor.kind !== 'idle' && !(look && replayEnd && (verdict || shown || hinted))) return actor.kind === 'print' ? 'speak' : actor.kind === 'error' || (actor.kind === 'test' && !actor.ok) ? 'puzzled' : actor.kind === 'test' ? 'cheer' : 'watch';
   if (look && shown && !completed && !past) return 'encouraging';
   if (completed || verdict?.correct || past) return 'glow';
   if (verdict) return !look ? 'lean' : wrong >= 2 || hinted ? 'encouraging' : 'puzzled';
@@ -44,7 +47,7 @@ export function pyFriendState({ actor, replay, verdict, wrong, completed, past, 
 /** The C trace player's header Wun: Hints open leans in, a saved pass glows; the new look encourages after a failed
  * hand-in or a shown answer. */
 export function traceFriendState({ glow, hintsOpen, failedSend, revealed, look }: { glow: boolean; hintsOpen: boolean; failedSend: boolean; revealed: boolean; look: boolean }): WunMood {
-  return glow ? 'glow' : look && (failedSend || revealed) ? 'encouraging' : hintsOpen ? 'lean' : 'idle';
+  return glow ? 'glow' : hintsOpen ? 'lean' : look && (failedSend || revealed) ? 'encouraging' : 'idle';
 }
 
 /** GameStage's scenes (the slimes, the garden, the train): one state from the beat. The neutral act watches, the react's

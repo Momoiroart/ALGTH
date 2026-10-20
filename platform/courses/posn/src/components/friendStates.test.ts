@@ -28,6 +28,13 @@ describe('Wun in the Python players', () => {
     expect(py({ look, shown: true, verdict: { correct: true } })).toBe('encouraging');
     expect(py({ look, verdict: { correct: true }, hinted: true })).toBe('glow');
     expect(py({ look, running: true })).toBe('watch');
+    // P2 checker: a code step's finished Run gives way to the verdict, Show me how and a hint; while it steps it acts.
+    const ended = { look, replay: true, replayEnd: true, actor: { kind: 'print' } as Actor };
+    expect(py({ ...ended, verdict: { correct: false }, wrong: 2 })).toBe('encouraging');
+    expect(py({ ...ended, verdict: { correct: true } })).toBe('glow');
+    expect(py({ ...ended, hinted: true })).toBe('encouraging');
+    expect(py({ ...ended, replayEnd: false, verdict: { correct: false }, wrong: 2 })).toBe('speak');
+    expect(py({ ...ended, look: false, verdict: { correct: false } })).toBe('speak');
     expect(py({ look, shown: true, past: true })).toBe('glow');
   });
 });
@@ -40,7 +47,10 @@ describe('Wun in the C trace player', () => {
     expect(traceFriendState({ ...base, glow: true, failedSend: true, look: true })).toBe('glow');
     expect(traceFriendState({ ...base, failedSend: true, revealed: true, hintsOpen: true })).toBe('lean');
     expect(traceFriendState({ ...base, failedSend: true, look: true })).toBe('encouraging');
-    expect(traceFriendState({ ...base, revealed: true, hintsOpen: true, look: true })).toBe('encouraging');
+    // P2 checker: Hints open keeps watching over the encouraging pose.
+    expect(traceFriendState({ ...base, failedSend: true, hintsOpen: true, look: true })).toBe('lean');
+    expect(traceFriendState({ ...base, revealed: true, hintsOpen: true, look: true })).toBe('lean');
+    expect(traceFriendState({ ...base, revealed: true, look: true })).toBe('encouraging');
   });
 });
 

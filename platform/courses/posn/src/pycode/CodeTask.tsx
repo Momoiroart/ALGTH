@@ -77,6 +77,8 @@ export interface CodeTaskProps {
   onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
   /** Whether a Run is going (the player's new-look Wun watches it start). */
   onRunning?: (running: boolean) => void;
+  /** A Hint tab opened (the player's friend encourages). */
+  onHintOpen?: () => void;
   /** The player's Wun pose for the verdict under the new look (the old look keeps glow / lean). */
   friend?: WunMood;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
@@ -129,6 +131,9 @@ export function CodeTask(props: CodeTaskProps) {
   const [conTab, setConTab] = useState<ConsoleKey>('screen');
   // null: the first tab (Task when there is one) until the child or a wrong Check picks one
   const [railTab, setRailTab] = useState<RailKey | null>(null);
+  // A Hint tab opened is a hint for the player's friend (Student v2 P2: encouraging).
+  const onHintOpen = useRef(props.onHintOpen); onHintOpen.current = props.onHintOpen;
+  useEffect(() => { if (railTab === 'hint1' || railTab === 'hint2') onHintOpen.current?.(); }, [railTab]);
   const railId = `${id}-rail`;
   // F1 review: crossing 1024 moves the tabs between the rail and the task (a remount); the open tab lives here, and a
   // focus inside the tabs comes back on the open tab after the move.

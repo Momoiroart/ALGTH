@@ -30,11 +30,13 @@ const PATH_WINDOW = 4;
 /** How long the frame holds a round's cheer for the still scenes (Lite, reduced motion): a mark that shows, then goes. */
 const CHEER_MS = 1600;
 
-export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null, finale = 0, runCheer = 0, failedSend = 0 }: {
+export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null, finale = 0, runCheer = 0, failedSend = 0, failedFriend }: {
   /** "Run my answers" ended with every box checked and right (a count: each such run cheers once). */
   runCheer?: number;
   /** The attempt number of a sent answer that was not right (0 for none): the marks it brings never cheer. */
   failedSend?: number;
+  /** The friend's encouraging pose after a failed hand-in, until the child edits again (defaults to any failed hand-in). */
+  failedFriend?: boolean;
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; row: number; col: number; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   settled?: (column: number) => boolean; jump?: JumpState | null;
@@ -166,7 +168,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); if (cheerOff.current) clearTimeout(cheerOff.current); tween.current?.progress(1).kill(); }, []);
   // The scene's friend (Student v2 P2): one state from the beat; only the new look sends it, so the old look's scenes are unchanged.
   const look = newLook();
-  const friend = look ? stageFriendState({ phase, verdict: stage.verdict, cheering: cheering || won || finale > 0, failed: failedSend > 0, look }) : undefined;
+  const friend = look ? stageFriendState({ phase, verdict: stage.verdict, cheering: cheering || won || finale > 0, failed: failedFriend ?? failedSend > 0, look }) : undefined;
   const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];
   const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
   // A20 (v2 plan 10.4): before the child writes anything in this lesson, the game's line teaches the page's verbs.

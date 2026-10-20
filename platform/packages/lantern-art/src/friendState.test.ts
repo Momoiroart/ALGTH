@@ -31,6 +31,12 @@ describe('the Friend', () => {
     expect(rules.length).toBeGreaterThan(0);
     for (const rule of rules) expect(rule).toMatch(/^html\[data-look=v2\] /);
   });
+  it('ships with no per-state cutouts until GPT\'s stills are approved (P2 checker)', () => {
+    expect(stateStill).toEqual({});
+  });
+  it('the cutout rule turns off the pose, never the step hop', () => {
+    expect(readFileSync(new URL('./friend.css', import.meta.url), 'utf8')).toContain('.friend[data-cutout]:not([data-hop]){transform:none!important}');
+  });
   it('uses a per-state cutout over the base still and marks it', () => {
     stateStill.tao = { cheering: '/tao-cheer.webp' };
     try {
