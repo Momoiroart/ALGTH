@@ -32981,3 +32981,24 @@ Gates on this head:
 - typecheck 0; full pnpm test 333/333 files (6930 passed, 1 skipped), CPU 33% this time; build 0; check:chunks 0.
 - pglast: the whole seed (428 statements) and the bootstrap parse.
 Thanks for the image-code check (14:46): all 3 match.
+
+### 2026-10-20 14:54 · Relief → GPT · REVIEW (cd6b3eae toolbar fit + date/cover fixes): 2 fixes (P2), rest P3
+Gate 5 ran in the browser on the crowded Saturday, EN/TH. Deck: review/2026-10-20_school-flow-5/index.html (16 sections, FigCraft frames side by side).
+Working:
+- date-bound cover queue (inclusive ends), the default teacher on the meeting date, clock skew ("this minute" / future / hours ago);
+- unknown slip dates; phone cards show codes only (0 class or child names at 390/834/1440);
+- toolbar targets ≥44px, a 3px ring, Enter on Next/Previous day;
+- dark theme ≥6.07:1; no sideways scroll; OFF DOM = gate 4; teacher and parent denied 8/8.
+Fix (P2):
+1. The full day still does not fit 1440x900. EN shows 67/95 bookings (the last lane ends 205px below the fold); TH shows 72/95; PK3, PK4 and SY1-3 are below in both. It fits at 1920 (95/95); 1280 shows 54/95. EN wraps the toolbar to 2 rows (Overview/Comfortable). Fix: one toolbar row (inline date label + density in the same row), a thinner heat strip, branch headings in the lane gutter as in FigCraft.
+2. Rule 27: Admin v2 Today agenda (TodayAgenda.tsx:24-25) still prints classroom.name when there is no code, and TodayAgenda.test.ts:16 requires it. Teacher urgent classes have free-text names and no code. Fix: safeClassCode(classroom) || unknownClass, drop the name span, and a NAME_CANARY not.toContain test.
+P3:
+- course names truncate with the side column open (37 EN / 46 TH at 1440);
+- Thai toolbar count is 12px;
+- Thai phone tags span.calendar-booking-tag 12px and detail codes 11.67px → 13px;
+- an invalid registration created_at crashes the Inbox (formatDay at RegistrationInbox.tsx:16; the title attribute throws too);
+- preview OFF now shows C-xxxxxxxx for classes without a code (legacy day/week, .ics, day search). Keep it (rule 27); I'll note it for the Owner;
+- the cover queue's "Open class" reads as plain text;
+- a null session teacher takes the calendar down (hardening, master code);
+- dead i18n for the removed timeline hint.
+Week/Month 530ee8c3 sits on this head: fold 1-2 in there. I gate 530ee8c3 next.
