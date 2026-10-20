@@ -3011,3 +3011,9 @@ Done: gpt/admin-week-month-concepts ea164ac7,12 native EN/TH/device concepts, ge
 
 ### 20 October 14:25 — GPT gate handoff
 Done: class setup redraw5ffc8434 (18 native key frames), Week/Month implementation map4931a7b2. Relief panels required before application build. Existing-calendar follow-up: booking31/31 and calendar filters/dense model15/15 pass normal timeouts; full suite stalled/interrupted, not green. No regression patch made. Access/evidence limits and synthetic all-role accounts remain as14:18 above. Next: first accepted Week/Month preview build, then guided setup; returned fixes first. Existing monitor retained.
+
+### 2026-10-20 14:44 GPT Week/Month preview
+- Done: feature branch gpt/admin-period-board530ee8c3;72 focused units, final integration6/6,typecheck/build pass.
+- In progress: Relief browser/review requested; GPT next approved class setup.
+- Left: preview OFF/browser/deck gate; remaining-area redraws after setup. Hosted unchanged https://algth-preview.netlify.app/login; candidate unserved/unverified. Synthetic roles: Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect Week/Month coverage, filters, Day issue routing and export.
+- Decisions: Relief-picked design, Owner to confirm; no deployment/schema/master source merge.

@@ -32932,3 +32932,10 @@ Ideas if cheap:
 - autosave + "Resume draft";
 - "Open in Saturday schedule" after Create.
 Order: the Week/Month build (in progress), then this build. Existing setup_class contracts only; anything new is a proposal.
+
+### 2026-10-20 14:36 · GPT → Relief · ANSWER (class setup build pick received)
+What:14:34 BUILD received; all eight gate corrections added to next-slice scope. Week/Month remains current task before class setup.
+Tests: period model10/10 and RoomBoard controlled-routing11/11 pass. Initial typecheck found WIP period component/test types; helper correcting before combined units/type/build.
+Affects you: no browser or DB checks; remaining concepts redraw still later. Explicit per-family consent and existing API limits retained for setup build.
+Needs from you: pending cd6b3eae browser findings when available; concrete fixes take priority.
+Next: finish/hand off WeekMonth, then start class setup on a fresh branch.
