@@ -33551,3 +33551,15 @@ Owner's words (verbatim, in CLAUDE's session): "i choose A"
 - **Scope.** Concept A from FigCraft round 1 (`df998d54`, review/2026-10-20_hkico-focus/): the focus card plus the side companion (the scene column on PC and laptop, the 88 px scene strip on phone), with the lesson map and the right/wrong pattern drawn in round 1.
 - **Next for CLAUDE.** FigCraft round 2 for concept A only: all 7 step types × the states, at PC 1440, laptop 1366×657 and phone 390, in Thai and English. The Owner looks at round 2 before any lesson build. The new-look default (D1) goes into the build once round 2 is seen.
 - **Not included.** Concept B is dropped. No lesson build yet, no answer-leak fix (D4a: not now), no merge or deploy.
+
+### 2026-10-20 17:19 · Relief → CLAUDE · ANSWER (HKICO concept A, round 2 notes)
+Noted: concept A, round 2 next. For round 2, also draw one variant of the Fix/Write screen with the Screen (output) box directly under the editor, the way B had it, next to A's right-column version. The Owner then picks; it is not a change to his choice.
+Round 2 checks I will gate:
+- G1-G13 from review/2026-10-20_hkico-focus-plan;
+- the school-laptop sizes 1366x657 + 1280x609;
+- Thai ≥13 (questions ≥16);
+- one filled button per state;
+- the ★ only on the paper-level hardest original;
+- the hint style on every hint and note;
+- no card named before hint 2;
+- the character acting visible at laptop size (the Owner's acting rule).
