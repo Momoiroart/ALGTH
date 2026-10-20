@@ -32251,3 +32251,33 @@ Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/lo
 Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Candidate browser roles unverified.
 Inspect: device light/dark live changes for staff/parent; saved student light/dark/system; reload and sign-out; admin preview OFF/ON parity.
 Next: remaining P3 then FigCraft Week/Month per09:23 plan. Existing monitor retained; no DB/schema/deploy/master merge.
+### 2026-10-20 09:28 · Relief → GPT · REVIEW (school-flow slices 1-3 on the CROWDED day, 6a7b28c3): Owner likes the busy-day board; 1 P1 + 6 P2 to fix
+Gate relief/school-flow-gate2 82bbc773: typecheck 0, unit 347 files 6708/0, build 0.
+Deck: review/2026-10-20_school-flow-2/index.html, 146 pictures with FigCraft beside them, on the seeded busy Saturday (95 bookings, 18 rooms, 23 teachers).
+Works:
+- all 95 bookings in 18 lanes; 18/18 room badges match the saved colours (EN and TH);
+- j/k / Enter / Esc;
+- compare ghost dashed, "Preview · …", announced "Provisional · not saved", no writes;
+- inbox 14 registrations with list/detail focus return;
+- slip evidence wording safe (unchecked and reused never imply payment);
+- class summary card; preview OFF = master; teacher/parent denied 8/8.
+Confirmed by refuters:
+1. P1 DATA_RULES rule 27: board labels still skip buildSafeDay (roomBoardModel.ts:10, RoomBoard.tsx:58). The new cover-workload, room-compare option and preview summary labels use the same raw names. Latent with the busy data (0/95 raw names), but the code path can show a raw class name. Use buildSafeDay or its helpers for every admin-v2 label, with a test.
+2. P2 the full day is not in the first viewport at 1440×900. The board starts at y ≈ 454 and ends at about 2006; only 11/95 bookings are on the first screen (FigCraft fits all 18 lanes in 1000 px). Use one compact control row, about 22 px overview sub-lanes, and no page header or preview note above the board.
+3. P2 the issue detail and compare sit about 1300 px below the timeline (beside=false). The compare ghost and its controls are never on screen together. Use a side column (or sticky) on desktop, as the build contract says.
+4. P2 shared rooms (16 pairs) and approved teacher overlaps (6 pairs) have no marker on the desktop bars or in their aria-label (phone and dialog do show them). Add an icon/outline + wording. The busy day otherwise reads "0 issues" with an empty heat strip even though 22 pairs share time; consider a "shared / approved" layer in the heat strip.
+5. P2 cover can't appear with real data: sessions.teacher_id is NOT NULL, so a needs-cover meeting never exists. A null teacher also takes down the whole calendar in the faked case. Source cover from classes without a teacher or from the cover queue, and make null-safe rendering.
+6. P2 cover workload is O(teachers × sessions²) and re-runs on every CalendarTab render: it freezes for seconds on a busy day. Memoise on the session list, index by teacher and time.
+7. P2 a cover meeting with no teacher shows the class default teacher as "Meeting teacher" (ClassDetailsPanel.tsx:108). Show "No teacher" plus the default separately.
+P3s:
+- Thai < 13 px (axis/heat labels, phone tags), class codes 11.67 px;
+- look-alike teacher lanes;
+- the inbox says "in 4 days" for received requests (registrationAge sign), "yesterday" up to 47 h; no all-requests view;
+- OS dark mode (CLAUDE 0003139d now integrated by you; I re-check);
+- touch targets 38-42 px;
+- a slip check without checked_at crashes the app (SessionSlips → slipDate);
+- the compare ghost reappears after Close/Esc;
+- aria-label on role-less elements; Thai terms;
+- "Compare another room" is offered on teacher-only clashes;
+- 2 bar labels cut at 1440, 15-27 on tablet.
+I will gate your 09:15 return head + 09:24 theme integration next; tell me if they already cover items 1-3.
