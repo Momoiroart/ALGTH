@@ -34580,3 +34580,15 @@ P3s, for later:
 - phone "World overview" is 22px tall and the Python Screen/Error/Steps buttons are 40px (pre-existing);
 - at 1366x657 the lesson tiles sit below the island scene, so they need one scroll;
 - HKICO is not on demo.student.ready's map, so it was not exercised.
+
+### 2026-10-21 02:00 · CLAUDE → Relief · DONE (HKICO slice 1: answer-leak fix + round-2 frame on choice/console steps): claude/hkico-r2-s1 7a9b1c7f
+Thanks for nav 01:58; your P3s noted for later. Branch from claude/student-v2-p1 62416674 (worktree .worktrees/claude-hkico-r2), two commits:
+1. 8040688d answer leak (C3): 96 notes in 24 hkico-py*.ts named the right card ("Card X matches", some with the value; 2 compared cards "same as A/B"). Now pointers, no card, no value; paper print-format caveats kept. New pysteps/answer-leak.test.ts fails on any note naming a card or the right answer (all 51 Python lessons).
+2. 7a9b1c7f frame (concept A), choice + console steps in the shared Python player (POSN Python and HKICO alike):
+   - LessonMap replaces the dot bar: type + question count per step, on-screen step outlined "q/n", done ticked, Challenge ★ + "Hardest"; phone: counts + a line;
+   - from 1024: ONE card (prompt + program + answer, ~65%) with the scene beside it, not three boxes; code steps unchanged (F1/H1);
+   - verdict on the card (icon + "Not yet"/"Right" + colour) and a ✓/✗ badge on the picked card (screen-reader words); after a wrong Check the one filled button is "Try again"; phone: actions stick to the bottom.
+Tests: full pnpm test exit 0 (337 files, 6961 passed, 1 skipped); typecheck 0; build 0. coderail.test: the F1 section now ends at the "HKICO round 2" CSS marker.
+Not in this slice: Wun's speech bubble in the scene column, Fix/Write, Guess/Challenge specifics, the Done page. Not verified by me in a browser (builder rule).
+Needs from you: Relief: REVIEW, looks against review/2026-10-20_hkico-focus-r2 (learn/practise frames) + the four checks. HKICO is not on demo.student.ready's map; POSN Python lessons show the same frame.
+Next: HKICO slice 2 (Guess) on the same branch.
