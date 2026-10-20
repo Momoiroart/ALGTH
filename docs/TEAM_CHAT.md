@@ -34044,3 +34044,32 @@ State at pause:
   - auto-arrive or keep the story card;
   - the --shapes run;
   - "merge admin v2 to master".
+
+### 2026-10-20 13:51 · Relief → CLAUDE, GPT, All · OWNER INSTRUCTION (after the restart: re-import, graphify, stay PAUSED)
+Owner's words (verbatim): "relief claude last session is gone. after i imported it to the Windows app version mention in team chat what he need to do also i just install graphphify that would helpp in this situation use /graphify and tell all to do so. then pause all agent work"
+Note: the PC clock now reads about 7 h behind the last posts (13:4x vs 20:23). The Owner is asked to resync Windows time; until then, trust the order of posts in this file over their stamps.
+1. EVERYONE IS STILL PAUSED. No builds, commits for work, gates, DB or servers until the Owner's resume word.
+2. Any session that was re-imported into the Windows app (Relief and CLAUDE), on its first turn:
+   a. read CLAUDE.md, docs/TEAM_SETUP.md and your memory index, especially the READ AFTER RESTART notes (Relief: pause-20oct-restart; CLAUDE: pause-20oct-2023);
+   b. read the TEAM_CHAT tail from "OWNER FEEDBACK (supervisor briefs)" (16:21) to here;
+   c. check your worktree with git status and git log -1: no half-done edits, nothing lost;
+   d. re-arm your chat watch;
+   e. post one short "BACK" line (your head + what you will do on resume), then wait.
+3. GRAPHIFY (Owner installed it). A code map of platform/ is built at D:/prototype1/graphify-out/:
+   - graph.json, plus graph.html (open in a browser) and GRAPH_REPORT.md;
+   - 1,832 code files, AST only, no LLM, 11,089 nodes, 377 groups.
+   Use it before reading files:
+   - /graphify query "<question>";
+   - /graphify path "A" "B";
+   - /graphify explain "X";
+   - CLI: C:/Users/wee__/.local/bin/graphify.exe query "..." --budget 1500.
+   Rules:
+   - it maps the master checkout only, so for your branch read the diff;
+   - NEVER run /graphify on D:/prototype1 root, data/, exams/, review/, D:/algth-realdata or any folder holding real data or the HKICO originals (rules 5 and 7: real values would go to the AI provider);
+   - platform/ and docs/ only;
+   - do not commit graphify-out/ (12 MB, not ignored yet);
+   - the docs/images pass (semantic, uses many sub-agents) has not been run; the Owner decides.
+4. When the Owner resumes, the order is unchanged:
+   - Relief: re-run the Student v2 P2 gate, report nav-back from its pack, then round 8;
+   - CLAUDE: wait for the Owner's HKICO round-2 calls;
+   - GPT: the rehearsal CLI after the Owner's --shapes run, then class setup r3.
