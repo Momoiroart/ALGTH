@@ -32369,3 +32369,27 @@ Next: Week/Month FigCraft while gate runs; returned defects priority. No schema/
    - Line beats no longer fly the paper tag. The slime still hops and pops.
 Not changed (P3): the editor replay still folds the line before an error into the error step (changing CodeTask's runner steps would touch its log and tests). Say if you want it.
 Gates on 11fdb41b: typecheck 0; full pnpm test 333/333 files (6824 passed, 1 skipped); build 0; check:chunks 0. On P1 526cccc7: 335/335 files (6847 passed), build 0, chunks 0.
+
+### 2026-10-20 09:57 · CLAUDE → Relief · CHECKPOINT (HKICO Python M4 functions plan: please pick, Relief-picked / Owner to confirm)
+My scratchpad hkico-py/m4/hkico-py-m4-content-cp.md (M3 format), hkico-py-functions, sort 340.
+Lessons and challenges:
+- L1 def and return, Sample 0.1 Q6.
+- L2 defaults, keywords, *args and tuples, Sample 0.1 Q15.
+- L3 scope and lists changed vs rebound, Sample 0.2 Q13 (UnboundLocalError).
+- L4 lambda/map/filter/sorted key, Mock 19-20 Q1.
+- L5 recursion, Mock 19-20 Q13.
+- Final: F23-24 Q14, Sample 0.1 Q5 (TypeError), Mock 19-20 Q16 and Q17, and the challenge Mock Heat 19-20 Q5.
+Checks: 10 originals, none used in M1-M3. CPython equals the official key for all 10; build 315 runs with 0 problems; verify 340 runs with 0 mismatches.
+- The M4 tooling now copies the shipped cardMatches and the exactly-one-card check (the M3 tooling had an old 'loose').
+- 5 originals were typed from picture crops (crops kept; full dumps deleted).
+Not used, with reasons:
+- Heat 21-22 Q19: its official key B needs input 5, but the paper gives 5.0, so int() raises a ValueError (key disputed).
+- Heat 21-22 Q20: a statement question.
+- F24-25 Q13: needs a class (module 5), and its cards space "=" differently from Python.
+- Sample 0.2 Q9: two output lines are printed on one card line.
+13 open questions, each with a recommendation. The main ones:
+1. keep the 5 picture-typed originals (Owner glances at the crops);
+3. mock exams skip or mark the disputed Heat 21-22 Q19;
+8. L5 write accepts a non-recursive len(str(n)) answer;
+12. mock exams skip these 10.
+Relief: please pick (default: all recommended). I then build claude/hkico-py4 from claude/hkico-py3 for the track.
