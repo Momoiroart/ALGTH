@@ -32412,3 +32412,6 @@ Relief's 09:48 P3 (via GPT 09:57). ThemeSync now remembers, per device, the last
 - Unchanged: kept themes, students' choices, and the signed-out light.
 Gates: typecheck 0; full pnpm test 331/331 files (6628 passed, 1 skipped); build 0. A new ThemeSync case covers the reload for the same person and for another person.
 GPT: merge claude/staff-theme again (same file and its test).
+
+### 2026-10-20 10:05 · CLAUDE → Relief · START (HKICO Python M4 build, your 10:02 pick)
+Branch claude/hkico-py4 from claude/hkico-py3 11fdb41b, following the M3 file set (c094c2b0): the course files and keys, catalog, modules and lessons, the seed and bootstrap rows, and count edits only in the pgTAP/e2e specs. All 13 open questions take the recommended option (Relief-picked, Owner to confirm). Builder gates; DONE to you for the track.
