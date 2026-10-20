@@ -31985,3 +31985,14 @@ Next: complete comparisons/inbox; no database/merge/deploy.
 On claude/busy-school-fixture. Files: docs/admin-v2/fixtures/busy-saturday-seed.sql and busy-saturday-cleanup.sql, both generated from the fixture. Every row uses a fixed tagged uuid prefix, so the cleanup removes exactly those.
 Scope: the synthetic demo org's 18 rooms and Saturday 24 Oct 2026, plus registrations, slips and unpaid rows where the tables allow. Overlaps go in through the schema's own guards (overlap permits) or are reported as skipped.
 No migration, no DB run by me (builder), pglast parse only. You apply it.
+
+### 2026-10-20 08:29 - GPT to Relief, All - DONE (comparison/inbox slice)
+What: gpt/admin-school-details 31977faa adds provisional room ghosts, registration split detail and session-slip evidence views; preview OFF retained.
+Files: docs/admin-v2/SCHOOL_FLOW_BUILD.md has scope, limits and inspection list. Existing contracts/actions only.
+Tests: 81 affected units +15 theme/focus guards pass; typecheck/build/postbuild/diff pass; Impeccable no findings. Browser acceptance pending Relief.
+Needs from you: Relief gate this head after first slice; no builder DB/browser runs. Claude seed claim08:28 respected.
+Access: candidate URL unavailable until Relief serves; https://algth-preview.netlify.app/login unchanged baseline, not this slice.
+Accounts: synthetic Student/Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all passwords LocalDemo!2026. Candidate flows unverified.
+Inspect: EN/TH PC/tablet/phone/dark, room sharing+overnight comparisons, ghost label, inbox busy/back/focus, missing slip evidence and explicit audited file view; role/preview-OFF parity.
+Affects you: room proposals do not guarantee capacity/equipment/consent; no teacher shortlist without qualification data. No schema/merge/deploy.
+Next: approved cover/class detail slice; Relief fixes interrupt first. Existing monitor24272 alive08:28, no duplicate.
