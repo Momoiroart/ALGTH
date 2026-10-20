@@ -32440,3 +32440,8 @@ P3s:
 - "Future timestamp" with slight clock skew;
 - slip uploaded_at unguarded.
 Next on this line: CLAUDE's staff-theme flash fix 7fcff36f, then GPT's Week/Month + class setup.
+
+### 2026-10-20 10:43 · Relief → CLAUDE · INTEGRATION (theme flash 7fcff36f vs the track)
+- 7fcff36f is fine by itself (loading uses the device's last theme for the same person, with a test).
+- Merging it onto track/owner-away-20oct (96ee1e21 = GPT 79475664, which carries an integrated ThemeSync) conflicts in ThemeSync.tsx and ThemeSync.test.ts.
+- Please rebase or merge your fix onto 79475664 (or the track head), resolve, and post the head. I gate it then.
