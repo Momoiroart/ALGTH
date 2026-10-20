@@ -276,7 +276,7 @@ export const hkicoPy1L2: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'True True False True', th: 'True True False True' },
-            note: { en: 'This card is printed the same as A on the paper. 0 is False and -3 is True.', th: 'ข้อนี้พิมพ์เหมือนข้อ A ในข้อสอบ 0 เป็น False และ -3 เป็น True' },
+            note: { en: 'On the paper this card prints the same as another card. Check each value again: 0 is False and -3 is True.', th: 'ในข้อสอบ ข้อนี้พิมพ์เหมือนอีกข้อหนึ่ง ลองดูทีละค่าอีกรอบ 0 เป็น False และ -3 เป็น True' },
           },
           {
             id: 'd',
@@ -286,7 +286,7 @@ export const hkicoPy1L2: PyStepsLesson = {
           {
             id: 'e',
             text: { en: 'None of the above', th: 'None of the above' },
-            note: { en: 'Card B matches: False, then True three times.', th: 'ข้อ B ตรง: False แล้วตามด้วย True 3 ครั้ง' },
+            note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' },
           },
         ],
       },

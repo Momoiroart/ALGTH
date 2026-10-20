@@ -273,7 +273,7 @@ export const hkicoPy3L3: PyStepsLesson = {
             text: { en: 'tlkng', th: 'tlkng' },
             note: { en: 'That keeps going after the i. break ends the loop there, so n and g are never added.', th: 'นั่นคือทำต่อหลัง i แต่ break จบลูปตรงนั้น n และ g จึงไม่ถูกเพิ่ม' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card A matches.', th: 'ข้อ A ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

@@ -255,7 +255,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           },
           { id: 'c', text: { en: '16', th: '16' }, note: { en: 'That adds the positions and the items together (6 + 10).', th: 'นั่นคือบวกทั้งตำแหน่งและสมาชิกรวมกัน (6 + 10)' } },
           { id: 'd', text: { en: '4', th: '4' }, note: { en: '4 is how many rounds the loop makes, not the total.', th: '4 คือจำนวนรอบของลูป ไม่ใช่ผลรวม' } },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card A matches.', th: 'ข้อ A ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

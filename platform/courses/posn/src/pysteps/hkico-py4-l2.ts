@@ -284,7 +284,7 @@ export const hkicoPy4L2: PyStepsLesson = {
             text: { en: 'Syntax Error', th: 'Syntax Error' },
             note: { en: 'A return with two values separated by a comma is allowed in Python.', th: 'return ที่มี 2 ค่าคั่นด้วยจุลภาคเขียนได้ใน Python' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card C matches.', th: 'ข้อ C ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

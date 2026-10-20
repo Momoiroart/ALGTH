@@ -277,7 +277,7 @@ export const hkicoPy5L3: PyStepsLesson = {
               th: '__init__ ให้ obj มี fir และ sen ของตัวเอง แต่มีแค่ cal ที่จะให้ ans ของตัวเอง และ cal ไม่เคยถูกเรียก self.ans จึงอ่านแอตทริบิวต์ของคลาส ans = 0',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

@@ -249,7 +249,7 @@ export const hkicoPy1L3: PyStepsLesson = {
               th: '~~ แต่ละคู่ให้จำนวนเดิมกลับมา 7 ตัว = 3 คู่ + 1 ค่าจึงเป็น ~6 = -7',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches: ~6 = -7.', th: 'ข้อ D ตรง: ~6 = -7' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

@@ -297,7 +297,7 @@ export const hkicoPy4L5: PyStepsLesson = {
               th: 'func(24) → func(12.0) → func(6.0) → func(3.0) → func(10.0) → func(5.0) → func(16.0) → func(8.0) → func(4.0) → func(2.0) → func(1.0) ซึ่ง a == 1 เป็น True และ return 1 ทำงาน ทุกการเรียกส่ง 1 นั้นกลับมา',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

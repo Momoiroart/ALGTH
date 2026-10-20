@@ -158,7 +158,7 @@ export const hkicoPy2L4: PyStepsLesson = {
               th: 'นั่นคือ {i % 3: i ...} ที่สลับคีย์กับค่า คีย์ที่ซ้ำจะเก็บแค่ค่าสุดท้าย',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card B matches.', th: 'ข้อ B ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -291,7 +291,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           {
             id: 'e',
             text: { en: 'None of the above', th: 'None of the above' },
-            note: { en: 'Card A matches: Python prints it with straight quotes and spaces.', th: 'ข้อ A ตรง แค่ Python พิมพ์เครื่องหมายคำพูดแบบตรงและมีช่องว่าง' },
+            note: { en: 'One of the cards above matches; Python just prints it with straight quotes and spaces.', th: 'ข้อข้างบนข้อหนึ่งตรงแล้ว แค่ Python พิมพ์เครื่องหมายคำพูดแบบตรงและมีช่องว่าง' },
           },
         ],
       },

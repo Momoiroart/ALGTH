@@ -253,8 +253,8 @@ export const hkicoPy3L4: PyStepsLesson = {
             id: 'e',
             text: { en: 'None of the above', th: 'None of the above' },
             note: {
-              en: 'Card B matches: the paper leaves out the space Python prints after the last comma.',
-              th: 'ข้อ B ตรง ข้อสอบแค่ไม่ได้แสดงช่องว่างที่ Python พิมพ์ต่อท้ายจุลภาคตัวสุดท้าย',
+              en: 'One of the cards above matches; the paper only leaves out the space Python prints after the last comma.',
+              th: 'ข้อข้างบนข้อหนึ่งตรงแล้ว ข้อสอบแค่ไม่ได้แสดงช่องว่างที่ Python พิมพ์ต่อท้ายจุลภาคตัวสุดท้าย',
             },
           },
         ],

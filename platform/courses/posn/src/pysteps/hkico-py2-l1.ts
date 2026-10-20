@@ -155,7 +155,7 @@ export const hkicoPy2L1: PyStepsLesson = {
               th: '[1:4] เอาตำแหน่ง 1, 2 และ 3 ส่วน [::2] เอาทุกตัวที่ 2 เริ่มจากตำแหน่ง 0 ได้ 3, 9, 15',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card D matches.', th: 'ข้อ D ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

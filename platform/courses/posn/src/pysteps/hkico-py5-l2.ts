@@ -277,7 +277,7 @@ export const hkicoPy5L2: PyStepsLesson = {
               th: 'การเรียกเมธอดผ่าน self ใน __init__ ทำได้ และ Change มีพารามิเตอร์ 2 ตัวครบตามที่ต้องใช้',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card A matches.', th: 'ข้อ A ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

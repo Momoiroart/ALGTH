@@ -263,7 +263,7 @@ export const hkicoPy4L4: PyStepsLesson = {
             text: { en: '30', th: '30' },
             note: { en: 'map gives 30 values, but they are only True or False, and set keeps one of each.', th: 'map ให้ 30 ค่า แต่มีแค่ True หรือ False และ set เก็บแบบละ 1 ตัว' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card A matches.', th: 'ข้อ A ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

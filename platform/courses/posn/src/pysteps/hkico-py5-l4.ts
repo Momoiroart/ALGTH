@@ -283,7 +283,7 @@ export const hkicoPy5L4: PyStepsLesson = {
               th: '__add__ ทำให้ + ใช้กับออบเจกต์ Hello ได้ และ __str__ ส่ง str กลับมา โปรแกรมจึงทำงานได้',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card B matches.', th: 'ข้อ B ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

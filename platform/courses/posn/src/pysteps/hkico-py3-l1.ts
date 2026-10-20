@@ -192,7 +192,7 @@ export const hkicoPy3L1: PyStepsLesson = {
               th: 'range(len(w)) คือ range(3): 0, 1, 2 เป็นตำแหน่งที่มีจริงทั้งหมด w[i] จึงไม่เกินท้ายข้อความ (ถ้าเป็น range(len(w) + 1) จะเกิน)',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card C matches.', th: 'ข้อ C ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

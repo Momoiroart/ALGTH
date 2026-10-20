@@ -270,7 +270,7 @@ export const hkicoPy5L1: PyStepsLesson = {
               th: 'getattr และ setattr เป็นฟังก์ชันที่มีอยู่แล้วใน Python และ x มีแอตทริบิวต์ a จึงไม่มีข้อผิดพลาด',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'Card B matches.', th: 'ข้อ B ตรง' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
