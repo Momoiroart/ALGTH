@@ -115,7 +115,8 @@ export function sceneBeat(code: string, steps: readonly PyRunnerStep[], at: numb
 
 /** The cast's move for the line that just ran (the Owner 20 Oct P1: the characters act every step, not only the chips). */
 /** round: the loop round the line belongs to (any kind), so each new round pops its slime once (Relief 06:28 P2 4). */
-export type ActorBeat = ({ kind: 'var'; name: string; slime: number } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error' } | { kind: 'idle' })
+// var: value is what the slime holds up on its sign. error: slime = the box the last line changed before it stopped, if any.
+export type ActorBeat = ({ kind: 'var'; name: string; slime: number; value: string } | { kind: 'test'; ok: boolean } | { kind: 'round'; n: number; slime: number } | { kind: 'print' } | { kind: 'error'; slime?: number } | { kind: 'idle' })
   & { round?: { n: number; slime: number } };
 /** How many slimes the step player's meadow has: box names map onto them in order of first appearance, cycling. */
 export const CAST_SLIMES = 3;
@@ -123,16 +124,16 @@ export const CAST_SLIMES = 3;
 /** One beat per stepped line, from the same beat as the chips: an error, a condition, a box, a print, a round. A run that
  * stopped acts its error on its last step, also when that is its only one (a SyntaxError: Relief 06:28 P2 3). */
 export function actorBeat(code: string, steps: readonly PyRunnerStep[], at: number, error = false): ActorBeat {
-  if (error && at === steps.length - 1) return { kind: 'error' };
   const { changes, test, round, printed } = sceneBeat(code, steps, at);
+  const seen: string[] = [];
+  for (const step of steps) for (const name of Object.keys(step.vars)) if (!seen.includes(name)) seen.push(name);
+  const slimeOf = (name: string) => Math.max(0, seen.indexOf(name)) % CAST_SLIMES;
+  // The stopping step still shows what the line before it did (Relief 07:48 P2 5: line 1 lifted no slime).
+  if (error && at === steps.length - 1) return changes.length ? { kind: 'error', slime: slimeOf(changes[0]!.name) } : { kind: 'error' };
   const inRound = round ? { n: round.n, slime: (round.n - 1) % CAST_SLIMES } : undefined;
   const withRound = (beat: ActorBeat): ActorBeat => (inRound ? { ...beat, round: inRound } : beat);
   if (test) return withRound({ kind: 'test', ok: test.ok });
-  if (changes.length) {
-    const seen: string[] = [];
-    for (const step of steps) for (const name of Object.keys(step.vars)) if (!seen.includes(name)) seen.push(name);
-    return withRound({ kind: 'var', name: changes[0]!.name, slime: Math.max(0, seen.indexOf(changes[0]!.name)) % CAST_SLIMES });
-  }
+  if (changes.length) return withRound({ kind: 'var', name: changes[0]!.name, slime: slimeOf(changes[0]!.name), value: changes[0]!.value });
   if (printed !== undefined) return withRound({ kind: 'print' });
   if (inRound) return { kind: 'round', ...inRound, round: inRound };
   return { kind: 'idle' };

@@ -11,7 +11,9 @@ import './flatCast.css';
 /** alt: every other replay step, so two steps of the same kind in a row still look different (a new nudge of the pose).
  * say: what a print line put on the screen, in a speech bubble at Wun's head with its tail to her. */
 export function FlatCast({ pose, beat, alt = false, say }: { pose: WunMood; beat: ActorBeat; alt?: boolean; say?: string }) {
-  const lifted = beat.kind === 'var' || beat.kind === 'round' ? beat.slime : -1;
+  const lifted = beat.kind === 'var' || beat.kind === 'round' ? beat.slime : beat.kind === 'error' ? beat.slime ?? -1 : -1;
+  // The sign shows the value it holds (Relief 07:48 P2 4), cut short to fit.
+  const sign = beat.kind === 'var' ? (beat.value.length > 9 ? `${beat.value.slice(0, 8)}…` : beat.value) : '';
   const grown = beat.round?.slime ?? -1;
   return (
     <div className="flat-cast" data-pose={pose} data-alt={alt || undefined} data-error={beat.kind === 'error' || undefined} aria-hidden="true">
@@ -24,7 +26,7 @@ export function FlatCast({ pose, beat, alt = false, say }: { pose: WunMood; beat
       <span className="flat-slimes">
         {Array.from({ length: CAST_SLIMES }, (_, k) => (
           <span key={k} className="flat-slime" data-lifted={k === lifted || undefined} data-grown={k === grown && k !== lifted || undefined}>
-            {k === lifted && <span className="flat-tag"/>}
+            {k === lifted && <span className="flat-tag" translate="no" lang="en" dir="ltr">{sign}</span>}
             <RevisedFriendArt friend="young"/>
           </span>
         ))}

@@ -428,7 +428,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The challenge and the final's paper steps have a program but no recorded runner (it would show the answer): once the
   // step is answered right (or its answer shown, or looked back at), See it run traces it in Python and the cast acts it
   // out line by line like any runner (Relief 06:28 P1 2: "at the challenge one too").
-  const [seenRun, setSeenRun] = useState<{ id: string; code: string; steps: readonly PyRunnerStep[]; input: readonly string[]; error: boolean } | null>(null);
+  const [seenRun, setSeenRun] = useState<{ id: string; code: string; steps: readonly PyRunnerStep[]; input: readonly string[]; error: boolean; stopped?: { line: number | null; text: string } } | null>(null);
   const [seenAt, setSeenAt] = useState(0); const [seeing, setSeeing] = useState(false); const [wunAt, setWunAt] = useState<{ x: number; y: number }>();
   const seenNow = seenRun && seenRun.id === step?.id ? seenRun : null;
   const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || past);
@@ -437,19 +437,24 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     setSeeing(true);
     try {
       const { runPython } = await import('./pycode/runtime/client.ts');
-      const result = await runPython(program.code, (program.input ?? []).join('\n'), { trace: true });
-      if (result.steps?.length) { setSeenAt(0); setSeenRun({ id: step.id, code: program.code, steps: result.steps, input: program.input ?? [], error: result.kind === 'error' }); }
+      // A paper question about an expression's value runs its recorded print form, so the result shows (Relief 07:48 P1 2).
+      const run = programs[`${step.program}-print`] ?? program;
+      const result = await runPython(run.code, (run.input ?? []).join('\n'), { trace: true });
+      const stopped = result.kind === 'error' ? { line: result.line ?? null, text: result.line ? fill(t.errorAt, { n: result.line }) : t.errorPlain } : undefined;
+      if (result.steps?.length) { setSeenAt(0); setSeenRun({ id: step.id, code: run.code, steps: result.steps, input: run.input ?? [], error: !!stopped, stopped }); }
     } finally { setSeeing(false); }
   };
   const replay = showBeat ? { code: runnerProgram!.code, steps: runnerSteps!, at: runnerAt, error: false } : isCode ? codeReplay : seenNow ? { code: seenNow.code, steps: seenNow.steps, at: seenAt, error: seenNow.error } : null;
   const actor = replay ? actorBeat(replay.code, replay.steps, replay.at, replay.error) : { kind: 'idle' as const };
-  const line = replay ? { key: `${replay.at}:${actorKey(actor)}`, kind: actor.kind, actor: 'slime' in actor ? actor.slime : -1, ok: actor.kind === 'test' ? actor.ok : undefined, round: actor.round } : undefined;
+  const line = replay ? { key: `${replay.at}:${actorKey(actor)}`, kind: actor.kind, actor: 'slime' in actor ? actor.slime ?? -1 : -1, ok: actor.kind === 'test' ? actor.ok : undefined, round: actor.round, value: actor.kind === 'var' ? actor.value : undefined, alt: replay.at % 2 === 1 } : undefined;
   // The verdict's slime stays the middle one: the round's pop comes from the line alone, one slime a round (Relief 06:28 P2 4).
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true, line };
   // Flat / Lite: a still pose per beat (watching, cheering, puzzled, speaking); the verdict's mood once the line is quiet.
   // At the replay's end the verdict's pose comes back, and a finished step looked back at glows (Relief 06:28 P3s).
   const replayEnd = !!replay && replay.at >= replay.steps.length - 1;
-  const flatMood: WunMood = completed ? 'glow' : replay && actor.kind !== 'idle' && !(verdict && replayEnd) ? (actor.kind === 'print' ? 'speak' : actor.kind === 'error' || (actor.kind === 'test' && !actor.ok) ? 'puzzled' : actor.kind === 'test' ? 'cheer' : 'watch') : verdict?.correct || past ? 'glow' : verdict ? 'lean' : replay ? 'watch' : 'idle';
+  // A replay acts over the lesson's glow; an error keeps its puzzled pose to the end (Relief 07:48 P2 5).
+  const acting = !!replay && actor.kind !== 'idle' && !(verdict && replayEnd && actor.kind !== 'error');
+  const flatMood: WunMood = acting ? (actor.kind === 'print' ? 'speak' : actor.kind === 'error' || (actor.kind === 'test' && !actor.ok) ? 'puzzled' : actor.kind === 'test' ? 'cheer' : 'watch') : completed || verdict?.correct || past ? 'glow' : verdict ? 'lean' : replay ? 'watch' : 'idle';
   // I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
   // panel when the rail is there and the screen is tall enough for it (CODE_SCENE, as pysteps.css); a short screen or a
   // phone keeps the small flat Wun badge so the editor keeps the height.
@@ -526,7 +531,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             {(runnerSteps && runnerProgram) || program ? (
               <div className="py-program">
                 {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }} runAll/>{order && <OrderLines code={runnerProgram.code} t={t}/>}</>
-                  : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll/> : <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
+                  : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped}/> : <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
               </div>
             ) : null}
             <div className="py-task" ref={taskRef} tabIndex={-1}>
