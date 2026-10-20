@@ -1,0 +1,132 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "e8971f42297fd08e431e8a11d92f39c14eb50ba8b6dc085482a4877878dae3c5",
+  "out": "Kite 4\n",
+  "error": null
+ },
+ "blueprint": {
+  "hash": "f19421ad8090a482e93ee303441d914190efa3f23a5a2397838a3cd4f75ff007",
+  "out": "Kite 0\nSwan 5\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "a": "<__main__.Boat object at 0x000001630F44AA50>"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "a": "<__main__.Boat object at 0x000001630F44AA50>",
+     "b": "<__main__.Boat object at 0x000001630F43A350>"
+    },
+    "out": ""
+   },
+   {
+    "line": 9,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "a": "<__main__.Boat object at 0x000001630F44AA50>",
+     "b": "<__main__.Boat object at 0x000001630F43A350>"
+    },
+    "out": ""
+   },
+   {
+    "line": 10,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "a": "<__main__.Boat object at 0x000001630F44AA50>",
+     "b": "<__main__.Boat object at 0x000001630F43A350>"
+    },
+    "out": "Kite 0\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "Boat": "<class '__main__.Boat'>",
+     "a": "<__main__.Boat object at 0x000001630F44AA50>",
+     "b": "<__main__.Boat object at 0x000001630F43A350>"
+    },
+    "out": "Kite 0\nSwan 5\n"
+   }
+  ]
+ },
+ "same-object": {
+  "hash": "b91696f7f6db085047fe53150517f70937b2c3a9ac472061ccaea321143b266e",
+  "out": "8\n",
+  "error": null
+ },
+ "two-lamps": {
+  "hash": "be87bdf411f69f44e5e9ed0686b78a1bd81703c290d1e317a3ae04c476045eb2",
+  "out": "red False\nblue True\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "ec05b2f10104827448a28cacc65cd79f76c2ab76acd52c4845d0b619b951765d",
+  "out": "7\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "Kite 12\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "Wave 21\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "Gull 39\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "Puffin 3\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "Raft 90\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "12\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "35\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "9\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "72\n",
+    "error": null
+   }
+  }
+ }
+}

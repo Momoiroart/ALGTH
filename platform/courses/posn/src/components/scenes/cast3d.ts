@@ -52,6 +52,9 @@ export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
   root.traverse(node => {
     const mesh = node as THREE.Mesh;
     if (!mesh.isMesh) return;
+    // A skinned model's bounds are its rest pose: a lifted, hopping slime at the edge of a narrow scene was culled while
+    // still on screen (Relief 14:56 #1). Four characters, so drawing them always costs nothing that matters.
+    mesh.frustumCulled = false;
     const before = mesh.material as THREE.MeshStandardMaterial;
     const painted = stage.toon(before.color?.getHex?.() ?? 0xffffff);
     if (before.map) { painted.map = before.map; painted.color.set(0xffffff); }
@@ -66,7 +69,10 @@ export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
   const actions = new Map(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
   let playing: THREE.AnimationAction | null = null;
   const start = (action: THREE.AnimationAction, fade: number) => {
-    if (playing && playing !== action) playing.fadeOut(fade);
+    // The same clip again (a hop each stepped line) restarts at full weight: fading it in from 0 left nothing posed when
+    // lines came faster than the fade.
+    if (playing === action) { action.reset().setEffectiveWeight(1).play(); return; }
+    if (playing) playing.fadeOut(fade);
     action.reset().fadeIn(fade).play(); playing = action;
   };
   const idle = actions.get('idle');

@@ -13,7 +13,7 @@ export type State = Record<string, CValue>;
 export const MAX_TRACE_STEPS = 8000;
 /** A box value as a child reads it: Python's "<function down at 0x…>" becomes "function down" (Relief 11:25 P3: the
  * address is noise, and changes every run). */
-export const shownValue = (value: string) => value.replace(/^<function ([\w.<>]+) at 0x[0-9a-fA-F]+>$/, 'function $1');
+export const shownValue = (value: string) => value.replace(/^<function ([\w.<>]+) at 0x[0-9a-fA-F]+>$/, 'function $1').replace(/^<(?:[\w.]+\.)?(\w+) object at 0x[0-9a-fA-F]+>$/, '$1 object').replace(/^<class '(?:[\w.]+\.)?(\w+)'>$/, 'class $1');
 export const MAX_TRACE_BYTES = 600_000;
 
 /**

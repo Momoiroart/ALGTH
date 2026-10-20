@@ -212,7 +212,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // tag, Wun stays tilted (puzzled) or bigger (cheer, speak) until the next line or the verdict. Eased every frame; written
   // only while moving or held, so the other moves (steps into the ring, leaps, pops) own the rest of the time.
   // alt (every other line): the same beat twice in a row takes the other pose, so a repeat still reads as new (Relief 07:48 P1 1).
-  const HOLD = { lift: 0.42, liftAlt: 0.26, lean: 0.22, tilt: 0.34, nod: 0.14, cheer: 0.2, speak: 0.08, shaken: 0.45, ease: 0.2 } as const;
+  const HOLD = { lift: 0.42, liftAlt: 0.26, lean: 0.22, tilt: 0.34, nod: 0.14, cheer: 0.16, speak: 0.08, shaken: 0.45, ease: 0.2 } as const;
   const held = { slime: -1, wun: 'rest' as 'rest' | 'cheer' | 'puzzled' | 'speak', alt: false, shaken: false };
   const lifts: number[] = [], leans: number[] = []; let tilt = 0, grow = 0; const wunScale = wun.root.scale.x;
   stage.onFrame(() => {
@@ -225,7 +225,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
       if (!goal && was < 0.002) { lifts[i] = 0; return; }
       lifts[i] = was + (goal - was) * HOLD.ease; each.cast.root.position.y = lifts[i]!;
     });
-    const tiltGoal = held.wun === 'puzzled' ? HOLD.tilt : held.wun === 'speak' ? (held.alt ? -HOLD.nod : HOLD.nod) : 0, growGoal = held.wun === 'cheer' ? HOLD.cheer : held.wun === 'speak' ? HOLD.speak : 0;
+    const tiltGoal = held.wun === 'puzzled' ? (held.alt ? -HOLD.tilt : HOLD.tilt) : held.wun === 'speak' ? (held.alt ? -HOLD.nod : HOLD.nod) : 0, growGoal = held.wun === 'cheer' ? HOLD.cheer : held.wun === 'speak' ? HOLD.speak : 0;
     if (tiltGoal || Math.abs(tilt) > 0.002) { tilt += (tiltGoal - tilt) * HOLD.ease; wun.root.rotation.z = tilt; }
     if (growGoal || Math.abs(grow) > 0.002) { grow += (growGoal - grow) * HOLD.ease; wun.root.scale.setScalar(wunScale * (1 + grow)); }
   });
@@ -237,7 +237,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     held.alt = !!line.alt; held.shaken = line.kind === 'error';
     // The line's box sign is DOM over the scene (SceneBeat), placed at this slime from the layout and kept inside the scene.
     if (line.kind === 'var') { const slime = slimes[line.actor]; if (slime) { slime.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS }); pop(slime.cast.root, 0.34, 380); } }
-    else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.4, 360, 2); }
+    else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.3, 360, 2); }
     else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') slimes.forEach((_, k) => wobble(k, 0.3, 900)); }
     else if (line.kind === 'print') { playFirst(wun, ['speak', 'talk', 'count'], 2.5); leap(0.12, 220); }
     // One pop per round, when the line opens a new one (any kind of line, Relief 06:28 P2 4).

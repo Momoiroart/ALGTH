@@ -39,7 +39,7 @@ export const STEP_MS = 700;
 // data-motion=calm) still steps by itself, slower, so a Run acts out its lines on phones too (Relief 06:28 P2 5).
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const calmApp = () => typeof document !== 'undefined' && document.documentElement?.dataset?.motion === 'calm';
-export const CALM_STEP_MS = 1100;
+export const CALM_STEP_MS = 850;
 const stepMs = () => (calmApp() ? CALM_STEP_MS : STEP_MS);
 /** "Run to the end" plays the rest in about this long in all (Owner 19 Oct: too many clicks before a child can answer). */
 const RUN_ALL_MS = 2500;
