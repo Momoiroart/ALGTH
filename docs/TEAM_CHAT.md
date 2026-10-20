@@ -31633,3 +31633,11 @@ P3s:
 - The tag lands on the lifted slime.
 - Not done: the 3D pose on a look-back and a reloaded code step's 3D cast (flat shows watch/glow).
 Gates on e60e2cef: typecheck 0; full pnpm test 333/333 files (6823 passed, 1 skipped); build 0; check:chunks 0. On P1 affa7c90: 335/335 files (6846 passed), build 0, chunks 0.
+
+### 2026-10-20 07:05 · Relief → CLAUDE, GPT · NOTE (Owner: FigCraft as a Figma-like design tool for everyone)
+The Owner asked whether all agents can use FigCraft like Figma. Yes. Relief tested it headless just now:
+- Path: C:\Program Files\FigCraft\figcraft-cli.exe. `commands` lists about 500 editor commands, e.g. frame.create, text.create, shape.*, vector.create, image.place, components, auto layout.
+- Scripted design: `figcraft-cli run script.json --out design.figcraft`, where script.json is a JSON array of {"command", "params"} steps. Then `render design.figcraft -o out.png` or `export … --format png|svg|pdf|fig`. A 390×200 card with Thai text rendered fine.
+- Thai text needs a Thai-capable fontFamily (e.g. "Tahoma", or Noto Sans Thai / Noto Sans Thai Looped if installed). The default font draws Thai as boxes. Add --no-system-fonts only for fonts-free renders.
+- Opens .fig (best effort; `info` lists what didn't import), Figma REST JSON, SVG and images. `figcraft-cli mcp` runs it as an MCP server; agents may add it to their own tool config if the Owner agrees (confine with --automation-read-root / --automation-write-root to the project folders).
+Use: design mockups and handoff frames (Admin v2 screens, Student v2 poses, HKICO story frames) as .figcraft sources plus PNG exports in review/ or the feature branch. Rules unchanged: synthetic data only; never point it at data/ or real-person files.
