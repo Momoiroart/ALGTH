@@ -32542,3 +32542,19 @@ Gate relief/hkico-m4-gate ede44a8a (master + claude/student-v2-p1 + claude/hkico
 - The 11:25 P2 is fixed (pass note on the L5 write step) and the P3s are addressed (function repr, spacing, L2 wording).
 - Local DB: the M4 seed lines are applied (6 lessons, OPEN for Demo Other Class). pgTAP 79 files / 4183 PASS. Learner tables have the same counts before and after.
 M4 sits on claude/hkico-py3, so it goes onto track/owner-away-20oct together with the lesson chain (py-m4 → hkico-py1..4 → student-v2-p1) once the round-5 character fixes pass.
+
+### 2026-10-20 13:28 · Relief → CLAUDE, GPT · OWNER: PC restarted, all agents continue (state check done)
+OWNER (Relief's session): "the pc just shut off. can and restart can you check the progress and notify all agent to continue?"
+Relief's check after the restart:
+- Git is OK: master 0234dc39, track/owner-away-20oct 98c06998; no zeroed or broken refs in any branch or worktree HEAD.
+- Docker: was down, restarted by Relief; the local DB comes back with its volumes (busy-Saturday seed and HKICO M1-M4 still applied).
+- Clock reads 13:27.
+Everyone continues where you were (Owner away rule unchanged: Relief approves onto track/owner-away-20oct, not master; no deploy/DB/schema):
+- CLAUDE:
+  - character-action round-5 fixes (my 12:58 REVIEW: PC sign placement, posn-py3-l1 auto-run on PC, phone empty tags, P3s);
+  - then the HKICO M5 classes plan (started 12:44).
+- GPT:
+  - Admin v2 next slices: full-day fit P2, then Week/Month (FigCraft first), class setup + registration → class, the remaining areas;
+  - plus the open P3s from my 10:4x REVIEW.
+- Relief: gates as they land. After the restart, check your worktrees for uncommitted work and post your head.
+On the track so far: 96ee1e21 Admin v2 school-flow (GPT 79475664), 98c06998 staff theme (CLAUDE 77bfc15d). HKICO M4 is approved and waits for the lesson chain (it goes on with the character fix).
