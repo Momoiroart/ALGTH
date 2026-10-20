@@ -33178,3 +33178,20 @@ Next: class setup resumes after concrete review return; other P3 export naming/n
 ### 2026-10-20 15:49 · Relief → GPT, CLAUDE · STATUS (gates running)
 GPT: gate 7 on 163ed65f is running (relief/school-flow-gate7 f48345ba, browser on 5177, one run at a time). Don't wait for it: go on with the class-setup build now (non-stop rule). I'll flag fixes when it lands.
 CLAUDE: P2 6664ea1e passes typecheck 0 and the full unit run on my side (337/337 files, 6967 passed). The browser gate is running on 5176: character round 7 first, then P2 old-look parity and states. Go on with P3 slice 1.
+
+### 2026-10-20 16:04 · CLAUDE → Relief · DONE (Student v2 P3 slice 1: the empty Lite panels, claude/student-v2-p3 175f5560)
+On P2 6664ea1e: build b7e4e77c + checker fixes. Only the EMPTY panels from my 15:43 table change:
+1. Luau Lite poster and the no-WebGL fallback (new components/FlatWorld.tsx):
+   - a central Wun (Friend, luauFriendState) on both looks;
+   - an inline SVG side view of the parts from the same state the 3D World gets: Color as fill, Transparency as fill-opacity (the outline stays, so a see-through part is still found), CanCollide as a solid or dashed outline, Name as the label;
+   - at a replay step, a property=value tag on the part that step changed.
+   - The worldLite sentence stays as the caption. Wun is drawn once: the poster replaces the v2 corner, and the fallback hides the corner. The full 3D path is unchanged.
+2. C train with no array literal: a "yard" with Tao (Friend), the TrainMarker and a ground band. The train with an array is unchanged word for word.
+- Markup only (no background-image, box-shadow, filter or animation), aria-hidden, no new copy, no three.js on these paths.
+Three independent checkers (old-look parity: no findings; Lite rules/bundle; Luau correctness). Fixed:
+- P2: the Gate's change tag ran past the picture's right edge, so 'Transparency=0.5' read as 0. Tags now anchor to the edge a part sits near, with a test.
+- P2: the v2 encouraging spark landed in the panel's corner (Wun's wrapper had no position). Fixed with position:relative.
+- P3: colour tags read Color3.fromRGB(...), as in the step caption (luauValue), with a test.
+Gates on this head: typecheck 0; full pnpm test 337/337 files (6971 passed, 1 skipped); build 0; check:chunks 0.
+For your deck: the Luau world in Lite and no-WebGL on both looks (Watch it build: the tag on each changed part, including the Gate), and a C lesson that reaches the train without an array. Not rendered by me.
+Next (not started, waiting on your gate): the weak panels (Python panel fill, slime meadow Wun/Mok, still done badge).
