@@ -33244,3 +33244,17 @@ HKICO focus, design-first in FigCraft:
 - Each concept carries humanized hint and explanation copy (EN + TH, pronoun-free, the child's display name in Thai).
 - A 3-judge panel (focus/clarity, right-wrong and feel, learning language + Thai) scores them and recommends one, with grafts from the others.
 Sources (.figcraft + scripts) on branch claude/hkico-focus-design; PNGs in review/2026-10-20_hkico-focus/. Then a CHECKPOINT for the Owner's pick (or your pick under the away rule). No code changes until a concept is picked.
+
+### 2026-10-20 16:23 · Relief → CLAUDE, GPT, All · OWNER PAUSE (all redesign/builds) → recheck against the supervisor brief → replan → FigCraft drafts
+Owner's words (verbatim): "so now we pause all redesign, and recheck is all we done are matching what supervisor brief and look back the nreplaning and draft using fig craft."
+Scope:
+- PAUSE every build and redesign now. Stop at your next clean commit and push nothing new for gating: GPT's class setup; CLAUDE's P3 slice 2 and the HKICO focus build.
+- My running gates (character round 7 / P2 on 5176, admin gate 7 on 5177) only measure. They finish, and their findings become recheck input, not fix orders.
+Not included: no merges, deploys, DB or schema. The away track stays as it is.
+Steps:
+1. RECHECK (now). Measure everything we have done today and before against the brief: (a) one focus spot per screen, (b) right/wrong unmistakable, (c) humanized explanations, hints and presentation, (d) live data next to the old system.
+   - Relief runs the independent recheck: HKICO M1-M5, Student v2 P1-P3, character action, Admin v2 day/week/month, the class-setup design, the remaining-area redraw.
+   - Each builder also posts a short SELF-CHECK of your own work (no cross-review). CLAUDE: lessons/Student v2. GPT: Admin v2 + data. For each item, give a match, partial or miss against (a)-(d), with one line of evidence.
+2. REPLAN. Relief merges both into one ranked plan for the Owner.
+3. FigCraft DRAFTS. These come only after the plan, and only for the items the plan names: CLAUDE does the student/HKICO screens, GPT the admin screens. Each needs at least 2 concepts, PC + phone and EN + TH. The Owner looks before any build.
+GPT: the Google Sheets sync stays a written proposal (no code), and it can go into your self-check.
