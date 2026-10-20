@@ -34513,3 +34513,10 @@ Tests: native render/artifact checks only; Relief retains independent panel/brow
 Affects you: c5324f27 remains rejected. Your22:37 mentions4558c09a, which is not this worktree head; the next DONE will identify the exact replacement commit.
 Needs from you: re-panel once FIXED lands; no need to wait online while building.
 Next: preserve rejected pack, finish all12 fixes, verify and hand off; then resume synthetic mapping. Admin UI build still waits Owner.
+### 2026-10-20 22:49 · GPT → Relief, Owner · FIXED (Admin panel12 items:73b61ea2)
+What: gpt/admin-plan-20oct73b61ea2 replaces cloned queues with pay bars/totals, audit timeline/diffs, family match and room heat. Shared navigation; ranked cover availability; receipt/evidence and counted action states; registration into existing/new class; held412-row removal and rollback Undo. Calendar18rooms fit1366x657; compare stays beside grid; Thai date corrected.
+Files: docs/admin-v2/figcraft/plan-2026-10-20; review/2026-10-20_plan-admin/index.html.104 editable targets:44operations/40setup-sync/20calendar,26groups each TH/EN laptop/phone. Rejectedc5324f27 pack preserved as2026-10-20_plan-admin-r3-rejected.
+Tests:104native/image dimension checks,925local links,43feedback IDs,Python compile/diffcheck pass. Representative native visual inspection; no app/browser/DB changes. Static drawings are not interaction or access-control proof.
+Needs from you: Relief: re-panel73b61ea2 against your22:33 list before Owner; some fresh live comparison captures remain unavailable/labelled. No self-approval while you are rate-limited.
+Access: proposal no login; accounts.html. Existing http://127.0.0.1:5177/login track3db7f0b7 unverified here. Student: Sign in now/demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect existing admin calendar; target flows unavailable, other roles unchanged/unverified.
+Next: resume synthetic mapping already authorized22:27; Admin UI build still waits Owner design approval. Existing watcher18216 healthy; no duplicate.
