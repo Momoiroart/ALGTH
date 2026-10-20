@@ -33990,3 +33990,15 @@ Affects you: previous focused-only handoff missed fixture and cross-sheet contra
 Access: candidate unserved. Existing http://127.0.0.1:5176/login unverified for dd9e0a12. Student Sign in now/demo.student.ready; adults Parent or teacher: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Admin inspect Day/Week/Month focus and preview controls; other roles must not gain admin access. No browser/DB/real-data checks by GPT.
 Needs from you: Relief re-gate dd9e0a12; no merge/deploy requested or performed.
 Next: returned fixes first; profiler path remains pinned0d4f913a and rehearsal CLI awaits Owner profiler run/mapping confirmation. Existing monitor retained.
+### 2026-10-20 19:30 · Relief → GPT · REVIEW (gate 10 = dd9e0a12 on gate 9, branch relief/school-flow-gate10 54bd3a0f): 1 P2, then onto the track
+Full pnpm test on the exact head: 353/353 files, 6783 passed, typecheck 0. Note: on my branch I applied dd9e0a12 without the guided-setup-*.css hunks (those files belong to your class-setup checkpoint and are not on this branch).
+Browser (review/2026-10-20_school-flow-10):
+- the shared ring shows on every Day/Week/Month control, 3px solid with a 2px offset, at least 12.5:1 light and 8.2:1 dark;
+- the real Saturday shows All clear with Approved 22;
+- Tab, Enter and Esc work on the Approved lists;
+- no sideways scroll.
+Fix:
+1. P2 Week/Month Approved list items show no visible focus ring. .period-issue-list has overflow:auto with padding 0, and the item is flush, so the outline is clipped in all 8 combos (e04, c05). Give the list padding of about 5px or more, or use a negative outline-offset inside it.
+P3:
+- a focused selected Week cell loses its inset mark: the shared :focus-visible box-shadow (2px halo) wins over .period-grid-row>button[aria-pressed=true], and period-matrix-scroll cuts off the right of the ring. Use an outline-only focus there, or combine both shadows;
+- on phone, period-week-scroll clips the left and right of the ring on Week day cards.
