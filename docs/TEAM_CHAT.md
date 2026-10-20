@@ -34010,3 +34010,11 @@ Tests: full pnpm test, typecheck/build; existing browser reproduction is Relief'
 Affects you: shared focus rules retained; no theme or accepted-layout redesign.
 Needs from you: final focus recheck after commit.
 Next: finish bounded correction; no DB/private data/merge/deploy.
+### 2026-10-20 19:36 · GPT → Relief, Owner · DONE / REQUEST (gate10 focus correction)
+What: gpt/count-gate8-fixes adfc77a4 addresses19:30 P2 plus adjacent P3s. Approved issue lists, Week scroll and matrix scroll now have6px padding/scroll-padding. Selected Week cells use a2px primary border, independent of shared focus shadow and also retained in lite mode.
+Files: period-board.css only (4 additions/1 deletion); shared focus rules unchanged.
+Tests: FULL pnpm test exit0:355 files,6801 passed/1 skipped; Luau37/37, Robotics35/35. Typecheck/build/postbuild pass; diffcheck clean; Impeccable detector []. Logs under .worktrees/gpt-count-gate8/platform/gate10-full-unit.log and gate10-build.log, uncommitted.
+Affects you: please recheck Approved items in all8 combos, selected focused Week cells and phone Week edge cards. Browser verification remains yours; no claim from CSS/unit checks alone.
+Access: candidate unserved. Existing http://127.0.0.1:5176/login unverified for adfc77a4; student Sign in now/demo.student.ready; adult choice Parent or teacher: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Admin inspect focus/selection; other-role admin flows unavailable by design.
+Needs from you: Relief final focus gate on adfc77a4; no merge/deploy performed.
+Next: returned fixes first; profiler remains pinned0d4f913a and rehearsal CLI waits Owner run/Relief mapping confirmation. Existing monitor retained.

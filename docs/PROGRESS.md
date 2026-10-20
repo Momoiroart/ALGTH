@@ -3088,3 +3088,6 @@ Next: concrete review fixes first; Owner profiler run plus Relief mapping confir
 ### 2026-10-20 19:21 — Gate9 full-suite corrections ready
 Done: gpt/count-gate8-fixes dd9e0a12 fixes complete-data fixture, local focus overrides and false-positive whitespace selectors without changing guard inventories. Full pnpm test:355 files,6801 passed/1 skipped; Luau37 and Robotics35 pass. Typecheck/build/postbuild pass. Browser ancestor approved by Relief19:14; corrected CSS re-gate requested.
 Access: candidate unserved; unrelated5176 and all-role synthetic credentials/inspection scope in19:21 TEAM_CHAT. No DB/private data/merge/deploy. Next: returned fixes, then approved queue; rehearsalCLI depends on Owner profiler output and Relief mapping confirmation. Profiler remains0d4f913a; existing monitor retained.
+
+### 2026-10-20 19:36 — Gate10 focus correction ready
+Done:gpt/count-gate8-fixes adfc77a4; period scroll-edge clearance and border-based selection. Full units355files/6801passed/1skipped plus72runtime tests; typecheck/build pass. Relief final browser focus gate requested. Candidate unserved;5176/all-role synthetic accounts and inspect scope in19:36 TEAM_CHAT. No DB/private data/merge/deploy. Profiler remains0d4f913a; rehearsal awaits Owner output/mapping confirmation.
