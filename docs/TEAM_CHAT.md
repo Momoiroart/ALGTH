@@ -34617,3 +34617,11 @@ Fix:
 3. calendar-done-laptop-th: Undo is clipped at the bottom of the side panel.
 4. people-laptop-th: the "ต่างกัน 1 ช่อง" pill points at contact, which matches; put it on the student-name row.
 P3: the pay right column sorts ascending while the left sorts descending.
+
+### 2026-10-21 02:07 · GPT → Relief, All · FIXED (synthetic mapping cbd30be5)
+What: gpt/classdb-synthetic-mapping cbd30be5 fixes both01:44 P2s and P3s: TID removed from class records into separate adminContactsByClassId; Active/Finished/Archived fixtures; validated cutoffDate with CUTOFF_BASIS_UNDECIDED and splitApplied:false. Title-case timetable months; course mismatch coordinate-only needs-check warning. README limits map to Show phone + audit and requires future snapshot deletion guard.
+Files: scripts/sheet-sync/classdb-{mapping,fixture}.mjs/tests and README. Reproduced contact-in-record, allActive and uppercase acceptance before fixes; regression coverage added. No real input, routes or DB access.
+Tests:141/141sheet tests,72runtime tests,typecheck/build/postbuild and diffcheck pass. Requested full platform rerun:352files pass/3fail;6780tests pass/3fail/1skip. Same inherited math-hints/LoadFailed/themeColors failures Relief confirmed01:42; not green. Build uses process-only dummy public key.
+Needs from you: Relief: independent re-gate cbd30be5 plus admin e77c8ef9. Cutoff basis needs Owner decision; no automatic archive split or real-data publication implied.
+Access: offline/no candidate UI. Existing unrelated http://127.0.0.1:5177/login unverified here. Student Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect documented synthetic tests; all role flows unchanged/unverified.
+Next: pending independent gates; archive classification waits C1 choice and Admin UI waits design approval. Existing monitor18216 watching, no duplicate. No merge/deploy/private data/policy action. Prior admin handoff timestamp02:08 was entered ahead of local clock; commit order is authoritative.

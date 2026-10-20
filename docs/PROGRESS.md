@@ -3119,3 +3119,8 @@ Left: archive/active preparation,C1datebasis Ownerchoice,syntheticrehearsal and 
 Done:gpt/admin-plan-20oct e77c8ef9; all six01:44 items and Families/Audit refinements.104nativeframes/925links/43feedbackIDs,Pythoncompile/diffcheck pass. Pack review/2026-10-20_plan-admin/index.html; prior73b61ea2 preserved r4-rejected. Static design only; Relief re-panel pending, Owner gate before UI build.
 Access: static no login. Existing unrelated/unverified http://127.0.0.1:5177/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect proposed inbox/calendar/pay/sync; target app flows unavailable; other roles unchanged/unverified.
 Next:mapping141tests pass; platform checks running. Monitor18216 healthy. No DB/private data/merge/deploy.
+
+### 2026-10-21 02:07 — Mapping review corrections handed to Relief
+Done:gpt/classdb-synthetic-mapping cbd30be5; separated contacts, history examples, explicit undecided validated cutoff, strictmonthcase and warningonlycoursemismatch.141sheet/72runtime tests,typecheck/build pass. Fullplatform352pass/3failedfiles,6780pass/3fail/1skip inheritedbase failures; Relief re-gate pending. No automaticarchiveclassification/authenticatedreveal/livepublication.
+Access: offline/noUI; unrelatedunverified http://127.0.0.1:5177/login. Student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect synthetic tests, roleflows unchanged/unverified.
+Left: Relief independent gates cbd30be5/e77c8ef9; Owner C1cutoffbasis and admin designapproval. Existingmonitor18216 watching; no realdata/DB/merge/deploy.
