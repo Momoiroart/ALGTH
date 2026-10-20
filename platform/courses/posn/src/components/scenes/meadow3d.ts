@@ -118,13 +118,13 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   const signCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
   const signTexture = signCanvas ? own(new THREE.CanvasTexture(signCanvas)) : null;
   const signSprite = signTexture ? new THREE.Sprite(own(new THREE.SpriteMaterial({ map: signTexture, transparent: true, depthTest: false }))) : null;
-  if (signCanvas && signSprite) { signCanvas.width = 256; signCanvas.height = 96; signSprite.scale.set(0.62, 0.23, 1); signSprite.position.set(0, 0.02, 0.08); signSprite.renderOrder = 5; tag.add(signSprite); }
+  if (signCanvas && signSprite) { signCanvas.width = 256; signCanvas.height = 96; signSprite.scale.set(0.96, 0.36, 1); signSprite.position.set(0, 0.02, 0.08); signSprite.renderOrder = 5; tag.add(signSprite); }
   const sign = (value: string) => {
     const ctx = signCanvas?.getContext('2d'); if (!ctx || !signCanvas || !signTexture) return;
-    const text = value.length > 9 ? `${value.slice(0, 8)}…` : value;
+    const text = value.length > 9 ? `…${value.slice(-8)}` : value;
     ctx.clearRect(0, 0, 256, 96); ctx.fillStyle = '#fff1cd'; ctx.strokeStyle = '#547c43'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.roundRect(4, 4, 248, 88, 14); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#141a2b'; ctx.font = '700 48px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#141a2b'; ctx.font = '800 56px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(text, 128, 50, 232); signTexture.needsUpdate = true;
   };
   const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
@@ -223,7 +223,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // tag, Wun stays tilted (puzzled) or bigger (cheer, speak) until the next line or the verdict. Eased every frame; written
   // only while moving or held, so the other moves (steps into the ring, leaps, pops) own the rest of the time.
   // alt (every other line): the same beat twice in a row takes the other pose, so a repeat still reads as new (Relief 07:48 P1 1).
-  const HOLD = { lift: 0.42, liftAlt: 0.26, lean: 0.22, tilt: 0.34, nod: 0.14, cheer: 0.2, speak: 0.08, shaken: 0.32, ease: 0.2 } as const;
+  const HOLD = { lift: 0.42, liftAlt: 0.26, lean: 0.22, tilt: 0.34, nod: 0.14, cheer: 0.2, speak: 0.08, shaken: 0.45, ease: 0.2 } as const;
   const held = { slime: -1, wun: 'rest' as 'rest' | 'cheer' | 'puzzled' | 'speak', alt: false, shaken: false };
   const lifts: number[] = [], leans: number[] = []; let tilt = 0, grow = 0; const wunScale = wun.root.scale.x;
   stage.onFrame(() => {
@@ -246,9 +246,10 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     held.slime = line.kind === 'var' || line.kind === 'round' || line.kind === 'error' ? line.actor : -1;
     held.wun = line.kind === 'test' ? (line.ok ? 'cheer' : 'puzzled') : line.kind === 'error' ? 'puzzled' : line.kind === 'print' ? 'speak' : 'rest';
     held.alt = !!line.alt; held.shaken = line.kind === 'error';
-    if (line.kind === 'var') { sign(line.value ?? ''); deliver({ ...next, actor: line.actor, operation: 'update' }); const slime = slimes[line.actor]; if (slime) pop(slime.cast.root, 0.34, 380); }
+    if (line.kind === 'var' || (line.kind === 'error' && line.value !== undefined)) sign(line.value ?? '');
+    if (line.kind === 'var') { deliver({ ...next, actor: line.actor, operation: 'update' }); const slime = slimes[line.actor]; if (slime) pop(slime.cast.root, 0.34, 380); }
     else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.4, 360, 2); }
-    else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') slimes.forEach((_, k) => wobble(k, 0.3, 900)); }
+    else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') { slimes.forEach((_, k) => wobble(k, 0.3, 900)); if (line.value !== undefined) deliver({ ...next, actor: line.actor, operation: 'update' }); } }
     else if (line.kind === 'print') { playFirst(wun, ['speak', 'talk', 'count'], 2.5); leap(0.12, 220); }
     // One pop per round, when the line opens a new one (any kind of line, Relief 06:28 P2 4).
     const round = line.round?.n ?? 0;
