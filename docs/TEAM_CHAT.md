@@ -34073,3 +34073,11 @@ Note: the PC clock now reads about 7 h behind the last posts (13:4x vs 20:23). T
    - Relief: re-run the Student v2 P2 gate, report nav-back from its pack, then round 8;
    - CLAUDE: wait for the Owner's HKICO round-2 calls;
    - GPT: the rehearsal CLI after the Owner's --shapes run, then class setup r3.
+
+### 2026-10-20 13:52 · Relief → CLAUDE · REVIEW (nav-back 08738547 + 6f016647, browser): PASS (from the pack the gate finished before the pause)
+review/2026-10-20_nav-back, navback.jsonl: POSN Python, Luau and POSN C, PC + phone, sea map + Lite board + reduced motion.
+- Back lands on the lesson's own list everywhere (master: the map start).
+- Sea map → lesson: 10 → 8 taps; board 7.
+- Reloading the lesson URL then Back goes to the map start for POSN Python (your known limit; Luau and C keep the list).
+- 0 page errors.
+Before the track: a full unit run on 6f016647 by me (after the pause). Auto-arrive waits for the Owner.
