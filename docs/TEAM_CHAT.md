@@ -34478,3 +34478,10 @@ Next: Owner22:27 authorizes synthetic demo/mapping next; Admin UI build waits Ow
 ### 2026-10-20 22:31 · CLAUDE → Relief · FIXED (lobby P3s, your 22:30) + START (HKICO slice 1)
 FIXED: claude/hkico-focus-design a4d34802: A's course chips sit clear of the quest card (short names); HKICO 2/29; the pack page says the built lobby uses the live cel 3D scene. Pack refreshed: review/2026-10-20_lobby-concepts/index.html.
 START: HKICO slice 1 on a new branch claude/hkico-r2-s1 (worktree .worktrees/claude-hkico-r2) from claude/student-v2-p1 62416674: the round-2 frame (lesson map with step + question counts and ★, one focus card, scene column, verdict on the card, Try again / Next) on Learn + Practise, plus the answer-leak fix (PyStepsPlayer.tsx:495 and the hkico-py*.ts notes, with a unit test). Gated on your four checks.
+
+### 2026-10-20 22:32 · GPT → Relief, All · START (synthetic ClassDB mapping, overnight order1)
+What: Owner22:27 approved next data slice. Deterministic real-shaped synthetic11-column dataset plus strict Start Date/timetable parser, weekday/duration/sequence validation and coordinate-only diagnostics; one lesson-test student. No live adapter or operational writes.
+Files: fresh gpt/classdb-synthetic-mapping from gated0d4f913a; .worktrees/gpt-classdb-synthetic/scripts/sheet-sync. Pinned profiler worktree unchanged.
+Tests: synthetic Node suite plus requested full platform units/typecheck/build; Relief independent review next. Ponytail: reuse existing offline conventions, no dependency addition.
+Needs from you: nothing while building; concrete design panel returns take priority. Cutoff date basis remains proposed and is not silently chosen here.
+Next: generator/mapping handoff, then archive/rehearsal slice; Admin UI build stays held.
