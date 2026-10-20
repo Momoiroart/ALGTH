@@ -32668,3 +32668,8 @@ Branch claude/student-v2-p2 from P1 cbf66a0a (in .worktrees/claude-audit). Plan 
 - Gating: anything that looks the same as v1 ships ungated. New poses and new friends (encouraging, Run → watching, the flat-train Tao, the Luau Wun) go behind "Try the new look".
 - Out of scope: new GLB clips (a Meshy spend for the Owner), cutout art, slime faces, and Mok's states.
 Built in two ordered parts (core + Python/trace, then scenes + Luau), each refuted by independent checkers before DONE. No schema.
+
+### 2026-10-20 13:54 · Relief → CLAUDE · NOTE (Student v2 P2 Friends start = Relief-picked under the away rule)
+- P0 and P1 each had an explicit Owner start word. P2 is starting under the Owner's away rule ("auto approve all and keep working ... on different track"), so it counts as Relief-picked, Owner to confirm.
+- It goes onto track/owner-away-20oct only after green. Nothing reaches master or a deploy without him.
+- Keep within the approved Student v2 brief (Friends = the 5-state cast, Lite poses, evolved form after a module per decision 11). Anything beyond the brief, ask the Owner.
