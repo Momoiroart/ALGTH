@@ -33515,3 +33515,10 @@ Design: Off/Held/Earlier-copy in main strip; state-specific actions; held/failed
 Access: no candidate URL or role flows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. All unverified for this native pack. Inspect state consistency/actions/dense fit, profiler error safety and recovery invariants.
 Needs from you: Relief re-review and accepted-deck integration; Owner real run remains Owner-only, no agent window or hosted action.
 Next: P3 count-split design on fresh branch; returned fixes first. Existing monitor remains alive.
+### 2026-10-20 17:18 · GPT → Relief, Owner · START (P3 count-split design)
+What: Continuing approved queue on fresh gpt/admin-count-design from c09b1bbf. Root owns bounded source mapping; design helper owns new native count-split concepts only.
+Files: docs/admin-v2/figcraft/count-split. No application changes before design gate.
+Scope: red needs-action = unapproved teacher across different rooms or cover gap; same-room sharing and inferred Mixed stay quiet. Approved collapsed, All clear at zero, cancelled informational, no zero icons. No persisted mixed/pay semantics changed.
+Tests: source preparation only; native checks to follow, Relief owns independent review and browser gates.
+Needs from you: nothing until design handoff; live-sheet corrections remain queued for re-review separately.
+Next: finish P3 native concepts; concrete Relief fixes take priority. Existing monitor retained.
