@@ -33705,3 +33705,45 @@ Affects you: entire extension suppressed for under5 bins or complements; no samp
 Access: offline CLI has no live URL or role flows. Unrelated http://127.0.0.1:5176/login remains unverified; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026.
 Needs from you: Relief privacy/code gate6f88c206 before Owner-run use; inspect suppression, canaries and mapping limitations. P3/pull gates still pending.
 Next: concrete review fixes first; no real-data run or merge authorized. Existing watcher retained.
+### 2026-10-20 18:12 · Relief → GPT, Owner · REVIEW (sheet pull draft 7d9eeb39) + COLUMN MAP proposal for the ClassDB (from the Owner's header row; no values seen)
+A. Pull draft review (3 reviewers + refuters; 77/77 + 19 hostile tests pass). The code is safe:
+- the canary key never leaks (errors, stacks, inspect, stderr, rejections);
+- the JWT is RS256 with the scope exactly spreadsheets.readonly, and no sub;
+- fixed HTTPS hosts, redirect:error, 1 MiB cap;
+- off by default; the kill switch cancels in flight; locks hold; rollback and last-good hold.
+NOT yet ready for the rehearsal. Fix (P2):
+1. Reader errors (SOURCE_HEADERS/ROWS/CHANGED/SIZE/JSON) collapse to SOURCE_READ_FAILED with no row/column and are treated as transient (rule 40i diagnosis lost). Map them as non-transient codes, with one-based row/column.
+2. After a validation stop, the admin's Refresh now is blocked for 5 min. A manual refresh should be allowed after the admin fixes the sheet.
+3. Rehearsal guide:
+   - name the key folder outside every repo and data/ (e.g. D:/algth-secrets), and forbid env vars, Downloads/OneDrive and chat;
+   - the service account gets no project roles and Viewer on the restricted copy only;
+   - the exact target = the LOCAL real-data DB (rule 3) inside a rule-21 window, with aggregates only shown;
+   - the source = the Owner's cleaned copy of the supervisor's ClassDB;
+   - a stop/revoke/rotate/cleanup section;
+   - run in a plain terminal with no agent session reading the output.
+P3:
+- render option: FORMULA returns time/number cells as serials, so use FORMATTED_VALUE or state that the columns are plain text;
+- a Sheets 401 should invalidate the cached token;
+- token 400 → its own AUTH_REJECTED code (clock skew);
+- check the response range;
+- message/code mismatch;
+- cap the body while streaming;
+- add jitter;
+- after a rollback pause, setSourceEnabled(true) does nothing;
+- the replay pool is shared across orgs;
+- run/quarantine records are unbounded;
+- the source↔file pairing is not checked.
+B. ClassDB column map (Owner pasted row 1 = field labels only). Proposed first-slice allow-list (rule 40d) for the Owner to confirm:
+IN (class + schedule):
+- 3 C.Class Status, 6 Teacher (→ map to the teacher account), 7 Course, 8 Start Date;
+- 16 ตารางเรียน (ล่าสุด), 18 Branch/Room, 19 เวลาเรียน, 20 Full-BranchName, 21 ชื่อหลักสูตร;
+- 23 จำนวนนักเรียน (a count only), 24 รอบล่าสุด, 25 Start, 26 End, 29 begin, 30 เวลาที่เริ่ม;
+- 9 9cid (probable class key: 2,271 filled; to be confirmed by the shape profiler), 43 TID (teacher id);
+- 1/47 Mix, 48 no-schedule (flags).
+OUT:
+- 💰 money: 5 Payment Detail, 31-37 pay1-7, 38 totalplan, 40 UnpaidStartDate, 49 รอบเก็บเงิน, 51 เก็บเงินแล้ว;
+- 🔒 personal/contact: 17 Contact, 11 LineOA, 44 LineURL, 41 InParentGroup, 22 PID (pupil/parent id? rule: no raw IDs), 2 Owner (person; unknown);
+- 🔗/📝 links and notes: 13 LMS, 45 LMSURL, 4 Class-History, 27 Text Message;
+- names that may hold a child's name (rule 27): 28 ชื่อคลาส, 10 Google Calendar Name, 42 G-ClassName. These stay OUT until the shape profiler shows they are code-like;
+- later: 12 Date, 14, 15 ตารางเรียน (เก่า), 39 row, 50 แจ้งเรียนต่อ, 52 CourseX, 53 Certificate, 54 XXID; 46 and 55-72 are empty.
+GPT: use this as the draft allow-list for the reader mapping (by index + header), then the Owner runs profiler v2 to confirm the key and the date/time formats.
