@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Pause, Play, Hand, Orbit } from 'lucide-react';
-import { Link as MapLink } from 'react-router';
+import { useNavigate } from 'react-router';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { mapLink, type MapLesson, type MapModule } from '../courseMapModel';
-import { moduleStoryArt, moduleNarrativeKey } from './storyArt';
+import { moduleStoryArt } from './storyArt';
 import { ChartChanges, chartUnits, spreadSigns, type MapChange, type ChartView } from './model';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
@@ -53,8 +53,9 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   const tap = choose;
   const titleOf = (id: string) => { const module = modules.find(each => each.id === id); return module ? module.title[locale] || module.title.en : ''; };
   const chosen = modules.find(module => module.id === selected);
-  const source = lessons.filter(lesson => lesson.moduleId === selected);
-  const copy = chosen ? t.moduleStories[moduleNarrativeKey(selected, source.map(lesson => lesson.slug))] : null;
+  // Arrival opens the island's lesson list at once, no story card between (Owner 20 Oct 21:46: fewer taps).
+  const navigate = useNavigate();
+  useEffect(() => { if (selected && arrived === selected) navigate(mapLink(classId, selected, courseId)); }, [arrived, selected, classId, courseId, navigate]);
   return <section className="island-chart module-navigation-chart" aria-labelledby="island-chart-title">
     <header><div><h2 id="island-chart-title">{t.chartTitle}</h2><p>{t.voyageGuide}</p></div></header>
     <div className="module-voyage" data-mode={fallback ? 'fallback' : '3d'} data-selected={!!chosen}>
@@ -76,11 +77,7 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
       </div>
       {chosen && <section className="module-introduction" data-module-id={selected} data-arrived={arrived === selected} aria-live="polite">
         <h3>{chosen.title[locale] || chosen.title.en}</h3>
-        {arrived !== selected && !fallback ? <p>{t.voyageArriving}</p> : <>
-          <h4>{copy?.title}</h4><p>{copy?.story}</p>
-          <p className="module-introduction-purpose"><strong>{t.storyMission}</strong> {copy?.purpose}</p>
-          <MapLink className="module-enter" to={mapLink(classId, selected, courseId)}>{t.chartExplore}<ArrowRight size={18}/></MapLink>
-        </>}
+        <p>{t.voyageArriving}</p>
       </section>}
     </div>
     <nav aria-label={t.unitsNav} className="module-island-choices">{units.map(unit => {

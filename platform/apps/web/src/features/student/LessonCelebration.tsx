@@ -51,9 +51,10 @@ function NextStep({ t, next = { kind: 'unknown' }, classId = '', topic, locale, 
   return <>
     {end && <span className="lesson-celebration-note">{next.kind === 'waiting' ? t.nextWaiting : t.courseDone}</span>}
     <span className="lesson-celebration-actions">{next.kind !== 'pending' && <>
-      {next.kind === 'next' && <Link className="lesson-next" data-cue="select" to={lessonLink(next.lesson.id, classId)}>{locale ? t.nextLessonNamed.replace('{title}', () => next.lesson.title[locale]) : t.nextLesson} →</Link>}
-      {end && <Link className="lesson-next" to={mapLink(classId)}>{t.backToLessons}</Link>}
-      {topic && (next.kind === 'next' || end) && <Link to={mapLink(classId, topic.moduleId, topic.courseId)}>{t.topicLessons}</Link>}
+      {next.kind === 'next' && <Link className="lesson-next" data-cue="select" to={lessonLink(next.lesson.id, classId, next.lesson)}>{locale ? t.nextLessonNamed.replace('{title}', () => next.lesson.title[locale]) : t.nextLesson} →</Link>}
+      {/* Every finish path ends on the topic's lesson list, never the course choice (Owner 20 Oct 21:46). */}
+      {end && <Link className="lesson-next" to={topic ? mapLink(classId, topic.moduleId, topic.courseId) : mapLink(classId)}>{t.backToLessons}</Link>}
+      {topic && next.kind === 'next' && <Link to={mapLink(classId, topic.moduleId, topic.courseId)}>{t.topicLessons}</Link>}
       {world && <Link to="/learn/world">{t.visitWorld} →</Link>}
     </>}</span>
   </>;

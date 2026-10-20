@@ -83,7 +83,7 @@ export function LessonJourney({ lessons, classId, locale, t, kind }: {
           {locked ? <button type="button" className="lesson-tile lesson-lock trail-stop" data-state="locked" aria-describedby={explained === lesson.id ? hintId : undefined}
             aria-expanded={explained === lesson.id} onClick={() => setExplained(value => value === lesson.id ? '' : lesson.id)}>{step}</button> :
             <LearnerLink className="lesson-tile trail-stop" data-state={lesson.state} aria-current={current ? 'step' : undefined}
-              lessonKind={kind(lesson.courseId)} data-cue="select" to={lessonLink(lesson.id, classId)}>{step}</LearnerLink>}
+              lessonKind={kind(lesson.courseId)} data-cue="select" to={lessonLink(lesson.id, classId, lesson)}>{step}</LearnerLink>}
           {locked && explained === lesson.id && <p className="lesson-lock-hint trail-lock-note" id={hintId} role="status">{t.notOpen}</p>}
         </li>;
       })}

@@ -26,7 +26,7 @@ it('a class with locked access never inherits another class’s lesson action or
   expect(html).toContain('aria-expanded="false"'); expect(html).not.toContain('class="island-current"');
 });
 it('a known open class keeps context on unit/lesson links; unknown class/unit query values are dropped', () => {
-  expect(page('?class=A&unit=unit')).toContain('href="/learn/lesson/same-lesson?class=A"');
+  expect(page('?class=A&unit=unit')).toContain('href="/learn/lesson/same-lesson?class=A&amp;course=course&amp;unit=unit"');
   const html = page('?class=unknown&unit=unknown');
   expect(html).not.toContain('href="/learn/lesson/'); expect(html).not.toContain('class=unknown'); expect(html).not.toContain('unit=unknown');
 });
@@ -54,8 +54,8 @@ it('shows courses, then module choices, then only the selected module lessons', 
   expect(overview).not.toContain('class="lesson-grid lesson-path"');
   expect(overview).not.toContain('id="unit-heading"');
   const selected = page('?unit=next-unit', data);
-  expect(selected).toContain('href="/learn/lesson/next-lesson"');
-  expect(selected).not.toContain('href="/learn/lesson/same-lesson"');
+  expect(selected).toContain('href="/learn/lesson/next-lesson?course=course&amp;unit=next-unit"');
+  expect(selected).not.toContain('href="/learn/lesson/same-lesson?');
   expect(selected).toContain('id="unit-heading">Next unit');
   expect(selected).not.toContain('class="island-chart"');
   expect(selected).toContain('class="lesson-journey"');
@@ -79,8 +79,8 @@ it('offers only the chosen course modules and ignores explicit conflicting or in
   expect(selected).toContain('data-module-id="other-unit"');
   expect(selected).not.toContain('data-module-id="unit"');
   const entered = page('?course=other&unit=other-unit', data);
-  expect(entered).toContain('href="/learn/lesson/other-lesson"');
-  expect(entered).not.toContain('href="/learn/lesson/same-lesson"');
+  expect(entered).toContain('href="/learn/lesson/other-lesson?course=other&amp;unit=other-unit"');
+  expect(entered).not.toContain('href="/learn/lesson/same-lesson?');
   expect(entered).toContain('href="/learn/courses?course=other"');
   expect(page('?course=other&unit=unit', data)).not.toContain('class="course-map-unit"');
   expect(page('?course=missing&unit=unit', data)).not.toContain('class="island-chart"');
