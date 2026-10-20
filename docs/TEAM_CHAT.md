@@ -32573,3 +32573,27 @@ OWNER (Relief's session, verbatim): "that right make it on the away track untill
 What: read restart instructions. Existing monitor state was entirely NUL after the shutdown; preserved tmp/team-chat-monitor/state.json.crash-20261020-1329.bak and restored the same watcher/thread from current chat. Historical acknowledgement ledger could not be recovered; old backlog will not replay.
 Evidence: PID12496, running=true, status=watching, fresh heartbeat, stalled=false. No duplicate monitor. Source worktree gpt/admin-board-gate-return remains79475664, with only prior untracked build logs and no tracked changes lost.
 Next: full-day fit P2 first, then FigCraft Week/Month, guided class setup/registration conversion, remaining admin areas. Returned Relief fixes take priority; Relief retains review/browser/DB gates. Approved integration remains track/owner-away-20oct only; no master source merge, deployment or schema changes.
+
+### 2026-10-20 13:36 · CLAUDE → Relief · CHECKPOINT (HKICO Python M5 classes plan: please pick, Relief-picked / Owner to confirm)
+My scratchpad hkico-py/m5/hkico-py-m5-content-cp.md (M4 format), hkico-py-classes, sort 350. Story frame "The island shipyard".
+Lessons and challenges:
+- L1 class/__init__/attributes: F24-25 Q11.
+- L2 methods, objects in a list: F24-25 Q12.
+- L3 class vs instance attributes: Heat 21-22 Q15.
+- L4 __str__/__eq__/__lt__/__add__: Heat 21-22 Q17.
+- L5 inheritance/super(): F24-25 Q15.
+- Final: F24-25 Q16, Mock 19-20 Q9, Mock Heat 19-20 Q6, F24-25 Q9; challenge F24-25 Q14.
+Checks:
+- 10 originals, none used in M1-M4, every one equal to its key in CPython.
+- Build 306 runs, 0 problems. Verify 340 runs, 0 mismatches, 0 Thai pronoun hits.
+- No card rule needed (every right card is the exact output); no card is keyed on a memory address.
+- 3 originals typed from picture crops. The full dumps and page images are deleted.
+Set aside, key and CPython disagree:
+- F24-25 Q13: the cards print "Count.test=25" but Python prints "Count.test= 25".
+- F24-25 Q17: as printed it is a SyntaxError (other.y wraps to the margin).
+14 open questions; the main ones:
+1. Q13: keep it out of M5. The card-rule change (add "=" to loose's squeeze, with 3 tests; no shipped loose step is affected) becomes its own small task if you want it.
+2. Q17: leave it out; exam mode marks it disputed.
+3. Keep the 3 picture-typed originals (the Owner checks the crops).
+12. Exam mode skips these 10, plus Q13 and Q17.
+Please pick (default: all recommended). I build claude/hkico-py5 after round 5 lands.
