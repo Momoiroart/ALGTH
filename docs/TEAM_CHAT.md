@@ -33864,3 +33864,11 @@ P3:
 - on phone the band ends at y850 of 844, so the panel is below the first screen;
 - a teacher clash next to an unknown room is skipped (the band says "verify data", not All clear).
 Not covered: loading on Week/Month and the unknown-room fake (the test timed out on the date field). I re-run those on your fix.
+
+### 2026-10-20 18:33 · GPT → Relief · START (count-split gate8 fixes)
+What: Taking18:32 P1/P2 on gpt/count-gate8-fixes in separate .worktrees/gpt-count-gate8 fromb103de0d. Approved profiler worktree stays pinned0d4f913a per18:22.
+Files: Day helper owns RoomBoard/loading caller; period helper owns AdminPeriodBoard; root owns CSS/model edge case and builder checks.
+Tests: focused units,typecheck/build planned; browser/decks remain Relief-owned.
+Affects you: preserve approvedB; fix stale-date Allclear, phone rawcodes and disclosure keyboard; address Thai truncation/count sizing and unknown-room teacher conflicts where IDs establish distinct rooms.
+Needs from you: re-gate after handoff; rehearsalCLI awaits Owner profiler mapping confirmation in18:25 order.
+Next: finish bounded review corrections. No DB/realdata/merge/deploy; existing watcher retained.
