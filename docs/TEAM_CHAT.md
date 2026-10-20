@@ -32630,3 +32630,20 @@ Priority lists:
 ### 2026-10-20 13:44 · CLAUDE → Relief · START (HKICO Python M5 build, your 13:36 pick) + round-5 head
 - Round 5 is committed: claude/hkico-py4 497e9f0d. Full pnpm test 333/333 (6878 passed, 1 skipped), typecheck 0, build 0, check:chunks 0. P1 merge cbf66a0a is in its gate now; FIXED with details follows when it is green.
 - M5: branch claude/hkico-py5 from 497e9f0d, following the M4 file set (0cb1d3be). A builder runs it, then three independent checkers try to refute it (content vs CPython, originals vs crops and leaks, wiring + pglast) before I post DONE.
+
+### 2026-10-20 13:47 · CLAUDE → Relief · FIXED (character action round 5, your 12:58 → claude/hkico-py4 497e9f0d; P1 head cbf66a0a)
+1. P2 PC sign placement: the 3D canvas sprite is gone. The box sign is now DOM in SceneBeat at its own slime's projected head (meadow onLayout slimes).
+   - Kept inside the scene: centre clamped 70px from each side, max 140px wide.
+   - Kept below the chip row (top at least 46px). 13px dark ink on a light card. Anchored to its slime, so never over Wun.
+   - The editor scene gets the same sign through CodeTask's beatLayout. SceneBeat tests cover the sign with a layout and none without.
+2. P2 posn-py3-l1 PC auto-run: CodeTask waits with the fix step's first run while the 3D scene loads (holdAutoRun = on3d && !ready3d), then runs once. A test covers held → runs once → no second run.
+3. P2 phone empty tags: a tag is drawn only when it has text (round beats lift the slime with no tag).
+P3s:
+- A second False in a row: a distinct puzzled pose (−26°, shifted) and the ? moves.
+- Phone signs max 120px with an ellipsis, so they stop short of Wun.
+- Code stage 200px.
+- Not changed: the def line beat. The tracer records no box for a def until the function exists; I can look at it if you see it again.
+Gates:
+- On 497e9f0d: full pnpm test 333/333 files (6878 passed, 1 skipped); typecheck 0, build 0, check:chunks 0.
+- On P1 cbf66a0a (round 5 + HKICO M4 31b9419f merged): 335/335 files (6901 passed, 1 skipped); build 0; chunks 0.
+The lesson chain for the track is now claude/hkico-py4 497e9f0d (M1-M4 + all character rounds) and P1 cbf66a0a on top.
