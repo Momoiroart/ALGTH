@@ -17,7 +17,8 @@ import { OrderLines } from './components/OrderLines.tsx';
 import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './components/SceneBeat.tsx';
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
-import { StepBar } from './components/StepBar.tsx';
+import { LessonMap } from './components/LessonMap.tsx';
+import { Check, X } from 'lucide-react';
 import { TrapTiles } from './components/TrapCard.tsx';
 import { WunHelper, type WunMood } from './components/WunHelper.tsx';
 import { FlatCast } from './components/FlatCast.tsx';
@@ -35,7 +36,6 @@ import { emptyDraft, readDraft, resumeAt, serializeDraft, type DraftLast, type S
 import type { PyCaseOutput } from './pycode/CodeTask.tsx';
 import type { PyCaseInput, PyCheckResult } from './pycode/types.ts';
 import type { Locale, TraceResult } from './types.ts';
-import type { PlayerCopy } from './components/shared.ts';
 import './trace.css';
 import './pysteps.css';
 import './pysteps-paper.css';
@@ -199,8 +199,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The code steps (the server's gates with the challenge) not yet right in this round.
   const openGates = (answers: Saved['answers']) => lesson.steps.filter(each => each.ask.kind === 'code' && each.phase !== 'challenge' && !answers[each.id]?.correct);
   const goTo = (index: number) => <button key={index} type="button" className="trace-btn" onClick={() => show(index, false)}>{fill(t.goTo, { step: t.phase[lesson.steps[index]!.phase] })}</button>;
-  const viewedBar = done ? phases.length : view === at && !prevView ? phaseAt : phases.indexOf(step!.phase);
-  const barCopy = { ...t, steps: [...phases.map(phase => t.phase[phase]), t.doneStep] } as unknown as PlayerCopy;
+  // The lesson map (round 2): each phase with its question count, the one on screen outlined with "q/n", ★ on the Challenge.
+  const viewedPhase = done ? -1 : phases.indexOf(step!.phase);
+  const mapItems = phases.map((phase, i) => ({ name: t.phase[phase], count: lesson.steps.filter(each => each.phase === phase).length, done: doneBar[i]!, reach: reachBar[i]!, star: phase === 'challenge' }));
+  // A phase's steps need not sit together (Learn, Practise, Learn): count this phase's steps up to the one on screen.
+  const mapQ = done ? 0 : lesson.steps.slice(0, view + 1).filter(each => each.phase === step!.phase).length;
+  const mapLine = done ? t.doneStep : fill(t.mapLine, { n: viewedPhase + 1, total: phases.length, name: t.phase[step!.phase], q: mapQ, k: mapItems[viewedPhase]!.count });
   const isCode = step?.ask.kind === 'code';
   // F1: the rail slot in .py-top; CodeTask portals its tabs (Task, the hints, Compare) there while the screen is wide.
   const wide = useMedia(CODE_RAIL); const [rail, setRail] = useState<HTMLDivElement | null>(null);
@@ -487,6 +491,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Answered: a verdict on screen, an answer saved for this step (a wrong pick changed since), or a step looked back at.
   const order = !step || !orderWaits(step) || past || !!verdict || !!saved.answers[step.id];
   const notes = !verdict ? NO_NOTES : verdict.correct || !many ? picked : new Set(ticks?.wrongIds ?? []);
+  // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
+  // Check, and on a wrong one only those the server names in its rescue are marked (it never says which tick is wrong before).
+  const judged = !verdict || !step || step.ask.kind !== 'choice' ? undefined
+    : new Map([...(verdict.correct || !many ? picked : new Set(ticks?.wrongIds ?? []))].map(each => [each, verdict.correct ? 'right' as const : 'wrong' as const]));
 
   // The task text: in .py-top, or in the code step's Task tab when the rail is there (H1).
   const taskText = step && <>
@@ -504,7 +512,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <ProseContext.Provider value={prose}>
       <div ref={playerRef} className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined}>
         <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
-          <StepBar t={barCopy} done={doneBar} fixNotNeeded={false} onPick={pickBar} viewed={viewedBar} reach={reachBar} current={phaseAt} helper={<WunHelper step={view} mood={verdict?.correct ? 'glow' : verdict ? 'lean' : 'idle'}/>}/>
+          <LessonMap items={mapItems} current={phaseAt} viewed={done ? -1 : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={pickBar}/>
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
@@ -560,13 +568,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
-                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order}/>
+                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged}/>
                 : <OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/>}
               {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions below keep Next and the save. */}
               {!isCode && <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
                 {problem && <p role="alert">{problem}</p>}
                 {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={cheer * 2 + verdict.tries} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
-                {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : t.look}
+                {verdict && <p className="py-verdict-line"><span className="py-verdict-mark" aria-hidden="true">{verdict.correct ? <Check size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {t.look}</>}
                   {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</p>}
                 {verdict?.run && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
                 {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
@@ -589,7 +597,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
                 {past && view + 1 < (prevView ? lesson.steps.length : at + 1) && <button type="button" className="trace-btn primary" disabled={busy} onClick={nextStep}>{t.next}</button>}
                 {pendingPass && <><p>{t.savePending}</p><button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
-                {!verdict?.correct && !pendingPass && !isCode && (!past || again) && <>
+                {verdict && !verdict.correct && !pendingPass && !isCode && (!past || again) && <button type="button" className="trace-btn primary" disabled={busy} onClick={() => { setVerdict(null); setProblem(''); taskRef.current?.focus(); }}>{t.tryAgain}</button>}
+                {!verdict && !pendingPass && !isCode && (!past || again) && <>
                   <button type="button" className="trace-btn primary" disabled={!ready || busy} aria-describedby={!ready ? `${id}-why` : undefined} onClick={() => void check()}>{busy ? t.checking : t.check}</button>
                   {!ready && <span id={`${id}-why`} className="py-check-why">{step.ask.kind === 'console' ? t.checkWhyType : t.checkWhyPick}</span>}
                 </>}

@@ -21,7 +21,7 @@ const render = (props: Partial<Parameters<typeof PyStepsPlayer>[0]> = {}) => ren
 describe('the Python step player', () => {
   it('opens on the predict step with its program and every option, none judged', () => {
     const page = render();
-    expect(page).toContain('Step 1 of 7 · Predict');
+    expect(page).toContain('Step 1/6 · Predict · question 1 of');
     expect(page).toContain(`Question 1 of ${posnPy1L1.steps.length}`);
     expect(page).toContain('print(a + b)');
     for (const option of ['12', '57', '5 7']) expect(page).toContain(`>${option}</code>`);
@@ -30,7 +30,7 @@ describe('the Python step player', () => {
   });
   it('carries on at the first step not yet right', () => {
     const code = JSON.stringify({ v: 1, answers: { predict: { answer: 'b', correct: true, points: 0 }, boxes: { answer: 'a', correct: false, points: 0 } } });
-    expect(render({ initialCode: code })).toContain('Step 2 of 7 · Learn');
+    expect(render({ initialCode: code })).toContain('Step 2/6 · Learn · question');
   });
   it('P1: the server v2 draft at fix with predict..name right resumes on Fix, with the Welcome back line (Thai pronoun-free)', () => {
     const right = ['predict', 'boxes', 'repeat', 'int-boxes', 'tile', 'name'];
@@ -69,7 +69,7 @@ describe('the Python step player', () => {
     });
     it('whole-lesson round at a Learn step: opens that step', () => {
       const page = render({ initialCompleted: true, initialCode: round('boxes', ['predict']) });
-      expect(page).toContain('Step 2 of 7 · Learn');
+      expect(page).toContain('Step 2/6 · Learn · question');
       expect(page).toContain('Welcome back: you were on Learn');
       expect(page).not.toContain(pyCopy.en.doneTitle);
     });
@@ -111,7 +111,8 @@ describe('the clarity pass', () => {
   it('the bar shows the furthest phase reached: a second Learn step after Practise keeps Practise, with the step counter', () => {
     expect(lesson.steps.map((_, at) => reachedPhase(lesson, at))).toEqual([0, 1, 2, 2, 3]);
     const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess', 'learn1', 'practise1') }));
-    expect(page).toContain('Step 3 of 5 · Practise');
+    // The map's line names the step on screen (round 2): the second Learn step, question 2 of 2.
+    expect(page).toContain('Step 2/4 · Learn · question 2 of 2');
     expect(page).toContain('Question 4 of 5');
     expect(page).toContain('>Learn</h2>');
   });
@@ -253,7 +254,7 @@ describe('the clarity pass, used', () => {
     expect(text()).toContain(t.look);
     expect(text()).not.toContain('note b');
     expect(text()).not.toContain(t.rescueTitle);
-    await press(button(t.check));
+    await press(button(t.tryAgain)); await press(button(t.check));
     expect(asked).toEqual([['learn1', 'a,b'], ['learn1', 'a,b']]);
     expect(text()).toContain('1 ticks are right, 2 need another look');
     expect(text()).toContain('note b');
@@ -275,7 +276,7 @@ describe('the clarity pass, used', () => {
     expect(text()).toContain(t.noOutputDone);
     expect(text()).not.toContain(t.noOutput);
     expect(text()).not.toContain(t.runError);
-    await press(button(t.check));
+    await press(button(t.tryAgain)); await press(button(t.check));
     expect(text()).toContain(t.timeout);
     expect(text()).not.toContain(`${t.runError}timeout`);
     expect([pyCopy.en.noOutputDone, pyCopy.th.noOutputDone]).toEqual(['(nothing on the screen)', '(ไม่มีอะไรขึ้นบนจอ)']);
@@ -285,7 +286,7 @@ describe('the clarity pass, used', () => {
     await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
     const box = page.all().find(node => node.nodeName === 'TEXTAREA')!;
     await act(async () => { reactProps(box).onChange?.({ target: { value: 'x\ny' } }); });
-    await press(button(t.check)); await press(button(t.check));
+    await press(button(t.check)); await press(button(t.tryAgain)); await press(button(t.check));
     expect(text()).toContain('Line 2 is not right yet');
     expect(text()).toContain('The screen shows 3 lines');
   });
@@ -294,7 +295,7 @@ describe('the clarity pass, used', () => {
     await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
     const box = page.all().find(node => node.nodeName === 'TEXTAREA')!;
     await act(async () => { reactProps(box).onChange?.({ target: { value: 'x\ny' } }); });
-    await press(button(t.check)); await press(button(t.check));
+    await press(button(t.check)); await press(button(t.tryAgain)); await press(button(t.check));
     expect(text()).toContain(t.rescueLinesOne);
     expect(text()).not.toContain('1 lines');
     expect(pyCopy.th.rescueLinesOne).toBe('จอขึ้น 1 บรรทัด');

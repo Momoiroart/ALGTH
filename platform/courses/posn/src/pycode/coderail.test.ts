@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 const css = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const steps = css('../pysteps.css'); const code = css('./pycode.css');
 const marker = '\n\n/* F1';
-const split = (text: string) => { const at = text.indexOf(marker); return { before: text.slice(0, at + 1), f1: text.slice(at) }; };
+// HKICO round 2 (Owner 20 Oct 21:46) comes after F1 and restyles choice and console steps on purpose: F1 ends there.
+const round2 = '\n\n/* HKICO round 2';
+const split = (text: string) => { const at = text.indexOf(marker); const end = text.indexOf(round2); return { before: text.slice(0, at + 1), f1: text.slice(at, end > at ? end : undefined) }; };
 const sha = (text: string) => createHash('sha256').update(text).digest('hex');
 describe('F1 + H1: the code-step layout (CSS)', () => {
   it('leaves everything before it as it was at 508e9fd0 (choice and console steps unchanged)', () => {

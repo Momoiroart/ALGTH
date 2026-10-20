@@ -1,5 +1,6 @@
 // The choice card (fastx phase 1): pick the output, tick every true sentence, pick the program, or fill one tile. It
 // knows the options, never which is right: the answer goes to the server, and each judged option then shows its note.
+import { Check, X } from 'lucide-react';
 import { Prose } from './Prose.tsx';
 import { OrderLines } from './OrderLines.tsx';
 import { fill } from '../trace-core.ts';
@@ -29,8 +30,9 @@ export const differingLines = (codes: readonly string[]) => {
 
 /** `notes`: the options whose note shows (the player decides: the judged pick, or the wrongly ticked ones in a rescue). */
 /** `order`: whether a program option shows its Order lines (the player holds them back until a pick-the-program step is answered). */
-export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true }: {
-  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean;
+/** `judged`: the picked cards the verdict speaks for, right or wrong (round 2: the mark sits on the card, icon + colour + words). */
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged }: {
+  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>;
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
@@ -46,9 +48,10 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
       <p className="trace-help" aria-hidden="true">{howMany}</p>
       <ul>
         {ask.options.map((option, index) => {
-          const on = picked.has(option.id);
+          const on = picked.has(option.id); const mark = judged?.get(option.id);
           return (
-            <li key={option.id} data-picked={on || undefined}>
+            <li key={option.id} data-picked={on || undefined} data-judged={mark}>
+              {mark && <span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
               <label>
                 <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
@@ -58,6 +61,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
                   : ask.mode === 'output' || ask.mode === 'tile' ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
               </label>
+              {mark && <span className="trace-sr">{mark === 'right' ? t.judgedRight : t.judgedWrong}</span>}
               {notes.has(option.id) && <p className="py-note"><Prose text={option.note[locale]}/></p>}
             </li>
           );

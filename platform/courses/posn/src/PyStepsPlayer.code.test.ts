@@ -65,17 +65,17 @@ describe('the bar with six phases', () => {
     expect(lessonPhases(lesson)).toEqual(['predict', 'learn', 'fix', 'write', 'challenge']);
     expect(lesson.steps.map((_, at) => reachedPhase(lesson, at))).toEqual([0, 1, 2, 3, 4]);
     const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify(right('guess', 'learn1')) }));
-    expect(html).toContain('Step 3 of 6 · Fix');
+    expect(html).toContain('Step 3/5 · Fix · question 1 of 1');
     expect(html).toContain('>Fix</h2>');
     expect(html).toContain('data-steps="6"');
-    expect(html.match(/class="trace-step-name"/g)).toHaveLength(6);
+    expect(html.match(/class="py-map-name"/g)).toHaveLength(5);
     // The editor is a lazy chunk: the first render shows its loading line.
     expect(html).toContain(t.loadingTask);
     const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum')) }));
-    expect(th).toContain('ขั้นที่ 4 จาก 6 · เขียนโปรแกรม');
+    expect(th).toContain('ขั้น 4/5 · เขียนโปรแกรม · ข้อ 1 จาก 1');
   });
   it('lesson 1 has all six phases, then Done', () => {
-    expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L1, locale: 'en' }))).toContain('Step 1 of 7 · Predict');
+    expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1L1, locale: 'en' }))).toContain('Step 1/6 · Predict · question 1 of');
   });
 });
 
@@ -299,15 +299,16 @@ describe('code steps, used', () => {
   const all = ['guess', 'learn1', 'fix-sum', 'write-sum', 'final'];
   const lastRound = { finishedAt: 1, answers: Object.fromEntries(all.map(id => [id, { answer: '', correct: true, awarded: 2 }])), code: { 'fix-sum': 'fixed', 'write-sum': 'my loop' } };
   const retry = (at: string, ids: string[] = []) => JSON.stringify({ ...right(...ids), v: 2, at, prev: lastRound });
-  const barPick = (name: string) => find(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'trace-step-pick' && element.textContent.includes(name));
-  const bars = () => elementsWith(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'trace-step-pick').map(element => element.textContent);
+  // The lesson map's step buttons (round 2), by name; " (done)" for a step done.
+  const barPick = (name: string) => find(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'py-map-pick' && element.getAttribute('data-name') === name);
+  const bars = () => elementsWith(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'py-map-pick').map(element => `${element.getAttribute('data-name')}${element.getAttribute('data-done') ? ' (done)' : ''}`);
   const elementsWith = (test: (element: NonNullable<ReturnType<typeof find>>) => boolean) => { const out: NonNullable<ReturnType<typeof find>>[] = []; find(element => { if (test(element)) out.push(element); return false; }); return out; };
   const press = async (element: ReturnType<typeof find>) => { if (!element) throw new Error('no element'); await act(async () => { await reactProps(element).onClick?.({ preventDefault() {} }); await settle(); }); };
   it('Relief 11:18: in a retry the bar opens a step passed in the last round straight away, to practise: no look-back, Check counts for this round', async () => {
     const saves: string[] = []; const checks: string[] = [];
     await mount({ initialCode: retry('learn1', ['guess']), onProgress: value => { saves.push(value.code); }, onCheckCases: async step => { checks.push(step); return { correct: true, awarded: 0, cases: [] }; } });
     expect(text()).toContain('prompt learn1');
-    expect(bars()).toEqual(['Predict (done)', '2Learn', '3Fix', '4Write', '5Challenge']);
+    expect(bars()).toEqual(['Predict (done)', 'Learn', 'Fix', 'Write', 'Challenge']);
     await press(barPick('Write'));
     // A write step reached ahead of the steps before it opens on the last round's program.
     expect(text()).toContain('task write-sum [my loop] wrong 0 passed false');
@@ -333,13 +334,13 @@ describe('code steps, used', () => {
   });
   it('Relief 11:18: a step never passed stays locked (a first round keeps its order: learn before fix)', async () => {
     await mount({ initialCode: JSON.stringify({ ...right('guess'), v: 2, at: 'learn1' }) });
-    expect(bars()).toEqual(['Predict (done)', '2Learn']);
+    expect(bars()).toEqual(['Predict (done)', 'Learn']);
     expect(text()).not.toContain('Go to');
     await act(async () => root?.unmount()); root = null; resetDom();
     // A last round that never reached Write: Write and Challenge stay locked, Fix opens.
     const partial = { ...lastRound, answers: { guess: lastRound.answers.guess, 'fix-sum': lastRound.answers['fix-sum'] } };
     await mount({ initialCode: JSON.stringify({ ...right('guess'), v: 2, at: 'learn1', prev: partial }) });
-    expect(bars()).toEqual(['Predict (done)', '2Learn', '3Fix']);
+    expect(bars()).toEqual(['Predict (done)', 'Learn', 'Fix']);
   });
   it('Relief 11:18: the lesson passes only when every code step and the challenge are right in this round', async () => {
     const completes: unknown[] = [];
@@ -396,7 +397,7 @@ describe('code steps, used', () => {
       expect(Object.keys(draft.prev.answers)).toEqual(all);
       expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
       expect(focused.at(-1)).toBe('H2:Fix');
-      expect(elementsWith(element => element.tagName === 'LI' && element.getAttribute('data-done') === 'true').map(element => element.textContent)).toEqual(['Predict (done)', 'Learn (done)']);
+      expect(bars().filter(name => name.endsWith(' (done)'))).toEqual(['Predict (done)', 'Learn (done)']);
       await click(t.stepBack);
       expect(text()).toContain('prompt learn1');
       expect(text()).toContain(t.lookingBack);
