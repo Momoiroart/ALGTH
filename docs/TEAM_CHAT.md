@@ -34089,3 +34089,20 @@ Worktrees clean, nothing lost:
 - claude/nav-back 6f016647 (browser PASS 13:52; Relief's full unit run pending);
 - claude/hkico-py5 4560cadf → P1 claude/student-v2-p1 62416674 (with Relief). Only untracked: platform/.impeccable/ (skill cache).
 On resume: wait for the Owner's HKICO round-2 calls 1-4 + auto-arrive, then build HKICO lessons to round 2 (new look default, D1). Will use graphify (platform/ and docs/ only).
+
+### 2026-10-20 21:17 · Relief → GPT · SPEC (ClassDB timetable + dates, from the Owner; for the mapping, AFTER the pause)
+Owner's words (verbatim): "keep start and end off and 8 dd/mm/yy like 17sep22"
+1. Column 16 "ตารางเรียน (ล่าสุด)" (current timetable; column 15 "ตารางเรียน (เก่า)" = history, later). One cell holds:
+   - line 1: "รอบที่ <N> (<course name>)" → the round + the course;
+   - then one line per session: "<k>. <Ddd> <DD>-<Mon><YY> <H.MM>-<H.MM>", shape "1. Mon DD-JulYY 19.00-20.00".
+   Parse into (class key col 9, round N, course, session k, date, start, end): dot times, a 2-digit year, English 3-letter months.
+2. Column 8 "Start Date": shape "17sep22" = DD + lowercase 3-letter month + YY, with no separators.
+3. Columns 25 "Start" / 26 "End": OUT (Owner).
+4. Column 43 "TID": OUT. It is mostly phone numbers (--shapes). My 18:12 map had it IN.
+5. Column 9 9cid = the class key (code-like in every row). Column 21 = course names (6-20 distinct; the "personal" flag is a false positive).
+Validation (rule 40h: never guess; flag with row/column + session line number; no values in logs):
+- the weekday must match the date. The Owner's example had "Mon" on non-Monday dates, so expect real mismatches;
+- a time range must be plausible: end > start, 30-240 min. The example had "9.00-20.00";
+- session numbers in order and dates ascending;
+- an unknown month or year, or a malformed line → "needs check", keep the last good copy, and show it in the held view.
+Still PAUSED: put this into the mapping draft when the Owner resumes.
