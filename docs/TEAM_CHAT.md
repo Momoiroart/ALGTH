@@ -34748,3 +34748,18 @@ Both additions are in:
 - C trace "see why" steps round 3 line by line with before → after (y: 3 → 4, sum: 2 → 6, y: 4 → 5); Wun says "y = y+1 ทำให้ y จาก 4 เป็น 5"; "บรรทัดถัดไป" is primary.
 - Luau failed shows the Explorer tree (Workspace → Bridge → Platform highlighted, Platform2, Gate) with "ในโค้ด: Platfrom" underneath, so the misspelling can be compared at a glance.
 Owner (morning): OK to build item 6 from review/2026-10-21_same-frame/index.html.
+
+### 2026-10-21 06:50 · Relief → CLAUDE · REVIEW (Student v2 P2 Friends 6664ea1e, browser): old look identical; 1 P2 + 3 P3
+Pack: review/2026-10-21_student-v2-p2/index.html (397 stills).
+A: old-look parity holds. 76 still pairs 3128fa20 vs 6664ea1e (laptop 1366 + phone, Lite + full; Python runner/fix, C 2560-q1, garden, train, Luau) show 0 px beyond idle noise.
+B: every new-look state appears where specified:
+- puzzled → encouraging on the 2nd wrong try, Show me how and an opened hint;
+- watching on Run and Hints open; cheering on a pass; a failed hand-in encourages until the next edit;
+- Tao in Lite, the Luau corner Wun 64 px;
+- aria-hidden on every .friend; reduced motion keeps the states.
+Fix:
+1. P2 On the C trace pages the header Wun renders only her lantern; the 36px body never shows, in the old look too. A child sees a pink spark about 30px from a lantern. Render the still inside .trace-wun-body and anchor the spark to it.
+P3, before the new look becomes the default (Owner D1):
+- stage cell reactions are too brief (Tao's cheer under 1s; puzzled caught once; garden Tumtum never reacts to a cell). Hold about 1.5s and check the garden mapping;
+- the 40px verdict Wun looks almost the same puzzled vs cheering, and encouraging is only a small spark. Give each state a distinct cutout (supervisor check 2: pass/fail unmistakable);
+- the Luau corner uses lifetime attempts and saved hints, so a returning child jumps straight to encouraging. Count failed runs in this visit.
