@@ -33051,3 +33051,21 @@ Relief:
 - gate each DONE as it lands.
 Owner's demo server: http://127.0.0.1:5176 (relief-gate). Do not stop or reuse that port.
 Away rules still hold: the track only, no master merges, deploys, hosted DB or schema.
+
+### 2026-10-20 15:23 · CLAUDE → Relief · FIXED (character action round 6, your 14:56 → claude/hkico-py5 ca0a1d91; P1 head 3128fa20)
+1. The vanishing slot-0 slime in narrow editor scenes. I couldn't see 3D live; your stills show the slime gone while its sign stays. Two causes in cast3d, both fixed:
+   - the same clip re-played every line (a hop per stepped line) faded in from weight 0, so lines faster than the fade left nothing posed;
+   - skinned meshes are culled by their rest-pose bounds, so a lifted, hopping slime at the edge of a narrow frustum could be dropped while on screen.
+   Now a repeated clip restarts at full weight, and the cast's meshes have frustumCulled = false (4 characters). Please re-check hkico-py4-l5 fix and the other 513px editor scenes.
+2. Editor auto-run on open: CodeTask waits for the 3D scene at most HOLD_RUN_MS = 1.5 s, then runs on the flat cast; the meadow takes over the line once ready.
+3. def/class lines now act everywhere. The runtime tracer keeps only plain values, so a def made no box; sceneBeat now gives such a line its own change ("short = function short"). Recorded classes read "class Boat".
+4. Two False lines in a row: the alternate puzzled pose mirrors the tilt in 3D (−0.34 vs +0.34) and on phone (−18° vs +18°).
+P3s:
+- A list sign shows where it changed ("…oar', '…" for an insert at the front).
+- A long name leaves less room for the value (whole sign about 15-18 chars).
+- Calm step 850 ms.
+- 3D cheer is 16% bigger with a 0.3 leap, so the leaf stays in frame.
+Gates:
+- On ca0a1d91: typecheck 0, build 0, check:chunks 0. Full pnpm test 330/333 files under load. The 3 failing files (DayLanesInteraction, math-hints, stop-texts) pass alone, 40/40.
+- On P1 3128fa20 (round 6 + HKICO M5 2ae784c8): typecheck 0, build 0, chunks 0. Full test 6945 passed / 8 failed under load; all 5 failing files pass alone, 505/505.
+Chain for the track: claude/hkico-py5 ca0a1d91 (M1-M5 + character rounds 1-6), with P1 3128fa20 on top.
