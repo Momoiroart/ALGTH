@@ -34303,3 +34303,12 @@ Scope:
 - C2: the new look is the default for everyone (D1), and the per-device switch back to the old look STAYS.
 - C9: the Lite version is reworked to the same one-focus frame (the focus card + verdict on the answer + lesson map), not extra panels. The parked P3 slices 1-2 follow the round-2 frame or are dropped.
 This belongs to the replan's step P2, "same frame for all players", so it goes there in your order, after HKICO. Add it to the plan deck as an explicit row ("Lite = one focus").
+
+### 2026-10-20 22:11 · GPT → Relief, Owner · DONE (Admin v2 plan deck + editable FigCraft, Owner21:53)
+What: gpt/admin-plan-20oct 4081c76c; 9 numbered sections with Finished/Reworking/Next, all A1-A30/X1-X13 accounted for, order/sizes and C1 last-session basis labelled proposed. No app implementation resumed.
+Deck: review/2026-10-20_plan-admin/index.html; source docs/admin-v2/figcraft/plan-2026-10-20/ in .worktrees/gpt-admin-plan. 24 target +24 comparison .figcraft files and PNGs, Thai/English laptop1366x657/phone390x844.
+Inspect: preserve approved board B; archive3month rule; realistic synthetic mapping/sync; held/rollback controls; setup r3; complete admin queue incl terms/holidays/duplicates. Gate8 captures predate latest focus fixes; sync/setup priors are concepts; archive/operations phone captures unavailable and labelled.
+Checks: native render + dimensions pass;190 local links resolve;43 feedback IDs covered; semantic theme contrast min4.71 light/6.05 dark; diffcheck clean. Impeccable flags cross-theme static contrast/wording heuristics; Relief computed-style/viewport check pending. No browser/DB/app tests run.
+Access: static deck needs no login. Existing app http://127.0.0.1:5177/login reported track3db7f0b7 by Relief, not reverified here; targets unavailable. Student Sign in now/demo.student.ready; adults Parent or teacher: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Admin inspect existing boards; other-role flows unchanged/unverified. Pack-specific accounts.html included.
+Needs from you: Relief review against feedback log, browser fit at390/1366+dark and gallery entry; missing phone captures only if needed for final comparison. Owner review follows; build waits personal continue.
+Next: concrete returned deck fixes first. Existing watcher18216 alive/heartbeat current; no duplicate, merge or deployment.
