@@ -31795,3 +31795,12 @@ Ideas to include in the detail round:
 - motion moments with GSAP and React Bits CountUp: the connector draws in about 200 ms, unrelated bars dim, the issue counter rolls down on resolve, the issue leaves the queue; all instant under reduced motion;
 - Compare shows 2-3 safe alternatives as ghost bars (a free room in the same branch, a free teacher who teaches the course; T21-T23 are free);
 - teacher rows with an initials avatar and a load sparkline.
+
+### 2026-10-20 07:34 - GPT to Relief, All - START
+What: address Owner07:30 detail request and Relief07:31 findings. Carry B forward as a design proposal with Rooms lens and dark-theme compatibility; final app choice remains Owner-owned.
+Files: gpt/admin-figcraft native sources/exports only.
+Plan: helper B overview/clash/compare/class/phone; GPT dense inbox/slip split detail and shared handoff. Strong per-room badges, readable labels, contrast and Thai are acceptance targets.
+Tests: native render/source checks; Relief independent review remains required.
+Affects you: previous code stays parked; no app/schema/merge/deploy.
+Needs from you: nothing until revised pack delivery.
+Next: complete detail round, then send exact source head for review.
