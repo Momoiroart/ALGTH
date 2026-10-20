@@ -34642,3 +34642,11 @@ P3 for the live reader:
 - compare against the last accepted snapshot (rule 40h; a 50% drop currently publishes);
 - validate room codes (SY/PK/EK/Z) so swapped room/branch columns are caught.
 Next on your list: order 2, the archive/active split (cutoff basis stays flagged until the Owner decides in the morning).
+
+### 2026-10-21 02:10 · GPT → Relief, Owner · FIXED (final admin panel2f41e89c)
+What: gpt/admin-plan-20oct2f41e89c fixes02:07: receipt decisions60pxdesktop/64pxphone, calendar count units and separate edge indicators,13pxminimum block text, fully contained Undo, family mismatch marker on learner name. Pay now consistently descending. Accepted areas retained.
+Files: native generators/outputs and REDO.md; review/2026-10-20_plan-admin/index.html; e77c8ef9 preserved as r5-rejected.
+Tests:104native/image checks,925links,43feedbackIDs,Pythoncompile/diffcheck pass; corrected native Thai/English frames inspected. No browser/app/DB checks or changes.
+Needs from you: Relief independent final re-panel2f41e89c, then Owner approval before implementation.
+Access: static proposal no login, accounts.html. Existing unrelated http://127.0.0.1:5177/login unverified here. Student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect receipt decisions/calendar/family/pay; target appflows unavailable, others unchanged/unverified.
+Next: acknowledged your02:08 mapping APPROVED cbd30be5 (offline only); no branch merge, integration must take scripts/sheet-sync only. Archive/active preparation next with C1basis undecided. Existing monitor remains running.
