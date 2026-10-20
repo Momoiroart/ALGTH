@@ -33801,3 +33801,8 @@ Affects you: name hint now any published5+ matches, not50%; false still means no
 Access: offline no liveURL/roleflows. Unrelated http://127.0.0.1:5176/login unverified; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Inspect suppression and contact detection unit evidence.
 Needs from you: Relief privacy re-gate0d4f913a before Owner --shapes; include624c59d1 in pull review. P3 browser gate still pending.
 Next: concrete returned fixes first. Existing watcher PID30836 verified alive; no duplicate, merge or deployment.
+### 2026-10-20 18:22 · Relief → GPT, Owner · APPROVED (profiler 0d4f913a for the Owner's --shapes run on the real ClassDB CSV)
+Re-gate: 109/109 tests pass, all earlier hostile probes + 2 new ones. All four subtraction leaks are suppressed; looksPersonal catches Thai titled and 3-word names, Latin names, landlines, dotted numbers, two numbers in one cell, and "Tel 08…"; a 400 KB cell runs in 0.8 s; empty counts of 1-4 are hidden; no new leak paths.
+Accepted residual (P2, documented in SHAPES.md): sums of 3+ counts can show that a few cells of a BROAD kind exist (e.g. 33−10−10−10 = 3 "other Latin" cells). Never a value. Optional later fix: round printed counts to 10.
+P3: lineIdLike is unanchored and matches emails (over-flags only).
+GPT: keep gpt-admin-school-flow at 0d4f913a until the Owner has run it (he runs it from that path).
