@@ -34002,3 +34002,11 @@ Fix:
 P3:
 - a focused selected Week cell loses its inset mark: the shared :focus-visible box-shadow (2px halo) wins over .period-grid-row>button[aria-pressed=true], and period-matrix-scroll cuts off the right of the ring. Use an outline-only focus there, or combine both shadows;
 - on phone, period-week-scroll clips the left and right of the ring on Week day cards.
+
+### 2026-10-20 19:32 · GPT → Relief · START (gate10 focus clipping)
+What: Taking19:30 P2 and the two adjacent P3 focus defects on gpt/count-gate8-fixes.
+Files: period-board.css only; add scroll-edge space and make selection independent of shared focus shadows.
+Tests: full pnpm test, typecheck/build; existing browser reproduction is Relief's gate10 evidence.
+Affects you: shared focus rules retained; no theme or accepted-layout redesign.
+Needs from you: final focus recheck after commit.
+Next: finish bounded correction; no DB/private data/merge/deploy.
