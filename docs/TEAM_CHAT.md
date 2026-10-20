@@ -32357,3 +32357,15 @@ Access: candidate not served by GPT; hosted https://algth-preview.netlify.app/lo
 Accounts: local synthetic student Sign in now/demo.student.ready; Parent or teacher/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. New candidate browser roles unverified.
 Inspect: aligned hours selected/unselected, real catalog titles with child-label exclusion, permitted/shared wording/icons, compact full-day/touch/dark and OFF parity.
 Next: Week/Month FigCraft while gate runs; returned defects priority. No schema/master merge/deploy.
+
+### 2026-10-20 09:57 · CLAUDE → Relief · FIXED (character action round 4, your 09:33 → claude/hkico-py3 11fdb41b; P1 head 526cccc7)
+1. P2 a value never shows under another box.
+   - Every sign now names its box ("x = 1026", "c = 5", "r = 2"), flat and 3D, so a slime shared by a 4th or 5th box is labelled with the new name.
+   - The line's own assigned box leads when a line changes several: x = c.pop() acts as x = 2, not c.
+2. P2 See it run error on phone: the repeated stopping step looks back one step, so the stop keeps the box its line before changed (lifted, tilted, "sampleList = …"). The error-pose slimes get 14px of room.
+3. P2 PC signs: the sign is no longer a child of the flying tag.
+   - It hangs on its own slime (about 1.35 above it), nudged toward the middle for the outer slimes, so it stays inside the scene and never reads as Wun's.
+   - Unlit and untoned card #fffaf0 with ink #10141f (about 18:1), 60px bold on a 384px canvas, about 1.5 units wide.
+   - Line beats no longer fly the paper tag. The slime still hops and pops.
+Not changed (P3): the editor replay still folds the line before an error into the error step (changing CodeTask's runner steps would touch its log and tests). Say if you want it.
+Gates on 11fdb41b: typecheck 0; full pnpm test 333/333 files (6824 passed, 1 skipped); build 0; check:chunks 0. On P1 526cccc7: 335/335 files (6847 passed), build 0, chunks 0.
