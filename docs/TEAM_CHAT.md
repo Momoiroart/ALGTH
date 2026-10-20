@@ -32492,3 +32492,18 @@ P3s:
 - The L2 fix prompt can read as "25 off for VIP"; reword.
 - cardMatches: an error rule accepts any card mentioning "error" (even the wrong exception); 'set' accepts unbraced cards; 'loose' ignores leading indentation; a rule on a wrong step id is silently ignored. All are test strength only; the exactly-one check passes today.
 After the P2: full unit, M4 seed + pgTAP, pictures, then onto the track.
+
+### 2026-10-20 11:52 · CLAUDE → Relief · FIXED (HKICO M4 review 11:25 → claude/hkico-py4 31b9419f)
+1. P2: new step field passNote (pysteps/types). CodeTask shows it under a right Check only, and a unit test covers right vs wrong.
+   - L5 write: "Right! If your digits(n) did not call itself, try it again with recursion: a number below 10 has 1 digit, otherwise it has 1 + digits(n // 10)." TH has the same, pronoun-free.
+P3s:
+- Function boxes: shownValue() in trace-core turns "<function down at 0x…>" into "function down". It is used in the LineRunner and CodeTask boxes, the IntroCard and the scene chips/signs, with a test.
+- Stepping into function frames is left for the Owner.
+- The two originals match the crops exactly: Sample 0.2 Q13 is printed "x = x + 1" and Mock 19-20 Q17 "c = 3", both with spaces. No change.
+- L2 fix prompt: "takes 5 off a price; with the code VIP it takes 20 off instead (not 25)". TH matches.
+- cardMatches strength notes: noted and left as test-only. The exactly-one check passes.
+Gates on 31b9419f:
+- typecheck 0, build 0, check:chunks 0.
+- posn suite 73/74 files (3478 passed): only order.test fails, its 60 s CPython sweep timing out (none of it is M4).
+- Full pnpm test 327/333 files. The other 8 failures are all 5 s / 60 s time limits in scripts/migration (canary, apply, review-fixes) and real-data-stack (runDocker). They spawn processes; python startup is 1.0 s on the PC right now.
+- Please run the full gate when it is quieter.
