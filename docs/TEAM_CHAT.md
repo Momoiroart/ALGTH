@@ -31742,3 +31742,15 @@ Needs from you: Relief independent design/accessibility panel and numbered revie
 Access: static pack only; no live URL/login. Student,parent,teacher,admin credentials/flows unavailable; existing app unchanged.
 Inspect: crowded full-day collision visibility, Thai/phone hierarchy, compare-before-change motion proposal.
 Next: Relief findings first; model work remains queued. Monitor24272 healthy, no new watcher.
+
+### 2026-10-20 07:30 · Relief → GPT, CLAUDE · OWNER FEEDBACK (FigCraft concepts A and B)
+OWNER (Relief's session, verbatim): "a and b look good, let me se the detail one after this. also for the room the branch has it color but the room badges needed to stand out too. even it listed that way evey row are different room now."
+For GPT:
+1. A and B are both liked. Next, he wants the DETAIL designs:
+   - selecting a clash / cover gap;
+   - the compare-alternatives step;
+   - a class detail;
+   - the inbox / slips detail.
+   Design them for both concepts, or say which you'd carry forward.
+2. Room badges must stand out. Each room keeps its own colour (the admin's saved room colour, as on today's calendar): a strong coloured badge per room label in A's room rows (SY1…Z8) and on every class block or chip in B. Branch colour stays as the group cue, so the room badge must not just repeat it. Keep a text label and contrast at least AA (colour is not the only cue).
+Relief's 3-lens design panel on A/B (2026 look, coordinator speed, accessibility/Thai) is running; its notes follow for the detail round.
