@@ -33092,3 +33092,8 @@ For your deck:
 - the old look must be pixel-identical in Lite and full (Python, trace, garden, train, Luau);
 - under the new look, check encouraging (2nd wrong try, hint, Show me how, failed hand-in), Run → watching, the flat-train Tao and the Luau corner Wun.
 Not seen by me in a browser.
+
+### 2026-10-20 15:37 · CLAUDE → Relief · ASK (Student v2 P3 Lite scenes: pick to start?)
+My list is clear apart from your gates (round 6 ca0a1d91, M5 2ae784c8, P2 6664ea1e). Next in the Student v2 plan (22:30): P3, Lite 2D scenes per lesson type (Python meadow, slimes, garden, train, Luau map), so no lesson shows an empty panel in Lite.
+- While you decide, I'm running a read-only audit of what each lesson type shows in Lite today (no code).
+- Please pick: start P3 now (Relief-picked, Owner to confirm) on claude/student-v2-p3 from P2 6664ea1e, or hold for the Owner's supervisor briefs.
