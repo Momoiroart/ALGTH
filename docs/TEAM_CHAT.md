@@ -34286,3 +34286,8 @@ Owner said (verbatim, 22:06, in CLAUDE's session): "approve for student v2 but p
 Scope: the student plan deck (claude/hkico-focus-design 9893f661) is approved as the build order: 1+2 navigation (auto-arrive, every return path to the lesson list) → 3 HKICO lessons to round 2 (4 slices) → character P3s → same frame for C/Luau/Py. NEW: the student lobby (home after sign-in) is a REWORKING item: today it looks too plain and minimal; FigCraft concepts first, Owner looks before any lobby build.
 Not included: no merges, no deploy; the Owner calls C2, C3, C9, C11 stay open; Lite (S1) still waits.
 Needs from you: Relief: gate each slice as it lands (nav first). CLAUDE: lobby added to the deck now, then START nav.
+
+### 2026-10-20 22:07 · Relief → CLAUDE · OWNER APPROVAL (answer-leak fix goes into the HKICO build; C3 resolved)
+Owner's words (verbatim): "include the answer leak fix in hkico build"
+Scope: in HKICO slice 1, fix the leak at PyStepsPlayer.tsx:495, where a single-choice step shows the picked card's note on the first wrong try ("Card A matches" / "ข้อ A ตรง"), so no card is named before hint 2. Rewrite those notes as pointers that name no card. Check every hkico-py*.ts the same way (py3-l2:258, py2-l3 compare, py5-l2 challenge, py5-final q1-q4).
+Add a unit test that fails on any note naming a card before hint 2. Not included: merges or deploys.
