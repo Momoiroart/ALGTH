@@ -3,10 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { calendarMonthRange, useCalendarData } from './calendarData';
 
+const queryState = vi.hoisted(() => ({ metadata: undefined as any, meetings: undefined as any, fetching: false }));
 const queries = vi.hoisted(() => [] as { queryKey: unknown[]; queryFn: () => Promise<{ sessions: Record<string, string>[] }> }[]);
 vi.mock('@tanstack/react-query', () => ({ useQuery: (options: typeof queries[number]) => {
   queries.push(options);
-  return { data: undefined, isPending: false, isError: false, refetch: vi.fn() };
+  return { data: options.queryKey[0] === 'calendar-metadata' ? queryState.metadata : queryState.meetings, isPending: false, isFetching: queryState.fetching, isError: false, refetch: vi.fn() };
 } }));
 vi.mock('react', async importOriginal => ({ ...await importOriginal<typeof import('react')>(), useMemo: (read: () => unknown) => read() }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: vi.fn() }));
@@ -107,4 +108,19 @@ describe('calendar RPC paging', () => {
     expect(requests.every(url => url.searchParams.get('order') === 'id.asc')).toBe(true);
     expect(requests.map(url => url.searchParams.get('or'))).toEqual([null, ...[1, 2, 3].map(number => `(id.gt."${uuid(number)}")`)]);
   });
+});
+
+
+it('requires completed query coverage matching the requested window before claiming current data', () => {
+  queryState.metadata={classes:[],profiles:[],sessions:[]};
+  queryState.meetings={classes:[],profiles:[],sessions:[],coverage:calendarMonthRange('2026-10')};
+  try {
+    expect(useCalendarData('2026-10').dataCurrent).toBe(true);
+    expect(useCalendarData('2026-11').dataCurrent).toBe(false);
+    queryState.fetching=true;
+    expect(useCalendarData('2026-10').dataCurrent).toBe(false);
+    queryState.fetching=false;
+    queryState.meetings=undefined;
+    expect(useCalendarData('2026-10').dataCurrent).toBe(false);
+  } finally { queryState.metadata=undefined; queryState.meetings=undefined; queryState.fetching=false; }
 });

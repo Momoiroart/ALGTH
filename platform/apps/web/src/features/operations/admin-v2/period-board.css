@@ -46,7 +46,7 @@
 .period-action-band[data-urgent=true]>strong{color:var(--period-danger)}
 .period-action-band>strong{flex:1 1 160px;overflow-wrap:anywhere}
 .period-approved{flex:1 0 100%;min-width:0}
-.period-approved summary{cursor:pointer;min-height:44px;padding:10px 4px;overflow-wrap:anywhere;font-weight:600}
+.period-approved > button{cursor:pointer;min-height:44px;padding:10px 8px;overflow-wrap:anywhere;font-weight:600}
 .period-approved .period-issue-list{max-height:320px;overflow:auto;scrollbar-color:var(--period-muted) var(--period-paper)}
 .period-approved .period-issue-title{color:var(--period-ink)}
 .period-month-days .period-phone-total[data-urgent=false]{background:var(--period-ink);color:var(--period-paper)}

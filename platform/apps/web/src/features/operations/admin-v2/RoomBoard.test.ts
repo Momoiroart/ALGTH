@@ -14,7 +14,7 @@ const input = { selectedDate: '2026-10-24', locale: 'en' as const,
 let root: Root | undefined;
 async function render(props: Partial<ComponentProps<typeof RoomBoard>> = {}) {
   if (!root) root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
-  await act(async () => root!.render(createElement(RoomBoard, { input, onSelect: () => {}, ...props })));
+  await act(async () => root!.render(createElement(RoomBoard, { input, dataCurrent:true, onSelect: () => {}, ...props })));
 }
 afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); });
 afterAll(removeDom);
@@ -160,4 +160,42 @@ describe('room board presentation', () => {
     expect(list.textContent).toContain('Cancelled');
     expect(elementsIn(list).some(e => e.tagName === 'svg'.toUpperCase() || e.getAttribute('class')?.includes('lucide-circle-slash'))).toBe(true);
   });
+});
+
+
+it('withholds all clear while the requested date is loading or old data remains', async () => {
+  const props = { allSessions:input.sessions, catalogCourseTitles:new Map([['class','Python']]) };
+  await render(props);
+  expect(find(e => e.getAttribute('class') === 'school-board-action-title')?.textContent).toContain('All clear');
+  await render({...props, input:{...input,selectedDate:'2026-11-01'},dataCurrent:false});
+  expect(find(e => e.getAttribute('class') === 'school-board-action-title')?.textContent).not.toContain('All clear');
+  expect(find(e => e.getAttribute('class') === 'school-board-action-title')?.textContent).toContain('Schedule check incomplete');
+  await render({...props,dataCurrent:false});
+  expect(find(e => e.getAttribute('class') === 'school-board-action-title')?.textContent).not.toContain('All clear');
+  await render(props);
+  expect(find(e => e.getAttribute('class') === 'school-board-action-title')?.textContent).toContain('All clear');
+});
+
+it('omits the raw code subline from phone cards when a course title is available', () => {
+  const html = renderToStaticMarkup(createElement(RoomBoard,{input,onSelect:()=>{},catalogCourseTitles:new Map([['class','Python']])}));
+  const mobile = html.slice(html.indexOf('<ol class="admin-room-mobile"'));
+  expect(mobile).toContain('Python');
+  expect(mobile).not.toContain('ALG-0001');
+});
+
+it('places approved items immediately after their toggle and Escape restores its focus', async () => {
+  const sessions=[...input.sessions,{...input.sessions[0],id:'mixed'}, {...input.sessions[0],id:'cancelled',status:'cancelled'}];
+  await render({input:{...input,sessions},allSessions:sessions});
+  const toggle=find(e=>e.getAttribute('class')==='school-board-approved-toggle')!;
+  await act(async()=>reactProps(toggle).onClick());
+  const list=find(e=>e.getAttribute('class')==='school-board-approved-list')!;
+  expect(toggle.nextSibling).toBe(list);
+  const item=elementsIn(list).find(e=>e.tagName==='BUTTON')!;
+  item.focus();
+  expect(dom.document.activeElement).toBe(item);
+  const board=find(e=>e.getAttribute('class')==='admin-room-board')!;
+  await act(async()=>reactProps(board).onKeyDown({key:'Escape',target:item,preventDefault:()=>{}}));
+  expect(find(e=>e.getAttribute('class')==='school-board-approved-list')).toBeNull();
+  expect(dom.document.activeElement).toBe(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
 });

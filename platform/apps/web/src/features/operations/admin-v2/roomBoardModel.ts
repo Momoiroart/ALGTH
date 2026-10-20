@@ -26,11 +26,11 @@ export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' 
       const pair = [a, b].sort((x, y) => String(x.session.id).localeCompare(String(y.session.id)));
       const knownRooms = !!a.session.room_id && !!b.session.room_id
         && roomsById.has(a.session.room_id) && roomsById.has(b.session.room_id);
-      if (!knownRooms || !a.teacherId || !b.teacherId) continue;
+      if (!a.teacherId || !b.teacherId || !a.session.room_id || !b.session.room_id) continue;
       const sameRoom = a.session.room_id === b.session.room_id;
       const sameTeacher = a.teacherId === b.teacherId;
       // D2 is a board classification, not a stored mixed group or a payroll decision.
-      const kind = sameRoom ? sameTeacher ? 'mixed' : 'shared'
+      const kind = sameRoom ? knownRooms ? sameTeacher ? 'mixed' : 'shared' : null
         : sameTeacher ? a.session.teacher_overlap_ok || b.session.teacher_overlap_ok ? 'permitted' : 'teacher'
           : null;
       if (kind) issues.push({ id: `${kind}:${pair.map(e => e.session.id).join(':')}`, kind, entries: pair, start: from, end: to });

@@ -81,7 +81,7 @@ export function useCalendarData(month: string, weekDate?: string) {
         profiles.push(...await readAllRows<Row>(() => client.from('profiles').select('id,display_name,status')
           .in('id', teacherIds.slice(offset, offset + 100)), uuidKeys('id')));
       }
-      return { sessions, classes, profiles };
+      return { sessions, classes, profiles, coverage: { from: range.from, to: range.to } };
     },
   });
   const data = useMemo(() => {
@@ -94,6 +94,9 @@ export function useCalendarData(month: string, weekDate?: string) {
   }, [metadata.data, meetings.data, meetings.isError]);
   return {
     coverage: range,
+    dataCurrent: !!metadata.data && !metadata.isPending && !metadata.isFetching && !metadata.isError
+      && !meetings.isPending && !meetings.isFetching && !meetings.isError
+      && meetings.data?.coverage?.from === range.from && meetings.data?.coverage?.to === range.to,
     data, isPending: metadata.isPending, isError: metadata.isError,
     monthPending: meetings.isPending, monthError: meetings.isError,
     refetch: () => Promise.all([metadata.refetch(), meetings.refetch()]),

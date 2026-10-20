@@ -47,14 +47,21 @@ describe('room board geometry', () => {
     expect(board.rows.flatMap(row => row.meetings)).toHaveLength(1);
     expect(board.issues[0].entries.map(entry => entry.session.id)).toEqual(['a','b']);
   });
-  it('does not infer shared, mixed or different-known-room conflicts from unknown rooms', () => {
-    for (const roomIds of [['missing','missing'], ['missing','r1'], [null,null]]) {
+  it('does not infer shared or mixed from unknown or unassigned rooms', () => {
+    for (const roomIds of [['missing','missing'], [null,null]]) {
       const board = buildRoomBoard({ ...input, sessions: [
         { ...session('a','10:00','11:00'), room_id:roomIds[0], teacher_id:'t', room_shared:true },
         { ...session('b','10:00','11:00'), room_id:roomIds[1], teacher_id:'t', room_shared:true },
       ] });
       expect(board.issues).toEqual([]);
     }
+  });
+  it('retains a teacher clash across distinct room IDs even if one room label is missing', () => {
+    const board = buildRoomBoard({ ...input, sessions: [
+      { ...session('a','10:00','11:00','missing'), teacher_id:'t' },
+      { ...session('b','10:00','11:00','r1'), teacher_id:'t' },
+    ] });
+    expect(board.issues.map(issue => issue.kind)).toEqual(['teacher']);
   });
   it('does not let a stored mixed-group bypass an unapproved teacher booking across known rooms', () => {
     const board = buildRoomBoard({ ...input, sessions: [

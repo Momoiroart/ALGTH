@@ -56,6 +56,7 @@ type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string,
 
 export interface CalendarTabProps {
   preview?: boolean;
+  dataCurrent?: boolean;
   data: OpsData; run: Run; admin: boolean;
   month?: string; onMonthChange?: (value: string) => void;
   selectedDate?: string; onSelectDate?: (value: string) => void;
@@ -88,7 +89,7 @@ export function MeetingTeacherSelect({ profiles, roles, teacherId, label, paused
     <option key={p.id} value={p.id}>{teacherOptionText(p, paused)}</option>)}</select></label>;
 }
 
-export function CalendarTab({ data, run, admin, preview = false, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate, view: controlledView, onViewChange, unavailableText, coverage, mutationsDisabled = false, onStaleDialogClosed }: CalendarTabProps) {
+export function CalendarTab({ data, dataCurrent = false, run, admin, preview = false, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate, view: controlledView, onViewChange, unavailableText, coverage, mutationsDisabled = false, onStaleDialogClosed }: CalendarTabProps) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -322,7 +323,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
           }}>{exportToolbar}{filterFields}</div>
       </> : <>{exportToolbar}{viewOptions}{filterFields}</>}
       {preview && admin && view !== 'day' ? <AdminPeriodBoard view={view} toolbar={calendarToolbar}
-        input={periodInput} selectedDate={selectedDate}
+        input={periodInput} dataCurrent={dataCurrent} selectedDate={selectedDate}
         allSessions={data.sessions} catalogCourseTitles={catalogCourseTitles} courseForSession={resolveCourse}
         branch={previewBranch} onBranchChange={setPreviewBranch} lens={previewLens} onLensChange={setPreviewLens}
         comfortable={previewComfortable} onComfortableChange={setPreviewComfortable}
@@ -332,7 +333,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
         onDate={changeDate} onOpenDay={date => { changeDate(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} onSelect={session => setSelectedId(session.id)}
         unavailableText={unavailableText} courseForSession={resolveCourse} roomUse={admin} /> : view === 'day' ? <>
         {!(preview && admin) && dayControls}
-        <>{preview && admin ? <RoomBoard toolbar={calendarToolbar} branch={previewBranch} onBranchChange={setPreviewBranch}
+        <>{preview && admin ? <RoomBoard dataCurrent={dataCurrent} toolbar={calendarToolbar} branch={previewBranch} onBranchChange={setPreviewBranch}
           lens={previewLens} onLensChange={setPreviewLens} comfortable={previewComfortable} onComfortableChange={setPreviewComfortable}
           requestedIssue={requestedIssue} catalogCourseTitles={catalogCourseTitles} eligibleTeachers={teachers} allSessions={data.sessions} courseForSession={resolveCourse} input={{sessions: filtered, classes: data.classes, rooms: data.rooms, profiles: data.profiles, selectedDate, locale: auth.locale}} unavailableText={unavailableText} onSelect={session => setSelectedId(session.id)} /> : <DenseDayAgenda timeline={<WeekCalendar dayOnly sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           selectedDate={selectedDate} locale={auth.locale} filters={{ ...weekDisplayFilters, ...dayDisplayFilters }} onFilters={setWeekFilters}

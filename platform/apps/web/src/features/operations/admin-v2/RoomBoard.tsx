@@ -16,8 +16,9 @@ import { SchoolBoardHeader } from './SchoolBoardHeader';
 import './room-board.css';
 
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`;
-export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessions, courseForSession, eligibleTeachers, catalogCourseTitles,
+export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText, onSelect, allSessions, courseForSession, eligibleTeachers, catalogCourseTitles,
   branch: controlledBranch, onBranchChange, lens: controlledLens, onLensChange, comfortable: controlledComfortable, onComfortableChange, requestedIssue }: {
+  dataCurrent?: boolean;
   toolbar?: ReactNode; input: DenseDayInput; unavailableText?: string; onSelect: (session: Record<string, any>) => void;
   allSessions?: Record<string, any>[]; courseForSession?: (session: Record<string, any>) => string;
   eligibleTeachers?: Record<string, any>[]; catalogCourseTitles?: ReadonlyMap<string, string>;
@@ -42,6 +43,7 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
   const setLens = (value: 'rooms' | 'teachers') => { if (controlledLens === undefined) setLocalLens(value); onLensChange?.(value); };
   const setComfortable = (value: boolean) => { if (controlledComfortable === undefined) setLocalComfortable(value); onComfortableChange?.(value); };
   const [issueId, setIssueId] = useState<string | null>(null);
+  const approvedToggle = useRef<HTMLButtonElement | null>(null);
   const [approvedOpen, setApprovedOpen] = useState(false);
   const [cancelledOpen, setCancelledOpen] = useState(false);
   const consumedRequest = useRef<typeof requestedIssue>(undefined);
@@ -59,13 +61,13 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
   const approved = issues.filter(issue => !isActionableIssue(issue));
   useEffect(() => {
     if (!requestedIssue) { consumedRequest.current = undefined; return; }
-    if (unavailableText || requestedIssue.date !== input.selectedDate ||
+    if (!dataCurrent || unavailableText || requestedIssue.date !== input.selectedDate ||
       (consumedRequest.current?.date === requestedIssue.date && consumedRequest.current?.issueId === requestedIssue.issueId)) return;
     // Consume absent issues too: a later refresh must not reopen a resolved issue.
     consumedRequest.current = requestedIssue;
     setComparison({ issueId: '', sessionId: '', roomId: '' });
     setIssueId(issues.some(issue => issue.id === requestedIssue.issueId) ? requestedIssue.issueId : '');
-  }, [requestedIssue, unavailableText, input.selectedDate, issues]);
+  }, [requestedIssue, dataCurrent, unavailableText, input.selectedDate, issues]);
   const selected = issues.find(issue => issue.id === issueId) ?? (issueId === null ? actionable[0] : undefined);
   const selectedIssueId = selected?.id ?? '';
   const compareEntry = selected?.entries.find(entry => comparison.issueId === selectedIssueId && entry.session.id === comparison.sessionId) ?? selected?.entries[0];
@@ -85,7 +87,7 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
   });
   const agenda = rows.flatMap(row => row.meetings).sort((a, b) => a.start - b.start);
   const cancelled = agenda.filter(meeting => meeting.entry.session.status === 'cancelled');
-  const complete = !!allSessions && !issueBoard.rows.some(row => row.meetings.some(meeting =>
+  const complete = dataCurrent && !unavailableText && !!allSessions && !issueBoard.rows.some(row => row.meetings.some(meeting =>
     meeting.entry.session.status === 'scheduled' && !input.rooms.some(room => room.id === meeting.entry.session.room_id)));
   const name = (entry: DenseDayEntry) => catalogCourseTitles?.get(entry.classId) || safeCourseName(courseForSession?.(entry.session)) || entry.courseName || entry.className || entry.classCode || copy.unknownClass;
   const reviewLabel = (entry: DenseDayEntry) => [...new Set(issues.filter(issue => issue.entries.some(value => value.session.id === entry.session.id)).map(issue => text[issue.kind]))].join(', ');
@@ -94,12 +96,13 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
   const closeIssue = () => { setComparison({ issueId:'', sessionId:'', roomId:'' }); setIssueId(''); origin.current?.focus(); };
   const label = (entry: DenseDayEntry) => <>
     <strong>{name(entry)}</strong><RoomColour room={input.rooms.find(room => room.id === entry.session.room_id)} />
-    {entry.classCode && <small>{entry.classCode}</small>}<span>{entry.startTime}–{entry.endTime}</span>
+    <span>{entry.startTime}–{entry.endTime}</span>
     <span>{entry.teacherName || copy.unassignedTeacher}</span>
     {entry.session.status === 'cancelled' && <span className="school-board-cancelled-label"><CircleSlash size={15} aria-hidden="true" />{copy.cancelled}</span>}
     <CalendarMixedStatus session={entry.session} locale={input.locale ?? 'en'} />
   </>;
   return <section className="admin-room-board" lang={input.locale ?? 'en'} data-has-selection={!!selected} data-density={comfortable ? 'comfortable' : 'overview'} aria-labelledby={`${id}-title`} onKeyDown={event => {
+    if (event.key === 'Escape' && approvedOpen) { event.preventDefault(); setApprovedOpen(false); approvedToggle.current?.focus(); return; }
     if ((event.target as HTMLElement).closest('input,select,textarea,[contenteditable="true"]') || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'j' || event.key === 'k') { event.preventDefault(); moveIssue(event.key === 'j' ? 1 : -1); }
     if (event.key === 'Escape' && selected) { event.preventDefault(); closeIssue(); }
@@ -112,9 +115,9 @@ export function RoomBoard({ toolbar, input, unavailableText, onSelect, allSessio
       <div className="school-board-action-band" data-actionable={actionable.length > 0} data-clear={complete && actionable.length === 0}>
         <div className="school-board-action-title"><h3>{actionable.length ? <><AlertTriangle size={20} aria-hidden="true" />{text.needsAction} <span>{actionable.length}</span></> : complete ? <><CircleCheck size={20} aria-hidden="true" />{text.allClear}</> : text.verificationIncomplete}</h3>
           <p>{actionable.length ? text.actionReason : complete ? text.allClearReason : text.verificationReason}</p></div>
-        {approved.length > 0 && <button type="button" className="school-board-approved-toggle" aria-expanded={approvedOpen} aria-controls={`${id}-approved`} onClick={() => setApprovedOpen(value => !value)}>{text.approved} {approved.length}</button>}
-        {cancelled.length > 0 && <button type="button" className="school-board-cancelled-toggle" aria-expanded={cancelledOpen} aria-controls={`${id}-cancelled`} onClick={() => setCancelledOpen(value => !value)}><CircleSlash size={16} aria-hidden="true" />{copy.cancelled} {cancelled.length}</button>}
+        {approved.length > 0 && <button ref={approvedToggle} type="button" className="school-board-approved-toggle" aria-expanded={approvedOpen} aria-controls={`${id}-approved`} onClick={() => setApprovedOpen(value => !value)}>{text.approved} {approved.length}</button>}
         {approvedOpen && <div id={`${id}-approved`} className="school-board-approved-list">{approved.map(issue => <button type="button" key={issue.id} aria-pressed={issue.id === selectedIssueId} onClick={event => { origin.current = event.currentTarget; setIssueId(issue.id); setComparison({issueId:'',sessionId:'',roomId:''}); }}><strong>{issue.entries.map(name).join(' + ')}</strong><span><CircleCheck size={15} aria-hidden="true" />{text[issue.kind]} · {issue.entries[0].roomName || copy.unassignedRoom} · {clock(issue.start)}–{clock(issue.end)}</span></button>)}</div>}
+        {cancelled.length > 0 && <button type="button" className="school-board-cancelled-toggle" aria-expanded={cancelledOpen} aria-controls={`${id}-cancelled`} onClick={() => setCancelledOpen(value => !value)}><CircleSlash size={16} aria-hidden="true" />{copy.cancelled} {cancelled.length}</button>}
         {cancelledOpen && <div id={`${id}-cancelled`} className="school-board-cancelled-list">{cancelled.map(({ entry }) => <button type="button" key={entry.session.id} onClick={() => onSelect(entry.session)}>{label(entry)}</button>)}</div>}
       </div>
       <div className="school-board-layout" data-has-panel={actionable.length > 0 || !!selected}>

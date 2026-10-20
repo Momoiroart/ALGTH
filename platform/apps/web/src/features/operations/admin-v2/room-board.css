@@ -177,7 +177,7 @@
 /* Branch labels occupy the lane gutter, never a separate full-width row. */
 .ops-page.admin-v2 .admin-room-board .admin-room-name { gap:4px; min-width:0; }
 .ops-page.admin-v2 .admin-room-board .admin-room-name .admin-room-branch {
- min-width:0; flex:1; padding:0; background:transparent; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+ min-width:0; flex:1; padding:0; background:transparent; white-space:normal; overflow-wrap:anywhere;
 }
 .ops-page.admin-v2 .admin-room-board .admin-room-name .room-colour-badge { flex-shrink:0; }
 .ops-page.admin-v2 .admin-room-board .school-board-header .school-board-tools > .school-board-count { font-size:13px; }
@@ -260,13 +260,21 @@
  .admin-room-board .school-board-layout[data-has-panel=true] .school-board-issues { min-width:0; margin:0; padding:0 12px 0 0; border-left:0; border-right:1px solid var(--board-line); position:static; }
  .admin-room-board .school-board-layout[data-has-panel=true] .admin-room-scroll { min-width:0; }
  .admin-room-board .school-board-layout[data-has-panel=true] .admin-room-sheet { min-width:680px; }
- .admin-room-board .school-board-layout[data-has-panel=true] :is(.admin-room-axis,.admin-room-row,.school-board-heat) { grid-template-columns:68px minmax(0,1fr); }
+ .admin-room-board .school-board-layout[data-has-panel=true] :is(.admin-room-axis,.admin-room-row,.school-board-heat) { grid-template-columns:112px minmax(0,1fr); }
  .admin-room-board .school-board-layout[data-has-panel=true] .school-board-detail { padding:12px; }
  .admin-room-board .school-board-layout[data-has-panel=true] .school-board-detail article { flex-basis:100%; }
  .admin-room-board .school-board-layout[data-has-panel=true] .school-board-detail > div { gap:12px; }
 }
 @media(max-width:700px) {
- .school-board-action-band { padding:12px; gap:8px; }
+ .school-board-action-band { padding:8px; gap:6px; }
  .school-board-action-title { flex-basis:100%; }
  .school-board-action-title h3 { font-size:18px; }
+}
+.ops-page.admin-v2 .admin-period-board[lang=th] .school-board-header .school-board-tools > .school-board-count { font-size:13px; }
+@media(max-width:700px) {
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.school-board-title,.school-board-count,.school-board-branch,.calendar-day-controls) { grid-column:1/-1; }
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.school-board-lens,.calendar-view-options,.admin-calendar-tools) { grid-column:auto; }
 }

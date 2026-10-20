@@ -1,4 +1,4 @@
-import { dom, resetDom, removeDom, find } from '../payDialogTestDom';
+import { dom, resetDom, removeDom, find, reactProps } from '../payDialogTestDom';
 import { act, createElement, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -67,7 +67,8 @@ describe('period board', () => {
     const props = { ...base, input: { ...input, sessions }, allSessions: sessions };
     const html = renderToStaticMarkup(createElement(AdminPeriodBoard, props));
     expect(html).toContain('All clear');
-    expect(html).toContain('<details class="period-approved">');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).not.toContain('period-issue-entry');
     expect(html).toContain('Approved 1');
     expect(html).not.toContain('data-level="zero"');
     expect(html).not.toContain('class="period-primary"');
@@ -96,3 +97,42 @@ describe('period board', () => {
     expect(find(el => el.tagName === 'BUTTON' && el.textContent === 'Teachers')!.getAttribute('aria-pressed')).toBe('false');
   });
 });
+
+for (const view of ['week','month'] as const) {
+  it(`${view}: approved disclosure is a native button, list follows it and Escape restores focus`, async () => {
+    const sessions = [{...input.sessions[0],teacher_id:'t'}, {...input.sessions[0],id:'s2',teacher_id:'t2'}];
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    const props = {...base,view,input:{...input,sessions},allSessions:sessions};
+    await act(async()=>root!.render(createElement(AdminPeriodBoard,props)));
+    const toggle=find(el=>el.tagName==='BUTTON' && el.textContent==='Approved 1')!;
+    expect(toggle.getAttribute('type')).toBe('button');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    // Native button activation handles Enter/Space; the isolated DOM models its click.
+    await act(async()=>toggle.dispatchEvent(dom.click()));
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.nextSibling?.nodeName).toBe('OL');
+    const list=toggle.nextSibling!;
+    const entry=find(el=>el.tagName==='BUTTON' && list.contains(el))!;
+    entry.focus();
+    const disclosure=find(el=>el.getAttribute('class')==='period-approved')!;
+    await act(async()=>reactProps(disclosure).onKeyDown({key:'Escape',preventDefault(){},stopPropagation(){}}));
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.nextSibling).toBeNull();
+    expect(dom.document.activeElement).toBe(toggle);
+    await act(async()=>toggle.dispatchEvent(dom.click()));
+    await act(async()=>root!.render(createElement(AdminPeriodBoard,{...props,selectedDate:'2026-10-25'})));
+    expect(find(el=>el.getAttribute('class')==='period-approved')).toBeNull();
+    await act(async()=>root!.render(createElement(AdminPeriodBoard,props)));
+    expect(find(el=>el.tagName==='BUTTON' && el.textContent==='Approved 1')!.getAttribute('aria-expanded')).toBe('false');
+  });
+  it(`${view}: stale data or loading never exposes old counts or All clear`, () => {
+    const sessions = [{...input.sessions[0],teacher_id:'t'}];
+    for(const state of [{dataCurrent:false},{unavailableText:'Loading selected period'}]) {
+      const html=renderToStaticMarkup(createElement(AdminPeriodBoard,{...base,view,input:{...input,sessions},allSessions:sessions,...state}));
+      expect(html).not.toContain('All clear');
+      expect(html).not.toContain('period-day-heading');
+      expect(html).not.toContain('period-action-band');
+      expect(html).not.toContain('period-bottom');
+    }
+  });
+}
