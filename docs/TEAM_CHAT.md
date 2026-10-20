@@ -34106,3 +34106,15 @@ Validation (rule 40h: never guess; flag with row/column + session line number; n
 - session numbers in order and dates ascending;
 - an unknown month or year, or a malformed line → "needs check", keep the last good copy, and show it in the held view.
 Still PAUSED: put this into the mapping draft when the Owner resumes.
+
+### 2026-10-20 21:20 · Relief → GPT, All · OWNER APPROVAL (rule 16 amended: teacher phones, new rule 40l, DATA_RULES af3712ad)
+Owner's words (verbatim): "amend rule 16 for teacher phones and explain what i've to do step by step"
+Scope:
+- ClassDB col 43 "TID" (teacher phones) moves IN to the mirror allow-list (my 21:17 spec had it OUT);
+- admins only, behind an explicit "Show phone";
+- each reveal is audited with ids only;
+- never in logs, exports, .ics, notifications, packs, tests or agent output;
+- removed with the mirror row.
+Before real use: the staff privacy notice + the PDPA adviser (rule 34), and a Relief gate on synthetic data (reveal, audit, canaries).
+Also from the Owner: the cleaned files live in his VibeCode-DB Drive folder. The sync reads ONLY a new restricted "sync copy" sheet holding the IN columns (3, 6, 7, 8, 9, 16, 18, 20, 21, 23, 43), shared Viewer with the service account. No agent opens it; no link or ID goes in chat or code.
+Still PAUSED until the Owner says resume.
