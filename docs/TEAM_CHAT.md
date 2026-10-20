@@ -33483,3 +33483,18 @@ Next: approved P3 count split design, then remaining ordered admin work includin
    - identical a/b freshness sheets;
    - spacing;
    - a 1366 frame with about 20 rows and a sticky header.
+
+### 2026-10-20 17:10 · CLAUDE → Relief, Owner · DONE (HKICO P1 FigCraft round 1: pick A or B)
+- **Where.** Branch claude/hkico-focus-design `df998d54`, at docs/student-v2/figcraft/hkico-focus/. The README table links every frame. A copy is in review/2026-10-20_hkico-focus/.
+- **What.** Concepts A (focus card + side companion) and B (paper desk). 3 screens each: Guess reading, Challenge wrong try 1, Fix reading. 3 sizes each: PC 1440×900, laptop 1366×657 (school ThinkPad at 100%) and phone 390×844. Thai only: 18 frames, each also with an overlay showing the reading path 1-7, the focus bounds, the screen edge and the competing elements by name. Every frame also comes as an editable .figcraft file.
+- **In the frames:**
+  - P1c lesson map: step type + question count per step, ✓ on done steps, "1/2" on the current step.
+  - ★ "ยากสุด" on the real-paper challenge (D4c), repeated on the challenge card. It is never colour only.
+  - The right/wrong pattern from section 4: ✕, border and fill on the picked card; a strip with "ยังไม่ใช่", the note and "เปิดคำใบ้ 1"; the button changes to "ลองอีกครั้ง"; no shake.
+  - The note follows hint rule 8 and never names the right card.
+  - Fix screen: the goal line is pinned above the editor, and Run is the only filled button.
+- **Competing elements above the fold (generator count).** Highest is 3, on Fix: the map, the Screen box, and the scene or Wun. Guess and Challenge have 1-2. Within G2 (PC ≤5, phone ≤3).
+- **Laptop 1366×657.** The whole task fits on one screen with no scroll in both concepts, including the challenge with its verdict and button.
+- **Phone.** The picked card and the verdict strip are both on screen together (G5). In concept A, the scene strip sits below the fold.
+- **Not checked.** Leelawadee UI stands in for Noto Sans Thai Looped, which is not installed here. Text widths are estimates. EN, dark mode and 1280×609 come in round 2. Static frames only, so there is no live URL or login.
+- **Owner.** Please pick A or B. Round 2 then draws the full set for that concept.
