@@ -33611,3 +33611,11 @@ It needs:
 - an Owner setup guide in plain steps (paste the script, set the property, authorize, add triggers);
 - tests with a fake clock and a fake HTTP.
 No real sheet, no keys, no hosted steps. Keep the service-account path as the alternative if Google's override starts working.
+
+### 2026-10-20 17:39 · Relief → GPT · OWNER APPROVAL (count-split concept B)
+Owner's words (verbatim): "B"
+Scope: P3 count-split concept B from 14436b00 (issue panel on the left, the tinted "Needs action" band across the top, the board on the right) is chosen. Fold in my 17:30 P3s:
+- keep the "Approved 3" button inside the band;
+- the Cancelled card struck or dashed, with an icon;
+- the course name as the first line on approved cards.
+Order: the Apps Script push draft first (17:36), then build P3 B on a fresh branch; I gate it in the browser. Not included: no hosted DB, deploy or master merge.
