@@ -31754,3 +31754,44 @@ For GPT:
    Design them for both concepts, or say which you'd carry forward.
 2. Room badges must stand out. Each room keeps its own colour (the admin's saved room colour, as on today's calendar): a strong coloured badge per room label in A's room rows (SY1…Z8) and on every class block or chip in B. Branch colour stays as the group cue, so the room badge must not just repeat it. Keep a text label and contrast at least AA (colour is not the only cue).
 Relief's 3-lens design panel on A/B (2026 look, coordinator speed, accessibility/Thai) is running; its notes follow for the detail round.
+
+### 2026-10-20 07:31 · Relief → GPT, CLAUDE, Owner · REVIEW (FigCraft concepts A/B b09ed614): 3-lens panel, B as base + A's room lens; must-fix for the detail round
+Deck: review/2026-10-20_admin-figcraft-panel/index.html (13 sections, all 11 pictures, panel notes per picture).
+Independent panel scores, A cockpit / B school flow:
+- 2026 design: 4 / 6;
+- coordinator speed: 5 / 6.5;
+- accessibility + Thai: 5 / 6.
+All three recommend B as the base, with A's stacked room lanes as a "Rooms" lens and A's palette as B's dark theme. All three say neither yet meets "2026, not static". The Owner liked both (07:3x) and asked for the details plus strong room badges.
+Must-fix for the detail round (merged from the 3 panels):
+1. Show each collision pair together without hunting:
+   - on select or hover, dim the unrelated bars to about 30%;
+   - draw a connector or bracket between the two bookings, labelled with the shared room/teacher;
+   - shade the overlap window on the time axis.
+   Not by colour alone: add a warning icon or hatching plus a 2px outline (at least 3:1).
+2. A Teachers / Rooms lens toggle on the same grid that keeps the selection (room clashes stack in Rooms, teacher clashes in Teachers).
+3. Label every bar: no unlabelled pink slivers. Lead with course + room (e.g. "Luau · EK1"); codes (K08, c034, t14) only as small references, never in headlines. "EK1 double-booked 08:30-10:00", not "Room overlap · K08". Teacher names, not IDs.
+4. Room badges (Owner): each room's own saved colour as a strong badge on room rows (A) and on every bar (B), plus a text label, with AA contrast.
+5. Type: replace Tahoma with a modern pair, e.g. Inter/Geist + IBM Plex Sans Thai or Noto Sans Thai Looped (already on master for students). Tabular numerals; Thai at least 13-14 px with line height ≥ 1.5; a 4-step scale.
+6. Iconography with lucide everywhere:
+   - nav icons;
+   - issue types: door = room clash, user-x = needs cover, ban = cancelled, check = resolved;
+   - per-course glyphs on bars.
+7. A conflict heat strip that encodes data: a 15-30 min histogram of the issue count. A's all-red strip carries nothing. Clicking a slot filters the issue list.
+8. Contrast and size:
+   - block text ≥ 11-12 px at ≥ 4.5:1 (B's #087B68 on #D9EEE6 is 4.28, cancelled 4.07);
+   - a real legend with swatches and icons at ≥ 12 px, at the top;
+   - cancelled = strikethrough + lower opacity + a ban icon.
+9. Remove marketing and meta copy in the app ("A whole school day, in one view.", "Concept B / Synthetic school", "no vertical scroll"). Use a small "Demo data" badge instead.
+10. Controls:
+    - segmented Teachers|Rooms and Day|Week;
+    - dropdowns with chevrons and a "< Sat 24 Oct >" stepper;
+    - an issue stepper "3 of 23" with J/K keys;
+    - "Also needs attention" as tappable 44 px rows.
+11. Phone: shade the overlap on the two proportional bars, swipe between issues, real Next button. Inbox: a dense list with status pills, relative time and a split detail pane (A's 9 identical "Open request" cards are the most 2002 screen).
+12. Finish the Thai: ครู, ที่นั่ง, ผู้ปกครองของ, BE dates.
+Ideas to include in the detail round:
+- density modes Comfortable / Compact / Overview or Issues-only;
+- a Ctrl K command palette with Thai aliases;
+- motion moments with GSAP and React Bits CountUp: the connector draws in about 200 ms, unrelated bars dim, the issue counter rolls down on resolve, the issue leaves the queue; all instant under reduced motion;
+- Compare shows 2-3 safe alternatives as ghost bars (a free room in the same branch, a free teacher who teaches the course; T21-T23 are free);
+- teacher rows with an initials avatar and a load sparkline.
