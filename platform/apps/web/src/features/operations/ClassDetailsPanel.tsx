@@ -63,12 +63,13 @@ export function ClassDetailsEditor({ details, classId, rooms, onSaved, onClose, 
   </form>;
 }
 
-export function SchoolClassSummary({ code, course, teacher, status, meeting, locale }: { code: string; course: string; teacher: string; status: string; meeting?: Row; locale: 'th' | 'en' }) {
+export function SchoolClassSummary({ code, course, teacher, defaultTeacher, status, meeting, locale }: { code: string; course: string; teacher: string; defaultTeacher?: string; status: string; meeting?: Row; locale: 'th' | 'en' }) {
   const copy = locale === 'en' ? schoolClassEn : schoolClassTh;
   return <div className="school-class-summary">
     <h4>{code}</h4>
     <dl><div><dt>{copy.course}</dt><dd>{course || copy.missingCourse}</dd></div>
       <div><dt>{meeting ? copy.meetingTeacher : copy.teacher}</dt><dd>{teacher}</dd></div>
+      {meeting && !meeting.teacher_id && defaultTeacher && <div><dt>{copy.teacher}</dt><dd>{defaultTeacher}</dd></div>}
       {status && <div><dt>{copy.status}</dt><dd>{status}</dd></div>}
     </dl>
     {meeting && <time aria-label={copy.booking} dateTime={meeting.starts_at}>{formatMeetingSpan(meeting.starts_at, meeting.ends_at, locale, true)}</time>}
@@ -105,7 +106,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
   const reports = useMeetingReports([...(meeting ? [meeting.id] : []), ...(expanded && !meetings.isError ? visibleMeetings.map(m => m.id) : [])], admin);
   return <section className={`ops-panel class-detail-panel${preview ? ' school-class-detail' : ''}`} aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`} ref={heading} tabIndex={-1}>{t.title}</h3>
-    {preview && <SchoolClassSummary code={safeClassCode(row)} course={courseNameFor(data, row.id, auth.locale)} teacher={name(meeting?.teacher_id ?? row.teacher_id)} status={statusCopy.classStatuses[row.status] ?? ''} meeting={meeting} locale={auth.locale === 'en' ? 'en' : 'th'}/>}
+    {preview && <SchoolClassSummary code={safeClassCode(row)} course={courseNameFor(data, row.id, auth.locale)} teacher={meeting ? (meeting.teacher_id ? name(meeting.teacher_id) : schoolCopy.noTeacher) : name(row.teacher_id)} defaultTeacher={row.teacher_id ? name(row.teacher_id) : undefined} status={statusCopy.classStatuses[row.status] ?? ''} meeting={meeting} locale={auth.locale === 'en' ? 'en' : 'th'}/>}
     {!preview && !meeting && <p className="class-info-line" aria-label={t.infoLine} style={{ '--class-colour': details?.colour ?? undefined } as CSSProperties}>{line}</p>}
     <dl className="class-detail-facts">
       {!meeting && (row.starts_on || row.ends_on) && <div><dt>{t.starts} / {t.ends}</dt><dd>{dateRange(row.starts_on, row.ends_on, auth.locale, ops.from)}</dd></div>}

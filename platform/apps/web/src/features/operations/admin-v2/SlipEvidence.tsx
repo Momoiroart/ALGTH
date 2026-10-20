@@ -10,7 +10,7 @@ export function SlipEvidence({ slip, rows, locale }: { slip: AdminSlip; rows: Ad
     <h5>{copy.evidence}</h5>
     {!check && <p>{copy.noCheck}</p>}
     <dl><div><dt>{copy.amount}</dt><dd>{check?.amount == null ? copy.unknown : new Intl.NumberFormat(locale, { style: 'currency', currency: 'THB' }).format(check.amount)}</dd></div>
-      <div><dt>{copy.transferred}</dt><dd>{check?.transferred_at ? slipDate(check.transferred_at, locale) : copy.unknown}</dd></div></dl>
+      <div><dt>{copy.transferred}</dt><dd>{check?.transferred_at && Number.isFinite(Date.parse(check.transferred_at)) ? slipDate(check.transferred_at, locale) : copy.unknown}</dd></div></dl>
     {check?.reused_of && <div><h5>{copy.earlier}</h5><p>{earlier ? `${earlier.parent_name} · ${slipDate(earlier.uploaded_at, locale)}` : copy.missingEarlier}</p></div>}
     <h5>{copy.file}</h5><p>{copy.fileHelp}</p>
   </div>;

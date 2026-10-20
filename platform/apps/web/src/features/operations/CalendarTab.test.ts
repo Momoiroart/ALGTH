@@ -42,6 +42,13 @@ describe('calendar role-view scope', () => {
     expect(html.indexOf('class="ops-toolbar"')).toBeLessThan(html.indexOf('class="calendar-view-options"'));
     expect(html.indexOf('class="calendar-view-options"')).toBeLessThan(html.indexOf('class="calendar-filters"'));
   });
+  it.each(['day', 'week', 'month'] as const)('renders malformed null-teacher meetings safely in %s and exposes real unassigned classes', view => {
+    const source = { ...data, classes: [{...data.classes[0], teacher_id: null}], sessions: [{...data.sessions[0], teacher_id: null}] };
+    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(MemoryRouter, null, createElement(CalendarTab, { data: source, admin: true, preview: true, run: async () => true, view, selectedDate: bangkokDay(Date.parse(starts_at)) }))));
+    expect(html).toContain('school-cover-detail');
+    expect(html).toContain('Open class');
+  });
   it('retains all sessions in the admin view', () => {
     const html = render(true);
     expect(html).toContain('My synthetic class');

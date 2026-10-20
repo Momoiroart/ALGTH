@@ -18,3 +18,9 @@ it('distinguishes class default teacher and missing course without a fabricated 
   expect(html).toContain(schoolClassEn.missingCourse);
   expect(html).not.toContain('<time');
 });
+it('keeps an unassigned meeting separate from its class default', () => {
+  const html = renderToStaticMarkup(createElement(SchoolClassSummary, { code: 'C001', course: '', teacher: schoolClassEn.noTeacher,
+    defaultTeacher: 'Demo Class Teacher', status: '', locale: 'en', meeting: { teacher_id: null, starts_at: '2026-10-24T01:30:00Z', ends_at: '2026-10-24T03:30:00Z' } }));
+  expect(html).toContain('<dt>Meeting teacher</dt><dd>No teacher</dd>');
+  expect(html).toContain('<dt>Class teacher</dt><dd>Demo Class Teacher</dd>');
+});

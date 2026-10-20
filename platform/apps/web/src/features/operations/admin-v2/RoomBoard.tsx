@@ -60,7 +60,7 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
   const name = (entry: DenseDayEntry) => safeCourseName(courseForSession?.(entry.session)) || entry.courseName || entry.className || entry.classCode || copy.unknownClass;
   const fullLabel = (entry: DenseDayEntry) => `${name(entry)}, ${entry.startTime}–${entry.endTime}, ${entry.roomName || copy.unassignedRoom}, ${entry.teacherName || copy.unassignedTeacher}${entry.session.status === 'cancelled' ? `, ${copy.cancelled}` : ''}${affected.has(entry.session.id) ? `, ${text.issues}` : ''}`;
   const moveIssue = (delta: number) => { if (issues.length) setIssueId(issues[selectedIndex < 0 ? (delta > 0 ? 0 : issues.length - 1) : (selectedIndex + delta + issues.length) % issues.length].id); };
-  const closeIssue = () => { setIssueId(''); origin.current?.focus(); };
+  const closeIssue = () => { setComparison({ issueId:'', sessionId:'', roomId:'' }); setIssueId(''); origin.current?.focus(); };
   const label = (entry: DenseDayEntry) => <>
     <RoomColour room={input.rooms.find(room => room.id === entry.session.room_id)} />
     <strong>{name(entry)}</strong>{entry.classCode && <small>{entry.classCode}</small>}<span>{entry.startTime}–{entry.endTime}</span>
@@ -108,7 +108,7 @@ export function RoomBoard({ input, unavailableText, onSelect, allSessions, cours
         {!issues.length && <p>{text.noIssues}</p>}
         {selected && <div className="school-board-detail" role="region" aria-label={text[selected.kind]}><header><h3>{text[selected.kind]} · {clock(selected.start)}–{clock(selected.end)}</h3><button type="button" aria-label={text.close} onClick={closeIssue}><X size={18} aria-hidden="true" /></button></header><div>{selected.entries.map(entry => <article key={entry.session.id}>{label(entry)}<button type="button" onClick={() => onSelect(entry.session)}>{text.open}</button></article>)}</div></div>}
         {selected?.kind === 'cover' && <CoverDetail input={input} entry={selected.entries[0]} teachers={eligibleTeachers} allSessions={allSessions} onSelect={onSelect} />}
-        {selected && selected.kind !== 'cover' && compareEntry && <section className="school-board-compare" aria-labelledby={`${id}-compare`}><h3 id={`${id}-compare`}>{compareCopy.title}</h3>
+        {selected && (selected.kind === 'room' || selected.kind === 'shared') && compareEntry && <section className="school-board-compare" aria-labelledby={`${id}-compare`}><h3 id={`${id}-compare`}>{compareCopy.title}</h3>
           {!allSessions ? <p>{compareCopy.unavailable}</p> : <>
             <div className="school-board-compare-fields"><label>{compareCopy.booking}<select value={compareEntry.session.id} onChange={event => setComparison({ issueId, sessionId:event.target.value, roomId:'' })}>{selected.entries.map(entry => <option key={entry.session.id} value={entry.session.id}>{name(entry)} · {entry.classCode} · {entry.startTime}</option>)}</select></label>
               <label>{compareCopy.room}<select value={candidate?.room.id ?? ''} disabled={!candidates.length} onChange={event => { setComparison({ issueId, sessionId:compareEntry.session.id, roomId:event.target.value }); if (event.target.value) { setLens('rooms'); setBranch(''); } }}><option value="">{compareCopy.choose}</option>{candidates.map(value => <option key={value.room.id} value={value.room.id}>{value.room.name}</option>)}</select></label></div>

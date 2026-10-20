@@ -72,6 +72,7 @@ export function SessionSlips({ sessionId }: { sessionId: string }) {
 
 /** Rule 39i: the QR check result beside a slip. Calm by design: it advises, the admin decides. */
 function QrCheck({ check, t, locale }: { check: SlipCheck; t: SlipCopy; locale: 'th' | 'en' }) {
+  const date = (value: string) => Number.isFinite(Date.parse(value)) ? slipDate(value, locale) : t.check.unknown;
   const c = t.check, kind = check.reused_of ? 'reused' : check.verdict;
   const mark = (value: boolean | null) => value === null ? c.unknown : value ? `✓ ${c.yes}` : `✗ ${c.no}`;
   const money = (value: number) => new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
@@ -80,11 +81,11 @@ function QrCheck({ check, t, locale }: { check: SlipCheck; t: SlipCopy; locale: 
     {check.reason && <small> · {c.reasons[check.reason] ?? check.reason}</small>}
     {check.verdict === 'valid' && <small className="slip-check-facts">
       {check.amount !== null && <span>{c.amount(money(check.amount))}</span>}
-      {check.transferred_at && <span>{c.transferred(slipDate(check.transferred_at, locale))}</span>}
+      {check.transferred_at && <span>{c.transferred(date(check.transferred_at))}</span>}
       <span>{c.receiver}: {mark(check.receiver_match)}</span>
       <span>{c.amountMatch}: {check.amount_match === null ? c.notCompared : mark(check.amount_match)}</span>
     </small>}
-    <small className="slip-check-facts"><span>{c.checked(slipDate(check.checked_at, locale))}</span></small>
+    <small className="slip-check-facts"><span>{c.checked(date(check.checked_at))}</span></small>
     {check.reused_of && <SlipView slipId={check.reused_of} t={t} label={c.earlier}/>}
   </span>;
 }

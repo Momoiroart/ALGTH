@@ -26,6 +26,11 @@ const render = (rows?: AdminSlip[] | null, qrOn?: boolean, preview = false) => {
 };
 
 describe('admin session slips', () => {
+  it('keeps incomplete QR dates readable without crashing', () => {
+    const html = render([{...row('submitted'), check:check({checked_at:undefined as unknown as string,transferred_at:'invalid',verdict:'valid'})}]);
+    expect(html).toContain(slipEn.check.unknown);
+    expect(html).not.toContain('Invalid Date');
+  });
   it('preview starts with an explicit choice and no payment decision or file opened', () => {
     const html = render([row('submitted')], false, true);
     expect(html).toContain('school-slip-picker');

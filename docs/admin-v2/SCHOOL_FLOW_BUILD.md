@@ -64,3 +64,11 @@ Candidate is not served yet. Hosted baseline `https://algth-preview.netlify.app/
 Local synthetic password for every role: `LocalDemo!2026`. Student uses **Sign in now**, username `demo.student.ready`; adult login **Parent or teacher** uses `demo.parent.a@example.test`, `demo.teacher.a@example.test`, or `demo.admin.a@example.test`. All candidate browser flows remain unverified. Inspect Admin preview ON/OFF, room comparisons with hidden overlaps and overnight sessions, registration busy/back behavior, slip missing evidence and explicit file access; check EN/TH, dark, PC/tablet/phone and adult/learner parity.
 
 Remaining: Relief visual gate with busy-school fixture, subsequent cover/class detail treatment, teacher/time alternatives only where existing data supports honest checks, and outstanding broader 3D work. This is not full Admin v2 completion.
+
+## Relief 09:28 crowded-day return
+
+The follow-up uses active classes without an effective teacher for the cover queue; it does not invent null-teacher bookings. The queue opens the existing class route. Workload projections are indexed once by date/teacher, with candidate-to-peer comparisons and stable memoization. Meeting teacher absence stays distinct from the class default.
+
+Inbox age uses Bangkok calendar dates, labels future timestamps explicitly, and offers All requests only in preview. Missing/invalid QR check dates display Unknown (the missing checked_at regression reproduced RangeError before the fix). Closing comparison clears its ghost; teacher-only clashes no longer offer a room comparison.
+
+Validation: 117 focused tests passed, then all 19 CalendarTab tests passed including three added null-teacher Day/Week/Month regressions (120 affected cases total). Typecheck and build/postbuild passed. Browser geometry, clipping, touch, dark mode and all-role review remain Relief-owned and unverified on this head. Earlier open P3 workflow items remain tracked; this is not full Admin v2 completion.

@@ -1,5 +1,6 @@
 import { adminBoardEn, adminBoardTh } from '../../i18n/admin-v2';
 import { RoomBoard } from './admin-v2/RoomBoard';
+import { ClassCoverQueue } from './admin-v2/ClassCoverQueue';
 import { focusAdminDestination } from './adminDestination';
 import { RoomColour, RoomColourLegend } from './RoomColour';
 import { hasClassTeacherAccess, classTeacherAt } from './classTeacherAccess';
@@ -16,7 +17,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BookingClassTeacher } from './BookingClassTeacher';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
@@ -92,6 +93,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
   const closeFilters = () => { filtersToggle.current?.focus(); setFiltersOpen(false); };
   const boardCopy = auth.locale === 'en' ? adminBoardEn : adminBoardTh;
   const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => { if (admin) focusAdminDestination(location.hash); }, [admin, location.hash]);
   const copy = useOpsCopy();
   const payCopy = useCoursePayCopy();
@@ -294,6 +296,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
           renderSession={session => session.status !== 'cancelled' && <><RoomColour room={data.rooms.find(r => r.id === session.room_id)}/><CalendarMixedStatus session={session} locale={auth.locale}/><CalendarClassStatus compact row={data.classes.find(c => c.id === session.class_id)} locale={auth.locale}/></>} daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={date => { chooseDay(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} locale={auth.locale} titleForSession={(s) => safeClassCode(data.classes.find(c => c.id === s.class_id))} />
         <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda showLegend={false} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
       </div>}
+      {preview && admin && !unavailableText && <ClassCoverQueue classes={data.classes} selectedDate={selectedDate} locale={auth.locale} onOpen={id => navigate(`/admin/classes?class=${encodeURIComponent(id)}`)} />}
       <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onCancel={e => { if (editLocked) e.preventDefault(); }} onClose={() => setSelectedId(null)}>
         {selected && <>
           <header><div><small>{calendarCopy.details}</small><h2 id="calendar-session-title">{className(selected.class_id)}</h2>

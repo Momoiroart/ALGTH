@@ -22,7 +22,9 @@ export function registrationAge(value: string, locale: Locale, now = Date.now())
   const delta = Date.parse(value) - now;
   if (!Number.isFinite(delta)) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).unknownDate;
   const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-  const days = Math.trunc(delta / 86400000);
+  if (delta > 0) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).futureDate(formatDay(value, locale));
+  const day = (time: number) => Math.floor((time + 7 * 3600000) / 86400000);
+  const days = day(Date.parse(value)) - day(now);
   if (Math.abs(days) >= 1) return formatter.format(days, 'day');
   const hours = Math.trunc(delta / 3600000);
   return Math.abs(hours) >= 1 ? formatter.format(hours, 'hour') : formatter.format(Math.trunc(delta / 60000), 'minute');
@@ -35,11 +37,12 @@ export function RegistrationInbox() {
   const text = auth.locale === 'en' ? schoolInboxEn : schoolInboxTh;
   const detail = useRef<HTMLDivElement>(null), listTrigger = useRef<HTMLButtonElement | null>(null), filter = useRef<HTMLSelectElement>(null);
   const locale: Locale = auth.locale === 'en' ? 'en' : 'th';
-  const [status, setStatus] = useState<RegistrationStatus>('new');
+  const [status, setStatus] = useState<RegistrationStatus | 'all'>('new');
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false), [note, setNote] = useState<Note>(null);
-  const key = ['parent-registrations', auth.session?.user.id, status];
-  const query = useQuery({ queryKey: key, enabled: auth.roles.includes('admin'), queryFn: () => registrationApi.list(status) });
+  const activeStatus = status === 'all' && !preview ? 'new' : status;
+  const key = ['parent-registrations', auth.session?.user.id, activeStatus];
+  const query = useQuery({ queryKey: key, enabled: auth.roles.includes('admin'), queryFn: () => registrationApi.list(activeStatus === 'all' ? null : activeStatus) });
   const run: Run = async (work, done) => {
     setBusy(true); setNote(null);
     try { await work(); if (done) setNote({ kind: 'ok', text: copy.done[done] }); return true; }
@@ -55,7 +58,8 @@ export function RegistrationInbox() {
   return <section className={`reg-inbox${preview ? ' school-inbox' : ''}`} data-detail={preview && !!row || undefined} aria-labelledby={`${id}-title`}>
     <header><h2 id={`${id}-title`}>{copy.title}</h2><p className="ops-muted">{copy.intro}</p></header>
     <label className="ops-field reg-inbox-filter" htmlFor={`${id}-status`}>{copy.status}
-      <select ref={filter} disabled={preview && busy} id={`${id}-status`} value={status} onChange={e => { setStatus(e.target.value as RegistrationStatus); setSelected(null); setNote(null); }}>
+      <select ref={filter} disabled={preview && busy} id={`${id}-status`} value={activeStatus} onChange={e => { setStatus(e.target.value as RegistrationStatus | 'all'); setSelected(null); setNote(null); }}>
+        {preview && <option value="all">{text.all}</option>}
         {STATUSES.map(s => <option key={s} value={s}>{copy.statuses[s]}</option>)}
       </select></label>
     <div role="status" aria-live="polite">{note?.kind === 'ok' && <p className="ops-message">{note.text}</p>}</div>
