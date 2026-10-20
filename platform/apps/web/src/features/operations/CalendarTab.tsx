@@ -266,10 +266,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
           <button type="button" onClick={() => changeDate(bangkokDay(Date.now()))}>{weekCopy.today}</button>
           <button type="button" aria-label={weekCopy.nextDay} disabled={!moveCalendarDay(selectedDate, 1)} onClick={() => changeDate(moveCalendarDay(selectedDate, 1))}><ChevronRight size={18} aria-hidden="true" /></button></div>);
 
-  return (
-    <>
-      {preview && admin ? <>
-        <div className="school-calendar-toolbar">
+  const calendarToolbar = (<div className="school-calendar-toolbar">
         {viewOptions}
         {view === 'day' && dayControls}
         <div className="admin-calendar-tools">
@@ -277,7 +274,12 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
             onClick={() => filtersOpen ? closeFilters() : setFiltersOpen(true)}>
             {boardCopy.filters} ({Object.values(filters).filter(Boolean).length + (accountStatus ? 1 : 0)})
           </button>
-        </div></div>
+        </div></div>);
+
+  return (
+    <>
+      {preview && admin ? <>
+        {view !== 'day' && calendarToolbar}
           <div id={filtersId} hidden={!filtersOpen} onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
           }}>{exportToolbar}{filterFields}</div>
@@ -287,7 +289,7 @@ export function CalendarTab({ data, run, admin, preview = false, month: controll
         onDate={changeDate} onOpenDay={date => { changeDate(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} onSelect={session => setSelectedId(session.id)}
         unavailableText={unavailableText} courseForSession={resolveCourse} roomUse={admin} /> : view === 'day' ? <>
         {!(preview && admin) && dayControls}
-        <>{preview && admin ? <RoomBoard catalogCourseTitles={catalogCourseTitles} eligibleTeachers={teachers} allSessions={data.sessions} courseForSession={resolveCourse} input={{sessions: filtered, classes: data.classes, rooms: data.rooms, profiles: data.profiles, selectedDate, locale: auth.locale}} unavailableText={unavailableText} onSelect={session => setSelectedId(session.id)} /> : <DenseDayAgenda timeline={<WeekCalendar dayOnly sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
+        <>{preview && admin ? <RoomBoard toolbar={calendarToolbar} catalogCourseTitles={catalogCourseTitles} eligibleTeachers={teachers} allSessions={data.sessions} courseForSession={resolveCourse} input={{sessions: filtered, classes: data.classes, rooms: data.rooms, profiles: data.profiles, selectedDate, locale: auth.locale}} unavailableText={unavailableText} onSelect={session => setSelectedId(session.id)} /> : <DenseDayAgenda timeline={<WeekCalendar dayOnly sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           selectedDate={selectedDate} locale={auth.locale} filters={{ ...weekDisplayFilters, ...dayDisplayFilters }} onFilters={setWeekFilters}
           onDate={changeDate} onOpenDay={changeDate} onSelect={session => setSelectedId(session.id)} unavailableText={unavailableText} courseForSession={resolveCourse} roomUse={admin} />} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           filters={weekFilters} onFilters={setWeekFilters} onDisplayFilters={setDayDisplayFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />}</>

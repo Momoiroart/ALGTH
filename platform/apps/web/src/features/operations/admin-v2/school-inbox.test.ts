@@ -38,3 +38,10 @@ it('leaves legacy list presentation off and adds recovery guidance only in previ
   expect(render(true)).toContain('role="status"');
 });
 
+
+it('tolerates at most one minute of device clock skew, including midnight', () => {
+  const now = Date.parse('2026-10-19T16:59:50Z');
+  expect(registrationAge('2026-10-19T17:00:30Z', 'en', now)).toBe('this minute');
+  expect(registrationAge('2026-10-19T17:00:50Z', 'en', now)).toBe('this minute');
+  expect(registrationAge('2026-10-19T17:00:51Z', 'en', now)).toMatch(/^Future timestamp:/);
+});

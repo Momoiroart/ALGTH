@@ -10,6 +10,14 @@ const input = { selectedDate: '2026-10-24', locale: 'en' as const,
     starts_at: '2026-10-24T10:00:00+07:00', ends_at: '2026-10-24T11:00:00+07:00' }],
 };
 describe('room board presentation', () => {
+  it('keeps navigation available during a failed load without showing stale counts', () => {
+    const html = renderToStaticMarkup(createElement(RoomBoard, { input, unavailableText:'Loading failed', toolbar:createElement('button', {type:'button'}, 'Choose another day'), onSelect:()=>{} }));
+    expect(html).toContain('Choose another day');
+    expect(html).toContain('Loading failed');
+    expect(html).not.toContain('school-board-tools');
+    expect(html).not.toContain('admin-room-meeting');
+  });
+
   it('shows catalog titles outside the legacy allowlist without accepting raw labels', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, {input, catalogCourseTitles:new Map([['class','Creative Python Explorers']]), courseForSession:() => 'Synthetic pupil private lesson', onSelect:() => {}}));
     expect(html).toContain('Creative Python Explorers');

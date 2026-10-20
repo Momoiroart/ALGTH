@@ -30,6 +30,10 @@ describe('teacher cover workload evidence',()=>{
   const html=renderToStaticMarkup(createElement(ClassCoverQueue,{classes:[{...classes[0],name:'CANARY CHILD',class_code:'ALG-009'}],selectedDate:'2026-10-24',locale:'en',onOpen:()=>{}}));
   expect(html).toContain('ALG-009');expect(html).not.toContain('CANARY CHILD');expect(html).toContain('not timed bookings');
  });
+ it('limits the setup queue to the selected date with inclusive class boundaries',()=>{
+  const classes=[{id:'ended',ends_on:'2026-10-23'},{id:'future',starts_on:'2026-10-25'},{id:'starts',starts_on:'2026-10-24'},{id:'ends',ends_on:'2026-10-24'},{id:'open'}].map(row=>({...row,status:'active',teacher_id:null}));
+  expect(classesWithoutTeacher(classes,'2026-10-24').map(row=>row.id)).toEqual(['starts','ends','open']);
+ });
  it('shows conflicts even if overlap was approved, and never includes paused profiles',()=>{
   const rows=coverWorkload({...input,sessions:[session,{...session,id:'other',teacher_id:'a',teacher_overlap_ok:true}]},session,teachers);
   expect(rows.map(row=>row.teacher.id)).toEqual(['b','a']);

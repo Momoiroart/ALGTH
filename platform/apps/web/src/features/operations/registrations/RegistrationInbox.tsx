@@ -22,7 +22,9 @@ export function registrationAge(value: string, locale: Locale, now = Date.now())
   const delta = Date.parse(value) - now;
   if (!Number.isFinite(delta)) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).unknownDate;
   const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-  if (delta > 0) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).futureDate(formatDay(value, locale));
+  // Allow one minute of device/server clock skew without flagging a future request.
+  if (delta > 60000) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).futureDate(formatDay(value, locale));
+  if (delta > 0) return formatter.format(0, 'minute');
   const day = (time: number) => Math.floor((time + 7 * 3600000) / 86400000);
   const days = day(Date.parse(value)) - day(now);
   if (Math.abs(days) >= 1) return formatter.format(days, 'day');

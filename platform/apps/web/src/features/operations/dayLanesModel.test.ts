@@ -20,9 +20,18 @@ describe('calendar labels and minimal payload',()=>{
     const ics=exportICS(input.sessions.map(s=>({...s,name:safeClassCode(input.classes[0]),room:safeRoom(input.rooms[0]).name})));
     expect(ics).toContain('py-sat.1');expect(ics).toContain('Workshop 1');expect(ics).not.toContain('CHILD_CANARY');
   });
-  it('falls back from code to permitted name, then a short ID only as last resort',()=>{
-    expect(safeClassCode({id:uuid(1),code:'',name:'Weekend Python'})).toBe('Weekend Python');
+  it('uses stored codes, then a short ID without exposing a raw class name',()=>{
+    expect(safeClassCode({id:uuid(1),code:' AA10 ',class_code:'BB20',name:'NAME_CANARY'})).toBe('AA10');
+    expect(safeClassCode({id:uuid(1),code:' ',class_code:' BB20 ',name:'NAME_CANARY'})).toBe('BB20');
+    expect(safeClassCode({id:uuid(1),code:'',name:'NAME_CANARY'})).toBe('C-00000001');
     expect(safeClassCode({id:uuid(1)})).toBe('C-00000001');
+    expect(safeClassCode({id:'invalid',name:'NAME_CANARY'})).toBe('');
+    const input=fixture();
+    Object.assign(input.classes[0],{code:'',name:'NAME_CANARY'});
+    const rows=buildSafeDay(input);
+    expect(rows[0].classCode).toBe('C-00000101');
+    expect(JSON.stringify(rows)).not.toContain('NAME_CANARY');
+    expect(filterDenseDay(rows,{query:'NAME_CANARY'})).toHaveLength(0);
   });
   it('keeps distinct room IDs without parsing multi-room or custom stored names',()=>{
     const input=fixture([meeting(1),{...meeting(2),room_id:uuid(301)},{...meeting(3),room_id:''}]);

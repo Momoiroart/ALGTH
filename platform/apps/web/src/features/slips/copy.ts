@@ -56,4 +56,6 @@ export const slipTh: SlipCopy = {
 };
 
 export const useSlipCopy = () => useAuth().locale === 'en' ? slipEn : slipTh;
-export const slipDate = (value: string, locale: 'th' | 'en') => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
+export const slipDate = (value: string, locale: 'th' | 'en') => Number.isFinite(Date.parse(value))
+  ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
+  : (locale === 'en' ? slipEn : slipTh).check.unknown;

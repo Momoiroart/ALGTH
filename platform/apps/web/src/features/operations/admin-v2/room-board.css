@@ -114,7 +114,7 @@
 .ops-page.admin-v2 .admin-room-board[data-density="comfortable"] { --board-lane-height:64px; }
 .ops-page.admin-v2 .admin-room-board > header { gap:8px; margin-bottom:8px; align-items:center; }
 .ops-page.admin-v2 .admin-room-board > header h2 { margin:0; font-size:18px; }
-.ops-page.admin-v2 .admin-room-board > header p { font-size:13px; margin-top:2px; }
+
 .ops-page.admin-v2 .admin-room-board > header > label { display:flex; align-items:center; gap:8px; font-size:13px; }
 .ops-page.admin-v2 .admin-room-board .school-board-tools { gap:8px; margin:0 0 8px; }
 .ops-page.admin-v2 .admin-room-board .school-board-segments { padding:2px; }
@@ -131,10 +131,12 @@
 .school-board-announcement { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media(min-width:1280px) {
  /* Branch and view controls share the board header, without shrinking targets. */
- .ops-page.admin-v2 .admin-room-board { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:16px; }
- .ops-page.admin-v2 .admin-room-board > * { grid-column:1 / -1; }
- .ops-page.admin-v2 .admin-room-board > header { grid-column:1; grid-row:1; }
- .ops-page.admin-v2 .admin-room-board > .school-board-tools { grid-column:2; grid-row:1; align-self:center; }
+ .ops-page.admin-v2 .admin-room-board > .school-board-header { justify-content:flex-start; gap:8px 12px; }
+ .ops-page.admin-v2 .school-board-header .school-calendar-toolbar { margin:0; gap:8px; }
+ .ops-page.admin-v2 .school-board-header .school-board-tools { display:contents; }
+ .ops-page.admin-v2 .school-board-header > label { margin:0; }
+ .ops-page.admin-v2 .school-board-header .calendar-day-controls label { gap:4px; }
+ .ops-page.admin-v2 .school-board-header .school-board-tools > span { margin-inline-start:auto; font-size:12px; }
  .admin-room-board[data-has-selection="true"] .school-board-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; align-items:start; }
  .admin-room-board[data-has-selection="true"] .school-board-layout .admin-room-scroll { min-width:0; }
  .admin-room-board[data-has-selection="true"] .school-board-layout .admin-room-sheet { min-width:680px; }
@@ -164,3 +166,10 @@
 .ops-page.admin-v2 .admin-room-board .admin-room-meeting[data-review="true"][data-cover="false"][data-selected="true"] { border-color:var(--board-ink); background:var(--board-selected); }
 .school-board-overlap[data-review="true"] { border-color:var(--board-muted); background:var(--board-selected); }
 .school-board-heat button[data-active="true"][data-urgent="false"] { color:var(--board-ink); background:var(--board-selected); }
+
+@media(pointer:coarse) {
+ .ops-page.admin-v2 .school-board-header :is(.calendar-day-controls,.school-board-segments) { gap:8px; }
+}
+
+.admin-room-mobile small { font-size:13px; }
+.admin-room-board[lang="th"] .admin-room-mobile .room-colour-badge { font-size:13px; }
