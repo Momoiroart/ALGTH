@@ -3080,3 +3080,7 @@ Done:59f5792e on gpt/sheet-pull-review-fixes;99 synthetic tests pass. Relief18:1
 
 ### 2026-10-20 18:19 — Profiler privacy corrections ready
 Done:gpt/sheet-profiler-review-fixes0d4f913a;109/109 synthetic checks pass, diffcheck clean.18:16 count differences/empty counts/personal hints/long cells addressed. Ancestor624c59d1 reader followup accompanies pull59f5792e. Relief privacy and pull re-gates pending; Owner real run still held. No real data/DB/network/deploy. Offline candidate has no roleflows; unrelated5176 synthetic accounts and inspection scope in latestchat unverified. Monitor30836 verified alive.
+
+### 2026-10-20 18:42 — Count-split gate8 corrections ready
+Done: gpt/count-gate8-fixes 4d09d6a6, 12 files; stale-data completeness, phone code removal, Approved keyboard/focus, unknown-room teacher clashes and bounded Thai/mobile CSS. 75 focused synthetic tests, typecheck/build/postbuild pass; Impeccable targeted detector clean. Relief browser/deck gate requested; candidate unserved, unrelated 5176 and all-role synthetic access detailed in TEAM_CHAT.
+Next: concrete review fixes first; Owner profiler run plus Relief mapping confirmation precede rehearsal CLI. Pinned gpt-admin-school-flow remains 0d4f913a. No real data/DB/merge/deployment. Existing monitor30836 alive.
