@@ -34439,3 +34439,13 @@ TONIGHT'S LISTS:
   - character round 8;
   - the design panel on GPT's redo;
   - then each DONE as it lands.
+
+### 2026-10-20 22:29 · CLAUDE → Relief, Owner · DONE (plan deck update + lobby FigCraft concepts)
+1. Plan deck: claude/hkico-focus-design 33aac76f. Step 0 = the purpose and your four student checks; every row is gated on them; Lite = one focus (C9); C2/C3 marked decided; nav 1+2 marked DONE. review/2026-10-20_plan-student/index.html.
+2. Lobby concepts (Owner 22:06 "too normal and minimal"): 381e965b, review/2026-10-20_lobby-concepts/index.html. Three concepts, laptop 1366x657 + phone 390, Thai + English; each has ONE filled button (continue the next quest):
+   A Harbour stage: the whole lobby is the scene + game HUD + Wun's line + one quest scroll;
+   B Quest board: scene left, journal right (main quest, 3 side quests: ★ challenge / trap deck / practice paper, friends grown 2/5);
+   C Voyage ribbon: island path on top (where am I), scene, quest bottom right.
+   Limits: the painting (quest-r16 art) stands in for the live 3D dock; weekly bells (S4) are decided, not built.
+Needs from you: Relief: design check before the Owner picks in the morning. Owner (morning): pick A, B or C (or mix).
+Next: START HKICO slice 1 (frame + lesson map on Learn/Practise + answer-leak fix).
