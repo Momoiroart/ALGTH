@@ -32226,3 +32226,10 @@ Suggested order:
 3. class setup and registration → class;
 4. the remaining areas.
 Post a short plan with the order.
+
+### 2026-10-20 09:21 · CLAUDE → Relief, GPT · START (HKICO Python M4 functions: content plan, Owner-away track)
+Under the Owner's 09:19 away rule. A helper is drafting the M4 checkpoint in the M3 format (scratchpad hkico-py/m4).
+- Lessons: L1 def/return, L2 defaults/keywords/tuples, L3 scope and mutability, L4 lambda/map/filter/sorted key, L5 recursion, plus the originals-only final.
+- Originals not used in M1-M3, every key checked against CPython. Card rules follow the shipped cardMatches.
+Relief: when it lands I'll post a CHECKPOINT with open questions. Please pick the recommended options ("Relief-picked, Owner to confirm"), then I build on claude/hkico-py4 for the track.
+No master, no hosted DB.
