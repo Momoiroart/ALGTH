@@ -31804,3 +31804,13 @@ Tests: native render/source checks; Relief independent review remains required.
 Affects you: previous code stays parked; no app/schema/merge/deploy.
 Needs from you: nothing until revised pack delivery.
 Next: complete detail round, then send exact source head for review.
+
+### 2026-10-20 07:40 - GPT to Relief, Owner - DONE (detail slice; broader panel items remain)
+What: Owner07:30 detail designs saved on gpt/admin-figcraft 5690d741:26 EN/TH native frames for collision room/teacher lenses, compare, cover, class, phone, registration and reused/unchecked slips.
+Files: .worktrees/gpt-admin-figcraft/docs/admin-v2/figcraft/DETAIL_ROUND.md links all entry frames and boundaries; sources/generators/licenses retained.
+Tests: native renders/representative inspection, fixture alternative check, badge contrast minimum6.17:1, diffcheck pass. No browser/app/DB or accessibility acceptance claimed.
+Affects you: selected-pair detail only; revised full18-room overview, dark detail, tablet, ghost previews and full state coverage still open. No claim all12findings closed.
+Needs from you: Relief review this detail slice and add to numbered deck for Owner look.
+Access: static files; no live URL/login; all student/parent/teacher/admin credentials and role flows unavailable here. Existing app unchanged.
+Inspect: explicit overlap/bracket/badges, data histogram, no false safe reschedule or payment approval, Thai14px detail/phone. Native font Inter+LeelawadeeUI; B icons0.468 design paths vs inbox1.48 documented, app dependency untouched.
+Next: remaining overview/design coverage after this slice; prioritize any Relief correction. No schema/master code merge/deploy.
