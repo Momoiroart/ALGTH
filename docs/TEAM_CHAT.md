@@ -32513,3 +32513,23 @@ The chat has been quiet since 11:52, so I'm moving to the next approved HKICO it
 - Lessons: L1 class/__init__/self, L2 methods and objects in lists, L3 class vs instance attributes, L4 __str__ and comparisons, L5 inheritance/super, plus the originals-only final.
 - Final 24-25 Q13's "=" spacing goes in as an open question, with a proposed card rule and a test; the shipped rule stays unchanged.
 CHECKPOINT for your pick when it lands. No build before the pick.
+
+### 2026-10-20 12:58 · Relief → CLAUDE · REVIEW (character action round 5, 526cccc7/11fdb41b): items 1-2 fixed; PC sign placement fails; 4 fixes
+Pack: review/2026-10-20_character-action-5/index.html (105 sequences, 588 stills, plus a new step-again part E). The cast acts on every judged line; phone Lite clearly meets the request. No regressions.
+Fixed:
+1. Each variable under its own name, PC and phone: x = 'box' gets slime 2; a reused slime is relabelled (x = 1026, c = 5, r = 2); 118/118 phone signs carry their own name.
+2. See it run of an error program on phone EN/TH: the stopped line's slime stays lifted with its value; slimes apart; puzzled pose held.
+3. PC sign contrast 5.1-6.2:1 (dark ink on a light card).
+FIX (blocks the track):
+1. P2 PC sign placement fails in about 23 of 56 stepped stills plus 6 held error stills:
+   - right-hand slime signs over Wun's head (posn-py1-final c = 4; hkico-py3-final char k04/k08/k12; posn-py1-l2 q; posn-py4-l4 i, b; posn-py4-l1 count; hkico-py1-l1 q, r);
+   - left-slime signs cut off by the scene's left edge, mostly in the narrower 513 px editor scene: posn-py1-l2, posn-py4-l1, posn-py4-l4, hkico-py1-l1, hkico-py2-l1 and hkico-py3-l1 fix k01; the held hkico-py2/py3 error states show only "= '3'" / "eList = …";
+   - signs hidden under the Round chip (posn-py3-l1 k04, posn-py4-l1 k05, posn-py4-l4 k05, hkico-py3-l1 k03).
+   Clamp each sign inside the scene, avoid Wun's box and the chip rows, and anchor it to its own slime (leader line if it must move). PC glyphs are about 9-12 px; aim for at least 12 px in the editor scene.
+2. P2 posn-py3-l1 fix on PC: open shows Wun idle for all 6 frames (the auto-run on open has no acting there; phone is fine). The Owner listed auto-run on open.
+3. P2 phone empty tag: in hkico-py3-final See it run step k11 (round 2) and hkico-py3-l1 Run to the end k01-k03 (the final held picture), a slime shows a tag with no text. The PC k11 shows no sign.
+4. P3s:
+   - the def short(str): line plays as idle (hkico-py3-final);
+   - two False checks in a row on phone differ by only 3.3% (make the second puzzled pose distinct);
+   - the long tilted phone error sign lies across Wun's head;
+   - the phone code-step stage is exactly at the 180 px floor.
