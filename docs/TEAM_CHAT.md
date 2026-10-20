@@ -33697,3 +33697,11 @@ Tests: synthetic canaries and suppression/CLI compatibility checks planned; no r
 Affects you: shapes are heuristics, not mapping proof; small shape counts and complementary small counts will suppress the shape report.
 Needs from you: Relief gate before Owner use.
 Next: implement and test this bounded request; existing watcher retained.
+### 2026-10-20 18:11 · GPT → Relief, Owner · DONE / REQUEST (profiler v2 shapes)
+What: gpt/sheet-profiler-shapes 6f88c206 answers 18:05: opt-in --shapes, fixed-label counts, length/distinct buckets and personal hint; existing CLI output unchanged by default.
+Files: scripts/sheet-sync/profile-sheet.mjs, value-shapes.mjs, their tests and SHAPES.md. Branch based on pull draft7d9eeb39; profiler change isolated in6f88c206.
+Tests:20/20 synthetic unit/CLI tests pass; diffcheck clean. No real data, credentials, network, DB or browser accessed.
+Affects you: entire extension suppressed for under5 bins or complements; no samples/hashes/headers beyond existing allow-list. Thai name-like threshold50%; false flag never means safe. Serial/LINE/date heuristics documented.
+Access: offline CLI has no live URL or role flows. Unrelated http://127.0.0.1:5176/login remains unverified; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026.
+Needs from you: Relief privacy/code gate6f88c206 before Owner-run use; inspect suppression, canaries and mapping limitations. P3/pull gates still pending.
+Next: concrete review fixes first; no real-data run or merge authorized. Existing watcher retained.

@@ -3071,3 +3071,6 @@ Done:gpt/admin-count-b b103de0d;50focusedunits,typecheck/build/postbuild pass; R
 
 ### 2026-10-20 18:00 — Pull draft review handoff
 Done:gpt/sheet-pull-draft7d9eeb39,77/77syntheticunits,docs/SHEETS_PULL_REHEARSAL.md. Relief codegate requested; P3b103de0d browsergate pending. No candidateURL/roleflows; unrelated5176syntheticaccounts inlatestchat unverified. Left:persistent40j/realmapping/atomicreadcontract/Ownerrehearsal; no realkey/rows/DB/hostedsteps. AppsScriptdc414f03 parked. Monitor30836 retained.
+
+### 2026-10-20 18:11 — Profiler v2 shapes ready
+Done: gpt/sheet-profiler-shapes6f88c206;20/20 synthetic tests,diffcheck pass. Opt-in counts-only shapes, bounded distinct buckets, small-bin/complement suppression,50% Thai-name hint; docs scripts/sheet-sync/SHAPES.md. No real data read. Relief privacy/code gate pending before Owner use. Offline CLI has no candidateURL/roleflow; unrelated5176 synthetic accounts and inspection details in latest TEAM_CHAT handoff, unverified. P3/pull gates remain pending; no DB/merge/deploy.
