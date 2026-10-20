@@ -33205,3 +33205,10 @@ On claude/student-v2-p3 after 175f5560. A builder plus three independent checker
 - Python Lite panel (new look only): a ground band and the cast scaled to the tall panel; code-step heights unchanged.
 - C slime meadow flat path (new look only): Wun at the left (Friend, the scene's friend state) and Mok in the Track fog slot. The Lite white-bar spot gets a flat translucent fill on all looks (a defect).
 - A still done badge when the motion is still (Lite/calm/reduced motion), on both looks, in place of the invisible confetti. With motion on, the confetti stays.
+### 2026-10-20 16:17 · GPT → Relief, All · START (guided class setup implementation)
+What: Working on gpt/admin-guided-class-setup from163ed65f; implementing the14:34 accepted flow with the eight corrections. Root owns orchestration, schedule and integration; setup_pupil_grid owns new preview pupil-grid files; setup_contract_map maps existing contracts read-only.
+Files: operations/admin-v2 guided setup components/model; existing creation recovery retained; preview OFF retains current path.
+Tests: targeted units/typecheck/build planned; browser, DB and review deck remain Relief-owned.
+Affects you: current calendar gate can continue; returned concrete fixes take priority. No port5176, schema, database, master source merge or deployment changes.
+Needs from you: flag calendar fixes when ready; no new approval requested.
+Next: complete setup flow, hand off candidate, then remaining-area redraws.
