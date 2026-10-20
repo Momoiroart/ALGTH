@@ -59,6 +59,18 @@ node --test .\profile-sheet.test.mjs .\synthetic-sync.test.mjs
 
 Tests use invented fixtures and a fake clock. Profiler canaries cover header/body/path leakage, malformed input and uncaught failures. Sync tests cover snapshot preservation, partial/invalid inputs, reordering, duplicate keys, expiry, reappearance, stale state, concurrency and late timed-out reads.
 
+## Service-account pull draft
+
+The Owner's 20 October 17:49 decision restores Sheets API pull; the Apps Script branch remains parked. [The rehearsal guide](../../docs/SHEETS_PULL_REHEARSAL.md) describes the current synthetic modules and the gates before an Owner-only local real-data rehearsal.
+
+Auth, reader, worker and signed admin refresh have **mandatory injected fake transports** and no live CLI. Tests generate an ephemeral RSA key in memory; they never read an existing key, email, sheet ID or credential file. The reader accepts only synthetic source/file identifiers and exact five-column fixtures. Its matching rereads detect observed changes but cannot prove an atomic Google snapshot.
+
+```powershell
+node --test .\google-auth.test.mjs .\sheets-reader.test.mjs .\pull-worker.test.mjs .\admin-refresh.test.mjs .\pull-integration.test.mjs
+```
+
+The worker has separate recovery instances for up to five sources. Both global and source switches default off. Scheduled and admin refresh calls share the same lock and rate limit. No real scheduler, authenticated application route, database storage, or deployed Edge Function is supplied. Persistent state, role/org gates, complete-read contract and real-data authorization remain separate requirements.
+
 Related: [proposal](../../docs/LIVE_SHEETS_SYNC_PROPOSAL.md), [withdrawn draft notice](../../docs/RULE_40_LIVE_SYNC_DRAFT.md). Canonical master `docs/DATA_RULES.md` rule 40 is adopted. It permits no agent access to real rows and requires an independent synthetic gate before an Owner-run local rehearsal. The Owner holds all keys. This feature branch changes no policy.
 
 ### Profiler launch regression, 20 October
