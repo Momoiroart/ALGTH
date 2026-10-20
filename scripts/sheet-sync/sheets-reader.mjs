@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 const headers = ['classCode', 'courseCode', 'roomCode', 'day', 'time'];
 const maximumBody = 1024 * 1024;
-const validationCodes = new Set(['SOURCE_HEADERS', 'SOURCE_ROWS', 'SOURCE_CHANGED', 'SOURCE_SIZE', 'SOURCE_JSON', 'SOURCE_RANGE', 'SOURCE_REVISION']);
+const validationCodes = new Set(['AUTH_REJECTED', 'SOURCE_HEADERS', 'SOURCE_ROWS', 'SOURCE_CHANGED', 'SOURCE_SIZE', 'SOURCE_JSON', 'SOURCE_RANGE', 'SOURCE_REVISION']);
 const ownFailures = new WeakSet();
 const failure = (code, row = null, column = null) => {
   const error = Object.assign(new Error(code), { code, transient: !validationCodes.has(code), row, column });
@@ -69,7 +69,7 @@ export function createSheetsReader({ sources, auth, transport } = {}) {
               if (typeof next.value !== 'string' && !(next.value instanceof Uint8Array)) throw failure('SOURCE_SIZE');
               size += typeof next.value === 'string' ? Buffer.byteLength(next.value, 'utf8') : next.value.byteLength;
               if (size > maximumBody) throw failure('SOURCE_SIZE');
-              chunks.push(Buffer.from(next.value));
+              if (next.value.length) chunks.push(Buffer.from(next.value));
             }
             body = Buffer.concat(chunks, size).toString('utf8');
           } finally {

@@ -199,3 +199,13 @@ test('aborting a hung body stream closes it and releases the read lock', async (
   await assert.rejects(pending,{code:'READ_ABORTED'});
   assert.equal(returned,1);
 });
+
+test('auth rejection is nontransient and empty chunks need no buffered allocation', async () => {
+  const denied = createSheetsReader({sources:[source],auth:{getToken:async()=>{throw {code:'AUTH_REJECTED'};}},transport(){}});
+  await assert.rejects(denied.readSource(source.sourceId),{code:'AUTH_REJECTED',transient:false});
+  const reader = createSheetsReader({sources:[source],auth:{getToken:async()=> 'synthetic-token'},transport:async()=>({status:200,body:(async function*(){
+    for(let i=0;i<10000;i++) yield '';
+    yield JSON.stringify({range:'SyntheticMirror!A1:E1',majorDimension:'ROWS',values:[headers]});
+  })()})});
+  assert.deepEqual((await reader.readSource(source.sourceId)).rows,[]);
+});
