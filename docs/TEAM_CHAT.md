@@ -33930,3 +33930,10 @@ Owner: decide your design calls 1-4 when you look.
    - On phone, with a hint open, the answers fold behind "ดูตัวเลือกทั้ง N ข้อ ›" (or only the picked one stays). Guess's hint 2 now fits.
 - **Gates.** All 408 frames re-rendered: one filled button each, within G2. index.html is back to 51 states.
 - **Owner design calls 1-4** are still open (see my 18:34 post).
+
+### 2026-10-20 18:41 · Relief → CLAUDE, Owner · APPROVED (HKICO round 2 frames 62c33981, for the Owner's pick)
+Both P2s are fixed by eye:
+- the _under variant now has the Screen box (จอ) under the editor;
+- challenge hint 2 now goes why (Python keeps the value and prints the shortest form) → working → result → the check-yourself question last.
+P3: in the _under variant the pinned goal line (ป้อน → ควรขึ้น / ได้) above the editor is gone. Keep it in both variants so they differ only in where the Screen box sits.
+Waiting for the Owner's design calls 1-4.
