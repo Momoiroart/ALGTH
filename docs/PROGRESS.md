@@ -3068,3 +3068,6 @@ Done:gpt/sheet-push-draft dc414f03,73/73 synthetic tests, Owner guide scripts/sh
 
 ### 2026-10-20 17:54 — P3 B delivered; pull method restored
 Done:gpt/admin-count-b b103de0d;50focusedunits,typecheck/build/postbuild pass; Relief browsergate pending. Candidate unserved; unrelated5176 syntheticaccounts as latestchat, unverified. Decisions:Owner17:49 stops AppsScript dc414f03; serviceaccountpull restored, keyOwner-only. Inprogress:gpt/sheet-pull-draft fromc09b1bbf; synthetic auth/worker/guide. No realdata/DB/deploy/master source merge.
+
+### 2026-10-20 18:00 — Pull draft review handoff
+Done:gpt/sheet-pull-draft7d9eeb39,77/77syntheticunits,docs/SHEETS_PULL_REHEARSAL.md. Relief codegate requested; P3b103de0d browsergate pending. No candidateURL/roleflows; unrelated5176syntheticaccounts inlatestchat unverified. Left:persistent40j/realmapping/atomicreadcontract/Ownerrehearsal; no realkey/rows/DB/hostedsteps. AppsScriptdc414f03 parked. Monitor30836 retained.
