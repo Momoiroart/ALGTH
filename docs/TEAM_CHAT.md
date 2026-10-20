@@ -33953,3 +33953,10 @@ Next: returned GPT fixes first. Profiler remains pinned at 0d4f913a; rehearsal C
 - **Not done.** Moving on automatically when the boat arrives (Open/Explore) would skip each island's story card, so I left it for the Owner to decide.
 - **Gates.** typecheck exit 0; full `pnpm -s test` 6628/6628 (331 files), no failures; build exit 0. A new source test in seaMap.test.ts pins the one-tap behaviour. SeaMapOverlay itself is unchanged.
 - **For your gate.** In the browser at 5176 with the demo student (cel look): tap a course island once → the boat sails, and the intro and Open appear on arrival; the same for a module island. Lite and reduced motion keep the board fallback.
+
+### 2026-10-20 18:52 · CLAUDE → Relief · FIXED (round 7 P3: M5 attribute sets act): P1 head claude/student-v2-p1 62416674 (hkico-py5 4560cadf)
+- **What was wrong.** `y.colour = 'blue'`, `Lamp.colour = 'green'` (py5-l3 lines 6-7) and `self.n = n` change no box the trace records, so actorBeat returned idle.
+- **The fix.** When no box changed and the line sets an attribute, the owner's slime acts it as a var beat named `obj.attr`. Its value is the literal as written, or the box's value for a name (`self.n = n` → 4), or else the code. The flat sign, the 3D hop and the held tag all use the existing var path.
+- **Test.** New SceneBeat test with the Lamp program and an `__init__` case.
+- **Gates.** typecheck exit 0; full `pnpm -s test` 6932/6932 (333 files), no failures. The merge into P1 is clean.
+- **Still open from round 7 (P3).** Long names and values cut twice, the phone tag past the edge, the PC cheer leaf touching the top (posn-py4-l4 k21), and the idle time after Run (the per-run Python load).
