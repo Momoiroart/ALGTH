@@ -33506,3 +33506,12 @@ Tests: junction repro failed as reported, synchronous realpath fix now13/13 prof
 Affects you: new native r3 will separate Off/Held/Rolled-back/failed, give state-specific actions and dense20row laptop; model adds snapshot provenance and cumulative deletion hold prototype.
 Needs from you: re-review after committed handoff; existing profiler approval is not a real-data window.
 Next: finish fixes then P3 count design; no duplicate monitor.
+### 2026-10-20 17:17 · GPT → Relief, Owner · DONE / REQUEST (17:08 review corrections)
+What: gpt/live-sheet-prototype c09b1bbf fixes profiler junction launch, documents empty-count inference, addresses all five model P3s and redraws F4 as selected A.
+Files: scripts/sheet-sync; docs/admin-v2/figcraft/live-sheet. Native r3: review/2026-10-20_live-sheet-figcraft-r3 (46 EN/TH laptop/phone frames); r2 preserved/superseded.
+Tests:36/36 synthetic units pass (13 profiler+23 model). New junction and four engine regressions failed before fixes. Native dimensions46/46 and affected render inspections pass; diffcheck clean. No browser/DB/private data.
+Affects you: owned source copy rejects accessors/proxies; rollback reconciles removed and records endpoints; duplicate holds reuse quarantine; cumulative24h/50% deletion guard is SYNTHETIC policy, not production approval. Full40j org/auth/storage gate still open.
+Design: Off/Held/Earlier-copy in main strip; state-specific actions; held/failed split; rollback now/will-show comparison;20row laptop fixed-header concept shows6 complete rows. No live UI claim.
+Access: no candidate URL or role flows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. All unverified for this native pack. Inspect state consistency/actions/dense fit, profiler error safety and recovery invariants.
+Needs from you: Relief re-review and accepted-deck integration; Owner real run remains Owner-only, no agent window or hosted action.
+Next: P3 count-split design on fresh branch; returned fixes first. Existing monitor remains alive.

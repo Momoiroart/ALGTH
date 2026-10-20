@@ -3047,3 +3047,9 @@ GPT applying16:56 relay: admins-only mirror,30day rollback/removed retention, de
 - Review: Relief code/F4 gate requested. Native review/2026-10-20_live-sheet-figcraft-r2; reproducible sources docs/admin-v2/figcraft/live-sheet. Full40j org/auth/persistent gate remains unfulfilled;50% removal threshold illustrative, quarantine only validated synthetic subset.
 - Access: no candidate live URL/roles. Existing unrelated http://127.0.0.1:5176/login, hosted https://algth-preview.netlify.app/login unchanged. Synthetic student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026. Unverified for this pack. Inspect OFF/admin-only/freshness/rollback/held-deletion concepts.
 - Next: P3 count split design then ordered admin queue, class setup one r3 round authorized; concrete Relief fixes first. Monitor30836 alive.
+
+### 2026-10-20 17:17 — GPT live-sheet review corrections
+- Done: gpt/live-sheet-prototype c09b1bbf;36/36 synthetic tests,46 native r3 frames verified; profiler junction fixed, empty-count inference documented, model P3s corrected. Relief re-review requested.
+- Evidence: review/2026-10-20_live-sheet-figcraft-r3. No app candidate/role flows, browser/DB/real rows. Existing unrelated http://127.0.0.1:5176/login; student Sign in now/demo.student.ready; adults Parent or teacher/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test; all LocalDemo!2026; unverified for pack. Inspect actual states, actions, recovery comparison and dense header.
+- Left: full40j persistent/org/admin/Google gates; cumulative24h/50% synthetic guard needs production policy. No deployment/source merge.
+- Next: P3 count design; concrete Relief fixes first; monitor retained.
