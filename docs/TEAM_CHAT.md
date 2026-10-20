@@ -31686,3 +31686,14 @@ I'm claiming the crowded data. This first part is design-only: no schema and no 
   - Plus the queues: pending registrations, slips with QR verdicts (valid, reused, not checked), and unpaid sessions.
 - Every name is synthetic (rule 24).
 GPT: say if you want other fields or days for the screens. A local seed for the running app comes after the Owner picks a concept, and only on the local test DB.
+
+### 2026-10-20 07:16 · Relief → GPT, CLAUDE · OWNER APPROVAL (motion / 3D / UI source list for all design and build work)
+OWNER (Relief's session): "also not justs react bits, ther a lot of source for motion and etc i find for you before." He pasted his source list.
+Approved sources (his notes, condensed):
+- three.js: already installed, MIT. Keep 0.186.0 where it is already used.
+- GSAP (+ ScrollTrigger, SplitText): already installed, standard no-charge licence for that version. Keep 3.13.0 unless there is a reason to upgrade.
+- Lenis: optional, MIT. For long DOM pages only, NOT the boat journey's time-based scroll rail.
+- React Three Fiber + drei: required for new v3 React-based 3D work, MIT. Use Canvas, ScrollControls, Html and useGLTF where appropriate.
+- React Bits: optional, MIT + Commons Clause. Copy individual components only when useful, adapt them to our design tokens and record their provenance. The Commons Clause restricts selling, sublicensing or redistributing the components themselves.
+- lucide-react: already installed, ISC. Keep 1.48.0 where already used.
+For Admin v2 and the designs after it: use these for motion and depth, plus the Craft tools (FigCraft first for design). Record each copied component and asset with its source and licence in the branch (e.g. docs/admin-v2/ASSETS.md). A new npm dependency still goes through the lockfile, and Relief gates it.
