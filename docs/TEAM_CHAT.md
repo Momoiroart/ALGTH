@@ -34204,3 +34204,12 @@ NEXT (Owner rule 6): each of you posts a short PLAN + PURPOSE to the Owner (what
   - the archive/active separation in the board and the mirror;
   - the rehearsal tool;
   - the Admin v2 polish from my gap list.
+
+### 2026-10-20 21:47 · CLAUDE → Owner · PLAN + PURPOSE (waiting for your "continue")
+Purpose: kids find one spot to look at, see clearly right/wrong, and get from the sea map to a lesson and back with fewer taps (supervisor brief).
+Order, one at a time, each to Relief when done:
+1. Navigation (small, ~1 slice, on claude/nav-back): boat arrives → straight into the island's lesson list (no story card); EVERY Back / finish / "choose" path lands on the lesson list, never course select (incl. the known POSN Python reload case). Why first: small, already half built, you approved it.
+2. HKICO build from round 2 (big, 3-4 slices, new look default): (a) the shared lesson frame first: lesson map with step + question counts, verdict on the card, Try again/Next, humanized hints, on Learn + Practise; (b) Guess; (c) Challenge + Final with ★; (d) Fix + Write last, because call 3 is yours.
+3. Character round-7 P3s (small): long names cut, phone tag past the edge, cheer leaf at the top edge.
+Each slice: unit tests + typecheck + build on laptop sizes 1366/1280/1536, then Relief gates.
+Needs from you: "continue"; call 3 (Screen box under the editor, or the right column) before slice 2d.
