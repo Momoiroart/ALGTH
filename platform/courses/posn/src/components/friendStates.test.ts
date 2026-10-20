@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { pyFriendState, traceFriendState, type PyFriendInput } from './friendStates.ts';
+import { pyFriendState, stageFriendState, traceFriendState, type PyFriendInput } from './friendStates.ts';
 import { FRIEND_CLIPS } from './scenes/cast3d.ts';
 
 type Actor = PyFriendInput['actor'];
@@ -41,6 +41,26 @@ describe('Wun in the C trace player', () => {
     expect(traceFriendState({ ...base, failedSend: true, revealed: true, hintsOpen: true })).toBe('lean');
     expect(traceFriendState({ ...base, failedSend: true, look: true })).toBe('encouraging');
     expect(traceFriendState({ ...base, revealed: true, hintsOpen: true, look: true })).toBe('encouraging');
+  });
+});
+
+describe('the friend in GameStage scenes', () => {
+  const base = { phase: 'idle', verdict: null, cheering: false, failed: false, look: true };
+  it('follows the beat: the act watches, fits cheers, look puzzles, saved and own-pattern stay idle', () => {
+    expect(stageFriendState(base)).toBe('idle');
+    expect(stageFriendState({ ...base, phase: 'highlight' })).toBe('watching');
+    expect(stageFriendState({ ...base, phase: 'act' })).toBe('watching');
+    expect(stageFriendState({ ...base, phase: 'react', verdict: 'fits' })).toBe('cheering');
+    expect(stageFriendState({ ...base, phase: 'react', verdict: 'look' })).toBe('puzzled');
+    expect(stageFriendState({ ...base, phase: 'react', verdict: 'soft-saved' })).toBe('idle');
+    expect(stageFriendState({ ...base, phase: 'react', verdict: 'soft-pattern' })).toBe('idle');
+    expect(stageFriendState({ ...base, cheering: true, phase: 'react', verdict: 'look' })).toBe('cheering');
+  });
+  it('encourages after a failed hand-in under the new look only, below a puzzle', () => {
+    expect(stageFriendState({ ...base, failed: true })).toBe('encouraging');
+    expect(stageFriendState({ ...base, failed: true, phase: 'act' })).toBe('encouraging');
+    expect(stageFriendState({ ...base, failed: true, phase: 'react', verdict: 'look' })).toBe('puzzled');
+    expect(stageFriendState({ ...base, failed: true, look: false })).toBe('idle');
   });
 });
 

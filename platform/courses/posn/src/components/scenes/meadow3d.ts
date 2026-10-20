@@ -260,7 +260,8 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     // Only the step player sends lines; GameStage's tag still rides through its react as before.
     if ((before?.line && !next.line) || (next.line && next.phase === 'react' && before?.phase !== 'react')) { delivery++; tag.visible = false; rest(); }
     if (newLine && next.line) actLine(next.line);
-    else if (next.friend !== before?.friend && (next.friend === 'encouraging' || next.friend === 'watching')) setFriendState(next.friend);
+    // GameStage's watching rides its neutral act (deliver acts it), so only an idle-phase watching plays here.
+    else if (next.friend !== before?.friend && (next.friend === 'encouraging' || (next.friend === 'watching' && next.phase === 'idle'))) setFriendState(next.friend);
     if (next.phase === 'act' && before?.phase !== 'act') deliver(next);
     if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
       const mood = next.moods[next.actor];

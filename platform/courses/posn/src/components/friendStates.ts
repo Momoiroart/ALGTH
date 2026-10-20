@@ -1,7 +1,7 @@
 // Which pose Wun takes in each player (Student v2 P2 "Friends"). The old look keeps exactly the poses it had; the new
 // look (per device, html[data-look=v2]) adds encouraging (a hint, Show me how, the 2nd wrong try, a failed hand-in) and
 // watching while a Run starts. Every pose is one of the five shared states (MOOD_STATE).
-import type { WunMood } from '@algorithmics/lantern-art/friendState';
+import { pickFriendState, type FriendState, type WunMood } from '@algorithmics/lantern-art/friendState';
 import type { ActorBeat } from './SceneBeat.tsx';
 
 /** The per-device "Try the new look" (apps/web devicePrefs sets html[data-look=v2]). Courses have no access to the app's
@@ -45,4 +45,12 @@ export function pyFriendState({ actor, replay, verdict, wrong, completed, past, 
  * hand-in or a shown answer. */
 export function traceFriendState({ glow, hintsOpen, failedSend, revealed, look }: { glow: boolean; hintsOpen: boolean; failedSend: boolean; revealed: boolean; look: boolean }): WunMood {
   return glow ? 'glow' : look && (failedSend || revealed) ? 'encouraging' : hintsOpen ? 'lean' : 'idle';
+}
+
+/** GameStage's scenes (the slimes, the garden, the train): one state from the beat. The neutral act watches, the react's
+ * mark cheers or puzzles (saved and own-pattern stay idle), a round's cheer, the won goal and the finale cheer; the new look
+ * encourages while a failed hand-in shows. */
+export function stageFriendState({ phase, verdict, cheering, failed, look }: { phase: string; verdict: string | null | undefined; cheering: boolean; failed: boolean; look: boolean }): FriendState {
+  const react = phase === 'react';
+  return pickFriendState(cheering && 'cheering', react && verdict === 'fits' && 'cheering', react && verdict === 'look' && 'puzzled', look && failed && 'encouraging', (phase === 'highlight' || phase === 'act') && 'watching');
 }

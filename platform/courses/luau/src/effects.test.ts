@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { collideWord, crossingReach, dyeOf, FAR_X, GATE_STOP_X, lineNote, reactionOf, verdictOf, type Verdict } from './lib/effects';
+import { collideWord, crossingReach, dyeOf, FAR_X, GATE_STOP_X, lineNote, luauFriendState, reactionOf, verdictOf, type Verdict } from './lib/effects';
 import type { SceneState } from './types';
 
 // A7 (the Owner: "not just plain paper with code"; Relief 05:15): the world shows what the run really did, and no more.
@@ -24,6 +24,17 @@ describe('the verdict the world hears', () => {
   });
   it('the explorer reacts by the verdict only', () => {
     expect([reactionOf(verdict('pass')), reactionOf(verdict('goal')), reactionOf(verdict('fail'))]).toEqual(['celebrate', 'fits', 'look']);
+  });
+  it('the new look\'s corner Wun: watches a run, cheers a pass or goal, puzzles once, then encourages', () => {
+    const quiet = { verdict: null, running: false, helped: false };
+    expect(luauFriendState(quiet)).toBe('idle');
+    expect(luauFriendState({ ...quiet, running: true, verdict: verdict('fail') })).toBe('watching');
+    expect(luauFriendState({ ...quiet, verdict: verdict('pass') })).toBe('cheering');
+    expect(luauFriendState({ ...quiet, verdict: verdict('goal'), helped: true })).toBe('cheering');
+    expect(luauFriendState({ ...quiet, verdict: verdict('fail') })).toBe('puzzled');
+    expect(luauFriendState({ ...quiet, verdict: { ...verdict('fail'), run: 2 } })).toBe('encouraging');
+    expect(luauFriendState({ ...quiet, verdict: verdict('fail'), helped: true })).toBe('encouraging');
+    expect(luauFriendState({ ...quiet, helped: true })).toBe('encouraging');
   });
 });
 

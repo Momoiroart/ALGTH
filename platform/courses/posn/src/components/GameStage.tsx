@@ -22,6 +22,7 @@ import { Boxed, Prose } from './Prose.tsx';
 import { sceneFor } from './scenes/index.ts';
 import { ACT_MS, still, useDirector, useLiveLine } from './scenes/beat.ts';
 import { actCue, stageCue } from './feedback.ts';
+import { newLook, stageFriendState } from './friendStates.ts';
 import { actOf } from '../stage/world.ts';
 
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
@@ -163,6 +164,9 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   useEffect(() => { if (runCheer > ranClean.current && !quiet) celebrate(); ranClean.current = runCheer; }, [runCheer, quiet]);
   useEffect(() => { if (phase === 'react' && roundDue.current) { clearTimeout(roundDue.current); celebrate(); } }, [phase]);
   useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); if (cheerOff.current) clearTimeout(cheerOff.current); tween.current?.progress(1).kill(); }, []);
+  // The scene's friend (Student v2 P2): one state from the beat; only the new look sends it, so the old look's scenes are unchanged.
+  const look = newLook();
+  const friend = look ? stageFriendState({ phase, verdict: stage.verdict, cheering: cheering || won || finale > 0, failed: failedSend > 0, look }) : undefined;
   const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];
   const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
   // A20 (v2 plan 10.4): before the child writes anything in this lesson, the game's line teaches the page's verbs.
@@ -193,7 +197,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={view}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
-        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer} replay={replay} finale={finale} cheer={cheer} won={won} views={views} settled={settled}/>
+        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer} replay={replay} finale={finale} cheer={cheer} won={won} views={views} settled={settled} friend={friend}/>
       <p className="trace-game-says" aria-hidden="true">{say ?? says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
           only the far goal here, so there is one round tracker (brief B5). */}

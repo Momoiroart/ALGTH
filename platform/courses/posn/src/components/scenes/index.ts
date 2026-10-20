@@ -11,6 +11,7 @@ import type { Locale } from '../../types.ts';
 import type { CellView, StageCell, StageRecipe } from '../../stage/model.ts';
 import { shapeOf, type SceneModel, type SceneShape } from '../../stage/scene.ts';
 import type { BeatPhase } from './beat.ts';
+import type { FriendState } from '@algorithmics/lantern-art/friendState';
 import { GardenMarker, GardenScene } from './GardenScene.tsx';
 import { TrainMarker, TrainScene } from './TrainScene.tsx';
 import { SlimeMarker, SlimeScene } from './SlimeScene.tsx';
@@ -74,6 +75,8 @@ export interface GameSceneProps {
   cheer?: number;
   /** The lesson's goal is reached (the jump's answer is right): the big celebration, with `ended`. */
   won?: boolean;
+  /** The scene's friend state (Student v2 P2), sent under the new look only: undefined keeps the old look's scene. */
+  friend?: FriendState;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;

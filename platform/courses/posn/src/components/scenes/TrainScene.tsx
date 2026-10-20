@@ -1,4 +1,5 @@
 import { SHARED_MODEL_URLS } from '@algorithmics/lantern-art/models';
+import { Friend } from '@algorithmics/lantern-art/revised';
 // The arrays-and-strings module's scene, "Letter train" (PLATFORM_STATE_AND_PLAN §3): an array the code prints as a
 // literal (2564 Q2's str = {'A','K','F','C'}) is a train, one carriage per element with its index under it; the carriage
 // at the child's own index value lights up (and sprouts the mood of the chosen box: fits or look again). No leak: the
@@ -74,7 +75,7 @@ export function TrainMarker({ happy }: { happy: boolean }) {
   );
 }
 
-export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model, views = [], settled = () => true, cheer = 0, won = false, finale = 0 }: GameSceneProps) {
+export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model, views = [], settled = () => true, cheer = 0, won = false, finale = 0, friend }: GameSceneProps) {
   // The 3D train in full mode, one live scene at a time (Relief 19:23 P2, as the garden): while the phone or tablet pin
   // shows the island, the main copy lets its scene go and the pinned copy draws it; until a first frame the flat track shows.
   const [want3dHere] = useState(() => island3d('train'));
@@ -152,6 +153,8 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
   // The flat train (Lite, calm, reduced motion, the pinned copy, and the 3D field until its first frame).
   const flatTrack = array && (
     <div className="trace-train-track" aria-hidden="true">
+      {/* Captain Tao beside the flat train, under the new look only (the old look shows no friend here). */}
+      {friend && <Friend id="tao" state={friend} className="trace-train-tao"/>}
       <span className="trace-train-engine"><TrainMarker happy={flatMood === 'fits'}/><code translate="no" lang="en" dir="ltr">{array.name}</code></span>
       <ol className="trace-train-cars">
         {array.items.map((item, k) => (
@@ -189,7 +192,7 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
       {/* The train: visual only (the tags and the stage's live region speak). The letters are the ones the code prints. */}
       {array && want3d && !failed ? (
         <div className="train-field" data-3d={ready && layout ? '' : undefined} aria-hidden="true">
-          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket, cargo: heldCargo.current.cargo, lanterns: heldCargo.current.lanterns, ended, cheer, won: won || finale > 0 }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
+          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket, cargo: heldCargo.current.cargo, lanterns: heldCargo.current.lanterns, ended, cheer, won: won || finale > 0, friend }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
           {/* Fewer chips (the Owner 18:40): only the car in play and the car at the child's index (str[i]). */}
           {ready && layout ? layout.cars.map((spot, k) => (k === slot || k === lit) && (
             <span key={k} className="train-label" data-lit={k === lit || undefined} data-play={k === slot || undefined} style={{ left: spot.x, top: spot.y }}>
