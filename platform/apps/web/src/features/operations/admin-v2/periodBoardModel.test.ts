@@ -43,9 +43,13 @@ describe('period issue identity and display scope', () => {
       { ...session('a'), room_shared: true },
       { ...session('b'), room_shared: true, teacher_id: 't2' },
     ] }, options);
-    expect(board.rows.find(row => row.id === 'r1')?.cells[6]).toMatchObject({ records: 2, issueCount: 1, actionableCount: 0 });
+    expect(board.rows.find(row => row.id === 'r1')?.cells[6]).toMatchObject({ records: 2, issueCount: 1, actionableCount: 0, approvedCount: 1 });
+    expect(board.days[6].primaryIssueId).toBeNull();
+    expect(board.days[6].counts).toMatchObject({ actionable: 0, approved: 1 });
     const unknown = buildPeriodBoard(base, { view: 'week' });
     expect(unknown.rows[0].cells[0].actionableCount).toBeNull();
+    expect(unknown.rows[0].cells[0].approvedCount).toBeNull();
+    expect(unknown.days[0].primaryIssueId).toBeNull();
   });
   it('counts pair issues separately from affected records and retains hidden counterparts', () => {
     const a = session('a'), b = { ...session('b'), room_id: 'r2' };
@@ -54,12 +58,13 @@ describe('period issue identity and display scope', () => {
     expect(day.records).toBe(1);
     expect(day.counts).toMatchObject({ total: 1, overlap: 1, cover: 0, actionable: 1 });
     expect(day.issues[0].id).toBe('teacher:a:b');
+    expect(day.primaryIssueId).toBe('teacher:a:b');
     expect(day.issues[0].entries.map(entry => entry.session.id)).toEqual(['a','b']);
     expect(day.agenda.map(entry => entry.session.id)).toEqual(['a']);
     expect(board.rows).toHaveLength(1);
     expect(board.rows[0].cells[6]).toMatchObject({ records: 1, issueCount: 1 });
   });
-  it('keeps shared/permitted neutral, cancelled separate, and cover actionable first', () => {
+  it('keeps mixed neutral, cancelled separate, and cover actionable first', () => {
     const rows = [
       { ...session('a'), room_shared: true, teacher_overlap_ok: true },
       { ...session('b'), room_shared: true },
@@ -67,9 +72,23 @@ describe('period issue identity and display scope', () => {
       { ...session('cancel'), status: 'cancelled' },
     ];
     const day = buildPeriodBoard({ ...base, sessions: rows }, options).days[6];
-    expect(day.counts).toEqual({ overlap: 0, cover: 1, shared: 1, permitted: 1, cancelled: 1, total: 3, actionable: 1 });
-    expect(day.issues.map(issue => issue.kind)).toEqual(['cover','permitted','shared']);
+    expect(day.counts).toEqual({ overlap: 0, cover: 1, shared: 0, permitted: 0, mixed: 1, approved: 1, cancelled: 1, total: 2, actionable: 1 });
+    expect(day.issues.map(issue => issue.kind)).toEqual(['cover','mixed']);
+    expect(day.primaryIssueId).toBe('cover:cover');
     expect(day.heat[10]).toBe(2); expect(day.heat[11]).toBe(0); expect(day.heat[12]).toBe(1);
+  });
+  it('separates approved cross-room teacher overlaps and keeps action totals independent of display lens', () => {
+    const rows = [
+      { ...session('a'), teacher_overlap_ok:true },
+      { ...session('b'), room_id:'r2' },
+      { ...session('c','2026-10-24','12:00','13:00'), teacher_id:'t2' },
+      { ...session('d','2026-10-24','12:00','13:00'), teacher_id:'t2', room_id:'r2' },
+    ];
+    for (const lens of ['rooms','teachers'] as const) {
+      const day = buildPeriodBoard({ ...base,sessions:rows }, { ...options,lens }).days[6];
+      expect(day.counts).toMatchObject({ actionable:1, approved:1, permitted:1, overlap:1, total:2 });
+      expect(day.primaryIssueId).toBe('teacher:c:d');
+    }
   });
   it('does not count wholly hidden issues and keeps teacher rows aligned by ID', () => {
     const a = session('a'), b = session('b'), visible = { ...session('v', '2026-10-23'), teacher_id: 't2' };

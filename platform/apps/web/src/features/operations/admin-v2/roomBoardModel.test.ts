@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRoomBoard } from './roomBoardModel';
+import { buildRoomBoard, isActionableIssue } from './roomBoardModel';
 const input = { selectedDate: '2026-10-24', classes: [], profiles: [], rooms: [
   { id: 'r1', name: 'SY1', branch: 'Samyan', active: true },
   { id: 'r2', name: 'SY2', branch: 'Samyan', active: true },
@@ -18,13 +18,15 @@ it('uses safe administrative projection instead of session course labels or pupi
   expect(entry.session).not.toHaveProperty('notes');
 });
 describe('room board geometry', () => {
-  it('honours saved sharing overrides and approved teacher overlaps', () => {
+  it('classifies same-room same-teacher overlap once as mixed regardless of stored sharing flags', () => {
     const board = buildRoomBoard({ ...input, rooms:[{...input.rooms[0],allow_shared:true}], sessions:[{...session('a','10:00','11:00'),room_shared:false,teacher_id:'t',teacher_overlap_ok:true},{...session('b','10:00','11:00'),room_shared:false,teacher_id:'t'}] });
-    expect(board.issues.map(issue => issue.kind)).toEqual(['permitted','room']);
+    expect(board.issues.map(issue => issue.kind)).toEqual(['mixed']);
+    expect(board.issues.some(isActionableIssue)).toBe(false);
+    expect(board.issues[0].entries.every(entry => !entry.session.mixed_group_id)).toBe(true);
   });
   it('marks every actual overlap, including a third booking beyond the first pair', () => {
-    const board = buildRoomBoard({ ...input, sessions: [session('a','08:00','10:00'), session('b','08:30','10:30'), session('c','10:00','11:30')] });
-    expect(board.issues.filter(issue => issue.kind === 'room').map(issue => issue.entries.map(entry => entry.session.id))).toEqual([['a','b'],['b','c']]);
+    const board = buildRoomBoard({ ...input, sessions: [session('a','08:00','10:00'), session('b','08:30','10:30'), session('c','10:00','11:30')].map((row,index) => ({ ...row, teacher_id:`t${index}`, room_shared:false })) });
+    expect(board.issues.map(issue => [issue.kind, issue.entries.map(entry => entry.session.id)])).toEqual([['shared',['a','b']],['shared',['b','c']]]);
   });
   it('finds teacher conflicts across rooms and branches without treating cancelled time as busy', () => {
     const board = buildRoomBoard({ ...input, sessions: [{ ...session('a','10:00','11:00'), teacher_id:'t' }, { ...session('b','10:30','11:30','r2'), teacher_id:'t' }, { ...session('c','10:00','12:00'), teacher_id:'t', status:'cancelled' }] }, 'teachers');
@@ -44,6 +46,32 @@ describe('room board geometry', () => {
     const board = buildRoomBoard({ ...input, rooms:[...input.rooms, {id:'r3',name:'EK1',branch:'Ekkamai'}], sessions:[{ ...session('a','10:00','11:00'), teacher_id:'t' },{ ...session('b','10:30','11:30','r3'), teacher_id:'t' }] }, 'rooms', 'branch:samyan');
     expect(board.rows.flatMap(row => row.meetings)).toHaveLength(1);
     expect(board.issues[0].entries.map(entry => entry.session.id)).toEqual(['a','b']);
+  });
+  it('does not infer shared, mixed or different-known-room conflicts from unknown rooms', () => {
+    for (const roomIds of [['missing','missing'], ['missing','r1'], [null,null]]) {
+      const board = buildRoomBoard({ ...input, sessions: [
+        { ...session('a','10:00','11:00'), room_id:roomIds[0], teacher_id:'t', room_shared:true },
+        { ...session('b','10:00','11:00'), room_id:roomIds[1], teacher_id:'t', room_shared:true },
+      ] });
+      expect(board.issues).toEqual([]);
+    }
+  });
+  it('does not let a stored mixed-group bypass an unapproved teacher booking across known rooms', () => {
+    const board = buildRoomBoard({ ...input, sessions: [
+      { ...session('a','10:00','11:00'), teacher_id:'t', mixed_group_id:'old-group' },
+      { ...session('b','10:00','11:00','r2'), teacher_id:'t', mixed_group_id:'old-group' },
+    ] });
+    expect(board.issues.map(issue => issue.kind)).toEqual(['teacher']);
+    expect(board.issues.every(isActionableIssue)).toBe(true);
+  });
+  it('missing teacher is a cover gap, never a quiet shared or mixed pair; cancelled gaps are ignored', () => {
+    const board = buildRoomBoard({ ...input, sessions: [
+      { ...session('a','10:00','11:00'), teacher_id:null },
+      { ...session('b','10:00','11:00'), teacher_id:'t' },
+      { ...session('cancelled','10:00','11:00'), teacher_id:null, status:'cancelled' },
+    ] });
+    expect(board.issues.map(issue => issue.kind)).toEqual(['cover']);
+    expect(board.issues.every(isActionableIssue)).toBe(true);
   });
   it('shows empty active rooms across the full school day', () => {
     const board = buildRoomBoard(input);

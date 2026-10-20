@@ -11,7 +11,7 @@
 .period-controls{display:flex;gap:12px;align-items:center;margin-left:auto;flex-wrap:wrap}.period-controls label{display:flex;gap:8px;align-items:center}.period-controls select{max-width:190px;padding:6px}
 .period-segments{display:flex}.period-segments button{padding:8px 14px;border-radius:0}.period-segments button:first-child{border-radius:7px 0 0 7px}.period-segments button:last-child{border-radius:0 7px 7px 0}
 .period-segments [aria-pressed=true]{background:var(--period-accent);color:var(--color-on-primary,#fff)}
-.period-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.period-main{min-width:0}
+.period-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}.period-main{min-width:0;grid-column:2;grid-row:1}.period-detail{grid-column:1;grid-row:1}
 .period-week-days,.period-grid-row{display:grid;grid-template-columns:88px repeat(7,minmax(75px,1fr));gap:5px}
 .period-week-days{margin-bottom:16px}.period-day{display:flex;flex-direction:column;gap:8px;text-align:left;padding:10px;min-width:0}
 .period-day[aria-pressed=true]{background:color-mix(in srgb,var(--period-paper),var(--period-accent) 12%);border:2px solid var(--period-accent)}
@@ -41,6 +41,14 @@
 
 .period-load-strip{display:flex;gap:1px;height:8px;width:100%}.period-load-strip i{flex:1;background:var(--period-ink);min-width:1px}
 .period-issue-title[data-neutral=true]{color:var(--period-muted)}
+.period-action-band{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;padding:12px;background:color-mix(in srgb,var(--period-paper),var(--period-accent) 8%);border-radius:8px;min-width:0}
+.period-action-band[data-urgent=true]{background:color-mix(in srgb,var(--period-paper),var(--period-danger) 10%)}
+.period-action-band[data-urgent=true]>strong{color:var(--period-danger)}
+.period-action-band>strong{flex:1 1 160px;overflow-wrap:anywhere}
+.period-approved{flex:1 0 100%;min-width:0}
+.period-approved summary{cursor:pointer;min-height:44px;padding:10px 4px;overflow-wrap:anywhere;font-weight:600}
+.period-approved .period-issue-list{max-height:320px;overflow:auto;scrollbar-color:var(--period-muted) var(--period-paper)}
+.period-approved .period-issue-title{color:var(--period-ink)}
 .period-month-days .period-phone-total[data-urgent=false]{background:var(--period-ink);color:var(--period-paper)}
 .period-bottom{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:1px solid var(--period-line);padding-top:14px;margin-top:20px}
 .period-bottom>span{margin-right:auto}.period-bottom button{display:flex;gap:6px;align-items:center;padding:8px 12px}
@@ -63,8 +71,8 @@
  .admin-period-board[data-density=overview] .period-grid-row > button { min-height:24px; height:24px; padding:0 3px; border-radius:3px; }
 }
 @media(max-width:1100px) {
- .period-detail { grid-row:1; margin:0; }
- .period-main { grid-row:2; }
+ .period-detail { grid-column:1;grid-row:1; margin:0; }
+ .period-main { grid-column:1;grid-row:2; }
  .period-detail h4 { margin-top:12px; }
  .period-issue-entry { margin-top:4px; gap:2px; }
 }

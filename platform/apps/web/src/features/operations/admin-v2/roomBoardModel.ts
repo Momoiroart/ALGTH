@@ -1,9 +1,10 @@
 import { denseBranchIdentity, type DenseDayInput, type DenseDayEntry } from '../denseDayModel';
 
-import { buildSafeDay, dayConflicts } from '../dayLanesModel';
+import { buildSafeDay } from '../dayLanesModel';
 
 export interface BoardMeeting { entry: DenseDayEntry; start: number; end: number; lane: number }
-export interface BoardIssue { id: string; kind: 'room' | 'teacher' | 'cover' | 'shared' | 'permitted'; entries: DenseDayEntry[]; start: number; end: number }
+export interface BoardIssue { id: string; kind: 'room' | 'teacher' | 'cover' | 'shared' | 'permitted' | 'mixed'; entries: DenseDayEntry[]; start: number; end: number }
+export const isActionableIssue = (issue: BoardIssue) => issue.kind === 'teacher' || issue.kind === 'cover';
 export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' = 'rooms', branchKey = '') {
   const midnight = new Date(`${input.selectedDate}T00:00:00+07:00`).getTime();
   const roomsById = new Map(input.rooms.map(room => [room.id, room]));
@@ -23,13 +24,16 @@ export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' 
       const to = Math.min(1440, minutes(a.session.ends_at), minutes(b.session.ends_at));
       if (from >= to) continue;
       const pair = [a, b].sort((x, y) => String(x.session.id).localeCompare(String(y.session.id)));
-      const conflicts = dayConflicts(pair).get(a.session.id)!;
-      if (conflicts.shared) issues.push({ id: `shared:${pair.map(e => e.session.id).join(':')}`, kind:'shared', entries:pair, start:from, end:to });
-      if (a.teacherId && a.teacherId === b.teacherId && !conflicts.teacher) issues.push({ id: `permitted:${pair.map(e => e.session.id).join(':')}`, kind:'permitted', entries:pair, start:from, end:to });
-      for (const kind of ['room', 'teacher'] as const) {
-        const conflict = conflicts[kind];
-        if (conflict) issues.push({ id: `${kind}:${pair.map(e => e.session.id).join(':')}`, kind, entries: pair, start: from, end: to });
-      }
+      const knownRooms = !!a.session.room_id && !!b.session.room_id
+        && roomsById.has(a.session.room_id) && roomsById.has(b.session.room_id);
+      if (!knownRooms || !a.teacherId || !b.teacherId) continue;
+      const sameRoom = a.session.room_id === b.session.room_id;
+      const sameTeacher = a.teacherId === b.teacherId;
+      // D2 is a board classification, not a stored mixed group or a payroll decision.
+      const kind = sameRoom ? sameTeacher ? 'mixed' : 'shared'
+        : sameTeacher ? a.session.teacher_overlap_ok || b.session.teacher_overlap_ok ? 'permitted' : 'teacher'
+          : null;
+      if (kind) issues.push({ id: `${kind}:${pair.map(e => e.session.id).join(':')}`, kind, entries: pair, start: from, end: to });
     }
   }
   const rooms = input.rooms.filter(room => (room.active !== false || entries.some(e => e.session.room_id === room.id)) && (!branchKey || denseBranchIdentity(room.branch).key === branchKey));
@@ -39,7 +43,7 @@ export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' 
   const teacherRows = [...new Map(entries.map(e => [e.teacherId || '__unassigned', { id: e.teacherId || '__unassigned', name: e.teacherName, branch: denseBranchIdentity('') }])).values()];
   const rows = lens === 'rooms' ? roomRows : teacherRows;
   rows.sort((a, b) => a.branch.name.localeCompare(b.branch.name) || a.name.localeCompare(b.name, undefined, { numeric: true }));
-  return { start, end, issues: issues.filter(issue => issue.entries.some(e => !branchKey || e.branchKey === branchKey)).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id)), rows: rows.map(row => {
+  return { start, end, issues: issues.filter(issue => issue.entries.some(e => !branchKey || e.branchKey === branchKey)).sort((a, b) => Number(isActionableIssue(b)) - Number(isActionableIssue(a)) || a.start - b.start || a.id.localeCompare(b.id)), rows: rows.map(row => {
     const ends: number[] = [];
     const meetings: BoardMeeting[] = entries.filter(e => lens === 'teachers' ? (e.teacherId || '__unassigned') === row.id : row.id === '__unassigned' ? !known.has(e.session.room_id) : e.session.room_id === row.id)
       .sort((a, b) => minutes(a.session.starts_at) - minutes(b.session.starts_at) || String(a.session.id).localeCompare(String(b.session.id)))

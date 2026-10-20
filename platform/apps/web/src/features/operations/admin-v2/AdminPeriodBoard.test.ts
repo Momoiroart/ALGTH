@@ -52,15 +52,31 @@ describe('period board', () => {
     expect(find(el => el.getAttribute('data-admin-period') === 'week')!.getAttribute('data-density')).toBe('comfortable');
   });
   it('marks even one overlap urgent, keeps cancellations neutral, and leaves empty dates blank', () => {
-    const sessions = [input.sessions[0], { ...input.sessions[0], id: 's2' },
+    const sessions = [{ ...input.sessions[0], teacher_id: 't' }, { ...input.sessions[0], id: 's2', teacher_id: 't', room_id: 'r2' },
       ...Array.from({ length: 4 }, (_, index) => ({ ...input.sessions[0], id: `cancel-${index}`, status: 'cancelled' }))];
-    const html = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...base, input: { ...input, sessions } }));
+    const html = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...base, input: { ...input, sessions, rooms: [...input.rooms, { id: 'r2', name: 'SY2', branch: 'Samyan' }] } }));
     expect(html).toContain('data-kind="overlap" data-level="high"');
     expect(html).toContain('data-kind="cancelled" data-level="neutral"');
     const emptyDate = html.match(/<button[^>]*class="period-day"[^>]*data-empty="true"[^>]*>[\s\S]*?<\/button>/)?.[0];
     expect(emptyDate).toBeTruthy();
     expect(emptyDate).not.toContain('period-counts');
     expect(emptyDate).not.toContain('period-records');
+  });
+  it('keeps approved sharing collapsed, shows all clear only with complete context and omits zero issue icons', () => {
+    const sessions = [{ ...input.sessions[0], teacher_id: 't' }, { ...input.sessions[0], id: 's2', teacher_id: 't2' }];
+    const props = { ...base, input: { ...input, sessions }, allSessions: sessions };
+    const html = renderToStaticMarkup(createElement(AdminPeriodBoard, props));
+    expect(html).toContain('All clear');
+    expect(html).toContain('<details class="period-approved">');
+    expect(html).toContain('Approved 1');
+    expect(html).not.toContain('data-level="zero"');
+    expect(html).not.toContain('class="period-primary"');
+    expect(html).not.toContain('period-phone-total');
+    const partial = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...props, allSessions: undefined }));
+    expect(partial).not.toContain('All clear');
+    expect(partial).toContain('Check complete schedule data');
+    const unknown = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...props, input: { ...props.input, rooms: [] } }));
+    expect(unknown).not.toContain('All clear');
   });
   it('selects a visual date independently from the model period anchor', () => {
     const html = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...base, input: { ...input, selectedDate: '2026-10-18' }, selectedDate: '2026-10-24' }));

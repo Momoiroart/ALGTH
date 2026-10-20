@@ -217,3 +217,56 @@
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-density { display:none; }
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .calendar-day-controls { flex-wrap:wrap; width:100%; }
 }
+
+/* Approved concept B: one contained headline, action evidence left, schedule right. */
+.admin-room-board { --board-cover:var(--board-danger); }
+:root[data-theme=dark] .admin-room-board { --board-cover:var(--board-danger); }
+.school-board-action-band {
+ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:0 0 16px; padding:16px;
+ border:1px solid var(--board-line); border-radius:12px; background:var(--board-soft); min-width:0;
+}
+.school-board-action-band[data-actionable=true] { background:color-mix(in srgb,var(--board-paper),var(--board-danger) 9%); border-color:color-mix(in srgb,var(--board-paper),var(--board-danger) 35%); }
+.school-board-action-band[data-clear=true] { background:var(--board-selected); }
+.school-board-action-title { flex:1 1 260px; min-width:0; }
+.school-board-action-title h3 { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 4px; font-size:20px; line-height:1.5; }
+.school-board-action-band[data-actionable=true] .school-board-action-title h3 { color:var(--board-danger); }
+.school-board-action-band .school-board-action-title p { color:var(--board-ink); }
+.school-board-action-band > button {
+ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; max-width:100%;
+ padding:8px 12px; border:1px solid var(--board-line); border-radius:6px;
+ background:var(--board-paper); color:var(--board-ink); font:inherit; font-size:14px; white-space:normal;
+}
+.school-board-action-band > button:hover,.school-board-approved-list button:hover { background:var(--board-selected); }
+.school-board-approved-list,.school-board-cancelled-list { flex-basis:100%; min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:8px; }
+.school-board-approved-list button,.school-board-cancelled-list button {
+ display:grid; align-content:start; gap:6px; min-height:44px; min-width:0; text-align:start; padding:12px;
+ border:1px solid var(--board-line); border-radius:6px; background:var(--board-paper); color:var(--board-ink);
+ font:inherit; font-size:14px; line-height:1.6;
+}
+.school-board-approved-list button[aria-pressed=true] { border-color:var(--board-ink); background:var(--board-selected); }
+.school-board-approved-list span,.school-board-cancelled-label { display:flex; align-items:center; gap:6px; }
+.school-board-cancelled-list button,.admin-room-mobile li[data-cancelled=true] > button { border-style:dashed; }
+.school-board-cancelled-list strong,.admin-room-mobile li[data-cancelled=true] strong { text-decoration:line-through; }
+.school-board-cancelled-label svg { flex-shrink:0; }
+.school-board-detail .school-board-primary { color:var(--color-on-primary,#fff); background:var(--color-primary,#195b4e); border-color:var(--color-primary,#195b4e); }
+.admin-room-board .school-board-layout { display:block; }
+.admin-room-board .school-board-layout .school-board-issues { margin:0 0 16px; border-top:0; border-left:0; padding:0; }
+.admin-room-board .school-board-layout .school-board-issue-list { flex-direction:column; overflow:auto; max-height:160px; }
+.admin-room-board .school-board-layout .school-board-issue-list button { flex-shrink:0; white-space:normal; text-align:start; }
+.admin-room-board .school-board-layout .school-board-issue-nav button { font-size:14px; padding:6px 8px; }
+.admin-room-board[lang=th] :is(.school-board-action-band,.school-board-issue-list,.school-board-detail,.school-board-issue-nav) { font-size:14px; line-height:1.6; }
+@media(min-width:1101px) {
+ .admin-room-board .school-board-layout[data-has-panel=true] { display:grid; grid-template-columns:300px minmax(0,1fr); gap:16px; align-items:start; }
+ .admin-room-board .school-board-layout[data-has-panel=true] .school-board-issues { min-width:0; margin:0; padding:0 12px 0 0; border-left:0; border-right:1px solid var(--board-line); position:static; }
+ .admin-room-board .school-board-layout[data-has-panel=true] .admin-room-scroll { min-width:0; }
+ .admin-room-board .school-board-layout[data-has-panel=true] .admin-room-sheet { min-width:680px; }
+ .admin-room-board .school-board-layout[data-has-panel=true] :is(.admin-room-axis,.admin-room-row,.school-board-heat) { grid-template-columns:68px minmax(0,1fr); }
+ .admin-room-board .school-board-layout[data-has-panel=true] .school-board-detail { padding:12px; }
+ .admin-room-board .school-board-layout[data-has-panel=true] .school-board-detail article { flex-basis:100%; }
+ .admin-room-board .school-board-layout[data-has-panel=true] .school-board-detail > div { gap:12px; }
+}
+@media(max-width:700px) {
+ .school-board-action-band { padding:12px; gap:8px; }
+ .school-board-action-title { flex-basis:100%; }
+ .school-board-action-title h3 { font-size:18px; }
+}

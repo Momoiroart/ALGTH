@@ -36,22 +36,22 @@ describe('room board presentation', () => {
     expect(onBranchChange).toHaveBeenCalledWith('');
   });
   it('waits for the requested day to load, opens its stable issue, and allows dismissal', async () => {
-    const conflictInput = { ...input, sessions: [...input.sessions, { ...input.sessions[0], id: 'second' }] };
-    const requestedIssue = { date: input.selectedDate, issueId: 'room:second:session' };
+    const conflictInput = { ...input, rooms:[...input.rooms,{...input.rooms[0],id:'other-room',name:'SY2'}], sessions: [...input.sessions, { ...input.sessions[0], id: 'second', room_id:'other-room' }] };
+    const requestedIssue = { date: input.selectedDate, issueId: 'teacher:second:session' };
     await render({ input: conflictInput, requestedIssue, unavailableText: 'Loading' });
     expect(find(e => e.getAttribute('class') === 'school-board-detail')).toBeNull();
     await render({ input: { ...conflictInput, selectedDate: '2026-10-23' }, requestedIssue });
     expect(find(e => e.getAttribute('class') === 'school-board-detail')).toBeNull();
     await render({ input: conflictInput, requestedIssue });
-    expect(find(e => e.getAttribute('class') === 'school-board-detail')?.textContent).toContain('Room overlap');
+    expect(find(e => e.getAttribute('class') === 'school-board-detail')?.textContent).toContain('Teacher overlap');
     await act(async () => reactProps(find(e => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === 'Close issue')).onClick());
     await render({ input: conflictInput, requestedIssue: { ...requestedIssue } });
     expect(find(e => e.getAttribute('class') === 'school-board-detail')).toBeNull();
   });
   it('consumes a missing issue on completed data without reopening it on a later refresh', async () => {
-    const requestedIssue = { date: input.selectedDate, issueId: 'room:second:session' };
+    const requestedIssue = { date: input.selectedDate, issueId: 'teacher:second:session' };
     await render({ requestedIssue });
-    await render({ input: { ...input, sessions: [...input.sessions, { ...input.sessions[0], id: 'second' }] }, requestedIssue: { ...requestedIssue } });
+    await render({ input: { ...input, rooms:[...input.rooms,{...input.rooms[0],id:'other-room',name:'SY2'}], sessions: [...input.sessions, { ...input.sessions[0], id: 'second',room_id:'other-room' }] }, requestedIssue: { ...requestedIssue } });
     expect(find(e => e.getAttribute('class') === 'school-board-detail')).toBeNull();
   });
   it('keeps navigation available during a failed load without showing stale counts', () => {
@@ -71,8 +71,9 @@ describe('room board presentation', () => {
   it('names permitted kinds and their room without presenting them as warnings', () => {
     const sessions = [input.sessions[0], {...input.sessions[0], id:'second'}].map(s=>({...s, room_shared:true, teacher_overlap_ok:true}));
     const html = renderToStaticMarkup(createElement(RoomBoard, {input:{...input,sessions}, onSelect:()=>{}}));
-    expect(html).toMatch(/aria-label="[^"]*Teacher overlap · permitted, Shared room · permitted/);
-    expect(html).toContain('Shared room · permitted · SY1');
+    expect(html).toMatch(/aria-label="[^"]*Mixed · permitted/);
+    expect(html).toContain('Approved 1');
+    expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('lucide-circle-check');
     expect(html).not.toContain('lucide-triangle-alert');
   });
@@ -82,9 +83,9 @@ describe('room board presentation', () => {
     expect(html).toContain('ALG-0001');
   });
   it('keeps hidden-filter counterparts in issue evidence and uses course titles', () => {
-    const other = { ...input.sessions[0], id:'other', starts_at:'2026-10-24T10:30:00+07:00' };
-    const html = renderToStaticMarkup(createElement(RoomBoard, { input, allSessions:[...input.sessions,other], courseForSession:() => 'Python', onSelect:() => {} }));
-    expect(html).toContain('Room overlap');
+    const other = { ...input.sessions[0], id:'other', room_id:'other-room', starts_at:'2026-10-24T10:30:00+07:00' };
+    const html = renderToStaticMarkup(createElement(RoomBoard, { input:{...input,rooms:[...input.rooms,{...input.rooms[0],id:'other-room',name:'SY2'}]}, allSessions:[...input.sessions,other], courseForSession:() => 'Python', onSelect:() => {} }));
+    expect(html).not.toContain('Room overlap');
     expect(html).toContain('Teacher overlap');
     expect(html).toContain('data-issue="true"');
     expect(html).toContain('Python');
@@ -111,5 +112,52 @@ describe('room board presentation', () => {
     expect(html).toContain('Loading failed');
     expect(html).not.toContain('ALG-0001');
     expect(html).not.toContain('No meetings match');
+  });
+  it('keeps approved groups collapsed inside the band and shows their course first when opened', async () => {
+    const sessions = [...input.sessions, {...input.sessions[0],id:'mixed-second'}];
+    await render({input:{...input,sessions},allSessions:sessions,catalogCourseTitles:new Map([['class','Python Explorers']])});
+    const toggle = find(e => e.getAttribute('class') === 'school-board-approved-toggle')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect((toggle.parentNode as typeof toggle).getAttribute('class')).toBe('school-board-action-band');
+    expect(find(e => e.getAttribute('class') === 'school-board-approved-list')).toBeNull();
+    expect(find(e => e.getAttribute('class') === 'school-board-action-title')?.textContent).toContain('All clear');
+    await act(async () => reactProps(toggle).onClick());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const list = find(e => e.getAttribute('class') === 'school-board-approved-list')!;
+    expect(list.textContent).toMatch(/^Python Explorers \+ Python Explorers/);
+    expect(list.textContent).toContain('Mixed');
+    expect(find(e => e.getAttribute('class') === 'school-board-issue-list')).toBeNull();
+    const heat = find(e => e.getAttribute('class') === 'school-board-heat')!;
+    expect(elementsIn(heat).filter(e => e.tagName === 'BUTTON').every(e => reactProps(e).disabled)).toBe(true);
+  });
+  it('does not claim all clear without complete source or known rooms', () => {
+    const missing = {...input,sessions:[{...input.sessions[0],room_id:'unknown'}]};
+    for (const props of [{input},{input:missing,allSessions:missing.sessions}]) {
+      const html = renderToStaticMarkup(createElement(RoomBoard,{...props,onSelect:()=>{}}));
+      expect(html).not.toContain('All clear');
+      expect(html).toContain('Schedule check incomplete');
+    }
+  });
+  it('puts actionable evidence before the timeline and excludes approved groups from keyboard issue navigation', async () => {
+    const sessions = [...input.sessions,{...input.sessions[0],id:'mixed'}, {...input.sessions[0],id:'cover',teacher_id:null,starts_at:'2026-10-24T12:00:00+07:00',ends_at:'2026-10-24T13:00:00+07:00'}];
+    const props = {input:{...input,sessions},allSessions:sessions};
+    const html = renderToStaticMarkup(createElement(RoomBoard,{...props,onSelect:()=>{}}));
+    expect(html.indexOf('class="school-board-issues"')).toBeLessThan(html.indexOf('class="admin-room-scroll"'));
+    await render(props);
+    const board = find(e => e.getAttribute('class') === 'admin-room-board')!;
+    await act(async () => reactProps(board).onKeyDown({target:{closest:()=>null},key:'j',preventDefault:()=>{}}));
+    expect(find(e => e.getAttribute('class') === 'school-board-detail')?.textContent).toContain('Cover gap');
+    expect(find(e => e.getAttribute('class') === 'school-board-issue-list')?.textContent).not.toContain('Mixed');
+    expect(elementsIn(dom.document.body).filter(e => e.getAttribute('class') === 'school-board-primary')).toHaveLength(1);
+  });
+  it('labels cancelled bookings with a dedicated icon and a separate disclosure', async () => {
+    const sessions = [{...input.sessions[0],status:'cancelled'}];
+    await render({input:{...input,sessions},allSessions:sessions});
+    const toggle = find(e => e.getAttribute('class') === 'school-board-cancelled-toggle')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => reactProps(toggle).onClick());
+    const list = find(e => e.getAttribute('class') === 'school-board-cancelled-list')!;
+    expect(list.textContent).toContain('Cancelled');
+    expect(elementsIn(list).some(e => e.tagName === 'svg'.toUpperCase() || e.getAttribute('class')?.includes('lucide-circle-slash'))).toBe(true);
   });
 });
