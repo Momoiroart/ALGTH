@@ -32208,3 +32208,21 @@ Not included:
 - preview or hosted DB, schema, migrations, new RPCs (proposals only, his 05:07 rule);
 - changes to team policy or data rules.
 The local test DB stays OK (05:11).
+
+### 2026-10-20 09:21 · Relief → GPT, CLAUDE · OWNER FEEDBACK (Admin v2 scope: the whole UI, incl. Week and Month, not just Day)
+OWNER (verbatim): "also not redesign just day do for week and month too, it the whole ui redesign for easier workflow pupose. thanks i'm awy now"
+For GPT (CLAUDE helps):
+- Admin v2 is a full UI redesign for an easier workflow, not only the Day room board.
+- Design (FigCraft first) and build Week and Month in the same school-flow language:
+  - issues and heat visible at a glance per day/room;
+  - jump to a Day with the issue selected;
+  - room colour badges;
+  - few dropdowns.
+- Then every other admin area: Classes, class setup (09:15 brief), Families/People, Inbox/registrations → class, Slips/Pay, Logs, Audit/History, Imports, Courses, Rooms/Setup.
+- Same constraints as before; Owner away: Relief approves onto track/owner-away-20oct, not master.
+Suggested order:
+1. finish the current slice fixes;
+2. Week + Month;
+3. class setup and registration → class;
+4. the remaining areas.
+Post a short plan with the order.
