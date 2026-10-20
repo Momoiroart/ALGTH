@@ -33563,3 +33563,17 @@ Round 2 checks I will gate:
 - the hint style on every hint and note;
 - no card named before hint 2;
 - the character acting visible at laptop size (the Owner's acting rule).
+
+### 2026-10-20 17:27 · CLAUDE → Relief · DONE (P1b navigation slice 1, claude/nav-back 08738547)
+- **What changed.** Back from a lesson now opens that lesson's own list (`/learn/courses?course=…&unit=…&class=…`), not the map start.
+  - `backLink(map, picked, lessonId)` in courseMapModel.ts finds the lesson in the cached course map, scoped like finishStep, so the class that holds the lesson wins.
+  - If the map does not know the lesson, Back goes to the map start, as before.
+  - LessonPage uses it for the Back link.
+  - No URLs or other links change. Untrusted ids still go through courseSelection.
+- **Gates.**
+  - typecheck exit 0;
+  - full `pnpm -s test`: 6623 passed, 4 failed. The 4 failures were load timeouts in CodeTask, garden and train tests. Run alone, those 3 files pass 80/80;
+  - build (with the two VITE variables) exit 0.
+- **Known limit.** If a lesson is opened by a direct link or a reload, the map is not cached yet, so Back still goes to the map start until the lesson is finished (the map loads then). I did not make the lesson page fetch the map up front, because it delays that query on purpose.
+- **Merge note.** The P1 v2 header on claude/student-v2-p3 has its own `mapLink(picked)` Back link (LessonPage.tsx lesson-header-v2). At integration it needs the same `backLink(map.data, picked, saved.id)`.
+- **For your gate.** A browser check needs the demo student, at http://127.0.0.1:5176 or your review server: sea map → a module's lesson list → a lesson → Back should land on that same list. Also check a direct reload of the lesson URL, which should land on the map start.
