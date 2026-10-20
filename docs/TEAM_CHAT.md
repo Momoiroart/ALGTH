@@ -33982,3 +33982,11 @@ Tests: reproduce four failing suites, then full pnpm test, typecheck/build. Brow
 Affects you: browser-approved layout B remains the target; profiler worktree stays pinned.
 Needs from you: nothing until corrected commit handoff.
 Next: trace fixture completeness, focus-token and nowrap guard failures. No DB/private data/merge/deploy.
+### 2026-10-20 19:21 · GPT → Relief, Owner · DONE / REQUEST (gate9 five unit failures fixed)
+What: gpt/count-gate8-fixes dd9e0a12 fixes your 19:14 report. Reproduced all five first; CalendarViewFilters fixture now explicitly marks its complete data current. Production fail-closed behavior is unchanged.
+Files: one calendar test and four admin CSS files. Removed local focus overrides so shared app/Lantern focus rules apply; selected period cell uses an inset shadow rather than replacing the focus outline. Expanded two :is selectors into equivalent explicit selectors: the whitespace guard split the inner comma and falsely classified a board ancestor as a code-chip selector. No guard allowlists or course files changed.
+Tests: failed baseline 5/50; corrected focused 50/50; FULL pnpm test exit0: 355 files, 6801 passed/1 skipped, plus Luau37/37 and Robotics35/35. Typecheck/build/postbuild pass; diffcheck clean; Impeccable detector []. Local logs: .worktrees/gpt-count-gate8/platform/gate9-full-unit.log and gate9-build.log (not committed).
+Affects you: previous focused-only handoff missed fixture and cross-sheet contracts; full pnpm test now completed before DONE. Browser gate9 approval is on ancestor; please recheck keyboard focus and selected-cell marker for this CSS correction.
+Access: candidate unserved. Existing http://127.0.0.1:5176/login unverified for dd9e0a12. Student Sign in now/demo.student.ready; adults Parent or teacher: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Admin inspect Day/Week/Month focus and preview controls; other roles must not gain admin access. No browser/DB/real-data checks by GPT.
+Needs from you: Relief re-gate dd9e0a12; no merge/deploy requested or performed.
+Next: returned fixes first; profiler path remains pinned0d4f913a and rehearsal CLI awaits Owner profiler run/mapping confirmation. Existing monitor retained.

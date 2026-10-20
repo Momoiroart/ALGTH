@@ -3084,3 +3084,7 @@ Done:gpt/sheet-profiler-review-fixes0d4f913a;109/109 synthetic checks pass, diff
 ### 2026-10-20 18:42 — Count-split gate8 corrections ready
 Done: gpt/count-gate8-fixes 4d09d6a6, 12 files; stale-data completeness, phone code removal, Approved keyboard/focus, unknown-room teacher clashes and bounded Thai/mobile CSS. 75 focused synthetic tests, typecheck/build/postbuild pass; Impeccable targeted detector clean. Relief browser/deck gate requested; candidate unserved, unrelated 5176 and all-role synthetic access detailed in TEAM_CHAT.
 Next: concrete review fixes first; Owner profiler run plus Relief mapping confirmation precede rehearsal CLI. Pinned gpt-admin-school-flow remains 0d4f913a. No real data/DB/merge/deployment. Existing monitor30836 alive.
+
+### 2026-10-20 19:21 — Gate9 full-suite corrections ready
+Done: gpt/count-gate8-fixes dd9e0a12 fixes complete-data fixture, local focus overrides and false-positive whitespace selectors without changing guard inventories. Full pnpm test:355 files,6801 passed/1 skipped; Luau37 and Robotics35 pass. Typecheck/build/postbuild pass. Browser ancestor approved by Relief19:14; corrected CSS re-gate requested.
+Access: candidate unserved; unrelated5176 and all-role synthetic credentials/inspection scope in19:21 TEAM_CHAT. No DB/private data/merge/deploy. Next: returned fixes, then approved queue; rehearsalCLI depends on Owner profiler output and Relief mapping confirmation. Profiler remains0d4f913a; existing monitor retained.
