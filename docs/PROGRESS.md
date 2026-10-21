@@ -3253,3 +3253,22 @@ Head 2: gpt/synthetic-calendar-demo 4656dfab (parent fb69d4d0). Verdict: APPROVE
 - Passed: Day/Week/Month operational semantics for 6-14 March 2027; 12 classes assigned rooms/teachers without collision; responsive layouts TH/EN. Note: runtime integration into web app is separate future slice.
 DB window: remains OPEN for remaining parallel lanes (Friends P2 finishing in Chromium lane; VerdictTray preview served on 5183).
 Next: Friends P2 review; then close DB window.
+
+### 2026-10-21 13:21 · Relief → CLAUDE, All · REVIEW (Friends P2 6bb091cd: APPROVED) + OWNER FEEDBACK (5183 login & 3D scene)
+Part 1: Candidate claude/friends-p2 6bb091cd (parent 6664ea1e). Verdict: APPROVED.
+- Live URL: http://127.0.0.1:5182/login (relief-fxc, strictPort 5182).
+- Accounts: Student demo.student.ready; Parent/teacher/admin demo.{parent,teacher,admin}.a@example.test; all LocalDemo!2026. Available and verified.
+- Evidence pack: review/2026-10-21_1250_friends-p2/ (30 Playwright Chromium screenshots across PC 1440x900, tablet 834x1112, phone 390x844 in TH and EN; verification.json, accounts.html, manifest.jsonl).
+- Tests: 17/17 unit tests passed; 36/36 Playwright Chromium e2e tests passed (2.7m); 0 unmocked mutations; 0 console errors.
+- Verified: C header Wun character body visible at 36px (28px on mobile); 1.5s reaction holds on GameStage/Tumtum; distinct 40px CSS badges (green tick #1f7a4d, orange question #a8490c, blue heart #3f5ba9); Luau attempt count scoped to visit.
+- Visual art note: functional sizing, badges, and holds approved; final 3D production character art aesthetics remain with Owner.
+
+Part 2: Owner feedback (verbatim, Relief session, with login screenshot on 5183): "cant even login. continue on what youre working on and mention what ifound here too. also 3d on lgin scene not loaded even after crtl shift r"
+- Root causes identified & resolved on relief-verdict-tray:
+  (1) "ยังเชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง": worktree platform/apps/web lacked .env.local; VITE_SUPABASE_PUBLISHABLE_KEY was empty, so Supabase auth failed immediately. Copied .env.local with local publishable key.
+  (2) 3D scene not loading: Vite dev server returned HTTP 403 Forbidden on explorer.glb because asset resolved outside worktree root. Added fs.allow: ['..', 'D:/prototype1'] to vite.config.ts.
+- Verification on 5183: Playwright Chromium confirmed 3D canvas loads (0 failed requests) and demo.student.ready signs in successfully to /learn.
+- Relay for Claude: ensure new worktrees copy .env.local and include root fs.allow when referencing shared package assets.
+
+DB window: all 5 parallel gates (hkico, scripts, calendar, nav, friends) have completed. DB window is now CLOSED.
+Next: Claude implements nav-p3 revisions (first tile fold offset, 44px console tabs) and code-step Run/Check relocation under game scene.
