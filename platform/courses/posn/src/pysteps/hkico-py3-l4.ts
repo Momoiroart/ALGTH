@@ -42,17 +42,17 @@ export const hkicoPy3L4: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '0\n1\n2', th: '0\n1\n2' },
-            note: { en: 'The else block runs after the loop ends without break, so done is printed too.', th: 'บล็อก else ทำงานหลังลูปจบโดยไม่มี break จึงพิมพ์ done ด้วย' },
+            note: { en: 'Look at the else block: when does a loop\'s else run?', th: 'ลองดูบล็อก else ดี ๆ else ของลูปทำงานเมื่อไหร่' },
           },
           {
             id: 'c',
             text: { en: '0\ndone\n1\ndone\n2\ndone', th: '0\ndone\n1\ndone\n2\ndone' },
             note: {
-              en: 'That is print(\'done\') inside the loop. A loop\'s else runs once, after the last round.',
-              th: 'นั่นคือ print(\'done\') ที่อยู่ในลูป แต่ else ของลูปทำงานครั้งเดียวหลังรอบสุดท้าย',
+              en: 'That is print(\'done\') inside the loop. Check how often a loop\'s else runs.',
+              th: 'นั่นคือ print(\'done\') ที่อยู่ในลูป ลองเช็กว่า else ของลูปทำงานกี่ครั้ง',
             },
           },
-          { id: 'd', text: { en: 'done', th: 'done' }, note: { en: 'The loop runs first (0, 1, 2), then the else block.', th: 'ลูปทำงานก่อน (0, 1, 2) แล้วจึงถึงบล็อก else' } },
+          { id: 'd', text: { en: 'done', th: 'done' }, note: { en: 'The loop body runs before the else. Check what the loop itself prints.', th: 'ส่วนในลูปทำงานก่อน else ลองเช็กว่าตัวลูปเองพิมพ์อะไรออกมา' } },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'else after a for loop is allowed in Python.', th: 'Python ยอมให้มี else ต่อจากลูป for' } },
         ],
       },
@@ -77,9 +77,9 @@ export const hkicoPy3L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'The else block runs because the loop reached its end.', th: 'บล็อก else ทำงานเพราะลูปทำงานจนจบ' },
-            note: { en: 'The loop did not reach its end: break ended it at 9, and break skips the else.', th: 'ลูปไม่ได้ทำงานจนจบ break จบลูปที่ 9 และ break ข้าม else' },
+            note: { en: 'Check each n: does the loop really reach its end, or does something end it early?', th: 'ลองตรวจ n ทีละตัว ลูปทำงานจนจบจริงไหม หรือมีอะไรมาจบลูปก่อน' },
           },
-          { id: 'b', text: { en: 'The loop checks 10.', th: 'ลูปได้ตรวจ 10' }, note: { en: 'break at 9 ends the loop before 10.', th: 'break ที่ 9 จบลูปก่อนถึง 10' } },
+          { id: 'b', text: { en: 'The loop checks 10.', th: 'ลูปได้ตรวจ 10' }, note: { en: 'Check each n in order: does anything end the loop before 10?', th: 'ลองตรวจ n ทีละตัวตามลำดับ มีอะไรมาจบลูปก่อนถึง 10 ไหม' } },
           {
             id: 'c',
             text: { en: 'break at 9 skips the else block.', th: 'break ที่ 9 ทำให้ข้ามบล็อก else' },
@@ -106,11 +106,11 @@ export const hkicoPy3L4: PyStepsLesson = {
         kind: 'choice',
         mode: 'output',
         options: [
-          { id: 'a', text: { en: 'end', th: 'end' }, note: { en: 'No break ended this loop, so its else runs before end.', th: 'ไม่มี break มาจบลูปนี้ else จึงทำงานก่อน end' } },
+          { id: 'a', text: { en: 'end', th: 'end' }, note: { en: 'Check how this loop ends: by break, or by its condition becoming False?', th: 'ลองเช็กว่าลูปนี้จบแบบไหน จบด้วย break หรือเพราะเงื่อนไขเป็น False' } },
           {
             id: 'b',
             text: { en: 'else 1\nend', th: 'else 1\nend' },
-            note: { en: 'The loop goes on until i > 0 is False, which is at i = 0.', th: 'ลูปทำต่อจนกว่า i > 0 จะเป็น False ซึ่งคือตอน i = 0' },
+            note: { en: 'The loop goes on until i > 0 is False. Check which i that happens at.', th: 'ลูปทำต่อจนกว่า i > 0 จะเป็น False ลองเช็กว่าเกิดขึ้นตอน i เป็นเท่าไร' },
           },
           {
             id: 'c',
@@ -123,7 +123,7 @@ export const hkicoPy3L4: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'else 0', th: 'else 0' },
-            note: { en: 'print(\'end\') is after the loop and its else, so it runs too.', th: 'print(\'end\') อยู่หลังลูปและ else ของลูป จึงทำงานด้วย' },
+            note: { en: 'Look at the last line too, after the loop and its else.', th: 'อย่าลืมดูบรรทัดสุดท้ายที่อยู่หลังลูปและ else ของลูปด้วย' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -147,8 +147,8 @@ export const hkicoPy3L4: PyStepsLesson = {
             id: 'a',
             text: { en: 'found 3\nnone', th: 'found 3\nnone' },
             note: {
-              en: 'That is the loop without break: it runs to the end, so else runs. break skips the else.',
-              th: 'นั่นคือลูปที่ไม่มี break ซึ่งทำงานจนจบ else จึงทำงาน แต่ break ข้าม else',
+              en: 'That is the loop without break, which runs to the end and then its else. Check what break does to the else.',
+              th: 'นั่นคือลูปที่ไม่มี break ซึ่งทำงานจนจบแล้วจึงทำ else ลองเช็กว่า break ทำอะไรกับ else',
             },
           },
           {
@@ -162,9 +162,9 @@ export const hkicoPy3L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'none', th: 'none' },
-            note: { en: '9 % 3 == 0, so a divisor is found and break skips the else.', th: '9 % 3 == 0 จึงเจอตัวหาร และ break ข้าม else' },
+            note: { en: 'Try d = 2, 3, ... in order: does one of them divide 9?', th: 'ลอง d = 2, 3, ... ตามลำดับ มีตัวไหนหาร 9 ลงตัวไหม' },
           },
-          { id: 'd', text: { en: 'found 9', th: 'found 9' }, note: { en: 'range(2, 9) stops at 8, and 3 comes first anyway.', th: 'range(2, 9) หยุดที่ 8 และ 3 มาก่อนอยู่แล้ว' } },
+          { id: 'd', text: { en: 'found 9', th: 'found 9' }, note: { en: 'range(2, 9) stops before 9, so d is never 9.', th: 'range(2, 9) หยุดก่อน 9 ดังนั้น d จึงไม่มีวันเป็น 9' } },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
       },
@@ -233,7 +233,7 @@ export const hkicoPy3L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '0, 1, 2, 3,', th: '0, 1, 2, 3,' },
-            note: { en: 'After 2 is printed, i becomes 3 and break ends the loop before 3 can be printed.', th: 'หลังพิมพ์ 2 แล้ว i เป็น 3 และ break จบลูปก่อนจะได้พิมพ์ 3' },
+            note: { en: 'Follow i round by round: in the round that meets break, is i printed first?', th: 'ไล่ i ทีละรอบ ในรอบที่เจอ break ได้พิมพ์ i ก่อนหรือเปล่า' },
           },
           {
             id: 'b',
@@ -246,7 +246,7 @@ export const hkicoPy3L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '1, 2, 3,', th: '1, 2, 3,' },
-            note: { en: 'print comes before i += 1, so the first number printed is 0.', th: 'print อยู่ก่อน i += 1 ตัวเลขแรกที่พิมพ์จึงเป็น 0' },
+            note: { en: 'print comes before i += 1: check which i the first round prints.', th: 'print อยู่ก่อน i += 1 ลองเช็กว่ารอบแรกพิมพ์ i ค่าไหน' },
           },
           { id: 'd', text: { en: '3, 2, 1,', th: '3, 2, 1,' }, note: { en: 'i counts up from 0; nothing here counts down.', th: 'i นับขึ้นจาก 0 ไม่มีอะไรในข้อนี้นับถอยหลัง' } },
           {

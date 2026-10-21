@@ -50,17 +50,17 @@ export const hkicoPy5Final: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '1 2 3', th: '1 2 3' },
-            note: { en: 'Every __str__ here is A\'s, which always returns \'1\'.', th: '__str__ ทุกตัวในข้อนี้คือของ A ซึ่งส่ง \'1\' กลับมาเสมอ' },
+            note: { en: 'B and C have no __str__ of their own. Check where print finds one.', th: 'B และ C ไม่มี __str__ ของตัวเอง ลองดูว่า print ไปเจอ __str__ ที่ไหน' },
           },
           {
             id: 'c',
             text: { en: '‘1’ ‘1’ ‘1’', th: '‘1’ ‘1’ ‘1’' },
-            note: { en: 'print shows the text a __str__ returns without quotes.', th: 'print แสดงข้อความที่ __str__ ส่งกลับมาโดยไม่มีเครื่องหมายคำพูด' },
+            note: { en: 'Check whether print shows the quote marks of a str.', th: 'ลองดูว่า print แสดงเครื่องหมายคำพูดของ str ด้วยไหม' },
           },
           {
             id: 'd',
             text: { en: '‘1’ ‘2’ ‘3’', th: '‘1’ ‘2’ ‘3’' },
-            note: { en: 'No quotes are printed, and every object uses A\'s __str__, which gives 1.', th: 'print ไม่แสดงเครื่องหมายคำพูด และทุกออบเจกต์ใช้ __str__ ของ A ซึ่งให้ 1' },
+            note: { en: 'Re-check two things: does print show the quote marks, and which __str__ do B and C use?', th: 'ลองตรวจ 2 อย่าง print แสดงเครื่องหมายคำพูดไหม และ B กับ C ใช้ __str__ ตัวไหน' },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
@@ -98,7 +98,7 @@ export const hkicoPy5Final: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '3', th: '3' },
-            note: { en: '3 is the class x; a has its own x = 2, which is found first.', th: '3 คือ x ของคลาส แต่ a มี x = 2 ของตัวเอง ซึ่งถูกพบก่อน' },
+            note: { en: 'That is the class x. Check whether a has an x of its own.', th: 'นั่นคือ x ของคลาส ลองดูว่า a มี x ของตัวเองไหม' },
           },
           {
             id: 'c',
@@ -142,14 +142,14 @@ export const hkicoPy5Final: PyStepsLesson = {
             id: 'a',
             text: { en: '5', th: '5' },
             note: {
-              en: 'b sets c = 5 on the first object, but it returns a brand-new C(), and .c is read from that one.',
-              th: 'b ตั้ง c = 5 ให้ออบเจกต์ตัวแรก แต่ส่ง C() ตัวใหม่กลับมา และ .c อ่านจากตัวใหม่นั้น',
+              en: 'b sets c = 5 on the first object. Check which object b returns, and read .c from that one.',
+              th: 'b ตั้ง c = 5 ให้ออบเจกต์ตัวแรก ลองดูว่า b ส่งออบเจกต์ตัวไหนกลับมา แล้วอ่าน .c จากตัวนั้น',
             },
           },
           {
             id: 'b',
             text: { en: '0', th: '0' },
-            note: { en: 'Nothing sets c to 0: a new C starts with c = None.', th: 'ไม่มีบรรทัดไหนตั้ง c เป็น 0 และ C ตัวใหม่เริ่มต้นด้วย c = None' },
+            note: { en: 'No line sets c to 0. Check what c is on the object that b returns.', th: 'ไม่มีบรรทัดไหนตั้ง c เป็น 0 ลองดูว่า c ของออบเจกต์ที่ b ส่งกลับมาคืออะไร' },
           },
           {
             id: 'c',
@@ -163,8 +163,8 @@ export const hkicoPy5Final: PyStepsLesson = {
             id: 'd',
             text: { en: '<__main__.C object at 0x7ff2ac534190>', th: '<__main__.C object at 0x7ff2ac534190>' },
             note: {
-              en: 'print gets .c of the returned object, which is None, not the object itself. (An object with no __str__ would print with an address that changes every run.)',
-              th: 'print ได้ .c ของออบเจกต์ที่ส่งกลับมา ซึ่งคือ None ไม่ใช่ตัวออบเจกต์ (ออบเจกต์ที่ไม่มี __str__ จะพิมพ์พร้อมที่อยู่ที่เปลี่ยนทุกครั้งที่รัน)',
+              en: 'print gets .c of the returned object, not the object itself. (An object with no __str__ would print with an address that changes every run.)',
+              th: 'print ได้ .c ของออบเจกต์ที่ส่งกลับมา ไม่ใช่ตัวออบเจกต์ (ออบเจกต์ที่ไม่มี __str__ จะพิมพ์พร้อมที่อยู่ที่เปลี่ยนทุกครั้งที่รัน)',
             },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
@@ -204,14 +204,14 @@ export const hkicoPy5Final: PyStepsLesson = {
             id: 'b',
             text: { en: 'False', th: 'False' },
             note: {
-              en: 'An empty class body does not make its objects false; only __bool__ or __len__ could.',
-              th: 'ตัวคลาสที่ว่างไม่ได้ทำให้ออบเจกต์เป็นเท็จ มีแค่ __bool__ หรือ __len__ ที่ทำได้',
+              en: 'An empty class body is not like an empty list. Check what could make an object count as false.',
+              th: 'ตัวคลาสที่ว่างไม่เหมือนลิสต์ว่าง ลองดูว่าอะไรทำให้ออบเจกต์นับเป็นเท็จได้',
             },
           },
           {
             id: 'c',
             text: { en: 'pass', th: 'pass' },
-            note: { en: 'pass is a statement meaning "nothing here"; bool(x) prints True or False.', th: 'pass คือคำสั่งที่หมายถึง "ไม่มีอะไร" ส่วน bool(x) พิมพ์ True หรือ False' },
+            note: { en: 'pass is a statement meaning "nothing here", and it is never printed.', th: 'pass คือคำสั่งที่หมายถึง "ไม่มีอะไร" และไม่ถูกพิมพ์ออกมา' },
           },
           {
             id: 'd',
@@ -243,14 +243,14 @@ export const hkicoPy5Final: PyStepsLesson = {
             id: 'a',
             text: { en: '2 7', th: '2 7' },
             note: {
-              en: 'self.__i written in B is a different attribute (_B__i); display is written in A and reads A\'s own __i.',
-              th: 'self.__i ที่เขียนใน B เป็นคนละแอตทริบิวต์ (_B__i) ส่วน display เขียนไว้ใน A และอ่าน __i ของ A เอง',
+              en: 'That treats B\'s self.__i as the same attribute as A\'s. Check how Python renames a name with two underscores in each class.',
+              th: 'นั่นคิดว่า self.__i ของ B เป็นแอตทริบิวต์เดียวกับของ A ลองดูว่า Python เปลี่ยนชื่อที่ขึ้นต้นด้วยขีดล่าง 2 ตัวในแต่ละคลาสอย่างไร',
             },
           },
           {
             id: 'b',
             text: { en: '1 5', th: '1 5' },
-            note: { en: 'j has no two underscores, so B\'s self.j = 7 replaces the 5.', th: 'j ไม่มีขีดล่าง 2 ตัว self.j = 7 ใน B จึงแทนที่ 5' },
+            note: { en: 'Check j again: it has no underscores, so is there one j or two?', th: 'ลองดู j อีกครั้ง j ไม่มีขีดล่าง แล้วมี j ตัวเดียวหรือ 2 ตัว' },
           },
           {
             id: 'c',
@@ -263,7 +263,7 @@ export const hkicoPy5Final: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '2 5', th: '2 5' },
-            note: { en: 'Both parts are the other way round: display reads A\'s __i (1), and j was changed to 7.', th: 'ผิดทั้งสองส่วน display อ่าน __i ของ A (1) และ j ถูกเปลี่ยนเป็น 7' },
+            note: { en: 'Both parts need another look: whose __i does display read, and what is j set to last?', th: 'ต้องดูใหม่ทั้งสองส่วน display อ่าน __i ของใคร และ j ถูกตั้งเป็นค่าอะไรล่าสุด' },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],

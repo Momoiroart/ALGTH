@@ -150,10 +150,10 @@ export const posnPy4L4: PyStepsLesson = {
         th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! a กับ b เลื่อนไปเรื่อย ๆ ขณะที่ i วิ่งจาก 3 ถึง n จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '5', th: '5' }, note: { en: '5 is a Fibonacci number (1, 1, 2, 3, 5), but this pattern starts with a = 2 and b = 1, so the new numbers are 3, 4, 7.', th: '5 เป็นจำนวนฟีโบนัชชี (1, 1, 2, 3, 5) แต่รูปแบบนี้เริ่มที่ a = 2 และ b = 1 จำนวนใหม่จึงเป็น 3, 4, 7' } },
+        { id: 'a', text: { en: '5', th: '5' }, note: { en: '5 is a Fibonacci number (1, 1, 2, 3, 5). Check the starting values here: a = 2 and b = 1, so write c for each round from those start numbers.', th: '5 เป็นจำนวนฟีโบนัชชี (1, 1, 2, 3, 5) แต่ลองตรวจค่าเริ่มต้นตรงนี้: a = 2 และ b = 1 ให้เริ่มเขียนค่า c แต่ละรอบจากสองค่านี้' } },
         { id: 'b', text: { en: '7', th: '7' }, note: { en: 'c = 3, then 4, then 7: three rounds (i = 3, 4, 5), and print(c) shows the last one.', th: 'c = 3 แล้ว 4 แล้ว 7: สามรอบ (i = 3, 4, 5) และ print(c) แสดงค่าสุดท้าย' } },
         { id: 'c', text: { en: '8', th: '8' }, note: { en: '8 comes from starting with a = 1 and b = 2, or from losing a value in the update (no c). Start from the printed a = 2, b = 1 and keep c first.', th: '8 ได้จากการเริ่มที่ a = 1 และ b = 2 หรือจากการทำค่าหายตอนอัปเดต (ไม่มี c) ให้เริ่มจาก a = 2, b = 1 ตามที่พิมพ์ และเก็บ c ก่อน' } },
-        { id: 'd', text: { en: '9', th: '9' }, note: { en: '9 is not in this pattern: one more round would give 4 + 7 = 11, but 6 <= 5 is False.', th: '9 ไม่อยู่ในลำดับนี้: ถ้ามีอีกรอบจะได้ 4 + 7 = 11 แต่ 6 <= 5 เป็น False' } },
+        { id: 'd', text: { en: '9', th: '9' }, note: { en: '9 is not in this pattern. Trace c, a and b round by round until the loop condition becomes False.', th: '9 ไม่อยู่ในรูปแบบนี้ ลองไล่ค่า c, a และ b ทีละรอบจนกระทั่งเงื่อนไขลูปเป็น False' } },
       ] },
     },
   ],

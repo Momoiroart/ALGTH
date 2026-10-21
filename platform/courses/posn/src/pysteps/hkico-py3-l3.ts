@@ -34,13 +34,13 @@ export const hkicoPy3L3: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '3\n1', th: '3\n1' },
-            note: { en: 'That is what continue would give: skip 8 and 9 but go on. break ends the loop at 8.', th: 'นั่นคือผลของ continue ที่ข้าม 8 กับ 9 แล้วทำต่อ แต่ break จบลูปที่ 8' },
+            note: { en: 'That is what continue would give: skip a number and go on. Check what break does instead.', th: 'นั่นคือผลของ continue ที่ข้ามตัวเลขแล้วทำต่อ ลองเช็กว่า break ทำอะไรต่างไป' },
           },
-          { id: 'b', text: { en: '3\n8', th: '3\n8' }, note: { en: 'break comes before print, so 8 is never printed.', th: 'break อยู่ก่อน print จึงไม่ได้พิมพ์ 8' } },
+          { id: 'b', text: { en: '3\n8', th: '3\n8' }, note: { en: 'Check the order inside the loop: does print still run in the round where break happens?', th: 'ลองดูลำดับในลูป ในรอบที่เจอ break คำสั่ง print ยังได้ทำงานไหม' } },
           {
             id: 'c',
             text: { en: '3\n8\n1\n9', th: '3\n8\n1\n9' },
-            note: { en: 'That is the loop without break. Here the loop ends at the first number above 5.', th: 'นั่นคือลูปที่ไม่มี break แต่ข้อนี้ลูปจบที่ตัวเลขแรกที่มากกว่า 5' },
+            note: { en: 'That is the loop without break. Check what break does once n > 5 is True.', th: 'นั่นคือลูปที่ไม่มี break ลองเช็กว่า break ทำอะไรเมื่อ n > 5 เป็น True' },
           },
           {
             id: 'd',
@@ -88,14 +88,14 @@ export const hkicoPy3L3: PyStepsLesson = {
             id: 'c',
             text: { en: 'continue ends the loop, like break does.', th: 'continue จบลูปเหมือน break' },
             note: {
-              en: 'continue only skips the rest of one round; the loop goes on (4 is printed after it).',
-              th: 'continue แค่ข้ามส่วนที่เหลือของรอบนั้น ลูปยังทำต่อ (หลังจากนั้นยังพิมพ์ 4)',
+              en: 'continue only skips the rest of one round; the loop goes on.',
+              th: 'continue แค่ข้ามส่วนที่เหลือของรอบนั้น ลูปยังทำต่อ',
             },
           },
           {
             id: 'd',
             text: { en: 'The program prints 1, 2, 4 and 6.', th: 'โปรแกรมพิมพ์ 1, 2, 4 และ 6' },
-            note: { en: 'It prints 1, 2, 4: the loop ends at 5, before 6.', th: 'โปรแกรมพิมพ์ 1, 2, 4 เพราะลูปจบที่ 5 ก่อนถึง 6' },
+            note: { en: 'Not every k gets printed. Check the two ifs for each k, in order.', th: 'ไม่ใช่ k ทุกค่าที่ถูกพิมพ์ ลองตรวจ if ทั้งสองกับ k แต่ละค่าตามลำดับ' },
           },
         ],
       },
@@ -117,7 +117,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '1\n2\n3\n4\n5', th: '1\n2\n3\n4\n5' },
-            note: { en: 'That is the loop without continue. When i is 2, continue skips the print.', th: 'นั่นคือลูปที่ไม่มี continue แต่ตอน i เป็น 2 continue จะข้าม print' },
+            note: { en: 'That is the loop without continue. Check which i makes continue skip the print.', th: 'นั่นคือลูปที่ไม่มี continue ลองเช็กว่า i ค่าไหนที่ทำให้ continue ข้าม print' },
           },
           {
             id: 'b',
@@ -127,7 +127,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '0\n1\n3\n4', th: '0\n1\n3\n4' },
-            note: { en: 'i grows before print, so the first number printed is 1 and the last is 5.', th: 'i เพิ่มก่อน print ตัวเลขแรกที่พิมพ์จึงเป็น 1 และตัวสุดท้ายเป็น 5' },
+            note: { en: 'i grows before print. Check which i the first and the last print show.', th: 'i เพิ่มก่อน print ลองเช็กว่า print ครั้งแรกและครั้งสุดท้ายแสดง i ค่าไหน' },
           },
           {
             id: 'd',
@@ -169,7 +169,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '2', th: '2' },
-            note: { en: 'Positions start at 0: \'net\' is at 0 and \'oar\' at 1.', th: 'ตำแหน่งเริ่มจาก 0: \'net\' อยู่ที่ 0 และ \'oar\' อยู่ที่ 1' },
+            note: { en: 'Positions start at 0. Count again up to the first \'oar\'.', th: 'ตำแหน่งเริ่มจาก 0 ลองนับใหม่จนถึง \'oar\' ตัวแรก' },
           },
           {
             id: 'd',
@@ -256,22 +256,22 @@ export const hkicoPy3L3: PyStepsLesson = {
             id: 'b',
             text: { en: 'talk', th: 'talk' },
             note: {
-              en: 'That keeps the a. continue skips the rest of that round, so a is never added.',
-              th: 'นั่นคือเก็บ a ไว้ด้วย แต่ continue ข้ามส่วนที่เหลือของรอบนั้น a จึงไม่ถูกเพิ่ม',
+              en: 'That keeps the a. Check what continue does to the rest of that round.',
+              th: 'นั่นคือเก็บ a ไว้ด้วย ลองเช็กว่า continue ทำอะไรกับส่วนที่เหลือของรอบนั้น',
             },
           },
           {
             id: 'c',
             text: { en: 'ting', th: 'ting' },
             note: {
-              en: 'The loop starts at the first letter, t, and ends at the first i, so n and g are never reached.',
-              th: 'ลูปเริ่มที่ตัวอักษรแรก t และจบที่ i ตัวแรก จึงไปไม่ถึง n และ g',
+              en: 'The loop starts at the first letter, t. Go letter by letter and check each if.',
+              th: 'ลูปเริ่มที่ตัวอักษรแรก t ลองไล่ทีละตัวอักษรแล้วตรวจ if ทุกตัว',
             },
           },
           {
             id: 'd',
             text: { en: 'tlkng', th: 'tlkng' },
-            note: { en: 'That keeps going after the i. break ends the loop there, so n and g are never added.', th: 'นั่นคือทำต่อหลัง i แต่ break จบลูปตรงนั้น n และ g จึงไม่ถูกเพิ่ม' },
+            note: { en: 'That keeps going after the i. Check what break does there.', th: 'นั่นคือทำต่อหลัง i ลองเช็กว่า break ทำอะไรตรงนั้น' },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],

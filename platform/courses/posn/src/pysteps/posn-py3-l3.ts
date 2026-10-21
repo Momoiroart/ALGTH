@@ -20,7 +20,7 @@ export const posnPy3L3: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '8', th: '8' }, note: { en: '8 < 10 is still True, so the loop does not stop yet.', th: '8 < 10 ยังเป็น True ลูปจึงยังไม่หยุด' } },
-        { id: 'b', text: { en: '10', th: '10' }, note: { en: 'Doubling 1 never gives 10: only 1, 2, 4, 8, 16 …', th: 'การเพิ่มเป็นสองเท่าจาก 1 ไม่มีทางได้ 10 ได้แค่ 1, 2, 4, 8, 16 …' } },
+        { id: 'b', text: { en: '10', th: '10' }, note: { en: 'Doubling from 1 never lands on 10. Write y after each round and find the first one that fails y < 10.', th: 'การเพิ่มเป็นสองเท่าจาก 1 ไม่มีทางได้ 10 ลองเขียนค่า y หลังแต่ละรอบ แล้วหาค่าแรกที่ทำให้ y < 10 ไม่จริง' } },
         { id: 'c', text: { en: '16', th: '16' }, note: { en: '1 → 2 → 4 → 8 → 16. 8 < 10 is still True, so one more round runs. 16 < 10 is False, so the loop stops.', th: '1 → 2 → 4 → 8 → 16 ตอน y เป็น 8 ยังได้ 8 < 10 เป็น True จึงวนอีกรอบ ได้ 16 แล้ว 16 < 10 เป็น False ลูปจึงหยุด' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Each line is fine, and the body is indented.', th: 'ทุกบรรทัดถูกต้อง และส่วนในลูปย่อหน้าแล้ว' } },
       ] },
@@ -39,7 +39,7 @@ export const posnPy3L3: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'The loop stops at the first y that is not below 50, so y ends at 96, past 50.', th: 'ลูปหยุดที่ y ตัวแรกที่ไม่น้อยกว่า 50 y จึงจบที่ 96 ซึ่งเกิน 50' }, note: { en: 'Yes: y goes 3, 6, 12, 24, 48, 96, and 96 < 50 is False.', th: 'ใช่ y เป็น 3, 6, 12, 24, 48, 96 และ 96 < 50 เป็น False' } },
         { id: 'b', text: { en: 'x counts the rounds: the body ran 5 times.', th: 'x นับจำนวนรอบ: ส่วนในลูปทำงาน 5 ครั้ง' }, note: { en: 'Yes: x goes up once in every round, 0 → 5.', th: 'ใช่ x เพิ่มขึ้นรอบละครั้ง จาก 0 เป็น 5' } },
-        { id: 'c', text: { en: 'y stops at exactly 50.', th: 'y หยุดที่ 50 พอดี' }, note: { en: 'y goes 3, 6, 12, 24, 48, 96 and never equals 50.', th: 'y เป็น 3, 6, 12, 24, 48, 96 ไม่เคยเท่ากับ 50' } },
+        { id: 'c', text: { en: 'y stops at exactly 50.', th: 'y หยุดที่ 50 พอดี' }, note: { en: 'Write y at every check: does doubling from 3 ever land exactly on 50?', th: 'เขียนค่า y ทุกครั้งที่ตรวจ: เพิ่มเป็นสองเท่าจาก 3 ไปเรื่อย ๆ จะได้ 50 พอดีไหม' } },
         { id: 'd', text: { en: 'After the check turns False, the body runs one more time.', th: 'หลังจากเงื่อนไขเป็น False ส่วนในลูปยังทำงานอีก 1 ครั้ง' }, note: { en: 'The check comes before every round. When it is False, the loop ends straight away.', th: 'เงื่อนไขถูกตรวจก่อนทุกรอบ พอเป็น False ลูปก็จบทันที' } },
       ] },
     },
@@ -60,9 +60,9 @@ export const posnPy3L3: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '7', th: '7' }, note: { en: '7 doublings: y = 2 (x 1), 4 (2), 8 (3), 16 (4), 32 (5), 64 (6), 128 (7). 128 <= 100 is False, so print(x) shows 7.', th: 'เพิ่มเป็นสองเท่า 7 ครั้ง: y = 2 (x 1), 4 (2), 8 (3), 16 (4), 32 (5), 64 (6), 128 (7) แล้ว 128 <= 100 เป็น False print(x) จึงแสดง 7' } },
-        { id: 'b', text: { en: '8', th: '8' }, note: { en: 'One round too many. When y is 128, the check is already False, so x is not counted up again.', th: 'เกินมา 1 รอบ เมื่อ y เป็น 128 เงื่อนไขก็เป็น False แล้ว x จึงไม่ถูกนับเพิ่มอีก' } },
+        { id: 'b', text: { en: '8', th: '8' }, note: { en: 'One round too many. Once the check is False, x is not counted up again: stop at the first y past 100.', th: 'เกินมา 1 รอบ พอเงื่อนไขเป็น False แล้ว x จะไม่ถูกนับเพิ่มอีก ให้หยุดนับที่ y ตัวแรกที่เกิน 100' } },
         { id: 'c', text: { en: '9', th: '9' }, note: { en: 'x only goes up inside the loop, once per doubling. Count the doublings up to the first y past 100.', th: 'x เพิ่มเฉพาะในลูป ครั้งละ 1 ต่อการเพิ่มเป็นสองเท่าหนึ่งครั้ง ลองนับจนถึง y ตัวแรกที่เกิน 100' } },
-        { id: 'd', text: { en: '10', th: '10' }, note: { en: 'y doubles each round, so it passes 100 fast: 2 × 2 × … only 7 times.', th: 'y เพิ่มเป็นสองเท่าทุกรอบ จึงเกิน 100 เร็วมาก คูณ 2 แค่ 7 ครั้งเท่านั้น' } },
+        { id: 'd', text: { en: '10', th: '10' }, note: { en: 'y doubles each round, so it passes 100 fast. Count the doublings again, one by one.', th: 'y เพิ่มเป็นสองเท่าทุกรอบ จึงเกิน 100 เร็วมาก ลองนับจำนวนครั้งที่คูณ 2 ใหม่ทีละครั้ง' } },
       ] },
     },
     {
@@ -79,8 +79,8 @@ export const posnPy3L3: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'n % 2 is the last binary digit: 0 when n is even, 1 when n is odd.', th: 'n % 2 คือเลขหลักสุดท้ายในฐานสอง: เป็น 0 เมื่อ n เป็นเลขคู่ และเป็น 1 เมื่อ n เป็นเลขคี่' }, note: { en: 'Yes: 6 % 2 = 0, 3 % 2 = 1, 1 % 2 = 1.', th: 'ใช่ 6 % 2 = 0, 3 % 2 = 1, 1 % 2 = 1' } },
         { id: 'b', text: { en: 'n // 2 drops that digit: 6 → 3 → 1 → 0, and then the loop stops.', th: 'n // 2 ตัดหลักนั้นทิ้ง: 6 → 3 → 1 → 0 แล้วลูปก็หยุด' }, note: { en: 'Yes: 0 > 0 is False.', th: 'ใช่ 0 > 0 เป็น False' } },
-        { id: 'c', text: { en: 'The digits come out first digit first.', th: 'เลขโดดออกมาเรียงจากหลักแรกไปหลักสุดท้าย' }, note: { en: 'They come out last digit first: 6 is 110 in base 2, and the screen shows 0, 1, 1.', th: 'เลขโดดออกมาจากหลักสุดท้ายก่อน: 6 ในฐานสองคือ 110 แต่จอขึ้น 0, 1, 1' } },
-        { id: 'd', text: { en: 'The loop stops when n % 2 is 0.', th: 'ลูปหยุดเมื่อ n % 2 เป็น 0' }, note: { en: '6 % 2 is 0 in round 1, and the loop goes on. It stops when n itself is 0.', th: 'รอบแรก 6 % 2 ก็เป็น 0 แล้ว แต่ลูปยังทำต่อ ลูปหยุดเมื่อ n เองเป็น 0' } },
+        { id: 'c', text: { en: 'The digits come out first digit first.', th: 'เลขโดดออกมาเรียงจากหลักแรกไปหลักสุดท้าย' }, note: { en: 'Watch the screen as each digit appears, and compare the order with how 110 is written.', th: 'ดูจอตอนที่เลขโดดแต่ละตัวขึ้นมา แล้วเทียบลำดับกับการเขียน 110' } },
+        { id: 'd', text: { en: 'The loop stops when n % 2 is 0.', th: 'ลูปหยุดเมื่อ n % 2 เป็น 0' }, note: { en: 'In round 1 n is even, yet the loop goes on. Read what the while line really checks.', th: 'รอบแรก n เป็นเลขคู่ แต่ลูปก็ยังทำต่อ ลองอ่านดูว่าบรรทัด while ตรวจอะไรจริง ๆ' } },
       ] },
     },
     {

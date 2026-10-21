@@ -32,7 +32,7 @@ export const posnPy1L4: PyStepsLesson = {
         th: 'Python ตอบคำถาม ใช่/ไม่ใช่ ได้ True แปลว่า ใช่ False แปลว่า ไม่ใช่ ทายว่า Python จะขึ้นอะไรบนจอ เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายผิดไม่เป็นไร ข้อนี้ไม่มีคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'True', th: 'True' }, note: { en: '3 is not bigger than 5.', th: '3 ไม่ได้มากกว่า 5' } },
+        { id: 'a', text: { en: 'True', th: 'True' }, note: { en: 'Read the sign again: > asks whether the left number is the bigger one.', th: 'อ่านเครื่องหมายอีกครั้ง > ถามว่าเลขทางซ้ายมากกว่าไหม' } },
         { id: 'b', text: { en: '0', th: '0' }, note: { en: 'Python prints a comparison as True or False, not as a number.', th: 'ผลการเปรียบเทียบขึ้นบนจอเป็น True หรือ False ไม่ใช่ตัวเลข' } },
         { id: 'c', text: { en: 'False', th: 'False' }, note: { en: 'A comparison is a question; 3 > 5 is not true, so it is False.', th: 'การเปรียบเทียบคือคำถาม 3 > 5 ไม่จริง จึงได้ False' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Comparing two numbers is always allowed.', th: 'เปรียบเทียบตัวเลขสองค่าได้เสมอ' } },
@@ -53,9 +53,9 @@ export const posnPy1L4: PyStepsLesson = {
         ] },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '== asks a question and gives True or False.', th: '== คือการถาม และได้คำตอบเป็น True หรือ False' }, note: { en: 'Yes: same holds True.', th: 'ใช่ same เก็บค่า True' } },
-        { id: 'b', text: { en: '= and == do the same thing.', th: '= กับ == ทำงานเหมือนกัน' }, note: { en: '= puts a value in a box; == only asks whether two values are equal.', th: '= คือการใส่ค่าลงกล่อง ส่วน == แค่ถามว่าสองค่าเท่ากันหรือไม่' } },
+        { id: 'b', text: { en: '= and == do the same thing.', th: '= กับ == ทำงานเหมือนกัน' }, note: { en: 'They look alike but do different jobs. Look at the line same = a == b again.', th: 'หน้าตาคล้ายกันแต่ทำงานต่างกัน ลองดูบรรทัด same = a == b อีกครั้ง' } },
         { id: 'c', text: { en: 'A True or False can be kept in a box.', th: 'True หรือ False เก็บไว้ในกล่องได้' }, note: { en: 'Yes: same and big are boxes holding True and False.', th: 'ใช่ same และ big คือกล่องที่เก็บ True และ False' } },
-        { id: 'd', text: { en: 'a > 10 is an error because a is small.', th: 'a > 10 เกิดข้อผิดพลาด เพราะ a มีค่าน้อย' }, note: { en: 'It is just a question with the answer False.', th: 'เป็นแค่คำถามที่คำตอบคือ False' } },
+        { id: 'd', text: { en: 'a > 10 is an error because a is small.', th: 'a > 10 เกิดข้อผิดพลาด เพราะ a มีค่าน้อย' }, note: { en: 'Look at box big: did the program really stop at that line?', th: 'ลองดูกล่อง big โปรแกรมหยุดที่บรรทัดนั้นจริงไหม' } },
       ] },
     },
     // Handoff fix 7: the and practice comes after the learn step that teaches and/or/not (CC-5).
@@ -93,7 +93,7 @@ export const posnPy1L4: PyStepsLesson = {
           { en: '5 < 4 → True or False?', th: '5 < 4 → True หรือ False' },
         ] },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'True', th: 'True' }, note: { en: 'and needs both sides true; 5 < 4 is not.', th: 'and ต้องจริงทั้งสองฝั่ง แต่ 5 < 4 ไม่จริง' } },
+        { id: 'a', text: { en: 'True', th: 'True' }, note: { en: 'Work out each side on its own first, then ask what and needs from them.', th: 'คิดทีละฝั่งก่อน แล้วถามตัวเองว่า and ต้องการอะไรจากสองฝั่งนั้น' } },
         { id: 'b', text: { en: 'False', th: 'False' }, note: { en: '2 < 3 is True, 5 < 4 is False, and True and False is False.', th: '2 < 3 เป็น True, 5 < 4 เป็น False และ True and False ได้ False' } },
         { id: 'c', text: { en: 'True False', th: 'True False' }, note: { en: 'and joins the two answers into one.', th: 'and รวมสองคำตอบให้เหลือคำตอบเดียว' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'and between two comparisons is allowed.', th: 'ใช้ and ระหว่างการเปรียบเทียบสองอันได้' } },

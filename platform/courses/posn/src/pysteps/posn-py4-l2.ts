@@ -56,7 +56,7 @@ export const posnPy4L2: PyStepsLesson = {
         math: [{ en: 'ans * x + 1 = (ans * x) + 1', th: 'ans * x + 1 = (ans * x) + 1' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '5', th: '5' }, note: { en: '5 is ans after round 2. The round with x = 3 still runs, because 3 <= 3.', th: '5 คือค่า ans หลังรอบที่ 2 แต่รอบที่ x = 3 ยังทำงาน เพราะ 3 <= 3' } },
+        { id: 'a', text: { en: '5', th: '5' }, note: { en: 'That stops one round early. Check the loop\'s sign with the last x again.', th: 'แบบนี้หยุดเร็วไป 1 รอบ ลองตรวจเครื่องหมายของลูปกับ x ตัวสุดท้ายอีกครั้ง' } },
         { id: 'b', text: { en: '6', th: '6' }, note: { en: '1 × 2 × 3 = 6 forgets the + 1 in every round.', th: '1 × 2 × 3 = 6 ลืมบวก 1 ในทุกรอบ' } },
         { id: 'c', text: { en: '16', th: '16' }, note: { en: 'No bracket, so * comes first: 1 × 1 + 1 = 2, 2 × 2 + 1 = 5, 5 × 3 + 1 = 16.', th: 'ไม่มีวงเล็บ จึงคูณก่อน: 1 × 1 + 1 = 2, 2 × 2 + 1 = 5, 5 × 3 + 1 = 16' } },
         { id: 'd', text: { en: '24', th: '24' }, note: { en: 'That needs brackets: ans * (x + 1) gives 2 × 3 × 4 = 24. Without them, * is done before +.', th: 'ต้องมีวงเล็บถึงจะได้ 24: ans * (x + 1) ได้ 2 × 3 × 4 แต่ถ้าไม่มีวงเล็บ จะคูณก่อนบวก' } },
@@ -77,7 +77,7 @@ export const posnPy4L2: PyStepsLesson = {
         { id: 'a', text: { en: 'In round 2, the bracket gives 5.', th: 'ในรอบที่ 2 วงเล็บมีค่าเป็น 5' }, note: { en: 'day = 2: 2 × 2 + 1 = 5.', th: 'day = 2: 2 × 2 + 1 = 5' } },
         { id: 'b', text: { en: 'Without the bracket, water + 2 * day + 1 gives a different total.', th: 'ถ้าไม่มีวงเล็บ water + 2 * day + 1 จะได้ผลรวมไม่เท่าเดิม' }, note: { en: 'In a sum the bracket changes nothing: * is done first anyway, and adding in any order gives the same total.', th: 'ในการบวก วงเล็บไม่ทำให้อะไรเปลี่ยน เพราะคูณก่อนอยู่แล้ว และบวกลำดับไหนก็ได้ผลเท่าเดิม' } },
         { id: 'c', text: { en: 'water starts at 0, because adding 0 changes nothing.', th: 'water เริ่มที่ 0 เพราะการบวก 0 ไม่ทำให้อะไรเปลี่ยน' }, note: { en: '0 + 3 + 5 + 7 = 15.', th: '0 + 3 + 5 + 7 = 15' } },
-        { id: 'd', text: { en: 'The loop adds 4 numbers.', th: 'ลูปนี้บวกตัวเลข 4 ตัว' }, note: { en: 'day is 1, 2, 3: three rounds and three numbers, 3, 5 and 7.', th: 'day เป็น 1, 2, 3: สามรอบ บวกสามจำนวนคือ 3, 5 และ 7' } },
+        { id: 'd', text: { en: 'The loop adds 4 numbers.', th: 'ลูปนี้บวกตัวเลข 4 ตัว' }, note: { en: 'Count the rounds: write day at every check, and stop when the check is False.', th: 'ลองนับรอบ: เขียนค่า day ทุกครั้งที่ตรวจ แล้วหยุดเมื่อเงื่อนไขเป็น False' } },
       ] },
     },
     {
@@ -164,10 +164,10 @@ export const posnPy4L2: PyStepsLesson = {
         th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ans คูณตัวคูณใหม่ทุกรอบ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '105', th: '105' }, note: { en: 'That is 1 × 3 × 5 × 7, one round short (what x < 5 would give). x <= 5 lets x = 5 in, with the factor 9.', th: 'นั่นคือ 1 × 3 × 5 × 7 ขาดไป 1 รอบ (ผลของ x < 5) แต่ x <= 5 ให้ x = 5 ผ่านเข้าไปด้วย ซึ่งได้ตัวคูณ 9' } },
-        { id: 'b', text: { en: '315', th: '315' }, note: { en: '315 is 5 × 7 × 9: the factor 3 is missing. Every x from 1 to 5 gives a factor: 1, 3, 5, 7, 9.', th: '315 คือ 5 × 7 × 9 ซึ่งขาดตัวคูณ 3 ไป x ทุกค่าตั้งแต่ 1 ถึง 5 ให้ตัวคูณ: 1, 3, 5, 7, 9' } },
+        { id: 'a', text: { en: '105', th: '105' }, note: { en: 'That is one round short (what x < 5 would give). Look at the sign: does x = 5 get a round too?', th: 'แบบนี้ขาดไป 1 รอบ (ผลของ x < 5) ลองดูเครื่องหมาย: รอบที่ x = 5 ได้ทำงานด้วยไหม' } },
+        { id: 'b', text: { en: '315', th: '315' }, note: { en: 'A factor is missing. Write the factor 2 * x - 1 for every x the loop visits, then multiply them all.', th: 'ขาดตัวคูณไป 1 ตัว ลองเขียนตัวคูณ 2 * x - 1 ของ x ทุกค่าที่ลูปไปถึง แล้วคูณกันทั้งหมด' } },
         { id: 'c', text: { en: '945', th: '945' }, note: { en: 'x = 1 to 5 gives 2x − 1 = 1, 3, 5, 7, 9, and 1 × 3 × 5 × 7 × 9 = 945.', th: 'x = 1 ถึง 5 ได้ 2x − 1 = 1, 3, 5, 7, 9 และ 1 × 3 × 5 × 7 × 9 = 945' } },
-        { id: 'd', text: { en: '10395', th: '10395' }, note: { en: 'One round too many: × 11 for x = 6 (what x <= 6 would give). 6 <= 5 is False.', th: 'เกินมา 1 รอบ คือคูณ 11 ตอน x = 6 (ผลของ x <= 6) แต่ 6 <= 5 เป็น False' } },
+        { id: 'd', text: { en: '10395', th: '10395' }, note: { en: 'One round too many (what x <= 6 would give). Look at the sign: which x gets the last round?', th: 'เกินมา 1 รอบ (ผลของ x <= 6) ลองดูเครื่องหมาย: x ค่าไหนได้ทำรอบสุดท้าย' } },
       ] },
     },
   ],

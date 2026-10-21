@@ -34,17 +34,17 @@ export const hkicoPy1L2: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'False False False', th: 'False False False' },
-            note: { en: 'An int and a float with the same value are equal: 5 == 5.0 is True.', th: 'จำนวนเต็มกับทศนิยมที่ค่าเท่ากันถือว่าเท่ากัน 5 == 5.0 เป็น True' },
+            note: { en: 'An int and a float with the same value count as equal. Re-check the first comparison.', th: 'จำนวนเต็มกับทศนิยมที่ค่าเท่ากันถือว่าเท่ากัน ลองตรวจการเปรียบเทียบแรกอีกที' },
           },
           {
             id: 'b',
             text: { en: 'True True False', th: 'True True False' },
-            note: { en: '!= means "not equal". 5 is equal to 5, so 5 != 5 is False.', th: '!= แปลว่า "ไม่เท่ากับ" 5 เท่ากับ 5 ดังนั้น 5 != 5 เป็น False' },
+            note: { en: '!= means "not equal". Ask it about 5 and 5: are they different?', th: '!= แปลว่า "ไม่เท่ากับ" ลองถามกับ 5 และ 5 ดูว่าต่างกันไหม' },
           },
           {
             id: 'c',
             text: { en: 'True False True', th: 'True False True' },
-            note: { en: 'bool(0) is False: zero is the one number that counts as False.', th: 'bool(0) เป็น False ศูนย์คือจำนวนเดียวที่นับเป็น False' },
+            note: { en: 'That reads 0 as True. Think again about which number counts as False.', th: 'แบบนั้นคิดว่า 0 เป็น True ลองคิดอีกทีว่าจำนวนไหนนับเป็น False' },
           },
           {
             id: 'd',
@@ -125,22 +125,22 @@ export const hkicoPy1L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: 'False False False True', th: 'False False False True' },
-            note: { en: '\' \' is not empty: it holds one space character, so it is True.', th: '\' \' ไม่ว่าง มีอักขระช่องว่าง 1 ตัว จึงเป็น True' },
+            note: { en: 'Look closely at \' \': is there anything between the quotes?', th: 'ดู \' \' ให้ดี ระหว่างเครื่องหมายคำพูดมีอะไรอยู่ไหม' },
           },
           {
             id: 'c',
             text: { en: 'False True False False', th: 'False True False False' },
-            note: { en: 'Any number that is not zero is True, negative ones too.', th: 'จำนวนใดก็ตามที่ไม่ใช่ศูนย์เป็น True รวมทั้งจำนวนลบ' },
+            note: { en: 'That reads -1 as empty. Re-check which numbers count as False.', th: 'แบบนั้นคิดว่า -1 ว่างเปล่า ลองตรวจอีกทีว่าจำนวนไหนนับเป็น False' },
           },
           {
             id: 'd',
             text: { en: 'True True False True', th: 'True True False True' },
-            note: { en: '\'\' has nothing in it, so it is False.', th: '\'\' ไม่มีอะไรอยู่ข้างใน จึงเป็น False' },
+            note: { en: 'That reads \'\' as True. Check what sits between its quotes.', th: 'แบบนั้นคิดว่า \'\' เป็น True ลองดูว่าระหว่างเครื่องหมายคำพูดมีอะไรอยู่' },
           },
           {
             id: 'e',
             text: { en: 'False False False False', th: 'False False False False' },
-            note: { en: 'Only \'\' and 0.0 are empty here.', th: 'ในข้อนี้มีแค่ \'\' กับ 0.0 ที่ว่างเปล่า' },
+            note: { en: 'Not every value here is empty. Check each one: is there anything in it, or is it zero?', th: 'ไม่ใช่ทุกค่าในข้อนี้ที่ว่างเปล่า ลองดูทีละค่าว่ามีอะไรอยู่ข้างในไหม หรือเป็นศูนย์ไหม' },
           },
         ],
       },
@@ -167,8 +167,8 @@ export const hkicoPy1L2: PyStepsLesson = {
             id: 'a',
             text: { en: '4 True True', th: '4 True True' },
             note: {
-              en: 'That is (3 > 2) == True. Without brackets the chain also checks 2 == True, which is False.',
-              th: 'นั่นคือผลของ (3 > 2) == True ถ้าไม่มีวงเล็บ การเขียนต่อกันจะตรวจ 2 == True ด้วย ซึ่งเป็น False',
+              en: 'That is (3 > 2) == True. Without brackets, the chain is two checks joined by and: re-check the second one.',
+              th: 'นั่นคือผลของ (3 > 2) == True ถ้าไม่มีวงเล็บ การเขียนต่อกันคือการตรวจ 2 ข้อที่เชื่อมด้วย and ลองตรวจข้อที่สองอีกที',
             },
           },
           {
@@ -187,7 +187,7 @@ export const hkicoPy1L2: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'True True False', th: 'True True False' },
-            note: { en: 'Adding True values gives a number: True + 3 is 4.', th: 'การบวกค่า True ได้ผลเป็นตัวเลข True + 3 ได้ 4' },
+            note: { en: 'Adding True values gives a number, not True or False.', th: 'การบวกค่า True ได้ผลเป็นตัวเลข ไม่ใช่ True หรือ False' },
           },
           {
             id: 'e',
@@ -263,7 +263,7 @@ export const hkicoPy1L2: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'True True False True', th: 'True True False True' },
-            note: { en: '0 is False, not True, and -3 is not zero, so it is True.', th: '0 เป็น False ไม่ใช่ True และ -3 ไม่ใช่ศูนย์ จึงเป็น True' },
+            note: { en: 'That reads 0 as True and -3 as False. Re-check which numbers count as False.', th: 'แบบนั้นคิดว่า 0 เป็น True และ -3 เป็น False ลองตรวจอีกทีว่าจำนวนไหนนับเป็น False' },
           },
           {
             id: 'b',
@@ -276,12 +276,12 @@ export const hkicoPy1L2: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'True True False True', th: 'True True False True' },
-            note: { en: 'On the paper this card prints the same as another card. Check each value again: 0 is False and -3 is True.', th: 'ในข้อสอบ ข้อนี้พิมพ์เหมือนอีกข้อหนึ่ง ลองดูทีละค่าอีกรอบ 0 เป็น False และ -3 เป็น True' },
+            note: { en: 'On the paper this card prints the same as another card. Check each value again, one by one.', th: 'ในข้อสอบ ข้อนี้พิมพ์เหมือนอีกข้อหนึ่ง ลองดูทีละค่าอีกรอบ' },
           },
           {
             id: 'd',
             text: { en: 'False True False True', th: 'False True False True' },
-            note: { en: 'A negative number is not zero, so bool(-3) is True.', th: 'จำนวนลบไม่ใช่ศูนย์ bool(-3) จึงเป็น True' },
+            note: { en: 'That reads -3 as False. Only one number counts as False: is -3 that number?', th: 'แบบนั้นคิดว่า -3 เป็น False มีจำนวนเดียวที่นับเป็น False แล้ว -3 ใช่จำนวนนั้นไหม' },
           },
           {
             id: 'e',

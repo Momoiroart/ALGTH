@@ -43,8 +43,8 @@ export const hkicoPy5L3: PyStepsLesson = {
             id: 'b',
             text: { en: '1', th: '1' },
             note: {
-              en: 'built belongs to the class, shared by both boats, so both calls add to the same number.',
-              th: 'built เป็นของคลาส ใช้ร่วมกันทั้งสองลำ การเรียกทั้งสองครั้งจึงบวกเข้าตัวเลขตัวเดียวกัน',
+              en: 'That counts one boat only. Count how many times Boat(...) is called.',
+              th: 'นั่นนับเรือแค่ลำเดียว ลองนับว่า Boat(...) ถูกเรียกกี่ครั้ง',
             },
           },
           {
@@ -98,7 +98,7 @@ export const hkicoPy5L3: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'Lamp.colour = \'green\' changes y.colour too.', th: 'Lamp.colour = \'green\' ทำให้ y.colour เปลี่ยนด้วย' },
-            note: { en: 'y has its own colour, blue, which hides the class one.', th: 'y มี colour ของตัวเองคือ blue ซึ่งบังค่าของคลาสไว้' },
+            note: { en: 'Look back: y got a colour of its own earlier. Which does y.colour read first, its own or the class one?', th: 'ย้อนดู y เคยได้ colour ของตัวเองแล้ว y.colour อ่านค่าของตัวเองหรือของคลาสก่อน' },
           },
           {
             id: 'd',
@@ -129,8 +129,8 @@ export const hkicoPy5L3: PyStepsLesson = {
             id: 'a',
             text: { en: '2 2', th: '2 2' },
             note: {
-              en: 'That is Tally.count += 1, which changes the shared value. self.count = ... writes on t only.',
-              th: 'นั่นคือ Tally.count += 1 ซึ่งแก้ค่าที่ใช้ร่วมกัน แต่ self.count = ... เขียนไว้ที่ t เท่านั้น',
+              en: 'That is what Tally.count += 1 would do. Check where self.count += 1 writes the new value.',
+              th: 'นั่นคือสิ่งที่ Tally.count += 1 จะทำ ลองดูว่า self.count += 1 เขียนค่าใหม่ไว้ที่ไหน',
             },
           },
           {
@@ -149,7 +149,7 @@ export const hkicoPy5L3: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '1 0', th: '1 0' },
-            note: { en: 'hit runs twice, and the second time it reads t\'s own 1 and writes 2.', th: 'hit ทำงาน 2 ครั้ง ครั้งที่สองอ่าน 1 ของ t เองแล้วเขียน 2' },
+            note: { en: 'That counts only one hit. Check how many times hit runs.', th: 'นั่นนับ hit แค่ครั้งเดียว ลองดูว่า hit ทำงานกี่ครั้ง' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -191,9 +191,9 @@ export const hkicoPy5L3: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '[\'pen\', \'pen\']', th: '[\'pen\', \'pen\']' },
-            note: { en: 'append runs once, so the shared list holds one \'pen\'.', th: 'append ทำงานครั้งเดียว ลิสต์ที่ใช้ร่วมกันจึงมี \'pen\' แค่ตัวเดียว' },
+            note: { en: 'That adds \'pen\' twice. Count how many times append runs.', th: 'แบบนั้นเพิ่ม \'pen\' 2 ครั้ง ลองนับว่า append ทำงานกี่ครั้ง' },
           },
-          { id: 'd', text: { en: 'None', th: 'None' }, note: { en: 'q.items is the shared list, not None.', th: 'q.items คือลิสต์ที่ใช้ร่วมกัน ไม่ใช่ None' } },
+          { id: 'd', text: { en: 'None', th: 'None' }, note: { en: 'q.items is a list, so it is not None. Check which list q.items is.', th: 'q.items เป็นลิสต์ จึงไม่ใช่ None ลองดูว่า q.items คือลิสต์ไหน' } },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
       },
@@ -265,8 +265,8 @@ export const hkicoPy5L3: PyStepsLesson = {
             id: 'c',
             text: { en: '3000', th: '3000' },
             note: {
-              en: 'That needs obj.cal() before obj.dis(). cal is never called, so the sum is never stored.',
-              th: 'แบบนั้นต้องเรียก obj.cal() ก่อน obj.dis() แต่ cal ไม่เคยถูกเรียก ผลรวมจึงไม่เคยถูกเก็บ',
+              en: 'That needs obj.cal() to run before obj.dis(). Check which methods are really called.',
+              th: 'แบบนั้นต้องเรียก obj.cal() ก่อน obj.dis() ลองดูว่าเมธอดไหนถูกเรียกจริง ๆ',
             },
           },
           {

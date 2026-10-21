@@ -42,17 +42,17 @@ export const hkicoPy2L4: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '{\'a\': 1, \'b\': 2, \'a\': 5, \'c\': 3} 4', th: '{\'a\': 1, \'b\': 2, \'a\': 5, \'c\': 3} 4' },
-            note: { en: 'A key appears only once: giving \'a\' a new value replaces the old one.', th: 'คีย์มีได้แค่ครั้งเดียว การให้ค่าใหม่กับ \'a\' จะแทนที่ค่าเดิม' },
+            note: { en: 'Can a dictionary hold the same key twice? Re-check what d[\'a\'] = 5 does to a key that is already there.', th: 'ดิกชันนารีมีคีย์เดียวกัน 2 ครั้งได้ไหม ลองตรวจอีกทีว่า d[\'a\'] = 5 ทำอะไรกับคีย์ที่มีอยู่แล้ว' },
           },
           {
             id: 'c',
             text: { en: '{\'a\': 1, \'b\': 2, \'c\': 3} 3', th: '{\'a\': 1, \'b\': 2, \'c\': 3} 3' },
-            note: { en: 'The newest value wins: \'a\' is now 5.', th: 'ค่าล่าสุดเป็นค่าที่ใช้ \'a\' ตอนนี้จึงเป็น 5' },
+            note: { en: 'That skips a line. Re-check what d[\'a\'] = 5 does.', th: 'แบบนั้นข้ามไปหนึ่งบรรทัด ลองตรวจอีกทีว่า d[\'a\'] = 5 ทำอะไร' },
           },
           {
             id: 'd',
             text: { en: '{\'c\': 3, \'a\': 5, \'b\': 2} 3', th: '{\'c\': 3, \'a\': 5, \'b\': 2} 3' },
-            note: { en: 'A dictionary keeps its keys in the order they were first added, so \'c\' comes last.', th: 'ดิกชันนารีเก็บคีย์ตามลำดับที่เพิ่มครั้งแรก \'c\' จึงอยู่ท้ายสุด' },
+            note: { en: 'A dictionary keeps its keys in the order they were first added. Re-check which key came in first.', th: 'ดิกชันนารีเก็บคีย์ตามลำดับที่เพิ่มครั้งแรก ลองตรวจอีกทีว่าคีย์ไหนมาก่อน' },
           },
           {
             id: 'e',
@@ -135,7 +135,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '{0: 0, 1: 1, 2: 2, 3: 0, 4: 1, 5: 2}', th: '{0: 0, 1: 1, 2: 2, 3: 0, 4: 1, 5: 2}' },
-            note: { en: 'range(5) stops before 5: i runs from 0 to 4.', th: 'range(5) หยุดก่อน 5 i จึงมีค่าตั้งแต่ 0 ถึง 4' },
+            note: { en: 'Re-check where range(5) stops: does it include 5?', th: 'ลองตรวจอีกทีว่า range(5) หยุดตรงไหน รวม 5 ด้วยไหม' },
           },
           {
             id: 'b',
@@ -146,8 +146,8 @@ export const hkicoPy2L4: PyStepsLesson = {
             id: 'c',
             text: { en: '{0: 0, 1: 1, 2: 2}', th: '{0: 0, 1: 1, 2: 2}' },
             note: {
-              en: 'That is {i % 3: i % 3 ...}. Values may repeat; only keys must differ, and the keys 0 to 4 all do.',
-              th: 'นั่นคือ {i % 3: i % 3 ...} ค่าซ้ำกันได้ มีแค่คีย์ที่ต้องไม่ซ้ำ และคีย์ 0 ถึง 4 ไม่ซ้ำกันเลย',
+              en: 'That is {i % 3: i % 3 ...}. Values may repeat; only keys must differ. Look at the code again: which part is the key?',
+              th: 'นั่นคือ {i % 3: i % 3 ...} ค่าซ้ำกันได้ มีแค่คีย์ที่ต้องไม่ซ้ำ ลองดูโค้ดอีกทีว่าส่วนไหนเป็นคีย์',
             },
           },
           {
@@ -179,9 +179,9 @@ export const hkicoPy2L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '3 1 6', th: '3 1 6' },
-            note: { en: 'A key can appear only once. When a key is typed twice, the later value is kept.', th: 'คีย์มีได้แค่ครั้งเดียว ถ้าพิมพ์คีย์ซ้ำ 2 ครั้ง ค่าหลังจะถูกเก็บไว้' },
+            note: { en: 'That counts \'x\' twice and keeps its first value. Can a key appear twice? Re-check which value stays.', th: 'แบบนั้นนับ \'x\' 2 ครั้งและใช้ค่าแรก คีย์ซ้ำได้ไหม ลองตรวจอีกทีว่าค่าไหนถูกเก็บไว้' },
           },
-          { id: 'b', text: { en: '2 1 3', th: '2 1 3' }, note: { en: 'The later \'x\': 3 replaces the earlier \'x\': 1.', th: '\'x\': 3 ที่อยู่หลังแทนที่ \'x\': 1 ที่อยู่ก่อน' } },
+          { id: 'b', text: { en: '2 1 3', th: '2 1 3' }, note: { en: 'That keeps the first \'x\'. Re-check which of the two \'x\' values the dictionary keeps.', th: 'แบบนั้นเก็บ \'x\' ตัวแรกไว้ ลองตรวจอีกทีว่าดิกชันนารีเก็บค่าของ \'x\' ตัวไหน' } },
           {
             id: 'c',
             text: { en: '2 3 5', th: '2 3 5' },
@@ -190,11 +190,11 @@ export const hkicoPy2L4: PyStepsLesson = {
               th: '\'x\' ตัวที่สองแทนที่ตัวแรก d จึงเป็น {\'x\': 3, \'y\': 2} มี 2 คีย์ d[\'x\'] เป็น 3 และค่ารวมกันได้ 5',
             },
           },
-          { id: 'd', text: { en: '3 3 6', th: '3 3 6' }, note: { en: 'There are only 2 keys: \'x\' and \'y\'.', th: 'มีแค่ 2 คีย์ คือ \'x\' และ \'y\'' } },
+          { id: 'd', text: { en: '3 3 6', th: '3 3 6' }, note: { en: 'That counts \'x\' twice. Re-check how many different keys d has.', th: 'แบบนั้นนับ \'x\' 2 ครั้ง ลองตรวจอีกทีว่า d มีคีย์ที่ไม่ซ้ำกันกี่ตัว' } },
           {
             id: 'e',
             text: { en: 'Error', th: 'Error' },
-            note: { en: 'Typing a key twice is allowed in a dictionary; the later value is kept.', th: 'พิมพ์คีย์ซ้ำในดิกชันนารีได้ และค่าหลังจะถูกเก็บไว้' },
+            note: { en: 'Typing a key twice is allowed in a dictionary. Re-check which value stays.', th: 'พิมพ์คีย์ซ้ำในดิกชันนารีได้ ลองตรวจอีกทีว่าค่าไหนถูกเก็บไว้' },
           },
         ],
       },
@@ -278,14 +278,14 @@ export const hkicoPy2L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '[9,7,5]', th: '[9,7,5]' },
-            note: { en: 'That is the values from large to small. sorted(a) uses the keys, not the values.', th: 'นั่นคือค่าเรียงจากมากไปน้อย แต่ sorted(a) ใช้คีย์ ไม่ใช่ค่า' },
+            note: { en: 'That is the values from large to small. Re-check what sorted() takes from a dictionary.', th: 'นั่นคือค่าเรียงจากมากไปน้อย ลองตรวจอีกทีว่า sorted() หยิบอะไรจากดิกชันนารี' },
           },
           {
             id: 'd',
             text: { en: '[5,7,9]', th: '[5,7,9]' },
             note: {
-              en: 'That is sorted(a.values()). Given the dictionary itself, sorted() uses the keys.',
-              th: 'นั่นคือ sorted(a.values()) แต่ถ้าให้ดิกชันนารีทั้งก้อน sorted() จะใช้คีย์',
+              en: 'That is sorted(a.values()). Here sorted() gets the dictionary itself: re-check what it takes from it.',
+              th: 'นั่นคือ sorted(a.values()) แต่ตรงนี้ sorted() ได้ดิกชันนารีทั้งก้อน ลองตรวจอีกทีว่ามันหยิบอะไรออกมา',
             },
           },
           {

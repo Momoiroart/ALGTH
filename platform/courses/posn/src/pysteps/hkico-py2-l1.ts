@@ -34,12 +34,12 @@ export const hkicoPy2L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '10 40 4', th: '10 40 4' },
-            note: { en: 'Positions start at 0, so c[1] is the second item, 20.', th: 'ตำแหน่งเริ่มจาก 0 ดังนั้น c[1] คือตัวที่สอง คือ 20' },
+            note: { en: 'Positions start at 0, so c[1] is the second item, not the first.', th: 'ตำแหน่งเริ่มจาก 0 ดังนั้น c[1] คือตัวที่สอง ไม่ใช่ตัวแรก' },
           },
           {
             id: 'b',
             text: { en: '20 30 4', th: '20 30 4' },
-            note: { en: '-1 is the last position, not the one before it: c[-1] is 40.', th: '-1 คือตำแหน่งสุดท้าย ไม่ใช่ตำแหน่งก่อนสุดท้าย c[-1] จึงเป็น 40' },
+            note: { en: '-1 is the last position, not the one before it. Re-check c[-1].', th: '-1 คือตำแหน่งสุดท้าย ไม่ใช่ตำแหน่งก่อนสุดท้าย ลองตรวจ c[-1] อีกที' },
           },
           {
             id: 'c',
@@ -52,7 +52,7 @@ export const hkicoPy2L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '20 40 3', th: '20 40 3' },
-            note: { en: 'len counts the items: 4. The last position is 3, one less than len.', th: 'len นับจำนวนสมาชิก ได้ 4 ส่วนตำแหน่งสุดท้ายคือ 3 ซึ่งน้อยกว่า len อยู่ 1' },
+            note: { en: 'That is the last position, not the count. len counts every item.', th: 'นั่นคือตำแหน่งสุดท้าย ไม่ใช่จำนวนสมาชิก len นับสมาชิกทุกตัว' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Negative positions are allowed: -1 counts from the end.', th: 'ใช้ตำแหน่งติดลบได้ -1 นับจากท้ายลิสต์' } },
         ],

@@ -34,7 +34,7 @@ export const hkicoPy3L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '2\n4\n6', th: '2\n4\n6' },
-            note: { en: 'That is range(1, 4). range(3) starts at 0: i is 0, 1, 2.', th: 'นั่นคือ range(1, 4) แต่ range(3) เริ่มที่ 0: i เป็น 0, 1, 2' },
+            note: { en: 'That is range(1, 4). range(3) starts at 0: check the first value of i.', th: 'นั่นคือ range(1, 4) แต่ range(3) เริ่มที่ 0 ลองเช็กค่าแรกของ i ดูนะ' },
           },
           {
             id: 'b',
@@ -47,7 +47,7 @@ export const hkicoPy3L1: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '0\n2\n4\n6', th: '0\n2\n4\n6' },
-            note: { en: 'That is range(4). range(3) stops before 3, so it has only 3 rounds.', th: 'นั่นคือ range(4) แต่ range(3) หยุดก่อน 3 จึงมีแค่ 3 รอบ' },
+            note: { en: 'That is range(4). range(3) stops before 3: count its rounds again.', th: 'นั่นคือ range(4) แต่ range(3) หยุดก่อน 3 ลองนับจำนวนรอบใหม่อีกครั้ง' },
           },
           {
             id: 'd',
@@ -87,7 +87,7 @@ export const hkicoPy3L1: PyStepsLesson = {
             text: { en: 'k takes the values 2, 5 and 8.', th: 'k มีค่าเป็น 2, 5 และ 8' },
             note: { en: 'Start at 2 and add 3 each time: 2, 5, 8. The next one, 11, is not below 9.', th: 'เริ่มที่ 2 แล้วบวก 3 ทุกครั้ง: 2, 5, 8 ตัวถัดไปคือ 11 ซึ่งไม่น้อยกว่า 9' },
           },
-          { id: 'b', text: { en: 'The body runs 4 times.', th: 'ส่วนในลูปทำงาน 4 รอบ' }, note: { en: 'Only 3 rounds: k = 2, 5, 8.', th: 'มีแค่ 3 รอบ: k = 2, 5, 8' } },
+          { id: 'b', text: { en: 'The body runs 4 times.', th: 'ส่วนในลูปทำงาน 4 รอบ' }, note: { en: 'k grows by 3 each round and must stay below 9. Count the rounds again.', th: 'k เพิ่มทีละ 3 ทุกรอบ และต้องน้อยกว่า 9 ลองนับจำนวนรอบใหม่อีกครั้ง' } },
           {
             id: 'c',
             text: { en: 'The last line printed is 8 15.', th: 'บรรทัดสุดท้ายที่พิมพ์คือ 8 15' },
@@ -96,7 +96,7 @@ export const hkicoPy3L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'range(2, 9, 3) gives 9 too, because 9 is its end.', th: 'range(2, 9, 3) ให้ 9 ด้วย เพราะ 9 คือตัวเลขปลาย' },
-            note: { en: 'range always stops before its end, and 9 is not on the 2, 5, 8 path anyway.', th: 'range หยุดก่อนตัวเลขปลายเสมอ และ 9 ก็ไม่อยู่ในลำดับ 2, 5, 8 อยู่แล้ว' },
+            note: { en: 'range always stops before its end, so its end is never one of its values.', th: 'range หยุดก่อนตัวเลขปลายเสมอ ตัวเลขปลายจึงไม่เคยเป็นค่าหนึ่งของ range' },
           },
         ],
       },
@@ -128,8 +128,8 @@ export const hkicoPy3L1: PyStepsLesson = {
             id: 'b',
             text: { en: '5\n3\n1\n-1', th: '5\n3\n1\n-1' },
             note: {
-              en: 'range stops before 0, so -1 is never reached. That would need a stop below -1, as range(5, -2, -2) has.',
-              th: 'range หยุดก่อน 0 จึงไปไม่ถึง -1 ถ้าจะได้ -1 ต้องมีปลายต่ำกว่า -1 เหมือน range(5, -2, -2)',
+              en: 'Counting down, range still never reaches or passes its end. Check where this range stops.',
+              th: 'ตอนนับถอยหลัง range ก็ไม่เคยถึงหรือเลยตัวเลขปลาย ลองเช็กว่า range นี้หยุดตรงไหน',
             },
           },
           { id: 'c', text: { en: '4\n2\n0', th: '4\n2\n0' }, note: { en: 'range starts at its first number, 5, not at 4.', th: 'range เริ่มที่ตัวเลขแรก คือ 5 ไม่ใช่ 4' } },
@@ -145,8 +145,8 @@ export const hkicoPy3L1: PyStepsLesson = {
             id: 'e',
             text: { en: 'Nothing is printed', th: 'Nothing is printed' },
             note: {
-              en: 'A negative step counts down, so starting at 5 and stopping before 0 is fine: the loop runs 3 times.',
-              th: 'step ติดลบนับถอยหลัง การเริ่มที่ 5 และหยุดก่อน 0 จึงทำได้ ลูปทำงาน 3 รอบ',
+              en: 'A negative step counts down, so a start above the end is fine: the loop does run.',
+              th: 'step ติดลบนับถอยหลัง การเริ่มที่ค่ามากกว่าตัวเลขปลายจึงทำได้ ลูปทำงานจริง',
             },
           },
         ],
@@ -188,8 +188,8 @@ export const hkicoPy3L1: PyStepsLesson = {
             id: 'd',
             text: { en: 'Error', th: 'Error' },
             note: {
-              en: 'range(len(w)) is range(3): 0, 1, 2 are all real positions, so w[i] never goes past the end. (range(len(w) + 1) would.)',
-              th: 'range(len(w)) คือ range(3): 0, 1, 2 เป็นตำแหน่งที่มีจริงทั้งหมด w[i] จึงไม่เกินท้ายข้อความ (ถ้าเป็น range(len(w) + 1) จะเกิน)',
+              en: 'range(len(w)) gives only positions that exist in w, so w[i] never goes past the end. (range(len(w) + 1) would.)',
+              th: 'range(len(w)) ให้เฉพาะตำแหน่งที่มีจริงใน w ดังนั้น w[i] จึงไม่เกินท้ายข้อความ (ถ้าเป็น range(len(w) + 1) จะเกิน)',
             },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
@@ -260,30 +260,30 @@ export const hkicoPy3L1: PyStepsLesson = {
             id: 'a',
             text: { en: '[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5]', th: '[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5]' },
             note: {
-              en: 'range never gives floats, and it never reaches its end. Here it does not run at all.',
-              th: 'range ไม่เคยให้ทศนิยม และไม่เคยถึงตัวเลขปลาย ข้อนี้ range ไม่ได้ทำงานเลยด้วยซ้ำ',
+              en: 'range never gives floats, and it never reaches its end. Look at the numbers range is given.',
+              th: 'range ไม่เคยให้ทศนิยม และไม่เคยถึงตัวเลขปลาย ลองดูตัวเลขที่ range ได้รับนะ',
             },
           },
           {
             id: 'b',
             text: { en: '[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]', th: '[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]' },
             note: {
-              en: 'That is the list a float range would give if Python allowed one. It does not: range takes whole numbers only.',
-              th: 'นั่นคือลิสต์ที่จะได้ถ้า Python ยอมให้ range ใช้ทศนิยม แต่ Python ไม่ยอม range รับแค่จำนวนเต็ม',
+              en: 'That is the list you would get if range could count in halves. Check which kind of numbers range accepts.',
+              th: 'นั่นคือลิสต์ที่จะได้ถ้า range นับทีละครึ่งได้ ลองเช็กว่า range รับตัวเลขแบบไหน',
             },
           },
           {
             id: 'c',
             text: { en: '[0.5, 1, 1.5, 2]', th: '[0.5, 1, 1.5, 2]' },
             note: {
-              en: 'range does not stop early. The program stops before the loop starts, because range is given floats.',
-              th: 'range ไม่ได้หยุดก่อนกำหนด โปรแกรมหยุดตั้งแต่ก่อนเริ่มลูป เพราะ range ได้รับทศนิยม',
+              en: 'Nothing here makes range stop early. Check which kind of numbers range accepts.',
+              th: 'ไม่มีอะไรในโค้ดนี้ที่ทำให้ range หยุดก่อนกำหนด ลองเช็กว่า range รับตัวเลขแบบไหน',
             },
           },
           {
             id: 'd',
             text: { en: '[0.5, 1, 5.5]', th: '[0.5, 1, 5.5]' },
-            note: { en: 'No loop prints a list here, and range cannot take 0.5, 5.5 or a step of 0.5.', th: 'ไม่มีลูปไหนพิมพ์ลิสต์ในข้อนี้ และ range รับ 0.5, 5.5 หรือ step 0.5 ไม่ได้' },
+            note: { en: 'Nothing in this code builds a list of only those numbers. Look at the numbers range is given.', th: 'ไม่มีอะไรในโค้ดนี้ที่สร้างลิสต์ของตัวเลขแค่นั้น ลองดูตัวเลขที่ range ได้รับนะ' },
           },
           {
             id: 'e',

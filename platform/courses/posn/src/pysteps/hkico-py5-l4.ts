@@ -34,12 +34,12 @@ export const hkicoPy5L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'Kite', th: 'Kite' },
-            note: { en: 'print(b) uses __str__, which puts \'Boat \' in front of the name.', th: 'print(b) ใช้ __str__ ซึ่งใส่ \'Boat \' ไว้หน้าชื่อ' },
+            note: { en: 'print(b) does not show b.name by itself. Look at what __str__ returns.', th: 'print(b) ไม่ได้แสดงแค่ b.name ลองดูว่า __str__ ส่งอะไรกลับมา' },
           },
           {
             id: 'b',
             text: { en: '\'Boat Kite\'', th: '\'Boat Kite\'' },
-            note: { en: 'print shows the text that __str__ returns without quotes.', th: 'print แสดงข้อความที่ __str__ ส่งกลับมาโดยไม่มีเครื่องหมายคำพูด' },
+            note: { en: 'Think about what print does with a str: does it show the quote marks?', th: 'ลองคิดว่า print ทำอย่างไรกับ str มันแสดงเครื่องหมายคำพูดด้วยไหม' },
           },
           {
             id: 'c',
@@ -52,7 +52,7 @@ export const hkicoPy5L4: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'Boat', th: 'Boat' },
-            note: { en: 'self.name is added after \'Boat \', so the name is part of the text.', th: 'self.name ถูกต่อท้าย \'Boat \' ชื่อจึงเป็นส่วนหนึ่งของข้อความ' },
+            note: { en: 'Look again at everything __str__ joins together.', th: 'ลองดูอีกครั้งว่า __str__ ต่ออะไรเข้าด้วยกันบ้าง' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -83,8 +83,8 @@ export const hkicoPy5L4: PyStepsLesson = {
             id: 'a',
             text: { en: 'a == b is True, because both have x = 1.', th: 'a == b เป็น True เพราะทั้งคู่มี x = 1' },
             note: {
-              en: 'With no __eq__, == does not look at x; a and b are two different objects.',
-              th: 'ถ้าไม่มี __eq__ เครื่องหมาย == ไม่ได้ดู x และ a กับ b เป็นออบเจกต์ 2 ตัวที่ต่างกัน',
+              en: 'With no __eq__, == does not look at x. Check what == asks instead.',
+              th: 'ถ้าไม่มี __eq__ เครื่องหมาย == ไม่ได้ดู x ลองดูว่า == ถามอะไรแทน',
             },
           },
           {
@@ -138,12 +138,12 @@ export const hkicoPy5L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'True True', th: 'True True' },
-            note: { en: '5 and 2 are different values, so the second __eq__ returns False.', th: '5 กับ 2 เป็นค่าที่ต่างกัน __eq__ ครั้งที่สองจึงส่ง False กลับมา' },
+            note: { en: 'That makes both pairs equal. Look again at the values in the second comparison.', th: 'แบบนั้นแปลว่าทั้งสองคู่เท่ากัน ลองดูค่าในการเปรียบเทียบครั้งที่สองอีกครั้ง' },
           },
           {
             id: 'd',
             text: { en: 'False True', th: 'False True' },
-            note: { en: 'The order is the other way round: equal values give True.', th: 'ลำดับกลับกัน ค่าที่เท่ากันให้ True' },
+            note: { en: 'Check each comparison on its own: which coins hold equal values?', th: 'ลองดูการเปรียบเทียบทีละครั้ง เหรียญคู่ไหนมีค่าเท่ากัน' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -170,8 +170,8 @@ export const hkicoPy5L4: PyStepsLesson = {
             id: 'a',
             text: { en: 'B3 B1', th: 'B3 B1' },
             note: {
-              en: 'That is what a reversed __lt__ (self.w > other.w) gives. Here a box is smaller when its w is smaller.',
-              th: 'นั่นคือผลของ __lt__ ที่กลับด้าน (self.w > other.w) แต่ข้อนี้กล่องที่ w น้อยกว่าคือกล่องที่เล็กกว่า',
+              en: 'That is what a reversed __lt__ (self.w > other.w) would give. Read the __lt__ here once more.',
+              th: 'นั่นคือผลของ __lt__ ที่กลับด้าน (self.w > other.w) ลองอ่าน __lt__ ในข้อนี้อีกครั้ง',
             },
           },
           {
@@ -185,7 +185,7 @@ export const hkicoPy5L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '1 3', th: '1 3' },
-            note: { en: 'print shows a box through __str__, which puts \'B\' in front of w.', th: 'print แสดงกล่องผ่าน __str__ ซึ่งใส่ \'B\' ไว้หน้า w' },
+            note: { en: 'print shows a box through __str__. Look at what __str__ returns.', th: 'print แสดงกล่องผ่าน __str__ ลองดูว่า __str__ ส่งอะไรกลับมา' },
           },
           { id: 'd', text: { en: 'B3 B3', th: 'B3 B3' }, note: { en: 'min gives the smallest box, not the largest.', th: 'min ให้กล่องที่เล็กที่สุด ไม่ใช่ใหญ่ที่สุด' } },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
@@ -258,8 +258,8 @@ export const hkicoPy5L4: PyStepsLesson = {
             id: 'a',
             text: { en: 'Hello (7)  Hello (8)', th: 'Hello (7)  Hello (8)' },
             note: {
-              en: '__add__ returns one new Hello, so print shows one Hello with two numbers.',
-              th: '__add__ ส่ง Hello ตัวใหม่กลับมาตัวเดียว print จึงแสดง Hello ตัวเดียวที่มีตัวเลข 2 ตัว',
+              en: 'That prints v1 and v2 one by one. Look at what __add__ returns.',
+              th: 'นั่นคือการพิมพ์ v1 และ v2 ทีละตัว ลองดูว่า __add__ ส่งอะไรกลับมา',
             },
           },
           {
@@ -273,7 +273,7 @@ export const hkicoPy5L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'Hello (15)', th: 'Hello (15)' },
-            note: { en: 'a and b are added separately (a with a, b with b), not all four numbers together.', th: 'a และ b บวกกันแยกกัน (a กับ a และ b กับ b) ไม่ได้บวกทั้ง 4 ตัวรวมกัน' },
+            note: { en: 'That adds all four numbers into one. Look at how __add__ builds the new Hello.', th: 'นั่นคือการบวกตัวเลขทั้ง 4 ตัวรวมกัน ลองดูว่า __add__ สร้าง Hello ตัวใหม่อย่างไร' },
           },
           {
             id: 'd',

@@ -34,12 +34,12 @@ export const hkicoPy1L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '3 3 1', th: '3 3 1' },
-            note: { en: '/ never drops the .5: in Python 3, / always gives a float.', th: '/ ไม่ตัด .5 ทิ้ง ใน Python 3 เครื่องหมาย / ให้ผลเป็นทศนิยมเสมอ' },
+            note: { en: 'In Python 3, / always gives a float, even when both numbers are whole. Re-check the first value.', th: 'ใน Python 3 เครื่องหมาย / ให้ผลเป็นทศนิยมเสมอ แม้ทั้งสองตัวเป็นจำนวนเต็ม ลองตรวจค่าแรกอีกที' },
           },
           {
             id: 'b',
             text: { en: '3.5 3.5 1', th: '3.5 3.5 1' },
-            note: { en: '// is floor division: it keeps only the whole part, 3.', th: '// คือการหารปัดลง เก็บแค่ส่วนจำนวนเต็ม คือ 3' },
+            note: { en: '// is floor division: it keeps only the whole part. Re-check the middle value.', th: '// คือการหารปัดลง เก็บแค่ส่วนจำนวนเต็ม ลองตรวจค่าตรงกลางอีกที' },
           },
           {
             id: 'c',
@@ -49,9 +49,9 @@ export const hkicoPy1L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '3.5 3 0.5', th: '3.5 3 0.5' },
-            note: { en: '% gives the remainder of 7 ÷ 2 as a whole number: 7 = 2 × 3 + 1.', th: '% ให้เศษของ 7 ÷ 2 เป็นจำนวนเต็ม: 7 = 2 × 3 + 1' },
+            note: { en: '% gives what is left after the whole groups, as a whole number, not a decimal part.', th: '% ให้เศษที่เหลือหลังแบ่งกลุ่มเต็มแล้ว เป็นจำนวนเต็ม ไม่ใช่ส่วนทศนิยม' },
           },
-          { id: 'e', text: { en: '3 4 1', th: '3 4 1' }, note: { en: '7 // 2 rounds down to 3, never up to 4.', th: '7 // 2 ปัดลงเป็น 3 ไม่ปัดขึ้นเป็น 4' } },
+          { id: 'e', text: { en: '3 4 1', th: '3 4 1' }, note: { en: 'That rounds 7 // 2 up. // always rounds down.', th: 'แบบนั้นปัด 7 // 2 ขึ้น แต่ // ปัดลงเสมอ' } },
         ],
       },
     },
@@ -127,8 +127,8 @@ export const hkicoPy1L1: PyStepsLesson = {
             id: 'd',
             text: { en: '30', th: '30' },
             note: {
-              en: 'That is 2 + (3 * 4) ** 2 // 5: ** comes before *, so it is 3 * 16, not 12 ** 2.',
-              th: 'นั่นคือผลของ 2 + (3 * 4) ** 2 // 5 แต่ ** มาก่อน * จึงเป็น 3 * 16 ไม่ใช่ 12 ** 2',
+              en: 'That is 2 + (3 * 4) ** 2 // 5: ** comes before *, so it squares only the 4.',
+              th: 'นั่นคือผลของ 2 + (3 * 4) ** 2 // 5 แต่ ** มาก่อน * จึงยกกำลังแค่เลข 4',
             },
           },
           { id: 'e', text: { en: '11', th: '11' }, note: { en: '4 ** 2 = 16, 3 * 16 = 48, 48 // 5 = 9, 2 + 9 = 11.', th: '4 ** 2 = 16, 3 * 16 = 48, 48 // 5 = 9, 2 + 9 = 11' } },
@@ -170,15 +170,15 @@ export const hkicoPy1L1: PyStepsLesson = {
             id: 'c',
             text: { en: '-4 1 4', th: '-4 1 4' },
             note: {
-              en: 'The first two are right. (-2) ** 2 would be 4, but without brackets the minus comes after **.',
-              th: 'สองค่าแรกถูก (-2) ** 2 จะได้ 4 แต่ถ้าไม่มีวงเล็บ เครื่องหมายลบทำหลัง **',
+              en: 'That squares (-2) as a whole. Without brackets, the minus comes after **: re-check the last value.',
+              th: 'แบบนั้นยกกำลัง (-2) ทั้งก้อน แต่ถ้าไม่มีวงเล็บ เครื่องหมายลบทำหลัง ** ลองตรวจค่าสุดท้ายอีกที',
             },
           },
-          { id: 'd', text: { en: '-3 1 -4', th: '-3 1 -4' }, note: { en: '-3.5 rounds down to -4, not up to -3.', th: '-3.5 ปัดลงเป็น -4 ไม่ใช่ปัดขึ้นเป็น -3' } },
+          { id: 'd', text: { en: '-3 1 -4', th: '-3 1 -4' }, note: { en: 'That cuts -3.5 towards 0. Python\'s // rounds down, towards the smaller number.', th: 'แบบนั้นตัด -3.5 เข้าหา 0 แต่ // ของ Python ปัดลงไปทางจำนวนที่น้อยกว่า' } },
           {
             id: 'e',
             text: { en: '-4 -1 -4', th: '-4 -1 -4' },
-            note: { en: 'With a positive number after %, the remainder is never negative: -7 = 2 × (-4) + 1.', th: 'เมื่อตัวหารหลัง % เป็นบวก เศษจะไม่ติดลบ: -7 = 2 × (-4) + 1' },
+            note: { en: 'With a positive number after %, the remainder is never negative. Re-check the middle value.', th: 'เมื่อตัวหารหลัง % เป็นบวก เศษจะไม่ติดลบ ลองตรวจค่าตรงกลางอีกที' },
           },
         ],
       },
@@ -265,12 +265,12 @@ export const hkicoPy1L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '(6.00, 16.0)', th: '(6.00, 16.0)' },
-            note: { en: 'Python prints each float in its shortest form, so 6.0, never 6.00.', th: 'Python พิมพ์ทศนิยมแต่ละค่าในรูปที่สั้นที่สุด จึงเป็น 6.0 ไม่ใช่ 6.00' },
+            note: { en: 'Python prints each float in its shortest form, with no extra zeros at the end.', th: 'Python พิมพ์ทศนิยมแต่ละค่าในรูปที่สั้นที่สุด ไม่มีเลขศูนย์เกินท้าย' },
           },
           {
             id: 'e',
             text: { en: 'None of the above', th: 'None of the above' },
-            note: { en: 'One of the cards matches: 2+4.00 is 6.0 and 2**4.0 is 16.0.', th: 'มีข้อหนึ่งที่ตรง: 2+4.00 ได้ 6.0 และ 2**4.0 ได้ 16.0' },
+            note: { en: 'One of the cards does match. Work out each part: a float in + or ** gives a float.', th: 'มีตัวเลือกหนึ่งที่ตรง ลองคิดทีละส่วน: ถ้ามีทศนิยมใน + หรือ ** ผลจะเป็นทศนิยม' },
           },
         ],
       },

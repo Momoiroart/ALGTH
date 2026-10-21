@@ -41,8 +41,8 @@ export const hkicoPy1L3: PyStepsLesson = {
             text: { en: '0b101 0x1F', th: '0b101 0x1F' },
             note: { en: 'Only bin() and hex() give text with 0b / 0x. A plain number prints in base 10.', th: 'มีแค่ bin() กับ hex() ที่ให้ข้อความที่มี 0b / 0x จำนวนธรรมดาพิมพ์ในฐานสิบ' },
           },
-          { id: 'c', text: { en: '5 16', th: '5 16' }, note: { en: '0x1F is 1 × 16 + F, and F is 15: 31.', th: '0x1F คือ 1 × 16 + F และ F คือ 15 ได้ 31' } },
-          { id: 'd', text: { en: '3 31', th: '3 31' }, note: { en: '0b101 has places worth 4, 2, 1: 4 + 1 = 5.', th: '0b101 มีหลักที่มีค่า 4, 2, 1 ได้ 4 + 1 = 5' } },
+          { id: 'c', text: { en: '5 16', th: '5 16' }, note: { en: 'That reads only the 1 of 0x1F. F is a base-16 digit too: re-check what it is worth.', th: 'แบบนั้นอ่านแค่เลข 1 ของ 0x1F แต่ F ก็เป็นเลขโดดฐานสิบหกด้วย ลองตรวจว่ามีค่าเท่าไร' } },
+          { id: 'd', text: { en: '3 31', th: '3 31' }, note: { en: 'That counts the digits of 0b101. In base 2 each place has its own worth: re-check them.', th: 'แบบนั้นนับจำนวนหลักของ 0b101 แต่ในฐานสองแต่ละหลักมีค่าของตัวเอง ลองตรวจอีกที' } },
           {
             id: 'e',
             text: { en: '5 31', th: '5 31' },
@@ -119,13 +119,13 @@ export const hkicoPy1L3: PyStepsLesson = {
             note: { en: '~ is not just a minus sign: it also takes 1 away. ~x = -x - 1.', th: '~ ไม่ใช่แค่เครื่องหมายลบ แต่ยังลบออกอีก 1 ด้วย ~x = -x - 1' },
           },
           { id: 'b', text: { en: '-6 2', th: '-6 2' }, note: { en: '~5 = -5 - 1 = -6 and ~-3 = 3 - 1 = 2.', th: '~5 = -5 - 1 = -6 และ ~-3 = 3 - 1 = 2' } },
-          { id: 'c', text: { en: '-4 2', th: '-4 2' }, note: { en: '~5 = -5 - 1, which is -6, not -5 + 1.', th: '~5 = -5 - 1 ซึ่งคือ -6 ไม่ใช่ -5 + 1' } },
+          { id: 'c', text: { en: '-4 2', th: '-4 2' }, note: { en: 'That adds 1 after the minus. ~ takes 1 away: ~x = -x - 1.', th: 'แบบนั้นบวก 1 หลังเครื่องหมายลบ แต่ ~ ลบออก 1: ~x = -x - 1' } },
           {
             id: 'd',
             text: { en: '6 -2', th: '6 -2' },
             note: { en: 'The signs are swapped: ~ of a positive number is negative.', th: 'เครื่องหมายสลับกัน ~ ของจำนวนบวกได้จำนวนลบ' },
           },
-          { id: 'e', text: { en: '-6 -4', th: '-6 -4' }, note: { en: '~-3 = -(-3) - 1 = 3 - 1 = 2.', th: '~-3 = -(-3) - 1 = 3 - 1 = 2' } },
+          { id: 'e', text: { en: '-6 -4', th: '-6 -4' }, note: { en: 'Careful with ~-3: minus a negative number is positive. Use ~x = -x - 1 again.', th: 'ระวัง ~-3 นะ ลบของจำนวนลบได้จำนวนบวก ลองใช้ ~x = -x - 1 อีกครั้ง' } },
         ],
       },
     },
@@ -166,7 +166,7 @@ export const hkicoPy1L3: PyStepsLesson = {
           {
             id: 'e',
             text: { en: '6 True', th: '6 True' },
-            note: { en: 'bin() gives the text in base 2 with 0b in front, not the number 6.', th: 'bin() ให้ข้อความฐานสองที่มี 0b นำหน้า ไม่ใช่เลข 6' },
+            note: { en: 'bin() does not give a plain number. Check what kind of text it gives.', th: 'bin() ไม่ได้ให้ตัวเลขธรรมดา ลองดูว่ามันให้ข้อความแบบไหน' },
           },
         ],
       },
@@ -237,9 +237,9 @@ export const hkicoPy1L3: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '6', th: '6' },
-            note: { en: 'Two ~ cancel out, but there are 7 here, an odd number, so one ~ is left.', th: '~ สองตัวหักล้างกัน แต่ข้อนี้มี 7 ตัว เป็นจำนวนคี่ จึงเหลือ ~ อยู่ 1 ตัว' },
+            note: { en: 'Two ~ cancel out. Count the ~ signs again: is the count even or odd?', th: '~ สองตัวหักล้างกัน ลองนับเครื่องหมาย ~ อีกครั้ง ได้จำนวนคู่หรือจำนวนคี่' },
           },
-          { id: 'b', text: { en: '-6', th: '-6' }, note: { en: '~ is not a plain minus: ~6 = -6 - 1.', th: '~ ไม่ใช่เครื่องหมายลบธรรมดา ~6 = -6 - 1' } },
+          { id: 'b', text: { en: '-6', th: '-6' }, note: { en: '~ is not a plain minus: it also takes 1 away.', th: '~ ไม่ใช่เครื่องหมายลบธรรมดา แต่ยังลบออกอีก 1 ด้วย' } },
           { id: 'c', text: { en: '7', th: '7' }, note: { en: '7 is the number of ~ signs, not the value.', th: '7 คือจำนวนเครื่องหมาย ~ ไม่ใช่ค่าของนิพจน์' } },
           {
             id: 'd',

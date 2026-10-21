@@ -39,7 +39,7 @@ export const posnPy1L1: PyStepsLesson = {
         { id: 'a', text: { en: 'input() always hands back text.', th: 'input() ส่งค่ากลับมาเป็นข้อความเสมอ' }, note: { en: 'Yes: the box shows \'5\' with quotes, so it is text.', th: 'ใช่ กล่องแสดง \'5\' มีเครื่องหมายคำพูด จึงเป็นข้อความ' } },
         { id: 'b', text: { en: 'Box a holds the number 5.', th: 'กล่อง a เก็บตัวเลข 5' }, note: { en: 'The quotes in the box say it is the text \'5\', not the number.', th: 'เครื่องหมายคำพูดในกล่องบอกว่าเป็นข้อความ \'5\' ไม่ใช่ตัวเลข' } },
         { id: 'c', text: { en: '+ on two texts joins them.', th: '+ กับข้อความสองอันคือการต่อกัน' }, note: { en: 'Yes: \'5\' + \'7\' is \'57\'.', th: 'ใช่ \'5\' + \'7\' ได้ \'57\'' } },
-        { id: 'd', text: { en: 'print adds the numbers before it shows them on the screen.', th: 'print บวกตัวเลขให้ก่อนขึ้นบนจอ' }, note: { en: 'print only shows a value; the joining happened in a + b.', th: 'print แค่แสดงค่า การต่อเกิดขึ้นตอน a + b แล้ว' } },
+        { id: 'd', text: { en: 'print adds the numbers before it shows them on the screen.', th: 'print บวกตัวเลขให้ก่อนขึ้นบนจอ' }, note: { en: 'print only shows a value; it does no maths. Look at the line before it.', th: 'print แค่แสดงค่า ไม่ได้คำนวณอะไร ลองดูบรรทัดก่อนหน้านั้น' } },
       ] },
     },
     {
@@ -75,7 +75,7 @@ export const posnPy1L1: PyStepsLesson = {
         { id: 'a', text: { en: 'int(\'7\') gives the number 7.', th: 'int(\'7\') ได้ตัวเลข 7' }, note: { en: 'Yes: the box shows 7 with no quotes now.', th: 'ใช่ ตอนนี้กล่องแสดง 7 ไม่มีเครื่องหมายคำพูด' } },
         { id: 'b', text: { en: 'int() changes the 5 and 7 we enter on the screen.', th: 'int() ทำให้ 5 กับ 7 ที่เราป้อนเข้าไปบนจอเปลี่ยนไป' }, note: { en: 'We still enter 5 and 7; int() only changes the value the program keeps in the box.', th: 'เรายังป้อน 5 กับ 7 เหมือนเดิม int() แค่เปลี่ยนค่าที่โปรแกรมเก็บไว้ในกล่อง' } },
         { id: 'c', text: { en: 'With both boxes numbers, a + b adds.', th: 'เมื่อทั้งสองกล่องเป็นตัวเลข a + b คือการบวก' }, note: { en: 'Yes: numbers add, texts join.', th: 'ใช่ ตัวเลขบวกกัน ข้อความต่อกัน' } },
-        { id: 'd', text: { en: 'The screen still shows 57, like last time.', th: 'จอยังขึ้น 57 เหมือนเมื่อกี้' }, note: { en: 'Step to the end and look at the screen: with numbers in both boxes, a + b no longer joins.', th: 'กดจนจบแล้วดูจอ เมื่อทั้งสองกล่องเป็นตัวเลข a + b จะไม่ต่อกันแล้ว' } },
+        { id: 'd', text: { en: 'The screen still shows 57, like last time.', th: 'จอยังขึ้น 57 เหมือนเมื่อกี้' }, note: { en: 'Step to the end and look at the screen again: the boxes are not text any more.', th: 'กดจนจบแล้วดูจออีกครั้ง ตอนนี้ค่าในกล่องไม่ใช่ข้อความแล้ว' } },
       ] },
     },
     {

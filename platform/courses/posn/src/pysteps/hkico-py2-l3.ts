@@ -36,7 +36,7 @@ export const hkicoPy2L3: PyStepsLesson = {
             text: { en: '(2, 2, 2) (2, 2, 2)', th: '(2, 2, 2) (2, 2, 2)' },
             note: { en: '(2) is just the number 2 in brackets; only the comma makes a tuple.', th: '(2) เป็นแค่เลข 2 ในวงเล็บ ต้องมีเครื่องหมายจุลภาคจึงเป็นทูเพิล' },
           },
-          { id: 'b', text: { en: '6 6', th: '6 6' }, note: { en: '(2,) is a tuple, so * 3 repeats it.', th: '(2,) เป็นทูเพิล * 3 จึงเป็นการทำซ้ำ' } },
+          { id: 'b', text: { en: '6 6', th: '6 6' }, note: { en: 'That treats (2,) like the number 2. Look at the comma: what kind of value is (2,)?', th: 'แบบนั้นคือคิดว่า (2,) เป็นเลข 2 ลองดูเครื่องหมายจุลภาค (2,) เป็นค่าชนิดไหน' } },
           {
             id: 'c',
             text: { en: '6 (6,)', th: '6 (6,)' },
@@ -126,22 +126,22 @@ export const hkicoPy2L3: PyStepsLesson = {
           {
             id: 'b',
             text: { en: 'True True True', th: 'True True True' },
-            note: { en: '(2,) is a tuple and [2] is a list: == gives False even with the same items.', th: '(2,) เป็นทูเพิล และ [2] เป็นลิสต์ == จึงได้ False แม้สมาชิกเหมือนกัน' },
+            note: { en: '(2,) is a tuple and [2] is a list. Re-check what == says when the kinds differ.', th: '(2,) เป็นทูเพิล และ [2] เป็นลิสต์ ลองตรวจอีกทีว่า == ตอบอะไรเมื่อชนิดต่างกัน' },
           },
           {
             id: 'c',
             text: { en: 'True False False', th: 'True False False' },
             note: {
-              en: 'That compares the sums (4 and 11). Tuples compare the first items first: 3 > 2, so the 1 and the 9 never matter.',
-              th: 'นั่นคือการเทียบผลบวก (4 กับ 11) แต่ทูเพิลเทียบตัวแรกก่อน 3 > 2 เลข 1 และ 9 จึงไม่มีผล',
+              en: 'That compares the sums. Tuples compare item by item from the left: re-check the third comparison.',
+              th: 'นั่นคือการเทียบผลบวก แต่ทูเพิลเทียบทีละตัวจากซ้าย ลองตรวจการเปรียบเทียบที่สามอีกที',
             },
           },
           {
             id: 'd',
             text: { en: 'Error', th: 'Error' },
             note: {
-              en: '== between a tuple and a list is allowed (it gives False); only an order test such as < between them is an error.',
-              th: 'ใช้ == ระหว่างทูเพิลกับลิสต์ได้ (ได้ False) มีแค่การเทียบมากน้อย เช่น < ระหว่างทั้งสองที่เป็นข้อผิดพลาด',
+              en: '== between a tuple and a list is allowed; only an order test such as < between them is not.',
+              th: 'ใช้ == ระหว่างทูเพิลกับลิสต์ได้ มีแค่การเทียบมากน้อย เช่น < ระหว่างทั้งสองที่ใช้ไม่ได้',
             },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
@@ -165,14 +165,14 @@ export const hkicoPy2L3: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '(9, 6, 7)', th: '(9, 6, 7)' },
-            note: { en: 'A list would allow that. A tuple cannot be changed after it is made.', th: 'ถ้าเป็นลิสต์จะทำแบบนั้นได้ แต่ทูเพิลเปลี่ยนไม่ได้หลังสร้างแล้ว' },
+            note: { en: 'A list would allow that. Is t a list or a tuple? Re-check what a tuple allows.', th: 'ถ้าเป็นลิสต์จะทำแบบนั้นได้ แต่ t เป็นลิสต์หรือทูเพิล ลองตรวจอีกทีว่าทูเพิลทำอะไรได้บ้าง' },
           },
           {
             id: 'b',
             text: { en: '(5, 6, 7)', th: '(5, 6, 7)' },
             note: {
-              en: 'Python does not skip the line: it stops with an error there, so print never runs.',
-              th: 'Python ไม่ข้ามบรรทัดนั้น แต่หยุดพร้อมข้อผิดพลาดตรงนั้น print จึงไม่ได้ทำงาน',
+              en: 'Python never skips a line it cannot do. Think about what happens at t[0] = 9.',
+              th: 'Python ไม่ข้ามบรรทัดที่ทำไม่ได้ ลองคิดว่าเกิดอะไรขึ้นที่ t[0] = 9',
             },
           },
           {
@@ -189,8 +189,8 @@ export const hkicoPy2L3: PyStepsLesson = {
             id: 'e',
             text: { en: '(9, 5, 6, 7)', th: '(9, 5, 6, 7)' },
             note: {
-              en: 't[0] = 9 would replace, not add in front, and for a tuple even replacing is not allowed.',
-              th: 't[0] = 9 เป็นการแทนที่ ไม่ใช่การเพิ่มข้างหน้า และทูเพิลแทนที่ก็ไม่ได้',
+              en: 't[0] = 9 would replace, not add in front. Re-check whether a tuple lets you do that.',
+              th: 't[0] = 9 เป็นการแทนที่ ไม่ใช่การเพิ่มข้างหน้า ลองตรวจอีกทีว่าทูเพิลยอมให้ทำแบบนั้นไหม',
             },
           },
         ],
@@ -261,16 +261,16 @@ export const hkicoPy2L3: PyStepsLesson = {
             id: 'a',
             text: { en: '{‘a’, ‘c’, ‘c’, ‘p’, ‘q’, ‘s’, ‘a’, ‘n’}', th: '{‘a’, ‘c’, ‘c’, ‘p’, ‘q’, ‘s’, ‘a’, ‘n’}' },
             note: {
-              en: 'add(\'san\') adds \'san\' as one item, not s, a and n. A set also never shows the same item twice.',
-              th: 'add(\'san\') เพิ่ม \'san\' เป็นสมาชิกตัวเดียว ไม่ได้แยกเป็น s, a และ n และเซตไม่แสดงสมาชิกซ้ำกัน',
+              en: 'add puts in what it is given as one item; it does not split text into letters. A set also never shows the same item twice.',
+              th: 'add ใส่สิ่งที่ได้รับเป็นสมาชิกตัวเดียว ไม่แยกข้อความเป็นตัวอักษร และเซตไม่แสดงสมาชิกซ้ำกัน',
             },
           },
           {
             id: 'b',
             text: { en: '{‘abc’, ‘p’, ‘q’, ‘san’}', th: '{‘abc’, ‘p’, ‘q’, ‘san’}' },
             note: {
-              en: 'set(\'abc\') makes one item per letter: \'a\', \'b\' and \'c\', not one item \'abc\'.',
-              th: 'set(\'abc\') สร้างสมาชิก 1 ตัวต่อ 1 ตัวอักษร คือ \'a\', \'b\' และ \'c\' ไม่ใช่ \'abc\' ตัวเดียว',
+              en: 'set(text) makes one item for each letter, not one item for the whole text. Re-check the first line.',
+              th: 'set(ข้อความ) สร้างสมาชิก 1 ตัวต่อ 1 ตัวอักษร ไม่ใช่สมาชิกตัวเดียวทั้งข้อความ ลองตรวจบรรทัดแรกอีกที',
             },
           },
           {

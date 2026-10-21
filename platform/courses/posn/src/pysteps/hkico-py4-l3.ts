@@ -42,12 +42,15 @@ export const hkicoPy4L3: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '5\n5', th: '5\n5' },
-            note: { en: 'Inside change, x = 9 runs before print(x), so the first line is 9.', th: 'ใน change บรรทัด x = 9 ทำงานก่อน print(x) บรรทัดแรกจึงเป็น 9' },
+            note: { en: 'Inside change, x = 9 runs before print(x). Check which print runs first.', th: 'ใน change บรรทัด x = 9 ทำงานก่อน print(x) ลองเช็กว่า print ไหนทำงานก่อน' },
           },
           {
             id: 'c',
             text: { en: '5\n9', th: '5\n9' },
-            note: { en: 'The call prints first, and it prints its own x, 9. The global x stays 5.', th: 'การเรียกพิมพ์ก่อน และพิมพ์ x ของตัวเองคือ 9 ส่วน x ด้านนอกยังเป็น 5' },
+            note: {
+              en: 'change() prints first, before the last line runs. Check what x is printed inside change, and what is printed after.',
+              th: 'change() พิมพ์ก่อนบรรทัดสุดท้าย ลองเช็กว่าใน change พิมพ์ x ตัวไหน และหลังจากนั้นพิมพ์อะไร',
+            },
           },
           {
             id: 'd',
@@ -126,7 +129,7 @@ export const hkicoPy4L3: PyStepsLesson = {
               th: 'global count ทำให้ tick แก้ count ด้านนอกได้ (ถ้าไม่มีบรรทัด global บรรทัด count = count + 1 จะหยุดพร้อม UnboundLocalError ไม่ได้พิมพ์ 0)',
             },
           },
-          { id: 'b', text: { en: '1', th: '1' }, note: { en: 'tick() is called twice, adding 1 each time.', th: 'tick() ถูกเรียก 2 ครั้ง บวก 1 ทุกครั้ง' } },
+          { id: 'b', text: { en: '1', th: '1' }, note: { en: 'Count how many times tick() is called in the program.', th: 'ลองนับดูว่าในโปรแกรมมีการเรียก tick() ทั้งหมดกี่ครั้ง' } },
           {
             id: 'c',
             text: { en: '2', th: '2' },
@@ -269,17 +272,26 @@ export const hkicoPy4L3: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '1', th: '1' },
-            note: { en: 'A local name does not start at 0: reading it before it has a value is an error.', th: 'ตัวแปรภายในไม่ได้เริ่มที่ 0 การอ่านก่อนมีค่าคือข้อผิดพลาด' },
+            note: {
+              en: 'A local name does not get 0 automatically. Check if the local x has been given any value yet.',
+              th: 'ตัวแปรภายในไม่ได้ค่า 0 โดยอัตโนมัติ ลองดูว่า x ภายในถูกกำหนดค่าแล้วหรือยัง',
+            },
           },
           {
             id: 'd',
             text: { en: '75', th: '75' },
-            note: { en: 'The program stops inside myfunc, so print(x) at the end never runs.', th: 'โปรแกรมหยุดใน myfunc บรรทัด print(x) ท้ายสุดจึงไม่ได้ทำงาน' },
+            note: {
+              en: 'Check what happens inside myfunc before print(x) at the end can run.',
+              th: 'ลองดูว่าเกิดอะไรขึ้นใน myfunc ก่อนที่ print(x) ท้ายสุดจะได้ทำงาน',
+            },
           },
           {
             id: 'e',
             text: { en: 'None', th: 'None' },
-            note: { en: 'myfunc never finishes: it stops with an error at x = x + 1.', th: 'myfunc ทำงานไม่จบ เพราะหยุดพร้อมข้อผิดพลาดที่ x = x + 1' },
+            note: {
+              en: 'Check whether myfunc can finish running the line x = x + 1.',
+              th: 'ลองเช็กดูว่า myfunc ทำงานบรรทัด x = x + 1 จนจบได้หรือไม่',
+            },
           },
         ],
       },

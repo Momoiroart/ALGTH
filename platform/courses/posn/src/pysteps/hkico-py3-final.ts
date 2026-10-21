@@ -44,7 +44,7 @@ export const hkicoPy3Final: PyStepsLesson = {
               th: 'len(x) คือ 4 ดังนั้น range(4) ให้ 0, 1, 2, 3 และ print(i) พิมพ์ตำแหน่งเหล่านั้น ไม่ใช่ตัวอักษร',
             },
           },
-          { id: 'b', text: { en: '1\n2\n3\n4', th: '1\n2\n3\n4' }, note: { en: 'range(4) starts at 0 and stops before 4.', th: 'range(4) เริ่มที่ 0 และหยุดก่อน 4' } },
+          { id: 'b', text: { en: '1\n2\n3\n4', th: '1\n2\n3\n4' }, note: { en: 'Check where range(len(x)) starts and where it stops.', th: 'ลองเช็กว่า range(len(x)) เริ่มที่ไหนและหยุดที่ไหน' } },
           {
             id: 'c',
             text: { en: 'a\nb\nc\nd', th: 'a\nb\nc\nd' },
@@ -81,8 +81,8 @@ export const hkicoPy3Final: PyStepsLesson = {
             id: 'a',
             text: { en: '30', th: '30' },
             note: {
-              en: 'Too small: the even a are 0, 2, 4, 6, 8, and doubled they add up to 0 + 4 + 8 + 12 + 16 = 40.',
-              th: 'น้อยเกินไป a ที่เป็นเลขคู่คือ 0, 2, 4, 6, 8 คูณ 2 แล้วรวมกันได้ 0 + 4 + 8 + 12 + 16 = 40',
+              en: 'Too small. List every a that passes a % 2 == 0, double each one, then add them again.',
+              th: 'น้อยเกินไป ลองเขียน a ทุกตัวที่ผ่าน a % 2 == 0 คูณแต่ละตัวด้วย 2 แล้วบวกกันใหม่',
             },
           },
           {
@@ -126,24 +126,24 @@ export const hkicoPy3Final: PyStepsLesson = {
             id: 'a',
             text: { en: '[A , F]', th: '[A , F]' },
             note: {
-              en: 'Line 5 is in the second round (x = \'B\'), and Python prints strings in a list with quotes.',
-              th: 'บรรทัดที่ 5 อยู่ในรอบที่สอง (x = \'B\') และ Python พิมพ์ข้อความในลิสต์พร้อมเครื่องหมายคำพูด',
+              en: 'Count the lines round by round: which round is line 5 in? Python also prints strings in a list with quotes.',
+              th: 'ลองนับบรรทัดทีละรอบ บรรทัดที่ 5 อยู่ในรอบไหน และ Python พิมพ์ข้อความในลิสต์พร้อมเครื่องหมายคำพูดด้วย',
             },
           },
           {
             id: 'b',
             text: { en: '[‘A’ , ‘F’]', th: '[‘A’ , ‘F’]' },
             note: {
-              en: '[\'A\', \'F\'] is line 3, the end of the first round. Line 5 is in the second round, x = \'B\'.',
-              th: '[\'A\', \'F\'] คือบรรทัดที่ 3 ซึ่งเป็นท้ายรอบแรก บรรทัดที่ 5 อยู่ในรอบที่สอง x = \'B\'',
+              en: '[\'A\', \'F\'] is line 3, the end of the first round. Keep counting the lines up to line 5.',
+              th: '[\'A\', \'F\'] คือบรรทัดที่ 3 ซึ่งเป็นท้ายรอบแรก ลองนับบรรทัดต่อไปจนถึงบรรทัดที่ 5',
             },
           },
           {
             id: 'c',
             text: { en: '[B , E]', th: '[B , E]' },
             note: {
-              en: 'The right pair, but print shows the strings in a list with quotes: [\'B\', \'E\'].',
-              th: 'คู่ถูกแล้ว แต่ print แสดงข้อความในลิสต์พร้อมเครื่องหมายคำพูด: [\'B\', \'E\']',
+              en: 'Look at how print shows strings inside a list: does it leave out the quotes?',
+              th: 'ลองดูว่า print แสดงข้อความในลิสต์อย่างไร ไม่มีเครื่องหมายคำพูดจริงหรือ',
             },
           },
           {
@@ -186,7 +186,7 @@ export const hkicoPy3Final: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '0\n1', th: '0\n1' },
-            note: { en: 'print(i) comes before i+=1, so 2 is printed before i becomes 3.', th: 'print(i) อยู่ก่อน i+=1 จึงพิมพ์ 2 ก่อนที่ i จะเป็น 3' },
+            note: { en: 'print(i) comes before i+=1. Follow i round by round up to the break.', th: 'print(i) อยู่ก่อน i+=1 ลองไล่ i ทีละรอบจนถึง break' },
           },
           {
             id: 'b',
@@ -200,14 +200,14 @@ export const hkicoPy3Final: PyStepsLesson = {
             id: 'c',
             text: { en: '0\n1\n2\n0', th: '0\n1\n2\n0' },
             note: {
-              en: 'The else runs only when i<5 becomes False. Here break ends the loop, so the else is skipped.',
-              th: 'else ทำงานเฉพาะเมื่อ i<5 เป็น False แต่ข้อนี้ break จบลูป else จึงถูกข้าม',
+              en: 'The else runs only when i<5 becomes False. Check how this loop ends.',
+              th: 'else ทำงานเฉพาะเมื่อ i<5 เป็น False ลองเช็กว่าลูปนี้จบแบบไหน',
             },
           },
           {
             id: 'd',
             text: { en: '0\n1\n2\n3\n0', th: '0\n1\n2\n3\n0' },
-            note: { en: 'break runs as soon as i becomes 3, before 3 can be printed, and it skips the else.', th: 'break ทำงานทันทีที่ i เป็น 3 ก่อนจะได้พิมพ์ 3 และข้าม else ด้วย' },
+            note: { en: 'Check the order in each round: print, then i+=1, then the if. And what does break do to the else?', th: 'ลองดูลำดับในแต่ละรอบ: print แล้ว i+=1 แล้วจึง if และ break ทำอะไรกับ else' },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
@@ -241,12 +241,12 @@ export const hkicoPy3Final: PyStepsLesson = {
           {
             id: 'b',
             text: { en: 'talk', th: 'talk' },
-            note: { en: 'The a is still skipped by the second continue, and the loop goes on past the i.', th: 'a ยังถูก continue ตัวที่สองข้ามไป และลูปทำต่อเลย i ไป' },
+            note: { en: 'That keeps the a. Check which if the a meets.', th: 'นั่นคือเก็บ a ไว้ด้วย ลองเช็กว่า a เจอ if ตัวไหน' },
           },
           {
             id: 'c',
             text: { en: 'ting', th: 'ting' },
-            note: { en: 'Only i and a are skipped; t, l, k, n and g are all added.', th: 'มีแค่ i และ a ที่ถูกข้าม ส่วน t, l, k, n และ g ถูกเพิ่มทั้งหมด' },
+            note: { en: 'Go letter by letter through talking and check both ifs for each letter.', th: 'ลองไล่ทีละตัวอักษรของ talking แล้วตรวจ if ทั้งสองกับทุกตัว' },
           },
           {
             id: 'd',

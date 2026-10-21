@@ -20,7 +20,7 @@ export const posnPy4L1: PyStepsLesson = {
         th: 'ตัวนับที่ขยับเป็นบางรอบ ลูปไปครบทุกค่าของ n แต่ count จะเพิ่มเฉพาะรอบที่ if เป็น True จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '1', th: '1' }, note: { en: 'That is what while n < 6 would give. With <=, the round with n = 6 runs, and 6 % 3 == 0.', th: 'นั่นคือผลของ while n < 6 แต่ <= ให้รอบที่ n = 6 ทำงานด้วย และ 6 % 3 == 0' } },
+        { id: 'a', text: { en: '1', th: '1' }, note: { en: 'That is what while n < 6 would give. Look at the sign again: which n gets the last round?', th: 'นั่นคือผลของ while n < 6 ลองดูเครื่องหมายอีกครั้ง: n ค่าไหนได้ทำรอบสุดท้าย' } },
         { id: 'b', text: { en: '2', th: '2' }, note: { en: 'n runs from 1 to 6. Only 3 and 6 pass n % 3 == 0, so count goes up twice.', th: 'n วิ่งจาก 1 ถึง 6 มีแค่ 3 กับ 6 ที่ n % 3 == 0 count จึงเพิ่มขึ้น 2 ครั้ง' } },
         { id: 'c', text: { en: '3', th: '3' }, note: { en: '3 is the number in the test, not how many numbers passed it.', th: '3 คือเลขในเงื่อนไข ไม่ใช่จำนวนที่ผ่านเงื่อนไข' } },
         { id: 'd', text: { en: '6', th: '6' }, note: { en: '6 is the number of rounds. count goes up only in the rounds where the if is True.', th: '6 คือจำนวนรอบ แต่ count เพิ่มเฉพาะรอบที่ if เป็น True' } },
@@ -39,7 +39,7 @@ export const posnPy4L1: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'count goes up only in the rounds where the if is True.', th: 'count เพิ่มขึ้นเฉพาะรอบที่ if เป็น True' }, note: { en: 'The loop runs 10 rounds, but count moves only 6 times: 2, 4, 5, 6, 8, 10.', th: 'ลูปทำงาน 10 รอบ แต่ count ขยับแค่ 6 ครั้ง: 2, 4, 5, 6, 8, 10' } },
-        { id: 'b', text: { en: '10 is counted twice, because it passes both tests.', th: '10 ถูกนับ 2 ครั้ง เพราะผ่านทั้งสองเงื่อนไข' }, note: { en: 'or asks one question: is at least one test True? For 10 the answer is yes, once, so count goes up by 1.', th: 'or ถามคำถามเดียวว่ามีอย่างน้อยหนึ่งเงื่อนไขที่เป็น True ไหม สำหรับ 10 คำตอบคือใช่ ครั้งเดียว count จึงเพิ่มแค่ 1' } },
+        { id: 'b', text: { en: '10 is counted twice, because it passes both tests.', th: '10 ถูกนับ 2 ครั้ง เพราะผ่านทั้งสองเงื่อนไข' }, note: { en: 'Watch count in the round with n = 10: how many times does the line under the if run in that one round?', th: 'ดูค่า count ในรอบที่ n = 10: บรรทัดใต้ if ทำงานกี่ครั้งในรอบนั้น' } },
         { id: 'c', text: { en: 'With or, a number is counted when at least one of the two tests is True.', th: 'เมื่อใช้ or จำนวนจะถูกนับถ้ามีอย่างน้อยหนึ่งเงื่อนไขเป็น True' }, note: { en: '5 is counted for % 5, and 4 for % 2.', th: '5 ถูกนับเพราะ % 5 ส่วน 4 ถูกนับเพราะ % 2' } },
         { id: 'd', text: { en: 'The loop runs 6 rounds.', th: 'ลูปทำงาน 6 รอบ' }, note: { en: 'n goes from 1 to 10, so there are 10 rounds; 6 is how many matched.', th: 'n วิ่งจาก 1 ถึง 10 จึงมี 10 รอบ ส่วน 6 คือจำนวนที่ตรงเงื่อนไข' } },
       ] },
@@ -75,8 +75,8 @@ export const posnPy4L1: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'Counting down from 20 finds the same matches as counting up from 1 to 20.', th: 'การนับถอยหลังจาก 20 เจอตัวที่ตรงเงื่อนไขชุดเดียวกับการนับขึ้นจาก 1 ถึง 20' }, note: { en: 'Both visit 1 to 20, and the order does not change which numbers pass.', th: 'ทั้งสองแบบไปครบ 1 ถึง 20 ลำดับไม่ได้เปลี่ยนว่าจำนวนไหนผ่าน' } },
-        { id: 'b', text: { en: 'The loop stops when a is 1.', th: 'ลูปหยุดตอน a เป็น 1' }, note: { en: 'The round with a = 1 runs (1 > 0 is True). Then a becomes 0, and 0 > 0 is False.', th: 'รอบที่ a = 1 ยังทำงาน (1 > 0 เป็น True) แล้ว a กลายเป็น 0 และ 0 > 0 เป็น False' } },
-        { id: 'c', text: { en: '0 is counted, because 0 % 6 == 0.', th: '0 ถูกนับด้วย เพราะ 0 % 6 == 0' }, note: { en: 'When a is 0 the loop has already stopped, so the if never sees 0.', th: 'ตอน a เป็น 0 ลูปหยุดไปแล้ว if จึงไม่เคยเห็น 0' } },
+        { id: 'b', text: { en: 'The loop stops when a is 1.', th: 'ลูปหยุดตอน a เป็น 1' }, note: { en: 'The round with a = 1 still runs, because 1 > 0 is True. Watch what a becomes next.', th: 'รอบที่ a = 1 ยังทำงาน เพราะ 1 > 0 เป็น True ลองดูว่าหลังจากนั้น a เป็นเท่าไร' } },
+        { id: 'c', text: { en: '0 is counted, because 0 % 6 == 0.', th: '0 ถูกนับด้วย เพราะ 0 % 6 == 0' }, note: { en: 'The check a > 0 comes before the if. Does the if ever get a turn with that value?', th: 'การตรวจ a > 0 มาก่อน if ลองดูว่า if เคยได้ตรวจค่านั้นไหม' } },
         { id: 'd', text: { en: 'After the loop, a is 0.', th: 'หลังลูปจบ a เป็น 0' }, note: { en: '0 is the first value that makes a > 0 False.', th: '0 คือค่าแรกที่ทำให้ a > 0 เป็น False' } },
       ] },
     },
@@ -113,10 +113,10 @@ export const posnPy4L1: PyStepsLesson = {
         ],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '14', th: '14' }, note: { en: 'That is what while n < 80 would give: 80 is even, and <= lets it in.', th: 'นั่นคือผลของ while n < 80 แต่ 80 เป็นเลขคู่ และ <= ให้ 80 ผ่านเข้าไปด้วย' } },
+        { id: 'a', text: { en: '14', th: '14' }, note: { en: 'That is what while n < 80 would give. Look at the sign again: is the last n checked too?', th: 'นั่นคือผลของ while n < 80 ลองดูเครื่องหมายอีกครั้ง: n ตัวสุดท้ายถูกตรวจด้วยไหม' } },
         { id: 'b', text: { en: '15', th: '15' }, note: { en: '13 even numbers from 56 to 80, plus the odd multiples of 7, 63 and 77: 13 + 2 = 15. 56 and 70 pass both tests but are counted once.', th: 'เลขคู่ตั้งแต่ 56 ถึง 80 มี 13 ตัว บวกจำนวนคี่ที่หาร 7 ลงตัวคือ 63 และ 77 ได้ 13 + 2 = 15 ส่วน 56 กับ 70 ผ่านทั้งสองข้อแต่ถูกนับครั้งเดียว' } },
-        { id: 'c', text: { en: '16', th: '16' }, note: { en: 'One too many. Check the ends: 55 is odd and not a multiple of 7, and 80 is even and is counted once.', th: 'เกินมา 1 ลองตรวจที่ขอบ: 55 เป็นเลขคี่และหาร 7 ไม่ลงตัว ส่วน 80 เป็นเลขคู่และถูกนับครั้งเดียว' } },
-        { id: 'd', text: { en: '17', th: '17' }, note: { en: '17 counts 56 and 70 twice (13 evens + 4 multiples of 7). or counts a number once, even when both tests pass.', th: '17 คือการนับ 56 กับ 70 ซ้ำ (เลขคู่ 13 ตัว + จำนวนที่หาร 7 ลงตัว 4 ตัว) แต่ or นับแต่ละจำนวนครั้งเดียว แม้จะผ่านทั้งสองข้อ' } },
+        { id: 'c', text: { en: '16', th: '16' }, note: { en: 'One too many. Check the two ends of the range, and count each number at most once.', th: 'เกินมา 1 ลองตรวจจำนวนที่ขอบทั้งสองข้าง และนับแต่ละจำนวนไม่เกินครั้งเดียว' } },
+        { id: 'd', text: { en: '17', th: '17' }, note: { en: 'That counts some numbers twice, once for each test. or counts a number once, even when both tests pass.', th: 'แบบนี้นับบางจำนวนซ้ำ ข้อละครั้ง แต่ or นับแต่ละจำนวนครั้งเดียว แม้จะผ่านทั้งสองข้อ' } },
       ] },
     },
     {
@@ -164,8 +164,8 @@ export const posnPy4L1: PyStepsLesson = {
         th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! A เริ่มที่ 50 แล้วลดลงทีละ 1 ทุกรอบ ส่วน x นับค่า A ที่ผ่าน if จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '8', th: '8' }, note: { en: 'Too few. Count both lists: the multiples of 7 from 49 down to 7, and the multiples of 11 from 44 down to 11. With or, both lists count.', th: 'น้อยเกินไป ลองนับทั้งสองชุด: จำนวนที่หาร 7 ลงตัวจาก 49 ลงไปถึง 7 และจำนวนที่หาร 11 ลงตัวจาก 44 ลงไปถึง 11 เมื่อใช้ or ทั้งสองชุดถูกนับหมด' } },
-        { id: 'b', text: { en: '10', th: '10' }, note: { en: 'One is missing. Check the ends: 49 and 7 are multiples of 7, 44 and 11 are multiples of 11, and A reaches 1 before the loop stops.', th: 'ขาดไป 1 ลองตรวจที่ขอบ: 49 กับ 7 หาร 7 ลงตัว 44 กับ 11 หาร 11 ลงตัว และ A ลงไปถึง 1 ก่อนที่ลูปจะหยุด' } },
+        { id: 'a', text: { en: '8', th: '8' }, note: { en: 'Too few. With or, a number counts when it passes either test, so count both kinds of match.', th: 'น้อยเกินไป เมื่อใช้ or จำนวนจะถูกนับถ้าผ่านข้อใดข้อหนึ่ง จึงต้องนับตัวที่ตรงทั้งสองแบบ' } },
+        { id: 'b', text: { en: '10', th: '10' }, note: { en: 'One is missing. Check the numbers near both ends of the range, for both tests.', th: 'ขาดไป 1 ลองตรวจจำนวนที่อยู่ใกล้ขอบทั้งสองข้างของช่วง ทั้งสองเงื่อนไข' } },
         { id: 'c', text: { en: '11', th: '11' }, note: { en: '7 multiples of 7 (49, 42, 35, 28, 21, 14, 7) plus 4 multiples of 11 (44, 33, 22, 11). None is in both lists (77 is the first), so x = 7 + 4 = 11.', th: 'หาร 7 ลงตัว 7 ตัว (49, 42, 35, 28, 21, 14, 7) บวกหาร 11 ลงตัว 4 ตัว (44, 33, 22, 11) ไม่มีตัวไหนอยู่ทั้งสองชุด (77 คือตัวแรก) x จึงเป็น 7 + 4 = 11' } },
         { id: 'd', text: { en: '15', th: '15' }, note: { en: 'Too many. A < 100 is always True here, because A starts at 50 and only goes down, so only 50 down to 1 are checked.', th: 'มากเกินไป A < 100 เป็น True ตลอด เพราะ A เริ่มที่ 50 และลดลงอย่างเดียว จึงตรวจแค่ 50 ลงไปถึง 1' } },
       ] },

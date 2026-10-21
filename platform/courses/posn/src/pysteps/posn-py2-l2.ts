@@ -19,8 +19,8 @@ export const posnPy2L2: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'hot', th: 'hot' }, note: { en: '35 > 30 is True, so hot prints and the rest of the chain is skipped.', th: '35 > 30 เป็น True จึงขึ้น hot แล้วข้ามป้ายที่เหลือทั้งหมด' } },
-        { id: 'b', text: { en: 'hot\nwarm', th: 'hot\nwarm' }, note: { en: '35 > 20 is True too, but an elif is checked only when every sign above it was False.', th: '35 > 20 ก็เป็น True แต่ elif จะถูกตรวจเมื่อทุกป้ายข้างบนเป็น False เท่านั้น' } },
-        { id: 'c', text: { en: 'warm', th: 'warm' }, note: { en: 'The first sign, t > 30, is already True, so Python never reaches warm.', th: 'ป้ายแรก t > 30 เป็น True แล้ว Python จึงไปไม่ถึง warm' } },
+        { id: 'b', text: { en: 'hot\nwarm', th: 'hot\nwarm' }, note: { en: 'A chain prints one line at most: an elif is checked only when every sign above it was False.', th: 'ชุดป้ายขึ้นได้อย่างมากบรรทัดเดียว เพราะ elif จะถูกตรวจเมื่อทุกป้ายข้างบนเป็น False เท่านั้น' } },
+        { id: 'c', text: { en: 'warm', th: 'warm' }, note: { en: 'Start at the top: is the first sign, t > 30, True or False?', th: 'เริ่มจากบนสุด ป้ายแรก t > 30 เป็น True หรือ False' } },
         { id: 'd', text: { en: 'cool', th: 'cool' }, note: { en: 'else runs only when no sign is True.', th: 'else ทำงานเมื่อไม่มีป้ายไหนเป็น True เท่านั้น' } },
       ] },
     },
@@ -37,9 +37,9 @@ export const posnPy2L2: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'Only one branch of the chain runs.', th: 'มีแค่ทางเดียวในชุดป้ายนี้ที่ทำงาน' }, note: { en: 'Yes: s >= 70 is the first true sign, so only B prints.', th: 'ใช่ s >= 70 เป็นป้ายแรกที่เป็นจริง จึงขึ้นแค่ B' } },
-        { id: 'b', text: { en: 's >= 60 is True too, so C also prints.', th: 's >= 60 ก็เป็น True จึงขึ้น C ด้วย' }, note: { en: 'It is True, but the chain stopped at the first true sign, B.', th: 'เป็น True จริง แต่ชุดป้ายหยุดไปแล้วที่ป้ายแรกที่เป็นจริง คือ B' } },
+        { id: 'b', text: { en: 's >= 60 is True too, so C also prints.', th: 's >= 60 ก็เป็น True จึงขึ้น C ด้วย' }, note: { en: 'It is True, but watch the arrow: does it ever reach the s >= 60 sign?', th: 'เป็น True จริง แต่ลองดูลูกศร มันไปถึงป้าย s >= 60 บ้างไหม' } },
         { id: 'c', text: { en: 'else runs only when none of the signs is True.', th: 'else ทำงานเมื่อไม่มีป้ายไหนเป็น True เท่านั้น' }, note: { en: 'Yes: else catches whatever the signs missed.', th: 'ใช่ else รับทุกกรณีที่ป้ายข้างบนไม่ได้รับ' } },
-        { id: 'd', text: { en: 'Python checks every sign, then picks the last true one.', th: 'Python ตรวจทุกป้าย แล้วเลือกป้ายสุดท้ายที่เป็นจริง' }, note: { en: 'Python stops at the first true sign and never checks the rest.', th: 'Python หยุดที่ป้ายแรกที่เป็นจริง และไม่ตรวจป้ายที่เหลือเลย' } },
+        { id: 'd', text: { en: 'Python checks every sign, then picks the last true one.', th: 'Python ตรวจทุกป้าย แล้วเลือกป้ายสุดท้ายที่เป็นจริง' }, note: { en: 'Watch the arrow again: after a sign is True, does it check the signs below?', th: 'ดูลูกศรอีกครั้ง พอเจอป้ายที่เป็น True แล้ว มันยังตรวจป้ายข้างล่างต่อไหม' } },
       ] },
     },
     {
@@ -54,7 +54,7 @@ export const posnPy2L2: PyStepsLesson = {
         math: [{ en: 'a number that is 90 or more is also 50 or more', th: 'เลขที่มีค่า 90 ขึ้นไป ก็มีค่า 50 ขึ้นไปด้วย' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'star', th: 'star' }, note: { en: '95 >= 90 is True, but the sign above it, s >= 50, is True first, so the chain stops there.', th: '95 >= 90 เป็น True แต่ป้ายข้างบน s >= 50 เป็น True ก่อน ชุดป้ายจึงหยุดตรงนั้น' } },
+        { id: 'a', text: { en: 'star', th: 'star' }, note: { en: '95 >= 90 is True, but is it the first true sign? Check the sign above it.', th: '95 >= 90 เป็น True ก็จริง แต่เป็นป้ายแรกที่เป็นจริงไหม ลองดูป้ายข้างบนมัน' } },
         { id: 'b', text: { en: 'pass', th: 'pass' }, note: { en: 's >= 50 is checked first and is True. Any score of 90 or more is also 50 or more, so the star sign can never run here.', th: 's >= 50 ถูกตรวจก่อนและเป็น True คะแนน 90 ขึ้นไปก็มีค่า 50 ขึ้นไปด้วย ป้าย star จึงไม่มีทางได้ทำงานเลย' } },
         { id: 'c', text: { en: 'pass\nstar', th: 'pass\nstar' }, note: { en: 'Only one branch of a chain runs.', th: 'ชุดป้าย if / elif ทำงานแค่ทางเดียว' } },
         { id: 'd', text: { en: 'try again', th: 'try again' }, note: { en: 'else runs only when every sign is False.', th: 'else ทำงานเมื่อทุกป้ายเป็น False เท่านั้น' } },
@@ -72,10 +72,10 @@ export const posnPy2L2: PyStepsLesson = {
         math: [{ en: 'same indent = same sign: if and its else line up', th: 'ย่อหน้าเท่ากัน = ป้ายเดียวกัน: if กับ else ของมันอยู่ตรงกัน' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'The inner else belongs to the outer if.', th: 'else ตัวในเป็นของ if ตัวนอก' }, note: { en: 'It has the same indent (4 spaces) as the inner if, so it pairs with if b > 0.', th: 'else ตัวนี้ย่อหน้า 4 ช่องเท่ากับ if ตัวใน จึงคู่กับ if b > 0' } },
+        { id: 'a', text: { en: 'The inner else belongs to the outer if.', th: 'else ตัวในเป็นของ if ตัวนอก' }, note: { en: 'Count the spaces in front of that else: which if does it line up with?', th: 'ลองนับช่องว่างหน้า else ตัวนั้น ว่าตรงแนวกับ if ตัวไหน' } },
         { id: 'b', text: { en: 'The inner else pairs with the inner if, because they have the same indent.', th: 'else ตัวในคู่กับ if ตัวใน เพราะย่อหน้าเท่ากัน' }, note: { en: 'Yes: b > 0 is False, so the inner else prints only a.', th: 'ใช่ b > 0 เป็น False จึงไปทาง else ตัวในและขึ้น only a' } },
         { id: 'c', text: { en: 'The inner if is checked only because a > 0 is True.', th: 'if ตัวในถูกตรวจ เพราะ a > 0 เป็น True เท่านั้น' }, note: { en: 'Yes: the inner if lives inside the outer if\'s block.', th: 'ใช่ if ตัวในอยู่ข้างในส่วนของ if ตัวนอก' } },
-        { id: 'd', text: { en: 'a not positive prints too, because b is negative.', th: 'a not positive ขึ้นด้วย เพราะ b ติดลบ' }, note: { en: 'That else belongs to the outer if, and a > 0 is True, so it is skipped.', th: 'else ตัวนั้นเป็นของ if ตัวนอก และ a > 0 เป็น True จึงถูกข้าม' } },
+        { id: 'd', text: { en: 'a not positive prints too, because b is negative.', th: 'a not positive ขึ้นด้วย เพราะ b ติดลบ' }, note: { en: 'b does not decide that line. Which if does that else belong to, and did the arrow go there?', th: 'b ไม่ได้ตัดสินบรรทัดนั้น else ตัวนั้นเป็นของ if ตัวไหน แล้วลูกศรไปถึงตรงนั้นไหม' } },
       ] },
     },
     {
@@ -159,8 +159,8 @@ export const posnPy2L2: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '9', th: '9' }, note: { en: 'Right: both are -3, so the outer if is True, the inner if is False, and the inner else runs: (-3) × (-3) = 9.', th: 'ถูกต้อง: ทั้งคู่เป็น -3 if ตัวนอกจึงเป็น True ส่วน if ตัวในเป็น False จึงไปทาง else ตัวใน: (-3) × (-3) = 9' } },
-        { id: 'b', text: { en: '-6', th: '-6' }, note: { en: 'x+y needs y>0 and x>0. and needs both sides, and -3 > 0 is False.', th: 'x+y ต้องให้ y>0 and x>0 แต่ and ต้องจริงทั้งสองฝั่ง และ -3 > 0 เป็น False' } },
-        { id: 'c', text: { en: '0', th: '0' }, note: { en: 'x-y and y-x only run when x==y is False. Here it is True, so the chain stops at the first branch.', th: 'x-y กับ y-x ทำงานเมื่อ x==y เป็น False เท่านั้น แต่ตรงนี้เป็น True ชุดป้ายจึงหยุดที่ทางแรก' } },
+        { id: 'b', text: { en: '-6', th: '-6' }, note: { en: 'x+y needs y>0 and x>0 to be True, and and needs both sides. Check each side with the boxes.', th: 'x+y ต้องให้ y>0 and x>0 เป็น True และ and ต้องจริงทั้งสองฝั่ง ลองเช็กทีละฝั่งด้วยค่าในกล่อง' } },
+        { id: 'c', text: { en: '0', th: '0' }, note: { en: 'x-y and y-x only run when x==y is False. Check x==y with the values in the boxes.', th: 'x-y กับ y-x ทำงานเมื่อ x==y เป็น False เท่านั้น ลองเช็ก x==y ด้วยค่าในกล่อง' } },
         { id: 'd', text: { en: 'Nothing is printed', th: 'ไม่มีอะไรขึ้นบนจอ' }, note: { en: 'The inner if has its own else, so one of its prints always runs.', th: 'if ตัวในมี else ของตัวเอง จึงมี print หนึ่งตัวที่ทำงานเสมอ' } },
       ] },
     },

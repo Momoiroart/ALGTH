@@ -34,7 +34,7 @@ export const hkicoPy5L5: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'None', th: 'None' },
-            note: { en: 'horn returns \'toot\', and a Ferry uses Boat\'s horn.', th: 'horn ส่ง \'toot\' กลับมา และ Ferry ใช้ horn ของ Boat' },
+            note: { en: 'horn returns a str, not None. Check which horn f.horn() runs.', th: 'horn ส่ง str กลับมา ไม่ใช่ None ลองดูว่า f.horn() เรียก horn ตัวไหน' },
           },
           {
             id: 'b',
@@ -91,12 +91,12 @@ export const hkicoPy5L5: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'The second line printed is Swan sails.', th: 'บรรทัดที่สองที่พิมพ์คือ Swan sails' },
-            note: { en: 'The ferry runs Ferry\'s info: Swan carries 40.', th: 'เรือข้ามฟากเรียก info ของ Ferry จึงได้ Swan carries 40' },
+            note: { en: 'Check which info a Ferry runs: its own or Boat\'s.', th: 'ลองดูว่าออบเจกต์ Ferry เรียก info ตัวไหน ของตัวเองหรือของ Boat' },
           },
           {
             id: 'd',
             text: { en: 'A Ferry has no name, because Ferry\'s __init__ never writes self.name.', th: 'Ferry ไม่มี name เพราะ __init__ ของ Ferry ไม่เคยเขียน self.name' },
-            note: { en: 'super().__init__(name) runs Boat\'s __init__, and that writes self.name.', th: 'super().__init__(name) เรียก __init__ ของ Boat และบรรทัดนั้นเขียน self.name' },
+            note: { en: 'Look at the first line of Ferry\'s __init__ and follow where it goes.', th: 'ลองดูบรรทัดแรกใน __init__ ของ Ferry แล้วไล่ดูว่ามันไปทำงานที่ไหน' },
           },
         ],
       },
@@ -122,15 +122,15 @@ export const hkicoPy5L5: PyStepsLesson = {
             id: 'a',
             text: { en: 'toot, bye', th: 'toot, bye' },
             note: {
-              en: 'That is Boat().leave(). For a Ship, self.horn() finds Ship\'s own horn first.',
-              th: 'นั่นคือ Boat().leave() แต่สำหรับ Ship การเรียก self.horn() เจอ horn ของ Ship ก่อน',
+              en: 'That is Boat().leave(). Here self is a Ship: check which horn self.horn() finds first.',
+              th: 'นั่นคือ Boat().leave() แต่ข้อนี้ self คือ Ship ลองดูว่า self.horn() เจอ horn ตัวไหนก่อน',
             },
           },
-          { id: 'b', text: { en: 'HONK', th: 'HONK' }, note: { en: 'leave adds \', bye\' after the horn.', th: 'leave ต่อ \', bye\' ไว้หลังเสียงแตร' } },
+          { id: 'b', text: { en: 'HONK', th: 'HONK' }, note: { en: 'That is only what horn returns. Read the whole return line of leave.', th: 'นั่นคือแค่ค่าที่ horn ส่งกลับมา ลองอ่านบรรทัด return ของ leave ให้ครบ' } },
           {
             id: 'c',
             text: { en: 'toot', th: 'toot' },
-            note: { en: 'Ship\'s horn overrides Boat\'s, and leave adds \', bye\' too.', th: 'horn ของ Ship ใช้แทนของ Boat และ leave ยังต่อ \', bye\' ด้วย' },
+            note: { en: 'That is Boat\'s horn alone. Check which horn a Ship uses, and read all of leave\'s return line.', th: 'นั่นคือ horn ของ Boat อย่างเดียว ลองดูว่า Ship ใช้ horn ตัวไหน และอ่านบรรทัด return ของ leave ให้ครบ' },
           },
           {
             id: 'd',
@@ -172,14 +172,14 @@ export const hkicoPy5L5: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '1 True', th: '1 True' },
-            note: { en: 'Barge\'s __init__ goes on after super().__init__() and multiplies load by 10.', th: '__init__ ของ Barge ทำงานต่อหลัง super().__init__() และคูณ load ด้วย 10' },
+            note: { en: 'Barge\'s __init__ does not stop after super().__init__(). Read the next line too.', th: '__init__ ของ Barge ไม่ได้จบหลัง super().__init__() ลองอ่านบรรทัดถัดไปด้วย' },
           },
           {
             id: 'c',
             text: { en: '10 False', th: '10 False' },
-            note: { en: 'Barge(Boat) makes every Barge a Boat too, so isinstance(b, Boat) is True.', th: 'Barge(Boat) ทำให้ Barge ทุกตัวเป็น Boat ด้วย isinstance(b, Boat) จึงเป็น True' },
+            note: { en: 'Look at the line class Barge(Boat): what does it make a Barge?', th: 'ลองดูบรรทัด class Barge(Boat) ว่าทำให้ Barge เป็นอะไร' },
           },
-          { id: 'd', text: { en: '11 True', th: '11 True' }, note: { en: 'load is multiplied by 10, not added to.', th: 'load ถูกคูณด้วย 10 ไม่ได้บวก' } },
+          { id: 'd', text: { en: '11 True', th: '11 True' }, note: { en: 'Look at the operator on the line that changes load.', th: 'ลองดูเครื่องหมายในบรรทัดที่แก้ load' } },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
       },
@@ -246,7 +246,7 @@ export const hkicoPy5L5: PyStepsLesson = {
         kind: 'choice',
         mode: 'output',
         options: [
-          { id: 'a', text: { en: '3 0', th: '3 0' }, note: { en: 'obj.count() runs, and it adds 1 to obj.y.', th: 'obj.count() ทำงานจริง และบวก 1 ให้ obj.y' } },
+          { id: 'a', text: { en: '3 0', th: '3 0' }, note: { en: 'That skips obj.count(). Check what that call changes.', th: 'นั่นข้าม obj.count() ไป ลองดูว่าการเรียกนั้นแก้อะไร' } },
           {
             id: 'b',
             text: { en: '3 1', th: '3 1' },
@@ -258,12 +258,12 @@ export const hkicoPy5L5: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '0 1', th: '0 1' },
-            note: { en: 'A.__init__(self, 3) gives x the 3; y is the one that starts at 0.', th: 'A.__init__(self, 3) ให้ x เป็น 3 ตัวที่เริ่มที่ 0 คือ y' },
+            note: { en: 'Check which attribute A.__init__(self, 3) sets, and which one B\'s __init__ sets.', th: 'ลองดูว่า A.__init__(self, 3) ตั้งค่าแอตทริบิวต์ตัวไหน และ __init__ ของ B ตั้งค่าตัวไหน' },
           },
           {
             id: 'd',
             text: { en: '1 0', th: '1 0' },
-            note: { en: 'For a B, count is B\'s count, which changes y, not x.', th: 'สำหรับ B ตัว count คือ count ของ B ซึ่งแก้ y ไม่ใช่ x' },
+            note: { en: 'Follow B() again: what are x and y before obj.count(), and which count runs?', th: 'ไล่ B() อีกครั้ง ก่อน obj.count() x และ y เป็นเท่าไร แล้ว count ตัวไหนทำงาน' },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],

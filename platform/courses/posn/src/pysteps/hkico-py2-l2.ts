@@ -34,7 +34,7 @@ export const hkicoPy2L2: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '[1, 2, 3] [1, 2, 3]', th: '[1, 2, 3] [1, 2, 3]' },
-            note: { en: 'sorted(a) makes a new list; a stays as it was. (a.sort() would change a.)', th: 'sorted(a) สร้างลิสต์ใหม่ ส่วน a ยังเหมือนเดิม (ถ้าใช้ a.sort() a จะเปลี่ยน)' },
+            note: { en: 'sorted(a) makes a new list. Does it change a too? Re-check the first list.', th: 'sorted(a) สร้างลิสต์ใหม่ แล้ว a เปลี่ยนตามไหม ลองตรวจลิสต์แรกอีกที' },
           },
           {
             id: 'b',
@@ -88,7 +88,7 @@ export const hkicoPy2L2: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'a.sort() gives back the sorted list, so the second print shows [1, 2, 4, 7].', th: 'a.sort() ส่งลิสต์ที่เรียงแล้วกลับมา print ที่สองจึงขึ้น [1, 2, 4, 7]' },
-            note: { en: 'sort() puts a in order in place and gives back None, so the second print shows None.', th: 'sort() เรียง a ในที่เดิมและส่ง None กลับมา print ที่สองจึงขึ้น None' },
+            note: { en: 'sort() gives back None, so the second print shows None.', th: 'sort() ส่ง None กลับมา print ที่สองจึงขึ้น None' },
           },
           {
             id: 'd',
@@ -121,8 +121,8 @@ export const hkicoPy2L2: PyStepsLesson = {
             id: 'b',
             text: { en: '[1, 2, 0, 1, 2, 0] 6', th: '[1, 2, 0, 1, 2, 0] 6' },
             note: {
-              en: 'That is (a + [0]) * 2. * comes before +, so the list is repeated first and [0] is added once.',
-              th: 'นั่นคือ (a + [0]) * 2 แต่ * มาก่อน + ลิสต์จึงถูกทำซ้ำก่อน แล้วจึงต่อ [0] ครั้งเดียว',
+              en: 'That is (a + [0]) * 2. Without brackets, * comes before +.',
+              th: 'นั่นคือ (a + [0]) * 2 แต่ถ้าไม่มีวงเล็บ * มาก่อน +',
             },
           },
           {
@@ -171,7 +171,7 @@ export const hkicoPy2L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '[5, 3, 8] [8, 5, 3]', th: '[5, 3, 8] [8, 5, 3]' },
-            note: { en: 'That would need b = a[:] (a copy). With b = a, sorting b sorts a.', th: 'แบบนั้นต้องเป็น b = a[:] (สำเนา) แต่ b = a ทำให้การเรียง b คือการเรียง a' },
+            note: { en: 'That would need b = a[:] (a copy). Look again at b = a: is it a copy, or another name?', th: 'แบบนั้นต้องเป็น b = a[:] (สำเนา) ลองดู b = a อีกที เป็นสำเนา หรือเป็นอีกชื่อหนึ่ง' },
           },
           {
             id: 'c',
@@ -270,8 +270,8 @@ export const hkicoPy2L2: PyStepsLesson = {
             id: 'd',
             text: { en: '[1, 3]', th: '[1, 3]' },
             note: {
-              en: 'That would need list2 to be a copy, as list2=list1[:] makes. Here both names share one list.',
-              th: 'แบบนั้น list2 ต้องเป็นสำเนา เช่น list2=list1[:] แต่ข้อนี้ทั้งสองชื่อใช้ลิสต์เดียวกัน',
+              en: 'That would need list2 to be a copy, as list2=list1[:] makes. Check what list2=list1 does.',
+              th: 'แบบนั้น list2 ต้องเป็นสำเนา เช่น list2=list1[:] ลองดูว่า list2=list1 ทำอะไร',
             },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },

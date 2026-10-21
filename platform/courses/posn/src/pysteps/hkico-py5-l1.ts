@@ -44,11 +44,11 @@ export const hkicoPy5L1: PyStepsLesson = {
               th: 'Boat(\'Kite\', 4) เรียก __init__ โดย name = \'Kite\' และ seats = 4 แล้วเก็บไว้ใน b จากนั้น print แสดงทั้งสองค่า',
             },
           },
-          { id: 'c', text: { en: 'Kite', th: 'Kite' }, note: { en: 'print shows both values, b.name and b.seats.', th: 'print แสดงทั้งสองค่า คือ b.name และ b.seats' } },
+          { id: 'c', text: { en: 'Kite', th: 'Kite' }, note: { en: 'Look at the print line again: count how many values it prints.', th: 'ลองดูบรรทัด print อีกครั้ง นับว่าพิมพ์กี่ค่า' } },
           {
             id: 'd',
             text: { en: '4 Kite', th: '4 Kite' },
-            note: { en: 'That is print(b.seats, b.name). Here the name comes first.', th: 'นั่นคือ print(b.seats, b.name) แต่ข้อนี้ชื่อมาก่อน' },
+            note: { en: 'That is print(b.seats, b.name). Check the order of the values in the print line.', th: 'นั่นคือ print(b.seats, b.name) ลองดูลำดับของค่าในบรรทัด print' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -86,7 +86,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           {
             id: 'b',
             text: { en: 'b.cargo = 5 changes the cargo of both boats.', th: 'b.cargo = 5 เปลี่ยน cargo ของเรือทั้งสองลำ' },
-            note: { en: 'Each boat has its own cargo; only b changes, a keeps 0.', th: 'เรือแต่ละลำมี cargo ของตัวเอง มีแค่ b ที่เปลี่ยน ส่วน a ยังเป็น 0' },
+            note: { en: 'Each boat has its own cargo. Check which box b.cargo = 5 writes in.', th: 'เรือแต่ละลำมี cargo ของตัวเอง ลองดูว่า b.cargo = 5 เขียนลงกล่องไหน' },
           },
           {
             id: 'c',
@@ -96,7 +96,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'self is passed in the call, like Boat(self, \'Kite\').', th: 'self ต้องส่งในการเรียกด้วย เช่น Boat(self, \'Kite\')' },
-            note: { en: 'The call gives only \'Kite\'. Python fills self with the new object by itself.', th: 'การเรียกส่งแค่ \'Kite\' ส่วน self นั้น Python ใส่ออบเจกต์ใหม่ให้เอง' },
+            note: { en: 'Look at the call again: only \'Kite\' is inside the brackets. Think about where self comes from.', th: 'ลองดูการเรียกอีกครั้ง ในวงเล็บมีแค่ \'Kite\' ลองคิดว่า self มาจากไหน' },
           },
         ],
       },
@@ -126,8 +126,8 @@ export const hkicoPy5L1: PyStepsLesson = {
               th: 'แบบนั้นต้องมีกล่องใบที่สอง เช่น q = Box(3) แต่ข้อนี้ q กับ p เป็นชื่อของกล่องใบเดียวกัน',
             },
           },
-          { id: 'b', text: { en: '11', th: '11' }, note: { en: 'q.n = 8 puts 8 in place of 3; nothing is added.', th: 'q.n = 8 ใส่ 8 แทน 3 ไม่มีการบวก' } },
-          { id: 'c', text: { en: 'None', th: 'None' }, note: { en: 'p.n holds a number: first 3, then 8.', th: 'p.n เก็บตัวเลข ตอนแรกเป็น 3 แล้วเป็น 8' } },
+          { id: 'b', text: { en: '11', th: '11' }, note: { en: 'That adds the numbers. Check what = does to the old value of n.', th: 'นั่นคือการบวกเลข ลองดูว่า = ทำอะไรกับค่าเดิมของ n' } },
+          { id: 'c', text: { en: 'None', th: 'None' }, note: { en: 'p.n does hold a number, so it is not None. Follow each line that changes n.', th: 'p.n เก็บตัวเลขไว้จริง จึงไม่ใช่ None ลองไล่ทุกบรรทัดที่แก้ n' } },
           {
             id: 'd',
             text: { en: '8', th: '8' },
@@ -160,7 +160,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'red False\nred True', th: 'red False\nred True' },
-            note: { en: 'That is y = Lamp(). Lamp(\'blue\') gives y the colour blue.', th: 'นั่นคือ y = Lamp() แต่ Lamp(\'blue\') ให้ y เป็นสี blue' },
+            note: { en: 'That is what y = Lamp() would give. Check what Lamp(\'blue\') passes in for colour.', th: 'นั่นคือผลของ y = Lamp() ลองดูว่า Lamp(\'blue\') ส่งค่าอะไรเข้าไปเป็น colour' },
           },
           {
             id: 'b',
@@ -178,7 +178,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'red True\nblue True', th: 'red True\nblue True' },
-            note: { en: 'y.on = True changes y only, so x.on is still False.', th: 'y.on = True แก้แค่ y ดังนั้น x.on ยังเป็น False' },
+            note: { en: 'That has x switched on too. Check which lamp y.on = True changes.', th: 'แบบนั้น x ก็เปิดด้วย ลองดูว่า y.on = True แก้หลอดไฟดวงไหน' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -247,7 +247,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '6', th: '6' },
-            note: { en: '6 is x.a before the setattr line; setattr then stores y+1 in x.a.', th: 'นั่นคือ x.a ก่อนบรรทัด setattr จากนั้น setattr เก็บ y+1 ลงใน x.a' },
+            note: { en: 'That is x.a before the setattr line. Check what setattr does to x.a.', th: 'นั่นคือ x.a ก่อนบรรทัด setattr ลองดูว่า setattr ทำอะไรกับ x.a' },
           },
           {
             id: 'b',
@@ -260,7 +260,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '0', th: '0' },
-            note: { en: 'x.a starts at 6, the sum stored by __init__, not at 0.', th: 'x.a เริ่มที่ 6 ซึ่งเป็นผลรวมที่ __init__ เก็บไว้ ไม่ใช่ 0' },
+            note: { en: 'x.a does not start at 0. Work out what __init__ stores in self.a first.', th: 'x.a ไม่ได้เริ่มที่ 0 ลองหาก่อนว่า __init__ เก็บอะไรไว้ใน self.a' },
           },
           {
             id: 'd',

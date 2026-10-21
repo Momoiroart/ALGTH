@@ -305,6 +305,27 @@ describe('the clarity pass, used', () => {
     expect(text()).not.toContain(`${t.runError}timeout`);
     expect([pyCopy.en.noOutputDone, pyCopy.th.noOutputDone]).toEqual(['(nothing on the screen)', '(ไม่มีอะไรขึ้นบนจอ)']);
   });
+  describe('the Owner 21 Oct 17:45: a predict step\'s run (its output is the answer)', () => {
+    const run = { out: 'printed', error: null };
+    const fresh = JSON.stringify({ v: 2, answers: {}, seen: ['AT-1'] });
+    const pick = async (option: string) => {
+      const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent === `guess-${option}`)!;
+      await act(async () => { reactProps(box).onChange?.(); });
+    };
+    it('is hidden after a wrong pick and shown after a right one', async () => {
+      const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1, run }, { correct: true, awarded: 0, tries: 2, run }];
+      await mount({ initialCode: fresh, onCheckStep: async () => replies.shift()! });
+      await pick('b'); await press(button(t.check));
+      expect(text()).not.toContain(t.runTitle);
+      await press(button(t.tryAgain)); await pick('a'); await press(button(t.check));
+      expect(text()).toContain('printed');
+    });
+    it('is shown after a wrong pick once Hint 2 is open', async () => {
+      await mount({ initialCode: fresh, initialAnswerRevealed: true, onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1, run }) });
+      await pick('b'); await press(button(t.check));
+      expect(text()).toContain('printed');
+    });
+  });
   it('a console step from the 2nd wrong try names the first wrong line and the screen\'s line count when it differs', async () => {
     const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { line: 2, lines: 3 } }];
     await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });

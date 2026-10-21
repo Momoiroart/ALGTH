@@ -81,7 +81,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'The program prints 7 9.', th: 'โปรแกรมพิมพ์ 7 9' },
-            note: { en: '9 is still less than 10, so there is one more round: total becomes 16 and k becomes 9.', th: '9 ยังน้อยกว่า 10 จึงมีอีก 1 รอบ: total เป็น 16 และ k เป็น 9' },
+            note: { en: 'Check the condition again with that total: if it is still below 10, there is one more round.', th: 'ลองตรวจเงื่อนไขอีกครั้งด้วย total ตอนนั้น ถ้ายังน้อยกว่า 10 ก็ยังมีอีกรอบ' },
           },
           {
             id: 'd',
@@ -116,7 +116,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '1\n3\n5\n7\n9', th: '1\n3\n5\n7\n9' },
-            note: { en: 'print comes inside the loop, and the loop ends before a round with n = 9 starts.', th: 'print อยู่ในลูป และลูปจบก่อนจะเริ่มรอบที่ n = 9' },
+            note: { en: 'print is inside the loop, so it runs only when the condition is True. Check the condition for the last n.', th: 'print อยู่ในลูป จึงทำงานเฉพาะตอนเงื่อนไขเป็น True ลองตรวจเงื่อนไขกับ n ค่าสุดท้ายดูนะ' },
           },
           {
             id: 'c',
@@ -253,7 +253,7 @@ export const hkicoPy3L2: PyStepsLesson = {
               th: 'นั่นคือบวกสมาชิก 4 + 3 + 2 + 1 เหมือน sum += index แต่ข้อนี้ a ได้ค่าแรกของแต่ละคู่ คือตำแหน่ง',
             },
           },
-          { id: 'c', text: { en: '16', th: '16' }, note: { en: 'That adds the positions and the items together (6 + 10).', th: 'นั่นคือบวกทั้งตำแหน่งและสมาชิกรวมกัน (6 + 10)' } },
+          { id: 'c', text: { en: '16', th: '16' }, note: { en: 'That adds the positions and the items together. a gets only one part of each pair: which one?', th: 'นั่นคือบวกทั้งตำแหน่งและสมาชิกรวมกัน แต่ a ได้แค่ส่วนเดียวของแต่ละคู่ ส่วนไหนล่ะ' } },
           { id: 'd', text: { en: '4', th: '4' }, note: { en: '4 is how many rounds the loop makes, not the total.', th: '4 คือจำนวนรอบของลูป ไม่ใช่ผลรวม' } },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],

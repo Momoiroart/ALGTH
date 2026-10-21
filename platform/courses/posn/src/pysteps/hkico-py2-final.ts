@@ -43,14 +43,14 @@ export const hkicoPy2Final: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '[1, 2, 3]', th: '[1, 2, 3]' },
-            note: { en: 'The slice a[6:] is empty, but [7] is still put there: the list grows.', th: 'ช่วง a[6:] ว่างอยู่ แต่ [7] ยังถูกใส่ลงไปตรงนั้น ลิสต์จึงยาวขึ้น' },
+            note: { en: 'The slice a[6:] starts past the end, but [7] is assigned to it. Does the list stay the same?', th: 'ช่วง a[6:] เริ่มเลยท้ายลิสต์ แต่มีการกำหนดค่า [7] ลงไป ลิสต์จะเหมือนเดิมไหม' },
           },
           {
             id: 'c',
             text: { en: '[1, 2, 3, None, None, None, 7]', th: '[1, 2, 3, None, None, None, 7]' },
             note: {
-              en: 'Python never fills a gap with None: a slice that starts past the end is the empty place right after the last item.',
-              th: 'Python ไม่เติมช่องว่างด้วย None การตัดที่เริ่มเลยท้ายลิสต์คือที่ว่างต่อจากตัวสุดท้ายพอดี',
+              en: 'Python never fills a gap with None. Re-check what happens when a slice starts past the end.',
+              th: 'Python ไม่เติมช่องว่างด้วย None ลองตรวจอีกทีว่าจะเกิดอะไรขึ้นเมื่อการตัดเริ่มเลยท้ายลิสต์',
             },
           },
           {
@@ -135,8 +135,8 @@ export const hkicoPy2Final: PyStepsLesson = {
             id: 'a',
             text: { en: 'No, the script doesn’t have errors', th: 'No, the script doesn’t have errors' },
             note: {
-              en: 'Python stops at line 2 with AttributeError: \'tuple\' object has no attribute \'update\'.',
-              th: 'Python หยุดที่บรรทัด 2 พร้อม AttributeError: \'tuple\' object has no attribute \'update\'',
+              en: 'Can you call update() on a tuple? Check what methods a tuple has.',
+              th: 'ทูเพิลมีเมธอด update() ให้เรียกใช้ไหม ลองตรวจดูว่าทูเพิลมีเมธอดอะไรบ้าง',
             },
           },
           {
@@ -146,8 +146,8 @@ export const hkicoPy2Final: PyStepsLesson = {
               th: 'Yes, There is an error because there is no second argument for update() method.',
             },
             note: {
-              en: 'The arguments are not the problem: a tuple has no update() at all, so Python stops before it looks at them.',
-              th: 'ปัญหาไม่ได้อยู่ที่อาร์กิวเมนต์ ทูเพิลไม่มี update() เลย Python จึงหยุดก่อนจะดูอาร์กิวเมนต์',
+              en: 'The arguments are not the reason. Check whether a tuple even has an update() method.',
+              th: 'เหตุผลไม่ได้อยู่ที่อาร์กิวเมนต์ ลองตรวจดูว่าทูเพิลมีเมธอด update() หรือไม่',
             },
           },
           {
@@ -165,8 +165,8 @@ export const hkicoPy2Final: PyStepsLesson = {
               th: 'Yes, There is an error because the second argument is missing for update() method.',
             },
             note: {
-              en: 'Like another card here, this is not why it fails. Think about what a tuple can and cannot change.',
-              th: 'เหมือนอีกข้อหนึ่ง เหตุผลนี้ไม่ใช่สาเหตุจริง ลองคิดว่าทูเพิลเปลี่ยนอะไรได้บ้าง',
+              en: 'The arguments are not the reason. Think about what a tuple allows you to change.',
+              th: 'เหตุผลไม่ได้อยู่ที่อาร์กิวเมนต์ ลองคิดว่าทูเพิลยอมให้เปลี่ยนอะไรได้บ้าง',
             },
           },
           {
@@ -201,12 +201,12 @@ export const hkicoPy2Final: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36, 7:49}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36, 7:49}' },
-            note: { en: 'range(6) gives 0 to 5, so the keys stop at 5; 6 and 7 never appear.', th: 'range(6) ให้ 0 ถึง 5 คีย์จึงหยุดที่ 5 ไม่มี 6 และ 7' },
+            note: { en: 'range(6) stops before 6. Does it reach 6 and 7? Re-check where range(6) stops.', th: 'range(6) หยุดก่อน 6 มันไปถึง 6 กับ 7 ไหม ลองตรวจอีกทีว่า range(6) หยุดตรงไหน' },
           },
           {
             id: 'b',
             text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36}' },
-            note: { en: 'That is range(7). range(6) stops before 6.', th: 'นั่นคือ range(7) แต่ range(6) หยุดก่อน 6' },
+            note: { en: 'That is range(7). Re-check whether range(6) includes 6.', th: 'นั่นคือ range(7) ลองตรวจอีกทีว่า range(6) รวม 6 ด้วยไหม' },
           },
           {
             id: 'c',
@@ -216,7 +216,7 @@ export const hkicoPy2Final: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}' },
-            note: { en: 'That is range(5). range(6) includes 5, so 5: 25 is the last pair.', th: 'นั่นคือ range(5) แต่ range(6) มี 5 ด้วย 5: 25 จึงเป็นคู่สุดท้าย' },
+            note: { en: 'That is range(5). Re-check whether range(6) stops before 5 or before 6.', th: 'นั่นคือ range(5) ลองตรวจอีกทีว่า range(6) หยุดก่อน 5 หรือก่อน 6' },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
@@ -250,22 +250,22 @@ export const hkicoPy2Final: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '[1, 7, 8]', th: '[1, 7, 8]' },
-            note: { en: 'list1\'s 3 and list2\'s 5 are in no other list, so they are kept too.', th: '3 ของ list1 และ 5 ของ list2 ไม่อยู่ในลิสต์อื่น จึงถูกเก็บด้วย' },
+            note: { en: 'Did you check every list? Look again at list1 and list2 for items that appear in no other list.', th: 'ตรวจครบทุกลิสต์หรือยัง ลองดู list1 กับ list2 อีกทีว่ามีสมาชิกที่ไม่ซ้ำกับลิสต์อื่นไหม' },
           },
           {
             id: 'c',
             text: { en: '[1, 2, 4, 7, 8]', th: '[1, 2, 4, 7, 8]' },
             note: {
-              en: '2 and 4 are in other lists too (2 in all three, 4 in list1 and list2), so not in leaves them out.',
-              th: '2 และ 4 อยู่ในลิสต์อื่นด้วย (2 อยู่ทั้ง 3 ลิสต์ 4 อยู่ใน list1 และ list2) not in จึงไม่เอา',
+              en: '2 and 4 appear in more than one list. Re-check what i not in (list2+list3) leaves out.',
+              th: '2 และ 4 ปรากฏในหลายลิสต์ ลองตรวจอีกทีว่า i not in (list2+list3) คัดตัวไหนออก',
             },
           },
           {
             id: 'd',
             text: { en: '[1, 2, 4, 7]', th: '[1, 2, 4, 7]' },
             note: {
-              en: '2 and 4 are left out (they are in other lists), and 8 is only in list3, so it is kept.',
-              th: '2 และ 4 ไม่ถูกเก็บ (อยู่ในลิสต์อื่น) ส่วน 8 อยู่แค่ใน list3 จึงถูกเก็บ',
+              en: '2 and 4 appear in more than one list. Also check the end of list3: does any other list contain that last number?',
+              th: '2 และ 4 ปรากฏในหลายลิสต์ และลองตรวจท้าย list3 อีกที มีลิสต์อื่นที่มีเลขตัวสุดท้ายนั้นไหม',
             },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },

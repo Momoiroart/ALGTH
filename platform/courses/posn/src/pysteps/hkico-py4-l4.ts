@@ -36,7 +36,7 @@ export const hkicoPy4L4: PyStepsLesson = {
             text: { en: '15', th: '15' },
             note: { en: 'f is a function: f(5) puts 5 into n and gives back 5 + 10 = 15.', th: 'f เป็นฟังก์ชัน f(5) ใส่ 5 ลงใน n และคืนค่า 5 + 10 = 15' },
           },
-          { id: 'b', text: { en: '10', th: '10' }, note: { en: 'f(5) puts 5 into n, so the 5 is added too.', th: 'f(5) ใส่ 5 ลงใน n จึงต้องบวก 5 ด้วย' } },
+          { id: 'b', text: { en: '10', th: '10' }, note: { en: 'f(5) sends 5 into n. Check what the expression n + 10 works out to.', th: 'f(5) ส่ง 5 เข้าไปใน n ลองคำนวณนิพจน์ n + 10 อีกครั้ง' } },
           {
             id: 'c',
             text: { en: 'None', th: 'None' },
@@ -77,7 +77,7 @@ export const hkicoPy4L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'filter sorts the kept items, so big is [6, 8].', th: 'filter เรียงสมาชิกที่เก็บไว้ ดังนั้น big คือ [6, 8]' },
-            note: { en: 'filter keeps the items in their order: 8 comes before 6 in nums.', th: 'filter เก็บสมาชิกตามลำดับเดิม 8 มาก่อน 6 ใน nums' },
+            note: { en: 'filter only decides which items to keep: it does not sort them.', th: 'filter แค่ตัดสินว่าจะเก็บตัวไหนไว้ ไม่ได้เรียงลำดับ' },
           },
           {
             id: 'd',
@@ -256,12 +256,12 @@ export const hkicoPy4L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '11', th: '11' },
-            note: { en: 'range(30) stops at 29, and anyway set keeps only False and True.', th: 'range(30) หยุดที่ 29 และอย่างไรก็ตาม set เก็บแค่ False กับ True' },
+            note: { en: 'range(30) stops at 29. Check what values set receives here.', th: 'range(30) หยุดที่ 29 ลองเช็กว่า set ได้รับค่าอะไรบ้างในข้อนี้' },
           },
           {
             id: 'd',
             text: { en: '30', th: '30' },
-            note: { en: 'map gives 30 values, but they are only True or False, and set keeps one of each.', th: 'map ให้ 30 ค่า แต่มีแค่ True หรือ False และ set เก็บแบบละ 1 ตัว' },
+            note: { en: 'map produces 30 results, but check what set does to repeating values.', th: 'map ให้ผลลัพธ์ 30 ค่า แต่ลองดูว่า set ทำอะไรกับค่าที่ซ้ำกัน' },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],

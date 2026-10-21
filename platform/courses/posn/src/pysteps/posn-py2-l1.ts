@@ -20,8 +20,8 @@ export const posnPy2L1: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'long road\ndone', th: 'long road\ndone' }, note: { en: 'n is 7, so n > 5 is True and the indented line runs. print("done") has no indent, so it runs either way.', th: 'n คือ 7 จึงได้ n > 5 เป็น True บรรทัดที่ย่อหน้าจึงทำงาน ส่วน print("done") ไม่ได้ย่อหน้า จึงทำงานเสมอ' } },
-        { id: 'b', text: { en: 'done', th: 'done' }, note: { en: '7 > 5 is True, so the indented print runs too.', th: '7 > 5 เป็น True ดังนั้น print ที่ย่อหน้าอยู่ก็ทำงานด้วย' } },
-        { id: 'c', text: { en: 'long road', th: 'long road' }, note: { en: 'print("done") has no indent: it comes after the if, so it always runs.', th: 'print("done") ไม่ได้ย่อหน้า อยู่ต่อจาก if จึงทำงานเสมอ' } },
+        { id: 'b', text: { en: 'done', th: 'done' }, note: { en: 'Work out n > 5 first: is it True or False? That decides the indented line.', th: 'คิด n > 5 ก่อนว่าเป็น True หรือ False คำตอบนั้นตัดสินบรรทัดที่ย่อหน้า' } },
+        { id: 'c', text: { en: 'long road', th: 'long road' }, note: { en: 'Look at the spaces in front of print("done"): is it inside the if?', th: 'ลองดูช่องว่างหน้า print("done") บรรทัดนี้อยู่ในส่วนของ if หรือเปล่า' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'The if line ends with a colon and its line is indented, so this runs fine.', th: 'บรรทัด if ลงท้ายด้วยโคลอน และบรรทัดข้างใต้ย่อหน้าแล้ว จึงทำงานได้ปกติ' } },
       ] },
     },
@@ -38,7 +38,7 @@ export const posnPy2L1: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'Only one of the two branches runs.', th: 'มีแค่ทางเดียวจากสองทางที่ทำงาน' }, note: { en: 'Yes: 12 >= 10 is True, so go prints and the else block is skipped.', th: 'ใช่ 12 >= 10 เป็น True จึงขึ้น go และข้ามส่วน else ไป' } },
-        { id: 'b', text: { en: 'Both print("go") and print("wait") run.', th: 'ทั้ง print("go") และ print("wait") ทำงาน' }, note: { en: 'The arrow never visits print("wait"): if/else picks one road.', th: 'ลูกศรไม่เคยไปที่ print("wait") เลย if/else เลือกแค่ทางเดียว' } },
+        { id: 'b', text: { en: 'Both print("go") and print("wait") run.', th: 'ทั้ง print("go") และ print("wait") ทำงาน' }, note: { en: 'Step through again and watch the arrow: does it ever visit print("wait")?', th: 'กดทีละบรรทัดอีกรอบแล้วดูลูกศร มันไปที่ print("wait") บ้างไหม' } },
         { id: 'c', text: { en: 'else has no question of its own: it runs when the if is False.', th: 'else ไม่มีคำถามของตัวเอง จะทำงานเมื่อ if เป็น False' }, note: { en: 'Yes: else: is just the other road.', th: 'ใช่ else: คืออีกทางหนึ่งเท่านั้น' } },
         { id: 'd', text: { en: 'print("end") runs only after the else branch.', th: 'print("end") ทำงานหลังจากทาง else เท่านั้น' }, note: { en: 'print("end") has no indent, so it runs after either road.', th: 'print("end") ไม่ได้ย่อหน้า จึงทำงานไม่ว่าจะไปทางไหน' } },
       ] },
@@ -55,7 +55,7 @@ export const posnPy2L1: PyStepsLesson = {
         math: [{ en: 'n % 2 = the remainder of n ÷ 2 (0 for even, 1 for odd)', th: 'n % 2 = เศษของ n ÷ 2 (เลขคู่ได้ 0 เลขคี่ได้ 1)' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'even', th: 'even' }, note: { en: 'even needs n % 2 == 0, but 15 % 2 is 1.', th: 'จะขึ้น even ได้ n % 2 ต้องเท่ากับ 0 แต่ 15 % 2 ได้ 1' } },
+        { id: 'a', text: { en: 'even', th: 'even' }, note: { en: 'even needs n % 2 == 0. Work out 15 % 2 first, then compare it with 0.', th: 'จะขึ้น even ได้ n % 2 ต้องเท่ากับ 0 ลองคิด 15 % 2 ก่อน แล้วเทียบกับ 0' } },
         { id: 'b', text: { en: 'odd', th: 'odd' }, note: { en: '15 % 2 = 1, and 1 == 0 is False, so the else road runs.', th: '15 % 2 = 1 และ 1 == 0 เป็น False จึงไปทาง else' } },
         { id: 'c', text: { en: 'even\nodd', th: 'even\nodd' }, note: { en: 'if/else runs exactly one of its two roads.', th: 'if/else ทำงานแค่หนึ่งในสองทางเท่านั้น' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: '% works fine inside an if question.', th: 'ใช้ % ในคำถามของ if ได้ปกติ' } },
@@ -73,10 +73,10 @@ export const posnPy2L1: PyStepsLesson = {
         math: [{ en: 'indented under if = runs only when the question is True', th: 'ย่อหน้าใต้ if = ทำงานเมื่อคำตอบเป็น True เท่านั้น' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'Only print("A") belongs to the if; print("B") always runs.', th: 'มีแค่ print("A") ที่เป็นของ if ส่วน print("B") ทำงานเสมอ' }, note: { en: 'B has the same 4 spaces as A, so it is in the block too. If B had no spaces, it would always run: the screen would show B, then C.', th: 'B ย่อหน้า 4 ช่องเท่ากับ A จึงอยู่ในส่วนของ if ด้วย ถ้า B ไม่ได้ย่อหน้า มันจะทำงานเสมอ แล้วจอจะขึ้น B แล้วตามด้วย C' } },
+        { id: 'a', text: { en: 'Only print("A") belongs to the if; print("B") always runs.', th: 'มีแค่ print("A") ที่เป็นของ if ส่วน print("B") ทำงานเสมอ' }, note: { en: 'Count the spaces in front of print("B"): does it line up with print("A")?', th: 'ลองนับช่องว่างหน้า print("B") ดูว่าตรงแนวเดียวกับ print("A") ไหม' } },
         { id: 'b', text: { en: 'The indented lines A and B both belong to the if.', th: 'บรรทัด A และ B ที่ย่อหน้าเป็นของ if ทั้งคู่' }, note: { en: 'Yes: 3 > 5 is False, so the arrow skips both of them.', th: 'ใช่ 3 > 5 เป็น False ลูกศรจึงข้ามทั้งสองบรรทัด' } },
         { id: 'c', text: { en: 'print("C") has no indent, so it runs whether the if is True or False.', th: 'print("C") ไม่ได้ย่อหน้า จึงทำงานไม่ว่า if จะเป็น True หรือ False' }, note: { en: 'Yes: C is after the block.', th: 'ใช่ C อยู่ต่อจากส่วนของ if' } },
-        { id: 'd', text: { en: 'x > 5 is False, so the program stops at the if.', th: 'x > 5 เป็น False โปรแกรมจึงหยุดที่ if' }, note: { en: 'It does not stop: it skips the block and goes on to print("C").', th: 'โปรแกรมไม่หยุด แต่ข้ามส่วนของ if ไปทำ print("C") ต่อ' } },
+        { id: 'd', text: { en: 'x > 5 is False, so the program stops at the if.', th: 'x > 5 เป็น False โปรแกรมจึงหยุดที่ if' }, note: { en: 'Keep pressing \'Next line\' after the if: does the arrow really stop there?', th: 'กด \'บรรทัดถัดไป\' ต่อหลังบรรทัด if ลูกศรหยุดอยู่ตรงนั้นจริงไหม' } },
       ] },
     },
     {

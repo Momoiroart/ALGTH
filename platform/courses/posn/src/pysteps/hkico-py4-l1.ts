@@ -34,12 +34,12 @@ export const hkicoPy4L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '8', th: '8' },
-            note: { en: 'That is print(double(4)). The + 1 is added to the 8 that double gives back.', th: 'นั่นคือ print(double(4)) แต่ข้อนี้บวก 1 เข้ากับ 8 ที่ double คืนมา' },
+            note: { en: 'That is print(double(4)). Look again at what is done with the value double gives back.', th: 'นั่นคือ print(double(4)) ลองดูอีกครั้งว่าค่าที่ double คืนมาถูกนำไปทำอะไรต่อ' },
           },
           {
             id: 'b',
             text: { en: '10', th: '10' },
-            note: { en: 'That is double(4 + 1). Here double(4) runs first and gives 8, then 1 is added.', th: 'นั่นคือ double(4 + 1) แต่ข้อนี้ double(4) ทำงานก่อนและได้ 8 แล้วจึงบวก 1' },
+            note: { en: 'That is double(4 + 1). Check which comes first here: the call or the + 1.', th: 'นั่นคือ double(4 + 1) ลองเช็กว่าข้อนี้อะไรทำก่อน การเรียกฟังก์ชันหรือการบวก 1' },
           },
           {
             id: 'c',
@@ -50,8 +50,8 @@ export const hkicoPy4L1: PyStepsLesson = {
             id: 'd',
             text: { en: 'None', th: 'None' },
             note: {
-              en: 'double has a return, so it hands back 8. Only a function with no return gives None.',
-              th: 'double มี return จึงคืนค่า 8 กลับมา ฟังก์ชันที่ไม่มี return เท่านั้นที่ให้ None',
+              en: 'double has a return, so it does hand a value back. Only a function with no return gives None.',
+              th: 'double มี return จึงคืนค่ากลับมาจริง ฟังก์ชันที่ไม่มี return เท่านั้นที่ให้ None',
             },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
@@ -97,7 +97,7 @@ export const hkicoPy4L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'The last line printed is Hi Wun.', th: 'บรรทัดสุดท้ายที่พิมพ์คือ Hi Wun' },
-            note: { en: 'print(r) runs after the call, so the last line is None.', th: 'print(r) ทำงานหลังการเรียก บรรทัดสุดท้ายจึงเป็น None' },
+            note: { en: 'print(r) runs after the call. Check what r holds at that point.', th: 'print(r) ทำงานหลังการเรียก ลองเช็กว่าตอนนั้น r เก็บค่าอะไรอยู่' },
           },
         ],
       },
@@ -128,14 +128,14 @@ export const hkicoPy4L1: PyStepsLesson = {
             id: 'b',
             text: { en: 'big\nsmall\ndone', th: 'big\nsmall\ndone' },
             note: {
-              en: 'print(\'done\') comes after return \'small\', and a return ends the call, so done is never printed.',
-              th: 'print(\'done\') อยู่หลัง return \'small\' และ return จบการเรียกทันที จึงไม่เคยพิมพ์ done',
+              en: 'Look where print(\'done\') sits. Does a line after a return ever run?',
+              th: 'ลองดูว่า print(\'done\') อยู่ตรงไหน บรรทัดหลัง return ได้ทำงานบ้างไหม',
             },
           },
           {
             id: 'c',
             text: { en: 'big\nbig', th: 'big\nbig' },
-            note: { en: 'check(2): 2 > 5 is False, so the if is skipped and the second return gives small.', th: 'check(2): 2 > 5 เป็น False จึงข้าม if และ return ตัวที่สองให้ small' },
+            note: { en: 'Follow check(2) on its own: is 2 > 5 True? Then see which return it reaches.', th: 'ลองไล่ check(2) แยกต่างหาก 2 > 5 เป็น True ไหม แล้วดูว่าไปถึง return ตัวไหน' },
           },
           {
             id: 'd',
@@ -163,13 +163,13 @@ export const hkicoPy4L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '5\n5', th: '5\n5' },
-            note: { en: 'That needs return a + b in add as well. add only prints, so total gets None.', th: 'แบบนั้นต้องมี return a + b ใน add ด้วย แต่ add แค่พิมพ์ total จึงได้ None' },
+            note: { en: 'That needs return a + b in add as well. Check what add hands back to total.', th: 'แบบนั้นต้องมี return a + b ใน add ด้วย ลองเช็กว่า add ส่งค่าอะไรกลับไปให้ total' },
           },
           { id: 'b', text: { en: '5', th: '5' }, note: { en: 'print(total) runs too, so there is a second line.', th: 'print(total) ก็ทำงานด้วย จึงมีบรรทัดที่สอง' } },
           {
             id: 'c',
             text: { en: 'None\n5', th: 'None\n5' },
-            note: { en: 'The call runs first: 5 is printed inside add, then print(total) shows None.', th: 'การเรียกทำงานก่อน: พิมพ์ 5 ใน add แล้ว print(total) จึงแสดง None' },
+            note: { en: 'Check the order: which runs first, the call to add or print(total)?', th: 'ลองดูลำดับ อะไรทำงานก่อน การเรียก add หรือ print(total)' },
           },
           {
             id: 'd',
@@ -264,7 +264,7 @@ export const hkicoPy4L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '10', th: '10' },
-            note: { en: 'innerFun adds c and d, so it gives 5 + 10, not b alone.', th: 'innerFun บวก c กับ d จึงได้ 5 + 10 ไม่ใช่ b ตัวเดียว' },
+            note: { en: 'Look at what innerFun returns: is it b alone?', th: 'ลองดูว่า innerFun คืนค่าอะไร ใช่ b ตัวเดียวหรือเปล่า' },
           },
           {
             id: 'e',

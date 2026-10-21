@@ -43,8 +43,8 @@ export const hkicoPy4L5: PyStepsLesson = {
             id: 'b',
             text: { en: '4', th: '4' },
             note: {
-              en: 'count(0) is the base case and adds nothing: only count(3), count(2) and count(1) add 1.',
-              th: 'count(0) เป็นกรณีฐานและไม่ได้บวกอะไร มีแค่ count(3), count(2) และ count(1) ที่บวก 1',
+              en: 'count(0) is the base case and adds nothing. Trace each call above the base case carefully.',
+              th: 'count(0) เป็นกรณีฐานและไม่ได้บวกอะไร ลองไล่การเรียกแต่ละครั้งที่อยู่เหนือก่อนถึงกรณีฐานให้รอบคอบ',
             },
           },
           {
@@ -128,7 +128,7 @@ export const hkicoPy4L5: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '8', th: '8' },
-            note: { en: 'That is power(2, 3). With e = 4 there are four 2s to multiply.', th: 'นั่นคือ power(2, 3) แต่เมื่อ e = 4 ต้องคูณ 2 สี่ตัว' },
+            note: { en: 'That is power(2, 3). Check how many times 2 is multiplied when e is 4.', th: 'นั่นคือ power(2, 3) ลองเช็กว่าเมื่อ e เป็น 4 ต้องคูณ 2 ทั้งหมดกี่ตัว' },
           },
           {
             id: 'b',
@@ -185,7 +185,7 @@ export const hkicoPy4L5: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'c', th: 'c' },
-            note: { en: 'rev(\'cat\') adds \'c\' last, after rev(\'at\') has given \'ta\'.', th: 'rev(\'cat\') ต่อ \'c\' ไว้ท้ายสุด หลังจาก rev(\'at\') ให้ \'ta\' แล้ว' },
+            note: { en: 'rev(\'cat\') puts its first letter \'c\' at the end, not at the beginning.', th: 'rev(\'cat\') วางตัวอักษรแรก \'c\' ไว้ข้างหลัง ไม่ใช่ข้างหน้า' },
           },
           {
             id: 'd',
@@ -279,14 +279,14 @@ export const hkicoPy4L5: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '12', th: '12' },
-            note: { en: '12 is only the next call, func(24 / 2). The calls go on until a == 1.', th: '12 เป็นแค่การเรียกถัดไป func(24 / 2) การเรียกยังดำเนินต่อจน a == 1' },
+            note: { en: '12 is only the next call, func(24 / 2). Follow the calls further down.', th: '12 เป็นแค่การเรียกถัดไป func(24 / 2) ให้ไล่การเรียกต่อลงไป' },
           },
           {
             id: 'c',
             text: { en: '6', th: '6' },
             note: {
-              en: '6 is passed on too. Every return hands back the next call\'s result, down to the base case.',
-              th: '6 ก็ถูกส่งต่อเช่นกัน ทุก return ส่งผลของการเรียกถัดไปกลับมา จนถึงกรณีฐาน',
+              en: '6 is passed on to another call too. Follow the chain down to the base case.',
+              th: '6 ก็ถูกส่งต่อไปยังการเรียกอื่นเช่นกัน ให้ไล่สายการเรียกต่อจนถึงกรณีฐาน',
             },
           },
           {

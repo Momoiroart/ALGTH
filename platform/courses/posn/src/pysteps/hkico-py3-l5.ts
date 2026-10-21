@@ -34,12 +34,12 @@ export const hkicoPy3L5: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '0 0\n1 1', th: '0 0\n1 1' },
-            note: { en: 'The loops do not move together: for each a, b runs through 0, 1, 2.', th: 'ลูปทั้งสองไม่ได้ขยับไปพร้อมกัน สำหรับ a แต่ละค่า b จะวิ่ง 0, 1, 2 ครบ' },
+            note: { en: 'The loops do not move together. Check what the inner loop does in each outer round.', th: 'ลูปทั้งสองไม่ได้ขยับไปพร้อมกัน ลองเช็กว่าลูปในทำอะไรในแต่ละรอบของลูปนอก' },
           },
           {
             id: 'b',
             text: { en: '0 0\n0 1\n0 2', th: '0 0\n0 1\n0 2' },
-            note: { en: 'That is one outer round only. The outer loop runs twice: a = 0, then a = 1.', th: 'นั่นคือลูปนอกแค่รอบเดียว แต่ลูปนอกทำงาน 2 รอบ: a = 0 แล้ว a = 1' },
+            note: { en: 'That is one outer round only. Check how many rounds the outer loop has.', th: 'นั่นคือลูปนอกแค่รอบเดียว ลองเช็กว่าลูปนอกมีกี่รอบ' },
           },
           {
             id: 'c',
@@ -91,7 +91,7 @@ export const hkicoPy3L5: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'The program prints 4 lines.', th: 'โปรแกรมพิมพ์ 4 บรรทัด' },
-            note: { en: 'range(1, 4) gives r = 1, 2, 3: three lines.', th: 'range(1, 4) ให้ r = 1, 2, 3 รวม 3 บรรทัด' },
+            note: { en: 'range(1, 4) stops before its end. Count the values of r again.', th: 'range(1, 4) หยุดก่อนตัวเลขปลาย ลองนับค่าของ r ใหม่อีกครั้ง' },
           },
           {
             id: 'd',
@@ -118,14 +118,14 @@ export const hkicoPy3L5: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '0 0', th: '0 0' },
-            note: { en: 'break leaves only the inner loop; the outer loop goes on with i = 1 and i = 2.', th: 'break ออกจากลูปในเท่านั้น ลูปนอกยังทำต่อที่ i = 1 และ i = 2' },
+            note: { en: 'break leaves only the inner loop. Check what the outer loop does next.', th: 'break ออกจากลูปในเท่านั้น ลองเช็กว่าลูปนอกทำอะไรต่อ' },
           },
           {
             id: 'b',
             text: { en: '0 0\n0 2\n1 0\n1 2\n2 0\n2 2', th: '0 0\n0 2\n1 0\n1 2\n2 0\n2 2' },
-            note: { en: 'That is continue: it skips only j = 1. break ends the inner loop at j = 1.', th: 'นั่นคือ continue ซึ่งข้ามแค่ j = 1 แต่ break จบลูปในตอน j = 1' },
+            note: { en: 'That is what continue would give. Check what break does to the inner loop.', th: 'นั่นคือผลของ continue ลองเช็กว่า break ทำอะไรกับลูปใน' },
           },
-          { id: 'c', text: { en: '1 0\n2 0', th: '1 0\n2 0' }, note: { en: 'i starts at 0, so 0 0 is printed first.', th: 'i เริ่มที่ 0 จึงพิมพ์ 0 0 ก่อน' } },
+          { id: 'c', text: { en: '1 0\n2 0', th: '1 0\n2 0' }, note: { en: 'Check the first outer round: which i does the outer loop start with?', th: 'ลองดูรอบแรกของลูปนอก ลูปนอกเริ่มที่ i ค่าไหน' } },
           {
             id: 'd',
             text: { en: '0 0\n1 0\n2 0', th: '0 0\n1 0\n2 0' },
@@ -150,7 +150,7 @@ export const hkicoPy3L5: PyStepsLesson = {
       hint: {
         en: 'Count the inner rounds for each x, then add them up.',
         th: 'นับรอบของลูปในสำหรับ x แต่ละค่า แล้วนำมาบวกกัน',
-        math: [{ en: 'x = 1: y = 1, 2, 3; x = 2: y = 2, 3; x = 3: y = 3', th: 'x = 1: y = 1, 2, 3; x = 2: y = 2, 3; x = 3: y = 3' }],
+        math: [{ en: 'x = 1: y = 1, 2, 3. Now do the same for the other x.', th: 'x = 1: y = 1, 2, 3 แล้วทำแบบเดียวกันกับ x ค่าอื่น' }],
       },
       ask: {
         kind: 'choice',
@@ -178,8 +178,8 @@ export const hkicoPy3L5: PyStepsLesson = {
             id: 'd',
             text: { en: '4', th: '4' },
             note: {
-              en: 'range(1, 4) gives x = 1, 2, 3; for each x, y runs from x to 3: 3 + 2 + 1 rounds.',
-              th: 'range(1, 4) ให้ x = 1, 2, 3 และสำหรับ x แต่ละค่า y วิ่งจาก x ถึง 3: 3 + 2 + 1 รอบ',
+              en: 'That misses some rounds. Count the inner rounds for every x, then add them all up.',
+              th: 'แบบนั้นนับรอบขาดไป ลองนับรอบของลูปในสำหรับ x ทุกค่า แล้วนำมาบวกกันทั้งหมด',
             },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
@@ -257,25 +257,25 @@ export const hkicoPy3L5: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '10 Chair\n10 Table', th: '10 Chair\n10 Table' },
-            note: { en: 'That is only the first outer round. The outer loop runs for 20 as well.', th: 'นั่นคือลูปนอกแค่รอบแรก แต่ลูปนอกทำงานกับ 20 ด้วย' },
+            note: { en: 'That is only the first outer round. Check how many rounds the outer loop has.', th: 'นั่นคือลูปนอกแค่รอบแรก ลองเช็กว่าลูปนอกมีกี่รอบ' },
           },
           {
             id: 'c',
             text: { en: '20 Chair\n20 Table', th: '20 Chair\n20 Table' },
-            note: { en: 'That is only the last outer round; the first round (x = 10) prints too.', th: 'นั่นคือลูปนอกแค่รอบสุดท้าย รอบแรก (x = 10) ก็พิมพ์ด้วย' },
+            note: { en: 'That is only the last outer round. Check what the first outer round prints.', th: 'นั่นคือลูปนอกแค่รอบสุดท้าย ลองเช็กว่ารอบแรกของลูปนอกพิมพ์อะไร' },
           },
           {
             id: 'd',
             text: { en: '10 Chair\n20 Table', th: '10 Chair\n20 Table' },
             note: {
-              en: 'That pairs the lists side by side, one item from each. Nested loops pair every x with every y.',
-              th: 'นั่นคือจับคู่ลิสต์แบบเคียงกันทีละตัว แต่ลูปซ้อนจับคู่ x ทุกตัวกับ y ทุกตัว',
+              en: 'That pairs the lists side by side, one item from each. Check what the inner loop does in each outer round.',
+              th: 'นั่นคือจับคู่ลิสต์แบบเคียงกันทีละตัว ลองเช็กว่าลูปในทำอะไรในแต่ละรอบของลูปนอก',
             },
           },
           {
             id: 'e',
             text: { en: '20 Chair\n10 Table', th: '20 Chair\n10 Table' },
-            note: { en: 'The outer loop starts with 10, and each x gets both items.', th: 'ลูปนอกเริ่มที่ 10 และ x แต่ละตัวได้ครบทั้งสองชิ้น' },
+            note: { en: 'Check which x the outer loop starts with, and what the inner loop does for it.', th: 'ลองเช็กว่าลูปนอกเริ่มที่ x ค่าไหน และลูปในทำอะไรกับ x ตัวนั้น' },
           },
         ],
       },

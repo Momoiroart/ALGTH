@@ -44,9 +44,9 @@ export const hkicoPy1L5: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'y n yth', th: 'y n yth' },
-            note: { en: 'Counting starts at 0, so s[0] is the first letter, p.', th: 'การนับเริ่มที่ 0 ดังนั้น s[0] คือตัวแรก p' },
+            note: { en: 'Counting starts at 0, so s[0] is the very first letter. Re-check the first value.', th: 'การนับเริ่มที่ 0 ดังนั้น s[0] คือตัวแรกสุด ลองตรวจค่าแรกอีกที' },
           },
-          { id: 'd', text: { en: 'p o yth', th: 'p o yth' }, note: { en: '-1 is the very last letter, n.', th: '-1 คือตัวสุดท้ายสุด คือ n' } },
+          { id: 'd', text: { en: 'p o yth', th: 'p o yth' }, note: { en: '-1 is the very last letter, not the one before it.', th: '-1 คือตัวสุดท้ายสุด ไม่ใช่ตัวก่อนหน้านั้น' } },
           { id: 'e', text: { en: 'p n pyt', th: 'p n pyt' }, note: { en: '1:4 starts at position 1, the second letter.', th: '1:4 เริ่มที่ตำแหน่ง 1 ซึ่งเป็นตัวที่สอง' } },
         ],
       },
@@ -112,7 +112,7 @@ export const hkicoPy1L5: PyStepsLesson = {
             text: { en: 'bdf fgh', th: 'bdf fgh' },
             note: { en: 'Positions 1, 3, 5 are b, d, f. -3: is the last three letters.', th: 'ตำแหน่ง 1, 3, 5 คือ b, d, f ส่วน -3: คือ 3 ตัวสุดท้าย' },
           },
-          { id: 'e', text: { en: 'bdf gh', th: 'bdf gh' }, note: { en: '-3 is the third letter from the end, f.', th: '-3 คือตัวที่สามนับจากท้าย คือ f' } },
+          { id: 'e', text: { en: 'bdf gh', th: 'bdf gh' }, note: { en: '-3 counts 3 from the end. Re-check which letter sits at -3.', th: '-3 นับถอยมา 3 ตัวจากท้าย ลองตรวจว่าตัวไหนอยู่ที่ -3' } },
         ],
       },
     },
@@ -140,7 +140,7 @@ export const hkicoPy1L5: PyStepsLesson = {
           },
           { id: 'b', text: { en: 'cat!', th: 'cat!' }, note: { en: 's[1:10] starts at position 1, so c is left out.', th: 's[1:10] เริ่มที่ตำแหน่ง 1 จึงไม่มี c' } },
           { id: 'c', text: { en: 'at', th: 'at' }, note: { en: 'The "!" is still joined at the end.', th: '"!" ยังคงถูกต่อท้าย' } },
-          { id: 'd', text: { en: 't!', th: 't!' }, note: { en: 'Position 1 is a, so the slice starts with a.', th: 'ตำแหน่ง 1 คือ a การตัดจึงเริ่มที่ a' } },
+          { id: 'd', text: { en: 't!', th: 't!' }, note: { en: 'That starts one letter too late. Re-check which letter sits at position 1.', th: 'แบบนั้นเริ่มช้าไป 1 ตัว ลองตรวจว่าตัวไหนอยู่ที่ตำแหน่ง 1' } },
           {
             id: 'e',
             text: { en: 'Error', th: 'Error' },
@@ -215,8 +215,8 @@ export const hkicoPy1L5: PyStepsLesson = {
             id: 'a',
             text: { en: 'Jam', th: 'Jam' },
             note: {
-              en: 'Those are positions 0, 1, 2 read forwards. A step of -1 reads backwards from position 2.',
-              th: 'นั่นคือตำแหน่ง 0, 1, 2 แบบอ่านไปข้างหน้า แต่ก้าว -1 อ่านย้อนกลับจากตำแหน่ง 2',
+              en: 'That reads forwards. A step of -1 reads backwards: re-check where it starts.',
+              th: 'แบบนั้นอ่านไปข้างหน้า แต่ก้าว -1 อ่านย้อนกลับ ลองตรวจว่าเริ่มที่ตำแหน่งไหน',
             },
           },
           {

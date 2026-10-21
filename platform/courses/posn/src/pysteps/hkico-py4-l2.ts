@@ -34,7 +34,7 @@ export const hkicoPy4L2: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '3\n2 0', th: '3\n2 0' },
-            note: { en: 'tea(3) leaves sugar out, so sugar takes its default 1 and both are printed.', th: 'tea(3) ไม่ได้ส่ง sugar มา sugar จึงใช้ค่าเริ่มต้น 1 และพิมพ์ทั้งสองค่า' },
+            note: { en: 'tea(3) leaves sugar out. Check what sugar gets then, and what print shows.', th: 'tea(3) ไม่ได้ส่ง sugar มา ลองเช็กว่าตอนนั้น sugar ได้ค่าอะไร และ print แสดงอะไรบ้าง' },
           },
           {
             id: 'b',
@@ -48,8 +48,8 @@ export const hkicoPy4L2: PyStepsLesson = {
             id: 'c',
             text: { en: '3 1\n2 1', th: '3 1\n2 1' },
             note: {
-              en: 'That is tea(2). A default is used only when the call leaves the argument out; tea(2, 0) gives 0.',
-              th: 'นั่นคือ tea(2) ค่าเริ่มต้นใช้เฉพาะเมื่อการเรียกไม่ได้ส่งอาร์กิวเมนต์นั้นมา แต่ tea(2, 0) ส่ง 0',
+              en: 'That is tea(2). A default is used only when the call leaves that argument out: check the second call again.',
+              th: 'นั่นคือ tea(2) ค่าเริ่มต้นใช้เฉพาะเมื่อการเรียกไม่ได้ส่งอาร์กิวเมนต์นั้นมา ลองดูการเรียกครั้งที่สองอีกที',
             },
           },
           {
@@ -90,7 +90,7 @@ export const hkicoPy4L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: 'box(2, fill=\'*\') sets h to \'*\'.', th: 'box(2, fill=\'*\') ทำให้ h เป็น \'*\'' },
-            note: { en: 'fill=\'*\' is matched by name, so h keeps its default 2 and the line is **2.', th: 'fill=\'*\' จับคู่ตามชื่อ h จึงยังเป็นค่าเริ่มต้น 2 และบรรทัดนั้นคือ **2' },
+            note: { en: 'fill=\'*\' is matched by name, so it goes into fill, not into h.', th: 'fill=\'*\' จับคู่ตามชื่อ จึงเข้าไปใน fill ไม่ใช่ h' },
           },
           {
             id: 'c',
@@ -126,14 +126,14 @@ export const hkicoPy4L2: PyStepsLesson = {
             id: 'a',
             text: { en: '1 9', th: '1 9' },
             note: {
-              en: 'That is what two names would give: lo, hi = min_max(...) and print(lo, hi). Here r holds the whole tuple.',
-              th: 'นั่นคือผลของการใช้ 2 ชื่อ: lo, hi = min_max(...) แล้ว print(lo, hi) แต่ข้อนี้ r เก็บทูเพิลทั้งก้อน',
+              en: 'That is what two names would give: lo, hi = min_max(...) and print(lo, hi). Here one name, r, gets what return hands back.',
+              th: 'นั่นคือผลของการใช้ 2 ชื่อ: lo, hi = min_max(...) แล้ว print(lo, hi) แต่ข้อนี้ชื่อเดียวคือ r รับสิ่งที่ return ส่งกลับมา',
             },
           },
           {
             id: 'b',
             text: { en: '[1, 9]', th: '[1, 9]' },
-            note: { en: 'return a, b makes a tuple with round brackets, not a list.', th: 'return a, b สร้างทูเพิลที่ใช้วงเล็บโค้ง ไม่ใช่ลิสต์' },
+            note: { en: 'return a, b does not make a list. Check what a comma in return makes.', th: 'return a, b ไม่ได้สร้างลิสต์ ลองเช็กว่าจุลภาคใน return สร้างอะไร' },
           },
           {
             id: 'c',
@@ -180,14 +180,14 @@ export const hkicoPy4L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '1 15\n0 0', th: '1 15\n0 0' },
-            note: { en: 'nums is one tuple holding all three numbers, so len(nums) is 3, not 1.', th: 'nums เป็นทูเพิลเดียวที่เก็บตัวเลขทั้งสามตัว len(nums) จึงเป็น 3 ไม่ใช่ 1' },
+            note: { en: 'nums is one tuple holding every argument. Check what len counts in it.', th: 'nums เป็นทูเพิลเดียวที่เก็บอาร์กิวเมนต์ทุกตัว ลองเช็กว่า len นับอะไรในนั้น' },
           },
           {
             id: 'c',
             text: { en: '3 15', th: '3 15' },
             note: {
-              en: 'total() runs too: with no arguments nums is an empty tuple, which is not an error.',
-              th: 'total() ก็ทำงานด้วย เมื่อไม่มีอาร์กิวเมนต์ nums เป็นทูเพิลว่าง ซึ่งไม่ใช่ข้อผิดพลาด',
+              en: 'total() is called too. Check what nums holds when a call has no arguments.',
+              th: 'total() ก็ถูกเรียกด้วย ลองเช็กว่า nums เก็บอะไรเมื่อการเรียกไม่มีอาร์กิวเมนต์',
             },
           },
           {
@@ -269,7 +269,7 @@ export const hkicoPy4L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '15', th: '15' },
-            note: { en: 'The two values are not added together: the comma makes a tuple.', th: 'สองค่านี้ไม่ได้ถูกบวกกัน จุลภาคทำให้เป็นทูเพิล' },
+            note: { en: 'The two values are not added together. Check what the comma between them makes.', th: 'สองค่านี้ไม่ได้ถูกบวกกัน ลองเช็กว่าจุลภาคระหว่างสองค่าสร้างอะไร' },
           },
           {
             id: 'c',

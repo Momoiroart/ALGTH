@@ -57,7 +57,7 @@ export const posnPy4L3: PyStepsLesson = {
         math: [{ en: 'the round that starts with i = 5 still runs (5 <= 5)', th: 'รอบที่เริ่มด้วย i = 5 ยังทำงาน (5 <= 5)' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '12', th: '12' }, note: { en: '3 + 4 + 5 stops one round early: the round that starts with i = 5 still runs and adds 6.', th: '3 + 4 + 5 หยุดเร็วไป 1 รอบ รอบที่เริ่มด้วย i = 5 ยังทำงานและบวก 6' } },
+        { id: 'a', text: { en: '12', th: '12' }, note: { en: 'That stops one round early. Check the loop condition: does the round that starts with i = 5 run too?', th: 'แบบนี้หยุดเร็วไป 1 รอบ ลองตรวจเงื่อนไขของลูป: รอบที่เริ่มด้วย i = 5 ได้ทำงานด้วยไหม' } },
         { id: 'b', text: { en: '14', th: '14' }, note: { en: '2 + 3 + 4 + 5 is the order "add, then go up". Here 2 is never added.', th: '2 + 3 + 4 + 5 คือลำดับ "บวกก่อน แล้วค่อยเพิ่ม" แต่โปรแกรมนี้ไม่เคยบวก 2' } },
         { id: 'c', text: { en: '18', th: '18' }, note: { en: 'i goes up before it is added: 3 + 4 + 5 + 6 = 18. The last check, 6 <= 5, is False.', th: 'i เพิ่มก่อนบวก: 3 + 4 + 5 + 6 = 18 การตรวจครั้งสุดท้าย 6 <= 5 เป็น False' } },
         { id: 'd', text: { en: '20', th: '20' }, note: { en: '2 + 3 + 4 + 5 + 6 adds both ends, but 2 is never added: i is already 3 when the first add happens.', th: '2 + 3 + 4 + 5 + 6 บวกทั้งสองขอบ แต่ไม่เคยบวก 2 เพราะตอนบวกครั้งแรก i เป็น 3 แล้ว' } },

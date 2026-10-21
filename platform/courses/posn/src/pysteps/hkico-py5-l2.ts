@@ -49,7 +49,7 @@ export const hkicoPy5L2: PyStepsLesson = {
             text: { en: '0', th: '0' },
             note: { en: 'add stores the new total in self.n, so the calls do change c.n.', th: 'add เก็บผลรวมใหม่ไว้ใน self.n การเรียกจึงแก้ c.n จริง' },
           },
-          { id: 'd', text: { en: '2', th: '2' }, note: { en: 'add is called twice; the second call adds 5 more.', th: 'add ถูกเรียก 2 ครั้ง การเรียกครั้งที่สองบวกเพิ่มอีก 5' } },
+          { id: 'd', text: { en: '2', th: '2' }, note: { en: 'That counts only the first call. Check how many times add is called.', th: 'นั่นนับแค่การเรียกครั้งแรก ลองดูว่า add ถูกเรียกกี่ครั้ง' } },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
       },
@@ -125,7 +125,7 @@ export const hkicoPy5L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '10\n10', th: '10\n10' },
-            note: { en: 'fill returns level, which is 10 + 5; that is the first line.', th: 'fill ส่งค่า level ซึ่งคือ 10 + 5 กลับมา นั่นคือบรรทัดแรก' },
+            note: { en: 'Look at what fill returns: that is the first line printed.', th: 'ลองดูว่า fill ส่งค่าอะไรกลับมา นั่นคือบรรทัดแรกที่พิมพ์' },
           },
           {
             id: 'c',
@@ -167,7 +167,7 @@ export const hkicoPy5L2: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'Swan 7', th: 'Swan 7' },
-            note: { en: 'board runs once for each boat, so Swan gets only one more.', th: 'board ทำงานครั้งเดียวต่อเรือ 1 ลำ Swan จึงได้เพิ่มแค่ 1' },
+            note: { en: 'That adds too much to Swan. Count how many times board runs on it.', th: 'แบบนั้นบวกให้ Swan มากเกินไป ลองนับว่า board ทำงานกับเรือลำนี้กี่ครั้ง' },
           },
           {
             id: 'd',
@@ -260,8 +260,8 @@ export const hkicoPy5L2: PyStepsLesson = {
             id: 'b',
             text: { en: 'New', th: 'New' },
             note: {
-              en: 'That would need self.variable = \'New\' inside Change. var is only a local name.',
-              th: 'แบบนั้นต้องเขียน self.variable = \'New\' ใน Change แต่ var เป็นแค่ชื่อภายใน',
+              en: 'That would need self.variable = \'New\' inside Change. Check which name var = \'New\' changes.',
+              th: 'แบบนั้นต้องเขียน self.variable = \'New\' ใน Change ลองดูว่า var = \'New\' แก้ชื่อไหน',
             },
           },
           {

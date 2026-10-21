@@ -52,7 +52,7 @@ export const hkicoPy4Final: PyStepsLesson = {
               th: 'แบบนั้นจะถูกถ้าเป็น listParam = listParam + [0,1] ซึ่งสร้างลิสต์ใหม่ แต่สำหรับลิสต์ += แก้ตัวลิสต์เอง',
             },
           },
-          { id: 'c', text: { en: '5', th: '5' }, note: { en: '[0,1] holds two items, and += adds both.', th: '[0,1] มี 2 ตัว และ += เติมทั้งสองตัว' } },
+          { id: 'c', text: { en: '5', th: '5' }, note: { en: 'Check how many items [0, 1] has, and what += does with them.', th: 'ลองเช็กดูว่า [0, 1] มีสมาชิกกี่ตัว และ += ทำอะไรกับสมาชิกเหล่านั้น' } },
           {
             id: 'd',
             text: { en: '6', th: '6' },
@@ -98,14 +98,14 @@ export const hkicoPy4Final: PyStepsLesson = {
             id: 'b',
             text: { en: 'name\nage', th: 'name\nage' },
             note: {
-              en: 'Those are the keywords, and *args would not take them either: the call stops before the loop.',
-              th: 'นั่นคือชื่อของอาร์กิวเมนต์ และ *args ก็รับไม่ได้เช่นกัน การเรียกหยุดก่อนถึงลูป',
+              en: 'Those are the parameter names, not values passed to *args. Check whether *args accepts keyword arguments.',
+              th: 'นั่นคือชื่อพารามิเตอร์ ไม่ใช่ค่าที่ส่งเข้า *args ลองดูว่า *args รับอาร์กิวเมนต์แบบระบุชื่อได้หรือไม่',
             },
           },
           {
             id: 'c',
             text: { en: '25', th: '25' },
-            note: { en: 'Nothing is printed: the call fails before the body runs.', th: 'ไม่มีอะไรถูกพิมพ์ เพราะการเรียกล้มเหลวก่อนส่วนในจะทำงาน' },
+            note: { en: 'Check whether the body of the function can run with these arguments.', th: 'ลองเช็กดูว่าส่วนในของฟังก์ชันจะทำงานได้หรือไม่เมื่อส่งอาร์กิวเมนต์แบบนี้' },
           },
           {
             id: 'd',
@@ -140,12 +140,12 @@ export const hkicoPy4Final: PyStepsLesson = {
         kind: 'choice',
         mode: 'output',
         options: [
-          { id: 'a', text: { en: '1', th: '1' }, note: { en: 'a ** b is 3 ** 3 here, not anything to the power 0.', th: 'a ** b ในข้อนี้คือ 3 ** 3 ไม่ใช่การยกกำลัง 0' } },
+          { id: 'a', text: { en: '1', th: '1' }, note: { en: 'Check what value each parameter receives, and what ** does.', th: 'ลองเช็กดูว่าพารามิเตอร์แต่ละตัวได้ค่าอะไร และ ** ทำอะไร' } },
           { id: 'b', text: { en: '3', th: '3' }, note: { en: 'The lambda does not hand back a alone: it returns a ** b.', th: 'lambda ไม่ได้คืนค่า a ตัวเดียว แต่คืนค่า a ** b' } },
           {
             id: 'c',
             text: { en: '9', th: '9' },
-            note: { en: 'That is 3 ** 2. b keeps its default 3, so it is 3 ** 3.', th: 'นั่นคือ 3 ** 2 แต่ b ใช้ค่าเริ่มต้น 3 จึงเป็น 3 ** 3' },
+            note: { en: 'That would be 3 ** 2. Check whether the call gives a value for b.', th: 'แบบนั้นจะเป็น 3 ** 2 ลองเช็กดูว่าการเรียกได้ส่งค่าให้ b หรือไม่' },
           },
           {
             id: 'd',
@@ -181,10 +181,10 @@ export const hkicoPy4Final: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '6', th: '6' },
-            note: { en: '6 is b(3), only the inside call. a then doubles it.', th: '6 คือ b(3) ซึ่งเป็นแค่การเรียกข้างใน จากนั้น a คูณ 2 อีกครั้ง' },
+            note: { en: 'That is only the inside call. Check what is done with its result.', th: 'นั่นเป็นแค่การเรียกข้างใน ลองดูว่าผลลัพธ์นั้นถูกนำไปทำอะไรต่อ' },
           },
           { id: 'c', text: { en: '12', th: '12' }, note: { en: 'b(3) calls a(3) = 6; then a(6) = 12.', th: 'b(3) เรียก a(3) = 6 จากนั้น a(6) = 12' } },
-          { id: 'd', text: { en: '8', th: '8' }, note: { en: 'Nothing here adds; both steps multiply by 2: 3 → 6 → 12.', th: 'ไม่มีการบวกในข้อนี้ ทั้งสองขั้นคูณ 2: 3 → 6 → 12' } },
+          { id: 'd', text: { en: '8', th: '8' }, note: { en: 'Nothing here adds. Check what operation each function performs.', th: 'ไม่มีการบวกในข้อนี้ ลองเช็กว่าแต่ละฟังก์ชันทำการคำนวณแบบไหน' } },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
@@ -210,8 +210,8 @@ export const hkicoPy4Final: PyStepsLesson = {
             id: 'a',
             text: { en: 'The recursive function never terminates', th: 'The recursive function never terminates' },
             note: {
-              en: 'recur(-14) jumps to recur(5), and from 5 the calls count down to 0, where return i ends them.',
-              th: 'recur(-14) กระโดดไปที่ recur(5) และจาก 5 การเรียกนับลงจนถึง 0 ซึ่ง return i จบการเรียก',
+              en: 'Check the condition for negative numbers: does recur(-14) jump somewhere that terminates?',
+              th: 'ลองดูเงื่อนไขสำหรับจำนวนลบ: recur(-14) กระโดดไปยังจุดที่ทำงานจนจบได้หรือไม่',
             },
           },
           {
@@ -222,7 +222,7 @@ export const hkicoPy4Final: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '5', th: '5' },
-            note: { en: 'recur(5) is not the end: 5 > 0, so it calls recur(4), and so on down to recur(0).', th: 'recur(5) ยังไม่จบ เพราะ 5 > 0 จึงเรียก recur(4) และต่อไปจนถึง recur(0)' },
+            note: { en: 'recur(5) is not the end: check what happens when i > 0.', th: 'recur(5) ยังไม่จบ ลองเช็กดูว่าเมื่อ i > 0 จะเกิดอะไรขึ้นต่อ' },
           },
           {
             id: 'd',

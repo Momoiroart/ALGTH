@@ -41,8 +41,8 @@ export const hkicoPy1L4: PyStepsLesson = {
             text: { en: '9 12', th: '9 12' },
             note: { en: 'The quotes make "4" and "5" text, not numbers.', th: 'เครื่องหมายคำพูดทำให้ "4" กับ "5" เป็นข้อความ ไม่ใช่ตัวเลข' },
           },
-          { id: 'c', text: { en: '45 12', th: '45 12' }, note: { en: '* with text repeats it: "4" * 3 is 444.', th: '* กับข้อความคือการทำซ้ำ "4" * 3 ได้ 444' } },
-          { id: 'd', text: { en: '9 444', th: '9 444' }, note: { en: '+ with two texts joins them: "4" + "5" is 45.', th: '+ กับข้อความสองข้อความคือการต่อกัน "4" + "5" ได้ 45' } },
+          { id: 'c', text: { en: '45 12', th: '45 12' }, note: { en: 'That multiplies "4" as if it were a number. * with text repeats it instead.', th: 'แบบนั้นคูณ "4" เหมือนเป็นตัวเลข แต่ * กับข้อความคือการทำซ้ำ' } },
+          { id: 'd', text: { en: '9 444', th: '9 444' }, note: { en: 'That adds "4" and "5" like numbers. + with two texts joins them instead.', th: 'แบบนั้นบวก "4" กับ "5" เหมือนเป็นตัวเลข แต่ + กับข้อความสองข้อความคือการต่อกัน' } },
           {
             id: 'e',
             text: { en: 'Error', th: 'Error' },
@@ -105,7 +105,7 @@ export const hkicoPy1L4: PyStepsLesson = {
         kind: 'choice',
         mode: 'output',
         options: [
-          { id: 'a', text: { en: 'ababc ababc', th: 'ababc ababc' }, note: { en: 'The second * 2 doubles abab again.', th: '* 2 ครั้งที่สองทำซ้ำ abab อีกรอบ' } },
+          { id: 'a', text: { en: 'ababc ababc', th: 'ababc ababc' }, note: { en: 'That stops after the first * 2. Look again: there is a second * 2 to do.', th: 'แบบนั้นหยุดหลัง * 2 ครั้งแรก ลองดูอีกที ยังมี * 2 ครั้งที่สองต้องทำ' } },
           {
             id: 'b',
             text: { en: 'ababababc abcabc', th: 'ababababc abcabc' },
@@ -144,11 +144,11 @@ export const hkicoPy1L4: PyStepsLesson = {
             text: { en: 'n=6 n=33', th: 'n=6 n=33' },
             note: { en: 'n * 2 is the number 6, made into text by str(). "3" * 2 is the text 33.', th: 'n * 2 คือเลข 6 ที่ str() เปลี่ยนเป็นข้อความ ส่วน "3" * 2 คือข้อความ 33' },
           },
-          { id: 'b', text: { en: 'n=6 n=6', th: 'n=6 n=6' }, note: { en: '"3" is text, so * 2 repeats it: 33.', th: '"3" เป็นข้อความ * 2 จึงทำซ้ำ ได้ 33' } },
+          { id: 'b', text: { en: 'n=6 n=6', th: 'n=6 n=6' }, note: { en: 'That multiplies "3" as if it were a number. Look at the quotes: "3" is text.', th: 'แบบนั้นคูณ "3" เหมือนเป็นตัวเลข ลองดูเครื่องหมายคำพูด "3" เป็นข้อความ' } },
           {
             id: 'c',
             text: { en: 'n=33 n=33', th: 'n=33 n=33' },
-            note: { en: 'n is the number 3, so n * 2 is 6 before str() turns it into text.', th: 'n คือเลข 3 ดังนั้น n * 2 ได้ 6 ก่อนที่ str() จะเปลี่ยนเป็นข้อความ' },
+            note: { en: 'That repeats n like text. n has no quotes, so it is a number, and str() comes after the *.', th: 'แบบนั้นทำซ้ำ n เหมือนเป็นข้อความ แต่ n ไม่มีเครื่องหมายคำพูด จึงเป็นตัวเลข และ str() ทำหลัง *' },
           },
           { id: 'd', text: { en: 'n=6 n=3n=3', th: 'n=6 n=3n=3' }, note: { en: '* is done before +, so only "3" is repeated.', th: '* ทำก่อน + จึงทำซ้ำแค่ "3"' } },
           {
@@ -236,7 +236,7 @@ export const hkicoPy1L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'JamesJamesJamesJamesJames', th: 'JamesJamesJamesJamesJames' },
-            note: { en: 'That is 5 names, 2 + 3. The repeats multiply: 2 × 3 = 6.', th: 'นั่นคือ 5 ชื่อ (2 + 3) แต่การทำซ้ำต้องคูณกัน: 2 × 3 = 6' },
+            note: { en: 'That adds the repeats, 2 + 3. Repeating a repeat does not add: think again.', th: 'แบบนั้นนำจำนวนการทำซ้ำมาบวกกัน (2 + 3) แต่การทำซ้ำของการทำซ้ำไม่ใช่การบวก ลองคิดอีกที' },
           },
           {
             id: 'd',

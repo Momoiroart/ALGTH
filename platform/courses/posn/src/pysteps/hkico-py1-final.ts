@@ -83,19 +83,19 @@ export const hkicoPy1Final: PyStepsLesson = {
             id: 'a',
             text: { en: '0b10000', th: '0b10000' },
             note: {
-              en: 'That is bin(16), as if the two numbers were added first. bin() gives text, and + joins the texts.',
-              th: 'นั่นคือ bin(16) เหมือนนำตัวเลขมาบวกกันก่อน แต่ bin() ให้ข้อความ และ + ต่อข้อความ',
+              en: 'That adds the two numbers before bin(). But bin() gives text, and + joins the texts.',
+              th: 'แบบนั้นนำตัวเลขมาบวกกันก่อนใช้ bin() แต่ bin() ให้ข้อความ และ + ต่อข้อความ',
             },
           },
           {
             id: 'b',
             text: { en: '0b10001000', th: '0b10001000' },
-            note: { en: 'Each bin() keeps its own 0b, so 0b appears twice.', th: 'bin() แต่ละตัวมี 0b ของตัวเอง 0b จึงปรากฏ 2 ครั้ง' },
+            note: { en: 'Each bin() gives a whole text of its own. Check what + keeps when it joins two of them.', th: 'bin() แต่ละตัวให้ข้อความครบของตัวเอง ลองดูว่า + เก็บอะไรไว้บ้างเมื่อต่อสองข้อความนั้น' },
           },
           {
             id: 'c',
             text: { en: '0b1000b1000', th: '0b1000b1000' },
-            note: { en: 'bin(8) is 0b1000 (four digits after 0b). Count the zeros.', th: 'bin(8) คือ 0b1000 (มีเลข 4 หลักหลัง 0b) ลองนับเลขศูนย์' },
+            note: { en: 'Check how many digits each bin() gives after its 0b. Count the zeros carefully.', th: 'ลองตรวจว่า bin() แต่ละตัวมีเลขกี่หลักหลัง 0b แล้วนับเลขศูนย์ให้ดี' },
           },
           {
             id: 'd',
@@ -147,7 +147,7 @@ export const hkicoPy1Final: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'Runtime Error', th: 'Runtime Error' },
-            note: { en: 'True can be used as the position 1, so there is no error.', th: 'True ใช้เป็นตำแหน่ง 1 ได้ จึงไม่มีข้อผิดพลาด' },
+            note: { en: 'A True or False value can be used as a list position, so the line runs.', th: 'ค่า True หรือ False ใช้เป็นตำแหน่งในลิสต์ได้ บรรทัดนี้จึงทำงานได้' },
           },
           { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
