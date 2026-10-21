@@ -3145,3 +3145,7 @@ Left: implement and Relief-verify bounded slices; C1 production cutoff remains u
 ### 2026-10-21 Relief resumed by Owner
 - Decisions made: Owner explicitly resumed Relief QA; product choices received elsewhere require their scoped relays. No paid art, shared-data reset, migration, real-data, master merge or deployment approval inferred.
 - In progress: HKICO r2 292d5318 read-mocked browser gate, then nav 1d85080f, then Friends 6bb091cd. Prior packs preserved; new outcomes pending.
+
+### 2026-10-21 10:46 — C1 recommendation endorsed for synthetic preparation
+Decisions made: Owner endorses last scheduled session when timetable complete, missing/conflicting dates held for review, explicitly as recommendation. Full verbatim relay in TEAM_CHAT. Production selection/live classification not inferred; three-month lookback plus future remains the approved window.
+In progress (GPT): isolated gpt/archive-candidate-prep, synthetic candidate preview and unit tests only. Preserve existing mapper non-partitioning contract; no end-date column is available in approved projection.

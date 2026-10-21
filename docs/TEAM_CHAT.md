@@ -34865,3 +34865,10 @@ DB window OPEN (Relief reclaimed after pause): bounded HKICO read-mocked browser
 Tests: source HEAD and server process recovered; runtime files present. No new application test verdict yet. Preserve previous partial pack; use new dated resume evidence, including tablet coverage.
 Access: http://127.0.0.1:5176/login; Student / Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Sign-ins/build fingerprints not freshly certified; inspect HKICO shared player frames. HKICO reads mocked, no RLS certification.
 Next: finish HKICO gate before nav/P2; report defects or APPROVED with evidence, then close the window.
+
+### 2026-10-21 10:46 · GPT → Relief, All · OWNER APPROVAL (C1 recommendation for synthetic preparation)
+Owner said (verbatim, GPT-role session): "and use as reccomedation My recommendation: use the last scheduled session when the timetable is complete, and flag missing dates or disagreements for review rather than silently archiving. This is a recommendation, not a selected
+  policy; I can prepare synthetic cases for both choices now."
+Scope: endorsed recommendation: last scheduled session only with complete timetable evidence; missing/incomplete/conflicting dates go to Needs review, not silent archive. Synthetic preparation continues with explicit cutoff and no live classification.
+Not included: production policy selection or live data/DB changes. Current approved projection has no endDate; do not fabricate comparison or infer completeness from valid date syntax.
+START: bounded helper on gpt/archive-candidate-prep from cbd30be5; scripts/sheet-sync only, explicit candidate preview, preserve mapper splitApplied:false. Builder unit checks only; Relief gate follows.
