@@ -21,6 +21,7 @@ import { Prose } from '../components/Prose.tsx';
 import { ToolPanels, ToolsBar, type Tool, type ToolKey } from '../components/ToolsTray.tsx';
 import { WunHelper } from '../components/WunHelper.tsx';
 import { HintBody } from '../components/HintBody.tsx';
+import { VerdictTray } from '../components/VerdictTray.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk, PyRunnerStep } from '../pysteps/types.ts';
 import type { Copy, Hint, Locale } from '../types.ts';
@@ -168,7 +169,7 @@ export function CodeTask(props: CodeTaskProps) {
     const { result, program } = pendingRun.current; pendingRun.current = null; showRun(result, program);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.holdAutoRun, running]);
-  useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
+  useEffect(() => { if (verdict) verdictRef.current?.focus({ preventScroll: true }); }, [verdict]);
 
   const failed = run?.kind === 'error' || run?.kind === 'stepCap';
   const errorTitle = run?.line ? fill(t.errorAt, { n: run.line }) : t.errorPlain;
@@ -243,34 +244,47 @@ export function CodeTask(props: CodeTaskProps) {
   let hiddenCount = 0;
   const modelTitle = ask.showHow === 'partial' ? t.modelPlanTitle : t.modelTitle;
 
-  // The verdict, case list and nudge: under the comparison sentence, so focus after Check stays by Run/Check.
+  // The verdict, case list and nudge: wrapped in the retractable VerdictTray (Owner 21 Oct).
+  // The details fold to a compact chip; focus stays on the verdict so screen readers hear it first.
+  const casesList = verdict && (
+    <div className="pc-cases"><h4>{t.casesTitle}</h4><ul>{verdict.cases.map(each => {
+      const name = each.visible && visibleIndex.has(each.id) ? fill(t.caseVisible, { n: visibleIndex.get(each.id)! }) : fill(t.caseHidden, { n: ++hiddenCount });
+      const local = localRuns[each.id];
+      // A visible case with its expected lines says what differs in the evidence sentence (D2).
+      const want = each.visible ? expectedOf.get(each.id) : undefined;
+      const said = !each.passed && want && local ? evidence(want, local.out, local.timedOut ? { timeout: true } : local.error ? { crash: true, line: null } : null, t).sentence : '';
+      return (
+        <li key={each.id} data-passed={each.passed || undefined}>
+          <span className="pc-case-name">{name}</span>: <strong>{each.passed ? t.casePass : t.caseFail}</strong>
+          {said ? <span> · {said}</span> : null}
+          {!said && !each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
+          {!said && !each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
+          {!said && !each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
+        </li>
+      );
+    })}</ul></div>
+  );
+
   const verdictBox = (
-    <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
-      {problem && <p role="alert">{problem}</p>}
-      {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
-      {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
-      {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
-        {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
-      {verdict && (
-        <div className="pc-cases"><h4>{t.casesTitle}</h4><ul>{verdict.cases.map(each => {
-          const name = each.visible && visibleIndex.has(each.id) ? fill(t.caseVisible, { n: visibleIndex.get(each.id)! }) : fill(t.caseHidden, { n: ++hiddenCount });
-          const local = localRuns[each.id];
-          // A visible case with its expected lines says what differs in the evidence sentence (D2).
-          const want = each.visible ? expectedOf.get(each.id) : undefined;
-          const said = !each.passed && want && local ? evidence(want, local.out, local.timedOut ? { timeout: true } : local.error ? { crash: true, line: null } : null, t).sentence : '';
-          return (
-            <li key={each.id} data-passed={each.passed || undefined}>
-              <span className="pc-case-name">{name}</span>: <strong>{each.passed ? t.casePass : t.caseFail}</strong>
-              {said ? <span> · {said}</span> : null}
-              {!said && !each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
-              {!said && !each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
-              {!said && !each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
-            </li>
-          );
-        })}</ul></div>
+    <VerdictTray
+      id={`${id}-tray`}
+      tone={verdict ? (verdict.correct ? 'right' : 'look') : undefined}
+      verdictKey={verdict}
+      statusRef={verdictRef}
+      hide={t.trayHide}
+      show={t.trayShow}
+      problem={problem && <p role="alert">{problem}</p>}
+      friend={verdict && <WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/>}
+      label={verdict && <>{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
+        {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</>}
+      detail={(verdict || stuck) && (
+        <>
+          {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
+          {casesList}
+          {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
+        </>
       )}
-      {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
-    </div>
+    />
   );
 
   // The console: what the program showed (with what Run enters), its error, and what each line did.
@@ -366,6 +380,35 @@ export function CodeTask(props: CodeTaskProps) {
     </section>
   );
 
+  // Run, Check and the replay's Back / Play / Next in one row; the arrow keys step the replay here and in the console
+  const actions = (
+    <div className="py-actions pc-actions" onKeyDown={steps ? runner.onKeyDown : undefined}>
+      <button type="button" className={run || passed ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
+      {!passed && <button type="button" className={run ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+      {steps && now && !running && <>
+        <span className="pc-replay" role="group" aria-label={t.replayTitle}>
+          {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
+          <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
+          {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
+          <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
+        </span>
+        <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
+      </>}
+    </div>
+  );
+
+  // Desktop side controls (the Owner 21 Oct): when the game and rail slots are present,
+  // the variable boxes, actions (Run, Check, replay) and the retractable verdict tray
+  // portal into the game slot directly under the scene, so users never need to scroll down to run/check.
+  const sideSlot = props.game && props.rail ? props.game : null;
+  const sideControls = (
+    <div className="pc-side-controls">
+      {game}
+      {actions}
+      {verdictBox}
+    </div>
+  );
+
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
       {!props.game && game}
@@ -393,22 +436,9 @@ export function CodeTask(props: CodeTaskProps) {
       {/* H1 review: it is about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. */}
       {runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!atEnd || undefined}>{runEv.sentence}</p>}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
-      {verdictBox}
-      {/* Run, Check and the replay's Back / Play / Next in one row; the arrow keys step the replay here and in the console */}
-      <div className="py-actions pc-actions" onKeyDown={steps ? runner.onKeyDown : undefined}>
-        <button type="button" className={run || passed ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
-        {!passed && <button type="button" className={run ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
-        {steps && now && !running && <>
-          <span className="pc-replay" role="group" aria-label={t.replayTitle}>
-            {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
-            <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
-            {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
-            <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
-          </span>
-          <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
-        </>}
-      </div>
-      {props.game && createPortal(game, props.game)}
+      {!sideSlot && actions}
+      {!sideSlot && verdictBox}
+      {sideSlot ? createPortal(sideControls, sideSlot) : (props.game && createPortal(game, props.game))}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>
