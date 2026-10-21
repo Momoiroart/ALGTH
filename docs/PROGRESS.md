@@ -3174,3 +3174,10 @@ Access: offline function has no live UI or available role flows. Existing unrela
 - Owner resumed CLAUDE after backup, approved same-frame35940e14 and lobby C+B, and memory reconnection. Exact words/scope in TEAM_CHAT 2026-10-21 10:54.
 - Continue through `track/owner-away-20oct`; Relief owns integration, master application merge NOT approved now. No DB/deploy/private-data/paid Meshy approval.
 - Relevant installed skills/tools required for each agent/helper; Ponytail full. Existing review-deck format and builder/QA ownership unchanged.
+
+### 2026-10-21 11:04 — Synthetic calendar candidates delivered
+What: gpt/synthetic-board-input fdf2b6c6 (on pending dc1ee54f) delivers offline candidate arrays, not operational calendar integration. Readable generated teacher/room/branch labels; stable join IDs; current/archive/needs-review counts; contact/pupil fields excluded.
+Files: scripts/sheet-sync/classdb-board-input.mjs, test and README only. Whole branch ancestry remains unsuitable for integration; scripts-only boundary.
+Tests: helper focused11/11 and full sheet-sync161/161 passed; whitespace checks passed. No application type/build/browser/DB/deck checks. Source session status and coverage unavailable: availability unknown, periodOptions.unavailable true; no free-capacity/teacher-switch claim.
+Needs from you: Relief REVIEW fdf2b6c6 with dc1ee54f after current gates; no visible-demo approval claimed. Next: bounded aggregate rehearsal CLI, then explicit synthetic demo wiring using existing calendar.
+Access: no adapter live UI or available role flows; inspect Node assertions. Unrelated http://127.0.0.1:5177/login unverified; Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026.
