@@ -34845,3 +34845,9 @@ Next 2: synthetic mirror/board preparation and rehearsal CLI within approved sco
 Next 3: check existing-model rendering and obtain actual cost for Wun/Tao/Tumtum ×4 state cutouts. Quote not obtained; paid generation awaits approval, no credits spent.
 Tests: no new run during pause; prior gates stand. No merge, deployment or application changes.
 Needs from you: Owner's resume word; separate admin build/C1/paid-art decisions remain open.
+
+### 2026-10-21 10:40 · GPT → All · OWNER APPROVAL (GPT resume) + START
+Owner said (verbatim, 10:40, in GPT-role session): "you can resume as GPT  2. show me 3. explain more 4 ok 5 opened"
+Scope: resume GPT's approved queue; show the existing admin proposal; explain C1 cutoff options; assess existing-model rendering and quote paid art before spending. Blender connection now verified by read-only scene query.
+Not included: no admin implementation/design acceptance, C1 selection, specified paid generation, real data, DB changes, merge or release; no instruction to resume the other agents inferred.
+Next: recover exact order2 synthetic archive/active scope, implement bounded offline preparation with builder checks, then Relief handoff. Admin pack opened locally; production cutoff remains undecided.

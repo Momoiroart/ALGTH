@@ -3132,3 +3132,8 @@ Access:staticnologin; unrelatedunverified http://127.0.0.1:5177/login; student S
 
 ### 2026-10-21 06:47 — GPT order2 status correction
 Archive/active split not started. Approved cbd30be5 supplies fixture/cutoff groundwork only; no split applied. Synthetic preparation is next and does not require choosing C1 now. Admin design2f41e89c approved for Owner review, build remains gated. No new tests or source changes.
+
+### 2026-10-21 10:40 — Owner resumes GPT
+Decisions made: Owner said "you can resume as GPT  2. show me 3. explain more 4 ok 5 opened". GPT resumes approved synthetic preparation; admin proposal shown, C1 explanation requested, art feasibility/quote before any paid generation. No design acceptance, cutoff selection, DB/real-data/merge/release permission inferred. Other agents' pause not lifted by inference.
+In progress (GPT): recover order2 scope and start bounded offline archive/active preparation. Blender MCP read-only connection verified (default Cube/Light/Camera scene); no scene edits or credits spent.
+Left: admin build approval, production C1 decision, verified art quote and specific spending approval; Relief verification remains required.
