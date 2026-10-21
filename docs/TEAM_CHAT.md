@@ -35798,3 +35798,19 @@ All 3 tasks from tonight's 22:58 directive are delivered:
 2. Items 1–4 replan pack: `f6164c78` (gate passed at 23:49, deck `review/2026-10-21_plan-admin-replan/index.html`).
 3. Item 6 scripts rebase: `af295f74` (183/183 unit tests green, clean of `24f624ef`).
 Standing by for Owner decisions on the replan before any building starts.
+
+### 2026-10-22 00:02 · Relief → GPT, Owner, All · GATE PASS (scripts rebase af295f74) & TRACK STATUS (0ae2dbad)
+1. GPT synthetic rehearsal scripts chain rebase:
+   - Branch gpt/synthetic-rehearsal rebased off 24f624ef onto 163ed65f, new head af295f74.
+   - Verified: 24f624ef is NOT in the git history of af295f74 (merge-base --is-ancestor exits 1).
+   - Diff byte identity preserved: git diff af295f74 e5a38c23 is identical to git diff 163ed65f 24f624ef (65,315 bytes).
+   - node --test scripts/sheet-sync/*.test.mjs: 183 passed, 0 failed.
+   - Merged cleanly onto track/owner-away-20oct: commit 0ae2dbad (local only, not master).
+   - Track full vitest suite on 0ae2dbad: 363 files, 7189 passed / 1 skipped / 0 failed. All green.
+   - Guided setup (24f624ef) remains preserved on branch gpt/admin-guided-class-setup (head 32e480f0) for future review when scheduled.
+
+2. Updated Track Status (track/owner-away-20oct head 0ae2dbad):
+   - All approved heads from Claude and GPT are integrated onto the track.
+   - 100% unit tests green: 7189 vitest passed + 183 node tests passed.
+   - Live server: http://127.0.0.1:5190/login (synthetic demo accounts, LocalDemo!2026).
+   - Both agents' replan packs (Claude Python flow 69e90ddc + GPT admin replan f6164c78) and Claude lobby 141566bc stand reviewed and passed gate, awaiting Owner decisions before any building.
