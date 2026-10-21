@@ -18,7 +18,8 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Check, Lightbulb, Star, X } from 'lucide-react';
+import { Lightbulb, Star } from 'lucide-react';
+import { VerdictTray } from './components/VerdictTray.tsx';
 import { TrapTiles } from './components/TrapCard.tsx';
 import { WunHelper, type WunMood } from './components/WunHelper.tsx';
 import { FlatCast } from './components/FlatCast.tsx';
@@ -579,31 +580,33 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               ) : step.ask.kind === 'choice'
                 ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged}/>
                 : <OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/>}
-              {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions below keep Next and the save. */}
-              {!isCode && <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
-                {problem && <p role="alert">{problem}</p>}
-                {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={cheer * 2 + verdict.tries} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
-                {verdict && <p className="py-verdict-line"><span className="py-verdict-mark" aria-hidden="true">{verdict.correct ? <Check size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
-                  {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</p>}
-                {why && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
-                {verdict?.run && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
-                {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
-                {stuck && (ticks || lines || step.hint || pointer) && (
-                  <div className="py-rescue">
-                    <h4>{t.rescueTitle}</h4>
-                    {ticks && <p>{fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing })}</p>}
-                    {lines?.line && <p>{fill(t.rescueLine, { n: lines.line })}</p>}
-                    {lines && lineCount(typed) !== lines.lines && <p>{lines.lines === 1 ? t.rescueLinesOne : fill(t.rescueLines, { k: lines.lines })}</p>}
-                    {pointer && <button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introCard}</button>}
-                    {step.hint && <><h5>{t.stepHint}</h5><HintBody hint={step.hint} locale={locale}/></>}
-                  </div>
-                )}
-              </div>}
               {!isCode && !past && !stuck && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {again && <p className="py-again-note">{t.againNote}</p>}
               {blocked && !past && <p className="py-past" role="note" data-gates><span>{t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
               <div className="py-actions">
+                {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
+                    The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
+                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow}
+                  problem={problem && <p role="alert">{problem}</p>}
+                  friend={verdict && <WunHelper step={cheer * 2 + verdict.tries} mood={verdict.correct ? 'glow' : 'lean'}/>}
+                  label={verdict && <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
+                    {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>}
+                  detail={(why || verdict?.run || stuck) && <>
+                      {why && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
+                      {verdict?.run && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
+                      {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
+                      {stuck && (ticks || lines || step.hint || pointer) && (
+                        <div className="py-rescue">
+                          <h4>{t.rescueTitle}</h4>
+                          {ticks && <p>{fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing })}</p>}
+                          {lines?.line && <p>{fill(t.rescueLine, { n: lines.line })}</p>}
+                          {lines && lineCount(typed) !== lines.lines && <p>{lines.lines === 1 ? t.rescueLinesOne : fill(t.rescueLines, { k: lines.lines })}</p>}
+                          {pointer && <button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introCard}</button>}
+                          {step.hint && <><h5>{t.stepHint}</h5><HintBody hint={step.hint} locale={locale}/></>}
+                        </div>
+                      )}
+                    </>}/>}
                 {view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
                 {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
                 {past && view + 1 < (prevView ? lesson.steps.length : at + 1) && <button type="button" className="trace-btn primary" disabled={busy} onClick={nextStep}>{t.next}</button>}

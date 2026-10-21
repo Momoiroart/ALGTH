@@ -336,6 +336,56 @@ describe('the clarity pass, used', () => {
   });
 });
 
+// The verdict tray (the Owner 21 Oct): right or not yet by the Check button, its reason folding to a chip and back.
+describe('the verdict tray', () => {
+  const pick = async (option: string) => {
+    const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent?.includes(`practise1-${option}`))!;
+    await act(async () => { reactProps(box).onChange?.(); });
+  };
+  const body = () => page.all().find(node => node.attributes.id === `py-${lesson.id}-tray`);
+  it('a wrong pick: Not yet with its reason; the fold button keeps the chip, opens again, and a new verdict opens it', async () => {
+    const focused: string[] = [];
+    const spy = vi.spyOn(Node.prototype, 'focus').mockImplementation(function (this: Node) { focused.push(`${this.nodeName}.${this.attributes.class}`); });
+    await mount({ initialCode: right('guess', 'learn1'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
+    // No verdict: no reason, no fold button.
+    expect(body()).toBeUndefined();
+    expect(has(t.trayHide) || has(t.trayShow)).toBe(false);
+    expect(text()).not.toContain('note practise1-b');
+    await pick('b');
+    await press(button(t.check));
+    expect(text()).toContain(t.notYet);
+    expect(text()).toContain('note practise1-b');
+    const fold = button(t.trayHide);
+    expect(fold.attributes['aria-expanded']).toBe('true');
+    expect(fold.attributes['aria-controls']).toBe(`py-${lesson.id}-tray`);
+    expect(body()!.attributes.hidden).toBeUndefined();
+    // The fold button is not inside the live region, and a new verdict focuses the verdict, never the button.
+    expect(focused.at(-1)).toBe('DIV.py-verdict');
+    await press(fold);
+    expect(button(t.trayShow).attributes['aria-expanded']).toBe('false');
+    expect(body()!.attributes.hidden).toBeDefined();
+    expect(text()).toContain(t.notYet);
+    await press(button(t.trayShow));
+    expect(body()!.attributes.hidden).toBeUndefined();
+    await press(button(t.trayHide));
+    await press(button(t.tryAgain)); await press(button(t.check));
+    expect(button(t.trayHide).attributes['aria-expanded']).toBe('true');
+    expect(body()!.attributes.hidden).toBeUndefined();
+    expect(focused.at(-1)).toBe('DIV.py-verdict');
+    spy.mockRestore();
+  });
+  it('sits on the actions by Try again, labelled in English and Thai', () => {
+    const wrong = JSON.stringify({ v: 1, answers: { guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a,b', correct: true, awarded: 0 }, practise1: { answer: 'b', correct: false, awarded: 0 } }, wrong: { practise1: 1 } });
+    const en = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrong }));
+    expect(en).toMatch(/<div class="py-actions"><div class="py-tray" data-verdict="look">/);
+    expect(en.indexOf('class="py-tray"')).toBeLessThan(en.indexOf(`>${t.tryAgain}</button>`));
+    expect(en).toContain(`aria-expanded="true" aria-controls="py-${lesson.id}-tray"`);
+    const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: wrong }));
+    expect(th).toContain(`${pyCopy.th.trayHide}</button>`);
+    expect([pyCopy.en.trayHide, pyCopy.en.trayShow, pyCopy.th.trayHide, pyCopy.th.trayShow]).toEqual(['Hide details', 'Show details', 'ซ่อนรายละเอียด', 'ดูรายละเอียด']);
+  });
+});
+
 // E2 (TEAM_CHAT 02:08, the Owner's approval and Relief's OK 02:11): go back to any step, look back with Answer again, and
 // the last round.
 const answered = (answers: Record<string, string>, extra: Record<string, unknown> = {}) => JSON.stringify({
