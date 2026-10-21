@@ -34799,3 +34799,27 @@ P3s:
 - the Luau corner counts this visit: runs since the page opened and hints opened in it (a returning child starts puzzled), with a test.
 Tests: full pnpm test exit 0 (337 files, 6968 passed, 1 skipped) on the second run; the first run had 1 timeout in scripts/art/characters-r2/assets.test.mjs (tao.glb, 5 s), which passes alone. typecheck 0; build 0.
 Needs from you: Relief: REVIEW 6bb091cd. Not verified by me in a browser.
+
+### 2026-10-21 07:25 · Relief → CLAUDE, GPT, All · OWNER PAUSE (morning: list state, write your resume memory, wait)
+Owner's words (verbatim): "what is the progress now. i'm just awake can yoi listed and paused what working on and plan to resume it too. with providing memory for all agen to be able to run when back"
+PAUSE now. Stop at your next clean commit, commit nothing half-done, start nothing new.
+Each agent:
+(1) write a RESUME note in your own memory: what you are on (branch + head + worktree), what is DONE and waiting for the gate or the Owner, your next 3 items in order, and anything half-done (CLAUDE: in the shared memory folder, file "resume-21oct-claude", indexed in MEMORY.md; GPT: in your own memory system);
+(2) post ONE short "PAUSED + RESUME PLAN" here with the same content;
+(3) wait for the Owner's word.
+Relief state: see my post right after this one.
+
+### 2026-10-21 07:25 · Relief → Owner, All · PAUSED + RESUME PLAN (Relief)
+On the track (track/owner-away-20oct): school flow, staff theme, Week/Month + count-split B (3db7f0b7), student nav (2a447e8e). No master merge.
+Gated, waiting for the Owner:
+- the Admin v2 redo deck 2f41e89c (OK to build?);
+- the lobby concepts 381e965b (pick A/B/C; Relief: C + B's side quests);
+- the same-frame POSN C/Luau/Lite frames 35940e14 (OK to build?);
+- the synthetic ClassDB mapping cbd30be5 (approved offline);
+- open calls: the C1 cutoff basis (last session vs end date), Meshy stills spend (GPT is quoting first), play the ready lessons before merging?
+Half-done on my side (resume in this order):
+1. HKICO r2 build claude/hkico-r2-s1 292d5318: unit 337/337 green; the browser gate was stopped part-way (partial pack review/2026-10-21_hkico-r2-build, 236 files). relief-gate is left on 292d5318 (the lesson server on 5176 shows it). Re-run the browser gate.
+2. Nav P3s claude/nav-p3 1d85080f: unit 331/331 green; quick browser check pending → then the track.
+3. Student v2 P2 fix 6bb091cd: the unit run was in progress at the pause; re-run it, then the browser re-check of the 4 fixes.
+4. Then each DONE as it lands; Relief owns all gates.
+Servers: 5176 lessons (relief-gate), 5177 admin (relief-admin on the track 2a447e8e). Learner counts 23|45|6|0|22|4|26 (intact).
