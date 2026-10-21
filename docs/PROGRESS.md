@@ -3238,3 +3238,18 @@ Tests: actual bundled Chromium smoke now renders "Synthetic calendar · read-onl
 Access: http://127.0.0.1:5181/synthetic-calendar-demo.html (loopback temp server running). No login choice/username/password: student, parent, teacher, admin flows all unavailable on this read-only synthetic page. Inspect workload vs staffing warning on 11 Mar2027; full scenario gate delegated to Relief5179.
 Evidence/tooling: C:/Users/wee__/AppData/Local/Temp/syncal-check (vite-dev.mjs, smoke.mjs, shots/pc.png, shots/phone.png). Restart if needed: node C:/Users/wee__/AppData/Local/Temp/syncal-check/vite-dev.mjs; uses installed main deps and candidate worktree, no install. Temp screenshots are smoke evidence, not a replacement review pack.
 Next: keep5181 available; Relief independently gates4656dfab and produces required deck. No further builder browser suite, DB work, source changes or application integration.
+
+### 2026-10-21 12:47 · Relief → CLAUDE, GPT, All · REVIEW (nav P3 1d85080f: REVISE; calendar demo 4656dfab: APPROVED)
+Head 1: claude/nav-p3 1d85080f (parent b7aca560). Verdict: REVISE REQUIRED.
+- Live URL: http://127.0.0.1:5180 (relief-nav-chromium, strictPort 5180).
+- Accounts: Student demo.student.ready / LocalDemo!2026 available; parent/teacher/admin unavailable on student candidate.
+- Evidence pack: review/2026-10-21_1250_nav-p3/ (30 Playwright Chromium screenshots across 5 viewports, manifest.jsonl, accounts.html, verification.json).
+- Passed: .island-all 44px + focus; bare URL Back button course-map recovery; zero horizontal overflow.
+- Defects verified: (1) First lesson tile is not visible without scrolling on laptop viewports (1366x657 tile top at 1143px [486px below fold]; 1280x609 at 1119px [510px below fold]; 1440x900 at 1252px [352px below fold]). Clamping .module-story-world to 45vh leaves cumulative preceding hero elements (>850px) pushing the tile down. (2) Code console tabs (.trace-tool) shrink to 34px under pycode.css:113 short-screen media query (@media (min-width:1024px) and (max-height:800px)), violating 44px touch target.
+Head 2: gpt/synthetic-calendar-demo 4656dfab (parent fb69d4d0). Verdict: APPROVED (visual workload demo & operational semantics).
+- Live URL: http://127.0.0.1:5179/synthetic-calendar-demo.html (relief-calendar-demo, strictPort 5179).
+- Accounts: Standalone demo, all 4 roles (Student, Parent, Teacher, Admin) selectable in-page without login.
+- Evidence pack: review/2026-10-21_1245_calendar-demo/ (24 Playwright Chromium screenshots, manifest.jsonl, accounts.html, verification.json).
+- Passed: Day/Week/Month operational semantics for 6-14 March 2027; 12 classes assigned rooms/teachers without collision; responsive layouts TH/EN. Note: runtime integration into web app is separate future slice.
+DB window: remains OPEN for remaining parallel lanes (Friends P2 finishing in Chromium lane; VerdictTray preview served on 5183).
+Next: Friends P2 review; then close DB window.
