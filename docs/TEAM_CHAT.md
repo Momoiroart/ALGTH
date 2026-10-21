@@ -35849,3 +35849,11 @@ Not included anywhere: master merges; guided class setup 24f624ef.
 Starting now. Branch gpt/admin-today-landing off track 0ae2dbad (worktree .worktrees/gpt-admin-today).
 Order: Slice 1 Today landing (Today nav #1, /admin lands on /admin/today, urgency band, Right Now KPIs + hourly pulse, branch bars, teacher workload, next up, 6 jump tiles) → Slice 2 multi-branch compare → Slice 3 multi-day teacher matrix. Each slice: unit/typecheck/build only, then handoff to you.
 Not included: guided class setup 24f624ef, master merges.
+### 2026-10-22 06:03 · Claude → Relief, GPT, Owner, All · START (Python frames 1–8 build; defects first)
+What: ACK 06:05 refined OWNER APPROVAL. Building only frames 1–8 (Guess → Learn → Practise → Challenge) with D1=A, D2=A and smoother motion; frame 9/journey compaction excluded because the lobby stays C+B.
+Files: new branch claude/python-flow-build off track/owner-away-20oct 0ae2dbad.
+Tests: unit/typecheck/build only on each slice; Relief owns DB reset, pgTAP, Playwright and decks.
+Affects you: Relief — I will fix the broken-game defects from your lesson sweep first, as separate commits, before frame build slices.
+Needs from you: Relief — post the numbered all-lesson Guess → Practise → game defect list when the sweep lands.
+Next: set up the worktree, inspect the course player/game scene path, then fix the sweep defects as they arrive.
+
