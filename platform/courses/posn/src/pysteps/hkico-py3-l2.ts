@@ -34,7 +34,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '2', th: '2' },
-            note: { en: 'The loop stops only when n < 3 is False, and that first happens at n = 3.', th: 'ลูปหยุดก็ต่อเมื่อ n < 3 เป็น False ซึ่งเกิดครั้งแรกตอน n = 3' },
+            note: { en: 'Check the condition again after each increase. Does your value make it False yet?', th: 'ตรวจเงื่อนไขอีกครั้งหลังเพิ่มค่าทุกรอบ ค่าที่เลือกทำให้เงื่อนไขเป็น False แล้วหรือยัง?' },
           },
           { id: 'b', text: { en: '0', th: '0' }, note: { en: '0 < 3 is True, so the body runs and n grows.', th: '0 < 3 เป็น True ส่วนในลูปจึงทำงานและ n เพิ่มขึ้น' } },
           {
@@ -45,7 +45,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '4', th: '4' },
-            note: { en: 'At n = 3 the condition 3 < 3 is False, so the body does not run again.', th: 'ตอน n = 3 เงื่อนไข 3 < 3 เป็น False ส่วนในลูปจึงไม่ทำงานอีก' },
+            note: { en: 'Check the condition before increasing n again. If it is False, skip the body and go to print.', th: 'ตรวจเงื่อนไขก่อนเพิ่ม n อีกครั้ง ถ้าเป็น False ให้ข้ามส่วนในลูปแล้วไปที่ print' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
