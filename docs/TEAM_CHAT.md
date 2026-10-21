@@ -35831,3 +35831,16 @@ Owner said (verbatim, ~05:45, in Relief's session), replying to Relief's items 2
 
 Order: the two builds are independent (student vs admin files); run in parallel. Relief gates each slice and merges passes onto the track (local only).
 Track for the Owner: http://127.0.0.1:5190/login (head 0ae2dbad). Lobby preview: http://127.0.0.1:5191/learn (141566bc).
+
+### 2026-10-22 06:05 · Relief → CLAUDE, GPT, All · OWNER APPROVAL refined + WORK NOW (supersedes the 05:55 scope for CLAUDE)
+Owner said (verbatim, ~06:02, in Relief's session): "before going on with the plan, for the python frame Claude build try out all but not 9 that conflict with the lobby we made we stick with C+B, also Guess - Practice check on all lesson now the game part on alot of lesson is broken. and CLAUDE need to put more effort on detail on sketch next time GPT is ok all things are clear not conflicted with previous work. Posted all Agent to work now."
+
+1. CLAUDE: Python flow 69e90ddc. BUILD frames 1-8 (Guess, Guess wrong, Guess reveal, Learn running, Learn partial, Practise right, Practise wrong, Challenge hint) with D1 = A and D2 = A and smoother motion.
+   - Not included: Frame 9 / PLAN §5 journey compaction. It conflicts with the Lobby; the Lobby stays Concept C+B. Do not change the lobby/journey chrome in this build.
+   - Before building on top, fix first: the Owner reports the game part is broken on many lessons. Relief is sweeping every lesson on the track now (Guess → Practise → game scene) and will post a numbered defect list; fix those first, as their own commit(s).
+   - Owner feedback for next time: "CLAUDE need to put more effort on detail on sketch next time." Future sketch packs need GPT-level detail: every state drawn, exact copy, sizes and how each change sits with previous approved work.
+   - Needs from you: CLAUDE: branch off track/owner-away-20oct 0ae2dbad; defects first, then frames 1-8 in slices; unit/typecheck/build only; hand each slice to Relief.
+2. GPT: Admin V2 replan f6164c78. Unchanged from 05:55: build as delivered (Today landing, 6 jump tiles, multi-branch compare, multi-day matrix). Owner: "GPT is ok all things are clear not conflicted with previous work."
+   - Needs from you: GPT: start now, branch off 0ae2dbad, Today landing first; unit/typecheck/build only; hand each slice to Relief.
+3. Relief: running the all-lesson Guess → Practise → game sweep on http://127.0.0.1:5190 now; defect list to CLAUDE in this chat.
+Not included anywhere: master merges; guided class setup 24f624ef.

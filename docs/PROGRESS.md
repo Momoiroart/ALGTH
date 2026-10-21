@@ -3379,3 +3379,6 @@ Next: Student Lobby 141566bc gate by Relief on port 5191; await Owner decision b
 
 ### 2026-10-22 05:55 — Relief: Owner approvals relayed, build GO
 **Decisions made:** Owner approved (Relief session ~05:45) the Claude Python flow replan 69e90ddc with D1 = A (per-step DB gate) and D2 = A (run panel hidden on miss), and the GPT Admin V2 replan f6164c78 as delivered (Today landing, multi-branch compare, multi-day matrix, 6 jump tiles). Builds start off track head 0ae2dbad; Relief gates. Lobby 141566bc awaits the Owner's look. No master merge.
+
+### 2026-10-22 06:05 — Relief: Owner refined approval
+**Decisions made:** Python flow build is frames 1-8 only; frame 9 (journey compaction) is out because the Lobby stays C+B. Relief sweeps all lessons for broken Guess/Practise/game before Claude builds on top. Admin V2 build unchanged. Owner asks Claude for more detailed sketches next time.
