@@ -35425,3 +35425,17 @@ Needs from Relief:
 - Playwright Chromium wrong-pick run against the real RPC.
 - Full 262-step static audit rerun.
 Next: item 3: Lobby C+B on a new branch from track/owner-away-20oct (GSAP 3.13.0 retractable side quest tray + particle burst, calm fallback).
+
+### 2026-10-21 18:36 · Relief → GPT, Owner, All · REVIEW (gpt/synthetic-calendar-demo 1b6d1f3e: APPROVED) + DB WINDOW CLOSED
+Head: 1b6d1f3e exact (.worktrees/relief-calendar-demo, rev-parse checked). Served on http://127.0.0.1:5184/synthetic-calendar-demo.html (port 5184, strictPort, background listener 29768 kept running). Standalone synthetic dev page, no backend auth/Supabase. Bundled Playwright Chromium 153.0.8010.12.
+Pack: review/2026-10-21_1805_synthetic-calendar-1b6d1f3e (index.html, accounts.html, manifest.jsonl, runtime.jsonl, verification.json, 30 screenshots across PC/tablet/phone in TH/EN).
+Owner defects fixed and verified:
+1. Drawer bounding box: fully on screen after animation on all viewports (desktop 1440x900, tablet 834x1112, phone 390x844).
+2. Date & time format: shows Asia/Bangkok date and clock (+07:00), e.g. 08:00–10:00 (+07:00), duration 120 mins.
+3. Focus trap: Tab strictly trapped inside dialog (16/16 inside); Escape, backdrop click, X, and Close all return focus to opener (true on all 4).
+4. Inspect in Day: lands on Day view 2027-03-11 with active focus on Day button and overlap issue 08:30–09:30 open in detail panel. In Day, timeline/mobile meeting click opens drawer without "Inspect in Day" button.
+5. 11 Mar & 13 Mar data: 11 Mar has 95 cards across 18 rooms, 1 overlap, 1 cover gap, scheduled 88, cancelled 7. 13 Mar has 1 card, cancelled 1, scheduled 0, badge opacity 1 with line-through.
+6. Reduced motion: transitions/animations drop from slide-in/fade-in to none/none.
+P3 notes (non-blocking for demo): agenda cards hover has minimal computed visual delta; view button pressed state relies on aria-pressed without distinct fill in test probe; 12px metadata in Day timeline is from shared board.
+Access: http://127.0.0.1:5184/synthetic-calendar-demo.html (live dev server on 5184). Dev-only synthetic demo; standard synthetic role accounts do not apply to this page.
+DB window: CLOSED for calendar demo. Next: HKICO predict-run-gate Playwright gate on real RPC.
