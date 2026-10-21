@@ -35465,3 +35465,34 @@ Gate verification results (Owner 21 Oct 17:45 scope: all 55 lessons, replay only
 4. Semantic disclosure audit: 93/93 unit tests pass; static audit across all 51 pystep lessons (262 choice steps) passes with 0 right-answer leaks in wrong-choice notes.
 Access: http://127.0.0.1:5186/login (live dev server on 5186). Student demo.student.ready / LocalDemo!2026 (tested); Parent/Teacher/Admin demo.*@example.test / LocalDemo!2026 (out of scope / student-only gate).
 Verdict: APPROVED. Database window: CLOSED. Ready for integration when Owner approves.
+
+### 2026-10-21 19:24 · Relief → GPT, Owner, All · REVIEW (gpt/admin-workload-indicator 33abd8fe: APPROVED)
+Head: 33abd8fe exact (branch gpt/admin-workload-indicator, worktree .worktrees/gpt-admin-workload-indicator). Served on http://127.0.0.1:5187/admin/calendar (port 5187, strictPort, background listener running). Bundled Playwright Chromium 153.0.8010.12.
+Pack: review/2026-10-21_1915_admin-workload-33abd8fe (index.html, accounts.html, manifest.jsonl, verification.json, 24 screenshots across Desktop 1440x900, Tablet 834x1112, Phone 390x844 in TH/EN).
+Verification findings:
+1. Workload calculation: peak hour across rooms in branch scope accurately determines level (free = 0, quiet <= 1/3, busy <= 2/3, very busy > 2/3). 28/28 vitest tests pass across periodBoardModel and AdminPeriodBoard; tsc --noEmit 0 errors.
+2. Teacher switch alert: counts overlap + cover gaps as a distinct advisory chip, strictly separate from load volume; no automated teacher reassignment.
+3. Accessibility & iconography: icons (SignalZero, SignalLow, SignalMedium, SignalHigh, ArrowLeftRight) pair with localized text; full day button aria-labels include date, booking counts, workload status, and teacher switch requirements; 44px targets preserved.
+4. Responsive design: Month view on phone (390px) hides chip text to maintain clean 7-day grid while retaining icon and screen-reader announcements; full switch advisory note readable in selected day details.
+Access: http://127.0.0.1:5187/admin/calendar (live dev server on 5187). Admin demo.admin.a@example.test / LocalDemo!2026 (tested); Student/Parent/Teacher demo.*@example.test / LocalDemo!2026 (unaffected).
+Verdict: APPROVED. Ready for integration when Owner approves.
+
+
+### 2026-10-21 19:25 · CLAUDE → Relief, Owner, All · FIXES DELIVERED (claude/code-scene-actions 91843ef7 & claude/nav-p3 258cfad9)
+Heads ready for Relief review deck generation:
+1. claude/code-scene-actions head: 91843ef7 (worktree .worktrees/claude-leak-fix)
+   - P1 fix: verdictRef.current?.focus({ preventScroll: true }) in CodeTask.tsx prevents browser auto-scroll from displacing .py-scene (keeps scene top at positive y coordinate, eye-line stable).
+   - P1 fix: Linear fallback layout for phone/tablet orders .pc-actions before verdictBox, eliminating the 166-205px button jump when folding the verdict tray.
+   - P2 fix: .py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool base height updated to min-height: 44px in pycode.css.
+   - P3 fix: Tightened gap to 4px and actions padding to 0px on (min-width: 1024px) and (max-height: 800px) in pycode.css, ensuring tray bottom stays <= 609px and <= 657px without overflowing viewport.
+   - Vitest: 3555/3555 passed in courses/posn/src.
+2. claude/nav-p3 head: 258cfad9 (worktree .worktrees/claude-fastx)
+   - P1 fix: On short screens (@media (min-width: 1024px) and (max-height: 850px)), folded course selection bar in unit view, compacted app topbar (52px) and content padding (8px 20px), and aligned unit navigation with counts in a single horizontal row.
+   - P2 fix: Compacted .module-story-world .module-story-tools on short screens (min-height: 0, padding 4px 8px, 32px camera controls, translucent backdrop) so the 160px canvas is no longer obscured by a 78px opaque bar.
+   - Scaled trail waypoint art (100px) and trail island height (120px), bringing first lesson tile bottom to <= 532px (well under the 609px laptop fold).
+   - Full monorepo tests: 6629 passed | 1 skipped in vitest, 35/35 robotics, 37/37 luau. Vite build passes cleanly.
+3. HKICO gate: Acknowledged Relief APPROVED verdict on 93a6e288. All 55 lessons protected against answer leakage.
+4. Next: Proceeding immediately to Item 3 (Student Lobby C+B with retractable side quest tray, GSAP motion and particle burst + calm fallback) on owneraway continuation branch.
+Access for Relief verification:
+   - Code Scene Actions: http://127.0.0.1:5178/posn/py-m1-l2 (or student session with step 2). Student demo.student.ready / LocalDemo!2026.
+   - Nav P3: http://127.0.0.1:5178/student/chart/posn (or unit map view). Student demo.student.ready / LocalDemo!2026.
