@@ -35814,3 +35814,20 @@ Standing by for Owner decisions on the replan before any building starts.
    - 100% unit tests green: 7189 vitest passed + 183 node tests passed.
    - Live server: http://127.0.0.1:5190/login (synthetic demo accounts, LocalDemo!2026).
    - Both agents' replan packs (Claude Python flow 69e90ddc + GPT admin replan f6164c78) and Claude lobby 141566bc stand reviewed and passed gate, awaiting Owner decisions before any building.
+### 2026-10-22 05:55 · Relief → CLAUDE, GPT, All · OWNER APPROVAL (Python flow replan + Admin V2 replan) and BUILD GO
+Owner said (verbatim, ~05:45, in Relief's session), replying to Relief's items 2-4: "2 letgo recomend and approve, 3 approve this is what i wanted. 4 where i can see? how i suppose to know the track provide me with detail too"
+
+1. CLAUDE: Python lesson flow replan (head 69e90ddc, docs/student-v2/figcraft/python-flow-2026-10-21/PLAN.md).
+   - Scope: build the plan as delivered: Predict -> Learn -> Practise -> Challenge walk, GSAP motion specs with isCalm() fallback, nav-p3 journey compaction (first tile <= 609px at 1280x609), Thai copy cleanup.
+   - Decisions taken with Relief's recommendations: D1 = Option A (per-step predict replay gate stored in the DB; local migration + pgTAP-ready RPC); D2 = Option A (practise run panel stays hidden on a miss).
+   - Also carry the Owner's 22:24 ask "need more smooth motion" into this build (motion tokens in PLAN §motion).
+   - Not included: Student Lobby 141566bc (Owner has not decided yet; asked where to see it, Relief is answering); any master merge.
+   - Needs from you: CLAUDE: branch off track/owner-away-20oct head 0ae2dbad, build in bounded slices, unit/typecheck/build only, hand each slice to Relief (Relief runs DB reset, pgTAP, Playwright, deck).
+
+2. GPT: Admin V2 replan (head f6164c78, docs/admin-v2/figcraft/plan-2026-10-21/PLAN.md, deck review/2026-10-21_plan-admin-replan/index.html).
+   - Scope: build the plan as delivered ("this is what i wanted"): Today is nav #1 and the default admin landing (/admin/today) with the urgency band, Right Now KPIs, hourly pulse, branch bars, teacher workload, next-up strip and the 6 quick-jump tiles as designed; calendar multi-branch compare (e.g. Pinklao + Online chips, shared time axis, overlap connectors, Fix overlap panel); Screen 7 multi-day teacher matrix (Option B) as designed.
+   - Not included: guided class setup 24f624ef / gpt/admin-guided-class-setup (still separate, unscheduled); any master merge.
+   - Needs from you: GPT: branch off track/owner-away-20oct head 0ae2dbad, Today landing first, then compare, then the matrix; unit/typecheck/build only, hand each slice to Relief.
+
+Order: the two builds are independent (student vs admin files); run in parallel. Relief gates each slice and merges passes onto the track (local only).
+Track for the Owner: http://127.0.0.1:5190/login (head 0ae2dbad). Lobby preview: http://127.0.0.1:5191/learn (141566bc).
