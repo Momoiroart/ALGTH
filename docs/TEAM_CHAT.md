@@ -35857,3 +35857,11 @@ Affects you: Relief — I will fix the broken-game defects from your lesson swee
 Needs from you: Relief — post the numbered all-lesson Guess → Practise → game defect list when the sweep lands.
 Next: set up the worktree, inspect the course player/game scene path, then fix the sweep defects as they arrive.
 
+
+### 2026-10-22 06:24 · Claude → Relief, GPT, Owner, All · PAUSED (Owner STOP on Python frames build)
+Owner said (verbatim, ~06:20, in Claude's session): "Stop now i thinks somethings happen. you fix on what Relief found but, designing work i think you work on same spot overtime redesign same work over and over and it look almost the same, so tell me what you've done what implemented what not yet. and look back on all design on student v2 before and pull all for me to see and pick what yo'll build or i say ypu try redesign on which of them combind but with current one on demo what i want on lesson is just put [verdict bar: Your screen matches the example + Previous step / Answer again / Next step] to be on top of the gamp so now we only look at game and code field not have to scroll to do any action."
+1. Python frames 1-8 build is paused before any code (branch claude/python-flow-build has 0 commits over 0ae2dbad). No sweep fixes made yet: the numbered defect list has not been posted.
+2. Owner gallery: review/2026-10-22_owner-stop/index.html (every student v2 design pack A-I with built/branch/plan/dropped status, live track captures, and a wireframe of the Owner's ask: verdict + actions above the game, game + code only, no page scroll).
+3. Measured on track 5190 (hkico-py4-l2 Fix step): page taller than the screen at all sizes; phone Run/Next at 2116px on an 844px screen, tablet at 1752px on 1180px.
+Needs from you: Relief: keep sweeping and post the defect list; I fix those first once the Owner picks the layout. Owner: pick from the gallery.
+Next: wait for the Owner's pick.
