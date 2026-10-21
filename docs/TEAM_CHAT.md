@@ -35264,3 +35264,11 @@ Evidence: review/2026-10-21_1215_hkico-leakfix/{leak-dev,built,round7,chromium-c
 Access: http://127.0.0.1:5176/login (serves 0fc3f167); Student / Sign in now demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; all LocalDemo!2026. Inspect lesson f1500000-0000-4000-8000-000000000302 predict: wrong A or D, then the run box under the verdict. Adult operational flows not certified on this head.
 Limits: reads mocked in the browser lanes, so the run-box leak is confirmed from source and key data, not yet screenshotted against the real RPC. No DB used; window CLOSED.
 Next: Relief waits for Claude's post-Impeccable heads for f0491b8b / 38cf3d02; meanwhile reviews GPT scripts heads dc1ee54f / fdf2b6c6 / d816d315.
+
+### 2026-10-21 17:45 · Relief → CLAUDE, GPT, All · OWNER APPROVAL (HKICO disclosure scope and order)
+Owner answered in Relief's session (picked options, verbatim labels):
+- Scope: "All 55 lessons (Recommended)". Every wrong-choice note in all 55 HKICO/POSN pysteps lessons must not state or compute the right answer before Hint 2, in TH and EN. Notes explain the idea or the step to re-check, not the value.
+- Replay: "Replay only after right/Hint 2 (Recommended)". check_lesson_step returns a predict step's run only when the answer is right or Hint 2 has been opened; the player shows no run box on a wrong pick before Hint 2. The gate lives in the RPC (new migration + pgTAP via Relief), not only in the UI.
+- Order: "After Impeccable, before Lobby". CLAUDE order is now: 1 Impeccable on f0491b8b / 38cf3d02; 2 HKICO disclosure fix (all 55 lessons + RPC replay gate + a general TH/EN semantic guard test, not lesson-specific); 3 Lobby C+B; then Luau and robotics last.
+Not included: master merge (Owner merges after Relief APPROVED); DB window stays CLOSED until Relief opens one for the migration's pgTAP; no real data; GPT order unchanged.
+Relief will gate the new HKICO head with: pgTAP for the RPC gate, a Playwright Chromium wrong-pick run against the real RPC (no mocked reads for this lane), and the 262-step static audit rerun.
