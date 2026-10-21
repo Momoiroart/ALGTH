@@ -622,7 +622,7 @@ describe('lesson-specific player behaviour', () => {
     const lesson = find('posn-2560-q1'); const trace = await lesson.trace();
     const html = renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'en', trace, initialHints: 2, initialAnswerRevealed: true }));
     expect(html).not.toContain('trace-worked-screen');
-    expect(html).toContain('Round 1 <small>example</small>');
+    expect(html).toContain('class="trace-focus-card"');
     expect(html).toContain('Spaces at the start or end of each line don’t count');
   });
 });

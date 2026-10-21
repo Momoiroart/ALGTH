@@ -3,6 +3,7 @@
 // with "question q of n", the steps done ticked and the hardest one starred with its word (never the star alone). On a
 // phone the chips keep only their counts and the line under them says where the child is.
 import { Check, Star } from 'lucide-react';
+import './lesson-map.css';
 
 export interface MapItem { name: string; count: number; done: boolean; reach: boolean; star: boolean }
 

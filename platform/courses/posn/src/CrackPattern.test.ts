@@ -250,8 +250,10 @@ describe('on the lesson page', () => {
       expect(label, lesson.id).toContain(`<a class="trace-link trace-crack-link" href="#${lesson.id}-crack"`);
       expect(html).toContain(`id="${lesson.id}-crack"`);
       // The deck in the side panel (the Owner, 10 Oct 06:43), after the working table, before the answer.
-      const deck = html.slice(html.indexOf('<div class="trace-panel">'), html.indexOf('class="trace-answer'));
-      expect(html.indexOf('<div class="trace-panel">'), lesson.id).toBeGreaterThan(html.indexOf('class="trace-scratch"'));
+      const focus = lesson.id === 'posn-2560-q1';
+      const deck = focus ? html.slice(html.indexOf('<details class="trace-focus-tools"')) : html.slice(html.indexOf('<div class="trace-panel">'), html.indexOf('class="trace-answer'));
+      if (focus) expect(html).toContain('trace-focus-card');
+      else expect(html.indexOf('<div class="trace-panel">'), lesson.id).toBeGreaterThan(html.indexOf('class="trace-scratch"'));
       expect(deck.indexOf('class="trace-crack"'), lesson.id).toBeGreaterThan(0);
       expect(deck.indexOf('class="trace-crack"'), lesson.id).toBeLessThan(deck.indexOf('class="trace-calc"'));
     }
@@ -313,12 +315,13 @@ describe('the "?" (mounted)', () => {
     await mount([''], filled(lesson.table.startRows - lesson.table.example));
     await ask();
     expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-r${lesson.table.startRows}-c${column}`);
-    const cell = find(element => element.getAttribute('id') === `${lesson.id}-r1-c2`)!;
+    const cell = find(element => element.getAttribute('id') === `${lesson.id}-r${lesson.table.startRows}-c2`)!;
     await act(async () => { cell.focus(); reactProps(cell).onFocus(); await settle(); });
-    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-r1-c2`);
+    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-r${lesson.table.startRows}-c2`);
   });
   it('follows the column being typed in after it has mounted, and marks it only while typing', async () => {
     await mount(['']);
+    await act(async () => { reactProps(find(element => element.tagName === 'BUTTON' && element.textContent === 'Trace')).onClick(); await settle(); });
     const cell = find(element => element.getAttribute('id') === `${lesson.id}-r1-c2`)!;
     const figure = () => find(element => element.getAttribute('class') === 'trace-crack-figure');
     const pressed = () => find(element => element.getAttribute('aria-pressed') === 'true' && element.getAttribute('class') === 'trace-btn');
@@ -331,10 +334,11 @@ describe('the "?" (mounted)', () => {
   });
   it('keeps the column while the focus moves straight to another table cell (no blur-then-focus flicker: Relief 09:39 P2 5)', async () => {
     await mount(['']);
+    await act(async () => { reactProps(find(element => element.tagName === 'BUTTON' && element.textContent === 'Trace')).onClick(); await settle(); });
     const cell = find(element => element.getAttribute('id') === `${lesson.id}-r1-c2`)!;
     const figure = () => find(element => element.getAttribute('class') === 'trace-crack-figure');
     await act(async () => { cell.focus(); reactProps(cell).onFocus(); await settle(); });
-    await act(async () => { reactProps(cell).onBlur({ relatedTarget: { closest: (selector: string) => (selector === '.trace-scratch table' ? {} : null) } }); await settle(); });
+    await act(async () => { reactProps(cell).onBlur({ relatedTarget: { closest: (selector: string) => (selector === '.trace-focus-work' ? {} : null) } }); await settle(); });
     expect(figure()?.getAttribute('data-active')).toBe('true');
     await act(async () => { reactProps(cell).onBlur({ relatedTarget: null }); await settle(); });
     expect(figure()?.getAttribute('data-active')).toBeNull();

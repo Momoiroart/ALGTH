@@ -239,9 +239,9 @@ describe('E4: a char column or quiz takes a letter', () => {
     expect(render({ locale: 'th' })).toContain('<small class="trace-col-kind">ตัวอักษร</small>');
   });
   it('posn-2560-q1 keeps numeric cells and no letter tag', () => {
-    const html = render({ trace: q1 }, posn2560q1);
+    const html = render({ trace: q1, initialPrediction: 'yes' }, posn2560q1);
     const cells = html.match(/<input[^>]*id="posn-2560-q1-r\d+-c\d+"[^>]*>/g) ?? [];
-    expect(cells.length).toBe(8);
+    expect(cells.length).toBe(4); // One current row, including the optional intermediate working cell.
     for (const cell of cells) expect(cell).toMatch(/inputmode="numeric"/i);
     expect(html).not.toContain('trace-col-kind');
   });
