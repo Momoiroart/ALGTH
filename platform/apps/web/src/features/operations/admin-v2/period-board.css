@@ -79,3 +79,18 @@
 
 /* Keep the shared 3px focus ring and its gap inside every scroll edge. */
 .period-approved .period-issue-list,.period-matrix-scroll,.period-week-scroll{padding:6px;scroll-padding:6px}
+
+/* Workload: icon bars + text carry the level; colour only adds emphasis. */
+.period-workload,.period-switch{display:inline-flex;gap:4px;align-items:center;font-size:13px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.period-workload{color:var(--period-muted);font-weight:600}
+.period-workload[data-level=busy]{color:var(--period-ink)}
+.period-workload[data-level=veryBusy]{color:var(--period-ink);font-weight:700;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--period-paper),var(--period-accent) 16%)}
+.period-switch{color:var(--period-danger);font-weight:700}
+.period-legend-workload{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.period-workload-detail,.period-switch-detail{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 12px;color:var(--period-ink)}
+.period-switch-detail>span:last-child{color:var(--period-muted)}
+@media(max-width:600px){
+.period-month-days .period-workload>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.period-month-days .period-workload[data-level=veryBusy]{padding:1px 3px}
+.period-month-days .period-switch{display:none}
+}

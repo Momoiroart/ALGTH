@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPeriodBoard, type PeriodOptions } from './periodBoardModel';
+import { buildPeriodBoard, workloadLevel, type PeriodOptions } from './periodBoardModel';
 import type { DenseDayInput } from '../denseDayModel';
 const room = (id: string, branch = 'Samyan') => ({ id, name: id.toUpperCase(), branch, active: true });
 const session = (id: string, date = '2026-10-24', start = '10:00', end = '11:00') => ({
@@ -106,5 +106,34 @@ describe('period issue identity and display scope', () => {
     expect(JSON.stringify(board)).not.toContain('PRIVATE_CANARY');
     expect(board.days[5].agenda[0].session.id).toBe('night');
     expect(board.days[6].agenda[0].session.id).toBe('night');
+  });
+});
+
+describe('period workload and teacher switch', () => {
+  it('maps the busiest hour against rooms at the stated thresholds', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map(peak => workloadLevel(peak, 6)))
+      .toEqual(['free','quiet','quiet','busy','busy','veryBusy','veryBusy','veryBusy']);
+  });
+  it('scopes rooms by branch, ignores cancelled meetings and stays unknown when not loaded', () => {
+    const rooms = [room('r1'), room('r2'), room('r3'), { ...room('r4'), active: false }, room('e1', 'Ekkamai')];
+    const sessions = [session('a'), { ...session('b'), room_id: 'r2', teacher_id: 't2' }, { ...session('c'), room_id: 'r3', status: 'cancelled' }];
+    const all = buildPeriodBoard({ ...base, rooms, sessions }, options).days;
+    expect(all[6].workload).toEqual({ level: 'busy', peak: 2, rooms: 4 });
+    expect(all[5].workload).toEqual({ level: 'free', peak: 0, rooms: 4 });
+    expect(all[6].teacherSwitch).toBe(0);
+    const samyan = buildPeriodBoard({ ...base, rooms, sessions }, { ...options, branchKey: 'branch:samyan' }).days[6];
+    expect(samyan.workload).toEqual({ level: 'busy', peak: 2, rooms: 3 });
+    const unknown = buildPeriodBoard({ ...base, rooms, sessions }, { view: 'week' }).days[6];
+    expect(unknown).toMatchObject({ workload: null, teacherSwitch: null });
+    expect(buildPeriodBoard({ ...base, rooms: [], sessions }, options).days[6].workload).toBeNull();
+  });
+  it('counts teacher overlaps and cover gaps but not approved overlaps', () => {
+    const rows = [
+      { ...session('a'), teacher_overlap_ok: true }, { ...session('b'), room_id: 'r2' },
+      { ...session('c', '2026-10-24', '12:00', '13:00'), teacher_id: 't2' },
+      { ...session('d', '2026-10-24', '12:00', '13:00'), teacher_id: 't2', room_id: 'r2' },
+      { ...session('e', '2026-10-24', '15:00', '16:00'), teacher_id: null },
+    ];
+    expect(buildPeriodBoard({ ...base, sessions: rows }, options).days[6].teacherSwitch).toBe(2);
   });
 });

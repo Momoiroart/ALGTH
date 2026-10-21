@@ -7,6 +7,9 @@ export const periodBoardEn = {
   matrix: 'Daily load by room or teacher', total: 'Total', low: 'Lower load', high: 'Higher load', more: 'Show room / teacher matrix',
   needsAction: 'Needs action', approved: 'Approved', allClear: 'All clear', mixed: 'Learning together', verifyData: 'Check complete schedule data',
   issueFirst: 'Issues to review first', nextDays: 'Next days needing attention',
+  workload: 'Workload', free: 'Free', quiet: 'Quiet', busy: 'Busy', veryBusy: 'Very busy',
+  busiestHour: 'Busiest hour', roomsInUse: 'rooms in use', teacherSwitch: 'Needs teacher switch',
+  switchHint: 'Choose a teacher in Open day. Nothing is reassigned automatically.',
 };
 export const periodBoardTh: typeof periodBoardEn = {
   title: 'ตารางเรียนของโรงเรียน', branch: 'สาขา', allBranches: 'ทุกสาขา', rooms: 'ห้องเรียน', teachers: 'ครู',
@@ -17,4 +20,7 @@ export const periodBoardTh: typeof periodBoardEn = {
   matrix: 'จำนวนรายการแต่ละวันแยกตามห้องหรือครู', total: 'รวม', low: 'รายการน้อย', high: 'รายการมาก', more: 'แสดงตารางห้อง / ครู',
   issueFirst: 'รายการที่ควรตรวจสอบก่อน', nextDays: 'วันถัดไปที่ต้องตรวจสอบ',
   needsAction: 'ต้องดำเนินการ', approved: 'อนุญาตแล้ว', allClear: 'เรียบร้อยแล้ว', mixed: 'เรียนร่วมกัน', verifyData: 'ตรวจสอบข้อมูลตารางเรียนให้ครบ',
+  workload: 'ความหนาแน่น', free: 'ว่าง', quiet: 'เบาบาง', busy: 'ยุ่ง', veryBusy: 'ยุ่งมาก',
+  busiestHour: 'ชั่วโมงที่แน่นที่สุด', roomsInUse: 'ห้องที่ใช้', teacherSwitch: 'ต้องเปลี่ยนครู',
+  switchHint: 'เลือกครูในหน้ารายวัน ระบบจะไม่เปลี่ยนครูให้อัตโนมัติ',
 };

@@ -27,7 +27,15 @@ export interface PeriodDay {
   agenda: DenseDayEntry[];
   /** Scheduled meetings intersecting each hour, 00:00 through 23:00. */
   heat: number[];
+  /** Busiest hour against active rooms in scope; null when the day is not loaded or no room is in scope. */
+  workload: { level: WorkloadLevel; peak: number; rooms: number } | null;
+  /** Teacher overlaps plus cover gaps: a prompt to choose a teacher, never an automatic reassignment. */
+  teacherSwitch: number | null;
 }
+export type WorkloadLevel = 'free' | 'quiet' | 'busy' | 'veryBusy';
+/** 0 free, up to 1/3 of rooms quiet, up to 2/3 busy, above 2/3 very busy. */
+export const workloadLevel = (peak: number, rooms: number): WorkloadLevel =>
+  peak === 0 ? 'free' : peak * 3 <= rooms ? 'quiet' : peak * 3 <= rooms * 2 ? 'busy' : 'veryBusy';
 export interface PeriodRow {
   id: string;
   name: string;
@@ -65,9 +73,11 @@ export function buildPeriodBoard(input: DenseDayInput, options: PeriodOptions): 
   const dailyRows = new Map<string, Map<string, { records: number; issueCount: number; actionableCount: number; approvedCount: number }>>();
   // Room choices remain available even when the period has no meetings.
   const branches = new Map<string, { key: string; name: string }>();
+  let scopeRooms = 0;
   for (const room of input.rooms) {
     const identity = denseBranchIdentity(safeRoom(room).branch);
     branches.set(identity.key, identity);
+    if (room.active !== false && (!branch || identity.key === branch)) scopeRooms++;
     if (lens === 'rooms' && room.active !== false && (!branch || identity.key === branch))
       definitions.set(String(room.id), { id: String(room.id), name: safeRoom(room).name, branch: identity });
   }
@@ -75,7 +85,7 @@ export function buildPeriodBoard(input: DenseDayInput, options: PeriodOptions): 
     const midnight = Date.parse(`${date}T00:00:00+07:00`);
     const available = supported && !options.unavailable && Number.isFinite(from) && Number.isFinite(to)
       && from <= midnight && to >= midnight + DAY;
-    if (!available) return { date, supported, available: false, records: null, counts: null, issues: [], primaryIssueId: null, agenda: [], heat: [] };
+    if (!available) return { date, supported, available: false, records: null, counts: null, issues: [], primaryIssueId: null, agenda: [], heat: [], workload: null, teacherSwitch: null };
     const dayInput = { ...input, selectedDate: date };
     const display = buildRoomBoard(dayInput, lens, branch);
     const context = options.allSessions && options.allSessions !== input.sessions
@@ -110,7 +120,9 @@ export function buildPeriodBoard(input: DenseDayInput, options: PeriodOptions): 
       Date.parse(entry.session.starts_at) < midnight + (hour + 1) * 3_600_000
       && Date.parse(entry.session.ends_at) > midnight + hour * 3_600_000).length);
     return { date, supported, available, records: agenda.length, counts, issues,
-      primaryIssueId: issues.find(isActionableIssue)?.id ?? null, agenda, heat };
+      primaryIssueId: issues.find(isActionableIssue)?.id ?? null, agenda, heat,
+      workload: scopeRooms ? { level: workloadLevel(Math.max(0, ...heat), scopeRooms), peak: Math.max(0, ...heat), rooms: scopeRooms } : null,
+      teacherSwitch: counts.overlap + counts.cover };
   });
   const rows = [...definitions.values()].sort((a, b) => a.branch.name.localeCompare(b.branch.name)
     || a.name.localeCompare(b.name, undefined, { numeric: true }) || a.id.localeCompare(b.id)).map(row => ({
