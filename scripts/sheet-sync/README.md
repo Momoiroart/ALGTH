@@ -35,6 +35,74 @@ fixture exercises rejection without real data. No live adapter, archive-cutoff
 decision, persistent state, UI, auth, account creation or operational write is
 included. This is a fixture/parser handoff for Relief, not a real-data gate.
 
+## Synthetic board input candidates (offline only)
+
+`classdb-board-input.mjs` exports `createSyntheticBoardInput(json, options)`. Reuse
+`createClassDbFixture` from `classdb-fixture.mjs` (there is no
+`generateSyntheticClassDb` export), serialize in memory, and pass the same explicit
+`cutoffDate` and `completeTimetableClassIds` options as the archive preview. No
+source files, account objects, network, persistence or database are involved.
+
+It reuses `mapSyntheticClassDb` and `previewSyntheticClassDbArchive`; it does not
+reimplement timetable parsing, calendar grouping, conflict or availability logic.
+Each of `currentCandidate`, `archiveCandidate`, and `needsReview` has class/meeting
+counts and an `input` containing allowlisted `classes`, `sessions`, `rooms`, and
+`profiles` arrays. All meetings of a candidate class remain together, even those
+before the cutoff. Counts reconcile across all groups; held records are not lost.
+Invalid snapshots expose no groups and unknown (`null`) meeting totals, because
+the atomic mapper cannot safely enumerate their meetings. A rejected preview on
+an otherwise valid snapshot reports all validated counts as held.
+
+IDs are synthetic strings, not operational UUIDs: class codes stay intact; room
+(branch + room), teacher label and session (class + round + number + date) keys
+are deterministically SHA-256 hashed. Editing the date changes that meeting ID;
+reordering rows or changing the cutoff does not. Display labels are readable
+`Synthetic Teacher 001`, `Synthetic Room 001`, and `Synthetic Branch 001` ordinals
+from globally sorted unique entity keys, consistent across all candidate groups
+and input reordering. Adding/removing entities can renumber labels; join IDs stay
+stable. Labels never echo source text. No contacts (including TEST-CONTACT placeholders),
+student references, pupil counts, course labels or `adminContactsByClassId` escape.
+Only the explicit synthetic class statuses Active/Finished/Archived are retained
+as `sourceStatus`; other statuses hold the entire adapter result without echoing
+raw values. The mapper and preview themselves remain unchanged.
+
+Compatibility inspected at dependency `dc1ee54f`:
+- `denseDayModel.ts` / `DenseDayInput` joins string IDs and reads the four arrays,
+  `selectedDate`, and optional locale. Callers would add an explicit selected date
+  and locale; this adapter deliberately does not choose a day or filter meetings.
+- `dayLanesModel.ts` / `buildSafeDay` projects safe administrative labels; no pupil
+  fields enter its display/search projection. It does not require UUID IDs when
+  explicit codes and names are provided. These generated IDs need no fake UUIDs.
+- `admin-v2/roomBoardModel.ts` uses `starts_at`/`ends_at` and treats **only** session
+  status `scheduled` as conflict context; timestamps here retain `+07:00`.
+- `CalendarTab.tsx`, `admin-v2/RoomBoard.tsx` and `AdminPeriodBoard.tsx` consume these
+  arrays but also need application auth/data/action props. This is NOT those props.
+- `admin-v2/periodBoardModel.ts` requires explicit full-day coverage and a false
+  unavailable flag before displaying available days. The adapter always returns
+  `periodOptions: { unavailable: true }`, no coverage, and `availability: 'unknown'`.
+
+**Deliberate integration limit:** ClassDB class status is not session status. No
+`scheduled`, `cancelled` or completed session value is invented. Candidate sessions
+have no `status`; the existing board therefore cannot calculate meaningful live
+workload/conflicts from them. No `allSessions`, teacher-switch recommendation,
+sharing/overlap permission, free capacity or complete board-read claim is supplied.
+Completeness acknowledgment permits candidate classification only, not availability.
+A future application adapter must supply verified session semantics and coverage,
+keep unresolved/archive groups separate, and gate day rendering with the existing
+unavailable mechanism. This script alone is not a runnable visible demo or a full
+`CalendarTab` integration. No shared types or UI changes are needed for this bounded
+candidate preparation; application wiring remains separately gated.
+
+```powershell
+node --test --test-isolation=none scripts/sheet-sync/classdb-board-input.test.mjs
+node --test --test-isolation=none scripts/sheet-sync/*.test.mjs
+```
+
+No live URL or role login is available for this pure-function adapter. Student,
+parent, teacher and admin flows are unavailable/unverified. Inspect the assertions
+and allowlisted candidate output, not application behavior. Relief retains the
+browser, database and review-deck gates; integrate scripts only, not branch ancestry.
+
 ## Owner-run profiler
 
 `profile-sheet.mjs` profiles **one explicitly selected UTF-8 CSV file**. It does not enumerate Drive, list folders, inspect XLSX files, download files or follow spreadsheet links.
