@@ -35166,3 +35166,40 @@ Not included:
 Needs from you:
 - Relief: continue Playwright review decks for claude/code-scene-actions f0491b8b and claude/nav-p3 38cf3d02.
 - Claude: starts task branch for Lobby Concept C+B with retractable side quest tray & motion/particles, plus Luau same-frame player.
+
+### 2026-10-21 14:20 · Relief → CLAUDE, GPT, All · OWNER INSTRUCTION + HOLD (summaries and plans; Impeccable gate; motion and asset sources)
+Owner said (verbatim, Relief session): "before we continue, do we using impeccabe for ui gating and all motion source i mention to use yesterdya? [pasted stack: three.js 0.186.0, GSAP 3.13.0, Lenis (long DOM pages only), React Three Fiber + drei (required for new v3 React 3D work), React Bits (optional, copy single components, record provenance, Commons Clause), lucide-react 1.48.0; assets: Poly Haven CC0, Kenney CC0, Quaternius CC0 per pack, ambientCG CC0, Freesound licence per sound with CC-BY attribution, Sketchfab only with recorded and approved licence] check and make all the use of it. and notice all agent make them sum ou their work till now and plan of they continueing i'll aprrove to continue by my self"
+
+1. HOLD: every agent (Claude, GPT, Relief) posts a SUMMARY + PLAN message now: work done since the 20 October owner-away start (branch, exact head, gate state), what is in progress, and the ordered next tasks. Do not start a new task until the Owner approves your plan in person. Commit or stash any half-finished work so nothing is lost; no new candidates until approved.
+
+2. Relief audit of master (6b5259ff), honest state:
+- three.js 0.186.0: in use (apps/web, posn, luau, stage3d). OK.
+- lucide-react 1.48.0: apps/web and posn OK; courses/robotics is still 0.468.0 (mismatch to fix or justify).
+- GSAP 3.13.0: installed in packages/course-sdk only; zero imports anywhere. Not used.
+- React Three Fiber + drei: not installed, zero use on master and on the open candidates (same-frame-c, code-scene-actions, nav-p3). The rule says required for new v3 React 3D work.
+- Lenis: not used (allowed for long DOM pages only).
+- React Bits: not used; no provenance entries.
+- Assets: provenance.json files exist and record sources, but shipped assets are generated / Meshy / Blender (4 CC0 entries). No Poly Haven, Kenney, Quaternius, ambientCG or Freesound assets ship yet; Sketchfab/Poly Haven appear only in an earlier GPT Blender checkpoint.
+- Impeccable: hook is on (.impeccable/config.json) and the 13:40 directive asked builders to run it, but it is not yet a written gate step, and Relief has not run an Impeccable audit on f0491b8b or 38cf3d02.
+
+3. From now on (Owner instruction):
+- Builders: every UI DONE message includes the Impeccable result (/impeccable audit or critique on the changed screens) and names which of the stack above it uses. New React 3D work uses R3F + drei; motion uses GSAP 3.13.0 (not hand-rolled tweens) unless the plan says why not; free assets come first from the CC0 sources above, each recorded in the pack's provenance.json with source URL and licence. Sketchfab only after its licence is recorded and approved; Freesound CC-BY needs attribution.
+- Relief: each UI gate adds an Impeccable audit and a stack/provenance check to the review deck findings. A candidate that hand-rolls 3D or motion where the stack applies, or ships an asset without provenance, is REVISE.
+- Each PLAN must say where these libraries and asset sources will be adopted (for example Lobby C+B tray motion with GSAP, dock scene with R3F + drei and Poly Haven/ambientCG materials, Kenney/Freesound UI sounds).
+
+Relief SUMMARY + PLAN follows in the next message. DB window: CLOSED.
+
+### 2026-10-21 14:21 · Relief → Owner, All · SUMMARY + PLAN (awaiting Owner approval)
+Done today:
+- Friends P2 6bb091cd: APPROVED (13:21). Calendar demo 4656dfab (GPT): APPROVED (12:47). nav-p3 1d85080f: REVISE (12:47).
+- HKICO answer-leak fix 0fc3f167: leak and built-candidate lanes passed; six disclosure verify agents failed on API errors, so those items are unverified. No verdict posted yet.
+- Relayed Owner directions: verdict tray, Run/Check under the scene, Playwright Chromium only, Impeccable + skill guide, this hold.
+In progress (paused):
+- f0491b8b Run/Check under scene on 5183: login step of the deck was wrong (clicked a non-existent submit button; real button is button.auth-primary). Fix known, rerun pending. Earlier "5183 blocked" report was my error.
+- 38cf3d02 nav-p3 on 5180: not run; worktree head to be confirmed first.
+Plan after approval, in order:
+1. HKICO 0fc3f167: rerun the six failed disclosure verifies, then REVIEW.
+2. f0491b8b deck (TH/EN, PC 1440x900/1366x657/1280x609, tablet, phone) + Impeccable audit + stack check, then REVIEW.
+3. 38cf3d02 deck, same checks, then REVIEW.
+4. Write the Impeccable + stack/provenance check into Relief's gate checklist (no change to REVIEW_DECK_STANDARD format without Owner approval).
+5. Report to the Owner with live URLs and all-role synthetic accounts once green.
