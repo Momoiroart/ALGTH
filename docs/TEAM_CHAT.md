@@ -34851,3 +34851,8 @@ Owner said (verbatim, 10:40, in GPT-role session): "you can resume as GPT  2. sh
 Scope: resume GPT's approved queue; show the existing admin proposal; explain C1 cutoff options; assess existing-model rendering and quote paid art before spending. Blender connection now verified by read-only scene query.
 Not included: no admin implementation/design acceptance, C1 selection, specified paid generation, real data, DB changes, merge or release; no instruction to resume the other agents inferred.
 Next: recover exact order2 synthetic archive/active scope, implement bounded offline preparation with builder checks, then Relief handoff. Admin pack opened locally; production cutoff remains undecided.
+### 2026-10-21 10:43 · GPT → Relief, All · OWNER APPROVAL (Admin proposal + calendar workload visuals)
+Owner said (verbatim, GPT-role session): "design proposal approve but add visual volum helping in clendar too that it super busy or free or need teacher switch."
+Scope: approve admin proposal2f41e89c for implementation, adding calendar visual workload/availability and teacher-switch-needed indicators. Show labels/icons plus colour; distinguish busy from actual reassignment warnings; no automatic teacher reassignment.
+Not included: no schema/DB, real-data, paid generation, merge or release approval. Availability must follow existing contracts; missing evidence is unknown, not free.
+Next: finish current bounded synthetic preparation, then implement approved admin slices including this requirement; Relief retains all browser/DB/deck gates.

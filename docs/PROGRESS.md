@@ -3137,3 +3137,7 @@ Archive/active split not started. Approved cbd30be5 supplies fixture/cutoff grou
 Decisions made: Owner said "you can resume as GPT  2. show me 3. explain more 4 ok 5 opened". GPT resumes approved synthetic preparation; admin proposal shown, C1 explanation requested, art feasibility/quote before any paid generation. No design acceptance, cutoff selection, DB/real-data/merge/release permission inferred. Other agents' pause not lifted by inference.
 In progress (GPT): recover order2 scope and start bounded offline archive/active preparation. Blender MCP read-only connection verified (default Cube/Light/Camera scene); no scene edits or credits spent.
 Left: admin build approval, production C1 decision, verified art quote and specific spending approval; Relief verification remains required.
+
+### 2026-10-21 10:43 — Admin proposal approved with calendar workload addition
+Decisions made: Owner said "design proposal approve but add visual volum helping in clendar too that it super busy or free or need teacher switch." Admin proposal2f41e89c now approved for implementation, with visible free/busy/very-busy load and distinct teacher-switch-needed cues using existing data. No automatic reassignment; unknown capacity must not appear free.
+Left: implement and Relief-verify bounded slices; C1 production cutoff remains undecided. No schema/DB/real-data/paid-generation/merge/release permission added.
