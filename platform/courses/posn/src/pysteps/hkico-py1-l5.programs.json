@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "s = \"python\"\nprint(s[0], s[-1], s[1:4])\n"},
+ "slices": {"code": "s = \"COMPUTER\"\na = s[2:5]\nb = s[::3]\nc = s[::-1]\nprint(a, b, c)\n", "trace": true},
+ "step": {"code": "s = \"abcdefgh\"\nprint(s[1:7:2], s[-3:])\n"},
+ "past": {"code": "s = \"cat\"\nprint(s[1:10] + s[5:] + \"!\")\n"},
+ "challenge": {"code": "var= \"James Bond\"\nprint(var[2::-1])\n"}
+}

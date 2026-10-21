@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000102",
+ "gate": "challenge",
+ "answers": {
+  "predict": "d",
+  "checks": "b,c",
+  "empty": "a",
+  "chain": "c",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "lo = int(input())\nhi = int(input())\nx = int(input())\nprint(lo <= x <= hi)\n",
+   "how": "# input() gives text, so x must become a number too\nx = int(input())\n# \"both ends included\" needs <= on both sides\nprint(lo <= x <= hi)\n# lines 1 and 2 stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "13",
+      "18",
+      "18"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "62",
+      "77",
+      "78"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "300",
+      "600",
+      "450"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "-5",
+      "5",
+      "-6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7",
+      "7",
+      "7"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "y = int(input())\nprint((y % 4 == 0 and y % 100 != 0) or y % 400 == 0)\n",
+   "how": "# divisible by 4 and not by 100\n(y % 4 == 0 and y % 100 != 0)\n# or divisible by 400\ny % 400 == 0\n# read y with int(input()), then print both parts joined by or\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "2024"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1900"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "2000"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2023"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "2400"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

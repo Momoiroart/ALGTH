@@ -1,0 +1,120 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000802",
+ "gate": "challenge",
+ "answers": {
+  "predict": "d",
+  "product": "a,c",
+  "bracket": "c",
+  "water": "a,c",
+  "tile": "one",
+  "q47": "a",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "zero": "tile-zero",
+   "one": "tile-one",
+   "two": "tile-two"
+  },
+  "q47": {
+   "a": "q47-a",
+   "b": "q47-b",
+   "c": "q47-c",
+   "d": "q47-d"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nans = 1\ni = 1\nwhile i <= n:\n    ans = ans * (i + 1)\n    i = i + 1\nprint(ans)\n",
+   "how": "# A product starts at 1: multiplying by 1 changes nothing (a 0 would stay 0 forever)\nans = 1\n# The factor is the whole (i + 1), so it needs brackets: without them * is done before +\n    ans = ans * (i + 1)\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "a = int(input())\nb = int(input())\ntotal = 0\nproduct = 1\nwhile a <= b:\n    total = total + a\n    product = product * a\n    a = a + 1\nprint(total, product)\n",
+   "how": "# A sum starts at 0 and a product at 1: each start value changes nothing\ntotal = 0\nproduct = 1\n# One round for each number from a to b: add it to total, multiply product by it\nwhile a <= b:\n    total = total + a\n    product = product * a\n    a = a + 1\n# before this: read a, then b; after the loop: print the sum, then the product, on one line\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "2",
+      "5"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "4",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "5",
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "8",
+      "9"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

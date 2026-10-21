@@ -1,0 +1,10 @@
+{
+ "q1": {"code": "x='abcd'\nfor i in range(len(x)):\n    print(i)\n"},
+ "q2": {"code": "sum([a * 2 for a in range(10) if a % 2 == 0])\n"},
+ "q2-print": {"code": "print(sum([a * 2 for a in range(10) if a % 2 == 0]))\n"},
+ "q3": {"code": "First = [\"A\", \"B\", \"C\"]\nSecond = [\"D\", \"E\", \"F\"]\n\nfor x in First:\n  for y in Second:\n    print([x, y])\n"},
+ "q3-print": {"code": "import io, contextlib\nbuf = io.StringIO()\nwith contextlib.redirect_stdout(buf):\n    First = [\"A\", \"B\", \"C\"]\n    Second = [\"D\", \"E\", \"F\"]\n\n    for x in First:\n      for y in Second:\n        print([x, y])\nprint(buf.getvalue().splitlines()[4])\n"},
+ "q4": {"code": "i=0\nwhile i<5:\n    print(i)\n    i+=1\n    if i==3:\n        break\nelse:\n    print(0)\n"},
+ "challenge": {"code": "def short(str):\n    out = \"\"\n    for char in str:\n        if char == \"i\":\n            break\n        if char == 'a':\n            continue\n        out += char\n    return out\nprint(short(\"talking\"))\n"},
+ "challenge-print": {"code": "def short(str):\n    out = \"\"\n    for char in str:\n        if char == \"i\":\n            continue\n        if char == 'a':\n            continue\n        out += char\n    return out\nprint(short(\"talking\"))\n"}
+}

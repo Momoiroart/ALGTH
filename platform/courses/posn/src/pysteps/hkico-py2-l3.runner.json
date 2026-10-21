@@ -1,0 +1,1 @@
+{"tally":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"s":"{'n', 'o'}"},"out":""},{"line":3,"vars":{"s":"{'n', 'o', 'on'}"},"out":""},{"line":4,"vars":{"s":"{'x', 'n', 'o', 'on'}"},"out":""},{"line":0,"vars":{"s":"{'x', 'n', 'o', 'on'}"},"out":"4 True True\n"}]}

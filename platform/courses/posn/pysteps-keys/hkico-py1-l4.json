@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000104",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "repeat": "b,d",
+  "twice": "c",
+  "str": "a",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "w = input()\nk = int(input())\ns = w * k\nprint(s, len(s))\n",
+   "how": "# input() gives text, so k must become a number to repeat w\nk = int(input())\n# the length of the repeated text s, not of w\nprint(s, len(s))\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "ha",
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "dog",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "x",
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "Hey",
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "zz",
+      "2"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "first = input()\nlast = input()\nprint(last.upper() + \", \" + first.capitalize())\n",
+   "how": "# 1. Read the first name, then the last name\nfirst = input()\nlast = input()\n# 2-3. upper(): every letter a capital; capitalize(): only the first\nprint(last.upper() + \", \" + first.capitalize())\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "ada",
+      "lovelace"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "GRACE",
+      "hopper"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "alan",
+      "Turing"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "x",
+      "y"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "mARY",
+      "shelley"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

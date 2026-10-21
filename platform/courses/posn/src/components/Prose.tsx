@@ -101,7 +101,7 @@ const SEPARATOR = /([:,] +)/;
 const SET = /\{[^{}]*\}/g;
 // The compiler's name is a word, not code: "Microsoft C 19.51". A lone C is the language only after ภาษา or โปรแกรม
 // (thaiPieces); anywhere else ("str[3] เป็น C", "A, B, C") it is a letter, so it stays code.
-const PROSE_WORDS = /^(?:MSVC|Microsoft|Microsoft C|XP)$/;
+const PROSE_WORDS = /^(?:MSVC|Microsoft|Microsoft C|XP|HKICO|HKICO Python)$/;
 const LANGUAGE_BEFORE = /(?:ภาษา|โปรแกรม)\s*$/;
 const hasLetter = (text: string) => /[A-Za-z]/.test(text);
 /** An operator standing alone between spaces ('=' in 'Sum = 1050'), or glued to the operand after it ('-1' in 'sum -1'). */
@@ -131,7 +131,10 @@ function latinPart(part: string): Piece[] {
     else if (last + 4 < tokens.length && OPERATOR.test(tokens[last + 2]) && OPERAND.test(tokens[last + 4])) last += 4;
     else break;
   }
-  while (first >= 4 && OPERATOR.test(tokens[first - 2]) && ENDS_OPERAND.test(tokens[first - 4])) first -= 4;
+  const back = () => { while (first >= 4 && OPERATOR.test(tokens[first - 2]) && ENDS_OPERAND.test(tokens[first - 4])) first -= 4; };
+  back();
+  // Python's and/or join the comparison before it, so '3 > 2 and 2 == True' is one chip, not '3 > 2' + 'and 2 == True'.
+  while (first >= 2 && /^(?:and|or)$/.test(tokens[first]) && ENDS_OPERAND.test(tokens[first - 2])) { first -= 2; back(); }
   let before = tokens.slice(0, first).join(''); let core = tokens.slice(first, last + 1).join(''); let after = tokens.slice(last + 1).join('');
   if (core.startsWith('(') && !core.includes(')')) { before += '('; core = core.slice(1); }
   // Punctuation after the expression is prose, and so is a closing bracket it never opened ('x = 1):'); ';' ends a statement.
@@ -143,8 +146,25 @@ function latinPart(part: string): Piece[] {
   return [{ text: before, code: false }, { text: core, code: !PROSE_WORDS.test(core) }, { text: after, code: false }].filter(piece => piece.text);
 }
 
+// An HKICO paper's English question, kept as printed in a Thai prompt, is a sentence, not code (Relief 20 Oct P2): it reads as
+// one block of body text, and only the code it quotes (group 1 or 2) stays a chip.
+const EXAM_QUESTION = /What is the output of the following code\?|Which of the following will be printed after the execution of the following script\?|What does expression (.+?) evaluate to\?|What is the value of +(.+?) *\?/g;
+
 /** Splits Thai text into prose and code pieces. */
 export function thaiPieces(text: string): Piece[] {
+  const out: Piece[] = []; let at = 0;
+  for (const match of text.matchAll(EXAM_QUESTION)) {
+    const start = match.index ?? 0; const code = match[1] ?? match[2];
+    if (start > at) out.push(...thaiRuns(text.slice(at, start)));
+    if (code) { const cut = match[0].indexOf(code); out.push({ text: match[0].slice(0, cut), code: false }, { text: code, code: true }, { text: match[0].slice(cut + code.length), code: false }); }
+    else out.push({ text: match[0], code: false });
+    at = start + match[0].length;
+  }
+  if (at < text.length) out.push(...thaiRuns(text.slice(at)));
+  return out;
+}
+
+function thaiRuns(text: string): Piece[] {
   const out: Piece[] = []; let at = 0;
   for (const match of text.matchAll(LATIN_RUN)) {
     const start = match.index ?? 0;

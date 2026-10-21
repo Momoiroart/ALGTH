@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def add(self, k):\n        self.n = self.n + k\n\nc = Counter()\nc.add(2)\nc.add(5)\nprint(c.n)\n"},
+ "trips": {"code": "class Boat:\n    def __init__(self, name):\n        self.name = name\n        self.trips = 0\n    def sail(self):\n        self.trips += 1\n        return self.name + ' sails'\n\nk = Boat('Kite')\nprint(k.sail())\nk.sail()\nprint(k.trips)\n", "trace": true},
+ "local-name": {"code": "class Tank:\n    def __init__(self):\n        self.level = 10\n    def fill(self, amount):\n        level = self.level + amount\n        return level\n\nt = Tank()\nprint(t.fill(5))\nprint(t.level)\n"},
+ "fleet": {"code": "class Boat:\n    def __init__(self, name, crew):\n        self.name = name\n        self.crew = crew\n    def board(self):\n        self.crew += 1\n\nfleet = [Boat('Kite', 3), Boat('Swan', 5)]\nfor b in fleet:\n    b.board()\nprint(fleet[1].name, fleet[1].crew)\n"},
+ "challenge": {"code": "class test:\n    def __init__(self):\n        self.variable = 'Old'\n        self.Change(self.variable)\n    def Change(self, var):\n        var = 'New'\nobj=test()\nprint(obj.variable)\n"}
+}

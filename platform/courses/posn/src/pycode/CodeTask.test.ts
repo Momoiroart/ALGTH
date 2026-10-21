@@ -26,7 +26,7 @@ vi.mock('./PythonEditor.tsx', async () => {
 const { CodeTask } = await import('./CodeTask.tsx');
 const { pyCodeDemo } = await import('./demo.ts');
 const { pyCopy } = await import('../pysteps/copy.ts');
-const { LineRunner, STEP_MS } = await import('../components/LineRunner.tsx');
+const { CALM_STEP_MS, LineRunner, STEP_MS } = await import('../components/LineRunner.tsx');
 const { fill } = await import('../trace-core.ts');
 const { evidence } = await import('./evidence.ts');
 type Props = Parameters<typeof CodeTask>[0];
@@ -40,6 +40,19 @@ const base = (extra: Partial<Props> = {}): Props => ({
   hint: pyCodeDemo.hints[0], onChecked: () => {}, ...extra,
 });
 const page = (extra: Partial<Props> = {}) => renderToStaticMarkup(createElement(CodeTask, base(extra)));
+
+describe('round 2: the goal line and Run first (Owner call 3)', () => {
+  it('the goal line over the editor says what goes in, what should show and that nothing ran yet; Run is the filled button', () => {
+    const html = page();
+    const goal = html.indexOf('class="pc-goal"');
+    expect(goal).toBeGreaterThan(0);
+    expect(goal).toBeLessThan(html.indexOf('class="pc-editor"'));
+    expect(html).toContain(t.goalWant);
+    expect(html).toContain(t.goalNotRun);
+    expect(html).toContain(`class="trace-btn primary">${t.runCode}</button>`);
+    expect(html).toContain(`class="trace-btn">${t.check}</button>`);
+  });
+});
 
 describe('a code step, static', () => {
   it('in English: the editor holds the starter, Run and Check, the fix-mode wording and the example input', () => {
@@ -145,6 +158,16 @@ describe('a code step, used', () => {
     expect(text()).toContain(t.wrongFirst);
     expect(text()).toContain('23');
   });
+  it('Relief 12:58 P2 2 + 18:14 P2: while the 3D scene loads (holdAutoRun) Python already runs the starter, but its result and replay wait; then once', async () => {
+    const saved: unknown[] = [];
+    await mount({ holdAutoRun: true, onRun: summary => { saved.push(summary); } });
+    expect(runs).toEqual([[pyCodeDemo.starter, '2\n3']]);
+    expect(saved).toEqual([]); expect(text()).not.toContain(t.wrongFirst);
+    await mount({ holdAutoRun: false, onRun: summary => { saved.push(summary); } });
+    expect(saved).toHaveLength(1); expect(text()).toContain(t.wrongFirst);
+    await mount({ holdAutoRun: false });
+    expect(runs).toHaveLength(1); expect(saved).toHaveLength(1);
+  });
   it('E1 review: the starter\'s Run is saved with starter, and a restored starter Run keeps its "wrong first" heading', async () => {
     const saved: unknown[] = [];
     await mount({ onRun: summary => { saved.push(summary); } });
@@ -207,6 +230,15 @@ describe('a code step, used', () => {
     expect(checked.map(each => each.correct)).toEqual([false, false, false, true]);
     expect(() => button(t.check)).toThrow();
   });
+  it('Relief 11:25 P2: a step\'s pass note shows under a right Check only', async () => {
+    const replies: PyCheckResult[] = [{ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }, { correct: true, awarded: 5, cases: [{ id: 'case-1', passed: true, visible: true }] }];
+    await mount({ passNote: { en: 'Now try it with recursion.', th: 'ลองแบบเรียกตัวเอง' },
+      onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => replies.shift()! });
+    await press(button(t.check));
+    expect(text()).not.toContain('Now try it with recursion.');
+    await press(button(t.check));
+    expect(text()).toContain('Now try it with recursion.');
+  });
   it('the challenge never offers Show me how; a partial model is titled as a plan', async () => {
     const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
     await mount({ canShow: false, onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => wrong, onRevealStep: async () => ({ awarded: 0, answer: [] }) });
@@ -247,11 +279,45 @@ describe('the Run replay (LineRunner autoPlay)', () => {
   const reduce = (matches: boolean) => vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches, addEventListener() {}, removeEventListener() {} }) });
   const show = async () => { await act(async () => { root!.render(createElement(LineRunner, { code, steps, input: ['12', '8'], t, autoPlay: true, error })); }); };
   const node = (name: string) => dom.all().find(each => each.nodeName === name)!;
-  const status = () => dom.all().find(each => each.attributes.role === 'status')!;
+  // The replay's own line (round 2 moved the action row under the Screen, so it is no longer the first status).
+  const status = () => dom.all().find(each => each.attributes.role === 'status' && each.attributes.class === 'py-runner-now')!;
   const key = async (name: string, extra: object = {}) => { await act(async () => { reactProps(node('SECTION')).onKeyDown?.({ key: name, preventDefault() {}, ...extra }); }); };
   const announced = () => dom.all().find(each => each.attributes.class === 'py-sr')!.textContent;
   const output = () => dom.all().find(each => each.nodeName === 'PRE' && each.parentNode?.attributes.class === 'py-output')!.textContent;
   const crashLine = () => dom.all().filter(each => each.nodeName === 'LI' && each.attributes['data-error']).map(each => each.textContent);
+
+  it('the Owner 20 Oct P1: each replay step (Run, Next, Back) goes to the player for its cast; a crash marks the last step; gone on unmount', async () => {
+    reduce(true);
+    const got: ({ at: number; error: boolean; n: number } | null)[] = [];
+    await mount({ initialCode: 'x = 1', onReplayStep: replay => got.push(replay && { at: replay.at, error: replay.error, n: replay.steps.length }) });
+    runReply = () => ({ kind: 'error', out: '', error: 'TypeError: x', line: 3, timedOut: false, truncated: false, steps });
+    await press(button(t.runCode));
+    expect(got.at(-1)).toEqual({ at: 0, error: true, n: 3 });
+    await press(button(t.forward)); expect(got.at(-1)?.at).toBe(1);
+    await press(button(t.forward)); expect(got.at(-1)?.at).toBe(2);
+    await press(button(t.back)); expect(got.at(-1)?.at).toBe(1);
+    await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    expect(got.at(-1)).toBeNull();
+  });
+  it('Relief 06:28 P2 3: a Run that stopped before any traced line (a SyntaxError) still gives the cast one error step on its line', async () => {
+    reduce(true);
+    const got: ({ at: number; error: boolean; line: number } | null)[] = [];
+    await mount({ initialCode: 'print(1', onReplayStep: replay => got.push(replay && { at: replay.at, error: replay.error, line: replay.steps[0]!.line }) });
+    runReply = () => ({ kind: 'error', out: '', error: "SyntaxError: '(' was never closed", line: 1, timedOut: false, truncated: false });
+    await press(button(t.runCode));
+    expect(got.at(-1)).toEqual({ at: 0, error: true, line: 1 });
+  });
+  it('Relief 06:28 P2 5: Lite / Motion off (data-motion=calm) still plays by itself, at the calm pace; the device setting starts still', async () => {
+    reduce(false);
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null, documentElement: { dataset: { motion: 'calm' } } });
+    vi.useFakeTimers();
+    await show();
+    expect(status().textContent).toBe('Line 1 runs next');
+    await act(async () => { vi.advanceTimersByTime(STEP_MS + 50); });
+    expect(status().textContent).toBe('Line 1 runs next');
+    await act(async () => { vi.advanceTimersByTime(CALM_STEP_MS - STEP_MS); });
+    expect(status().textContent).toBe('Line 2 runs next');
+  });
 
   it('prefers-reduced-motion: no auto-play, it starts at step 1; the arrow keys step and the crash shows on the last step', async () => {
     reduce(true);
@@ -401,7 +467,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(status().textContent).toBe('Line 2 runs next');
     expect(editor().debug?.line).toBe(2);
     // ArrowRight on the action row steps the replay; one a tab list used is not stepped again
-    await act(async () => { reactProps(node('BUTTON').parentNode!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
+    await act(async () => { reactProps(dom.all().find(each => (each.attributes.class ?? '').split(' ').includes('pc-actions'))!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
     expect(status().textContent).toBe('Line 3 runs next');
     await act(async () => { reactProps(dom.all().find(each => (each.attributes.class ?? '').startsWith('pc-console'))!).onKeyDown?.({ key: 'ArrowLeft', defaultPrevented: true, preventDefault() {} }); });
     expect(status().textContent).toBe('Line 3 runs next');
@@ -412,8 +478,9 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     const verdict = dom.all().find(each => each.attributes.class === 'py-verdict')!;
     expect(focused.at(-1)).toBe(verdict);
     expect(verdict.parentNode!.attributes.class).toBe('pc-task-body');
-    expect(at('pc-actions')).toBeLessThan(at('pc-console'));
+    // Round 2 (Owner call 3): the Screen right under the editor, then the verdict, then the actions.
     expect(at('pc-console')).toBeLessThan(at('py-verdict'));
+    expect(at('py-verdict')).toBeLessThan(at('pc-actions'));
   });
 
   it("a code step passes the run's whole screen to the crash step and opens the Error tab; a stepCap Run opens on its last step", async () => {

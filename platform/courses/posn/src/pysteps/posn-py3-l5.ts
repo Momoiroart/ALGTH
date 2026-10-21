@@ -19,10 +19,10 @@ export const posnPy3L5: PyStepsLesson = {
         th: 'แต่ละรอบม้าลายข้ามไป 4 ตัว z คือจำนวนที่ยังรออยู่ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '8\n4', th: '8\n4' }, note: { en: 'print is after z = z - 4, so the first line is already 4.', th: 'print อยู่หลัง z = z - 4 บรรทัดแรกจึงเป็น 4 แล้ว' } },
+        { id: 'a', text: { en: '8\n4', th: '8\n4' }, note: { en: 'print is after z = z - 4. Check what z holds the first time print runs.', th: 'print อยู่หลัง z = z - 4 ลองดูว่าตอน print ทำงานครั้งแรก z เก็บค่าอะไร' } },
         { id: 'b', text: { en: '4\n0', th: '4\n0' }, note: { en: '8 → 4 → 0. When z is 0, z != 0 is False and the herd stops. print comes after the update, so 8 never shows.', th: '8 → 4 → 0 พอ z เป็น 0 จะได้ z != 0 เป็น False ฝูงจึงหยุด print อยู่หลังการอัปเดต 8 จึงไม่ขึ้นบนจอ' } },
-        { id: 'c', text: { en: '4\n0\n-4', th: '4\n0\n-4' }, note: { en: 'After 0 the question is checked again: 0 != 0 is False, so there is no third round.', th: 'หลังจาก 0 คำถามถูกตรวจอีกครั้ง: 0 != 0 เป็น False จึงไม่มีรอบที่สาม' } },
-        { id: 'd', text: { en: 'It never stops', th: 'ไม่มีวันหยุด' }, note: { en: 'Not this time: 4 at a time from 8 lands exactly on 0. (Step 4 shows a counter that skips its stop value.)', th: 'ครั้งนี้ไม่ใช่ ลดทีละ 4 จาก 8 ลงที่ 0 พอดี (ขั้นที่ 4 จะได้เห็นตัวนับที่กระโดดข้ามค่าที่ต้องหยุด)' } },
+        { id: 'c', text: { en: '4\n0\n-4', th: '4\n0\n-4' }, note: { en: 'The question is checked again after every round. Check z != 0 before you add a third round.', th: 'คำถามถูกตรวจอีกครั้งหลังทุกรอบ ลองตรวจ z != 0 ก่อนจะนับรอบที่สาม' } },
+        { id: 'd', text: { en: 'It never stops', th: 'ไม่มีวันหยุด' }, note: { en: 'Write z after each round: does one of them make z != 0 False? (Step 4 shows a counter that skips its stop value.)', th: 'ลองเขียนค่า z หลังแต่ละรอบ: มีค่าไหนที่ทำให้ z != 0 เป็น False ไหม (ขั้นที่ 4 จะได้เห็นตัวนับที่กระโดดข้ามค่าที่ต้องหยุด)' } },
       ] },
     },
     {
@@ -38,7 +38,7 @@ export const posnPy3L5: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'The loop stops because k gets smaller every round, so k > 0 soon turns False.', th: 'ลูปหยุดได้เพราะ k ลดลงทุกรอบ k > 0 จึงกลายเป็น False ในไม่ช้า' }, note: { en: 'Yes: 9 > 0 → k = 5; 5 > 0 → k = 1; 1 > 0 → k = -3; -3 > 0 is False, so it stops and prints -3.', th: 'ใช่ 9 → 5 → 1 → -3 แล้ว -3 > 0 เป็น False ลูปจึงหยุด จอขึ้น -3' } },
-        { id: 'b', text: { en: 'The loop stops only when k is exactly 0.', th: 'ลูปหยุดเมื่อ k เป็น 0 พอดีเท่านั้น' }, note: { en: '> does not need to hit 0: k jumps from 1 to -3 and still stops. The screen shows -3.', th: '> ไม่ต้องลงที่ 0 พอดี k กระโดดจาก 1 ไป -3 ก็ยังหยุดได้ จอขึ้น -3' } },
+        { id: 'b', text: { en: 'The loop stops only when k is exactly 0.', th: 'ลูปหยุดเมื่อ k เป็น 0 พอดีเท่านั้น' }, note: { en: 'Read the sign again: k > 0 is False for more than one value. Watch k at the last check.', th: 'อ่านเครื่องหมายอีกครั้ง: k > 0 เป็น False ได้มากกว่าค่าเดียว ลองดูค่า k ตอนตรวจครั้งสุดท้าย' } },
         { id: 'c', text: { en: 'If the line were k = k + 4, the loop would never stop.', th: 'ถ้าบรรทัดนั้นเป็น k = k + 4 ลูปจะไม่มีวันหยุด' }, note: { en: 'Yes: k would grow 9, 13, 17 … and stay above 0.', th: 'ใช่ k จะเพิ่มเป็น 9, 13, 17 … และมากกว่า 0 ตลอดไป' } },
         { id: 'd', text: { en: 'print(k) runs in every round.', th: 'print(k) ทำงานทุกรอบ' }, note: { en: 'It has no indent, so it runs once, after the loop.', th: 'บรรทัดนี้ไม่ได้ย่อหน้า จึงทำงานครั้งเดียวหลังลูป' } },
       ] },
@@ -56,9 +56,9 @@ export const posnPy3L5: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '13\n4\n1', th: '13\n4\n1' }, note: { en: '40 // 3 = 13, 13 // 3 = 4, 4 // 3 = 1, and 1 > 1 is False, so it stops.', th: '40 // 3 = 13, 13 // 3 = 4, 4 // 3 = 1 แล้ว 1 > 1 เป็น False ลูปจึงหยุด' } },
-        { id: 'b', text: { en: '13\n4\n1\n0', th: '13\n4\n1\n0' }, note: { en: 'After 1 the question is checked again: 1 > 1 is False, so there is no 4th round.', th: 'หลังจาก 1 คำถามถูกตรวจอีกครั้ง: 1 > 1 เป็น False จึงไม่มีรอบที่ 4' } },
+        { id: 'b', text: { en: '13\n4\n1\n0', th: '13\n4\n1\n0' }, note: { en: 'The question is checked again after every round. Check a > 1 before you add a 4th round.', th: 'คำถามถูกตรวจอีกครั้งหลังทุกรอบ ลองตรวจ a > 1 ก่อนจะนับรอบที่ 4' } },
         { id: 'c', text: { en: '40\n13\n4', th: '40\n13\n4' }, note: { en: 'print comes after the update, so 40 is never printed.', th: 'print อยู่หลังการอัปเดต 40 จึงไม่เคยถูกพิมพ์' } },
-        { id: 'd', text: { en: 'It never stops', th: 'ไม่มีวันหยุด' }, note: { en: '// keeps making a smaller, and it reaches 1, where a > 1 is False.', th: '// ทำให้ a เล็กลงเรื่อย ๆ จนถึง 1 ซึ่ง a > 1 เป็น False' } },
+        { id: 'd', text: { en: 'It never stops', th: 'ไม่มีวันหยุด' }, note: { en: '// keeps making a smaller. Follow a round by round and check a > 1 each time.', th: '// ทำให้ a เล็กลงเรื่อย ๆ ลองไล่ค่า a ทีละรอบ แล้วตรวจ a > 1 ทุกครั้ง' } },
       ] },
     },
     {
@@ -75,7 +75,7 @@ export const posnPy3L5: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'while n != 1 stops only when n is exactly 1.', th: 'while n != 1 หยุดเมื่อ n เป็น 1 พอดีเท่านั้น' }, note: { en: 'Yes: 11 is odd, so steps of 2 land on 1: 11 → 9 → 7 → 5 → 3 → 1, and 1 != 1 is False.', th: 'ใช่ 11 เป็นเลขคี่ ลดทีละ 2 จึงลงที่ 1 พอดี: 11 → 9 → 7 → 5 → 3 → 1 แล้ว 1 != 1 เป็น False' } },
         { id: 'b', text: { en: 'If n started at 10, this loop would never stop.', th: 'ถ้า n เริ่มที่ 10 ลูปนี้จะไม่มีวันหยุด' }, note: { en: 'Yes: 10, 8, 6, 4, 2, 0, -2 … all even, so n jumps over 1 and is never 1.', th: 'ใช่ 10, 8, 6, 4, 2, 0, -2 … เป็นเลขคู่ทั้งหมด n จึงกระโดดข้าม 1 และไม่เคยเป็น 1' } },
-        { id: 'c', text: { en: 'If n started at 10, Python would stop with an error once n goes past 1.', th: 'ถ้า n เริ่มที่ 10 Python จะหยุดและแจ้งข้อผิดพลาดเมื่อ n เลย 1 ไป' }, note: { en: 'There is no error: it just keeps going. The app stops it after 2 seconds.', th: 'ไม่มีข้อผิดพลาด มันแค่ทำต่อไปเรื่อย ๆ แอปจะหยุดให้หลัง 2 วินาที' } },
+        { id: 'c', text: { en: 'If n started at 10, Python would stop with an error once n goes past 1.', th: 'ถ้า n เริ่มที่ 10 Python จะหยุดและแจ้งข้อผิดพลาดเมื่อ n เลย 1 ไป' }, note: { en: 'Going past the target is not a mistake Python can see: every line is valid code. Check whether the condition ever turns False.', th: 'การที่ค่าเลยเป้าหมายไปไม่ใช่สิ่งที่ Python มองว่าผิด ทุกบรรทัดเขียนถูกต้อง ลองตรวจดูว่าเงื่อนไขจะกลายเป็น False ได้หรือไม่' } },
         { id: 'd', text: { en: 'If n started at 10, while n > 1 would never stop either.', th: 'ถ้า n เริ่มที่ 10 แล้วใช้ while n > 1 ก็จะไม่มีวันหยุดเหมือนกัน' }, note: { en: '> stops for anything not above 1: it prints 8, 6, 4, 2, 0 and stops.', th: '> หยุดได้ทุกค่าที่ไม่มากกว่า 1 จอขึ้น 8, 6, 4, 2, 0 แล้วหยุด' } },
       ] },
     },
@@ -91,10 +91,10 @@ export const posnPy3L5: PyStepsLesson = {
         math: [{ en: '0 // 2 = 0, so halving never goes below 0', th: '0 // 2 = 0 การแบ่งครึ่งจึงไม่มีวันต่ำกว่า 0' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'bank full', th: 'bank full' }, note: { en: 'That line is after the loop, and the loop never ends: 20, 10, 5, 2, 1, 0, 0, 0 … and 0 >= 0 is always True. With a > 0 it would print bank full.', th: 'บรรทัดนั้นอยู่หลังลูป แต่ลูปไม่มีวันจบ: 20, 10, 5, 2, 1, 0, 0, 0 … และ 0 >= 0 เป็น True เสมอ ถ้าใช้ a > 0 จอจะขึ้น bank full' } },
+        { id: 'a', text: { en: 'bank full', th: 'bank full' }, note: { en: 'That line is after the loop, so it shows only if the loop ends. Follow a down to 0, then check a >= 0 again.', th: 'บรรทัดนั้นอยู่หลังลูป จะขึ้นบนจอก็ต่อเมื่อลูปจบ ลองไล่ค่า a ลงไปจนถึง 0 แล้วตรวจ a >= 0 อีกครั้ง' } },
         { id: 'b', text: { en: 'It never stops', th: 'ไม่มีวันหยุด' }, note: { en: '0 // 2 is 0, so a gets stuck at 0, and a >= 0 stays True forever: 20 → 10 → 5 → 2 → 1 → 0 → 0 → …, and print("bank full") is never reached.', th: '0 // 2 ได้ 0 ค่า a จึงติดอยู่ที่ 0 และ a >= 0 เป็น True ตลอดไป: 20 → 10 → 5 → 2 → 1 → 0 → 0 → … จึงไปไม่ถึง print("bank full")' } },
-        { id: 'c', text: { en: '0', th: '0' }, note: { en: 'Nothing in the loop prints, and the print after it is never reached.', th: 'ในลูปไม่มีอะไรพิมพ์ และ print หลังลูปก็ไม่เคยได้ทำงาน' } },
-        { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Nothing goes wrong in a single line. The loop just never ends. In the app, the Run is stopped after 2 seconds with a "ran too long" note.', th: 'ไม่มีบรรทัดไหนผิด ลูปแค่ไม่มีวันจบ ในแอป การรันจะถูกหยุดหลัง 2 วินาที พร้อมข้อความว่าทำงานนานเกินไป' } },
+        { id: 'c', text: { en: '0', th: '0' }, note: { en: 'Nothing in the loop prints, so a value of a cannot show from inside it. Follow a and check a >= 0 every round.', th: 'ในลูปไม่มีคำสั่งพิมพ์ ค่า a จึงขึ้นบนจอจากในลูปไม่ได้ ลองไล่ค่า a แล้วตรวจ a >= 0 ทุกรอบ' } },
+        { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Each line on its own is fine Python. Follow a past 0 and check a >= 0 again.', th: 'แต่ละบรรทัดเขียนถูกตามหลัก Python ลองไล่ค่า a ต่อจาก 0 แล้วตรวจ a >= 0 อีกครั้ง' } },
       ] },
     },
     {

@@ -32,9 +32,13 @@ export interface MeadowView {
   /** Each cheer is the full celebration (the Python step player, Relief 16 Oct 09:53: a right step's cheer must read for
    * 1.5-2 s), not a round's beat-fitted one: nothing waits on it, the child reads the verdict meanwhile. */
   longCheer?: boolean;
+  /** The Python step player's stepped line (the Owner 20 Oct P1): a new key acts it out and holds until the next. var: that
+   * slime hops and holds the tag up; test: Wun nods (ok) or looks puzzled; round: the slime in focus perks up; print: Wun
+   * speaks; error: Wun looks puzzled and the slimes wobble. */
+  line?: { key: string; kind: 'var' | 'test' | 'round' | 'print' | 'error' | 'idle'; actor: number; ok?: boolean; round?: { n: number; slime: number }; value?: string; alt?: boolean };
 }
-/** Where each slime's slot goes (over its head), in CSS px from the canvas's top left. */
-export interface MeadowLayout { slimes: { x: number; y: number }[] }
+/** Where each slime's slot goes (over its head), and Wun's head (the print bubble's anchor), in CSS px from the canvas's top left. */
+export interface MeadowLayout { slimes: { x: number; y: number }[]; wun?: { x: number; y: number } }
 export interface Meadow3D { update(view: MeadowView): void; dispose(): void }
 export interface MeadowModelUrls { wun: string; slime: string; environment?: string }
 
@@ -136,7 +140,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   stage.idle(() => undefined);
   let laid = '';
   stage.onFrame(() => {
-    const layout: MeadowLayout = { slimes: slimes.map(each => stage.project(new THREE.Vector3(each.cast.root.position.x, 1.0, each.cast.root.position.z)) ?? { x: -999, y: -999 }) };
+    const layout: MeadowLayout = { slimes: slimes.map(each => stage.project(new THREE.Vector3(each.cast.root.position.x, 1.0, each.cast.root.position.z)) ?? { x: -999, y: -999 }), wun: stage.project(new THREE.Vector3(0, 1.7, WUN_Z)) ?? undefined };
     // No layout before the slimes are in (Relief 18:24 P2 3): the flat slimes stay until the ring is drawn.
     if (!layout.slimes.length) return;
     const key = JSON.stringify(layout); if (key !== laid) { laid = key; onLayout(layout); }
@@ -158,7 +162,8 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     const id = ++delivery; const receiver = slimes[next.actor];
     const sender = next.operation === 'copy' ? slimes[next.source ?? -1] : undefined;
     const from = (sender?.cast.root.position ?? wun.root.position).clone().add(new THREE.Vector3(0, 0.85, 0));
-    const to = receiver ? receiver.cast.root.position.clone().add(new THREE.Vector3(0, 0.85, 0)) : new THREE.Vector3(0.65, 0.85, WUN_Z + 0.45);
+    // A held slime is lifted: the tag lands on its raised head (Relief 06:28 P3: it never landed).
+    const to = receiver ? receiver.cast.root.position.clone().setY(0).add(new THREE.Vector3(0, 0.85 + (held.slime === next.actor ? HOLD.lift : 0), 0)) : new THREE.Vector3(0.65, 0.85, WUN_Z + 0.45);
     // Reading the start/end of a round keeps the tag with that slime; it is not an assignment from Wun.
     if (next.operation === 'remember' && receiver) from.copy(to).add(new THREE.Vector3(0, 0.3, 0));
     tag.position.copy(from); tag.visible = true;
@@ -174,9 +179,9 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
       return t < 1;
     });
   };
-  const wobble = (k: number) => {
-    const each = slimes[k]; if (!each) return; const start = performance.now();
-    stage.animate((_, now) => { const t = Math.min(1, (now - start) / WOBBLE_MS); each.cast.root.rotation.z = Math.sin(t * Math.PI * 3) * 0.18 * (1 - t); return t < 1; });
+  const wobble = (k: number, amount = 0.18, ms = WOBBLE_MS) => {
+    const each = slimes[k]; if (!each) return; const start = performance.now(); const turns = ms > WOBBLE_MS ? 6 : 3;
+    stage.animate((_, now) => { const t = Math.min(1, (now - start) / ms); each.cast.root.rotation.z = Math.sin(t * Math.PI * turns) * amount * (1 - t); return t < 1; });
   };
   // A slime steps into the ring (fits) or back out (any other mood), eased over 240 ms.
   const step = (k: number, count: number, inside: boolean) => {
@@ -189,9 +194,13 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // worng user get it right"). A named reaction clip plays when the model carries it (GPT's A1: look, fits, celebrate);
   // until then the nearest clip or a coded squash stands in. Each is short and returns to rest.
   const playFirst = (cast: CastMember, names: readonly string[], speed = 1) => { for (const name of names) { const ms = cast.play(name, { speed }); if (ms) return ms; } return 0; };
+  // The rest scale is kept per root, and a new pop takes over from one still running: reading the scale mid-pop as the
+  // base grew a slime a little on every overlapping pop until the camera sat inside it (Relief 18:14 P1: a brown screen
+  // from the outline's inside on the recursion lesson, where slot 0 pops every line).
+  const pops = new WeakMap<THREE.Object3D, { base: number; id: number }>();
   const pop = (root: THREE.Object3D, amount = 0.22, ms = 260) => {
-    const start = performance.now(); const base = root.scale.x;
-    stage.animate((_, now) => { const t = Math.min(1, (now - start) / ms); const s = Math.sin(t * Math.PI) * amount * (1 - t * 0.4); root.scale.set(base * (1 + s * 0.6), base * (1 - s), base * (1 + s * 0.6)); if (t >= 1) root.scale.setScalar(base); return t < 1; });
+    const start = performance.now(); const mine = pops.get(root) ?? { base: root.scale.x, id: 0 }; const id = ++mine.id; pops.set(root, mine); const base = mine.base;
+    stage.animate((_, now) => { if (mine.id !== id) return false; const t = Math.min(1, (now - start) / ms); const s = Math.sin(t * Math.PI) * amount * (1 - t * 0.4); root.scale.set(base * (1 + s * 0.6), base * (1 - s), base * (1 + s * 0.6)); if (t >= 1) root.scale.setScalar(base); return t < 1; });
   };
   // A clip fitted under `cap` ms (a round's cheer follows the react and must not hold the next box); 0 when the model lacks it.
   const fitted = (cast: CastMember, name: string, cap: number) => { const ms = cast.play(name); return ms > cap ? cast.play(name, { speed: ms / cap }) : ms; };
@@ -201,11 +210,55 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     wunRest ??= wun.root.position.y; const base = wunRest; const id = ++leapId; const start = performance.now();
     stage.animate((_, now) => { if (id !== leapId) return false; const t = Math.min(1, (now - start) / (ms * times)); wun.root.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * height * (1 - t * 0.35); if (t >= 1) wun.root.position.y = base; return t < 1; });
   };
+  // Held poses (Relief 06:28 P1: two stills in a row must show what the line did): the line's slime stays lifted with its
+  // tag, Wun stays tilted (puzzled) or bigger (cheer, speak) until the next line or the verdict. Eased every frame; written
+  // only while moving or held, so the other moves (steps into the ring, leaps, pops) own the rest of the time.
+  // alt (every other line): the same beat twice in a row takes the other pose, so a repeat still reads as new (Relief 07:48 P1 1).
+  const HOLD = { lift: 0.42, liftAlt: 0.26, lean: 0.22, tilt: 0.34, nod: 0.14, cheer: 0.16, speak: 0.08, shaken: 0.45, ease: 0.2 } as const;
+  const held = { slime: -1, wun: 'rest' as 'rest' | 'cheer' | 'puzzled' | 'speak', alt: false, shaken: false };
+  const lifts: number[] = [], leans: number[] = []; let tilt = 0, grow = 0; const wunScale = wun.root.scale.x; pops.set(wun.root, { base: wunScale, id: 0 });
+  stage.onFrame(() => {
+    slimes.forEach((each, i) => {
+      const mine = held.slime === i;
+      const goal = mine ? (held.alt ? HOLD.liftAlt : HOLD.lift) : 0; const was = lifts[i] ?? 0;
+      // An error leaves every slime tilted (alternate ways) until the next line (Relief 07:48 P2 6: no wobble in any still).
+      const leanGoal = held.shaken ? (i % 2 ? -HOLD.shaken : HOLD.shaken) : mine && held.alt ? HOLD.lean : 0; const leaned = leans[i] ?? 0;
+      if (leanGoal || Math.abs(leaned) > 0.002) { leans[i] = leaned + (leanGoal - leaned) * HOLD.ease; each.cast.root.rotation.z = leans[i]!; } else leans[i] = 0;
+      if (!goal && was < 0.002) { lifts[i] = 0; return; }
+      lifts[i] = was + (goal - was) * HOLD.ease; each.cast.root.position.y = lifts[i]!;
+    });
+    const tiltGoal = held.wun === 'puzzled' ? (held.alt ? -HOLD.tilt : HOLD.tilt) : held.wun === 'speak' ? (held.alt ? -HOLD.nod : HOLD.nod) : 0, growGoal = held.wun === 'cheer' ? HOLD.cheer : held.wun === 'speak' ? HOLD.speak : 0;
+    if (tiltGoal || Math.abs(tilt) > 0.002) { tilt += (tiltGoal - tilt) * HOLD.ease; wun.root.rotation.z = tilt; }
+    if (growGoal || Math.abs(grow) > 0.002) { grow += (growGoal - grow) * HOLD.ease; wun.root.scale.setScalar(wunScale * (1 + grow)); }
+  });
   const slimeWave = (gap: number) => slimes.forEach((each, k) => setTimeout(() => { if (!disposed && !playFirst(each.cast, ['celebrate', 'fits', 'hop'])) pop(each.cast.root, 0.3, 320); }, gap * k));
+  let lastRound = 0;
+  const actLine = (line: NonNullable<MeadowView['line']>) => {
+    held.slime = line.kind === 'var' || line.kind === 'round' || line.kind === 'error' ? line.actor : -1;
+    held.wun = line.kind === 'test' ? (line.ok ? 'cheer' : 'puzzled') : line.kind === 'error' ? 'puzzled' : line.kind === 'print' ? 'speak' : 'rest';
+    held.alt = !!line.alt; held.shaken = line.kind === 'error';
+    // The line's box sign is DOM over the scene (SceneBeat), placed at this slime from the layout and kept inside the scene.
+    if (line.kind === 'var') { const slime = slimes[line.actor]; if (slime) { slime.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS }); pop(slime.cast.root, 0.34, 380); } }
+    else if (line.kind === 'test' && line.ok) { playFirst(wun, ['fits', 'celebrate']); leap(0.22, 360, 2); }
+    else if (line.kind === 'test' || line.kind === 'error') { playFirst(wun, ['look']); if (line.kind === 'error') slimes.forEach((_, k) => wobble(k, 0.3, 900)); }
+    else if (line.kind === 'print') { playFirst(wun, ['speak', 'talk', 'count'], 2.5); leap(0.12, 220); }
+    // One pop per round, when the line opens a new one (any kind of line, Relief 06:28 P2 4).
+    const round = line.round?.n ?? 0;
+    if (round && round !== lastRound) { const slime = slimes[line.round!.slime]; if (slime && line.round!.slime !== held.slime) pop(slime.cast.root, 0.38, 420); }
+    lastRound = round;
+    if (canvas.dataset) canvas.dataset.actorBeat = line.key;
+  };
+  const rest = () => { held.slime = -1; held.wun = 'rest'; held.alt = false; held.shaken = false; lastRound = 0; };
   let celebrated = false;
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
   const apply = (next: MeadowView, before: MeadowView | null) => {
-    if (next.phase === 'highlight' || next.phase === 'idle') { delivery++; tag.visible = false; }
+    const newLine = !!next.line && next.line.key !== before?.line?.key;
+    // A var line's tag stays held up over its slime until the next line; no line (or the verdict) clears the tag and the
+    // held poses (Relief 06:28 P3: the tag stayed after a verdict).
+    if ((next.phase === 'highlight' || next.phase === 'idle') && (newLine || next.line?.kind !== 'var')) { delivery++; tag.visible = false; }
+    // Only the step player sends lines; GameStage's tag still rides through its react as before.
+    if ((before?.line && !next.line) || (next.line && next.phase === 'react' && before?.phase !== 'react')) { delivery++; tag.visible = false; rest(); }
+    if (newLine && next.line) actLine(next.line);
     if (next.phase === 'act' && before?.phase !== 'act') deliver(next);
     if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
       const mood = next.moods[next.actor];

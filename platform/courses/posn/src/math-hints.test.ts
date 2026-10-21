@@ -401,6 +401,8 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // pseudo-class alone).
     const reachesChip = (selector: string) => selector.split(',').some(part => /^(?:code|li|\*)?(?:[[:]|$)|^(?:code|li)\b/i.test(part.trim().split(/[\s>+~]+/).at(-1) ?? ''));
     expect(spaces.filter(({ file, selector }) => file !== 'courses/posn/src/trace.css' && reachesChip(selector)).map(({ file, selector }) => `${file}: ${selector}`)).toEqual([
+      // An HKICO paper card's printed output stays on its one line (pre, Relief 20 Oct P1): spaces as printed.
+      'courses/posn/src/pysteps-paper.css: .py-choice[data-paper] label>code',
       // The Python step player's code lines and choice codes keep every space too (pre / pre-wrap): printed output and code as written.
       'courses/posn/src/pysteps.css: .py-code code',
       'courses/posn/src/pysteps.css: .py-choice code',
@@ -417,6 +419,8 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       'courses/posn/src/pycode/pycode.css: .pc-hints .py-code code',
       // H1: the code step's hint tabs wrap the plan's long lines (pre-wrap) instead of cutting them; spaces as written.
       'courses/posn/src/pycode/pycode.css: .py-player[data-kind=code] .pc-hint-tab .py-code code',
+      // HKICO round 2: the goal line's expected and got output (pre-wrap): spaces as printed, the server compares them.
+      'courses/posn/src/pycode/pycode.css: .pc-goal code',
       // The meadow story's code line (R12) is pre-wrap: it keeps every space as written, the opposite of collapsing them.
       'courses/posn/src/components/scenes/meadowStory.css: .meadow-story code',
       'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',

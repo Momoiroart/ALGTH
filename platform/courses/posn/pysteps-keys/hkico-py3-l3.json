@@ -1,0 +1,115 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000303",
+ "gate": "challenge",
+ "answers": {
+  "predict": "d",
+  "skip-and-stop": "a,b",
+  "while-continue": "b",
+  "first-match": "a",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "kept = []\nwhile True:\n    w = input()\n    if w == 'end':\n        break\n    if w[0] == '#':\n        continue\n    kept.append(w)\nprint(kept)\n",
+   "how": "# Plan: while True reads one name per round. At 'end' the loop must stop for good (break);\n# a line starting with '#' is skipped and reading goes on (continue).\n    if w == 'end':\n        break\n    if w[0] == '#':\n        continue\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "Gull",
+      "#late",
+      "Tern",
+      "end"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "a1",
+      "end",
+      "b2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "x",
+      "y",
+      "z",
+      "end"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "#skip",
+      "keg",
+      "end"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "#1",
+      "#2",
+      "yak",
+      "end"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\nfor d in range(2, n + 1):\n    if n % d == 0:\n        break\nprint(d)\n",
+   "how": "n = int(input())\n# d = 2, 3, ..., n: n itself always divides n, so the loop always finds one\nfor d in range(2, n + 1):\n    if n % d == 0:\n        # the first divisor: stop here, d keeps this value\n        break\nprint(d)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "15"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "49"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "13"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

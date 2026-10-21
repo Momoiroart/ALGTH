@@ -13,15 +13,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
-import { fill } from '../trace-core.ts';
+import { fill, shownValue } from '../trace-core.ts';
 import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
 import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
+import { SceneBeat } from '../components/SceneBeat.tsx';
 import { Prose } from '../components/Prose.tsx';
 import { ToolPanels, ToolsBar, type Tool, type ToolKey } from '../components/ToolsTray.tsx';
 import { WunHelper } from '../components/WunHelper.tsx';
 import { HintBody } from '../components/HintBody.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
-import type { PyAsk } from '../pysteps/types.ts';
+import type { PyAsk, PyRunnerStep } from '../pysteps/types.ts';
 import type { Copy, Hint, Locale } from '../types.ts';
 import { explain } from './explain.ts';
 import { evidence, type Evidence, type RunEnd } from './evidence.ts';
@@ -48,6 +49,8 @@ export interface CodeTaskProps {
   /** Show me how is offered here (fix and write steps; never in the challenge). */
   canShow: boolean;
   nudge?: Copy; hint?: Hint;
+  /** Shown under a pass (the step's passNote). */
+  passNote?: Copy;
   onCaseInputs?: (step: string) => Promise<readonly PyCaseInput[]>;
   onCheckCases?: (step: string, code: string, outputs: readonly PyCaseOutput[]) => Promise<PyCheckResult>;
   onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
@@ -64,6 +67,14 @@ export interface CodeTaskProps {
   rail?: HTMLElement | null;
   /** H1: the player's game slot beside Wun: the boxes go there (absent: they stay first in the task). */
   game?: HTMLElement | null;
+  /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
+  beat?: HTMLElement | null;
+  /** The 3D scene's projected heads, for the print bubble and the box sign (SceneBeat). */
+  beatLayout?: { wun?: { x: number; y: number }; slimes: readonly { x: number; y: number }[] };
+  /** Wait with the fix step's first run until the 3D scene is ready, so its replay acts on screen (Relief 12:58 P2 2). */
+  holdAutoRun?: boolean;
+  /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */
+  onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
   task?: ReactNode;
   /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
@@ -122,26 +133,41 @@ export function CodeTask(props: CodeTaskProps) {
   const firstInput = ask.visibleCases[0]?.input ?? [];
   const expectedOf = new Map(ask.visibleCases.map(each => [each.id, each.expected]));
 
-  const doRun = async (program = code) => {
+  const showRun = (result: Awaited<ReturnType<typeof runPython>>, program: string) => {
+    const starter = program === ask.starter && ask.mode === 'fix';
+    setRun({ ...result, starter, code: program, id: ++runId.current });
+    cue(result.kind === 'ok' ? 'fits' : 'look');
+    if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line, ...(starter ? { starter } : {}) });
+    if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
+  };
+  // The open-time run's result while the 3D scene is still being waited for: its replay starts once the wait is over.
+  const pendingRun = useRef<{ result: Awaited<ReturnType<typeof runPython>>; program: string } | null>(null);
+  const holding = useRef(props.holdAutoRun); holding.current = props.holdAutoRun;
+  const doRun = async (program = code, onOpen = false) => {
     if (busy) return;
+    pendingRun.current = null;
     setRunning(true); setProblem('');
     try {
       const result = await runPython(program, stdin(firstInput), { trace: true }); setLoadedOnce(true);
-      const starter = program === ask.starter && ask.mode === 'fix';
-      setRun({ ...result, starter, code: program, id: ++runId.current });
-      cue(result.kind === 'ok' ? 'fits' : 'look');
-      if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line, ...(starter ? { starter } : {}) });
-      if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
+      if (onOpen && holding.current) pendingRun.current = { result, program };
+      else showRun(result, program);
     } finally { setRunning(false); }
   };
-  // Fix mode shows the wrong output first: the starter runs once when the step opens on it.
+  // Fix mode shows the wrong output first: the starter runs once when the step opens on it. Python starts at once (its
+  // first load is the slow part); only the replay waits for the 3D scene, at most HOLD_RUN_MS (Relief 18:14 P2: the wait
+  // and the load in a row put the first act about 5 s after the editor showed).
   const autoRan = useRef(false);
   useEffect(() => {
     if (autoRan.current || ask.mode !== 'fix' || passed || code !== ask.starter) return;
-    autoRan.current = true; void doRun(ask.starter);
+    autoRan.current = true; void doRun(ask.starter, true);
     // Once, on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (props.holdAutoRun || !pendingRun.current) return;
+    const { result, program } = pendingRun.current; pendingRun.current = null; showRun(result, program);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.holdAutoRun, running]);
   useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
 
   const failed = run?.kind === 'error' || run?.kind === 'stepCap';
@@ -170,6 +196,13 @@ export function CodeTask(props: CodeTaskProps) {
   // (a SyntaxError). A Pause by the child within the first step does not open it early (H1 review).
   const autoError = useRef(-1);
   const waiting = !!steps && !runner.auto;
+  // The player's cast follows the same step as the chips (the Owner 20 Oct P1); null while running or with no replay.
+  const onReplayStep = useRef(props.onReplayStep); onReplayStep.current = props.onReplayStep;
+  // A run that stopped before its first traced line (a SyntaxError, IndentationError) still acts: one step on its error line,
+  // so the cast plays the error beat (Relief 06:28 P2 3).
+  const errorOnly = useMemo(() => (run && failed && !steps ? [{ line: run.line ?? 1, vars: {}, out: run.out ?? '' }] : null), [run, failed, steps]);
+  useEffect(() => { onReplayStep.current?.(running || !run ? null : steps ? { code: run.code, steps, at: runner.at, error: failed } : errorOnly ? { code: run.code, steps: errorOnly, at: 0, error: true } : null); }, [steps, run, running, runner.at, failed, errorOnly]);
+  useEffect(() => () => onReplayStep.current?.(null), []);
   useEffect(() => { if (run && failed && (crashShown || waiting) && autoError.current !== run.id) { autoError.current = run.id; setConTab('error'); } }, [run, failed, crashShown, waiting]);
 
   const check = async () => {
@@ -215,6 +248,7 @@ export function CodeTask(props: CodeTaskProps) {
     <div ref={verdictRef} tabIndex={-1} className="py-verdict" data-verdict={verdict ? (verdict.correct ? 'right' : 'look') : undefined} role="status" aria-live="polite">
       {problem && <p role="alert">{problem}</p>}
       {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
+      {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
       {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
         {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
       {verdict && (
@@ -281,7 +315,7 @@ export function CodeTask(props: CodeTaskProps) {
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
-        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{value}</span></li>
+        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
     </section>
   );
@@ -336,6 +370,11 @@ export function CodeTask(props: CodeTaskProps) {
     <div className="pc-task-body" data-mode={ask.mode}>
       {!props.game && game}
       {!railTask && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
+      {firstExpected && <p className="pc-goal" aria-label={t.goalLabel} data-match={runEv ? runEv.first === null : undefined}>
+        {firstInput.length > 0 && <span>{t.goalEnter} {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</span>}
+        <span>{t.goalWant} <code translate="no" lang="en" dir="ltr">{firstExpected.join('\n')}</code></span>
+        <span className="pc-goal-got">{t.goalGot} {run && !running ? <code translate="no" lang="en" dir="ltr">{run.out.replace(/\n$/, '') || t.noOutput}</code> : t.goalNotRun}</span>
+      </p>}
       <div className="pc-editor">
         <PythonEditor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
           errorLine={crashShown ? run.line : null} debug={debug}
@@ -343,20 +382,6 @@ export function CodeTask(props: CodeTaskProps) {
           onChange={value => { props.onCode(value); setRun(null); }}
           onRun={() => void doRun()}/>
         <p id={`${id}-help`} className="trace-help pc-editor-help">{t.editorHelp}</p>
-      </div>
-      {/* Run, Check and the replay's Back / Play / Next in one row; the arrow keys step the replay here and in the console */}
-      <div className="py-actions pc-actions" onKeyDown={steps ? runner.onKeyDown : undefined}>
-        <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
-        {!passed && <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
-        {steps && now && !running && <>
-          <span className="pc-replay" role="group" aria-label={t.replayTitle}>
-            {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
-            <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
-            {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
-            <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
-          </span>
-          <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
-        </>}
       </div>
       {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}
       <section className="pc-console trace-tools" aria-label={t.console} onKeyDown={steps ? runner.onKeyDown : undefined}>
@@ -369,7 +394,22 @@ export function CodeTask(props: CodeTaskProps) {
       {runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!atEnd || undefined}>{runEv.sentence}</p>}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
       {verdictBox}
+      {/* Run, Check and the replay's Back / Play / Next in one row; the arrow keys step the replay here and in the console */}
+      <div className="py-actions pc-actions" onKeyDown={steps ? runner.onKeyDown : undefined}>
+        <button type="button" className={run || passed ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
+        {!passed && <button type="button" className={run ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+        {steps && now && !running && <>
+          <span className="pc-replay" role="group" aria-label={t.replayTitle}>
+            {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
+            <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
+            {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
+            <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
+          </span>
+          <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
+        </>}
+      </div>
       {props.game && createPortal(game, props.game)}
+      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>
   );

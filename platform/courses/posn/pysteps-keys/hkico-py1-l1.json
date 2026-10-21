@@ -1,0 +1,102 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000101",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "groups": "a,c",
+  "order": "e",
+  "negative": "b",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "m = int(input())\nh = m // 60\nr = m % 60\nprint(h, r)\n",
+   "how": "m = int(input())\n# whole hours: // drops the decimal part\nh = m // 60\n# minutes left over: % keeps the rest\nr = m % 60\nprint(h, r)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "135"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "59"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "120"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "1000"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\na = n // 100\nb = n // 10 % 10\nc = n % 10\nprint(a + b + c)\n",
+   "how": "# 1. Read the number\nn = int(input())\n# 2. Hundreds: // 100; tens: drop the units, then keep the last digit; units: % 10\na = n // 100\nb = n // 10 % 10\nc = n % 10\n# 3. Their sum\nprint(a + b + c)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "472"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "905"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "80"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "989"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

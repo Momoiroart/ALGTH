@@ -18,10 +18,10 @@ export const posnPy3L2: PyStepsLesson = {
         th: 'while ถามคำถามก่อนทุกรอบ รวมทั้งรอบแรกด้วย จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'cross\ndone', th: 'cross\ndone' }, note: { en: 'That is what a loop that always runs once would do. Python checks first: 3 > 5 is False before any round.', th: 'นั่นคือสิ่งที่ลูปที่ทำงานอย่างน้อย 1 รอบเสมอจะทำ แต่ Python ตรวจก่อน: 3 > 5 เป็น False ตั้งแต่ก่อนรอบแรก' } },
-        { id: 'b', text: { en: 'cross\ncross\ncross\ndone', th: 'cross\ncross\ncross\ndone' }, note: { en: 'There is no round at all: 3 > 5 is False at the very first check.', th: 'ไม่มีรอบไหนทำงานเลย เพราะ 3 > 5 เป็น False ตั้งแต่การตรวจครั้งแรก' } },
+        { id: 'a', text: { en: 'cross\ndone', th: 'cross\ndone' }, note: { en: 'That is what a loop that always runs once would do. Python checks first: work out 3 > 5 before any round.', th: 'นั่นคือสิ่งที่ลูปที่ทำงานอย่างน้อย 1 รอบเสมอจะทำ แต่ Python ตรวจก่อน: ลองคิด 3 > 5 ก่อนเริ่มรอบแรก' } },
+        { id: 'b', text: { en: 'cross\ncross\ncross\ndone', th: 'cross\ncross\ncross\ndone' }, note: { en: 'Three rounds need the check to be True three times. Start with the very first check: 3 > 5.', th: 'จะได้ 3 รอบ การตรวจต้องเป็น True 3 ครั้ง เริ่มจากการตรวจครั้งแรกก่อน: 3 > 5' } },
         { id: 'c', text: { en: 'done', th: 'done' }, note: { en: '3 > 5 is False before the first round, so the body is skipped, and print("done") runs once.', th: '3 > 5 เป็น False ตั้งแต่ก่อนรอบแรก จึงข้ามส่วนในลูปไป แล้ว print("done") ทำงานครั้งเดียว' } },
-        { id: 'd', text: { en: 'Nothing is printed', th: 'ไม่มีอะไรขึ้นบนจอ' }, note: { en: 'print("done") has no indent, so it runs after the loop either way.', th: 'print("done") ไม่ได้ย่อหน้า จึงทำงานหลังลูปเสมอ' } },
+        { id: 'd', text: { en: 'Nothing is printed', th: 'ไม่มีอะไรขึ้นบนจอ' }, note: { en: 'Look at the indents: a line with no indent is not part of the loop.', th: 'ดูการย่อหน้า: บรรทัดที่ไม่ได้ย่อหน้าไม่ได้เป็นส่วนของลูป' } },
       ] },
     },
     {
@@ -40,7 +40,7 @@ export const posnPy3L2: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'The condition is checked before the first round, so the body can run 0 times.', th: 'เงื่อนไขถูกตรวจก่อนรอบแรก ส่วนในลูปจึงอาจไม่ได้ทำงานเลยสักรอบ' }, note: { en: 'Yes: n = 2, and 2 < 2 is False at the very start, so 0 rounds run and the screen shows end 2. (Starting from n = 0, the screen would show 0, 1, then end 2.)', th: 'ใช่ n = 2 แล้ว 2 < 2 เป็น False ตั้งแต่เริ่ม จึงไม่มีรอบไหนทำงานเลย จอขึ้น end 2 (ถ้าเริ่มที่ n = 0 จอจะขึ้น 0, 1 แล้วตามด้วย end 2)' } },
-        { id: 'b', text: { en: 'A while body always runs at least once.', th: 'ส่วนในลูป while ทำงานอย่างน้อย 1 รอบเสมอ' }, note: { en: 'Only if the first check is True. Here it is False.', th: 'จะทำงานก็ต่อเมื่อการตรวจครั้งแรกเป็น True แต่ที่นี่เป็น False' } },
+        { id: 'b', text: { en: 'A while body always runs at least once.', th: 'ส่วนในลูป while ทำงานอย่างน้อย 1 รอบเสมอ' }, note: { en: 'Only if the first check is True. Work out 2 < 2 before any round runs.', th: 'จะทำงานก็ต่อเมื่อการตรวจครั้งแรกเป็น True ลองคิด 2 < 2 ก่อนที่รอบไหนจะทำงาน' } },
         { id: 'c', text: { en: 'After the loop, n still holds 2.', th: 'หลังลูปจบ n ยังเก็บค่า 2' }, note: { en: 'Yes: no round ran, so n = n + 1 never happened.', th: 'ใช่ ไม่มีรอบไหนทำงาน n = n + 1 จึงไม่เคยเกิดขึ้น' } },
         { id: 'd', text: { en: 'print("end", n) is part of the loop.', th: 'print("end", n) เป็นส่วนหนึ่งของลูป' }, note: { en: 'It has no indent, so it runs once, after the loop.', th: 'บรรทัดนี้ไม่ได้ย่อหน้า จึงทำงานครั้งเดียวหลังลูปจบ' } },
       ] },
@@ -57,9 +57,9 @@ export const posnPy3L2: PyStepsLesson = {
         math: [{ en: 'while checks first, even before round 1', th: 'while ตรวจก่อนเสมอ แม้แต่ก่อนรอบที่ 1' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '13', th: '13' }, note: { en: '13 needs one round, and that needs the first check to be True. 10 < 10 is False.', th: 'จะได้ 13 ต้องมีหนึ่งรอบ ซึ่งการตรวจครั้งแรกต้องเป็น True แต่ 10 < 10 เป็น False' } },
+        { id: 'a', text: { en: '13', th: '13' }, note: { en: 'That needs one round, and a round needs the first check to be True. Check k < 10 before round 1.', th: 'ค่านี้ต้องมีหนึ่งรอบ และรอบจะเริ่มได้ การตรวจครั้งแรกต้องเป็น True ลองตรวจ k < 10 ก่อนรอบที่ 1' } },
         { id: 'b', text: { en: '10', th: '10' }, note: { en: '10 < 10 is False, so the body is skipped and print(k) shows 10.', th: '10 < 10 เป็น False จึงข้ามส่วนในลูป แล้ว print(k) แสดง 10' } },
-        { id: 'c', text: { en: '0', th: '0' }, note: { en: 'A loop that runs 0 rounds does not reset k: k keeps the 10 it was given.', th: 'ลูปที่ไม่ได้ทำงานเลยไม่ได้ล้างค่า k ทิ้ง k ยังเก็บ 10 ไว้เหมือนเดิม' } },
+        { id: 'c', text: { en: '0', th: '0' }, note: { en: 'A loop that runs 0 rounds does not reset k. Check what k holds before the loop.', th: 'ลูปที่ไม่ได้ทำงานเลยไม่ได้ล้างค่า k ทิ้ง ลองดูว่าก่อนลูป k เก็บค่าอะไรไว้' } },
         { id: 'd', text: { en: 'Nothing is printed', th: 'ไม่มีอะไรขึ้นบนจอ' }, note: { en: 'print(k) is after the loop, so it always runs.', th: 'print(k) อยู่หลังลูป จึงทำงานเสมอ' } },
       ] },
     },
@@ -77,7 +77,7 @@ export const posnPy3L2: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'The loop runs 3 rounds but prints only 1 line.', th: 'ลูปทำงาน 3 รอบ แต่พิมพ์แค่ 1 บรรทัด' }, note: { en: 'Yes: x becomes 5, 3, 1, and only 3 % 3 == 0. Round 1: 5 % 3 = 2, no print. Round 2: 3 % 3 = 0, prints 3. Round 3: 1 % 3 = 1, no print. Then 1 > 1 is False.', th: 'ใช่ x เป็น 5, 3, 1 มีแค่ 3 ที่ 3 % 3 == 0 จอจึงขึ้น 3 บรรทัดเดียว รอบ 1: 5 % 3 = 2 ไม่พิมพ์ รอบ 2: 3 % 3 = 0 พิมพ์ 3 รอบ 3: 1 % 3 = 1 ไม่พิมพ์ แล้ว 1 > 1 เป็น False' } },
         { id: 'b', text: { en: 'print(x) runs only in the rounds where the if is True.', th: 'print(x) ทำงานเฉพาะรอบที่ if เป็น True' }, note: { en: 'Yes: it is indented under the if, which is inside the loop.', th: 'ใช่ print(x) ย่อหน้าอยู่ใต้ if ซึ่งอยู่ในลูปอีกที' } },
-        { id: 'c', text: { en: 'Every round prints one line.', th: 'ทุกรอบพิมพ์ 1 บรรทัด' }, note: { en: 'The print is inside the if, so rounds 1 and 3 print nothing.', th: 'print อยู่ใน if รอบที่ 1 และ 3 จึงไม่พิมพ์อะไรเลย' } },
+        { id: 'c', text: { en: 'Every round prints one line.', th: 'ทุกรอบพิมพ์ 1 บรรทัด' }, note: { en: 'The print is inside the if. Check the if in each round: is it True every time?', th: 'print อยู่ใน if ลองตรวจ if ทีละรอบ: เป็น True ทุกรอบไหม' } },
         { id: 'd', text: { en: 'The loop stops when x reaches 0.', th: 'ลูปหยุดเมื่อ x เป็น 0' }, note: { en: 'It stops when x > 1 is False: at x = 1, never 0.', th: 'ลูปหยุดเมื่อ x > 1 เป็น False คือตอน x = 1 ไม่เคยถึง 0' } },
       ] },
     },
@@ -158,9 +158,9 @@ export const posnPy3L2: PyStepsLesson = {
         th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ดูให้ดีว่า if ปล่อยค่าไหนผ่านบ้าง จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '3', th: '3' }, note: { en: '5 − 2 = 3, and 3 is odd: the print under the if is skipped.', th: '5 − 2 = 3 และ 3 เป็นเลขคี่ print ที่อยู่ใต้ if จึงถูกข้าม' } },
-        { id: 'b', text: { en: '4', th: '4' }, note: { en: 'Taking 2 from an odd number gives an odd number, so x is never 4.', th: 'เลขคี่ลบ 2 ได้เลขคี่เสมอ x จึงไม่มีวันเป็น 4' } },
-        { id: 'c', text: { en: '4\n2\n0', th: '4\n2\n0' }, note: { en: 'Those are the even values from a start of 6. From 5, every value is odd.', th: 'นั่นคือค่าเลขคู่ถ้าเริ่มที่ 6 แต่เริ่มที่ 5 ทุกค่าเป็นเลขคี่' } },
+        { id: 'a', text: { en: '3', th: '3' }, note: { en: 'The print is under the if, so a value shows only when the if is True for it. Check the if after each minus.', th: 'print อยู่ใต้ if ค่าจะขึ้นบนจอก็ต่อเมื่อ if เป็น True ลองตรวจ if หลังลบแต่ละครั้ง' } },
+        { id: 'b', text: { en: '4', th: '4' }, note: { en: 'Start from 5 and write x after each minus. Is 4 ever one of them?', th: 'เริ่มจาก 5 แล้วเขียนค่า x หลังลบแต่ละครั้ง มี 4 อยู่ในนั้นไหม' } },
+        { id: 'c', text: { en: '4\n2\n0', th: '4\n2\n0' }, note: { en: 'Those are the even values from a start of 6. Here x starts at 5: write its values round by round.', th: 'นั่นคือค่าเลขคู่ถ้าเริ่มที่ 6 แต่ที่นี่ x เริ่มที่ 5 ลองเขียนค่า x ทีละรอบ' } },
         { id: 'd', text: { en: 'Nothing is printed', th: 'ไม่มีอะไรขึ้นบนจอ' }, note: { en: 'Right: the loop runs 3 times, but x is 3, 1, then −1, all odd, so print never runs.', th: 'ถูกต้อง: ลูปทำงาน 3 รอบ แต่ x เป็น 3, 1 แล้วก็ −1 เป็นเลขคี่ทั้งหมด print จึงไม่ทำงานเลย' } },
       ] },
     },

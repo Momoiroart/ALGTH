@@ -1,0 +1,339 @@
+// HKICO PY4 L5: Recursion (HKICO Python module 4, functions; the Owner-approved
+// module 4 plan). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Final Round 2019-2020 mock paper (Python), question 13 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py4-l5.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy4L5: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py4-l5',
+  module: 'hkico-py-functions',
+  order: 5,
+  time: 20,
+  language: 'python',
+  title: { en: 'Recursion', th: 'การเรียกตัวเอง (recursion)' },
+  story: {
+    en: 'Nested crates in the workshop. To count the crates, Wun opens one and asks the same question about the smaller crate inside, until the last crate is empty.',
+    th: 'ลังซ้อนกันในโรงช่าง เพื่อจะนับลัง วุ่นเปิดลังหนึ่งใบแล้วถามคำถามเดิมกับลังที่เล็กกว่าข้างใน จนถึงลังใบสุดท้ายที่ว่างเปล่า',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '0', th: '0' },
+            note: {
+              en: 'count(3) is not the base case: it adds 1 and asks count(2), and so on down to count(0).',
+              th: 'count(3) ไม่ใช่กรณีฐาน จึงบวก 1 แล้วถาม count(2) ต่อไปเรื่อย ๆ จนถึง count(0)',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '4', th: '4' },
+            note: {
+              en: 'count(0) is the base case and adds nothing. Trace each call above the base case carefully.',
+              th: 'count(0) เป็นกรณีฐานและไม่ได้บวกอะไร ลองไล่การเรียกแต่ละครั้งที่อยู่เหนือก่อนถึงกรณีฐานให้รอบคอบ',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '3', th: '3' },
+            note: { en: 'count(3) = 1 + count(2) = 1 + 1 + count(1) = 1 + 1 + 1 + count(0) = 3.', th: 'count(3) = 1 + count(2) = 1 + 1 + count(1) = 1 + 1 + 1 + count(0) = 3' },
+          },
+          {
+            id: 'd',
+            text: { en: '6', th: '6' },
+            note: {
+              en: 'That is return n + count(n - 1), which adds 3 + 2 + 1. Here each call adds 1.',
+              th: 'นั่นคือ return n + count(n - 1) ซึ่งบวก 3 + 2 + 1 แต่ข้อนี้แต่ละการเรียกบวก 1',
+            },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'call-stack',
+      phase: 'learn',
+      program: 'call-stack',
+      runner: 'call-stack',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Each call waits at down(n - 1) until the smaller call has finished. Keep a list of the calls that are still waiting.',
+        th: 'แต่ละการเรียกจะรออยู่ที่ down(n - 1) จนกว่าการเรียกที่เล็กกว่าจะจบ ให้จดรายการการเรียกที่ยังรออยู่',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'out 2 is printed before out 1.', th: 'out 2 ถูกพิมพ์ก่อน out 1' },
+            note: { en: 'down(2) waits for down(1) to finish, so out 1 comes first.', th: 'down(2) รอให้ down(1) จบก่อน out 1 จึงมาก่อน' },
+          },
+          {
+            id: 'b',
+            text: { en: 'down is called 3 times: with 2, 1 and 0.', th: 'down ถูกเรียก 3 ครั้ง: ด้วย 2, 1 และ 0' },
+            note: { en: 'down(2) calls down(1), which calls down(0), the base case.', th: 'down(2) เรียก down(1) ซึ่งเรียก down(0) ที่เป็นกรณีฐาน' },
+          },
+          {
+            id: 'c',
+            text: { en: 'The base case is print(\'in\', n).', th: 'กรณีฐานคือ print(\'in\', n)' },
+            note: { en: 'The base case is n == 0: it prints go and returns without calling down again.', th: 'กรณีฐานคือ n == 0 ซึ่งพิมพ์ go แล้ว return โดยไม่เรียก down อีก' },
+          },
+          {
+            id: 'd',
+            text: { en: 'go is the third line printed.', th: 'go เป็นบรรทัดที่สามที่พิมพ์' },
+            note: { en: 'The lines are in 2, in 1, go, out 1, out 2.', th: 'บรรทัดคือ in 2, in 1, go, out 1, out 2' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'power',
+      phase: 'practise',
+      program: 'power',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Write the calls one under another until e is 0, then multiply on the way back.',
+        th: 'เขียนการเรียกต่อกันลงมาจน e เป็น 0 แล้วคูณกลับขึ้นไป',
+        math: [{ en: 'power(b, e) = b × power(b, e - 1), power(b, 0) = 1', th: 'power(b, e) = b × power(b, e - 1) และ power(b, 0) = 1' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '8', th: '8' },
+            note: { en: 'That is power(2, 3). Check how many times 2 is multiplied when e is 4.', th: 'นั่นคือ power(2, 3) ลองเช็กว่าเมื่อ e เป็น 4 ต้องคูณ 2 ทั้งหมดกี่ตัว' },
+          },
+          {
+            id: 'b',
+            text: { en: '16', th: '16' },
+            note: { en: 'power(2, 4) = 2 × 2 × 2 × 2 × power(2, 0) = 2 × 2 × 2 × 2 × 1 = 16.', th: 'power(2, 4) = 2 × 2 × 2 × 2 × power(2, 0) = 2 × 2 × 2 × 2 × 1 = 16' },
+          },
+          {
+            id: 'c',
+            text: { en: '0', th: '0' },
+            note: {
+              en: 'That is a base case of return 0, which makes every product 0. Here the base case returns 1.',
+              th: 'นั่นคือกรณีฐาน return 0 ซึ่งทำให้ผลคูณเป็น 0 หมด แต่ข้อนี้กรณีฐานคืนค่า 1',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '32', th: '32' },
+            note: { en: 'That is power(2, 5). The base case power(2, 0) gives 1, not another 2.', th: 'นั่นคือ power(2, 5) กรณีฐาน power(2, 0) ให้ 1 ไม่ใช่ 2 อีกตัว' },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'reverse',
+      phase: 'practise',
+      program: 'reverse',
+      points: 2,
+      prompt: {
+        en: 'Careful: look where s[0] goes. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ระวัง ดูว่า s[0] ไปอยู่ตรงไหน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Each call keeps its first letter and puts it after the result for the rest of the word.',
+        th: 'แต่ละการเรียกเก็บตัวอักษรแรกไว้ แล้ววางไว้หลังผลลัพธ์ของส่วนที่เหลือของคำ',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'cat', th: 'cat' },
+            note: { en: 'That is s[0] + rev(s[1:]). Here the first letter is added at the end.', th: 'นั่นคือ s[0] + rev(s[1:]) แต่ข้อนี้ตัวอักษรแรกถูกต่อไว้ท้าย' },
+          },
+          {
+            id: 'b',
+            text: { en: 't', th: 't' },
+            note: {
+              en: 'Every call adds its own first letter on the way back, so all three letters are kept.',
+              th: 'ทุกการเรียกต่อตัวอักษรแรกของตัวเองตอนกลับขึ้นมา ตัวอักษรทั้งสามตัวจึงยังอยู่',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: 'c', th: 'c' },
+            note: { en: 'rev(\'cat\') puts its first letter \'c\' at the end, not at the beginning.', th: 'rev(\'cat\') วางตัวอักษรแรก \'c\' ไว้ข้างหลัง ไม่ใช่ข้างหน้า' },
+          },
+          {
+            id: 'd',
+            text: { en: 'tac', th: 'tac' },
+            note: {
+              en: 'rev(\'t\') = \'\' + \'t\' = \'t\'; rev(\'at\') = \'t\' + \'a\' = \'ta\'; rev(\'cat\') = \'ta\' + \'c\' = \'tac\'.',
+              th: 'rev(\'t\') = \'\' + \'t\' = \'t\' จากนั้น rev(\'at\') = \'t\' + \'a\' = \'ta\' และ rev(\'cat\') = \'ta\' + \'c\' = \'tac\'',
+            },
+          },
+          {
+            id: 'e',
+            text: { en: 'Error', th: 'Error' },
+            note: { en: 's[1:] gets shorter each call, so s == \'\' is reached and the calls stop.', th: 's[1:] สั้นลงทุกการเรียก จึงถึง s == \'\' และการเรียกหยุดลง' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'Read a whole number n (0 or more) and print 1 + 2 + ... + n, worked out by the recursive function total(n). For n = 0 the sum is 0. In the example we enter 4, so the screen should show 10. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'รับจำนวนเต็ม n (ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์ 1 + 2 + ... + n ที่คำนวณด้วยฟังก์ชันเรียกตัวเอง total(n) เมื่อ n = 0 ผลรวมคือ 0 ในตัวอย่าง ป้อน 4 จอจึงควรขึ้น 10 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with 4 and read the error. Does each call ask about a smaller number? And which base case also works when n is 0?',
+        th: 'กด \'รัน\' ด้วย 4 แล้วอ่านข้อผิดพลาด แต่ละการเรียกถามถึงตัวเลขที่เล็กลงไหม และกรณีฐานแบบไหนที่ใช้ได้เมื่อ n เป็น 0 ด้วย',
+        math: [{ en: 'sum to n = n + sum to (n - 1); sum to 0 = 0', th: 'ผลรวมถึง n = n + ผลรวมถึง (n - 1) และผลรวมถึง 0 = 0' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'def total(n):\n    if n == 1:\n        return 1\n    return n + total(n)\n\nn = int(input())\nprint(total(n))\n',
+        visibleCases: [{ id: 'case-1', input: ['4'], expected: ['10'] }],
+        skeleton: 'def total(n):\n    # the base case must also cover n = 0\n    if n == ___:\n        return ___\n    # ask about a smaller number\n    return n + total(___)\n\nn = int(input())\nprint(total(n))\n',
+        skeletonTh: 'def total(n):\n    # กรณีฐานต้องครอบคลุม n = 0 ด้วย\n    if n == ___:\n        return ___\n    # ถามถึงตัวเลขที่เล็กลง\n    return n + total(___)\n\nn = int(input())\nprint(total(n))\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      // Relief 11:25 P2: a pass with len(str(n)) or a loop still points to recursion.
+      passNote: {
+        en: 'Right! If your digits(n) did not call itself, try it again with recursion: a number below 10 has 1 digit, otherwise it has 1 + digits(n // 10).',
+        th: 'ถูกแล้ว! ถ้า digits(n) ที่เขียนยังไม่ได้เรียกตัวเอง ลองเขียนใหม่แบบเรียกตัวเอง: จำนวนที่น้อยกว่า 10 มี 1 หลัก นอกนั้นมี 1 + digits(n // 10) หลัก',
+      },
+      prompt: {
+        en: 'Write a recursive function digits(n) that returns how many digits a whole number n (0 or more) has. Read n and print digits(n). In the example we enter 4071, so the screen should show 4. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนฟังก์ชันเรียกตัวเอง digits(n) ที่คืนค่าจำนวนหลักของจำนวนเต็ม n (ตั้งแต่ 0 ขึ้นไป) รับ n แล้วพิมพ์ digits(n) ในตัวอย่าง ป้อน 4071 จอควรขึ้น 4 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'A number below 10 has one digit: that is the base case. Otherwise drop the last digit and count one more.',
+        th: 'ตัวเลขที่น้อยกว่า 10 มีหลักเดียว นั่นคือกรณีฐาน ถ้าไม่ใช่ให้ตัดหลักสุดท้ายออกแล้วนับเพิ่มอีก 1',
+        math: [{ en: 'n // 10 drops the last digit: 4071 // 10 = 407', th: 'n // 10 ตัดหลักสุดท้ายออก: 4071 // 10 = 407' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        showHow: 'partial',
+        starter: '# 1. def digits(n): base case, then the smaller call\n\n# 2. Read n and print digits(n)\n',
+        visibleCases: [{ id: 'case-1', input: ['4071'], expected: ['4'] }],
+        skeleton: 'def digits(n):\n    # one digit: no smaller call needed\n    if n < ___:\n        return 1\n    # one digit plus the digits of n without its last digit\n    return 1 + digits(___)\n\nn = int(input())\nprint(digits(n))\n',
+        skeletonTh: 'def digits(n):\n    # หลักเดียว: ไม่ต้องเรียกต่อ\n    if n < ___:\n        return 1\n    # 1 หลัก บวกจำนวนหลักของ n ที่ตัดหลักสุดท้ายออก\n    return 1 + digits(___)\n\nn = int(input())\nprint(digits(n))\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Final Round 2019-2020 mock paper (Python), question 13: the code and the 5 choices as printed. The paper gives the definition and asks for the value of func(24).',
+        th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 13: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบให้นิยามของฟังก์ชันและถามค่าของ func(24)',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! Follow the calls from func(24) until the base case. What is the value of func(24)? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ไล่การเรียกจาก func(24) ไปจนถึงกรณีฐาน What is the value of func(24)? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '24', th: '24' },
+            note: { en: 'func(24) does not return its own a: it returns what the next call returns.', th: 'func(24) ไม่ได้คืนค่า a ของตัวเอง แต่คืนค่าที่การเรียกถัดไปคืนมา' },
+          },
+          {
+            id: 'b',
+            text: { en: '12', th: '12' },
+            note: { en: '12 is only the next call, func(24 / 2). Follow the calls further down.', th: '12 เป็นแค่การเรียกถัดไป func(24 / 2) ให้ไล่การเรียกต่อลงไป' },
+          },
+          {
+            id: 'c',
+            text: { en: '6', th: '6' },
+            note: {
+              en: '6 is passed on to another call too. Follow the chain down to the base case.',
+              th: '6 ก็ถูกส่งต่อไปยังการเรียกอื่นเช่นกัน ให้ไล่สายการเรียกต่อจนถึงกรณีฐาน',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '1', th: '1' },
+            note: {
+              en: 'func(24) → func(12.0) → func(6.0) → func(3.0) → func(10.0) → func(5.0) → func(16.0) → func(8.0) → func(4.0) → func(2.0) → func(1.0), where a == 1 is True and return 1 runs; every call hands that 1 back.',
+              th: 'func(24) → func(12.0) → func(6.0) → func(3.0) → func(10.0) → func(5.0) → func(16.0) → func(8.0) → func(4.0) → func(2.0) → func(1.0) ซึ่ง a == 1 เป็น True และ return 1 ทำงาน ทุกการเรียกส่ง 1 นั้นกลับมา',
+            },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'Every branch except the first returns another call, so func(24) is whatever the last call returns. Which call reaches the base case?',
+      th: 'ทุกทางยกเว้นทางแรกคืนค่าการเรียกอีกครั้ง ดังนั้น func(24) คือค่าที่การเรียกสุดท้ายคืนมา การเรียกไหนถึงกรณีฐาน',
+      math: [{ en: 'even a → a / 2; odd a → 3 × a + 1', th: 'a เป็นเลขคู่ → a / 2 และ a เป็นเลขคี่ → 3 × a + 1' }],
+    },
+    {
+      en: 'Step by step:',
+      th: 'ทีละขั้น:',
+      math: [
+        {
+          en: '24 → 12 → 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1 (as floats after the first / 2)',
+          th: '24 → 12 → 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1 (เป็นทศนิยมหลังการ / 2 ครั้งแรก)',
+        },
+        { en: 'func(1.0): 1.0 == 1 is True → return 1', th: 'func(1.0): 1.0 == 1 เป็น True → return 1' },
+        { en: 'every call returns that 1, so func(24) is 1. Answer: D', th: 'ทุกการเรียกคืนค่า 1 นั้น func(24) จึงเป็น 1 ตอบข้อ D' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'A recursive function calls itself on a smaller input until the base case returns without calling. Each call waits for the call it made, so lines after the recursive call run on the way back, in reverse order. A return that calls the function hands back what that call finally returns. With no reachable base case Python stops with RecursionError.',
+    th: 'ฟังก์ชันเรียกตัวเองจะเรียกตัวเองด้วยข้อมูลที่เล็กลง จนกรณีฐานคืนค่าโดยไม่เรียกต่อ แต่ละการเรียกรอการเรียกที่ตัวเองเรียก บรรทัดหลังการเรียกตัวเองจึงทำงานตอนกลับขึ้นมาในลำดับย้อนกลับ return ที่เรียกฟังก์ชันจะส่งค่าที่การเรียกนั้นคืนมาในที่สุด ถ้าไปไม่ถึงกรณีฐาน Python จะหยุดพร้อม RecursionError',
+  },
+  notePrompt: { en: 'What are the two parts every recursive function needs?', th: 'ฟังก์ชันเรียกตัวเองทุกตัวต้องมี 2 ส่วนอะไรบ้าง' },
+  trap: {
+    line: 5,
+    code: 'return func(a / 2)',
+    habit: null,
+    trap: { en: 'Stopping at the first call and answering 12.', th: 'หยุดที่การเรียกแรกแล้วตอบ 12' },
+    rule: {
+      en: 'A return that calls the function again hands back whatever that call finally returns; follow it to the base case.',
+      th: 'return ที่เรียกฟังก์ชันอีกครั้งจะส่งค่าที่การเรียกนั้นคืนมาในที่สุด ให้ไล่ไปจนถึงกรณีฐาน',
+    },
+  },
+};

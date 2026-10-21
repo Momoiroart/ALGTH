@@ -1,0 +1,214 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "d9c252e2d61e5d3879c01c2c94b409d64b9c904696a8f0322034ffb4dc421a4c",
+  "out": "3\n",
+  "error": null
+ },
+ "skip-and-stop": {
+  "hash": "da09f0405081d3fb77b7edee7ccb27201ba321ca0f3311f2e4d53e1e11e4b20d",
+  "out": "1\n2\n4\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {
+     "k": "1"
+    },
+    "out": "1\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "k": "2"
+    },
+    "out": "1\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "k": "2"
+    },
+    "out": "1\n"
+   },
+   {
+    "line": 6,
+    "vars": {
+     "k": "2"
+    },
+    "out": "1\n"
+   },
+   {
+    "line": 1,
+    "vars": {
+     "k": "2"
+    },
+    "out": "1\n2\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "k": "3"
+    },
+    "out": "1\n2\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "k": "3"
+    },
+    "out": "1\n2\n"
+   },
+   {
+    "line": 1,
+    "vars": {
+     "k": "3"
+    },
+    "out": "1\n2\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "k": "4"
+    },
+    "out": "1\n2\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "k": "4"
+    },
+    "out": "1\n2\n"
+   },
+   {
+    "line": 6,
+    "vars": {
+     "k": "4"
+    },
+    "out": "1\n2\n"
+   },
+   {
+    "line": 1,
+    "vars": {
+     "k": "4"
+    },
+    "out": "1\n2\n4\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "k": "5"
+    },
+    "out": "1\n2\n4\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "k": "5"
+    },
+    "out": "1\n2\n4\n"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "k": "5"
+    },
+    "out": "1\n2\n4\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "k": "5"
+    },
+    "out": "1\n2\n4\n"
+   }
+  ]
+ },
+ "while-continue": {
+  "hash": "647afda6180a25af27efb3ebec0aac928543dc8b942ffd3100aa66e68fdf0e8f",
+  "out": "1\n3\n4\n5\n",
+  "error": null
+ },
+ "first-match": {
+  "hash": "614c878bc0bfd1f1e7b1ec971fd3fbf381561ada6aef9d6e691ed19e40587a91",
+  "out": "1\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "aac267405fd52584c9b6edb452c485302a57242e1eccb1fd2ecae9ce11e1029d",
+  "out": "tlk\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "['Gull', 'Tern']\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "['a1']\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "['x', 'y', 'z']\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "['keg']\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "['yak']\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "3\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "2\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "7\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "13\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "2\n",
+    "error": null
+   }
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "python": "3.14.6",
+ "q1": {
+  "hash": "bbe6d1c4dc2990b6acf6ec6caa2b6f1c0bca02cd30a545dc9bf8c3f5908d70cb",
+  "out": "",
+  "error": null
+ },
+ "q1-print": {
+  "hash": "dcaf50041d633dd33cf44bda11d7e76848bb04de1f9bd07cb22d8d5da4f69648",
+  "out": "7\n",
+  "error": null
+ },
+ "q2": {
+  "hash": "bb5ffed9c909825625f63ebc01d340fa4d475a15a1e602239bf2095731c15667",
+  "out": "0b10000b1000\n",
+  "error": null
+ },
+ "q3": {
+  "hash": "757b91f638ef0b8dc12a971ccd918fb6309e711b4d36dc86f08341a5b4db5cf2",
+  "out": "t\n",
+  "error": null
+ },
+ "q4": {
+  "hash": "321ee995a96e3f3016ccdf0f3c177831bea515113fddaf44260e16ef227c8711",
+  "out": "yn\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "21986c908e1fd9d1ff32a4c6cc2e234c93d2b57f1df54c12d695e652cea06910",
+  "out": "",
+  "error": null
+ },
+ "challenge-print": {
+  "hash": "e4218676d26121e17f587bee6a11897888b642791aac13931dd13eb62a8c2f80",
+  "out": "Hello\n",
+  "error": null
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000305",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "stairs": "a,d",
+  "inner-break": "d",
+  "count-pairs": "a",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nfor r in range(1, n + 1):\n    row = []\n    for c in range(1, n + 1):\n        row.append(r * c)\n    print(row)\n",
+   "how": "# Plan: row = [] goes inside the outer loop (a fresh list for each floor);\n# the inner loop runs c = 1 to n, so its range ends at n + 1.\nfor r in range(1, n + 1):\n    row = []\n    for c in range(1, n + 1):\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\nfor r in range(1, n + 1):\n    line = ''\n    for c in range(1, r + 1):\n        line = line + str(c)\n    print(line)\n",
+   "how": "n = int(input())\n# one round of the outer loop per line: r = 1, 2, ..., n\nfor r in range(1, n + 1):\n    # each line starts empty\n    line = ''\n    # the inner loop adds the digits 1 to r\n    for c in range(1, r + 1):\n        line = line + str(c)\n    print(line)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "4"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

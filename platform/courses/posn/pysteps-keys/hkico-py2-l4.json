@@ -1,0 +1,110 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000204",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "lookup": "a,b",
+  "comprehension": "b",
+  "twice": "c",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "w = input().split()\nd = {k: w.count(k) for k in sorted(w)}\nprint(d)\n",
+   "how": "w = input().split()\n# the name is the key and its count the value; sorted(w) takes the names in A-Z order\nd = {k: w.count(k) for k in sorted(w)}\nprint(d)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "oar net oar"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "b a"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "k k k"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "z y z x y z"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "m2 m1 m2"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input().split()\nq = input()\nd = {k: w.count(k) for k in w}\nprint(d.get(q, 0), sorted(d))\n",
+   "how": "# d = {k: w.count(k) for k in w} is the dictionary of counts\n# d.get(q, 0) gives 0 when q is not a key; sorted(d) gives the keys in A-Z order\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "oar net oar",
+      "oar"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "a b c",
+      "d"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "kk kk",
+      "kk"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "x y",
+      "y"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "p q p q p",
+      "q"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ },
+ "cards": {
+  "challenge": "loose"
+ }
+}

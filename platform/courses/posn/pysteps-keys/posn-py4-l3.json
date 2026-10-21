@@ -1,0 +1,121 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000803",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "same": "a,c",
+  "first": "c",
+  "count": "a,d",
+  "tile": "lt",
+  "console": {
+   "program": "console"
+  },
+  "challenge": "a,b,c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "lt": "tile-lt",
+   "le": "tile-le",
+   "gt": "tile-gt"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "a = int(input())\nb = int(input())\ntotal = 0\nd = a\nwhile d <= b:\n    total = total + d\n    d = d + 1\nprint(total)\n",
+   "how": "# d < b stops before day b; <= lets day b in too\nwhile d <= b:\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "2",
+      "5"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "17",
+      "17"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1",
+      "100"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "31",
+      "36"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "40",
+      "45"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "a = int(input())\nb = int(input())\ntotal = 0\nwhile a <= b:\n    total = total + a * a\n    a = a + 1\nprint(total)\n",
+   "how": "# One round for each plot from a to b: add the square a * a\nwhile a <= b:\n    total = total + a * a\n    a = a + 1\n# before the loop: read a, then b, and start total at 0; after it: print total\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "2",
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5",
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1",
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "17",
+      "19"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "8",
+      "7"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

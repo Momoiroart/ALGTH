@@ -1,0 +1,279 @@
+// HKICO PY1 L4: Text: join, repeat and input (HKICO Python module 1, operators and strings; the Owner-approved plan of
+// 19 Oct). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Python Preliminary Round 2021-2022 sample paper (0.2), question 3 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py1-l4.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy1L4: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py1-l4',
+  module: 'hkico-py-operators',
+  order: 4,
+  time: 20,
+  language: 'python',
+  title: { en: 'Text: join, repeat and input', th: 'ข้อความ: ต่อ ทำซ้ำ และ input' },
+  story: {
+    en: 'The keeper paints signal words on the Beacon wall. Wun learns that + joins words, * repeats them, and input() always hands over text, even when it looks like a number.',
+    th: 'ผู้ดูแลทาสีคำสัญญาณบนผนังประภาคาร วุ่นเรียนรู้ว่า + ต่อคำ * ทำซ้ำคำ และ input() ให้ข้อความออกมาเสมอ แม้จะดูเหมือนตัวเลข',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '45 444', th: '45 444' },
+            note: { en: 'a and b are text, so + joins them and * 3 repeats "4" three times.', th: 'a กับ b เป็นข้อความ + จึงต่อกัน และ * 3 ทำซ้ำ "4" สามครั้ง' },
+          },
+          {
+            id: 'b',
+            text: { en: '9 12', th: '9 12' },
+            note: { en: 'The quotes make "4" and "5" text, not numbers.', th: 'เครื่องหมายคำพูดทำให้ "4" กับ "5" เป็นข้อความ ไม่ใช่ตัวเลข' },
+          },
+          { id: 'c', text: { en: '45 12', th: '45 12' }, note: { en: 'That multiplies "4" as if it were a number. * with text repeats it instead.', th: 'แบบนั้นคูณ "4" เหมือนเป็นตัวเลข แต่ * กับข้อความคือการทำซ้ำ' } },
+          { id: 'd', text: { en: '9 444', th: '9 444' }, note: { en: 'That adds "4" and "5" like numbers. + with two texts joins them instead.', th: 'แบบนั้นบวก "4" กับ "5" เหมือนเป็นตัวเลข แต่ + กับข้อความสองข้อความคือการต่อกัน' } },
+          {
+            id: 'e',
+            text: { en: 'Error', th: 'Error' },
+            note: { en: 'Text + text and text * whole number both work.', th: 'ข้อความ + ข้อความ และข้อความ * จำนวนเต็ม ทำได้ทั้งคู่' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'repeat',
+      phase: 'learn',
+      program: 'repeat',
+      runner: 'repeat',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: '* comes before +, just as with numbers.', th: '* ทำก่อน + เหมือนกับตัวเลข' },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'len(line) counts the words, so it is 1.', th: 'len(line) นับจำนวนคำ จึงได้ 1' },
+            note: { en: 'len counts characters: 6 letters and the !, 7.', th: 'len นับจำนวนอักขระ: ตัวอักษร 6 ตัวกับ ! รวมเป็น 7' },
+          },
+          { id: 'b', text: { en: '* repeats the text.', th: '* ทำซ้ำข้อความ' }, note: { en: '"py" * 3 is pypypy.', th: '"py" * 3 ได้ pypypy' } },
+          {
+            id: 'c',
+            text: { en: 'word * 3 + "!" repeats the ! three times too.', th: 'word * 3 + "!" ทำซ้ำ ! สามครั้งด้วย' },
+            note: { en: '* is done first, on word only; the ! is added once.', th: '* ทำก่อนกับ word เท่านั้น ส่วน ! ถูกต่อเพียงครั้งเดียว' },
+          },
+          {
+            id: 'd',
+            text: { en: 'upper() gives the text in capitals.', th: 'upper() ให้ข้อความที่เป็นตัวพิมพ์ใหญ่' },
+            note: { en: 'PYPYPY! (the ! stays as it is).', th: 'PYPYPY! (เครื่องหมาย ! คงเดิม)' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'twice',
+      phase: 'practise',
+      program: 'twice',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Work left to right: "ab" * 2 first, then * 2 again. The number may come before the text.',
+        th: 'คิดจากซ้ายไปขวา: "ab" * 2 ก่อน แล้ว * 2 อีกครั้ง ตัวเลขจะอยู่หน้าข้อความก็ได้',
+        math: [{ en: '("ab" * 2) * 2 = "ab" * 4', th: '("ab" * 2) * 2 = "ab" * 4' }],
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          { id: 'a', text: { en: 'ababc ababc', th: 'ababc ababc' }, note: { en: 'That stops after the first * 2. Look again: there is a second * 2 to do.', th: 'แบบนั้นหยุดหลัง * 2 ครั้งแรก ลองดูอีกที ยังมี * 2 ครั้งที่สองต้องทำ' } },
+          {
+            id: 'b',
+            text: { en: 'ababababc abcabc', th: 'ababababc abcabc' },
+            note: { en: 'That is 2 * ("ab" + "c"). * comes before +.', th: 'นั่นคือผลของ 2 * ("ab" + "c") แต่ * ทำก่อน +' },
+          },
+          {
+            id: 'c',
+            text: { en: 'ababababc ababc', th: 'ababababc ababc' },
+            note: { en: '"ab" * 2 * 2 is "ab" four times, then c. 2 * "ab" is abab, then c.', th: '"ab" * 2 * 2 คือ "ab" สี่ครั้ง แล้วต่อ c ส่วน 2 * "ab" ได้ abab แล้วต่อ c' },
+          },
+          {
+            id: 'd',
+            text: { en: 'Error', th: 'Error' },
+            note: { en: 'Text times a whole number works, and so does a whole number times text.', th: 'ข้อความคูณจำนวนเต็มทำได้ และจำนวนเต็มคูณข้อความก็ทำได้' },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+        ],
+      },
+    },
+    {
+      id: 'str',
+      phase: 'practise',
+      program: 'str',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'str() turns the number 6 into the text "6". "3" * 2 repeats the text.', th: 'str() เปลี่ยนเลข 6 เป็นข้อความ "6" และ "3" * 2 ทำซ้ำข้อความ' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'n=6 n=33', th: 'n=6 n=33' },
+            note: { en: 'n * 2 is the number 6, made into text by str(). "3" * 2 is the text 33.', th: 'n * 2 คือเลข 6 ที่ str() เปลี่ยนเป็นข้อความ ส่วน "3" * 2 คือข้อความ 33' },
+          },
+          { id: 'b', text: { en: 'n=6 n=6', th: 'n=6 n=6' }, note: { en: 'That multiplies "3" as if it were a number. Look at the quotes: "3" is text.', th: 'แบบนั้นคูณ "3" เหมือนเป็นตัวเลข ลองดูเครื่องหมายคำพูด "3" เป็นข้อความ' } },
+          {
+            id: 'c',
+            text: { en: 'n=33 n=33', th: 'n=33 n=33' },
+            note: { en: 'That repeats n like text. n has no quotes, so it is a number, and str() comes after the *.', th: 'แบบนั้นทำซ้ำ n เหมือนเป็นข้อความ แต่ n ไม่มีเครื่องหมายคำพูด จึงเป็นตัวเลข และ str() ทำหลัง *' },
+          },
+          { id: 'd', text: { en: 'n=6 n=3n=3', th: 'n=6 n=3n=3' }, note: { en: '* is done before +, so only "3" is repeated.', th: '* ทำก่อน + จึงทำซ้ำแค่ "3"' } },
+          {
+            id: 'e',
+            text: { en: 'Error', th: 'Error' },
+            note: {
+              en: 'str() makes the number text, so the + works. Without str() it would stop with a TypeError.',
+              th: 'str() เปลี่ยนตัวเลขเป็นข้อความ + จึงทำได้ ถ้าไม่มี str() จะหยุดพร้อม TypeError',
+            },
+          },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'Read a word w, then a whole number k (0 or more). Print w repeated k times, then the length of that repeated text. In the example we enter ha and 3, so the screen should show hahaha 6. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'รับคำ w แล้วตามด้วยจำนวนเต็ม k (ตั้งแต่ 0 ขึ้นไป) พิมพ์ w ซ้ำ k ครั้ง แล้วตามด้วยความยาวของข้อความที่ซ้ำนั้น ในตัวอย่าง ป้อน ha และ 3 จอจึงควรขึ้น hahaha 6 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\': it stops with a TypeError on line 3. What does input() hand over? And whose length should be printed?',
+        th: 'กด \'รัน\' โปรแกรมหยุดพร้อม TypeError ที่บรรทัด 3 input() ให้ค่าอะไรออกมา และต้องพิมพ์ความยาวของอะไร',
+        math: [{ en: 'text * text → TypeError; text * int → repeat', th: 'ข้อความ * ข้อความ → TypeError; ข้อความ * จำนวนเต็ม → ทำซ้ำ' }],
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'w = input()\nk = input()\ns = w * k\nprint(s, len(w))\n',
+        visibleCases: [{ id: 'case-1', input: ['ha', '3'], expected: ['hahaha 6'] }],
+        skeleton: 'w = input()\n# check: is k a number or text?\nk = ___\ns = w * k\n# check: the length of which text?\nprint(s, len(___))\n',
+        skeletonTh: 'w = input()\n# ตรวจดู: k เป็นตัวเลขหรือข้อความ\nk = ___\ns = w * k\n# ตรวจดู: ความยาวของข้อความไหน\nprint(s, len(___))\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a program. Read a first name, then a last name. Print the last name in capitals, a comma and a space, then the first name with only its first letter in capitals. In the example we enter ada and lovelace, so the screen should show LOVELACE, Ada. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับชื่อ แล้วตามด้วยนามสกุล พิมพ์นามสกุลเป็นตัวพิมพ์ใหญ่ทั้งหมด ตามด้วยจุลภาคและช่องว่าง แล้วตามด้วยชื่อที่มีแค่ตัวอักษรแรกเป็นตัวพิมพ์ใหญ่ ในตัวอย่าง ป้อน ada และ lovelace จอควรขึ้น LOVELACE, Ada กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'upper() makes every letter a capital. capitalize() makes the first letter a capital and the rest small.',
+        th: 'upper() ทำให้ทุกตัวเป็นตัวพิมพ์ใหญ่ ส่วน capitalize() ทำให้ตัวแรกเป็นตัวพิมพ์ใหญ่ และตัวที่เหลือเป็นตัวพิมพ์เล็ก',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '# 1. Read the first name, then the last name\n\n# 2. Join: LAST NAME in capitals + ", " + First name\n\n# 3. Print it\n',
+        visibleCases: [{ id: 'case-1', input: ['ada', 'lovelace'], expected: ['LOVELACE, Ada'] }],
+        skeleton: '# 1. Read the first name, then the last name\nfirst = input()\nlast = input()\n# 2-3. Join and print\nprint(last.___() + ", " + first.___())\n',
+        skeletonTh: '# 1. รับชื่อ แล้วตามด้วยนามสกุล\nfirst = input()\nlast = input()\n# 2-3. ต่อข้อความแล้วพิมพ์\nprint(last.___() + ", " + first.___())\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Python Preliminary Round 2021-2022 sample paper (0.2), question 3: the code and the 5 choices as printed.',
+        th: 'ข้อสอบตัวอย่าง HKICO Python รอบคัดเลือก 2021-2022 (ชุด 0.2) ข้อ 3: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! A name is repeated, and repeated again. What is the output of the following code? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ชื่อถูกทำซ้ำ แล้วทำซ้ำอีกรอบ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'James', th: 'James' },
+            note: { en: '* repeats the text, so the name appears more than once.', th: '* ทำซ้ำข้อความ ชื่อจึงปรากฏมากกว่า 1 ครั้ง' },
+          },
+          {
+            id: 'b',
+            text: { en: 'JamesJamesJamesJamesJamesJames', th: 'JamesJamesJamesJamesJamesJames' },
+            note: { en: '"James" * 2 is two names; * 3 repeats those, so 2 × 3 = 6 names.', th: '"James" * 2 ได้ 2 ชื่อ แล้ว * 3 ทำซ้ำอีก จึงได้ 2 × 3 = 6 ชื่อ' },
+          },
+          {
+            id: 'c',
+            text: { en: 'JamesJamesJamesJamesJames', th: 'JamesJamesJamesJamesJames' },
+            note: { en: 'That adds the repeats, 2 + 3. Repeating a repeat does not add: think again.', th: 'แบบนั้นนำจำนวนการทำซ้ำมาบวกกัน (2 + 3) แต่การทำซ้ำของการทำซ้ำไม่ใช่การบวก ลองคิดอีกที' },
+          },
+          {
+            id: 'd',
+            text: { en: 'Error: invalid syntax', th: 'Error: invalid syntax' },
+            note: { en: 'Two * in a row with text works, and the extra spaces do not matter.', th: 'ใช้ * สองครั้งต่อกันกับข้อความได้ และช่องว่างที่เกินมาไม่มีผล' },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'Work left to right. Each * multiplies how many times the name appears.',
+      th: 'คิดจากซ้ายไปขวา * แต่ละครั้งคูณจำนวนครั้งที่ชื่อปรากฏ',
+      math: [{ en: '("James" * 2) * 3 = "James" * (2 × 3)', th: '("James" * 2) * 3 = "James" * (2 × 3)' }],
+    },
+    {
+      en: 'Step by step:',
+      th: 'ทีละขั้น:',
+      math: [
+        { en: '"James" * 2 = JamesJames', th: '"James" * 2 = JamesJames' },
+        { en: 'JamesJames * 3 = 6 names', th: 'JamesJames * 3 = 6 ชื่อ' },
+        { en: 'JamesJamesJamesJamesJamesJames. Answer: B', th: 'JamesJamesJamesJamesJamesJames ตอบข้อ B' },
+      ],
+    },
+  ],
+  recap: {
+    en: '+ joins texts and * repeats a text, worked left to right, with * before +. input() always gives text: entering 4 and 5 and adding them gives 45, not 9; int() and str() change the type, and text + number stops with a TypeError. len() counts characters; upper(), lower() and capitalize() give new text.',
+    th: '+ ต่อข้อความ และ * ทำซ้ำข้อความ คิดจากซ้ายไปขวา โดย * ทำก่อน + input() ให้ข้อความเสมอ ถ้าป้อน 4 กับ 5 แล้วบวกกันจะได้ 45 ไม่ใช่ 9 int() และ str() เปลี่ยนชนิดข้อมูล และข้อความ + ตัวเลขจะหยุดพร้อม TypeError len() นับจำนวนอักขระ ส่วน upper(), lower() และ capitalize() ให้ข้อความใหม่',
+  },
+  notePrompt: { en: 'When is + adding, and when is it joining?', th: '+ เป็นการบวกเมื่อไร และเป็นการต่อข้อความเมื่อไร' },
+  trap: {
+    line: 1,
+    code: 'var = "James" * 2  * 3',
+    habit: null,
+    trap: { en: 'Adding the repeats (2 + 3 = 5 names) instead of multiplying.', th: 'นำจำนวนการทำซ้ำมาบวกกัน (2 + 3 = 5 ชื่อ) แทนที่จะคูณ' },
+    rule: { en: 'Repeating a repeat multiplies: "James" * 2 * 3 is "James" * 6.', th: 'การทำซ้ำของการทำซ้ำคือการคูณ: "James" * 2 * 3 คือ "James" * 6' },
+  },
+};

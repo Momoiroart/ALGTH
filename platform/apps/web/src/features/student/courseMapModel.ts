@@ -53,6 +53,8 @@ const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> =
   posn: { version: posnVersion, slugs: posnSlugs },
   // POSN Python (the Owner 16 Oct: its own course): its lessons carry POSN's content version and ship in the POSN package.
   'posn-python': { version: posnVersion, slugs: posnSlugs },
+  // HKICO Python (the Owner 19 Oct: its own course) ships in the POSN package the same way.
+  'hkico-python': { version: posnVersion, slugs: posnSlugs },
 };
 export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_version'>) => {
   const course = shipped[row.course_slug];
@@ -141,6 +143,16 @@ export function backLink(map: Pick<CourseMap, 'lessons' | 'byClass'> | undefined
 
 /** The query key of the student's course map: useCourseMap reads it and a finished lesson refreshes it. */
 export const courseMapKey = (userId: string | undefined) => ['student-lessons', userId] as const;
+
+/** Student v2 P1: the finished lesson's module once every lesson of it in these lessons is done (none locked or still
+ * open), with its lesson count and stars (mastered); null otherwise. */
+export function moduleFinish(lessons: MapLesson[], finishedId: string) {
+  const done = lessons.find(lesson => lesson.id === finishedId);
+  if (!done) return null;
+  const own = lessons.filter(lesson => lesson.courseId === done.courseId && lesson.moduleId === done.moduleId);
+  return own.every(lesson => lesson.state === 'mastered' || lesson.state === 'completed')
+    ? { moduleId: done.moduleId, total: own.length, stars: own.filter(lesson => lesson.state === 'mastered').length } : null;
+}
 
 /** The course map's search after a class is picked: ?class= set, or gone for every class; the unit and the rest stay. */
 export function withClass(params: URLSearchParams, classId: string) {

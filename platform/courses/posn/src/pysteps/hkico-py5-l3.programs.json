@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "class Boat:\n    built = 0\n    def __init__(self, name):\n        self.name = name\n        Boat.built += 1\n\na = Boat('Kite')\nb = Boat('Swan')\nprint(Boat.built)\n"},
+ "shared-board": {"code": "class Lamp:\n    colour = 'red'\n\nx = Lamp()\ny = Lamp()\ny.colour = 'blue'\nLamp.colour = 'green'\nprint(x.colour, y.colour)\n", "trace": true},
+ "own-count": {"code": "class Tally:\n    count = 0\n    def hit(self):\n        self.count += 1\n\nt = Tally()\nt.hit()\nt.hit()\nprint(t.count, Tally.count)\n"},
+ "shared-list": {"code": "class Bag:\n    items = []\n    def __init__(self, name):\n        self.name = name\n\np = Bag('p')\nq = Bag('q')\np.items.append('pen')\nprint(q.items)\n"},
+ "challenge": {"code": "class Add:\n    fir=0\n    sen=0\n    ans=0\n    def __init__(self,f,s):\n        self.fir=f\n        self.sen=s\n    def cal(self):\n        self.ans=self.fir+self.sen\n    def dis(self):\n        print(self.ans)\n\nobj=Add(1000,2000)\nobj.dis()\n"}
+}

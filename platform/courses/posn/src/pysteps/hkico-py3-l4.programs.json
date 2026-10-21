@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "for k in range(3):\n    print(k)\nelse:\n    print('done')\n"},
+ "break-skips-else": {"code": "for n in [4, 6, 9, 10]:\n    if n % 2 == 1:\n        print('odd', n)\n        break\nelse:\n    print('all even')\n", "trace": true},
+ "while-else": {"code": "i = 3\nwhile i > 0:\n    i = i - 1\nelse:\n    print('else', i)\nprint('end')\n"},
+ "search": {"code": "for d in range(2, 9):\n    if 9 % d == 0:\n        print('found', d)\n        break\nelse:\n    print('none')\n"},
+ "challenge": {"code": "i = 0\nwhile i < 5:\n    print (i, end=\", \")\n    i += 1\n    if i == 3:\n        break\nelse:\n    print (0, end=\", \")\n"}
+}

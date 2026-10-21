@@ -1,0 +1,353 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "84c66c1fce5b0d251e57db4f23ed4829e7009baa6ce1c184397033e76616ba5f",
+  "out": "10\n",
+  "error": null
+ },
+ "product": {
+  "hash": "1cc95e3bb49e211318dfbba88308f6bd0be880b9e1d6942b67c2cc3296c0295a",
+  "out": "24\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "p": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "p": "1",
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "p": "1",
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "p": "1",
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "p": "1",
+     "k": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "p": "1",
+     "k": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "p": "2",
+     "k": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "p": "2",
+     "k": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "p": "2",
+     "k": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "p": "6",
+     "k": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "p": "6",
+     "k": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "p": "6",
+     "k": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "p": "24",
+     "k": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "p": "24",
+     "k": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "p": "24",
+     "k": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "p": "24",
+     "k": "5"
+    },
+    "out": "24\n"
+   }
+  ]
+ },
+ "bracket": {
+  "hash": "38e3e8a74ca8a40f78393d668fb0802cc18d07dea85b866dfddb46fde3ed2530",
+  "out": "16\n",
+  "error": null
+ },
+ "water": {
+  "hash": "99e2b6f037ee7c21388fe4e4e150bbf497e3c1f33f74d067218f7b0e3f112c2c",
+  "out": "15\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "water": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "water": "0",
+     "day": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "water": "0",
+     "day": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "water": "3",
+     "day": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "water": "3",
+     "day": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "water": "3",
+     "day": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "water": "8",
+     "day": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "water": "8",
+     "day": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "water": "8",
+     "day": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "water": "15",
+     "day": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "water": "15",
+     "day": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "water": "15",
+     "day": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "water": "15",
+     "day": "4"
+    },
+    "out": "15\n"
+   }
+  ]
+ },
+ "tile-one": {
+  "hash": "879cd47a5af0d13b41678f2ec75bc0175803feb6e49788ee273c03a5b146be82",
+  "out": "48\n",
+  "error": null
+ },
+ "tile-zero": {
+  "hash": "ebbcef57ee3887441a68602028870438b77f9395284a202ef467a7d3d9521f13",
+  "out": "0\n",
+  "error": null
+ },
+ "tile-two": {
+  "hash": "93dd5ffbf1ba0528a7a26572a520bc7d6c1de1ff82135305e585e4d857f7db7d",
+  "out": "96\n",
+  "error": null
+ },
+ "q47-a": {
+  "hash": "897ed902a812e1dc186da5c03d3c103fb310ee309a14afddc27cc7808905b1ac",
+  "out": "29215606371473169285018060091249259296875\n",
+  "error": null
+ },
+ "q47-b": {
+  "hash": "2d5827fe77e4a33fafed48a761c3a4abfe818d77eb10941654f0b46f94df5f77",
+  "out": "7826289980979669249798561004950522380683\n",
+  "error": null
+ },
+ "q47-c": {
+  "hash": "f179830fc29ff3388698e896079b92d380d37e07ad9fdc2b45a51b8a637a174a",
+  "out": "59\n",
+  "error": null
+ },
+ "q47-d": {
+  "hash": "a97a8871186e208928c2ab06c677cddd371f752e1596a662a7eb8966c289d0d7",
+  "out": "0\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "a656387ed90047a2f7fbf022882445019d8a63e46ef43186c39bf37c1017cdf7",
+  "out": "945\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "24\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "2\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "720\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "5040\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "40320\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "14 120\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1 1\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "22 840\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0 1\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "17 72\n",
+    "error": null
+   }
+  }
+ }
+}

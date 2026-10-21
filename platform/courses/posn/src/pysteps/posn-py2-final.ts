@@ -18,8 +18,8 @@ export const posnPy2Final: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'X\nY', th: 'X\nY' }, note: { en: 'Two separate ifs: each one is checked. 5 > 1 and 5 > 3 are both True.', th: 'if สองตัวแยกกัน จึงตรวจทั้งคู่ 5 > 1 และ 5 > 3 เป็น True ทั้งคู่' } },
         { id: 'b', text: { en: 'X', th: 'X' }, note: { en: 'X alone is what elif would do. These are two separate ifs, so the second one is checked too.', th: 'ขึ้น X อย่างเดียวคือสิ่งที่ elif จะทำ แต่นี่คือ if สองตัวแยกกัน ตัวที่สองจึงถูกตรวจด้วย' } },
-        { id: 'c', text: { en: 'Y', th: 'Y' }, note: { en: '5 > 1 is True, so X prints first.', th: '5 > 1 เป็น True จึงขึ้น X ก่อน' } },
-        { id: 'd', text: { en: 'Nothing is printed', th: 'ไม่มีอะไรขึ้นบนจอ' }, note: { en: 'Both questions are True here.', th: 'คำถามทั้งสองข้อเป็น True' } },
+        { id: 'c', text: { en: 'Y', th: 'Y' }, note: { en: 'Check the first if too: is its question True or False?', th: 'ตรวจ if ตัวแรกด้วย คำถามของมันเป็น True หรือ False' } },
+        { id: 'd', text: { en: 'Nothing is printed', th: 'ไม่มีอะไรขึ้นบนจอ' }, note: { en: 'Work out each question with k = 5, one if at a time.', th: 'ลองคิดทีละคำถามด้วย k = 5 ทีละ if' } },
       ] },
     },
     {

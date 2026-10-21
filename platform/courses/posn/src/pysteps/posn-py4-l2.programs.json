@@ -1,0 +1,15 @@
+{
+ "predict": {"code": "total = 0\nk = 1\nwhile k <= 4:\n    total = total + k\n    k = k + 1\nprint(total)\n"},
+ "product": {"code": "p = 1\nk = 1\nwhile k <= 4:\n    p = p * k\n    k = k + 1\nprint(p)\n", "trace": true},
+ "bracket": {"code": "ans = 1\nx = 1\nwhile x <= 3:\n    ans = ans * x + 1\n    x = x + 1\nprint(ans)\n"},
+ "water": {"code": "water = 0\nday = 1\nwhile day <= 3:\n    water = water + (2 * day + 1)\n    day = day + 1\nprint(water)\n", "trace": true},
+ "tile": {"code": "ans = ____\ni = 1\nwhile i <= 3:\n    ans = ans * (2 * i)\n    i = i + 1\nprint(ans)\n", "show": true},
+ "tile-one": {"code": "ans = 1\ni = 1\nwhile i <= 3:\n    ans = ans * (2 * i)\n    i = i + 1\nprint(ans)\n"},
+ "tile-zero": {"code": "ans = 0\ni = 1\nwhile i <= 3:\n    ans = ans * (2 * i)\n    i = i + 1\nprint(ans)\n"},
+ "tile-two": {"code": "ans = 2\ni = 1\nwhile i <= 3:\n    ans = ans * (2 * i)\n    i = i + 1\nprint(ans)\n"},
+ "q47-a": {"code": "ans =1\ni = 1\nwhile i <= 29:\n     ans = ans * (2*i+1)\n     i = i+1\nprint(ans)\n"},
+ "q47-b": {"code": "ans =1\ni = 1\nwhile i <= 29:\n     ans = ans * 2*i+1\n     i = i+1\nprint(ans)\n"},
+ "q47-c": {"code": "ans =1\ni = 1\nwhile i <= 29:\n     ans = 2*i+1\n     i = i+1\nprint(ans)\n"},
+ "q47-d": {"code": "ans =0\ni = 1\nwhile i <= 29:\n     ans = ans * (2*i+1)\n     i = i+1\nprint(ans)\n"},
+ "challenge": {"code": "x = 1\nans = 1\nwhile  x <= 5:\n        ans = ans * (2 * x -1)\n        x = x  + 1\nprint(ans)\n"}
+}

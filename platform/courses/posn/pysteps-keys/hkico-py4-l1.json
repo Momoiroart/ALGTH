@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000401",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "return-or-print": "b,c",
+  "early-return": "a",
+  "print-not-return": "d",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "def square(n):\n    return n * n\n\nn = int(input())\nprint(square(n) + 1)\n",
+   "how": "# return hands n * n back, so square(n) + 1 can use it\ndef square(n):\n    return n * n\n\n# input() gives text: int() turns it into a whole number\nn = int(input())\nprint(square(n) + 1)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "-6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "13"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "def perimeter(w, h):\n    return 2 * (w + h)\n\nw = int(input())\nh = int(input())\nprint(perimeter(w, h))\n",
+   "how": "# 1. the function hands the perimeter back\ndef perimeter(w, h):\n    return 2 * (w + h)\n\n# 2. read the two numbers, then print what the function returns\nw = int(input())\nh = int(input())\nprint(perimeter(w, h))\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3",
+      "5"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "11",
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "7",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "25",
+      "4"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

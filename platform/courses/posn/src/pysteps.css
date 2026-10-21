@@ -129,6 +129,7 @@
 .py-rescue .trace-btn{justify-self:start}
 .py-option-program{display:grid;gap:4px;min-width:0}
 .py-option-caption{font-weight:700}
+.py-option-letter{flex:none;min-width:1.6em;font-weight:700;color:var(--color-muted)}
 .py-option-program code{display:block;white-space:pre;overflow-x:auto;font-size:.95rem}
 .py-code-line{display:block;padding-inline:4px;border-radius:4px}
 .py-code-line[data-differs]{background:#fff1c7;box-shadow:inset 0 0 0 1px #d9a400}
@@ -248,3 +249,70 @@
   .py-player[data-kind=code] .py-scene{height:56px}
   .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(1.25)}
 }
+
+/* HKICO round 2, concept A (Owner 20 Oct 17:18, accepted 21:46): one header row with the lesson map, ONE focus card for a
+   choice or console step (prompt, program and answer together, not three boxes) and the scene beside it; the verdict sits
+   on the card and on the picked answer (icon + word + colour). Code steps keep their own layout (data-kind=code) for now. */
+.py-map ol{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0;padding:0;list-style:none}
+.py-map li>button,.py-map li>span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 14px;border:1.5px solid transparent;border-radius:22px;background:#ece9f3;color:var(--color-muted);font:inherit;font-size:15px;line-height:1.3}
+.py-map li>button{cursor:pointer}
+.py-map li[data-done]>*{background:#e3f4ea;color:#1f7a4d}
+.py-map li[data-star]>*{border-color:#8a5a00;color:#8a5a00;background:#fff2cc}
+.py-map li[data-now]>*{border:2.5px solid var(--color-primary);background:var(--color-surface);color:var(--color-ink);font-weight:700}
+.py-map-star{font-size:13px;font-weight:700}
+.py-map-count{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 7px;border-radius:12px;background:var(--color-surface);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.py-map li[data-now] .py-map-count{background:var(--color-primary);color:var(--trace-on-primary,#fff)}
+.py-map-line{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--color-muted)}
+@media (max-width:1023px){
+  .py-map ol{flex-wrap:nowrap;justify-content:stretch}
+  .py-map li{flex:1 1 0;min-width:0}
+  .py-map li>button,.py-map li>span{width:100%;justify-content:center;padding:4px}
+  .py-map-name,.py-map-star{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-map li:is([data-done],[data-star]) .py-map-count{display:none}
+}
+@media (min-width:1024px){.py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+/* The mark on a judged card: ✓ right in green, ✗ wrong in orange, with words for a screen reader (ChoiceCard). */
+.py-choice li{position:relative}
+.py-choice li[data-judged=right]{border-color:#1f7a4d;background:#e3f4ea}
+.py-choice li[data-judged=wrong]{border-color:#a8490c;background:#fdf0e1}
+.py-judged{position:absolute;top:-10px;inset-inline-end:-10px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;z-index:1}
+.py-choice li[data-judged=right] .py-judged{background:#1f7a4d}
+.py-choice li[data-judged=wrong] .py-judged{background:#a8490c}
+.py-verdict[data-verdict=right]{border:1.5px solid #1f7a4d}
+.py-verdict[data-verdict=look]{border:1.5px solid #a8490c}
+.py-verdict-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.py-verdict-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;flex:none}
+.py-verdict[data-verdict=right] .py-verdict-mark{background:#1f7a4d}
+.py-verdict[data-verdict=look] .py-verdict-mark{background:#a8490c}
+.py-verdict[data-verdict=look] .py-verdict-line strong{color:#a8490c}
+@media (prefers-reduced-motion:no-preference){.py-judged,.py-verdict-mark{animation:py-mark-pop .28s cubic-bezier(.2,.9,.3,1.3)}}
+@keyframes py-mark-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* One focus card on a choice or console step from 1024: the card (about 65%) and the scene column (sticky) beside it. */
+@media (min-width:1024px){
+  .py-player:not([data-kind=code]):not([data-done]){grid-template-columns:minmax(0,65fr) minmax(0,35fr);grid-template-rows:auto 1fr;max-width:2000px}
+  .py-player:not([data-kind=code]) .py-step{display:grid;grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr);gap:12px 20px;padding:20px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface)}
+  .py-player:not([data-kind=code])[data-program] .py-step{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .py-player:not([data-kind=code]) .py-step>:is(.py-top,.py-program,.py-task){grid-column:auto;grid-row:auto;position:static;padding:0;border:0;border-radius:0;background:none}
+  .py-player:not([data-kind=code])[data-program] .py-step>.py-top{grid-column:1/-1}
+  .py-player:not([data-kind=code]) .py-scene,.py-player:not([data-kind=code]):not([data-program]) .py-scene{grid-column:2;grid-row:2;position:sticky;top:12px;aspect-ratio:auto;height:min(70vh,560px);max-height:none}
+}
+/* Phone and tablet: the actions stay in reach at the bottom of the screen (one filled button). */
+@media (max-width:1023px){
+  .py-player:not([data-kind=code]) .py-step .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
+}
+/* Slice 2: the reason in the strip, "Need a hint?" and Wun's line at the foot of the scene. */
+.py-verdict-why{margin:0;font-weight:500}
+.py-step-hint{justify-self:end}
+.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--color-primary);font-weight:700;cursor:pointer;list-style:none}
+.py-step-hint summary::-webkit-details-marker{display:none}
+.py-step-hint[open]{justify-self:stretch;padding:8px 12px;border-radius:12px;background:var(--color-primary-soft)}
+.py-say{position:absolute;inset-inline:16px;bottom:16px;z-index:2;margin:0;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);font-weight:700;font-size:1.05rem;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.py-say[data-mood=right]{border-color:#1f7a4d}
+.py-say[data-mood=look]{border-color:#a8490c}
+@media (max-width:1023px){.py-say{inset-inline:10px;bottom:10px;padding:6px 10px;font-size:.95rem}}
+/* Slice 3: the real question's source as a chip, the hardest one's star and word beside it. */
+.py-source{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.py-source>span:first-child{padding:4px 10px;border-radius:8px;background:#ece9f3;color:var(--color-muted);font-weight:700;font-size:.9rem}
+.py-hard{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1.5px solid #8a5a00;border-radius:8px;background:#fff2cc;color:#8a5a00;font-weight:700;font-size:.9rem}

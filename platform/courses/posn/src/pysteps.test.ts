@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { answerHash, codeStepProblems, keyRows, normalize, rightAnswer, stepLessonProblems, type CodeOutputs, type Keys, type Recording } from '../scripts/py-steps-build.ts';
+import { answerHash, cardMatches, codeStepProblems, keyRows, normalize, rightAnswer, stepLessonProblems, type CodeOutputs, type Keys, type Recording } from '../scripts/py-steps-build.ts';
 import type { Runner } from '../scripts/pycode-build.ts';
 import { pyStepLessons } from './pysteps/lessons.ts';
 import type { PyStepsLesson } from './pysteps/types.ts';
@@ -39,8 +39,11 @@ describe('Python step lessons', () => {
       expect(seed.slice(at + 1, seed.indexOf(`-- end py-step keys ${lesson.id}`, at)).join('\n')).toBe(keyRows(lesson, outputs, keys, code));
     });
     it('has the fixed steps: a predict first, a guided step, and the challenge last as the only gate', () => {
-      expect(lesson.steps[0]!.phase).toBe('predict');
-      expect(lesson.steps.some(step => step.phase === 'learn')).toBe(true);
+      // An HKICO module's final lesson is real paper questions only (the Owner-approved plan of 19 Oct): practise steps, then the challenge.
+      if (!/^hkico-.*-final$/.test(lesson.id)) {
+        expect(lesson.steps[0]!.phase).toBe('predict');
+        expect(lesson.steps.some(step => step.phase === 'learn')).toBe(true);
+      }
       expect(lesson.steps.at(-1)!.phase).toBe('challenge');
       expect(keys.gate).toBe(lesson.steps.at(-1)!.id);
     });
@@ -52,6 +55,16 @@ describe('Python step lessons', () => {
         expect(bundled, step.id).not.toContain(normalize(rightAnswer(keys, step.id, outputs)).replace(/\n/g, '\\n'));
       }
       expect(readdirSync(new URL('./pysteps/', import.meta.url)).some(name => name.endsWith('.outputs.json'))).toBe(false);
+    });
+    if (lesson.id.startsWith('hkico-')) it('HKICO: every output card set has the paper’s 5 cards and its right card is what CPython printed', () => {
+      for (const step of lesson.steps) if (step.ask.kind === 'choice' && step.ask.mode === 'output') {
+        expect(step.ask.options, step.id).toHaveLength(5);
+        // A paper question that asks for an expression's value is recorded with print around it (<program>-print).
+        const run = outputs[`${step.program}-print`] ?? outputs[step.program!]!;
+        // Exactly one card matches, and it is the keyed one (Relief 04:48 P2: a mis-keyed letter must fail here).
+        const matching = step.ask.options.filter(option => cardMatches(option.text!.en, run, keys.cards?.[step.id])).map(option => option.id);
+        expect(matching, `${step.id}: ${run.out}${run.error ?? ''}`).toEqual([keys.answers[step.id]]);
+      }
     });
     it('the bundle shapes carry no answer (Relief 07:57 #13)', () => {
       const programText = readFileSync(new URL(`./pysteps/${lesson.id}.programs.json`, import.meta.url), 'utf8');
@@ -119,5 +132,38 @@ describe('Python step lessons', () => {
     const files = (dir: URL): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
       entry.isDirectory() ? files(new URL(`${entry.name}/`, dir)) : /\.(ts|tsx)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [readFileSync(new URL(entry.name, dir), 'utf8')] : []);
     for (const dir of ['./', '../../../apps/web/src/']) for (const text of files(new URL(dir, import.meta.url))) expect(text).not.toMatch(/(?:from|import\()\s*['"][^'"]*(?:pysteps-keys|\.outputs\.json)/);
+  });
+});
+
+describe('HKICO card rules (cardMatches, the module 2 plan)', () => {
+  const ok = (out: string, error: string | null = null) => ({ out, error });
+  it('compares exactly by default, loosely, as a set, or by the error a program stops with', () => {
+    expect(cardMatches('[1, 2]', ok('[1, 2]\n'))).toBe(true);
+    expect(cardMatches('[1,2]', ok('[1, 2]\n'))).toBe(false);
+    expect(cardMatches('[‘A’,’B’]', ok("['A', 'B']\n"), 'loose')).toBe(true);
+    expect(cardMatches('[‘B’,’A’]', ok("['A', 'B']\n"), 'loose')).toBe(false);
+    expect(cardMatches('{‘a’, ‘b’, ‘san’}', ok("{'san', 'a', 'b'}\n"), 'set')).toBe(true);
+    expect(cardMatches('{‘a’, ‘b’}', ok("{'san', 'a', 'b'}\n"), 'set')).toBe(false);
+    expect(cardMatches('The program executed with errors', ok('', 'TypeError: list.append() takes exactly one argument (2 given)'), 'error:TypeError')).toBe(true);
+    expect(cardMatches('The program executed with errors', ok('', 'KeyError: 1'), 'error:TypeError')).toBe(false);
+    expect(cardMatches('[1, 2]', ok('[1, 2]\n', 'TypeError: x'))).toBe(false);
+    // Relief 04:48: an error card must say so (and give the keyed reason); loose keeps word spaces; set items may be tuples.
+    expect(cardMatches('[1, 2]', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
+    const noUpdate = ok('', "AttributeError: 'tuple' object has no attribute 'update'");
+    expect(cardMatches('Yes, an error: no second argument', noUpdate, 'error:AttributeError:immutable')).toBe(false);
+    expect(cardMatches('Yes, an error: tuples are immutable', noUpdate, 'error:AttributeError:immutable')).toBe(true);
+    expect(cardMatches('ab c', ok('a bc\n'), 'loose')).toBe(false);
+    expect(cardMatches('1 2', ok('1\n2\n'), 'loose')).toBe(false);
+    expect(cardMatches('No error: the program prints 3', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
+    // Relief 14:44 P3s: a denial anywhere, another exception named, a phrase with a colon, a loose line's indent.
+    expect(cardMatches('The program runs without errors', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
+    expect(cardMatches('ValueError: the program stops with an error', ok('', 'TypeError: x'), 'error:TypeError')).toBe(false);
+    expect(cardMatches('TypeError: the program stops with an error', ok('', 'TypeError: x'), 'error:TypeError')).toBe(true);
+    expect(cardMatches('Error: a = b: no', ok('', 'TypeError: x'), 'error:TypeError:a = b: no')).toBe(true);
+    expect(cardMatches('Error: a = b', ok('', 'TypeError: x'), 'error:TypeError:a = b: no')).toBe(false);
+    expect(cardMatches('a\n  b', ok('a\n  b\n'), 'loose')).toBe(true);
+    expect(cardMatches('a\nb', ok('a\n  b\n'), 'loose')).toBe(false);
+    expect(cardMatches('{(1, 4), (3, 2)}', ok('{(1, 2), (3, 4)}\n'), 'set')).toBe(false);
+    expect(cardMatches('{(3, 4), (1, 2)}', ok('{(1, 2), (3, 4)}\n'), 'set')).toBe(true);
   });
 });

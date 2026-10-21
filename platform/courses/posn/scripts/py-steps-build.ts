@@ -21,7 +21,12 @@ export type Program = { code: string; input?: readonly string[]; trace?: boolean
 export type Recording = { hash: string; out: string; error: string | null; steps?: { line: number; vars: Record<string, string>; out: string }[] };
 export type Keys = { lessonUuid: string; gate: string; answers: Record<string, string | { program: string }>; runs?: Record<string, Record<string, string>>;
   /** Code steps: reference, model program and cases (pycode-build.ts CodeKeys), by step id. */
-  code?: Record<string, CodeKeys> };
+  code?: Record<string, CodeKeys>;
+  /** HKICO paper cards that are not the output exactly (cardMatches), by step id. */
+  cards?: Record<string, CardRule> };
+/** 'loose': curly quotes and spaces beside punctuation ignored; 'set': the same items in any order; 'error:<Name>[:<phrase>]': the program
+ * stops with that error and the card says so (and holds <phrase> when several cards name an error but give different reasons). */
+export type CardRule = 'loose' | 'set' | `error:${string}`;
 /** The reference's run per case of each code step (outputs.json `code`), by step id then case id. */
 export type CodeOutputs = Record<string, Record<string, CaseRun>>;
 
@@ -29,6 +34,37 @@ export type CodeOutputs = Record<string, Record<string, CaseRun>>;
 export const normalize = (answer: string) => answer.replace(/\r\n/g, '\n').replace(/\n+$/, '');
 export const answerHash = (answer: string) => createHash('sha256').update(normalize(answer), 'utf8').digest('hex');
 const recordingHash = (program: Program) => createHash('sha256').update(JSON.stringify([program.code, program.input ?? []])).digest('hex');
+
+/** Whether an HKICO right card is what CPython did (the module 2 plan's card rules; no rule = the printed output exactly,
+ * curly double quotes as printed dropped). A set's print order changes from run to run, so 'set' compares the items. */
+export function cardMatches(card: string, run: Pick<Recording, 'out' | 'error'>, rule?: CardRule): boolean {
+  if (rule?.startsWith('error:')) {
+    const [name, ...rest] = rule.slice(6).split(':'); const phrase = rest.join(':');
+    // A card saying "No, ... error" or "runs without errors" denies the error, and a card naming another exception is
+    // another answer, so neither matches (Relief 05:35 and 14:44 P3s). The phrase may hold a colon of its own.
+    const denies = /^no\b/i.test(card.trim()) || /\b(without|no) errors?\b/i.test(card);
+    const named = [...card.matchAll(/\b[A-Z]\w*(?:Error|Exception)\b/g)].map(match => match[0]);
+    return (run.error?.startsWith(`${name}: `) ?? false) && /error/i.test(card) && !denies && named.every(each => each === name) && (!phrase || card.includes(phrase));
+  }
+  if (run.error) return false;
+  const out = normalize(run.out); const plain = (text: string) => text.replace(/[“”]/g, '').replace(/[‘’]/g, "'");
+  // Line breaks and each line's leading indent stay: only the spaces and tabs inside a line are squeezed (Relief 05:35 and
+  // 14:44 P3s).
+  const squeezeLine = (line: string) => { const lead = /^[ \t]*/.exec(line)![0]; return lead + line.slice(lead.length).replace(/[ \t]*([,:[\](){}])[ \t]*/g, '$1').replace(/[ \t]+/g, ' ').trimEnd(); };
+  const squeeze = (text: string) => plain(text).split('\n').map(squeezeLine).join('\n').replace(/^\n+|\n+$/g, '');
+  if (rule === 'loose') return squeeze(card) === squeeze(out);
+  // Split at top-level commas only, so a tuple or list inside the set stays one item.
+  const items = (text: string) => {
+    const parts = ['']; let depth = 0;
+    for (const ch of plain(text).trim().replace(/^\{|\}$/g, '')) {
+      if ('([{'.includes(ch)) depth++; else if (')]}'.includes(ch)) depth--;
+      if (ch === ',' && !depth) parts.push(''); else parts[parts.length - 1] += ch;
+    }
+    return parts.map(item => item.trim()).sort().join(',');
+  };
+  if (rule === 'set') return items(card) === items(out);
+  return card.replace(/[“”]/g, '') === out;
+}
 
 /** The right answer a step's key stands for, as the client would send it. */
 export function rightAnswer(keys: Keys, step: string, outputs: Record<string, Recording>): string {

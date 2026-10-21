@@ -35,6 +35,9 @@ export interface PyStep {
   points: number;
   /** After two wrong tries: what to look at (the Owner 10:48: being stuck must not happen). */
   nudge?: Copy;
+  /** A code step's note under a pass: where to go next when the pass took a shortcut (Relief 11:25: L5 write accepts a
+   * non-recursive answer and should still point to recursion). */
+  passNote?: Copy;
   /** This step's own Hint 1 (the idea, never the answer), opened by the rescue after two wrong tries (Relief's clarity list §4);
    * on a code step it is hint 1, free from the start (D2). */
   hint?: Hint;
