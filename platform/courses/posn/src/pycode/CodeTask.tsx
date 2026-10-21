@@ -19,7 +19,7 @@ import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
 import { SceneBeat } from '../components/SceneBeat.tsx';
 import { Prose } from '../components/Prose.tsx';
 import { ToolPanels, ToolsBar, type Tool, type ToolKey } from '../components/ToolsTray.tsx';
-import { WunHelper } from '../components/WunHelper.tsx';
+import { WunHelper, type WunMood } from '../components/WunHelper.tsx';
 import { HintBody } from '../components/HintBody.tsx';
 import { VerdictTray } from '../components/VerdictTray.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
@@ -76,6 +76,12 @@ export interface CodeTaskProps {
   holdAutoRun?: boolean;
   /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */
   onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
+  /** Whether a Run is going (the player's new-look Wun watches it start). */
+  onRunning?: (running: boolean) => void;
+  /** A Hint tab opened (the player's friend encourages). */
+  onHintOpen?: () => void;
+  /** The player's Wun pose for the verdict under the new look (the old look keeps glow / lean). */
+  friend?: WunMood;
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
   task?: ReactNode;
   /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
@@ -126,6 +132,9 @@ export function CodeTask(props: CodeTaskProps) {
   const [conTab, setConTab] = useState<ConsoleKey>('screen');
   // null: the first tab (Task when there is one) until the child or a wrong Check picks one
   const [railTab, setRailTab] = useState<RailKey | null>(null);
+  // A Hint tab opened is a hint for the player's friend (Student v2 P2: encouraging).
+  const onHintOpen = useRef(props.onHintOpen); onHintOpen.current = props.onHintOpen;
+  useEffect(() => { if (railTab === 'hint1' || railTab === 'hint2') onHintOpen.current?.(); }, [railTab]);
   const railId = `${id}-rail`;
   // F1 review: crossing 1024 moves the tabs between the rail and the task (a remount); the open tab lives here, and a
   // focus inside the tabs comes back on the open tab after the move.
@@ -204,6 +213,8 @@ export function CodeTask(props: CodeTaskProps) {
   const errorOnly = useMemo(() => (run && failed && !steps ? [{ line: run.line ?? 1, vars: {}, out: run.out ?? '' }] : null), [run, failed, steps]);
   useEffect(() => { onReplayStep.current?.(running || !run ? null : steps ? { code: run.code, steps, at: runner.at, error: failed } : errorOnly ? { code: run.code, steps: errorOnly, at: 0, error: true } : null); }, [steps, run, running, runner.at, failed, errorOnly]);
   useEffect(() => () => onReplayStep.current?.(null), []);
+  const onRunning = useRef(props.onRunning); onRunning.current = props.onRunning;
+  useEffect(() => { onRunning.current?.(running); return () => onRunning.current?.(false); }, [running]);
   useEffect(() => { if (run && failed && (crashShown || waiting) && autoError.current !== run.id) { autoError.current = run.id; setConTab('error'); } }, [run, failed, crashShown, waiting]);
 
   const check = async () => {
@@ -274,7 +285,7 @@ export function CodeTask(props: CodeTaskProps) {
       hide={t.trayHide}
       show={t.trayShow}
       problem={problem && <p role="alert">{problem}</p>}
-      friend={verdict && <WunHelper step={wrong} mood={verdict.correct ? 'glow' : 'lean'}/>}
+      friend={verdict && <WunHelper step={wrong} mood={props.friend ?? (verdict.correct ? 'glow' : 'lean')}/>}
       label={verdict && <>{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
         {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</>}
       detail={(verdict || stuck) && (

@@ -131,7 +131,7 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain('const on3d = want3d && roomy && names.length <= 4 && !failed;');
     expect(scene).toContain("void import('./meadow3d.ts')");
     // Relief 18:24/18:48: the act aims at the committed slime in every phase; 3D shows only once every slime is laid out.
-    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase, ended, cheer, won: won || finale > 0 };');
+    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase, ended, cheer, won: won || finale > 0, friend };');
     expect(scene).toContain('const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;');
     const renderer = read('./meadow3d.ts');
     expect(renderer).toContain('if (!layout.slimes.length) return;');
@@ -183,6 +183,9 @@ describe('the celebration when a round is right (A9, the fifth moment)', () => {
   it('the still scenes hold a mark for the cheer; the hop needs motion allowed and never plays in calm or Lite', () => {
     const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');
     expect(css).toContain('.trace-game[data-cheer]>.trace-game-scene:not([data-three])::before{content:"★ ★ ★"');
-    expect(css).toContain('html:not([data-motion=calm]):not([data-lite]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art{animation:trace-cheer-hop');
+    expect(css).toContain('html:not([data-motion=calm]):not([data-lite]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]){animation:trace-cheer-hop');
+    // Lite stills (Student v2 P2): no confetti fall and no garden breathing on a slow machine either.
+    expect(css).toContain('html:not([data-motion="calm"]):not([data-lite]) .trace-confetti i{animation');
+    expect(css).not.toMatch(/html:not\(\[data-motion=calm\]\) [^{]*\.garden-breathe\{animation/);
   });
 });

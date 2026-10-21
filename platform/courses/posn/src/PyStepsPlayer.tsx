@@ -21,7 +21,9 @@ import { LessonMap } from './components/LessonMap.tsx';
 import { Lightbulb, Star } from 'lucide-react';
 import { VerdictTray } from './components/VerdictTray.tsx';
 import { TrapTiles } from './components/TrapCard.tsx';
-import { WunHelper, type WunMood } from './components/WunHelper.tsx';
+import { WunHelper } from './components/WunHelper.tsx';
+import { newLook, pyFriendState } from './components/friendStates.ts';
+import { MOOD_STATE } from '@algorithmics/lantern-art/friendState';
 import { FlatCast } from './components/FlatCast.tsx';
 import { HintBody, keepMai } from './components/HintBody.tsx';
 import { Meadow3DView } from './components/scenes/SlimeScene.tsx';
@@ -140,6 +142,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [wrong, setWrong] = useState(first.view.wrong);
   // The answer was shown on this step ("Show me how").
   const [shown, setShown] = useState(first.view.shown);
+  // A hint or a code step's model opened on this step, and a code step's Run going: the new look's Wun encourages / watches.
+  const [hinted, setHinted] = useState(false); const [codeRunning, setCodeRunning] = useState(false);
   // How far the line runner is on this step: Check waits until it reaches the end (§4).
   const [runnerAt, setRunnerAt] = useState(0);
   // The step's intro opened again ('Show the intro again', or the rescue's pointer).
@@ -357,10 +361,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
   };
   const codeShown = (awarded: number) => {
+    setHinted(true);
     if (!step || awarded <= 0) return;
     persist(latest => { const was = latest.answers[step.id]; return { ...latest, answers: { ...latest.answers, [step.id]: { ...was, answer: '', correct: !!was?.correct, awarded: (was?.awarded ?? 0) + awarded, shown: true } } }; });
   };
-  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setReopen(false); setProblem(''); setBlocked(false); viewToken.current += 1; };
+  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setHinted(false); setReopen(false); setProblem(''); setBlocked(false); viewToken.current += 1; };
   // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed; the save names the next step.
   const nextStep = () => {
     if (past || view < at) { show(view + 1); return; }
@@ -403,7 +408,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const answerAgain = () => { viewToken.current += 1; setAgain(true); setAgainCode(null); setVerdict(null); setWrong(0); setProblem(''); };
   const openHint = (count: number) => {
     const reveal = count >= 2; if (count <= hints && reveal === revealed) return;
-    setHints(Math.max(hints, count)); if (reveal) setRevealed(true);
+    setHints(Math.max(hints, count)); setHinted(true); if (reveal) setRevealed(true);
     props.onHint?.({ count: Math.max(hints, count), answerRevealed: revealed || reveal });
   };
   const practiseAgain = async (codeOnly = false) => {
@@ -463,13 +468,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const replay = showBeat ? { code: runnerProgram!.code, steps: runnerSteps!, at: runnerAt, error: false } : isCode ? codeReplay : seenNow ? { code: seenNow.code, steps: seenNow.steps, at: seenAt, error: seenNow.error } : null;
   const actor = replay ? actorBeat(replay.code, replay.steps, replay.at, replay.error) : { kind: 'idle' as const };
   const line = replay ? { key: `${replay.at}:${actorKey(actor)}`, kind: actor.kind, actor: 'slime' in actor ? actor.slime ?? -1 : -1, ok: actor.kind === 'test' ? actor.ok : undefined, round: actor.round, value: (actor.kind === 'var' || actor.kind === 'error') && actor.name !== undefined && actor.value !== undefined ? signLabel(actor.name, actor.value) : undefined, alt: replay.at % 2 === 1 } : undefined;
-  // The verdict's slime stays the middle one: the round's pop comes from the line alone, one slime a round (Relief 06:28 P2 4).
-  const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true, line };
   // Flat / Lite: a still pose per beat (watching, cheering, puzzled, speaking); the verdict's mood once the line is quiet.
   // A replay acts over the verdict and the lesson's glow to its last line (a final print speaks, an error stays puzzled:
-  // Relief 08:37 P2 2); a quiet beat shows the verdict, and a finished step looked back at glows.
-  const acting = !!replay && actor.kind !== 'idle';
-  const flatMood: WunMood = acting ? (actor.kind === 'print' ? 'speak' : actor.kind === 'error' || (actor.kind === 'test' && !actor.ok) ? 'puzzled' : actor.kind === 'test' ? 'cheer' : 'watch') : completed || verdict?.correct || past ? 'glow' : verdict ? 'lean' : replay ? 'watch' : 'idle';
+  // Relief 08:37 P2 2); a quiet beat shows the verdict, and a finished step looked back at glows. The new look feeds the same
+  // pose to the header and verdict Wun and the 3D meadow too (Student v2 P2); the old look keeps their own.
+  const look = newLook();
+  const flatMood = pyFriendState({ actor, replay: !!replay, replayEnd: !!replay && replay.at >= replay.steps.length - 1, verdict, wrong: isCode && step ? saved.wrong[step.id] ?? 0 : wrong, completed, past, shown, hinted, running: codeRunning, look });
+  // The verdict's slime stays the middle one: the round's pop comes from the line alone, one slime a round (Relief 06:28 P2 4).
+  const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true, line, friend: look ? MOOD_STATE[flatMood] : undefined };
   // I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
   // panel when the rail is there and the screen is tall enough for it (CODE_SCENE, as pysteps.css); a short screen or a
   // phone keeps the small flat Wun badge so the editor keeps the height.
@@ -574,7 +580,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={setCodeRunning} onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -589,7 +595,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                     The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
                 {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow}
                   problem={problem && <p role="alert">{problem}</p>}
-                  friend={verdict && <WunHelper step={cheer * 2 + verdict.tries} mood={verdict.correct ? 'glow' : 'lean'}/>}
+                  friend={verdict && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   label={verdict && <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
                     {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>}
                   detail={(why || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck) && <>

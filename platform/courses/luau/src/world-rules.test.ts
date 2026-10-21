@@ -32,7 +32,7 @@ describe('the Luau world on the shared stage rules', () => {
     // Before the state effect, so the step's new colour tweens in; null (the replay over) eases the camera home.
     expect(world).toMatch(/useEffect\(\(\) => \{ api\.current\?\.beat\(focus\?\.object \?\? null\); \}, \[focus\?\.step, focus\?\.object\]\);\s*useEffect\(\(\) => \{ api\.current\?\.update\(state, selected\); \}/);
     const playground = source('./LessonPlayground.tsx');
-    expect(playground).toContain(' focus={replay&&replayChange?{object:replayChange.object,step:replay.step}:null} verdict={worldVerdict} running={busy}/>');
+    expect(playground).toContain(' focus={replay&&replayChange?{object:replayChange.object,step:replay.step}:null} verdict={worldVerdict} running={busy}>{corner}</World>');
     expect(playground).toContain("useEffect(()=>{if(replay)cue('place');},[replay?.step,replay?.total]);");
   });
   it('the builder is our own explorer (the Owner chose look B, 16:51), not the blocky Roblox-like figure', () => {

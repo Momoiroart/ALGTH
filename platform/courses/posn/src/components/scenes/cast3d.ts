@@ -7,6 +7,20 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { Stage } from './stage3d.ts';
 import { outline } from '@algorithmics/stage3d/look';
+import type { FriendState } from '@algorithmics/lantern-art/friendState';
+export type { FriendState };
+
+/**
+ * Each friend's clips for the five shared states (Student v2 P2), tried in order with playFirst: a clip the model may
+ * gain later first, then the clip it ships today (provenance.json), so the last name always plays. The coded moves
+ * (held tilt, nod, wobble, pop) stay with each scene.
+ */
+export const FRIEND_CLIPS: Record<'wun' | 'young' | 'tumtum' | 'tao', Record<FriendState, readonly string[]>> = {
+  wun: { idle: ['idle'], watching: ['count'], cheering: ['celebrate', 'wave', 'hop'], puzzled: ['look', 'idle'], encouraging: ['nod', 'wave'] },
+  young: { idle: ['idle'], watching: ['hop'], cheering: ['hop', 'wave'], puzzled: ['look', 'idle'], encouraging: ['wave'] },
+  tumtum: { idle: ['idle'], watching: ['plant'], cheering: ['celebrate', 'wave'], puzzled: ['look'], encouraging: ['wave'] },
+  tao: { idle: ['idle'], watching: ['focus', 'load'], cheering: ['celebrate', 'wave'], puzzled: ['timetable'], encouraging: ['wave'] },
+};
 
 type Gltf = Awaited<ReturnType<GLTFLoader['loadAsync']>>;
 const models = new Map<string, Promise<Gltf>>();

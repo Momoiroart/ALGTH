@@ -3,7 +3,8 @@
 // Wun watches (leans in), cheers (jumps up with sparks), is puzzled (tilts with a ?) or speaks (the print bubble beside
 // her, SceneBeat); the line's slime lifts with its tag, a new round's slime grows, an error makes the slimes wobble still.
 // Decorative only (aria-hidden): the runner announces the lines.
-import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
+import { MOOD_STATE } from '@algorithmics/lantern-art/friendState';
+import { Friend, RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { CAST_SLIMES, signLabel, type ActorBeat } from './SceneBeat.tsx';
 import type { WunMood } from './WunHelper.tsx';
 import './flatCast.css';
@@ -17,12 +18,11 @@ export function FlatCast({ pose, beat, alt = false, say }: { pose: WunMood; beat
   const grown = beat.round?.slime ?? -1;
   return (
     <div className="flat-cast" data-pose={pose} data-alt={alt || undefined} data-error={beat.kind === 'error' || undefined} aria-hidden="true">
-      <span className="flat-wun">
-        <RevisedFriendArt friend="wun" pose={pose === 'puzzled' || pose === 'lean' ? 'look' : 'idle'}/>
+      <Friend id="wun" state={MOOD_STATE[pose]} pose={pose === 'puzzled' || pose === 'lean' ? 'look' : 'idle'} className="flat-wun">
         {(pose === 'cheer' || pose === 'glow') && <span className="flat-sparks"><i/><i/><i/></span>}
         {pose === 'puzzled' && <span className="flat-mark">?</span>}
         {say !== undefined && <span className="flat-say" translate="no" lang="en" dir="ltr">{say || '↵'}</span>}
-      </span>
+      </Friend>
       <span className="flat-slimes">
         {Array.from({ length: CAST_SLIMES }, (_, k) => (
           <span key={k} className="flat-slime" data-lifted={k === lifted || undefined} data-grown={k === grown && k !== lifted || undefined}>

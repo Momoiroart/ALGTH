@@ -7,3 +7,4 @@
 .trace-wun[data-mood=cheer] .trace-wun-halo{opacity:.55}
 .trace-wun[data-side] .trace-wun-body>img,.trace-wun[data-side] .trace-wun-body>svg{scale:-1 1}
 .trace-wun-mark{position:absolute;top:-8px;left:-6px;min-width:13px;height:13px;padding:0 2px;border-radius:7px;background:#fff;color:#141a2b;border:1.5px solid #141a2b;font:700 9px/10px system-ui,sans-serif;text-align:center}
+html[data-look=v2] .trace-wun:is([data-mood=puzzled],[data-mood=cheer]) .trace-wun-mark{display:none}

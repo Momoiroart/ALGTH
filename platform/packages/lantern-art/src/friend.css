@@ -1,0 +1,18 @@
+/* The shared friend (Friend in revised.tsx). The old look's poses stay with each player (wunPose.css, flatCast.css,
+   trace.css) so it does not change by a pixel; the new look's encouraging pose lives here: a lean in with a small spark,
+   a still, so Lite, calm and reduced motion read it too. */
+html[data-look=v2] .friend[data-state=encouraging]{transform:rotate(7deg) translateY(4%) scale(1.04)}
+html[data-look=v2] .friend[data-state=encouraging]::before{content:"";position:absolute;top:-8%;left:-10%;z-index:1;width:30%;aspect-ratio:1;background:#ff9db5;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+/* A per-state cutout carries its own pose: the still stands straight, the marks stay. */
+.friend[data-cutout]:not([data-hop]){transform:none!important}
+/* The flat garden's Tumtum keeps its block still inside the wrapper (it was the img itself before the Friend span). */
+.friend.garden-breathe>img{display:block}
+/* Each state its own look at 40 px (Relief 21 Oct P3; supervisor check 2: pass/fail unmistakable), until per-state cutouts
+   arrive: a pose plus a badge with its own colour and symbol (cheer = green tick and a jump, puzzled = orange question and
+   a tilt, encouraging = blue heart and a lean). New look only. */
+html[data-look=v2] .friend[data-state=cheering]{transform:translateY(-7%) scale(1.06)}
+html[data-look=v2] .friend[data-state=puzzled]{transform:rotate(-11deg) translateY(3%)}
+html[data-look=v2] .friend:is([data-state=cheering],[data-state=puzzled],[data-state=encouraging])::after{content:"";position:absolute;top:-6%;right:-10%;z-index:2;width:42%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px #fff;background:center/72% no-repeat}
+html[data-look=v2] .friend[data-state=cheering]::after{background-color:#1f7a4d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+html[data-look=v2] .friend[data-state=puzzled]::after{background-color:#a8490c;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3'/%3E%3Ccircle cx='12' cy='18.5' r='.6' fill='white'/%3E%3C/svg%3E")}
+html[data-look=v2] .friend[data-state=encouraging]::after{background-color:#3f5ba9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E")}
