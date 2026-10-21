@@ -3141,3 +3141,7 @@ Left: admin build approval, production C1 decision, verified art quote and speci
 ### 2026-10-21 10:43 — Admin proposal approved with calendar workload addition
 Decisions made: Owner said "design proposal approve but add visual volum helping in clendar too that it super busy or free or need teacher switch." Admin proposal2f41e89c now approved for implementation, with visible free/busy/very-busy load and distinct teacher-switch-needed cues using existing data. No automatic reassignment; unknown capacity must not appear free.
 Left: implement and Relief-verify bounded slices; C1 production cutoff remains undecided. No schema/DB/real-data/paid-generation/merge/release permission added.
+
+### 2026-10-21 Relief resumed by Owner
+- Decisions made: Owner explicitly resumed Relief QA; product choices received elsewhere require their scoped relays. No paid art, shared-data reset, migration, real-data, master merge or deployment approval inferred.
+- In progress: HKICO r2 292d5318 read-mocked browser gate, then nav 1d85080f, then Friends 6bb091cd. Prior packs preserved; new outcomes pending.

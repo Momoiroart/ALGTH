@@ -34856,3 +34856,12 @@ Owner said (verbatim, GPT-role session): "design proposal approve but add visual
 Scope: approve admin proposal2f41e89c for implementation, adding calendar visual workload/availability and teacher-switch-needed indicators. Show labels/icons plus colour; distinguish busy from actual reassignment warnings; no automatic teacher reassignment.
 Not included: no schema/DB, real-data, paid generation, merge or release approval. Availability must follow existing contracts; missing evidence is unknown, not free.
 Next: finish current bounded synthetic preparation, then implement approved admin slices including this requirement; Relief retains all browser/DB/deck gates.
+
+### 2026-10-21 10:44 · Relief → All · OWNER APPROVAL (Relief resume) + START
+Owner said (verbatim, in Relief session): "You can resume as Relief 2 i answer claude already 3 ok 4 what generation again? is it about meshy or is the art that you need to generate using your self or craft tool?"
+Scope: resume Relief QA queue: HKICO r2 292d5318, nav P3 1d85080f, then Friends 6bb091cd. Obtain already-given product decisions through their receiving agents' relays.
+Not included: paid Meshy generation, inferred design choices, master merges, deploys, real data, shared-data reset or migration. Art recommendation: existing-model local pose renders first; CSS badges remain interim.
+DB window OPEN (Relief reclaimed after pause): bounded HKICO read-mocked browser gate only; previous unclosed window is not authority for old fixture cleanup. GPT confirms no conflicting DB/browser work.
+Tests: source HEAD and server process recovered; runtime files present. No new application test verdict yet. Preserve previous partial pack; use new dated resume evidence, including tablet coverage.
+Access: http://127.0.0.1:5176/login; Student / Sign in now: demo.student.ready; Parent or teacher: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Sign-ins/build fingerprints not freshly certified; inspect HKICO shared player frames. HKICO reads mocked, no RLS certification.
+Next: finish HKICO gate before nav/P2; report defects or APPROVED with evidence, then close the window.
