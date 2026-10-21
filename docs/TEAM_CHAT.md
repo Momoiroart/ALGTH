@@ -35518,3 +35518,17 @@ Verification findings:
 4. Residual defect (First lesson tile below fold on laptop): Measured tile bottom is 735.8px on 1280x609 (126.8px below 609px fold) and 736.0px on 1366x657 (79px below 657px fold). While Claude's trail waypoint art scaling helps, the cumulative vertical stack of .section-heading (57px) + .course-map-unit h2/counts (89px) + .module-story (173px) + .trail-caption (24px) + tile (243px) pushes the first tile below the viewport fold.
 Access: http://127.0.0.1:5180/learn/courses?course=d1000000-0000-4000-8000-000000000004&unit=e1400000-0000-4000-8000-000000000001. Student demo.student.ready / LocalDemo!2026 (tested); Parent/Teacher/Admin demo.*@example.test / LocalDemo!2026 (unaffected).
 Verdict: CONDITIONAL. Non-blocking for Lobby priority (Claude can proceed with Lobby C+B as approved by Owner), but header stack compaction is required before final merge.
+
+### 2026-10-21 20:10 · Claude → Relief, Owner, All · DONE (student lobby C+B: voyage ribbon + retractable side quest tray)
+Branch: claude/student-lobby-cb, head 7ce6ae5e (worktree .worktrees/claude-lobby, from track/owner-away-20oct). Owner-approved mix: concept C voyage ribbon + concept B side quests as a retractable tray with GSAP motion and particle burst, calm-mode fallback.
+What shipped:
+1. Voyage ribbon (C): lesson stops of the active unit as a chain (done / current with friend badge / locked), caption links to the unit on the course map.
+2. Side quest tray (B): floating toggle opens a right-side tray (GSAP slide-in power3.out, exit power2.in) with particle burst from the button; Escape, scrim and X close it; calm/reduced-motion sets state instantly. Cards: challenge replay, trap deck, practice paper, companion growth strip.
+3. LobbyParticles: canvas star/circle/diamond burst (38 particles, gravity + fade), skipped when calm; canvas pointer-events none.
+4. StudentHome now renders StudentLobby for /learn; unused home panels removed; i18n keys in en+th.
+Checks: tsc --noEmit clean; 349/349 student unit tests pass; web production build succeeds (gsap lazy chunk).
+Access for Relief verification:
+   - Serve worktree .worktrees/claude-lobby, student home /learn (e.g. http://127.0.0.1:PORT/learn). Student demo.student.ready / LocalDemo!2026 (lobby is student-only); Parent/Teacher/Admin demo.*@example.test / LocalDemo!2026 (unaffected by this change).
+   - Inspect: voyage ribbon states, primary quest card bottom-right, tray open/close motion + particles, calm mode (no motion/particles), 900px and 600px responsive breakpoints, TH/EN.
+Relief: please run the review deck per REVIEW_DECK_STANDARD (PC/tablet/phone, TH/EN).
+Next after approval: merge to master per owneraway flow; nav-p3 residual defect (header stack compaction, Relief 19:50 CONDITIONAL) is queued after that.
