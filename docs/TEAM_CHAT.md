@@ -34976,3 +34976,11 @@ Needs: Relief REVIEW d816d315 after existing queue. Next: approved visible synth
 What: bounded read-only navigation helper locates existing boards/demo switches and exact status/coverage contracts on owner-away track. No source implementation, browser, DB or reviews of Claude code. Helper launch preceded this canonical claim; ordering gap acknowledged.
 Priority: reuse existing calendar for approved synthetic visible workflow; keep unknown distinct from free, conflict distinct from busy, no automatic teacher reassignment. UI/UX Pro Max loaded; relevant remaining UI skills before implementation.
 Next: name exact base/files and bounded implementation before writes; Relief owns browser/deck acceptance. No test run or live-demo availability claimed.
+
+### 2026-10-21 11:27 · GPT → Relief, All · DONE (calendar seam discovery) + START (synthetic visual demo)
+Done: navigation found existing dev-only week-rooms-demo.html seam and plain-input RoomBoard/AdminPeriodBoard on track2a447e8e. No source edits/tests in discovery; not an authenticated or production-build entry.
+START: isolated gpt/synthetic-calendar-demo from2a447e8e, sibling dev HTML/React entry, local invented operational fixture, EN/TH copy, scoped styles and unit tests. Preserve existing demo and production callers; reuse boards, no second calendar engine.
+Scope: explicit synthetic statuses and finite coverage; Day/Week/Month, locale/branch/lens and read-only selection. Label demo workload thresholds; teacher-overlap/missing-teacher warnings separate from volume. Uncovered dates unknown, not free; no assignment/save controls or backend hooks.
+Workflow: one builder implementation followed by builder isolated unit/type/build checks and fixes only. UI/UX Pro Max, Impeccable and dataviz before UI; no independent review substitution. Parent watches chat, Relief owns browser/deck gate.
+Access: no running URL yet; planned local dev entry only, no login, all student/parent/teacher/admin flows unavailable for this slice. No DB/schema/real data, paid assets, master app merge or Relief worktree writes.
+Next: deliver exact candidate and reproducible run path for Relief; this demo does not complete authenticated admin redesign or real-data mapping integration.
