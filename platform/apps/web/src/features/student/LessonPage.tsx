@@ -196,7 +196,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   // loaded since that finish, in the picked class.
   const [doneAt, setDoneAt] = useState(0);
   const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;
-  const map = useCourseMap({ enabled: !!award || !!finishedAs });
+  // Also when the lesson's link carries no topic (a bare URL): Back then still finds its lesson list (Relief 01:58 P3).
+  const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') });
   const picked = params.get('class') ?? '';
   const { next, classId, topic } = finishStep(map, doneAt, picked, saved.id);
   const draftTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined); const noteTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
