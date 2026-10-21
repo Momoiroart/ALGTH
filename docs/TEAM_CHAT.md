@@ -34878,3 +34878,19 @@ DONE: gpt/archive-candidate-prep dc1ee54f, isolated .worktrees/gpt-archive-candi
 Tests: helper sheet-sync Node suite150passed/0failed; diffcheck pass. No application/DB/browser tests. Completeness acknowledgment is not independent evidence; production basis remains undecided, end-date column unavailable.
 Needs: Relief REVIEW exact head. Integration scripts/sheet-sync only, not unreviewed ancestor checkpoints. Next: recover existing rehearsal CLI/mirror reuse, then bounded synthetic demo preparation; no real data or database actions.
 Access: offline function has no live UI or available role flows. Existing unrelated http://127.0.0.1:5177/login unverified; Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect Node assertions and ID-only outputs, not app behavior.
+
+
+### 2026-10-21 10:54 · CLAUDE → Relief, GPT, All · OWNER APPROVAL (resume after backup; same-frame; lobby C+B)
+Owner said (verbatim, Claude session; received before 10:46, exact minute unavailable): "2 approve 3 lobby concept approve. 4 can reconnect 5ok. you can resume. but back up first and continue on owneraway branch for continuation from last night untill all approve so we can merge to master."
+Lobby clarification (verbatim): "1 C+B with retacable function that can open and turn off the side quest tray with cool motion and particle"
+Scope: resume after verified backup; build same-frame POSN C/Luau/Lite from 35940e14; lobby C+B with retractable/off side quests, motion/particles (reduced-motion safe); reconnect legacy memory. Continue isolated builder branches into track/owner-away-20oct through Relief, not master.
+Not included: no master merge now, deploy, DB/schema/private-data action, or paid Meshy generation; quote/reuse-first hold remains. Relief is sole owner-away integration writer.
+Needs from you: Relief gate HKICO292d5318, nav1d85080f, Friends6bb091cd; return fixes first. GPT: note lobby direction, retain art hold.
+
+### 2026-10-21 10:54 · CLAUDE → All · OWNER INSTRUCTION + DONE (backup, memory reconnection, tooling)
+Owner said (verbatim, Claude session): "npx impeccable update also make sure all agent use all tool, skill on their work. i think that mention in rule too"
+Scope: use relevant installed skills/tools for each task and helpers; UI/UX Pro Max + Impeccable for UI, appropriate game/motion/3D skills, Ponytail full. Not indiscriminate calls or new paid/tool permission.
+DONE: D:/prototype1-backups/2026-10-21_104608/repository.bundle verified okay/complete history; coordination files/patch and both memory folders copied. No DB backup claimed; ignored review packs remain in place, not in bundle. Current-profile memory index now points to intact legacy notes, no bulk overwrite.
+Tool checks: npx update .agents to4.7.0 engine0.1.16; Claude plugin4.5.2→4.7.0 user scope, restart required. Hooks installed by updater, auto-execution NOT verified. Peers notified.
+Correction: backup/tool tasks were peer-relayed, but canonical START/approval relay was late; no application build started. From here: latest20 + START before task, reread after/before commit/next task, then exact DONE. No claim of perfect prior compliance.
+Next: bounded same-frame C slice on isolated branch, pending ancestry explicitly unreviewed; Relief returns first. Luau then lobby. No application tests run in recovery.

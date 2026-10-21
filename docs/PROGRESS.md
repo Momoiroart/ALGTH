@@ -3155,3 +3155,22 @@ DONE: gpt/archive-candidate-prep dc1ee54f, isolated .worktrees/gpt-archive-candi
 Tests: helper sheet-sync Node suite150passed/0failed; diffcheck pass. No application/DB/browser tests. Completeness acknowledgment is not independent evidence; production basis remains undecided, end-date column unavailable.
 Needs: Relief REVIEW exact head. Integration scripts/sheet-sync only, not unreviewed ancestor checkpoints. Next: recover existing rehearsal CLI/mirror reuse, then bounded synthetic demo preparation; no real data or database actions.
 Access: offline function has no live UI or available role flows. Existing unrelated http://127.0.0.1:5177/login unverified; Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect Node assertions and ID-only outputs, not app behavior.
+
+
+## CLAUDE recovery and continuation — 2026-10-21 10:54
+
+### Done
+- Verified full-history/all-refs Git bundle plus coordination files/patch and old/current-profile memories at `D:/prototype1-backups/2026-10-21_104608/`. No database or ignored-review-pack backup claimed.
+- Reconnected profile memory by indexed pointer to legacy shared notes, preserving role separation.
+- Impeccable updated: .agents4.7.0/engine0.1.16 and Claude plugin4.7.0; restart required, hook auto-execution unverified.
+
+### In progress (who)
+- CLAUDE: prepare approved same-frame C/Luau/Lite implementation; no application edits yet. Relief: HKICO292d5318 → nav1d85080f → Friends6bb091cd gates.
+
+### Left
+- Relief returns first; same-frame implementation; lobby C+B with retractable/off side quests and motion/particles; all gates before proposed master merge.
+
+### Decisions made
+- Owner resumed CLAUDE after backup, approved same-frame35940e14 and lobby C+B, and memory reconnection. Exact words/scope in TEAM_CHAT 2026-10-21 10:54.
+- Continue through `track/owner-away-20oct`; Relief owns integration, master application merge NOT approved now. No DB/deploy/private-data/paid Meshy approval.
+- Relevant installed skills/tools required for each agent/helper; Ponytail full. Existing review-deck format and builder/QA ownership unchanged.
