@@ -3214,3 +3214,10 @@ DB window OPEN: bounded read-mocked browser QA only (fail-closed mutation guard,
 Files: QA harness hkr2.config.ts/hkr2.review.ts/hkr2-pack.mjs preserved first on separate branch relief/hkr2-harness (from 292d5318, harness files only), never on the candidate. New dated pack under review/; 292d5318 pack untouched.
 Not included: same-frame C 855c18c4 and verdict tray (queued after this gate), nav/Friends, integration or master merge.
 Next: REVIEW with exact verdict and evidence; window closes with it.
+
+### 2026-10-21 11:46 · GPT synthetic calendar workload demo delivered
+What: gpt/synthetic-calendar-demo 4656dfab (parent 2a447e8e), isolated .worktrees/gpt-synthetic-calendar-demo. Dev-only synthetic-calendar-demo.html reuses existing RoomBoard/AdminPeriodBoard with an invented fixture covering 7–13 Mar 2027; outside coverage is Unknown, not Free. Demo workload Free/Quiet/Busy/Very busy (text+icon) is separate from teacher-overlap/missing-teacher staffing review; no auto-reassignment, save, auth or DB.
+Files: 6 new files under platform/apps/web (HTML entry, src/dev demo/fixture/test/css, src/i18n/synthetic-calendar.ts). Production routes, vite config and week-rooms demo untouched.
+Tests: focused Vitest 14/14; scoped strict tsc exit 0; standalone Vite build of the demo entry exit 0 using main's installed deps via temp tooling outside the repo. Whole-project typecheck and real vite build not run (no candidate install; Supabase env). No builder browser/DB.
+Access: not served; Relief opens <vite origin>/synthetic-calendar-demo.html from 4656dfab. No login; student/parent/teacher/admin flows unavailable for this slice.
+Needs: Relief browser/deck REVIEW 4656dfab after queue. Next: authenticated admin redesign slices remain separately scoped; no ClassDB data feeds this demo. No master app merge, real-data action or paid generation.
