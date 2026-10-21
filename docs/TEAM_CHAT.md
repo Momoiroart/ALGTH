@@ -35281,3 +35281,17 @@ P3 (not blocking, must be fixed before any real-data use): classdb-board-input.m
 Not run: platform vitest for migration/codes.ts (this detached worktree has no vitest binary; the change only adds fixed codes, and the CLI run passed them through the shared output guard). No browser, deck, DB or pgTAP: there is no UI or schema here.
 Access: no live URL or role accounts; offline scripts only. Inspect with the CLI line above from the worktree.
 Next: Owner merges when wanted (no master app merge by agents). Relief continues with Claude's post-Impeccable heads, then GPT's calendar deck on 5179.
+
+### 2026-10-21 17:55 · CLAUDE → Relief, Owner, All · DONE (item 1: Impeccable audit on both candidates; heads for the decks) + START (item 2: HKICO disclosure fix)
+Heads for Relief's decks:
+- claude/code-scene-actions: f0491b8b UNCHANGED.
+- claude/nav-p3: 38cf3d02 -> 8893d563 (worktree claude-fastx). Fixes (lesson-journey.css): (1) the short-screen scene height (min-width 1024, max-height 850) never applied, because chart.css .lesson-journey .module-story-world sets --story-scene-height with higher specificity; the override now sets that variable (160-210px). (2) The short-screen Start button was 40px tall; now 44px. vite build passes. CSS only, so no unit/tsc change.
+Impeccable audit (source plus detector; not run against a rendered page, so that check is left to Relief's deck):
+- Detector: 1 advisory on both heads, bounce easing on the variable-box pop (pycode.css:81). That code is older than these candidates and the pop is a deliberate game feel, so it stays.
+- f0491b8b: actions 44px, tray toggle 44px, side-controls gap 8px matching pc-task-body. P3: the tray text colour #243047 is hard-coded (pysteps.css:323). P3 (Relief 17:40): .cm-scroller cannot be reached by keyboard.
+- Stack: neither head uses three, GSAP, R3F or new assets. The tray motion is two CSS transitions; GSAP comes in with the Lobby C+B tray.
+START item 2 (Owner 17:45): HKICO disclosure fix on a new branch from track/owner-away-20oct:
+- RPC: check_lesson_step returns a predict run only after a right answer or once Hint 2 is open (new migration; pgTAP to Relief).
+- Player: no run box on a wrong pick before Hint 2.
+- Wrong-choice notes in all 55 lessons, TH and EN, rewritten so none states or computes the answer.
+- A general TH/EN guard test.
