@@ -177,7 +177,8 @@ function Garden3DView({ world, stage, tour, pokes, replay, finale, cheer, friend
   const cheered = useRef(cheer);
   useEffect(() => { if (cheer > cheered.current) view.current?.cheer(); cheered.current = cheer; }, [cheer]);
   // The new look's encouraging (a failed hand-in): no beat acts it, so Tumtum plays its clip here (FRIEND_CLIPS).
-  useEffect(() => { if (friend === 'encouraging') view.current?.setFriendState(friend); }, [friend]);
+  // The new look's reactions reach the 3D Tumtum too: a checked cell cheers or puzzles him (Relief 21 Oct P3).
+  useEffect(() => { if (friend === 'encouraging' || friend === 'cheering' || friend === 'puzzled') view.current?.setFriendState(friend); }, [friend]);
   // Tumtum turns toward the child's pointer over the island (life, never a hint).
   useEffect(() => {
     const field = canvas.current?.parentElement;

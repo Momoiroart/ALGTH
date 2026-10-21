@@ -50,6 +50,8 @@ function Playground(props: LessonPlaygroundProps) {
   // and be recorded, which the server ignores once the pass is in. Pressed while running, it was also recorded before the
   // pass, whose evidence still said not shown, so the page celebrated a mastery the server did not give.
   const [shownBeforePass,setShownBeforePass] = useState(props.initialAnswerRevealed || false);
+  // Where this visit started: the corner Wun counts this visit's runs and hints only (Relief 21 Oct P3).
+  const [visit] = useState(() => ({ attempts: props.initialAttempts ?? 0, hints: Math.min(props.initialHints || 0, lesson.hints.length), revealed: props.initialAnswerRevealed || false }));
   const [prediction,setPrediction] = useState<'pass'|'more'|'unsure'|null>(props.initialPrediction || null); const [attempts,setAttempts] = useState(props.initialAttempts || 0);
   const [busy,setBusy] = useState(false); const [saving,setSaving] = useState(false); const [error,setError] = useState(''); const [resetKey,setResetKey] = useState(0);
   // "Try a change" (lesson idea 7): the lesson's adapt challenge shows once the lesson is passed and saved, before this visit
@@ -99,7 +101,7 @@ function Playground(props: LessonPlaygroundProps) {
   const [lite]=useState(liteDevice);
   // Student v2 P2: the new look (per device, html[data-look=v2]) adds Wun as a still in the world's corner; read at render.
   const look=typeof document!=='undefined'&&document.documentElement?.getAttribute?.('data-look')==='v2';
-  const corner=look?<Friend id="wun" state={luauFriendState({verdict:worldVerdict,running:busy||!!replay,helped:hints>0||revealed})} className="luau-friend"/>:null;
+  const corner=look?<Friend id="wun" state={luauFriendState({verdict:worldVerdict,running:busy||!!replay,helped:hints>visit.hints||(revealed&&!visit.revealed),since:visit.attempts})} className="luau-friend"/>:null;
   // Each step of "Watch it build" places its change with a soft sound (motion plan §3, Luau 2); the world plays its beat.
   useEffect(()=>{if(replay)cue('place');},[replay?.step,replay?.total]);
   const state=shownScene(execution?.result.scene || lesson.initial,scenes,replay); const replayChange=replay?execution?.result.changes[replay.step-1]:undefined;

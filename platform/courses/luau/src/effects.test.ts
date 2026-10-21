@@ -35,6 +35,9 @@ describe('the verdict the world hears', () => {
     expect(luauFriendState({ ...quiet, verdict: { ...verdict('fail'), run: 2 } })).toBe('encouraging');
     expect(luauFriendState({ ...quiet, verdict: verdict('fail'), helped: true })).toBe('encouraging');
     expect(luauFriendState({ ...quiet, helped: true })).toBe('encouraging');
+    // A returning child (4 runs before this visit): the visit's first look again puzzles, its second encourages.
+    expect(luauFriendState({ ...quiet, since: 4, verdict: { ...verdict('fail'), run: 5 } })).toBe('puzzled');
+    expect(luauFriendState({ ...quiet, since: 4, verdict: { ...verdict('fail'), run: 6 } })).toBe('encouraging');
   });
 });
 

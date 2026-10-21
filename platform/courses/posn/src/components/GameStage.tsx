@@ -22,7 +22,7 @@ import { Boxed, Prose } from './Prose.tsx';
 import { sceneFor } from './scenes/index.ts';
 import { ACT_MS, still, useDirector, useLiveLine } from './scenes/beat.ts';
 import { actCue, stageCue } from './feedback.ts';
-import { newLook, stageFriendState } from './friendStates.ts';
+import { newLook, stageFriendState, useHeldReaction } from './friendStates.ts';
 import { actOf } from '../stage/world.ts';
 
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
@@ -168,7 +168,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); if (cheerOff.current) clearTimeout(cheerOff.current); tween.current?.progress(1).kill(); }, []);
   // The scene's friend (Student v2 P2): one state from the beat; only the new look sends it, so the old look's scenes are unchanged.
   const look = newLook();
-  const friend = look ? stageFriendState({ phase, verdict: stage.verdict, cheering: cheering || won || finale > 0, failed: failedFriend ?? failedSend > 0, look }) : undefined;
+  const friend = useHeldReaction(look ? stageFriendState({ phase, verdict: stage.verdict, cheering: cheering || won || finale > 0, failed: failedFriend ?? failedSend > 0, look }) : undefined);
   const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];
   const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
   // A20 (v2 plan 10.4): before the child writes anything in this lesson, the game's line teaches the page's verbs.

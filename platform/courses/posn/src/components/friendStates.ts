@@ -1,6 +1,7 @@
 // Which pose Wun takes in each player (Student v2 P2 "Friends"). The old look keeps exactly the poses it had; the new
 // look (per device, html[data-look=v2]) adds encouraging (a hint, Show me how, the 2nd wrong try, a failed hand-in) and
 // watching while a Run starts. Every pose is one of the five shared states (MOOD_STATE).
+import { useEffect, useRef, useState } from 'react';
 import { pickFriendState, type FriendState, type WunMood } from '@algorithmics/lantern-art/friendState';
 import type { ActorBeat } from './SceneBeat.tsx';
 
@@ -56,4 +57,25 @@ export function traceFriendState({ glow, hintsOpen, failedSend, revealed, look }
 export function stageFriendState({ phase, verdict, cheering, failed, look }: { phase: string; verdict: string | null | undefined; cheering: boolean; failed: boolean; look: boolean }): FriendState {
   const react = phase === 'react';
   return pickFriendState(cheering && 'cheering', react && verdict === 'fits' && 'cheering', react && verdict === 'look' && 'puzzled', look && failed && 'encouraging', (phase === 'highlight' || phase === 'act') && 'watching');
+}
+
+/** How long a reaction (cheering, puzzled, encouraging) stays before a calmer state replaces it (Relief 21 Oct P3: Tao's
+ * cheer was under 1 s, a puzzle was caught once). */
+export const REACTION_HOLD_MS = 1500;
+const REACTIONS: ReadonlySet<FriendState | undefined> = new Set<FriendState | undefined>(['cheering', 'puzzled', 'encouraging']);
+/** The stage friend's state with each reaction held REACTION_HOLD_MS: a new reaction shows at once; a calmer state waits. */
+/** The rule: `wait` 0 means show `next` now; otherwise the held reaction stays `wait` ms more. `since`: when it began. */
+export function holdStep(held: FriendState | undefined, next: FriendState | undefined, since: number, now: number): { wait: number } {
+  if (REACTIONS.has(next) || !REACTIONS.has(held)) return { wait: 0 };
+  return { wait: Math.max(0, REACTION_HOLD_MS - (now - since)) };
+}
+export function useHeldReaction(state: FriendState | undefined): FriendState | undefined {
+  const [held, setHeld] = useState(state); const since = useRef(0);
+  useEffect(() => {
+    const { wait } = holdStep(held, state, since.current, Date.now());
+    if (!wait) { setHeld(state); if (REACTIONS.has(state)) since.current = Date.now(); return; }
+    const timer = setTimeout(() => setHeld(state), wait);
+    return () => clearTimeout(timer);
+  }, [state]); // eslint-disable-line react-hooks/exhaustive-deps -- `held` is read, not watched
+  return held;
 }

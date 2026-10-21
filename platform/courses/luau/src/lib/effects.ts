@@ -17,12 +17,14 @@ export function verdictOf(execution: Checked | null, goalMet: boolean, run: numb
 /** The explorer's reaction, by the verdict only: every check passed celebrates; a goal met nods; anything else looks again. */
 export const reactionOf = (verdict: Verdict): Reaction => (verdict.kind === 'pass' ? 'celebrate' : verdict.kind === 'goal' ? 'fits' : 'look');
 /** The new look's corner Wun (Student v2 P2), from the same verdict: a run or its replay watches, a pass or a goal met
- * cheers, a look again puzzles on the 1st run and encourages from the 2nd or after a hint or the shown answer. */
-export const luauFriendState = ({ verdict, running, helped }: { verdict: Verdict | null; running: boolean; helped: boolean }): FriendState => {
+ * cheers, a look again puzzles on the 1st run and encourages from the 2nd or after a hint or the shown answer.
+ * `since`: the attempts before this visit, so a returning child starts puzzled, not encouraged (Relief 21 Oct P3);
+ * `helped` likewise means a hint or the answer opened in this visit. */
+export const luauFriendState = ({ verdict, running, helped, since = 0 }: { verdict: Verdict | null; running: boolean; helped: boolean; since?: number }): FriendState => {
   if (running) return 'watching';
   const reaction = verdict && reactionOf(verdict);
   if (reaction && reaction !== 'look') return 'cheering';
-  if ((reaction && verdict!.run >= 2) || helped) return 'encouraging';
+  if ((reaction && verdict!.run - since >= 2) || helped) return 'encouraging';
   return reaction ? 'puzzled' : 'idle';
 };
 

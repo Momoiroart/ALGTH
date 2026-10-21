@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { pyFriendState, stageFriendState, traceFriendState, type PyFriendInput } from './friendStates.ts';
+import { holdStep, pyFriendState, REACTION_HOLD_MS, stageFriendState, traceFriendState, type PyFriendInput } from './friendStates.ts';
 import { FRIEND_CLIPS } from './scenes/cast3d.ts';
 
 type Actor = PyFriendInput['actor'];
@@ -86,5 +86,15 @@ describe('the 3D clip map', () => {
       expect(Object.keys(states).sort(), friend).toEqual(['cheering', 'encouraging', 'idle', 'puzzled', 'watching']);
       for (const [state, names] of Object.entries(states)) expect(shipped[friend], `${friend} ${state}`).toContain(names.at(-1));
     }
+  });
+});
+
+describe('a reaction holds before a calmer state (Relief 21 Oct P3)', () => {
+  it('a new reaction shows at once; a calmer state waits out the hold; nothing waits after it', () => {
+    expect(holdStep('watching', 'cheering', 0, 100)).toEqual({ wait: 0 });
+    expect(holdStep('cheering', 'puzzled', 0, 100)).toEqual({ wait: 0 });
+    expect(holdStep('cheering', 'watching', 1000, 1400)).toEqual({ wait: REACTION_HOLD_MS - 400 });
+    expect(holdStep('puzzled', undefined, 1000, 1000 + REACTION_HOLD_MS)).toEqual({ wait: 0 });
+    expect(holdStep('idle', 'watching', 0, 10)).toEqual({ wait: 0 });
   });
 });
