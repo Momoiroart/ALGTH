@@ -7,7 +7,9 @@ import { useDevicePrefs } from '../../lib/devicePrefs';
 import { Avatar } from './Avatar';
 import { LearnerLink as Link } from './LearnerLink';
 import { LearnerText } from './LearnerText';
-import { DockHero } from './dock/DockHero';
+import { ModuleIslandScene } from './chart/ModuleIslandScene';
+import { moduleNarrativeKey, moduleStoryArt } from './chart/storyArt';
+import './chart/lesson-journey.css';
 import { dockFriend, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
 import { getCompanionProgress } from './chart/companionProgress';
@@ -48,10 +50,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   const moduleLessons = activeModule ? map.lessons.filter(l => l.moduleId === activeModule.id) : [];
   const homeFriend = dockFriend(course?.slug, next?.moduleId ?? activeModule?.id);
 
-  const earned = !!map.modules.some(module => {
-    const progress = getCompanionProgress({ moduleId: module.id, lessons: map.lessons });
-    return progress.form === 'evolved' && progress.companions.includes(homeFriend);
-  });
+  const moduleSlugs = moduleLessons.map(lesson => lesson.slug);
 
   // Companion growth count
   const grownCount = map.modules.filter(module => {
@@ -241,19 +240,13 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
       )}
 
       {/* CENTER 3D DOCK STAGE */}
-      <main className="lobby-stage">
-        <div className="lobby-dock-hero-container">
-          <DockHero
-            friend={homeFriend}
-            earned={earned}
-            avatar={auth.student?.avatar}
-            t={t}
-            lines={friendLines.length > 0 ? friendLines : [t.friendSpeechDefault]}
-          >
-            <div className="lobby-hero-callout">
-              <span className="lobby-world-badge">{auth.student?.world_name}</span>
-            </div>
-          </DockHero>
+      <div className="lobby-stage">
+        {/* The learner's current island, live: the same authored scene and resident as the course map (Owner 22:59). */}
+        {activeModule && <ModuleIslandScene key={activeModule.id} lessons={moduleLessons} art={moduleStoryArt(activeModule.id, moduleSlugs)}
+          title={t.moduleStories[moduleNarrativeKey(activeModule.id, moduleSlugs)].title} t={t}/>}
+        <div className="lobby-stage-callout">
+          {auth.student?.world_name && <span className="lobby-world-badge">{auth.student.world_name}</span>}
+          <p className="lobby-stage-speech"><FriendArt friend={homeFriend} className="lobby-stage-speaker"/>{friendLines[0] ?? t.friendSpeechDefault}</p>
         </div>
 
         {/* PRIMARY QUEST CARD (BOTTOM RIGHT FOCUS) */}
@@ -316,7 +309,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
             </div>
           </aside>
         )}
-      </main>
+      </div>
 
       {/* ISLANDS / UNITS BAR (CONCEPT B/C OVERVIEW) */}
       <section className="lobby-islands-bar" aria-label="Islands overview">

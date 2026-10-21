@@ -275,20 +275,53 @@
   overflow: visible;
 }
 
-.lobby-dock-hero-container {
-  width: 100%;
+/* The island fills the stage; its tools stay bottom-left so they clear the quest card bottom-right. */
+.lobby-stage .module-story-world {
+  --story-scene-height: clamp(460px, 62vh, 680px);
+  height: var(--story-scene-height);
+  border-radius: 28px;
 }
 
-.lobby-dock-hero-container .dock-hero {
-  margin: 0;
-  min-height: 380px;
+/* chart.css puts the tools in a bar below the canvas; here they float over the island instead. */
+.lobby-stage .module-story-world .module-story-tools {
+  position: absolute;
+  inset: auto auto 14px 14px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  pointer-events: none;
 }
 
-.lobby-hero-callout {
+.lobby-stage-callout {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: min(420px, 60%);
+  pointer-events: none;
+}
+
+.lobby-stage-speech {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  box-shadow: 0 6px 18px rgba(35, 20, 56, 0.14);
+  color: var(--color-ink);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.lobby-stage-speaker {
+  flex: none;
+  width: 40px;
+  height: 40px;
 }
 
 .lobby-world-badge {
@@ -768,6 +801,10 @@
 
 /* Responsive & Short Screen Optimization */
 @media (max-width: 900px) {
+  .lobby-stage .module-story-world {
+    --story-scene-height: clamp(320px, 52vh, 460px);
+  }
+
   .lobby-primary-quest {
     position: static;
     width: 100%;
