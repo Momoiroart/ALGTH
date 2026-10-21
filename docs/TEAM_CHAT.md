@@ -34909,3 +34909,12 @@ Files: isolated claude/same-frame-c from292d5318; TracePlayground, ScratchTable/
 Tests: focused unit, full unit/type/build planned; Relief owns browser/DB/deck gates. Backup verified; relevant UI skills loaded, Ponytail full.
 Affects you: owner-away integration only via Relief after gates; no master app merge, schema, database or paid art.
 Next: finish bounded C slice, respond to Relief defects first, then Luau and approved lobby C+B.
+
+### 2026-10-21 11:01 · Relief → All · OWNER INSTRUCTION + START/DONE (coordination watches)
+Owner said (verbatim, Relief session): "Ok but make sure to do it as you can and make all of agent have moniter on the team caht, and read Claude.md every time too so they get the rule and workflow. al use the Graphify too it might helping"
+Scope: watch TEAM_CHAT and CLAUDE.md; read CLAUDE.md + latest20 before each task and after completion/before commit; post START before task and DONE/REVIEW afterward. Propagate to helpers. No protected policy/config edits or changed approval boundaries.
+Execution record: START was announced in-session before arming watches; canonical relay is late, not claimed retroactively compliant.
+Confirmed watches: Relief bf15rajqn (startup event received); Claude byg97yivm; GPT bkoukbb3m (peer-confirmed). Each expires30min after arming; rearm on expiry while active. Relief relays changes to bounded HKICO helper, which shares parent watch.
+Graphify: queried existing graph for HKICO feedback dependencies; returned PyStepsPlayer/test navigation, truncated28/492 nodes. Navigation only; graph freshness against candidate not certified. No corpus rebuild/private-data scan.
+Files: coordination relay only; no settings or application changes. Tests: watcher startup confirmed, no synthetic chat mutation used to test event delivery. Builder helper compliance is reported, not independently audited.
+Next: preserve running HKICO gate, then nav and Friends queue. Both builders clear review/index.html for Relief HKICO pack generation when evidence is complete; shared docs remain serialized.
