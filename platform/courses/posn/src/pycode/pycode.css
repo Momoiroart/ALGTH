@@ -81,6 +81,10 @@
   .py-player[data-kind=code]:not(:is([data-motion=calm] *)) .pc-game li[data-changed] .py-box-value{animation:pc-box-pop .45s cubic-bezier(.3,1.4,.5,1)}
 }
 @keyframes pc-box-pop{from{transform:scale(1.3);background:var(--color-primary-soft)}}
+/* The side controls under the scene: variables, Run/Check actions, and the verdict tray. */
+.py-player[data-kind=code] .pc-side-controls{display:grid;gap:8px;min-width:0}
+.py-player[data-kind=code] .pc-side-controls .pc-actions{padding:4px 0}
+.py-player[data-kind=code] .pc-side-controls .py-tray{margin:0}
 /* The side tabs (Task, Hint 1, Hint 2, Compare). */
 .py-player[data-kind=code] .pc-tabs .trace-tool-panel:not([hidden]){display:grid;align-content:start;gap:8px;padding:4px 2px}
 .py-player[data-kind=code] .pc-tab-task,.py-player[data-kind=code] .pc-hint-tab{display:grid;gap:8px;min-width:0}
@@ -110,7 +114,7 @@
   .py-player[data-kind=code]{--pc-con:8.25rem;--pc-rest:312px}
   .py-player[data-kind=code] .pc-task-body{gap:8px}
   .py-player[data-kind=code] .pc-editor .cm-scroller{line-height:1.5}
-  .py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool{min-height:34px}
+  .py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool{min-height:44px}
   .py-player[data-kind=code] .pc-editor-help{font-size:.85rem;line-height:1.25}
   .py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){padding:4px 12px;gap:4px}
   .py-player[data-kind=code] .pc-enter{line-height:1.4}

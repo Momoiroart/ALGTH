@@ -257,6 +257,28 @@ describe('a code step, used', () => {
     expect(onCheckCases).not.toHaveBeenCalled();
     expect(text()).toContain(t.pyUnavailable);
   });
+  it('Owner 21 Oct: the retractable verdict tray on a code step folds to a chip and reopens on a new check', async () => {
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
+    const right = { correct: true, awarded: 4, cases: [{ id: 'case-1', passed: true, visible: true }] };
+    let reply = wrong;
+    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => reply });
+    await press(button(t.check));
+    const tray = dom.all().find(node => (node.getAttribute?.('class') ?? '').includes('py-tray'))!;
+    expect(tray.getAttribute('data-verdict')).toBe('look');
+    const toggle = () => dom.all().find(node => (node.getAttribute?.('class') ?? '').includes('py-tray-toggle'))!;
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(tray.getAttribute('data-folded')).toBeNull();
+    // fold the tray
+    await press(toggle());
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(tray.getAttribute('data-folded')).toBe('true');
+    // new check reopens the tray
+    reply = right;
+    await press(button(t.check));
+    expect(tray.getAttribute('data-verdict')).toBe('right');
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(tray.getAttribute('data-folded')).toBeNull();
+  });
 });
 
 describe('the real editor', () => {
@@ -477,7 +499,8 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     try { await press(button(t.check)); } finally { Node.prototype.focus = was; }
     const verdict = dom.all().find(each => each.attributes.class === 'py-verdict')!;
     expect(focused.at(-1)).toBe(verdict);
-    expect(verdict.parentNode!.attributes.class).toBe('pc-task-body');
+    expect(verdict.parentNode!.attributes.class).toBe('py-tray');
+    expect(verdict.parentNode!.parentNode!.attributes.class).toBe('pc-task-body');
     // Round 2 (Owner call 3): the Screen right under the editor, then the verdict, then the actions.
     expect(at('pc-console')).toBeLessThan(at('py-verdict'));
     expect(at('py-verdict')).toBeLessThan(at('pc-actions'));
@@ -785,6 +808,9 @@ describe('F1 + H1: the side rail on a wide screen and the game slot', () => {
     expect(dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!.textContent).toContain(t.showMe);
     expect(byId('py-demo-fix-sum-rail-tab-task')!.attributes['aria-selected']).toBe('true');
     expect(inside('game-slot', 'pc-game')).toBe(true);
+    expect(inside('game-slot', 'pc-actions')).toBe(true);
+    expect(inside('game-slot', 'py-tray')).toBe(true);
+    expect(inside('game-slot', 'pc-side-controls')).toBe(true);
     expect(at('rail-slot')).toBeLessThan(at('fake-editor'));
     // the fix/write sentence moves into the Task tab too (one home)
     expect(inside('rail-slot', 'pc-task')).toBe(true);
