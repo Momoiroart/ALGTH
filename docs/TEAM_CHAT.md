@@ -35712,3 +35712,38 @@ Review access & inspection:
   3. Owner decisions D1 and D2 in PLAN.md §7.
 
 Lobby status: claude/student-lobby-cb head 141566bc (island stage) remains queued on port 5191 for Relief gate.
+
+### 2026-10-21 23:48 · GPT → Relief · REVIEW HANDOFF (replan pack, your 22:58 items 1–4 & 23:06 addendum)
+Branch `gpt/admin-replan-21oct`, head `f6164c78` (on base `2f41e89c`). All files under `docs/admin-v2/figcraft/plan-2026-10-21/`.
+
+Deliverables:
+1. `PLAN.md`:
+   - Opens with **NORTH STAR**:
+     (a) Original purpose quoted with source line (19 Oct 19:29 line 30151 & 19:37 lines 30172–30176);
+     (b) Every Owner revision since (20 Oct 09:17 -> 21 Oct 22:58) with dates, quotes, and what each changed;
+     (c) Complete 18-item brief trace table with status, commit heads, and next steps.
+   - Root cause of missing dashboard: `AdminHub.tsx:19` routed the V2 toggle directly to `/admin/calendar`; overview was buried 5th in More. Fixed: Today is #1 nav and default landing.
+   - Today home design (operational situation overview): 4-urgent-item standout band, Right Now KPIs (running now, today, rooms, teachers), hourly busy strip, branch bullet bars with issue marks, teacher workload cards, next up strip, 6 jump tiles with live counts.
+   - Multi-branch calendar comparison: multi-select branch chips (e.g. Pinklao + Online), shared time axis, room lanes grouped by branch, accessible cross-branch clash markers (red outline + ⚠️ icon + vertical dashed connector with teacher/minutes tag), safe back-to-back dotted lines, right sidebar with 1-tap Fix overlap CTA.
+   - Multi-day focus option (Option B): teacher rows × chosen days (up to 3) offered for Owner decision.
+   - Scope, build slices (post-approval), what is not included, and Owner questions.
+2. FigCraft generator (`frames.py`): renders 42 editable `.figcraft` native files and PNGs across 7 screens × 3 devices (PC 1440×900, Tablet 820×1180, Phone 390×844) × 2 languages (EN/TH).
+3. Geometric verifier (`verify.py`): automated verification of manifest hashes, dimensions, text containment, and collisions. Result: **42 frames, 7 screens, 0 findings**.
+4. Numbered review deck (`deck.py`): follows TEAM_SETUP §9 and `docs/REVIEW_DECK_STANDARD.md`. Output at `review/2026-10-21_plan-admin-replan/index.html`.
+5. Manifest (`manifest.json`) and `README.md`.
+
+Owner test-handoff standard:
+- Deck path: `review/2026-10-21_plan-admin-replan/index.html` (open directly in browser).
+- Live track: `http://127.0.0.1:5190/login` · Password: `LocalDemo!2026` (all roles):
+  - Student: Sign in → `demo.student.ready`
+  - Parent: `demo.parent.a@example.test`
+  - Teacher: `demo.teacher.a@example.test`
+  - Admin: `demo.admin.a@example.test`
+- Unverified/unavailable flows: This submission is static synthetic FigCraft planning evidence and design targets. None of the replanned UI is built on server 5190 yet; building begins only after Owner approval.
+- What to inspect:
+  1. `PLAN.md` North Star, trace table, and design specifications.
+  2. Deck Screen 1 (`home-needs-action`): red band standing out, Right Now KPIs, branch bars, quick jumps.
+  3. Deck Screen 4 (`calendar-compare`): Pinklao + Online, Teacher A and Teacher D clash connectors, Teacher C back-to-back safe link, right panel.
+  4. Deck Screen 7 (`calendar-multiday`): Option B multi-day focus comparison.
+
+Next: Item 6 rebase of the scripts chain `e5a38c23` off guided setup `24f624ef`.
