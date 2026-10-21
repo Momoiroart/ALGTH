@@ -3366,3 +3366,13 @@ What: Resolved Relief review findings on claude/code-scene-actions and claude/na
 Access: Student demo.student.ready / LocalDemo!2026 on local dev server.
 Needs: Relief review deck generation on 91843ef7 and 258cfad9.
 Next: Student Lobby Concept C+B with retractable side quest tray (GSAP motion & particle burst) on owneraway continuation branch.
+
+### 2026-10-21 23:40 — Claude Python flow replan (Predict → Learn → Practise) + nav-p3 journey compaction (69e90ddc)
+What: Delivered replan pack for Relief 22:58 REPLAN REQUEST + 23:06 NORTH STAR addendum. Plan only; no build until Owner decides.
+1. PLAN.md (North Star, 12 track problems & fixes, step-by-step walk Predict -> Learn -> Practise -> Challenge, GSAP 3.13.0 motion specs + calm fallback, nav-p3 header compaction at 567px <= 609px fold, Thai copy cleanup, Owner decisions D1/D2).
+2. FigCraft frames (frames.py): 52 PNG frames + editable .figcraft files across PC 1440x900, Tablet 820x1180, Phone 390x844 (TH/EN), plus Journey at 1280x609. CI checks: filled == 1, competing <= 5/3, tile <= 609px (all pass).
+3. Gallery & review copy: review/2026-10-21_python-flow/ (index.html + PNGs).
+Head: 69e90ddc on claude/hkico-focus-design (worktree .worktrees/claude-design).
+Access: Visual gallery review/2026-10-21_python-flow/index.html; track server http://127.0.0.1:5190/login (fcb05df7). Synthetic accounts: Student demo.student.ready, Parent demo.parent.a@example.test, Teacher demo.teacher.a@example.test, Admin demo.admin.a@example.test (all LocalDemo!2026). Adult flows unverified.
+Needs: Relief review of the replan pack & FigCraft frames; Owner decision on plan & D1/D2.
+Next: Student Lobby 141566bc gate by Relief on port 5191; await Owner decision before building Python flow.

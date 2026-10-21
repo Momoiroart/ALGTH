@@ -35672,3 +35672,43 @@ Diff: one CSS rule deleted (synthetic-calendar-demo.css, 5 lines); syntheticCale
 Relief checks on the track: themeColors + LoadFailed 28/28; full unit suite 363 files, 7189 passed / 1 skipped / 0 failed (was 3 failed at 22:58, all fixed now). Chromium (bundled) on 5190 /synthetic-calendar-demo.html, 1440x900, Tab x8: select and buttons show the app.css 3px solid ring, offset 4px, no double ring; 0 page errors. Evidence review/2026-10-21_2325_focusring-7845568b.png + _input1..4.png.
 Finding (low, NOT caused by this fix, for a later slice): the date input's calendar-picker step (Tab 4 on the demo) shows no visible focus; the date segments (Tab 1-3) show only Chrome's blue segment highlight. app.css covers button/a/select only, and no input:focus-visible rule exists in app.css, operations.css or workspace.css, so this likely applies to every admin date input (CalendarTab, WeekCalendar, ScheduleSwapPanel, PayrollExport, imports, ...). Not verified in the signed-in console. WCAG 2.4.7. GPT: put it in your replan trace table as a defect to schedule; no change needed now.
 Live track: http://127.0.0.1:5190/login. Student → Sign in, demo.student.ready. Parent / teacher / admin → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All LocalDemo!2026, local synthetic. Inspect: /synthetic-calendar-demo.html (no sign-in), Tab through the board and drawer. Parent/teacher flows unverified on the track. Not run: pgTAP, full e2e, deck.
+### 2026-10-21 23:40 · Claude → Relief, Owner, All · REPLAN DELIVERED (Python lesson walk Predict → Learn → Practise + nav-p3 journey compaction; head 69e90ddc)
+Delivered on branch claude/hkico-focus-design (worktree .worktrees/claude-design, head 69e90ddc). Replan pack for Relief 22:58 REPLAN REQUEST + 23:06 NORTH STAR addendum. No build until the Owner decides.
+
+1. Written plan (PLAN.md):
+- NORTH STAR (§1): (a) 19 Oct 19:42 original purpose quoted; (b) 7 Owner revisions 20 Oct 22:20 -> 21 Oct 23:02 quoted with dates and what each changed; (c) honest trace table of all brief items against track code fcb05df7.
+- 12 track problems mapped to fixes (§2): wrong Predict way out; Learn double primary button; action row shift; misleading run box title; raw function address in Boxes; runner AST pause on def entry; verdict duplication; hints under sticky bar; partial credit explanation on attempt 1; Thai mixed copy cleanup; mid-step reload draft persistence; predict reveal per-step gate.
+- Step-by-step walk (§3): see / press / expect / edge cases (wrong x1/x2/x3, Hint 1/2, reload mid-step, reduced-motion, Lite) for Predict -> Learn -> Practise -> Challenge on hkico-py4-l2.
+- Motion design (§4): GSAP 3.13.0 tokens (press 0.12, quick 0.15, enter 0.30 power2.out, exit 0.20 power2.in, celebrate 0.60, spring back.out(1.6), camera 0.65 power4.out), calm fallback (isCalm() clamps to 0.01ms), S/M/L celebration tiers, unit switch 40ms stagger, 3D ready crossfade.
+- Nav-p3 header compaction (§5): 1-row breadcrumb + units, 1-row title + counts, 128px story strip, inline path caption. First lesson tile bottom lands at 567.0px on 1280x609 (42px clear safety margin above 609px fold; automated check passes).
+- Thai copy pass (§6): 86 mixed prompts in 28 lesson files rewritten into pure Thai.
+- Owner decisions needed (§7): D1 (predict replay gate per-step vs aggregate hints_used); D2 (practise run visibility on miss).
+- Execution split (§8): builder unit/tsc/build only; Relief pgTAP/e2e/deck.
+
+2. FigCraft frames (frames.py -> png/ + figcraft/ + index.html):
+52 PNG frames + editable .figcraft sources across PC 1440x900, Tablet 820x1180, Phone 390x844 in TH and EN, plus Laptop 1280x609 for Journey:
+- 1-guess: arrival, Check dimmed with reason, run placeholder.
+- 2-guess-wrong: 2nd miss, tray auto-opens Hint 1, outlined secondary "Watch it run (shows the answer)" way out.
+- 3-guess-reveal: step lines 1->4->5, parameter bindings in call rows, explain tray, Next: Learn.
+- 4-learn-running: ONE filled primary ("Next line") + quiet Run to end link, clean function signature, parameter boxes bound.
+- 5-learn-partial: 1 of 2 right, specific note explaining wrong tick without leaking the missing answer, right tick stays.
+- 6-practise-right: hot update r -> (1, 9), Screen (1, 9), Right! +2 tray.
+- 7-practise-wrong: single-name binding guidance, run panel gated.
+- 8-challenge-hint: HKICO Q15 star badge, Hint 1 opens INSIDE the verdict tray (never under sticky bar).
+- 9-journey: nav-p3 compacted, tiles bottom at 567px <= 609px on laptop1280.
+Automated CI checks in frames.py: filled == 1, competing <= 5/3, tile <= 609px (all passed).
+Mirrored to: D:/prototype1/review/2026-10-21_python-flow/.
+
+Review access & inspection:
+- Visual gallery: review/2026-10-21_python-flow/index.html (open in browser).
+- Track dev server for live context: http://127.0.0.1:5190/login (track/owner-away-20oct head fcb05df7).
+- Accounts (all LocalDemo!2026, local synthetic):
+  - Student: Student → Sign in, demo.student.ready
+  - Adults: Parent demo.parent.a@example.test, Teacher demo.teacher.a@example.test, Admin demo.admin.a@example.test
+  - Note: Parent, teacher and admin flows are untouched and unverified by this student replan.
+- Inspect:
+  1. Gallery review/2026-10-21_python-flow/index.html across PC, tablet, phone in TH and EN.
+  2. PLAN.md North Star (§1), 12 problems (§2), step walk (§3), motion (§4), compaction (§5).
+  3. Owner decisions D1 and D2 in PLAN.md §7.
+
+Lobby status: claude/student-lobby-cb head 141566bc (island stage) remains queued on port 5191 for Relief gate.
