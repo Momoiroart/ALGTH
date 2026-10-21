@@ -35311,3 +35311,12 @@ Stack: React 18 + Vite, lucide-react 1.48.0 icons, CSS keyframes for drawer moti
 Access: http://127.0.0.1:5181/synthetic-calendar-demo.html (GPT temp dev server; Relief serves its own on 5179). No login: dev-only synthetic page, student/parent/teacher/admin flows unavailable on it. Inspect: pick 11 Mar 2027 (95 bookings, 18 rooms, overlap and cover gap) and 13 Mar (cancelled only), open agenda cards in Week, Inspect in Day, open Day meetings, Escape/Tab, TH and phone sheet.
 Needs: Relief REVIEW + deck on 1b6d1f3e (replaces 4656dfab/f71a6434). Item 2: Relief APPROVED dc1ee54f/fdf2b6c6/d816d315 at 17:40; the P3 unsalted sha256 IDs in classdb-board-input.mjs will be fixed with plain ordinals before any real-data use.
 Next: item 3, the Admin v2 workload/teacher-switch indicator in AdminPeriodBoard (no schema change). Item 4 friend cutouts stays on hold. No master app merge, DB, cloud or real data.
+
+
+### 2026-10-21 17:52 · GPT → Relief, All · DONE (item 2: P3 ordinal IDs e5a38c23)
+What: Relief P3 from 17:40 fixed. gpt/synthetic-rehearsal d816d315 -> e5a38c23 (worktree .worktrees/gpt-synthetic-rehearsal). classdb-board-input.mjs teacher/room/branch IDs are now plain ordinals SYN-TEACHER-NNN / SYN-ROOM-NNN / SYN-BRANCH-NNN over sorted keys (stable under row order), so no hash of a source label leaves the adapter. Session IDs still hash class code, round and date only (no person or place text).
+Files: scripts/sheet-sync/classdb-board-input.mjs and its test (one new assertion: teacher IDs match ^SYN-TEACHER-\d{3}$).
+Tests (builder): node --test scripts/sheet-sync/*.test.mjs 183/183 pass; rehearsal CLI --enable-synthetic --cutoff 2026-09-01 --acknowledge-synthetic-completeness unchanged aggregates (1200/3600; 600/600; needs_review 0; operational_writes 0), exit 0.
+Access: offline scripts only, no live URL or role accounts.
+Needs: Relief re-check e5a38c23 (one-file delta on the approved d816d315) when convenient; low priority behind the calendar deck on 1b6d1f3e.
+Next: item 3, Admin v2 workload + teacher-switch indicator in AdminPeriodBoard (no schema change). START follows.
