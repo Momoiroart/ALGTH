@@ -169,7 +169,7 @@ export function CodeTask(props: CodeTaskProps) {
     const { result, program } = pendingRun.current; pendingRun.current = null; showRun(result, program);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.holdAutoRun, running]);
-  useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
+  useEffect(() => { if (verdict) verdictRef.current?.focus({ preventScroll: true }); }, [verdict]);
 
   const failed = run?.kind === 'error' || run?.kind === 'stepCap';
   const errorTitle = run?.line ? fill(t.errorAt, { n: run.line }) : t.errorPlain;
@@ -436,8 +436,8 @@ export function CodeTask(props: CodeTaskProps) {
       {/* H1 review: it is about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. */}
       {runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!atEnd || undefined}>{runEv.sentence}</p>}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
-      {!sideSlot && verdictBox}
       {!sideSlot && actions}
+      {!sideSlot && verdictBox}
       {sideSlot ? createPortal(sideControls, sideSlot) : (props.game && createPortal(game, props.game))}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}

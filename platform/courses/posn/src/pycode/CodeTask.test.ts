@@ -501,9 +501,9 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(focused.at(-1)).toBe(verdict);
     expect(verdict.parentNode!.attributes.class).toBe('py-tray');
     expect(verdict.parentNode!.parentNode!.attributes.class).toBe('pc-task-body');
-    // Round 2 (Owner call 3): the Screen right under the editor, then the verdict, then the actions.
-    expect(at('pc-console')).toBeLessThan(at('py-verdict'));
-    expect(at('py-verdict')).toBeLessThan(at('pc-actions'));
+    // Relief 18:11 P2: console, then actions, then verdict tray (prevents actions jumping when tray folds).
+    expect(at('pc-console')).toBeLessThan(at('pc-actions'));
+    expect(at('pc-actions')).toBeLessThan(at('py-verdict'));
   });
 
   it("a code step passes the run's whole screen to the crash step and opens the Error tab; a stepCap Run opens on its last step", async () => {
