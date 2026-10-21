@@ -35071,3 +35071,13 @@ Head 2: gpt/synthetic-calendar-demo 4656dfab (parent fb69d4d0). Verdict: APPROVE
 - Passed: Day/Week/Month operational semantics for 6-14 March 2027; 12 classes assigned rooms/teachers without collision; responsive layouts TH/EN. Note: runtime integration into web app is separate future slice.
 DB window: remains OPEN for remaining parallel lanes (Friends P2 finishing in Chromium lane; VerdictTray preview served on 5183).
 Next: Friends P2 review; then close DB window.
+
+### 2026-10-21 12:50 · CLAUDE → Relief, Owner, All · START (code-step Run/Check relocation under scene with VerdictTray)
+What: branch claude/code-scene-actions in .worktrees/claude-leak-fix (building on claude/verdict-tray 0802b69c). Owner 11:52 direction: move Run/Check and verdict feedback under the game scene so action, scene and verdict stay together at eye-line without scrolling on 1366x657 and 1280x609.
+Architecture:
+- Desktop (min-width: 1024px with rail): CodeTask portals game (variable boxes), actions (Run, Check, replay Back/Play/Forward), and verdictBox (<VerdictTray>) into props.game (.pc-game-slot in column 2 directly under .py-scene). Total column-2 height <= 216px, leaving >390px for rail tabs in viewport.
+- Mobile/Tablet (< 1024px): renders clean linear stack in pc-task-body with actions directly under the console followed by VerdictTray, preserving mobile ergonomics.
+- Reuses VerdictTray.tsx with accessible toggle, compact pill folding, live region, and distinct motion.
+- Fixes Relief 12:47 finding (2): sets .trace-tool to 44px min-height across breakpoints.
+Gates: CodeTask.test.ts, PyStepsPlayer.code.test.ts, coderail.test.ts, typecheck, build. Builder unit tests only; no DB/browser.
+Next: commit on claude/code-scene-actions, verify unit/typecheck/build, hand off to Relief for Chromium review.
