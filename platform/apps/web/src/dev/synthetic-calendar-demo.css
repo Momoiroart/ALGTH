@@ -1,10 +1,18 @@
+/* Palette comes from .admin-v2-frame (admin-v2/workspace.css); only alert hues are local. */
 .synthetic-calendar-demo {
+  --syn-danger: var(--color-danger, #a52d3f);
+  --syn-warn: #9a3412;
+  --syn-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   max-width: 1540px;
   margin: 0 auto;
   padding: 24px 16px 80px;
   color: var(--color-ink);
   background: var(--color-background);
-  line-height: var(--leading-body);
+}
+
+:root[data-theme=dark] .synthetic-calendar-demo {
+  --syn-danger: #ff9eac;
+  --syn-warn: #ffb98a;
 }
 
 .synthetic-calendar-demo > header p {
@@ -52,21 +60,21 @@
 
 .synthetic-calendar-demo :is(button, summary) {
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .synthetic-calendar-demo :focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 3px solid var(--school-focus, var(--color-focus));
   outline-offset: 2px;
 }
 
 .synthetic-guide {
   margin-top: 16px;
   padding: 12px 16px;
-  background: #F0F5F2;
-  border: 1px solid #BBD1C5;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 14px;
-  color: #193C37;
 }
 
 .synthetic-summary {
@@ -85,12 +93,11 @@
   gap: 8px;
   margin: 0 0 8px;
   font-size: 16px;
-  color: #193C37;
 }
 
 .synthetic-summary svg {
   flex: none;
-  color: #195B4E;
+  color: var(--color-primary);
 }
 
 .synthetic-summary strong {
@@ -121,7 +128,7 @@
   color: var(--color-muted);
 }
 
-/* Day Agenda Quick Cards (Week/Month view companion) */
+/* Agenda for the selected date (week/month companion) */
 .synthetic-day-agenda-section {
   margin-top: 32px;
   padding-top: 24px;
@@ -130,13 +137,12 @@
 
 .synthetic-day-agenda-section h3 {
   font-size: 18px;
-  margin-bottom: 16px;
-  color: #193C37;
+  margin: 0 0 16px;
 }
 
 .synthetic-agenda-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 12px;
   list-style: none;
   padding: 0;
@@ -145,50 +151,51 @@
 
 .synthetic-agenda-card {
   width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 12px 16px;
+  color: var(--color-ink);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 8px;
   text-align: left;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .synthetic-agenda-card:hover {
-  border-color: #195B4E;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-color: var(--color-primary);
+  background: var(--school-hover, var(--color-primary-soft));
 }
 
 .synthetic-agenda-card[data-picked="true"] {
-  border-color: #195B4E;
-  box-shadow: 0 0 0 2px #195B4E;
-  background: #F4F8F6;
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
-.synthetic-agenda-card[data-status="cancelled"] {
-  opacity: 0.65;
-  background: #F9FAFB;
+.synthetic-agenda-card[data-status="cancelled"] .synthetic-agenda-card-body strong {
+  text-decoration: line-through;
+  color: var(--color-muted);
 }
 
 .synthetic-agenda-card-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
-  color: var(--color-muted);
+  gap: 8px;
+  font-size: 14px;
 }
 
 .synthetic-agenda-time {
   font-weight: 700;
-  color: #193C37;
 }
 
 .synthetic-agenda-room {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-weight: 700;
 }
 
@@ -199,12 +206,11 @@
 }
 
 .synthetic-agenda-card-body strong {
-  font-size: 14px;
-  color: var(--color-ink);
+  font-size: 15px;
 }
 
 .synthetic-agenda-card-body span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
@@ -212,32 +218,36 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  margin-top: auto;
   padding: 4px 8px;
   border-radius: 4px;
-  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
   align-self: flex-start;
 }
 
 .synthetic-agenda-card-badge[data-kind="overlap"] {
-  background: #FAE5E8;
-  color: #A52D3F;
+  color: var(--syn-danger);
+  background: color-mix(in srgb, var(--color-surface), var(--syn-danger) 12%);
 }
 
 .synthetic-agenda-card-badge[data-kind="cover"] {
-  background: #FEF3C7;
-  color: #B45309;
+  color: var(--syn-warn);
+  background: color-mix(in srgb, var(--color-surface), var(--syn-warn) 14%);
 }
 
-/* Eye-Level Meeting Detail Drawer */
+.synthetic-agenda-card-badge[data-kind="cancelled"] {
+  color: var(--color-muted);
+  background: color-mix(in srgb, var(--color-surface), var(--color-muted) 12%);
+}
+
+/* Meeting detail drawer: side panel on PC, bottom sheet on phone */
 .synthetic-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(2px);
   z-index: 1000;
-  animation: synthetic-fade-in 0.15s ease-out;
+  background: rgb(0 0 0 / 0.45);
+  animation: synthetic-fade-in 150ms ease-out;
 }
 
 .synthetic-drawer {
@@ -245,64 +255,67 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 420px;
-  max-width: 92vw;
-  background: var(--color-surface);
   z-index: 1001;
+  width: 440px;
+  max-width: 92vw;
   display: flex;
   flex-direction: column;
-  box-shadow: -6px 0 28px rgba(0, 0, 0, 0.16);
-  animation: synthetic-slide-in-right 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: -8px 0 32px rgb(0 0 0 / 0.18);
+  animation: synthetic-slide-in-right 200ms var(--syn-ease-out);
 }
 
 .synthetic-drawer-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 20px;
+  gap: 12px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--color-border);
-  background: #FAFBFB;
 }
 
 .synthetic-drawer-header h2 {
   font-size: 18px;
   margin: 0;
-  color: #193C37;
 }
 
 .synthetic-drawer-subtitle {
-  font-size: 12px;
-  font-family: monospace;
-  color: var(--color-muted);
-  background: #E8EFEB;
-  padding: 2px 6px;
-  border-radius: 4px;
-  margin-top: 4px;
   display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  color: var(--color-muted);
+  background: var(--color-primary-soft);
 }
 
 .synthetic-drawer-close {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
+  padding: 0;
   border: none;
-  background: transparent;
-  color: var(--color-muted);
   border-radius: 50%;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  color: var(--color-muted);
+  background: transparent;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .synthetic-drawer-close:hover {
-  background: #E8EFEB;
-  color: #193C37;
+  color: var(--color-ink);
+  background: var(--school-hover, var(--color-primary-soft));
 }
 
 .synthetic-drawer-content {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -311,8 +324,7 @@
 
 .synthetic-drawer-hero h3 {
   font-size: 20px;
-  margin: 0 0 10px;
-  color: #193C37;
+  margin: 0 0 12px;
   line-height: 1.4;
 }
 
@@ -323,45 +335,40 @@
   align-items: center;
 }
 
-.synthetic-drawer-status-pill {
+.synthetic-drawer-status-pill,
+.synthetic-drawer-branch-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
   font-size: 13px;
+}
+
+.synthetic-drawer-status-pill {
   font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 12px;
-  background: #E2EFE5;
-  color: #195B4E;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .synthetic-drawer-status-pill[data-status="cancelled"] {
-  background: #F3F4F6;
-  color: #6B7280;
-  text-decoration: line-through;
-}
-
-.synthetic-drawer-status-pill[data-shared="true"] {
-  background: #E0F2FE;
-  color: #0369A1;
+  color: var(--color-muted);
+  background: color-mix(in srgb, var(--color-surface), var(--color-muted) 12%);
 }
 
 .synthetic-drawer-branch-pill {
-  font-size: 13px;
   color: var(--color-muted);
-  background: #F1F5F9;
-  padding: 4px 10px;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
 }
 
-/* Staffing alert card */
 .synthetic-drawer-alert {
   display: flex;
   gap: 12px;
-  padding: 14px;
+  padding: 12px 16px;
   border-radius: 8px;
+  border: 1px solid currentColor;
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .synthetic-drawer-alert svg {
@@ -371,41 +378,36 @@
 
 .synthetic-drawer-alert strong {
   display: block;
-  font-size: 14px;
   margin-bottom: 2px;
 }
 
 .synthetic-drawer-alert p {
   margin: 0;
-  font-size: 13px;
 }
 
 .synthetic-drawer-alert[data-severity="danger"] {
-  background: #FAE5E8;
-  border: 1px solid #F3B3BC;
-  color: #A52D3F;
+  color: var(--syn-danger);
+  background: color-mix(in srgb, var(--color-surface), var(--syn-danger) 10%);
 }
 
 .synthetic-drawer-alert[data-severity="warning"] {
-  background: #FEF3C7;
-  border: 1px solid #FDE68A;
-  color: #92400E;
+  color: var(--syn-warn);
+  background: color-mix(in srgb, var(--color-surface), var(--syn-warn) 10%);
 }
 
-/* Detail Card */
 .synthetic-drawer-card {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 16px;
-  background: #FAFBFB;
   border: 1px solid var(--color-border);
   border-radius: 8px;
+  font-variant-numeric: tabular-nums;
 }
 
 .synthetic-drawer-row {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 120px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
 }
@@ -414,26 +416,26 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
 .synthetic-drawer-row-label svg {
   flex: none;
-  color: #195B4E;
+  color: var(--color-primary);
 }
 
 .synthetic-drawer-row-val {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 14px;
-  color: var(--color-ink);
+  font-size: 15px;
 }
 
-.synthetic-drawer-duration {
+.synthetic-drawer-duration,
+.synthetic-drawer-branch-note {
+  font-size: 14px;
   color: var(--color-muted);
-  font-size: 13px;
 }
 
 .synthetic-drawer-room-badge {
@@ -442,25 +444,16 @@
   gap: 8px;
 }
 
-.synthetic-drawer-branch-note {
-  font-size: 12px;
-  color: var(--color-muted);
-}
-
 .synthetic-drawer-missing-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #B45309;
-  font-weight: 700;
-  background: #FEF3C7;
+  align-self: flex-start;
   padding: 2px 8px;
   border-radius: 4px;
-  align-self: flex-start;
-}
-
-.synthetic-drawer-actions {
-  margin-top: 8px;
+  font-weight: 700;
+  color: var(--syn-warn);
+  background: color-mix(in srgb, var(--color-surface), var(--syn-warn) 14%);
 }
 
 .synthetic-drawer-btn-day {
@@ -470,58 +463,50 @@
   justify-content: center;
   gap: 8px;
   padding: 12px 16px;
-  background: #195B4E;
-  color: #FFFFFF;
   border: none;
   border-radius: 8px;
   font-weight: 700;
-  font-size: 15px;
-  transition: background-color 0.15s ease;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  transition: background-color 150ms ease;
 }
 
 .synthetic-drawer-btn-day:hover {
-  background: #14493E;
+  background: color-mix(in srgb, var(--color-primary), var(--color-ink) 18%);
 }
 
 .synthetic-drawer-footer {
   padding: 16px 20px;
   border-top: 1px solid var(--color-border);
-  background: #FAFBFB;
 }
 
 .synthetic-drawer-btn-close {
   width: 100%;
   padding: 10px 16px;
-  background: var(--color-surface);
-  color: #193C37;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   font-weight: 600;
-  font-size: 14px;
-  transition: background-color 0.15s ease;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  transition: background-color 150ms ease;
 }
 
 .synthetic-drawer-btn-close:hover {
-  background: #E8EFEB;
+  background: var(--school-hover, var(--color-primary-soft));
 }
 
-/* Animations */
 @keyframes synthetic-fade-in {
   from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 @keyframes synthetic-slide-in-right {
   from { transform: translateX(100%); }
-  to { transform: translateX(0); }
 }
 
 @keyframes synthetic-slide-in-bottom {
   from { transform: translateY(100%); }
-  to { transform: translateY(0); }
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
   .synthetic-summary {
     grid-template-columns: minmax(0, 1fr);
@@ -533,16 +518,27 @@
   .synthetic-drawer {
     top: auto;
     left: 0;
-    right: 0;
-    bottom: 0;
     width: 100%;
     max-width: 100%;
-    max-height: 85vh;
+    max-height: 85dvh;
     border-radius: 16px 16px 0 0;
-    box-shadow: 0 -6px 28px rgba(0, 0, 0, 0.2);
-    animation: synthetic-slide-in-bottom 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 0.2);
+    animation-name: synthetic-slide-in-bottom;
+  }
+  .synthetic-drawer-footer {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
   }
   .synthetic-drawer-row {
-    grid-template-columns: 100px 1fr;
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .synthetic-drawer,
+  .synthetic-drawer-backdrop {
+    animation: none;
+  }
+  .synthetic-calendar-demo * {
+    transition: none;
   }
 }

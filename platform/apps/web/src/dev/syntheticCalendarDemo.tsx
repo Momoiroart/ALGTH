@@ -12,7 +12,9 @@ import '../features/operations/operations.css';
 import { RoomBoard } from '../features/operations/admin-v2/RoomBoard';
 import { AdminPeriodBoard } from '../features/operations/admin-v2/AdminPeriodBoard';
 import { isCalendarDate } from '../features/operations/weekCalendarModel';
+import { bangkokDay } from '../features/operations/calendarModel';
 import { RoomColour } from '../features/operations/RoomColour';
+import '../features/operations/admin-v2/workspace.css';
 import { syntheticCalendarCopy } from '../i18n/synthetic-calendar';
 import {
   syntheticCalendarInput,
@@ -22,6 +24,18 @@ import {
   syntheticWorkload,
 } from './syntheticCalendarFixture';
 import './synthetic-calendar-demo.css';
+
+const bangkokClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const minutesBetween = (start: string, end: string) => Math.round((Date.parse(end) - Date.parse(start)) / 60000);
+
+// Keeps Tab inside the open dialog; the drawer contains only buttons.
+function trapTab(event: React.KeyboardEvent<HTMLElement>) {
+  if (event.key !== 'Tab') return;
+  const items = event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)');
+  const first = items[0], last = items[items.length - 1];
+  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+}
 
 function SyntheticCalendarDemo() {
   const [locale, setLocale] = useState<'en' | 'th'>('en');
@@ -33,6 +47,7 @@ function SyntheticCalendarDemo() {
   const [pickedId, setPickedId] = useState('');
   const [requestedIssue, setRequestedIssue] = useState<{ date: string; issueId: string }>();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   const copy = syntheticCalendarCopy[locale];
   const input = useMemo(() => syntheticCalendarInput(date, locale), [date, locale]);
@@ -41,7 +56,6 @@ function SyntheticCalendarDemo() {
 
   // Lookup maps for fast catalog resolution
   const courseTitlesMap = useMemo(() => new Map(input.classes.map(c => [c.id, c.course_name])), [input.classes]);
-  const coursesById = useMemo(() => new Map(input.classes.map(c => [c.id, c.course_name])), [input.classes]);
   const roomsById = useMemo(() => new Map(input.rooms.map(r => [r.id, r])), [input.rooms]);
   const teachersById = useMemo(() => new Map(input.profiles.map(p => [p.id, p])), [input.profiles]);
 
@@ -72,13 +86,22 @@ function SyntheticCalendarDemo() {
     }
   }, [pickedId]);
 
+  const pick = (sessionId: string) => {
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setPickedId(sessionId);
+  };
+  // Focus returns to the opener; if it left the page (view changed), to the active view button.
+  const closeDrawer = () => {
+    const opener = openerRef.current;
+    setPickedId('');
+    requestAnimationFrame(() => (opener?.isConnected ? opener
+      : document.querySelector<HTMLElement>('.calendar-view-options [aria-pressed="true"]'))?.focus());
+  };
+
   // Escape key closes drawer
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && pickedId) {
-        setPickedId('');
-      }
-    };
+    if (!pickedId) return;
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') closeDrawer(); };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [pickedId]);
@@ -100,26 +123,22 @@ function SyntheticCalendarDemo() {
     onLensChange: setLens,
     comfortable,
     onComfortableChange: setComfortable,
-    onSelect: (session: Record<string, any>) => setPickedId(session.id),
+    onSelect: (session: Record<string, any>) => pick(session.id),
     catalogCourseTitles: courseTitlesMap,
-    courseForSession: (session: Record<string, any>) => coursesById.get(session.class_id) ?? '',
+    courseForSession: (session: Record<string, any>) => courseTitlesMap.get(session.class_id) ?? '',
   };
 
-  const formatIsoTime = (isoString?: string) => {
-    if (!isoString) return '';
-    const d = new Date(isoString);
-    const h = String(d.getHours()).padStart(2, '0');
-    const m = String(d.getMinutes()).padStart(2, '0');
-    return `${h}:${m}`;
-  };
-
-  const getDurationMinutes = (startIso?: string, endIso?: string) => {
-    if (!startIso || !endIso) return 0;
-    return Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 60000);
+  const openPickedInDay = () => {
+    if (!pickedSession) return;
+    const sessionDay = bangkokDay(pickedSession.starts_at);
+    setDate(sessionDay);
+    setView('day');
+    setRequestedIssue(pickedIssues[0] ? { date: sessionDay, issueId: pickedIssues[0].id } : undefined);
+    closeDrawer();
   };
 
   return (
-    <main className="ops-page admin-v2 synthetic-calendar-demo" lang={locale}>
+    <main className="admin-v2-frame ops-page admin-v2 synthetic-calendar-demo" lang={locale}>
       <header>
         <h1>{copy.title}</h1>
         <p>{copy.intro}</p>
@@ -212,7 +231,7 @@ function SyntheticCalendarDemo() {
                     data-picked={isPicked}
                     data-status={sess.status}
                     data-alert={hasOverlap || isMissing}
-                    onClick={() => setPickedId(sess.id)}
+                    onClick={() => pick(sess.id)}
                   >
                     <div className="synthetic-agenda-card-head">
                       <span className="synthetic-agenda-time">{entry.startTime}–{entry.endTime}</span>
@@ -227,8 +246,14 @@ function SyntheticCalendarDemo() {
                     </div>
                     {(hasOverlap || isMissing) && (
                       <div className="synthetic-agenda-card-badge" data-kind={hasOverlap ? 'overlap' : 'cover'}>
-                        <AlertTriangle size={13} aria-hidden="true" />
+                        <AlertTriangle size={14} aria-hidden="true" />
                         {hasOverlap ? copy.overlap : copy.missingTeacher}
+                      </div>
+                    )}
+                    {sess.status === 'cancelled' && (
+                      <div className="synthetic-agenda-card-badge" data-kind="cancelled">
+                        <Ban size={14} aria-hidden="true" />
+                        {copy.cancelled}
                       </div>
                     )}
                   </button>
@@ -244,7 +269,7 @@ function SyntheticCalendarDemo() {
         <>
           <div
             className="synthetic-drawer-backdrop"
-            onClick={() => setPickedId('')}
+            onClick={closeDrawer}
             aria-hidden="true"
           />
           <aside
@@ -252,6 +277,7 @@ function SyntheticCalendarDemo() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="synthetic-drawer-title"
+            onKeyDown={trapTab}
           >
             <div className="synthetic-drawer-header">
               <div>
@@ -262,7 +288,7 @@ function SyntheticCalendarDemo() {
                 ref={closeButtonRef}
                 type="button"
                 className="synthetic-drawer-close"
-                onClick={() => setPickedId('')}
+                onClick={closeDrawer}
                 aria-label={copy.close}
               >
                 <X size={20} aria-hidden="true" />
@@ -324,12 +350,12 @@ function SyntheticCalendarDemo() {
                     {copy.time}
                   </span>
                   <div className="synthetic-drawer-row-val">
-                    <strong>{date}</strong>
+                    <strong>{bangkokDay(pickedSession.starts_at)}</strong>
                     <span>
-                      {formatIsoTime(pickedSession.starts_at)} – {formatIsoTime(pickedSession.ends_at)} (+07:00)
+                      {bangkokClock.format(new Date(pickedSession.starts_at))}–{bangkokClock.format(new Date(pickedSession.ends_at))} (+07:00)
                     </span>
                     <small className="synthetic-drawer-duration">
-                      ({getDurationMinutes(pickedSession.starts_at, pickedSession.ends_at)} {copy.minutes})
+                      {copy.duration}: {minutesBetween(pickedSession.starts_at, pickedSession.ends_at)} {copy.minutes}
                     </small>
                   </div>
                 </div>
@@ -372,9 +398,7 @@ function SyntheticCalendarDemo() {
                   <button
                     type="button"
                     className="synthetic-drawer-btn-day"
-                    onClick={() => {
-                      setView('day');
-                    }}
+                    onClick={openPickedInDay}
                   >
                     <Clock size={16} aria-hidden="true" />
                     {copy.viewInDay}
@@ -388,7 +412,7 @@ function SyntheticCalendarDemo() {
               <button
                 type="button"
                 className="synthetic-drawer-btn-close"
-                onClick={() => setPickedId('')}
+                onClick={closeDrawer}
               >
                 {copy.close}
               </button>
