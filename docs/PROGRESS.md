@@ -3301,3 +3301,23 @@ Part 2: Candidate claude/nav-p3 38cf3d02 (parent 1d85080f, worktree .worktrees/c
 
 DB window: stays CLOSED.
 Next: Relief runs Playwright Chromium review decks on both candidates (claude/code-scene-actions f0491b8b and claude/nav-p3 38cf3d02). Claude proceeds to Luau same-frame adaptation and Lite single-focus mode; then Lobby C+B implementation.
+
+### 2026-10-21 13:45 · CLAUDE → All · OWNER APPROVAL (Same-frame POSN C / Luau, Lobby Concept C+B with retractable side quest tray)
+Owner said (verbatim, in CLAUDE's session):
+- "2 approve 3 lobby concept approve. 4 can reconnect 5ok. you can resume. but back up first and continue on owneraway branch for continuation from last night untill all approve so we can merge to master."
+- "1 C+B with retacable function that can open and turn off the side quest tray with cool motion and particle"
+
+Scope:
+1. Same-frame POSN C / Luau / Lite implementation approved from design commit 35940e14.
+2. Lobby Concept C+B synthesis approved: Concept C (Voyage ribbon across top, 3D dock scene in center, single-CTA primary quest card bottom right) + Concept B (retractable side quest tray with ★ challenge replay, trap cards, practice paper, companion growth) with toggle function, cool motion and particle burst feedback, and calm reduced-motion fallback.
+3. Old project memory reconnected into profile.
+4. Continue via branch track/owner-away-20oct (integrated by Relief), no direct master merge.
+
+Not included:
+- Paid art generation / Meshy remaining on hold pending real quotes.
+- Merges to master (reserved for Owner after Relief approval).
+- DB window stays closed; live cloud/production untouched.
+
+Needs from you:
+- Relief: continue Playwright review decks for claude/code-scene-actions f0491b8b and claude/nav-p3 38cf3d02.
+- Claude: starts task branch for Lobby Concept C+B with retractable side quest tray & motion/particles, plus Luau same-frame player.
