@@ -118,9 +118,42 @@ Finished and Archived examples, including finished schedules on both sides of th
 supplied cutoff. Status labels are invented source data, not a production classification.
 `mapSyntheticClassDb(JSON.stringify(fixture), {cutoffDate:'2026-07-21'})` reports
 `archiveCutoff` with `basis: CUTOFF_BASIS_UNDECIDED` and `splitApplied:false`.
-The option validates a boundary only: **no rows are partitioned or discarded** until
-the Owner chooses last-session versus end-date basis. Default mapper boundary is null.
+The mapper option validates a boundary only: **no records are partitioned or discarded**.
+Default mapper boundary is null. The separate synthetic candidate preview below does
+not settle the production basis or apply a split.
 The example date is deterministic fixture input, not a rolling production calculation.
+
+### Synthetic archive candidates (no production split)
+
+`previewSyntheticClassDbArchive(JSON.stringify(fixture), {cutoffDate:'2026-07-21',
+completeTimetableClassIds:['SYN-CLASS-000001']})` is an explicit offline preview.
+It reuses the mapper's validated dates and returns only candidate groups of class IDs
+and counts, never records, source labels or contacts. The existing mapper is unchanged.
+
+The recommended candidate basis is the last scheduled session **when the timetable is
+complete**. Parsing successfully does not prove that a series is complete: a truncated
+but valid schedule is indistinguishable here. `completeTimetableClassIds` is a per-class
+caller acknowledgment for synthetic exercises only, not independently verified evidence.
+Without that acknowledgment, the class is `needsReview`. Unknown or duplicate acknowledgment
+IDs reject the preview. A course-heading warning also requires review.
+
+Supply a validated, explicit cutoff for the approved last-three-months-plus-future window;
+this function computes neither a rolling boundary nor month-end arithmetic. Last session
+strictly before the cutoff proposes `archiveCandidate` for Finished/Archived source status.
+On/after the cutoff, including future sessions, proposes `currentCandidate` for Active/Finished.
+Old Active, on/after-cutoff Archived, and unknown statuses require review. Finished means
+completed teaching, not automatically outside the retention window. Statuses are never rewritten.
+These exact status spellings are synthetic examples, not a production status normalization policy.
+
+Missing/malformed/conflicting dates reject the entire mapped snapshot and return `groups:null`;
+no partial candidate preview escapes. Missing or invalid cutoff also returns no groups.
+Missing completeness evidence in an otherwise valid snapshot returns IDs under `needsReview`.
+The source has **no endDate column**: `endDateComparison` explicitly reports unavailable,
+with no invented end date or comparison. `archiveCutoff.basis` stays
+`CUTOFF_BASIS_UNDECIDED` and `splitApplied:false`, even when candidates are shown.
+Production completeness evidence, status handling, actual cutoff and final basis remain gated.
+No live URL or role login exists for this pure-function preview; all application role flows
+are unavailable/unverified here. Inspect the Node assertions and ID-only output, not a UI.
 
 TID is excluded from ordinary `records`. `adminContactsByClassId` is a separate
 admin-only map: **Show phone + audit only**. Do not serialize it into board payloads,

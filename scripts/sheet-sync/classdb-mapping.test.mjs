@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CLASSDB_COLUMNS, mapSyntheticClassDb, parseClassStartDate, parseClassTimetable } from './classdb-mapping.mjs';
+import { CLASSDB_COLUMNS, mapSyntheticClassDb, parseClassStartDate, parseClassTimetable, previewSyntheticClassDbArchive } from './classdb-mapping.mjs';
+import { createClassDbFixture } from './classdb-fixture.mjs';
 
 const course = 'หลักสูตรทดสอบ ไพทอน';
 const schedule = `รอบที่ 2 (${course})\n1. Sat 24-Oct26 9.00-10.30\n2. Sat 31-Oct26 9.00-10.30`;
@@ -129,6 +130,93 @@ test('course-label differences remain reviewable without holding otherwise valid
 test('timetable month casing is exactly Oct, never OCT or oct', () => {
   for (const month of ['OCT', 'oct', 'oCt']) {
     assert.equal(parseClassTimetable(schedule.replaceAll('Oct', month)).ok, false);
+  }
+});
+
+const cutoffDate = '2026-07-21';
+const acknowledge = d => ({ cutoffDate, completeTimetableClassIds: d.rows.map(r => r[4]) });
+const preview = (d, options = acknowledge(d)) => previewSyntheticClassDbArchive(JSON.stringify(d), options);
+
+for (const [last, group] of [
+  ['Mon 20-Jul26', 'archiveCandidate'], ['Tue 21-Jul26', 'currentCandidate'],
+  ['Wed 22-Jul26', 'currentCandidate'], ['Sat 24-Oct26', 'currentCandidate'],
+]) {
+  test(`candidate boundary is inclusive for ${last}`, () => {
+    const d = doc(); d.rows[0][0] = 'Finished';
+    d.rows[0][5] = `รอบที่ 2 (${course})\n1. ${last} 9.00-10.30`;
+    const r = preview(d);
+    assert.deepEqual(r.issues, []);
+    assert.deepEqual(r.groups[group], {count:1, classIds:['SYN-CLASS-000001']});
+    assert.equal(r.groups.needsReview.count, 0);
+  });
+}
+
+test('preview preserves every mapped record, status and contact separation without mutating input', () => {
+  const d = createClassDbFixture(), original = structuredClone(d);
+  const before = mapped(d), r = preview(d);
+  assert.deepEqual(d, original);
+  assert.deepEqual(mapped(d), before);
+  assert.deepEqual(r.archiveCutoff, {date:cutoffDate, basis:'CUTOFF_BASIS_UNDECIDED', splitApplied:false});
+  assert.equal(r.endDateComparison, 'unavailable-no-end-date-column');
+  assert.equal(r.completenessBasis, 'caller-acknowledgment-only');
+  assert.equal(r.groups.archiveCandidate.count, 600);
+  assert.equal(r.groups.currentCandidate.count, 600);
+  const ids = Object.values(r.groups).flatMap(g => g.classIds);
+  assert.equal(ids.length, 1200);
+  assert.equal(new Set(ids).size, 1200);
+  assert.deepEqual(new Set(ids), new Set(before.records.map(r => r.classCode)));
+  for (const secret of [d.rows[0][1], d.rows[0][8], d.rows[0][10], d.lessonStudent.username]) {
+    assert.equal(JSON.stringify(r).includes(secret), false);
+  }
+});
+
+test('valid parsed dates do not establish completeness; absent or partial acknowledgment needs review', () => {
+  const d = createClassDbFixture({count:4});
+  assert.equal(preview(d, {cutoffDate}).groups.needsReview.count, 4);
+  const r = preview(d, {cutoffDate, completeTimetableClassIds:[d.rows[0][4]]});
+  assert.equal(r.groups.archiveCandidate.count, 1);
+  assert.equal(r.groups.needsReview.count, 3);
+});
+
+test('status disagreements, unknown status and course warnings require review without losing rows', () => {
+  const d = createClassDbFixture({count:4});
+  d.rows[0][0] = 'Active'; // Old schedule versus active source status.
+  d.rows[1][0] = 'Archived'; // Future schedule versus archived source status.
+  d.rows[2][0] = 'PRIVATE_STATUS_CANARY';
+  d.rows[3][8] = 'PRIVATE_COURSE_CANARY';
+  const r = preview(d);
+  assert.equal(r.groups.needsReview.count, 4);
+  assert.equal(r.groups.archiveCandidate.count, 0);
+  assert.equal(r.groups.currentCandidate.count, 0);
+  assert.equal(JSON.stringify(r).includes('PRIVATE_'), false);
+});
+
+test('invalid, missing or conflicting timetable dates hold the whole preview', () => {
+  for (const timetable of ['', schedule.replace('Sat 24', 'Mon 24'), schedule.replace('31-Oct26', '24-Oct26')]) {
+    const d = doc(); d.rows[0][5] = timetable;
+    assert.equal(preview(d).groups, null);
+    assert.ok(preview(d).issues.length);
+  }
+  const d = createClassDbFixture({count:4}); d.rows[3][3] = 'bad';
+  assert.equal(preview(d).groups, null);
+  assert.equal(previewSyntheticClassDbArchive('{bad', {cutoffDate}).groups, null);
+  d.synthetic = false;
+  assert.equal(preview(d).groups, null);
+});
+
+test('preview requires explicit valid cutoff and validated known unique completeness IDs', () => {
+  const d = doc();
+  for (const boundary of [null, undefined, '2026-02-30', 'PRIVATE_CUTOFF_CANARY']) {
+    const r = preview(d, {cutoffDate:boundary});
+    assert.equal(r.groups, null);
+    assert.ok(r.issues.length);
+    assert.equal(JSON.stringify(r).includes('PRIVATE_'), false);
+  }
+  for (const ids of [null, 'all', [d.rows[0][4], d.rows[0][4]], ['PRIVATE_ACK_CANARY'], [42]]) {
+    const r = preview(d, {cutoffDate, completeTimetableClassIds:ids});
+    assert.equal(r.groups, null);
+    assert.equal(r.issues[0].code, 'COMPLETENESS_ACKNOWLEDGMENT');
+    assert.equal(JSON.stringify(r).includes('PRIVATE_'), false);
   }
 });
 

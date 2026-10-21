@@ -57,6 +57,45 @@ export function parseClassTimetable(value, startDate) {
   return { ok: true, round: Number(heading[1]), courseLabel: heading[2], sessions };
 }
 
+/** Candidate IDs only; caller acknowledgment is not independently verified completeness evidence. */
+export function previewSyntheticClassDbArchive(json, { cutoffDate = null, completeTimetableClassIds = [] } = {}) {
+  const mapped = mapSyntheticClassDb(json, { cutoffDate });
+  const result = {
+    mode: 'synthetic-only', archiveCutoff: mapped.archiveCutoff,
+    candidateBasis: 'last-scheduled-session',
+    completenessBasis: 'caller-acknowledgment-only',
+    endDateComparison: 'unavailable-no-end-date-column',
+    issues: [...mapped.issues], groups: null,
+  };
+  if (!mapped.publishable) return result;
+  if (cutoffDate === null) {
+    result.issues.push({ code: 'CUTOFF_DATE_REQUIRED' });
+    return result;
+  }
+  const knownIds = new Set(mapped.records.map(record => record.classCode));
+  if (!Array.isArray(completeTimetableClassIds) || completeTimetableClassIds.length > MAX_ROWS
+      || completeTimetableClassIds.some(id => typeof id !== 'string' || !knownIds.has(id))
+      || new Set(completeTimetableClassIds).size !== completeTimetableClassIds.length) {
+    result.issues.push({ code: 'COMPLETENESS_ACKNOWLEDGMENT' });
+    return result;
+  }
+  const complete = new Set(completeTimetableClassIds);
+  const warningRows = new Set(mapped.warnings.map(warning => warning.row));
+  const groups = { archiveCandidate: [], currentCandidate: [], needsReview: [] };
+  mapped.records.forEach((record, index) => {
+    const beforeCutoff = record.sessions.at(-1).date < cutoffDate;
+    const statusAgrees = beforeCutoff
+      ? ['Finished', 'Archived'].includes(record.status)
+      : ['Active', 'Finished'].includes(record.status);
+    const group = !complete.has(record.classCode) || warningRows.has(index + 2) || !statusAgrees
+      ? 'needsReview' : beforeCutoff ? 'archiveCandidate' : 'currentCandidate';
+    groups[group].push(record.classCode);
+  });
+  result.groups = Object.fromEntries(Object.entries(groups).map(([name, classIds]) =>
+    [name, { count: classIds.length, classIds }]));
+  return result;
+}
+
 /** Accept JSON text only: no source objects, getters, file paths, network or credentials. */
 export function mapSyntheticClassDb(json, { cutoffDate = null } = {}) {
   const issues = [], warnings = [], adminContactsByClassId = {};
