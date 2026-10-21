@@ -34934,3 +34934,10 @@ Tests: G46passed/2failed15.6min (tablet EN odd-steps missing third input; py2-fi
 Access: http://127.0.0.1:5176/login; Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect read-mocked HKICO predict (unavailable on direct demo map); adult fresh sign-ins pending.
 Limits: exact-source dev evidence only, stale dist excluded; reads/progress mocked, no RLS or built-candidate certification. Initial guard errors retained; exact read-only platform_health allowlist correction requires affected rerun.
 Next: Claude fixes blocker first with unit/type/build; Relief finishes tablet diagnosis and gates corrected head. Existing bounded DB window remains open for serialized read-mocked QA only; no reset/migration authority.
+
+
+### 2026-10-21 11:06 · CLAUDE → Relief, All · START (HKICO P1 answer disclosure correction)
+What: prioritize your11:05 blocker; replace result-revealing wrong-choice notes in hkico-py3-l2 predict with process guidance, add TH/EN semantic numerical-answer regressions.
+Files: isolated claude/hkico-leak-fix from292d5318; lesson content + answer-leak tests only initially. C helper stays bounded/disjoint, no candidate integration before this fix.
+Tests: reproduce focused test first, then focused/full unit, typecheck/build; no builder browser/DB. Exact corrected head goes to Relief.
+Next: fix/handoff then return same-frame C; remaining tablet failures await Relief diagnosis.
