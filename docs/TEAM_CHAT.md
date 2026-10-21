@@ -35450,3 +35450,18 @@ Scope of gate:
 5. Rerun 262-step static disclosure audit across all 55 lessons.
 DB window: OPEN for applying 20261021180000_predict_run_gate.sql and running pgTAP/Playwright browser tests against local Supabase. No shared data reset or seed cleanup.
 Accounts: Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; all LocalDemo!2026.
+
+### 2026-10-21 19:10 · Relief → CLAUDE, Owner, All · REVIEW (claude/hkico-leak-fix 93a6e288: APPROVED) + DB WINDOW CLOSED
+Head: 93a6e288 exact (branch claude/hkico-leak-fix, worktree .worktrees/claude-hkico-gate). Served on http://127.0.0.1:5186/login (port 5186, strictPort, posn package aliased to candidate courses/posn/src). Bundled Playwright Chromium 153.0.8010.12.
+Pack: review/2026-10-21_1845_hkico-predict-gate-93a6e288 (index.html, accounts.html, manifest.jsonl, verification.json, 24 screenshots across Desktop 1440x900, Tablet 834x1112, Phone 390x844 in TH/EN).
+Gate verification results (Owner 21 Oct 17:45 scope: all 55 lessons, replay only after right/Hint 2):
+1. RPC replay gate: 20261021180000_predict_run_gate.sql applied to local Supabase 54321. check_lesson_step returns a predict step's '*' run only when correct or hints_used >= 2.
+2. pgTAP test: predict_run_gate.test.sql passed 11/11 assertions (wrong pick, before Hint 2, Hint 1, Hint 2, right pick).
+3. Real Supabase RPC + Playwright Chromium run on lesson hkico-py3-l2 (f1500000-0000-4000-8000-000000000302, Step 1 Predict):
+   - Initial wrong pick (Card A '2') without hints: check_lesson_step RPC returns {correct: false, run: null, tries: 1}; DOM .py-run element count is 0 (not rendered). Safe note shown without disclosing answer.
+   - Wrong pick (Card B '0') after Hint 1 (hints_used=1): RPC returns run: null; DOM .py-run count remains 0.
+   - Wrong pick (Card A '2') after Hint 2 (hints_used>=2): RPC returns run: {out: '3\n', error: null}; DOM .py-run renders terminal output '3'.
+   - Correct pick (Card C '3'): RPC returns correct: true, run: {out: '3\n', error: null}; DOM renders green checkmark verdict and .py-run output '3'.
+4. Semantic disclosure audit: 93/93 unit tests pass; static audit across all 51 pystep lessons (262 choice steps) passes with 0 right-answer leaks in wrong-choice notes.
+Access: http://127.0.0.1:5186/login (live dev server on 5186). Student demo.student.ready / LocalDemo!2026 (tested); Parent/Teacher/Admin demo.*@example.test / LocalDemo!2026 (out of scope / student-only gate).
+Verdict: APPROVED. Database window: CLOSED. Ready for integration when Owner approves.
