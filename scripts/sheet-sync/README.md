@@ -103,6 +103,46 @@ parent, teacher and admin flows are unavailable/unverified. Inspect the assertio
 and allowlisted candidate output, not application behavior. Relief retains the
 browser, database and review-deck gates; integrate scripts only, not branch ancestry.
 
+## Aggregate-only ClassDB rehearsal CLI
+
+From the repository root, using the project's Node 24 runtime:
+
+```powershell
+node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21
+node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness
+node --test --test-isolation=none scripts/sheet-sync/rehearse-classdb.test.mjs
+```
+
+This one-shot command generates the bundled 1,200-class / 3,600-session fixture in
+memory. It accepts only the shown flags, each once; the synthetic enable flag and
+valid explicit cutoff are mandatory. Unknown flags, positional values, duplicate
+flags and invalid dates fail with `error usage`. No input/file/key/URL, transport,
+DB, persistence or watch option exists. Ordinary imports do not run the command.
+Node's own launcher/preload options are outside the CLI trust boundary; do not
+run with untrusted NODE_OPTIONS or loaders.
+
+Without the acknowledgment, all 1,200 classes / 3,600 sessions remain needs-review.
+With it, this example cutoff yields 600 archive candidates / 1,800 sessions and
+600 current candidates / 1,800 sessions, with zero needs-review. This is an explicit
+acknowledgment of generated fixture completeness, not source completeness evidence.
+Other cutoffs can produce different partitions or held snapshots; fixture dates
+are limited to the mapper's 20YY range. No production split or policy is selected.
+
+Only registered aggregate keys/counts and fixed error codes print. Invalid snapshots
+emit no partial report. The existing migration `runMain` guard is installed before
+dynamic loading; `Counts` validates output before printing. IDs, labels, contacts,
+student references, paths, messages, stacks and causes never enter reports.
+`source_freshness_unavailable`, `importrange_lag_unavailable`,
+`availability_unavailable`, `end_date_comparison_unavailable`, and
+`production_basis_undecided` are **1-valued unavailable/undecided indicators**, not
+measurements. There is no local-time-as-freshness substitution. `operational_writes`
+is zero. Success ends with `ok` (exit 0); failure is a fixed error (exit 1).
+
+No live URL or role login exists for this CLI: student, parent, teacher and admin
+flows are unavailable/unverified. Inspect aggregate reconciliation and the unit
+canaries, not a calendar screen. This is not the Owner's real-data rehearsal or a
+visible demo; archive-preview/adapter gates and Relief review remain required.
+
 ## Owner-run profiler
 
 `profile-sheet.mjs` profiles **one explicitly selected UTF-8 CSV file**. It does not enumerate Drive, list folders, inspect XLSX files, download files or follow spreadsheet links.

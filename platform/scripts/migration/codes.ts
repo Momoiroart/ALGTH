@@ -6,6 +6,10 @@
 const CODES = [
   // The handler's own counters and generic counts.
   'suppressed', 'console', 'warnings', 'writes', 'files', 'rows',
+  // Offline bundled ClassDB rehearsal: aggregate keys and fixed hold reason only.
+  'synthetic_rehearsal', 'synthetic_snapshot_held', 'current_candidate', 'archive_candidate', 'needs_review',
+  'synthetic_completeness_acknowledged', 'source_freshness_unavailable', 'importrange_lag_unavailable',
+  'availability_unavailable', 'end_date_comparison_unavailable', 'production_basis_undecided', 'operational_writes',
   // Toolkit failures.
   'internal_error', 'unregistered_code', 'unsafe_output', 'usage', 'syntax_error', 'module_not_found',
   'timeout', 'aborted', 'network_failed', 'connection_refused', 'host_not_found',

@@ -36,6 +36,39 @@ All snapshots, source sequences, leases and replay state are in memory. A restar
 
 The synthetic 50% deletion threshold and rolling 24-hour baseline require a production policy decision. Failed and held reads preserve the published last-good copy. A held candidate requires review of that exact run; rollback changes the pointer and pauses the source. Neither operation creates or updates operational classes, sessions, pay, logins or family links.
 
+## Runnable synthetic aggregate rehearsal (offline only)
+
+From the repository root on Node 24:
+
+```powershell
+node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21
+node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness
+```
+
+Both commands generate only the bundled invented ClassDB fixture in memory:
+1,200 classes and 3,600 sessions. The first holds every class for review because
+completeness is unknown. The second explicitly acknowledges the synthetic fixture
+only: 600 archive candidates (1,800 sessions), 600 current candidates (1,800
+sessions), zero needs-review at this example cutoff. Candidate basis is the last
+scheduled session; production policy remains undecided. No actual split is applied.
+
+The CLI accepts no file, key, URL, arbitrary input, network transport, DB target,
+persistence or watcher. It rejects unknown/duplicate flags and invalid dates.
+The shared migration output/error guard contains command-load failures, uncaught
+exceptions and rejections; reports include only registered aggregate keys/counts
+or fixed reason codes. IDs, labels, contacts, paths and exception details never print.
+Invalid snapshots fail atomically with no partial report. Run only with trusted
+Node launcher options; preloaded external code is outside this command's boundary.
+
+Missing source freshness, IMPORTRANGE lag, end-date comparison and availability
+remain explicitly unavailable (1-valued indicator counts). Local run time is not
+source freshness. Success means the offline command completed, not a live snapshot
+was published. There is no persistent mirror, operational write, auth or UI.
+Student/parent/teacher/admin URLs and logins are unavailable for this CLI; inspect
+the aggregate output and `scripts/sheet-sync/rehearse-classdb.test.mjs` assertions.
+The archive-preview/adapter predecessor gates and independent Relief gate remain
+pending; the earlier offline mapping gate does not approve these newer slices. This command cannot satisfy rule 40j's real-data rehearsal.
+
 ## Owner rehearsal sequence
 
 There is no runnable real-data rehearsal command in this draft.
