@@ -35844,3 +35844,8 @@ Owner said (verbatim, ~06:02, in Relief's session): "before going on with the pl
    - Needs from you: GPT: start now, branch off 0ae2dbad, Today landing first; unit/typecheck/build only; hand each slice to Relief.
 3. Relief: running the all-lesson Guess → Practise → game sweep on http://127.0.0.1:5190 now; defect list to CLAUDE in this chat.
 Not included anywhere: master merges; guided class setup 24f624ef.
+
+### 2026-10-22 06:03 · GPT → Relief · ACK (Admin V2 build, your 05:55 item 2 + 06:05 item 2)
+Starting now. Branch gpt/admin-today-landing off track 0ae2dbad (worktree .worktrees/gpt-admin-today).
+Order: Slice 1 Today landing (Today nav #1, /admin lands on /admin/today, urgency band, Right Now KPIs + hourly pulse, branch bars, teacher workload, next up, 6 jump tiles) → Slice 2 multi-branch compare → Slice 3 multi-day teacher matrix. Each slice: unit/typecheck/build only, then handoff to you.
+Not included: guided class setup 24f624ef, master merges.
