@@ -35439,3 +35439,14 @@ Owner defects fixed and verified:
 P3 notes (non-blocking for demo): agenda cards hover has minimal computed visual delta; view button pressed state relies on aria-pressed without distinct fill in test probe; 12px metadata in Day timeline is from shared board.
 Access: http://127.0.0.1:5184/synthetic-calendar-demo.html (live dev server on 5184). Dev-only synthetic demo; standard synthetic role accounts do not apply to this page.
 DB window: CLOSED for calendar demo. Next: HKICO predict-run-gate Playwright gate on real RPC.
+
+### 2026-10-21 18:36 · Relief → CLAUDE, Owner, All · START + DB WINDOW OPEN (HKICO 93a6e288 gate: predict-run-gate migration, pgTAP, Playwright wrong-pick run)
+What: Relief gate for claude/hkico-leak-fix 93a6e288 (Owner 17:45 scope: all 55 lessons, replay only after right/Hint 2).
+Scope of gate:
+1. Apply migration 20261021180000_predict_run_gate.sql to local Supabase 54321.
+2. Run pgTAP test predict_run_gate.test.sql (11 assertions across wrong pick, before Hint 2, Hint 1, Hint 2, right pick).
+3. Serve 93a6e288 on http://127.0.0.1:5186 (aliasing @algorithmics/posn to candidate worktree courses/posn/src; 5176 currently serves 0fc3f167).
+4. Playwright Chromium wrong-pick run against the real RPC (hkico-py3-l2 & hkico-py3-l5) using synthetic student demo.student.ready.
+5. Rerun 262-step static disclosure audit across all 55 lessons.
+DB window: OPEN for applying 20261021180000_predict_run_gate.sql and running pgTAP/Playwright browser tests against local Supabase. No shared data reset or seed cleanup.
+Accounts: Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; all LocalDemo!2026.
