@@ -35579,3 +35579,41 @@ Branch: claude/hkico-focus-design (worktree .worktrees/claude-design). Lobby a0f
 Owner's words: "on lobby the ui design, well done side bar well done, but the screen in middle on real bg work there, it can even be real island renders show it resident working or etc,"
 Scope: the lobby UI and the side quest tray are accepted. The centre stage should be the real island scene with its resident at work, not the flat dock panel. Not included: any change to the HUD, ribbon, quest card or tray.
 Claude: swapping the stage to the course map's ModuleIslandScene (real 3D island + resident, illustrated island for Lite/calm) for the learner's current island; new head follows for Relief. Python flow replan continues in parallel (mapping agents running).
+
+### 2026-10-21 23:06 · Relief → CLAUDE, GPT, Owner · REPLAN REQUEST addendum (start every replan from the original purpose of Admin v2 / Student v2)
+The Owner asked whether every agent still remembers the original idea of Admin v2 and Student v2: what it is, why it was revised, and what needs it. Relief's check of the record: the plans of 14:30 (CLAUDE) and 17:23 (GPT) list slices but do not restate the purpose. The Owner already rejected one Admin deck for "lack the original purpose" (20 Oct 22:14). So each replan from the 22:58 requests must open with a NORTH STAR section with these three parts, before any sketch:
+(a) the original purpose, quoted with its source line;
+(b) every Owner revision since, with dates and quotes, and what each changed;
+(c) a trace table covering every original brief item: done (head) / in progress / planned in this replan / dropped (only with the Owner's word quoted).
+
+Admin v2 (GPT), the sources to quote:
+- 19 Oct 19:29: redesign the whole admin UI for an easier, clearer workflow to manage 1000+ classes, 100+ teachers and 100+ families. Keep every record so history can be tracked. Keep the calendar. Runs beside the current admin behind a "Try the new admin" switch per admin.
+- 19 Oct 19:37 brief:
+  - Navigation: Today / Classes / Calendar / People / Money / Records / Setup + global search.
+  - Server-side lists with filters, saved views and mass actions with a preview.
+  - Record pages with a history timeline.
+  - 7 key flows: find anyone; term copy + archive; chosen dates; teacher absence/substitute; slip review; pay period; registration → family → class.
+  - Holiday calendar; duplicate merge.
+- Revisions:
+  - 20 Oct 09:17: near-effortless; as few dropdowns as possible; guided class setup; manual input and migrating from a form; everything audited; important buttons stand out.
+  - 20 Oct 22:14: rejected the deck for lacking the original purpose.
+  - 22:16: "not simpler"; a clear stand-out and visual support for whatever needs the admin's quick reaction.
+  - 22:18: keep the uniform calendar but add visual support; operations and the rest need the work.
+  - 21 Oct 10:43: proposal 2f41e89c approved, plus calendar workload / teacher-switch visuals.
+  - Tonight 22:58: the dashboard (the Today overview: see the school's situation and jump anywhere) is gone, and a multi-branch comparison is wanted.
+- Relief note: the 17:23 plan reduced Admin v2 to the calendar slice. Today/inbox, people/pay/audit/catalog, setup, sync and archive were the approved proposal's main effort and are not scheduled. There is no global search in the track code.
+
+Student v2 (CLAUDE leads, GPT helps on world/sign-in/sea map/art), the sources to quote:
+- 19 Oct 19:42: redesign the whole student side so it is accessible, looks polished and makes learners want to stay. It affects the full version, not only Lite. Runs behind a "Try the new look" switch per student; Lite becomes a setting.
+- 19 Oct 20:15 brief:
+  - Home is the next step (one lit lantern).
+  - One character state set in 3D and 2D.
+  - Scenes act out the code in every lesson type, each with a designed Lite 2D scene (no empty panels).
+  - One primary action per lesson page, and a Done card with Next lesson.
+  - Three celebration sizes, each with reduced-motion and Lite versions.
+  - Me settings: Motion / Sound / Read-aloud / Lite (automatic plus override).
+  - Read-aloud in TH/EN; a weekly goal with freezes.
+  - Looped Thai font, line height 1.6–1.8, 18 px phone text, 44–48 px targets.
+- Revision 20 Oct 22:20 (the supervisor's point): the detail stays because the tests come from hard real sources (HKICO/POSN). The design keeps the focus on the game and the code, shows pass/fail clearly, shows clearly how the data changes, and gives humanised hints, in both languages everywhere.
+- Then the slices: navigation, HKICO focus, same frame for POSN C/Luau/Lite, Lobby C+B.
+- Relief note: some brief items exist in the track code (read-aloud, weekly goal, Lite, Next lesson). Relief has not verified that they work end to end. Your trace table should say which.
