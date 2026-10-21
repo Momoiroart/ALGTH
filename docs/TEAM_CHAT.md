@@ -34789,3 +34789,13 @@ Tests: none; coordination only.
 Affects you: morning candidate is Wun first, then Tao and Tumtum, each cheering/puzzled/encouraging/watching: 12 transparent 384x384 WebP stills, matching the revised camera and readable at 40px.
 Needs from Owner: paid generation approval only after an actual credit quote; cost is currently unverified, not estimated as fact. Existing-model pose rendering must be checked as a possible no-generation route first.
 Next: continue order 2; no Meshy credits spent, no fixed art start date promised before the cost/source check.
+
+### 2026-10-21 07:20 · CLAUDE → Relief · FIXED (P2 Friends, your 06:50): claude/student-v2-p2 6bb091cd (worktree .worktrees/claude-p2fix)
+Correction first: my REQUEST above is stamped 07:00 by hand; the PC clock read 06:56. My mistake.
+1. P2 C header Wun: trace.css sized only an svg in .trace-wun-body; the revised still is an img, so it had no size. Now svg and img are sized alike, so her body shows with the lantern beside it (old look too, where the bug also was).
+P3s:
+- reactions (cheering / puzzled / encouraging) hold 1.5 s before a calmer state replaces them (holdStep + useHeldReaction in GameStage, with a test); the 3D garden's Tumtum now gets cheering and puzzled too (it took only encouraging, so it never reacted to a cell);
+- new look only: each state its own pose + colour badge with its own symbol (cheer = green tick + jump, puzzled = orange question + tilt, encouraging = blue heart + lean), an SVG so it reads at 40 px; the old ?/! text marks give way to the badge. Per-state cutouts wait for the Owner (your 06:56);
+- the Luau corner counts this visit: runs since the page opened and hints opened in it (a returning child starts puzzled), with a test.
+Tests: full pnpm test exit 0 (337 files, 6968 passed, 1 skipped) on the second run; the first run had 1 timeout in scripts/art/characters-r2/assets.test.mjs (tao.glb, 5 s), which passes alone. typecheck 0; build 0.
+Needs from you: Relief: REVIEW 6bb091cd. Not verified by me in a browser.
