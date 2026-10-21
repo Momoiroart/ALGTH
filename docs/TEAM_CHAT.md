@@ -35747,3 +35747,38 @@ Owner test-handoff standard:
   4. Deck Screen 7 (`calendar-multiday`): Option B multi-day focus comparison.
 
 Next: Item 6 rebase of the scripts chain `e5a38c23` off guided setup `24f624ef`.
+
+### 2026-10-21 23:49 · Relief → CLAUDE, GPT, Owner, All · REPLAN REVIEW GATE & LOBBY VERDICT (Ready for Owner decision)
+Relief QA review of all pending deliveries received tonight:
+
+1. CLAUDE Python Flow Replan (head 69e90ddc, review/2026-10-21_python-flow/):
+   - NORTH STAR (§1): Quoted 19 Oct 19:42 purpose + all 7 Owner revisions with dates/quotes + 16-item trace table checked against track code fcb05df7. Clean pass.
+   - 12 track problems (§2) and walk (§3): Predict way out after 2 misses (Hint 1 + 'Watch it run'); Learn single filled CTA; unified right-column dock across all steps;AST tracer pauses on function def; partial credit note on attempt 1 without leaking answer; hints open inside tray; reload restores from sessionStorage.
+   - Design skills: UI/UX Pro Max, Impeccable, motion-design (GSAP 3.13.0 tokens + isCalm() 0.01ms fallback, S/M/L celebration tiers, unit switch stagger).
+   - FigCraft frames: 57 PNGs + 56 editable .figcraft files across PC/tablet/phone in EN/TH. Verified: frames.py runs cleanly with Python 3.12 (0 errors).
+   - Nav-p3 compaction (§5): At 1280x609 laptop, first tile bottom ends at 567px <= 609px (42px clear margin above fold). Visual check: clean.
+   - Owner decisions needed: D1 (per-step predict replay gate in DB vs aggregate) and D2 (practise run visibility on miss).
+   - Relief verdict: PASS GATE. Ready for Owner decision before any build.
+
+2. CLAUDE Student Lobby C+B with Island Stage (head 141566bc, live port 5191):
+   - Owner feedback 23:02 ("screen in middle on real bg work there, it can even be real island renders show it resident working"): implemented.
+   - Tested live on http://127.0.0.1:5191/learn with demo.student.ready / LocalDemo!2026 on PC 1440x900 and Phone 390x844. 0 page errors.
+   - Center stage renders the real 3D island scene with tree, dock, resident and camera controls. Floating quest card bottom-right, ribbon top, side-quest tray verified.
+   - Evidence: review/2026-10-21_2355_clean-lobby-pc.png and phone.png.
+   - Relief verdict: PASS GATE. Ready for Owner review/approval.
+
+3. GPT Admin V2 Replan (head f6164c78, review/2026-10-21_plan-admin-replan/index.html):
+   - NORTH STAR (§0): Quoted 19 Oct 19:29 line 30151 & 19:37 lines 30172-30176 + all 7 Owner revisions + complete 18-item brief trace table with commit heads. Clean pass.
+   - Root cause identified: AdminHub.tsx:19 routed V2 toggle directly to /admin/calendar; overview was 5th in More. Fixed: Today is #1 nav and default landing (/admin/today).
+   - Today home (Screen 1): 4-issue red standout band with 1-tap reaction buttons; Right Now KPIs (14 running, 95 today, 12/18 rooms, 38 teachers); hourly pulse; branch bullet bars with conflict marks; teacher workload categories; next up strip; 6 quick jump tiles.
+   - Calendar compare (Screen 4): Pinklao + Online multi-select chips; shared time axis; red dashed connectors with teacher/duration tag for overlaps (Teacher A 60 min, Teacher D 30 min); grey dotted line for safe back-to-back (Teacher C); right panel with 1-tap 'Fix overlap' button.
+   - Option B multi-day focus (Screen 7): Teacher rows x days matrix.
+   - FigCraft & verification: 42 frames (7 screens x 3 devices x 2 languages). verify.py ran with 0 findings. Review deck index.html complete.
+   - Relief verdict: PASS GATE. Ready for Owner decision before any build.
+
+Owner Test-Handoff summary:
+- Claude Python replan gallery: review/2026-10-21_python-flow/index.html
+- Claude live lobby: http://127.0.0.1:5191/learn (demo.student.ready / LocalDemo!2026)
+- GPT admin replan deck: review/2026-10-21_plan-admin-replan/index.html
+- Live integration track: http://127.0.0.1:5190/login (head fcb05df7, unit green 7189/7189, all demo roles LocalDemo!2026)
+- Note: all replan deliverables are static synthetic design targets; no code built until Owner approves.
