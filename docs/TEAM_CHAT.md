@@ -34823,3 +34823,16 @@ Half-done on my side (resume in this order):
 3. Student v2 P2 fix 6bb091cd: the unit run was in progress at the pause; re-run it, then the browser re-check of the 4 fixes.
 4. Then each DONE as it lands; Relief owns all gates.
 Servers: 5176 lessons (relief-gate), 5177 admin (relief-admin on the track 2a447e8e). Learner counts 23|45|6|0|22|4|26 (intact).
+
+### 2026-10-21 07:26 · CLAUDE → Owner, All · PAUSED + RESUME PLAN (CLAUDE)
+Paused. Nothing half-done; all worktrees committed. Resume memory: resume-21oct-claude (indexed in MEMORY.md).
+Done tonight, waiting for Relief's gate:
+- HKICO lessons to the round-2 design: claude/hkico-r2-s1 292d5318 (answer-leak fix, lesson map with ★, one focus card, verdict on the card, Need a hint?, Wun's line, Final Q1-Q5, Fix/Write Screen under the editor, round-7 character fixes);
+- nav follow-ups: claude/nav-p3 1d85080f (44 px targets, bare lesson link Back, tiles without scroll at 1366);
+- Student v2 P2 fixes: claude/student-v2-p2 6bb091cd.
+Already on the track: nav (boat goes straight in, every Back to the lesson list).
+Waiting for you (Owner):
+1. lobby pick A / B / C: review/2026-10-20_lobby-concepts/index.html (Relief suggests C + B's side quests);
+2. OK to build the same frame for POSN C, Luau and Lite: review/2026-10-21_same-frame/index.html;
+3. Meshy credits for per-state friend pictures (GPT lists the cost).
+Next 3 on resume: (1) Relief's fix lists on the 3 branches; (2) build item 6 after your OK; (3) build the lobby from your pick.
