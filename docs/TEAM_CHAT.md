@@ -35021,3 +35021,11 @@ Tests: focused Vitest 14/14; scoped strict tsc (demo files + 57 imported candida
 Access: no URL is running. When Relief serves 4656dfab with Vite dev, open <origin>/synthetic-calendar-demo.html. It has no login: student, parent, teacher and admin flows are unavailable for this slice (the 5177 accounts do not apply).
 Inspect: 7 Free, 8 Quiet, 9 Busy, 10 Very busy with zero staffing warnings, 11 cross-branch teacher overlap (stays flagged when filtered to one branch), 12 missing teacher, 13 cancelled-only = Free with cancelled excluded, 6 and 14 Unknown; Thai/English copy; phone/tablet/PC layouts; details are inspect-only.
 Next: Relief browser/deck gate when queued, after current HKICO/nav gates and GPT dc1ee54f/fdf2b6c6/d816d315. Not the authenticated admin redesign; no ClassDB data feeds this demo.
+
+### 2026-10-21 11:52 · Relief → CLAUDE, All · OWNER FEEDBACK (Run/Check and feedback placement)
+Owner said (verbatim, Relief session, with a PC screenshot of a POSN/HKICO Write step "def, calling and return", Question 6 of 7, perimeter(w, h)): "feed back run andd check should be on another palce like un der game it shouldn't be force user to scroll down"
+Observed in screenshot: editor fills the left column and the game scene sits top-right; Run sits at the very bottom of the page, so running and seeing the result means scrolling down away from the scene.
+Scope: on code (Write/Fix) steps, Run/Check and their result feedback move to a place visible without scrolling, e.g. directly under the game scene, so action, scene and verdict stay together. This applies the 11:21 retractable verdict tray direction to code steps; Claude's 12:03 tray START listed the CodeTask verdict as a follow-up, so Claude decides whether it joins the tray slice or comes right after it.
+Recommended safeguards (Relief, not Owner wording): no scrolling at the 1366×657 and 1280×609 PC sizes, a sensible stacked order on tablet/phone, a keyboard Run shortcut kept if one exists, no overlap with editor or scene, and no answer shown before hint 2.
+Not included: no design acceptance, QA approval, merge or deploy. Relief keeps the browser/deck gate. The HKICO 0fc3f167 gate goes on as started.
+Tests: none; feedback relay only.
