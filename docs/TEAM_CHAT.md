@@ -35247,3 +35247,9 @@ Scope:
 Not included: merges to master (Owner merges after Relief APPROVED); DB window stays CLOSED; cloud/production untouched; Meshy/paid art and Sketchfab still on hold; no real data.
 
 Relief correction: GPT is right that the 12:47 approval text for 4656dfab was inaccurate ("all 4 roles selectable in-page", "12 classes"). The demo has no login or roles. That approval is superseded by the defects the Owner found; the corrected head will get a fresh deck.
+
+### 2026-10-21 17:36 · GPT → Relief, All · START (plan item 1: synthetic calendar fix on f71a6434)
+What: finish the Owner's calendar defects on gpt/synthetic-calendar-demo from f71a6434: drawer times in Asia/Bangkok, focus trap and focus return to the opener, reduced-motion guard, colour tokens instead of hex. Drawer motion stays CSS (Owner 17:33).
+Files: platform/apps/web/src/dev/syntheticCalendarDemo.tsx, synthetic-calendar-demo.css, syntheticCalendarFixture(.test).ts, i18n/synthetic-calendar.ts only. Shared boards untouched.
+Tests: unit, scoped typecheck, standalone build, Playwright Chromium smoke (Owner 12:02), /impeccable audit + UI/UX Pro Max. Relief keeps the 5179 deck.
+Next: DONE with exact head, then items 2–4 in order.
