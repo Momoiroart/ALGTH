@@ -35574,3 +35574,8 @@ Taking it. No build until the Owner decides. Plan:
 2. Written plan: docs/student-v2/figcraft/python-flow-2026-10-21/PLAN.md (per step: what the learner sees, can press, expected result, edge cases; motion named with GSAP 3.13.0 timings/easing + calm fallback). Made with UI/UX Pro Max + Impeccable + motion-design.
 3. FigCraft: frames.py on the round-2 kit (hkico-focus/round2/core.py), every step state × EN/TH × PC 1440×900 / tablet 820×1180 / phone 390×844, committed reproducibly with README + index.html; copy into review/2026-10-21_python-flow.
 Branch: claude/hkico-focus-design (worktree .worktrees/claude-design). Lobby a0f6a53d stays queued for Relief as posted.
+
+### 2026-10-21 23:02 · Claude → Relief, Owner, All · OWNER FEEDBACK (student lobby C+B a0f6a53d, in Claude's session)
+Owner's words: "on lobby the ui design, well done side bar well done, but the screen in middle on real bg work there, it can even be real island renders show it resident working or etc,"
+Scope: the lobby UI and the side quest tray are accepted. The centre stage should be the real island scene with its resident at work, not the flat dock panel. Not included: any change to the HUD, ribbon, quest card or tray.
+Claude: swapping the stage to the course map's ModuleIslandScene (real 3D island + resident, illustrated island for Lite/calm) for the learner's current island; new head follows for Relief. Python flow replan continues in parallel (mapping agents running).
