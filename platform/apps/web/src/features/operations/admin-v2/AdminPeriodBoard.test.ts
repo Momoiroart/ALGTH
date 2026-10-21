@@ -79,6 +79,22 @@ describe('period board', () => {
     const unknown = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...props, input: { ...props.input, rooms: [] } }));
     expect(unknown).not.toContain('All clear');
   });
+  it('labels workload with text and icon, keeps teacher switch separate, and translates both', () => {
+    const html = renderToStaticMarkup(createElement(AdminPeriodBoard, base));
+    expect(html).toMatch(/class="period-workload" data-level="veryBusy"><svg[^>]*lucide-signal-high[\s\S]*?<span>Very busy<\/span>/);
+    expect(html).toContain('class="period-workload" data-level="free"');
+    expect(html).toContain('<span>Needs teacher switch</span> 1');
+    expect(html).toContain('Busiest hour: 1 / 1 rooms in use');
+    expect(html).toContain('Nothing is reassigned automatically.');
+    expect(html).toContain('Workload Very busy, Needs teacher switch 1');
+    const th = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...base, input: { ...input, locale: 'th' } }));
+    expect(th).toContain('ยุ่งมาก');
+    expect(th).toContain('ต้องเปลี่ยนครู');
+    const unknown = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...base, coverage: undefined }));
+    const days = unknown.match(/<button[^>]*class="period-day"[\s\S]*?<\/button>/g)!;
+    expect(days).toHaveLength(7);
+    expect(days.some(day => day.includes('period-workload') || day.includes('period-switch'))).toBe(false);
+  });
   it('selects a visual date independently from the model period anchor', () => {
     const html = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...base, input: { ...input, selectedDate: '2026-10-18' }, selectedDate: '2026-10-24' }));
     expect(html).toContain('Python Start');

@@ -1,15 +1,18 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
-import { AlertTriangle, ArrowRight, Ban, CalendarDays, Users, CircleCheck } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, ArrowRight, Ban, CalendarDays, Users, CircleCheck, SignalHigh, SignalLow, SignalMedium, SignalZero } from 'lucide-react';
 import type { DenseDayInput, DenseDayEntry } from '../denseDayModel';
 import { safeCourseName, safeRoom } from '../dayLanesModel';
 import { RoomColour } from '../RoomColour';
-import { buildPeriodBoard, type PeriodDay } from './periodBoardModel';
+import { buildPeriodBoard, type PeriodDay, type WorkloadLevel } from './periodBoardModel';
 import { isActionableIssue, type BoardIssue } from './roomBoardModel';
 import { periodBoardEn, periodBoardTh } from './period-board.i18n';
 import { denseCalendarEn } from '../../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../../i18n/denseCalendar.th';
 import { SchoolBoardHeader } from './SchoolBoardHeader';
 import './period-board.css';
+
+// Bar count rises with load, so the level reads without colour.
+const workloadIcons = { free: SignalZero, quiet: SignalLow, busy: SignalMedium, veryBusy: SignalHigh } satisfies Record<WorkloadLevel, unknown>;
 
 export interface AdminPeriodBoardProps {
   input: DenseDayInput; selectedDate?: string; view: 'week' | 'month'; toolbar?: ReactNode;
@@ -51,14 +54,17 @@ export function AdminPeriodBoard(props: AdminPeriodBoardProps) {
   const selectedComplete = !unavailableText && !!selected?.available && !!props.allSessions && selected.agenda.every(entry => input.rooms.some(room => room.id === entry.session.room_id));
   const name = (entry: DenseDayEntry) => props.catalogCourseTitles?.get(entry.classId) || safeCourseName(props.courseForSession?.(entry.session)) || entry.courseName || copy.unknownCourse;
   const issueName = (kind: string) => kind === 'room' || kind === 'teacher' ? copy.overlap : copy[kind as 'cover' | 'shared' | 'permitted' | 'mixed'];
-  const dayLabel = (day: PeriodDay) => `${dateFormat(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${day.available ? `${day.records} ${copy.records}, ${day.counts?.actionable ?? 0} ${copy.needsAction}, ${day.counts?.approved ?? 0} ${copy.approved}` : copy.unavailable}`;
+  const dayLabel = (day: PeriodDay) => `${dateFormat(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${day.available ? `${day.records} ${copy.records}, ${day.counts?.actionable ?? 0} ${copy.needsAction}, ${day.counts?.approved ?? 0} ${copy.approved}${day.workload ? `, ${copy.workload} ${copy[day.workload.level]}` : ''}${day.teacherSwitch ? `, ${copy.teacherSwitch} ${day.teacherSwitch}` : ''}` : copy.unavailable}`;
+  const workloadChip = (day: PeriodDay) => { if (!day.workload) return null; const Icon = workloadIcons[day.workload.level];
+    return <span className="period-workload" data-level={day.workload.level}><Icon size={14} aria-hidden="true" /><span>{copy[day.workload.level]}</span></span>; };
+  const switchChip = (day: PeriodDay) => !!day.teacherSwitch && <span className="period-switch"><ArrowLeftRight size={14} aria-hidden="true" /><span>{copy.teacherSwitch}</span> {day.teacherSwitch}</span>;
   const indicators = (day: PeriodDay) => day.counts && (day.records! > 0 || day.counts.total > 0) && <span className="period-counts">
     {([{ key: 'overlap', Icon: AlertTriangle }, { key: 'cover', Icon: Users }, { key: 'cancelled', Icon: Ban }] as const).filter(({ key }) => day.counts![key] > 0).map(({ key, Icon }) =>
       <span key={key} data-kind={key} data-level={day.counts![key] === 0 ? 'zero' : key === 'cancelled' ? 'neutral' : 'high'} title={`${copy[key]}: ${day.counts![key]}`}><Icon size={14} aria-hidden="true" /><span className="period-sr">{copy[key]} </span>{day.counts![key]}</span>)}
   </span>;
   const dayButton = (day: PeriodDay) => <button type="button" key={day.date} className="period-day" data-empty={day.available && day.records === 0} aria-pressed={day.date === selectedDate} aria-current={day.date === today ? 'date' : undefined} aria-label={dayLabel(day)} onClick={() => onDate(day.date)}>
     <span className="period-day-heading"><span>{view === 'week' ? dateFormat(day.date, { weekday: 'short', day: 'numeric' }) : dateFormat(day.date, { day: 'numeric' })}</span>{day.date === today && <span className="period-today">{copy.today}</span>}</span>
-    {day.available ? <>{!!day.records && <span className="period-records">{day.records} <span>{copy.records}</span></span>}{indicators(day)}<span className="period-load-strip" aria-hidden="true">{day.heat.map((value, index) => <i key={index} style={{ opacity: value ? .25 + .75 * value / heatMax : .08 }} />)}</span>
+    {day.available ? <>{workloadChip(day)}{switchChip(day)}{!!day.records && <span className="period-records">{day.records} <span>{copy.records}</span></span>}{indicators(day)}<span className="period-load-strip" aria-hidden="true">{day.heat.map((value, index) => <i key={index} style={{ opacity: value ? .25 + .75 * value / heatMax : .08 }} />)}</span>
       {!!day.counts?.actionable && <span className="period-phone-total" data-urgent="true" aria-hidden="true">{day.counts.actionable}</span>}</> : <span className="period-unavailable">{copy.unavailable}</span>}
   </button>;
   const matrix = <div className="period-matrix-scroll" role="region" aria-label={copy.matrix} tabIndex={0}><div className="period-matrix">
@@ -83,7 +89,9 @@ export function AdminPeriodBoard(props: AdminPeriodBoardProps) {
     {unavailableText ? <p role="status">{unavailableText}</p> : <div className="period-layout"><div className="period-main">
       {view === 'week' ? <><div className="period-week-scroll"><div className="period-week-days"><span className="period-week-spacer" />{board.days.map(dayButton)}</div></div><div className="period-desktop-matrix">{matrix}</div><details className="period-mobile-matrix"><summary>{copy.more}</summary>{matrix}</details></> :
         <div className="period-month"><div className="period-weekdays">{Array.from({ length: 7 }, (_, day) => <span key={day}>{dateFormat(`2026-10-${String(18 + day).padStart(2, '0')}`, { weekday: 'short' })}</span>)}</div><div className="period-month-days">{Array.from({ length: leading }, (_, i) => <span key={`pad-${i}`} aria-hidden="true" />)}{board.days.map(dayButton)}</div></div>}
-      <div className="period-legend"><span><AlertTriangle size={14} aria-hidden="true" />{copy.overlap}</span><span><Users size={14} aria-hidden="true" />{copy.cover}</span><span><Ban size={14} aria-hidden="true" />{copy.cancelled}</span><span className="period-today">{copy.today}</span>{view === 'week' && <span>{copy.low} → {copy.high}</span>}</div>
+      <div className="period-legend"><span><AlertTriangle size={14} aria-hidden="true" />{copy.overlap}</span><span><Users size={14} aria-hidden="true" />{copy.cover}</span><span><Ban size={14} aria-hidden="true" />{copy.cancelled}</span><span className="period-today">{copy.today}</span>{view === 'week' && <span>{copy.low} → {copy.high}</span>}
+        <span className="period-legend-workload">{copy.workload}:{(Object.keys(workloadIcons) as WorkloadLevel[]).map(level => { const Icon = workloadIcons[level]; return <span key={level} className="period-workload" data-level={level}><Icon size={14} aria-hidden="true" />{copy[level]}</span>; })}</span>
+        <span className="period-switch"><ArrowLeftRight size={14} aria-hidden="true" />{copy.teacherSwitch}</span></div>
     </div><aside className="period-detail" aria-labelledby={`${id}-selected`}><h3 id={`${id}-selected`}>{selected ? dateFormat(selected.date, { weekday: 'long', day: 'numeric', month: 'long' }) : copy.selected}</h3>
       {selected?.available ? <>
         <div className="period-action-band" data-urgent={actionIssues.length > 0}>
@@ -94,6 +102,8 @@ export function AdminPeriodBoard(props: AdminPeriodBoardProps) {
             {approvedOpen && issueList(approvedIssues, `${id}-approved`)}
           </div>}
         </div>
+        {selected.workload && <p className="period-workload-detail">{workloadChip(selected)}<span>{copy.busiestHour}: {selected.workload.peak} / {selected.workload.rooms} {copy.roomsInUse}</span></p>}
+        {!!selected.teacherSwitch && <p className="period-switch-detail">{switchChip(selected)}<span>{copy.switchHint}</span></p>}
         <div className="period-actions">{!!actionIssues.length && <button type="button" className="period-primary" onClick={() => onOpenDay(selected.date, actionIssues[0].id)}>{copy.review} {actionIssues.length} <ArrowRight size={16} aria-hidden="true" /></button>}<button type="button" onClick={() => onOpenDay(selected.date)}><CalendarDays size={16} aria-hidden="true" />{copy.openDay}</button></div>
         {!!actionIssues.length && <><h4>{copy.issueFirst}</h4>{issueList(actionIssues)}</>}
         {!actionIssues.length && selectedComplete && <p>{copy.noIssues}</p>}
