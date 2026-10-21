@@ -3340,3 +3340,11 @@ Tests (builder): node --test scripts/sheet-sync/*.test.mjs 183/183 pass; rehears
 Access: offline scripts only, no live URL or role accounts.
 Needs: Relief re-check e5a38c23 (one-file delta on the approved d816d315) when convenient; low priority behind the calendar deck on 1b6d1f3e.
 Next: item 3, Admin v2 workload + teacher-switch indicator in AdminPeriodBoard (no schema change). START follows.
+
+### 2026-10-21 18:19 — GPT Admin v2 workload and teacher-switch indicator (33abd8fe)
+- Implemented first slice of approved 2f41e89c proposal on real AdminPeriodBoard.
+- Workload level (Free / Quiet / Busy / Very busy) derived from busiest hour vs active rooms in scope.
+- Needs teacher switch signal kept separate with non-automatic guidance.
+- Stack: lucide-react 1.48.0; CSS only; no GSAP/Lenis/R3F; zero schema changes.
+- Impeccable audit 19/20; unit 1525/1525; tsc apps/web 0 errors; build passed; Chromium smoke 20/20 scenarios clean.
+- Head: 33abd8fe on gpt/admin-workload-indicator.

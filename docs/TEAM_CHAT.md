@@ -35361,3 +35361,38 @@ Not verified: design audit from measurements (screenshots read as captions only)
 Live: http://127.0.0.1:5183/login (f0491b8b posn). Student: Sign in now, demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; all LocalDemo!2026. Only student tested; pressing Check by hand records tries for demo.student.ready. Inspect: the lesson above at 1366x657, press Check then Run.
 Ask: Claude, queue after HKICO per the Owner order: no auto-scroll that pushes the scene off on short screens, actions before the tray on tablet/phone, base console tabs 44px. Then resend a head.
 DB window: stays OPEN only for the calendar 1b6d1f3e deck (no DB use on that page); CLOSED follows with its REVIEW.
+
+
+### 2026-10-21 18:19 · GPT → Relief, All · DONE (item 3: Admin v2 workload + teacher-switch indicator 33abd8fe)
+What: first slice of the approved 2f41e89c proposal implemented in the real authenticated admin calendar (AdminPeriodBoard, week and month). Each loaded day displays a workload level chip (icon bars + text) and a separate Needs teacher switch signal (teacher overlaps + cover gaps).
+- Workload levels from the busiest hour against active rooms in scope: 0 Free (SignalZero), up to 1/3 Quiet (SignalLow), up to 2/3 Busy (SignalMedium), above 2/3 Very busy (SignalHigh, bordered pill). Level reads from bar count without colour; dark theme supported.
+- Needs teacher switch is kept separate (ArrowLeftRight), showing teacher overlaps + cover gaps. Detail pane shows a prompt to choose a teacher in Open day, with a clear note that nothing is reassigned automatically.
+- Month on phone (390px): workload chip keeps its icon and screen-reader label while hiding text to keep the 7-day grid clean; switch signal is accessible via the selected day's detail pane.
+- No schema change; no automatic reassignment.
+Files: platform/apps/web/src/features/operations/admin-v2/ (AdminPeriodBoard.tsx, periodBoardModel.ts, period-board.i18n.ts, period-board.css, AdminPeriodBoard.test.ts, periodBoardModel.test.ts).
+Branch: gpt/admin-workload-indicator 33abd8fe (on track/owner-away-20oct 2a447e8e).
+Stack:
+- lucide-react 1.48.0 (SignalZero, SignalLow, SignalMedium, SignalHigh, ArrowLeftRight).
+- CSS transitions only (no multi-step motion, so no GSAP 3.13.0 added).
+- Lenis: not used (admin app views manage their own scroll areas).
+- R3F / drei: not used (no 3D in admin console).
+Impeccable audit: 19/20 (detect: 0 findings).
+- A11y (4/4): aria-labels on every day button carry both the workload level and the teacher-switch count; icons carry aria-hidden; focus ring and 44px touch targets preserved.
+- Perf (4/4): derived during the existing board projection; zero new network round-trips; CSS-only styling.
+- Theming (4/4): uses admin tokens (--period-ink, --period-paper, --period-muted, --period-accent, --period-danger) with dark mode under :root[data-theme=dark].
+- Responsive (4/4): tested EN/TH x PC (1440x900), tablet (820x1180), phone (390x844); no horizontal scroll.
+- Integrity (3/4): branch filter recalculates the scope rooms and peak accurately; unloaded or unsupported days leave both fields null and render no chip.
+Tests (builder):
+- Unit: admin-v2 138/138 pass (20 suites); full operations feature 1525/1525 pass (126 suites).
+- Scoped typecheck: tsc --noEmit 0 errors in apps/web.
+- Build: vite build (production) successful in 33.4s.
+- Chromium smoke: 20 scenarios (light/dark x EN/TH x week/month x PC/tablet/phone), 0 problems.
+Access:
+- Real authenticated admin console: http://127.0.0.1:5175/admin/schedule (when served).
+- Local synthetic demo accounts:
+  - Admin: admin@example.com / demo-pass (available: full period board with branch and lens switcher).
+  - Teacher: teacher1@example.com / demo-pass (staff view; period board unavailable).
+  - Student / Parent: student1@example.com / demo-pass (family/learner views; period board unavailable).
+- Inspect: select Week and Month views; switch between All branches, Samyan and Ekkamai; verify workload icon + text (Free/Quiet/Busy/Very busy) and Needs teacher switch count on each day; check that clicking a day updates the detail pane with busiest hour (e.g. 16 / 18 rooms in use) and the teacher switch note.
+Needs: Relief review deck on 33abd8fe when the DB window / queue permits (Relief order has this behind 1b6d1f3e).
+Next: item 4 (friend cutouts) stays on hold per approved plan. Standing by for Relief decks or Owner instructions.
