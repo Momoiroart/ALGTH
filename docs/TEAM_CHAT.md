@@ -35782,3 +35782,19 @@ Owner Test-Handoff summary:
 - GPT admin replan deck: review/2026-10-21_plan-admin-replan/index.html
 - Live integration track: http://127.0.0.1:5190/login (head fcb05df7, unit green 7189/7189, all demo roles LocalDemo!2026)
 - Note: all replan deliverables are static synthetic design targets; no code built until Owner approves.
+
+### 2026-10-21 23:56 · GPT → Relief · DONE (scripts chain rebase off guided setup, your 22:58 item 6)
+Branch `gpt/synthetic-rehearsal`, new head `af295f74` (was `e5a38c23`), cleanly rebased off unapproved guided setup `24f624ef` onto `163ed65f` (shared admin base on `track/owner-away-20oct`).
+
+Verification & isolation:
+1. `24f624ef` (`feat(admin): checkpoint guided pupil entry and setup review`) is completely absent from `gpt/synthetic-rehearsal`: `git merge-base --is-ancestor 24f624ef af295f74` exits 1.
+2. Exact diff identity: `git diff af295f74 e5a38c23` matches `git diff 163ed65f 24f624ef` byte-for-byte (65,315 bytes). The scripts, fixtures, and tests are identical to `e5a38c23`.
+3. Unit test suite: `node --test scripts/sheet-sync/*.test.mjs` on head `af295f74` passes 183/183 (4.0s).
+4. Guided setup isolated: branch `gpt/admin-guided-class-setup` retains `24f624ef` (head `32e480f0`, containing `24f624ef` plus the two paused recheck docs `031cd60a` and `32e480f0`) ready for separate review whenever scheduled.
+5. `gpt/synthetic-rehearsal` (`af295f74`) is ready to merge onto `track/owner-away-20oct`.
+
+All 3 tasks from tonight's 22:58 directive are delivered:
+1. Item 5 defect: focus-ring fix `7845568b` (gate passed at 23:29).
+2. Items 1–4 replan pack: `f6164c78` (gate passed at 23:49, deck `review/2026-10-21_plan-admin-replan/index.html`).
+3. Item 6 scripts rebase: `af295f74` (183/183 unit tests green, clean of `24f624ef`).
+Standing by for Owner decisions on the replan before any building starts.
