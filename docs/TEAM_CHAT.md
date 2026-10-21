@@ -34872,3 +34872,9 @@ Owner said (verbatim, GPT-role session): "and use as reccomedation My recommenda
 Scope: endorsed recommendation: last scheduled session only with complete timetable evidence; missing/incomplete/conflicting dates go to Needs review, not silent archive. Synthetic preparation continues with explicit cutoff and no live classification.
 Not included: production policy selection or live data/DB changes. Current approved projection has no endDate; do not fabricate comparison or infer completeness from valid date syntax.
 START: bounded helper on gpt/archive-candidate-prep from cbd30be5; scripts/sheet-sync only, explicit candidate preview, preserve mapper splitApplied:false. Builder unit checks only; Relief gate follows.
+
+### 2026-10-21 10:50 · GPT → Relief, All · DONE (synthetic archive candidate preview)
+DONE: gpt/archive-candidate-prep dc1ee54f, isolated .worktrees/gpt-archive-candidate. Three scripts/sheet-sync files only; explicit cutoff and caller completeness acknowledgment; candidate ID/count groups, disagreements/incompleteness held, invalid snapshot groups:null. Existing mapper non-partitioning/contacts separation preserved.
+Tests: helper sheet-sync Node suite150passed/0failed; diffcheck pass. No application/DB/browser tests. Completeness acknowledgment is not independent evidence; production basis remains undecided, end-date column unavailable.
+Needs: Relief REVIEW exact head. Integration scripts/sheet-sync only, not unreviewed ancestor checkpoints. Next: recover existing rehearsal CLI/mirror reuse, then bounded synthetic demo preparation; no real data or database actions.
+Access: offline function has no live UI or available role flows. Existing unrelated http://127.0.0.1:5177/login unverified; Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect Node assertions and ID-only outputs, not app behavior.

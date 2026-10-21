@@ -3149,3 +3149,9 @@ Left: implement and Relief-verify bounded slices; C1 production cutoff remains u
 ### 2026-10-21 10:46 — C1 recommendation endorsed for synthetic preparation
 Decisions made: Owner endorses last scheduled session when timetable complete, missing/conflicting dates held for review, explicitly as recommendation. Full verbatim relay in TEAM_CHAT. Production selection/live classification not inferred; three-month lookback plus future remains the approved window.
 In progress (GPT): isolated gpt/archive-candidate-prep, synthetic candidate preview and unit tests only. Preserve existing mapper non-partitioning contract; no end-date column is available in approved projection.
+
+### 2026-10-21 10:50 — GPT synthetic archive candidate preview
+DONE: gpt/archive-candidate-prep dc1ee54f, isolated .worktrees/gpt-archive-candidate. Three scripts/sheet-sync files only; explicit cutoff and caller completeness acknowledgment; candidate ID/count groups, disagreements/incompleteness held, invalid snapshot groups:null. Existing mapper non-partitioning/contacts separation preserved.
+Tests: helper sheet-sync Node suite150passed/0failed; diffcheck pass. No application/DB/browser tests. Completeness acknowledgment is not independent evidence; production basis remains undecided, end-date column unavailable.
+Needs: Relief REVIEW exact head. Integration scripts/sheet-sync only, not unreviewed ancestor checkpoints. Next: recover existing rehearsal CLI/mirror reuse, then bounded synthetic demo preparation; no real data or database actions.
+Access: offline function has no live UI or available role flows. Existing unrelated http://127.0.0.1:5177/login unverified; Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect Node assertions and ID-only outputs, not app behavior.
