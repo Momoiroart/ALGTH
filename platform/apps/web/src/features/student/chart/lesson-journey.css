@@ -134,18 +134,26 @@
 @container(max-width:760px){.module-story{grid-template-columns:minmax(0,1fr);gap:16px;padding-bottom:16px;margin-bottom:16px}.module-story h3{font-size:1.4rem}.module-story-copy>p{font-size:.89rem}.companion-growth{align-items:flex-start;gap:8px}.companion-growth figure,.companion-growth figure>img{width:56px}.companion-growth figure>img{height:56px}}
 @container(max-width:560px){.module-story{grid-template-columns:minmax(0,1fr);gap:20px;padding-bottom:24px;margin-bottom:24px}.module-story-world{height:420px}.module-story-tools{left:8px;right:8px;bottom:8px;flex-wrap:wrap}.module-story-pause{margin-left:auto}.module-story-illustration{min-height:0}.module-story h3{font-size:1.4rem}.module-story-copy>p{font-size:.9rem}.companion-growth{align-items:center;gap:12px}.module-story-start{width:100%}}
 @media(min-width:1024px) and (max-height:850px){
-  .lesson-journey{margin-block:12px;padding:16px clamp(12px,3vw,30px) 16px}
-  .lesson-journey .module-story{gap:16px;padding-bottom:12px;margin-bottom:12px}
+  .lesson-journey{margin-block:6px;padding:12px clamp(12px,2vw,24px) 12px}
+  .lesson-journey .module-story{gap:14px;padding-bottom:8px;margin-bottom:8px}
   .lesson-journey .module-story-world{--story-scene-height:clamp(160px,22vh,210px)}
-  .module-story h3{font-size:1.25rem;margin:0 0 6px}
-  .module-story-copy>p{font-size:.86rem;line-height:1.5;margin:4px 0}
-  .companion-growth{margin:8px 0;gap:8px}
-  .companion-growth figure,.companion-growth figure>img{width:48px;height:48px}
-  .module-story-start{min-height:44px;padding:6px 14px;margin-top:6px}
-  .trail-caption{gap:10px;margin-bottom:8px}
-  .trail-caption h3{font-size:1.15rem}
-  .trail-caption p{font-size:.85rem;line-height:1.4}
-  .lesson-journey .lesson-grid.trail-route{margin:10px 0 0;gap:28px 18px}
-  .trail-island{height:160px}
+  .module-story h3{font-size:1.2rem;margin:0 0 4px}
+  .module-story-copy>p{font-size:.85rem;line-height:1.45;margin:3px 0}
+  .companion-growth{margin:6px 0;gap:8px}
+  .companion-growth figure,.companion-growth figure>img{width:44px;height:44px}
+  .module-story-start{min-height:44px;padding:6px 14px;margin-top:4px}
+  .trail-caption{gap:8px;margin-bottom:4px;padding-inline:6px}
+  .trail-caption > svg{width:22px;height:22px}
+  .trail-caption h3{font-size:1.05rem}
+  .trail-caption p{display:none}
+  .lesson-journey .lesson-grid.trail-route{margin:6px 0 0;gap:20px 16px}
+  .trail-island{height:120px}
+  .trail-island > .trail-waypoint-art{width:100px;height:100px}
+  .trail-number{width:32px;height:32px;font-size:.95rem}
+  .trail-stop-copy{gap:3px;padding:4px 6px 6px}
+  .lesson-journey .lesson-title{font-size:.92rem;line-height:1.35}
+  .trail-step-count{font-size:.72rem}
+  .trail-stop-state{font-size:.75rem}
+  .lesson-journey .trail-stop .lesson-action{min-height:30px;padding:3px 10px;font-size:.8rem;margin-top:3px}
 }
 @media(forced-colors:active){.module-story-start,.trail-waypoint{border:1px solid CanvasText}.trail-connector path{stroke:CanvasText}}

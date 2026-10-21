@@ -102,6 +102,12 @@
 .module-story-world .module-story-tools{position:relative;inset:auto;box-sizing:border-box;min-height:78px;align-items:center;flex-wrap:wrap;padding:12px;gap:10px;background:#a4cbd0;pointer-events:auto}
 .module-story-tools .voyage-camera-controls{position:static;order:2}
 .module-story-tools .module-story-pause{order:1;margin:0}
+@media(min-width:1024px) and (max-height:850px){
+  .module-story-world .module-story-tools{min-height:0;padding:4px 8px;gap:6px;background:color-mix(in srgb,#a4cbd0 75%,transparent)}
+  .module-story-world .module-story-tools .voyage-camera-controls{gap:2px;padding:2px}
+  .module-story-world .module-story-tools .voyage-camera-controls button{width:32px;height:32px}
+  .module-story-world .module-story-tools .module-story-pause{min-height:32px;padding:4px 8px;font-size:.75rem}
+}
 @container(max-width:500px){.module-voyage-world{--voyage-tools-height:112px}.voyage-explore-tools{flex-direction:column;align-items:flex-start;gap:5px;padding:10px 14px}.voyage-explore-tools .voyage-drag-hint{max-width:none;font-size:.72rem;flex:none}.voyage-explore-tools .voyage-camera-controls{align-self:flex-end}.lesson-journey .module-story-world{--story-scene-height:420px}.module-story-world .module-story-tools{justify-content:center}.module-story-tools .module-story-pause{margin:0}}
 
 /* Course map navigation stays in the shoreline, outside island hit targets. */
