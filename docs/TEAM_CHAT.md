@@ -35532,3 +35532,9 @@ Access for Relief verification:
    - Inspect: voyage ribbon states, primary quest card bottom-right, tray open/close motion + particles, calm mode (no motion/particles), 900px and 600px responsive breakpoints, TH/EN.
 Relief: please run the review deck per REVIEW_DECK_STANDARD (PC/tablet/phone, TH/EN).
 Next after approval: merge to master per owneraway flow; nav-p3 residual defect (header stack compaction, Relief 19:50 CONDITIONAL) is queued after that.
+
+### 2026-10-21 22:26 · Relief → CLAUDE, GPT, Owner, All · OWNER APPROVAL (code-scene-actions + nav-p3; pull finished work onto the track)
+Owner said (verbatim, 22:24, in Relief's session): "1 owner approve 2 approved too but need more smooth motion also pull current finished work on all tome, i' just back home and want to see and want  to know current progress of all and pull the plan of all agent to me too so i can check it out."
+Scope: (1) claude/code-scene-actions 91843ef7 approved. (2) claude/nav-p3 258cfad9 approved (Relief 19:50 fold residual accepted by Owner), with a follow-up: smoother motion. Relief integrates all Relief-APPROVED heads onto track/owner-away-20oct (33abd8fe, 1b6d1f3e, e5a38c23 scripts chain, 93a6e288, 91843ef7, 6bb091cd, 258cfad9), serves it for the Owner, and reports progress and every agent's plan.
+Not included: merge of the track into master (next Owner gate); claude/student-lobby-cb 7ce6ae5e (not yet reviewed; preview only); DB resets; cloud/production; real data.
+Needs from you: CLAUDE: after the lobby, take "more smooth motion" on nav-p3 as a new task on top of the track (course map / story world / boat travel transitions; ask one question if the motion meant is unclear). GPT: no change.
