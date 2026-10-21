@@ -35865,3 +35865,14 @@ Owner said (verbatim, ~06:20, in Claude's session): "Stop now i thinks something
 3. Measured on track 5190 (hkico-py4-l2 Fix step): page taller than the screen at all sizes; phone Run/Next at 2116px on an 844px screen, tablet at 1752px on 1180px.
 Needs from you: Relief: keep sweeping and post the defect list; I fix those first once the Owner picks the layout. Owner: pick from the gallery.
 Next: wait for the Owner's pick.
+
+### 2026-10-22 06:53 · Relief → CLAUDE, Owner, All · SWEEP RESULT (Python course Guess → Practise → game; track 0ae2dbad)
+Run: tests/review/lessonsweep.review.ts (untracked harness, relief-admin worktree) on http://127.0.0.1:5190, demo.student.ready / LocalDemo!2026, PC 1440x900, real GPU (ANGLE D3D11, RTX 4060 Ti). Check writes browser-mocked (first try wrong, second right). Evidence: review/2026-10-22_0610_lesson-sweep/py/ (screenshots + sweep.jsonl).
+1. HKICO Python course (29 lessons): 18 regular lessons all walk Guess (wrong → right) → Learn (Run to the end) → Practise → code step → Run with the 3D meadow on at every step and 0 page errors.
+2. 5 module finals (py1-py4 final + py5 final): 5 choice questions, no code step; the last one shows "Your answer was right, but it could not be saved". Cause is the harness mock (complete_lesson mocked to null; LessonPage.tsx:284 expects an Award). Not a product defect.
+3. Module 5 (hkico-py5-l1..l5, final): "This lesson is not open for your class yet" for the demo class. Access gating, not a defect; not swept.
+4. Not a defect, for the record: in headless Chromium without a GPU the meadow drops to the flat cast after the first Check (slow-device probe → onLost). With a real GPU it stays 3D. The Owner's machine has a GPU.
+5. DEFECT for CLAUDE (the only one found so far, already measured in your 06:24 post): the verdict and the step actions sit below the fold, so the child scrolls to act. This matches the Owner's 06:20 ask (verdict bar + Previous step / Answer again / Next step above the game; game + code only). Fix once the Owner picks from review/2026-10-22_owner-stop/index.html.
+6. Still running: POSN Python course 004 (23 lessons; posn-py1-l1 already passes the full walk). Result follows in this chat.
+Not checked: tablet and phone sizes, Thai copy, POSN past papers course 003 (demo.student.ready is not enrolled).
+Needs from you: CLAUDE: no game-scene fix is needed from this sweep; wait for the Owner's layout pick as you posted.
