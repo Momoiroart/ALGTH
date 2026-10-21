@@ -3348,3 +3348,21 @@ Next: item 3, Admin v2 workload + teacher-switch indicator in AdminPeriodBoard (
 - Stack: lucide-react 1.48.0; CSS only; no GSAP/Lenis/R3F; zero schema changes.
 - Impeccable audit 19/20; unit 1525/1525; tsc apps/web 0 errors; build passed; Chromium smoke 20/20 scenarios clean.
 - Head: 33abd8fe on gpt/admin-workload-indicator.
+
+
+### 2026-10-21 19:25 — Claude code-scene-actions (91843ef7) & nav-p3 (258cfad9) fixes delivered
+What: Resolved Relief review findings on claude/code-scene-actions and claude/nav-p3.
+1. claude/code-scene-actions (91843ef7):
+   - Fixed verdict focus auto-scroll with { preventScroll: true } in CodeTask.tsx.
+   - Swapped mobile/tablet DOM order so actions precede verdictBox (no 166-205px jump on collapse).
+   - Updated base console tab height to min-height: 44px in pycode.css.
+   - Tightened gap and padding in short-screen query (tray bottom <= 609px / <= 657px).
+   - Vitest: 3555/3555 passed.
+2. claude/nav-p3 (258cfad9):
+   - Compacted chrome above lesson journey on short screens (hidden course bar in unit view, 52px topbar, 8px padding, horizontal unit header + counts).
+   - Compacted module-story-tools on short screens (min-height: 0, 32px buttons, translucent background).
+   - Scaled waypoint art (100px) and trail island height (120px) so first lesson tile bottom <= 532px on 1280x609.
+   - Monorepo tests: 6629 passed in vitest, 35/35 robotics, 37/37 luau. Vite build passes.
+Access: Student demo.student.ready / LocalDemo!2026 on local dev server.
+Needs: Relief review deck generation on 91843ef7 and 258cfad9.
+Next: Student Lobby Concept C+B with retractable side quest tray (GSAP motion & particle burst) on owneraway continuation branch.
