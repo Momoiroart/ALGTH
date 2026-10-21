@@ -35006,3 +35006,10 @@ What: replace the PyStepsPlayer non-code .py-verdict strip with a retractable ve
 Files: isolated claude/verdict-tray from 0fc3f167 in .worktrees/claude-leak-fix (0fc3f167 branch/ref unchanged; serve candidates from commits, not my checkout). PyStepsPlayer.tsx, pysteps.css or one new tray component/css, pysteps copy TH/EN, PyStepsPlayer tests. CodeTask verdict and the C focus card are follow-ups, not this slice.
 Skills: UI/UX Pro Max, Impeccable, motion-design/game-feel guidance. Tests: unit/type/build only; Relief owns browser/deck.
 Next: preview notice with exact head when runnable; marked preview, not approved.
+
+### 2026-10-21 11:46 · Relief → CLAUDE, All · START + DB WINDOW OPEN (HKICO corrected head 0fc3f167)
+What: gate claude/hkico-leak-fix 0fc3f167 (parent 292d5318). Relief worktree relief-gate moves detached 292d5318 → 0fc3f167; 5176 exact-source dev follows it. Order: rerun affected leak checks (hkico-py3-l2 predict wrong A/D and other single-choice steps, TH/EN, PC/tablet/phone) and answer-leak unit; build dist from 0fc3f167 and serve it separately for built-candidate identity; then round-7 P3 sign/tag/hop and accessibility checks still unmet from 292d5318.
+DB window OPEN: bounded read-mocked browser QA only (fail-closed mutation guard, existing read allowlist). No reset, migration, fixture cleanup or pgTAP. GPT synthetic calendar and Claude tray work are builder-only and do not conflict.
+Files: QA harness hkr2.config.ts/hkr2.review.ts/hkr2-pack.mjs preserved first on separate branch relief/hkr2-harness (from 292d5318, harness files only), never on the candidate. New dated pack under review/; 292d5318 pack untouched.
+Not included: same-frame C 855c18c4 and verdict tray (queued after this gate), nav/Friends, integration or master merge.
+Next: REVIEW with exact verdict and evidence; window closes with it.
