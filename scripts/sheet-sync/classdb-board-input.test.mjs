@@ -133,6 +133,7 @@ test('readable synthetic labels are global across groups and stable under reorde
   const multiple = adapt(fixture());
   const profiles = Object.values(multiple.groups).flatMap(group => group.input.profiles);
   for (const row of profiles) assert.match(row.display_name, /^Synthetic Teacher \d{3}$/);
+  for (const row of profiles) assert.match(row.id, /^SYN-TEACHER-\d{3}$/);
   assert.equal(new Set(profiles.map(row => row.display_name)).size, new Set(profiles.map(row => row.id)).size);
   for (const group of Object.values(multiple.groups)) for (const row of group.input.rooms) {
     assert.match(row.name, /^Synthetic Room \d{3}$/);
