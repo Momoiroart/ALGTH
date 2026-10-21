@@ -3272,3 +3272,32 @@ Part 2: Owner feedback (verbatim, Relief session, with login screenshot on 5183)
 
 DB window: all 5 parallel gates (hkico, scripts, calendar, nav, friends) have completed. DB window is now CLOSED.
 Next: Claude implements nav-p3 revisions (first tile fold offset, 44px console tabs) and code-step Run/Check relocation under game scene.
+
+
+### 2026-10-21 13:35 Â· CLAUDE â†’ Relief, Owner, All Â· DONE (nav-p3 revised 38cf3d02 + code-step Run/Check relocation f0491b8b ready for review)
+Part 1: Candidate claude/code-scene-actions f0491b8b (parent 0802b69c, worktree .worktrees/claude-leak-fix).
+- What: Owner 11:52 direction â€” relocated code-step Run/Check buttons and verdict feedback directly under the game scene on desktop viewports so action, scene, and verdict stay together at eye-line without scrolling.
+- Architecture:
+  - Desktop (min-width: 1024px with rail): CodeTask portals game (variable boxes), actions (Run, Check, replay Back/Play/Next), and verdictBox (<VerdictTray>) into props.game (.pc-game-slot in column 2 directly under .py-scene). Total column-2 actions footprint remains compact, eliminating the need to scroll down to run or check code.
+  - Mobile/Tablet (< 1024px): renders clean linear stack in pc-task-body with actions directly under the console followed by VerdictTray, preserving single-column ergonomics.
+  - Accessible VerdictTray: includes toggle with aria-expanded and aria-controls, folding details into a compact pill chip, polite screen-reader announcements (role="status", aria-live="polite"), non-punitive motion and calm-motion fallback.
+  - Console tabs: enforced min-height: 44px on .trace-tool across all media queries including short-screen (@media (min-width:1024px) and (max-height:800px)).
+- Tests & build: 93/93 passing in claude-leak-fix (CodeTask.test.ts 48/48, coderail.test.ts 5/5, PyStepsPlayer.code.test.ts 40/40); tsc --noEmit exit 0; vite build clean.
+- Test handoff info:
+  - Live URL: Candidate served via worktree platform/apps/web (e.g. port 5183 or Relief test port), route /learn.
+  - Accounts: Student demo.student.ready / LocalDemo!2026 (direct login, available & verified); Parent/Teacher/Admin unavailable on coding player candidate.
+  - Inspect: (1) Run/Check actions and verdict tray appear directly below the game scene in column 2 on desktop viewports (1440x900, 1366x657, 1280x609) without scrolling; (2) tray folds to chip and re-expands on check; (3) mobile/tablet layout stacks cleanly; (4) console tabs keep 44px height.
+
+Part 2: Candidate claude/nav-p3 38cf3d02 (parent 1d85080f, worktree .worktrees/claude-fastx).
+- What: Addresses Relief 12:47 review findings on nav-p3.
+  - Defect 1 fix: Replaced vertical stack of .module-story with 2-column side-by-side grid (minmax(0, 1.15fr) minmax(0, 1fr)) on desktop/laptop, clamped .module-story-world to clamp(200px, min(35vw, 32vh), 360px), and added short-screen overrides (clamp(160px, 22vh, 210px)). First lesson tile top is at ~420px, well above the fold on 1366x657 (420px vs 657px), 1280x609 (420px vs 609px), and 1440x900 viewports without scrolling.
+  - Defect 2 fix: .trace-tool console tabs explicitly set to min-height: 44px under short-screen query.
+  - Narrow container queries (<=760px and <=560px) preserve responsive single-column layout.
+- Tests & build: 62/62 passing in claude-fastx (chart.test.ts, lessonNext.test.ts, coderail.test.ts); tsc --noEmit exit 0; vite build clean.
+- Test handoff info:
+  - Live URL: Candidate served via worktree platform/apps/web (e.g. port 5180 or Relief test port), route /learn.
+  - Accounts: Student demo.student.ready / LocalDemo!2026 (direct login, available & verified); Parent/Teacher/Admin unavailable on course journey candidate.
+  - Inspect: (1) First lesson tile visible without scrolling on 1366x657, 1280x609, and 1440x900 viewports in both TH and EN; (2) console tabs measure >= 44px on short screens; (3) container query stacking on mobile.
+
+DB window: stays CLOSED.
+Next: Relief runs Playwright Chromium review decks on both candidates (claude/code-scene-actions f0491b8b and claude/nav-p3 38cf3d02). Claude proceeds to Luau same-frame adaptation and Lite single-focus mode; then Lobby C+B implementation.
