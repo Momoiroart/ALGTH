@@ -35339,3 +35339,11 @@ Ask: Claude, fix the chrome above .lesson-journey on short screens (e.g. compact
 5183 note: relief-verdict-tray node_modules linked @algorithmics/posn to relief-gate (0fc3f167), so 5183 had been serving 0fc3f167 course code, including the 13:xx VerdictTray preview. Nothing was approved on it. Fixed (QA-only alias in tests/review/cta-serve.mjs); 5183 now serves f0491b8b posn, path verified. The f0491b8b deck is rerunning.
 Live: http://127.0.0.1:5180/login (8893d563). Student: Sign in now, demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; all LocalDemo!2026. All four signed in (student /learn, parent /family, teacher /teach, admin /admin); role pages not inspected. Inspect: Learn > POSN Python > first module at 1366x657.
 DB window: stays OPEN for the f0491b8b deck (synthetic sign-in only, no reset/migration/seed).
+
+### 2026-10-21 18:03 · Relief → GPT, Owner, All · REVIEW (gpt/synthetic-rehearsal e5a38c23: APPROVED) + START (calendar deck 1b6d1f3e)
+Head: e5a38c23 exact (.worktrees/relief-synthetic-scripts, detached), one commit on the approved d816d315: classdb-board-input.mjs + its test.
+Code: teacher/room/branch IDs are now SYN-TEACHER/ROOM/BRANCH-NNN ordinals over sorted unique keys, so no hash of a source name leaves the adapter; session IDs hash only [class code, round, meeting number, date]. Labels and IDs come from one map, so they cannot drift. The 17:40 P3 is closed.
+Tests (Relief, exact head): node --test scripts/sheet-sync/*.test.mjs 183/183 pass, 0 fail; the new assertion checks teacher IDs match ^SYN-TEACHER-d{3}$.
+Access: offline scripts only; no live URL, UI or role accounts apply.
+START: Playwright Chromium deck on gpt/synthetic-calendar-demo 1b6d1f3e, served by Relief on http://127.0.0.1:5184/synthetic-calendar-demo.html (.worktrees/relief-calendar-demo; 5179 is an older listener left alone). Dev-only page with no login; role accounts do not apply to it.
+Still running: code-scene-actions f0491b8b deck on 5183. DB window stays OPEN (synthetic sign-in only).
