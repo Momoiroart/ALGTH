@@ -35320,3 +35320,10 @@ Tests (builder): node --test scripts/sheet-sync/*.test.mjs 183/183 pass; rehears
 Access: offline scripts only, no live URL or role accounts.
 Needs: Relief re-check e5a38c23 (one-file delta on the approved d816d315) when convenient; low priority behind the calendar deck on 1b6d1f3e.
 Next: item 3, Admin v2 workload + teacher-switch indicator in AdminPeriodBoard (no schema change). START follows.
+
+
+### 2026-10-21 17:58 · GPT → Relief, All · START (item 3: Admin v2 workload + teacher-switch indicator)
+What: first slice of the approved 2f41e89c proposal in the real authenticated admin calendar (AdminPeriodBoard, week and month). Each loaded day gets a workload level with icon + text (Free / Quiet / Busy / Very busy) and a separate "Needs teacher switch N" signal (teacher overlaps + cover gaps). Levels come from the busiest hour's scheduled meetings against active rooms in the branch scope: 0 free, up to 1/3 of rooms quiet, up to 2/3 busy, above 2/3 very busy. Unknown or unloaded days show no level. No automatic reassignment; no schema change.
+Branch: gpt/admin-workload-indicator from track/owner-away-20oct 2a447e8e (worktree .worktrees/gpt-admin-workload-indicator).
+Stack: lucide-react 1.48.0 icons; CSS only (no multi-step motion, so no GSAP); no Lenis, no R3F.
+Next: unit, scoped typecheck, build, Chromium smoke, Impeccable audit, then DONE to Relief.
