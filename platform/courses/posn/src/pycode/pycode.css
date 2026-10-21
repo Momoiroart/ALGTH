@@ -110,7 +110,7 @@
   .py-player[data-kind=code]{--pc-con:8.25rem;--pc-rest:312px}
   .py-player[data-kind=code] .pc-task-body{gap:8px}
   .py-player[data-kind=code] .pc-editor .cm-scroller{line-height:1.5}
-  .py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool{min-height:34px}
+  .py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool{min-height:44px}
   .py-player[data-kind=code] .pc-editor-help{font-size:.85rem;line-height:1.25}
   .py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){padding:4px 12px;gap:4px}
   .py-player[data-kind=code] .pc-enter{line-height:1.4}

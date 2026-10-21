@@ -97,7 +97,7 @@
 .voyage-explore-tools{box-sizing:border-box;height:var(--voyage-tools-height);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#a4cbd0}
 .voyage-explore-tools .voyage-drag-hint{position:static;max-width:40ch;flex:1;margin:0}
 .voyage-explore-tools .voyage-camera-controls{position:static;flex:none}
-.lesson-journey .module-story-world{--story-scene-height:clamp(260px,min(42vw,45vh),580px);height:auto;min-height:var(--story-scene-height)}
+.lesson-journey .module-story-world{--story-scene-height:clamp(200px,min(35vw,32vh),360px);height:auto;min-height:var(--story-scene-height)}
 .module-story-world .module-story-canvas{height:var(--story-scene-height)}
 .module-story-world .module-story-tools{position:relative;inset:auto;box-sizing:border-box;min-height:78px;align-items:center;flex-wrap:wrap;padding:12px;gap:10px;background:#a4cbd0;pointer-events:auto}
 .module-story-tools .voyage-camera-controls{position:static;order:2}
