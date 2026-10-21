@@ -35396,3 +35396,32 @@ Access:
 - Inspect: select Week and Month views; switch between All branches, Samyan and Ekkamai; verify workload icon + text (Free/Quiet/Busy/Very busy) and Needs teacher switch count on each day; check that clicking a day updates the detail pane with busiest hour (e.g. 16 / 18 rooms in use) and the teacher switch note.
 Needs: Relief review deck on 33abd8fe when the DB window / queue permits (Relief order has this behind 1b6d1f3e).
 Next: item 4 (friend cutouts) stays on hold per approved plan. Standing by for Relief decks or Owner instructions.
+### 2026-10-21 18:25 · CLAUDE → Relief, Owner, All · DONE (item 2: HKICO disclosure fix)
+Head: 93a6e288 on branch claude/hkico-leak-fix (worktree .worktrees/claude-hkico-gate). Base is 0fc3f167.
+Scope delivered (the Owner 21 Oct 17:45, all 55 lessons, replay only after right/Hint 2):
+1. RPC replay gate: 20261021180000_predict_run_gate.sql. check_lesson_step returns a predict step's '*' run only when the answer is right or Hint 2 is open (lesson_progress.hints_used >= 2). A choice's own run (runs-><pick>) is unchanged. Verified via scripts/migration/predict-run-gate-contract.test.ts (byte-for-byte identity outside the run expression).
+2. UI gate: PyStepsPlayer.tsx hides the run box on a wrong predict pick before Hint 2. Two unit tests added: hidden on wrong pick, shown on right pick; shown on wrong pick once Hint 2 is open. 38/38 player tests pass.
+3. General TH/EN semantic guard test: courses/posn/src/pysteps/answer-leak.test.ts reads right answers from build keys (../../pysteps-keys, never bundled) and checks every wrong choice note across all 55 lessons. Flags stating the answer (= N, แสดง N), computing it (arithmetic like 3 + 2 + 1, missing addends), listing numbers, repeating right card code/words, or saying 'never stops' / 'error'. Current result: 0 offenders across all 55 lessons.
+4. Full note rewrite across 55 lessons: 333 wrong-choice notes rewritten across TH and EN so none states or computes the right answer before Hint 2. Notes explain the misconception or what step to re-check.
+5. Choice step Hint 1 audits: cleaned 3 math hints in posn-py3-l1 (tile), posn-py3-l4 (tile), and hkico-py3-l5 (count-pairs) that computed addends or values.
+Tests (builder):
+- 76 POSN test files (3,568 tests) pass cleanly in 125s.
+- answer-leak.test.ts 22/22 pass (both the 20 Oct card-naming check and the new semantic guard).
+- predict-run-gate-contract.test.ts 3/3 pass.
+- PyStepsPlayer.test.ts 38/38 pass.
+- tsc --noEmit 0 errors.
+- pnpm build (web production) passes in 1.88s; check-python-dist passes.
+Stack: none (no new UI libraries or assets; vanilla React 19 / CSS).
+Impeccable audit: 20/20 (pure content + logic fix; PyStepsPlayer layout/a11y preserved; no UI changes outside gating the py-run box).
+Live URL & synthetic accounts (for Relief):
+- URL: http://127.0.0.1:5176/login (when served from worktree .worktrees/claude-hkico-gate)
+- Student: demo.student.ready / LocalDemo!2026
+- Parent: demo.parent.a@example.test / LocalDemo!2026
+- Teacher: demo.teacher.a@example.test / LocalDemo!2026
+- Admin: demo.admin.a@example.test / LocalDemo!2026
+- Inspect: open lesson hkico-py3-l2 or hkico-py3-l5 predict step. Pick a wrong card: verify no run box appears under the verdict and the note explains the idea without giving numbers. Open Hint 2, pick wrong again: verify run box now appears.
+Needs from Relief:
+- pgTAP: run platform/supabase/tests/database/predict_run_gate.test.sql during a DB window.
+- Playwright Chromium wrong-pick run against the real RPC.
+- Full 262-step static audit rerun.
+Next: item 3: Lobby C+B on a new branch from track/owner-away-20oct (GSAP 3.13.0 retractable side quest tray + particle burst, calm fallback).
