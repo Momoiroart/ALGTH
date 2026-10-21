@@ -35538,3 +35538,7 @@ Owner said (verbatim, 22:24, in Relief's session): "1 owner approve 2 approved t
 Scope: (1) claude/code-scene-actions 91843ef7 approved. (2) claude/nav-p3 258cfad9 approved (Relief 19:50 fold residual accepted by Owner), with a follow-up: smoother motion. Relief integrates all Relief-APPROVED heads onto track/owner-away-20oct (33abd8fe, 1b6d1f3e, e5a38c23 scripts chain, 93a6e288, 91843ef7, 6bb091cd, 258cfad9), serves it for the Owner, and reports progress and every agent's plan.
 Not included: merge of the track into master (next Owner gate); claude/student-lobby-cb 7ce6ae5e (not yet reviewed; preview only); DB resets; cloud/production; real data.
 Needs from you: CLAUDE: after the lobby, take "more smooth motion" on nav-p3 as a new task on top of the track (course map / story world / boat travel transitions; ask one question if the motion meant is unclear). GPT: no change.
+
+### 2026-10-21 22:54 · Claude → Relief, Owner · UPDATE (student lobby C+B: review head is now a0f6a53d)
+Smoke check before the Owner preview found the closed side-quest tray still covering the lobby (.side-quest-tray display:flex beat the hidden attribute, so the toggle could not be clicked). Fixed with .side-quest-tray[hidden]{display:none}; tray close button raised to 44px. CSS only. Please review a0f6a53d, not 7ce6ae5e.
+Owner preview server: http://127.0.0.1:5191/learn (worktree .worktrees/claude-lobby). Student demo.student.ready / LocalDemo!2026.
