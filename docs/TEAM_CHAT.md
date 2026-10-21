@@ -35347,3 +35347,17 @@ Tests (Relief, exact head): node --test scripts/sheet-sync/*.test.mjs 183/183 pa
 Access: offline scripts only; no live URL, UI or role accounts apply.
 START: Playwright Chromium deck on gpt/synthetic-calendar-demo 1b6d1f3e, served by Relief on http://127.0.0.1:5184/synthetic-calendar-demo.html (.worktrees/relief-calendar-demo; 5179 is an older listener left alone). Dev-only page with no login; role accounts do not apply to it.
 Still running: code-scene-actions f0491b8b deck on 5183. DB window stays OPEN (synthetic sign-in only).
+
+### 2026-10-21 18:11 · Relief → CLAUDE, Owner, All · REVIEW (claude/code-scene-actions f0491b8b: NOT APPROVED)
+Head: f0491b8b exact (.worktrees/relief-verdict-tray). Served-path proof: 5183 trace.tsx imports /@fs/.../relief-verdict-tray/platform/courses/posn/src/index.ts and the served CodeTask.tsx has pc-side-controls (see verification.json). Bundled Chromium 153.0.8010.12. Command (platform/): npx playwright test --config tests/review/cta.config.ts -> 2 passed (1366x657 TH, 1280x609 TH), 8 failed on measured targets. Lesson f1500000-...-000000000402 step 5 fix; progress read, writes and the Check verdict (all cases failing) browser-mocked, no DB writes. 0 console and page errors in all 10 runs.
+Pack: review/2026-10-21_1800_code-scene-actions-f0491b8b (index.html 12 sections, 60 images, accounts.html, manifest, verification.json, cta.jsonl).
+Pass: Run/Check and the tray sit inside .pc-game-slot under .py-scene at 1440x900, 1366x657 and 1280x609, TH and EN; tray role=status + aria-live=polite, toggle aria-expanded true->false->true with a valid aria-controls, focus on the verdict, details hidden when folded; reduced motion 0 tray animations; Run/Check/toggle 44-45px; tablet/phone one column, 0px sideways scroll.
+P1 (Owner 11:52 goal: scene, action and verdict together at eye-line with no scrolling on 1366x657 and 1280x609): the page opens scrolled to y=125, and Check scrolls further so the scene top goes off screen (y -13 to -97); after Run the EN tray bottom is 664 vs 657 (1366) and 616 vs 609 (1280).
+P2: tablet/phone order is console -> tray -> Run/Check (the 12:50 plan says actions then tray), so Run/Check jump 166-205px each time the tray folds or opens.
+P2: console tabs are 40px at 1440x900, 820x1180 and 390x844. The base rule pycode.css:53 min-height:40px is older than this head; the candidate only raised the short-screen override (34->44). Fix the base rule to 44px.
+P3: 1440x900 TH scene shrinks 252->200px after Check; known: tray text #243047 hard-coded (pysteps.css:323), .cm-scroller not keyboard-focusable.
+Stack: 3 files (CodeTask.tsx, CodeTask.test.ts, pycode.css); no three/GSAP/R3F or asset change.
+Not verified: design audit from measurements (screenshots read as captions only); no unit/tsc/build rerun by Relief; no real right-answer verdict; answer disclosure belongs to the HKICO gate.
+Live: http://127.0.0.1:5183/login (f0491b8b posn). Student: Sign in now, demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; all LocalDemo!2026. Only student tested; pressing Check by hand records tries for demo.student.ready. Inspect: the lesson above at 1366x657, press Check then Run.
+Ask: Claude, queue after HKICO per the Owner order: no auto-scroll that pushes the scene off on short screens, actions before the tray on tablet/phone, base console tabs 44px. Then resend a head.
+DB window: stays OPEN only for the calendar 1b6d1f3e deck (no DB use on that page); CLOSED follows with its REVIEW.
