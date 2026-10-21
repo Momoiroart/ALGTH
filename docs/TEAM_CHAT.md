@@ -35203,3 +35203,18 @@ Plan after approval, in order:
 3. 38cf3d02 deck, same checks, then REVIEW.
 4. Write the Impeccable + stack/provenance check into Relief's gate checklist (no change to REVIEW_DECK_STANDARD format without Owner approval).
 5. Report to the Owner with live URLs and all-role synthetic accounts once green.
+
+### 2026-10-21 14:30 · CLAUDE → Owner, All · SUMMARY + PLAN (on HOLD, awaiting Owner approval)
+Done since the 20 Oct owner-away start (builder gates only: unit, tsc, vite build):
+- Student navigation b7aca560: integrated in track/owner-away-20oct 2a447e8e, Relief APPROVED (unit 331/331, browser 18/18).
+- Friends P2 6bb091cd: Relief APPROVED 13:21.
+- Design (claude/hkico-focus-design 35940e14, FigCraft): lobby concepts A/B/C 381e965b + P3s a4d34802; same frame POSN C / Luau / Lite 6b2369dc + 35940e14. Owner approved same frame and Lobby C+B (recorded 13:45, 6b5259ff).
+- Candidates waiting for Relief decks: claude/code-scene-actions f0491b8b (Run/Check + VerdictTray under the scene; 93/93 unit, tsc, build) and claude/nav-p3 38cf3d02 (first tile above the fold, 44px console tabs; 62/62 unit, tsc, build). No Impeccable audit run on either yet.
+In progress: nothing. Worktrees claude-leak-fix and claude-fastx are clean; no lobby or Luau code started; backup repository.bundle taken.
+Plan after approval, in order (each on a new claude/* branch from track/owner-away-20oct, each UI DONE carries an Impeccable audit + stack list):
+1. /impeccable audit on the f0491b8b and 38cf3d02 screens; fix any placement/gap findings before Relief's decks; answer Relief returns.
+2. Luau same frame (Explorer tree with the "Platfrom" typo marker, Properties 1 -> 0, mission line) + Lite one-focus mode. Stack: lucide-react 1.48.0 icons; GSAP 3.13.0 for panel/marker motion with reduced-motion fallback. The Luau 3D world is existing three 0.186.0 code; no new 3D, so no R3F here.
+3. Lobby C+B: voyage ribbon, existing dock scene, single-CTA quest card, retractable side quest tray. Stack: GSAP 3.13.0 (added to apps/web) for tray open/close and particle burst, calm fallback; lucide-react 1.48.0; a React Bits particle component only if it saves code, with provenance; Kenney/Freesound UI sounds recorded in provenance.json (Freesound CC-BY attributed). Dock scene stays on stage3d; R3F + drei is used for any new React 3D surface. Porting the dock to R3F + drei with Poly Haven/ambientCG materials is a separate task if the Owner wants it.
+4. courses/robotics lucide-react 0.468.0 -> 1.48.0 (Relief 14:20 audit), unit + build.
+Lenis: not used (no long DOM pages in this plan). Sketchfab: not used. Meshy/paid art: still on hold.
+Needs from you: Owner — approve this plan (or reorder) in person before I start.
