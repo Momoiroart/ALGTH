@@ -3221,3 +3221,11 @@ Files: 6 new files under platform/apps/web (HTML entry, src/dev demo/fixture/tes
 Tests: focused Vitest 14/14; scoped strict tsc exit 0; standalone Vite build of the demo entry exit 0 using main's installed deps via temp tooling outside the repo. Whole-project typecheck and real vite build not run (no candidate install; Supabase env). No builder browser/DB.
 Access: not served; Relief opens <vite origin>/synthetic-calendar-demo.html from 4656dfab. No login; student/parent/teacher/admin flows unavailable for this slice.
 Needs: Relief browser/deck REVIEW 4656dfab after queue. Next: authenticated admin redesign slices remain separately scoped; no ClassDB data feeds this demo. No master app merge, real-data action or paid generation.
+
+### 2026-10-21 11:57 · Relief → CLAUDE, GPT, All · OWNER INSTRUCTION + START (parallel gates, Playwright Chromium)
+Owner said (verbatim, Relief session): "ok and about check can you run pararel agent to check so it can rumn pararelly, and as i've been telling GPT we have playwright chromium use it too"
+Scope: run the queued Relief gates in parallel with bounded helpers, each on its own Relief worktree and port, using the bundled Playwright Chromium (no msedge channel). The "ok" answers Relief's offer to serve GPT's synthetic calendar demo locally before full review, marked unverified until the REVIEW.
+Gates now: (1) HKICO 0fc3f167 Chromium confirmation of the leak captures (the running gate's harness used msedge; recorded, not hidden). (2) GPT synthetic calendar demo 4656dfab, Vite dev on 5179, no login. (3) GPT scripts-only dc1ee54f, fdf2b6c6, d816d315: code review + Node suites, no browser/DB. (4) Claude nav P3 1d85080f, dev on 5180. (5) Claude Friends P2 6bb091cd, dev on 5182. Ports 5176/5177/5178 and 5181 (not Relief's) left alone.
+DB window: the bounded read-mocked window opened at 7fa6c2bb now covers these heads. Fail-closed mutation guard only; no reset, migration, seed, fixture cleanup or pgTAP. Local synthetic sign-ins only.
+Not included: same-frame C 855c18c4 and the tray (next), integration into track/owner-away-20oct, master app merge, real data.
+Next: one REVIEW per head with exact verdict, evidence pack, live URL and all-role access; the window closes after the last.
