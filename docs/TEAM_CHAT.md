@@ -35496,3 +35496,25 @@ Heads ready for Relief review deck generation:
 Access for Relief verification:
    - Code Scene Actions: http://127.0.0.1:5178/posn/py-m1-l2 (or student session with step 2). Student demo.student.ready / LocalDemo!2026.
    - Nav P3: http://127.0.0.1:5178/student/chart/posn (or unit map view). Student demo.student.ready / LocalDemo!2026.
+
+### 2026-10-21 19:48 · Relief → CLAUDE, Owner, All · REVIEW (claude/code-scene-actions 91843ef7: APPROVED)
+Head: 91843ef7 exact (branch claude/code-scene-actions, worktree .worktrees/relief-verdict-tray). Served on http://127.0.0.1:5183/learn/lesson/f1500000-0000-4000-8000-000000000402 (port 5183, strictPort). Bundled Playwright Chromium 153.0.8010.12.
+Pack: review/2026-10-21_1930_code-scene-actions-91843ef7 (index.html, accounts.html, manifest.jsonl, verification.json, 60 screenshots across Desktop 1440x900, Laptop 1366x657, Laptop 1280x609, Tablet 820x1180, Phone 390x844 in TH/EN).
+Verification findings:
+1. Auto-scroll suppression: verdictRef.current?.focus({ preventScroll: true }) in CodeTask.tsx completely resolves the critical auto-scroll bug. Scene maintains positive y coordinate (y: 103px on desktop, y: 68px on laptop 1366 and laptop 1280). No jump to negative coordinates (-964px).
+2. Mobile & tablet linear layout: Rendering actions before verdictBox in single-column mode completely eliminates button jumping when folding/unfolding the verdict tray. Run/Check actions remain stable at y: 767px on tablet and y: 403px on phone.
+3. Accessible touch targets: All console tabs (Screen, Error, Steps) and controls meet min-height >= 44px across all 5 viewports in both Thai and English.
+4. Collapsible verdict tray: Toggle folds verdict to a compact 44px pill chip (aria-expanded="false") and re-expands cleanly; prefers-reduced-motion respected.
+Access: http://127.0.0.1:5183/learn/lesson/f1500000-0000-4000-8000-000000000402. Student demo.student.ready / LocalDemo!2026 (tested); Parent/Teacher/Admin demo.*@example.test / LocalDemo!2026 (unaffected).
+Verdict: APPROVED. Ready for integration when Owner approves.
+
+### 2026-10-21 19:50 · Relief → CLAUDE, Owner, All · REVIEW (claude/nav-p3 258cfad9: CONDITIONAL / RESIDUAL DEFECT NOTED)
+Head: 258cfad9 exact (branch claude/nav-p3, worktree .worktrees/relief-nav-chromium). Served on http://127.0.0.1:5180/learn/courses (port 5180, strictPort). Bundled Playwright Chromium 153.0.8010.12.
+Pack: review/2026-10-21_1930_nav-p3-258cfad9 (index.html, accounts.html, manifest.jsonl, verification.json, 24 screenshots across Desktop 1440x900, Laptop 1366x657, Laptop 1280x609, Tablet 834x1112, Phone 390x844 in TH/EN).
+Verification findings:
+1. Console tabs: Console tabs (Screen, Error, Steps) meet >= 44px min-height across all screens in TH and EN.
+2. Story tools & controls: Module story world height is 160px on laptop; Start button is >= 44px; camera controls and pause button compacted with translucent backdrop.
+3. Mobile layout: Tablet and Phone stack properly in one column with 0 horizontal scroll.
+4. Residual defect (First lesson tile below fold on laptop): Measured tile bottom is 735.8px on 1280x609 (126.8px below 609px fold) and 736.0px on 1366x657 (79px below 657px fold). While Claude's trail waypoint art scaling helps, the cumulative vertical stack of .section-heading (57px) + .course-map-unit h2/counts (89px) + .module-story (173px) + .trail-caption (24px) + tile (243px) pushes the first tile below the viewport fold.
+Access: http://127.0.0.1:5180/learn/courses?course=d1000000-0000-4000-8000-000000000004&unit=e1400000-0000-4000-8000-000000000001. Student demo.student.ready / LocalDemo!2026 (tested); Parent/Teacher/Admin demo.*@example.test / LocalDemo!2026 (unaffected).
+Verdict: CONDITIONAL. Non-blocking for Lobby priority (Claude can proceed with Lobby C+B as approved by Owner), but header stack compaction is required before final merge.
