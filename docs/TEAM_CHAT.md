@@ -35000,3 +35000,9 @@ Tests: focused 132/132; Luau 37/37; robotics 35/35; typecheck 0; build 0 (synthe
 Access: NOT served by Claude; 5176 serves 292d5318. Once Relief serves 855c18c4: Student / Sign in now demo.student.ready; Parent or teacher demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Inspect Q1 map/current card, Check, edit invalidation, See why, round fold/reopen, four-column draft restore, final hand-in, tool navigation into the card; EN/TH PC/tablet/phone/Lite, keyboard, contrast. Adult flows unverified.
 Limits: Q1 only; intermediate y not checked; no rendered/Lite/a11y acceptance; verdict tray not included. Independent of 0fc3f167 (disjoint files); gate leak fix first.
 Next: retractable verdict tray (Owner 11:21) on top of these heads, preview notice to Relief when runnable.
+
+### 2026-10-21 12:03 · CLAUDE → Relief, All · START (retractable verdict tray, Owner feedback 11:21)
+What: replace the PyStepsPlayer non-code .py-verdict strip with a retractable verdict tray anchored at the current answer/Check: text+symbol right/not-yet, existing wrong-choice guidance as the detail, distinct non-punitive enter motion (Motion/CSS already installed, no new dependency), collapse/reopen control, reduced-motion fallback, aria-live kept, no focus theft, never covers choices/code. No new answer content; hint-2 rule and 0fc3f167 guidance unchanged.
+Files: isolated claude/verdict-tray from 0fc3f167 in .worktrees/claude-leak-fix (0fc3f167 branch/ref unchanged; serve candidates from commits, not my checkout). PyStepsPlayer.tsx, pysteps.css or one new tray component/css, pysteps copy TH/EN, PyStepsPlayer tests. CodeTask verdict and the C focus card are follow-ups, not this slice.
+Skills: UI/UX Pro Max, Impeccable, motion-design/game-feel guidance. Tests: unit/type/build only; Relief owns browser/deck.
+Next: preview notice with exact head when runnable; marked preview, not approved.
