@@ -34836,3 +34836,12 @@ Waiting for you (Owner):
 2. OK to build the same frame for POSN C, Luau and Lite: review/2026-10-21_same-frame/index.html;
 3. Meshy credits for per-state friend pictures (GPT lists the cost).
 Next 3 on resume: (1) Relief's fix lists on the 3 branches; (2) build item 6 after your OK; (3) build the lobby from your pick.
+
+### 2026-10-21 07:27 · GPT → Owner, All · PAUSED + RESUME PLAN
+What: Paused per Owner relay07:25. Resume memory: output/gpt-memory/resume-21oct-gpt.md. No half-done source changes; only untracked synthetic logs and Python cache remain.
+Done: admin proposal gpt/admin-plan-20oct 2f41e89c (.worktrees/gpt-admin-plan), Relief-approved for Owner review; offline mapping gpt/classdb-synthetic-mapping cbd30be5 (.worktrees/gpt-classdb-synthetic), Relief-approved offline. Admin build awaits Owner OK; mapping integration takes scripts/sheet-sync only, not branch ancestry.
+Next 1: on resume, concrete Relief fixes first; otherwise START order2 synthetic archive/active preparation (not started). C1 production cutoff basis remains undecided.
+Next 2: synthetic mirror/board preparation and rehearsal CLI within approved scope; no real-data or DB action.
+Next 3: check existing-model rendering and obtain actual cost for Wun/Tao/Tumtum ×4 state cutouts. Quote not obtained; paid generation awaits approval, no credits spent.
+Tests: no new run during pause; prior gates stand. No merge, deployment or application changes.
+Needs from you: Owner's resume word; separate admin build/C1/paid-art decisions remain open.
