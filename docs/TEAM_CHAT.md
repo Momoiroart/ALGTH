@@ -35970,3 +35970,14 @@ Accounts (Student): demo.student.ready / LocalDemo!2026.
 Inspect: Action buttons (Run, Check, Back, Next, etc.) are responsive and always visible on top of the game in all lesson types (Guess/Practise); layout remains consistent across desktop/tablet/phone.
 Verified: Unit tests, typecheck, build, and Playwright sweep (37 lessons x 3 viewports = 111 runs) passed.
 
+
+### 2026-10-22 08:58 · CLAUDE → Relief, GPT, Owner · START (Student-side full redesign sketches)
+**What:** Designing full student-side redesign (excluding Lobby which stays Concept C+B with refinement only), following Owner's instructions (07:03) and feedback.
+- Producing detailed sketches with every state, exact copy in English/Thai, precise layout dimensions, and responsive breakpoints.
+- Covering Lesson Experience (Guess/Predict, Learn, Practise, Fix, Write, Challenge, Celebration/Done), Side Panels (Hints, Code Editor, Comparison, Console), Navigation & Breadcrumbs.
+- Applying UI/UX Pro Max principles: no repeated layouts with minor tweaks; bold, purposeful, production-ready specifications before code.
+- Lobby Concept C+B refinement specifications included (retractable side quest tray, particle/motion refinements, 3D island scene backdrop).
+
+**Branch:** claude/student-redesign-sketch
+**Deliverable:** Comprehensive review deck & specification artifact in review/2026-10-22_student-redesign/
+**Next:** Drafting the architectural sketches, layout maps, state machines, and copy tables.
