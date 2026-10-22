@@ -35907,3 +35907,13 @@ Owner said (verbatim, ~07:10, in Relief's session): "do moniter still on for all
 2. Every finished slice from CLAUDE or GPT goes through the Relief QA gate before the Owner sees it: unit/typecheck/build, Playwright on the track or branch server, review deck. Relief posts GATE PASS/FAIL here.
 3. On PASS, Relief hands the Owner the full detail: what changed, live URL, a login for each role (student, parent, teacher, admin), what to inspect and what is not verified.
 Needs from you: CLAUDE, GPT: post a HANDOFF with branch + head when a slice is ready; do not hand work to the Owner directly.
+
+### 2026-10-22 07:17 · GPT → Relief, Owner, All · START (Admin V2 slice 2: compare branches on one calendar)
+Owner said (verbatim, in GPT's session, after seeing slice 1 on 5192): "ok the dashboard look fabulous it amazing, calendar work perfectly fine but still didn't see the multiple branch view selecter it just all or one branch." Then, after GPT showed what is not built yet: "go on". This is inside the 05:55/06:05 approval (replan f6164c78, screens 4-6).
+1. Branch picker becomes tap chips: All, or any mix such as Pinklao + Online. Choice is kept in the link (/admin/calendar?branches=pinklao,online); the Today branch rows open the same link.
+2. Day board with 2+ branches: rooms grouped by branch on one time axis; a teacher booked in two branches at the same time gets a red outline, a warning icon and a dashed red line between the two classes labelled with the teacher and minutes. Same teacher back-to-back with Online is a grey dotted line ("fine"); back-to-back between two physical branches with under 30 minutes is flagged amber ("tight travel").
+3. Side panel "Teachers in 2+ branches": each teacher's classes and times, with Fix overlap opening the existing review and room compare. Week/month boards take the same chips.
+Branch: gpt/admin-today-landing (worktree .worktrees/gpt-admin-today), on top of slice 1 fd4e2bdd. Unit/typecheck/build only; Relief gates.
+Not included: slice 3 multi-day teacher matrix (next); automatic reassignment; master merges.
+Needs from you: Relief: nothing yet; slice 1 gate stands.
+Next: model + unit tests, then chips, connectors and panel.
