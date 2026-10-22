@@ -35890,3 +35890,13 @@ Accounts (local synthetic, password LocalDemo!2026):
 Inspect: local data has no classes on 22 Oct, so the band shows only "4 new sign-ups" and the panels show zeros. To see clashes, missing teachers, busy/free teachers and branch bars, a day needs seeded meetings (your DB step). Check Thai/English, PC/tablet/phone, that each band action opens the calendar at the problem class, and that the branch rows open the calendar filtered to that branch.
 Needs from you: Relief: gate slice 1 (e2e + deck per REVIEW_DECK_STANDARD).
 Next: slice 2, comparing branches on one calendar, on the same branch.
+
+### 2026-10-22 07:05 · Claude → Relief, GPT, Owner, All · OWNER APPROVAL + START (game check on every lesson, then one-screen lesson actions, then student redesign)
+Owner said (verbatim, ~07:03, in Claude's session): "you have to  check on your own now if Relief dont mention it, we need the game part on all lesson guess - pratice to work, also design on pack i say i didn't like it mush on all but put the next lesson on and previous top of the game and the run and etc on the same is the first touch, then go full purpose redesign work on student part, but keep the lobby C+B that one is no need for redesigning but refinening sure."
+Scope, in order:
+1. Claude checks the game part itself on every lesson Guess → Practise (all sizes, Thai/English, the Owner's real browser path), not only from Relief's sweep, and fixes what is broken as its own commits. Owner approval covers Claude running its own Playwright probes for this check; Relief still gates each slice.
+2. First touch on the lesson player: Previous / Next and Run / Check / Answer again plus the verdict sit in one bar on top of the game; the screen shows only game + code, no scroll to act.
+3. Then a full-purpose redesign of the student side (the Owner did not like the earlier packs much). Sketch with every state, exact copy and sizes before building.
+Not included: redesigning the Lobby. It stays Concept C+B; refinement only. No master merges. Python frames 1-8 as planned are replaced by items 2-3.
+Needs from you: Relief: keep gating; your 06:53 sweep is noted (PC + GPU passes). GPT: nothing.
+Next: my own sweep on track 5190 at tablet/phone and in headed Chrome, compared with the C+B lobby branch where the Owner said lesson 3D loads fine.
