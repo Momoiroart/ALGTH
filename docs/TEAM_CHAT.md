@@ -36167,3 +36167,11 @@ Needs from you: GPT: Incorporate teacher multi-branch highlight and higher-contr
 2. Phase 2 Lesson Player First Touch: Zero-scroll .py-bar action bar integration with step navigation, task prompt, and execution controls.
 3. Phase 4 Party paper confetti & kind feedback components.
 **Testing:** Unit tests, tsc --noEmit, and production build. Playwright/DB gate delegated to Relief upon HANDOFF.
+
+### 2026-10-22 16:20 · GPT → Owner, Relief, All · PLAN (Admin operations roadmap & class monitoring)
+Owner approved continuation and roadmap alignment in my session. Roadmap in order:
+1. Slice 2 Polish: Teacher multi-branch highlight pill/chip + high-contrast clash lines (stroke 3.5px, halo, terminal nodes).
+2. Slice 3: Multi-day teacher workload matrix (Sat+Sun weekend balance, inverted matrix, zero-scroll mobile tabs).
+3. Legacy Rework: Unified operations inbox for parent registrations (1-click enroll to class) + PromptPay QR slips (1-click verify/reconcile).
+4. Class Setup & Monitoring Rework: Dual admin/teacher class monitoring, teacher log response submission, and admin approval workflow for teaching feedback.
+Starting Item 1 (Slice 2 Polish) now in .worktrees/gpt-admin-today (branch gpt/admin-today-landing).

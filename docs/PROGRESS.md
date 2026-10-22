@@ -3429,3 +3429,7 @@ Review & Accounts: review/2026-10-22_1430_admin-branches/index.html (http://127.
 **Status:** Student redesign plan delivered and approved. Waiting for Owner go signal to begin Phase 1 component scaffolding.
 **Approved Components:** Lobby Concept C+B, Action Bar (.py-bar), lesson flows, confetti/party paper.
 **Next:** Create isolated worktree and start Phase 1 upon Owner instruction.
+
+### 2026-10-22 16:20 — GPT: Admin operations & monitoring roadmap (Owner Approved)
+Roadmap committed: 1) Slice 2 Polish; 2) Slice 3 Multi-day teacher workload matrix; 3) Legacy Rework (Unified registrations & QR slips queue); 4) Class setup & dual admin/teacher monitoring with teacher response & admin log approval.
+Work started on Item 1 (Slice 2 Polish) on gpt/admin-today-landing.
