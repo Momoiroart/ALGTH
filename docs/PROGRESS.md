@@ -3382,3 +3382,10 @@ Next: Student Lobby 141566bc gate by Relief on port 5191; await Owner decision b
 
 ### 2026-10-22 06:05 — Relief: Owner refined approval
 **Decisions made:** Python flow build is frames 1-8 only; frame 9 (journey compaction) is out because the Lobby stays C+B. Relief sweeps all lessons for broken Guess/Practise/game before Claude builds on top. Admin V2 build unchanged. Owner asks Claude for more detailed sketches next time.
+
+## 2026-10-22 · Action bar over game scene
+- Implementation of .py-bar action container.
+- Layout integration across all lesson types (Guess, Practise, etc.).
+- CSS grid and v2 look refinements for responsive consistency.
+- All layout tests passing; Playwright integration sweep (111 tests) passed.
+- Handoff complete, approved by Relief.
