@@ -3418,3 +3418,8 @@ What: Verified GPT Admin V2 Slice 2 head 7b5acafc on branch gpt/admin-today-land
 5. Role gate protection blocking non-admin accounts from /admin/today.
 6. 150 unit tests pass, typecheck/build clean, Playwright review deck (review/2026-10-22_1430_admin-branches/index.html) 6/6 tests PASS (Desktop, Tablet, Phone in EN/TH; 30 screenshots).
 Review & Accounts: review/2026-10-22_1430_admin-branches/index.html (http://127.0.0.1:5192); synthetic accounts demo.admin.a@example.test / demo.teacher.a@example.test / demo.parent.a@example.test / demo.student.ready (LocalDemo!2026).
+
+### 2026-10-22 15:45 — Relief: Owner approval & feedback relay (Relief session)
+**Decisions made:**
+1. **Claude Student Redesign:** Owner approved the redesign deck direction, especially appreciating achievement screens and confetti/party paper particle effects. Claude instructed to deliver a detailed plan of tasks, a completion roadmap, and identify approved work ready to merge.
+2. **GPT Admin V2 Comparison:** Owner confirmed live URL meets expectations; requested two visual improvements: highlight teachers teaching across multiple selected branches, and increase visibility/contrast of cross-branch overlapping class connector lines.

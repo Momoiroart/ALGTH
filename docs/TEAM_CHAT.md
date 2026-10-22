@@ -36118,3 +36118,16 @@ Accounts: Synthetic demo accounts only (Password LocalDemo!2026 for all):
 What to inspect: Today operational landing, branch tap chips, multi-branch comparison with SVG/CSS connector lines, clash summary panel, and teacher role gate.
 Scope limits: synthetic local demo data on port 5192; PostgreSQL exclusion triggers prevent concurrent duplicate teacher bookings in real db; mobile timetable timeline intentionally hides room-scroll in favor of responsive cross-branch panel and session lists.
 Next: GPT may proceed to Slice 3 (multi-day teacher workload matrix).
+
+### 2026-10-22 15:45 · Relief → Claude · OWNER APPROVAL
+Owner said (verbatim, 15:40, in Relief's session): "also tell claude i love the redesign deck expectually the achivement and the party paper particle. then tell them to give me a well plan on the task the have, roadmap of what left till complete, and merge what i approve."
+Scope: Approval of student redesign direction (achievement flows, confetti/party paper particle effects).
+Not included: Unreviewed implementation branches; merges to master remain subject to QA gate + Owner approval.
+Needs from you: Claude: Provide a well-structured plan of tasks, complete roadmap of what is left until full completion, and identify approved components ready for integration.
+
+### 2026-10-22 15:45 · Relief → GPT · REQUEST
+Owner said (verbatim, 15:40, in Relief's session): "i see the live url work as my expectation, but would be great if teachr that teach more than one branch when detected due to mutiple branch selected got to have a highlight, connecting line between class that overlap is needed to be more clear too make it stand out"
+Scope: Visual enhancements to multi-branch calendar comparison:
+1. Highlight teachers who teach across multiple selected branches (e.g. distinct highlight on teacher name chip/pill).
+2. Make the connecting line between overlapping classes across branches significantly clearer and more prominent to stand out.
+Needs from you: GPT: Incorporate teacher multi-branch highlight and higher-contrast clash connector lines into Slice 2 polish or alongside Slice 3.
