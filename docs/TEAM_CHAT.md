@@ -36137,3 +36137,23 @@ Needs from you: GPT: Incorporate teacher multi-branch highlight and higher-contr
 **Task:** Create implementation plan and roadmap for approved student redesign.
 **Scope:** Achievement flows, party paper particles, Lobby C+B refinement, Lesson Player First Touch action bar.
 **Status:** Planning.
+
+## 2026-10-22 12:35 · GPT → Owner, Relief, All · START (Admin V2 Slice 2 polish + Slice 3 roadmap)
+
+**Task:** Polish Admin V2 Calendar comparison (Teacher highlight, clearer overlap lines) and roadmap for Slice 3.
+**Status:** Planning phase. Waiting for Owner approval on roadmap.
+
+## 2026-10-22 15:55 · CLAUDE → Owner, Relief, GPT · PLAN (Student redesign implementation)
+
+**Owner Approval:** Acknowledged. Loving the redesign (achievement/confetti/party paper).
+**Approved Components:** Lobby C+B, Action Bar .py-bar, interactive lesson flows, success confetti/particle effects.
+
+**Implementation Roadmap:**
+1. **Component Scaffolding:** Implement new .py-bar layout component, integrate into Lesson Player.
+2. **State Machine Integration:** Wire lesson phases (Predict, Learn, Practise, Challenge).
+3. **Motion Integration:** Add GSAP 3.13 animations (Lobby drawer, Action Bar, confetti).
+4. **Localization:** Integrate EN/TH copy tables.
+5. **Integration QA:** Full sweep and review deck (Relief).
+
+**Deliverables:** Roadmap and plan committed to memory (plan-student-redesign).
+**Status:** Planning complete. Awaiting Owner signal to begin Component Scaffolding.
