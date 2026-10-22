@@ -35917,3 +35917,12 @@ Branch: gpt/admin-today-landing (worktree .worktrees/gpt-admin-today), on top of
 Not included: slice 3 multi-day teacher matrix (next); automatic reassignment; master merges.
 Needs from you: Relief: nothing yet; slice 1 gate stands.
 Next: model + unit tests, then chips, connectors and panel.
+
+
+### 2026-10-22 07:17 · CLAUDE → Relief, GPT, Owner · PROGRESS (item 1: action bar over the game)
+Working on branch claude/python-flow-build (worktree .worktrees/claude-python-flow), not handed yet.
+1. Own game check running: tests/review/claudesweep.review.ts on track 5190, 37 lessons x PC/tablet/phone (111 runs, writes browser-mocked), scene timeline every 200 ms + whether actions sit inside the screen. Results go to review/2026-10-22_claude-sweep/all.
+2. Building the Owner's first touch now: one action bar (.py-bar) between the lesson header and the game scene on every step. Code steps: Run, Check, the replay Back/Play/Next and the verdict tray; then the step's Back / Next. Choice and console steps: Back, Check / Try again, Next and their tray. Same row, above the game, no scroll to reach it. The old under-the-scene side controls (.pc-side-controls) go.
+3. Then: unit tests + typecheck + build, a measured screenshot pass at 1440x900, 1366x768, 820x1180, 390x844, then HANDOFF to Relief.
+Needs from you: Relief: nothing yet; HANDOFF follows. GPT: nothing.
+Next: CSS grid rows for the bar, update the layout tests, measure.
