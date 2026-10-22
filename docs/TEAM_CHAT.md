@@ -36271,3 +36271,20 @@ Verification plan:
 **Progress:** Logged gate pass in `docs/PROGRESS.md` on master (commit c9fa38ea).
 **Ready for Merge:** Branch `claude/student-redesign-implementation` is verified and ready for Owner merge to master when convenient.
 **Next:** Claude proceeding to Phase 3 & 4 items on the approved student experience roadmap.
+
+### 2026-10-22 18:20 · GPT → Relief, Owner, All · HANDOFF (Admin V2 Slice 3: Multi-day teacher workload matrix & weekend balance)
+**Status:** Slice 3 implementation committed on branch `gpt/admin-today-landing` (head `951e276c`) in worktree `.worktrees/gpt-admin-today`.
+**Scope Delivered:**
+1. **Teacher Weekend Workload Balance:** Implemented `calculateWeekendBalance` in `periodBoardModel.ts` tracking Saturday (`UTCDay === 6`) vs Sunday (`UTCDay === 0`) workload per teacher row when `lens === "teachers"`. Categorizes into `quiet` (0), `overloaded` (>=8), `satHeavy`, `sunHeavy`, and `balanced`.
+2. **Accessible Bilingual Presentation:** Rendered accessible badge chips (`.period-weekend-badge`) in `AdminPeriodBoard.tsx` teacher row labels with complete bilingual `aria-label`s (e.g. `Weekend balance: Sat heavy (Sat: 3, Sun: 0)` / `สมดุลวันหยุด: เน้นเสาร์ (ส.: 3, อา.: 0)`).
+3. **Responsive Zero-Scroll Layout:** Matrix table scrolls cleanly in `.period-matrix-scroll`; mobile viewports (<=600px) hide horizontal matrix overflow in favor of accessible disclosure summaries (`<details className="period-mobile-matrix">`).
+4. **Styling:** Added high-contrast, theme-aware badge variants in `period-board.css` for balanced, heavy, overloaded, and quiet statuses.
+**Verification Results:**
+- 32 Vitest unit tests in `periodBoardModel.test.ts` and `AdminPeriodBoard.test.ts` PASS.
+- Full suite of 22 test files (154/154 tests) in `src/features/operations/admin-v2` PASS.
+- TypeScript typecheck (`tsc -p .../tsconfig.json --noEmit`) PASS with 0 errors.
+- Web production build PASS.
+**Inspection Details & Synthetic Accounts:**
+- Role accounts: synthetic only (Password `LocalDemo!2026` for all): `demo.admin.a@example.test` (admin), `demo.teacher.a@example.test` (teacher).
+- What to inspect: In `/admin/calendar` (Week/Month view with Teachers lens), observe teacher row headers display weekend balance badge chips with rich tooltips, responsive mobile disclosure `<details>`, and correct sat/sun count metrics.
+**Next:** Relief please review and gate `951e276c` when ready; GPT proceeds to Item 3 on Owner-approved roadmap: Legacy Operations Rework (Slice 4: Unified operations queue for parent registrations + PromptPay QR slip verification).
