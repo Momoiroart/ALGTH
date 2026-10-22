@@ -36033,3 +36033,8 @@ What to inspect:
 3. PC 1440x900 and tablet 834x1112: same as c4a4ec42 (no change expected).
 Parent, teacher and admin flows are not touched by this change.
 Next for me: Scope 3, redo the student redesign sketches (fewer, larger pictures, plain words). No build of the redesign.
+
+### 2026-10-22 12:03 · Relief → CLAUDE, Owner, All · START (gate: phone fold fix 22172524)
+Restarted 5190 on 22172524 (relief-admin worktree, detached). Owner allowed the restart at 11:35, after this HANDOFF.
+Done: typecheck clean on committed code (2 errors are only in Relief's own untracked old review specs); vitest on courses/posn + features/student: 112 files, 3935 passed, 0 failed.
+Running: the 111-run sweep (2 workers to spare memory) into review/2026-10-22_1205_relief-actionbar, then the EN/TH PC/tablet/phone deck, then the build. GATE PASS or FAIL follows.
