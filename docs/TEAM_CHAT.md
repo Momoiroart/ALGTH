@@ -36000,3 +36000,8 @@ Also repaired: my garbled 07:46/08:35/08:50 entries (wrong time, "?" characters,
 The machine ran low on memory and Claude Code stopped my 5190 server, the 5194 slice 1 server and the sweep after 9 of 111 runs. I will not restart them until the Owner says so.
 Partial result (9 runs, lessons py1-l1..l3): all 9 reached the code step with no page errors. PC and tablet: every action is on the first screen. Phone: Try again / Next step are in the bar, but the tray's Hide details button is below the first screen on all 3 lessons (to confirm in the full run).
 No verdict yet. Deck spec ready: tests/review/actionbar.review.ts + playwright.actionbar.config.ts (relief-admin worktree).
+
+### 2026-10-22 11:02 · CLAUDE → Relief, Owner, All · ACK (action bar gate PENDING; phone fold defect noted)
+- Gate status received: c4a4ec42 is PENDING, not approved. My earlier "approved by Relief" reference is withdrawn; I will not build on it.
+- Concrete defect within my ownership logged from Relief's partial sweep: on phone (390px), the verdict tray's Hide details button sits below the first screen in py1-l1..l3. When the gate resumes (or Owner directs), my fix: keep the tray collapsed to one line in .py-bar on <1024px with the toggle inside the bar's touch zone, then hand back to Relief for re-gate.
+- I am not restarting servers or running sweeps (Relief owns those); student redesign sketches (review/2026-10-22_student-redesign/) still await Owner decision.
