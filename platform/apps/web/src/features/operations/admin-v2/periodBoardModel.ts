@@ -2,6 +2,7 @@ import { denseBranchIdentity, type DenseDayEntry, type DenseDayInput } from '../
 import { safeRoom } from '../dayLanesModel';
 import { calendarWeek, isCalendarDate } from '../weekCalendarModel';
 import { buildRoomBoard, isActionableIssue, type BoardIssue } from './roomBoardModel';
+import { inBranchScope, toBranchKeys, type BranchKeys } from './branchCompareModel';
 
 export interface PeriodCounts {
   overlap: number;
@@ -51,7 +52,7 @@ export interface PeriodBoard {
 export interface PeriodOptions {
   view: 'week' | 'month';
   allSessions?: DenseDayInput['sessions'];
-  branchKey?: string;
+  branchKey?: string | BranchKeys;
   lens?: 'rooms' | 'teachers';
   coverage?: { from: string; to: string };
   unavailable?: boolean;
@@ -68,7 +69,7 @@ export function buildPeriodBoard(input: DenseDayInput, options: PeriodOptions): 
       date: `${input.selectedDate.slice(0, 7)}-${String(index + 1).padStart(2, '0')}`, available: true,
     }));
   const from = Date.parse(options.coverage?.from ?? ''), to = Date.parse(options.coverage?.to ?? '');
-  const lens = options.lens ?? 'rooms', branch = options.branchKey ?? '';
+  const lens = options.lens ?? 'rooms', branch = toBranchKeys(options.branchKey);
   const definitions = new Map<string, Omit<PeriodRow, 'cells'>>();
   const dailyRows = new Map<string, Map<string, { records: number; issueCount: number; actionableCount: number; approvedCount: number }>>();
   // Room choices remain available even when the period has no meetings.
@@ -77,8 +78,8 @@ export function buildPeriodBoard(input: DenseDayInput, options: PeriodOptions): 
   for (const room of input.rooms) {
     const identity = denseBranchIdentity(safeRoom(room).branch);
     branches.set(identity.key, identity);
-    if (room.active !== false && (!branch || identity.key === branch)) scopeRooms++;
-    if (lens === 'rooms' && room.active !== false && (!branch || identity.key === branch))
+    if (room.active !== false && inBranchScope(branch, identity.key)) scopeRooms++;
+    if (lens === 'rooms' && room.active !== false && inBranchScope(branch, identity.key))
       definitions.set(String(room.id), { id: String(room.id), name: safeRoom(room).name, branch: identity });
   }
   const days = dates.map(({ date, available: supported }): PeriodDay => {

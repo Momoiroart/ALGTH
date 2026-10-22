@@ -202,6 +202,6 @@ export function syntheticWorkload(day: PeriodDay) {
   };
 }
 
-export function syntheticSelectedDay(input: DenseDayInput, branchKey = '') {
+export function syntheticSelectedDay(input: DenseDayInput, branchKey: string | readonly string[] = '') {
   return buildPeriodBoard(input, { view: 'week', allSessions: input.sessions, coverage: syntheticCoverage, branchKey }).days.find(day => day.date === input.selectedDate)!;
 }

@@ -3,6 +3,7 @@ import { RoomBoard } from './admin-v2/RoomBoard';
 import { AdminPeriodBoard } from './admin-v2/AdminPeriodBoard';
 import { buildPeriodBoard } from './admin-v2/periodBoardModel';
 import { ClassCoverQueue } from './admin-v2/ClassCoverQueue';
+import { branchParam, parseBranchParam } from './admin-v2/branchCompareModel';
 import { focusAdminDestination } from './adminDestination';
 import { RoomColour, RoomColourLegend } from './RoomColour';
 import { hasClassTeacherAccess, classTeacherAt } from './classTeacherAccess';
@@ -116,7 +117,16 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const changeView = (value: CalendarView) => { setLocalView(value); onViewChange?.(value); };
   const [weekFilters, setWeekFilters] = useState<WeekFilters>({});
   const [dayDisplayFilters, setDayDisplayFilters] = useState<WeekFilters>({});
-  const [previewBranch, setPreviewBranch] = useState('');
+  // The branch mix lives in the link (?branches=pinklao,online) so Today's branch rows and shared links open the same view.
+  const branchSearch = new URLSearchParams(location.search).get('branches');
+  const previewBranch = useMemo(() => parseBranchParam(branchSearch), [branchSearch]);
+  const setPreviewBranch = (keys: string[]) => {
+    const params = new URLSearchParams(location.search);
+    if (keys.length) params.set('branches', branchParam(keys)); else params.delete('branches');
+    // Commas stay readable in the link; parseBranchParam reads either form.
+    const search = params.toString().replace(/%2C/g, ',');
+    navigate({ search: search ? `?${search}` : '', hash: location.hash }, { replace: true });
+  };
   const [previewLens, setPreviewLens] = useState<'rooms' | 'teachers'>('rooms');
   const [previewComfortable, setPreviewComfortable] = useState(false);
   const [requestedIssue, setRequestedIssue] = useState<{ date: string; issueId: string }>();

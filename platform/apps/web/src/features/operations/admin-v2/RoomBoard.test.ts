@@ -31,9 +31,10 @@ describe('room board presentation', () => {
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
     await act(async () => { reactProps(buttons[2]).onClick(); });
     expect(onComfortableChange).toHaveBeenCalledWith(false);
-    const select = find(e => e.tagName === 'SELECT')!;
-    await act(async () => { reactProps(select).onChange({ target: { value: '' } }); });
-    expect(onBranchChange).toHaveBeenCalledWith('');
+    const branchGroup = find(e => e.getAttribute('class') === 'school-board-branch')!;
+    const allBranchesBtn = elementsIn(branchGroup).find(e => e.tagName === 'BUTTON')!;
+    await act(async () => { reactProps(allBranchesBtn).onClick(); });
+    expect(onBranchChange).toHaveBeenCalledWith([]);
   });
   it('waits for the requested day to load, opens its stable issue, and allows dismissal', async () => {
     const conflictInput = { ...input, rooms:[...input.rooms,{...input.rooms[0],id:'other-room',name:'SY2'}], sessions: [...input.sessions, { ...input.sessions[0], id: 'second', room_id:'other-room' }] };
@@ -159,6 +160,39 @@ describe('room board presentation', () => {
     const list = find(e => e.getAttribute('class') === 'school-board-cancelled-list')!;
     expect(list.textContent).toContain('Cancelled');
     expect(elementsIn(list).some(e => e.tagName === 'svg'.toUpperCase() || e.getAttribute('class')?.includes('lucide-circle-slash'))).toBe(true);
+  });
+
+  it('renders cross-branch panel and opens issue detail from Fix overlap button when comparing branches', async () => {
+    const crossInput = {
+      ...input,
+      rooms: [
+        { id: 'room-sy', name: 'SY1', branch: 'Samyan', colour: '#2563EB' },
+        { id: 'room-pk', name: 'PK1', branch: 'Pinklao', colour: '#10B981' },
+      ],
+      sessions: [
+        { id: 's-sy', room_id: 'room-sy', teacher_id: 'teacher', class_id: 'class', status: 'scheduled',
+          starts_at: '2026-10-24T10:00:00+07:00', ends_at: '2026-10-24T11:00:00+07:00' },
+        { id: 's-pk', room_id: 'room-pk', teacher_id: 'teacher', class_id: 'class', status: 'scheduled',
+          starts_at: '2026-10-24T10:30:00+07:00', ends_at: '2026-10-24T11:30:00+07:00' },
+      ],
+    };
+    await render({
+      input: crossInput,
+      allSessions: crossInput.sessions,
+      branch: ['branch:samyan', 'branch:pinklao'],
+    });
+    const panel = find(e => e.getAttribute('class') === 'school-board-cross');
+    expect(panel).not.toBeNull();
+    expect(panel?.textContent).toContain('Demo Tutor');
+    expect(panel?.textContent).toContain('Fix overlap');
+
+    const fixBtn = elementsIn(panel!).find(e => e.tagName === 'BUTTON' && e.textContent?.includes('Fix overlap'));
+    expect(fixBtn).toBeDefined();
+    await act(async () => { reactProps(fixBtn!).onClick(); });
+
+    const detail = find(e => e.getAttribute('class') === 'school-board-detail');
+    expect(detail).not.toBeNull();
+    expect(detail?.textContent).toContain('Teacher overlap');
   });
 });
 

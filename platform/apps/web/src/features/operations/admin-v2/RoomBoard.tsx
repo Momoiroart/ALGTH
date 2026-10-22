@@ -1,7 +1,7 @@
 import { denseCalendarEn } from '../../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../../i18n/denseCalendar.th';
 import { RoomColour } from '../RoomColour';
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CircleCheck, CircleSlash, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { buildRoomBoard, isActionableIssue } from './roomBoardModel';
 import type { DenseDayInput, DenseDayEntry } from '../denseDayModel';
@@ -13,6 +13,8 @@ import { roomCompareEn, roomCompareTh } from './room-compare.i18n';
 import { CoverDetail } from './CoverDetail';
 import { safeCourseName } from '../dayLanesModel';
 import { SchoolBoardHeader } from './SchoolBoardHeader';
+import { buildBranchCompare, toBranchKeys, type BranchLink } from './branchCompareModel';
+import { branchCompareEn, branchCompareTh } from './branch-compare.i18n';
 import './room-board.css';
 
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(Math.floor(minute % 60)).padStart(2, '0')}`;
@@ -22,7 +24,7 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
   toolbar?: ReactNode; input: DenseDayInput; unavailableText?: string; onSelect: (session: Record<string, any>) => void;
   allSessions?: Record<string, any>[]; courseForSession?: (session: Record<string, any>) => string;
   eligibleTeachers?: Record<string, any>[]; catalogCourseTitles?: ReadonlyMap<string, string>;
-  branch?: string; onBranchChange?: (value: string) => void;
+  branch?: string | readonly string[]; onBranchChange?: (value: string[]) => void;
   lens?: 'rooms' | 'teachers'; onLensChange?: (value: 'rooms' | 'teachers') => void;
   comfortable?: boolean; onComfortableChange?: (value: boolean) => void;
   requestedIssue?: { date: string; issueId: string };
@@ -31,15 +33,16 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
   const text = input.locale === 'th' ? schoolBoardTh : schoolBoardEn;
   const compareCopy = input.locale === 'th' ? roomCompareTh : roomCompareEn;
   const denseCopy = input.locale === 'th' ? denseCalendarTh : denseCalendarEn;
+  const branchCopy = input.locale === 'th' ? branchCompareTh : branchCompareEn;
   const branchName = (branch: { key: string; name: string }) => denseCopy.branchNames[branch.key] ?? branch.name;
   const id = useId();
-  const [localBranch, setLocalBranch] = useState('');
+  const [localBranch, setLocalBranch] = useState<string[]>([]);
   const [localLens, setLocalLens] = useState<'rooms' | 'teachers'>('rooms');
   const [localComfortable, setLocalComfortable] = useState(false);
-  const branch = controlledBranch ?? localBranch;
+  const branch = toBranchKeys(controlledBranch ?? localBranch);
   const lens = controlledLens ?? localLens;
   const comfortable = controlledComfortable ?? localComfortable;
-  const setBranch = (value: string) => { if (controlledBranch === undefined) setLocalBranch(value); onBranchChange?.(value); };
+  const setBranch = (value: string[]) => { if (controlledBranch === undefined) setLocalBranch(value); onBranchChange?.(value); };
   const setLens = (value: 'rooms' | 'teachers') => { if (controlledLens === undefined) setLocalLens(value); onLensChange?.(value); };
   const setComfortable = (value: boolean) => { if (controlledComfortable === undefined) setLocalComfortable(value); onComfortableChange?.(value); };
   const [issueId, setIssueId] = useState<string | null>(null);
@@ -51,7 +54,9 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
   const origin = useRef<HTMLButtonElement | null>(null);
   const all = useMemo(() => buildRoomBoard(input), [input.sessions, input.classes, input.rooms, input.profiles, input.selectedDate, input.locale]);
   const branches = [...new Map(all.rows.map(row => [row.branch.key, branchName(row.branch)])).entries()];
-  const selectedBranch = branches.some(([key]) => key === branch) ? branch : '';
+  // Branches this day does not have are dropped; the joined key keeps the memos stable across renders.
+  const scopeKey = branch.filter(key => branches.some(([value]) => value === key)).join('\n');
+  const selectedBranch = useMemo(() => scopeKey ? scopeKey.split('\n') : [], [scopeKey]);
   const board = useMemo(() => buildRoomBoard(input, lens, selectedBranch), [all, lens, selectedBranch]);
   const { rows } = board;
   const issueBoard = useMemo(() => allSessions ? buildRoomBoard({ ...input, sessions: allSessions }, lens, selectedBranch) : board, [allSessions, board, input.classes, input.rooms, input.profiles, input.selectedDate, input.locale, lens, selectedBranch]);
@@ -87,6 +92,37 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
   });
   const agenda = rows.flatMap(row => row.meetings).sort((a, b) => a.start - b.start);
   const cancelled = agenda.filter(meeting => meeting.entry.session.status === 'cancelled');
+  const comparing = selectedBranch.length > 1;
+  const crossBranch = useMemo(() => comparing ? buildBranchCompare(board.rows.flatMap(row => row.meetings.map(meeting => meeting.entry)), input.selectedDate) : null, [comparing, board, input.selectedDate]);
+  const shownLinks = useMemo(() => lens === 'rooms' && crossBranch ? crossBranch.links : [], [lens, crossBranch]);
+  const travelIds = new Set(crossBranch?.links.filter(link => link.kind === 'travel').flatMap(link => link.entries.map(entry => entry.session.id)));
+  const linkLabel = (link: BranchLink) => link.kind === 'overlap' ? (link.approved ? branchCopy.approved : branchCopy.overlap(link.minutes)) : link.kind === 'backToBack' ? branchCopy.backToBack : branchCopy.travel(link.minutes);
+  const teacherIssue = (link: BranchLink) => link.kind === 'overlap' ? actionable.find(issue => issue.kind === 'teacher' && link.entries.every(entry => issue.entries.some(value => value.session.id === entry.session.id))) : undefined;
+  const sheet = useRef<HTMLDivElement | null>(null);
+  const [lines, setLines] = useState<{ link: BranchLink; x: number; top: number; height: number }[]>([]);
+  // Rows grow with lanes and density, so the connectors are measured from the rendered classes.
+  useLayoutEffect(() => {
+    const node = sheet.current;
+    if (!node || !shownLinks.length) { setLines(value => value.length ? [] : value); return; }
+    const measure = () => {
+      if (typeof node.getBoundingClientRect !== 'function') return;
+      const box = node.getBoundingClientRect(), track = node.querySelector('.admin-room-track')?.getBoundingClientRect?.();
+      if (!track?.width) return;
+      const centres = new Map([...node.querySelectorAll('[data-session]')].map(element => {
+        const rect = element.getBoundingClientRect?.() ?? { top: 0, height: 0 };
+        return [element.getAttribute('data-session'), rect.top - box.top + rect.height / 2];
+      }));
+      setLines(shownLinks.flatMap(link => {
+        const [a, b] = link.entries.map(entry => centres.get(String(entry.session.id)));
+        return a === undefined || b === undefined ? [] : [{ link, x: track.left - box.left + (link.at - board.start) / (board.end - board.start) * track.width, top: Math.min(a, b), height: Math.abs(a - b) }];
+      }));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shownLinks, board.start, board.end]);
   const complete = dataCurrent && !unavailableText && !!allSessions && !issueBoard.rows.some(row => row.meetings.some(meeting =>
     meeting.entry.session.status === 'scheduled' && !input.rooms.some(room => room.id === meeting.entry.session.room_id)));
   const name = (entry: DenseDayEntry) => catalogCourseTitles?.get(entry.classId) || safeCourseName(courseForSession?.(entry.session)) || entry.courseName || entry.className || entry.classCode || copy.unknownClass;
@@ -120,6 +156,22 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
         {cancelled.length > 0 && <button type="button" className="school-board-cancelled-toggle" aria-expanded={cancelledOpen} aria-controls={`${id}-cancelled`} onClick={() => setCancelledOpen(value => !value)}><CircleSlash size={16} aria-hidden="true" />{copy.cancelled} {cancelled.length}</button>}
         {cancelledOpen && <div id={`${id}-cancelled`} className="school-board-cancelled-list">{cancelled.map(({ entry }) => <button type="button" key={entry.session.id} onClick={() => onSelect(entry.session)}>{label(entry)}</button>)}</div>}
       </div>
+      {crossBranch && <section className="school-board-cross" aria-labelledby={`${id}-cross`}>
+        <h3 id={`${id}-cross`}>{branchCopy.panel}</h3>
+        <p>{branchCopy.comparing(selectedBranch.map(key => branches.find(([value]) => value === key)?.[1] || denseCopy.unassigned).join(' + '))} · {crossBranch.teachers.length ? branchCopy.summary(crossBranch.overlaps, crossBranch.teachers.length) : branchCopy.noneTitle}</p>
+        {crossBranch.teachers.length > 0 && <ul className="school-board-cross-list">{crossBranch.teachers.map(teacher => <li key={teacher.teacherId} data-clash={teacher.overlapMinutes > 0}>
+          <strong>{teacher.teacherName || copy.unassignedTeacher}</strong>
+          <ol>{teacher.entries.map(entry => <li key={entry.session.id}><button type="button" onClick={() => onSelect(entry.session)}>{entry.startTime}–{entry.endTime} · {branchName({ key: entry.branchKey, name: entry.branchName }) || denseCopy.unassigned} · {name(entry)}</button></li>)}</ol>
+          {teacher.links.length ? teacher.links.map(link => { const issue = teacherIssue(link); return <p key={link.id} className="school-board-cross-link" data-kind={link.kind} data-approved={link.approved}>
+            {link.kind === 'backToBack' || link.approved ? <CircleCheck size={15} aria-hidden="true" /> : <AlertTriangle size={15} aria-hidden="true" />}
+            <span><strong>{linkLabel(link)}</strong> · {link.entries.map(entry => entry.startTime).join(' → ')}{link.kind !== 'overlap' && <> · {link.kind === 'backToBack' ? branchCopy.backToBackLine : branchCopy.travelLine}</>}</span>
+            {issue && <button type="button" onClick={event => { origin.current = event?.currentTarget ?? null; setComparison({ issueId:'', sessionId:'', roomId:'' }); setIssueId(issue.id); }}>{branchCopy.fix}</button>}
+          </p>; }) : <p className="school-board-cross-link"><CircleCheck size={15} aria-hidden="true" /><span>{branchCopy.noLinks}</span></p>}
+        </li>)}</ul>}
+        {lens === 'rooms' && <details><summary>{branchCopy.legend}</summary><ul className="school-board-cross-legend">
+          <li data-kind="overlap">{branchCopy.legendOverlap}</li><li data-kind="backToBack">{branchCopy.legendFine}</li><li data-kind="travel">{branchCopy.legendTravel}</li>
+        </ul></details>}
+      </section>}
       <div className="school-board-layout" data-has-panel={actionable.length > 0 || !!selected}>
       {(actionable.length > 0 || selected) && <div className="school-board-issues"><p className="school-board-announcement" role="status" aria-live="polite">{selected ? `${text[selected.kind]} ${clock(selected.start)}–${clock(selected.end)}` : ''}</p>{actionable.length > 0 && <h3>{text.needsAction} <span>{actionable.length}</span></h3>}
         {actionable.length > 0 && <div className="school-board-issue-nav"><button type="button" disabled={!actionable.length} onClick={() => moveIssue(-1)}><ChevronLeft size={16} aria-hidden="true" />{text.previous}</button><span aria-live="polite">{selectedIndex >= 0 ? `${selectedIndex + 1} / ${actionable.length}` : actionable.length}</span><button type="button" disabled={!actionable.length} onClick={() => moveIssue(1)}>{text.next}<ChevronRight size={16} aria-hidden="true" /></button></div>}
@@ -130,7 +182,7 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
         {selected && selected.kind !== 'cover' && compareEntry && <section className="school-board-compare" aria-labelledby={`${id}-compare`}><h3 id={`${id}-compare`}>{compareCopy.title}</h3>
           {!allSessions ? <p>{compareCopy.unavailable}</p> : <>
             <div className="school-board-compare-fields"><label>{compareCopy.booking}<select value={compareEntry.session.id} onChange={event => setComparison({ issueId:selectedIssueId, sessionId:event.target.value, roomId:'' })}>{selected.entries.map(entry => <option key={entry.session.id} value={entry.session.id}>{name(entry)} · {entry.classCode} · {entry.startTime}</option>)}</select></label>
-              <label>{compareCopy.room}<select value={candidate?.room.id ?? ''} disabled={!candidates.length} onChange={event => { setComparison({ issueId:selectedIssueId, sessionId:compareEntry.session.id, roomId:event.target.value }); if (event.target.value) { setLens('rooms'); setBranch(''); } }}><option value="">{compareCopy.choose}</option>{candidates.map(value => <option key={value.room.id} value={value.room.id}>{value.room.name}</option>)}</select></label></div>
+              <label>{compareCopy.room}<select value={candidate?.room.id ?? ''} disabled={!candidates.length} onChange={event => { setComparison({ issueId:selectedIssueId, sessionId:compareEntry.session.id, roomId:event.target.value }); if (event.target.value) { setLens('rooms'); setBranch([]); } }}><option value="">{compareCopy.choose}</option>{candidates.map(value => <option key={value.room.id} value={value.room.id}>{value.room.name}</option>)}</select></label></div>
             {!candidates.length && <p role="status">{compareCopy.none}</p>}
             {candidate && <div className="school-board-preview-summary" role="status"><strong>{compareCopy.preview} · <RoomColour room={candidate.room} /></strong><span>{name(compareEntry)} · {compareEntry.startTime}–{compareEntry.endTime}</span><span>{compareCopy.provisional}</span>{candidate.shared && <span>{compareCopy.shared}</span>}{candidate.remainingIssues > 0 && <span>{compareCopy.remaining}: {candidate.remainingIssues}</span>}<button type="button" onClick={() => setComparison({issueId:selectedIssueId,sessionId:compareEntry.session.id,roomId:''})}>{compareCopy.clear}</button></div>}
             <p>{compareCopy.limits}</p><p>{compareCopy.keep}</p>
@@ -138,7 +190,7 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
         </section>}
       </div>}
       <div className="admin-room-scroll" role="region" aria-label={copy.timeline} tabIndex={0}>
-        <div className="admin-room-sheet">
+        <div className="admin-room-sheet" ref={sheet}>
           <div className="admin-room-axis"><span>{text[lens]}</span><div>{hours.map(minute => <span key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }}>{clock(minute)}</span>)}</div></div>
           <div className="school-board-heat"><span>{text.issues}</span><div>{bins.map(bin => <button type="button" key={bin.start} disabled={!bin.issues.length} aria-label={`${clock(bin.start)}–${clock(bin.start + 30)}: ${bin.issues.length} ${text.issueCount}`} title={`${clock(bin.start)}: ${bin.issues.length} ${text.issueCount}`} data-active={bin.issues.length > 0} data-urgent={bin.issues.length > 0} onClick={event => { origin.current = event.currentTarget; setIssueId(bin.issues[0].id); }}>{bin.issues.length || '·'}</button>)}</div></div>
           {rows.map((row, index) => <div key={row.id}>
@@ -148,12 +200,14 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
               <div className="admin-room-track" style={{ height: `calc(${row.lanes + (candidate && lens === 'rooms' && candidate.room.id === row.id && row.meetings.length ? 1 : 0)} * var(--board-lane-height) + 1px)` }}>
                 {hours.map(minute => <span aria-hidden="true" className="admin-room-tick" key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }} />)}
                 {selected && row.meetings.some(m => selectedIds.has(m.entry.session.id)) && <span aria-hidden="true" className="school-board-overlap" data-cover={selected.kind === 'cover'} data-review={!isActionableIssue(selected)} style={{ left: `${(selected.start - board.start) / (board.end - board.start) * 100}%`, width: `${(selected.end - selected.start) / (board.end - board.start) * 100}%` }} />}
-                {row.meetings.map(meeting => <button type="button" key={meeting.entry.session.id} className="admin-room-meeting" data-cancelled={meeting.entry.session.status === 'cancelled'} data-issue={clashes.has(meeting.entry.session.id)} data-review={affected.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} data-selected={selectedIds.has(meeting.entry.session.id)} aria-label={fullLabel(meeting.entry)} title={fullLabel(meeting.entry)}
+                {row.meetings.map(meeting => <button type="button" key={meeting.entry.session.id} className="admin-room-meeting" data-session={meeting.entry.session.id} data-travel={travelIds.has(meeting.entry.session.id)} data-cancelled={meeting.entry.session.status === 'cancelled'} data-issue={clashes.has(meeting.entry.session.id)} data-review={affected.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} data-selected={selectedIds.has(meeting.entry.session.id)} aria-label={fullLabel(meeting.entry)} title={fullLabel(meeting.entry)}
                   data-cover={coverIds.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} style={{ left: `${(meeting.start - board.start) / (board.end - board.start) * 100}%`, width: `${(meeting.end - meeting.start) / (board.end - board.start) * 100}%`, top: `calc(${meeting.lane} * var(--board-lane-height) + 2px)` }}
                   onClick={() => onSelect(meeting.entry.session)}>{meeting.entry.session.status === 'cancelled' && <CircleSlash size={13} aria-hidden="true" />}{affected.has(meeting.entry.session.id) && (clashes.has(meeting.entry.session.id) || coverIds.has(meeting.entry.session.id) ? <AlertTriangle aria-hidden="true" size={13} /> : <CircleCheck aria-hidden="true" size={13} />)}<RoomColour room={input.rooms.find(room => room.id === meeting.entry.session.room_id)} /><strong>{name(meeting.entry)}</strong>{comfortable && <span className="school-board-meeting-meta">{meeting.entry.startTime}–{meeting.entry.endTime} · {meeting.entry.teacherName || copy.unassignedTeacher}</span>}</button>)}
                 {candidate && compareEntry && lens === 'rooms' && candidate.room.id === row.id && <div className="school-board-ghost" role="img" aria-label={`${compareCopy.preview}: ${name(compareEntry)}, ${candidate.room.name}, ${compareEntry.startTime}–${compareEntry.endTime}. ${compareCopy.provisional}`} style={{ left: `${(previewStart - board.start) / (board.end - board.start) * 100}%`, width: `${(previewEnd - previewStart) / (board.end - board.start) * 100}%`, top: `calc(${row.meetings.length ? row.lanes : 0} * var(--board-lane-height) + 4px)` }}><strong>{compareCopy.preview}</strong><span>{name(compareEntry)}</span></div>}
               </div></div>
           </div>)}
+          {lines.length > 0 && <div className="school-board-links" aria-hidden="true">{lines.map(({ link, x, top, height }) =>
+            <span key={link.id} className="school-board-link" data-kind={link.kind} data-approved={link.approved} style={{ left: x, top, height }}><em>{link.teacherName || copy.unassignedTeacher} · {linkLabel(link)}</em></span>)}</div>}
         </div>
       </div>
 

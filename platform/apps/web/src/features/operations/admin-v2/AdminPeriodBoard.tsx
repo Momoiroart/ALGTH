@@ -1,11 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { AlertTriangle, ArrowLeftRight, ArrowRight, Ban, CalendarDays, Users, CircleCheck, SignalHigh, SignalLow, SignalMedium, SignalZero } from 'lucide-react';
-import type { DenseDayInput, DenseDayEntry } from '../denseDayModel';
+import { denseBranchIdentity, type DenseDayInput, type DenseDayEntry } from '../denseDayModel';
 import { safeCourseName, safeRoom } from '../dayLanesModel';
 import { RoomColour } from '../RoomColour';
 import { buildPeriodBoard, type PeriodDay, type WorkloadLevel } from './periodBoardModel';
 import { isActionableIssue, type BoardIssue } from './roomBoardModel';
 import { periodBoardEn, periodBoardTh } from './period-board.i18n';
+import { toBranchKeys } from './branchCompareModel';
 import { denseCalendarEn } from '../../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../../i18n/denseCalendar.th';
 import { SchoolBoardHeader } from './SchoolBoardHeader';
@@ -18,7 +19,7 @@ export interface AdminPeriodBoardProps {
   input: DenseDayInput; selectedDate?: string; view: 'week' | 'month'; toolbar?: ReactNode;
   allSessions?: DenseDayInput['sessions']; catalogCourseTitles?: ReadonlyMap<string, string>;
   courseForSession?: (session: Record<string, any>) => string;
-  branch: string; onBranchChange: (branch: string) => void;
+  branch: string | readonly string[]; onBranchChange: (branch: string[]) => void;
   lens: 'rooms' | 'teachers'; onLensChange: (lens: 'rooms' | 'teachers') => void;
   comfortable?: boolean; onComfortableChange?: (value: boolean) => void;
   coverage?: { from: string; to: string }; unavailableText?: string; dataCurrent?: boolean;
@@ -26,7 +27,8 @@ export interface AdminPeriodBoardProps {
   onSelect: (session: Record<string, any>) => void;
 }
 export function AdminPeriodBoard(props: AdminPeriodBoardProps) {
-  const { input, view, toolbar, branch, onBranchChange, lens, onLensChange, onDate, onOpenDay } = props;
+  const { input, view, toolbar, onBranchChange, lens, onLensChange, onDate, onOpenDay } = props;
+  const branch = toBranchKeys(props.branch);
   const locale = input.locale ?? 'en';
   const copy = locale === 'th' ? periodBoardTh : periodBoardEn;
   const branchCopy = locale === 'th' ? denseCalendarTh : denseCalendarEn;
@@ -34,7 +36,7 @@ export function AdminPeriodBoard(props: AdminPeriodBoardProps) {
   const selectedDate = props.selectedDate ?? input.selectedDate;
   const unavailableText = props.unavailableText || (props.dataCurrent === false ? copy.verifyData : undefined);
   const [approvedFor, setApprovedFor] = useState<string | null>(null);
-  const approvedKey = `${view}:${selectedDate}:${branch}:${lens}`;
+  const approvedKey = `${view}:${selectedDate}:${branch.join(',')}:${lens}`;
   const approvedOpen = approvedFor === approvedKey;
   useEffect(() => { setApprovedFor(null); }, [approvedKey, unavailableText]);
   const approvedToggle = useRef<HTMLButtonElement>(null);
@@ -43,8 +45,11 @@ export function AdminPeriodBoard(props: AdminPeriodBoardProps) {
   const comfortable = props.comfortable ?? localComfortable;
   const setComfortable = (value: boolean) => { if (props.comfortable === undefined) setLocalComfortable(value); props.onComfortableChange?.(value); };
   const rooms = input.rooms.map(room => ({ ...safeRoom(room), id: room.id, colour: room.colour }));
-  const board = useMemo(() => buildPeriodBoard(input, { view, allSessions: props.allSessions, branchKey: branch, lens, coverage: props.coverage, unavailable: !!unavailableText }),
-    [input, view, props.allSessions, branch, lens, props.coverage, unavailableText]);
+  // Same rule as the day board: a linked branch this school does not have is dropped, not shown as an empty board.
+  const scopeKey = branch.filter(key => input.rooms.some(room => denseBranchIdentity(safeRoom(room).branch).key === key)).join('\n');
+  const scope = useMemo(() => scopeKey ? scopeKey.split('\n') : [], [scopeKey]);
+  const board = useMemo(() => buildPeriodBoard(input, { view, allSessions: props.allSessions, branchKey: scope, lens, coverage: props.coverage, unavailable: !!unavailableText }),
+    [input, view, props.allSessions, scope, lens, props.coverage, unavailableText]);
   const dateFormat = (date: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', ...options }).format(new Date(`${date}T12:00:00+07:00`));
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const selected = board.days.find(day => day.date === selectedDate);
@@ -82,7 +87,7 @@ export function AdminPeriodBoard(props: AdminPeriodBoardProps) {
   return <section className="admin-period-board" lang={locale} aria-labelledby={`${id}-title`} data-view={view} data-admin-period={view} data-density={comfortable ? 'comfortable' : 'overview'}>
     <SchoolBoardHeader id={`${id}-title`} locale={locale} toolbar={toolbar}
       branches={board.branches.map(value => ({ key: value.key, name: branchCopy.branchNames[value.key] ?? value.name }))}
-      branch={branch} onBranchChange={onBranchChange} lens={lens} onLensChange={onLensChange}
+      branch={scope} onBranchChange={onBranchChange} lens={lens} onLensChange={onLensChange}
       comfortable={comfortable} onComfortableChange={setComfortable}
       records={!unavailableText && board.days.every(day => day.available) ? board.days.reduce((sum, day) => sum + (day.records ?? 0), 0) : undefined}
       />

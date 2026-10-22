@@ -41,7 +41,7 @@ function SyntheticCalendarDemo() {
   const [locale, setLocale] = useState<'en' | 'th'>('en');
   const [view, setView] = useState<'day' | 'week' | 'month'>('week');
   const [date, setDate] = useState(syntheticStartDate);
-  const [branch, setBranch] = useState('');
+  const [branch, setBranch] = useState<string[]>([]);
   const [lens, setLens] = useState<'rooms' | 'teachers'>('rooms');
   const [comfortable, setComfortable] = useState(true);
   const [pickedId, setPickedId] = useState('');
@@ -118,7 +118,7 @@ function SyntheticCalendarDemo() {
     input,
     allSessions: input.sessions,
     branch,
-    onBranchChange: (value: string) => { setBranch(value); setPickedId(''); },
+    onBranchChange: (value: string[]) => { setBranch(value); setPickedId(''); },
     lens,
     onLensChange: setLens,
     comfortable,

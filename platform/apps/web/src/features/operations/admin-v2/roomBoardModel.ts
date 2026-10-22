@@ -1,15 +1,17 @@
 import { denseBranchIdentity, type DenseDayInput, type DenseDayEntry } from '../denseDayModel';
 
 import { buildSafeDay } from '../dayLanesModel';
+import { inBranchScope, toBranchKeys, type BranchKeys } from './branchCompareModel';
 
 export interface BoardMeeting { entry: DenseDayEntry; start: number; end: number; lane: number }
 export interface BoardIssue { id: string; kind: 'room' | 'teacher' | 'cover' | 'shared' | 'permitted' | 'mixed'; entries: DenseDayEntry[]; start: number; end: number }
 export const isActionableIssue = (issue: BoardIssue) => issue.kind === 'teacher' || issue.kind === 'cover';
-export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' = 'rooms', branchKey = '') {
+export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' = 'rooms', branchKey: string | BranchKeys = '') {
+  const scope = toBranchKeys(branchKey);
   const midnight = new Date(`${input.selectedDate}T00:00:00+07:00`).getTime();
   const roomsById = new Map(input.rooms.map(room => [room.id, room]));
   const allEntries = buildSafeDay({ ...input, sessions: input.sessions.map(session => ({ ...session, room_shared: typeof session.room_shared === 'boolean' ? session.room_shared : roomsById.get(session.room_id)?.allow_shared })) });
-  const entries = allEntries.filter(e => !branchKey || e.branchKey === branchKey);
+  const entries = allEntries.filter(e => inBranchScope(scope, e.branchKey));
   const minutes = (value: string) => (new Date(value).getTime() - midnight) / 60000;
   const start = Math.min(480, ...entries.map(e => Math.max(0, Math.floor(minutes(e.session.starts_at) / 60) * 60)));
   const end = Math.max(1080, ...entries.map(e => Math.min(1440, Math.ceil(minutes(e.session.ends_at) / 60) * 60)));
@@ -36,14 +38,14 @@ export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' 
       if (kind) issues.push({ id: `${kind}:${pair.map(e => e.session.id).join(':')}`, kind, entries: pair, start: from, end: to });
     }
   }
-  const rooms = input.rooms.filter(room => (room.active !== false || entries.some(e => e.session.room_id === room.id)) && (!branchKey || denseBranchIdentity(room.branch).key === branchKey));
+  const rooms = input.rooms.filter(room => (room.active !== false || entries.some(e => e.session.room_id === room.id)) && inBranchScope(scope, denseBranchIdentity(room.branch).key));
   const known = new Set(input.rooms.map(room => room.id));
   const roomRows = [...rooms.map(room => ({ id: String(room.id), name: String(room.name ?? ''), branch: denseBranchIdentity(room.branch) })),
     ...(entries.some(e => !known.has(e.session.room_id)) ? [{ id: '__unassigned', name: '', branch: denseBranchIdentity('') }] : [])];
   const teacherRows = [...new Map(entries.map(e => [e.teacherId || '__unassigned', { id: e.teacherId || '__unassigned', name: e.teacherName, branch: denseBranchIdentity('') }])).values()];
   const rows = lens === 'rooms' ? roomRows : teacherRows;
   rows.sort((a, b) => a.branch.name.localeCompare(b.branch.name) || a.name.localeCompare(b.name, undefined, { numeric: true }));
-  return { start, end, issues: issues.filter(issue => issue.entries.some(e => !branchKey || e.branchKey === branchKey)).sort((a, b) => Number(isActionableIssue(b)) - Number(isActionableIssue(a)) || a.start - b.start || a.id.localeCompare(b.id)), rows: rows.map(row => {
+  return { start, end, issues: issues.filter(issue => issue.entries.some(e => inBranchScope(scope, e.branchKey))).sort((a, b) => Number(isActionableIssue(b)) - Number(isActionableIssue(a)) || a.start - b.start || a.id.localeCompare(b.id)), rows: rows.map(row => {
     const ends: number[] = [];
     const meetings: BoardMeeting[] = entries.filter(e => lens === 'teachers' ? (e.teacherId || '__unassigned') === row.id : row.id === '__unassigned' ? !known.has(e.session.room_id) : e.session.room_id === row.id)
       .sort((a, b) => minutes(a.session.starts_at) - minutes(b.session.starts_at) || String(a.session.id).localeCompare(String(b.session.id)))
