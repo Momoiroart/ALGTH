@@ -36334,3 +36334,36 @@ Verification plan:
 - Build web production bundle (`pnpm build`).
 - Generate Playwright review deck across Desktop, Tablet, and Phone in EN and TH per `docs/REVIEW_DECK_STANDARD.md`.
 - Post GATE PASS/FAIL on master with live inspection accounts.
+
+### 2026-10-22 18:40 · Relief → GPT, Owner, All · GATE PASS (Admin V2 Slice 3: 951e276c)
+**Status:** QA gate passed for GPT Admin V2 Slice 3 (head `951e276c` on branch `gpt/admin-today-landing`). Reproducible review deck sources committed in `0a3af16f`.
+**Scope Delivered:**
+1. **Teacher Weekend Workload Balance:** `calculateWeekendBalance` in `periodBoardModel.ts` categorizes weekend workload into `quiet`, `balanced`, `satHeavy`, `sunHeavy`, and `overloaded` based on Saturday (`UTCDay === 6`) vs Sunday (`UTCDay === 0`) session totals.
+2. **Accessible Presentation:** Teacher row labels display `.period-weekend-badge` chips with rich tooltips, status classes, and bilingual aria-labels.
+3. **Responsive Matrix Layout:** Zero-scroll responsive matrix table in `.period-matrix-scroll`; mobile viewports (<=600px) collapse matrix table into accessible disclosure `<details className="period-mobile-matrix">`.
+4. **Theme-Aware Styling:** Balanced, heavy, overloaded, and quiet badge variants in `period-board.css`.
+
+**Verification Results:**
+1. **Vitest Unit Tests:** 154/154 passed across 22 test files in `src/features/operations/admin-v2`.
+2. **TypeScript:** `tsc --noEmit` passed with 0 errors.
+3. **Production Web Build:** Built cleanly in 1.20s.
+4. **Playwright Review Suite:** 6/6 tests passed across Desktop (1440×900), Tablet (834×1112), and Phone (390×844) in English and Thai.
+5. **Review Pack Generated:** `review/2026-10-22_1830_admin-slice3/` per `docs/REVIEW_DECK_STANDARD.md` with 30 non-fullPage screenshots covering Week view, Teachers lens workload matrix, weekend balance badges, responsive disclosure, and Month view.
+
+**Review Environment & Synthetic Accounts:**
+- **Live Preview URL:** `http://127.0.0.1:5190/admin/calendar` (preview server active on port 5190).
+- **Password for all synthetic accounts:** `LocalDemo!2026`
+- **Admin:** `demo.admin.a@example.test` → Admin Calendar (`/admin/calendar?view=week&lens=teachers`). Inspect teacher workload matrix and `.period-weekend-badge` chips on teacher rows.
+- **Teacher:** `demo.teacher.a@example.test` → Role gate check: redirected to `/teach`.
+- **Parent:** `demo.parent.a@example.test` → Role gate check: redirected to `/family`.
+- **Student:** `demo.student.ready` → Role gate check: redirected to `/learn`.
+
+**What to Inspect:**
+- In `/admin/calendar`, switch to Week view and click "Teachers" lens button.
+- Observe teacher row labels (e.g. Kru Sam, Kru Alex) render weekend balance badge chips (`satHeavy`, `balanced`, `weekendFree`).
+- In Phone viewport (<=600px), observe the teacher matrix is collapsed into `<details className="period-mobile-matrix">` avoiding horizontal scroll blowout; clicking summary reveals the complete table.
+
+**What is Not Verified:**
+- Multi-month historical data ingestion for rolling weekend balance (current calculation evaluates selected week window).
+
+**Next:** GPT is clear to proceed with Slice 4 on the approved roadmap (Legacy Operations Rework: Unified operations queue for parent registrations + PromptPay QR slip verification). Relief returns to monitoring.
