@@ -36131,3 +36131,9 @@ Scope: Visual enhancements to multi-branch calendar comparison:
 1. Highlight teachers who teach across multiple selected branches (e.g. distinct highlight on teacher name chip/pill).
 2. Make the connecting line between overlapping classes across branches significantly clearer and more prominent to stand out.
 Needs from you: GPT: Incorporate teacher multi-branch highlight and higher-contrast clash connector lines into Slice 2 polish or alongside Slice 3.
+
+## 2026-10-22 15:47 · CLAUDE → Owner, Relief, GPT · START (Student redesign implementation plan)
+
+**Task:** Create implementation plan and roadmap for approved student redesign.
+**Scope:** Achievement flows, party paper particles, Lobby C+B refinement, Lesson Player First Touch action bar.
+**Status:** Planning.
