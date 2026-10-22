@@ -37,17 +37,19 @@ it('opens More tools for its current destinations including account anchors', ()
   expect(render({ hash: '#accounts' })).toContain('aria-expanded="true" aria-controls="admin-v2-links"');
 });
 
-for (const locale of ['en', 'th'] as const) it(`${locale}: preview has four primary destinations and retains operations in More tools`, () => {
+for (const locale of ['en', 'th'] as const) it(`${locale}: preview has five primary destinations, Today first and retains operations in More tools`, () => {
   const html = render({ locale, hash: '#families' });
   const copy = locale === 'en' ? schoolShellEn : schoolShellTh;
   const primary = html.match(/<div class="admin-v2-primary-links">(.*?)<\/div>/s)?.[1] ?? '';
-  expect(primary.match(/<a /g)).toHaveLength(4);
-  for (const label of [copy.schedule, copy.classes, copy.families, copy.inbox]) expect(primary).toContain(label);
+  expect(primary.match(/<a /g)).toHaveLength(5);
+  expect(primary.indexOf('href="/admin/today"')).toBe(primary.indexOf('href='));
+  for (const label of [copy.today, copy.schedule, copy.classes, copy.families, copy.inbox]) expect(primary).toContain(label);
   expect(primary).toMatch(/aria-current="page"[^>]*href="\/admin\/classes#families"/);
   expect(primary.match(/aria-current="page"/g)).toHaveLength(1);
   expect(html).toContain('aria-expanded="false" aria-controls="admin-v2-links"');
   expect(html).toContain('id="admin-v2-links" class="admin-v2-nav-links" hidden=""');
-  for (const path of ['/admin', '/admin/classes#accounts', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports']) expect(html).toContain(`href="${path}"`);
+  expect(html).not.toContain('>' + copy.overview + '<');
+  for (const path of ['/admin/classes#accounts', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports']) expect(html).toContain(`href="${path}"`);
 });
 
 it('keeps the legacy shell when preview is off and excludes teacher routes even with a saved preference', () => {

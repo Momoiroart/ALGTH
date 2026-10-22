@@ -16,7 +16,7 @@ export function AdminHub({ classes }: { classes: Row[] }) {
   const openPreview = () => {
     if (!roles.includes('admin') || !session?.user.id) return;
     workspace.setEnabled(true);
-    navigate('/admin/calendar');
+    navigate('/admin/today');
   };
   const id = useId(), [chosen, setChosen] = useState('');
   const eligible = classes.filter(row => !row.declined_at && row.learning_platform !== 'algonova');
