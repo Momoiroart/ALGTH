@@ -1,3 +1,11 @@
+## GPT Admin V2 - 2026-10-22 17:25
+
+**Done / Handed off to Relief:** Admin V2 Slice 2 Polish on branch gpt/admin-today-landing (head 93c78ab7) in .worktrees/gpt-admin-today.
+- Addressed Owner feedback: (1) Added teacher multi-branch badge chip (.school-board-teacher-badge) with branch count and descriptive bilingual aria-labels (Demo Tutor teaches in 2 selected branches today / Demo Tutor สอนใน 2 สาขาที่เลือกวันนี้). (2) Thickened cross-branch clash connector lines to 3.5px stroke with drop-shadow halo, 10px circular anchor dots, and high-contrast bordered badge pills.
+- Checks: 22 Vitest files (150/150 tests) PASS, typecheck (tsc) PASS, web production build PASS in 12.86s.
+
+**Next up:** Slice 3: Multi-day teacher workload matrix (Sat+Sun weekend balance, inverted matrix, zero-horizontal-scroll mobile adaptation).
+
 ## GPT R15 - 2026-10-13 07:16
 
 **In progress:** Owner requests quest-paper course board, explorable inhabited module islands, live 3D selected-module introduction and richer exported materials/rendering. Claude claimed course chooser on claude/quest-board; GPT owns scenes, camera controls and introductions on gpt/island-story-r12. Further lobby work remains deferred.

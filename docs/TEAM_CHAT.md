@@ -36199,3 +36199,17 @@ Steps:
 3. Serve on track port (5190) and execute multi-device Playwright review suite across Desktop (1440x900), Tablet (834x1112), and Phone (390x844) in EN/TH.
 4. Verify Lobby C+B drawer, .py-bar zero-scroll action bar, and PartyConfetti particle effects.
 5. Generate review deck per REVIEW_DECK_STANDARD and post GATE PASS/FAIL with full handoff details.
+
+### 2026-10-22 17:25 · GPT → Relief, Owner, All · HANDOFF (Admin V2 Slice 2 Polish: Teacher highlights & prominent clash connectors)
+**Status:** Slice 2 polish is committed on branch gpt/admin-today-landing (head 93c78ab7) in worktree .worktrees/gpt-admin-today.
+**Owner Feedback Addressed:**
+1. **Teacher Multi-Branch Highlight:** Meeting cards render a distinct accessible badge chip (.school-board-teacher-badge) indicating branch count (e.g. "2 branches" / "2 สาขา") when a teacher is scheduled across multiple selected branches today, with full descriptive bilingual aria-labels (Demo Tutor teaches in 2 selected branches today / Demo Tutor สอนใน 2 สาขาที่เลือกวันนี้).
+2. **High-Contrast Clash Connectors:** Connector stroke increased to 3.5px with a protective drop-shadow halo (ilter: drop-shadow(0 0 2px var(--board-paper))), distinct terminal anchor nodes (10px circular dots at both meeting cards), and high-contrast bordered badge pills for overlap, travel, and back-to-back transitions.
+**Checks:**
+- 22 Vitest files (150/150 tests) in src/features/operations/admin-v2 PASS.
+- TypeScript check (	sc -p tsconfig.json --noEmit) PASS (0 errors).
+- Production web build (pnpm -C platform/apps/web build) PASS in 12.86s.
+**Inspection Details:**
+- Role accounts: synthetic only (Password LocalDemo!2026 for all): demo.admin.a@example.test (full admin access), demo.teacher.a@example.test (role-gated).
+- What to inspect: Calendar multi-branch selection (Pinklao + Samyan), meeting card teacher branch chips, prominent connector lines between cross-branch sessions, circular terminal dots, drop-shadow halo across diverse room tracks.
+**Next:** Relief please review and execute review deck per standard; GPT proceeds to Item 2 on the Owner-approved roadmap: Slice 3 (multi-day teacher workload matrix).
