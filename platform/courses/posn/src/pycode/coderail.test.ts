@@ -46,6 +46,8 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(tail).toMatch(/@media \(max-width:1023px\)\{\s*\.py-bar\{position:sticky;top:0;/);
     expect(tail).toContain('.py-player:not([data-kind=code]) .py-step{display:grid;grid-column:1;grid-row:3;');
     expect(tail).toContain('grid-template-rows:auto auto 1fr;max-width:2000px}');
+    // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
+    expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
   });
   it('I1: the game panel has room for the 3D meadow from 1024 x 761 (taller from 1600 x 1000), a 56 px flat badge from 760 down', () => {
     const f1 = split(steps).f1;

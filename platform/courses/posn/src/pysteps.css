@@ -350,6 +350,14 @@
 .py-tray-toggle svg{flex:none}
 .py-tray:not([data-folded]) .py-tray-toggle svg{transform:rotate(180deg)}
 @media (max-width:479px){.py-tray{grid-template-columns:minmax(0,1fr)}.py-tray-toggle{justify-self:end}}
+/* Phone fold (Relief 22 Oct sweep): in the bar the toggle sits on the row under the actions and the reason scrolls in a
+   shorter box, so Hide details stays on the first screen; folded, the chip and Show details share one row. */
+@media (max-width:479px){
+  .py-bar .py-tray-toggle{grid-row:1}
+  .py-bar .py-tray>.py-verdict{grid-row:2;max-height:min(26vh,13rem)}
+  .py-bar .py-tray[data-folded]{grid-template-columns:minmax(0,1fr) auto}
+  .py-bar .py-tray[data-folded]>.py-verdict{grid-row:1}
+}
 .py-tray[data-verdict=right] .py-verdict-mark{position:relative}
 .py-tray[data-verdict=right] .py-verdict-mark::after{content:'';position:absolute;inset:-4px;border:2px solid #1f7a4d;border-radius:50%;opacity:0;pointer-events:none}
 /* Its own motion: right lifts with a ring off the tick; not yet settles down softly (no shake); the detail opens, the chip folds fast. */
