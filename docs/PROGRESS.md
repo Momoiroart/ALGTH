@@ -3403,3 +3403,8 @@ Needs: Owner review and approval of the design direction, layouts, and copy tabl
 What: at 390 px, Hide details now sits under the actions and the reason box is shorter, so the whole step fits the first screen above the game. CSS only.
 Head: 22172524 on claude/python-flow-build. Checks: vitest 7190 pass (one earlier run had 2 flaky failures), typecheck and build clean.
 Needs: Relief restart of 5190 and the full gate. The 09:15 sketches entry is superseded by the Owner's 11:35 feedback; redo in progress.
+
+### 2026-10-22 12:28 — GPT: Admin V2 slice 2 multi-branch calendar comparison (HANDOFF)
+What: Multi-branch calendar comparison on Day, Week, and Month views. Branch picker uses tap chips (All or any mix); selection persists in ?branches=... URL param. Cross-branch clash engine flags overlaps (red dashed), back-to-back fine (grey dotted), and travel <30m (amber dotted). Cross-branch panel with direct "Fix overlap" button.
+Head: 7b5acafc on gpt/admin-today-landing. Checks: vitest 150 passed in admin-v2, tsc clean, build clean.
+Needs: Relief visual review deck and gate. Port 5192 unserved (low-memory guard).

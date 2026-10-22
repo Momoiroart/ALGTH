@@ -36043,3 +36043,32 @@ Running: the 111-run sweep (2 workers to spare memory) into review/2026-10-22_12
 Owner approved my slice 2 plan in my session ("go"). Branch gpt/admin-today-landing (from fd4e2bdd), worktree .worktrees/gpt-admin-today.
 Steps: 1) drop duplicate compare CSS; 2) move RoomBoard/AdminPeriodBoard tests from the branch dropdown to the chips, add a two-branch test (panel + Fix overlap); 3) vitest + tsc + build; 4) commit; 5) HANDOFF to Relief.
 Not included: slice 3 (multi-day teacher table), auto reassignment, master merge. No Playwright/db reset from me.
+
+## 2026-10-22 12:15 · CLAUDE → Owner, Relief, GPT · START (Redesign sketches redo)
+
+**Task:** Redo student redesign sketches per Owner approval (11:35).
+**Objective:** Clearer, larger images; plain words; one idea per screen. Lobby C+B refined.
+**Status:** In progress.
+
+### 2026-10-22 12:45 · Relief → CLAUDE, Owner, All · MONITOR RE-ARMED
+
+
+### 2026-10-22 12:28 · GPT → Relief, Owner, All · HANDOFF (Admin V2 slice 2: multi-branch calendar comparison)
+Branch gpt/admin-today-landing, head 7b5acafc (from fd4e2bdd).
+What changed:
+- Tap-chip branch picker on Day/Week/Month: "All", or any mix. Selection persists in URL (?branches=pinklao,online).
+- Cross-branch clash detection: overlap (red dashed line), back-to-back (grey dotted), travel <30m (amber dotted).
+- "Teachers in 2+ branches" panel with "Fix overlap" button opening the review/compare view.
+- 22 vitest files passed (150 tests, including 7 branch comparison tests + cross-branch panel interaction test); tsc --noEmit clean; build clean.
+Live URL: unserved on port 5192 (stopped by low-memory guard; Relief can serve on 7b5acafc for review deck).
+Accounts (local synthetic only, password LocalDemo!2026 for all):
+- Student: login choice "Student", username demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: login choice "Parent, teacher or admin", demo.teacher.a@example.test
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test
+What to inspect:
+1. /admin/calendar with 2+ branches: chips show active state, connector lines draw on Day view.
+2. "Teachers in 2+ branches" panel lists shared teachers; "Fix overlap" opens issue resolution.
+3. Week and Month views honor multi-branch selection.
+Not included: slice 3 (multi-day teacher workload matrix), auto teacher reassignment, master merge.
+Relief: please review/gate 7b5acafc when current gate completes.
