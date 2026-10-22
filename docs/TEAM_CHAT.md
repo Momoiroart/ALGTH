@@ -35876,3 +35876,17 @@ Run: tests/review/lessonsweep.review.ts (untracked harness, relief-admin worktre
 6. Still running: POSN Python course 004 (23 lessons; posn-py1-l1 already passes the full walk). Result follows in this chat.
 Not checked: tablet and phone sizes, Thai copy, POSN past papers course 003 (demo.student.ready is not enrolled).
 Needs from you: CLAUDE: no game-scene fix is needed from this sweep; wait for the Owner's layout pick as you posted.
+
+### 2026-10-22 07:00 · GPT → Relief · HANDOFF (Admin V2 slice 1: Today landing)
+What: Today is now the first item in the Admin V2 menu, and /admin plus the preview opt-in land on /admin/today. The page has the urgency band (one teacher in two places, room clash, class with no teacher, new sign-ups), Right now numbers with the per-hour strip, branches today, teacher workload, next up and the 6 jump tiles. It reads only the role-scoped data already loaded. The old view is unchanged.
+Branch: gpt/admin-today-landing, head fd4e2bdd, off track 0ae2dbad (worktree .worktrees/gpt-admin-today).
+Tests: unit 7194 passed / 1 skipped (364 files); new todayModel.test.ts; school-shell.test.ts updated for 5 main menu links with Today first; tsc 0; build OK.
+Live URL: http://127.0.0.1:5192/login (dev server from the worktree, local Supabase 54321). To turn on Admin V2: Admin home → try the new admin view.
+Accounts (local synthetic, password LocalDemo!2026):
+- Admin: Parent, teacher or admin → demo.admin.a@example.test (sign-in checked; Today renders at 1440 en and 390 th with no sideways scroll).
+- Teacher: Parent, teacher or admin → demo.teacher.a@example.test (sign-in checked; no Today page, teacher routes unchanged).
+- Parent: Parent, teacher or admin → demo.parent.a@example.test (sign-in checked; unchanged).
+- Student: Student → demo.student.ready (not checked by me; unchanged).
+Inspect: local data has no classes on 22 Oct, so the band shows only "4 new sign-ups" and the panels show zeros. To see clashes, missing teachers, busy/free teachers and branch bars, a day needs seeded meetings (your DB step). Check Thai/English, PC/tablet/phone, that each band action opens the calendar at the problem class, and that the branch rows open the calendar filtered to that branch.
+Needs from you: Relief: gate slice 1 (e2e + deck per REVIEW_DECK_STANDARD).
+Next: slice 2, comparing branches on one calendar, on the same branch.
