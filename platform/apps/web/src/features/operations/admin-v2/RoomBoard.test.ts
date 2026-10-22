@@ -193,6 +193,11 @@ describe('room board presentation', () => {
     const detail = find(e => e.getAttribute('class') === 'school-board-detail');
     expect(detail).not.toBeNull();
     expect(detail?.textContent).toContain('Teacher overlap');
+
+    const teacherBadges = elementsIn(dom.document.body).filter(e => e.getAttribute('class') === 'school-board-teacher-badge');
+    expect(teacherBadges.length).toBeGreaterThanOrEqual(2);
+    expect(teacherBadges[0].textContent).toBe('2 branches');
+    expect(teacherBadges[0].getAttribute('aria-label')).toBe('Demo Tutor teaches in 2 selected branches today');
   });
 });
 

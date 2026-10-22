@@ -94,6 +94,15 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
   const cancelled = agenda.filter(meeting => meeting.entry.session.status === 'cancelled');
   const comparing = selectedBranch.length > 1;
   const crossBranch = useMemo(() => comparing ? buildBranchCompare(board.rows.flatMap(row => row.meetings.map(meeting => meeting.entry)), input.selectedDate) : null, [comparing, board, input.selectedDate]);
+  const teacherBranchCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    if (crossBranch) {
+      for (const t of crossBranch.teachers) {
+        map.set(t.teacherId, t.branches.length);
+      }
+    }
+    return map;
+  }, [crossBranch]);
   const shownLinks = useMemo(() => lens === 'rooms' && crossBranch ? crossBranch.links : [], [lens, crossBranch]);
   const travelIds = new Set(crossBranch?.links.filter(link => link.kind === 'travel').flatMap(link => link.entries.map(entry => entry.session.id)));
   const linkLabel = (link: BranchLink) => link.kind === 'overlap' ? (link.approved ? branchCopy.approved : branchCopy.overlap(link.minutes)) : link.kind === 'backToBack' ? branchCopy.backToBack : branchCopy.travel(link.minutes);
@@ -202,7 +211,13 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
                 {selected && row.meetings.some(m => selectedIds.has(m.entry.session.id)) && <span aria-hidden="true" className="school-board-overlap" data-cover={selected.kind === 'cover'} data-review={!isActionableIssue(selected)} style={{ left: `${(selected.start - board.start) / (board.end - board.start) * 100}%`, width: `${(selected.end - selected.start) / (board.end - board.start) * 100}%` }} />}
                 {row.meetings.map(meeting => <button type="button" key={meeting.entry.session.id} className="admin-room-meeting" data-session={meeting.entry.session.id} data-travel={travelIds.has(meeting.entry.session.id)} data-cancelled={meeting.entry.session.status === 'cancelled'} data-issue={clashes.has(meeting.entry.session.id)} data-review={affected.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} data-selected={selectedIds.has(meeting.entry.session.id)} aria-label={fullLabel(meeting.entry)} title={fullLabel(meeting.entry)}
                   data-cover={coverIds.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} style={{ left: `${(meeting.start - board.start) / (board.end - board.start) * 100}%`, width: `${(meeting.end - meeting.start) / (board.end - board.start) * 100}%`, top: `calc(${meeting.lane} * var(--board-lane-height) + 2px)` }}
-                  onClick={() => onSelect(meeting.entry.session)}>{meeting.entry.session.status === 'cancelled' && <CircleSlash size={13} aria-hidden="true" />}{affected.has(meeting.entry.session.id) && (clashes.has(meeting.entry.session.id) || coverIds.has(meeting.entry.session.id) ? <AlertTriangle aria-hidden="true" size={13} /> : <CircleCheck aria-hidden="true" size={13} />)}<RoomColour room={input.rooms.find(room => room.id === meeting.entry.session.room_id)} /><strong>{name(meeting.entry)}</strong>{comfortable && <span className="school-board-meeting-meta">{meeting.entry.startTime}–{meeting.entry.endTime} · {meeting.entry.teacherName || copy.unassignedTeacher}</span>}</button>)}
+                  onClick={() => onSelect(meeting.entry.session)}>{meeting.entry.session.status === 'cancelled' && <CircleSlash size={13} aria-hidden="true" />}{affected.has(meeting.entry.session.id) && (clashes.has(meeting.entry.session.id) || coverIds.has(meeting.entry.session.id) ? <AlertTriangle aria-hidden="true" size={13} /> : <CircleCheck aria-hidden="true" size={13} />)}<RoomColour room={input.rooms.find(room => room.id === meeting.entry.session.room_id)} /><strong>{name(meeting.entry)}</strong>{comfortable && <span className="school-board-meeting-meta">{meeting.entry.startTime}–{meeting.entry.endTime} · {meeting.entry.teacherName || copy.unassignedTeacher}</span>}
+                  {meeting.entry.teacherId && teacherBranchCounts.get(meeting.entry.teacherId)! > 1 && (
+                    <span className="school-board-teacher-badge" aria-label={branchCopy.multiBranchAria(meeting.entry.teacherName || copy.unassignedTeacher, teacherBranchCounts.get(meeting.entry.teacherId)!)}>
+                      {branchCopy.multiBranchBadge(teacherBranchCounts.get(meeting.entry.teacherId)!)}
+                    </span>
+                  )}
+                </button>)}
                 {candidate && compareEntry && lens === 'rooms' && candidate.room.id === row.id && <div className="school-board-ghost" role="img" aria-label={`${compareCopy.preview}: ${name(compareEntry)}, ${candidate.room.name}, ${compareEntry.startTime}–${compareEntry.endTime}. ${compareCopy.provisional}`} style={{ left: `${(previewStart - board.start) / (board.end - board.start) * 100}%`, width: `${(previewEnd - previewStart) / (board.end - board.start) * 100}%`, top: `calc(${row.meetings.length ? row.lanes : 0} * var(--board-lane-height) + 4px)` }}><strong>{compareCopy.preview}</strong><span>{name(compareEntry)}</span></div>}
               </div></div>
           </div>)}
