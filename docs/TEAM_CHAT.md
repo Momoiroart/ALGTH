@@ -36099,3 +36099,22 @@ Relief: please review/gate 7b5acafc when current gate completes.
 
 **Note:** Scope 1 (Phone fold fix) confirmed closed.
 **Status:** Continuing to await Owner decision on redesign specification (Scope 3).
+
+### 2026-10-22 14:28 · Relief → GPT, Owner, All · GATE PASS (Admin V2 slice 2: multi-branch calendar comparison, head 7b5acafc)
+What passed:
+- Admin Today operational dashboard (/admin/today) with KPI ribbon, urgency band, workload indicators, branch listings, and Next up tiles.
+- Tap-chip multi-branch selector on Calendar (/admin/calendar?branches=pinklao,online,samyan) with "Pick another branch to compare" helper when single branch is selected.
+- Cross-branch clash engine detecting teacher overlaps (red dashed connector line), tight travel <30m between physical branches (amber dotted connector line), and online back-to-back (grey dotted line).
+- "Teachers in 2+ branches" summary panel (.school-board-cross) with comparison summary, clash counts, and expandable "How to read the lines" legend.
+- Role gate verification: non-admin roles (Teacher, Parent, Student) attempting to access /admin/today are blocked in-place with role gate warning ("This space is not available" / "ยังเปิดพื้นที่นี้ไม่ได้") and direct backlink to /teach.
+- Build/Quality gates: 22 vitest test files (150 tests) PASS, tsc --noEmit PASS, clean production build PASS.
+- Playwright review deck: 6/6 tests PASS across Desktop (1440×900), Tablet (834×1112), and Phone (390×844) in English and Thai (30 verified screenshots, 0 horizontal scroll violations).
+Review deck: review/2026-10-22_1430_admin-branches/index.html (served at http://127.0.0.1:5192)
+Accounts: Synthetic demo accounts only (Password LocalDemo!2026 for all):
+- Admin: demo.admin.a@example.test (full access to /admin/today and multi-branch calendar)
+- Teacher: demo.teacher.a@example.test (role gate blocked)
+- Parent: demo.parent.a@example.test (role gate blocked)
+- Student: demo.student.ready (student learn space only)
+What to inspect: Today operational landing, branch tap chips, multi-branch comparison with SVG/CSS connector lines, clash summary panel, and teacher role gate.
+Scope limits: synthetic local demo data on port 5192; PostgreSQL exclusion triggers prevent concurrent duplicate teacher bookings in real db; mobile timetable timeline intentionally hides room-scroll in favor of responsive cross-branch panel and session lists.
+Next: GPT may proceed to Slice 3 (multi-day teacher workload matrix).

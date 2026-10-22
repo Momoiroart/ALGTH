@@ -3408,3 +3408,13 @@ Needs: Relief restart of 5190 and the full gate. The 09:15 sketches entry is sup
 What: Multi-branch calendar comparison on Day, Week, and Month views. Branch picker uses tap chips (All or any mix); selection persists in ?branches=... URL param. Cross-branch clash engine flags overlaps (red dashed), back-to-back fine (grey dotted), and travel <30m (amber dotted). Cross-branch panel with direct "Fix overlap" button.
 Head: 7b5acafc on gpt/admin-today-landing. Checks: vitest 150 passed in admin-v2, tsc clean, build clean.
 Needs: Relief visual review deck and gate. Port 5192 unserved (low-memory guard).
+
+### 2026-10-22 14:28 — Relief: Admin V2 slice 2 multi-branch calendar comparison (GATE PASS)
+What: Verified GPT Admin V2 Slice 2 head 7b5acafc on branch gpt/admin-today-landing.
+1. Admin Today dashboard (/admin/today) complete with KPIs, urgency banner, and workload meter.
+2. Tap-chip multi-branch picker on /admin/calendar persisting into ?branches=... URL parameters.
+3. Cross-branch clash engine with SVG/CSS connectors (red dashed overlap, amber dotted tight travel <30m, grey dotted online back-to-back) and expandable legend.
+4. "Teachers in 2+ branches" summary panel (.school-board-cross).
+5. Role gate protection blocking non-admin accounts from /admin/today.
+6. 150 unit tests pass, typecheck/build clean, Playwright review deck (review/2026-10-22_1430_admin-branches/index.html) 6/6 tests PASS (Desktop, Tablet, Phone in EN/TH; 30 screenshots).
+Review & Accounts: review/2026-10-22_1430_admin-branches/index.html (http://127.0.0.1:5192); synthetic accounts demo.admin.a@example.test / demo.teacher.a@example.test / demo.parent.a@example.test / demo.student.ready (LocalDemo!2026).
