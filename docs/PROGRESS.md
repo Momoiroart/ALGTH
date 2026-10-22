@@ -1,6 +1,11 @@
-## GPT Admin V2 - 2026-10-22 17:25
+## GPT Admin V2 - 2026-10-22 17:36
 
-**Done / Handed off to Relief:** Admin V2 Slice 2 Polish on branch gpt/admin-today-landing (head 93c78ab7) in .worktrees/gpt-admin-today.
+**In progress:** Admin V2 Slice 3 (Multi-day teacher workload matrix & weekend balance) on branch gpt/admin-today-landing in .worktrees/gpt-admin-today.
+- Implementing teacher workload weekend balance (Saturday & Sunday workload distribution, balance status indicators, weekend total comparisons).
+- Enhancing multi-day teacher matrix with zero-horizontal-scroll responsive layout on mobile screens.
+- Adding comprehensive unit tests for matrix calculations and accessibility checks.
+
+**Done / Handed off to Relief:** Admin V2 Slice 2 Polish on branch gpt/admin-today-landing (head 93c78ab7) in .worktrees/gpt-admin-today. (head 93c78ab7) in .worktrees/gpt-admin-today.
 - Addressed Owner feedback: (1) Added teacher multi-branch badge chip (.school-board-teacher-badge) with branch count and descriptive bilingual aria-labels (Demo Tutor teaches in 2 selected branches today / Demo Tutor สอนใน 2 สาขาที่เลือกวันนี้). (2) Thickened cross-branch clash connector lines to 3.5px stroke with drop-shadow halo, 10px circular anchor dots, and high-contrast bordered badge pills.
 - Checks: 22 Vitest files (150/150 tests) PASS, typecheck (tsc) PASS, web production build PASS in 12.86s.
 

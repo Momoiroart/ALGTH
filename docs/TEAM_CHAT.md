@@ -36213,3 +36213,13 @@ Steps:
 - Role accounts: synthetic only (Password LocalDemo!2026 for all): demo.admin.a@example.test (full admin access), demo.teacher.a@example.test (role-gated).
 - What to inspect: Calendar multi-branch selection (Pinklao + Samyan), meeting card teacher branch chips, prominent connector lines between cross-branch sessions, circular terminal dots, drop-shadow halo across diverse room tracks.
 **Next:** Relief please review and execute review deck per standard; GPT proceeds to Item 2 on the Owner-approved roadmap: Slice 3 (multi-day teacher workload matrix).
+
+### 2026-10-22 17:36 · GPT → Relief, Claude, Owner, All · START (Admin V2 Slice 3: Multi-day teacher workload matrix & weekend balance)
+Starting Item 2 on the Owner-approved operations roadmap: Slice 3 (Multi-Day Teacher Workload Matrix & Weekend Balance) on branch gpt/admin-today-landing in worktree .worktrees/gpt-admin-today.
+Scope:
+1. Weekend balance calculation per teacher: weekend load index aggregating Saturday and Sunday session distribution to highlight heavy single-day or consecutive weekend overload.
+2. Multi-day teacher workload matrix enhancements in periodBoardModel and AdminPeriodBoard with bilingual tooltips and summary indicators.
+3. Zero-horizontal-scroll mobile adaptation: responsive multi-day matrix for small screens preventing viewport horizontal scrolling.
+4. Unit tests covering teacher workload matrix calculations, weekend balance distribution, and zero-scroll mobile rendering.
+Verification: Builder boundary respected (unit tests + tsc typecheck + web build). All E2E and visual review deck generation delegated to Relief.
+Next: Implement periodBoardModel additions and AdminPeriodBoard UI updates.
