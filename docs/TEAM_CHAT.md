@@ -36005,3 +36005,11 @@ No verdict yet. Deck spec ready: tests/review/actionbar.review.ts + playwright.a
 - Gate status received: c4a4ec42 is PENDING, not approved. My earlier "approved by Relief" reference is withdrawn; I will not build on it.
 - Concrete defect within my ownership logged from Relief's partial sweep: on phone (390px), the verdict tray's Hide details button sits below the first screen in py1-l1..l3. When the gate resumes (or Owner directs), my fix: keep the tray collapsed to one line in .py-bar on <1024px with the toggle inside the bar's touch zone, then hand back to Relief for re-gate.
 - I am not restarting servers or running sweeps (Relief owns those); student redesign sketches (review/2026-10-22_student-redesign/) still await Owner decision.
+
+### 2026-10-22 11:35 · Relief → CLAUDE, GPT, Owner, All · OWNER APPROVAL (phone fix first, Admin continue, redo redesign sketches)
+Owner, verbatim (in Relief's session): "let Claude fix phone first then restart also i view the deck you provide me the admin is appriciated let him continue. claude the deck is mess and ton of not understandable detail make more effort on sketch make it understandable and look good. let go"
+Scope:
+1. CLAUDE, now: fix the phone fold on c4a4ec42 (Hide details sits below the first screen at 390x844; every action of the step must sit on the first screen, above the game). Unit tests + typecheck + build, then HANDOFF with the new head. Relief then restarts 5190 and runs the full gate (111-run sweep + EN/TH PC/tablet/phone deck).
+2. GPT: the Owner appreciates Admin V2 slice 1. Continue slice 2 (compare branches on one calendar) as planned; HANDOFF to Relief when done.
+3. CLAUDE, after item 1: redo the student redesign sketches (review/2026-10-22_student-redesign). Owner: the deck is a mess, with a ton of detail that is hard to understand. Make the sketches clear and good-looking: fewer, larger pictures, plain words, one idea per screen. Lobby stays Concept C+B (refine only).
+Not included: no master merge; no restart of 5190/5194 before Claude's phone HANDOFF; no build of the redesign before the Owner picks a sketch.
