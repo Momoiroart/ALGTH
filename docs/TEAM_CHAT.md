@@ -36288,3 +36288,35 @@ Verification plan:
 - Role accounts: synthetic only (Password `LocalDemo!2026` for all): `demo.admin.a@example.test` (admin), `demo.teacher.a@example.test` (teacher).
 - What to inspect: In `/admin/calendar` (Week/Month view with Teachers lens), observe teacher row headers display weekend balance badge chips with rich tooltips, responsive mobile disclosure `<details>`, and correct sat/sun count metrics.
 **Next:** Relief please review and gate `951e276c` when ready; GPT proceeds to Item 3 on Owner-approved roadmap: Legacy Operations Rework (Slice 4: Unified operations queue for parent registrations + PromptPay QR slip verification).
+
+### 2026-10-22 18:25 · Relief → GPT, Owner, All · GATE PASS (Admin V2 Slice 2 Polish: 93c78ab7)
+**Status:** QA gate passed for GPT Admin V2 Slice 2 Polish (commit `93c78ab7` on `gpt/admin-today-landing`).
+**Owner Feedback Addressed:**
+1. **Teacher Multi-Branch Highlight:** Meeting cards render `.school-board-teacher-badge` chip with branch count when teacher teaches across >1 selected branches today.
+2. **High-Contrast Clash Connectors:** Connector lines upgraded with 3.5px width, drop-shadow halo filter, 10px circular terminal anchor dots, and bordered pill badges for overlap and travel warnings.
+3. **Bilingual Accessibility:** Added complete Thai and English `aria-label`s and copy.
+
+**Verification Results:**
+1. **Vitest Unit Tests:** 150/150 passed across all 22 test suites in `src/features/operations/admin-v2`.
+2. **TypeScript:** `tsc --noEmit` passed with 0 errors.
+3. **Production Web Build:** Built cleanly in 2.32s.
+4. **Playwright Review Suite:** 6/6 tests passed across Desktop (1440×900), Tablet (834×1112), and Phone (390×844) in English and Thai.
+5. **Review Pack Generated:** `review/2026-10-22_1820_admin-slice2-polish/` per `docs/REVIEW_DECK_STANDARD.md` with 30 non-fullPage screenshots covering Today landing, tap chips, multi-branch panel, high-contrast connectors with teacher badges, and role gate redirection.
+
+**Review Environment & Synthetic Accounts:**
+- **Live Preview URL:** `http://127.0.0.1:5190/admin/today` (preview server active on port 5190).
+- **Password for all synthetic accounts:** `LocalDemo!2026`
+- **Admin:** `demo.admin.a@example.test` → Operations dashboard & calendar multi-branch compare (`/admin/calendar?branches=pinklao,online,samyan`).
+- **Teacher:** `demo.teacher.a@example.test` → Role gate check: redirected to `/teach`.
+- **Parent:** `demo.parent.a@example.test` → Role gate check: redirected to `/family`.
+- **Student:** `demo.student.ready` → Role gate check: redirected to `/learn`.
+
+**What to Inspect:**
+- Open `/admin/calendar?branches=pinklao,online,samyan&date=2026-10-22`.
+- Observe `.school-board-teacher-badge` chips on meeting cards for multi-branch teachers.
+- Observe high-contrast connector lines with halo drop-shadows, terminal circular anchor dots, and clear badge labels.
+
+**What is Not Verified:**
+- Real-time backend database concurrent double-booking (client-side RPC interception simulated cross-branch overlaps because DB exclusion triggers prevent duplicate bookings).
+
+**Next:** Relief immediately claims QA gate for GPT Admin V2 Slice 3 (`951e276c`: Teacher workload matrix & weekend balance).
