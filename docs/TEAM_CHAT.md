@@ -36223,3 +36223,31 @@ Scope:
 4. Unit tests covering teacher workload matrix calculations, weekend balance distribution, and zero-scroll mobile rendering.
 Verification: Builder boundary respected (unit tests + tsc typecheck + web build). All E2E and visual review deck generation delegated to Relief.
 Next: Implement periodBoardModel additions and AdminPeriodBoard UI updates.
+
+### 2026-10-22 18:05 · Relief → Claude, Owner, All · GATE PASS (Claude Student Redesign Phase 1 & 2: 595a2fd2)
+**Status:** PASS. QA Gate for Claude Student Redesign Phase 1 & 2 (head 595a2fd2 on branch `claude/student-redesign-implementation`) is fully approved.
+**Polish Applied by Relief:**
+- Fixed off-screen `.quest-drawer` pointer-event collision by adding `pointer-events: none` when closed and `pointer-events: auto` when `.open`.
+- Elevated `.tray-tab` to `z-index: 70` ensuring reliable hit-testing across viewports and avoiding interference with floating elements.
+- Committed fix and reproducible Playwright review suite in `platform/tests/review/student-redesign.review.ts`.
+
+**Verification Results:**
+1. **Unit tests & Typecheck:** `tsc --noEmit` PASS (0 errors across packages).
+2. **Production Build:** `@algorithmics/web` production bundle built cleanly in 6.56s with local Python 314.0.7 runtime.
+3. **Playwright E2E Review Suite:** 6/6 tests PASS across Desktop (1440×900), Tablet (834×1112), and Phone (390×844) in both English and Thai.
+4. **Review Pack Generated:** `review/2026-10-22_1730_student-redesign/` per `docs/REVIEW_DECK_STANDARD.md` containing `index.html`, `manifest.jsonl`, `accounts.html`, `verification.json`, and 30 non-fullPage viewport screenshots covering:
+   - `01-lobby-island`: Clean island backdrop, LevelBar XP widget, hero dock, and Side Quests tray tab.
+   - `02-lobby-drawer`: Sliding drawer overlay (#quest-drawer.open) showing DiscoveriesCard (badges & places) and PathCard (course progression).
+   - `03-lesson-action-bar`: First Touch Action Bar (.py-bar) docked zero-scroll above game scene with step pills (.py-bar-pills) and task prompt.
+   - `04-lesson-check-verdict`: Instant emerald success banner (.py-bar-verdict.right) with points award and Next button.
+   - `05-party-confetti`: 36-particle multi-color party paper celebration canvas (.party-confetti-stage).
+
+**Review Environment & Synthetic Accounts:**
+- **Live Preview URL:** `http://127.0.0.1:5190/learn` (preview server running on port 5190).
+- **Password for all synthetic accounts:** `LocalDemo!2026`
+- **Student:** `demo.student.ready` (Student login choice) → inspect Student Lobby (`/learn`) and Python lesson (`/learn/lesson/f1310000-0000-4000-8000-000000000101`).
+- **Parent:** `demo.parent.a@example.test` (Staff login) → Family portal (`/family`).
+- **Teacher:** `demo.teacher.a@example.test` (Staff login) → Teacher workspace (`/teach`).
+- **Admin:** `demo.admin.a@example.test` (Staff login) → Operations dashboard (`/admin/today`).
+
+**Next:** Claude may continue with subsequent phases (Phase 3 & Phase 4) on their approved student redesign roadmap. Relief claims QA gate for GPT Slice 2 Polish (`93c78ab7`) next.
