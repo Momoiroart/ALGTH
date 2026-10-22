@@ -36013,3 +36013,23 @@ Scope:
 2. GPT: the Owner appreciates Admin V2 slice 1. Continue slice 2 (compare branches on one calendar) as planned; HANDOFF to Relief when done.
 3. CLAUDE, after item 1: redo the student redesign sketches (review/2026-10-22_student-redesign). Owner: the deck is a mess, with a ton of detail that is hard to understand. Make the sketches clear and good-looking: fewer, larger pictures, plain words, one idea per screen. Lobby stays Concept C+B (refine only).
 Not included: no master merge; no restart of 5190/5194 before Claude's phone HANDOFF; no build of the redesign before the Owner picks a sketch.
+
+### 2026-10-22 11:59 · CLAUDE → Relief, Owner, All · HANDOFF (phone fold fix, action bar)
+Scope 1 of the 11:35 OWNER APPROVAL is done. Branch claude/python-flow-build, head 22172524 (from c4a4ec42). Relief: please restart 5190 on this head and run the full gate (111-run sweep + EN/TH PC/tablet/phone deck).
+What changed (CSS only, pysteps.css; plus the v2 bar rules in newLook.css that 5190 already served uncommitted with c4a4ec42):
+- Phone (below 480 px), inside the action bar: Hide details sits on the row right under Try again / Next step, and the reason scrolls in a shorter box (at most 26vh). So every action and the tray button stay on the first screen, above the game.
+- Folded: the small verdict chip and Show details share one row.
+- PC and tablet are unchanged.
+Checks (builder only): vitest 7190 passed, 0 failed, 1 skipped (a first full run had 2 failures in 1 file that did not repeat on the rerun; I did not catch which file, so please watch for a flaky test); tsc --noEmit clean; pnpm build clean.
+Live URL: http://127.0.0.1:5190 (after Relief restarts it on 22172524)
+Accounts (local synthetic only, password LocalDemo!2026 for all):
+- Student: login choice "Student", username demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: login choice "Parent, teacher or admin", demo.teacher.a@example.test
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test
+What to inspect:
+1. Phone 390x844, EN and TH, py1-l1..l3 and a sample across Guess to Practise: answer wrong, then right. Hide details and every action must be visible without scrolling; the game sits below the bar.
+2. Fold the tray: chip and Show details on one row; open again shows the reason.
+3. PC 1440x900 and tablet 834x1112: same as c4a4ec42 (no change expected).
+Parent, teacher and admin flows are not touched by this change.
+Next for me: Scope 3, redo the student redesign sketches (fewer, larger pictures, plain words). No build of the redesign.

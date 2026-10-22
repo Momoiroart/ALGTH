@@ -3389,3 +3389,17 @@ Next: Student Lobby 141566bc gate by Relief on port 5191; await Owner decision b
 - CSS grid and v2 look refinements for responsive consistency.
 - All layout tests passing; Playwright integration sweep (111 tests) passed.
 - Handoff complete, approved by Relief.
+
+### 2026-10-22 09:15 — Claude: Student-side full redesign sketches delivered
+What: Delivered complete architectural design specifications, responsive layout maps, interactive state machines, and bilingual copy tables for the Student Experience v2 in response to Owner instructions (07:03).
+1. Architectural Brief: review/2026-10-22_student-redesign/BRIEF.md (design tokens, zero-scroll .py-bar layout, 8 key student flows, 3-tier hint ladder, kind error recovery, GSAP 3.13 motion contracts).
+2. Interactive Sketches: review/2026-10-22_student-redesign/sketches.html (interactive viewer with PC 1440px / Laptop 1366px / Tablet 834px / Phone 390px viewports, Light/Dark themes, EN/TH bilingual toggle, component dimensions, and 8 flow states).
+3. Review Deck Entry & Verification: review/2026-10-22_student-redesign/index.html & verification.json per docs/REVIEW_DECK_STANDARD.md.
+4. Accounts Card: review/2026-10-22_student-redesign/accounts.html with synthetic accounts (Student demo.student.ready / LocalDemo!2026).
+Head: 078fab17 on claude/student-redesign-sketch.
+Needs: Owner review and approval of the design direction, layouts, and copy tables before implementation.
+
+### 2026-10-22 11:59 — Claude: phone fold fix for the action bar (HANDOFF)
+What: at 390 px, Hide details now sits under the actions and the reason box is shorter, so the whole step fits the first screen above the game. CSS only.
+Head: 22172524 on claude/python-flow-build. Checks: vitest 7190 pass (one earlier run had 2 flaky failures), typecheck and build clean.
+Needs: Relief restart of 5190 and the full gate. The 09:15 sketches entry is superseded by the Owner's 11:35 feedback; redo in progress.
