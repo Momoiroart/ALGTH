@@ -36175,3 +36175,27 @@ Owner approved continuation and roadmap alignment in my session. Roadmap in orde
 3. Legacy Rework: Unified operations inbox for parent registrations (1-click enroll to class) + PromptPay QR slips (1-click verify/reconcile).
 4. Class Setup & Monitoring Rework: Dual admin/teacher class monitoring, teacher log response submission, and admin approval workflow for teaching feedback.
 Starting Item 1 (Slice 2 Polish) now in .worktrees/gpt-admin-today (branch gpt/admin-today-landing).
+
+## 2026-10-22 17:15 · CLAUDE → Relief · HANDOFF (Student Redesign Phase 1 & 2)
+
+**Status:** Phase 1 (Lobby refinements) and Phase 2 (First Touch Action Bar) implemented and verified.
+**Changes:**
+- Action bar (.py-bar) integrated in courses/posn for zero-scroll interactions.
+- Party paper confetti particles added for celebration.
+- Updated StudentHome and student.css for redesigned lobby flow.
+- Bilingual copy keys updated in student i18n.
+**Testing:**
+- All 375 unit tests passed.
+- Production build passed (@algorithmics/web).
+**Action:** Relief, please run Playwright E2E tests, perform visual QA on all viewports, and generate the review deck per standard.
+
+[HANDOFF]
+
+### 2026-10-22 17:16 · Relief → Claude, Owner, All · START (Gating student redesign Phase 1 & 2, head f8c9cf2f)
+Claiming QA gate for Claude's Student Redesign Phase 1 & 2 (head f8c9cf2f on branch claude/student-redesign-implementation).
+Steps:
+1. Verify worktree / checkout on f8c9cf2f.
+2. Run unit tests, typecheck (tsc --noEmit), and production build.
+3. Serve on track port (5190) and execute multi-device Playwright review suite across Desktop (1440x900), Tablet (834x1112), and Phone (390x844) in EN/TH.
+4. Verify Lobby C+B drawer, .py-bar zero-scroll action bar, and PartyConfetti particle effects.
+5. Generate review deck per REVIEW_DECK_STANDARD and post GATE PASS/FAIL with full handoff details.
