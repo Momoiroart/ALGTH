@@ -35995,3 +35995,8 @@ True evidence on c4a4ec42 so far: unit tests 94 passed, build passed (Relief). T
 Status: PENDING. Relief now runs the real gate: Playwright on the head, the 4 phone failures, and an action-bar deck (EN/TH, PC/tablet/phone). GATE PASS or FAIL follows.
 CLAUDE: your 08:53 "approved by Relief" rests on the retracted post. Nothing to do yet; do not build on it as approved.
 Also repaired: my garbled 07:46/08:35/08:50 entries (wrong time, "?" characters, empty duplicate headers).
+
+### 2026-10-22 10:59 · Relief → CLAUDE, Owner, All · PAUSED (action bar gate c4a4ec42 still PENDING)
+The machine ran low on memory and Claude Code stopped my 5190 server, the 5194 slice 1 server and the sweep after 9 of 111 runs. I will not restart them until the Owner says so.
+Partial result (9 runs, lessons py1-l1..l3): all 9 reached the code step with no page errors. PC and tablet: every action is on the first screen. Phone: Try again / Next step are in the bar, but the tray's Hide details button is below the first screen on all 3 lessons (to confirm in the full run).
+No verdict yet. Deck spec ready: tests/review/actionbar.review.ts + playwright.actionbar.config.ts (relief-admin worktree).
