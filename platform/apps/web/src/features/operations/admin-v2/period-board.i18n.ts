@@ -10,6 +10,8 @@ export const periodBoardEn = {
   workload: 'Workload', free: 'Free', quiet: 'Quiet', busy: 'Busy', veryBusy: 'Very busy',
   busiestHour: 'Busiest hour', roomsInUse: 'rooms in use', teacherSwitch: 'Needs teacher switch',
   switchHint: 'Choose a teacher in Open day. Nothing is reassigned automatically.',
+  weekendBalance: 'Weekend balance', balanced: 'Balanced', satHeavy: 'Sat heavy', sunHeavy: 'Sun heavy',
+  overloaded: 'Overloaded', weekendFree: 'Weekend free', satShort: 'Sat', sunShort: 'Sun',
 };
 export const periodBoardTh: typeof periodBoardEn = {
   title: 'ตารางเรียนของโรงเรียน', branch: 'สาขา', allBranches: 'ทุกสาขา', rooms: 'ห้องเรียน', teachers: 'ครู',
@@ -23,4 +25,6 @@ export const periodBoardTh: typeof periodBoardEn = {
   workload: 'ความหนาแน่น', free: 'ว่าง', quiet: 'เบาบาง', busy: 'ยุ่ง', veryBusy: 'ยุ่งมาก',
   busiestHour: 'ชั่วโมงที่แน่นที่สุด', roomsInUse: 'ห้องที่ใช้', teacherSwitch: 'ต้องเปลี่ยนครู',
   switchHint: 'เลือกครูในหน้ารายวัน ระบบจะไม่เปลี่ยนครูให้อัตโนมัติ',
+  weekendBalance: 'สมดุลวันหยุด', balanced: 'สมดุล', satHeavy: 'เน้นเสาร์', sunHeavy: 'เน้นอาทิตย์',
+  overloaded: 'ภาระวันหยุดสูงเกิน', weekendFree: 'ไม่มีสอนวันหยุด', satShort: 'ส.', sunShort: 'อา.',
 };

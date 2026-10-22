@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPeriodBoard, workloadLevel, type PeriodOptions } from './periodBoardModel';
+import { buildPeriodBoard, calculateWeekendBalance, workloadLevel, type PeriodOptions } from './periodBoardModel';
 import type { DenseDayInput } from '../denseDayModel';
 const room = (id: string, branch = 'Samyan') => ({ id, name: id.toUpperCase(), branch, active: true });
 const session = (id: string, date = '2026-10-24', start = '10:00', end = '11:00') => ({
@@ -137,3 +137,42 @@ describe('period workload and teacher switch', () => {
     expect(buildPeriodBoard({ ...base, sessions: rows }, options).days[6].teacherSwitch).toBe(2);
   });
 });
+
+describe('teacher weekend balance matrix calculation', () => {
+  it('correctly classifies weekend balance statuses via calculateWeekendBalance', () => {
+    expect(calculateWeekendBalance(0, 0)).toEqual({ sat: 0, sun: 0, total: 0, status: 'quiet' });
+    expect(calculateWeekendBalance(4, 4)).toEqual({ sat: 4, sun: 4, total: 8, status: 'overloaded' });
+    expect(calculateWeekendBalance(5, 3)).toEqual({ sat: 5, sun: 3, total: 8, status: 'overloaded' });
+    expect(calculateWeekendBalance(3, 0)).toEqual({ sat: 3, sun: 0, total: 3, status: 'satHeavy' });
+    expect(calculateWeekendBalance(4, 2)).toEqual({ sat: 4, sun: 2, total: 6, status: 'satHeavy' });
+    expect(calculateWeekendBalance(0, 3)).toEqual({ sat: 0, sun: 3, total: 3, status: 'sunHeavy' });
+    expect(calculateWeekendBalance(1, 3)).toEqual({ sat: 1, sun: 3, total: 4, status: 'sunHeavy' });
+    expect(calculateWeekendBalance(2, 2)).toEqual({ sat: 2, sun: 2, total: 4, status: 'balanced' });
+    expect(calculateWeekendBalance(3, 2)).toEqual({ sat: 3, sun: 2, total: 5, status: 'balanced' });
+  });
+
+  it('aggregates weekend sessions per teacher row when lens is teachers', () => {
+    // 2026-10-18 is Sunday (day 0), 2026-10-24 is Saturday (day 6)
+    const sessions = [
+      session('sun1', '2026-10-18', '09:00', '10:00'),
+      session('sat1', '2026-10-24', '10:00', '11:00'),
+      session('sat2', '2026-10-24', '11:00', '12:00'),
+      session('sat3', '2026-10-24', '13:00', '14:00'),
+    ];
+    const board = buildPeriodBoard({ ...base, sessions }, { ...options, lens: 'teachers' });
+    const teacherRow = board.rows.find(r => r.id === 't1');
+    expect(teacherRow).toBeDefined();
+    expect(teacherRow?.weekendBalance).toEqual({
+      sat: 3,
+      sun: 1,
+      total: 4,
+      status: 'satHeavy',
+    });
+  });
+
+  it('omits weekendBalance when lens is rooms', () => {
+    const board = buildPeriodBoard({ ...base, sessions: [session('sat1', '2026-10-24')] }, { ...options, lens: 'rooms' });
+    expect(board.rows[0].weekendBalance).toBeUndefined();
+  });
+});
+

@@ -89,6 +89,14 @@
 .period-legend-workload{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
 .period-workload-detail,.period-switch-detail{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 12px;color:var(--period-ink)}
 .period-switch-detail>span:last-child{color:var(--period-muted)}
+
+/* Teacher weekend workload balance badges */
+.period-weekend-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;border:1px solid transparent;margin-left:6px}
+.period-weekend-badge[data-status=balanced]{background:color-mix(in srgb,var(--period-paper),var(--period-accent) 12%);color:var(--period-accent);border-color:color-mix(in srgb,var(--period-paper),var(--period-accent) 30%)}
+.period-weekend-badge[data-status=satHeavy],.period-weekend-badge[data-status=sunHeavy]{background:color-mix(in srgb,var(--period-paper),#d97706 14%);color:#b45309;border-color:color-mix(in srgb,var(--period-paper),#d97706 35%)}
+.period-weekend-badge[data-status=overloaded]{background:color-mix(in srgb,var(--period-paper),var(--period-danger) 14%);color:var(--period-danger);border-color:color-mix(in srgb,var(--period-paper),var(--period-danger) 35%)}
+.period-weekend-badge[data-status=quiet]{background:color-mix(in srgb,var(--period-paper),var(--period-muted) 10%);color:var(--period-muted);border-color:var(--period-line)}
+
 @media(max-width:600px){
 .period-month-days .period-workload>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .period-month-days .period-workload[data-level=veryBusy]{padding:1px 3px}

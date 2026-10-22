@@ -37,11 +37,38 @@ export type WorkloadLevel = 'free' | 'quiet' | 'busy' | 'veryBusy';
 /** 0 free, up to 1/3 of rooms quiet, up to 2/3 busy, above 2/3 very busy. */
 export const workloadLevel = (peak: number, rooms: number): WorkloadLevel =>
   peak === 0 ? 'free' : peak * 3 <= rooms ? 'quiet' : peak * 3 <= rooms * 2 ? 'busy' : 'veryBusy';
+
+export type WeekendBalanceStatus = 'quiet' | 'overloaded' | 'satHeavy' | 'sunHeavy' | 'balanced';
+
+export interface WeekendBalance {
+  sat: number;
+  sun: number;
+  total: number;
+  status: WeekendBalanceStatus;
+}
+
+/** Classifies weekend workload balance across Saturday and Sunday. */
+export function calculateWeekendBalance(sat: number, sun: number): WeekendBalance {
+  const total = sat + sun;
+  let status: WeekendBalanceStatus = 'balanced';
+  if (total === 0) {
+    status = 'quiet';
+  } else if (total >= 8) {
+    status = 'overloaded';
+  } else if (sat >= 3 && (sun === 0 || sat >= sun * 2)) {
+    status = 'satHeavy';
+  } else if (sun >= 3 && (sat === 0 || sun >= sat * 2)) {
+    status = 'sunHeavy';
+  }
+  return { sat, sun, total, status };
+}
+
 export interface PeriodRow {
   id: string;
   name: string;
   branch: { key: string; name: string };
   cells: { date: string; records: number | null; issueCount: number | null; actionableCount: number | null; approvedCount: number | null }[];
+  weekendBalance?: WeekendBalance;
 }
 export interface PeriodBoard {
   days: PeriodDay[];
@@ -126,14 +153,28 @@ export function buildPeriodBoard(input: DenseDayInput, options: PeriodOptions): 
       teacherSwitch: counts.overlap + counts.cover };
   });
   const rows = [...definitions.values()].sort((a, b) => a.branch.name.localeCompare(b.branch.name)
-    || a.name.localeCompare(b.name, undefined, { numeric: true }) || a.id.localeCompare(b.id)).map(row => ({
-    ...row, cells: days.map(day => ({ date: day.date,
+    || a.name.localeCompare(b.name, undefined, { numeric: true }) || a.id.localeCompare(b.id)).map(row => {
+    const cells = days.map(day => ({ date: day.date,
       records: day.available ? dailyRows.get(day.date)?.get(row.id)?.records ?? 0 : null,
       issueCount: day.available ? dailyRows.get(day.date)?.get(row.id)?.issueCount ?? 0 : null,
       actionableCount: day.available ? dailyRows.get(day.date)?.get(row.id)?.actionableCount ?? 0 : null,
       approvedCount: day.available ? dailyRows.get(day.date)?.get(row.id)?.approvedCount ?? 0 : null,
-    })),
-  }));
+    }));
+    let weekendBalance: WeekendBalance | undefined;
+    if (lens === 'teachers') {
+      let sat = 0;
+      let sun = 0;
+      for (const cell of cells) {
+        if (cell.records !== null) {
+          const dayOfWeek = new Date(`${cell.date}T12:00:00+07:00`).getUTCDay();
+          if (dayOfWeek === 6) sat += cell.records;
+          else if (dayOfWeek === 0) sun += cell.records;
+        }
+      }
+      weekendBalance = calculateWeekendBalance(sat, sun);
+    }
+    return { ...row, cells, weekendBalance };
+  });
   return { days, rows, branches: [...branches.values()].sort((a, b) => a.name.localeCompare(b.name)),
     maxCellCount: Math.max(0, ...rows.flatMap(row => row.cells.map(cell => cell.records ?? 0))) };
 }

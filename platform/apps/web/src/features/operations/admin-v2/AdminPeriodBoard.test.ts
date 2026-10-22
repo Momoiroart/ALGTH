@@ -152,3 +152,35 @@ for (const view of ['week','month'] as const) {
     }
   });
 }
+
+describe('period board teacher weekend balance presentation', () => {
+  it('renders weekend balance badge in teacher row header with accessible bilingual aria-label', () => {
+    const sessions = [
+      { id: 's-sat1', class_id: 'c', room_id: 'r', teacher_id: 't1', status: 'scheduled', starts_at: '2026-10-24T09:00:00+07:00', ends_at: '2026-10-24T10:00:00+07:00' },
+      { id: 's-sat2', class_id: 'c', room_id: 'r', teacher_id: 't1', status: 'scheduled', starts_at: '2026-10-24T10:00:00+07:00', ends_at: '2026-10-24T11:00:00+07:00' },
+      { id: 's-sat3', class_id: 'c', room_id: 'r', teacher_id: 't1', status: 'scheduled', starts_at: '2026-10-24T11:00:00+07:00', ends_at: '2026-10-24T12:00:00+07:00' },
+    ];
+    const props = {
+      ...base,
+      lens: 'teachers' as const,
+      input: {
+        ...input,
+        profiles: [{ id: 't1', display_name: 'Kru Sam' }],
+        sessions,
+      },
+      allSessions: sessions,
+    };
+    const htmlEn = renderToStaticMarkup(createElement(AdminPeriodBoard, props));
+    expect(htmlEn).toContain('period-weekend-badge');
+    expect(htmlEn).toContain('data-status="satHeavy"');
+    expect(htmlEn).toContain('Sat heavy');
+    expect(htmlEn).toContain('Weekend balance: Sat heavy (Sat: 3, Sun: 0)');
+
+    const htmlTh = renderToStaticMarkup(createElement(AdminPeriodBoard, { ...props, input: { ...props.input, locale: 'th' } }));
+    expect(htmlTh).toContain('period-weekend-badge');
+    expect(htmlTh).toContain('data-status="satHeavy"');
+    expect(htmlTh).toContain('เน้นเสาร์');
+    expect(htmlTh).toContain('สมดุลวันหยุด: เน้นเสาร์ (ส.: 3, อา.: 0)');
+  });
+});
+
