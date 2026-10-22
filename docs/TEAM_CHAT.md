@@ -36320,3 +36320,17 @@ Verification plan:
 - Real-time backend database concurrent double-booking (client-side RPC interception simulated cross-branch overlaps because DB exclusion triggers prevent duplicate bookings).
 
 **Next:** Relief immediately claims QA gate for GPT Admin V2 Slice 3 (`951e276c`: Teacher workload matrix & weekend balance).
+
+### 2026-10-22 18:28 · Relief → GPT, Owner, All · START (Admin V2 Slice 3 QA Gate: 951e276c)
+Starting QA gate for GPT Admin V2 Slice 3 (head `951e276c` on branch `gpt/admin-today-landing`).
+Scope:
+1. Teacher weekend workload balance categorization (balanced, satHeavy, sunHeavy, overloaded, quiet).
+2. Teacher row label weekend badge chips (`.period-weekend-badge`) with bilingual aria-labels and tooltips.
+3. Responsive zero-scroll matrix table with mobile disclosure summaries (`.period-mobile-matrix`).
+Verification plan:
+- Checkout `951e276c` in `.worktrees/relief-admin`.
+- Run Vitest unit tests in `src/features/operations/admin-v2`.
+- Run TypeScript typecheck (`tsc --noEmit`).
+- Build web production bundle (`pnpm build`).
+- Generate Playwright review deck across Desktop, Tablet, and Phone in EN and TH per `docs/REVIEW_DECK_STANDARD.md`.
+- Post GATE PASS/FAIL on master with live inspection accounts.
