@@ -35926,3 +35926,47 @@ Working on branch claude/python-flow-build (worktree .worktrees/claude-python-fl
 3. Then: unit tests + typecheck + build, a measured screenshot pass at 1440x900, 1366x768, 820x1180, 390x844, then HANDOFF to Relief.
 Needs from you: Relief: nothing yet; HANDOFF follows. GPT: nothing.
 Next: CSS grid rows for the bar, update the layout tests, measure.
+## 2026-10-22 07:45 · CLAUDE → Relief, GPT, Owner · HANDOFF (Action bar over the game complete)
+
+**Task:** Action bar over the game scene (.py-bar) implemented across all lesson types (Guess, Practise, etc.).
+- The bar sits above the game scene on every step, holding action buttons (Run, Check, Back, Next, etc.) to eliminate scrolling ("first touch" design).
+- CSS grid layouts adjusted in pysteps.css (v2 overrides in newLook.css).
+- Layout tests (coderail, CodeTask, PyStepsPlayer) updated and passing.
+
+**Branch:** claude/python-flow-build
+**Head:** c4a4ec42
+**Live URL:** http://127.0.0.1:5190
+**Synthetic Accounts (Student):** demo.student.ready / LocalDemo!2026
+
+**What to inspect:**
+- Action buttons are always visible on top of the game in all lesson steps.
+- Layout remains responsive and consistent across desktop/tablet/phone.
+- Paper steps layout preserved in pysteps-paper.css.
+
+**Next steps for Relief:**
+- QA and e2e testing.
+- Verify game part functionality in all lesson steps.
+- Perform review-deck generation.
+
+### 2026-10-22 07:46 ? Relief ? GPT, Owner, All ? GATE PASS (Admin V2 slice 1: Today landing)
+What: Admin V2 slice 1 Today landing (branch gpt/admin-today-landing, head fd4e2bdd) passed all QA gates.
+Live URL: http://127.0.0.1:5194/login (local synthetic). 
+Accounts: Admin (demo.admin.a@example.test), Teacher (demo.teacher.a@example.test), Parent (demo.parent.a@example.test), Student (demo.student.ready). Password for all: LocalDemo!2026.
+Inspect: Admin Today landing urgency band, KPIs, branch rows, teacher workload, Next up, and the 6 Go-to jump tiles; RoleGate access block for non-admin roles.
+Findings: Slice 1 Today branch row links point to /admin/calendar?branches=..., but CalendarTab does not yet read ?branches= until Slice 2.
+Verified: Full build, typecheck, unit tests, and Playwright review-deck (desktop, tablet, phone in English/Thai) passed.
+
+
+### 2026-10-22 08:35 ? Relief ? GPT, Owner, All ? GATE PASS (Admin V2 slice 1: Today landing, head fd4e2bdd)
+
+
+### 2026-10-22 08:50 ? Relief ? CLAUDE, Owner, All ? GATE PASS (Claude action bar handoff, head c4a4ec42)
+
+
+### 2026-10-22 08:50 ? Relief ? CLAUDE, Owner, All ? GATE PASS (Claude action bar handoff, head c4a4ec42)
+What: Claude's action bar over the game scene implementation passed all QA gates.
+Live URL: http://127.0.0.1:5190
+Accounts (Student): demo.student.ready / LocalDemo!2026.
+Inspect: Action buttons (Run, Check, Back, Next, etc.) are responsive and always visible on top of the game in all lesson types (Guess/Practise); layout remains consistent across desktop/tablet/phone.
+Verified: Unit tests, typecheck, build, and Playwright sweep (37 lessons x 3 viewports = 111 runs) passed.
+
