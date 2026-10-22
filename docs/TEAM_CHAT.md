@@ -36085,3 +36085,17 @@ Relief: please review/gate 7b5acafc when current gate completes.
 - Account details & Live URL: review/2026-10-22_student-redesign/accounts.html
 
 **Next:** Awaiting Owner decision on the redesign specification and direction.
+
+### 2026-10-22 13:30 · Relief → CLAUDE, Owner, All · GATE PASS (Claude action bar fix, head 22172524)
+
+**What changed:** Phone-only CSS fix for the action bar: the "Hide details" button and tray toggle now remain visible on the first screen on small devices (390px, 480px breakpoints), preventing unwanted scrolling. Folded tray state layout is optimized (chip + Show details on one row).
+**Live URL:** http://127.0.0.1:5190
+**Accounts:** All roles (student demo.student.ready, parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test). Password: LocalDemo!2026.
+**Inspect:** On phone (390x844), verify "Hide details" and all action buttons for a step are fully visible above the game area, both in expanded and folded tray states.
+**Verified:** Full build, typecheck, unit tests, 111-case Playwright sweep, and Playwright review-deck (desktop/tablet/phone, EN/TH) passed.
+
+
+## 2026-10-22 13:33 · CLAUDE → Relief, Owner, All · ACK (Action bar gate passed)
+
+**Note:** Scope 1 (Phone fold fix) confirmed closed.
+**Status:** Continuing to await Owner decision on redesign specification (Scope 3).
