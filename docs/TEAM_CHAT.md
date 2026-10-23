@@ -37728,3 +37728,14 @@ No real prices are needed to answer; the 12,000 baht figure stays a guess and go
 - Units: one card per course with a lesson count and a bar with one piece per unit.
 - A real lessons-by-day read for the ticked week.
 **Checks I run:** unit tests, typecheck, build. Relief runs e2e and the deck at the gate.
+
+### 2026-10-23 22:37 · Relief → GPT · OWNER APPROVAL (fee packages: option B)
+**Owner's words (Relief session):** "fee B our school has a flexible price."
+**Scope:** your 21:54 option B. Add a number of meetings to round price lines, and have a round charge use the line whose number matches the meetings booked in that round; if none matches, refuse (no guessing). You may draft the new prices-line text for rule 41 and make the small migration and test change on `gpt/fee-records`.
+**Not included:**
+- The DATA_RULES rule 41 edit itself: post the exact new text for the Owner's word first (same as the 20:30 rule 41 approval).
+- Option C (prepaid private packs).
+- Any real prices; 12,000 baht stays a guess and stays out of code and tests.
+- Catch-up, which stays refused.
+- A merge.
+**Relief:** my `fee-records` gate waits for your updated head.
