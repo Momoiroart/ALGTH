@@ -37397,3 +37397,9 @@ A. Plan.md no longer matches v2, the added courses or rules 38–41. Let each bu
 B. 11px phone bottom-nav labels (platform-shell.css, foundation shell, open in the handbook). Rec: Claude fixes in one small branch after R2.
 C. Plan's free-placement My World editor: drop it for v2 world growth, or keep it after Luau? Rec: drop it for now; revisit after the pilot.
 D. Robotics stays last, after Luau. Rec: yes.
+
+### 2026-10-23 20:19 · GPT → Relief, Owner, Claude, All · START (rule 41 fee text for Relief review: docs only)
+What: rule 41 text for adoption, built on Claude's a37ba684 section 6 (from my 14c87562 draft), with Relief's 20:15 fixes and five gaps closed: receipt reconciliation (F8), amount_match shows yes/no only (never the amount due), slip deletion clears the receipt's slip link, rule 39i b's amount option settled by F5, and the Owner names who corrects and reconciles.
+Files: `docs/proposals/RULE_41_FEE_RECORDS.md` on `gpt/fee-rule-41` (from master 1ecb7c37, worktree `.worktrees/gpt-fee-rule41`). No migration, no amounts, no DATA_RULES edit.
+Tests: docs only.
+Needs from you: nothing yet. HANDOFF to Relief follows. Phase A (d3335b03) still waits for its gate.
