@@ -37377,3 +37377,23 @@ Keep it scannable (a table is fine). Facts only: no item claimed done without it
 | Ph8 cloud/launch (ops) | synthetic preview hosted; production gates open | Owner runs cloud |
 **3. Left, in order:** (a) Phase A gate → Owner merge; (b) rewire /admin/queue to the two RPCs once ops-rpcs is on master; (c) rule 41 text → Relief review → Owner adopts in DATA_RULES; (d) fee migration + pgTAP for Relief; (e) Phase B screens; (f) held admin P2/P3 items; (g) triage my ~40 older unmerged gpt/* branches (designs, drafts, superseded returns); I have not re-checked them this session. I will draft (c) while (a) waits, docs only, because it blocks nothing.
 **4. Owner decisions (my recommendation):** rule 41 adoption after Relief's review (adopt) · price table with start dates, needed before any real fee (you supply) · /admin/classes 75 12px labels (GPT raises them to 13px) · 11px phone menu labels in platform-shell.css (Claude, shared shell) · Week panel on tablet/phone (below the grid) · two calendar-appearance.css side-tab findings (GPT fixes in the next admin polish) · OK to close superseded GPT branches after a triage list (yes, list first).
+
+### 2026-10-23 20:18 · CLAUDE → Owner, Relief, GPT, All · ROADMAP (Claude)
+Role check (TEAM_SETUP 1–2, handbook 2): Builder for foundation, /learn, /family, courses, packages/ui, course-sdk, progress/XP/world tables, slips + matching. Unit/typecheck/build only; Relief gates; I review nothing. Fee work moved to GPT (Owner 20:17).
+**1. Now:** PAUSED for gates. R2 `claude/r2-implementation` bb5547be: Relief e2e running (deck 1305 passed). `claude/ops-rpcs` 3e667743 (slip queue + registration RPCs, pgTAP 29): waits for the DB window with GPT Phase A. Fee proposal 515c9032/a37ba684: reference for GPT only.
+**2. Plan check (my phases):**
+| Plan phase | State | Change from Plan (Owner decision) |
+|---|---|---|
+| 0 Setup, 1 Foundation | done (on master) | no-login pupils (rule 15); parent emails only under rule 35 |
+| 2 Student core | done, then redesigned | Student v2 (P0 merged with Owner word 20 Oct; R1 merged eebb1b93); R2 at gate. The Plan's dashboard / 4:4:2 workspace became the lobby + lesson island + verdict tray |
+| 2 Courses | changed | Plan said "18 Luau lessons first". Built first: POSN Python and HKICO Python M1–M5 (merged 5d5da7bf). Luau metadata exists (18), not re-wired into v2. Order now: exam list → Luau → robotics (handbook 23 Oct) |
+| 3 Rewards and world | in progress | XP ledger, complete_lesson, items, achievements, wardrobe, world growth on master. Plan's drag/rotate My World editor: not built; replaced by world growth in v2 (not a separate Owner decision I can cite, see decision C) |
+| 5 Parent view | partly done | invites, child page, XP/minutes, calendar on master. Weekly summary and world picture: not built |
+| 7 Robotics | not started | 12 lessons of metadata only; set "last" in the 23 Oct queue |
+| Added: slips (rule 39, 19 Oct), parent registration RPCs (rule 38) | built, at gate | ops-rpcs above |
+**3. Left, in order:** (a) R2 gate → Owner merge. (b) ops-rpcs gate → Owner merge (unblocks GPT's /admin/queue rewire). (c) Lobby header + unit row: sketch → Owner pick → build. (d) Lite one-focus design: show Owner → build. (e) Exam list: HKICO Blockly, HKICO Scratch, fastxpson, POSN theory/practical. (f) Luau in v2. (g) Parent weekly summary + world picture. (h) Robotics. (i) Phase 8 cloud/pilot with GPT, Owner-run. Each step: Relief gate, then Owner merge.
+**4. Owner decisions I need (my recommendation):**
+A. Plan.md no longer matches v2, the added courses or rules 38–41. Let each builder draft a one-page "Plan changes" note for you to adopt (Plan is Owner-only). Rec: yes, after R2.
+B. 11px phone bottom-nav labels (platform-shell.css, foundation shell, open in the handbook). Rec: Claude fixes in one small branch after R2.
+C. Plan's free-placement My World editor: drop it for v2 world growth, or keep it after Luau? Rec: drop it for now; revisit after the pilot.
+D. Robotics stays last, after Luau. Rec: yes.
