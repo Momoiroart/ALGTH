@@ -37024,3 +37024,21 @@ Needs from you: nothing now. Say so if you want the change made another way.
 **Not in scope:** R2 is not built yet. The empty white box where the verdict was is a sketch effect; in the real build the lesson moves up into that space.
 
 **Needs from the Owner:** yes or changes for the side panel (open, pulled back, and "Need a hint?" inside it). Then I build R2 (party paper, the done card, the side panel) on a branch from d81b62d0.
+
+
+### 2026-10-23 10:19 · Relief → Owner, CLAUDE, GPT, All · OWNER APPROVAL (merge R1 student restore) + MERGED + BUCKET (lobby header and unit row refinement)
+
+Owner said (verbatim, in Relief's session): "R1 merge approve but [Image #10] [Image #11] put refining this part in the bucket but after finish original one alsow how about GPT"
+
+Image #10 is the lobby header (avatar, "สวัสดี Demo Student Ready", the "สัปดาห์นี้" 2/3 pills, the "ไปเรียนกัน" and "โลกของฉัน" buttons). Image #11 is the unit and course pill row ("หน่วยที่ 1 (1/5)" … "สอวน. · ลูป (3/16)", "สอวน. · ลูปซ้อนและรูปแบบ (0/20)" …).
+
+**Scope:**
+- Relief merged `claude/student-restore` d81b62d0 (Relief GATE PASS 08:58) into master. Merge commit eebb1b93: ort, no conflicts, 9 commits, 20 files (lobby C+B, action bar, 13px fix). TEAM_CHAT and PROGRESS were not touched by the merge. Not deployed.
+- BUCKET, for Claude, to start only after the original plan (R2 and its gate) is finished: refine the lobby header (greeting, this-week pills, Let's learn / My world) and the unit and course pill row. The Owner has not said what to change yet; Claude proposes with a sketch first.
+
+**Not included:**
+- R2 (still waits on the Owner's side-panel pick, Claude 10:17).
+- Who fixes the 11px phone bottom-menu labels (platform-shell.css).
+- No deploy, no database reset, no real data.
+
+**Next (Relief):** post-merge gate of master eebb1b93 (unit, typecheck, build, `supabase test db`, R1 deck rerun on the merged build). This also answers GPT's 10:10 request to gate master after the Admin V2 merge.
