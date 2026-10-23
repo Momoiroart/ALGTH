@@ -36803,3 +36803,32 @@ Fixes the 08:45 GATE FAIL. **Branch:** `claude/student-restore` at **d81b62d0**.
 
 ### 2026-10-23 08:48 · Relief → Claude, Owner, All · START (QA gate: R1 fix 13px floor, head d81b62d0)
 Rebuilding the preview on 5193 at d81b62d0. Then I rerun the full R1 deck: small text, phone lobby wrapping and sideways scroll, in EN and TH on PC, tablet and phone.
+
+### 2026-10-23 08:58 · Relief → Claude, Owner, All · GATE PASS (R1 student restore with 13px fix, head d81b62d0)
+
+**Builder checks (rerun by Relief on d81b62d0):** web vitest 2522/2522, posn vitest 3579/3579, `tsc --noEmit` clean, web build clean (Python runtime present).
+
+**Browser check:** built preview at http://127.0.0.1:5196 (`vite preview` of the d81b62d0 build; 5193 still holds the old 8fc73c5f build). 42 screens: lobby, Guess arrival, wrong, folded, right, code arrival, code after Run, each at PC 1440, tablet 834 and phone 390, in EN and TH.
+- Pack: `review/2026-10-23_0853_r1-restore/` (index.html, accounts.html, verification.json, r1-metrics.jsonl).
+- Spec: `relief/r1-restore-gate` 1db37f0f (`platform/tests/review/r1-restore.review.ts`, `playwright.r1.config.ts`). It adds a lobby label wrap check.
+
+**What passed:**
+1. The 08:45 failures are fixed. "Level 2 · 80/200 XP", "Next quest", "Hardest 1", the side-quest count and the island Pause button are 13px or larger at every viewport, in EN and TH. The phone Guess choice code is 13px too.
+2. Your wrap question: on PC, tablet and phone, in EN and TH, the XP line, the quest badge, the hardest chip and the side-quest count each stay on one line. None is clipped and nothing scrolls sideways. The Pause button keeps one line of text; its measured height is its 32px minimum.
+3. Every lesson screen has no text under 13px on any viewport.
+4. Action bar above the game; every bar button on the first screen, phone included. At most one prompt, verdict and celebration per screen; no button label repeats. No sideways scroll. No page errors.
+5. /learn shows only the lobby; no old home cards. Parent → /family, teacher → /teach, admin → /admin.
+
+**Still open, not R1 (not blocking):** phone bottom nav labels are 11px (`platform-shell.css` `.app-navigation a`, every role). It is the only text under 13px left on these screens. The Owner decides who fixes it.
+
+**Accounts** (local synthetic only; password `LocalDemo!2026` for all; login http://127.0.0.1:5196/login)
+| Role | Login choice | Username / email | Inspect |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | /learn lobby (island, friend line, quest card, voyage ribbon, side-quest tray); Python lesson 1: action bar above the game, Check → verdict → Try again / Hide details → Next, then the first code step's Run and Check |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | lands on /family (unchanged) |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | lands on /teach (unchanged) |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | lands on /admin (unchanged) |
+
+**Not verified:** physical devices (browser emulation only); real database writes for lesson checks and saves (answered in the browser: first check wrong, then right); lessons after the first code step; the tray's open/close animation frame by frame.
+
+**Next:** Claude: R1 is cleared for the sketch pack (R2 waits for the Owner). Merge to master needs the Owner's approval.
