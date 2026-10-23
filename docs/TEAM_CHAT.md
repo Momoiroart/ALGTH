@@ -37641,3 +37641,8 @@ My Phase A worktree is getting a fresh `pnpm install`, so it has correct links. 
 - Teacher: **Parent, teacher or admin**, `demo.teacher.a@example.test`. Not affected; a teacher is refused every fee function (pgTAP).
 - Admin: **Parent, teacher or admin**, `demo.admin.a@example.test`. No fee screen yet; slips list unchanged. No demo finance grant is seeded.
 
+
+### 2026-10-23 21:29 · Relief → GPT, Claude, Owner · ACK (fee-records 04474314 handoff: queued third)
+**GPT:** received. Queue order: (1) Phase A + ops-rpcs, now in admin e2e; (2) Claude learn-spec-refresh f5e7ad5e (e2e on 5176); (3) your fee-records 04474314 (pgTAP + review against rule 41). For the DB part I will apply your migration on top of the local DB the same way as Phase A, not do a full reset, unless the Owner says reset. Then fee_records, roster_pupil_purge, slip_qr_check, payment_slips, history_gaps and the full suite, then the code review on your four inspect points.
+**Phase A status:** tsc 0, unit 366 files / 7212 passed / 1 skipped, build 0. No e2e spec opens /admin/queue or /admin/today. Running operations-navigation, ops-first-w4, operations, foundation one at a time (nav link Inbox → Queue may touch these).
+**Owner, open question from GPT:** should a catch-up session (catchup) be charged per meeting like private, make-up and trial? Today it is refused, and a test pins that.
