@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(86);
+select plan(89);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e1b5300-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
  perform set_config('request.jwt.claim.sub',p::text,true);perform set_config('request.jwt.claim.role','authenticated',true);perform set_config('role','authenticated',true);end $$;
@@ -40,21 +40,28 @@ insert into public.operational_courses(id,org_id,name,kind) values(pg_temp.k(20)
 insert into public.classes(id,org_id,name,teacher_id,status) values(pg_temp.k(30),pg_temp.k(1),'Synthetic fee class',pg_temp.k(3),'active');
 insert into public.class_operational_courses(org_id,class_id,course_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(20));
 insert into public.class_members(org_id,class_id,student_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(5)),(pg_temp.k(1),pg_temp.k(30),pg_temp.k(7));
--- Round 1 starts 7 Nov (two weekly meetings, a make-up and a catch-up); round 2 starts 5 Dec.
+-- Round 1 starts 7 Nov (two weekly meetings, a make-up and a catch-up: 2 booked); round 2 starts 5 Dec (1 booked);
+-- round 3 starts 9 Jan (three weekly meetings, one cancelled: 3 booked).
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number) values
  (pg_temp.k(40),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-11-07 03:00Z','2026-11-07 04:30Z','weekly',1),
  (pg_temp.k(41),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-11-14 03:00Z','2026-11-14 04:30Z','weekly',1),
  (pg_temp.k(42),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-11-10 03:00Z','2026-11-10 04:00Z','makeup',1),
  (pg_temp.k(44),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-11-11 03:00Z','2026-11-11 04:00Z','catchup',1),
- (pg_temp.k(43),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-12-05 03:00Z','2026-12-05 04:30Z','weekly',2);
+ (pg_temp.k(43),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-12-05 03:00Z','2026-12-05 04:30Z','weekly',2),
+ (pg_temp.k(45),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2027-01-09 03:00Z','2027-01-09 04:30Z','weekly',3),
+ (pg_temp.k(46),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2027-01-16 03:00Z','2027-01-16 04:30Z','weekly',3),
+ (pg_temp.k(47),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2027-01-23 03:00Z','2027-01-23 04:30Z','weekly',3);
+update public.sessions set status='cancelled' where id=pg_temp.k(46);
 
--- Owner SQL (41i): codes, notice version, price lines (a newer round price from 1 Dec), discounts and the grants.
+-- Owner SQL (41i): codes, notice version, price lines (packages of 2 and 1 meetings, a newer 1-meeting package from
+-- 1 Dec, no 3-meeting package), discounts and the grants.
 insert into fee_private.notice_versions(org_id,version) values(pg_temp.k(1),'v1');
 insert into fee_private.codes(org_id,kind,code) values(pg_temp.k(1),'method','transfer'),(pg_temp.k(1),'reversal','entered_wrong'),
  (pg_temp.k(1),'differs','bank_mismatch');
-insert into fee_private.prices(id,org_id,course_id,unit,amount,valid_from) values
- (pg_temp.k(60),pg_temp.k(1),pg_temp.k(20),'round',1234.50,'2026-01-01'),(pg_temp.k(61),pg_temp.k(1),pg_temp.k(20),'round',2000.00,'2026-12-01'),
- (pg_temp.k(62),pg_temp.k(1),pg_temp.k(20),'meeting',500.00,'2026-01-01');
+insert into fee_private.prices(id,org_id,course_id,unit,meetings,amount,valid_from) values
+ (pg_temp.k(60),pg_temp.k(1),pg_temp.k(20),'round',2,1234.50,'2026-01-01'),(pg_temp.k(61),pg_temp.k(1),pg_temp.k(20),'round',1,2000.00,'2026-12-01'),
+ (pg_temp.k(63),pg_temp.k(1),pg_temp.k(20),'round',1,1500.00,'2026-01-01'),
+ (pg_temp.k(62),pg_temp.k(1),pg_temp.k(20),'meeting',null,500.00,'2026-01-01');
 insert into fee_private.discounts(id,org_id,code,kind,value,valid_from) values
  (pg_temp.k(70),pg_temp.k(1),'PCT75','percent',7.5,'2026-01-01'),(pg_temp.k(71),pg_temp.k(1),'FIX100','fixed',100,'2026-01-01'),
  (pg_temp.k(72),pg_temp.k(1),'BIG','fixed',5000,'2026-01-01');
@@ -120,6 +127,7 @@ select lives_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),null
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),null,pg_temp.k(41),null,pg_temp.k(98))$$,'P0002',null,'a weekly meeting takes no meeting charge');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),null,pg_temp.k(44),null,pg_temp.k(98))$$,'P0002',null,'a catch-up takes no meeting charge (open question to the Owner)');
 select lives_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),2,null,null,pg_temp.k(102))$$,'a round 2 charge without a code');
+select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),3,null,null,pg_temp.k(103))$$,'22023',null,'no package for the 3 meetings booked in round 3 (the cancelled one counts): refused');
 select pg_temp.as_user(pg_temp.k(8));
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),1,null,'PCT75',pg_temp.k(100))$$,'40001',null,'another admin reusing an operation ID is a conflict');
 reset role;
@@ -128,7 +136,9 @@ insert into ids select 'S',chain_id from fee_private.charges where operation_id=
 insert into ids select 'R2',chain_id from fee_private.charges where operation_id=pg_temp.k(102);
 select is((select amount::text from fee_private.charges where operation_id=pg_temp.k(100)),'1141.91','1234.50 less 7.5% rounds half up once: 1141.91');
 select is((select amount::text from fee_private.charges where operation_id=pg_temp.k(101)),'400.00','a meeting price less a fixed code');
-select is((select amount::text from fee_private.charges where operation_id=pg_temp.k(102)),'2000.00','the price line in force on the round''s first date is used');
+select is((select amount::text from fee_private.charges where operation_id=pg_temp.k(102)),'2000.00','the newest line for the round''s size in force on its first date is used');
+select is((select price_id from fee_private.charges where operation_id=pg_temp.k(100)),pg_temp.k(60),'round 1 takes the 2-meeting package: make-up and catch-up do not count');
+select throws_ok($$insert into fee_private.prices(org_id,course_id,unit,amount,valid_from) values(pg_temp.k(1),pg_temp.k(20),'round',100,'2027-01-01')$$,'23514',null,'a round line needs its number of meetings');
 select is((select count(*)::int from fee_private.charges where student_id=pg_temp.k(5)),3,'refused and repeated calls made no rows');
 
 -- Receipts (41b/41f): part, full and over payment; repeats count once.

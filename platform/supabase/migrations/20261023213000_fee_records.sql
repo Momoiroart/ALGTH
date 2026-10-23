@@ -56,15 +56,18 @@ create table fee_private.notice_versions (
 );
 
 -- 41b: price lines (owner SQL). A charge uses the line in force on its date; a new line never changes a charge (41f).
+-- A round line is a package: one amount for a round of exactly `meetings` booked meetings (Owner 23 Oct 2026, option B).
 create table fee_private.prices (
  id uuid primary key default gen_random_uuid(),
  org_id uuid not null,
  course_id uuid not null,
  unit text not null check (unit in ('round','meeting')),
+ meetings integer check (meetings between 1 and 999),
  amount numeric(12,2) not null check (amount > 0),
  valid_from date not null,
+ constraint prices_meetings check ((unit = 'round') = (meetings is not null)),
  unique (org_id, id),
- unique (org_id, course_id, unit, valid_from),
+ unique nulls not distinct (org_id, course_id, unit, meetings, valid_from),
  foreign key (org_id, course_id) references public.operational_courses(org_id, id)
 );
 
@@ -200,19 +203,24 @@ $$;
 
 -- 41b/41f: the price line and discount of a charge and its amount. The date is the Bangkok date of the round's first
 -- meeting in the class (or of the session); the line is the newest one in force then for the class's operational
--- course, unless p_price keeps an earlier line (a revision). A percent is rounded half up to 0.01, once.
+-- course, unless p_price keeps an earlier line (a revision). A round takes only a line whose number of meetings equals
+-- the meetings booked in it: make-ups, catch-ups and teacher-added meetings do not count, a cancelled meeting does.
+-- No such line: refused, never guessed. A percent is rounded half up to 0.01, once.
 create function fee_private.priced(p_org uuid, p_class uuid, p_round integer, p_session uuid, p_price uuid, p_code text,
  out price_id uuid, out discount_id uuid, out amount numeric)
 language plpgsql stable security definer set search_path=pg_catalog as $$
-declare on_day date; base numeric; d fee_private.discounts;
+declare on_day date; booked integer; base numeric; d fee_private.discounts;
 begin
- select (min(s.starts_at) at time zone 'Asia/Bangkok')::date into on_day from public.sessions s
+ select (min(s.starts_at) at time zone 'Asia/Bangkok')::date,
+   count(*) filter (where not s.unscheduled and s.kind not in ('makeup','catchup'))
+  into on_day, booked from public.sessions s
   where s.org_id=p_org and s.class_id=p_class and (case when p_session is null then s.round_number=p_round else s.id=p_session end);
  if on_day is null then raise exception 'Not found' using errcode='P0002'; end if;
  if p_price is null then
   select p.id,p.amount into price_id,base from fee_private.prices p
    join public.class_operational_courses cc on cc.org_id=p.org_id and cc.course_id=p.course_id
   where p.org_id=p_org and cc.class_id=p_class and p.unit=case when p_session is null then 'round' else 'meeting' end and p.valid_from<=on_day
+   and (p_session is not null or p.meetings=booked)
   order by p.valid_from desc limit 1;
   if price_id is null then raise exception 'No price' using errcode='22023'; end if;
  else
