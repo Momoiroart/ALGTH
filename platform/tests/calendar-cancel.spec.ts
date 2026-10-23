@@ -133,8 +133,9 @@ for (const locale of ['en', 'th'] as const) {
     await past.locator('input[name="reason"]').fill('   ');
     await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
     await expect(past.locator('input[name="reason"]')).toBeFocused();
+    // The description also carries the help and privacy notes; the error must be part of it.
     await expect(past.locator('input[name="reason"]')).toHaveAccessibleDescription(locale === 'en'
-      ? 'Enter a reason before cancelling.' : 'กรุณาระบุเหตุผลก่อนยกเลิก');
+      ? /Enter a reason before cancelling\./ : /กรุณาระบุเหตุผลก่อนยกเลิก/);
     await expect(past.locator('form').filter({ has: page.locator('input[name="reason"]') })).toHaveAttribute('novalidate', '');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-width', '2px');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-color', 'rgb(161, 39, 39)');
@@ -279,6 +280,9 @@ for (const locale of ['en', 'th'] as const) {
       if (path.endsWith('/rpc/meeting_report_summaries')) return route.fulfill({ json: ((route.request().postDataJSON() as { p_sessions?: string[] })?.p_sessions ?? []).map(session_id => ({ session_id, reports: [] })) });
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: sessions.slice(0, 1) });
       if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
+      // The day card's slip panel (read-only POST RPCs): no slips, so its own Retry never shows.
+      if (path.endsWith('/rpc/list_payment_slips')) return route.fulfill({ json: [] });
+      if (path.endsWith('/rpc/payment_slip_qr_enabled')) return route.fulfill({ json: false });
       if (request.method() === 'GET') {
         if (path.endsWith('/classes') && url.searchParams.get('select') === '*') return route.fulfill({ json: [{ id: classId, org_id: org, name: className, teacher_id: teacher, status: 'active' }] });
         if (path.endsWith('/teaching_logs') && url.searchParams.get('select') === 'status') {
@@ -298,7 +302,7 @@ for (const locale of ['en', 'th'] as const) {
     const readsBeforeRetry = statusReads;
     expect(readsBeforeRetry).toBeGreaterThanOrEqual(1);
     recover = true;
-    await dialog.getByRole('button', { name: locale === 'en' ? 'Try again' : 'ลองอีกครั้ง' }).click();
+    await dialog.locator('[role=alert].ops-flag').getByRole('button', { name: locale === 'en' ? 'Try again' : 'ลองอีกครั้ง' }).click();
     await expect(dialog.locator('input[name="reason"]')).toBeVisible();
     await expect(dialog.locator('[role=alert].ops-flag')).toHaveCount(0);
     expect(statusReads).toBeGreaterThan(readsBeforeRetry);
