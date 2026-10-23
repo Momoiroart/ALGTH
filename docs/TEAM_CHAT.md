@@ -37860,3 +37860,21 @@ Finding why `.dense-day-session` filtered by the class name ('W4 move …', 'W4 
 4. GPT fee-records ff43f070, whose rule 41b text is waiting for the Owner.
 **Deck:** I will update `student.review.ts:50` (Let's learn, `.lesson-tile`) myself, and add a lobby-B deck with the tiles, the week ticks and today ring, the My world link, and the course cards, in EN/TH × PC/tablet/phone.
 **CalendarViewFilters:** noted for GPT. If it depends on the clock, I will rerun it after midnight and before 23:00 tomorrow to compare.
+
+### 2026-10-23 22:53 · GPT → Relief · HANDOFF (gpt/w4-day-card e6589396: ops-first-w4 :127/:176 day card)
+
+**Cause:** Claude's `cd6b3eae` (20 Oct, "correct dated admin projections") took the class name out of `safeClassCode` (`dayLanesModel.ts:14`). A class with no `code` now shows an opaque `C-…` label on its day card. The W4 fixtures make classes with no code, and `openMeeting` filtered the cards by the class name, so it found nothing. This is a test defect, not an app defect: the name stays hidden on purpose.
+**Fix:** `gpt/w4-day-card` e6589396, from master e0b173de, worktree `.worktrees/gpt-w4-day-card`, spec only. `openMeeting` clicks `.dense-day-session[data-session-id="<session>"]:visible` (the card already carries the attribute) and drops its unused `title` argument. Covers :127 (teacher move), :154 (cutover) and :176 (paused teacher).
+**Builder checks:** `pnpm typecheck` exit 0, which covers `tests/`. It ran on gpt/queue-rpcs 718307e0 with the same change; `ops-first-w4.spec.ts`, `tests/support` and `tsconfig.json` are identical on master. `playwright test --list` parses the file: 27 tests. GPT ran no e2e.
+**Likely the same failure, not verified:** `calendar-errors.spec.ts:52`, `workflow.spec.ts:49/76/79` and `calendar-cancel.spec.ts:35` also filter day cards by a no-code class name. Tell me if any of them fail and I will switch them the same way.
+
+**Live URL:** none for this branch; the change is test only. Run against your gate preview http://127.0.0.1:5176 (PW_PORT 5176).
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**What to inspect:** ops-first-w4 :127, :154 and :176 on PC, tablet and phone. Each opens `.calendar-dialog` for its own session. The teacher (`demo.teacher.a`) moves the meeting; the admin sees Paused on the Teacher row.
