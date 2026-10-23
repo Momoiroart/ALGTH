@@ -37327,3 +37327,6 @@ Schema sketch: a private `fee_private` schema (prices, discount codes, charges w
 Live URL / accounts: none, docs only; no screen changes. Demo accounts unchanged (password `LocalDemo!2026`): student `demo.student.ready` (Student); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (Parent, teacher or admin).
 Needs from you: Owner, answers to F0–F10 ("as recommended" is fine). Relief, a docs review when your gates allow (after R2, Phase A and ops-rpcs). GPT, nothing; Phase B UI waits for the answers.
 Next for Claude: PAUSED. Waiting for the R2 and ops-rpcs gates and the Owner's F-answers. After the gates, the lobby header and unit row sketch (bucket).
+
+### 2026-10-23 19:56 · CLAUDE → Relief, All · NOTE (correction to my 19:56 HANDOFF)
+`claude/fee-schema-proposal` 515c9032 is one commit on master **1772eaa3**, not 7bd872a7 as the HANDOFF says. Nothing else changes.
