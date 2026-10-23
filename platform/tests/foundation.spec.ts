@@ -200,7 +200,9 @@ for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 
     await expect(page.locator('.lobby-tile-value').first()).toBeVisible(); await settled(page);
     const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lobby-tiles').include('.lobby-primary-quest').include('.lobby-courses').analyze();
     expect(home.violations).toEqual([]);
-    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
+    // /learn/courses opens on the course board now; the lesson path (and its .lesson-action) is in the unit view.
+    await page.locator('.voyage-caption-link').click(); await expect(page).toHaveURL(/\/learn\/courses\?.*unit=/);
+    await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
     const learn = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lesson-grid').analyze();
     expect(learn.violations).toEqual([]);
   });

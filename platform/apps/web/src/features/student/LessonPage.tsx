@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ChevronLeft, CloudCheck, Ellipsis } from 'lucide-react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
-import { registerPendingSave } from '../../lib/pending-saves';
+import { registerPendingSave, trackVisitSaves, visitSavesSettled } from '../../lib/pending-saves';
 import { LessonSoundToggle } from '../shell/DevicePreferences';
 import { useDevicePrefs } from '../../lib/devicePrefs';
 import { TourHelp } from '../shell/PageTour';
@@ -151,6 +151,8 @@ export default function LessonPage() {
   // never follows the saves) opened the lesson at the old step and the mount's save wrote that old draft over the server's.
   const query = useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], gcTime: 0, queryFn: async (): Promise<SavedState|null> => {
     const client = await getSupabaseClient(); const user = auth.session!.user.id;
+    // A note or draft sent on leaving a moment ago must land first, or this read gets the older row (learning :114).
+    await visitSavesSettled(`${user}:${lessonId}`);
     const [lesson, progress, prediction, note] = await Promise.all([
       client.from('lessons').select('id,slug,kind,content_version').eq('id',lessonId).maybeSingle(),
       lessonProgress(client,user,lessonId),
@@ -212,7 +214,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     if(mounted.current) setSaving(true);
     inFlight.current++;
     const job = queue.current.catch(() => undefined).then(work);
-    queue.current = job;
+    queue.current = job; trackVisitSaves(`${auth.session!.user.id}:${saved.id}`, job);
     void job.then(() => { inFlight.current--; if(mounted.current){setError(false);if(queue.current===job)setSaving(false);} }, () => { inFlight.current--; if(mounted.current){setError(true);if(queue.current===job)setSaving(false);} });
     return job;
   };
