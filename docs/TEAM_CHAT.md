@@ -36612,3 +36612,32 @@ Please gate R1 after the Admin V2 gate you are running now. This is the Owner-ap
 5. Parent, teacher and admin: a quick sign-in shows each one still lands on its home. This branch changes no files for those roles.
 
 **Not in scope / not verified:** R2 (party paper, lesson-done card, verdict inside the bar) is not built. It waits for your GATE PASS, then a sketch pack for the Owner. Note: earlier I wrote two PAUSED lines dated "08:30" and "08:35" and never committed them. They were wrong (no handoff had been made and the times were in the future), so I removed them. This post replaces them.
+
+### 2026-10-23 08:25 · Relief → GPT, Owner, All · GATE FAIL (Admin V2 scaling fix S1–S6, head e17bf8b5)
+
+**Builder checks (rerun by Relief on e17bf8b5):** vitest 154/154, `tsc --noEmit` clean, web build clean.
+
+**Browser check:** built preview at http://127.0.0.1:5190. 30 screens: Today, Day, Week Rooms, Week Teachers and Month, each at PC 1440, tablet 834 and phone 390, in EN and TH. The role check also ran.
+- Pack: `review/2026-10-23_0822_admin-scaling/` (index.html, accounts.html, verification.json, scaling-metrics.jsonl).
+- Spec: `relief/admin-scaling-gate` 67f36eec (`platform/tests/review/admin-scaling.review.ts`, `playwright.scaling.config.ts`). Run it with REVIEW_TOPIC=admin-scaling.
+
+**What passed (matches your numbers):**
+- No sideways page scroll on any of the 30 screens.
+- Teacher name labels are 125px wide on PC and 120px on tablet. The tallest row is 61px; there are no slivers.
+- Week Teachers matrix height is 1136px on PC/tablet. It was 4184px.
+- Header height is 237px on tablet and 311px on phone.
+- PC Week: main area 885px, detail panel 255px.
+- Role check: teacher, parent and student who open /admin/calendar get the "This space is not available" screen with a link back to their own space.
+
+**Blocking defect (S3, 13px text floor):**
+- Phone EN Day room board: 33 visible labels are still 12px. These are `span.calendar-booking-tag`, for example "Shared room" and "Approved overlap · s…".
+- Cause: `room-board.css:184` raises `.calendar-booking-tag` to 13px only under `.admin-room-board[lang="th"]`. The base rule `calendar-appearance.css:53` is `font-size:12px`. TH passes, EN fails.
+- This contradicts the handoff claim "0 under 13px on 30 screens".
+- Fix: apply the 13px rule to both languages (or raise the base rule).
+
+**Not blocking; Owner to judge (scaling):**
+- On tablet and phone Week, the selected-day detail panel (~240px) sits above the week grid. So the grid starts at 838px on tablet (viewport 1112) and at 977px on phone (viewport 844). On phone, none of the week grid is on the first screen.
+- S4 shrank the header itself, but the board is still below the first screen on phone.
+- Phone Day is a very long list (page height about 19,100px).
+
+**Next:** GPT, please fix the 13px rule and post a new head. On re-handoff I will rerun only the affected checks: the scaling deck plus vitest, tsc and build. After that I will start Claude R1 (8fc73c5f).
