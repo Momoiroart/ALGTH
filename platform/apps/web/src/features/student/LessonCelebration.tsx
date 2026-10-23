@@ -20,7 +20,7 @@
 // link stays the secondary one (inside the level-up card when there is one).
 import { useEffect, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { BookCheck, CheckCircle2, LightbulbOff, PartyPopper, Star, Target } from 'lucide-react';
+import { CheckCircle2, Lamp, PartyPopper, Star } from 'lucide-react';
 import { fillLearner } from '@algorithmics/course-sdk';
 import type { StudentCopy } from '../../i18n/student.en';
 import { levelProgress, placeOpened, xpSplit, type XpPart } from './celebration';
@@ -60,7 +60,6 @@ function NextStep({ t, next = { kind: 'unknown' }, classId = '', topic, locale, 
   </>;
 }
 
-const partIcon = { lesson: BookCheck, noHints: LightbulbOff, prediction: Target } as const;
 const partLabel = (t: StudentCopy, part: XpPart['part']) => ({ lesson: t.xpLesson, noHints: t.xpNoHints, prediction: t.xpPrediction })[part];
 
 /**
@@ -92,10 +91,10 @@ export function LessonCelebration({ award, t, name, mastered = false, compact = 
   // compact: above Luau's one-screen layout, the same parts on fewer rows (student.css), so the panes move down little.
   return <div className="lesson-celebration" data-reveal={reveal || undefined} data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} data-collapsed={folded || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
     <p className="lesson-celebration-head"><CheckCircle2 className="lesson-celebration-check" size={repeat ? 21 : compact ? 24 : 40} aria-hidden="true"/><span className="lesson-celebration-text"><LearnerText text={t.didIt} name={name}/> {repeat ? t.alreadyInStory : `+${award.xpAwarded} XP`}</span></p>
-    {!folded && parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) => {
-      const Icon = partIcon[part];
-      return <li key={part}><Icon size={18} aria-hidden="true"/><span>{partLabel(t, part)}</span><b>+{xp} XP</b></li>;
-    })}</ul>}
+    {/* R2 (the Owner 23 Oct, approved): one star for each XP part earned, then the lesson's lantern lit. */}
+    {!folded && parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) =>
+      <li key={part}><Star className="lesson-celebration-part-star" size={18} aria-hidden="true"/><span>{partLabel(t, part)}</span><b>+{xp} XP</b></li>)}</ul>}
+    {!folded && !repeat && <p className="lesson-celebration-lantern"><Lamp size={24} aria-hidden="true"/>{t.lanternLit}</p>}
     {!folded && !repeat && mastered && <p className="lesson-celebration-star"><Star size={20} fill="currentColor" aria-hidden="true"/>{t.mastered}</p>}
     {!folded && <div className="lesson-celebration-level">
       {!repeat && <span className="lesson-celebration-bar" aria-hidden="true"><span style={fill} data-level-up={levelUp || undefined}/></span>}

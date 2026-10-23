@@ -21,6 +21,7 @@ import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
 import { Lightbulb, Star } from 'lucide-react';
 import { VerdictTray } from './components/VerdictTray.tsx';
+import { PartyPaper } from './components/PartyPaper.tsx';
 import { TrapTiles } from './components/TrapCard.tsx';
 import { WunHelper } from './components/WunHelper.tsx';
 import { newLook, pyFriendState } from './components/friendStates.ts';
@@ -500,6 +501,20 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // ticked sentences the server names in its rescue (before that a wrong tick-many check shows no notes).
   const many = step?.ask.kind === 'choice' && !!step.ask.many;
   const stuck = !!verdict && !verdict.correct && wrong >= 2;
+  const hintInPanel = !!verdict && !verdict.correct && !stuck && !past && !!step?.hint && step.ask.kind !== 'code';
+  // The challenge's paid Hint 1 / Hint 2 ladder follows the same rule (Relief 23 Oct 12:51), also once stuck: it has no rescue copy.
+  const ladderInPanel = !!verdict && !verdict.correct && !past && !isCode && step?.phase === 'challenge';
+  // Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points).
+  const ladder = step?.phase === 'challenge' && (!past || (review && hints > 0)) && (
+    <details className="py-hints py-step-hint">
+      <summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary>
+      {!past && <button type="button" className="trace-btn" onClick={() => openHint(1)}>{t.hint1}</button>}
+      {hints >= 1 && <HintBody hint={lesson.hints[0]} locale={locale}/>}
+      {!past && <p className="trace-help">{t.hint2Warn}</p>}
+      {!past && <button type="button" className="trace-btn" onClick={() => openHint(2)}>{t.hint2}</button>}
+      {hints >= 2 && <HintBody hint={lesson.hints[1]} locale={locale}/>}
+    </details>
+  );
   const rescue = stuck ? verdict.rescue : undefined;
   const ticks = rescue && 'wrongIds' in rescue ? rescue : undefined;
   const lines = rescue && 'lines' in rescue ? rescue : undefined;
@@ -545,8 +560,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {seenNow && !isCode && <SceneBeat code={seenNow.code} steps={seenNow.steps} at={seenAt} t={t} layout={on3d && ready3d ? layout3d : undefined} error={seenNow.error}/>}
           {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
           {say && <p className="py-say" data-mood={verdict ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>}
-          {completed && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 12 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
         </div>
+        {/* Party paper on each Right! (R2), outside the scene so nothing clips it; a new right answer starts a new fall. */}
+        {cheer > 0 && <PartyPaper key={cheer}/>}
         {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}
 
         {!done && step && (
@@ -593,19 +609,20 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               ) : step.ask.kind === 'choice'
                 ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged}/>
                 : <OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/>}
-              {!isCode && !past && !stuck && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+              {/* R2 (the Owner 23 Oct): after a Not yet, Need a hint? moves into the side panel with the reason. */}
+              {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {again && <p className="py-again-note">{t.againNote}</p>}
               {blocked && !past && <p className="py-past" role="note" data-gates><span>{t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
               <InSlot to={stepBar}><div className="py-actions">
                 {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
                     The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
-                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow}
+                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} tab={verdict ? (verdict.correct ? t.rightPlain : t.notYet) : undefined}
                   problem={problem && <p role="alert">{problem}</p>}
                   friend={verdict && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   label={verdict && <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
                     {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>}
-                  detail={(why || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck) && <>
+                  detail={(why || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
                       {why && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
                       {/* A predict run is the answer: only after a right pick or Hint 2 (the Owner 21 Oct 17:45), also for a run kept in an older draft. */}
                       {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
@@ -620,6 +637,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                           {step.hint && <><h5>{t.stepHint}</h5><HintBody hint={step.hint} locale={locale}/></>}
                         </div>
                       )}
+                      {hintInPanel && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+                      {ladderInPanel && ladder}
                     </>}/>}
                 {view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
                 {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
@@ -637,24 +656,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {saveError && <><p role="alert">{t.saveError}</p><button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
                 {!past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
               </div></InSlot>
-              {/* Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points). */}
-              {step.phase === 'challenge' && (!past || (review && hints > 0)) && (
-                <details className="py-hints py-step-hint">
-                  <summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary>
-                  {!past && <button type="button" className="trace-btn" onClick={() => openHint(1)}>{t.hint1}</button>}
-                  {hints >= 1 && <HintBody hint={lesson.hints[0]} locale={locale}/>}
-                  {!past && <p className="trace-help">{t.hint2Warn}</p>}
-                  {!past && <button type="button" className="trace-btn" onClick={() => openHint(2)}>{t.hint2}</button>}
-                  {hints >= 2 && <HintBody hint={lesson.hints[1]} locale={locale}/>}
-                </details>
-              )}
+              {!ladderInPanel && ladder}
             </div>
           </section>
         )}
 
         {done && (
           <section className="py-done" aria-labelledby={`${id}-done`}>
-            <h2 id={`${id}-done`} ref={headingRef} tabIndex={-1}>{t.doneTitle}</h2>
+            {/* The lesson-done card says it (R2); the heading stays as the focus target and for a screen reader. */}
+            <h2 id={`${id}-done`} ref={headingRef} tabIndex={-1} className={props.finishSlot ? 'trace-sr' : undefined}>{t.doneTitle}</h2>
             {practice > 0 && <p>{fill(t.points, { n: practice })}</p>}
             {props.finishSlot}
             <div className="py-recap"><h3>{t.recap}</h3><p><Prose text={keepMai(lesson.recap[locale])}/></p></div>

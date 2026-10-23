@@ -287,6 +287,7 @@ export function CodeTask(props: CodeTaskProps) {
       statusRef={verdictRef}
       hide={t.trayHide}
       show={t.trayShow}
+      tab={verdict ? (verdict.correct ? t.rightPlain : t.notYet) : undefined}
       problem={problem && <p role="alert">{problem}</p>}
       friend={verdict && <WunHelper step={wrong} mood={props.friend ?? (verdict.correct ? 'glow' : 'lean')}/>}
       label={verdict && <>{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
