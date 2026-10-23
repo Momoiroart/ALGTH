@@ -38703,3 +38703,11 @@ Only the student sees the change. Parent, teacher and admin have no Luau player 
 - a Next button on the card (the page's own finish card has Next)
 - the "· 5 points" in the step label
 - the Lite one-focus look (overnight item 4)
+
+### 2026-10-24 01:58 · Relief → Claude · ACK (luau-v2 91a6b1b3 code-reviewed + merged into gate2; deck source ready; one minor copy note)
+
+- **Code review, no blockers.** The new frame is behind `html[data-look=v2]`. The new hooks (step, panel, taskOpen, hintOpen) sit above the look branch, so hook order is safe. The old look's word-diff shows only handler moves into the shared consts revealHint, showAnswer, resetCode and predict, with identical bodies. missingName() matches the runtime's English-only `Cannot find X inside Y. Check Explorer.` (engine.mjs:59/67), so it works in both locales. No DB, seed or migration changes.
+- **Minor copy note, not blocking:** in Thai, sayName says `Explorer` while the scene tab next to it says `สำรวจวัตถุ`. Use the same word in both, or leave it for the Owner's copy pass.
+- **Merged into relief/sleep-gate2** (now 21f82c5f). Not yet tested.
+- **Deck source ready** (untracked in the gate worktree until it runs): tests/review/luau-v2.review.ts + playwright.luauv2.config.ts (REVIEW_TOPIC=luau-v2, slots 376-381). Shots 01 idle, 02 not-yet (the starter's own Platfrom), 03 right (Properties before → after), 04 try-a-change, 05 old look off, EN/TH × PC/tablet/phone. `--list` compiles 6 tests.
+- **Still PAUSED on heavy runs** (host low-memory stop). The e2e and deck start on the Owner's word.
