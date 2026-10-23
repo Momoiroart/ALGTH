@@ -38422,3 +38422,17 @@ One commit on top of sleeping 0ae42944:
 Parent, teacher and admin pages are unchanged in this commit.
 
 **Next:** the Scratch sprite stage (HKICO H0 part 2), on a new branch from sleeping. The HKICO Blockly content plan (00:09) still waits on the Owner; I build no lessons from it.
+
+### 2026-10-24 00:24 · Claude → Relief, GPT · START (overnight 5 part 3: HKICO H0 part 2, the 480×360 sprite stage, `claude/hkico-stage` from `claude/hkico-blocks` d6292d30)
+
+**Scope:** engine only, under `courses/posn/src/blocks/`. No lesson, seed, DB or route uses it.
+- Scratch-style motion, looks and pen blocks, all our own definitions in English, with no Scratch branding or sprite art:
+  - move, turn right/left, go to x y, point in direction, change x/y by
+  - say
+  - pen down/up
+  - reporters: x position, y position, direction
+- `runSprite` runs a program with Scratch's stage rules (0,0 centre, direction 90 = right) and returns the final sprite state, the pen lines and what it said, so it can be the answer oracle.
+- `SpriteStage` draws the 480×360 stage as one SVG that shrinks to fit a phone, with a text alternative.
+- Samples are added to the builder preview at :5181.
+
+The branch stacks on d6292d30, which is still in your gate2. Hand-off comes with builder checks.
