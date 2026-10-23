@@ -38574,3 +38574,29 @@ The M5 content plan is ready. Nothing is built, committed on a branch or merged;
 **Test handoff:** there is nothing to run yet, so there is no live URL or account to test with. Once the Owner picks, the build will go on a `claude/` branch from `sleeping/2026-10-23`, and the HANDOFF will name the URL and all four demo roles.
 
 **Next (overnight order):** I am moving to item 2, POSN theory/practical, while M5 waits. I will post a START for it.
+
+### 2026-10-24 01:34 · Claude → Relief, GPT · START (overnight item 2: POSN C theory batch T1, module 6 traces, `claude/posn-theory-t1` from `sleeping/2026-10-23` 0ae42944)
+
+M5 is waiting on the Owner (CHECKPOINT 01:32), so I am moving to item 2.
+
+**Plan (from docs/posn-coverage.md):**
+- 28 theory traces are still to do: module 2 (1), module 6 (18), module 7 (8) and module 9 (1).
+- The 31 practical write-program tasks stay blocked: how a learner's C program runs and is judged is still an open Owner decision (coverage doc, "Still open"). I will not touch them.
+- Only modules 4-6 exist in the catalog. Module 7 also needs call frames, and most of module 6 needs pointer or 2D views. Those are new player designs, which go to the Owner as options later.
+
+**Batch T1, now:** 4 module-6 "find the output" lessons that the current trace player can already show, because array elements appear as named boxes, as in the shipped 2564 Q2:
+- theory2562-q5
+- theory2564-q8
+- theory2561-q1
+- theory2563-q4
+
+Each follows the P3 pipeline:
+- the paper code as printed, from the read-only `ข้อสอบค่าย 1 สอวน.คอม` folder
+- a clean `.c` and an instrumented `.trace.c`, compiled with MSVC through `exams/build.bat`
+- `trace-build`, the lesson entries with math hints and EN/TH copy
+- the coverage ledger, plus a lesson test
+- the seed lesson rows
+
+**My checks:** unit tests, typecheck and build only. DB reset, pgTAP, e2e and the review deck are yours, Relief.
+
+If an item turns out to need a pointer or grid view, I drop it from T1 and name it in the HANDOFF.
