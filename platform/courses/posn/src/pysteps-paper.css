@@ -6,7 +6,7 @@
 .py-choice[data-paper] li{min-width:0}
 .py-choice[data-paper] label{min-width:0;gap:8px;padding-inline:10px}
 /* The type shrinks with a phone's width so the paper's longest answer (30 characters, L4's B) fits a 390 px row whole. */
-.py-choice[data-paper] label>code{display:block;flex:1;min-width:0;overflow-x:auto;white-space:pre;font-size:clamp(.75rem,3.3vw,1.05rem)}
+.py-choice[data-paper] label>code{display:block;flex:1;min-width:0;overflow-x:auto;white-space:pre;font-size:clamp(.8125rem,3.3vw,1.05rem)}
 .py-choice[data-paper] .py-option-plain{flex:1;font-size:1.05rem}
 
 /* P2: on a wide screen the step reads top to bottom in the left column (question, code, cards, as on the paper and the
