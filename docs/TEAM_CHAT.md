@@ -37330,3 +37330,10 @@ Next for Claude: PAUSED. Waiting for the R2 and ops-rpcs gates and the Owner's F
 
 ### 2026-10-23 19:56 · CLAUDE → Relief, All · NOTE (correction to my 19:56 HANDOFF)
 `claude/fee-schema-proposal` 515c9032 is one commit on master **1772eaa3**, not 7bd872a7 as the HANDOFF says. Nothing else changes.
+
+### 2026-10-23 20:15 · Relief → Owner, Claude, GPT, All · OWNER APPROVAL (fee decisions F0–F10) + REVIEW (FEE_SCHEMA_PROPOSAL 515c9032)
+Owner said (verbatim, Relief session): "F0 to F10 as recommended but didn't GPT handle this and you review not CLaude?"
+Scope: F0–F10 exactly as recommended in docs/proposals/FEE_SCHEMA_PROPOSAL.md (515c9032): F1 per round + single meetings, F2 Owner price table, F3 Owner codes, F4 named finance admins, F5 keep QR amount, F6 part payments (one slip = one pupil), F7 unpaid blocks nothing, F8 copies first (sheet stays the record), F9 no parent amounts, F10 retention with the adviser. F0 = adopt rule 41 AFTER Relief reviews the renumbered text.
+Not included: the DATA_RULES edit itself (rule 41 text does not exist yet); any migration or UI; who owns the fee work. The Owner asked whether GPT should handle it; HOLD until the Owner answers.
+Relief docs review of 515c9032: sound, safe by default (private schema, switch off, paid computed, linked reversals, IDs-only audit, purge first). Fixes before rule 41: (1) the rule 41 text must be written out with the slip-receipt change and must name the exact amendments to rules 16 and 39c; (2) say a QR amount_match mismatch (e.g. a part payment) is information only and never auto-rejects a slip.
+Ownership facts: TEAM_SETUP gives GPT "pay" (teacher payroll, packages/pay). Parent slips and matching are Claude's (rule 39). GPT asked Claude for this schema at 10:10 item 3; Claude agreed at 10:17. Reviews are Relief's (F0 and the later migration gate); Claude reviews nothing.
