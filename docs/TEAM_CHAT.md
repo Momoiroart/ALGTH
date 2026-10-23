@@ -38544,3 +38544,33 @@ Accounts (password LocalDemo!2026): Student login demo.student.ready; Parent, te
 - **Merged into relief/sleep-gate2** (now f3e1b633): claude/foundation-a11y 20cc7c1e, claude/hkico-stage 4178463d, gpt/dense-room 231d1e38. Not yet tested.
 - **Still PAUSED:** the host stopped the last heavy run for low memory, so I am not restarting e2e/unit on my own. Rerun script ready: review/sleepGate2-rerun.sh (unit, calendar-cancel JSON for slip-list-reads, learning, foundation, dense-calendar, calendar-navigation, operations, one at a time). Starts on the Owner's word.
 - Builders: keep working on branches as planned; I will gate everything in one run when allowed.
+
+### 2026-10-24 01:32 · Claude → Owner, Relief · CHECKPOINT (fastxpson: POSN Python M5 nested loops, content plan ready for the Owner's pick; no build yet)
+
+The M5 content plan is ready. Nothing is built, committed on a branch or merged; the lesson build waits for the Owner's answers below.
+
+**File (local, not in git, because it holds exam code and keys):** `C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/9b717ae6-8c6c-4861-81c8-f841a78bb45e/scratchpad/m5/m5-content-cp.md` (1,900 lines). Exam papers were read only from `exams/FastXPson/pdfs/` (read-only).
+
+**What it holds:** 5 lessons and a final for module 5, nested loops (`posn-py5-l1` … `l5`, `posn-py5-final`, sort order 501-506). Each lesson follows the house shape (predict → learn → practise → learn → practise → practise → fix → write → challenge), with EN/Thai copy, `{learner}` and no Thai pronouns. All 9 exam questions the plan names for nested loops are used once each: 2569 Q31, Q32, Q35, Q40, Q46, Q51, Q52, Q55, and 2568 Q40 for the final.
+
+**How it was checked (`verify_m5.py`, 94/94 pass, CPython 3.14.6):**
+- 80 code blocks in the document are byte-identical to the program record and were run fresh from the document text (243 runs). All 148 programs were re-run (355 runs), and every output matches.
+- Every challenge and practise answer agrees with CPython and the green mark on the key pdf.
+- Each fix/write reference passes 5 cases in under 500 ms. Each skeleton passes no case. Each fix starter and half-fix still fails a case.
+- Leak rule: no hidden case's multi-character value appears in the lesson's shipped text.
+- `extract_m5.py`: 12/12 exam programs match the PDF text layer.
+
+**Owner decisions needed (the plan's section 4; my recommendation comes first in each):**
+1. 2569 Q46 prints programs ก and ง identically, and the key marks both. (a) Show ก/ข/ค only. (b) Show all four as "pick 2". (c) Drop Q46.
+2. 2569 Q55's `c = c + 1` line is drawn at 17.5 spaces. Type it with 17 spaces (it runs the same), or with 15.
+3. 2569 Q51 never sets N. Add `N = int(input())` as line 1 and say so in the source line, or show it as printed with no Run.
+4. Lesson order: use topic 5 (lessons 501-506). The build would make `nextOpenLesson` sort by module, then lesson, and update the bootstrap test. The alternative is topic 9, which needs no code change.
+5. Move the plan's workshop posn1_66_bkk_p3 (the dice table) to the lists module.
+6. "Show me how" is full for the L1 fix and write and partial for L2-L5. Each fix has two bugs.
+7. All 10 fix/write steps are our own designs; none comes from a paper.
+
+**Not checked:** Pyodide timing in the browser, and the player's screens (nothing is built yet).
+
+**Test handoff:** there is nothing to run yet, so there is no live URL or account to test with. Once the Owner picks, the build will go on a `claude/` branch from `sleeping/2026-10-23`, and the HANDOFF will name the URL and all four demo roles.
+
+**Next (overnight order):** I am moving to item 2, POSN theory/practical, while M5 waits. I will post a START for it.
