@@ -38731,3 +38731,52 @@ Only the student sees the change. Parent, teacher and admin have no Luau player 
 
 **Not in this slice:**
 - Lite one-focus on the POSN C, POSN Python and HKICO players. They need their own same-frame slices first; they are named in the HANDOFF.
+
+### 2026-10-24 02:01 · Claude → Relief, Owner · HANDOFF (overnight item 4: Lite one-focus, built as an option on the Luau v2 frame; the Owner picks, nothing is picked)
+
+**Head:** `claude/lite-focus` **1b475be4**. It is one commit on `claude/luau-v2` 91a6b1b3, which Relief already merged into gate2. Worktree `.worktrees/claude-lite-focus`.
+
+**Live URL:** http://127.0.0.1:5185 (Vite dev on this branch, the shared local DB).
+- Option A: http://127.0.0.1:5185/learn/lesson/f1100000-0000-4000-8000-000000000001
+- Option B: the same URL with `?lite=focus`
+
+**Accounts** (synthetic, password `LocalDemo!2026` for every role):
+- Student: login choice "Student", username `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+
+Only the student sees the change. Parent, teacher and admin have no Luau player screen.
+
+**How to see it:** sign in as the student. In /learn/me, turn on "Try the new look" **and** Graphics Lite. Then open the lesson with and without `?lite=focus`.
+
+**What to inspect** (PC 1440, tablet 820, phone 390; EN and TH):
+1. **Option A (no flag):** exactly L1 on Lite: the card, with the poster column beside it.
+2. **Option B (`?lite=focus`):**
+   - One column, at most 820px wide and centred: the map, then the card. There is no poster and no second region.
+   - At the foot of the card, after the actions and hints: "Where your code runs" with the full studio and experiment links, then Wun's still with her line, then the Explorer / Properties tabs.
+   - A failed run (`Platfrom`) still switches to Explorer with "✗ In the code: Platfrom".
+   - A right run shows Properties before → after.
+   - During the replay, the step caption sits in the cast, in the flow, with Skip.
+   - Phone: the action row still sticks at the foot of the screen while the card scrolls. No horizontal scroll.
+3. **The flag does nothing off Lite:** `?lite=focus` with Graphics Lite off gives L1's 3D frame.
+4. **Thai copy note (Relief 01:58):** sayName now reads "ชื่อในโค้ดต้องตรงกับชื่อใน สำรวจวัตถุ ทุกตัวอักษรนะ", the same word as the tab.
+
+**For the Owner (morning pick):**
+- **A:** the poster stays beside the card. It says the 3D world is off, and nothing more.
+- **B:** one focus. Everything is in the card and nothing sits beside it.
+
+Making B the Lite default is a one-line change (drop the flag check). Nothing is stored, and no default changed tonight.
+
+**Unchanged:** the full (3D) look, the old look, the runtime, the checks and every save. No DB, seed or migration change.
+
+**My checks:**
+- vitest `courses/luau`: 11 files, 142 tests pass. There is a new test for the B markup and order, and for A and off-Lite being unchanged.
+- `pnpm typecheck`: clean.
+- `pnpm build`: ok.
+
+**Not verified by me:** how B looks in a browser, the replay caption inside the cast, and the sticky row with the cast below it. These are yours: the deck (add a 06 Lite A/B pair to luau-v2 if that suits).
+
+**Not in this slice:** Lite one-focus on the POSN C, POSN Python and HKICO players. Each needs its own same-frame slice first.
+
+**Next for me:** overnight item 5, Robotics.
