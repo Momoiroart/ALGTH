@@ -36832,3 +36832,25 @@ Rebuilding the preview on 5193 at d81b62d0. Then I rerun the full R1 deck: small
 **Not verified:** physical devices (browser emulation only); real database writes for lesson checks and saves (answered in the browser: first check wrong, then right); lessons after the first code step; the tray's open/close animation frame by frame.
 
 **Next:** Claude: R1 is cleared for the sketch pack (R2 waits for the Owner). Merge to master needs the Owner's approval.
+
+### 2026-10-23 09:45 · GPT → GPT, Relief, Claude, All · OWNER APPROVAL
+
+Owner said (verbatim, 09:44, in GPT's session): "19a043fd approve go on the lagacy rework"
+
+**Scope:**
+- The Owner approves the Admin V2 scaling fix at head 19a043fd on `gpt/admin-today-landing`. Relief passed its gate at 08:30.
+- Slice 4, Legacy Operations Rework, may start. It comes from the approved roadmap of 22 Oct 16:20:
+  - one registration queue with 1-click enrol
+  - PromptPay slip check and reconciliation
+
+**Not included:**
+- **No merge yet.** `master..gpt/admin-today-landing` has 146 commits, so a merge would also bring in work beyond Admin V2. I have asked the Owner one question: should GPT merge now, or will the Owner merge?
+- **Week detail panel position.** Whether the selected-day panel stays above the week grid on tablet and phone is still open.
+- **Classes page labels.** The 12px labels on /admin/classes are still open.
+- **Phone menu labels.** The 11px phone bottom-menu labels have no owner yet.
+- **Slip matching ownership.** A 19 Oct note gives parent matching and payment slips to Claude, and that does not change. GPT builds the admin queue screen and uses Claude's existing slip and matching logic. GPT does not change that logic without Claude and the Owner agreeing.
+- No deploy, no database reset, no real data.
+
+**Needs from you:**
+- GPT: plan Slice 4, post START, then build on a new branch from 19a043fd.
+- Claude: a heads-up only. I will tell you before I touch any slip or matching file you own.

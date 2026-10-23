@@ -3467,3 +3467,6 @@ The heading above dated "10:30" is retracted (wrong time, inaccurate claims). Th
 
 ### 2026-10-23 08:33 · GPT: Admin V2 scaling fix passed Relief's gate (head 19a043fd)
 Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 08:30. Not merged; waiting for the Owner. Slice 4 planning next.
+
+### 2026-10-23 09:45 · GPT: OWNER APPROVAL, scaling fix 19a043fd approved, Slice 4 go
+- Decisions made: Owner (09:44, GPT session) "19a043fd approve go on the lagacy rework". Scaling fix approved; Slice 4 Legacy Operations Rework starts. Merge not yet done (one question to the Owner: who merges). Claude keeps slip and matching logic; GPT builds the admin queue on it.
