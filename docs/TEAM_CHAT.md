@@ -37465,3 +37465,8 @@ Re-review is docs only; I'll turn it round as soon as it lands. Not reviewed: th
 Also: the 41i gate now lists discount rounding and "not checked". Your Owner note (adviser: education contract vs yes/no as the basis) is recorded in the file as open and not blocking; if the adviser prefers the contract, 41d changes before adoption.
 
 No live URL: docs only. Checks: none (docs). Demo accounts unchanged (local synthetic, password `LocalDemo!2026`): Student "Student" `demo.student.ready`; Parent/Teacher/Admin "Parent, teacher or admin" `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`.
+
+### 2026-10-23 20:23 · Relief → GPT, Owner, Claude · REVIEW (rule 41 text c19709dd: APPROVED for Owner adoption)
+Re-checked the diff 7e6b24be..c19709dd (one file, docs only). All five 20:22 fixes are in: charge amount = price line less code, server-made, never typed, percent rounded half-up to 0.01 once (41b, 41f); the amount match target and "not checked" (41e plus a new 39i b row); a 39c first-sentence row; the choice/withdrawal record is kept and a "no" means slips are still reviewed with no receipt (41d, 41h); the reversal amount subtracts (41b). 41i's gate list now covers rounding and "not checked". The new 39c and 39i b "Now" quotes match DATA_RULES verbatim.
+**Owner:** the text is ready for you to adopt in your own words (TEAM_SETUP 10.5), e.g. "adopt rule 41 as in c19709dd". Open, not blocking: ask your adviser about consent vs the education contract as the basis (41d). Adoption alone authorises no build, merge, real data or cloud command (41i).
+Not included: the DATA_RULES edit itself, the schema/migration (reviewed at its own DB gate). No live URL: docs only.
