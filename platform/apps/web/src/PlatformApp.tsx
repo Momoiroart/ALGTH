@@ -18,6 +18,7 @@ import { AcceptInvitePage, FamilyPage } from './features/family';
 import { StudentSchedule } from './features/schedule/StudentSchedule';
 import { OperationsPage } from './features/operations/OperationsPage';
 import { AdminToday } from './features/operations/admin-v2/AdminToday';
+import { AdminQueue } from './features/operations/admin-v2/AdminQueue';
 import { schoolShellEn, schoolShellTh } from './features/operations/admin-v2/school-shell.i18n';
 import { usePlatformHealth } from './lib/backend';
 import { en } from './i18n/en';
@@ -126,7 +127,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     { to: '/admin/calendar', label: schoolCopy.schedule, icon: CalendarDays },
     { to: '/admin/classes', label: schoolCopy.classes, icon: Users, active: location.pathname === '/admin/classes' && !['#accounts', '#families'].includes(location.hash) },
     { to: '/admin/classes#families', label: schoolCopy.families, icon: Heart, active: location.pathname === '/admin/classes' && location.hash === '#families' },
-    { to: '/admin/registrations', label: schoolCopy.inbox, icon: Inbox },
+    { to: '/admin/queue', label: schoolCopy.queue, icon: Inbox },
     { to: '/admin/classes#accounts', label: t.nav.studentAccounts, icon: KeyRound, active: location.pathname === '/admin/classes' && onAccounts },
     { to: '/admin/courses', label: adminCopy.catalog, icon: BookOpen },
     { to: '/admin/logs', label: operationsCopy.tabs.logs, icon: ClipboardList },
@@ -165,6 +166,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/teach/*" element={<RoleGate roles={['teacher']}><OperationsPage/></RoleGate>}/>
     <Route path="/admin" element={<RoleGate roles={['admin']}><SchoolOverview admin/></RoleGate>}/>
     <Route path="/admin/today" element={<RoleGate roles={['admin']}><AdminToday/></RoleGate>}/>
+    <Route path="/admin/queue" element={<RoleGate roles={['admin']}><AdminQueue/></RoleGate>}/>
     <Route path="/admin/*" element={<RoleGate roles={['admin']}><OperationsPage admin/></RoleGate>}/>
     <Route path="*" element={<Navigate to={homeFor(auth.roles)} replace/>}/>
   </Routes></main></div>{import.meta.env.DEV && <footer className="app-footer"><div className="backend-status" data-testid="platform-health" data-state={health.status} aria-label={t.health}><span role="status">{t[health.status]}</span><button onClick={health.retry} disabled={health.checking}>{t.retry}</button></div></footer>}</div></PageTourProvider></AdminWorkspaceContext.Provider>;

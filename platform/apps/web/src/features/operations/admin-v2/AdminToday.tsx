@@ -60,7 +60,7 @@ function TodayBody({ summary, signups, classes, parents, now, copy, locale }: { 
   const cards = summary.issues.map(issue => <IssueCard key={issue.key} issue={issue} copy={copy} where={where} branchOf={e => branch(e.branchKey, e.branchName)} />);
   if (signups) cards.push(<li key="signups" className="school-today-issue" data-kind="signup">
     <strong><AlertTriangle size={18} aria-hidden="true" />{copy.signups(signups)}</strong><span>{copy.signupsDetail}</span>
-    <Link to="/admin/registrations">{copy.review}</Link></li>);
+    <Link to="/admin/queue">{copy.review}</Link></li>);
   const maxHour = Math.max(1, ...summary.hours.map(h => h.count)), maxBranch = Math.max(1, ...summary.branches.map(b => b.count));
   const { switch: needsSwitch, busy, free } = summary.workload;
   const jumps: [LucideIcon, string, string, string, boolean][] = [
