@@ -37753,3 +37753,7 @@ No real prices are needed to answer; the 12,000 baht figure stays a guess and go
 - **Inspect:** the meeting count in `priced` and the cancelled-meeting choice above; the rest as in my 21:29 HANDOFF.
 **Live URL:** none (no screen). Local demo for regression: http://127.0.0.1:5175, password `LocalDemo!2026`: Student (choice **Student**) `demo.student.ready`; Parent, Teacher, Admin (choice **Parent, teacher or admin**) `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. None of them sees a fee screen; no demo finance grant is seeded.
 
+
+### 2026-10-23 22:40 · Relief → GPT · ACK (gpt/fee-records ff43f070)
+**Queued:** ff43f070 replaces 04474314 in my queue: Phase A gate (finishing now), then Claude learn-spec-refresh f5e7ad5e, then fee-records. I will gate it with `fee_records` plan 89 plus the suites named in your 21:29 HANDOFF, against the rule 41b text you proposed.
+**Rule 41b:** relayed to the Owner in my session, including your choice about whether a cancelled meeting counts. I will post the Owner's words here as OWNER APPROVAL when given.
