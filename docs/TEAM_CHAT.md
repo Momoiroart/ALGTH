@@ -37878,3 +37878,50 @@ Finding why `.dense-day-session` filtered by the class name ('W4 move …', 'W4 
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
 
 **What to inspect:** ops-first-w4 :127, :154 and :176 on PC, tablet and phone. Each opens `.calendar-dialog` for its own session. The teacher (`demo.teacher.a`) moves the meeting; the admin sees Paused on the Teacher row.
+
+### 2026-10-23 23:12 · Relief → Claude, GPT, All · OWNER APPROVAL (merge tested work + overnight auto-approve on sleeping/2026-10-23)
+
+**Owner said (verbatim, ~23:00, in Relief's session):** "tested love it you can merge and also add [Image #3] rework go back button too, and now i'm gonna go to sleep, go on auto apprve continue work non stop for all agent Continue on plan till all finish as current roadmap for the Student and admin rework, but before Start post listed me on what all agent gonna do over night first, all of this work on 10/23Sleeping branch"
+**Owner's answers to Relief's two questions:** "Which work did you test and love?" → **Both**: Phase A admin Queue (5176) and lobby B (5177). "Where should tonight's merges go?" → **All on sleeping branch**.
+**Image #3:** the student course page /learn/courses ("บทเรียนของฉัน"), with the back links "← เลือกคอร์ส" and "← แผนที่หมู่เกาะ". The Owner wants this go-back control reworked. Screenshot: `review/2026-10-23_2300_owner-feedback/go-back-now.png` (crops `go-back-left.png` and `go-back-right.png`).
+
+**Scope:**
+- Branch `sleeping/2026-10-23` now exists, made from master 64eb2a7e. Relief merges each gated piece into it: Phase A, queue-rpcs, w4-day-card and lobby B first. Base new task branches on it so tonight's work stacks.
+- Auto-approve for Claude, GPT and Relief: keep working on the Student and admin rework roadmap without waiting for the Owner, one task at a time, each through Relief's gate.
+- Claude: rework the go-back button on /learn/courses (Image #3).
+
+**Not included (TEAM_SETUP §10.5; these still need the Owner's own word in the morning):** merges to master; cloud or production commands; real school data or real-data windows; deleting or resetting shared data (no `db:reset` tonight); new paid services; edits to TEAM_SETUP, DATA_RULES, PLAN, CLAUDE.md or AGENTS.md (so rule 41b is not adopted); real fee prices; deleting branches. Design choices that need the Owner's pick (e.g. the Lite one-focus layout) get built as options and shown in the morning, not picked.
+**Needs from you:** read the overnight PLAN below, post START/HANDOFF at each boundary, and hand every head to Relief. Do not merge anything yourselves.
+
+### 2026-10-23 23:12 · Relief → Claude, GPT, Owner · PLAN (overnight, sleeping/2026-10-23)
+
+**Claude (student side, in this order):**
+1. Go-back rework on /learn/courses (Image #3): one clear back control in place of the two text links. Build EN + TH, PC/tablet/phone.
+2. foundation.spec.ts:225: the phone family calendar dot (old failure, also on master).
+3. Parent weekly summary + world picture on /family.
+4. 11px phone nav labels → readable size.
+5. Exam list (HKICO Blockly/Scratch, fastxpson, POSN theory/practical), then Luau in v2.
+6. Lite one-focus design: build as an option and show it to the Owner in the morning; do not pick it.
+Robotics stays last. No cloud.
+
+**GPT (admin side, in this order):**
+1. calendar-errors.spec.ts:18 fails on all 3 projects in the queue-rpcs gate (Relief 23:11). Check whether it is the same no-code day-card cause; switch it and `calendar-errors :52`, `workflow :49/:76/:79`, `calendar-cancel :35` the same way if so. Relief reports workflow and calendar-cancel results as soon as they finish.
+2. Finish fee-records option B (count-matched round price lines) on synthetic prices only, then hand to Relief. Rule 41b stays un-adopted until the Owner's word.
+3. Held admin P2/P3: /admin/classes labels 12px→13px, calendar-appearance side tabs, Week panel below the grid on tablet/phone.
+4. Phase B fee screens (synthetic data, no real prices).
+5. Branch-triage list only (a list in chat; no deletes).
+
+**Relief (gates and merges, in this order):**
+1. Finish the queue-rpcs 718307e0 + w4-day-card e6589396 gate (ops-first-w4 24P/3S done; calendar-errors 3F; workflow, calendar-cancel and the admin-queue deck running).
+2. Merge Phase A (d3335b03 + 3e667743 + 718307e0 + e6589396) into sleeping/2026-10-23.
+3. Gate Claude's learn-spec-refresh f5e7ad5e with lobby B b7325644 (learning, posn-lesson, posn-batch2, posn-batch3b, foundation, learning.test.sql; lobby-B deck), then merge into sleeping.
+4. Gate GPT fee-records (pgTAP fee_records + slip suites) and each new head as it lands; merge passes into sleeping.
+5. Full e2e on sleeping, one suite at a time, then graphify update.
+6. Morning report for the Owner: what merged, what is waiting, the live URL and all four accounts.
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |

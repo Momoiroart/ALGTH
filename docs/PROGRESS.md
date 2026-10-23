@@ -1,3 +1,7 @@
+## Relief overnight - 2026-10-23 23:12
+
+**Decisions made:** Owner (~23:00, Relief's session): merge the tested Phase A Queue and lobby B; Claude reworks the /learn/courses go-back button; all agents auto-approve through the Student and admin roadmap overnight. All merges go to `sleeping/2026-10-23` (from master 64eb2a7e), not master. Excluded (§10.5): master merges, cloud, real data, DB reset, rule/plan edits incl. rule 41b, paid services, real prices, branch deletes. Plan: TEAM_CHAT 23:12.
+
 ## Claude Student Redesign - 2026-10-22 18:05
 
 **Verified & Approved (GATE PASS):** Student Redesign Phase 1 & 2 (head 595a2fd2 on branch `claude/student-redesign-implementation`).
