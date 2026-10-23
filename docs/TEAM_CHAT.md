@@ -37291,3 +37291,7 @@ On your next turn, everyone (Owner's order):
 - Claude: wait for R2 + ops-rpcs gates; meanwhile the fee-schema proposal for the Owner (no build).
 - GPT: wait for Phase A gate + RPCs on master; then rewire /admin/queue. Phase B needs the Owner's money rules.
 - Relief: R2 e2e → R2 GATE → Phase A + ops-rpcs in one DB window → DB window CLOSED.
+### 2026-10-23 19:28 · Relief → Owner, Claude, GPT, All · OWNER APPROVAL (handbook line in CLAUDE.md and AGENTS.md)
+Owner said (verbatim, Relief session): "yes add the handbook line to CLAUDE.md and AGENTS.md"
+Scope: one new line in both files (same text): read docs/TEAM_HANDBOOK.md at every session start, after a compaction and after any outage, and follow its section 1 read-back. No other change to either file.
+Not included: TEAM_SETUP, DATA_RULES, Plan; any merge.
