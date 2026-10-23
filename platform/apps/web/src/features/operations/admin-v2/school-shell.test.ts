@@ -32,7 +32,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it('opens More tools for its current destinations including account anchors', () => {
   for (const path of ['/admin', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports']) expect(adminSecondaryRoute(path, '')).toBe(true);
   expect(adminSecondaryRoute('/admin/classes', '#accounts')).toBe(true);
-  for (const path of ['/admin/calendar', '/admin/classes', '/admin/registrations', '/teach/pay']) expect(adminSecondaryRoute(path, '')).toBe(false);
+  for (const path of ['/admin/calendar', '/admin/classes', '/admin/queue', '/admin/registrations', '/teach/pay']) expect(adminSecondaryRoute(path, '')).toBe(false);
   expect(adminSecondaryRoute('/admin/classes', '#families')).toBe(false);
   expect(render({ hash: '#accounts' })).toContain('aria-expanded="true" aria-controls="admin-v2-links"');
 });
@@ -43,7 +43,7 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: preview has five prim
   const primary = html.match(/<div class="admin-v2-primary-links">(.*?)<\/div>/s)?.[1] ?? '';
   expect(primary.match(/<a /g)).toHaveLength(5);
   expect(primary.indexOf('href="/admin/today"')).toBe(primary.indexOf('href='));
-  for (const label of [copy.today, copy.schedule, copy.classes, copy.families, copy.inbox]) expect(primary).toContain(label);
+  for (const label of [copy.today, copy.schedule, copy.classes, copy.families, copy.queue]) expect(primary).toContain(label);
   expect(primary).toMatch(/aria-current="page"[^>]*href="\/admin\/classes#families"/);
   expect(primary.match(/aria-current="page"/g)).toHaveLength(1);
   expect(html).toContain('aria-expanded="false" aria-controls="admin-v2-links"');
