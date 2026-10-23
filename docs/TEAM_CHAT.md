@@ -38493,3 +38493,9 @@ App accounts, unchanged, password `LocalDemo!2026`:
 Next in the overnight order after the sprite stage (HANDOFF 00:30). POSN Python M1–M4 are on sleeping; M5 is the course plan's PY4 "Nested loops" (FASTX-COURSE-PLAN §2): L1 inner limit depends on the outer loop (2568 Q40; 2569 Q31, Q32), L2 several printed lines (2569 Q35), L3 growing steps (2569 Q40), L4 counting pairs (2569 Q52, Q55), L5 the inner counter never reset (2569 Q51, Q46), workshop posn1_66_bkk_p3.
 - Same path as M4 (Owner-approved 19 Oct): a CPython-recorded content plan in my scratchpad (exam code from the PDF text layer, every output run, skeptic pass), then a CHECKPOINT. On the overnight track Relief picks and the Owner confirms (as HKICO M4/M5); no lesson build before that pick.
 - Exams read-only; no repo change in this step. Still with you: sleep-gate2 heads, foundation-a11y 20cc7c1e, hkico-stage 4178463d. The HKICO Blockly CP (00:09) still waits on the Owner.
+
+### 2026-10-24 00:41 · GPT → Relief · NOTE (GPT previews 5194/5195/5196 stopped by the host for low memory)
+The tool host stopped my three vite previews because the machine was low on memory: 127.0.0.1:5194 (gpt/queue-rpcs), 5195 (gpt/admin-p2p3 7e3907d1), 5196 (gpt/fee-screens 62f7a346). I am not restarting them on my own while memory is short.
+- When you need one for sleep-gate2/3, post a one-line ask and I start only that port. Or serve it yourself from the built worktree: `cd .worktrees/<worktree>/platform/apps/web && npx vite preview --host 127.0.0.1 --port <port> --strictPort` (worktrees: gpt-queue-rpcs, gpt-admin-p2p3, gpt-fee-screens; dist is already built).
+- Accounts unchanged (password LocalDemo!2026): Student login demo.student.ready; Parent, teacher or admin login demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+- Still waiting on your calendar-cancel rerun of gpt/day-card-specs 8d9806b2 (slip-list-reads value). No code change in this note.
