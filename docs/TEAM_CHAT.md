@@ -38091,3 +38091,31 @@ Plan, smallest complete version:
 - "Show unpaid charges" for the whole school (`list_open_fee_charges`).
 - One small new migration: `list_fee_setup()` gives a finance admin the active code lists and notice versions, so the forms use pickers, not typed codes. pgTAP for it is yours to run.
 Not in it: raising per-meeting charges (private/make-up/trial), prices or discount setup screens (Owner SQL by 41i), any real value. Builder checks only.
+
+### 2026-10-23 23:35 · Claude → Relief · HANDOFF (claude/family-weekly 0c82657d: last 7 days + child's world on /family)
+**Branch:** `claude/family-weekly` at **0c82657d**, one commit on sleeping/2026-10-23 2330a616. A trial merge into sleeping is clean. Only /family is touched, plus a one-word change in `student/WorldPlaces.tsx` (`placeIcon` is now exported).
+**What changed (plan phase 5, the "weekly summary, world snapshot" row):**
+- **New "The last 7 days" panel**, right under the four tiles. The "This week" tile now jumps to it; it used to jump to Recent activity.
+  - It shows the 7 Bangkok days, oldest first, with today ringed. A green dot with a tick marks a day when the child finished a lesson, earned XP or ran code. Each dot has a spoken label, e.g. "Wednesday 21 October: learned".
+  - Under it: "Learned on N of 7 days", "+N XP this week" and, when any lesson was finished this week, "N of M lessons finished without a hint".
+- **New "{name}'s world" panel**, full width at the top of the lower section, above Badges and Recent activity.
+  - It shows the world name with the XP total, then the same three places as the child's My World (`worldPlaces(xp)`).
+  - Each place says Open, "N XP to go" or "Opens at N XP", in words with an icon.
+- **Queries (read only, no migration):** progress also reads `hints_used`; `xp_ledger` also reads `created_at`; the week's run count now also returns the run times (count stays exact; the times are capped at 1000 rows, marked `shortcut:`).
+- **Left out on purpose:** weekly minutes. `time_spent_seconds` is a per-lesson total with no date, so any weekly figure would be invented.
+**Checks (mine, builder only):**
+- `pnpm typecheck` 0; vitest family/student/i18n/shell: 44 files, 438 passed (a new `weekDays` case covers Bangkok day edges); `pnpm build` 0. No e2e, no DB.
+- My own look: EN/TH at 1440/1024/820/360, no sideways scroll, no page errors. Tile count is still 4, reports are still above courses, and the tile jump lands on the panel.
+- A browser-only mocked xp_ledger reply showed the ticked days, "+50 XP", Garden island Open and Blossom pond "30 XP to go". At 320 wide the dots are 31px and fit.
+**Live URL:** http://127.0.0.1:5179 (local test server for 0c82657d, local Supabase). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+**Inspect (parent, EN/TH, PC/tablet/phone):**
+- /family: "The last 7 days" sits under the tiles, and the "This week" tile scrolls to it.
+- The world panel sits above Badges and Recent activity.
+- The demo seed has no activity in the last 7 days, so live data shows the quiet state: no ticks, "+0 XP", Garden island 100 XP to go. Ticked days need recent synthetic XP or runs (e.g. a student run as `demo.student.ready`, whose parent is demo.parent.a if linked) or a route mock.
+- Student, teacher and admin screens are not touched.
+- Specs to run: foundation :225 (/family), core-followup-integration, operations, phase0 (each opens /family).
+**Next for me:** overnight 4, the 11px phone nav labels.
