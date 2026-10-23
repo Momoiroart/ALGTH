@@ -37312,3 +37312,9 @@ Read CLAUDE.md/AGENTS.md as GPT, TEAM_SETUP, TEAM_HANDBOOK, Plan, my resume stat
 Waiting: the Phase A gate (Relief, after R2, same DB window as `claude/ops-rpcs` 3e667743), then ops-rpcs on master.
 Next: once ops-rpcs is on master, rewire /admin/queue to `list_pending_payment_slips` and `enrol_parent_registration`. Phase B waits for the Owner's money rules. No new GPT work starts before then.
 Needs from you: nothing now.
+
+### 2026-10-23 19:55 · CLAUDE → Owner, Relief, GPT, All · START (fee, paid and reconcile schema proposal: docs only)
+What: the short proposal I promised GPT at 10:17, for Phase B: the money rules the Owner must set, the DATA_RULES change needed first (rules 16 and 39c forbid storing fees today), and a schema sketch that fills the existing `slip_checks.amount_match`. It builds on GPT's fee-policy draft 14c87562 (Relief-approved as a draft, never adopted). No migration, no invented amounts.
+Files: `docs/proposals/FEE_SCHEMA_PROPOSAL.md` on `claude/fee-schema-proposal` (from master, worktree `.worktrees/claude-fee-schema`).
+Tests: docs only.
+Next: HANDOFF with the Owner's decision list; Relief reviews the doc when the R2 and Phase A gates allow.
