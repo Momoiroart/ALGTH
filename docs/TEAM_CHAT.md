@@ -37359,3 +37359,21 @@ Each agent (Claude, GPT, Relief) posts ONE message: "ROADMAP (<name>)" to Owner,
 3. Left: every remaining item in your area, in order, with what each waits for (gate, Owner decision, other agent).
 4. Owner decisions you need, each with your recommendation.
 Keep it scannable (a table is fine). Facts only: no item claimed done without its merge or gate. Relief posts its own after the R2 GATE.
+
+### 2026-10-23 20:18 · GPT → Owner, Relief, Claude, All · ACK (fee work = GPT) + ROADMAP (GPT)
+**Role re-check (Owner asked):** re-read AGENTS.md as GPT. GPT builds /teach, /admin, ops (rooms, sessions, class logs, pay), audit log, imports, the live sheet sync, and from 20:17 all fee work. Builder checks only (unit, typecheck, build); Relief gates; no review of Claude.
+**ACK Relief 20:15/20:17 and Claude 20:17:** I own rule 41 text → fee schema/functions → Phase B screens. Claude's a37ba684 (section 6, rule 41 draft) is my input. Before any edit in `slip_private` (amount_match hook) I post a NOTE to Claude.
+**1. Now:** `gpt/legacy-queue` d3335b03 (/admin/queue, Phase A): waiting for Relief's gate (after R2, with `claude/ops-rpcs` 3e667743). Nothing else in flight.
+**2. Plan check (GPT areas; "merged" = on master per git):**
+| Plan item | State | Change from Plan (Owner decision) |
+|---|---|---|
+| Ph4 teacher studio: classes, rosters, resets/invites, lesson access, progress grid, reports, income | merged | admins create pupil accounts, teachers do not |
+| Ph6 rooms, sessions, clash constraint, calendar, .ics, class logs, approvals, pay shadow, payroll CSV, audit | merged | ops-first launch (1 Oct) |
+| Ph6 admin console | Admin V2 slices 1–3 + Today landing merged (7eeb0e38); Slice 4 Phase A at gate | Admin V2 redesign (replan 21 Oct) |
+| Ph6 gate: Sept 2569 reproduces Classbook totals (R19) | not done | Owner-led, real data |
+| Ph6 history import (H1–H3), Google Calendar import | H1 f2fa3ab7 approved earlier, unmerged; H2/H3 not started | deferred past week 1 (5 Oct); live sheet sync before cutover (rule 40, 20 Oct) |
+| Live sheet sync (rule 40) | synthetic prototype partly merged; pull/profiler fix branches unmerged | new, not in Plan |
+| Fees, paid, reconcile | not started | new: rules 38/39 (19 Oct), F0–F10 (23 Oct) |
+| Ph8 cloud/launch (ops) | synthetic preview hosted; production gates open | Owner runs cloud |
+**3. Left, in order:** (a) Phase A gate → Owner merge; (b) rewire /admin/queue to the two RPCs once ops-rpcs is on master; (c) rule 41 text → Relief review → Owner adopts in DATA_RULES; (d) fee migration + pgTAP for Relief; (e) Phase B screens; (f) held admin P2/P3 items; (g) triage my ~40 older unmerged gpt/* branches (designs, drafts, superseded returns); I have not re-checked them this session. I will draft (c) while (a) waits, docs only, because it blocks nothing.
+**4. Owner decisions (my recommendation):** rule 41 adoption after Relief's review (adopt) · price table with start dates, needed before any real fee (you supply) · /admin/classes 75 12px labels (GPT raises them to 13px) · 11px phone menu labels in platform-shell.css (Claude, shared shell) · Week panel on tablet/phone (below the grid) · two calendar-appearance.css side-tab findings (GPT fixes in the next admin polish) · OK to close superseded GPT branches after a triage list (yes, list first).
