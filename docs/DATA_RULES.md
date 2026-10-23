@@ -53,7 +53,7 @@ Words: **production** is the Supabase cloud project in Singapore; the **test pro
 16. Never copied into platform records:
     - parent names, phones, LINE IDs and addresses; parent emails are permitted only under rule 35;
     - child surnames, full names, ages, grades, schools and photos;
-    - fees, payments and bank details;
+    - fees, payments and bank details (except the slip file and check fields under rules 39 and 39i, and the fee records under rule 41);
     - LINE, LMS and group links, LMS group numbers, Drive and file-share links;
     - CVs, videos and tests;
     - teacher phones (except the admin-only contact mirror in rule 40l), ages, education, province and social media;
@@ -180,9 +180,9 @@ i. Rules 5, 7 and 22–28 apply. No real entry reaches agent output, source, tes
 
 a. Purpose: a parent shows that a class session was paid by uploading the bank-transfer slip for that session. An admin checks it and marks it accepted or rejected.
 
-b. What is kept: the slip file as uploaded (JPEG, PNG, WebP or PDF, at most 5 MB, one file per upload), the session, the pupil, the uploading parent, the upload time, a status (submitted / accepted / rejected) and who reviewed it and when. Nothing is read out of the file: no amount, account, bank or name is extracted, typed in or stored in any other field. No free-text field.
+b. What is kept: the slip file as uploaded (JPEG, PNG, WebP or PDF, at most 5 MB, one file per upload), the session, the pupil, the uploading parent, the upload time, a status (submitted / accepted / rejected) and who reviewed it and when. Nothing is read out of the file: no amount, account, bank or name is extracted, typed in or stored in any other field. The rule 39i check fields, and one rule 41 receipt an admin records on accepting the slip, are the only exceptions. No free-text field.
 
-c. This is an exception to rule 16's "fees, payments and bank details" for the slip file only. Fees, amounts and bank details stay out of every other record, export, calendar, pay and report.
+c. This is an exception to rule 16's "fees, payments and bank details" for the slip file, and for the fields in rules 39i and 41, only. Fees, amounts and bank details stay out of every other record, export, calendar, pay and report, except rule 39i's check fields and rule 41's records.
 
 d. Storage: a private storage bucket and a private table. Only the uploading parent (for slips they uploaded, for their own linked pupil's session) and named, active same-school admins may see a slip; teachers never can, including the class's own teacher. Every view, download, review and removal rechecks rights on the server and is audited with IDs only (rule 23). Files are served through short-lived signed links only.
 
@@ -198,7 +198,7 @@ h. Rules 5, 7 and 22–28 apply. No real slip reaches agent output, source, test
 
 **a.** On upload, the server reads only the slip's verification QR from the stored image, in memory. It sends only the QR text (sending bank code and transaction reference) to EasySlip, the Owner's chosen slip-verification processor. The image, PDF and any other field are never sent. PDFs and unreadable QRs are not checked.
 
-**b.** Kept, as an exception to rule 39b and rule 16 for these fields only: the check result (valid / not found / not checked, with a reason code), the amount, the transaction time, whether the amount and the receiving account matched (yes/no), the processor and the check time, and a keyed hash of bank code plus reference (rule 23) for duplicate detection. Names, account numbers, references and the processor's raw reply are discarded in memory and never logged or stored. [Owner option: do not keep the amount.]
+**b.** Kept, as an exception to rule 39b and rule 16 for these fields only: the check result (valid / not found / not checked, with a reason code), the amount, the transaction time, whether the amount matched the unpaid balance of the pupil's open rule 41 charge (yes/no; not checked when fees are off, no charge is open or the guardian said no under 41d) and whether the receiving account matched (yes/no), the processor and the check time, and a keyed hash of bank code plus reference (rule 23) for duplicate detection. Names, account numbers, references and the processor's raw reply are discarded in memory and never logged or stored.
 
 **c.** A matching keyed hash marks the new slip "reused" and links it to the earlier slip's ID. The result only advises the admin; the admin alone accepts or rejects (rule 39a). If the processor fails, the slip stays submitted and the admin checks by eye.
 
@@ -251,3 +251,32 @@ k. Rules 5, 7 and 22-28 apply. No real row, cell value, sheet URL or secret reac
    - It is shown only on an admin's explicit action (a "Show phone" control). Each reveal is audited with IDs only (rule 23). The number never appears in logs, exports, calendar files, notifications, review packs, tests or agent output (rules 5, 7, 24).
    - It is kept only while the teacher has a class in the mirror, and removed with the mirror row under rule 40i and the rule-30 retention entry.
    - Before real use: the staff privacy notice says the school keeps teachers' phone numbers to contact them, and the PDPA adviser confirms it (rule 34). Relief gates the reveal, the audit and the canaries on synthetic data.
+
+**41. Fee records (adopted by the Owner 23 Oct 2026; the feature stays off until 41i).**
+
+a. Purpose: named finance admins keep checked copies of what each pupil is charged and of the money received, to compare with the school's private accounting process. That process stays the record (rule 18); making the platform the record needs a separate rule. The platform moves no money and does not confirm bank settlement. Classes, lessons, attendance and teacher pay work the same with fees off or with no fee record. An unpaid charge blocks nothing and changes no timetable or pay.
+
+b. What is kept, and nothing else:
+- prices: course, unit (class round or single meeting), amount in THB, start date. No personal data.
+- discount codes the Owner sets: code, fixed amount or percent, start date.
+- charges: platform IDs of the school, pupil, class and round (or session for a private, make-up or trial meeting); price line; discount code; amount (the price line less its discount code, worked out on the server and never typed); status open or void; revision and the ID of the revision it replaces; recording admin and time.
+- receipts: charge ID, positive amount, date received, method category from the Owner's list, the slip ID if it came from an accepted slip (at most one receipt per slip), an operation ID, recording admin and time; for a reversal, the ID of the receipt it reverses and a reason code, with that receipt's amount, which it subtracts; and the reconciliation check: matched or differs (with a reason code from the Owner's list), checking admin and time.
+- the notice version and the guardian's choice under 41d.
+
+No names, contact details, bank, account or card numbers, receipt images or free text. One receipt pays one pupil's one charge. Part payments are several receipts. A slip that pays for two pupils is recorded by an admin as two receipts.
+
+c. Exceptions: this amends rule 16 ("fees, payments and bank details") for the 41b fields only, and rules 39b and 39c so that an admin accepting a slip may record one 41 receipt for it, with the amount taken from the 39i amount or typed in. The slip file itself stays under rule 39. Bank details, refunds, tax invoices, payment providers, debt collection and importing the old sheet's fee columns stay excluded.
+
+d. Notice and choice: before any row about a family, deliver the Owner-approved Thai/English fee notice and record the guardian's separate yes or no, with time, wording version and recording admin. The choice is never preselected or inferred from enrolling, paying, a slip or another choice. Saying no or withdrawing changes nothing about the fee owed or the child's classes. After a no, that family's slips are still reviewed under rule 39 and no receipt is recorded. Withdrawing removes that family's other fee rows under 41h. As in 37g, the minimum choice and withdrawal record (platform IDs, wording version, time) stays for its retention period.
+
+e. Access: only named, active same-school admins with a finance grant that only the Owner can give or revoke. Parents, pupils, teachers and other admins see no fee record. Slip reviewers keep seeing the 39i check result as 39i f allows; its amount match compares the slip amount with the unpaid balance of the open charge for the slip's pupil and round or session. It is "not checked" when fees are off, no charge is open or the guardian said no. It shows yes, no or not checked only, never the amount due, and is advice only: it never rejects a slip or changes its status. The tables are not reachable through the API, and every read and write rechecks rights on the server. A frozen account or revoked grant loses access at once.
+
+f. Records stay correct: amounts are exact to 2 decimals. A percent discount is rounded half up to 0.01 once, when the charge is made. Paid, part paid and over paid are worked out from the current charge revision and its receipts; they are never stored or edited. A correction is a new charge revision, or a linked receipt reversal (at most one per receipt, never a reversal of a reversal), in one transaction. A retried operation never counts twice. A reversal fixes the record and is not a refund. A new price never changes an existing charge. A reconciliation check records what the admin found; a difference stays visible until a correction or a new check, and is never hidden or auto-resolved.
+
+g. Audit and testing: audits keep IDs, action, field names and time only: no amount, date, method or reference. Rules 5, 7 and 22–28 apply. Synthetic data only (rule 24). No real fee value goes into agent output, chat, screenshots, logs, review packs, ordinary exports, calendars or pay. A requested-person export follows rule 31.
+
+h. Retention and deletion: the Owner sets each period with the adviser as rule 30 entries before collection; none is inferred. Requests follow rule 31. Withdrawal removes the family's fee rows except the 41d choice and withdrawal record. A pupil's deletion removes their fee rows first, inside the pupil purge, in one audited step that can be retried. Deleting a slip under rule 39 clears the slip link on its receipt and keeps the receipt. There are no cascades and no reference that blocks a purge.
+
+i. Before go-live: the Owner adopts this rule, names the finance admins and who among them may correct and reconcile, gives the price table, discount codes, method list and reconciliation reason codes, approves the notice and choice wording, sets the retention entries and completes rule 34's gates. Relief passes a synthetic-data gate: refusal while off, Owner-only grants, role and school isolation, exact amounts and discount rounding, the amount match including "not checked", part and over payments, duplicate and concurrent receipts and reversals, reconciliation checks, slip deletion keeping the receipt, and the purge. Until then the server switch is off and every fee function refuses. Adopting this rule does not by itself authorise building, merging, real data or cloud commands.
+
+j. A real fee record shown outside its allowed view is an incident under rule 36.
