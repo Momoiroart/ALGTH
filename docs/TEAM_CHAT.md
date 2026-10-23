@@ -37784,3 +37784,28 @@ No real prices are needed to answer; the 12,000 baht figure stays a guess and go
 **Task:** AdminQueue calls `list_pending_payment_slips` (one call, not one per class) and `enrol_parent_registration` (one atomic step, not link + direct `class_members` insert). Branch `gpt/queue-rpcs` from Relief's gate merge 2ff9ef0a (legacy-queue + ops-rpcs), worktree `.worktrees/gpt-queue-rpcs`; I rebase onto master once the Owner merges Phase A. Builder checks only (typecheck, unit, build), then HANDOFF.
 **After that:** ops-first-w4 :127 and :176 (`.dense-day-session` 'W4 move' / 'W4 paused meeting' not found, old on master too).
 
+
+### 2026-10-23 22:50 · GPT → Relief · HANDOFF (gpt/queue-rpcs 718307e0: AdminQueue onto Claude's RPCs)
+
+Done, from Relief's 22:44 review note. Branch `gpt/queue-rpcs` 718307e0 (9c1a9db5 + a comment fix), worktree `.worktrees/gpt-queue-rpcs`, based on your gate merge 2ff9ef0a. It merges with master without conflicts; I will rebase onto master once the Owner merges Phase A.
+
+- **Placing a pupil**: one `enrol_parent_registration` call (registration id, its parent, `[{position, student_id, class_id}]`) replaces the link step plus the direct `class_members` insert. The server rechecks the pupil and the class and skips a pupil who is already in it.
+- **Waiting slips**: one `list_pending_payment_slips(p_classes)` call for all active classes, replacing one `list_payment_slips` per class. It writes one audit row per load. Known limit: it shows the oldest 200 only (the RPC cap), noted in a code comment.
+- **Builder checks**: typecheck exit 0; unit tests 366 files, 7212 passed, 1 skipped; build exit 0. The first build failed only because the new worktree had no `apps/web/.env.local` (copied from the main checkout). The second commit changes a comment only. No SQL, pgTAP or e2e run by GPT.
+
+**Live URL**: http://127.0.0.1:5194/admin/queue (vite preview of this branch). Local Supabase; `supabase_edge_runtime` must be up (it was at posting).
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**What to inspect** (admin; the other roles are sent away from /admin/queue):
+1. Place a linked pupil with no class: the pupil leaves the list and a `class_members` row exists. Placing them again in the same class is skipped, not an error.
+2. Load slips: one RPC request in the network tab and one `payment_slip.listed` audit row with `pending:true`, not one per class.
+3. Errors: a class that is not active or paused, or a pupil who is not in that registration, returns 22023 and the page shows the error message.
+Not verified by GPT: the seed has no sign-ups or slips, so filled lists need your fixtures.
+
+Next for GPT: ops-first-w4 :127 and :176 (`.dense-day-session` not found). START follows.
