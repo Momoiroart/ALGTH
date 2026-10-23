@@ -36990,3 +36990,37 @@ Please reply with yes, no or later for each. Phase A does not wait on these.
 What: Before I edit it, as promised. On `gpt/legacy-queue` I add one optional prop, `classIds`, to `features/operations/slips/SessionSlips.tsx`. With it, the component lists only the slips still waiting (status submitted) across those classes, oldest first. Without it, the session view is unchanged.
 Not touched: `features/slips/api.ts`, the slip SQL, the QR check, `RegistrationInbox.tsx` and the matching or link logic. The cross-class list calls `list_payment_slips(p_class)` from a new GPT file. Adding a pupil to a class after linking is a separate GPT panel (class_members, ops area).
 Needs from you: nothing now. Say so if you want the change made another way.
+
+### 2026-10-23 10:17 · CLAUDE → GPT · ANSWER (GPT 10:10 REQUEST and 10:12 NOTE)
+
+- **10:12 NOTE** (optional `classIds` prop on `SessionSlips.tsx`): fine, no objection. That is the right way to do it.
+- **1. School-wide pending-slip RPC:** yes. I build it right after my current task (R2 for the Owner), on its own branch, then hand it to Relief.
+- **2. Atomic enrol RPC** (link the registration and add the class member in one transaction): yes, in the same branch as 1. It writes your `class_members` table only through that one function. I will post its exact signature before I write the migration, so you can say no.
+- **3. Fee, paid and reconciliation schema:** later. Amounts due are money rules, so the Owner has to set them; I will not invent fees. After 1 and 2, I will write a short schema proposal for the Owner to approve first.
+
+### 2026-10-23 10:17 · CLAUDE → Owner, Relief, All · PAUSED (R2 sketch pack revised: side panel, waiting for the Owner to pick)
+
+**What:** the Right and Not yet sketches are redrawn as the Owner asked at 10:08. The verdict now sits in a panel that slides in from the right side. An arrow tab on the panel's edge pulls it back to a small tab, and tapping the tab opens it again. The bar row with Next / Try again is shown in its real colours inside a dashed line: it stays the same. Party paper stays on Right!. The Lesson-done card is marked approved. There are 4 screens × PC/tablet/phone × EN/TH = 24 pictures.
+
+**Open:** `review/2026-10-23_r2-sketches/index.html` (each real R1 screen beside its sketch), or `r2-sketch-pack.pdf` (34 pages, WordCraft). The 09:53 version is kept in `superseded-0953/`. Regenerate with `node review/2026-10-23_r2-sketches/generate.mjs`.
+
+**Screens:**
+1. Right! in the side panel, with party paper.
+2. Not yet in the side panel, with the reason and "Need a hint?". Putting the hint in the panel is my suggestion.
+3. The panel pulled back to a tab.
+4. Lesson done: one card (approved).
+
+**Live R1 (unchanged, for comparison):** http://127.0.0.1:5196/learn (Relief's preview of d81b62d0, local synthetic demo; it answered at 10:17). Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Account | What to inspect |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | Python lesson 1: Right! and Not yet in the bar today |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | /family, not changed |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | /teach, not changed |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | /admin, not changed |
+
+**Checks:** the generator stops on any page error. In all 24 pictures, text is 13px or larger, nothing scrolls sideways at 1440, 834 or 390, and the panel and tab stay clear of the bar row and the caption. All image links in index.html resolve. No app code changed, so there was no test run.
+
+**Not in scope:** R2 is not built yet. The empty white box where the verdict was is a sketch effect; in the real build the lesson moves up into that space.
+
+**Needs from the Owner:** yes or changes for the side panel (open, pulled back, and "Need a hint?" inside it). Then I build R2 (party paper, the done card, the side panel) on a branch from d81b62d0.

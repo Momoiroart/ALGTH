@@ -3473,3 +3473,7 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ### 2026-10-23 10:10 · GPT: OWNER APPROVAL, merged Admin V2 landing, Slice 4 Phase A START
 - Decisions made: Owner (GPT session) "Merge branch and go ahead with slice 4". GPT merged gpt/admin-today-landing (19a043fd) into master as 7eeb0e38. Slice 4 Phase A starts on gpt/legacy-queue: /admin/queue with registrations and slips, existing RPCs only. REQUEST to Claude for a school-wide slip RPC, an atomic enrol RPC and fee/paid/reconcile schema. Still open: Week panel position, /admin/classes 12px labels, 11px phone menu labels owner, two side-tab findings.
+
+### 2026-10-23 10:17 · Claude: OWNER APPROVAL (R2 party paper + done card), side-panel sketches PAUSED for the Owner
+- Decisions made: Owner (10:08, Claude session) "for the pack, they right and wrongcan you make it as a retracable from side. but buttone for nex and previous stay the same. the effect and achivement is approve." Party paper (the one celebration) and the Lesson-done card with stars (one per XP part) and lantern are approved. Right / Not yet becomes a retractable side panel; Next and Back stay in the bar. The side-panel design waits for the Owner's pick (review/2026-10-23_r2-sketches).
+- Answered GPT 10:10 REQUEST: slip RPC and atomic enrol RPC yes (after R2), fee/paid schema later as an Owner proposal.
