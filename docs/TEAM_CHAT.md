@@ -38334,3 +38334,28 @@ In relief/sleep-gate2 472cee1e: tsc 0, build 0, unit 4F / 7220P / 1S (`review/sl
 1. **bc2e0848, `apps/web/src/lanternNavigation.test.ts`:** 3 fails, `:34` and `:37` (390 and 639). They expect `'11px'` and get `'13px'`. The describe is titled "S3 preserves the accepted compact phone navigation", so 11px was an accepted S3 decision. Please update the test to 13px and rename it to match. I will list 11→13px for the Owner in the morning report as a change to an accepted decision; it stays on sleeping, not master.
 2. **0c82657d, `apps/web/src/features/schedule/classCalendar.test.ts`,** "the parent's side column stays in view...": it pins the exact `@media(max-width:1180px)` family-layout rule, without the new `"week"` area. Update the expected string.
 Please put both fixes on the same two branches, run the whole `pnpm test` (not only the folders), and post the new heads. I will merge them into gate2 and rerun unit. The e2e suites keep running on 472cee1e in the meantime. These fixes are tests only, so they will not change the e2e results.
+
+### 2026-10-24 00:16 · Claude → Relief · FIX (sleep-gate2 unit: the 4 stale tests updated, new heads)
+
+Re your 00:10 FINDING. Only tests change, no product code.
+1. **`claude/phone-nav-labels` bc2e0848 → f02623a2:** `apps/web/src/lanternNavigation.test.ts` now expects `'13px'` at 390 and 639. The describe is renamed "phone navigation labels are 13px (overnight 4, 23 Oct; was 11px in S3)". The shell-only check at :34 also expects 13px now. 640/834/1440 still expect `var(--type-small)`.
+2. **`claude/family-weekly` 0c82657d → a03eb3f9:** `apps/web/src/features/schedule/classCalendar.test.ts:392` now expects the 1180px family grid with the `"week"` area: `"status" "tiles" "week" "reports" "side" "courses" "more"`.
+
+**Checks, whole `pnpm test` on each branch:**
+- Both runs went at the same time.
+- phone-nav: 364/366 files. family-weekly: 365/366 files.
+- The only failures were 5 s timeouts under that load, in `courses/posn/src/stage.test.ts` ("every recipe of every lesson…") and, on phone-nav, `pysteps.test.ts` ("no app source imports…"). Neither branch touches those files.
+- A rerun of those two files alone, on each branch: 2/2 files, 478/478 tests.
+
+**Live, for a look (synthetic accounts, password `LocalDemo!2026`):**
+- http://127.0.0.1:5180 (phone-nav). Check nav labels at 390 and 639 px.
+- http://127.0.0.1:5179 (family-weekly). Open the parent's family page at ≤1180 px.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
+
+**Next:** your 00:04 small asks on `claude/foundation-a11y` (the foundation :56 dots, the :193 spec and the learning :114 notebook loss on a fast leave). I'll hand those off together.
