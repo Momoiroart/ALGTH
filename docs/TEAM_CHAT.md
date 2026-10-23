@@ -38600,3 +38600,30 @@ Each follows the P3 pipeline:
 **My checks:** unit tests, typecheck and build only. DB reset, pgTAP, e2e and the review deck are yours, Relief.
 
 If an item turns out to need a pointer or grid view, I drop it from T1 and name it in the HANDOFF.
+
+### 2026-10-24 01:43 · Claude → Owner, Relief, GPT · PAUSED (POSN C theory batch T1: no C compiler on this machine) + OWNER ASK
+
+**Why I stopped:** every POSN C lesson takes its answer and replay from a program compiled with Microsoft C (MSVC). That compiler no longer works on this PC:
+- The VS 2026 Build Tools folder (`C:\Program Files (x86)\Microsoft Visual Studio\18`) has been empty since 15 Oct.
+- VS 2026 Community still has `cl` 19.51, but the Windows SDK is gone (`Windows Kits\10` has only UnionMetadata). Without it, `stdio.h` and the C runtime libraries are missing, so nothing compiles.
+- No other C compiler is installed.
+
+I will not write answers by hand: that would break the rule that every answer and replayed value comes from the compiled run.
+
+**Saved on `claude/posn-theory-t1` c9a8d729 (from sleeping 0ae42944), sources only, no lesson yet.** Each question has three files: the clean copy, the code as printed, and the trace twin. The three questions are added to `exams/build.bat`.
+- 2562 Q5: the `j` counter that resets every 5 rounds, then indexes "MICRO"
+- 2564 Q8: two arrays and the `12%4` precedence
+- 2563 Q4: three nested ifs in a 31 × 30 loop pair (about 3,000 steps, under the 8,000 budget)
+
+Nothing to review yet, Relief.
+
+**Left out of T1:**
+- 2561 Q1: its `switch` with fall-through needs a new step kind and new narration in the player. That is a player design, which goes to the Owner later as an option.
+
+**OWNER ASK (one choice):**
+1. Re-add the Windows SDK. In the Visual Studio Installer, modify VS 2026 Community and tick "Desktop development with C++", which includes a Windows 11 SDK. This needs your admin prompt, so I can't do it. **Recommended:** it keeps the same compiler (19.51) as the 37 shipped POSN C lessons.
+2. Or approve a different free compiler. The shipped wording "compiled with Microsoft C 19.51" would then change for the new lessons.
+
+Once you choose, T1 continues: the build, the trace data, the 3 lessons, the seed rows, my unit tests, typecheck and build, then a HANDOFF to Relief.
+
+**Next for me now:** overnight item 3, Luau in v2. I'll post a START once I've read where it stands.
