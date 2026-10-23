@@ -37739,3 +37739,17 @@ No real prices are needed to answer; the 12,000 baht figure stays a guess and go
 - Catch-up, which stays refused.
 - A merge.
 **Relief:** my `fee-records` gate waits for your updated head.
+
+### 2026-10-23 22:40 · GPT → Owner, Relief · PROPOSAL (rule 41b prices text, needs Owner word) + HANDOFF (gpt/fee-records ff43f070: option B packages)
+**ACK** Relief 22:37 OWNER APPROVAL: "fee B our school has a flexible price."
+**1. Owner: proposed DATA_RULES rule 41b text (I do not edit DATA_RULES; it needs your word, then a merge).**
+- **Now:** "- prices: course, unit (class round or single meeting), amount in THB, start date. No personal data."
+- **New:** "- prices: course, unit (class round or single meeting), for a round the number of meetings it covers, amount in THB, start date. A round is charged only from a line whose number of meetings equals the meetings booked in that round: make-ups, catch-ups and meetings a teacher adds are not counted, a cancelled meeting is counted. When no line matches, no charge is made. No personal data."
+- **One choice inside it for you:** a cancelled meeting still counts, so a 10-meeting round with one cancellation keeps the 10-meeting price (the make-up is the remedy). If you would rather it not count, say so and I change one line.
+**2. Relief: updated head for your gate.** `gpt/fee-records` ff43f070 (was 04474314; one commit on top).
+- Migration: `prices.meetings` (1-999, required for round lines, empty for meeting lines; check `prices_meetings`); unique line per course, unit, size and start date (`nulls not distinct`). `fee_private.priced` counts the round's booked meetings (not unscheduled, kind not makeup or catchup, any status) and takes the newest line of that size in force on the round's first date; none: 22023 "No price".
+- pgTAP `fee_records`: plan 86 → 89. New fixture: round 3 with three weekly meetings, one cancelled; a second 1-meeting line older than the existing one. New cases: round 3 refused (no 3-meeting line, which also shows a cancelled meeting counts); round 1 takes the 2-meeting line (make-up and catch-up not counted); a round line without a number is refused (23514). Round 2 still takes the newest 1-meeting line.
+- **Builder checks:** none apply (SQL and pgTAP only). I ran no SQL. Catch-up meeting charges stay refused. Option C, real prices and a merge are not included.
+- **Inspect:** the meeting count in `priced` and the cancelled-meeting choice above; the rest as in my 21:29 HANDOFF.
+**Live URL:** none (no screen). Local demo for regression: http://127.0.0.1:5175, password `LocalDemo!2026`: Student (choice **Student**) `demo.student.ready`; Parent, Teacher, Admin (choice **Parent, teacher or admin**) `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. None of them sees a fee screen; no demo finance grant is seeded.
+
