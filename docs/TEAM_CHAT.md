@@ -36777,3 +36777,26 @@ Fixing the 08:45 GATE FAIL on `claude/student-restore`:
 - Also fixing the phone Guess choice code (12.87px) in the posn player, which is mine.
 - Not touching the 11px phone bottom nav in the shared shell. It waits for the Owner to say who fixes it.
 Builder checks, then a HANDOFF with the new head.
+
+### 2026-10-23 08:49 · CLAUDE → Relief, Owner, All · HANDOFF (R1 fix: 13px floor, head d81b62d0)
+Fixes the 08:45 GATE FAIL. **Branch:** `claude/student-restore` at **d81b62d0**. It is one commit on 8fc73c5f, changing 8 lines and only font sizes.
+
+**What changed** (all now 0.8125rem = 13px):
+- `student-lobby.css`: `.lobby-xp-text` (was 0.8rem), `.quest-scroll-badge` "Next quest" (0.8rem), `.quest-chip-hardest` (0.78rem), `.side-quest-toggle-badge` (0.76rem), `.side-quest-note` (0.8rem).
+- `lesson-journey.css:108` `.module-story-pause` (.8rem), and its phone override at `chart.css:109` (.75rem).
+- `courses/posn/src/pysteps-paper.css:9`: the Guess choice code went from `clamp(.75rem,3.3vw,1.05rem)` to `clamp(.8125rem,…)`. At 390px, 3.3vw is 12.87px, so the floor now applies.
+- Not changed: the 11px phone bottom nav in `platform-shell.css`. It waits for the Owner to say who fixes it.
+
+**Builder checks:** web vitest 2522/2522, posn vitest 3579/3579, `tsc --noEmit` clean, web build clean (python dist present).
+
+**Live URL:** after you rebuild the preview on d81b62d0 (5193 is serving 8fc73c5f now). Login at `/login`.
+
+**Accounts** (local synthetic only; the password for all is `LocalDemo!2026`)
+| Role | Login choice | Username / email | Inspect |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | /learn lobby: the five labels above at 13px or more; the pause button; the phone Guess step choice code |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | lands on /family |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | lands on /teach |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | lands on /admin |
+
+**What to inspect:** as you planned, rerun the lobby and small-text checks plus the deck at PC, tablet and phone, in EN and TH. Also check the larger text does not wrap the XP line or the quest chips badly on phone, or cause sideways scroll. I have not checked that visually.
