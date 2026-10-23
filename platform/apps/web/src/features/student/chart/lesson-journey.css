@@ -105,7 +105,7 @@
 .module-story-world .module-story-illustration>img{height:100%;object-fit:cover}
 .module-story-tools{position:absolute;bottom:14px;left:14px;right:14px;display:flex;align-items:end;justify-content:space-between;gap:12px;pointer-events:none}
 .module-story-tools>*{pointer-events:auto}
-.module-story-pause{display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 12px;border:1px solid #819e9c;border-radius:10px;background:#fff8e8;color:#214b50;font:inherit;font-size:.8rem;cursor:pointer}
+.module-story-pause{display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 12px;border:1px solid #819e9c;border-radius:10px;background:#fff8e8;color:#214b50;font:inherit;font-size:.8125rem;cursor:pointer}
 .module-story-pause:focus-visible{outline:3px solid var(--color-primary,#6341b0);outline-offset:3px}
 .module-story-copy{max-width:900px;width:100%;margin-inline:auto}
 .module-story-copy>h3{max-width:28ch}

@@ -7,6 +7,7 @@
 // CP-B: six phases (Predict, Learn, Practise, Fix, Write, Challenge); a code step (fix the bug / write the program) is the
 // lazily loaded CodeTask, so CodeMirror and Pyodide stay out of this chunk.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, Component, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { fill } from './trace-core.ts';
@@ -91,6 +92,8 @@ const introIdOf = (step: PyStep | undefined) => step?.intro ?? (step?.ask.kind =
  * answered, right or wrong, so the exam stays a test; Predict, Learn and Practise steps show them before answering. An HKICO
  * paper-style step (5 cards, A-E) is exam-style too: its Order line would give away the precedence it asks about. */
 export const orderWaits = (step: PyStep) => step.phase === 'challenge' || (step.ask.kind === 'choice' && (step.ask.mode === 'program' || paperCards(step.ask)));
+/** Its children in the slot once it is on the page (the action bar), in place before that and in a server render. */
+const InSlot = ({ to, children }: { to: HTMLElement | null; children: ReactNode }) => (to ? createPortal(children, to) : <>{children}</>);
 const canShow = (phase: PyPhase) => phase !== 'predict' && phase !== 'challenge';
 /** Lines of a typed answer as the server compares them (CRLF -> LF, trailing newlines dropped). */
 const lineCount = (text: string) => text.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n').length;
@@ -220,6 +223,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // H1: the game slot beside Wun (the boxes of CodeTask's replay); with the rail, the task text moves into its Task tab.
   const [gameSlot, setGameSlot] = useState<HTMLDivElement | null>(null);
   const [beatSlot, setBeatSlot] = useState<HTMLDivElement | null>(null);
+  // The action bar over the game (the Owner 22 Oct 07:03): a code step's Run / Check / replay and verdict, then the step's
+  // own actions (Back, Check, Next), in one row above the scene so no action needs a scroll.
+  const [taskBar, setTaskBar] = useState<HTMLDivElement | null>(null); const [stepBar, setStepBar] = useState<HTMLDivElement | null>(null);
   const railTask = isCode && wide && !prevView && !!rail;
   // A fix/write step opened on a wide screen brings the lesson header to the window top once, so the console fits
   // under it (the site header scrolls away). The editor loads lazily, so the page may first be too short: the header is
@@ -531,6 +537,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
+        {!done && step && <div className="py-bar"><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
           {!(on3d && ready3d) && <div className="py-scene-flat"><FlatCast pose={flatMood} beat={actor} alt={(replay?.at ?? 0) % 2 === 1} say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}/></div>}
@@ -580,7 +587,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={setCodeRunning} onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} bar={taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={setCodeRunning} onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -590,7 +597,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {again && <p className="py-again-note">{t.againNote}</p>}
               {blocked && !past && <p className="py-past" role="note" data-gates><span>{t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
-              <div className="py-actions">
+              <InSlot to={stepBar}><div className="py-actions">
                 {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
                     The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
                 {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow}
@@ -629,7 +636,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
                 {saveError && <><p role="alert">{t.saveError}</p><button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
                 {!past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
-              </div>
+              </div></InSlot>
               {/* Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points). */}
               {step.phase === 'challenge' && (!past || (review && hints > 0)) && (
                 <details className="py-hints py-step-hint">

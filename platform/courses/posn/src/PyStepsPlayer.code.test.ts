@@ -562,6 +562,8 @@ describe('code steps, used', () => {
       expect(tab().textContent).toContain('prompt fix-sum');
       expect(top().textContent).not.toContain('prompt fix-sum');
       expect(text()).toContain('game yes');
+      // the action bar (Run, Check, Back, Next) sits over the game
+      expect(at('py-bar')).toBeLessThan(at('py-scene'));
       expect(at('py-scene')).toBeLessThan(at('pc-game-slot'));
       expect(at('pc-game-slot')).toBeLessThan(at('py-top'));
       // H1 P3: the intro card and the Welcome back line open the Task tab, not .py-top above the tab strip

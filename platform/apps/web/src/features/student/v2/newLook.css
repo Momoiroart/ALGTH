@@ -209,6 +209,18 @@ html[data-look=v2] .lesson-page :is(.py-actions .trace-btn.primary, .trace-btn.t
   border-radius: 16px;
   font-size: 18px;
 }
+/* The action bar over the game (the Owner 22 Oct 07:03): the actions sit in one row at the top, not in a bar at the
+   bottom, so the filled button keeps its size but shares the row; below 1024 the bar stays under the sticky header. */
+html[data-look=v2] .lesson-page .py-bar .py-actions {
+  position: static;
+  padding: 0;
+  border-top: 0;
+  background: none;
+}
+html[data-look=v2] .lesson-page .py-bar :is(.trace-btn.primary, .trace-btn.trace-run) { flex: 0 1 auto; min-width: 9em; }
+@media (max-width: 1023px) {
+  html[data-look=v2] .lesson-page .py-bar { top: calc(var(--target-size) + 12px); }
+}
 
 /* P1, the Done card (brief section 7): one card for Python and POSN, centred, Next lesson the one filled button and
    full width, the other links as quiet full-width buttons under it. Luau's compact card keeps its one-screen layout. */

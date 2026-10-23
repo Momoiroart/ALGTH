@@ -1,0 +1,862 @@
+/* ==========================================================================
+   Student Lobby Concept C+B: Voyage Ribbon + 3D Dock + Retractable Quest Tray
+   ========================================================================== */
+
+.student-lobby {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100vh - 120px);
+  padding: 12px 16px 32px;
+  overflow-x: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Top HUD
+   -------------------------------------------------------------------------- */
+.lobby-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding: 12px 20px;
+  border-radius: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 16px rgba(35, 20, 56, 0.04);
+}
+
+.lobby-hud-explorer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.lobby-hud-avatar-ring {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid #b8860b;
+  background: var(--color-primary-soft);
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(184, 134, 11, 0.2);
+}
+
+.lobby-hud-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lobby-greeting {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.lobby-xp-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lobby-xp-bar {
+  display: block;
+  width: 100px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.lobby-xp-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #b8860b);
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+.lobby-xp-text {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.lobby-hud-streak {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+}
+
+.lobby-streak-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.lobby-streak-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.lobby-streak-dot {
+  width: 14px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--color-border);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.lobby-streak-dot[data-active] {
+  background: #f59e0b;
+  box-shadow: 0 1px 6px rgba(245, 158, 11, 0.4);
+}
+
+.lobby-streak-count {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #b8860b;
+}
+
+.lobby-hud-nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.lobby-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.lobby-nav-link:hover {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Voyage Ribbon (Concept C)
+   -------------------------------------------------------------------------- */
+.lobby-voyage-ribbon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px 10px;
+  border-radius: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 16px rgba(35, 20, 56, 0.03);
+}
+
+.voyage-chain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 680px;
+  overflow-x: auto;
+  padding: 4px 8px;
+}
+
+.voyage-stop-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.voyage-chain-link {
+  display: block;
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--color-border), var(--color-border) 4px, transparent 4px, transparent 8px);
+}
+
+.voyage-stop {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-muted);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.voyage-stop[data-state='done'] {
+  background: #e6f4ea;
+  border-color: #10b981;
+  color: #10b981;
+}
+
+.voyage-stop[data-state='current'] {
+  width: 46px;
+  height: 46px;
+  background: var(--color-primary-soft);
+  border: 3px solid var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(106, 68, 194, 0.15);
+  transform: scale(1.08);
+}
+
+.voyage-current-badge {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.voyage-friend-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.voyage-icon-done {
+  color: #10b981;
+}
+
+.voyage-icon-star {
+  color: #f59e0b;
+}
+
+.voyage-caption {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin: 0;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Center Stage & 3D Dock Hero
+   -------------------------------------------------------------------------- */
+.lobby-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 460px;
+  border-radius: 28px;
+  overflow: visible;
+}
+
+/* The island fills the stage; its tools stay bottom-left so they clear the quest card bottom-right. */
+.lobby-stage .module-story-world {
+  --story-scene-height: clamp(460px, 62vh, 680px);
+  height: var(--story-scene-height);
+  border-radius: 28px;
+}
+
+/* chart.css puts the tools in a bar below the canvas; here they float over the island instead. */
+.lobby-stage .module-story-world .module-story-tools {
+  position: absolute;
+  inset: auto auto 14px 14px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.lobby-stage-callout {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: min(420px, 60%);
+  pointer-events: none;
+}
+
+.lobby-stage-speech {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  box-shadow: 0 6px 18px rgba(35, 20, 56, 0.14);
+  color: var(--color-ink);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.lobby-stage-speaker {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.lobby-world-badge {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #b8860b;
+  background: #fff4d6;
+  border: 1px solid rgba(184, 134, 11, 0.3);
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Primary Quest Card (Bottom-Right / Parchment Glass)
+   -------------------------------------------------------------------------- */
+.lobby-primary-quest {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  width: 440px;
+  max-width: calc(100% - 48px);
+  background: var(--color-surface);
+  border: 2px solid #b8860b;
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgba(35, 20, 56, 0.12), 0 2px 8px rgba(184, 134, 11, 0.15);
+  backdrop-filter: blur(12px);
+  z-index: 10;
+  padding: 20px 24px 22px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quest-scroll-badge {
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f59e0b, #b8860b);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(184, 134, 11, 0.3);
+}
+
+.quest-scroll-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quest-title {
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: var(--color-ink);
+  margin: 6px 0 0;
+  line-height: 1.35;
+}
+
+.quest-meta {
+  font-size: 0.86rem;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.quest-chips {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.quest-chip-hardest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #fff4d6;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #b8860b;
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.quest-step-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.quest-step-dot {
+  width: 20px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-border);
+}
+
+.quest-step-dot[data-done] {
+  background: #10b981;
+}
+
+/* The single filled button on the entire lobby */
+.quest-continue-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 10px 24px;
+  border-radius: 16px;
+  background: var(--color-primary);
+  color: var(--color-on-primary, #fff);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 14px rgba(106, 68, 194, 0.35);
+  transition: all 0.15s ease;
+}
+
+.quest-continue-btn:hover {
+  background: var(--color-primary-dark, #5935af);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(106, 68, 194, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   Floating Side Quest Toggle Button
+   -------------------------------------------------------------------------- */
+.side-quest-toggle {
+  position: fixed;
+  right: 24px;
+  top: 96px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 18px;
+  border-radius: 24px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(106, 68, 194, 0.2);
+  z-index: 40;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.side-quest-toggle:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(106, 68, 194, 0.3);
+}
+
+.side-quest-toggle-icon {
+  display: grid;
+  place-items: center;
+  color: #f59e0b;
+}
+
+.side-quest-toggle-badge {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 900;
+}
+
+/* --------------------------------------------------------------------------
+   Retractable Side Quest Tray (Concept B)
+   -------------------------------------------------------------------------- */
+.side-quest-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 21, 31, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 45;
+  animation: scrim-fade-in 0.2s ease-out;
+}
+
+@keyframes scrim-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.side-quest-tray {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 90vw;
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-border);
+  box-shadow: -10px 0 36px rgba(35, 20, 56, 0.16);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+/* display:flex above would otherwise beat the hidden attribute and leave the closed tray covering the page. */
+.side-quest-tray[hidden] {
+  display: none;
+}
+
+.side-quest-tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.side-quest-tray-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.side-quest-header-icon {
+  color: var(--color-primary);
+}
+
+.side-quest-tray-title h2 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.side-quest-close-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.side-quest-close-btn:hover {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.side-quest-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.side-quest-card {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.side-quest-card:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.side-quest-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.side-quest-icon-wrap.gold {
+  background: #fff4d6;
+  color: #f59e0b;
+}
+
+.side-quest-icon-wrap.purple {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.side-quest-icon-wrap.teal {
+  background: #e6f7f6;
+  color: #06b6d4;
+}
+
+.side-quest-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.side-quest-card-copy h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.side-quest-card-copy p {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.side-quest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.side-quest-link:hover {
+  text-decoration: underline;
+}
+
+.side-quest-note {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  margin-top: 6px;
+}
+
+/* Card 4: Companion Growth */
+.side-quest-card.growth-card {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.side-quest-growth-header h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0 0 2px;
+  color: var(--color-ink);
+}
+
+.side-quest-growth-header p {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.companion-growth-strip {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  overflow-x: auto;
+  padding: 4px 2px;
+}
+
+.companion-chip {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.companion-chip[data-grown] {
+  border-color: #b8860b;
+  box-shadow: 0 0 0 2px #fff4d6;
+}
+
+.companion-avatar-img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.growth-star-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 1px solid #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Islands Overview Bar
+   -------------------------------------------------------------------------- */
+.lobby-islands-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.lobby-island-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  transition: all 0.15s ease;
+}
+
+.lobby-island-chip:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.lobby-island-chip[data-state='done'] {
+  border-color: #10b981;
+  background: #e6f4ea;
+}
+
+.lobby-island-chip-count {
+  color: var(--color-muted);
+  font-weight: 800;
+}
+
+.lobby-island-chip[data-state='done'] .lobby-island-chip-count {
+  color: #10b981;
+}
+
+/* All-done quest card state */
+.all-done-card .quest-title.all-done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-primary);
+}
+
+.voyage-caption-link {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 2px dotted var(--color-border);
+}
+
+.voyage-caption-link:hover {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+/* Responsive & Short Screen Optimization */
+@media (max-width: 900px) {
+  .lobby-stage .module-story-world {
+    --story-scene-height: clamp(320px, 52vh, 460px);
+  }
+
+  .lobby-primary-quest {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin-top: 16px;
+  }
+
+  .side-quest-toggle {
+    top: auto;
+    bottom: 24px;
+    right: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lobby-hud {
+    padding: 10px 14px;
+  }
+
+  .lobby-hud-streak {
+    display: none;
+  }
+
+  .side-quest-tray {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 80vh;
+    border-left: none;
+    border-top: 2px solid var(--color-border);
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+/* Reduced Motion and Calm Fallback */
+@media (prefers-reduced-motion: reduce) {
+  .side-quest-scrim,
+  .side-quest-tray,
+  .side-quest-toggle,
+  .quest-continue-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .lobby-particle-canvas {
+    display: none !important;
+  }
+}
+
+html[data-motion='calm'] .lobby-particle-canvas {
+  display: none !important;
+}

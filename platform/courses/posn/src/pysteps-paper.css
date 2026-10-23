@@ -6,7 +6,7 @@
 .py-choice[data-paper] li{min-width:0}
 .py-choice[data-paper] label{min-width:0;gap:8px;padding-inline:10px}
 /* The type shrinks with a phone's width so the paper's longest answer (30 characters, L4's B) fits a 390 px row whole. */
-.py-choice[data-paper] label>code{display:block;flex:1;min-width:0;overflow-x:auto;white-space:pre;font-size:clamp(.75rem,3.3vw,1.05rem)}
+.py-choice[data-paper] label>code{display:block;flex:1;min-width:0;overflow-x:auto;white-space:pre;font-size:clamp(.8125rem,3.3vw,1.05rem)}
 .py-choice[data-paper] .py-option-plain{flex:1;font-size:1.05rem}
 
 /* P2: on a wide screen the step reads top to bottom in the left column (question, code, cards, as on the paper and the
@@ -16,11 +16,13 @@
   .py-player[data-paper][data-program] .py-top{grid-column:1;grid-row:2}
   .py-player[data-paper][data-program] .py-program{grid-column:1;grid-row:3;position:static}
   .py-player[data-paper][data-program] .py-task{grid-column:1;grid-row:4}
-  .py-player[data-paper][data-program] .py-scene{grid-column:2;grid-row:2/span 3;position:sticky;top:12px;aspect-ratio:auto;height:min(60vh,560px);max-height:none}
+  .py-player[data-paper][data-program] .py-scene{grid-column:2;grid-row:3/span 2;position:sticky;top:12px;aspect-ratio:auto;height:min(60vh,560px);max-height:none}
 }
 @media (min-width:1600px){
   .py-player[data-paper][data-program] :is(.py-top,.py-program,.py-task){grid-column:1/span 2}
-  .py-player[data-paper][data-program] .py-scene{grid-column:3}
+  /* the focus card layout (concept A) keeps two columns at every width, so the scene stays in the second (was 3: an empty
+     40 px column at 1600 and up) */
+  .py-player[data-paper][data-program] .py-scene{grid-column:2}
 }
 @media (min-width:2200px){
   .py-player[data-paper][data-program] .py-scene{height:min(70vh,720px)}
