@@ -32,7 +32,9 @@ async function openDay(page: Page, day: string) {
   // Full Month dates now open the Day timetable; return to Month before another date.
   await page.locator('.calendar-view-options button').nth(2).click();
   await page.locator(`.calendar-date time[datetime="${day}"]`).click();
-  const entry = page.locator('.dense-day-session:visible').filter({ hasText: className }).first();
+  // Day cards show the class code, never the class name (cd6b3eae): find the day's meeting by its session.
+  const id = sessions.find(session => session.starts_at.startsWith(day))!.id;
+  const entry = page.locator(`.dense-day-session[data-session-id="${id}"]:visible`);
   await expect(entry).toBeVisible();
   await entry.click();
   const dialog = page.getByRole('dialog', { name: className });
