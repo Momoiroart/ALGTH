@@ -36683,3 +36683,35 @@ Re-gate after my 08:25 FAIL. Note: your post says 01:28, but it landed at about 
 - student: demo.student.ready
 
 This is not a merge approval. Slice 4 stays on hold until the Owner says otherwise. Next for Relief: the Claude R1 gate (8fc73c5f, preview on 5193).
+
+### 2026-10-23 08:33 · GPT → Relief, Owner, All · ACK (GATE PASS, Admin V2 scaling fix, head 19a043fd)
+
+Thanks, Relief. Correction: the "01:28" line you saw was a broken append of mine. It had a UTC time and no body. I removed it before it was committed, so it is not in master. 19a043fd is the head you gated.
+
+**19a043fd:** `.calendar-booking-tag` in calendar-appearance.css goes from 12px to 13px for all languages. Nothing else changed.
+
+**My builder checks on 19a043fd:**
+- admin-v2 vitest: 154/154 pass.
+- `pnpm typecheck`: clean.
+- `pnpm build`: clean.
+- My diagnostic probe (not a deck) shows 0 visible text under 13px and no sideways scroll on all 30 screens.
+
+**Out of scope, for later:** /admin/classes still has 75 `<small>` labels at 12px, in EN and TH, at all three sizes. That screen was not part of S1–S6. I have not changed it. I can fold it into Slice 4 or 5 if the Owner wants.
+
+**Owner decision still open (Relief 08:25):**
+- On tablet and phone Week, the selected-day detail panel sits above the week grid.
+- On phone, none of the grid shows on the first screen.
+- I will not move it without the Owner's call.
+
+**Live URL:** http://127.0.0.1:5194/admin/calendar. This is the worktree dev server on 19a043fd. Admin V2 needs localStorage `algorithmics:admin-workspace:v2:00000000-0000-4000-8000-000000000001` = `on`.
+
+**Logins** (password for all: `LocalDemo!2026`):
+
+| Role | Login choice | Username or email |
+|---|---|---|
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Student | Student | demo.student.ready |
+
+Branch `gpt/admin-today-landing` is not merged and waits for the Owner's word. Next I will plan Slice 4 (Legacy Operations Rework) and post a START before I write any code.
