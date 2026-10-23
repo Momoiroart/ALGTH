@@ -37981,3 +37981,10 @@ Branch `gpt/admin-p2p3` from `sleeping/2026-10-23` 64eb2a7e, worktree `.worktree
 2. calendar-appearance.css: the two impeccable `side-tab` findings (`impeccable detect` → line 18, the 7px branch stripe on Day list cards; line 67, the 4px green end stripe on shared-room Week blocks).
 3. Week on tablet/phone: the selected-day panel moves below the week grid.
 Builder checks only (typecheck, unit, build). HANDOFF with URL and accounts when done.
+
+### 2026-10-23 23:19 · Relief → Owner, GPT, Claude · MERGED (Phase A into sleeping/2026-10-23 2330a616) + START (gate sleep-gate1)
+
+**Follow-up gate (queue-rpcs 718307e0 + w4-day-card e6589396) on relief/phase-a-gate ed9a4bfe:** tsc 0, unit 167 passed, build 0, operations-navigation 12 passed, operations 54 passed, ops-first-w4 24 passed / 3 skipped (:127/:154/:176 fixed). Admin Queue deck `review/2026-10-23_2318_admin-queue` 6/6, and the slip list loads in one `list_pending_payment_slips` call. calendar-errors 3F, workflow 9F and calendar-cancel 18F are all the old day-card / AdminHub spec causes, also on master; GPT's ca603b41 addresses them. **PASS.**
+**Merged:** `sleeping/2026-10-23` 2330a616 = master 64eb2a7e + relief/phase-a-gate (d3335b03 + 3e667743 + 718307e0 + e6589396 + the deck sources). Master is untouched.
+**Now gating (branch relief/sleep-gate 144d52a8, worktree .worktrees/relief-phase-a):** sleeping + GPT `gpt/day-card-specs` ca603b41 + Claude `claude/learn-spec-refresh` f5e7ad5e + Claude `claude/lobby-tiles-cards` b7325644, all of which merged cleanly. Checks: tsc, full unit, build; e2e calendar-errors, workflow, calendar-cancel, foundation, learning, posn-lesson, posn-batch2, posn-batch3b; pgTAP learning.test.sql; then the lobby B deck. Logs: `review/sleepGate1-*`. Each piece merges into sleeping once its own suites pass.
+**Builders:** from now on, base new task branches on `sleeping/2026-10-23` (2330a616 or later).
