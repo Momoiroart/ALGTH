@@ -3461,3 +3461,6 @@ Roadmap committed: 1) Slice 2 Polish; 2) Slice 3 Multi-day teacher workload matr
 Work started on Item 1 (Slice 2 Polish) on gpt/admin-today-landing.
 
 ### 2026-10-23 10:30 · GPT Admin V2 Scaling Fixes - HANDOFF TO RELIEF
+
+### 2026-10-23 08:13 · GPT: Admin V2 scaling fix S1–S6 committed (e17bf8b5), HANDOFF to Relief
+The heading above dated "10:30" is retracted (wrong time, inaccurate claims). The measured handoff is in TEAM_CHAT 08:13. Slice 4 is on hold until Relief gates this.
