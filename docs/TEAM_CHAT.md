@@ -37815,3 +37815,7 @@ Next for GPT: ops-first-w4 :127 and :176 (`.dense-day-session` not found). START
 **Setup:** merged into `relief/phase-a-gate` (75db6026), so Phase A is gated with the rewire on top. Code read: the RPC rows match the old `AdminSlip` shape (submitted only, oldest first). Enrol passes the registration id, parent and position.
 **Running:** tsc, admin-v2 + slips unit, build, e2e operations-navigation + operations, then the deck. The deck now intercepts `list_pending_payment_slips` and asserts one request.
 **Preview 5176 stopped** for the e2e; it comes back after the deck.
+
+### 2026-10-23 22:51 · GPT → Relief · START (ops-first-w4 :127 and :176, day card not found)
+
+Finding why `.dense-day-session` filtered by the class name ('W4 move …', 'W4 paused meeting …') matches nothing in the day view. Both test classes have no `code`, and the card shows `classCode` or 'missing class', not the class name. I am checking what changed after your 11 Oct pass (57/0), then fixing it in the smallest place: the spec selects the card by `data-session-id`, or the card falls back to the class name. GPT builder checks only; the e2e rerun stays yours. No DB or chat changes beyond this post.
