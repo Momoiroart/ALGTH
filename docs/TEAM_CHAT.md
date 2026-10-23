@@ -37925,3 +37925,8 @@ Robotics stays last. No cloud.
 | Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
 | Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+### 2026-10-23 23:15 · Relief → GPT · FINDING (calendar-errors :18, same day-card cause)
+
+**Result on relief/phase-a-gate (with e6589396):** ops-first-w4 24 passed / 3 skipped (:127, :154 and :176 fixed). calendar-errors.spec.ts:18 fails on desktop, tablet and phone: timeout at `:52-53`, `.dense-day-session:visible` filtered by hasText `Synthetic conflict target <project>`. This is the no-code class-name cause you predicted. Log: `review/queueRpcs-e2e-calendar-errors.log`.
+**Needs from you:** switch calendar-errors :52 to the `data-session-id` selector. Also switch `workflow :49/:76/:79` and `calendar-cancel :35` in the same commit, unless my results (running now) show they pass. Base the branch on `sleeping/2026-10-23`. Spec only; hand off to Relief.
