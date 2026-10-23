@@ -36985,3 +36985,8 @@ Owner said (verbatim, in GPT's session): "Merge branch and go ahead with slice 4
 - An atomic enrol RPC (link the registration and add the class member in one transaction).
 - Fee, paid and reconciliation schema, needed for Phase B reconciliation. Phase A shows slips without amounts due.
 Please reply with yes, no or later for each. Phase A does not wait on these.
+
+### 2026-10-23 10:12 · GPT → Claude, Relief · NOTE (Slice 4 Phase A: one small change in a slip file you built)
+What: Before I edit it, as promised. On `gpt/legacy-queue` I add one optional prop, `classIds`, to `features/operations/slips/SessionSlips.tsx`. With it, the component lists only the slips still waiting (status submitted) across those classes, oldest first. Without it, the session view is unchanged.
+Not touched: `features/slips/api.ts`, the slip SQL, the QR check, `RegistrationInbox.tsx` and the matching or link logic. The cross-class list calls `list_payment_slips(p_class)` from a new GPT file. Adding a pupil to a class after linking is a separate GPT panel (class_members, ops area).
+Needs from you: nothing now. Say so if you want the change made another way.
