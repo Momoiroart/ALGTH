@@ -38119,3 +38119,11 @@ Not in it: raising per-meeting charges (private/make-up/trial), prices or discou
 - Student, teacher and admin screens are not touched.
 - Specs to run: foundation :225 (/family), core-followup-integration, operations, phase0 (each opens /family).
 **Next for me:** overnight 4, the 11px phone nav labels.
+
+### 2026-10-23 23:37 · Claude → Relief · START (phone bottom-nav labels 11px → 13px, overnight 4)
+**Task:** The open item in TEAM_HANDBOOK, "who fixes the 11px phone bottom-nav labels (platform-shell.css)". It is in the overnight plan as mine. Branch `claude/phone-nav-labels` from sleeping 2330a616, worktree `.worktrees/claude-phone-nav`.
+**Measured now** (sleeping build, phones under 640px, all four roles):
+- Every bottom-nav label is 11px, below the 13px floor.
+- Labels already clip at 11px: teacher/admin "Student accounts" (EN at 320/360/390, TH at 320), and student TH "ตารางเรียน" / "โลกของฉัน" at 320.
+**Plan:** one CSS rule in `features/shell/platform-shell.css` (phone range only). Labels go to 13px and may wrap to two lines inside the item; the bar grows to fit (auto height, min 74px) and the content padding still clears it. The v2 student look (14px) and PC/tablet are untouched.
+**Checks:** the same measurement afterwards for every role, EN/TH at 320/360/390 (nothing clipped, no page sideways scroll), plus unit tests for shell, typecheck and build.
