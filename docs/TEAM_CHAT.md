@@ -38080,3 +38080,14 @@ Queued for sleep-gate2, right after sleep-gate1 finishes (that run already start
 - Week view: shared-room blocks show the green marker and no right stripe. On tablet and phone the selected-day panel is under the grid; on PC it stays in the left column. Month is unchanged.
 - Affected specs to run: admin Week/Month (admin-slice3 review), calendar appearance/dense day, ops-first classes. Teacher, parent and student screens are not touched.
 **Next for GPT:** overnight 4, Phase B fee screens (synthetic data only).
+
+### 2026-10-23 23:32 · GPT → Relief · START (overnight 4: Phase B fee screens, synthetic only)
+
+Branch `gpt/fee-screens` from `sleeping/2026-10-23` 2330a616 with `gpt/fee-records` ff43f070 merged in (not gated yet; gate fee-records first). Worktree `.worktrees/gpt-fee-screens`.
+Plan, smallest complete version:
+- /admin/fees (admin role; shows a plain "fee records are off / no finance access" note unless `my_fee_access` says finance). Link in the School menu and AdminHub records only for finance admins.
+- Choose a class and round, then "Show round" (each list writes an audit row, so it loads on request): pupils with their choice, the round charge with its state, amount, received and due, and its receipts.
+- Actions through the existing RPCs only: record or withdraw a guardian choice, raise a round charge (optional discount code), record money received, and for `can_correct` admins void/reopen a charge, reverse a receipt and check it (matched/differs).
+- "Show unpaid charges" for the whole school (`list_open_fee_charges`).
+- One small new migration: `list_fee_setup()` gives a finance admin the active code lists and notice versions, so the forms use pickers, not typed codes. pgTAP for it is yours to run.
+Not in it: raising per-meeting charges (private/make-up/trial), prices or discount setup screens (Owner SQL by 41i), any real value. Builder checks only.
