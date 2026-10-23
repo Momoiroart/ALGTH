@@ -73,7 +73,7 @@ export const studentEn = {
   notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your work is kept on this device.', saved: 'Saved', lessonMore: 'More',
   trySaveAgain: 'Try saving again', didIt: 'You did it!', alreadyInStory: 'Already in your learning story', level: 'Level', visitWorld: 'Visit my world',
   // The "You did it" card (LessonCelebration): the XP parts complete_lesson gives, the level line and a new level.
-  xpEarned: 'XP earned', xpLesson: 'Lesson finished', xpNoHints: 'No hints used', xpPrediction: 'Prediction right',
+  xpEarned: 'XP earned', xpLesson: 'Lesson finished', xpNoHints: 'No hints used', xpPrediction: 'Prediction right', lanternLit: 'Your lantern on the island is lit',
   levelToNext: (level: number, xp: number, next: number) => `Level ${level} · ${xp} XP to Level ${next}`,
   worldPlaces: 'Places in my world', worldXp: (xp: number) => `${xp} XP so far`, worldAllOpen: 'every place is unlocked!',
   placeUnlocked: 'Unlocked', placeToGo: (xp: number) => `Next: ${xp} XP to go`, placeAt: (xp: number) => `Opens at ${xp} XP`,
