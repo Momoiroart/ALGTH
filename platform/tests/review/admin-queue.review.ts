@@ -63,14 +63,15 @@ async function addSyntheticRows(page: Page) {
     const extra = status === 'new' || status == null ? [newSignup] : status === 'linked' ? [linkedSignup] : [];
     await route.fulfill({ response, json: [...(Array.isArray(real) ? real : []), ...extra] });
   });
-  let added = false; // one slip in total, not one per class
-  await page.route('**/rest/v1/rpc/list_payment_slips**', async route => {
+  const slipCalls = { count: 0 };
+  await page.route('**/rest/v1/rpc/list_pending_payment_slips**', async route => {
+    slipCalls.count += 1;
     const response = await route.fetch();
     const real = await response.json();
-    const extra = added ? [] : [waitingSlip];
-    added = true;
-    await route.fulfill({ response, json: [...(Array.isArray(real) ? real : []), ...extra] });
+    const rows = Array.isArray(real?.rows) ? real.rows : [];
+    await route.fulfill({ response, json: { rows: [...rows, waitingSlip], total: (real?.total ?? 0) + 1 } });
   });
+  return slipCalls;
 }
 
 function writeReviewArtifacts(dir: string, base: string) {
@@ -89,11 +90,11 @@ ${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></t
 <p>The deck adds one new sign-up, one linked sign-up and one waiting slip in the browser only; the live URL shows the real local data.</p></body></html>`);
   writeFileSync(join(dir, 'verification.json'), JSON.stringify({
     schema: 1, topic: 'admin-queue',
-    source: { branch: 'relief/phase-a-gate', parts: { 'gpt/legacy-queue': 'd3335b03', 'claude/ops-rpcs': '3e667743' } },
+    source: { branch: 'relief/phase-a-gate', parts: { 'gpt/legacy-queue': 'd3335b03', 'claude/ops-rpcs': '3e667743', 'gpt/queue-rpcs': '718307e0' } },
     server: { url: base, backend: 'local synthetic demo Supabase stack' },
     accounts: { admin: adminUser, password: seedPassword },
     checksRun: ['Admin menu shows Queue, not Inbox', 'Today sign-ups card links to /admin/queue', 'Queue: new sign-ups inbox',
-      'Queue: linked pupil in no class with a class picker', 'Queue: waiting slips load on request, oldest first', 'Teacher refused at /admin/queue'],
+      'Queue: linked pupil in no class with a class picker', 'Queue: waiting slips load on request in one list_pending_payment_slips call, oldest first', 'Teacher refused at /admin/queue'],
   }, null, 2));
 }
 
@@ -106,7 +107,7 @@ for (const locale of ['en', 'th'] as const) {
     await page.addInitScript(({ userId }) => {
       localStorage.setItem(`algorithmics:admin-workspace:v2:${userId}`, 'on');
     }, { userId: adminAId });
-    await addSyntheticRows(page);
+    const slipCalls = await addSyntheticRows(page);
 
     await signIn(page, locale, adminUser);
     await page.goto('/admin/today');
@@ -136,5 +137,6 @@ for (const locale of ['en', 'th'] as const) {
     await shot(page, info, locale, '04-queue-slips', 'Queue: waiting slips, loaded on request',
       'Location: Admin → Queue, third block, after "Show waiting slips". Expected: the synthetic waiting slip (Synthetic Mali / Synthetic Parent), status submitted; no accept or reject was pressed.',
       [slipsBlock, slip]);
+    expect(slipCalls.count, 'waiting slips load in one request for all classes').toBe(1);
   });
 }
