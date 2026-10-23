@@ -51,6 +51,7 @@ for (const locale of ['en', 'th'] as const) {
     const cancelCalls: Record<string, unknown>[] = [];
     const newlyReported = new Set<string>();
     let futureStatusReads = 0;
+    let slipReads = 0;
     await login(page, locale);
     await page.route('**/functions/v1/**', route => {
       blockedWrites.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
@@ -65,6 +66,9 @@ for (const locale of ['en', 'th'] as const) {
       if (path.endsWith('/rpc/meeting_report_summaries')) return route.fulfill({ json: ((route.request().postDataJSON() as { p_sessions?: string[] })?.p_sessions ?? []).map(session_id => ({ session_id, reports: [] })) });
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: rows });
       if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
+      // The day card's slip panel (read-only POST RPCs): no slips. Counted so the gate log shows reads per dialog open.
+      if (path.endsWith('/rpc/list_payment_slips')) { slipReads += 1; return route.fulfill({ json: [] }); }
+      if (path.endsWith('/rpc/payment_slip_qr_enabled')) return route.fulfill({ json: false });
       if (request.method() === 'GET') {
         if (path.endsWith('/classes') && url.searchParams.get('select') === '*') return route.fulfill({ json: [
           { id: classId, org_id: org, name: className, teacher_id: teacher, status: 'active', needs_admin_review: true },
@@ -261,6 +265,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(cancelledDraft).toContainText((locale === 'en' ? 'No pay — cancelled meeting, history only' : 'ไม่มีค่าสอน คาบถูกยกเลิกและเก็บไว้เป็นประวัติ'));
     await expect(cancelledDraft).toContainText((locale === 'en' ? 'This meeting was cancelled.' : 'คาบนี้ถูกยกเลิกแล้ว'));
     await cancelledDraft.screenshot({ path: info.outputPath(`${locale}-cancelled-draft.png`) });
+    info.annotations.push({ type: 'slip-list-reads', description: `${slipReads} over 9 dialog opens` });
     expect(blockedWrites).toEqual([]);
   });
 
