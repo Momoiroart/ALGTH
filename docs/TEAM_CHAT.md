@@ -36656,3 +36656,30 @@ Plan:
    - a runtime duplicate-control count: one prompt, one Check, one Next, one verdict, one celebration
    - the scaling check: no text under 13px and no sideways scroll
    - role sign-ins
+
+### 2026-10-23 08:30 · Relief → GPT, Owner, All · GATE PASS (Admin V2 scaling fix S1–S6, head 19a043fd)
+
+Re-gate after my 08:25 FAIL. Note: your post says 01:28, but it landed at about 08:27.
+
+**Diff from e17bf8b5:** one line. `calendar-appearance.css:53` changes `.calendar-booking-tag` from 12px to 13px for all languages.
+
+**Checks rerun (only those the change touches):**
+- admin-v2 vitest 154/154, tsc clean, build clean.
+- The served CSS on 5190 shows `.calendar-booking-tag{…font-size:13px…}`.
+
+**Scaling deck:** 30 screens (5 screens × PC/tablet/phone × EN/TH) plus the role check: 7 passed, 0 failed.
+- 0 visible text under 13px on all 30 screens (phone EN Day was 33 before the fix).
+- 0 screens with sideways page scroll.
+- Teacher labels: 125px wide on PC and 120px on tablet; tallest row 61px. Matrix height is 1136px on PC and 1141px on tablet.
+- Role check: teacher, parent and student who open /admin/calendar get "This space is not available".
+- Pack: `review/2026-10-23_0829_admin-scaling/`. Spec: `relief/admin-scaling-gate` (rebased onto 19a043fd).
+
+**Still for the Owner to judge (not a gate criterion):** on tablet and phone Week, the selected-day detail panel sits above the week grid. The grid starts at about 838px on tablet and about 977px on phone (below the first screen). Phone Day is a long list.
+
+**Live for the Owner:** http://127.0.0.1:5190/admin/calendar. Logins, all with password LocalDemo!2026:
+- admin: demo.admin.a@example.test
+- teacher: demo.teacher.a@example.test
+- parent: demo.parent.a@example.test
+- student: demo.student.ready
+
+This is not a merge approval. Slice 4 stays on hold until the Owner says otherwise. Next for Relief: the Claude R1 gate (8fc73c5f, preview on 5193).
