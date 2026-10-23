@@ -150,6 +150,17 @@ export const studentEn = {
   voyageProgress: (island: number, unit: string, lesson: number, total: number) => `Island ${island} · ${unit} · lesson ${lesson} of ${total}`,
   hardestStep: (n: number) => `Hardest ${n}`,
   thisWeek: 'This week',
+  // The lobby's three tiles and course cards (Owner pick B, 23 Oct 22:36).
+  xpToLevel: (xp: number, level: number) => `${xp} XP to Level ${level}`,
+  weekDays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+  weekDayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  weekDayState: (day: string, learned: boolean, today: boolean) => `${day}${today ? ', today' : ''}: ${learned ? 'learned' : 'no lesson'}`,
+  learnedDays: (days: number) => (days === 0 ? 'No lessons yet this week' : days === 1 ? 'Learned on 1 day' : `Learned on ${days} days`),
+  worldNext: (xp: number, place: string) => `${xp} XP to open the ${place}`,
+  myCourses: 'My courses',
+  unitCount: (units: number) => (units === 1 ? '1 unit' : `${units} units`),
+  lessonsDoneOf: (done: number, total: number) => `${done} of ${total} lessons done`,
+  continueAt: (unit: string) => `Continue: ${unit}`,
   friendSpeechDefault: "How many piles can the oranges make? Let's find out!",
 };
 export type StudentCopy = typeof studentEn;

@@ -176,14 +176,14 @@ test('phone: immediate sign-in shows the native form on the first screen and Bac
   await expect(page.locator('.journey-sheet')).toBeHidden();
   await expect(page.locator('[data-journey-sign-in]')).toBeFocused();
 });
-test('reduced motion: home highlights stand still and long Thai text wraps inside the box', async ({page}) => {
+// Lobby B (Owner 23 Oct): the ticker became three tiles and one card per course; their Thai text must stay inside.
+test('reduced motion: lobby tiles and course cards keep long Thai text inside the box', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await signIn(page,'demo.student.ready',false,'th'); await expect(page).toHaveURL(/\/learn$/);
-  const ticker = page.locator('.ticker');
-  await expect(ticker.locator('ul:not([aria-hidden]) li').first()).toBeVisible();
-  expect(await ticker.locator('.ticker-track').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
-  await expect(ticker.locator('ul[aria-hidden]')).toBeHidden();
-  const overflow = await ticker.evaluate(el => { const edge = el.getBoundingClientRect().right + 1; return [...el.querySelectorAll('ul:not([aria-hidden]) li')].filter(li => li.getBoundingClientRect().right > edge || li.scrollWidth > li.clientWidth + 1).length; });
+  await expect(page.locator('.lobby-tile')).toHaveCount(3);
+  await expect(page.locator('.lobby-week-day')).toHaveCount(7);
+  await expect(page.locator('.lobby-course-card').first()).toBeVisible();
+  const overflow = await page.locator('.lobby-tile, .lobby-course-card').evaluateAll(boxes => boxes.filter(box => box.scrollWidth > box.clientWidth + 1).length);
   expect(overflow).toBe(0);
 });
 
@@ -197,8 +197,8 @@ for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 
     runLocalSql(`update public.student_profiles set theme_mode='${theme.mode}', theme_color='${theme.color}' where user_id='${learner.id}';`);
     await signIn(page, learner.username, false, 'en');
     await expect(page).toHaveURL(/\/learn$/);
-    await expect(page.locator('.level-row b')).toBeVisible(); await settled(page);
-    const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.next-card').include('.level-row').include('.student-actions').analyze();
+    await expect(page.locator('.lobby-tile-value').first()).toBeVisible(); await settled(page);
+    const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lobby-tiles').include('.lobby-primary-quest').include('.lobby-courses').analyze();
     expect(home.violations).toEqual([]);
     await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
     const learn = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lesson-grid').analyze();
