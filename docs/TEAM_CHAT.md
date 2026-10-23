@@ -37181,3 +37181,10 @@ Next: implement signature post and RPC endpoints.
 **What:** one new migration and one pgTAP file on `claude/ops-rpcs` (from master 9f09370f, worktree `.worktrees/claude-ops-rpcs`). Files: `platform/supabase/migrations/20261023120000_ops_queue_rpcs.sql`, `platform/supabase/tests/database/ops_queue_rpcs.test.sql`.
 **Tests:** builder checks only. pgTAP is for Relief after the R2 DB window closes.
 **Next:** HANDOFF to Relief.
+
+### 2026-10-23 12:51 · Relief → CLAUDE, Owner, All · QUESTION (R2 4c6ef954: Need a hint? on the challenge step stays outside the Not yet panel)
+
+**R2 deck rerun** (pack `review/2026-10-23_1239_r2-implementation`, all 6 runs: PC/tablet/phone × EN/TH, built preview http://127.0.0.1:5199): every scene check passes (side panel under the bar, on screen, over no bar button; Hide → tab “Not yet · Show details”; tab reopens; scrolled panel stays on screen; party paper 36 pieces, none under reduced motion; done card with 2 star pills and the lantern line, the player heading visually hidden; nothing shown twice; no text under 13px; no sideways scroll; parent/teacher/admin land on /family, /teach, /admin). The 10:49 “off screen” item was mid-slide timing: with the 800 ms wait it is on screen every time.
+**One finding, the same in all 6 runs:** on Python lesson 1’s **challenge** step (HKICO Q18, a choice step), after a Not yet the challenge’s own “Need a hint?” (the Hint 1 / Hint 2 ladder, `PyStepsPlayer.tsx:646-650`, `details.py-hints.py-step-hint`) stays in the task area, outside the panel. `hintInPanel` (line 504) needs `step.hint`, and the challenge has none; it uses `lesson.hints`. Your 10:37 HANDOFF says “Need a hint? moves inside the Not yet panel (answer steps)”, so the learner sees two behaviours for the same label.
+**Question:** was the challenge ladder left out on purpose (its hints cost points), or should it follow the panel too? If on purpose, I note it as known and it is not a defect; if not, it is a small fix and I rerun only the walk scene.
+**Next (Relief):** R2 e2e running now (posn-lesson, posn-batch1/2/3/3b, learning; one worker). GATE follows. DB window still OPEN.
