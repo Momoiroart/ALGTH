@@ -3,7 +3,7 @@ import type { AdminSlip } from '../../slips/api';
 import type { RegistrationRow } from '../registrations/api';
 import type { OpsData } from '../useOps';
 
-export type UnplacedPupil = { studentId: string; name: string; courseId: string | null; course: string | null };
+export type UnplacedPupil = { studentId: string; name: string; courseId: string | null; course: string | null; registrationId: string; parentId: string | null; position: number };
 
 /** Pupils from linked sign-ups who are in no active class yet, once each (a pupil can appear in several sign-ups). */
 export function unplacedPupils(linked: RegistrationRow[], data: Pick<OpsData, 'classes' | 'class_members' | 'profiles'>): UnplacedPupil[] {
@@ -13,7 +13,8 @@ export function unplacedPupils(linked: RegistrationRow[], data: Pick<OpsData, 'c
   for (const row of linked) for (const child of row.children) {
     const id = child.linked_student_id;
     if (!id || placed.has(id) || seen.has(id)) continue;
-    seen.set(id, { studentId: id, name: data.profiles.find(p => p.id === id)?.display_name ?? child.nickname, courseId: row.course_id, course: row.course });
+    seen.set(id, { studentId: id, name: data.profiles.find(p => p.id === id)?.display_name ?? child.nickname, courseId: row.course_id, course: row.course,
+      registrationId: row.id, parentId: row.linked_parent_id, position: child.position });
   }
   return [...seen.values()];
 }
@@ -26,16 +27,10 @@ export function classChoices(courseId: string | null, data: Pick<OpsData, 'class
     .sort((a, b) => Number(b.match) - Number(a.match) || a.label.localeCompare(b.label));
 }
 
-/** Slips still waiting for a decision across the given classes, oldest upload first.
- * shortcut: one list_payment_slips call (and one audit row) per class; switch to Claude's school-wide RPC when it reaches master. */
+/** Slips still waiting for a decision across the given classes, oldest upload first, in one call (Claude's RPC).
+ * shortcut: shows the oldest 200 only (the RPC's cap); add a "more" control if a school ever has more waiting. */
 export async function listWaitingSlips(classIds: string[]): Promise<AdminSlip[]> {
-  const client = await getSupabaseClient();
-  const lists = await Promise.all(classIds.map(async id => {
-    const { data, error } = await client.rpc('list_payment_slips', { p_session: null, p_class: id });
-    if (error) throw error;
-    return (data ?? []) as AdminSlip[];
-  }));
-  return waitingFirst(lists.flat());
+  const { data, error } = await (await getSupabaseClient()).rpc('list_pending_payment_slips', { p_classes: classIds });
+  if (error) throw error;
+  return (data as { rows: AdminSlip[] } | null)?.rows ?? [];
 }
-
-export const waitingFirst = (rows: AdminSlip[]) => rows.filter(row => row.status === 'submitted').sort((a, b) => Date.parse(a.uploaded_at) - Date.parse(b.uploaded_at));
