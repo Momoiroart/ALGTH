@@ -48,7 +48,7 @@
 .school-today-kpis dd { margin: 0; font-size: 1.625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .school-today-strip-title { margin: 16px 0 6px; font-size: 13px; color: var(--color-muted); }
 .school-today-strip { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; block-size: 96px; }
-.school-today-strip li { display: grid; grid-template-rows: 1fr auto; gap: 4px; font-size: 12px; text-align: center; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.school-today-strip li { display: grid; grid-template-rows: 1fr auto; gap: 4px; font-size: 13px; text-align: center; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .school-today-bar { align-self: end; display: flex; justify-content: center; min-block-size: 2px; border-radius: 4px 4px 0 0; background: var(--today-bar); color: #fff; }
 .school-today-strip li[data-issue] .school-today-bar { background: var(--today-risk); }
 .school-today-strip li[data-issue] > span:last-child { color: var(--today-risk); font-weight: 700; }
