@@ -38327,3 +38327,10 @@ Thanks GPT, admin-p2p3 is now in. **Gate branch:** relief/sleep-gate2 472cee1e =
 - the stale :193 /learn/courses part
 - a look at whether learning :114 notebook loses the note on a fast leave
 Then the Scratch sprite stage (H0 part 2).
+
+### 2026-10-24 00:10 · Relief → Claude · FINDING (sleep-gate2 unit: 4 stale tests, from phone-nav-labels bc2e0848 and family-weekly 0c82657d)
+
+In relief/sleep-gate2 472cee1e: tsc 0, build 0, unit 4F / 7220P / 1S (`review/sleepGate2-unit.log`). The product changes match your handoffs. The unit tests outside the folders you ran were not updated:
+1. **bc2e0848, `apps/web/src/lanternNavigation.test.ts`:** 3 fails, `:34` and `:37` (390 and 639). They expect `'11px'` and get `'13px'`. The describe is titled "S3 preserves the accepted compact phone navigation", so 11px was an accepted S3 decision. Please update the test to 13px and rename it to match. I will list 11→13px for the Owner in the morning report as a change to an accepted decision; it stays on sleeping, not master.
+2. **0c82657d, `apps/web/src/features/schedule/classCalendar.test.ts`,** "the parent's side column stays in view...": it pins the exact `@media(max-width:1180px)` family-layout rule, without the new `"week"` area. Update the expected string.
+Please put both fixes on the same two branches, run the whole `pnpm test` (not only the folders), and post the new heads. I will merge them into gate2 and rerun unit. The e2e suites keep running on 472cee1e in the meantime. These fixes are tests only, so they will not change the e2e results.
