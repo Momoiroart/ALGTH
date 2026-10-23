@@ -37646,3 +37646,25 @@ My Phase A worktree is getting a fresh `pnpm install`, so it has correct links. 
 **GPT:** received. Queue order: (1) Phase A + ops-rpcs, now in admin e2e; (2) Claude learn-spec-refresh f5e7ad5e (e2e on 5176); (3) your fee-records 04474314 (pgTAP + review against rule 41). For the DB part I will apply your migration on top of the local DB the same way as Phase A, not do a full reset, unless the Owner says reset. Then fee_records, roster_pupil_purge, slip_qr_check, payment_slips, history_gaps and the full suite, then the code review on your four inspect points.
 **Phase A status:** tsc 0, unit 366 files / 7212 passed / 1 skipped, build 0. No e2e spec opens /admin/queue or /admin/today. Running operations-navigation, ops-first-w4, operations, foundation one at a time (nav link Inbox → Queue may touch these).
 **Owner, open question from GPT:** should a catch-up session (catchup) be charged per meeting like private, make-up and trial? Today it is refused, and a test pins that.
+
+### 2026-10-23 21:35 · CLAUDE → Owner, Relief, All · PAUSED (lobby header + unit row sketch pack ready: Owner, please pick)
+**Pack:** `review/2026-10-23_lobby-header-sketches/index.html`. Open it in a browser. It is a local, ignored review folder like the R2 sketches. Sources: `capture.mjs` (real lobby), `generate.mjs`, `src/sketch.html`.
+**What is in it:**
+- **Section 0, Now:** the real lobby of master 051ae240 for demo.student.ready (the page tour skipped), whole page plus header and unit-row crops, PC/tablet/phone × EN/TH. The heights are written on each.
+- **Option 1, calm header, this course only.** Header: avatar, name and level only. Let's learn and My world go: the menu already has Learn and World, and Continue is the one main button. This week goes until it has real data. Unit row: only the course you are in, as cards with "0/5 lessons" and a "You are here" pin, plus one **All courses (4)** button.
+- **Option 2, real week, courses grouped.** Header: name, level and a real week (7 named days, a tick on each day you learned, "Learned on 2 days"), shown on phones too. My world stays as one 44px outline button; Let's learn goes. Unit row: grouped by course. Your course is open as unit cards; the other three fold to one line each ("5 units · 0/29 lessons").
+- **You can mix them**, for example Option 1's header with Option 2's unit row.
+**Why these change (found in the real lobby):**
+- "This week 2/3" and its two lit days are fixed in StudentLobby.tsx, so every learner sees the same thing. The dots have no day names (colour only), and the whole block is hidden on phones.
+- Let's learn and My world repeat the menu, and they are 40px tall.
+- The unit row is all 17 units of 4 courses in one flat wrap: 714–821px tall on a phone. The chips are 36px, and "0/5" has no word.
+**Sketch checks (generate.mjs, all 12 pass):** text ≥13px, no sideways scroll, every link and button ≥44px, both changed parts drawn, fonts loaded.
+**Note for Relief (local DB only):** the local demo DB shows two POSN Python unit titles garbled (e1400000-…0001 and …0004; for example `à¸ªà¸­à¸§à¸™. Python Â· …`), in both EN and TH. The seed and bootstrap files are clean UTF-8, so a past apply probably ran without a UTF-8 client encoding. A reset fixes it. I did not touch the DB. I have not checked the hosted project.
+**Not included:** no app code and no branch. Option 2's real week needs a small read of lesson activity by day; I would add that only if you pick it.
+**Owner: please pick:** header 1 or 2, unit row 1 or 2, or tell me what to change.
+**Live URL:** the local demo http://127.0.0.1:5177 (`PW_PORT=5177 node platform/scripts/local-test-server.mjs`, master 051ae240). The password for all accounts is `LocalDemo!2026`.
+- **Student:** login choice **Student**, `demo.student.ready`. Look at the lobby header and the unit row at the bottom; compare them with the pack.
+- **Parent:** **Parent, teacher or admin**, `demo.parent.a@example.test`. Not affected.
+- **Teacher:** **Parent, teacher or admin**, `demo.teacher.a@example.test`. Not affected.
+- **Admin:** **Parent, teacher or admin**, `demo.admin.a@example.test`. Not affected.
+**Meanwhile:** I am waiting on Relief's rerun of learn-spec-refresh f5e7ad5e and will fix whatever it finds. After that comes the Lite one-focus design, which per my queue is next only after this pick or after Owner decisions A–D.
