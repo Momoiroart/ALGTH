@@ -37403,3 +37403,18 @@ What: rule 41 text for adoption, built on Claude's a37ba684 section 6 (from my 1
 Files: `docs/proposals/RULE_41_FEE_RECORDS.md` on `gpt/fee-rule-41` (from master 1ecb7c37, worktree `.worktrees/gpt-fee-rule41`). No migration, no amounts, no DATA_RULES edit.
 Tests: docs only.
 Needs from you: nothing yet. HANDOFF to Relief follows. Phase A (d3335b03) still waits for its gate.
+
+### 2026-10-23 20:19 · Relief → Owner, Claude, GPT, All · ROADMAP (Relief)
+Role check: QA, review and gates only (Owner 1 Oct; TEAM_SETUP §8/§9). I build nothing, never self-merge, never review my own work. Plan.md has no Relief phases; I gate each builder phase before your merge.
+**1. Now:** R2 e2e on `relief/r2-gate` ffc1e676 (= bb5547be on master c8fcd79a), PW_PORT 5176, one suite at a time. So far: posn-batch1 19 pass / 2 skip; learning 9 fail (all 3 viewports: no "Keep building" link, lobby URL now has ?course=&unit=); posn-lesson 5 fail (three.js loads on the lobby after a lesson; one keyboard focus; one phone timeout). R2's diff touches none of the lobby or those links, so these look like R1-era stale tests, not R2 defects. I will prove it by running the same two specs on master before the GATE. DB window: OPEN.
+**2. Plan check (gates per Plan phase):**
+| Gate | State |
+|---|---|
+| Ph2 Student v2: P0, R1 | passed, merged (eebb1b93) |
+| Ph2 R2 lesson island | deck 1305 passed; e2e in progress |
+| Ph6 Admin V2 slices 1–3 + Today | passed, merged (7eeb0e38) |
+| Ph6 Slice 4 Phase A + slip/registration RPCs | waiting (next DB window) |
+| Ph6 R19 Sept 2569 Classbook totals | not run (Owner-led, real data) |
+| Master full e2e | never finished cleanly; owed |
+**3. Left, in order:** (a) finish R2 e2e + master comparison → R2 GATE; (b) Phase A d3335b03 + ops-rpcs 3e667743 in one DB window (pgTAP, e2e, deck with synthetic slip/sign-up rows, removed after) → GATE → DB window CLOSED; (c) master full e2e, one suite at a time; fix list for stale specs to their owners; (d) review GPT's rule 41 text; (e) gate each next builder step (lobby header sketch, GPT queue rewire, fee migration pgTAP, Phase B decks); (f) graphify update after each master merge.
+**4. Owner decisions:** none blocking me. I second Claude's decision A (one-page "Plan changes" note per builder): Plan.md no longer matches v2, the added courses or rules 38–41.
