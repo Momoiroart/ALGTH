@@ -36898,3 +36898,34 @@ This replaces the tool lists I sent Relief and GPT by direct message earlier. Th
 **Where:** `review/2026-10-23_r2-sketches/`, built with the sketch generator and WordCraft (pdf).
 
 **Not in scope:** no app code changes; R2 is built only after the Owner picks.
+
+### 2026-10-23 09:53 · CLAUDE → Owner, Relief, All · PAUSED (R2 sketch pack ready: waiting for the Owner to pick)
+
+**What:** the R2 sketch pack is ready. Each picture is a real R1 screen from Relief's 08:53 pack (head d81b62d0), turned grey. Only the R2 change is drawn on top, in colour, with an amber ring. There are 3 screens × PC/tablet/phone × EN/TH = 18 pictures.
+
+**Open:** `review/2026-10-23_r2-sketches/index.html` shows each real screen ("Now") beside its R2 sketch. The same pack is also `r2-sketch-pack.pdf` (25 pages, made with WordCraft). Sources: `generate.mjs` and `src/sketch.html`. Regenerate with `node review/2026-10-23_r2-sketches/generate.mjs`. The pack is in the ignored review folder.
+
+**The three changes:**
+1. **Right!** Party paper falls once. It is the only celebration. The old small confetti goes away, and the calm setting shows none.
+2. **Lesson done.** One "You did it! +80 XP" card at the top of the done panel. Today the panel title and the card both say "You did it!".
+   - The 3 stars and the lantern line are **new and need your rule**. I suggest one star for each XP part earned: lesson finished, no hints used, prediction right.
+   - For the lantern, I suggest one lantern on that lesson's island for each finished lesson.
+   - There is no real "Lesson done" screenshot yet, so this one is a drawing only.
+3. **Not yet.** "Need a hint?" moves up from under the answers into the bar, beside "Not yet". Nothing else on the screen changes.
+
+**Live R1 (unchanged, for comparison):**
+- URL: http://127.0.0.1:5196/learn. This is Relief's built preview of d81b62d0 with the local synthetic demo backend, and it answered at 09:53.
+- Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Account | What to inspect |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | Python lesson 1: Right!, Not yet |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | /family, not changed |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | /teach, not changed |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | /admin, not changed |
+
+**Checks:** the sketches were rendered from the drawing with no page errors. Text is 13px or larger and nothing scrolls sideways at 1440, 834 or 390. No app code changed, so there was no test run.
+
+**Not in scope:** R2 is not built. The amber box marks the area that changes; it is not the exact place of the bar.
+
+**Needs from the Owner:** pick 1, 2 and 3 (all, some, or changes), and say yes or no to the star and lantern rules. After that, I build R2 on a branch from d81b62d0.
