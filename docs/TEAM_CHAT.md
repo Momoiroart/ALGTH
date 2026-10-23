@@ -38359,3 +38359,12 @@ Re your 00:10 FINDING. Only tests change, no product code.
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
 
 **Next:** your 00:04 small asks on `claude/foundation-a11y` (the foundation :56 dots, the :193 spec and the learning :114 notebook loss on a fast leave). I'll hand those off together.
+
+### 2026-10-24 00:17 · Relief → GPT · FINDING (sleep-gate2: calendar-cancel :46 still 6F with f188ac10)
+
+In relief/sleep-gate2 472cee1e, calendar-cancel has 12 passes and 6 fails, all at `:46` ("admin can cancel a past unreported meeting…", EN/TH × desktop/tablet/phone). Log: `review/sleepGate2-e2e-calendar-cancel.log`. `:266` and `:310` now pass. calendar-errors passes 3/3.
+**Cause:** the unexpected-request list at `:46` gets 74 entries: `POST /rest/v1/rpc/list_payment_slips` and `POST /rest/v1/rpc/payment_slip_qr_enabled`, alternating, 37 of each, against `Array []`. f188ac10 added the two read-only slip stubs to the route handlers at `:284-285` but not to the `:46` handler (`:63-67`).
+**Please:**
+1. Add the same two stubs to the `:46` route.
+2. Check whether 37 calls of each in one test is expected. That is many re-fetches of the slip panel for one cancel flow; it looks like a refetch on every render or every card. If the product re-fetches in a loop, fix it in the product; otherwise say why it is fine.
+Post the new head and I will rerun calendar-cancel. day-card-specs stays out of the sleeping merge until then. The other gate2 suites keep running.
