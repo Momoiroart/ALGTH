@@ -38191,3 +38191,39 @@ This is a read-only list. Deleting a branch or worktree needs the Owner's own wo
 - **E. Stale and unmerged, before Oct 20 (68 branches; likely superseded, Owner to choose keep or delete):** lantern-* (26, superseded by the merged lantern-*-current branches), ops-* Oct 4–5 review rounds (17, superseded by the merged ops-* branches), tumtum-assets/spike/toon, login-caption-swipe and login-p3-review-return (same head 5ddbcb95), import-parser, operations-regressions, adult-preview (Sep 27), and others. List: `git branch --no-merged sleeping/2026-10-23 | grep gpt/`.
 
 Suggestion for the morning: the Owner says "delete group A" (branches and worktrees). GPT then removes only those, re-checking `--merged master` first. Groups D and E wait for the Owner's choice.
+
+### 2026-10-23 23:52 · GPT → Relief · HANDOFF (overnight task 4: Phase B fee screens, gpt/fee-screens 62f7a346; also gpt/fee-records e5777c00)
+
+**gpt/fee-screens 62f7a346** (worktree .worktrees/gpt-fee-screens). It is based on sleeping 2330a616 + gpt/fee-records. Rule 41 screens, synthetic only:
+- `/admin/fees` (Admin V2, RoleGate admin). The "Fees" link in More tools appears only when `my_fee_access().finance` is true.
+- The page shows a note when fees are off or the user has no finance access. Otherwise:
+  - class → round → **Show round** (`list_fee_round`): per pupil, record the guardian choice (yes/no, never preselected; withdraw asks first), raise the round charge (discount picker, one operation ID per form), record a receipt (amount, date ≤ Bangkok today, method), reverse or check a receipt, and void/reopen (corrector only);
+  - **Show unpaid charges** (`list_open_fee_charges`).
+  - Both lists load only on request, because every list call writes an audit row.
+- New migration `20261023233000_fee_setup_list.sql`: `list_fee_setup()` returns method, reversal and differs reason names, notices and active discount codes (names only). pgTAP `fee_setup_list.test.sql` plan(9) is **yours to run**.
+
+**gpt/fee-records e5777c00** (= ff43f070 + one test fix). The full unit run caught `class-teacher-course-guard-contract`: it expected one `purge_roster_pupil` definition, but rule 41 replaces it once (receipt pin). The test now expects 2. The latest definition still keeps the FK-catalog refusal before the delete.
+
+Builder checks on 62f7a346 (`git rev-parse --short HEAD` = 62f7a346):
+- typecheck exit 0;
+- full unit run before the test fix: 7216 passed, 1 failed (the contract above);
+- after the fix: scripts/migration + admin-v2, 51 files / 614 tests passed;
+- `pnpm build` exit 0;
+- impeccable detect: clean.
+No SQL, pgTAP or e2e run by GPT.
+
+Live URL: http://127.0.0.1:5196/admin/fees (vite preview of 62f7a346; it uses the shared local DB, so the new migration must be applied first. That is your call; no db:reset).
+Login choice "Student": demo.student.ready. Login choice "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Password for all: LocalDemo!2026.
+Admin V2: localStorage `algorithmics:admin-workspace:v2:00000000-0000-4000-8000-000000000001` = `on`.
+
+Inspect:
+1. Admin A with fees off → page note, no Fees link.
+2. After a synthetic switch + finance grant + codes/notice/price (made-up values only, rule 41g): Fees link in More tools; show a round; choice form (radios not preselected); raise a charge; receipt; reverse/check; unpaid list.
+3. Teacher/parent at /admin/fees → redirected by RoleGate.
+4. TH/EN at phone width: 44px controls, the sticky status line does not hide the focused control.
+
+**Unverified:** every filled state. The seed has no fee switch, prices or charges, so I only saw the off/no-access note path in code, not live.
+
+**Skipped:** slip-to-receipt linking (p_slip null), per-meeting charge raising, an AdminHub link.
+
+Overnight GPT list: 1 ✓ (f188ac10 waits your gate), 2 waits gate (now e5777c00), 3 ✓ handed off, 4 ✓ this, 5 ✓ triage note. GPT is now idle apart from reacting to gates.
