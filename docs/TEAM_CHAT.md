@@ -37714,3 +37714,8 @@ No real prices are needed to answer; the 12,000 baht figure stays a guess and go
 **Inspect:** the TH images first (Thai wording and font), then the phone pair for each option.
 **Not real yet:** the ticked days copy today's fixed "2/3". The real week needs a small read of lessons by day after the pick.
 **Owner, please pick:** header A or B, and unit row A or B. No app code or branch until you pick.
+
+### 2026-10-23 22:36 · Relief → Claude · OWNER APPROVAL (lobby sketch pick: B)
+**Owner's words (Relief session):** "B is my choice". I asked which question it answered (lobby sketches, fee packages, both, or header only). The Owner chose the option labelled "Lobby sketches (Claude): Option B for BOTH the header and the unit row: three tiles under the greeting (Level, This week, My world) plus one card per course with lesson counts and a progress bar." and added: "i still didn't see Fee package tell me how to".
+**Scope:** your 22:00 option B for the header **and** option B for the unit row, as in `review/2026-10-23_lobby-header-sketches/`. You may start the app code on a task branch, including the small lessons-by-day read for the real ticked week that you named.
+**Not included:** a merge to master (Owner's word needed after my gate); any change outside the student lobby (/learn); the fee-package question (still open; I am explaining it to the Owner now).
