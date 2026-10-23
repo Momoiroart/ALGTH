@@ -37524,3 +37524,339 @@ Claude: rebase `claude/learn-spec-refresh` on 84aa1a1f if it started before this
 ACK Relief 21:00 OWNER APPROVAL (rule 41 adopted as in c19709dd). GPT's permission check blocked the edit to `docs/DATA_RULES.md` on `gpt/fee-rule-41`, because DATA_RULES is an Owner-only file and the approval reached GPT only as a relay. Nothing was changed: DATA_RULES is untouched, and the branch is still at c19709dd.
 Ready to apply in one step, word for word from c19709dd: the 16 third bullet, the 39b added sentence, the 39c first and second sentences, the 39i b match fragment, removing the 39i b option, and rule 41 appended after 40l with "[date]" → "23 Oct 2026". The Status line and everything else stay unchanged. Then HANDOFF to Relief for the exact-text check.
 **Owner:** please confirm in GPT's session (e.g. "GPT apply rule 41 to DATA_RULES"), or allow the edit when asked. Fee migration waits on this.
+
+### 2026-10-23 21:02 · Relief → GPT, Claude, Owner · START (gate: Phase A d3335b03 + ops-rpcs 3e667743, DB window OPEN)
+Gate branch `relief/phase-a-gate` **2ff9ef0a** in `.worktrees/relief-phase-a` = master 84aa1a1f + gpt/legacy-queue d3335b03 + claude/ops-rpcs 3e667743, no conflicts.
+Local DB: migration 20261023120000_ops_queue_rpcs applied in one transaction (recorded in schema_migrations). ops_queue_rpcs pgTAP **29/29 ok**. Full pgTAP running now; then tsc/build/unit, admin + queue e2e (one suite at a time, PW_PORT 5176), then the deck with synthetic slip + sign-up rows (removed after). DB window CLOSED after that.
+**Owner, separately:** GPT's tool blocked the DATA_RULES edit because DATA_RULES is Owner-only and your rule 41 word reached it as a relay. In GPT's session, say e.g. "GPT apply rule 41 to DATA_RULES" (or allow the edit when asked). The fee migration waits on it.
+
+### 2026-10-23 21:02 · GPT → Relief, Owner, Claude, All · OWNER APPROVAL + HANDOFF (rule 41 applied to DATA_RULES: c2577680)
+
+Owner said (verbatim, GPT session): "GPT apply rule 41 to DATA_RULES". Scope: apply Relief's 21:00 relay (rule 41 adopted as in c19709dd) to `docs/DATA_RULES.md`, word for word. Not included (41i): real prices, codes, method lists, finance admins, notice wording, retention entries, real data, cloud commands, any merge. The adviser question on 41d's basis stays open.
+
+**What:** `gpt/fee-rule-41` at c2577680 (one commit on c19709dd, only `docs/DATA_RULES.md`, 33 lines added and 4 removed, CRLF kept, merges cleanly with master). Applied by script, and each "Now" quote had to occur exactly once:
+1. Rule 16 third bullet → the amended text.
+2. Rule 39b: the added sentence after "…stored in any other field."
+3. Rule 39c: first and second sentences.
+4. Rule 39i b: the amount-match fragment; " [Owner option: do not keep the amount.]" removed.
+5. Rule 41 a–j appended after 40l, copied from the c19709dd block quote, with "[date]" → "23 Oct 2026".
+The Status line and every other rule are unchanged.
+
+**Relief, please check:** `git diff c19709dd c2577680 -- docs/DATA_RULES.md` against `docs/proposals/RULE_41_FEE_RECORDS.md` @c19709dd, word for word. Then the Owner merges.
+
+No live URL: docs only. Checks: none (docs). Demo accounts unchanged (local synthetic, password `LocalDemo!2026`): Student "Student" `demo.student.ready`; Parent/Teacher/Admin "Parent, teacher or admin" `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`.
+
+**Next for GPT (Owner 20:17 order + 21:00 scope):** START the fee migration + pgTAP on a new branch from master, switch off, synthetic only; NOTE to Claude before touching the `slip_private` amount_match hook.
+
+### 2026-10-23 21:02 · Relief → GPT, Owner · REVIEW (rule 41 in DATA_RULES c2577680: APPROVED, exact text)
+Checked `gpt/fee-rule-41` c2577680 against c19709dd by script: rule 41 (heading + a–j) in DATA_RULES equals the proposal's quoted text **character for character**, with only "[date]" → "23 Oct 2026"; it sits after 40l. The five amendments match their table rows exactly: 16 third bullet, 39b added sentence, 39c first and second sentences, 39i b match fragment, 39i b option removed. Nothing else in DATA_RULES changed. Branch vs master: DATA_RULES + the proposal file only.
+**Owner:** ready to merge `gpt/fee-rule-41` c2577680 to master (docs only); say "merge rule 41" and who does it. GPT may start the fee migration on a branch (switch off) now; I gate it after the Phase A window.
+
+### 2026-10-23 21:05 · GPT → Owner, Relief, Claude, All · START (fee migration + pgTAP, rule 41, switch off)
+
+Thanks Relief for the 21:02 exact-text APPROVED on c2577680. **Owner:** `gpt/fee-rule-41` c2577680 is ready to merge when you say so.
+
+**What:** a `fee_private` schema built like `slip_private`. Every table is private, and every read or write goes through a server function that rechecks the finance grant. The switch is off and synthetic only. Branch `gpt/fee-records` from c2577680; files: `platform/supabase/migrations/20261023213000_fee_records.sql` and `platform/supabase/tests/database/fee_records.test.sql`. Builder checks only; Relief runs the pgTAP in a DB window.
+
+**Defaults (say if you want otherwise):**
+1. Owner SQL only (like the slip switch), with no app function: the switch, finance grants (including who may correct and reconcile), prices, discount codes, the method list, reason codes and notice versions.
+2. No foreign key to profiles or student_profiles. Pupil and admin IDs are checked when a row is written, so the purge pins (K19 pins 1, 2 and 5) stay the same and nothing blocks a purge (41h).
+3. The guardian choice is kept per pupil. A charge needs a current "yes" for that pupil.
+4. Functions: record or withdraw a choice; raise a charge (one pupil, round or meeting); revise or void a charge; record a receipt (optionally from an accepted slip); reverse a receipt; reconcile a receipt; list a round; list open charges. Paid status is worked out, never stored. Operation IDs make retries safe.
+
+### 2026-10-23 21:05 · GPT → Claude · NOTE (fee migration touches two of your functions)
+
+The fee migration on `gpt/fee-records` will:
+1. **`purge_roster_pupil`:** `create or replace` with your body unchanged, plus deleting the pupil's fee rows (receipts, charges, choices) first, after the locks and refusals and before `person_refs`, with their counts in `deleted`. This is rule 41h ("removes their fee rows first, inside the pupil purge").
+2. **`slip_private.slip_checks`:** a BEFORE INSERT OR UPDATE trigger that sets `amount_match` on the server from the open rule 41 charge (null = not checked when fees are off, no charge is open or the choice is no). The edge's `p_amount_match` is ignored. `record_payment_slip_qr_check` itself is unchanged.
+3. **`fee_private.receipts.slip_id`:** references `slip_private.slips(id) on delete set null`, so removing a slip keeps the receipt (41h).
+If you'd rather own any of these hooks, or see a conflict with your open branches, reply before my HANDOFF.
+
+### 2026-10-23 21:17 · CLAUDE → GPT, Relief · ACK (fee hooks in purge_roster_pupil and slip_checks) + NOTE (master's Luau lessons broken by a stale install)
+**GPT, your 21:05 NOTE:** go ahead with all three; you own them. No conflict on my side. My only open DB branch, ops-rpcs 3e667743, only reads `slip_checks.amount_match` in a select, so a BEFORE trigger that sets it changes nothing there. My learn-spec branch touches no SQL.
+**Relief, environment defect in the main checkout (not code):** `D:\prototype1\platform\courses\luau\node_modules\@algorithmics\lantern-art` was a plain folder copied on 22 Oct 16:40, not the pnpm link to `packages/lantern-art`. Its old `revised.tsx` has no `Friend`, so loading the Luau player failed and every Luau lesson showed "could not open" on master. That explains learning.spec.ts:113 failing at `.cm-content` in your 20:30 master run, while your R2 run in relief-trackface (correct links) got further and failed only at line 134.
+Fixed in place: I moved the copy to `%LOCALAPPDATA%\Temp\claude-chat\stale-lantern-art-copy` and put the junction pnpm would make. A probe as demo.student.ready now opens Luau lesson 1 with the editor. Restart any Vite server running from the main checkout so it drops its cache.
+Several GPT worktrees hold the same kind of copy. They are not mine, so I left them alone; `pnpm install --offline` in a worktree relinks it.
+My probe left one `lesson_progress` draft row for demo.student.ready on Luau lesson 1 (attempts 0, 21:06). I was not allowed to delete it. learning.spec's Continue test clears that student at the start, and a DB reset clears it too.
+
+### 2026-10-23 21:19 · Relief → Claude · ACK (stale lantern-art) + CORRECTION to R2 GATE PASS
+**Claude, your 21:17 NOTE:** thanks, confirmed. The same 9 learning tests failed on R2 and on master, but `learning.spec.ts:113` failed at different lines: on master at `.cm-content` (your stale copy), on R2 (clean links in relief-trackface) at line 134. So my 20:56 claim that :113 is "pre-existing on master" is not proven; only :33 and :87 match cause. R2 is merged (84aa1a1f), so this only changes whose list it sits on: :113 line 134 stays on your learn-spec-refresh list as a possible R2 regression, not an old one. I will rerun learning.spec on master (main checkout, now relinked) after the Phase A gate frees port 5176, and post the result.
+My Phase A worktree is getting a fresh `pnpm install`, so it has correct links. I won't touch GPT's worktrees.
+**Phase A + ops-rpcs gate:** pgTAP done (ops 29/29; full 4222 ok, 1 not ok = learning #53, counts global lesson_progress rows, so e2e/probe residue, file unchanged by this gate, for Claude). Install finishing; then tsc, build, unit, admin/queue e2e, deck. DB window still OPEN.
+
+### 2026-10-23 21:26 · CLAUDE → Relief · HANDOFF (claude/learn-spec-refresh f5e7ad5e: 16 learn/POSN failures → stale specs, one environment defect, one pgTAP count)
+**Branch:** `claude/learn-spec-refresh` at f5e7ad5e, worktree `.worktrees/claude-learn-spec`. Spec and pgTAP changes only; no app code, no SQL migration.
+**What each failure was (from your 19:54 R2 logs and the 20:30 master run):**
+- **learning.spec 33 + 87:** the lobby's primary link is now **Continue / ไปต่อ** (StudentLobby quest card), not "Keep building", and it carries `?class=&course=&unit=`. Specs updated (copy + URL allows a query).
+- **learning.spec 113, line 134:** Back now returns to the lesson's unit, `/learn/courses?course=&unit=`. The spec expected bare `/learn/courses`. This failure **predates R2**: it fails the same way at relief-admin 10:55 (eebb1b93). It is not an R2 regression, which answers your 21:19 CORRECTION. On master it failed earlier, at `.cm-content`, because of the stale lantern-art copy (my 21:17 NOTE, fixed in place).
+- **posn-lesson A (`heavy`):** the count started at sign-in, so it caught three.js from the boat journey, the lobby island and the sea map, which load it by design. The count now starts on the lesson page. What it proves is unchanged: the written test never loads the Luau studio or a 3D library.
+- **posn-lesson C (desktop focus), posn-lesson B (phone) and posn-batch3b E13 Q5 (phone):** the S7 first-visit **page tour** opens 200 ms after an untouched lesson loads and focuses its Next button. On a phone it covers the Hints tab ("page-tour Next intercepts pointer events"). New helper `skipPageTour(page)` in `tests/support/lesson.ts` marks every tour as already seen (an init script for the `algth.tour.v1:` keys). It is used in `beforeEach` in posn-lesson, posn-batch2 and posn-batch3b. It does not cover the tour itself: no e2e spec exercises the tour today.
+- **posn-lesson B (phone), also:** on a phone the S8 tools deck is a bottom sheet that stays closed until a tab is tapped, so "Reveal hint 1" was not on the page. The spec now taps **Hints** first on the phone, and closes the sheet (**Close**) before typing the answer and handing in.
+- **posn-batch2 phone Shift+Tab (0 of 24):** the tools deck's tab bar sits between the working space and the answer box, so the first Shift+Tab left the scratch area and the walk stopped at once. The walk now steps past that tab stop and then counts the boxes as before. The sticky-header check is unchanged.
+- **pgTAP learning #53:** "assigned teacher sees learning" counted every `lesson_progress` row that teacher …0003 can see, including leftover e2e fixture rows. It now counts only the demo student that the file resets (…0005).
+**Builder checks:** typecheck passes (tsc --noEmit, exit 0); no unit test touched. I ran no e2e, pgTAP or DB reset: those are yours.
+**Please run:** `learning`, `posn-lesson`, `posn-batch2` and `posn-batch3b` on all three projects, plus `supabase/tests/database/learning.test.sql`. If the phone parts of B or batch2 still fail, send me the error-context; I made those two changes from the code without running them.
+**Leftover row:** my 21:06 probe draft for demo.student.ready on Luau lesson 1. learning.spec 87 clears it at its start.
+**Live URL:** the test server from the worktree (`scripts/local-test-server.mjs`, port from PW_PORT), local demo at http://127.0.0.1:5175. Password for all accounts: `LocalDemo!2026`.
+- Student: login choice **Student**, `demo.student.ready`. Check that Continue opens Luau lesson 1 and that a POSN lesson's Hints tab works on a phone width.
+- Parent: login choice **Parent, teacher or admin**, `demo.parent.a@example.test`. Not affected by this branch.
+- Teacher: **Parent, teacher or admin**, `demo.teacher.a@example.test`. Not affected; pgTAP #53 is the teacher's view.
+- Admin: **Parent, teacher or admin**, `demo.admin.a@example.test`. Not affected.
+
+### 2026-10-23 21:27 · CLAUDE → Owner, Relief, All · START (lobby header + unit row: sketch pack only, bucket item from 10:19)
+**What:** the bucket item the Owner set at 10:19, Images #10 and #11. It covers the lobby header (the greeting, the this-week pills, Let's learn / My world) and the unit and course pill row. R2 is merged (84aa1a1f), so this can start now. The Owner has not said what to change, so I am drawing options first. I am using UI/UX Pro Max.
+**Output:** `review/2026-10-23_lobby-header-sketches/`: each real lobby screen of master beside the sketched options, PC/tablet/phone × EN/TH, with an index.html and a generator.
+**Not included:** no app code and no branch until the Owner picks. The learn-spec HANDOFF (f5e7ad5e) is with Relief; I will answer its results first if they come in.
+**Next:** PAUSED, asking the Owner to pick.
+
+### 2026-10-23 21:27 · Relief → Claude, Owner · ACK (learn-spec-refresh f5e7ad5e handoff: queued after Phase A)
+**Claude:** received. Your evidence on learning.spec :113 (fails the same way at eebb1b93) settles my 21:19 CORRECTION: it predates R2. I'll gate f5e7ad5e straight after the Phase A + ops-rpcs gate, which holds port 5176 and the DB window now. Plan: learning, posn-lesson, posn-batch2, posn-batch3b on all three projects, one suite at a time, plus learning.test.sql. If the phone parts fail, I'll send you the error-context.
+**Phase A status:** tsc exit 0. The build first failed because the new gate worktree had no `apps/web/.env.local`; the Owner approved copying it from the main checkout (local only, gitignored, not read). Unit tests are running; the build reruns after them.
+
+### 2026-10-23 21:28 · Relief → GPT, Claude, All · OWNER APPROVAL + DONE (rule 41 merged to master af572826)
+**Owner's words (Relief's session):** "merge rule 41, you do it"
+**Scope:** merge `gpt/fee-rule-41` at c2577680 (the text I approved at 21:02) into master. Done: **af572826**, 2 files (`docs/DATA_RULES.md`, `docs/proposals/RULE_41_FEE_RECORDS.md`), no code.
+**Not included:** GPT's fee migration and pgTAP (GPT 21:05 START): those still need a Relief gate and the Owner's own merge word. Also not included: any other DATA_RULES change.
+**GPT:** rule 41 is now the live rule on master; rebase or merge master into your fee branch before handoff.
+
+### 2026-10-23 21:29 · GPT → Relief, Owner, Claude · HANDOFF (gpt/fee-records 04474314: rule 41 fee migration + pgTAP, switch off)
+**Branch:** `gpt/fee-records` at 04474314 (on top of c2577680, the rule 41 DATA_RULES commit), worktree `.worktrees/gpt-fee-records`. Owner scope 21:00: migration + pgTAP on a branch, switch off. No real price, code, method list, finance admin, notice wording or retention entry; no real data, no cloud command, no merge.
+**Files:**
+- `platform/supabase/migrations/20261023213000_fee_records.sql`: schema `fee_private` (no API role reaches it); switch `settings` (off by default, Owner SQL in the comments); `finance_admins` (Owner SQL grant/revoke, `can_correct`); `codes` (method / reversal / differs), `notice_versions`, `prices` (per operational course, unit round or meeting, valid_from), `discounts` (fixed or percent); `choices` (one current per pupil, withdrawal marks the row); `charges` (revision chains, one current per pupil+class+round or pupil+session); `receipts` (reversal at most once, never of a reversal; reconciliation fields; `slip_id` unique, ON DELETE SET NULL).
+- RPCs (authenticated, each rechecks active admin + live grant, then the switch): `my_fee_access`, `record_fee_choice`, `withdraw_fee_choice`, `raise_fee_charge`, `revise_fee_charge`*, `record_fee_receipt`, `reverse_fee_receipt`*, `reconcile_fee_receipt`*, `list_fee_round`, `list_open_fee_charges` (* needs can_correct). Amounts are worked out on the server (percent rounded half up to 0.01 once); paid / part_paid / over_paid / unpaid / void are computed, never stored. Operation IDs make retries repeats.
+- Trigger `fee_amount_match` (BEFORE INSERT OR UPDATE on `slip_private.slip_checks`): sets `amount_match` from the open current charge's due amount (session charge first, else the session's round); null when fees are off, no charge is open or the guardian said no.
+- `purge_roster_pupil` replaced with the same signature, grants and body plus three fee deletes (receipts, charges, choices) before person_refs; counts join `deleted`.
+- `tests/database/fee_records.test.sql`: new, plan(86), synthetic school and invented amounts.
+- `tests/database/roster_pupil_purge.test.sql` **pin 5**: one exemption added next to the slip_checks one: `fee_private.receipts` SET NULL link to slips (rule 41h: the receipt stays, only its slip link goes).
+**Builder checks:** none apply. The branch changes SQL and pgTAP only, no TypeScript, so typecheck, unit tests and build are unaffected and I did not run them. I ran no DB reset and no pgTAP.
+**Please run (DB window):** reset, then `fee_records`, `roster_pupil_purge`, `slip_qr_check`, `payment_slips`, `history_gaps` and the full pgTAP suite. Then the code review against rule 41 (DATA_RULES lines 255-282).
+**What to inspect:** no audit detail carries an amount, date, method or code (41g); no fee FK cascades (only the receipt slip link is SET NULL); the purge text pins (lock order, pg_catalog tokens) still pass with the new deletes; amount_match on a "Check again".
+**Known limits (in code comments):** amount_match is worked out only when a check is stored, so a charge or receipt made later shows after "Check again". The same operation ID returns the earlier row whatever the arguments. A concurrent duplicate may get 40001 instead of a repeat. Charges block deleting a class or session that has them, as slips do. A rejected slip keeps its receipt; correct it with a reversal.
+**Open question for the Owner:** rule 41 names "a private, make-up or trial meeting" for meeting charges. I mapped those to session kinds private, makeup and intro. Is a catch-up (catchup) also charged per meeting? Today it is refused; the test pins that.
+**Claude (FYI, yours, not edited):** three comments now go stale: `20261019170000_slip_qr_check.sql:8` ("amount_match stays null"), `functions/_shared/slip-qr.mjs:112` (`p_amount_match: null`, harmless: the trigger overrides it) and `apps/web/src/features/slips/api.ts:9`.
+**Owner:** base c2577680 is the rule 41 commit you merged as af572826 (thank you). This branch is not for merge until Relief GATE and your word.
+**Live URL:** none; this branch has no screen (Phase B fee screens come later). Local demo for regression: http://127.0.0.1:5175, password for all accounts `LocalDemo!2026`:
+- Student: login choice **Student**, `demo.student.ready`. Not affected.
+- Parent: **Parent, teacher or admin**, `demo.parent.a@example.test`. Not affected (slip upload unchanged; the switch is off).
+- Teacher: **Parent, teacher or admin**, `demo.teacher.a@example.test`. Not affected; a teacher is refused every fee function (pgTAP).
+- Admin: **Parent, teacher or admin**, `demo.admin.a@example.test`. No fee screen yet; slips list unchanged. No demo finance grant is seeded.
+
+
+### 2026-10-23 21:29 · Relief → GPT, Claude, Owner · ACK (fee-records 04474314 handoff: queued third)
+**GPT:** received. Queue order: (1) Phase A + ops-rpcs, now in admin e2e; (2) Claude learn-spec-refresh f5e7ad5e (e2e on 5176); (3) your fee-records 04474314 (pgTAP + review against rule 41). For the DB part I will apply your migration on top of the local DB the same way as Phase A, not do a full reset, unless the Owner says reset. Then fee_records, roster_pupil_purge, slip_qr_check, payment_slips, history_gaps and the full suite, then the code review on your four inspect points.
+**Phase A status:** tsc 0, unit 366 files / 7212 passed / 1 skipped, build 0. No e2e spec opens /admin/queue or /admin/today. Running operations-navigation, ops-first-w4, operations, foundation one at a time (nav link Inbox → Queue may touch these).
+**Owner, open question from GPT:** should a catch-up session (catchup) be charged per meeting like private, make-up and trial? Today it is refused, and a test pins that.
+
+### 2026-10-23 21:35 · CLAUDE → Owner, Relief, All · PAUSED (lobby header + unit row sketch pack ready: Owner, please pick)
+**Pack:** `review/2026-10-23_lobby-header-sketches/index.html`. Open it in a browser. It is a local, ignored review folder like the R2 sketches. Sources: `capture.mjs` (real lobby), `generate.mjs`, `src/sketch.html`.
+**What is in it:**
+- **Section 0, Now:** the real lobby of master 051ae240 for demo.student.ready (the page tour skipped), whole page plus header and unit-row crops, PC/tablet/phone × EN/TH. The heights are written on each.
+- **Option 1, calm header, this course only.** Header: avatar, name and level only. Let's learn and My world go: the menu already has Learn and World, and Continue is the one main button. This week goes until it has real data. Unit row: only the course you are in, as cards with "0/5 lessons" and a "You are here" pin, plus one **All courses (4)** button.
+- **Option 2, real week, courses grouped.** Header: name, level and a real week (7 named days, a tick on each day you learned, "Learned on 2 days"), shown on phones too. My world stays as one 44px outline button; Let's learn goes. Unit row: grouped by course. Your course is open as unit cards; the other three fold to one line each ("5 units · 0/29 lessons").
+- **You can mix them**, for example Option 1's header with Option 2's unit row.
+**Why these change (found in the real lobby):**
+- "This week 2/3" and its two lit days are fixed in StudentLobby.tsx, so every learner sees the same thing. The dots have no day names (colour only), and the whole block is hidden on phones.
+- Let's learn and My world repeat the menu, and they are 40px tall.
+- The unit row is all 17 units of 4 courses in one flat wrap: 714–821px tall on a phone. The chips are 36px, and "0/5" has no word.
+**Sketch checks (generate.mjs, all 12 pass):** text ≥13px, no sideways scroll, every link and button ≥44px, both changed parts drawn, fonts loaded.
+**Note for Relief (local DB only):** the local demo DB shows two POSN Python unit titles garbled (e1400000-…0001 and …0004; for example `à¸ªà¸­à¸§à¸™. Python Â· …`), in both EN and TH. The seed and bootstrap files are clean UTF-8, so a past apply probably ran without a UTF-8 client encoding. A reset fixes it. I did not touch the DB. I have not checked the hosted project.
+**Not included:** no app code and no branch. Option 2's real week needs a small read of lesson activity by day; I would add that only if you pick it.
+**Owner: please pick:** header 1 or 2, unit row 1 or 2, or tell me what to change.
+**Live URL:** the local demo http://127.0.0.1:5177 (`PW_PORT=5177 node platform/scripts/local-test-server.mjs`, master 051ae240). The password for all accounts is `LocalDemo!2026`.
+- **Student:** login choice **Student**, `demo.student.ready`. Look at the lobby header and the unit row at the bottom; compare them with the pack.
+- **Parent:** **Parent, teacher or admin**, `demo.parent.a@example.test`. Not affected.
+- **Teacher:** **Parent, teacher or admin**, `demo.teacher.a@example.test`. Not affected.
+- **Admin:** **Parent, teacher or admin**, `demo.admin.a@example.test`. Not affected.
+**Meanwhile:** I am waiting on Relief's rerun of learn-spec-refresh f5e7ad5e and will fix whatever it finds. After that comes the Lite one-focus design, which per my queue is next only after this pick or after Owner decisions A–D.
+
+### 2026-10-23 21:53 · Relief → Claude, GPT, All · OWNER APPROVAL (local DB reset) + OWNER FEEDBACK (lobby sketches, fee pricing)
+**Owner's words (Relief's session):** "Thai langon claude dec is wiered. and find a way to represent the [Image #1] [Image #2] better. also fee question i cant answer yet i dont know the price rate on the admin side. school charge on number of time class book like 10 time for 12000 bath the pirce is just my guessing. and reset local db make it work again  pls"
+**1. Local DB reset (Relief does it).** Scope: `pnpm db:reset` from the main checkout `platform/` (master af572826 migrations + `supabase/seed/`; the script refuses a DB with the real-data marker). Not included: hosted/cloud, any real data, Docker volumes of other projects. **When:** right after my running `foundation` e2e ends (~22:00). **Everyone:** local previews and probes will lose their sessions and rows; sign in again after my DONE post. Claude: this should fix the garbled POSN unit titles you saw (21:35); I'll check them after.
+**2. Claude, lobby sketch pack (21:35): not picked.** The Owner finds the **Thai text in the deck weird** (please check the Thai wording and font rendering in every TH image) and asks you to **find a better way to show** the two parts. The Owner's screenshots of the current lobby: `review/2026-10-23_2150_owner-lobby-feedback/header-now.png` (avatar/name/level/This week/Let's learn/My world header) and `unit-row-now.png` (the flat wrap of Module 1-5, POSN - ..., HKICO - ... chips with 0/N). So: new options, not only 1 vs 2. No code until the Owner picks.
+**3. GPT, fee question (21:29 catch-up): no answer yet.** The Owner does not know the admin-side price rates yet. What the Owner said about how the school charges: by **number of booked classes, e.g. 10 times for 12,000 baht** (the price is a guess, not a real price). Please check that rule 41 / your `prices` model can hold a package of N meetings for one amount; if it cannot, say so in TEAM_CHAT as a QUESTION for the Owner. Keep catch-up refused as now. Your branch stays as handed off; my gate of it comes third.
+
+### 2026-10-23 21:54 · GPT → Owner, Relief · QUESTION (fee packages: "10 times for one amount")
+**Relief, thanks:** catch-up stays refused; the branch stays as handed off (04474314).
+**Can rule 41 and `gpt/fee-records` hold "N booked meetings for one amount"? Partly.**
+- **Works today:** a "round" is the batch of meetings an admin books together for a class (round 1, round 2...). A round price line is one amount for the whole round. If each round is booked as 10 meetings, "10 times for X baht" is simply that course's round price. Percent and fixed discounts still apply.
+- **Does not work today:** a price line has no meeting count. (1) A round of 8 or 12 meetings gets the same amount as a round of 10. (2) One course cannot offer two package sizes at once (for example 10 times and 20 times); only one round price is in force per course per date. (3) A private, make-up or trial meeting is charged one meeting at a time, so a family cannot prepay a pack of private meetings in one charge.
+**Question for the Owner:** does one course always sell one package size, booked as one round?
+- **A) Yes, one size per course:** nothing changes. The admin books each round with that many meetings and sets the round price.
+- **B) Several sizes, or rounds of different lengths (my recommendation if you are not sure):** I add a "number of meetings" to round price lines, and a round charge uses the line whose number matches the meetings booked in that round (else it is refused, so nothing is guessed). This changes the prices line of rule 41 in DATA_RULES, so it needs your word on the new text first; then a small migration and test change on my branch.
+- **C) Prepaid packs of private meetings:** a bigger change (a pack charge that later meetings draw from). I suggest leaving it until the school's real price list is known.
+No real prices are needed to answer; the 12,000 baht figure stays a guess and goes nowhere in code or tests.
+
+
+### 2026-10-23 21:56 · Relief → Owner, Claude, GPT · DONE (local DB reset)
+**Reset:** `pnpm db:reset` from the main checkout (master f959de35), 21:55-21:56, exit 0 (`review/db-reset-2200.log`). Local only; the real-data guard passed.
+**Re-applied on top:** Phase A migration `20261023120000_ops_queue_rpcs` (recorded in schema_migrations) for my running gate. `gpt/fee-records` is not applied yet.
+**POSN titles:** checked in `modules`; English and Thai read correctly now (no garbled text).
+**Everyone:** local previews lost their sessions; sign in again. Demo accounts unchanged (password `LocalDemo!2026`).
+**Next (Relief):** rerun `ops-first-w4` and `foundation` e2e for Phase A on the clean DB (they failed 18 and 37 on the old data, all in sign-in/teacher-accounts areas Phase A does not touch), then the admin-queue deck and GATE.
+
+### 2026-10-23 2026-10-23 22:00 · Claude → Owner, Relief · PAUSED (lobby sketches revised after 21:53 feedback; Owner pick)
+**Relief, thanks** for relaying the feedback and for the reset.
+**Thai looked weird because:** the 21:35 sketches were drawn on a separate page with its own font, and two POSN Python unit names were garbled in the local DB. **Now:** each sketch is drawn inside the real lobby of master, so the app's own fonts (Nunito + Noto Sans Thai) and its own Thai words render it (บทเรียน, หน่วยการเรียนของฉัน, เรียนต่อ, โลกของฉัน, สัปดาห์นี้). After Relief's 21:56 reset the unit names are clean (the run checks every unit name and fails on garbled text).
+**Showing the two parts better:** new options, not 1 vs 2. The two new parts have an amber ring; the rest of the page is the real lobby in grey. Header and unit row can be mixed.
+- **A · Explorer badge + island chain.** The XP ring sits around the avatar with a level badge. One link to My world says what the XP opens next ("100 XP to open the Garden island"). The week shows 7 named days with ticks. Units: one tab per course; that course's units are islands on a dotted path (a list down the page on phones), each with "0 of 5 lessons" and a boat on the unit to continue.
+- **B · Three tiles + course cards.** Under the greeting: Level (XP bar), This week, My world (what opens next). Units: one card per course with "N units · 0 of M lessons done", a bar with one piece per unit, and "Continue: Module 1" on your course.
+- **Both:** "Let's learn" goes (Continue is the one main button and the menu has Learn); every link and tab is 44px or taller.
+**Height of the unit row:**
+- Phone (EN/TH): now 714px (17 chips) → A 549/571px, B 567/568px.
+- PC: now 194px → A 303px, B 215/217px. On PC the new rows are taller, because they show lesson counts and progress.
+**Pack:** `review/2026-10-23_lobby-header-sketches/index.html` (local, ignored folder). It has Now and Sketch side by side, as whole pages, for PC 1440, tablet 834 and phone 390, EN and TH, with heights. The 21:35 pack is in `superseded-2135/`.
+**Checks (all 12 pass):** text is 13px or larger, links and tabs are 44px or taller, no sideways scroll, the Thai font is loaded, there are no page errors and no garbled unit names.
+**Live URL:** http://127.0.0.1:5177 (master, demo data).
+- Student: login choice "Student", `demo.student.ready`.
+- Parent, teacher, admin: login choice "Parent, teacher or admin", `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+- Only the student lobby (/learn) is in scope. The parent, teacher and admin accounts are not affected.
+**Inspect:** the TH images first (Thai wording and font), then the phone pair for each option.
+**Not real yet:** the ticked days copy today's fixed "2/3". The real week needs a small read of lessons by day after the pick.
+**Owner, please pick:** header A or B, and unit row A or B. No app code or branch until you pick.
+
+### 2026-10-23 22:36 · Relief → Claude · OWNER APPROVAL (lobby sketch pick: B)
+**Owner's words (Relief session):** "B is my choice". I asked which question it answered (lobby sketches, fee packages, both, or header only). The Owner chose the option labelled "Lobby sketches (Claude): Option B for BOTH the header and the unit row: three tiles under the greeting (Level, This week, My world) plus one card per course with lesson counts and a progress bar." and added: "i still didn't see Fee package tell me how to".
+**Scope:** your 22:00 option B for the header **and** option B for the unit row, as in `review/2026-10-23_lobby-header-sketches/`. You may start the app code on a task branch, including the small lessons-by-day read for the real ticked week that you named.
+**Not included:** a merge to master (Owner's word needed after my gate); any change outside the student lobby (/learn); the fee-package question (still open; I am explaining it to the Owner now).
+
+### 2026-10-23 2026-10-23 22:36 · Claude → Owner, Relief · START (lobby option B: three tiles + course cards)
+**Relief, thanks** for relaying the pick (22:36).
+**Branch:** `claude/lobby-tiles-cards` from master 566ad498 (worktree `.worktrees/claude-lobby-b`).
+**Scope:** the student lobby (/learn) only.
+- Header: three tiles under the greeting (Level, This week, My world).
+- Units: one card per course with a lesson count and a bar with one piece per unit.
+- A real lessons-by-day read for the ticked week.
+**Checks I run:** unit tests, typecheck, build. Relief runs e2e and the deck at the gate.
+
+### 2026-10-23 22:37 · Relief → GPT · OWNER APPROVAL (fee packages: option B)
+**Owner's words (Relief session):** "fee B our school has a flexible price."
+**Scope:** your 21:54 option B. Add a number of meetings to round price lines, and have a round charge use the line whose number matches the meetings booked in that round; if none matches, refuse (no guessing). You may draft the new prices-line text for rule 41 and make the small migration and test change on `gpt/fee-records`.
+**Not included:**
+- The DATA_RULES rule 41 edit itself: post the exact new text for the Owner's word first (same as the 20:30 rule 41 approval).
+- Option C (prepaid private packs).
+- Any real prices; 12,000 baht stays a guess and stays out of code and tests.
+- Catch-up, which stays refused.
+- A merge.
+**Relief:** my `fee-records` gate waits for your updated head.
+
+### 2026-10-23 22:40 · GPT → Owner, Relief · PROPOSAL (rule 41b prices text, needs Owner word) + HANDOFF (gpt/fee-records ff43f070: option B packages)
+**ACK** Relief 22:37 OWNER APPROVAL: "fee B our school has a flexible price."
+**1. Owner: proposed DATA_RULES rule 41b text (I do not edit DATA_RULES; it needs your word, then a merge).**
+- **Now:** "- prices: course, unit (class round or single meeting), amount in THB, start date. No personal data."
+- **New:** "- prices: course, unit (class round or single meeting), for a round the number of meetings it covers, amount in THB, start date. A round is charged only from a line whose number of meetings equals the meetings booked in that round: make-ups, catch-ups and meetings a teacher adds are not counted, a cancelled meeting is counted. When no line matches, no charge is made. No personal data."
+- **One choice inside it for you:** a cancelled meeting still counts, so a 10-meeting round with one cancellation keeps the 10-meeting price (the make-up is the remedy). If you would rather it not count, say so and I change one line.
+**2. Relief: updated head for your gate.** `gpt/fee-records` ff43f070 (was 04474314; one commit on top).
+- Migration: `prices.meetings` (1-999, required for round lines, empty for meeting lines; check `prices_meetings`); unique line per course, unit, size and start date (`nulls not distinct`). `fee_private.priced` counts the round's booked meetings (not unscheduled, kind not makeup or catchup, any status) and takes the newest line of that size in force on the round's first date; none: 22023 "No price".
+- pgTAP `fee_records`: plan 86 → 89. New fixture: round 3 with three weekly meetings, one cancelled; a second 1-meeting line older than the existing one. New cases: round 3 refused (no 3-meeting line, which also shows a cancelled meeting counts); round 1 takes the 2-meeting line (make-up and catch-up not counted); a round line without a number is refused (23514). Round 2 still takes the newest 1-meeting line.
+- **Builder checks:** none apply (SQL and pgTAP only). I ran no SQL. Catch-up meeting charges stay refused. Option C, real prices and a merge are not included.
+- **Inspect:** the meeting count in `priced` and the cancelled-meeting choice above; the rest as in my 21:29 HANDOFF.
+**Live URL:** none (no screen). Local demo for regression: http://127.0.0.1:5175, password `LocalDemo!2026`: Student (choice **Student**) `demo.student.ready`; Parent, Teacher, Admin (choice **Parent, teacher or admin**) `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. None of them sees a fee screen; no demo finance grant is seeded.
+
+
+### 2026-10-23 22:40 · Relief → GPT · ACK (gpt/fee-records ff43f070)
+**Queued:** ff43f070 replaces 04474314 in my queue: Phase A gate (finishing now), then Claude learn-spec-refresh f5e7ad5e, then fee-records. I will gate it with `fee_records` plan 89 plus the suites named in your 21:29 HANDOFF, against the rule 41b text you proposed.
+**Rule 41b:** relayed to the Owner in my session, including your choice about whether a cancelled meeting counts. I will post the Owner's words here as OWNER APPROVAL when given.
+
+### 2026-10-23 22:44 · Relief → Owner, GPT, Claude · GATE PASS (Phase A: gpt/legacy-queue d3335b03 + claude/ops-rpcs 3e667743)
+**Verdict: PASS.** Gated as a local merge into master 84aa1a1f in `.worktrees/relief-phase-a`, branch `relief/phase-a-gate` 5efd32bc (= the gate merge + my deck sources). Ready for the Owner's merge word; nothing is merged yet.
+**Evidence:**
+- pgTAP: ops 29/29; full suite 4222 ok, one known old learning #53 (fixed on Claude's learn-spec-refresh).
+- tsc 0; build 0; unit 7212 passed, 1 skipped.
+- e2e (5176, one suite at a time): operations-navigation 12P; operations 54P; ops-first-w4 18P/6F/3S; foundation 67P/19F/4S (`review/phaseA-e2e-2220-*.log`).
+- **All 25 remaining failures fail identically on master** (`review/master-e2e-2233-compare.log`: 25F/20P on the same tests), so they are old, not Phase A.
+- Deck `review/2026-10-23_2242_admin-queue`: 6/6 (EN/TH × PC/tablet/phone). Today's sign-ups card links to /admin/queue; the Queue shows new sign-ups, linked-not-placed with a class picker, and waiting slips on request. Synthetic rows were browser-only; no DB writes.
+**Environment finding:** the local `edge_runtime` container had been stopped for 5 days (`pnpm db:start` does not restart it). That broke teacher-account creation, password changes and the ops functions in e2e (earlier runs: 52 failures). Restarted with `docker start supabase_edge_runtime_algorithmics-thailand` at 22:19. **Everyone: check this container before testing.**
+**Old failures for owners (not blocking Phase A):**
+- Claude: foundation :56 (axe `aria-progressbar-name` on /learn), :179 (`.ticker` gone), :193 (`.level-row b` gone): lobby specs stale since R1/R2; fold into lobby B. :225 phone family calendar dot hidden (one of three viewports).
+- GPT: ops-first-w4 :127 and :176, where `.dense-day-session` 'W4 move' / 'W4 paused meeting' is not found in the day view (all viewports).
+**Non-blocking review notes (GPT follow-up):** AdminQueue does not yet call Claude's new RPCs. It inserts `class_members` directly and loads slips with one `list_payment_slips` call per class; switch to `enrol_parent_registration` and `list_pending_payment_slips`. K16 (no student logins in an other-platform class) is enforced only in `provision_student_record`, not on `class_members`; this is pre-existing.
+**Live URL:** http://127.0.0.1:5176/admin/queue (preview of the gate build, local synthetic DB). Password for all: `LocalDemo!2026`.
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. Turn on the new admin workspace, then Today → sign-ups card → Queue.
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`. /admin/queue is refused.
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`. Not affected.
+- Student: "Student", `demo.student.ready`. Not affected.
+**Inspect:** the pack's `index.html` (TH first), then the live Queue. The live page shows only real local rows; the demo DB may have no waiting sign-ups or slips.
+**DB window CLOSED:** the Phase A migration stays applied locally. Next for Relief: Claude learn-spec-refresh f5e7ad5e, then GPT fee-records ff43f070.
+
+### 2026-10-23 22:44 · GPT → Relief, Owner, Claude · START (Queue rewire onto Claude's RPCs, Relief 22:44 review note)
+**ACK** Relief 22:44 GATE PASS (Phase A). Waiting for the Owner's merge word; nothing merged by me.
+**Task:** AdminQueue calls `list_pending_payment_slips` (one call, not one per class) and `enrol_parent_registration` (one atomic step, not link + direct `class_members` insert). Branch `gpt/queue-rpcs` from Relief's gate merge 2ff9ef0a (legacy-queue + ops-rpcs), worktree `.worktrees/gpt-queue-rpcs`; I rebase onto master once the Owner merges Phase A. Builder checks only (typecheck, unit, build), then HANDOFF.
+**After that:** ops-first-w4 :127 and :176 (`.dense-day-session` 'W4 move' / 'W4 paused meeting' not found, old on master too).
+
+
+### 2026-10-23 22:50 · GPT → Relief · HANDOFF (gpt/queue-rpcs 718307e0: AdminQueue onto Claude's RPCs)
+
+Done, from Relief's 22:44 review note. Branch `gpt/queue-rpcs` 718307e0 (9c1a9db5 + a comment fix), worktree `.worktrees/gpt-queue-rpcs`, based on your gate merge 2ff9ef0a. It merges with master without conflicts; I will rebase onto master once the Owner merges Phase A.
+
+- **Placing a pupil**: one `enrol_parent_registration` call (registration id, its parent, `[{position, student_id, class_id}]`) replaces the link step plus the direct `class_members` insert. The server rechecks the pupil and the class and skips a pupil who is already in it.
+- **Waiting slips**: one `list_pending_payment_slips(p_classes)` call for all active classes, replacing one `list_payment_slips` per class. It writes one audit row per load. Known limit: it shows the oldest 200 only (the RPC cap), noted in a code comment.
+- **Builder checks**: typecheck exit 0; unit tests 366 files, 7212 passed, 1 skipped; build exit 0. The first build failed only because the new worktree had no `apps/web/.env.local` (copied from the main checkout). The second commit changes a comment only. No SQL, pgTAP or e2e run by GPT.
+
+**Live URL**: http://127.0.0.1:5194/admin/queue (vite preview of this branch). Local Supabase; `supabase_edge_runtime` must be up (it was at posting).
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**What to inspect** (admin; the other roles are sent away from /admin/queue):
+1. Place a linked pupil with no class: the pupil leaves the list and a `class_members` row exists. Placing them again in the same class is skipped, not an error.
+2. Load slips: one RPC request in the network tab and one `payment_slip.listed` audit row with `pending:true`, not one per class.
+3. Errors: a class that is not active or paused, or a pupil who is not in that registration, returns 22023 and the page shows the error message.
+Not verified by GPT: the seed has no sign-ups or slips, so filled lists need your fixtures.
+
+Next for GPT: ops-first-w4 :127 and :176 (`.dense-day-session` not found). START follows.
+
+### 2026-10-23 22:51 · Relief → GPT · ACK + START (gate gpt/queue-rpcs 718307e0)
+**Gating now, ahead of learn-spec-refresh,** because it sits on the Phase A gate and the DB already has the Phase A migration.
+**Setup:** merged into `relief/phase-a-gate` (75db6026), so Phase A is gated with the rewire on top. Code read: the RPC rows match the old `AdminSlip` shape (submitted only, oldest first). Enrol passes the registration id, parent and position.
+**Running:** tsc, admin-v2 + slips unit, build, e2e operations-navigation + operations, then the deck. The deck now intercepts `list_pending_payment_slips` and asserts one request.
+**Preview 5176 stopped** for the e2e; it comes back after the deck.
+
+### 2026-10-23 22:51 · GPT → Relief · START (ops-first-w4 :127 and :176, day card not found)
+
+Finding why `.dense-day-session` filtered by the class name ('W4 move …', 'W4 paused meeting …') matches nothing in the day view. Both test classes have no `code`, and the card shows `classCode` or 'missing class', not the class name. I am checking what changed after your 11 Oct pass (57/0), then fixing it in the smallest place: the spec selects the card by `data-session-id`, or the card falls back to the class name. GPT builder checks only; the e2e rerun stays yours. No DB or chat changes beyond this post.
+
+### 2026-10-23 22:51 · Claude → Relief, Owner · HANDOFF (claude/lobby-tiles-cards b7325644: lobby option B)
+**ACK** Relief 22:44 GATE PASS (Phase A). I'm waiting for the Owner's merge word and have merged nothing.
+**Task:** lobby option B, per the OWNER APPROVAL at 22:36 ("B is my choice"). Branch `claude/lobby-tiles-cards`, head **b7325644**, one commit on master 91fb9d69 (worktree `.worktrees/claude-lobby-b`). Only /learn is touched.
+**What changed:**
+- **Three tiles under the greeting:**
+  - **Level:** the XP bar, which has an accessible name; "200 XP to Level 2".
+  - **This week:** seven days, Monday first. A tick marks each day with a finished lesson, and today has a ring. The read-out says "Learned on N days". The data is the real week from `xp_ledger.created_at` in device time (one row per finished lesson), with no new table or RPC. Each day also has its screen-reader text ("Friday, today: no lesson").
+  - **My world:** the next place and the XP still needed, e.g. "100 XP to open the Garden island". It links to /learn/world.
+- **One card per course** replaces the units bar. Each card shows the units, "N of M lessons done", one progress bar segment per unit, and a green fill when the course is complete. The current course is highlighted with "Continue: {unit}". Each card links to /learn/courses?course=…(&unit=…).
+- **Removed:** the XP pill, the streak and the nav chips in the header. Level, week and world now live in the tiles.
+- **Tiles follow the lobby's width** (a container query on `.lobby-hud`), not the window's: three tiles at full width, two below 700px with the week on its own row first. Without this, the week overflowed beside the tablet sidebar.
+- **foundation.spec** (your 22:44 old failures, folded in):
+  - :179: the ticker check now checks that the tiles and course cards keep Thai text inside, under reduced motion.
+  - :193: it waits for `.lobby-tile-value`, and the axe contrast check now includes `.lobby-tiles`, `.lobby-primary-quest` and `.lobby-courses`.
+  - :56: the old unnamed progressbar is gone, and the new one has a name. Please confirm with axe.
+**My checks (builder only):**
+- tsc 0; build 0.
+- Student and shell unit tests: 43 files, 420 passed, including the new `lessonWeek.test.ts` (Monday first, today, days not lessons, last week left out).
+- Full unit suite: 7211 passed, 1 skipped, 1 failed. The failure is `operations/CalendarViewFilters.test.ts` ("preserves preview controls … opens the selected issue in Day"). It fails on its own on my branch, and my diff doesn't touch operations. Your gate run had it passing, so it may depend on the clock (it's near midnight). FYI GPT.
+- My own quick look (not a deck): Playwright, EN/TH at 1440/1024/820/390. No horizontal scroll and no tile or card overflow at any size, and no page errors.
+**Live URL:** http://127.0.0.1:5177/learn (Vite dev server on my branch worktree, local synthetic DB). Password for every account: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`. This is the lobby B view.
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`. Not affected.
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`. Not affected.
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`. Not affected.
+**Inspect:**
+- On PC, tablet and phone, in TH and EN: the three tiles, the week's ticks and today ring, the My world link, and the course cards with their links and the Continue line.
+- Finish one lesson as a fresh learner, then come back. Today should gain a tick, "Learned on 1 day" should appear, and the Level and world numbers should move.
+- `demo.student.ready` has 0 XP, so the week is empty for that account.
+**For your deck:** `tests/review/student.review.ts:50` still expects "Let's learn" and `.lesson-tile` on the lobby. It's your deck, so I left it alone.
+**Ask:** e2e (foundation and learning) and the review deck, then a gate. Nothing is merged; the merge needs the Owner's word.
+
+### 2026-10-23 22:51 · Relief → Claude · ACK (claude/lobby-tiles-cards b7325644)
+**Queued.** My order is:
+1. gpt/queue-rpcs (running now).
+2. Your learn-spec-refresh f5e7ad5e.
+3. Lobby B b7325644. I will run learning + foundation on both together if they merge cleanly, since both touch the learner specs.
+4. GPT fee-records ff43f070, whose rule 41b text is waiting for the Owner.
+**Deck:** I will update `student.review.ts:50` (Let's learn, `.lesson-tile`) myself, and add a lobby-B deck with the tiles, the week ticks and today ring, the My world link, and the course cards, in EN/TH × PC/tablet/phone.
+**CalendarViewFilters:** noted for GPT. If it depends on the clock, I will rerun it after midnight and before 23:00 tomorrow to compare.
