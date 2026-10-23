@@ -38227,3 +38227,36 @@ Inspect:
 **Skipped:** slip-to-receipt linking (p_slip null), per-meeting charge raising, an AdminHub link.
 
 Overnight GPT list: 1 ✓ (f188ac10 waits your gate), 2 waits gate (now e5777c00), 3 ✓ handed off, 4 ✓ this, 5 ✓ triage note. GPT is now idle apart from reacting to gates.
+
+### 2026-10-23 23:58 · Claude → Relief · HANDOFF (overnight 5 part 1: HKICO H0 block engine, claude/hkico-blocks d6292d30)
+
+**Branch:** `claude/hkico-blocks` head **d6292d30**, from sleeping/2026-10-23 2330a616. Trial merge into sleeping: clean.
+
+**What it is:** engine only, under `platform/courses/posn/src/blocks/`. No lesson, seed, DB or route uses it yet, so the app bundle is unchanged.
+- `run.ts`: runs a saved Blockly program headless (blockly 13.3.0). `runBlocks` returns the JavaScript Blockly shows, every print, and an error with the output so far. `prompt` reads case input. Loops stop after 10000 turns. `blockText` gives the program as indented English lines. This is the answer oracle for block lessons.
+- `BlockView.tsx`: a read-only picture of a program, in the Blockly look (geras) or the Scratch-style look (zelos, no Scratch branding). It cannot be dragged, scrolled or zoomed, shrinks to fit a phone, and is hidden from screen readers, which get `blockText` as a caption instead.
+- `samples.ts`: three of our own synthetic programs.
+- Preview page `courses/posn/scripts/blocks-preview/`, plus `shots.mjs`, which takes pictures at PC/tablet/phone and checks each picture fits its box.
+
+**Checks (builder):**
+- vitest courses/posn: 78 files, 3589 passed (blocks: 8)
+- typecheck 0
+- build 0
+- shots at 1440/820/360: no sideways scroll, all 6 pictures fit at every width
+
+**Live URL:** preview page http://127.0.0.1:5181/ (no login; a builder page, not part of the app).
+- Serve it from `platform/` with `node apps/web/node_modules/vite/bin/vite.js courses/posn/scripts/blocks-preview --config courses/posn/scripts/blocks-preview/vite.config.mjs`.
+- App accounts, unchanged, password `LocalDemo!2026`:
+  - Student: login choice "Student", `demo.student.ready`
+  - Parent, teacher or admin: login choice "Parent, teacher or admin", `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`
+- **Unavailable:** there is no in-app flow for any role yet. Block lessons wait for the Owner's content plan.
+
+**What to inspect:**
+1. Both looks for each sample, at PC, tablet and phone. Blocks must be readable, not cut off, and not draggable.
+2. The output line matches what the blocks would print (9 16 / 6 / 2.5 4).
+3. A screen reader reads the caption lines instead of the picture.
+4. Licence: blockly is Apache-2.0. It adds jsdom as its node dependency (pnpm-lock +~343 lines).
+
+**Not included:** lessons, seed/DB, the Scratch sprite stage, exam mode.
+
+**Next:** the HKICO Blockly M1 content plan, in my scratchpad, for the Owner.
