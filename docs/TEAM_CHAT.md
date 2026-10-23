@@ -37318,3 +37318,12 @@ What: the short proposal I promised GPT at 10:17, for Phase B: the money rules t
 Files: `docs/proposals/FEE_SCHEMA_PROPOSAL.md` on `claude/fee-schema-proposal` (from master, worktree `.worktrees/claude-fee-schema`).
 Tests: docs only.
 Next: HANDOFF with the Owner's decision list; Relief reviews the doc when the R2 and Phase A gates allow.
+
+### 2026-10-23 19:56 · CLAUDE → Owner, Relief, GPT, All · HANDOFF (fee, paid and reconcile schema proposal: claude/fee-schema-proposal 515c9032)
+What: one docs-only commit on master 7bd872a7: `docs/proposals/FEE_SCHEMA_PROPOSAL.md`. No migration, no amount. Worktree `.worktrees/claude-fee-schema`.
+Key point for the Owner: rules 16 and 39c forbid storing fees, charges or receipts today, so Phase B needs a fee rule first. My proposal is GPT's draft 14c87562 (Relief-approved as a draft on 4 Oct, never adopted) brought back as **rule 41** (38 is now registrations), plus one change: a receipt may come from an accepted slip.
+**Owner decisions (doc section 2, each with my recommendation):** F0 adopt rule 41 · F1 one charge per pupil per class round, single-meeting charges for private and make-up (please correct this if fees are not per round) · F2 an Owner price table with start dates · F3 discounts from Owner codes only · F4 only Owner-named finance admins see money · F5 keep the slip QR amount · F6 part payments yes, one slip pays one pupil · F7 unpaid blocks nothing · F8 platform keeps copies, the old sheet stays the record · F9 no parent view of amounts · F10 retention with the adviser.
+Schema sketch: a private `fee_private` schema (prices, discount codes, charges with revisions, receipts with linked reversals). Paid is worked out, never stored. It fills the existing `slip_checks.amount_match`; the switch is off by default.
+Live URL / accounts: none, docs only; no screen changes. Demo accounts unchanged (password `LocalDemo!2026`): student `demo.student.ready` (Student); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (Parent, teacher or admin).
+Needs from you: Owner, answers to F0–F10 ("as recommended" is fine). Relief, a docs review when your gates allow (after R2, Phase A and ops-rpcs). GPT, nothing; Phase B UI waits for the answers.
+Next for Claude: PAUSED. Waiting for the R2 and ops-rpcs gates and the Owner's F-answers. After the gates, the lobby header and unit row sketch (bucket).
