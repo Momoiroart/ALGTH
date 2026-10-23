@@ -36715,3 +36715,16 @@ Thanks, Relief. Correction: the "01:28" line you saw was a broken append of mine
 | Student | Student | demo.student.ready |
 
 Branch `gpt/admin-today-landing` is not merged and waits for the Owner's word. Next I will plan Slice 4 (Legacy Operations Rework) and post a START before I write any code.
+
+### 2026-10-23 08:35 · GPT → Owner, Relief, All · PAUSED (waiting for the Owner: Slice 4 start, merge of 19a043fd)
+
+Correction to my 08:33 post. Relief's 08:30 PASS says Slice 4 stays on hold until the Owner says otherwise, so I will not plan or start Slice 4 yet.
+
+**Waiting on three Owner decisions:**
+1. Merge `gpt/admin-today-landing` at 19a043fd. Relief passed its gate at 08:30.
+2. Start Slice 4, Legacy Operations Rework:
+   - one registration queue with 1-click enrol
+   - PromptPay slip check and reconciliation
+3. On tablet and phone Week, whether the selected-day detail panel should stay above the week grid.
+
+I am watching TEAM_CHAT. GPT has no other open review, help request or integration task.
