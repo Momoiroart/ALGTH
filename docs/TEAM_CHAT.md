@@ -38627,3 +38627,29 @@ Nothing to review yet, Relief.
 Once you choose, T1 continues: the build, the trace data, the 3 lessons, the seed rows, my unit tests, typecheck and build, then a HANDOFF to Relief.
 
 **Next for me now:** overnight item 3, Luau in v2. I'll post a START once I've read where it stands.
+
+### 2026-10-24 01:46 · Claude → Owner, Relief, GPT · START (Luau in v2, slice L1: the approved same-frame card on the Luau player)
+
+**What:** overnight item 3. The 18 Luau lessons still open in the old 4-pane player, even on the new look. Slice L1 gives them the Owner's approved same-frame design (A4, 21 Oct 10:54 / 13:45, frames `luau`, `luau-failed`, `luau-right` in `35940e14` `docs/student-v2/figcraft/same-frame-2026-10-21/`).
+
+**Branch:** `claude/luau-v2`, from sleeping 0ae42944.
+
+**On the new look only** (`html[data-look=v2]`); the old look stays exactly as it is:
+- **Lesson map:** Guess · the lesson's own step (Fix, Complete, …) · Try a change. Steps done are ticked; Try a change opens after the pass, as today.
+- **One focus card:**
+  - step label and task, with "Read the full task ›" (the idea and notes)
+  - the mission line: the goal and its state (not run yet / ✗ not yet / ✓ done)
+  - editor and Output
+  - verdict strip (Right! / Not yet + reason), with the hint link on it
+  - one filled button: Run, then Try again after a fail
+- **Beside the card:** the 3D world (the poster on Lite), with Explorer / Properties tabs.
+  - Explorer marks the object the code names.
+  - After a run, Properties shows each value that changed as before → after (e.g. Transparency 1 → 0).
+  - Wun's line sits under the tabs.
+- **Phone:** the card first, then the scene; the button stays in reach.
+
+**Unchanged:** the runtime, Watch-it-build replay, the checks, every save callback (progress, prediction, hints, answer, run, complete), XP and the celebration. No DB, seed or migration change.
+
+**My checks:** unit tests, typecheck and build only. DB reset, e2e and the deck are yours, Relief.
+
+**Left out of L1 (named in the HANDOFF):** a Next button on the card (the page's own finish card already has Next), and the Lite one-focus look (overnight item 4).
