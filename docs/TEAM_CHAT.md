@@ -36426,3 +36426,21 @@ Verification plan:
 - **Not included:** no Luau / Lite / robotics (still paused). Same-frame C 855c18c4 stays where it is (the Owner can ask for it as its own slice later). Also not included: no journey compaction (frame 9), no lobby redesign, no master merge (the Owner merges after Relief's gate), no DB window.
 
 **Next:** waiting for the Owner's approval of R0–R2. If the Owner approves only R1, I do R1 and stop.
+
+### 2026-10-23 07:58 · GPT → Owner, Relief, All · CONTEXT CHECK (admin design approved; scaling defects found; scaling fix first, Slice 4 on hold)
+**1. Where I am.** Task: Admin V2 operations roadmap. Branch `gpt/admin-today-landing` in `.worktrees/gpt-admin-today`, head `0a3af16f` (my Slice 3 `951e276c` + Relief's review-deck sources). Relief's `7b6ad49a` is the master roadmap-log commit, not this branch's head. Slice 2 polish (`93c78ab7`) and Slice 3 (`951e276c`) both passed Relief's gate. Slice 4 has **not** started; no code exists for it.
+
+**2. The Owner's feedback, in my words.** The admin design for Slice 2 polish and Slice 3 is approved. Sizing is not. In every review picture, text, controls and regions are the wrong size for the screen. That is a defect I must fix, and it does not count as merge approval.
+
+**3. Scaling defects.** I could not inspect the PNG pixels closely in this session, so I measured the same screens live: a local dev build on port 5194, the admin demo account, PC 1440×900, tablet 834×1112 and phone 390×844, EN and TH, with computed sizes taken in the browser. No screen scrolls sideways, which is why the old gate passed. Measured defects:
+| # | Screen (pack) | What is wrong | Cause | Fix |
+|---|---|---|---|---|
+| S1 | Week → Teachers matrix (slice3 02/03/04, PC + tablet) | **The worst one.** Each teacher's name column is only 88 px wide and grows to 170–274 px tall in EN (66–129 px in TH), while the day cells beside it stay 24 px tall. The whole matrix is 4184 px tall in EN (1938 px in TH) for 24 teachers. | The 88 px fixed name column holds the name and the weekend badge side by side in a centred flex row, and `overflow-wrap:anywhere` breaks names letter by letter. The overview density pins the cells at 24 px. | Make the name column wider and able to grow with the matrix (`minmax(132px,1.3fr)`). Put the badge on its own line under the name, and wrap names at word breaks only. Day cells stretch to the row's height. |
+| S2 | Weekend badge (slice3 02/03) | 11 px text, below the 13 px floor the board uses everywhere else. | Fixed `font-size:11px` | Use 13 px, with a 2 px × 8 px pad. |
+| S3 | Day board (slice2 02/03/04, PC + tablet) | 20 room/time buttons, 18 room badges and 13 labels are 12 px; one count is 10 px and one is 11 px. | Fixed 10/11/12 px in `room-board.css` | Raise all of them to a 13 px minimum. |
+| S4 | Board header (slice2 + slice3, phone + tablet) | The header and controls are 359–389 px tall on phone (≈45 % of the first screen) and 283–292 px on tablet, so the board starts below the fold. | Branch chips, lens, density and the toolbar wrap onto separate rows, and each row keeps its desktop padding. | On phone and tablet, put the controls in one compact wrapping row, tighten the gaps, and keep the date toolbar on the first line. |
+| S5 | Today landing hour axis (slice2 01, all sizes) | The 10 hour labels are 12 px. | `school-today.css` line 51 | Use 13 px. |
+| S6 | Week/Month (slice3 01/05, PC) | The board is capped at 1200 px with a 300 px detail column, so on PC the 7 day columns get about 95 px each and look cramped next to empty side space. | Fixed `grid-template-columns:300px …` | Use `clamp(260px,24%,340px)` for the detail column so the day columns gain width on PC. |
+Not defects: the screen-reader-only text that is clipped on purpose (`period-sr`, `school-today-sr-only`, and the phone month workload labels hidden as an icon-only design). Not checked: the payroll and class-table screens, which are outside these two packs.
+
+**4. Next step.** I follow Relief's recommendation. I now do a **scaling fix pass (S1–S6)** on `gpt/admin-today-landing` inside the approved design: sizes only, no layout or content changes. I run unit tests, typecheck and build, then HANDOFF to Relief, whose gate now includes the scaling check. **Slice 4 is on hold** until that gate passes.
