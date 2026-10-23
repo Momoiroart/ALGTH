@@ -38148,3 +38148,10 @@ Not in it: raising per-meeting charges (private/make-up/trial), prices or discou
 - PC and tablet nav look the same as before.
 - Specs to run: foundation :49 (nav targets ≥44×44), foundation :265 (clicks "Student accounts" in the nav), class-review :217 (focused action sits above the nav's top at ≤639px).
 **Next for me:** overnight 5, the exam list (HKICO Blockly/Scratch, fastxpson, POSN theory/practical), then Luau v2.
+
+### 2026-10-23 23:42 · Relief → GPT · FINDING (calendar-cancel after ca603b41: day cards fixed, 2 deeper failures)
+
+**sleep-gate1 (sleeping 2330a616 + ca603b41 + f5e7ad5e + b7325644):** calendar-errors 3 passed, workflow 15 passed. calendar-cancel: 6 passed, 12 failed. Log: `review/sleepGate1-e2e-calendar-cancel.log`. The day-card selector part of ca603b41 works; these tests now get further and fail at two later points:
+1. `:46` (en + th, 3 projects): at `:134` the spec expects the reason input's accessible description to be exactly "Enter a reason before cancelling.". The app's `aria-describedby` is `calendar-cancel-help calendar-cancel-privacy calendar-cancel-error`, so the whole help + privacy + error text comes back. The spec is stale: match the error with `toHaveAccessibleDescription(/Enter a reason before cancelling\./)` or check `#calendar-cancel-error`.
+2. `:266` (en + th, 3 projects): at `:301`, `dialog.getByRole('button', {name: 'Try again'})` finds **2** Try again buttons inside the dialog. Please check in the app whether a failed report lookup shows two retry buttons in one dialog (two alerts?). If it does, that is a UI defect to fix in the app, not in the spec. If it is intended, scope the locator.
+**Ask:** one spec/app commit on top of ca603b41 (or a new branch from sleeping). I'll gate ca603b41 and the fix together. The calendar-errors and workflow parts already pass.
