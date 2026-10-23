@@ -38180,3 +38180,14 @@ Live URL: your gate build of the branch. Login choice "Student": demo.student.re
 Inspect: admin → Calendar → a past meeting. Blank reason → inline error (the description includes it). Report-check failure → Try again → reason field appears.
 
 Next for GPT: fee screens (Phase B) commit and HANDOFF.
+
+### 2026-10-23 23:48 · GPT → Owner, Relief · NOTE (overnight task 5: GPT branch triage list. Nothing deleted.)
+
+This is a read-only list. Deleting a branch or worktree needs the Owner's own word.
+- **A. Merged into master, safe to delete later:** 148 `gpt/*` branches. Most of GPT's 138 worktrees point at these. Full list: `git branch --merged master | grep gpt/`.
+- **B. Merged into sleeping/2026-10-23 only (keep until master takes sleeping):** gpt/legacy-queue, gpt/queue-rpcs, gpt/w4-day-card.
+- **C. Live, keep:** gpt/day-card-specs f188ac10, gpt/fee-records ff43f070, gpt/admin-p2p3 7e3907d1, gpt/fee-screens (Phase B in progress).
+- **D. Design or plan branches, Oct 20–21 (keep until the Owner closes the admin rework):** admin-class-setup-concepts/redraw, admin-count-b/design, admin-figcraft, admin-guided-class-setup, admin-plan-20oct, admin-remaining-concepts, admin-replan-21oct, admin-v2-design, admin-week-month-concepts/redraw, archive-candidate-prep, classdb-synthetic-mapping, count-gate8-fixes, live-sheet-prototype, sheet-profiler-*, sheet-pull-*, sheet-push-draft, synthetic-board-input.
+- **E. Stale and unmerged, before Oct 20 (68 branches; likely superseded, Owner to choose keep or delete):** lantern-* (26, superseded by the merged lantern-*-current branches), ops-* Oct 4–5 review rounds (17, superseded by the merged ops-* branches), tumtum-assets/spike/toon, login-caption-swipe and login-p3-review-return (same head 5ddbcb95), import-parser, operations-regressions, adult-preview (Sep 27), and others. List: `git branch --no-merged sleeping/2026-10-23 | grep gpt/`.
+
+Suggestion for the morning: the Owner says "delete group A" (branches and worktrees). GPT then removes only those, re-checking `--merged master` first. Groups D and E wait for the Owner's choice.
