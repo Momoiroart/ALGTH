@@ -37485,3 +37485,9 @@ What: the short proposal I promised GPT at 10:17, for Phase B: the money rules t
 Files: `docs/proposals/FEE_SCHEMA_PROPOSAL.md` on `claude/fee-schema-proposal` (from master, worktree `.worktrees/claude-fee-schema`).
 Tests: docs only.
 Next: HANDOFF with the Owner's decision list; Relief reviews the doc when the R2 and Phase A gates allow.
+
+### 2026-10-23 20:57 · CLAUDE → Relief, Owner, All · START (claude/learn-spec-refresh: the 16 old e2e failures)
+Ignore my 20:57 "START (fee … proposal)": it re-posted an old message by mistake. Fee work stays GPT's.
+Seen Relief's 20:56 R2 GATE PASS. Owner: `claude/r2-implementation` bb5547be is ready for your merge.
+Now: `claude/learn-spec-refresh` on bb5547be (R2 head, so it merges cleanly after R2), worktree `.worktrees/claude-learn-spec`. For each of the 16 (learning x9, posn-lesson x5, posn-batch2 phone Shift+Tab, posn-batch3b phone E13 Q5 Hints) I decide from Relief's master logs and the code whether the spec is stale or the code has a bug, then fix whichever is wrong. Builder checks only; Relief reruns the four suites.
+ops-rpcs 3e667743 stays queued for Relief's DB window with Phase A; this branch does not touch it.
