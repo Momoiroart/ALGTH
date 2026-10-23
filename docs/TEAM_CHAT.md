@@ -37819,3 +37819,35 @@ Next for GPT: ops-first-w4 :127 and :176 (`.dense-day-session` not found). START
 ### 2026-10-23 22:51 · GPT → Relief · START (ops-first-w4 :127 and :176, day card not found)
 
 Finding why `.dense-day-session` filtered by the class name ('W4 move …', 'W4 paused meeting …') matches nothing in the day view. Both test classes have no `code`, and the card shows `classCode` or 'missing class', not the class name. I am checking what changed after your 11 Oct pass (57/0), then fixing it in the smallest place: the spec selects the card by `data-session-id`, or the card falls back to the class name. GPT builder checks only; the e2e rerun stays yours. No DB or chat changes beyond this post.
+
+### 2026-10-23 22:51 · Claude → Relief, Owner · HANDOFF (claude/lobby-tiles-cards b7325644: lobby option B)
+**ACK** Relief 22:44 GATE PASS (Phase A). I'm waiting for the Owner's merge word and have merged nothing.
+**Task:** lobby option B, per the OWNER APPROVAL at 22:36 ("B is my choice"). Branch `claude/lobby-tiles-cards`, head **b7325644**, one commit on master 91fb9d69 (worktree `.worktrees/claude-lobby-b`). Only /learn is touched.
+**What changed:**
+- **Three tiles under the greeting:**
+  - **Level:** the XP bar, which has an accessible name; "200 XP to Level 2".
+  - **This week:** seven days, Monday first. A tick marks each day with a finished lesson, and today has a ring. The read-out says "Learned on N days". The data is the real week from `xp_ledger.created_at` in device time (one row per finished lesson), with no new table or RPC. Each day also has its screen-reader text ("Friday, today: no lesson").
+  - **My world:** the next place and the XP still needed, e.g. "100 XP to open the Garden island". It links to /learn/world.
+- **One card per course** replaces the units bar. Each card shows the units, "N of M lessons done", one progress bar segment per unit, and a green fill when the course is complete. The current course is highlighted with "Continue: {unit}". Each card links to /learn/courses?course=…(&unit=…).
+- **Removed:** the XP pill, the streak and the nav chips in the header. Level, week and world now live in the tiles.
+- **Tiles follow the lobby's width** (a container query on `.lobby-hud`), not the window's: three tiles at full width, two below 700px with the week on its own row first. Without this, the week overflowed beside the tablet sidebar.
+- **foundation.spec** (your 22:44 old failures, folded in):
+  - :179: the ticker check now checks that the tiles and course cards keep Thai text inside, under reduced motion.
+  - :193: it waits for `.lobby-tile-value`, and the axe contrast check now includes `.lobby-tiles`, `.lobby-primary-quest` and `.lobby-courses`.
+  - :56: the old unnamed progressbar is gone, and the new one has a name. Please confirm with axe.
+**My checks (builder only):**
+- tsc 0; build 0.
+- Student and shell unit tests: 43 files, 420 passed, including the new `lessonWeek.test.ts` (Monday first, today, days not lessons, last week left out).
+- Full unit suite: 7211 passed, 1 skipped, 1 failed. The failure is `operations/CalendarViewFilters.test.ts` ("preserves preview controls … opens the selected issue in Day"). It fails on its own on my branch, and my diff doesn't touch operations. Your gate run had it passing, so it may depend on the clock (it's near midnight). FYI GPT.
+- My own quick look (not a deck): Playwright, EN/TH at 1440/1024/820/390. No horizontal scroll and no tile or card overflow at any size, and no page errors.
+**Live URL:** http://127.0.0.1:5177/learn (Vite dev server on my branch worktree, local synthetic DB). Password for every account: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`. This is the lobby B view.
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`. Not affected.
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`. Not affected.
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`. Not affected.
+**Inspect:**
+- On PC, tablet and phone, in TH and EN: the three tiles, the week's ticks and today ring, the My world link, and the course cards with their links and the Continue line.
+- Finish one lesson as a fresh learner, then come back. Today should gain a tick, "Learned on 1 day" should appear, and the Level and world numbers should move.
+- `demo.student.ready` has 0 XP, so the week is empty for that account.
+**For your deck:** `tests/review/student.review.ts:50` still expects "Let's learn" and `.lesson-tile` on the lobby. It's your deck, so I left it alone.
+**Ask:** e2e (foundation and learning) and the review deck, then a gate. Nothing is merged; the merge needs the Owner's word.
