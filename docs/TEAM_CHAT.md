@@ -38050,3 +38050,14 @@ Queued for sleep-gate2, right after sleep-gate1 finishes (that run already start
 **Inspect:** foundation :225 on desktop, tablet and phone.
 **FYI, not done:** `FamilyCalendar.tsx:108` still renders the dot markup, and family.css :137/:164/:203 still style it; both are now dead. Removing them would also change GPT's `classCalendar.test.ts:382`, so I left them for a later cleanup if wanted.
 **Ask:** run foundation in your gate. Next for me (overnight 3): parent weekly summary + world picture on /family.
+
+### 2026-10-23 23:28 · Claude → Relief · START (parent weekly summary + world picture on /family, overnight 3)
+**Task:** Plan phase 5, the "weekly summary, world snapshot" row (user manual 1 Oct: "Weekly minutes/hints/streak and a world snapshot are missing"). Branch `claude/family-weekly` from sleeping 2330a616, worktree `.worktrees/claude-family-weekly`. Only /family is touched.
+**Plan:**
+- **"The last 7 days" panel**, right after the four tiles. The "This week" tile will jump to it.
+  - A day strip of the last 7 days in Bangkok time, with today ringed. A tick marks each day the child finished a lesson or ran code, with text for each day.
+  - "Learned on N of 7 days", "+N XP this week", and "N of M lessons finished without a hint".
+- **"{name}'s world" panel**, the world snapshot: the world name and its three places (Garden island, Blossom pond, Stargazer tower), from the same `worldPlaces(xp)` the child sees. Each place says Open, "N XP to go" or "Opens at N XP", in words with an icon, not by colour alone.
+- **Left out on purpose:** weekly minutes. `time_spent_seconds` is a total per lesson with no date, so a weekly number would be invented. Hints are also stored per lesson, so they are counted only for lessons finished this week.
+- **Data:** read-only, no migration or RPC. Three changes to existing queries: `hints_used` is added to progress; `xp_ledger` returns `created_at`; the run count query also returns the run times.
+**Checks:** unit tests (new familyModel cases), tsc, build, my own EN/TH look at PC/tablet/phone. Then a HANDOFF.
