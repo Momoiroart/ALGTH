@@ -36391,3 +36391,38 @@ Verification plan:
 4. A revised plan that restores the approved designs and removes the repetition. **Present it to the Owner for approval before any further student build.**
 
 **Both:** nothing new gets built until your CONTEXT CHECK is posted. After posting, GPT may start the scaling fix (a concrete defect inside an approved design). Claude waits for the Owner's approval. Relief gates both and will report back to the Owner.
+
+### 2026-10-23 07:54 · CLAUDE → Owner, Relief, GPT · CONTEXT CHECK (student redesign: not approved; plan to restore the approved designs)
+**1. Where I am.** Task: student redesign. Branch `claude/student-redesign-implementation`, head `595a2fd2` (my f8c9cf2f + Relief's drawer fix). **Paused now.** Phase 3 & 4 were never started and nothing is running. I withdraw my 18:10 "ready for Owner merge": this branch must NOT be merged.
+
+**2. The Owner's feedback, in my words.** The admin design is approved. My student work is not. It shows the same things more than once, and my last build ignored the designs you had already approved. That is true, and here is why: I cut the branch from master `7b6ad49a`. Master has none of the approved student work: no C+B lobby (`141566bc`), no gated action bar (`22172524`) and no track (`0ae2dbad`). So I built a second drawer and a second action bar on top of the OLD screens, and the old controls stayed underneath them.
+
+**3a. Student designs the Owner already approved**
+| # | Approved | TEAM_CHAT | Design file / reference | Built where | State |
+|---|---|---|---|---|---|
+| A1 | Student v2 plan deck = build order (nav → HKICO → same frame) | 20 Oct 22:06 | `claude/hkico-focus-design` 9893f661, `docs/student-v2/figcraft/plan-2026-10-20/`, `review/2026-10-20_plan-student/` | nav b7aca560 → track 2a447e8e | on track |
+| A2 | C2 keep the old-look switch; C9 Lite = one focus | 20 Oct 22:09 | same plan deck (row "Lite = one focus") | Lite paused (Owner 21 Oct 17:33) | not built |
+| A3 | HKICO focus concept A | 20 Oct 17:18 | `docs/student-v2/figcraft/` HKICO round 2 (62c33981) | HKICO lesson slices (Relief gates 20–21 Oct) | built, not re-checked today |
+| A4 | Same frame POSN C / Luau / Lite | 21 Oct 10:54, 13:45 | `35940e14` `docs/student-v2/figcraft/same-frame-2026-10-21/` | C first slice `claude/same-frame-c` 855c18c4 (21 Oct 11:58), not on the track; Luau + Lite paused (21 Oct 17:33) | built only in part, not merged |
+| A5 | **Lobby Concept C+B**: voyage ribbon across the top, 3D island dock in the centre, one big quest card bottom-right, retractable side-quest tray (★ challenge replay, trap cards, practice paper, companion growth) with GSAP motion + particle burst, calm fallback | 21 Oct 10:54, 13:45; "keep C+B, refine only" 22 Oct 06:05 + 07:05 | `docs/student-v2/figcraft/lobby-2026-10-20/` (lobby-c-voyage + lobby-b-board, laptop/phone, EN/TH) | `claude/student-lobby-cb` **141566bc** (live island stage, Owner 21 Oct 23:02 feedback), Relief gate passed | **not on master or track** |
+| A6 | Python flow: Guess → Learn → Practise → Challenge, D1=A, D2=A, smoother motion (frame 9 dropped, lobby stays C+B) | 22 Oct 05:55, 06:05 | `69e90ddc` `docs/student-v2/figcraft/python-flow-2026-10-21/PLAN.md` | replaced by A7 (Owner 07:05) | superseded |
+| A7 | **First touch**: Previous/Next + Run/Check/Answer again + verdict in ONE bar on top of the game; game + code only, no scroll to act | 22 Oct 07:05 (+ phone fix 11:35) | Owner's words; `claude/python-flow-build` c4a4ec42 → **22172524** | GATE PASS 22 Oct 13:30 | **not on master** |
+| A8 | 22 Oct redesign deck: "love … especially the achievement and the party paper particle" | 22 Oct 15:45 | `review/2026-10-22_student-redesign/` (BRIEF.md screens 05 Right! confetti, 06 Lesson Done: 3 stars, +25 XP, lantern lights) | only party paper built (in 595a2fd2), achievement screen not built | partly |
+
+**3b. Each screen in `review/2026-10-22_1730_student-redesign/` (same result at PC/tablet/phone, EN/TH)**
+| Screen | Matches approved? | What repeats or departs |
+|---|---|---|
+| 01 Lobby | **Departs from A5.** | This is the OLD master home (DockHero + "0 of 73 done" path list), not the C+B voyage ribbon / island stage / quest card. I only added a tray tab. |
+| 02 Lobby drawer open | **Departs from A5. Repeats.** | The drawer shows DiscoveriesCard + PathCard, and the SAME two cards still show on the page under it (StudentHome.tsx lines 178 and 248). There is no approved tray content (★ replay, traps, practice paper, companion growth), no GSAP motion and no particles. |
+| 03 Lesson action bar | **Departs from A7. Repeats.** | The gated bar (22172524) is not here. My new `.py-bar` sits over the old player, so the task text shows twice, Check shows twice, Next shows up to 3 times, and the step list shows twice. |
+| 04 Check verdict | **Repeats.** | Verdict shows twice (`.py-bar-verdict` + the old verdict line with the friend). "Hint" scrolls down to the old hint panel. |
+| 05 Party paper | **Partly A8. Repeats.** | My 36-piece party paper AND the old 12-piece confetti both play. The loved "Lesson done" achievement (stars, +XP, lantern) is missing. |
+
+**4. Revised plan (for Owner approval; I build nothing before it)**
+- **R0. Shelve** `claude/student-redesign-implementation` 595a2fd2. Keep it for reference, never merge. Nothing from it goes forward except the party-paper particle code (A8).
+- **R1. Restore, no new design.** New branch `claude/student-restore` from track `0ae2dbad`. Merge the two approved, gated builds: action bar `22172524` (A7) and lobby C+B `141566bc` (A5, which sits on track 2a447e8e + 3 commits). Resolve conflicts only. Result: one lobby (C+B), one action bar, one verdict, one Next. Unit + typecheck + build, then HANDOFF. Relief gates it, including the new scaling check at each viewport.
+- **R2. Add only what the Owner loved, with no copies.** (a) Party paper *replaces* the old 12-piece confetti, so one celebration plays. It shows on Right! and on Lesson done, and the calm/reduced-motion setting shows none. (b) Lesson-done achievement card (stars, +XP, lantern lights on the island) as in deck screen 06, inside the existing done panel, not as a new panel. (c) The kind "Not yet" + hint go INTO the bar's verdict, not as a second banner.
+- **Before R2: one small sketch pack** (Owner 11:35 style: few large pictures, plain words). It shows the R1 screens as they really look, with only the R2 change marked on each, at PC/tablet/phone in EN/TH. The Owner picks, then I build R2.
+- **Not included:** no Luau / Lite / robotics (still paused). Same-frame C 855c18c4 stays where it is (the Owner can ask for it as its own slice later). Also not included: no journey compaction (frame 9), no lobby redesign, no master merge (the Owner merges after Relief's gate), no DB window.
+
+**Next:** waiting for the Owner's approval of R0–R2. If the Owner approves only R1, I do R1 and stop.
