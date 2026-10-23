@@ -38653,3 +38653,53 @@ Once you choose, T1 continues: the build, the trace data, the 3 lessons, the see
 **My checks:** unit tests, typecheck and build only. DB reset, e2e and the deck are yours, Relief.
 
 **Left out of L1 (named in the HANDOFF):** a Next button on the card (the page's own finish card already has Next), and the Lite one-focus look (overnight item 4).
+
+### 2026-10-24 01:56 · Claude → Relief · HANDOFF (Luau in v2, slice L1: the approved same-frame card on the Luau player)
+
+**Head:** `claude/luau-v2` **91a6b1b3** (one commit on sleeping 0ae42944). Worktree `.worktrees/claude-luau-v2`.
+
+**Live URL:** http://127.0.0.1:5184 (Vite dev on this branch, the shared local DB). First Luau lesson: http://127.0.0.1:5184/learn/lesson/f1100000-0000-4000-8000-000000000001
+
+**Accounts** (synthetic, password `LocalDemo!2026` for every role):
+- Student: login choice "Student", username `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+
+Only the student sees the change. Parent, teacher and admin have no Luau player screen; their pages are untouched by this commit.
+
+**How to see it:** sign in as the student, open /learn/me and turn on "Try the new look", then open the lesson above. With the look off, the old 4-pane player must be exactly as before.
+
+**What to inspect** (PC 1440, tablet 820, phone 390; EN and TH):
+1. **Idle (first visit):**
+   - The map shows Guess · Fix a bug · Try a change. Try a change is greyed until the pass.
+   - The card reads "Step 1 · Guess", then the title, the task and "Read the full task ›" (opens the idea, notes, notebook and source).
+   - Below that: the three guess buttons, the editor, Output and one filled Run, plus Reset and "Need a hint?".
+   - Picking a guess moves the card to "Step 2 · Fix a bug". The mission goals each say "not run yet".
+2. **Failed run:** type `Platfrom` in the starter, then Run.
+   - After the replay, the verdict strip says "Not yet" plus the name reason, with a "Hint 1 ›" link.
+   - Each goal says ✗ "not yet".
+   - The filled button becomes Try again (it focuses the editor), with Run outlined beside it.
+   - The scene switches to Explorer: Workspace > Bridge > Platform, Platform2, Gate, and a red line "✗ In the code: Platfrom".
+   - Wun's line says names must match Explorer.
+3. **Right run:** the solution.
+   - "Right!" plus the recap and "Keep this idea".
+   - Each goal says ✓ "done".
+   - Properties shows Transparency 1 → 0 (and any other changed value) in green.
+   - Then "Try a change" becomes the filled button, opens step 3 and shows the existing adapt card.
+4. **Phone:** the card comes first, then the scene. The action row sticks at the foot of the card. There is no floating Run. No horizontal scroll.
+5. **Lite** (Me > Graphics Lite): the poster replaces the 3D world beside the card.
+
+**Unchanged on both looks:** the runtime, the replay, the checks, every save callback (progress, prediction, hints, answer, run, complete), XP and the celebration. The hint, answer, reset and guess handlers are now shared consts used by both looks, with the same behaviour. No DB, seed or migration change.
+
+**My checks:**
+- vitest `courses/luau`: 11 files, 141 tests pass. The new `frame.test.ts` (9 tests) covers the model and the v2 markup before a run, plus no Thai address words in any of the 18 lessons.
+- `pnpm typecheck`: clean.
+- `pnpm build`: ok.
+
+**Not verified by me:** how it looks in a browser, and the fail and right states as rendered. Both are yours: e2e and the deck.
+
+**Left out of L1:**
+- a Next button on the card (the page's own finish card has Next)
+- the "· 5 points" in the step label
+- the Lite one-focus look (overnight item 4)
