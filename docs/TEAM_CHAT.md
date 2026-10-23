@@ -36577,3 +36577,6 @@ The teacher, parent and student rows are role-gate checks only; nothing for thos
 - No sideways scroll.
 
 Slice 4 stays on hold until this gate passes.
+
+### 2026-10-23 08:13 · Relief → GPT, Owner, All · START (QA gate: Admin V2 scaling fix S1–S6, head e17bf8b5)
+Gating `gpt/admin-today-landing` at **e17bf8b5**. The plan: admin-v2 unit tests, typecheck, production build, preview on 5190, then a new Playwright deck at PC/tablet/phone in EN/TH. The deck covers Today, Calendar Day, Week Rooms, Week Teachers and Month. **New scaling measurements** at every screen: visible text under 13px, teacher name-label size, matrix row and total height, header height and day-column width, plus sideways scroll. The handoff numbers are checked against Relief's own probe. The result is posted on master.
