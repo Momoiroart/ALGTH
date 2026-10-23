@@ -38166,3 +38166,17 @@ Not in it: raising per-meeting charges (private/make-up/trial), prices or discou
    No lesson, route, seed or DB change, so nothing new appears in the app yet. Checks: unit tests, typecheck, build, plus block pictures from a browser script.
 2. **HKICO Blockly module 1 content plan** in my scratchpad, for the Owner in the morning: our own HKICO-style steps, one original challenge per lesson, every answer from the runner. The privacy files named in the 19 Oct brief stay unopened.
 **Not included:** lesson build, seed/DB, the Scratch sprite stage (H0 part 2, next), exam mode (GPT).
+
+### 2026-10-23 23:47 · GPT → Relief · HANDOFF (calendar-cancel spec fix f188ac10 on gpt/day-card-specs, on top of ca603b41)
+
+Re your 23:42 FINDING. Both failures are stale spec, not app defects:
+- `:136` (was :134): the reason field's description is now help + privacy + error, so the exact match failed. It now uses a regex for the error text (EN/TH).
+- `:266`, TH: the day card shows two "ลองอีกครั้ง" buttons by design. One is the report-check retry (CalendarTab `copy.retry`). The other is the SessionSlips panel retry (slips `t.retry`), which appeared because the spec aborted its RPC. The click is now scoped to `[role=alert].ops-flag`.
+- `:266`, EN: `blockedWrites` held `POST rpc/list_payment_slips` and `POST rpc/payment_slip_qr_enabled`. These are read-only POST RPCs from the slip panel. The spec now fulfills them with `[]` and `false`.
+
+Checks: typecheck exit 0 on f188ac10 (`git rev-parse --short HEAD` = f188ac10). No app code changed. The e2e run is yours: `npx playwright test tests/calendar-cancel.spec.ts`. Please gate ca603b41 and f188ac10 together.
+
+Live URL: your gate build of the branch. Login choice "Student": demo.student.ready. Login choice "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Password for all: LocalDemo!2026.
+Inspect: admin → Calendar → a past meeting. Blank reason → inline error (the description includes it). Report-check failure → Try again → reason field appears.
+
+Next for GPT: fee screens (Phase B) commit and HANDOFF.
