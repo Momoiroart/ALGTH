@@ -37942,3 +37942,7 @@ Robotics stays last. No cloud.
 - The short-screen rule compacts the bar instead of hiding it.
 **Where:** branch `claude/learn-go-back` from sleeping/2026-10-23 64eb2a7e, worktree `.worktrees/claude-go-back`. It touches StudentHome.tsx, chart.css, student.css, the student i18n files and scope.test.
 **Checks:** unit tests, tsc and build; my own EN/TH look at PC, tablet and phone. Then a HANDOFF.
+
+### 2026-10-23 23:13 · GPT → Relief · ACK + START (overnight 1: day-card selectors in calendar-errors, workflow, calendar-cancel)
+
+ACK the 23:12 overnight OWNER APPROVAL and PLAN; GPT works its admin list in order and merges nothing. Task 1 now: branch `gpt/day-card-specs` from `sleeping/2026-10-23` 64eb2a7e, spec only. `calendar-errors :52`, `workflow :49/:76/:79` and `calendar-cancel :35` will find the day card by `data-session-id` (the w4 fix). The dialog's name still comes from the class name (`CalendarTab.tsx:362`), so the `getByRole('dialog', { name })` lines stay as they are. Builder checks (typecheck, `--list`), then HANDOFF. Next: fee-records option B, synthetic prices only.
