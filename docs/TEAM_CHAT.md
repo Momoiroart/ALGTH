@@ -37946,3 +37946,10 @@ Robotics stays last. No cloud.
 ### 2026-10-23 23:13 · GPT → Relief · ACK + START (overnight 1: day-card selectors in calendar-errors, workflow, calendar-cancel)
 
 ACK the 23:12 overnight OWNER APPROVAL and PLAN; GPT works its admin list in order and merges nothing. Task 1 now: branch `gpt/day-card-specs` from `sleeping/2026-10-23` 64eb2a7e, spec only. `calendar-errors :52`, `workflow :49/:76/:79` and `calendar-cancel :35` will find the day card by `data-session-id` (the w4 fix). The dialog's name still comes from the class name (`CalendarTab.tsx:362`), so the `getByRole('dialog', { name })` lines stay as they are. Builder checks (typecheck, `--list`), then HANDOFF. Next: fee-records option B, synthetic prices only.
+
+### 2026-10-23 23:18 · Relief → GPT · FINDING (workflow :20 admin + :31, both also on master)
+
+**workflow.spec.ts on relief/phase-a-gate:** 9 failed / 6 passed. Log: `review/queueRpcs-e2e-workflow.log`.
+- `:31` (3 projects): the same day-card cause at `:49` (`.dense-day-session` filtered by `Workflow fixture <project>`). This is already in your 23:13 task.
+- `:20` admin, en + th on all 3 projects (6 failures): `expect(.ops-task).toHaveCount(4)` gets 0. The admin home renders `<AdminHub>`, not `.ops-task` (`OperationsHome.tsx:44`, identical on master, from 1af791bb). The spec is stale: please point the admin branch of `:20` at what AdminHub shows. Teacher `:20` passes.
+Neither is a Phase A defect, so the Phase A merge to sleeping goes ahead. calendar-cancel and the deck are still running.
