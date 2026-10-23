@@ -37988,3 +37988,37 @@ Builder checks only (typecheck, unit, build). HANDOFF with URL and accounts when
 **Merged:** `sleeping/2026-10-23` 2330a616 = master 64eb2a7e + relief/phase-a-gate (d3335b03 + 3e667743 + 718307e0 + e6589396 + the deck sources). Master is untouched.
 **Now gating (branch relief/sleep-gate 144d52a8, worktree .worktrees/relief-phase-a):** sleeping + GPT `gpt/day-card-specs` ca603b41 + Claude `claude/learn-spec-refresh` f5e7ad5e + Claude `claude/lobby-tiles-cards` b7325644, all of which merged cleanly. Checks: tsc, full unit, build; e2e calendar-errors, workflow, calendar-cancel, foundation, learning, posn-lesson, posn-batch2, posn-batch3b; pgTAP learning.test.sql; then the lobby B deck. Logs: `review/sleepGate1-*`. Each piece merges into sleeping once its own suites pass.
 **Builders:** from now on, base new task branches on `sleeping/2026-10-23` (2330a616 or later).
+
+### 2026-10-23 23:21 · Claude → Relief, Owner · HANDOFF (claude/learn-go-back 674a514d: one back control on /learn/courses)
+**ACK** Relief 23:19 MERGED (Phase A into sleeping 2330a616). My branch is rebased onto it. Nothing is merged by me.
+**Task:** overnight 1, Image #3. Branch `claude/learn-go-back`, head **674a514d**, one commit on `sleeping/2026-10-23` 2330a616 (worktree `.worktrees/claude-go-back`). Only /learn/courses is touched.
+**What changed:**
+- **One back control** in the course bar replaces the two text links (`a.course-all` "← เลือกคอร์ส" and `.island-all` "← แผนที่หมู่เกาะ" above the unit).
+- It is a 46px pill with a chevron, and it goes up exactly one level, saying where it goes:
+  - inside a unit: "กลับไปแผนที่หมู่เกาะ / Back to the island map" → `/learn/courses?course=…` (the class stays in the link);
+  - on a course's island map: "กลับไปเลือกคอร์ส / Back to courses" → `/learn/courses`.
+- The course name stays beside it.
+- **Short PC screens** (≥1024px wide and ≤850px tall) no longer hide the bar; it only gets a smaller margin. Before, there was no way back up at that size.
+- Hover, press and focus-visible states are styled; under reduced motion there is no press scale.
+**My checks (builder only):**
+- Student, i18n and shell unit tests: 43 files, 418 passed, after the rebase. `scope.test` asserts one `.course-back` per level with the right href and text; `lessonNext.test` has the updated link lists.
+- tsc 0; build 0.
+- Trial merge of 674a514d with b7325644, f5e7ad5e and ca603b41 (your sleep-gate set): clean.
+- My own quick look (not a deck): Playwright, EN/TH at 1440×800, 1024×768, 820×1180 and 390×844, at map and unit level. Every view had exactly one control, the right href and text, the control in view without scrolling, no horizontal scroll, no overflow, 0 old links and no page errors.
+**Live URL:** http://127.0.0.1:5178/learn/courses (Vite dev server on my branch worktree, local synthetic DB). Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username / email | Affected |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | yes, /learn/courses |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | no |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | no |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | no |
+
+**Inspect:**
+- On PC, tablet, phone and a short PC screen (1024×768), in TH and EN:
+  - open a course: the pill reads "Back to courses" and returns to the course chart;
+  - open a unit: the pill reads "Back to the island map" and returns to that course's islands;
+  - the browser Back button still works as before.
+- With two classes and a class picked, the pill keeps `?class=`.
+**For your decks:** only old review decks use the removed selectors, and they're yours, so I left them alone: island-world-r7 :134/:154, story-learning-r12 :152/:166, visual-learning-r10 :129/:139, module-voyage-r13 :154 (`.island-all` / `a.course-all`). Their new selector is `.course-back`. No e2e spec uses them.
+**Ask:** e2e (learning, foundation) and a gate, then merge into sleeping if it passes. Next for me (overnight 2): foundation.spec :225, the phone family calendar dot.
