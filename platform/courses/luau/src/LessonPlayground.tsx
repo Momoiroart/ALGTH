@@ -105,6 +105,8 @@ function Playground(props: LessonPlaygroundProps) {
   // A7: the world hears the verdict when the page shows it (after the replay), from the run's own checks only.
   const worldVerdict=useMemo(()=>verdictOf(checked,adaptMet&&edited,attempts),[checked,adaptMet,edited]);
   const [lite]=useState(liteDevice);
+  // Lite one-focus (C9), an option for the Owner's pick: ?lite=focus folds the flat cast into the card. Nothing is stored.
+  const [liteFocus]=useState(()=>lite&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('lite')==='focus');
   // Student v2 P2: the new look (per device, html[data-look=v2]) adds Wun as a still in the world's corner; read at render.
   const look=typeof document!=='undefined'&&document.documentElement?.getAttribute?.('data-look')==='v2';
   const corner=look?<Friend id="wun" state={luauFriendState({verdict:worldVerdict,running:busy||!!replay,helped:hints>visit.hints||(revealed&&!visit.revealed),since:visit.attempts})} className="luau-friend"/>:null;
@@ -129,7 +131,11 @@ function Playground(props: LessonPlaygroundProps) {
     const line=busy||replay?t.sayRunning:goalMet?t.sayGoal:checked?.passed?t.sayPass:failed?(missing?t.sayName:t.sayFail):t.sayIdle;
     const tryAgain=()=>card.current?.querySelector<HTMLElement>('.cm-content')?.focus();
     const hintPanel=`luau-hints-${lesson.id}`; const taskPanel=`luau-task-${lesson.id}`;
-    return <div className="luau-playground luau-frame">
+    const wunLine=<p className="luau-say">{line}</p>;
+    const inspector=<><div className="luau-scene-tabs">{(['explorer','properties'] as const).map(value=><button key={value} type="button" aria-pressed={panel===value} onClick={()=>setPanel(value)}>{t[value]}</button>)}</div>
+            {panel==='explorer'?<ul className="luau-tree">{EXPLORER.map(row=><li key={row.name} style={{paddingInlineStart:row.depth*16}}>{row.part?<button type="button" aria-pressed={selected===row.part} onClick={()=>setSelected(row.part!)}>{row.name}</button>:<span>{row.name}</span>}</li>)}{missing&&<li className="luau-missing"><span aria-hidden="true">✗ </span>{t.inCode} <code>{missing}</code></li>}</ul>
+            :<div className="luau-props"><h3>{t.properties}: {selected}</h3><dl>{Object.entries(state[selected]).map(([key,value])=>{const moved=changed.find(item=>item.property===key);return <div key={key} data-changed={moved?'':undefined}><dt>{key}</dt><dd>{moved?<>{String(moved.before)} → <b>{String(moved.after)}</b></>:String(value)}{key==='CanCollide'&&<span className="luau-collide" data-solid={value?'':undefined}> · {collideWord(locale,!!value)}</span>}</dd></div>;})}</dl>{checked&&!changed.length&&<p>{t.noChange}</p>}</div>}</>;
+    return <div className="luau-playground luau-frame" data-focus={liteFocus?'':undefined}>
       <nav className="luau-map" aria-label={t.mapLabel}><ol>{steps.map((item,index)=><li key={item.id} data-done={item.done?'':undefined}>{item.open?<button type="button" aria-current={item===shown?'step':undefined} onClick={()=>setStep(item.id)}><span className="luau-map-mark" aria-hidden="true">{item.done?'✓':index+1}</span>{item.label}{item.done&&<span className="luau-sr"> · {t.goalPass}</span>}</button>:<span className="luau-map-closed"><span className="luau-map-mark" aria-hidden="true">{index+1}</span>{item.label}</span>}</li>)}</ol></nav>
       <div className="luau-frame-body">
         <section ref={card} className="luau-card" aria-labelledby={`luau-title-${lesson.id}`}>
@@ -147,18 +153,17 @@ function Playground(props: LessonPlaygroundProps) {
           {checked?.result.error&&<p role="alert" className="luau-error">{checked.result.error}</p>}{error&&<p role="alert" className="luau-error">{error}</p>}{saving&&<p role="status">{t.saving}</p>}
           <div className="luau-actions">{busy?<button type="button" className="luau-primary" onClick={stop}>{t.stop}</button>:failed?<><button type="button" className="luau-primary" onClick={tryAgain}>{t.tryAgain}</button><button type="button" onClick={run} disabled={saving||!code.trim()}>{t.runShort}</button></>:checked?.passed&&adaptShown&&shown.id!=='adapt'?<><button type="button" className="luau-primary" onClick={()=>setStep('adapt')}>{t.adapt}</button><button type="button" onClick={run} disabled={saving||!code.trim()}>{t.runShort}</button></>:<button type="button" className="luau-primary" onClick={run} disabled={saving||!code.trim()}>{t.runShort}</button>}<button type="button" onClick={resetCode}>{t.resetShort}</button><button type="button" className="luau-link" aria-expanded={hintOpen} aria-controls={hintPanel} onClick={()=>setHintOpen(open=>!open)}>{t.needHint}</button></div>
           <section id={hintPanel} className="luau-hints" aria-label={t.hints} hidden={!hintOpen}><h2>{t.hints}</h2>{lesson.hints.slice(0,hints).map((hint,index)=><p key={index}>{say(hint[locale])}</p>)}<button type="button" disabled={hints>=lesson.hints.length} onClick={revealHint}>{t.hint} ({hints}/{lesson.hints.length})</button><button type="button" disabled={hints<lesson.hints.length||revealed||busy||saving} onClick={showAnswer}>{t.answer}</button>{revealed&&<pre tabIndex={0}>{lesson.solution}</pre>}</section>
+          {liteFocus&&<section className="luau-cast luau-scene-panel" ref={explorer} aria-label={t.world}>{sceneHeading}{caption}<div className="luau-cast-say">{corner}{wunLine}</div>{inspector}</section>}
         </section>
-        <section className="luau-world-pane luau-scene" aria-label={t.world}>
+        {!liteFocus&&<section className="luau-world-pane luau-scene" aria-label={t.world}>
           {sceneHeading}
           {caption}
           {world}
           <section className="luau-scene-panel" ref={explorer}>
-            <div className="luau-scene-tabs">{(['explorer','properties'] as const).map(value=><button key={value} type="button" aria-pressed={panel===value} onClick={()=>setPanel(value)}>{t[value]}</button>)}</div>
-            {panel==='explorer'?<ul className="luau-tree">{EXPLORER.map(row=><li key={row.name} style={{paddingInlineStart:row.depth*16}}>{row.part?<button type="button" aria-pressed={selected===row.part} onClick={()=>setSelected(row.part!)}>{row.name}</button>:<span>{row.name}</span>}</li>)}{missing&&<li className="luau-missing"><span aria-hidden="true">✗ </span>{t.inCode} <code>{missing}</code></li>}</ul>
-            :<div className="luau-props"><h3>{t.properties}: {selected}</h3><dl>{Object.entries(state[selected]).map(([key,value])=>{const moved=changed.find(item=>item.property===key);return <div key={key} data-changed={moved?'':undefined}><dt>{key}</dt><dd>{moved?<>{String(moved.before)} → <b>{String(moved.after)}</b></>:String(value)}{key==='CanCollide'&&<span className="luau-collide" data-solid={value?'':undefined}> · {collideWord(locale,!!value)}</span>}</dd></div>;})}</dl>{checked&&!changed.length&&<p>{t.noChange}</p>}</div>}
-            <p className="luau-say">{line}</p>
+            {inspector}
+            {wunLine}
           </section>
-        </section>
+        </section>}
       </div>
       <p className="luau-replay-status" role="status">{replayStatus}</p><p className="luau-adapt-status" role="status">{adaptStatus}</p>
     </div>;

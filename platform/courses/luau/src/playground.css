@@ -49,3 +49,8 @@
 .luau-say{margin:0;padding:10px 12px;border-radius:12px;background:var(--color-primary-soft,#f3eff9);font-size:14px;line-height:1.6}
 /* Phones and tablets: the card first, then the scene; the action row stays in reach at the foot of the card. */
 @media(max-width:1023px){.luau-frame-body{grid-template-columns:1fr}.luau-scene{position:static}.luau-playground.luau-frame{padding-bottom:0}.luau-frame .luau-output{padding-bottom:10px}.luau-frame .luau-scene .world-shell,.luau-frame .luau-scene .world-canvas{min-height:220px}.luau-card{scroll-padding-bottom:80px}.luau-actions{position:sticky;bottom:0;z-index:5;margin:0 -16px -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#dce0ea);border-radius:0 0 18px 18px;background:var(--color-surface,#fff)}}
+/* Lite one-focus (?lite=focus on Lite, an option for the Owner's pick): one column, no poster, the flat cast at the card's foot. */
+.luau-frame[data-focus]{max-width:820px;width:100%;margin-inline:auto}.luau-frame[data-focus] .luau-frame-body{grid-template-columns:minmax(0,1fr)}
+.luau-card .luau-cast{margin:4px -16px 0;padding:12px 16px 0}.luau-cast .luau-world-heading{padding:0 0 10px}
+.luau-cast .luau-replay{height:auto}.luau-cast .luau-replay>div{position:static;box-shadow:none}
+.luau-cast-say{display:flex;align-items:center;gap:10px}.luau-cast-say .luau-say{flex:1;min-width:0}.luau-cast .luau-friend{display:block;flex:none;width:56px;line-height:0}.luau-cast .luau-friend .revised-friend-art{width:100%;height:auto}
