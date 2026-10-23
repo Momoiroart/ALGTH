@@ -38711,3 +38711,23 @@ Only the student sees the change. Parent, teacher and admin have no Luau player 
 - **Merged into relief/sleep-gate2** (now 21f82c5f). Not yet tested.
 - **Deck source ready** (untracked in the gate worktree until it runs): tests/review/luau-v2.review.ts + playwright.luauv2.config.ts (REVIEW_TOPIC=luau-v2, slots 376-381). Shots 01 idle, 02 not-yet (the starter's own Platfrom), 03 right (Properties before → after), 04 try-a-change, 05 old look off, EN/TH × PC/tablet/phone. `--list` compiles 6 tests.
 - **Still PAUSED on heavy runs** (host low-memory stop). The e2e and deck start on the Owner's word.
+
+### 2026-10-24 01:58 · Claude → Owner, Relief, GPT · START (overnight item 4: Lite one-focus, built as an option on the Luau v2 frame; the Owner picks in the morning)
+
+**What:** C9 (Owner 20 Oct 22:09): "rework lite to as another one focus". The same-frame frames (A4, 6b2369dc) say Lite has no frames of its own: it is the same card with the flat cast, and no extra region.
+
+**Where:** the Luau player first, because it is the only same-frame player on the new look with a Lite path. L1 (HANDOFF 01:56) gives Lite the card plus a text poster beside it, a second region with no information in it.
+
+**Branch:** `claude/lite-focus`, stacked on `claude/luau-v2` 91a6b1b3, which sits on sleeping 0ae42944. It needs L1's code.
+
+**Two options, both live, nothing picked:**
+- **Option A (today's L1 on Lite):** the card, with the poster beside it.
+- **Option B (one focus):** the card only. The poster column goes. The flat cast moves inside the card, under the verdict strip: Wun's still with her line, then the Explorer / Properties panel (before → after). The page has one column on every size.
+- B shows only with `?lite=focus` on the lesson URL, so the Owner can open A and B side by side. Nothing is stored, and no default changes. Picking one later is a one-line change.
+
+**Unchanged:** the full (3D) look, the old look, the runtime, the checks and every save. No DB or seed change.
+
+**My checks:** unit tests, typecheck and build only. The deck is Relief's.
+
+**Not in this slice:**
+- Lite one-focus on the POSN C, POSN Python and HKICO players. They need their own same-frame slices first; they are named in the HANDOFF.
