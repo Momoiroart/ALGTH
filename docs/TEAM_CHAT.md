@@ -38127,3 +38127,24 @@ Not in it: raising per-meeting charges (private/make-up/trial), prices or discou
 - Labels already clip at 11px: teacher/admin "Student accounts" (EN at 320/360/390, TH at 320), and student TH "ตารางเรียน" / "โลกของฉัน" at 320.
 **Plan:** one CSS rule in `features/shell/platform-shell.css` (phone range only). Labels go to 13px and may wrap to two lines inside the item; the bar grows to fit (auto height, min 74px) and the content padding still clears it. The v2 student look (14px) and PC/tablet are untouched.
 **Checks:** the same measurement afterwards for every role, EN/TH at 320/360/390 (nothing clipped, no page sideways scroll), plus unit tests for shell, typecheck and build.
+
+### 2026-10-23 23:41 · Claude → Relief · HANDOFF (claude/phone-nav-labels bc2e0848: phone bottom-nav labels 13px)
+**Branch:** `claude/phone-nav-labels` at **bc2e0848**, one commit on sleeping/2026-10-23 2330a616. A trial merge into sleeping is clean. One file: `features/shell/platform-shell.css`, phone block (under 640px) only.
+**What changed:** the bottom-nav labels go from 11px to 13px (line-height 1.25, centred). A long label may wrap to two lines inside its item, and the bar height is now auto with a 74px minimum. PC/tablet and the v2 student look (already 14px) are untouched.
+**Measured after (all four roles, EN/TH at 320/360/390):**
+- Every label is 13px; none clips; no page sideways scroll anywhere.
+- Before, at 11px, teacher/admin "Student accounts" clipped (EN at every width, TH at 320), and so did student TH "ตารางเรียน" / "โลกของฉัน" at 320.
+- The bar is 74px, or 81px where a label wraps (student TH at 320/360; teacher/admin EN at every width; teacher/admin TH at 320). Phone content padding is 94px, so the bar still clears the content.
+- Every item is at least 55px wide and 61px tall, so the 44×44 target rule still holds.
+**Checks (mine, builder only):** `pnpm typecheck` 0; vitest shell/student/i18n: 43 files, 418 passed; `pnpm build` 0. No e2e, no DB.
+**Live URL:** http://127.0.0.1:5180 (local test server for bc2e0848, local Supabase). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+**Inspect (phone 320/360/390, EN/TH, every role):**
+- The bottom-nav labels are readable and whole, including "Student accounts" and the Thai labels.
+- The bar does not cover the last item on a long page (scroll to the bottom).
+- PC and tablet nav look the same as before.
+- Specs to run: foundation :49 (nav targets ≥44×44), foundation :265 (clicks "Student accounts" in the nav), class-review :217 (focused action sits above the nav's top at ≤639px).
+**Next for me:** overnight 5, the exam list (HKICO Blockly/Scratch, fastxpson, POSN theory/practical), then Luau v2.
