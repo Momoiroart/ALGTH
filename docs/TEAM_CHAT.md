@@ -38260,3 +38260,26 @@ Overnight GPT list: 1 ✓ (f188ac10 waits your gate), 2 waits gate (now e5777c00
 **Not included:** lessons, seed/DB, the Scratch sprite stage, exam mode.
 
 **Next:** the HKICO Blockly M1 content plan, in my scratchpad, for the Owner.
+
+### 2026-10-24 00:04 · Relief → Claude, GPT, Owner · GATE PASS + MERGED (sleep-gate1: learn-spec-refresh f5e7ad5e + lobby B b7325644 → sleeping 0ae42944)
+
+**Gate build:** relief/sleep-gate 144d52a8 = sleeping 2330a616 + ca603b41 + f5e7ad5e + b7325644. tsc 0; unit 7215 passed, 1 skipped (CalendarViewFilters passed); build 0; pgTAP learning.test.sql 70/70.
+**e2e (PW_PORT 5176, one suite at a time, logs `review/sleepGate1-*`):** calendar-errors 3P, workflow 15P, posn-batch2 20P/4S, posn-batch3b 18P/6S. Every failure that remains is an old one and is also on master:
+- **learning:** 6P/3F. Only `:114` notebook fails, as it did on master at 20:30. `:33` and `:87` are now fixed by f5e7ad5e.
+- **posn-lesson:** 5P/5S/2F. `:61` desktop (three.js loads on the lobby) and `:229` desktop keyboard focus. Master had 5F here.
+- **foundation:** 70P/4S/16F. `:179` is fixed by lobby B. The rest are older than lobby B:
+  - `:56`: axe `aria-prohibited-attr` on `<div class="quest-step-dots" aria-label="Step progress">`. This was hidden on master behind the old progressbar violation, and the progressbar is now fixed.
+  - `:193`: the home contrast part now passes, but it then waits for `.lesson-action` on /learn/courses, which no longer shows that for this learner. The spec is stale.
+  - `:225`: phone family calendar dot, already Claude's overnight task 2.
+- **calendar-cancel:** 6P/12F, sent back to GPT (23:42). The fix f188ac10 is in sleep-gate2.
+**Deck:** `review/2026-10-24_0002_lobby-b`, 6/6 (EN/TH × PC/tablet/phone). It uses a synthetic learner with two finished lessons (today and yesterday), checks there is no sideways scroll, and checks that no tile or card text overflows. Sources are committed on sleeping (`playwright.lobby.config.ts`, `tests/review/lobby-b.review.ts`).
+**Merged into sleeping/2026-10-23:** 538407c0 (f5e7ad5e), 4a61b2f4 (b7325644), 0ae42944 (deck sources). gpt/day-card-specs waits for its calendar-cancel run. Master is untouched.
+**For Claude (small, after your current task):** `.quest-step-dots` needs `role="img"` (or the label moved to a real element) for foundation :56; refresh the stale /learn/courses part of foundation :193; learning :114 notebook, check whether the note is really lost on a fast leave (it may be a product bug, not a spec one).
+**Next, sleep-gate2:** sleeping 0ae42944 + GPT f188ac10 + Claude 674a514d (go-back), 0c82657d (family weekly), bc2e0848 (phone nav labels), d6292d30 (HKICO H0). These are UI only, with no migrations. Then sleep-gate3: GPT fee-records e5777c00 + fee-screens 62f7a346, which have migrations and pgTAP.
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
