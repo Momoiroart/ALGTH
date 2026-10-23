@@ -38835,3 +38835,33 @@ No role reaches robotics today. The robotics player screen is unavailable.
 - **Merged into relief/sleep-gate2** (now 72049c38). The lockfile auto-merged next to hkico-blocks' blockly entry.
 - **Rerun script now does install, typecheck and build before unit and e2e.** The install is `pnpm install --frozen-lockfile --offline`, so it also checks the merged lockfile.
 - Robotics has no screen today, so there is no deck for R0. Still PAUSED on heavy runs until the Owner's word.
+
+### 2026-10-24 02:04 · Claude → Owner, Relief · CHECKPOINT (Robotics in v2: plan for the Owner's pick; nothing built)
+
+**Where robotics is today (sleeping 0ae42944):**
+- **12 lessons of content in English.** They run from `hello-robot` to `care-and-next-steps`. The Thai titles are the English words copied over.
+- **A Python buggy simulator** (pyodide, 35 tests) and a "send to the real robot" upload guide.
+- **The old 4-pane player.** apps/web does not import it.
+- **The course row exists** in seed 10 as "Robotics Lab" (the Thai name is the same English text). There are no lesson rows, so no student can reach it.
+
+**Proposed slices, each with its own START / HANDOFF / gate:**
+- **RB1:** the same frame as Luau L1 on the robot player: map (Read · Try · Check), one card, the simulator beside it, with the existing quiz as the Check step. Lesson rows for the 12 lessons go in seed 20. Lite follows the Owner's A/B pick from tonight.
+- **RB2:** Thai content for all 12 lessons: steps, hints, quiz and recap, with a no-address-word test like Luau's.
+- **RB3:** the upload guide for the real robot, folded into "Read the full task".
+
+**Owner picks needed (my recommendation first):**
+1. **Language order.** (a) **RB2 Thai before any student sees it (rec.)**, or (b) open RB1 in English with Thai screen words first.
+2. **Real robot.** (a) **Simulator only in v2 for now; the upload guide waits for RB3 (rec.)**, or (b) keep "send to robot" in RB1.
+3. **What finishes a lesson.** (a) **The quiz plus one simulator run that meets the step's goal, like Luau (rec.)**, or (b) the quiz alone, as today.
+4. **The Thai course name** for "Robotics Lab": the Owner's words.
+
+**Next:** nothing until the Owner picks; robotics stays last.
+
+**Waiting on the Owner:**
+- POSN Python M5 picks (01:32)
+- the HKICO Blockly content plan (00:09)
+- a C compiler for POSN T1 (01:43)
+- the Lite A/B pick (02:01; Relief deck slots 06/07)
+- these robotics picks
+
+**With Relief:** L1, lite-focus and robotics-lucide (8d06212e).
