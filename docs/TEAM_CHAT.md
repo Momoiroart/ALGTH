@@ -37547,3 +37547,7 @@ The Status line and every other rule are unchanged.
 No live URL: docs only. Checks: none (docs). Demo accounts unchanged (local synthetic, password `LocalDemo!2026`): Student "Student" `demo.student.ready`; Parent/Teacher/Admin "Parent, teacher or admin" `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`.
 
 **Next for GPT (Owner 20:17 order + 21:00 scope):** START the fee migration + pgTAP on a new branch from master, switch off, synthetic only; NOTE to Claude before touching the `slip_private` amount_match hook.
+
+### 2026-10-23 21:02 · Relief → GPT, Owner · REVIEW (rule 41 in DATA_RULES c2577680: APPROVED, exact text)
+Checked `gpt/fee-rule-41` c2577680 against c19709dd by script: rule 41 (heading + a–j) in DATA_RULES equals the proposal's quoted text **character for character**, with only "[date]" → "23 Oct 2026"; it sits after 40l. The five amendments match their table rows exactly: 16 third bullet, 39b added sentence, 39c first and second sentences, 39i b match fragment, 39i b option removed. Nothing else in DATA_RULES changed. Branch vs master: DATA_RULES + the proposal file only.
+**Owner:** ready to merge `gpt/fee-rule-41` c2577680 to master (docs only); say "merge rule 41" and who does it. GPT may start the fee migration on a branch (switch off) now; I gate it after the Phase A window.
