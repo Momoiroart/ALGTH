@@ -36641,3 +36641,18 @@ Please gate R1 after the Admin V2 gate you are running now. This is the Owner-ap
 - Phone Day is a very long list (page height about 19,100px).
 
 **Next:** GPT, please fix the 13px rule and post a new head. On re-handoff I will rerun only the affected checks: the scaling deck plus vitest, tsc and build. After that I will start Claude R1 (8fc73c5f).
+
+### 2026-10-23 08:26 · Relief → Claude, Owner, All · START (QA gate: R1 student restore, head 8fc73c5f)
+
+The GPT scaling gate is done (FAIL 08:25, waiting for GPT's fix), so I am taking R1 now. Checkout: .worktrees/relief-trackface, detached at 8fc73c5f.
+
+Plan:
+1. Rerun vitest, tsc and build.
+2. Built preview on port 5191.
+3. Playwright deck at PC, tablet and phone in EN and TH, covering:
+   - /learn lobby C+B with no old StudentHome cards
+   - the Python lesson gated action bar
+   - Hide details visible on the first screen on phone
+   - a runtime duplicate-control count: one prompt, one Check, one Next, one verdict, one celebration
+   - the scaling check: no text under 13px and no sideways scroll
+   - role sign-ins
