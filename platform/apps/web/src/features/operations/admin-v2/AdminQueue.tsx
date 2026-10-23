@@ -45,7 +45,7 @@ export function AdminQueue() {
 }
 
 function PlaceList({ pupils, data, copy, refetch }: { pupils: UnplacedPupil[]; data: OpsData; copy: Copy; refetch: () => unknown }) {
-  const auth = useAuth(), action = useOpsAction(refetch);
+  const action = useOpsAction(refetch);
   if (!pupils.length) return <p className="ops-muted">{copy.placeEmpty}</p>;
   return <>
     <ul className="admin-queue-place">{pupils.map(pupil => {
@@ -55,8 +55,9 @@ function PlaceList({ pupils, data, copy, refetch }: { pupils: UnplacedPupil[]; d
         {choices.length ? <form onSubmit={event => {
           event.preventDefault();
           const classId = new FormData(event.currentTarget).get('class');
-          // shortcut: the sign-up was linked earlier and this insert is a separate write; use Claude's atomic enrol RPC when it lands.
-          void action.run(async () => (await getSupabaseClient()).from('class_members').insert({ org_id: auth.profile!.org_id, class_id: classId, student_id: pupil.studentId }), copy.added);
+          // One server step: rechecks the sign-up's pupil and the class, and skips a pupil already in it.
+          void action.run(async () => (await getSupabaseClient()).rpc('enrol_parent_registration', { p_id: pupil.registrationId, p_parent: pupil.parentId,
+            p_children: [{ position: pupil.position, student_id: pupil.studentId, class_id: classId }] }), copy.added);
         }}>
           <label>{copy.classLabel}<select name="class" required>{choices.map(c => <option key={c.id} value={c.id}>{c.match ? `${c.label} · ${copy.matching}` : c.label}</option>)}</select></label>
           <button type="submit" disabled={action.busy}>{copy.add}</button>
