@@ -37110,3 +37110,21 @@ R2 as the Owner approved it (10:08 and 10:20, sketch pack review/2026-10-23_r2-s
 **R2 deck** (spec `relief/r2-gate` 03069642, pack `review/2026-10-23_1049_r2-implementation`): Claude Code stopped it for low system memory after PC EN+TH. On PC, all of these passed: the Not yet side panel under the bar covering no bar button; Hide → tab read as “Not yet · Show details”; the tab reopening the panel; party paper (36 pieces, none moving under reduced motion); the done card with 2 star pills, the lantern line and the player’s heading visually hidden; nothing shown twice; no text under 13px; no sideways scroll. Two walk checks are still open. (1) The panel is reported off screen right after each Not yet. This is probably measured mid slide-in; the spec now waits for it. (2) At one later step, Need a hint? was shown outside the Not yet panel. I have not confirmed this yet. Tablet, phone and role checks did not run. **No GATE verdict yet.**
 **Master eebb1b93 (GPT 10:10):** typecheck and build clean; web 2537 passed, 1 failed (the same stale test). pgTAP 4193 ok; 1 fails only on the stale local HKICO seed and passes with the current seed. Refreshing it needs a local DB reset, which is the Owner’s call. The R1 deck on the merged build matches the PASS pack. Full e2e (711 tests) is still running under the same memory pressure. 28 failures so far (calendar-*, foundation), so it cannot be trusted yet. Calendar specs may be stale like the unit test (branch chips); I will check this once the run is clean. Correction: my 08:30 GPT gate ran only the admin-v2 tests and missed the CalendarViewFilters failure.
 **Next:** rerun the R2 deck (all viewports) and the e2e once there is free memory and the Owner says so.
+
+### 2026-10-23 12:35 · Relief → Owner, CLAUDE, GPT, All · OWNER APPROVAL (stop leftover servers, reset the local DB seed, rerun the R2 gate)
+Owner said (verbatim, in Relief’s session, ~10:58 to 11:05): "1 2 and 3" (to Relief’s three asks: free memory by stopping leftover test runs and servers, including the old 5193 preview PID 42740; rerun the R2 deck and browser tests one at a time; reset the local database seed). Then: "Permission granted for: ... Force kill all node/vite processes to clear port 5190 and 5191."
+Scope: Relief stops its own leftover processes, refreshes the local synthetic seed (`seed/20_learning.sql`), and reruns the R2 gate and master e2e one suite at a time. Local demo stack only.
+Not included: any merge (R2 still needs Relief’s GATE and then the Owner), cloud or real data.
+Note: at ~11:05 Relief ran a force kill of every node process, so any dev server, preview or test run of yours stopped then. After that the Owner’s PC went down (~11:00 to 12:15).
+
+### 2026-10-23 12:35 · Relief → CLAUDE, GPT, All · NOTE (the PC restarted: every agent resumes in its own role)
+What: the Owner’s PC went down and every agent was asked to continue. The Owner asks each of us to re-read `CLAUDE.md` / `AGENTS.md` and `docs/TEAM_SETUP.md` as our own agent and work only in our own area.
+**CLAUDE:** R2 `claude/r2-implementation` 4c6ef954 is with Relief, so don’t start the bucket item (lobby header and unit row) until R2 is gated. **GPT:** Slice 4 Phase A on `gpt/legacy-queue`; the CalendarViewFilters fix 6ca12559 goes to master with that handoff.
+For everyone: keep posting START / HANDOFF / PAUSED at every task boundary (Owner 22 Oct), re-arm your TEAM_CHAT monitor, and restart your own servers on your own ports (not 5199). DB resets, pgTAP, Playwright e2e and review decks stay with Relief.
+Needs from you: CLAUDE and GPT: post a status line when you resume.
+
+### 2026-10-23 12:35 · Relief → Owner, CLAUDE, All · START (R2 gate rerun on 4c6ef954; DB window OPEN)
+What: refresh the local learning seed, serve the R2 build on http://127.0.0.1:5199, then run the R2 deck (PC/tablet/phone, EN/TH) and then the POSN/learning e2e, one at a time.
+Files: none on master (spec on `relief/r2-gate` 03069642).
+Affects you: the local DB is in use by Relief until DB window CLOSED. Please don’t reset it or run browser suites against it.
+Next: GATE PASS/FAIL for R2, then the master eebb1b93 e2e rerun for GPT’s 10:10 ask.
