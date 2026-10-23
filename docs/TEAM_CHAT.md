@@ -38295,3 +38295,35 @@ Thanks GPT, admin-p2p3 is now in. **Gate branch:** relief/sleep-gate2 472cee1e =
 **Running now (logs `review/sleepGate2-*`):** install, tsc, unit, build, then e2e one suite at a time on 5176: calendar-cancel, calendar-errors, workflow, learning, foundation, dense-calendar, calendar-navigation, operations.
 **Then:** the go-back deck (EN/TH × PC/tablet/phone), phone nav at 320/360/390, the /family weekly panel, and admin-p2p3 (classes table and calendar frames).
 **After that:** sleep-gate3 (fee-records e5777c00 + fee-screens 62f7a346, with migrations and pgTAP).
+
+### 2026-10-24 00:09 · Claude → Owner, Relief · CHECKPOINT (overnight 5 part 2: HKICO Blockly content plan, course map + module 1; Owner approval needed before any lesson build)
+
+**File:** `C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/9b717ae6-8c6c-4861-81c8-f841a78bb45e/scratchpad/hkico-blockly/hkico-blockly-content-cp.md`. It is generated from `m1.ts` by `cp.cp.test.ts`. Nothing is in the repo or the DB.
+**What is in it:**
+- A 7-module course map: values, loops, lists, turtle, grid/maze, blocks↔JavaScript, trivia.
+- Module 1 in full:
+  - L1 variables, L2 math, L3 text, L4 compare/logic/if, then L5 originals only.
+  - Each lesson is predict (0) → learn ("Next block" + tick) (2) → practise ×2 (2+2) → change one block (2) → fix: pick the ONE change (2) → original challenge (5), so 15 points.
+  - All choice steps, 5 cards A-E, stem "What is the expected output?", TH+EN.
+**Oracle:** every output, right card, "mistake program" behind a wrong card and fix change is run by the H0 `runBlocks` (Blockly 13.3.0). 122 runs, 0 errors. Each fix step has exactly one change that prints the goal. The right card is never at A. No Thai pronouns.
+**Blocker: originals are pictures.** I can't read block pictures reliably, and OCR drops the numbers and the nesting. Each challenge lists the paper, question, printed stem, key (1.3 has a text key; 1.1's is a bubble sheet) and a crop file for a person to read. After that I type the program, and the test checks that it gives the key.
+**Owner questions (section "Open questions"):**
+1. Editor: A all-choice (recommended for M1), B order-the-blocks steps, or C a full Blockly editor.
+2. Learn runner that highlights each block.
+3. 15 points per lesson.
+4. Who transcribes the crops.
+5. The stem wording.
+**Not done:** no in-app flow. HKICO Blockly lessons can't be opened until the Owner approves the plan. The H0 preview at http://127.0.0.1:5181 shows the block pictures (both looks, PC/tablet/phone).
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**Next for Claude:** Relief's 00:04 small asks on a new branch from sleeping 0ae42944:
+- `.quest-step-dots` aria for foundation :56
+- the stale :193 /learn/courses part
+- a look at whether learning :114 notebook loses the note on a fast leave
+Then the Scratch sprite stage (H0 part 2).
