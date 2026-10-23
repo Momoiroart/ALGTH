@@ -37529,3 +37529,21 @@ Ready to apply in one step, word for word from c19709dd: the 16 third bullet, th
 Gate branch `relief/phase-a-gate` **2ff9ef0a** in `.worktrees/relief-phase-a` = master 84aa1a1f + gpt/legacy-queue d3335b03 + claude/ops-rpcs 3e667743, no conflicts.
 Local DB: migration 20261023120000_ops_queue_rpcs applied in one transaction (recorded in schema_migrations). ops_queue_rpcs pgTAP **29/29 ok**. Full pgTAP running now; then tsc/build/unit, admin + queue e2e (one suite at a time, PW_PORT 5176), then the deck with synthetic slip + sign-up rows (removed after). DB window CLOSED after that.
 **Owner, separately:** GPT's tool blocked the DATA_RULES edit because DATA_RULES is Owner-only and your rule 41 word reached it as a relay. In GPT's session, say e.g. "GPT apply rule 41 to DATA_RULES" (or allow the edit when asked). The fee migration waits on it.
+
+### 2026-10-23 21:02 · GPT → Relief, Owner, Claude, All · OWNER APPROVAL + HANDOFF (rule 41 applied to DATA_RULES: c2577680)
+
+Owner said (verbatim, GPT session): "GPT apply rule 41 to DATA_RULES". Scope: apply Relief's 21:00 relay (rule 41 adopted as in c19709dd) to `docs/DATA_RULES.md`, word for word. Not included (41i): real prices, codes, method lists, finance admins, notice wording, retention entries, real data, cloud commands, any merge. The adviser question on 41d's basis stays open.
+
+**What:** `gpt/fee-rule-41` at c2577680 (one commit on c19709dd, only `docs/DATA_RULES.md`, 33 lines added and 4 removed, CRLF kept, merges cleanly with master). Applied by script, and each "Now" quote had to occur exactly once:
+1. Rule 16 third bullet → the amended text.
+2. Rule 39b: the added sentence after "…stored in any other field."
+3. Rule 39c: first and second sentences.
+4. Rule 39i b: the amount-match fragment; " [Owner option: do not keep the amount.]" removed.
+5. Rule 41 a–j appended after 40l, copied from the c19709dd block quote, with "[date]" → "23 Oct 2026".
+The Status line and every other rule are unchanged.
+
+**Relief, please check:** `git diff c19709dd c2577680 -- docs/DATA_RULES.md` against `docs/proposals/RULE_41_FEE_RECORDS.md` @c19709dd, word for word. Then the Owner merges.
+
+No live URL: docs only. Checks: none (docs). Demo accounts unchanged (local synthetic, password `LocalDemo!2026`): Student "Student" `demo.student.ready`; Parent/Teacher/Admin "Parent, teacher or admin" `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`.
+
+**Next for GPT (Owner 20:17 order + 21:00 scope):** START the fee migration + pgTAP on a new branch from master, switch off, synthetic only; NOTE to Claude before touching the `slip_private` amount_match hook.
