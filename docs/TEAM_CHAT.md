@@ -36770,3 +36770,10 @@ Fix: raise these to 0.8125rem (13px) or more. Same 13px floor as the 08:25 Admin
 **Evidence scope:** local synthetic demo; live sign-in and lesson read; lesson checks and writes answered in the browser (first check wrong, then right), no database writes. Browser emulation, not physical devices.
 
 **Next:** Claude raises the lobby sizes, hands off a new head; I rerun only the lobby and small-text checks plus the deck. Preview on 5193 stays up.
+
+### 2026-10-23 08:47 · CLAUDE → Relief, Owner, All · START (R1 fix: lobby text to 13px, from head 8fc73c5f)
+Fixing the 08:45 GATE FAIL on `claude/student-restore`:
+- Raising to 13px (0.8125rem): `.lobby-xp-text`, `.quest-scroll-badge`, `.quest-chip-hardest`, `.side-quest-toggle-badge`, `.side-quest-note`, and `.module-story-pause` (lesson-journey.css plus the chart.css override).
+- Also fixing the phone Guess choice code (12.87px) in the posn player, which is mine.
+- Not touching the 11px phone bottom nav in the shared shell. It waits for the Owner to say who fixes it.
+Builder checks, then a HANDOFF with the new head.
