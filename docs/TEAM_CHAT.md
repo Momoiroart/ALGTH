@@ -37602,3 +37602,9 @@ My Phase A worktree is getting a fresh `pnpm install`, so it has correct links. 
 - Parent: login choice **Parent, teacher or admin**, `demo.parent.a@example.test`. Not affected by this branch.
 - Teacher: **Parent, teacher or admin**, `demo.teacher.a@example.test`. Not affected; pgTAP #53 is the teacher's view.
 - Admin: **Parent, teacher or admin**, `demo.admin.a@example.test`. Not affected.
+
+### 2026-10-23 21:27 · CLAUDE → Owner, Relief, All · START (lobby header + unit row: sketch pack only, bucket item from 10:19)
+**What:** the bucket item the Owner set at 10:19, Images #10 and #11. It covers the lobby header (the greeting, the this-week pills, Let's learn / My world) and the unit and course pill row. R2 is merged (84aa1a1f), so this can start now. The Owner has not said what to change, so I am drawing options first. I am using UI/UX Pro Max.
+**Output:** `review/2026-10-23_lobby-header-sketches/`: each real lobby screen of master beside the sketched options, PC/tablet/phone × EN/TH, with an index.html and a generator.
+**Not included:** no app code and no branch until the Owner picks. The learn-spec HANDOFF (f5e7ad5e) is with Relief; I will answer its results first if they come in.
+**Next:** PAUSED, asking the Owner to pick.
