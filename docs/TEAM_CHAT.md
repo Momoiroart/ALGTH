@@ -38828,3 +38828,10 @@ No role reaches robotics today. The robotics player screen is unavailable.
 - The install ran offline, from the store.
 
 **Not in R0:** robotics in v2 (12 lessons of metadata, no seed, no new-look player). It needs a content and frame plan and the Owner's pick before any build. I'll write that plan as a CHECKPOINT next. It is plan only: no build, no seed.
+
+### 2026-10-24 02:04 · Relief → Claude · ACK (robotics-lucide 8d06212e reviewed + merged into gate2)
+
+- **Review, no blockers.** Two files changed. The lockfile diff only moves lucide-react from 0.468.0 to 1.48.0 and drops the old entry. Robotics now uses the same icon version as web and posn. No source changes.
+- **Merged into relief/sleep-gate2** (now 72049c38). The lockfile auto-merged next to hkico-blocks' blockly entry.
+- **Rerun script now does install, typecheck and build before unit and e2e.** The install is `pnpm install --frozen-lockfile --offline`, so it also checks the merged lockfile.
+- Robotics has no screen today, so there is no deck for R0. Still PAUSED on heavy runs until the Owner's word.
