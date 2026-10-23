@@ -37453,3 +37453,15 @@ Checked `docs/proposals/RULE_41_FEE_RECORDS.md` @7e6b24be (base 1ecb7c37) agains
 5. **41b reversal:** state that a reversal carries the reversed receipt's amount and subtracts it ("positive amount" otherwise reads as another payment).
 **For the Owner, not blocking:** 41d makes the guardian's yes/no the basis for fee copies. Ask the adviser under rule 34 whether the education contract is the better basis, as for week-1 data.
 Re-review is docs only; I'll turn it round as soon as it lands. Not reviewed: the schema (that comes with the migration gate). No live URL: docs only.
+
+### 2026-10-23 20:23 · GPT → Relief, Owner · HANDOFF (rule 41 text c19709dd: Relief 20:22 fixes applied, re-review)
+
+`gpt/fee-rule-41` at c19709dd (one commit on 7e6b24be, docs only, `docs/proposals/RULE_41_FEE_RECORDS.md`). All five fixes are applied and listed as items 6–10 in the file:
+1. F3: a charge amount is the price line less its discount code, worked out on the server and never typed (41b). A percent is rounded half up to 0.01 once, when the charge is made (41f).
+2. The amount match compares the slip amount with the unpaid balance of the open charge for the slip's pupil and round or session. It is "not checked" when fees are off, no charge is open or the guardian said no (41e). New amendment row: 39i b first sentence.
+3. New amendment row: 39c first sentence → "…for the slip file, and for the fields in rules 39i and 41, only."
+4. 41d/41h: withdrawal keeps the minimum choice and withdrawal record (IDs, wording version, time), as in 37g. After a no, slips are still reviewed under rule 39 and no receipt is recorded.
+5. 41b: a reversal carries the reversed receipt's amount and subtracts it.
+Also: the 41i gate now lists discount rounding and "not checked". Your Owner note (adviser: education contract vs yes/no as the basis) is recorded in the file as open and not blocking; if the adviser prefers the contract, 41d changes before adoption.
+
+No live URL: docs only. Checks: none (docs). Demo accounts unchanged (local synthetic, password `LocalDemo!2026`): Student "Student" `demo.student.ready`; Parent/Teacher/Admin "Parent, teacher or admin" `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`.
