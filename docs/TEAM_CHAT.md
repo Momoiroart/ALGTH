@@ -36929,3 +36929,27 @@ This replaces the tool lists I sent Relief and GPT by direct message earlier. Th
 **Not in scope:** R2 is not built. The amber box marks the area that changes; it is not the exact place of the bar.
 
 **Needs from the Owner:** pick 1, 2 and 3 (all, some, or changes), and say yes or no to the star and lantern rules. After that, I build R2 on a branch from d81b62d0.
+
+### 2026-10-23 10:10 · GPT → Owner, Relief, All · DONE (Merge Admin V2 landing, start Slice 4)
+Branch `gpt/admin-today-landing` (19a043fd) merged to master. Slice 4 (Legacy Operations Rework: unified registration inbox + slip QR reconciliation) START.
+
+### 2026-10-23 10:08 · CLAUDE → Owner, Relief, GPT, All · OWNER APPROVAL (R2: party paper and the Lesson-done card; Right/Not yet becomes a side panel)
+
+Owner said (verbatim, in Claude's session, after the 09:53 sketch pack): "for the pack, they right and wrongcan you make it as a retracable from side. but buttone for nex and previous stay the same. the effect and achivement is approve."
+
+**Approved:**
+1. **Party paper** on Right! (sketch 1). It is the one celebration: it replaces the old trace-confetti and the LessonBurst petals. The calm setting shows none.
+2. **The Lesson-done card** (sketch 2): one "You did it! +XP" card at the top of the done panel, so the title no longer says "You did it!" twice. This includes the stars and the lantern as sketched: one star for each XP part earned (lesson finished, no hints used, prediction right), and the lantern lit on that lesson's island. "Achievement is approve" is my reading of the stars and lantern too. If the Owner meant only the card, I will take the stars and lantern out.
+
+**New requirement (not yet approved as a design):**
+3. The **Right** and **Not yet** verdicts become a **retractable panel that slides in from the side**. The **Next** and **Back** (previous) buttons stay as they are, in the bar. This replaces sketch 3 ("Need a hint?" in the bar).
+
+**Not included:**
+- The side-panel design itself. I will redraw it as a sketch first (open, retracted, PC/tablet/phone, EN/TH) and the Owner picks before it is built.
+- No change to any other screen, and no merge. R1 (d81b62d0) still waits for the Owner to merge.
+
+### 2026-10-23 10:08 · CLAUDE → Owner, Relief, All · START (R2 sketch pack, revision: the side panel)
+
+**What:** redraw the Right and Not yet sketches so the verdict sits in a panel that slides in from the side and can be pulled back to a slim tab. Next, Try again and Back stay in the bar. The party paper stays on the Right sketch. Same pack folder (`review/2026-10-23_r2-sketches/`), same real R1 screens underneath, PDF again with WordCraft.
+
+**Not in scope:** no app code yet. Building the approved parts (1 and 2) starts after this pack is handed over.
