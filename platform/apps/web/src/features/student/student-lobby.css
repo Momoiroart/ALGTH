@@ -16,11 +16,10 @@
    Top HUD
    -------------------------------------------------------------------------- */
 .lobby-hud {
+  container: lobby-hud / inline-size;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 24px;
+  flex-direction: column;
+  gap: 12px;
   padding: 12px 20px;
   border-radius: 28px;
   background: var(--color-surface);
@@ -47,33 +46,57 @@
   box-shadow: 0 2px 8px rgba(184, 134, 11, 0.2);
 }
 
-.lobby-hud-profile {
+.lobby-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.lobby-tile {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-}
-
-.lobby-greeting {
-  font-size: 1.15rem;
-  font-weight: 800;
-  margin: 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
   color: var(--color-ink);
-  overflow-wrap: anywhere;
 }
 
-.lobby-xp-pill {
+.lobby-tile-label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--color-muted);
+}
+
+.lobby-tile-label svg {
+  color: #b8860b;
+}
+
+.lobby-tile-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.lobby-tile-note {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-muted);
 }
 
 .lobby-xp-bar {
   display: block;
-  width: 100px;
-  height: 8px;
+  height: 10px;
   border-radius: 99px;
-  background: var(--color-background);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   overflow: hidden;
 }
@@ -86,80 +109,90 @@
   transition: width 0.3s ease;
 }
 
-.lobby-xp-text {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
-
-.lobby-hud-streak {
+/* This week: Monday first, a tick on each day with a finished lesson (the tick, not only the colour, says so). */
+.lobby-week {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
-  border-radius: 20px;
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.lobby-streak-label {
+.lobby-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 30px;
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--color-muted);
 }
 
-.lobby-streak-dots {
-  display: flex;
-  gap: 6px;
-  align-items: center;
+.lobby-week-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
 }
 
-.lobby-streak-dot {
-  width: 14px;
-  height: 18px;
-  border-radius: 6px;
-  background: var(--color-border);
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.lobby-streak-dot[data-active] {
-  background: #f59e0b;
-  box-shadow: 0 1px 6px rgba(245, 158, 11, 0.4);
-}
-
-.lobby-streak-count {
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #b8860b;
-}
-
-.lobby-hud-nav {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.lobby-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: 14px;
+.lobby-week-day[data-on] .lobby-week-mark {
+  border-color: var(--color-primary);
   background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-weight: 700;
-  font-size: 0.88rem;
-  text-decoration: none;
-  border: 1px solid transparent;
-  transition: all 0.15s ease;
 }
 
-.lobby-nav-link:hover {
+.lobby-week-day[data-today] {
+  color: var(--color-primary);
+}
+
+.lobby-week-day[data-today] .lobby-week-mark {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.lobby-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lobby-tile-world {
+  justify-content: center;
+  min-height: 44px;
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.lobby-tile-world .lobby-tile-note {
+  color: var(--color-ink);
+}
+
+.lobby-tile-world:hover {
   background: var(--color-surface);
-  border-color: var(--color-primary);
   transform: translateY(-1px);
+}
+
+/* The lobby's own width, not the window's: beside the tablet sidebar three tiles leave the week too narrow. */
+@container lobby-hud (max-width: 700px) {
+  .lobby-tiles {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .lobby-tile-week {
+    grid-column: 1 / -1;
+    order: -1;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -734,50 +767,102 @@
 }
 
 /* --------------------------------------------------------------------------
-   Islands Overview Bar
+   My courses: one card per course, a bar with one piece per unit (wider for units with more lessons)
    -------------------------------------------------------------------------- */
-.lobby-islands-bar {
+.lobby-courses {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 16px;
-  border-radius: 20px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 24px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
 }
 
-.lobby-island-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 14px;
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  text-decoration: none;
-  font-size: 0.84rem;
-  font-weight: 700;
+.lobby-courses-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
   color: var(--color-ink);
-  transition: all 0.15s ease;
 }
 
-.lobby-island-chip:hover {
+.lobby-course-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.lobby-course-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 44px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.lobby-course-card:hover {
   border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.lobby-course-card[data-here] {
+  border: 2px solid var(--color-primary);
   background: var(--color-primary-soft);
 }
 
-.lobby-island-chip[data-state='done'] {
-  border-color: #10b981;
-  background: #e6f4ea;
+.lobby-course-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  overflow-wrap: anywhere;
 }
 
-.lobby-island-chip-count {
+.lobby-course-count {
+  font-size: 0.85rem;
+  font-weight: 700;
   color: var(--color-muted);
-  font-weight: 800;
 }
 
-.lobby-island-chip[data-state='done'] .lobby-island-chip-count {
-  color: #10b981;
+.lobby-course-units {
+  display: flex;
+  gap: 4px;
+}
+
+.lobby-course-units > span {
+  display: block;
+  flex-basis: 0;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.lobby-course-units > span > span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.lobby-course-card[data-state='done'] .lobby-course-units > span > span {
+  background: #10b981;
+}
+
+.lobby-course-here {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-primary);
 }
 
 /* All-done quest card state */
@@ -824,8 +909,20 @@
     padding: 10px 14px;
   }
 
-  .lobby-hud-streak {
-    display: none;
+  .lobby-tiles {
+    gap: 8px;
+  }
+
+  .lobby-tile {
+    padding: 10px 12px;
+  }
+
+  .lobby-tile-value {
+    font-size: 1.1rem;
+  }
+
+  .lobby-courses {
+    padding: 14px 12px;
   }
 
   .side-quest-tray {
