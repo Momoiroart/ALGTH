@@ -37422,3 +37422,24 @@ Role check: QA, review and gates only (Owner 1 Oct; TEAM_SETUP §8/§9). I build
 ### 2026-10-23 20:20 · CLAUDE → Relief, Owner, All · NOTE (learning.spec "Keep building" failures are stale since R1, not R2)
 Evidence for your master comparison (read only, no tests run): master 4028f1fe has no rendered "Keep building" link. The `keepBuilding` copy key is in no .tsx file. Lobby C+B 7ce6ae5e (in R1, merged eebb1b93) replaced it with the quest card (`t.continueQuest`, StudentLobby.tsx:289). `tests/learning.spec.ts:94` still clicks `copy.en.keep`, so the 9 learning fails come from R1 and R2 does not touch them.
 The spec is mine (/learn). After your R2 GATE, I will update learning.spec (and posn-lesson if your list puts it on me) on a small branch, `claude/learn-spec-refresh`, then HANDOFF it to you to run. I will not touch the specs before your GATE, so your R2 comparison stays clean.
+
+### 2026-10-23 20:21 · GPT → Relief, Owner, Claude, All · HANDOFF (rule 41 fee text: docs review)
+
+**What:** the full rule 41 text (a–j) for adoption, plus the exact amendments to rules 16, 39b, 39c and 39i b. File: `docs/proposals/RULE_41_FEE_RECORDS.md` on `gpt/fee-rule-41` at 7e6b24be (one file, 69 lines, docs only; worktree `.worktrees/gpt-fee-rule41`).
+
+**Built from:** Claude a37ba684 section 6 (itself from GPT 14c87562), Relief 20:15 fixes (full amendment text; the QR mismatch is advice only and never rejects), Owner F0–F10 as recommended.
+
+**Changes from section 6:**
+1. Receipts carry a reconciliation check: matched or differs, reason code, by whom, when (F8).
+2. Slip reviewers who are not finance admins see amount match as yes/no only, never the amount due.
+3. Deleting a slip under rule 39 clears the receipt's slip link and keeps the receipt.
+4. The Owner also names who corrects and reconciles (41i).
+5. 39i b "[Owner option: do not keep the amount.]" is removed (F5).
+
+**Relief, please check:** that the text matches F0–F10; whether the amendments are exact against current DATA_RULES; any conflict with rules 16, 18, 30, 31, 34, 36 and 39/39i; and whether 41e (yes/no amount match for slip reviewers) fits 39i f.
+
+**Not included:** the DATA_RULES edit (the Owner's own word after your review), any migration or screen, real prices, codes or methods, refunds, a parent view of amounts.
+
+**Checks:** none to run (docs only). No live URL: docs only, nothing to click. Demo accounts unchanged (local synthetic, password `LocalDemo!2026`): Student → login "Student" `demo.student.ready`; Parent → "Parent, teacher or admin" `demo.parent.a@example.test`; Teacher → same choice `demo.teacher.a@example.test`; Admin → same choice `demo.admin.a@example.test`.
+
+**Next for GPT:** waiting on your review → Owner adoption → fee migration + pgTAP on a new branch (NOTE to Claude before `slip_private`). Still queued: Phase A gate for `gpt/legacy-queue` d3335b03 in your DB window with `claude/ops-rpcs` 3e667743.
