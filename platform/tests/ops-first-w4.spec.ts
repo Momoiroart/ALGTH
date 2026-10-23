@@ -15,12 +15,13 @@ const slotOf = (name: string) => Math.max(0, ['desktop', 'tablet', 'phone'].inde
 const installed = (sql: string) => readLocalSql(sql) === 't';
 
 /** Opens a meeting's dialog in the calendar: its month, its day, then the meeting (as workflow.spec.ts does). */
-async function openMeeting(page: Page, base: string, classId: string, sessionId: string, title: string) {
+async function openMeeting(page: Page, base: string, classId: string, sessionId: string) {
   const day = readLocalSql(`select to_char(starts_at at time zone 'Asia/Bangkok','YYYY-MM-DD') from public.sessions where id='${sessionId}';`);
   await page.goto(`${base}/calendar?class=${classId}`);
   await page.locator('input[type=month]').fill(day.slice(0, 7));
   await page.locator(`.calendar-date time[datetime="${day}"]`).click();
-  await page.locator('.dense-day-session:visible').filter({ hasText: title }).first().click();
+  // Day cards show the class code (or an opaque one), never the class name (cd6b3eae), so the card is found by its session.
+  await page.locator(`.dense-day-session[data-session-id="${sessionId}"]:visible`).click();
   await expect(page.locator('.calendar-dialog')).toBeVisible();
   return page.locator('.calendar-dialog');
 }
@@ -137,7 +138,7 @@ test('R-M: a teacher moves their own meeting to the time it really took place', 
       insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('${s}','${demoOrg}','${c}','${teacherA}',date_trunc('hour',now())+interval '1 day 3 hours',date_trunc('hour',now())+interval '1 day 4 hours');`);
     const planned = readLocalSql(`select to_char(starts_at at time zone 'Asia/Bangkok' + interval '1 day','YYYY-MM-DD"T"HH24:MI') from public.sessions where id='${s}';`);
     await login(page, 'demo.teacher.a@example.test');
-    const dialog = await openMeeting(page, '/teach', c, s, title);
+    const dialog = await openMeeting(page, '/teach', c, s);
     await dialog.locator('summary').filter({ hasText: 'Move this session' }).click();
     // The start only: no length field, and the meeting keeps its 60 minutes (Claude 07:10 P2 #1).
     await expect(dialog.locator('input[name="minutes"]')).toHaveCount(0);
@@ -163,7 +164,7 @@ test("calendar: Starts takes the cutover minimum only once changed (05:07 web P3
     runLocalSql(`insert into public.classes(id,org_id,name,teacher_id) values('${c}','${demoOrg}','${title}','${teacherA}');
       insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('${s}','${demoOrg}','${c}','${teacherA}',date_trunc('hour',now())+interval '1 day',date_trunc('hour',now())+interval '1 day 1 hour');`);
     await login(page, 'demo.admin.a@example.test');
-    const dialog = await openMeeting(page, '/admin', c, s, title);
+    const dialog = await openMeeting(page, '/admin', c, s);
     const starts = dialog.getByLabel('Starts (Bangkok)', { exact: true });
     await expect(starts).not.toHaveAttribute('min', /.+/);
     await starts.fill(cutover.replace(/T\d\d:\d\d$/, 'T00:00'));
@@ -190,7 +191,7 @@ test("calendar: a paused teacher's meeting shows Paused on its Teacher row, and 
       insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('${s}','${demoOrg}','${c}','${t}',date_trunc('hour',now())+interval '1 day',date_trunc('hour',now())+interval '1 day 1 hour');
       update public.profiles set status='frozen' where id='${t}';`);
     await login(page, 'demo.admin.a@example.test');
-    const dialog = await openMeeting(page, '/admin', c, s, title);
+    const dialog = await openMeeting(page, '/admin', c, s);
     const teacherRow = dialog.locator('dt', { hasText: /^Teacher$/ }).locator('xpath=following-sibling::dd[1]');
     await expect(teacherRow).toContainText(name);
     await expect(teacherRow.locator('.ops-badge[data-status="paused"]')).toHaveText('Paused');
