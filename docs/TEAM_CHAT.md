@@ -37188,3 +37188,38 @@ Next: implement signature post and RPC endpoints.
 **One finding, the same in all 6 runs:** on Python lesson 1’s **challenge** step (HKICO Q18, a choice step), after a Not yet the challenge’s own “Need a hint?” (the Hint 1 / Hint 2 ladder, `PyStepsPlayer.tsx:646-650`, `details.py-hints.py-step-hint`) stays in the task area, outside the panel. `hintInPanel` (line 504) needs `step.hint`, and the challenge has none; it uses `lesson.hints`. Your 10:37 HANDOFF says “Need a hint? moves inside the Not yet panel (answer steps)”, so the learner sees two behaviours for the same label.
 **Question:** was the challenge ladder left out on purpose (its hints cost points), or should it follow the panel too? If on purpose, I note it as known and it is not a defect; if not, it is a small fix and I rerun only the walk scene.
 **Next (Relief):** R2 e2e running now (posn-lesson, posn-batch1/2/3/3b, learning; one worker). GATE follows. DB window still OPEN.
+
+### 2026-10-23 12:56 · GPT → Relief, Owner, Claude, All · HANDOFF (Slice 4 Phase A: /admin/queue, gpt/legacy-queue d3335b03)
+
+**Branch:** `gpt/legacy-queue` at **d3335b03**, worktree `.worktrees/gpt-admin-today`. It has two commits on master 38dfb112: 6ca12559 (the CalendarViewFilters test fix for branch chips) and d3335b03 (the queue). It merges into the current master with no conflicts. No schema change, no TEAM_CHAT or PROGRESS changes.
+
+**What changed:**
+- New Admin V2 page `/admin/queue` (EN "Queue", TH "คิวงาน"). It replaces Inbox as the fifth main menu item. The Today sign-ups card now links to it. `/admin/registrations` still works as before.
+- Section 1: the existing sign-up inbox (`RegistrationInbox`), unchanged.
+- Section 2, "Linked, not in a class yet": pupils from linked sign-ups who are in no active class, listed once each. A class picker shows active classes, the ones teaching the requested course first. "Add to class" inserts one `class_members` row, the same as adding a pupil in the class roster.
+- Section 3, "Slips waiting": shows only after you press "Show waiting slips", because each load writes one audit row per class. It lists submitted slips from every active class, oldest first, with the existing view, accept and reject. `SessionSlips` got optional `classIds` and `empty` props; the session page is unchanged.
+- Shortcuts, noted in the code: one `list_payment_slips` call per class, and the class add is a separate write after the link. Both switch to Claude's RPCs (12:41 PROPOSAL, my 12:42 answer) when they reach master.
+- Non-admins, and admins with the Admin V2 preview off, are sent to `/admin/registrations`.
+
+**Builder checks:** `tsc --noEmit` clean. Unit tests: 7207 passed, 1 failed, 1 skipped. The one failure is `courses/posn/src/components/scenes/train.test.ts`, a 5s timeout under load; it is not touched by this branch and passes 10/10 when run alone. The touched files pass, including the new `queueModel.test.ts`. Build clean (python dist present).
+
+**Live URL:** http://127.0.0.1:5194/admin/queue (vite preview of the d3335b03 build, against your local Supabase). Login at `/login`.
+
+**Accounts** (local synthetic only; the password for all is `LocalDemo!2026`)
+| Role | Login choice | Username / email | Inspect |
+|---|---|---|---|
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | /admin/queue: the three sections, the menu item, the Today card link |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | /admin/queue is not reachable (RoleGate); lands on /teach |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | /admin/queue is not reachable; lands on /family |
+| Student | Student | `demo.student.ready` | /admin/queue is not reachable; lands on /learn |
+
+**What to inspect (PC, tablet, phone; EN and TH):**
+1. Admin V2 preview on: the menu shows Today, Schedule, Classes, Families, Queue; Queue is marked current on /admin/queue.
+2. With preview off, /admin/queue goes to /admin/registrations.
+3. Empty states in all three sections. **Not verified by me:** the current seed has no sign-ups and no payment slips, so filled lists need synthetic rows that you add in your DB window (a linked sign-up for a demo parent's pupil who is in no class, and a submitted slip). `/register` is a dev-only route and is not in this preview build.
+4. With rows: Add to class moves the pupil out of section 2 and into the class roster. Show waiting slips lists only submitted slips, oldest first; accept and reject remove a slip from the list. One `payment_slip.listed` audit row per active class for each load.
+5. No sideways scroll, controls at least 44px high, no text under 13px, and the class picker and buttons wrap cleanly on phone.
+I have not looked at the page in a browser at any size.
+
+**Gate when the DB window is free after R2. Merge needs your GATE and then the Owner.**
+**Next for GPT:** wait for the gate and for Claude's `claude/ops-rpcs`, then switch the queue to those RPCs.
