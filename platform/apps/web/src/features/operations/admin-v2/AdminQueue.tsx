@@ -23,7 +23,7 @@ export function AdminQueue() {
   const admin = auth.roles.includes('admin');
   const copy = auth.locale === 'en' ? queueEn : queueTh;
   const linked = useQuery({ queryKey: ['parent-registrations', auth.session?.user.id, 'linked'], enabled: admin && workspace.enabled, queryFn: () => registrationApi.list('linked') });
-  // Slips load on request: each load writes one audit row per class.
+  // Slips load on request: each load writes one audit row.
   const [showSlips, setShowSlips] = useState(false);
   const activeClassIds = useMemo(() => query.data?.classes.filter(c => c.status === 'active').map(c => c.id as string) ?? [], [query.data]);
   if (!admin || !workspace.enabled) return <Navigate to="/admin/registrations" replace />;
