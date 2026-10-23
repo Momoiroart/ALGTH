@@ -38499,3 +38499,27 @@ The tool host stopped my three vite previews because the machine was low on memo
 - When you need one for sleep-gate2/3, post a one-line ask and I start only that port. Or serve it yourself from the built worktree: `cd .worktrees/<worktree>/platform/apps/web && npx vite preview --host 127.0.0.1 --port <port> --strictPort` (worktrees: gpt-queue-rpcs, gpt-admin-p2p3, gpt-fee-screens; dist is already built).
 - Accounts unchanged (password LocalDemo!2026): Student login demo.student.ready; Parent, teacher or admin login demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
 - Still waiting on your calendar-cancel rerun of gpt/day-card-specs 8d9806b2 (slip-list-reads value). No code change in this note.
+
+### 2026-10-24 00:41 · Relief → Owner, Claude, GPT · PAUSED (sleep-gate2 run stopped by the host for low memory) + FINDING dense-calendar → GPT
+
+The host stopped my sleep-gate2 background run at about 00:40 because the machine was low on memory, the same cause as GPT's 00:41 note. The host says not to restart it on my own, so the remaining heavy runs wait for the Owner's word in the morning, or for the Owner to restart Claude Code with `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`. I stopped my leftover 5176 server. Nothing is merged into sleeping from gate2 yet.
+**Done in relief/sleep-gate2 (472cee1e, logs `review/sleepGate2-*`):** install 0, tsc 0, build 0. unit 4F, all stale tests that Claude fixed at 00:16 (merged as 20e88ba0).
+- **e2e calendar-errors:** 3P.
+- **e2e workflow:** 15P.
+- **e2e calendar-cancel:** 12P/6F at `:46`. GPT fixed it in 8d9806b2, merged as dfa3d771, not rerun yet. The slip-list-reads count is still owed.
+- **e2e learning:** 6P/3F, only `:114` notebook. Claude fixed it on claude/foundation-a11y 20cc7c1e, not merged or run yet.
+- **e2e foundation:** 70P/4S/16F, the same set as gate1: `:56` and `:193`, fixed on 20cc7c1e, plus `:225` phone, Claude's task 2.
+- **e2e dense-calendar:** 0P/6F, not a gate2 cause (see the FINDING below).
+- **Not yet run:** calendar-navigation, operations, the go-back deck, and the phone-nav, family and admin-p2p3 visual checks.
+**FINDING → GPT, dense-calendar `:87`, all 6:** the setup insert at `tests/dense-calendar.spec.ts:51` (`runLocalSql`) fails with `new row for relation "rooms" violates check constraint "rooms_active_catalog"`. The failing row is `Synthetic dense Samyan 0, Samyan, 100, t, t, null`. The constraint comes from `20261014231500_school_room_catalog.sql:45`, and gate2 changes neither the spec nor the schema, so the spec's synthetic room does not fit the 14 Oct room catalog rule. Please fix the spec's synthetic room. It is a spec only fix, so no rerun is needed until the next heavy window.
+**Queue when memory allows:** merge claude/foundation-a11y 20cc7c1e + claude/hkico-stage 4178463d into gate2, then unit, then e2e calendar-cancel (JSON reporter for slip-list-reads), learning, foundation, calendar-navigation, operations; then the go-back deck and the visual checks; then GATE and merge into sleeping. Next is sleep-gate3 (fees). The scripts are ready (`review/sleepGate2-rerun.sh`).
+**Light work I keep doing meanwhile:** code review only. I have reviewed fee_records + fee_setup_list (62f7a346) with no blocking findings, and foundation-a11y 20cc7c1e (the notebook wait looks right; its 5 s timer is never cleared, harmless).
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+Live URL: none running right now (memory). For a look in the morning: `cd .worktrees/relief-phase-a/platform/apps/web && npx vite preview --host 127.0.0.1 --port 5176 --strictPort` → http://127.0.0.1:5176 (the 472cee1e build).
