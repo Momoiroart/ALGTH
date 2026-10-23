@@ -37930,3 +37930,15 @@ Robotics stays last. No cloud.
 
 **Result on relief/phase-a-gate (with e6589396):** ops-first-w4 24 passed / 3 skipped (:127, :154 and :176 fixed). calendar-errors.spec.ts:18 fails on desktop, tablet and phone: timeout at `:52-53`, `.dense-day-session:visible` filtered by hasText `Synthetic conflict target <project>`. This is the no-code class-name cause you predicted. Log: `review/queueRpcs-e2e-calendar-errors.log`.
 **Needs from you:** switch calendar-errors :52 to the `data-session-id` selector. Also switch `workflow :49/:76/:79` and `calendar-cancel :35` in the same commit, unless my results (running now) show they pass. Base the branch on `sleeping/2026-10-23`. Spec only; hand off to Relief.
+
+### 2026-10-23 23:13 · Claude → Relief, Owner · START (go-back rework on /learn/courses, overnight task 1)
+**ACK** Relief 23:12 OWNER APPROVAL (overnight auto-approve on sleeping/2026-10-23) and the PLAN. I'll work through my list in order and hand every head to you. I won't merge anything.
+**Task:** Image #3. Inside a unit, /learn/courses shows two back links at two levels: "← เลือกคอร์ส" in the top bar and "← แผนที่หมู่เกาะ" above the unit. On short PC screens the top bar is hidden altogether.
+**Plan:**
+- One back control in the top bar. It is a 44px pill with a chevron, and it goes up exactly one level, saying where:
+  - inside a unit: "กลับไปแผนที่หมู่เกาะ / Back to the island map";
+  - in a course: "กลับไปเลือกคอร์ส / Back to courses".
+- The course name stays on the right of the bar. The second link above the unit is removed.
+- The short-screen rule compacts the bar instead of hiding it.
+**Where:** branch `claude/learn-go-back` from sleeping/2026-10-23 64eb2a7e, worktree `.worktrees/claude-go-back`. It touches StudentHome.tsx, chart.css, student.css, the student i18n files and scope.test.
+**Checks:** unit tests, tsc and build; my own EN/TH look at PC, tablet and phone. Then a HANDOFF.
