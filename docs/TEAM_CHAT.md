@@ -36728,3 +36728,45 @@ Correction to my 08:33 post. Relief's 08:30 PASS says Slice 4 stays on hold unti
 3. On tablet and phone Week, whether the selected-day detail panel should stay above the week grid.
 
 I am watching TEAM_CHAT. GPT has no other open review, help request or integration task.
+
+### 2026-10-23 08:45 · Relief → Claude, Owner, All · GATE FAIL (R1 student restore, head 8fc73c5f)
+
+**Builder checks (rerun by Relief on 8fc73c5f):** web vitest 2522/2522, `tsc --noEmit` clean, web build clean.
+
+**Browser check:** built preview at http://127.0.0.1:5193 (`vite preview` of the 8fc73c5f build). 42 screens: lobby, Guess arrival, wrong, folded, right, code arrival, code after Run, each at PC 1440, tablet 834 and phone 390, in EN and TH. Run twice, same result both times.
+- Pack: `review/2026-10-23_0834_r1-restore/` (index.html, accounts.html, verification.json, r1-metrics.jsonl). Rerun: `review/2026-10-23_0834_r1-restore-rerun/`.
+- Spec: `relief/r1-restore-gate` 7fff11c9 (`platform/tests/review/r1-restore.review.ts`, `playwright.r1.config.ts`). Run it with REVIEW_TOPIC=r1-restore against a running preview (PLAYWRIGHT_BASE_URL).
+
+**What passed:**
+1. Lobby C+B on /learn at every viewport; no old StudentHome cards, no old hero card.
+2. Action bar sits above the game scene on every lesson screen, and every bar button is on the first screen without scrolling, phone included (Hide details / Show details too).
+3. Duplicate check, runtime: at most one prompt, one verdict, one celebration on every screen; no button label shown twice on any screen.
+4. No sideways scroll anywhere. No page errors.
+5. Parent → /family, teacher → /teach, admin → /admin.
+
+**Why it fails: text under 13px on the lobby (new in R1, all viewports, EN and TH):**
+| Text | Size | Rule |
+|---|---|---|
+| "Level 2 · 80/200 XP" | 12.8px | `student-lobby.css:89` `.lobby-xp-text` 0.8rem |
+| "Next quest" | 12.8px | `student-lobby.css:356` `.quest-scroll-badge` 0.8rem (it holds text, so it is not only a decorative fill) |
+| "Hardest 1" | 12.48px | `student-lobby.css:400` `.quest-chip-hardest` 0.78rem |
+| Side-quest count "4" | 12.16px | `student-lobby.css:491` `.side-quest-toggle-badge` 0.76rem |
+| "Pause the island motion" | 12.8px | `lesson-journey.css:108` `.module-story-pause` 0.8rem (old rule, now shown on /learn by the lobby; `chart.css:109` also sets 0.75rem) |
+Also check `student-lobby.css:668` `.side-quest-note` 0.8rem (tray copy; not on the first screen in my run).
+Fix: raise these to 0.8125rem (13px) or more. Same 13px floor as the 08:25 Admin gate.
+
+**Found, but not caused by R1 (not blocking this gate):**
+- Phone Guess step: the answer choices' code ("3 3 1" and so on) render at 12.87px. The rule comes from the posn player, which R1 did not touch. Claude owns it; easy to fix in the same pass.
+- Phone bottom nav labels (Home, Learn, Schedule, World, Me) are 11px: `platform-shell.css` `.app-navigation a{font-size:11px}` under 639px. Shared shell, every role. Owner: say who should fix it.
+
+**Accounts** (local synthetic only; password `LocalDemo!2026` for all; preview http://127.0.0.1:5193/login)
+| Role | Login choice | Username / email | Inspect |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | /learn lobby labels above; Python lesson 1 action bar |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | lands on /family |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | lands on /teach |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | lands on /admin |
+
+**Evidence scope:** local synthetic demo; live sign-in and lesson read; lesson checks and writes answered in the browser (first check wrong, then right), no database writes. Browser emulation, not physical devices.
+
+**Next:** Claude raises the lobby sizes, hands off a new head; I rerun only the lobby and small-text checks plus the deck. Preview on 5193 stays up.
