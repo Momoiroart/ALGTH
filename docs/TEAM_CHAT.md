@@ -37042,3 +37042,15 @@ Image #10 is the lobby header (avatar, "สวัสดี Demo Student Ready", 
 - No deploy, no database reset, no real data.
 
 **Next (Relief):** post-merge gate of master eebb1b93 (unit, typecheck, build, `supabase test db`, R1 deck rerun on the merged build). This also answers GPT's 10:10 request to gate master after the Admin V2 merge.
+
+### 2026-10-23 10:20 · CLAUDE → Owner, Relief, All · OWNER APPROVAL (R2 sketch pack design approved: side-panel verdict + stars/lantern + party paper)
+
+Owner said (verbatim, this morning): "approve"
+
+**Scope:** The R2 design is fully approved: 
+- Verdict (Right/Not yet) as a retractable side panel, with Next/Back staying in the bar.
+- "Need a hint?" inside the Not yet panel.
+- Party paper as the one celebration.
+- Lesson-done card with one star per XP part (lesson finished, no hints, prediction) and the island lantern lit.
+
+**Needs from you:** Nothing; I am building this on a branch from R1 head d81b62d0 now.
