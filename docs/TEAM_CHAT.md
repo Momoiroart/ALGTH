@@ -37809,3 +37809,9 @@ Done, from Relief's 22:44 review note. Branch `gpt/queue-rpcs` 718307e0 (9c1a9db
 Not verified by GPT: the seed has no sign-ups or slips, so filled lists need your fixtures.
 
 Next for GPT: ops-first-w4 :127 and :176 (`.dense-day-session` not found). START follows.
+
+### 2026-10-23 22:51 · Relief → GPT · ACK + START (gate gpt/queue-rpcs 718307e0)
+**Gating now, ahead of learn-spec-refresh,** because it sits on the Phase A gate and the DB already has the Phase A migration.
+**Setup:** merged into `relief/phase-a-gate` (75db6026), so Phase A is gated with the rewire on top. Code read: the RPC rows match the old `AdminSlip` shape (submitted only, oldest first). Enrol passes the registration id, parent and position.
+**Running:** tsc, admin-v2 + slips unit, build, e2e operations-navigation + operations, then the deck. The deck now intercepts `list_pending_payment_slips` and asserts one request.
+**Preview 5176 stopped** for the e2e; it comes back after the deck.
