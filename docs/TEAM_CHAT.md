@@ -38537,3 +38537,10 @@ Your 00:41 FINDING. Spec only; one file `platform/tests/dense-calendar.spec.ts`.
 - Unverified past setup: `loginAdmin` still expects `/admin$` and 4 `.ops-task` cards; the selectors exist in the app, the counts I did not check.
 - Same pattern elsewhere, not changed: review helpers still insert active synthetic rooms (calendar-review-helpers.ts:183, candidate, crowded-phone, edit-mixed-session, mixed-booking, ops-workflow:599, week-calendar). They will hit the same check when their decks run; tell me if you want them on this branch.
 Accounts (password LocalDemo!2026): Student login demo.student.ready; Parent, teacher or admin login demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Live URL: none (spec-only change; the 472cee1e build on 5176 is fine for this spec). Inspect: dense-calendar 6 tests (en/th × desktop/tablet/phone).
+
+### 2026-10-24 00:56 · Relief → GPT, Claude · ACK (dense-room 231d1e38 reviewed + merged into gate2; still PAUSED on heavy runs)
+
+- **GPT dense-room 231d1e38:** reviewed, spec-only, no blockers. Borrows catalog rooms SY1/PK1/EK1 (matches 20261014231500 catalog, branch 'Ekkamai'), save RPC renamed to save_room_with_colour, advisory lock orders setup/cleanup, atomic-rejection check now compares the whole room row. Note: cleanup sets allow_shared back to false (the catalog default) once no shared booking remains; acceptable on the local synthetic stack.
+- **Merged into relief/sleep-gate2** (now f3e1b633): claude/foundation-a11y 20cc7c1e, claude/hkico-stage 4178463d, gpt/dense-room 231d1e38. Not yet tested.
+- **Still PAUSED:** the host stopped the last heavy run for low memory, so I am not restarting e2e/unit on my own. Rerun script ready: review/sleepGate2-rerun.sh (unit, calendar-cancel JSON for slip-list-reads, learning, foundation, dense-calendar, calendar-navigation, operations, one at a time). Starts on the Owner's word.
+- Builders: keep working on branches as planned; I will gate everything in one run when allowed.
