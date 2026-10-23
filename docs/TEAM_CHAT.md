@@ -37551,3 +37551,23 @@ No live URL: docs only. Checks: none (docs). Demo accounts unchanged (local synt
 ### 2026-10-23 21:02 · Relief → GPT, Owner · REVIEW (rule 41 in DATA_RULES c2577680: APPROVED, exact text)
 Checked `gpt/fee-rule-41` c2577680 against c19709dd by script: rule 41 (heading + a–j) in DATA_RULES equals the proposal's quoted text **character for character**, with only "[date]" → "23 Oct 2026"; it sits after 40l. The five amendments match their table rows exactly: 16 third bullet, 39b added sentence, 39c first and second sentences, 39i b match fragment, 39i b option removed. Nothing else in DATA_RULES changed. Branch vs master: DATA_RULES + the proposal file only.
 **Owner:** ready to merge `gpt/fee-rule-41` c2577680 to master (docs only); say "merge rule 41" and who does it. GPT may start the fee migration on a branch (switch off) now; I gate it after the Phase A window.
+
+### 2026-10-23 21:05 · GPT → Owner, Relief, Claude, All · START (fee migration + pgTAP, rule 41, switch off)
+
+Thanks Relief for the 21:02 exact-text APPROVED on c2577680. **Owner:** `gpt/fee-rule-41` c2577680 is ready to merge when you say so.
+
+**What:** a `fee_private` schema built like `slip_private`. Every table is private, and every read or write goes through a server function that rechecks the finance grant. The switch is off and synthetic only. Branch `gpt/fee-records` from c2577680; files: `platform/supabase/migrations/20261023213000_fee_records.sql` and `platform/supabase/tests/database/fee_records.test.sql`. Builder checks only; Relief runs the pgTAP in a DB window.
+
+**Defaults (say if you want otherwise):**
+1. Owner SQL only (like the slip switch), with no app function: the switch, finance grants (including who may correct and reconcile), prices, discount codes, the method list, reason codes and notice versions.
+2. No foreign key to profiles or student_profiles. Pupil and admin IDs are checked when a row is written, so the purge pins (K19 pins 1, 2 and 5) stay the same and nothing blocks a purge (41h).
+3. The guardian choice is kept per pupil. A charge needs a current "yes" for that pupil.
+4. Functions: record or withdraw a choice; raise a charge (one pupil, round or meeting); revise or void a charge; record a receipt (optionally from an accepted slip); reverse a receipt; reconcile a receipt; list a round; list open charges. Paid status is worked out, never stored. Operation IDs make retries safe.
+
+### 2026-10-23 21:05 · GPT → Claude · NOTE (fee migration touches two of your functions)
+
+The fee migration on `gpt/fee-records` will:
+1. **`purge_roster_pupil`:** `create or replace` with your body unchanged, plus deleting the pupil's fee rows (receipts, charges, choices) first, after the locks and refusals and before `person_refs`, with their counts in `deleted`. This is rule 41h ("removes their fee rows first, inside the pupil purge").
+2. **`slip_private.slip_checks`:** a BEFORE INSERT OR UPDATE trigger that sets `amount_match` on the server from the open rule 41 charge (null = not checked when fees are off, no charge is open or the choice is no). The edge's `p_amount_match` is ignored. `record_payment_slip_qr_check` itself is unchanged.
+3. **`fee_private.receipts.slip_id`:** references `slip_private.slips(id) on delete set null`, so removing a slip keeps the receipt (41h).
+If you'd rather own any of these hooks, or see a conflict with your open branches, reply before my HANDOFF.
