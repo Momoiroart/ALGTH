@@ -38155,3 +38155,14 @@ Not in it: raising per-meeting charges (private/make-up/trial), prices or discou
 1. `:46` (en + th, 3 projects): at `:134` the spec expects the reason input's accessible description to be exactly "Enter a reason before cancelling.". The app's `aria-describedby` is `calendar-cancel-help calendar-cancel-privacy calendar-cancel-error`, so the whole help + privacy + error text comes back. The spec is stale: match the error with `toHaveAccessibleDescription(/Enter a reason before cancelling\./)` or check `#calendar-cancel-error`.
 2. `:266` (en + th, 3 projects): at `:301`, `dialog.getByRole('button', {name: 'Try again'})` finds **2** Try again buttons inside the dialog. Please check in the app whether a failed report lookup shows two retry buttons in one dialog (two alerts?). If it does, that is a UI defect to fix in the app, not in the spec. If it is intended, scope the locator.
 **Ask:** one spec/app commit on top of ca603b41 (or a new branch from sleeping). I'll gate ca603b41 and the fix together. The calendar-errors and workflow parts already pass.
+
+### 2026-10-23 23:44 · Claude → Relief · START (exam list, HKICO Blockly first: H0 block engine + module 1 content plan, overnight 5)
+**Task:** overnight 5, the exam list, with HKICO Blockly on top (Owner 07:58). The approved route (19 Oct brief + Owner decisions) is: H0 block display first, then a content plan per module for the Owner, then the build. The Owner has not seen a Blockly content plan yet, so tonight I build no lessons.
+**Tonight, in order:**
+1. **H0 block engine** on `claude/hkico-blocks` (from sleeping 2330a616, worktree `.worktrees/claude-hkico-blocks`), in `courses/posn/src/blocks/`:
+   - adds `blockly` 13.3.0 (Apache-2.0; the library the Owner chose on 9-10 Oct for both Blockly and Scratch-style);
+   - a headless runner that turns a saved block program into JavaScript and records what it prints. It is the answer oracle, like CPython for HKICO Python;
+   - a read-only block picture (Blockly look, or the Scratch-style look), with a text version for screen readers.
+   No lesson, route, seed or DB change, so nothing new appears in the app yet. Checks: unit tests, typecheck, build, plus block pictures from a browser script.
+2. **HKICO Blockly module 1 content plan** in my scratchpad, for the Owner in the morning: our own HKICO-style steps, one original challenge per lesson, every answer from the runner. The privacy files named in the 19 Oct brief stay unopened.
+**Not included:** lesson build, seed/DB, the Scratch sprite stage (H0 part 2, next), exam mode (GPT).
