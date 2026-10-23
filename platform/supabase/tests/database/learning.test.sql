@@ -72,7 +72,8 @@ select is((select count(*) from public.lesson_progress),0::bigint,'other-class t
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
 set local role authenticated;
-select is((select count(*) from public.lesson_progress),1::bigint,'assigned teacher sees learning');
+-- Scoped to the demo student this file reset: the teacher also teaches e2e fixture classes, whose rows may remain.
+select is((select count(*) from public.lesson_progress where student_id='00000000-0000-4000-8000-000000000005'),1::bigint,'assigned teacher sees learning');
 select throws_ok($$select public.save_notebook('f1000000-0000-4000-8000-000000000001','overwrite')$$,'42501',null,'teacher cannot write child note');
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',true);

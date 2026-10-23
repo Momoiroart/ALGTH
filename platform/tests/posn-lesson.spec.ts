@@ -11,11 +11,13 @@ import { studentEn } from '../apps/web/src/i18n/student.en';
 import { studentTh } from '../apps/web/src/i18n/student.th';
 import { freshLearner, pinPosn, posnLesson, posnSeeded } from './support/learner';
 import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
+import { skipPageTour } from './support/lesson';
 
 // POSN written-test lesson (theory2560 page 2 question 1) for a fresh synthetic learner whose class has
 // the POSN course pinned, lesson locked until the test opens it. Every fixture is removed after its test.
 let removeFixture: (() => void) | undefined;
 test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
+test.beforeEach(({ page }) => skipPageTour(page));
 
 // The compiled MSVC trace (read from disk: Node needs an import attribute for JSON). All expected values
 // come from it; no answer is typed by hand.
@@ -64,13 +66,13 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const heavy: string[] = []; page.on('request', request => { if (/players\/luau|courses\/luau\/src\/(index|LessonPlayground)|three|codemirror|luau-web|\/assets\/(luau|LessonPlayground)-[\w-]+\.js/i.test(request.url())) heavy.push(request.url()); });
   await signIn(page, learner.username, locale);
-  // Count from the learner's landing on: sign-in now runs through the approved boat journey on /login, which loads three.js
-  // by design; what is proved here is that the written test itself never loads the Luau studio or a 3D library.
-  heavy.length = 0;
 
   // 1. Locked for the class: closed even by direct URL.
   await page.goto(`/learn/lesson/${posnLesson}`);
   await expect(page.getByText(s.notOpen)).toBeVisible();
+  // Count only on the lesson page: the boat journey (/login), the lobby's island scene and the sea map load three.js by
+  // design; what is proved here is that the written test itself never loads the Luau studio or a 3D library.
+  heavy.length = 0;
 
   // 2. The teacher opens it (the row Classes → lesson access writes). The printed code, no sideways page scroll.
   openLesson(learner.classId);
@@ -156,10 +158,10 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   await expect(dialog.locator('.trace-screen')).toHaveText(trace.stdout.replace(/\n/g, '↵\n'));
   await page.keyboard.press('Escape');
 
-  // 9. The course map shows the lesson mastered; the written test never loaded the Luau studio.
+  // 9. The written test never loaded the Luau studio; the course map shows the lesson mastered.
+  expect(heavy).toEqual([]);
   await page.goto(`/learn/courses?unit=${unit}`);
   await expect(page.locator('.lesson-tile[data-state=mastered]')).toContainText(lesson.title[locale]);
-  expect(heavy).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -172,7 +174,10 @@ test('B: hints, the quiz stop, Show one answer, then handing in without a predic
   await page.goto(`/learn/lesson/${posnLesson}`);
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
 
-  // 1. Hint 1 is open from the start and is recorded.
+  // 1. Hint 1 is open from the start and is recorded. On a phone the tools deck is a bottom sheet, closed until a tab
+  // opens it (S8); wider screens show it open on Hints.
+  const phone = info.project.name === 'phone';
+  if (phone) await page.getByRole('tab', { name: t.hintsTitle }).click();
   const hint = page.waitForResponse(response => response.url().includes('/rpc/use_lesson_hint'));
   await page.getByRole('button', { name: fill(t.revealHint, { n: 1 }) }).click();
   expect((await hint).ok()).toBe(true);
@@ -210,7 +215,8 @@ test('B: hints, the quiz stop, Show one answer, then handing in without a predic
   expect(progress(learner.id, "hints_used || ',' || answer_revealed")).toBe('3,true');
   await expect(page.locator('.trace-worked')).toContainText(`${facts.series} = ${answer}`);
 
-  // 4. No prediction: one nudge, then "Hand in anyway". A pass after help: 50 XP.
+  // 4. No prediction: one nudge, then "Hand in anyway". A pass after help: 50 XP. (The phone's open sheet sits over the answer.)
+  if (phone) await page.locator('.trace-sheet-close').filter({ visible: true }).click();
   await page.locator(`#${id}-answer`).fill(answer);
   await handIn(page);
   await expect(page.locator('.trace-nudge')).toBeVisible();

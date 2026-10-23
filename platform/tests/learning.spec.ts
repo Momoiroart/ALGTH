@@ -13,8 +13,8 @@ test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 // Phase 2 gate: a seeded student finishes Foundations and progress survives logout.
 const foundations = ['find-the-platform', 'use-a-variable', 'make-it-solid', 'call-a-function', 'build-the-route'];
 const copy = {
-  en: { keep: 'Keep building', unit: 'Unit', completed: 'Completed', total: 'Total', locked: 'Locked', mastered: 'Mastered', notOpen: 'This lesson is not open for your class yet.' },
-  th: { keep: 'สร้างต่อกันเลย', unit: 'หน่วยการเรียน', completed: 'เรียนจบแล้ว', total: 'ทั้งหมด', locked: 'ยังล็อกอยู่', mastered: 'ทำได้เองแล้ว', notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน' },
+  en: { keep: 'Continue', unit: 'Unit', completed: 'Completed', total: 'Total', locked: 'Locked', mastered: 'Mastered', notOpen: 'This lesson is not open for your class yet.' },
+  th: { keep: 'ไปต่อ', unit: 'หน่วยการเรียน', completed: 'เรียนจบแล้ว', total: 'ทั้งหมด', locked: 'ยังล็อกอยู่', mastered: 'ทำได้เองแล้ว', notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน' },
 };
 
 async function signIn(page: Page, user: string, locale: 'th' | 'en') {
@@ -42,8 +42,9 @@ test('student finishes Foundations and the progress survives logout', async ({ p
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
 
   await signIn(page, learner.username, locale);
-  await page.getByRole('link', { name: t.keep }).click();
-  await expect(page).toHaveURL(/\/learn\/lesson\/f1100000-0000-4000-8000-000000000001$/);
+  // The lobby's quest card (Continue) opens the next lesson with its map context (lessonLink: ?class=&course=&unit=).
+  await page.getByRole('link', { name: t.keep, exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/lesson\/f1100000-0000-4000-8000-000000000001(\?|$)/);
 
   for (const [index, slug] of foundations.entries()) {
     const lesson = lessons.find(item => item.id === slug)!;
@@ -84,16 +85,16 @@ test('student finishes Foundations and the progress survives logout', async ({ p
   expect(errors).toEqual([]);
 });
 
-test('ordinary seeded student: Keep building opens a playable lesson, no dead studio links', async ({ page }) => {
+test('ordinary seeded student: Continue opens a playable lesson, no dead studio links', async ({ page }) => {
   // demo.student.ready writes a draft when the lesson opens; clear it so the seed stays as it was. Clear it first too:
   // the local demo (port 5175) shares this database, and a started lesson left by a hands-on visit as this student
-  // becomes Keep building's target (POSN 2560 Q1 on 3 Oct, twice; Relief's note keep-building-flake).
+  // becomes Continue's target (POSN 2560 Q1 on 3 Oct, twice; Relief's note keep-building-flake).
   const clearDemoStudent = () => runLocalSql(clearLearningSql('00000000-0000-4000-8000-000000000005'));
   clearDemoStudent();
   removeFixture = clearDemoStudent;
   await signIn(page, 'demo.student.ready', 'en');
-  await page.getByRole('link', { name: copy.en.keep }).click();
-  await expect(page).toHaveURL(/\/learn\/lesson\/f1100000-0000-4000-8000-000000000001$/);
+  await page.getByRole('link', { name: copy.en.keep, exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/lesson\/f1100000-0000-4000-8000-000000000001(\?|$)/);
   await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(copy.en.notOpen)).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Open full studio' })).toHaveCount(0);
@@ -131,7 +132,8 @@ test('notebook edits survive leaving at once, signing out at once, and a failed 
   await note.fill('first idea');
   await expect(page.locator('.save-notice')).toHaveText('Saving…');
   await page.getByRole('link', { name: 'My lessons' }).first().click();
-  await expect(page).toHaveURL(/\/learn\/courses$/);
+  // Back returns to the lesson's own unit on the map (backLink: ?course=&unit=).
+  await expect(page).toHaveURL(/\/learn\/courses(\?|$)/);
   // Come back without a page reload (the lesson tile now sits behind the sea map's 3D charts, whose links wait for the
   // camera; the browser's Back is the same in-app navigation, so the page's cached copy is what shows).
   await page.goBack(); await expect(page).toHaveURL(/\/learn\/lesson\/f1100000-0000-4000-8000-000000000001$/); await openNote();

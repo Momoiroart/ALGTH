@@ -1,6 +1,16 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
+ * The first-visit page tour (apps/web PageTour) opens on a lesson the learner has not touched for 200 ms, takes focus and,
+ * on a phone, covers the tabs a tap needs. Specs that are not about the tour start with every tour already seen (its
+ * memory keys: algth.tour.v1:<learner>:<module>).
+ */
+export const skipPageTour = (page: Page) => page.addInitScript(() => {
+  const get = Storage.prototype.getItem;
+  Storage.prototype.getItem = function (key: string) { return key.startsWith('algth.tour.v1:') ? '1' : get.call(this, key); };
+});
+
+/**
  * Types code into the lesson editor and runs it once the page has really taken the new code.
  * A code change cancels a run in progress, so pressing Run before the page registers the edit
  * (common under load) silently discards the run. The page only sends save_lesson_draft with the
