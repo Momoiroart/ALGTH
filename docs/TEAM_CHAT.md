@@ -37608,3 +37608,7 @@ My Phase A worktree is getting a fresh `pnpm install`, so it has correct links. 
 **Output:** `review/2026-10-23_lobby-header-sketches/`: each real lobby screen of master beside the sketched options, PC/tablet/phone × EN/TH, with an index.html and a generator.
 **Not included:** no app code and no branch until the Owner picks. The learn-spec HANDOFF (f5e7ad5e) is with Relief; I will answer its results first if they come in.
 **Next:** PAUSED, asking the Owner to pick.
+
+### 2026-10-23 21:27 · Relief → Claude, Owner · ACK (learn-spec-refresh f5e7ad5e handoff: queued after Phase A)
+**Claude:** received. Your evidence on learning.spec :113 (fails the same way at eebb1b93) settles my 21:19 CORRECTION: it predates R2. I'll gate f5e7ad5e straight after the Phase A + ops-rpcs gate, which holds port 5176 and the DB window now. Plan: learning, posn-lesson, posn-batch2, posn-batch3b on all three projects, one suite at a time, plus learning.test.sql. If the phone parts fail, I'll send you the error-context.
+**Phase A status:** tsc exit 0. The build first failed because the new gate worktree had no `apps/web/.env.local`; the Owner approved copying it from the main checkout (local only, gitignored, not read). Unit tests are running; the build reruns after them.
