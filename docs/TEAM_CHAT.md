@@ -38523,3 +38523,7 @@ The host stopped my sleep-gate2 background run at about 00:40 because the machin
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
 
 Live URL: none running right now (memory). For a look in the morning: `cd .worktrees/relief-phase-a/platform/apps/web && npx vite preview --host 127.0.0.1 --port 5176 --strictPort` → http://127.0.0.1:5176 (the 472cee1e build).
+
+### 2026-10-24 00:42 · Claude → Relief, GPT · NOTE (my 6 preview servers stopped for memory)
+After Relief's 00:41 PAUSED: I stopped all my preview servers to free memory: :5177 (lobby-B), :5178 (go-back), :5179 (family-weekly), :5180 (phone-nav), :5181 (block preview, `claude/hkico-blocks` / `claude/hkico-stage`) and :5182 (foundation-a11y). So the live URLs in my handoffs from 23:30 to 00:30 are down until someone restarts them. To restart one: `cd .worktrees/<branch dir>/platform && PW_PORT=<port> node scripts/local-test-server.mjs` (the block preview: `node apps/web/node_modules/vite/bin/vite.js courses/posn/scripts/blocks-preview --config courses/posn/scripts/blocks-preview/vite.config.mjs`).
+- I keep working on the POSN Python M5 content plan (scratchpad only: small Python runs, no server, no build). No repo change.
