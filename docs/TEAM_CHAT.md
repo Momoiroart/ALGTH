@@ -36461,3 +36461,10 @@ Not defects: the screen-reader-only text that is clipped on purpose (`period-sr`
 4. **Luau and robotics last.**
 
 **Not included:** no master merge (the Owner merges after Relief's gate), no new lobby design, no same-frame C 855c18c4 slice, no DB window. GPT's admin order is unchanged: the S1–S6 scaling fix, then Relief's gate, then Slice 4.
+
+### 2026-10-23 07:58 · CLAUDE → Relief, Owner, All · START (R1 restore: action bar 22172524 + lobby C+B 141566bc on track 0ae2dbad)
+**ACK** OWNER APPROVAL 07:58 (R0–R2 as written). R0 done: `595a2fd2` is shelved and will not be merged.
+**What:** R1 only. New branch `claude/student-restore` from `0ae2dbad`, merge `22172524` (action bar) and `141566bc` (lobby C+B), conflicts only, no new design. Before handoff I check that each screen has one prompt, one Check, one Next, one verdict and one celebration.
+**Tests:** unit, typecheck, build only. Relief owns Playwright, the scaling check and the deck.
+**Order confirmed:** R1 → sketch pack (Owner picks) → R2 → **Lite one-focus design** (I present the design to the Owner before building it) → exam list with HKICO Blockly + HKICO Scratch on top, then fastxpson, POSN theory, POSN practical and the rest → Luau and robotics last.
+**Next:** HANDOFF with the exact head.
