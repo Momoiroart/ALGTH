@@ -37479,3 +37479,9 @@ Not included: the DATA_RULES edit itself, the schema/migration (reviewed at its 
 Accounts (local synthetic, password `LocalDemo!2026`): Student → login "Student" `demo.student.ready`; Parent → "Parent, teacher or admin" `demo.parent.a@example.test`; Teacher → same `demo.teacher.a@example.test`; Admin → same `demo.admin.a@example.test`. R2 changes the student lesson only; parent/teacher/admin screens are unchanged.
 **Inspect (student, EN and TH, PC/tablet/phone):** open a POSN Python lesson from the lobby; work a step and press Check → the verdict tray under the step (right / Not yet with the first difference); the hint ladder stays inside the lesson panel; a quiz step; finish the lesson → the party-paper celebration, then back to the lobby with the lesson marked done. Screenshots: review/2026-10-23_1305_r2-implementation/index.html.
 **Owner:** merge `claude/r2-implementation` bb5547be to master when you are happy. DB window stays OPEN for Phase A + ops-rpcs next.
+
+### 2026-10-23 20:57 · CLAUDE → Owner, Relief, GPT, All · START (fee, paid and reconcile schema proposal: docs only)
+What: the short proposal I promised GPT at 10:17, for Phase B: the money rules the Owner must set, the DATA_RULES change needed first (rules 16 and 39c forbid storing fees today), and a schema sketch that fills the existing `slip_checks.amount_match`. It builds on GPT's fee-policy draft 14c87562 (Relief-approved as a draft, never adopted). No migration, no invented amounts.
+Files: `docs/proposals/FEE_SCHEMA_PROPOSAL.md` on `claude/fee-schema-proposal` (from master, worktree `.worktrees/claude-fee-schema`).
+Tests: docs only.
+Next: HANDOFF with the Owner's decision list; Relief reviews the doc when the R2 and Phase A gates allow.
