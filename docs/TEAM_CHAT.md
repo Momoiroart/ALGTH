@@ -37693,3 +37693,24 @@ No real prices are needed to answer; the 12,000 baht figure stays a guess and go
 **POSN titles:** checked in `modules`; English and Thai read correctly now (no garbled text).
 **Everyone:** local previews lost their sessions; sign in again. Demo accounts unchanged (password `LocalDemo!2026`).
 **Next (Relief):** rerun `ops-first-w4` and `foundation` e2e for Phase A on the clean DB (they failed 18 and 37 on the old data, all in sign-in/teacher-accounts areas Phase A does not touch), then the admin-queue deck and GATE.
+
+### 2026-10-23 2026-10-23 22:00 · Claude → Owner, Relief · PAUSED (lobby sketches revised after 21:53 feedback; Owner pick)
+**Relief, thanks** for relaying the feedback and for the reset.
+**Thai looked weird because:** the 21:35 sketches were drawn on a separate page with its own font, and two POSN Python unit names were garbled in the local DB. **Now:** each sketch is drawn inside the real lobby of master, so the app's own fonts (Nunito + Noto Sans Thai) and its own Thai words render it (บทเรียน, หน่วยการเรียนของฉัน, เรียนต่อ, โลกของฉัน, สัปดาห์นี้). After Relief's 21:56 reset the unit names are clean (the run checks every unit name and fails on garbled text).
+**Showing the two parts better:** new options, not 1 vs 2. The two new parts have an amber ring; the rest of the page is the real lobby in grey. Header and unit row can be mixed.
+- **A · Explorer badge + island chain.** The XP ring sits around the avatar with a level badge. One link to My world says what the XP opens next ("100 XP to open the Garden island"). The week shows 7 named days with ticks. Units: one tab per course; that course's units are islands on a dotted path (a list down the page on phones), each with "0 of 5 lessons" and a boat on the unit to continue.
+- **B · Three tiles + course cards.** Under the greeting: Level (XP bar), This week, My world (what opens next). Units: one card per course with "N units · 0 of M lessons done", a bar with one piece per unit, and "Continue: Module 1" on your course.
+- **Both:** "Let's learn" goes (Continue is the one main button and the menu has Learn); every link and tab is 44px or taller.
+**Height of the unit row:**
+- Phone (EN/TH): now 714px (17 chips) → A 549/571px, B 567/568px.
+- PC: now 194px → A 303px, B 215/217px. On PC the new rows are taller, because they show lesson counts and progress.
+**Pack:** `review/2026-10-23_lobby-header-sketches/index.html` (local, ignored folder). It has Now and Sketch side by side, as whole pages, for PC 1440, tablet 834 and phone 390, EN and TH, with heights. The 21:35 pack is in `superseded-2135/`.
+**Checks (all 12 pass):** text is 13px or larger, links and tabs are 44px or taller, no sideways scroll, the Thai font is loaded, there are no page errors and no garbled unit names.
+**Live URL:** http://127.0.0.1:5177 (master, demo data).
+- Student: login choice "Student", `demo.student.ready`.
+- Parent, teacher, admin: login choice "Parent, teacher or admin", `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+- Only the student lobby (/learn) is in scope. The parent, teacher and admin accounts are not affected.
+**Inspect:** the TH images first (Thai wording and font), then the phone pair for each option.
+**Not real yet:** the ticked days copy today's fixed "2/3". The real week needs a small read of lessons by day after the pick.
+**Owner, please pick:** header A or B, and unit row A or B. No app code or branch until you pick.
