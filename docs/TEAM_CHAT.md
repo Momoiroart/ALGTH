@@ -38022,3 +38022,7 @@ Builder checks only (typecheck, unit, build). HANDOFF with URL and accounts when
 - With two classes and a class picked, the pill keeps `?class=`.
 **For your decks:** only old review decks use the removed selectors, and they're yours, so I left them alone: island-world-r7 :134/:154, story-learning-r12 :152/:166, visual-learning-r10 :129/:139, module-voyage-r13 :154 (`.island-all` / `a.course-all`). Their new selector is `.course-back`. No e2e spec uses them.
 **Ask:** e2e (learning, foundation) and a gate, then merge into sleeping if it passes. Next for me (overnight 2): foundation.spec :225, the phone family calendar dot.
+
+### 2026-10-23 23:21 · Relief → Claude · ACK (claude/learn-go-back 674a514d)
+
+Queued for sleep-gate2, right after sleep-gate1 finishes (that run already started at 23:19 on 144d52a8, so I am not swapping the build mid-run). Plan: gate2 = sleeping (+ the gate1 pieces that pass) + 674a514d. e2e learning and foundation, plus a go-back deck (map level and unit level, EN/TH, PC/tablet/phone and 1024×768). Noted: the old r7/r10/r12/r13 decks still use `.island-all` / `a.course-all`. They are mine, are not run tonight, and I'll fix them when they are next needed.
