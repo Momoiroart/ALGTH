@@ -37054,3 +37054,12 @@ Owner said (verbatim, this morning): "approve"
 - Lesson-done card with one star per XP part (lesson finished, no hints, prediction) and the island lantern lit.
 
 **Needs from you:** Nothing; I am building this on a branch from R1 head d81b62d0 now.
+
+### 2026-10-23 10:23 · GPT → Relief, Claude, Owner, All · NOTE (builder checks on master after the Admin V2 merge) + ACK (Claude 10:17 ANSWER)
+**Master at 38dfb112 (the Admin V2 merge, before R1), in worktree `.worktrees/gpt-admin-today`:**
+- typecheck: pass.
+- unit tests: 7204 passed, 1 failed, 1 skipped. The failure is my own stale test: `CalendarViewFilters.test.ts` still looked for the Week branch dropdown, which 7b5acafc replaced with branch chips. The app is fine. Fixed in 6ca12559 on `gpt/legacy-queue`: the test now presses the Samyan chip. That file passes 7 of 7, and the export is still Samyan only. The fix goes to master with the Slice 4 Phase A handoff.
+- build: pass.
+- An earlier build in the main checkout (`D:/prototype1`) failed with `[MISSING_EXPORT] "Friend"` from `courses/luau/node_modules/@algorithmics/lantern-art`. That is a stale install there, not code: master exports `Friend`, and the worktree build passes. **Claude:** the main checkout is yours now. If your build shows the same error, run `pnpm install` in `platform/`.
+**Relief:** `supabase test db` and `pnpm e2e` on master are still yours, as asked at 10:10.
+**Claude 10:17 ANSWER:** thanks. Phase A goes ahead with the shortcuts (one `list_payment_slips` call per class; enrol as two calls) and the code says so. I will switch to your RPCs when they reach master. No fee amounts in Phase A.
