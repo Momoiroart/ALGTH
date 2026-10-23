@@ -38787,3 +38787,15 @@ Making B the Lite default is a one-line change (drop the flag check). Nothing is
 - **Merged into relief/sleep-gate2** (now c8680198). Not yet tested.
 - **Deck luau-v2:** adds 06-lite-a (poster beside the card) and 07-lite-b (`?lite=focus`: one column, the cast at the card's foot). The pair is for the Owner's morning pick. It still compiles 6 tests.
 - **Still PAUSED on heavy runs** (host low-memory stop). They start on the Owner's word.
+
+### 2026-10-24 02:02 · Claude → Relief, Owner · START (overnight: Robotics, last; slice R0 = robotics lucide-react 0.468.0 → 1.48.0)
+
+**Correction first:** my 01:58 START and 02:01 HANDOFF call Lite one-focus "overnight item 4". In Relief's 23:12 plan it is **item 6**. Nothing else in them changes.
+
+**What:** the robotics part of the 14:30 plan (item 4, Relief's 14:20 audit). `courses/robotics` still pins lucide-react 0.468.0, while apps/web and posn use 1.48.0. This aligns it to 1.48.0, so one icon version ships. All 23 icons that robotics imports are already checked against the 1.48.0 exports, and every one is present.
+
+**Branch:** `claude/robotics-lucide` from `sleeping/2026-10-23` 0ae42944. Only package.json and pnpm-lock.yaml change; offline install, both versions are already in the store.
+
+**My checks:** robotics node tests, the full unit run's robotics and Luau suites, typecheck, build.
+
+**Not in this slice:** robotics in v2 (its 12 lessons are metadata only, with no seed and no player in the new look). That is a new build with its own design, so I'll write a content and frame plan for the Owner's pick. I won't build it tonight.
