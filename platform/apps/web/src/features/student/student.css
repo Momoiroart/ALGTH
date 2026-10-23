@@ -48,6 +48,14 @@
 .lesson-celebration-xp li{display:flex;align-items:center;gap:8px;min-height:28px}
 .lesson-celebration-xp b{margin-left:auto;padding-left:12px;font-weight:800}
 .lesson-celebration-star{display:flex;align-items:center;gap:8px;margin:0;flex:0 1 auto;font-weight:800}
+/* R2 (the Owner 23 Oct): each XP part earned is a star pill, then the lantern line, in the star colour (both themes). */
+.lesson-celebration-xp{display:flex;flex-wrap:wrap;gap:8px 10px}
+.lesson-celebration-xp li{gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--color-star) 16%,var(--color-surface))}
+.lesson-celebration-xp b{margin-left:0;padding-left:0}
+.lesson-celebration .lesson-celebration-part-star{color:var(--color-star);fill:currentColor;flex:none}
+.lesson-celebration-lantern{display:flex;align-items:center;gap:10px;margin:0;flex:1 1 100%;font-weight:800;color:var(--color-star)}
+.lesson-celebration .lesson-celebration-lantern svg{color:var(--color-star);flex:none}
+.lesson-celebration[data-compact] .lesson-celebration-lantern{flex:0 1 auto}
 .lesson-celebration-level{display:grid;gap:6px;flex:1 1 220px;min-width:0;font-weight:700}
 .lesson-celebration[data-kind=repeat] .lesson-celebration-level{flex:0 1 auto}
 .lesson-celebration-bar{display:block;height:14px;border-radius:99px;background:var(--color-surface);border:1px solid var(--color-border);overflow:hidden}

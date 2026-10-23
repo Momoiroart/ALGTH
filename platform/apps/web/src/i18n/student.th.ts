@@ -73,7 +73,7 @@ export const studentTh: StudentCopy = {
   worldTitle: 'โลกของฉัน', worldBody: 'โลกนี้เติบโตตาม XP ที่สะสม ทุกที่ที่ปลดล็อกจะปรากฏในโลกของบทเรียน Luau', backToLessons: 'กลับไปที่บทเรียนของฉัน',
   notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน', lessonMore: 'เพิ่มเติม', notSaved: 'ยังไม่บันทึก งานยังอยู่ในเครื่องนี้', saved: 'บันทึกแล้ว',
   trySaveAgain: 'ลองบันทึกอีกครั้ง', didIt: 'ทำได้แล้ว {learner}!', alreadyInStory: 'บันทึกในเรื่องราวการเรียนรู้แล้ว', level: 'เลเวล', visitWorld: 'ไปที่โลกของฉัน',
-  xpEarned: 'XP ที่ได้', xpLesson: 'เรียนจบบทนี้', xpNoHints: 'ไม่ใช้คำใบ้', xpPrediction: 'ทายผลถูก',
+  xpEarned: 'XP ที่ได้', xpLesson: 'เรียนจบบทนี้', xpNoHints: 'ไม่ใช้คำใบ้', xpPrediction: 'ทายผลถูก', lanternLit: 'โคมบนเกาะสว่างแล้ว',
   levelToNext: (level: number, xp: number, next: number) => `เลเวล ${level} · อีก ${xp} XP ถึงเลเวล ${next}`,
   worldPlaces: 'สถานที่ในโลกของฉัน', worldXp: (xp: number) => `สะสมแล้ว ${xp} XP`, worldAllOpen: 'ปลดล็อกครบทุกที่แล้ว!',
   placeUnlocked: 'ปลดล็อกแล้ว', placeToGo: (xp: number) => `ถัดไป: อีก ${xp} XP`, placeAt: (xp: number) => `เปิดเมื่อมี ${xp} XP`,

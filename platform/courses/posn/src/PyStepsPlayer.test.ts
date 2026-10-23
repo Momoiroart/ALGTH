@@ -194,7 +194,7 @@ class Node {
   removeAttribute(name: string) { delete this.attributes[name]; }
   getAttribute(name: string) { return this.attributes[name] ?? null; }
   addEventListener() {} removeEventListener() {} focus() {} blur() {} scrollIntoView() {}
-  querySelector() { return null; } closest() { return null; }
+  querySelector() { return null; } closest(_selector?: string): Node | null { return null; }
   getBoundingClientRect() { return { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }; }
   get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map(child => child.textContent).join(''); }
   set textContent(text: string) {
@@ -403,7 +403,33 @@ describe('the verdict tray', () => {
     expect(en).toContain(`aria-expanded="true" aria-controls="py-${lesson.id}-tray"`);
     const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: wrong }));
     expect(th).toContain(`${pyCopy.th.trayHide}</button>`);
-    expect([pyCopy.en.trayHide, pyCopy.en.trayShow, pyCopy.th.trayHide, pyCopy.th.trayShow]).toEqual(['Hide details', 'Show details', 'ซ่อนรายละเอียด', 'ดูรายละเอียด']);
+    expect([pyCopy.en.trayHide, pyCopy.en.trayShow, pyCopy.th.trayHide, pyCopy.th.trayShow]).toEqual(['Hide', 'Show details', 'ซ่อน', 'ดูรายละเอียด']);
+  });
+  // R2 (the Owner 23 Oct "retracable from side"): under the action bar it is a side panel; pulled back, a slim tab.
+  it('R2: in the bar, a side panel whose Hide grip pulls it back to a tab with its word; Need a hint? goes inside Not yet', async () => {
+    const bar = new Node(1, 'DIV', null); bar.getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 80, width: 0, height: 80 });
+    const spy = vi.spyOn(Node.prototype, 'closest').mockImplementation(function (this: Node, selector?: string) { return selector === '.py-bar' && this.attributes.class === 'py-tray' ? bar : null; });
+    await mount({ initialCode: right('guess'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
+    expect(text()).toContain('Look at the quotes.'); // before any try, in the task area
+    await tick('a'); await press(button(t.check));
+    const tray = () => page.all().find(node => node.attributes.class === 'py-tray')!;
+    expect(tray().attributes['data-side']).toBe('true');
+    const panel = page.all().find(node => node.attributes.id === `py-${lesson.id}-tray`)!;
+    expect(panel.textContent).toContain('Look at the quotes.');
+    expect(text().split('Look at the quotes.')).toHaveLength(2); // once, inside the panel
+    await press(button(t.trayHide));
+    expect(tray().attributes['data-folded']).toBe('true');
+    expect(button(`${t.notYet} · ${t.trayShow}`).attributes['aria-expanded']).toBe('false');
+    expect(page.all().some(node => node.attributes.class === 'party-paper')).toBe(false);
+    spy.mockRestore();
+  });
+  it('R2: party paper falls on each Right!, a new piece set for each', async () => {
+    await mount({ initialCode: right('guess'), onCheckStep: async () => ({ correct: true, awarded: 1, tries: 1 }) });
+    expect(page.all().some(node => node.attributes.class === 'party-paper')).toBe(false);
+    await tick('a'); await press(button(t.check));
+    const paper = page.all().find(node => node.attributes.class === 'party-paper')!;
+    expect(paper.attributes['aria-hidden']).toBe('true');
+    expect(paper.childNodes).toHaveLength(36);
   });
 });
 

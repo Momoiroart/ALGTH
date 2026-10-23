@@ -311,7 +311,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const moduleTitle = finishedModule && fresh?.modules.find(each => each.id === finishedModule.moduleId)?.title[auth.locale];
   const burst = !look || !award || !doneAt ? null
     : finishedModule && moduleTitle ? !moduleClosed && <ModuleBurst t={t} title={moduleTitle} total={finishedModule.total} stars={finishedModule.stars} next={next.kind === 'next' ? lessonLink(next.lesson.id, classId) : undefined} onClose={() => setModuleClosed(true)}/>
-    : <LessonBurst key={doneAt} t={t}/>;
+    // R2: POSN's player throws its own party paper on the last Right!, so only the other players keep the lesson burst.
+    : finishInResult ? null : <LessonBurst key={doneAt} t={t}/>;
   // The "You did it" card goes where the learner is after passing: under POSN's result (finishInResult), else at the top.
   const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId} topic={topic} locale={auth.locale}/> : undefined;
   // Student v2 P1: back, title, a quiet save mark (its words shown only when not saved) and More holding sound and the tour.
