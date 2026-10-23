@@ -219,13 +219,13 @@
 .py-player[data-kind=code] .pc-game-slot:empty{display:none}
 .py-player[data-kind=code]:not(:has(.pc-game-slot:not(:empty))) .py-scene{border-radius:var(--radius-control)}
 @media (min-width:1024px){
-  .py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto 1fr}
+  .py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto auto 1fr}
   .py-player[data-kind=code] .py-story{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;max-width:none}
-  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:2;position:relative;top:auto;aspect-ratio:auto;height:96px;max-height:none;padding:0}
+  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:3;position:relative;top:auto;aspect-ratio:auto;height:96px;max-height:none;padding:0}
   .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2)}
-  .py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:3}
-  .py-player[data-kind=code] .py-top{grid-column:2;grid-row:4;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
-  .py-player[data-kind=code] .py-task{grid-column:1;grid-row:2/span 4}
+  .py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:4}
+  .py-player[data-kind=code] .py-top{grid-column:2;grid-row:5;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+  .py-player[data-kind=code] .py-task{grid-column:1;grid-row:3/span 4}
   .py-player[data-kind=code] .pc-rail{display:grid;gap:12px;min-width:0}
   .py-player[data-kind=code] .pc-rail:empty{display:none}
 }
@@ -291,16 +291,34 @@
 
 /* One focus card on a choice or console step from 1024: the card (about 65%) and the scene column (sticky) beside it. */
 @media (min-width:1024px){
-  .py-player:not([data-kind=code]):not([data-done]){grid-template-columns:minmax(0,65fr) minmax(0,35fr);grid-template-rows:auto 1fr;max-width:2000px}
-  .py-player:not([data-kind=code]) .py-step{display:grid;grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr);gap:12px 20px;padding:20px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface)}
+  .py-player:not([data-kind=code]):not([data-done]){grid-template-columns:minmax(0,65fr) minmax(0,35fr);grid-template-rows:auto auto 1fr;max-width:2000px}
+  .py-player:not([data-kind=code]) .py-step{display:grid;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr);gap:12px 20px;padding:20px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface)}
   .py-player:not([data-kind=code])[data-program] .py-step{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .py-player:not([data-kind=code]) .py-step>:is(.py-top,.py-program,.py-task){grid-column:auto;grid-row:auto;position:static;padding:0;border:0;border-radius:0;background:none}
   .py-player:not([data-kind=code])[data-program] .py-step>.py-top{grid-column:1/-1}
-  .py-player:not([data-kind=code]) .py-scene,.py-player:not([data-kind=code]):not([data-program]) .py-scene{grid-column:2;grid-row:2;position:sticky;top:12px;aspect-ratio:auto;height:min(70vh,560px);max-height:none}
+  .py-player:not([data-kind=code]) .py-scene,.py-player:not([data-kind=code]):not([data-program]) .py-scene{grid-column:2;grid-row:3;position:sticky;top:12px;aspect-ratio:auto;height:min(70vh,560px);max-height:none}
 }
 /* Phone and tablet: the actions stay in reach at the bottom of the screen (one filled button). */
 @media (max-width:1023px){
   .py-player:not([data-kind=code]) .py-step .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
+}
+/* The action bar over the game (the Owner 22 Oct 07:03, "put the next lesson on and previous top of the game and the run
+   and etc on the same"): one row between the lesson map and the scene on every step, so no action needs a scroll. The
+   code step's Run, Check and replay first (PyStepsPlayer's taskBar, CodeTask portals them), then the step's Back, Next,
+   Check and Try again (stepBar); the verdict tray takes its own line under the buttons. Below 1024 it stays at the top of
+   the screen while the work scrolls; from 1024 it is the full-width row 2 of the grid (the rows above move down one). */
+.py-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;padding:8px 12px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface)}
+.py-bar>:empty{display:none}
+.py-bar-task,.py-bar-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.py-bar :is(.py-actions,.pc-actions){flex:1 1 auto;margin:0}
+.py-bar .py-tray,.py-bar-task>:not(.pc-actions){order:9;flex:1 1 100%}
+.py-bar-step .py-actions>.trace-btn.primary{margin-inline-start:auto}
+@media (max-width:1023px){
+  .py-bar{position:sticky;top:0;z-index:4;box-shadow:0 2px 8px rgb(0 0 0 / .06)}
+}
+@media (max-width:479px){.py-bar{padding:8px}}
+@media (min-width:1024px){
+  .py-bar{grid-column:1/-1;grid-row:2}
 }
 /* Slice 2: the reason in the strip, "Need a hint?" and Wun's line at the foot of the scene. */
 .py-verdict-why{margin:0;font-weight:500}
@@ -332,6 +350,14 @@
 .py-tray-toggle svg{flex:none}
 .py-tray:not([data-folded]) .py-tray-toggle svg{transform:rotate(180deg)}
 @media (max-width:479px){.py-tray{grid-template-columns:minmax(0,1fr)}.py-tray-toggle{justify-self:end}}
+/* Phone fold (Relief 22 Oct sweep): in the bar the toggle sits on the row under the actions and the reason scrolls in a
+   shorter box, so Hide details stays on the first screen; folded, the chip and Show details share one row. */
+@media (max-width:479px){
+  .py-bar .py-tray-toggle{grid-row:1}
+  .py-bar .py-tray>.py-verdict{grid-row:2;max-height:min(26vh,13rem)}
+  .py-bar .py-tray[data-folded]{grid-template-columns:minmax(0,1fr) auto}
+  .py-bar .py-tray[data-folded]>.py-verdict{grid-row:1}
+}
 .py-tray[data-verdict=right] .py-verdict-mark{position:relative}
 .py-tray[data-verdict=right] .py-verdict-mark::after{content:'';position:absolute;inset:-4px;border:2px solid #1f7a4d;border-radius:50%;opacity:0;pointer-events:none}
 /* Its own motion: right lifts with a ring off the tick; not yet settles down softly (no shake); the detail opens, the chip folds fast. */

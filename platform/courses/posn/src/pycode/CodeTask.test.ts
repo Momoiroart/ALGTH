@@ -794,23 +794,25 @@ describe('F1 + H1: the side rail on a wide screen and the game slot', () => {
   const classes = () => dom.all().filter(node => node.nodeType === 1).map(node => node.getAttribute('class') ?? '');
   const at = (name: string) => classes().findIndex(each => each.split(' ').includes(name));
   function Railed({ wide }: { wide: boolean }) {
-    const [slot, setSlot] = useState<HTMLElement | null>(null); const [game, setGame] = useState<HTMLElement | null>(null);
+    const [slot, setSlot] = useState<HTMLElement | null>(null); const [game, setGame] = useState<HTMLElement | null>(null); const [bar, setBar] = useState<HTMLElement | null>(null);
     return createElement('div', null,
+      createElement('div', { className: 'bar-slot', ref: setBar }),
       createElement('div', { className: 'game-slot', ref: setGame }),
       createElement('aside', { className: 'rail-slot', ref: setSlot }),
-      createElement(CodeTask, base({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }), rail: wide ? slot : null, game, task: wide ? createElement('p', { className: 'task-text' }, 'the task') : undefined })));
+      createElement(CodeTask, base({ wrong: 3, onRevealStep: async () => ({ awarded: 0, answer: [] }), rail: wide ? slot : null, game, bar, task: wide ? createElement('p', { className: 'task-text' }, 'the task') : undefined })));
   }
   const inside = (slot: string, name: string) => dom.all().find(node => node.getAttribute?.('class') === slot)!.all().some(node => (node.getAttribute?.('class') ?? '').split(' ').includes(name));
-  it('wide: the tabs (Task first and open, the hints, Compare) and Show me how go into the rail, before the editor in the page; the boxes into the game slot', async () => {
+  it('wide: the tabs (Task first and open, the hints, Compare) and Show me how go into the rail, before the editor in the page; the boxes into the game slot, Run, Check and the verdict into the bar over it', async () => {
     await act(async () => { root!.render(createElement(Railed, { wide: true })); });
     expect(inside('rail-slot', 'pc-tabs')).toBe(true);
     expect(inside('rail-slot', 'task-text')).toBe(true);
     expect(dom.all().find(node => node.getAttribute?.('class') === 'rail-slot')!.textContent).toContain(t.showMe);
     expect(byId('py-demo-fix-sum-rail-tab-task')!.attributes['aria-selected']).toBe('true');
     expect(inside('game-slot', 'pc-game')).toBe(true);
-    expect(inside('game-slot', 'pc-actions')).toBe(true);
-    expect(inside('game-slot', 'py-tray')).toBe(true);
-    expect(inside('game-slot', 'pc-side-controls')).toBe(true);
+    expect(inside('bar-slot', 'pc-actions')).toBe(true);
+    expect(inside('bar-slot', 'py-tray')).toBe(true);
+    expect(inside('game-slot', 'pc-actions')).toBe(false);
+    expect(at('bar-slot')).toBeLessThan(at('game-slot'));
     expect(at('rail-slot')).toBeLessThan(at('fake-editor'));
     // the fix/write sentence moves into the Task tab too (one home)
     expect(inside('rail-slot', 'pc-task')).toBe(true);

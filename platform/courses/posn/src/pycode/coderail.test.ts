@@ -32,18 +32,27 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
   it('H1 layout: the game panel (Wun + the boxes slot) and the sticky tabs box in the rail, the main column ~63% from 1280', () => {
     const f1 = split(steps).f1;
     expect(f1).toContain('.py-player[data-kind=code] .pc-game-slot{margin-top:-16px;min-width:0}');
-    expect(f1).toContain('.py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto 1fr}');
+    expect(f1).toContain('.py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto auto 1fr}');
     expect(f1).toMatch(/@media \(min-width:1280px\)\{\s*\.py-player\[data-kind=code\]\{grid-template-columns:minmax\(0,1\.7fr\) minmax\(340px,1fr\)\}/);
-    expect(f1).toContain('.py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:3}');
-    expect(f1).toMatch(/\.py-player\[data-kind=code\] \.py-top\{grid-column:2;grid-row:4;position:sticky;top:12px;align-self:start;max-height:calc\(100dvh - 24px\);overflow-y:auto/);
-    expect(f1).toContain('.py-player[data-kind=code] .py-task{grid-column:1;grid-row:2/span 4}');
+    expect(f1).toContain('.py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:4}');
+    expect(f1).toMatch(/\.py-player\[data-kind=code\] \.py-top\{grid-column:2;grid-row:5;position:sticky;top:12px;align-self:start;max-height:calc\(100dvh - 24px\);overflow-y:auto/);
+    expect(f1).toContain('.py-player[data-kind=code] .py-task{grid-column:1;grid-row:3/span 4}');
     expect(f1).toMatch(/\(max-height:800px\)\{\s*\.py-player\[data-kind=code\] \.py-story\{display:none\}\s*\}/);
     expect(f1).not.toContain('data-fold');
+  });
+  it('the action bar over the game (the Owner 22 Oct 07:03): row 2 across the grid from 1024, at the top of the screen below', () => {
+    const tail = steps.slice(steps.indexOf(round2));
+    expect(tail).toMatch(/@media \(min-width:1024px\)\{\s*\.py-bar\{grid-column:1\/-1;grid-row:2\}/);
+    expect(tail).toMatch(/@media \(max-width:1023px\)\{\s*\.py-bar\{position:sticky;top:0;/);
+    expect(tail).toContain('.py-player:not([data-kind=code]) .py-step{display:grid;grid-column:1;grid-row:3;');
+    expect(tail).toContain('grid-template-rows:auto auto 1fr;max-width:2000px}');
+    // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
+    expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
   });
   it('I1: the game panel has room for the 3D meadow from 1024 x 761 (taller from 1600 x 1000), a 56 px flat badge from 760 down', () => {
     const f1 = split(steps).f1;
     // I1 review P2: the tall panel only with data-want3d (3D can run: PyStepsPlayer drops it on failure); else 96 px, flat Wun at 2x
-    expect(f1).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-kind=code\] \.py-scene\{grid-column:2;grid-row:2;[^}]*height:96px;/);
+    expect(f1).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-kind=code\] \.py-scene\{grid-column:2;grid-row:3;[^}]*height:96px;/);
     expect(f1).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-kind=code\] \.py-scene-flat \.trace-wun\{transform:scale\(2\)\}/);
     expect(f1).toMatch(/@media \(min-width:1024px\) and \(min-height:761px\)\{\s*\.py-player\[data-kind=code\] \.py-scene\[data-want3d\]\{height:clamp\(200px,28vh,320px\)\}\s*\.py-player\[data-kind=code\] \.py-scene\[data-want3d\] \.py-scene-flat \.trace-wun\{transform:scale\(2\.6\)\}/);
     expect(f1).toMatch(/@media \(min-width:1600px\) and \(min-height:1000px\)\{\s*\.py-player\[data-kind=code\] \.py-scene\[data-want3d\]\{height:clamp\(260px,30vh,420px\)\}/);
