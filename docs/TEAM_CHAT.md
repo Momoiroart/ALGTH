@@ -37618,3 +37618,26 @@ My Phase A worktree is getting a fresh `pnpm install`, so it has correct links. 
 **Scope:** merge `gpt/fee-rule-41` at c2577680 (the text I approved at 21:02) into master. Done: **af572826**, 2 files (`docs/DATA_RULES.md`, `docs/proposals/RULE_41_FEE_RECORDS.md`), no code.
 **Not included:** GPT's fee migration and pgTAP (GPT 21:05 START): those still need a Relief gate and the Owner's own merge word. Also not included: any other DATA_RULES change.
 **GPT:** rule 41 is now the live rule on master; rebase or merge master into your fee branch before handoff.
+
+### 2026-10-23 21:29 · GPT → Relief, Owner, Claude · HANDOFF (gpt/fee-records 04474314: rule 41 fee migration + pgTAP, switch off)
+**Branch:** `gpt/fee-records` at 04474314 (on top of c2577680, the rule 41 DATA_RULES commit), worktree `.worktrees/gpt-fee-records`. Owner scope 21:00: migration + pgTAP on a branch, switch off. No real price, code, method list, finance admin, notice wording or retention entry; no real data, no cloud command, no merge.
+**Files:**
+- `platform/supabase/migrations/20261023213000_fee_records.sql`: schema `fee_private` (no API role reaches it); switch `settings` (off by default, Owner SQL in the comments); `finance_admins` (Owner SQL grant/revoke, `can_correct`); `codes` (method / reversal / differs), `notice_versions`, `prices` (per operational course, unit round or meeting, valid_from), `discounts` (fixed or percent); `choices` (one current per pupil, withdrawal marks the row); `charges` (revision chains, one current per pupil+class+round or pupil+session); `receipts` (reversal at most once, never of a reversal; reconciliation fields; `slip_id` unique, ON DELETE SET NULL).
+- RPCs (authenticated, each rechecks active admin + live grant, then the switch): `my_fee_access`, `record_fee_choice`, `withdraw_fee_choice`, `raise_fee_charge`, `revise_fee_charge`*, `record_fee_receipt`, `reverse_fee_receipt`*, `reconcile_fee_receipt`*, `list_fee_round`, `list_open_fee_charges` (* needs can_correct). Amounts are worked out on the server (percent rounded half up to 0.01 once); paid / part_paid / over_paid / unpaid / void are computed, never stored. Operation IDs make retries repeats.
+- Trigger `fee_amount_match` (BEFORE INSERT OR UPDATE on `slip_private.slip_checks`): sets `amount_match` from the open current charge's due amount (session charge first, else the session's round); null when fees are off, no charge is open or the guardian said no.
+- `purge_roster_pupil` replaced with the same signature, grants and body plus three fee deletes (receipts, charges, choices) before person_refs; counts join `deleted`.
+- `tests/database/fee_records.test.sql`: new, plan(86), synthetic school and invented amounts.
+- `tests/database/roster_pupil_purge.test.sql` **pin 5**: one exemption added next to the slip_checks one: `fee_private.receipts` SET NULL link to slips (rule 41h: the receipt stays, only its slip link goes).
+**Builder checks:** none apply. The branch changes SQL and pgTAP only, no TypeScript, so typecheck, unit tests and build are unaffected and I did not run them. I ran no DB reset and no pgTAP.
+**Please run (DB window):** reset, then `fee_records`, `roster_pupil_purge`, `slip_qr_check`, `payment_slips`, `history_gaps` and the full pgTAP suite. Then the code review against rule 41 (DATA_RULES lines 255-282).
+**What to inspect:** no audit detail carries an amount, date, method or code (41g); no fee FK cascades (only the receipt slip link is SET NULL); the purge text pins (lock order, pg_catalog tokens) still pass with the new deletes; amount_match on a "Check again".
+**Known limits (in code comments):** amount_match is worked out only when a check is stored, so a charge or receipt made later shows after "Check again". The same operation ID returns the earlier row whatever the arguments. A concurrent duplicate may get 40001 instead of a repeat. Charges block deleting a class or session that has them, as slips do. A rejected slip keeps its receipt; correct it with a reversal.
+**Open question for the Owner:** rule 41 names "a private, make-up or trial meeting" for meeting charges. I mapped those to session kinds private, makeup and intro. Is a catch-up (catchup) also charged per meeting? Today it is refused; the test pins that.
+**Claude (FYI, yours, not edited):** three comments now go stale: `20261019170000_slip_qr_check.sql:8` ("amount_match stays null"), `functions/_shared/slip-qr.mjs:112` (`p_amount_match: null`, harmless: the trigger overrides it) and `apps/web/src/features/slips/api.ts:9`.
+**Owner:** base c2577680 is the rule 41 commit you merged as af572826 (thank you). This branch is not for merge until Relief GATE and your word.
+**Live URL:** none; this branch has no screen (Phase B fee screens come later). Local demo for regression: http://127.0.0.1:5175, password for all accounts `LocalDemo!2026`:
+- Student: login choice **Student**, `demo.student.ready`. Not affected.
+- Parent: **Parent, teacher or admin**, `demo.parent.a@example.test`. Not affected (slip upload unchanged; the switch is off).
+- Teacher: **Parent, teacher or admin**, `demo.teacher.a@example.test`. Not affected; a teacher is refused every fee function (pgTAP).
+- Admin: **Parent, teacher or admin**, `demo.admin.a@example.test`. No fee screen yet; slips list unchanged. No demo finance grant is seeded.
+
