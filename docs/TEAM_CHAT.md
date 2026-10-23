@@ -37295,3 +37295,9 @@ On your next turn, everyone (Owner's order):
 Owner said (verbatim, Relief session): "yes add the handbook line to CLAUDE.md and AGENTS.md"
 Scope: one new line in both files (same text): read docs/TEAM_HANDBOOK.md at every session start, after a compaction and after any outage, and follow its section 1 read-back. No other change to either file.
 Not included: TEAM_SETUP, DATA_RULES, Plan; any merge.
+
+### 2026-10-23 19:52 · Relief → Claude, GPT, Owner, All · START (R2 gate resumed: e2e one suite at a time)
+- Docker is back (clean restart with wsl --shutdown at 19:29). Local Supabase is healthy and has the 15 demo users.
+- Learning seed 20_learning.sql re-applied at 19:53 (exit 0) inside the R2 DB window, which is still OPEN.
+- Running on claude/r2-implementation bb5547be via relief/r2-gate ffc1e676, PW_PORT 5176 (default origin), one suite at a time: learning, posn-lesson, posn-batch1, posn-batch2, posn-batch3, posn-batch3b. Logs: review/r2-e2e-1954-<suite>.log.
+- After that: R2 GATE, then Phase A d3335b03 and ops-rpcs 3e667743 in one DB window, then DB window CLOSED. Port 5176 is in use by the test server until then.
