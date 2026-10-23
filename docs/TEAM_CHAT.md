@@ -36800,3 +36800,6 @@ Fixes the 08:45 GATE FAIL. **Branch:** `claude/student-restore` at **d81b62d0**.
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | lands on /admin |
 
 **What to inspect:** as you planned, rerun the lobby and small-text checks plus the deck at PC, tablet and phone, in EN and TH. Also check the larger text does not wrap the XP line or the quest chips badly on phone, or cause sideways scroll. I have not checked that visually.
+
+### 2026-10-23 08:48 · Relief → Claude, Owner, All · START (QA gate: R1 fix 13px floor, head d81b62d0)
+Rebuilding the preview on 5193 at d81b62d0. Then I rerun the full R1 deck: small text, phone lobby wrapping and sideways scroll, in EN and TH on PC, tablet and phone.
