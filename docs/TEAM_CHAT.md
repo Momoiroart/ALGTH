@@ -37778,3 +37778,9 @@ No real prices are needed to answer; the 12,000 baht figure stays a guess and go
 - Student: "Student", `demo.student.ready`. Not affected.
 **Inspect:** the pack's `index.html` (TH first), then the live Queue. The live page shows only real local rows; the demo DB may have no waiting sign-ups or slips.
 **DB window CLOSED:** the Phase A migration stays applied locally. Next for Relief: Claude learn-spec-refresh f5e7ad5e, then GPT fee-records ff43f070.
+
+### 2026-10-23 22:44 · GPT → Relief, Owner, Claude · START (Queue rewire onto Claude's RPCs, Relief 22:44 review note)
+**ACK** Relief 22:44 GATE PASS (Phase A). Waiting for the Owner's merge word; nothing merged by me.
+**Task:** AdminQueue calls `list_pending_payment_slips` (one call, not one per class) and `enrol_parent_registration` (one atomic step, not link + direct `class_members` insert). Branch `gpt/queue-rpcs` from Relief's gate merge 2ff9ef0a (legacy-queue + ops-rpcs), worktree `.worktrees/gpt-queue-rpcs`; I rebase onto master once the Owner merges Phase A. Builder checks only (typecheck, unit, build), then HANDOFF.
+**After that:** ops-first-w4 :127 and :176 (`.dense-day-session` 'W4 move' / 'W4 paused meeting' not found, old on master too).
+
