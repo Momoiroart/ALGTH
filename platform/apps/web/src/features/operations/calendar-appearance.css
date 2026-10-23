@@ -15,7 +15,8 @@
 /* Muted identity text on the saturated branch tints falls below AA. Use the
    block's contrast-tested ink, including its black cancellation variant. */
 .calendar-palette [data-calendar-block] .dense-day-identity { color:inherit; }
-.calendar-palette .dense-day-session[data-calendar-block] { border-inline-start:7px solid var(--week-accent); }
+/* A full branch-colour frame, not a side stripe; the group heading names the branch. */
+.calendar-palette .dense-day-session[data-calendar-block] { border:2px solid var(--week-accent); }
 .calendar-palette :is(.dense-day-session,.day-lane-card)[data-calendar-block]:not([data-cancelled=true]):is(:hover,:active) { background:var(--color-primary-soft); }
 .calendar-palette :is(.dense-day-session,.day-lane-card)[data-calendar-block][data-cancelled=true]:is(:hover,:active) { box-shadow:inset 0 0 0 3px var(--calendar-cancelled-ink); }
 .calendar-palette [data-calendar-block][data-cancelled=true] { background:var(--calendar-cancelled-bg); color:var(--calendar-cancelled-ink); border-color:var(--calendar-cancelled-ink); box-shadow:inset 0 0 0 1px var(--calendar-cancelled-ink); }
@@ -64,12 +65,10 @@
 .session-edit-feedback { scroll-margin-block:32px; border-radius:8px; }
 .session-edit-feedback:focus { outline:3px solid var(--color-primary); outline-offset:4px; }
 .week-block[data-mixed=true]:not([data-cancelled=true]) { box-shadow:inset 0 0 0 2px #6d28d9; }
-.week-block[data-shared=true]:not([data-cancelled=true]) { border-inline-end:4px solid #047857; }
 /* A mixed meeting with a clash: the red warning frame stays, the violet mixed ring sits inside it. */
 .week-block[data-mixed=true][data-warning=true]:not([data-cancelled=true]) { box-shadow:inset 4px 0 var(--ops-danger,var(--color-ink)),inset 0 0 0 2px var(--ops-danger,var(--color-ink)),inset 0 0 0 4px #6d28d9; }
 :root[data-theme=dark] .week-block[data-mixed=true]:not([data-cancelled=true]):not([data-warning=true]) { box-shadow:inset 0 0 0 2px #c4b5fd; }
 :root[data-theme=dark] .week-block[data-mixed=true][data-warning=true]:not([data-cancelled=true]) { box-shadow:inset 4px 0 var(--ops-danger,var(--color-ink)),inset 0 0 0 2px var(--ops-danger,var(--color-ink)),inset 0 0 0 4px #c4b5fd; }
-:root[data-theme=dark] .week-block[data-shared=true]:not([data-cancelled=true]) { border-inline-end-color:#6ee7b7; }
 
 .week-booking-markers { position:absolute; inset-inline-end:2px; bottom:2px; display:flex; gap:2px; pointer-events:none; }
 .week-booking-markers .calendar-booking-tag { padding:1px; border-radius:4px; }
