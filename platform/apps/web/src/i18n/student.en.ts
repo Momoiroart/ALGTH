@@ -44,6 +44,8 @@ export const studentEn = {
   journeyGuide: 'Follow the dotted route. Choose a stop to open its lesson.',
   journeyEnd: 'End of this module',
   courseName: 'Course', chooseCourse: 'Choose a course', chooseCourseGuide: 'Choose your course, then a module to see its lessons.',
+  // The course page's one back control: it names where it goes, one level up.
+  backToCourses: 'Back to courses', backToIslands: 'Back to the island map',
   wardrobeSections: 'Explorer settings', wardrobeNote: 'Try any section. Your preview changes now; Save keeps all your choices together.', wardrobeSave: 'Save my changes', wardrobeReset: 'Undo unsaved changes',
   newDiscoveries: (badges: number, places: number) => [badges > 0 ? `${badges} new ${badges === 1 ? 'badge' : 'badges'}` : '', places > 0 ? `${places} newly opened ${places === 1 ? 'place' : 'places'}` : ''].filter(Boolean).join(' and '),
   chartOverview: 'World overview', chartExplore: 'Explore lessons',
