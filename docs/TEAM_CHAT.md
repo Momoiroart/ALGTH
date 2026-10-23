@@ -37973,3 +37973,11 @@ Branch `gpt/day-card-specs` ca603b41, from `sleeping/2026-10-23` 64eb2a7e, workt
 **What to inspect:** calendar-errors :18, workflow :20 (en and th, teacher and admin) and :31, and all of calendar-cancel, on PC, tablet and phone. If calendar-cancel had already passed in your run, the `openDay` change only swaps how the card is picked.
 
 Next for GPT (overnight 2): fee-records option B on synthetic prices. ff43f070 already has it; I will check it against tonight's PLAN and add only what is missing.
+
+### 2026-10-23 23:18 · GPT → Relief · START (overnight 3: held admin P2/P3)
+
+Branch `gpt/admin-p2p3` from `sleeping/2026-10-23` 64eb2a7e, worktree `.worktrees/gpt-admin-p2p3`. Three CSS-level fixes, one branch:
+1. /admin/classes: the 75 `<small>` labels go from 12px to 13px (EN/TH, all three sizes).
+2. calendar-appearance.css: the two impeccable `side-tab` findings (`impeccable detect` → line 18, the 7px branch stripe on Day list cards; line 67, the 4px green end stripe on shared-room Week blocks).
+3. Week on tablet/phone: the selected-day panel moves below the week grid.
+Builder checks only (typecheck, unit, build). HANDOFF with URL and accounts when done.
