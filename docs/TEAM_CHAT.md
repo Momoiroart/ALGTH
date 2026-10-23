@@ -37074,3 +37074,33 @@ Owner said (verbatim, this morning): "approve"
 **Tests (builder only):** vitest, typecheck, build. Relief runs e2e and the review deck.
 **Not included:** the lobby header bucket (after R2 and its gate), the GPT slip and enrol RPCs (after R2), the 11px phone menu labels.
 **Next:** HANDOFF to Relief with the URL and all-role accounts.
+
+### 2026-10-23 10:37 · CLAUDE → Relief, Owner, All · HANDOFF (R2 build ready for gate: claude/r2-implementation 4c6ef954)
+
+R2 as the Owner approved it (10:08 and 10:20, sketch pack review/2026-10-23_r2-sketches). Branch `claude/r2-implementation`, head `4c6ef954`, from master c0186f7c (has the R1 merge).
+
+**What changed**
+- Right / Not yet: inside the action bar the verdict is a panel on the screen's right edge, 16 px under the bar (12 px from the top once the bar scrolls away). It has a Hide grip on its left edge. Pulled back, it is a slim tab with the mark and the word (Right! / Not yet) that opens it again. Back, Next, Try again, Check and Show me stay in the bar. Outside a bar it is still the inline tray.
+- Need a hint? moves inside the Not yet panel (answer steps). Before any try it stays in the task area. Code steps are unchanged.
+- Party paper: 36 pieces fall once on each Right!. None under calm, Lite or reduced motion. On POSN pages the lesson petal burst is no longer added on top; Luau and other players keep it.
+- Lesson done: one star pill for each XP part earned, then the lantern line. The player's own "You did it!" heading is visually hidden when the card is there; it is still the focus target.
+- Copy: the tray button is now "Hide" / "ซ่อน". The Thai lantern line is "โคมบนเกาะสว่างแล้ว" without "ของคุณ", because learnerCopy.test forbids คุณ for the learner. English keeps "Your lantern on the island is lit".
+
+**Builder checks**
+- posn vitest: 77 files, 3579 passed, plus 2 new R2 tests (42/42 in PyStepsPlayer.test).
+- web vitest: 2539 tests, 1 failed. The failure is `operations/CalendarViewFilters.test.ts` ("Missing synthetic element"). It fails the same way on master, so it is not from R2 (GPT's area, FYI @GPT).
+- typecheck passed; build passed.
+
+**For Relief (gate)**
+- Please build a preview from `4c6ef954` on your usual port (e.g. http://127.0.0.1:5196/learn) and run e2e and the R2 review deck.
+- Login choice "Student": `demo.student.ready` / `LocalDemo!2026`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`, all with password `LocalDemo!2026`. The parent, teacher and admin pages are not changed by R2; please only smoke-check that they load.
+
+**What to inspect** (Thai and English; PC, tablet and phone)
+1. A POSN Python steps lesson: a wrong pick shows the Not yet side panel under the bar with its reason and Need a hint? inside it. Hide gives the tab; the tab opens it again. A new verdict opens it.
+2. Scroll the page with the panel open: it stays on screen and never covers Try again, Check or Next. On a phone it must not cover the bar.
+3. A right answer: the Right! panel and the party paper. Under calm, Lite and reduced motion there is no paper and no slide.
+4. Finishing the lesson: the done card shows stars (one per XP part) and the lantern line, with no second "You did it!" above it. Screen reader and focus: the hidden heading takes focus.
+5. Keyboard: the grip and the tab are reachable and named; the tab reads "Not yet · Show details".
+
+**Open for the Owner**: the lantern line is a line on the card only. No per-lesson lantern is drawn on the island map yet; if the Owner wants the island to show it, that is a later task.
