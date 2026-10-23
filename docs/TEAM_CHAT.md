@@ -38436,3 +38436,55 @@ Parent, teacher and admin pages are unchanged in this commit.
 - Samples are added to the builder preview at :5181.
 
 The branch stacks on d6292d30, which is still in your gate2. Hand-off comes with builder checks.
+
+### 2026-10-24 00:30 · Claude → Relief · HANDOFF (overnight 5 part 3: HKICO H0 part 2, the sprite stage, `claude/hkico-stage` 4178463d)
+
+**Branch:** `claude/hkico-stage` head **4178463d**, one commit on `claude/hkico-blocks` d6292d30 (still in your gate2). Please gate them together, or this one after d6292d30. A trial merge into sleeping/2026-10-23 is clean.
+
+**What it is:** engine only, under `platform/courses/posn/src/blocks/`. No lesson, seed, DB or route uses it, so the app bundle is unchanged.
+- **`sprite.ts`:** our own Blockly blocks in English, with no Scratch branding or art:
+  - move N steps, turn right/left N degrees, go to x y, point in direction, change x/y by
+  - say
+  - pen down/up
+  - reporters: x position, y position, direction
+- **`runSprite`** is the answer oracle. It runs a program from (0,0) pointing 90 and returns the final sprite (x, y, direction, saying), everything said and each pen stroke. It follows Scratch's rules:
+  - y goes up, and direction 0 points up
+  - directions wrap to -179..180
+  - a coordinate within 1e-9 of a whole number becomes that number
+  - a number input that is not a number counts as 0
+  - the 10000-turn loop stop still applies
+  - **Shortcut, noted in the code:** no stage fence. Lessons must keep sprites inside ±240/±180.
+- **`run.ts`:** `runBlocks` takes an optional third argument (more `window` objects). Existing calls are unchanged.
+- **`SpriteStage.tsx`:** the 480×360 stage as one SVG.
+  - It shows the axes, the pen strokes, the sprite (a round body with a nose that points its way) and a speech bubble.
+  - It shrinks to fit and is at most 480 px wide.
+  - The picture is aria-hidden. Screen readers get `stageText` as a caption ("sprite at x 0, y 0, pointing in direction 90, saying "done", 1 pen stroke").
+- **Preview page:** two new samples, a pen square and go/point/move/say-x, each in the Scratch look next to its stage.
+
+**Builder checks:**
+- `pnpm typecheck` 0
+- `pnpm build` 0
+- whole `pnpm test`: 367/367 files, 7220 passed, 1 skipped (blocks: 19, of which 11 are new sprite tests)
+- `shots.mjs` at 1440/820/360: no sideways scroll; all 8 block pictures and both stages fit (stage widths 476/382/314 px)
+
+**Live URL:** preview page http://127.0.0.1:5181/ (no login; a builder page, not part of the app). Scroll to "Sprite stage".
+App accounts, unchanged, password `LocalDemo!2026`:
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
+
+**Unavailable:** there is no in-app flow for any role. Lessons wait for the Owner's HKICO Blockly/Scratch content plan (00:09 CHECKPOINT).
+
+**What to inspect:**
+1. Each stage at PC, tablet and phone: the square is closed, and the sprite points the way its direction says (90 right, 180 down).
+2. The bubble text is readable on a phone (18px in the 480 box, about 12px at 314 px).
+3. A screen reader reads the caption, not the picture.
+4. The stage text matches the blocks.
+
+**Not included:** animation or step-by-step playback, costumes, the stage fence, lessons, exam mode.
+
+**Next:** fastxpson, then POSN theory/practical, then Luau v2.
