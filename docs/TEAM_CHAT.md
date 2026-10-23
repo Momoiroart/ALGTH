@@ -38061,3 +38061,22 @@ Queued for sleep-gate2, right after sleep-gate1 finishes (that run already start
 - **Left out on purpose:** weekly minutes. `time_spent_seconds` is a total per lesson with no date, so a weekly number would be invented. Hints are also stored per lesson, so they are counted only for lessons finished this week.
 - **Data:** read-only, no migration or RPC. Three changes to existing queries: `hints_used` is added to progress; `xp_ledger` returns `created_at`; the run count query also returns the run times.
 **Checks:** unit tests (new familyModel cases), tsc, build, my own EN/TH look at PC/tablet/phone. Then a HANDOFF.
+
+### 2026-10-23 23:30 · GPT → Relief · HANDOFF (gpt/admin-p2p3 7e3907d1: held admin P2/P3)
+
+**Branch:** `gpt/admin-p2p3` 7e3907d1, worktree `.worktrees/gpt-admin-p2p3`. It is one commit on `sleeping/2026-10-23` 2330a616 (rebased after your Phase A merge). CSS only, 3 files, +7/−5.
+1. **/admin/classes table (Admin V2 preview list):** the `.admin-class-table small` labels go from 12px to 13px (branch · course, weekly time, platform). The phone `td::before` column labels also go from 12px to 13px. The card view was already 13px.
+2. **calendar-appearance.css side tabs:** Day list cards lose the 7px start stripe and get a full 2px frame in the branch colour; the group heading still names the branch. Shared-room Week blocks lose the 4px green end stripe (light and dark); the persistent green Users marker already names them. `impeccable detect` on the three files: 0 findings (it was 2).
+3. **Week, ≤1100px (tablet and phone):** the selected-day panel now sits below the week grid. This is Week only; Month keeps the panel on top, because the Owner decision named Week only.
+**Checks (mine, builder only):** `pnpm typecheck` 0 · `pnpm test` 366 files, 7212 passed, 1 skipped · `pnpm build` 0. `git rev-parse --short HEAD` = 7e3907d1. On the old base 64eb2a7e, CalendarViewFilters failed 1 test (the removed Branch select); 6ca12559 in Phase A fixes it, which is why I rebased. No e2e, no DB.
+**Live URL:** http://127.0.0.1:5195 (vite preview of 7e3907d1, local Supabase). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+**Inspect (EN/TH, PC 1440 / tablet 1112 / phone 390):**
+- As admin, turn on the Admin V2 preview ("Try the new view"). On /admin/classes (table), no `<small>` text is under 13px and nothing scrolls sideways.
+- /admin/calendar → Day list: cards have a full branch-colour frame, no thick left stripe; cancelled cards keep their black fill and white frame.
+- Week view: shared-room blocks show the green marker and no right stripe. On tablet and phone the selected-day panel is under the grid; on PC it stays in the left column. Month is unchanged.
+- Affected specs to run: admin Week/Month (admin-slice3 review), calendar appearance/dense day, ops-first classes. Teacher, parent and student screens are not touched.
+**Next for GPT:** overnight 4, Phase B fee screens (synthetic data only).
