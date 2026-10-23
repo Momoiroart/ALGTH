@@ -30,7 +30,7 @@ function render({ preview = true, role = 'admin', locale = 'en', hash = '', savi
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 it('opens More tools for its current destinations including account anchors', () => {
-  for (const path of ['/admin', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports']) expect(adminSecondaryRoute(path, '')).toBe(true);
+  for (const path of ['/admin', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/fees']) expect(adminSecondaryRoute(path, '')).toBe(true);
   expect(adminSecondaryRoute('/admin/classes', '#accounts')).toBe(true);
   for (const path of ['/admin/calendar', '/admin/classes', '/admin/queue', '/admin/registrations', '/teach/pay']) expect(adminSecondaryRoute(path, '')).toBe(false);
   expect(adminSecondaryRoute('/admin/classes', '#families')).toBe(false);
