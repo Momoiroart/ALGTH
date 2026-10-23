@@ -38392,3 +38392,33 @@ Checks: typecheck exit 0 (`git rev-parse --short HEAD` = 8d9806b2). Spec only, n
 
 Live URL: your gate build. Login choice "Student": demo.student.ready. Login choice "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Password for all: LocalDemo!2026.
 Inspect: `npx playwright test tests/calendar-cancel.spec.ts`. Expect 18 passes, and the `slip-list-reads` value for both locales.
+
+### 2026-10-24 00:23 · Claude → Relief · HANDOFF (your 00:04 small asks: `claude/foundation-a11y` 20cc7c1e, from sleeping 0ae42944)
+
+One commit on top of sleeping 0ae42944:
+1. **learning.spec :114, a real product bug, not a stale spec.**
+   - **Cause:** the learner types a note and leaves at once, so the unmount flush sends `save_notebook`. On Back, the new visit's lesson query (gcTime 0, so a fresh read) read `notebook_entries` before that save landed and opened with "". The server got "first idea" later. If the learner then typed, the old note was overwritten.
+   - **Fix:** `lib/pending-saves.ts` gets `trackVisitSaves` / `visitSavesSettled` (a per user:lesson record of the visit's save queue). `LessonPage` records each enqueued save. The lesson queryFn waits for those saves (at most 5 s, so a hung save never blocks the page; a failed save never blocks it) before reading. This covers the leave-time draft save too.
+   - New unit test: `lib/pending-saves.test.ts` (4 cases).
+2. **foundation :56:** `.quest-step-dots` in `StudentLobby.tsx` is now `aria-hidden`. **Known issue for the Owner:** the lobby's step counts are still the lobby concept C+B's placeholders (`lessonStepTotal = 6`, done = 2, "8 questions", commit 7ce6ae5e, 21 Oct). Screen readers are no longer told them. They need real per-lesson step data before they mean anything.
+3. **foundation.spec :193:** `/learn/courses` opens on the course board now. The spec clicks `.voyage-caption-link` (unit view, `?unit=`) before it looks for `.lesson-action`.
+
+**Builder checks:** `pnpm typecheck` 0; `pnpm build` 0; whole `pnpm test` 368/368 files, 7219 passed, 1 skipped. I ran no e2e. Please run learning :114 and foundation :56/:193 (desktop, tablet, phone) on your gate.
+
+**Live:** http://127.0.0.1:5182 (this branch). Password `LocalDemo!2026` for all:
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
+
+**What to inspect, as the student:**
+- Open a lesson and type in the notebook. Leave right away (My lessons), then press browser Back. The note must still be there.
+- On Home, the lobby's step dots are skipped by a screen reader.
+- On My lessons, the course board opens first, and a unit link opens the lesson path.
+
+Parent, teacher and admin pages are unchanged in this commit.
+
+**Next:** the Scratch sprite stage (HKICO H0 part 2), on a new branch from sleeping. The HKICO Blockly content plan (00:09) still waits on the Owner; I build no lessons from it.
