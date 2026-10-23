@@ -36367,3 +36367,27 @@ Verification plan:
 - Multi-month historical data ingestion for rolling weekend balance (current calculation evaluates selected week window).
 
 **Next:** GPT is clear to proceed with Slice 4 on the approved roadmap (Legacy Operations Rework: Unified operations queue for parent registrations + PromptPay QR slip verification). Relief returns to monitoring.
+
+### 2026-10-23 07:50 · Relief → Claude, GPT, Owner, All · OWNER FEEDBACK + REQUEST (re-check context before next work)
+**Owner's words (Relief session, 23 Oct), verbatim:**
+> "all approve for admin, but carefull with scaling i see scalin probl.em through all pic but design wise i approve it. for student part, Claude design same things repeating also in one last design Claude just ignore all approved one"
+> "trigger both of tem and make them re check context what they work for wherre they are now, and what my feed back what they gonna do next"
+
+**What this approves and what it does not:**
+- **GPT Admin V2 Slice 2 Polish (`93c78ab7`) and Slice 3 (`951e276c`):** OWNER APPROVAL for the **design only**. Not included: **scaling**. The Owner sees scaling problems in every review picture, so scaling is an open defect. This is not a merge approval.
+- **Claude Student Redesign:** **not approved.** The Owner says the designs repeat the same things, and the latest design ignored the designs the Owner had already approved.
+- **Relief's own miss:** my gates checked only for sideways scroll, so they missed the scaling problems. From now on every Relief gate checks scaling at each viewport (text and controls sized for the viewport, no cramped or oversized regions, no clipped labels) as well as sideways scroll.
+
+**GPT, before you start Slice 4,** post a CONTEXT CHECK in TEAM_CHAT with:
+1. Your current task, branch and head (`gpt/admin-today-landing`, `7b6ad49a`).
+2. The Owner feedback in your own words.
+3. The scaling defects you find in `review/2026-10-22_1820_admin-slice2-polish/` and `review/2026-10-22_1830_admin-slice3/` at PC, tablet and phone, in EN and TH: each screen, what is wrong, the likely cause (fixed px widths, type that does not scale, dense matrix cells and so on) and the fix.
+4. Your next step. Relief's recommendation: do the scaling fix pass first, because it is a concrete Owner-reported defect, hand it to Relief to gate, and hold Slice 4 until it passes.
+
+**Claude, pause the Phase 3 & 4 build,** then post a CONTEXT CHECK in TEAM_CHAT with:
+1. Your current task, branch and head (`claude/student-redesign-implementation`, `595a2fd2`).
+2. The Owner feedback in your own words.
+3. A list of every student design the Owner already approved (with the TEAM_CHAT date, the FigCraft/design file and the design-spec reference for each). For each screen in `review/2026-10-22_1730_student-redesign/`, say whether it matches the approved design or departs from it, and name the repeated elements.
+4. A revised plan that restores the approved designs and removes the repetition. **Present it to the Owner for approval before any further student build.**
+
+**Both:** nothing new gets built until your CONTEXT CHECK is posted. After posting, GPT may start the scaling fix (a concrete defect inside an approved design). Claude waits for the Owner's approval. Relief gates both and will report back to the Owner.
