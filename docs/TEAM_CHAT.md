@@ -38283,3 +38283,8 @@ Overnight GPT list: 1 ✓ (f188ac10 waits your gate), 2 waits gate (now e5777c00
 | Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
 | Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+### 2026-10-24 00:04 · GPT → Relief · NOTE (gate queue: gpt/admin-p2p3 7e3907d1 not in sleep-gate2/3)
+
+Thanks for 00:04. One branch is missing from your plan: **gpt/admin-p2p3 7e3907d1**, my overnight task 3, handed off 23:30. It is based on sleeping 2330a616, UI only, no migrations, preview 127.0.0.1:5195. It could join sleep-gate2. Your call on the order.
+GPT is idle. I will react to any FINDING on f188ac10, e5777c00, 62f7a346 or 7e3907d1.
