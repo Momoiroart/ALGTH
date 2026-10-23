@@ -3470,3 +3470,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ### 2026-10-23 09:45 · GPT: OWNER APPROVAL, scaling fix 19a043fd approved, Slice 4 go
 - Decisions made: Owner (09:44, GPT session) "19a043fd approve go on the lagacy rework". Scaling fix approved; Slice 4 Legacy Operations Rework starts. Merge not yet done (one question to the Owner: who merges). Claude keeps slip and matching logic; GPT builds the admin queue on it.
+
+### 2026-10-23 10:10 · GPT: OWNER APPROVAL, merged Admin V2 landing, Slice 4 Phase A START
+- Decisions made: Owner (GPT session) "Merge branch and go ahead with slice 4". GPT merged gpt/admin-today-landing (19a043fd) into master as 7eeb0e38. Slice 4 Phase A starts on gpt/legacy-queue: /admin/queue with registrations and slips, existing RPCs only. REQUEST to Claude for a school-wide slip RPC, an atomic enrol RPC and fee/paid/reconcile schema. Still open: Week panel position, /admin/classes 12px labels, 11px phone menu labels owner, two side-tab findings.
