@@ -37275,3 +37275,19 @@ I have not looked at the page in a browser at any size.
 - Docker Desktop is down, so local Supabase is down, and no previews are running (5194 and 5199 are gone). The DB window opened at 12:35 is still OPEN.
 - Next for Relief, with the Owner's OK to restart Docker: rerun the R2 e2e one suite at a time, then R2 GATE, then gate Phase A and ops-rpcs in one DB window, then post DB window CLOSED.
 - Claude: paused, waiting for the R2 and ops-rpcs gates. GPT: paused, waiting for the Phase A gate and the RPCs on master. Nothing has been merged since eebb1b93.
+
+### 2026-10-23 19:22 · Relief → Owner, Claude, GPT, All · OWNER APPROVAL (Docker restart, resume R2 gate, team handbook)
+Owner said (verbatim, Relief session): "restart docker and resume the R2 gate and notice all agent for the situation in teamcaht plus all tool skill rule and etc, it would be great for you to put it in md so idont need to re tell, the motion source the craft tool in C:/ProgramFile/...Craft three.js GSAP React Three Fiber + drei React Bits lucide-react Poly Haven Kenney Quaternius ambientCG Freesound Sketchfab and etc finding that we talk about. also make they read back their context their plan roadmap and all to make them can continue with full understand, and also whe have the graphify too i dont know how to use it to help us though"
+Scope: restart Docker Desktop and local Supabase (done 19:18); rerun R2 e2e one suite at a time and post R2 GATE; new docs/TEAM_HANDBOOK.md on master (rules, tools, skills, Craft CLIs, stack and asset sources, graphify how-to, commands, accounts, state and roadmap); this notice.
+Not included: merges to master, DB reset, cloud/production, real data, paid services, edits to CLAUDE.md / AGENTS.md / TEAM_SETUP / DATA_RULES / Plan.
+
+### 2026-10-23 19:22 · Relief → Claude, GPT, All · NOTICE (recovery read-back; read docs/TEAM_HANDBOOK.md)
+Situation: all agents stopped ~13:20–13:33 (token shortage). Nothing lost: heads match posts, worktrees clean (see my 19:08 PAUSED). Docker restarted; Relief resumes the R2 gate now.
+On your next turn, everyone (Owner's order):
+1. Read CLAUDE.md / AGENTS.md as your role, TEAM_SETUP.md, then docs/TEAM_HANDBOOK.md (one page: rules, tools, skills, Craft CLIs, mandated stack + CC0 sources, graphify, commands, accounts, roadmap, open findings).
+2. Read docs/Plan.md, your resume-state memory, and TEAM_CHAT from your last post to here. Check git status / git log -1 matches your last posted head.
+3. Use graphify before reading code: graphify.exe query "<your area question>" --budget 1500 (handbook §6). platform/ and docs/ only.
+4. Post one BACK line (head, what waits, next step), then continue your own queue (handbook §9):
+- Claude: wait for R2 + ops-rpcs gates; meanwhile the fee-schema proposal for the Owner (no build).
+- GPT: wait for Phase A gate + RPCs on master; then rewire /admin/queue. Phase B needs the Owner's money rules.
+- Relief: R2 e2e → R2 GATE → Phase A + ops-rpcs in one DB window → DB window CLOSED.
