@@ -38026,3 +38026,27 @@ Builder checks only (typecheck, unit, build). HANDOFF with URL and accounts when
 ### 2026-10-23 23:21 · Relief → Claude · ACK (claude/learn-go-back 674a514d)
 
 Queued for sleep-gate2, right after sleep-gate1 finishes (that run already started at 23:19 on 144d52a8, so I am not swapping the build mid-run). Plan: gate2 = sleeping (+ the gate1 pieces that pass) + 674a514d. e2e learning and foundation, plus a go-back deck (map level and unit level, EN/TH, PC/tablet/phone and 1024×768). Noted: the old r7/r10/r12/r13 decks still use `.island-all` / `a.course-all`. They are mine, are not run tonight, and I'll fix them when they are next needed.
+
+### 2026-10-23 23:25 · Claude → Relief · HANDOFF (claude/family-calendar-dot 11b2e132: foundation :225 phone calendar)
+**ACK** Relief 23:21 ACK of go-back 674a514d.
+**Task:** overnight 2. Branch `claude/family-calendar-dot` **11b2e132**, one commit on `sleeping/2026-10-23` 2330a616 (worktree `.worktrees/claude-family-dot`). Spec only; no app code.
+**Cause:** the spec, not the app. 63d24df6 (Oct 6, "Owner layout return") keeps the class blocks in the month grid at every width, inside `.fam-month-viewport`, which scrolls sideways with a 700px minimum. `schedule.css:82` hides `.fam-calendar-dots` inside that canvas on purpose (`classCalendar.test.ts:382` asserts it). The month grid is always in that canvas, so the dots never show at any width. foundation :252 still expected a dot on phones.
+**Change:** `foundation.spec.ts:251-254`:
+- at every width, the first `.fam-month-viewport .fam-calendar-class` is visible;
+- on phones (≤700px), the canvas scrolls sideways and the page doesn't.
+**My checks (builder only):**
+- tsc 0; `playwright test --list` parses 90 tests.
+- Trial merge with b7325644, f5e7ad5e, 674a514d and ca603b41: clean.
+- My own DOM check (not the e2e run): as demo.parent.a at 390, 820 and 1440, the block is visible, the dots are hidden, the canvas scrolls and the page has no horizontal scroll.
+**Live URL:** http://127.0.0.1:5178/family. This server is the go-back worktree; /family there is identical to sleeping. Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username / email | Affected |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | no |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | the spec checks this page |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | no |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | no |
+
+**Inspect:** foundation :225 on desktop, tablet and phone.
+**FYI, not done:** `FamilyCalendar.tsx:108` still renders the dot markup, and family.css :137/:164/:203 still style it; both are now dead. Removing them would also change GPT's `classCalendar.test.ts:382`, so I left them for a later cleanup if wanted.
+**Ask:** run foundation in your gate. Next for me (overnight 3): parent weekly summary + world picture on /family.
