@@ -108,7 +108,9 @@ describe('the focus ring in the theme’s primary', () => {
   // reader converts (#abc to #aabbccdd, rgb(), white, black), or the test fails: hsl(), a named colour, currentColor,
   // color-mix() (Relief's 3 Oct 16:54 P3 #2).
   const DARK = ':root[data-theme=dark] ';
-  const FILLS = ['.theme-custom-swatch', '.xp-bar span', ".pay-visual [data-kind='waiting'], .pay-visual [data-kind='submitted']", ".pay-visual [data-kind='rejected']", ".pay-visual [data-kind='cancelled-history']", '.trace-code-lines'];
+  const FILLS = ['.theme-custom-swatch', '.xp-bar span', ".pay-visual [data-kind='waiting'], .pay-visual [data-kind='submitted']", ".pay-visual [data-kind='rejected']", ".pay-visual [data-kind='cancelled-history']", '.trace-code-lines',
+    // The lobby C+B's XP fill, its quest card's label badge and the dashed voyage connector: fills with no control inside (21 Oct lobby).
+    '.lobby-xp-fill', '.quest-scroll-badge', '.voyage-chain-link'];
   const gradients = rules.filter(({ body }) => declarations(body).some(([name, text]) => /^background(?:-image)?$/.test(name) && /gradient\(/.test(text)));
   const replaced = new Set(gradients.filter(({ selector }) => selector.startsWith(DARK)).map(({ selector }) => selector.slice(DARK.length)));
   /** #abc, #abcd, #aabbcc, #aabbccdd, rgb() and rgba() as #aabbcc (the alpha left out), white and black too. */
