@@ -1,3 +1,12 @@
 .block-view{margin:0;max-width:100%;border:1px solid var(--line,#d6dae3);border-radius:12px;background:#fff;overflow:hidden}
 .block-view-picture{width:100%;min-height:48px}
 .block-view .blocklyMainBackground{stroke:none}
+.sprite-stage{margin:0;max-width:480px}
+.sprite-stage svg{display:block;width:100%;height:auto;border:1px solid var(--line,#d6dae3);border-radius:12px}
+.sprite-stage-floor{fill:#fff}
+.sprite-stage-axis{stroke:#d6dae3;stroke-width:1;fill:none}
+.sprite-stage-pen{stroke:#0b7a5c;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sprite-stage-body{fill:#4c97ff;stroke:#1f5fbf;stroke-width:2}
+.sprite-stage-nose{fill:#1f5fbf}
+.sprite-stage-bubble rect{fill:#fff;stroke:#5c6475;stroke-width:1.5}
+.sprite-stage-bubble text{font:600 18px system-ui,sans-serif;fill:#1d2230}

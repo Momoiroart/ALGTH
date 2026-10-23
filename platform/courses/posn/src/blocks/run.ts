@@ -38,12 +38,14 @@ function generate(program: BlockProgram, trap: string) {
 /** The JavaScript Blockly shows for the program. */
 export const blockCode = (program: BlockProgram) => generate(program, '');
 
-/** Runs the program with `input` as the answers to its prompts, in order. */
-export function runBlocks(program: BlockProgram, input: readonly string[] = []): BlockRun {
+/** Runs the program with `input` as the answers to its prompts, in order. `extra` adds what other blocks call on
+ * `window` (the sprite stage's `window.sprite`). */
+export function runBlocks(program: BlockProgram, input: readonly string[] = [], extra: Record<string, unknown> = {}): BlockRun {
   const code = blockCode(program);
   const output: string[] = [];
   const answers = [...input];
   const window = {
+    ...extra,
     loopLeft: LOOP_LIMIT,
     alert: (value: unknown) => { output.push(String(value)); },
     prompt: () => {

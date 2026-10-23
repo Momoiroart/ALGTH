@@ -45,3 +45,20 @@ export const samples: { id: string; title: string; program: BlockProgram; output
     output: ['2.5', '4'],
   },
 ];
+
+// Sprite stage samples (H0 part 2): our own programs for the stage engine's tests and the preview page.
+const sprite = (type: string, inputs: Record<string, Json> = {}) => ({ type, inputs });
+const repeat = (times: number, ...body: Json[]) => ({ type: 'controls_repeat_ext', inputs: { TIMES: num(times), DO: { block: chain(...body) } } });
+export const spriteSamples: { id: string; title: string; program: BlockProgram; end: { x: number; y: number; direction: number; saying: string } }[] = [
+  {
+    id: 'square', title: 'Draw a square with the pen',
+    program: program([], sprite('sprite_pen_down'), repeat(4, sprite('sprite_move', { STEPS: num(100) }), sprite('sprite_turn_right', { DEGREES: num(90) })), sprite('sprite_say', { MESSAGE: text('done') })),
+    end: { x: 0, y: 0, direction: 90, saying: 'done' },
+  },
+  {
+    id: 'say-x', title: 'Go, point down, move and say x',
+    program: program([], sprite('sprite_go_to', { X: num(-100), Y: num(50) }), sprite('sprite_point', { DIRECTION: num(180) }),
+      sprite('sprite_move', { STEPS: num(30) }), sprite('sprite_change_x', { DX: num(40) }), sprite('sprite_say', { MESSAGE: { block: { type: 'sprite_x' } } })),
+    end: { x: -60, y: 20, direction: 180, saying: '-60' },
+  },
+];

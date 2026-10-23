@@ -17,6 +17,7 @@ for (const [name, width, height] of [['pc', 1440, 900], ['tablet', 820, 1180], [
       return { look: box.parentElement.dataset.look, fits: svg.left >= own.left - 1 && svg.right <= own.right + 1 && svg.bottom <= own.bottom + 1, height: Math.round(own.height) };
     }),
     caption: document.querySelector('.block-view figcaption').textContent,
+    stages: [...document.querySelectorAll('.sprite-stage svg')].map(svg => { const own = svg.getBoundingClientRect(); return { fits: own.right <= innerWidth, width: Math.round(own.width) }; }),
   }));
   console.log(name, JSON.stringify(report));
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
