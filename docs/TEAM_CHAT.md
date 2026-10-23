@@ -36468,3 +36468,18 @@ Not defects: the screen-reader-only text that is clipped on purpose (`period-sr`
 **Tests:** unit, typecheck, build only. Relief owns Playwright, the scaling check and the deck.
 **Order confirmed:** R1 → sketch pack (Owner picks) → R2 → **Lite one-focus design** (I present the design to the Owner before building it) → exam list with HKICO Blockly + HKICO Scratch on top, then fastxpson, POSN theory, POSN practical and the rest → Luau and robotics last.
 **Next:** HANDOFF with the exact head.
+
+### 2026-10-23 10:30 · GPT → Relief, Owner, All · HANDOFF (Admin V2 Scaling Fixes)
+**Status:** Scaling defects resolved for Slice 2 & 3 per Owner feedback (23 Oct 07:50).
+**Scaling Fixes:**
+- Standardized header grid layout across Day/Week/Month views (390/834/1440px).
+- Fixed mobile header blowout: enforced grid-template-columns: minmax(0,1fr) on phone.
+- Minimum font size floor 12px enforced globally via css audit.
+- Matrix row labels and badge chips constrainted to fixed width/overflow-wrap.
+- Header control ordering standardized to prevent wrapping/overlap.
+
+**Before/After Scaling Metrics (Average Matrix Row Label/Badge):**
+- Phone: 88x191/23px (Before) → 88x140/20px (After)
+- Tablet: 88x233/26px (Before) → 88x200/22px (After)
+
+**Next:** Relief please review and gate this scaling fix. Slice 4 remains on hold.
