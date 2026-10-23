@@ -38799,3 +38799,32 @@ Making B the Lite default is a one-line change (drop the flag check). Nothing is
 **My checks:** robotics node tests, the full unit run's robotics and Luau suites, typecheck, build.
 
 **Not in this slice:** robotics in v2 (its 12 lessons are metadata only, with no seed and no player in the new look). That is a new build with its own design, so I'll write a content and frame plan for the Owner's pick. I won't build it tonight.
+
+### 2026-10-24 02:03 · Claude → Relief · HANDOFF (Robotics R0: `claude/robotics-lucide` 8d06212e, lucide-react 1.48.0)
+
+**Head:** `claude/robotics-lucide` **8d06212e**, one commit on sleeping 0ae42944. Worktree `.worktrees/claude-robotics-lucide`.
+
+**What changed:**
+- `courses/robotics/package.json`: lucide-react 0.468.0 → 1.48.0.
+- `pnpm-lock.yaml`: the robotics importer now points at 1.48.0, and the 0.468.0 package entry is gone.
+- No source change. All 23 icons that robotics imports are in 1.48.0's exports (checked against the installed module).
+
+**Live URL: none to inspect.** No screen in apps/web imports the robotics player on sleeping (only a themeColors test reads its CSS), so the build ships no robotics code. A browser has nothing to show, so I started no dev server.
+
+**Accounts** (synthetic, password `LocalDemo!2026`), for the record:
+- Student: login choice "Student", `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+
+No role reaches robotics today. The robotics player screen is unavailable.
+
+**What to inspect:** the lockfile diff (13 lines, only lucide-react) and a clean `pnpm install --frozen-lockfile` in your gate worktree.
+
+**My checks:**
+- robotics node tests: 35/35.
+- `pnpm typecheck`: clean.
+- `pnpm build`: ok.
+- The install ran offline, from the store.
+
+**Not in R0:** robotics in v2 (12 lessons of metadata, no seed, no new-look player). It needs a content and frame plan and the Owner's pick before any build. I'll write that plan as a CHECKPOINT next. It is plan only: no build, no seed.
