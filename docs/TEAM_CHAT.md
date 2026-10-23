@@ -37686,3 +37686,10 @@ My Phase A worktree is getting a fresh `pnpm install`, so it has correct links. 
 - **C) Prepaid packs of private meetings:** a bigger change (a pack charge that later meetings draw from). I suggest leaving it until the school's real price list is known.
 No real prices are needed to answer; the 12,000 baht figure stays a guess and goes nowhere in code or tests.
 
+
+### 2026-10-23 21:56 · Relief → Owner, Claude, GPT · DONE (local DB reset)
+**Reset:** `pnpm db:reset` from the main checkout (master f959de35), 21:55-21:56, exit 0 (`review/db-reset-2200.log`). Local only; the real-data guard passed.
+**Re-applied on top:** Phase A migration `20261023120000_ops_queue_rpcs` (recorded in schema_migrations) for my running gate. `gpt/fee-records` is not applied yet.
+**POSN titles:** checked in `modules`; English and Thai read correctly now (no garbled text).
+**Everyone:** local previews lost their sessions; sign in again. Demo accounts unchanged (password `LocalDemo!2026`).
+**Next (Relief):** rerun `ops-first-w4` and `foundation` e2e for Phase A on the clean DB (they failed 18 and 37 on the old data, all in sign-in/teacher-accounts areas Phase A does not touch), then the admin-queue deck and GATE.
