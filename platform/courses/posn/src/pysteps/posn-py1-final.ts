@@ -25,7 +25,7 @@ export const posnPy1Final: PyStepsLesson = {
       prompt: { en: 'Which sentences are true? Tick 2, then press \'Check\'.', th: 'ข้อไหนจริงบ้าง {learner} เลือก 2 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'In 1 + 5 * 2, Python works out 5 * 2 first, so it gives 11.', th: 'ใน 1 + 5 * 2 Python คิด 5 * 2 ก่อน จึงได้ 11' }, note: { en: 'True: * comes before +, so 1 + 10 = 11.', th: 'จริง: * มาก่อน + จึงได้ 1 + 10 = 11' } },
-        { id: 'b', text: { en: '2 ** 3 ** 2 means (2 ** 3) ** 2.', th: '2 ** 3 ** 2 หมายถึง (2 ** 3) ** 2' }, note: { en: 'Not true: a chain of ** starts from the right.', th: 'ไม่จริง: ** ที่ต่อกันเริ่มคิดจากขวา' } },
+        { id: 'b', text: { en: '2 ** 3 ** 2 means (2 ** 3) ** 2.', th: '2 ** 3 ** 2 หมายถึง (2 ** 3) ** 2' }, note: { en: 'Not true. Check which ** Python works out first when two sit in a row.', th: 'ไม่จริง ลองเช็กว่าถ้ามี ** สองตัวต่อกัน Python คิดตัวไหนก่อน' } },
         { id: 'c', text: { en: '2 ** 3 ** 2 means 2 ** (3 ** 2).', th: '2 ** 3 ** 2 หมายถึง 2 ** (3 ** 2)' }, note: { en: 'True: the right-hand ** goes first, so 3 ** 2 = 9, then 2 ** 9.', th: 'จริง: ** ทางขวาคิดก่อน จึงได้ 3 ** 2 = 9 แล้วค่อย 2 ** 9' } },
         { id: 'd', text: { en: 'In 3 *2 **2 the missing space joins 3 and 2 first, so it means (3 * 2) ** 2.', th: 'ใน 3 *2 **2 การไม่เว้นวรรคทำให้ 3 กับ 2 ติดกันก่อน จึงหมายถึง (3 * 2) ** 2' }, note: { en: 'Not true: spaces never change the order. ** still goes first: 3 * (2 ** 2) = 12.', th: 'ไม่จริง: การเว้นวรรคไม่เปลี่ยนลำดับการคิด ** ยังคิดก่อน: 3 * (2 ** 2) = 12' } },
       ] },
@@ -37,8 +37,8 @@ export const posnPy1Final: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '258', th: '258' }, note: { en: 'That works ** from the left: (2 ** 2) ** 3 = 64, then 4 × 64 + 2 = 258. A chain of ** starts from the right.', th: 'แบบนั้นคิด ** จากซ้าย: (2 ** 2) ** 3 = 64 แล้ว 4 × 64 + 2 = 258 แต่ ** ที่ต่อกันเริ่มคิดจากขวา' } },
         { id: 'b', text: { en: '1026', th: '1026' }, note: { en: 'Right: 2 ** (2 ** 3) = 2 ** 8 = 256, then 4 × 256 = 1024, then 2 + 1024 = 1026.', th: 'ถูกต้อง: 2 ** (2 ** 3) = 2 ** 8 = 256 แล้ว 4 × 256 = 1024 แล้ว 2 + 1024 = 1026' } },
-        { id: 'c', text: { en: '4098', th: '4098' }, note: { en: '4098 = 2 + 4 × 1024 needs 2 ** 10. Work the power from the right: 2 ** (2 ** 3) = 2 ** 8 = 256.', th: '4098 = 2 + 4 × 1024 ต้องใช้ 2 ** 10 ลองคิดเลขยกกำลังจากขวา: 2 ** (2 ** 3) = 2 ** 8 = 256' } },
-        { id: 'd', text: { en: '8194', th: '8194' }, note: { en: '8194 = 2 + 4 × 2048 needs 2 ** 11. The power here is 2 ** (2 ** 3) = 2 ** 8 = 256.', th: '8194 = 2 + 4 × 2048 ต้องใช้ 2 ** 11 แต่เลขยกกำลังในข้อนี้คือ 2 ** (2 ** 3) = 2 ** 8 = 256' } },
+        { id: 'c', text: { en: '4098', th: '4098' }, note: { en: '4098 needs 2 ** 10. Work the chain of ** from the right and check the power again.', th: '4098 ต้องใช้ 2 ** 10 ลองคิด ** ที่ต่อกันจากขวา แล้วเช็กเลขชี้กำลังอีกครั้ง' } },
+        { id: 'd', text: { en: '8194', th: '8194' }, note: { en: '8194 needs 2 ** 11. Work the chain of ** from the right: which power of 2 is it really?', th: '8194 ต้องใช้ 2 ** 11 ลองคิด ** ที่ต่อกันจากขวา ว่าจริง ๆ แล้วเป็น 2 ยกกำลังเท่าไร' } },
       ] },
     },
   ],

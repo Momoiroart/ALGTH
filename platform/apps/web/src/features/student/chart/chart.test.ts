@@ -1,6 +1,6 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { FakeDocument, FakeNode, reactProps } from '../../auth/fake-dom';
 import { studentEn } from '../../../i18n/student.en';
@@ -30,7 +30,9 @@ beforeEach(() => {
   container = new ChartDocument().createElement('div'); root = createRoot(container as unknown as HTMLElement);
 });
 afterEach(async () => { await act(async () => root.unmount()); vi.unstubAllGlobals(); });
-const show = (locale: 'en' | 'th' = 'en') => act(async () => root.render(createElement(MemoryRouter, {}, createElement(IslandChart, {
+// Where the router is: auto-arrive navigates instead of showing a link (Owner 20 Oct 21:46).
+const Probe = () => { const at = useLocation(); return createElement('i', { className: 'probe', 'data-at': at.pathname + at.search }); };
+const show = (locale: 'en' | 'th' = 'en') => act(async () => root.render(createElement(MemoryRouter, {}, createElement(Probe), createElement(IslandChart, {
   modules: [{ id: 'u1', courseId: 'c1', sortOrder: 1, title: { en: 'Unit one', th: 'หน่วยหนึ่ง' } }], lessons: rows,
   learner: `synthetic-${learner}`, classId: 'class B', courseId: 'c1', active: '', locale, friend: 'wun', t: locale === 'en' ? studentEn : studentTh,
 }))));
@@ -68,7 +70,9 @@ describe('illustrated destinations and the story journey', () => {
     await act(async () => { (reactProps(button).onClick as () => void)(); });
     expect(byClass(container, 'module-introduction')!.attributes['data-arrived']).toBe('true');
     expect(button.attributes['aria-pressed']).toBe('true');
-    expect(byClass(container, 'module-enter')!.attributes.href).toBe('/learn/courses?course=c1&unit=u1&class=class+B');
+    // Arrived: straight into the island's lesson list, no story card or Explore button between.
+    expect(byClass(container, 'module-enter')).toBeNull();
+    expect(byClass(container, 'probe')!.attributes['data-at']).toBe('/learn/courses?course=c1&unit=u1&class=class+B');
     const back = byClass(container, 'module-voyage-back')!;
     await act(async () => { (reactProps(back).onClick as () => void)(); });
     expect(byClass(container, 'module-introduction')).toBeNull();
@@ -80,7 +84,7 @@ describe('illustrated destinations and the story journey', () => {
   });
   it('preserves class context in story CTA and exposes only a focusable explanation for locked lessons', async () => {
     await path('th');
-    expect(byClass(container, 'module-story-start')!.attributes.href).toBe('/learn/lesson/open?class=class%20B');
+    expect(byClass(container, 'module-story-start')!.attributes.href).toBe('/learn/lesson/open?class=class+B&course=c1&unit=u1');
     const button = find(container, n => n.nodeName === 'BUTTON')!;
     expect(button.attributes.disabled).toBeUndefined(); expect(button.attributes['aria-expanded']).toBe('false');
     await act(async () => { (reactProps(button).onClick as () => void)(); });
@@ -96,7 +100,7 @@ describe('illustrated destinations and the story journey', () => {
   it('highlights the selected module next lesson even when the global current lesson is elsewhere', async () => {
     rows = [lesson('garden-next', 'ready'), lesson('garden-later', 'ready')]; await path();
     const next = find(container, n => n.attributes['aria-current'] === 'step')!;
-    expect(next.attributes.href).toBe('/learn/lesson/garden-next?class=class%20B');
+    expect(next.attributes.href).toBe('/learn/lesson/garden-next?class=class+B&course=c1&unit=u1');
     expect(byClass(container, 'module-story-start')!.attributes.href).toBe(next.attributes.href);
     expect(byClass(container, 'module-story-start')!.attributes['data-next']).toBe('true');
   });

@@ -3,13 +3,15 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mathPieces, PyStepsPlayer, reachedPhase, type StepVerdict } from './PyStepsPlayer.tsx';
-import { differingLines } from './components/ChoiceCard.tsx';
+import { choiceAnswer, differingLines, plainCard } from './components/ChoiceCard.tsx';
+import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import type { PlayerCopy } from './components/shared.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { posnPy1L1 } from './pysteps/posn-py1-l1.ts';
 import { posnPy1L3 } from './pysteps/posn-py1-l3.ts';
+import { hkicoPy1L1 } from './pysteps/hkico-py1-l1.ts';
 import type { PyStep, PyStepsLesson } from './pysteps/types.ts';
 
 // fastx phase 1: the step player opens on the predict step, shows the program and the options with no right answer
@@ -19,7 +21,7 @@ const render = (props: Partial<Parameters<typeof PyStepsPlayer>[0]> = {}) => ren
 describe('the Python step player', () => {
   it('opens on the predict step with its program and every option, none judged', () => {
     const page = render();
-    expect(page).toContain('Step 1 of 7 · Predict');
+    expect(page).toContain('Step 1/6 · Predict · question 1 of');
     expect(page).toContain(`Question 1 of ${posnPy1L1.steps.length}`);
     expect(page).toContain('print(a + b)');
     for (const option of ['12', '57', '5 7']) expect(page).toContain(`>${option}</code>`);
@@ -28,7 +30,7 @@ describe('the Python step player', () => {
   });
   it('carries on at the first step not yet right', () => {
     const code = JSON.stringify({ v: 1, answers: { predict: { answer: 'b', correct: true, points: 0 }, boxes: { answer: 'a', correct: false, points: 0 } } });
-    expect(render({ initialCode: code })).toContain('Step 2 of 7 · Learn');
+    expect(render({ initialCode: code })).toContain('Step 2/6 · Learn · question');
   });
   it('P1: the server v2 draft at fix with predict..name right resumes on Fix, with the Welcome back line (Thai pronoun-free)', () => {
     const right = ['predict', 'boxes', 'repeat', 'int-boxes', 'tile', 'name'];
@@ -67,7 +69,7 @@ describe('the Python step player', () => {
     });
     it('whole-lesson round at a Learn step: opens that step', () => {
       const page = render({ initialCompleted: true, initialCode: round('boxes', ['predict']) });
-      expect(page).toContain('Step 2 of 7 · Learn');
+      expect(page).toContain('Step 2/6 · Learn · question');
       expect(page).toContain('Welcome back: you were on Learn');
       expect(page).not.toContain(pyCopy.en.doneTitle);
     });
@@ -109,7 +111,8 @@ describe('the clarity pass', () => {
   it('the bar shows the furthest phase reached: a second Learn step after Practise keeps Practise, with the step counter', () => {
     expect(lesson.steps.map((_, at) => reachedPhase(lesson, at))).toEqual([0, 1, 2, 2, 3]);
     const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess', 'learn1', 'practise1') }));
-    expect(page).toContain('Step 3 of 5 · Practise');
+    // The map's line names the step on screen (round 2): the second Learn step, question 2 of 2.
+    expect(page).toContain('Step 2/4 · Learn · question 2 of 2');
     expect(page).toContain('Question 4 of 5');
     expect(page).toContain('>Learn</h2>');
   });
@@ -127,8 +130,38 @@ describe('the clarity pass', () => {
     const seen = JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] });
     expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: seen }))).not.toContain(t.remind);
   });
+  it('an HKICO 5-card step letters its cards A-E like the paper; a POSN step (4 cards at most) has no letters', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1L1, locale: 'th' }));
+    expect(page.match(/class="py-option-letter"/g)).toHaveLength(5);
+    for (const letter of 'ABCDE') expect(page).toContain(`translate="no">${letter}</span>`);
+    expect(render()).not.toContain('py-option-letter');
+  });
+  it('Relief 20 Oct: an HKICO paper step is marked for its own layout, outcome cards are body text, the English question is prose in Thai', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1L1, locale: 'th' }));
+    expect(page).toMatch(/class="py-player trace-player"[^>]*data-paper="true"/);
+    expect(page).toContain('class="py-choice" data-mode="output" data-paper="true"');
+    expect(render()).not.toContain('data-paper');
+    expect(['None of the above', 'Runtime Error', 'No Output', 'Error', 'Error: invalid syntax'].every(plainCard)).toBe(true);
+    expect(['James', 't', '3.5 3.5 1', '(6.0, 16.0)', 'dnoB semaJ'].some(plainCard)).toBe(false);
+    const code = (text: string) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text);
+    expect(code('จากข้อสอบ HKICO จริง! What is the output of the following code? เลือก 1 ข้อ')).toEqual([]);
+    expect(code('ค่า 4 ค่าถูกแปลงเป็น True หรือ False What is the output of the following code? ')).toEqual(['True', 'False']);
+    expect(code('What does expression ~~~~~~~6 evaluate to? เลือก')).toEqual(['~~~~~~~6']);
+    expect(code('What is the value of  “Hello”.lower().capitalize() ? เลือก')).toEqual(['“Hello”.lower().capitalize()']);
+    expect(code('ส่วน 3 > 2 == True ก็แปลว่า 3 > 2 and 2 == True เช่นกัน')).toEqual(['3 > 2 == True', '3 > 2 and 2 == True']);
+  });
   it('a pick-the-program step highlights only the lines that differ', () => {
     expect([...differingLines(['n = 1\ns = s + k\nprint(s)', 'n = 1\ns = k\nprint(s)'])]).toEqual([1]);
+  });
+  it('a pick-several programs step (M4 decision 1): checkboxes, the programs help line, the ticked ids sorted', () => {
+    const programs: PyStep['ask'] = { kind: 'choice', mode: 'program', many: true, count: 3, options: ['d', 'a', 'c', 'b'].map(option => ({ id: option, text: { en: `Program ${option}`, th: `โปรแกรม ${option}` }, code: `x = ${option === 'a' ? 1 : 2}\nprint(x)`, note: note(option) })) };
+    const at = (locale: 'en' | 'th') => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: { ...lesson, steps: [{ ...choice('pick', 'predict'), ask: programs }, ...lesson.steps.slice(1)] }, locale }));
+    const page = at('en');
+    expect(page.match(/type="checkbox"/g)).toHaveLength(4);
+    expect(page).toContain('Tick the 3 right programs');
+    expect(page).not.toContain('true sentences');
+    expect(at('th')).toContain('ติ๊ก 3 โปรแกรมที่ถูก');
+    expect(choiceAnswer(new Set(['c', 'a', 'b']))).toBe('a,b,c');
   });
   it('a hint\'s maths keeps each expression in one chip', () => {
     expect(mathPieces('square root of y = y ** (1/2)')).toEqual([{ text: 'square', code: false }, { text: 'root', code: false }, { text: 'of', code: false }, { text: 'y = y ** (1/2)', code: true }]);
@@ -208,6 +241,30 @@ const tick = async (option: string) => {
 };
 const text = () => page.textContent;
 
+// HKICO round 2, slice 2: the guess's meta line, the reason in the strip, Need a hint? and Wun's line.
+describe('round 2: the strip, the hint and Wun\'s line', () => {
+  const wrongAt = (id: string, answer: string) => JSON.stringify({ v: 1, answers: { guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a,b', correct: true, awarded: 0 }, [id]: { answer, correct: false, awarded: 0 } }, wrong: { [id]: 1 } });
+  it('a guess says it gives no points, and Wun says what to do', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en' }));
+    expect(page).toContain(t.noPoints);
+    expect(page).toContain(t.sayPick);
+  });
+  it('a wrong one-pick answer: its note is the reason in the strip, not under the card; Try again is the filled button', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrongAt('practise1', 'b') }));
+    expect(page).toContain('<p class="py-verdict-why">');
+    expect(page).toContain('note practise1-b');
+    expect(page).not.toContain('class="py-note"');
+    expect(page).toContain('data-judged="wrong"');
+    expect(page).toContain(`>${t.tryAgain}</button>`);
+    expect(page).toContain('No problem.');
+  });
+  it('Need a hint? holds a step\'s own hint before any try', () => {
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess') }));
+    expect(page).toContain(t.needHint);
+    expect(page).toContain('Look at the quotes.');
+  });
+});
+
 describe('the clarity pass, used', () => {
   it('a tick-many step: no notes on the 1st wrong try; from the 2nd the server\'s counts, the notes of the wrong ticks only, and the step hint', async () => {
     const replies: StepVerdict[] = [
@@ -221,7 +278,7 @@ describe('the clarity pass, used', () => {
     expect(text()).toContain(t.look);
     expect(text()).not.toContain('note b');
     expect(text()).not.toContain(t.rescueTitle);
-    await press(button(t.check));
+    await press(button(t.tryAgain)); await press(button(t.check));
     expect(asked).toEqual([['learn1', 'a,b'], ['learn1', 'a,b']]);
     expect(text()).toContain('1 ticks are right, 2 need another look');
     expect(text()).toContain('note b');
@@ -243,17 +300,38 @@ describe('the clarity pass, used', () => {
     expect(text()).toContain(t.noOutputDone);
     expect(text()).not.toContain(t.noOutput);
     expect(text()).not.toContain(t.runError);
-    await press(button(t.check));
+    await press(button(t.tryAgain)); await press(button(t.check));
     expect(text()).toContain(t.timeout);
     expect(text()).not.toContain(`${t.runError}timeout`);
     expect([pyCopy.en.noOutputDone, pyCopy.th.noOutputDone]).toEqual(['(nothing on the screen)', '(ไม่มีอะไรขึ้นบนจอ)']);
+  });
+  describe('the Owner 21 Oct 17:45: a predict step\'s run (its output is the answer)', () => {
+    const run = { out: 'printed', error: null };
+    const fresh = JSON.stringify({ v: 2, answers: {}, seen: ['AT-1'] });
+    const pick = async (option: string) => {
+      const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent === `guess-${option}`)!;
+      await act(async () => { reactProps(box).onChange?.(); });
+    };
+    it('is hidden after a wrong pick and shown after a right one', async () => {
+      const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1, run }, { correct: true, awarded: 0, tries: 2, run }];
+      await mount({ initialCode: fresh, onCheckStep: async () => replies.shift()! });
+      await pick('b'); await press(button(t.check));
+      expect(text()).not.toContain(t.runTitle);
+      await press(button(t.tryAgain)); await pick('a'); await press(button(t.check));
+      expect(text()).toContain('printed');
+    });
+    it('is shown after a wrong pick once Hint 2 is open', async () => {
+      await mount({ initialCode: fresh, initialAnswerRevealed: true, onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1, run }) });
+      await pick('b'); await press(button(t.check));
+      expect(text()).toContain('printed');
+    });
   });
   it('a console step from the 2nd wrong try names the first wrong line and the screen\'s line count when it differs', async () => {
     const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { line: 2, lines: 3 } }];
     await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
     const box = page.all().find(node => node.nodeName === 'TEXTAREA')!;
     await act(async () => { reactProps(box).onChange?.({ target: { value: 'x\ny' } }); });
-    await press(button(t.check)); await press(button(t.check));
+    await press(button(t.check)); await press(button(t.tryAgain)); await press(button(t.check));
     expect(text()).toContain('Line 2 is not right yet');
     expect(text()).toContain('The screen shows 3 lines');
   });
@@ -262,7 +340,7 @@ describe('the clarity pass, used', () => {
     await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
     const box = page.all().find(node => node.nodeName === 'TEXTAREA')!;
     await act(async () => { reactProps(box).onChange?.({ target: { value: 'x\ny' } }); });
-    await press(button(t.check)); await press(button(t.check));
+    await press(button(t.check)); await press(button(t.tryAgain)); await press(button(t.check));
     expect(text()).toContain(t.rescueLinesOne);
     expect(text()).not.toContain('1 lines');
     expect(pyCopy.th.rescueLinesOne).toBe('จอขึ้น 1 บรรทัด');
@@ -276,6 +354,56 @@ describe('the clarity pass, used', () => {
     expect(JSON.parse(saves.at(-1)!).seen).toEqual(['AT-1']);
     expect(text()).not.toContain(intro.title.en);
     expect(text()).toContain(t.introAgain);
+  });
+});
+
+// The verdict tray (the Owner 21 Oct): right or not yet by the Check button, its reason folding to a chip and back.
+describe('the verdict tray', () => {
+  const pick = async (option: string) => {
+    const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent?.includes(`practise1-${option}`))!;
+    await act(async () => { reactProps(box).onChange?.(); });
+  };
+  const body = () => page.all().find(node => node.attributes.id === `py-${lesson.id}-tray`);
+  it('a wrong pick: Not yet with its reason; the fold button keeps the chip, opens again, and a new verdict opens it', async () => {
+    const focused: string[] = [];
+    const spy = vi.spyOn(Node.prototype, 'focus').mockImplementation(function (this: Node) { focused.push(`${this.nodeName}.${this.attributes.class}`); });
+    await mount({ initialCode: right('guess', 'learn1'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
+    // No verdict: no reason, no fold button.
+    expect(body()).toBeUndefined();
+    expect(has(t.trayHide) || has(t.trayShow)).toBe(false);
+    expect(text()).not.toContain('note practise1-b');
+    await pick('b');
+    await press(button(t.check));
+    expect(text()).toContain(t.notYet);
+    expect(text()).toContain('note practise1-b');
+    const fold = button(t.trayHide);
+    expect(fold.attributes['aria-expanded']).toBe('true');
+    expect(fold.attributes['aria-controls']).toBe(`py-${lesson.id}-tray`);
+    expect(body()!.attributes.hidden).toBeUndefined();
+    // The fold button is not inside the live region, and a new verdict focuses the verdict, never the button.
+    expect(focused.at(-1)).toBe('DIV.py-verdict');
+    await press(fold);
+    expect(button(t.trayShow).attributes['aria-expanded']).toBe('false');
+    expect(body()!.attributes.hidden).toBeDefined();
+    expect(text()).toContain(t.notYet);
+    await press(button(t.trayShow));
+    expect(body()!.attributes.hidden).toBeUndefined();
+    await press(button(t.trayHide));
+    await press(button(t.tryAgain)); await press(button(t.check));
+    expect(button(t.trayHide).attributes['aria-expanded']).toBe('true');
+    expect(body()!.attributes.hidden).toBeUndefined();
+    expect(focused.at(-1)).toBe('DIV.py-verdict');
+    spy.mockRestore();
+  });
+  it('sits on the actions by Try again, labelled in English and Thai', () => {
+    const wrong = JSON.stringify({ v: 1, answers: { guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a,b', correct: true, awarded: 0 }, practise1: { answer: 'b', correct: false, awarded: 0 } }, wrong: { practise1: 1 } });
+    const en = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrong }));
+    expect(en).toMatch(/<div class="py-actions"><div class="py-tray" data-verdict="look">/);
+    expect(en.indexOf('class="py-tray"')).toBeLessThan(en.indexOf(`>${t.tryAgain}</button>`));
+    expect(en).toContain(`aria-expanded="true" aria-controls="py-${lesson.id}-tray"`);
+    const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: wrong }));
+    expect(th).toContain(`${pyCopy.th.trayHide}</button>`);
+    expect([pyCopy.en.trayHide, pyCopy.en.trayShow, pyCopy.th.trayHide, pyCopy.th.trayShow]).toEqual(['Hide details', 'Show details', 'ซ่อนรายละเอียด', 'ดูรายละเอียด']);
   });
 });
 
@@ -437,5 +565,27 @@ describe('E2: looking back, used', () => {
     await press(button(th.stepBack));
     for (const words of [th.lookingBack, th.backToNow, th.answerAgain]) expect(text()).toContain(words);
     expect([th.stepBack, th.lookingBack, th.backToNow, th.answerAgain, th.againNote, th.lookBack, th.seePrev, th.prevNote, th.reviewCases, th.pointsPrev].join(' ')).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน/);
+  });
+});
+
+describe('the cast acts every stepped line (the Owner 20 Oct P1)', () => {
+  it('the guess runner: Back/Next set data-actor-beat and change the flat cast at each step (Relief 06:28: Wun and three slimes, a pose per line)', async () => {
+    await mount({ lesson: posnPy1L1, initialCode: right('predict') });
+    const scene = () => page.all().find(node => (node.attributes.class ?? '').startsWith('py-scene '))!;
+    const cast = () => page.all().find(node => node.attributes.class === 'flat-cast' && node.parentNode?.attributes.class === 'py-scene-flat')!;
+    const lifted = () => page.all().filter(node => node.attributes.class === 'flat-slime').findIndex(node => node.getAttribute('data-lifted') === 'true');
+    expect(scene().getAttribute('data-actor-beat')).toBe('idle');
+    expect(page.all().filter(node => node.attributes.class === 'flat-slime')).toHaveLength(3);
+    const seen: string[] = [];
+    for (let k = 0; k < 3; k++) {
+      await press(button(t.forward));
+      seen.push(`${scene().getAttribute('data-actor-beat')} ${cast().getAttribute('data-pose')} ${lifted()} ${cast().getAttribute('data-alt')}`);
+    }
+    // A box change: Wun watches while that box's slime lifts with its tag.
+    expect(seen[0]).toMatch(/^var:\w+@0 watch 0 true$/);
+    // consecutive stills differ (the pose or the side)
+    expect(new Set(seen).size).toBe(seen.length);
+    await press(button(t.back));
+    expect(scene().getAttribute('data-actor-beat')).toBe(seen[1]!.split(' ')[0]);
   });
 });

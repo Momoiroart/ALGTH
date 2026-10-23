@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "d = {'a': 1, 'b': 2}\nd['a'] = 5\nd['c'] = 3\nprint(d, len(d))\n"},
+ "lookup": {"code": "d = {'rope': 3, 'net': 5}\nprint('net' in d, 5 in d)\nprint(d.get('oar', 0))\nprint(sorted(d), sorted(d.values()))\n", "trace": true},
+ "comprehension": {"code": "d = {i: i % 3 for i in range(5)}\nprint(d)\n"},
+ "twice": {"code": "d = {'x': 1, 'y': 2, 'x': 3}\nprint(len(d), d['x'], sum(d.values()))\n"},
+ "challenge": {"code": "a={'B':5,'A':9,'C':7}\nprint(sorted(a))\n"}
+}

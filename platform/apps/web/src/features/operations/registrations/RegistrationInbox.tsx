@@ -1,28 +1,53 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../auth/AuthProvider';
 import { useInboxCopy, type InboxCopy } from './copy';
 import { STATUSES, inboxError, registrationApi, type MatchResult, type RegistrationRow, type RegistrationStatus } from './api';
 import './registrations.css';
+import { ArrowLeft, CircleCheck, Clock, Inbox, Ban } from 'lucide-react';
+import { useSharedAdminWorkspace } from '../admin-v2/useAdminWorkspace';
+import { schoolInboxEn, schoolInboxTh } from '../admin-v2/school-inbox.i18n';
+import '../admin-v2/school-inbox.css';
 
 type Locale = 'th' | 'en';
 type Note = { kind: 'ok' | 'error'; text: string } | null;
 type Run = (work: () => Promise<unknown>, done?: keyof InboxCopy['done']) => Promise<boolean>;
 
 /** A Bangkok calendar date with the year; date-only values are read as that day. */
-export const formatDay = (value: string, locale: Locale) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' })
-  .format(new Date(value.length === 10 ? `${value}T12:00:00Z` : value));
+export const formatDay = (value: string, locale: Locale) => {
+  const date = new Date(value.length === 10 ? `${value}T12:00:00Z` : value);
+  if (!Number.isFinite(date.getTime())) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).unknownDate;
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+};
 export const childLine = (row: RegistrationRow, copy: InboxCopy) => row.children.map(c => `${c.nickname} (${copy.born} ${c.birth_year})`).join(', ');
+
+export function registrationAge(value: string, locale: Locale, now = Date.now()) {
+  const delta = Date.parse(value) - now;
+  if (!Number.isFinite(delta)) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).unknownDate;
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  // Allow one minute of device/server clock skew without flagging a future request.
+  if (delta > 60000) return (locale === 'en' ? schoolInboxEn : schoolInboxTh).futureDate(formatDay(value, locale));
+  if (delta > 0) return formatter.format(0, 'minute');
+  const day = (time: number) => Math.floor((time + 7 * 3600000) / 86400000);
+  const days = day(Date.parse(value)) - day(now);
+  if (Math.abs(days) >= 1) return formatter.format(days, 'day');
+  const hours = Math.trunc(delta / 3600000);
+  return Math.abs(hours) >= 1 ? formatter.format(hours, 'hour') : formatter.format(Math.trunc(delta / 60000), 'minute');
+}
 
 /** Admin inbox of the public registration form (rule 38d-e). Every read and action is rechecked and audited on the server. */
 export function RegistrationInbox() {
   const auth = useAuth(), copy = useInboxCopy(), client = useQueryClient(), id = useId();
+  const preview = useSharedAdminWorkspace().enabled && auth.roles.includes('admin');
+  const text = auth.locale === 'en' ? schoolInboxEn : schoolInboxTh;
+  const detail = useRef<HTMLDivElement>(null), listTrigger = useRef<HTMLButtonElement | null>(null), filter = useRef<HTMLSelectElement>(null);
   const locale: Locale = auth.locale === 'en' ? 'en' : 'th';
-  const [status, setStatus] = useState<RegistrationStatus>('new');
+  const [status, setStatus] = useState<RegistrationStatus | 'all'>('new');
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false), [note, setNote] = useState<Note>(null);
-  const key = ['parent-registrations', auth.session?.user.id, status];
-  const query = useQuery({ queryKey: key, enabled: auth.roles.includes('admin'), queryFn: () => registrationApi.list(status) });
+  const activeStatus = status === 'all' && !preview ? 'new' : status;
+  const key = ['parent-registrations', auth.session?.user.id, activeStatus];
+  const query = useQuery({ queryKey: key, enabled: auth.roles.includes('admin'), queryFn: () => registrationApi.list(activeStatus === 'all' ? null : activeStatus) });
   const run: Run = async (work, done) => {
     setBusy(true); setNote(null);
     try { await work(); if (done) setNote({ kind: 'ok', text: copy.done[done] }); return true; }
@@ -32,11 +57,14 @@ export function RegistrationInbox() {
       return false;
     } finally { setBusy(false); if (done) void client.invalidateQueries({ queryKey: ['parent-registrations'] }); }
   };
+  useEffect(() => { if (preview && selected) detail.current?.focus(); }, [preview, selected]);
+  const closeDetail = () => { setSelected(null); requestAnimationFrame(() => { if (listTrigger.current?.isConnected) listTrigger.current.focus(); else filter.current?.focus(); }); };
   const row = query.data?.find(r => r.id === selected) ?? null;
-  return <section className="reg-inbox" aria-labelledby={`${id}-title`}>
+  return <section className={`reg-inbox${preview ? ' school-inbox' : ''}`} data-detail={preview && !!row || undefined} aria-labelledby={`${id}-title`}>
     <header><h2 id={`${id}-title`}>{copy.title}</h2><p className="ops-muted">{copy.intro}</p></header>
     <label className="ops-field reg-inbox-filter" htmlFor={`${id}-status`}>{copy.status}
-      <select id={`${id}-status`} value={status} onChange={e => { setStatus(e.target.value as RegistrationStatus); setSelected(null); setNote(null); }}>
+      <select ref={filter} disabled={preview && busy} id={`${id}-status`} value={activeStatus} onChange={e => { setStatus(e.target.value as RegistrationStatus | 'all'); setSelected(null); setNote(null); }}>
+        {preview && <option value="all">{text.all}</option>}
         {STATUSES.map(s => <option key={s} value={s}>{copy.statuses[s]}</option>)}
       </select></label>
     <div role="status" aria-live="polite">{note?.kind === 'ok' && <p className="ops-message">{note.text}</p>}</div>
@@ -44,14 +72,15 @@ export function RegistrationInbox() {
     {query.isPending ? <p role="status">{copy.loading}</p>
       : query.isError ? <div role="alert"><p>{copy.loadError}</p><p>{copy.errors[inboxError(query.error)]}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></div>
       : <div className="reg-inbox-layout">
-        {!(query.data ?? []).length ? <p className="ops-muted">{copy.empty}</p> : <ul className="reg-inbox-list">
-          {(query.data ?? []).map(r => <li key={r.id}><button type="button" aria-pressed={r.id === selected} aria-label={`${copy.open}: ${r.email}`} onClick={() => { setSelected(r.id); setNote(null); }}>
+        {!(query.data ?? []).length ? (preview ? <div className="school-inbox-empty"><p className="ops-muted">{copy.empty}</p><p>{text.emptyHelp}</p></div> : <p className="ops-muted">{copy.empty}</p>) : <ul className="reg-inbox-list" aria-label={preview ? text.list : undefined}>
+          {(query.data ?? []).map(r => <li key={r.id}><button type="button" disabled={preview && busy} aria-pressed={r.id === selected} aria-label={`${copy.open}: ${r.email}`} onClick={event => { listTrigger.current = event.currentTarget; setSelected(r.id); setNote(null); }}>
             <span className="reg-inbox-top"><strong>{r.email}</strong>{r.known_parent && <span className="ops-badge">{copy.known}</span>}</span>
-            <small>{formatDay(r.created_at, locale)} · {r.course ?? copy.noCourse}</small>
+            {preview && <span className="school-inbox-status" data-status={r.status}>{r.status === 'linked' ? <CircleCheck size={15} aria-hidden="true"/> : r.status === 'new' ? <Inbox size={15} aria-hidden="true"/> : r.status === 'in_review' ? <Clock size={15} aria-hidden="true"/> : <Ban size={15} aria-hidden="true"/>}{copy.statuses[r.status]}</span>}
+            <small>{preview ? <time dateTime={r.created_at} title={formatDay(r.created_at, locale)}>{registrationAge(r.created_at, locale)}</time> : formatDay(r.created_at, locale)} · {r.course ?? copy.noCourse}</small>
             <small>{childLine(r, copy)}</small>
           </button></li>)}
         </ul>}
-        <div className="reg-inbox-detail">{row ? <Detail key={row.id} row={row} copy={copy} locale={locale} busy={busy} run={run} onGone={() => setSelected(null)}/> : <p className="ops-muted">{copy.pick}</p>}</div>
+        <div ref={detail} className="reg-inbox-detail" tabIndex={preview ? -1 : undefined} aria-label={preview ? text.detail : undefined}>{preview && row && <button className="school-inbox-back" type="button" disabled={busy} onClick={closeDetail}><ArrowLeft size={18} aria-hidden="true"/>{text.back}</button>}{row ? <Detail key={row.id} row={row} copy={copy} locale={locale} busy={busy} run={run} onGone={preview ? closeDetail : () => setSelected(null)}/> : <p className="ops-muted">{copy.pick}</p>}</div>
       </div>}
   </section>;
 }

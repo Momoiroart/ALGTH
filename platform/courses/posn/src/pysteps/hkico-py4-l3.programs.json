@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "x = 5\ndef change():\n    x = 9\n    print(x)\n\nchange()\nprint(x)\n"},
+ "same-list": {"code": "def grow(a, b):\n    a.append(4)\n    b = b + [4]\n\np = [1]\nq = [1]\ngrow(p, q)\nprint(p, q)\n", "trace": true},
+ "global-count": {"code": "count = 0\ndef tick():\n    global count\n    count = count + 1\n\ntick()\ntick()\nprint(count)\n"},
+ "plus-equals": {"code": "def pad(nums):\n    nums += [0]\n    nums = [9]\n\ndata = [7, 8]\npad(data)\nprint(data)\n"},
+ "challenge": {"code": "x = 75\ndef myfunc():\n    x = x + 1\n    print(x)\nmyfunc()\nprint(x)\n"}
+}

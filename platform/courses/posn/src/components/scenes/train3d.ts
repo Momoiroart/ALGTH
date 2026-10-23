@@ -9,7 +9,7 @@
 // and carriage are Owner-approved models; the letters stay DOM (onLayout).
 import * as THREE from 'three';
 import type { BeatPhase } from './beat.ts';
-import { loadCast, loadModel } from './cast3d.ts';
+import { FRIEND_CLIPS, loadCast, loadModel, type FriendState } from './cast3d.ts';
 import { softTexture } from './gardenWorld.ts';
 import { createStage } from './stage3d.ts';
 import { mountTrainEnvironment } from './trainWorld.ts';
@@ -38,6 +38,8 @@ export interface TrainView {
   cheer?: number;
   /** The goal is reached: the big celebration, as for `ended`. */
   won?: boolean;
+  /** Tao's shared state, sent under the new look only (Student v2 P2). */
+  friend?: FriendState;
 }
 /** Where each car's label goes (low on its side, facing the camera), in CSS px from the canvas's top left. */
 export interface TrainLayout { cars: { x: number; y: number }[] }
@@ -293,6 +295,8 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
     taoRest ??= tao.root.position.y; const start = performance.now(); const base = taoRest; const id = ++nodId; if (hooks.clip !== 'celebrate') hooks.clip = 'nod';
     stage.animate((_, now) => { if (id !== nodId) return false; const t = Math.min(1, (now - start) / ms); tao.root.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * amount; tao.root.scale.y = tao.root.scale.x * (1 + Math.sin(t * Math.PI * 2) * 0.06); if (t >= 1) { tao.root.position.y = base; tao.root.scale.y = tao.root.scale.x; } return t < 1; });
   };
+  // The new look's state no beat acts out (a failed hand-in encourages): the state's clip (FRIEND_CLIPS), else a nod.
+  const setFriendState = (state: FriendState) => { if (!FRIEND_CLIPS.tao[state].some(name => playTao(name, 1))) taoNod(); };
   let celebrated = false;
   const writeHooks = () => {
     const data = canvas.dataset;
@@ -380,6 +384,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
       if (finished && !celebrated) { celebrated = true; if (!playTao('celebrate', 1)) playTao('wave', 1.2); taoNod(0.55, 1380, 3); }
       else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (!taoFitted('celebrate') && !taoFitted('wave')) taoNod(); taoNod(0.5, 900, 2); }
       if (!finished) celebrated = false;
+      if (next.friend !== before?.friend && next.friend === 'encouraging') setFriendState(next.friend);
       sync(next);
       paint();
     },

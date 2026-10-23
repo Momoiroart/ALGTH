@@ -868,7 +868,7 @@ html[data-lite] .trace-game-scene[data-spot] .trace-game-slot:not([data-target])
 .trace-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .trace-confetti i{position:absolute;top:-10px;left:calc(4% + var(--k) * 6%);width:8px;height:12px;border-radius:2px;background:hsl(calc(var(--k) * 40) 85% 70%);opacity:0}
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-motion="calm"]) .trace-confetti i{animation:trace-confetti 1.4s ease-in calc(var(--k) * 40ms) 1 both}
+  html:not([data-motion="calm"]):not([data-lite]) .trace-confetti i{animation:trace-confetti 1.4s ease-in calc(var(--k) * 40ms) 1 both}
   @keyframes trace-confetti{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(260px) rotate(540deg)}}
 }
 /* The arrays-and-strings game, "Letter train" (scenes/TrainScene.tsx): the tags (the garden's style), then the train,
@@ -877,6 +877,9 @@ html[data-lite] .trace-game-scene[data-spot] .trace-game-slot:not([data-target])
 .trace-game>.trace-game-scene.trace-train{align-self:start}
 .trace-train-track{display:flex;align-items:end;gap:6px;overflow-x:auto;padding:2px 2px 6px;border-bottom:3px solid #3a4768}
 .trace-train-engine{flex:none;display:grid;justify-items:center;gap:2px}
+/* The new look's Captain Tao still beside the flat train (Student v2 P2). */
+.trace-train-tao{position:relative;flex:none;display:block;width:44px;line-height:0}
+.trace-train-tao .revised-friend-art{width:100%;height:auto}
 .trace-train-engine code{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
 .trace-train-cars{list-style:none;margin:0;padding:0;display:flex;gap:6px}
 .trace-train-car{display:grid;justify-items:center;gap:2px;min-width:44px;padding:6px 6px 4px;border-radius:10px;background:#1b2440;border:2px solid #3a4768}
@@ -1135,9 +1138,9 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 .garden-breathe{display:block;transform-origin:50% 100%}
 @media (max-width:759px){.garden-helpers{width:72px}.garden-explorer svg{width:32px;height:32px}.garden-tumtum svg{width:42px;height:42px}.garden-mok svg{width:40px;height:40px}}
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-motion=calm]) .garden-breathe{animation:garden-breathe 3.4s ease-in-out infinite alternate}
-  html:not([data-motion=calm]) .garden-explorer .garden-breathe{animation-duration:3.1s;animation-delay:-1.3s}
-  html:not([data-motion=calm]) .garden-mok .garden-breathe{animation-duration:3.9s;animation-delay:-2.2s}
+  html:not([data-motion=calm]):not([data-lite]) .garden-breathe{animation:garden-breathe 3.4s ease-in-out infinite alternate}
+  html:not([data-motion=calm]):not([data-lite]) .garden-explorer .garden-breathe{animation-duration:3.1s;animation-delay:-1.3s}
+  html:not([data-motion=calm]):not([data-lite]) .garden-mok .garden-breathe{animation-duration:3.9s;animation-delay:-2.2s}
   html:not([data-motion=calm]) .trace-garden[data-beat=highlight] .garden-explorer{animation:garden-point .3s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]) .garden-mok[data-away]{animation:garden-away .6s cubic-bezier(.16,1,.3,1) both}
   /* Idle loops rest while the game is scrolled out of view (brief 3.6); a hidden tab already stops them. */
@@ -1270,7 +1273,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
    character"): the still scenes (Lite, reduced motion, no WebGL) cheer too. The star mark holds for the cheer, so the fact
    is never motion alone; the friend's hop plays only where motion is allowed. The 3D scenes play the model's own clip. */
 .trace-game[data-cheer]>.trace-game-scene:not([data-three])::before{content:"★ ★ ★";position:absolute;top:8px;left:50%;translate:-50% 0;z-index:3;padding:2px 12px;border-radius:999px;background:#fff6d8;color:#7a4d00;font-weight:800;letter-spacing:.2em;pointer-events:none}
-@media (prefers-reduced-motion:no-preference){html:not([data-motion=calm]):not([data-lite]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art{animation:trace-cheer-hop .52s cubic-bezier(.3,1.4,.5,1) 2}}
+@media (prefers-reduced-motion:no-preference){html:not([data-motion=calm]):not([data-lite]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]){animation:trace-cheer-hop .52s cubic-bezier(.3,1.4,.5,1) 2}}
 @keyframes trace-cheer-hop{50%{transform:translateY(-18%) scale(1.06,.96)}}
 .trace-game[data-cheer]>.trace-train:not([data-three]){position:relative}
 /* The lesson shell in motion (student-side motion plan §3, lesson shell 1): the step line fills, a pill slides to the open
@@ -1301,7 +1304,8 @@ html[data-lite] .garden-firefly{box-shadow:none}
    at the start of "Step n of 5" when the steps stand alone; one copy shows. Hidden on phones while a box is typed in. */
 .trace-wun{position:relative;display:inline-block;flex:none;width:36px;height:36px;vertical-align:middle;margin-inline-end:6px;pointer-events:none}
 .trace-wun-body{position:absolute;inset:0;display:block;transform-origin:50% 90%}
-.trace-wun-body>svg{display:block;width:100%;height:100%}
+/* The revised still is an img (Relief 21 Oct P2: on the C pages only the lantern showed): sized like the old svg. */
+.trace-wun-body>svg,.trace-wun-body>img{display:block;width:100%;height:100%;object-fit:contain}
 .trace-wun-lantern{position:absolute;right:-6px;bottom:2px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 6px 2px rgb(255 190 90/.45)}
 .trace-wun[data-mood=lean] .trace-wun-body{transform:rotate(12deg) translateY(2px)}
 .trace-wun[data-mood=lean] .trace-wun-lantern,.trace-wun[data-mood=glow] .trace-wun-lantern{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}

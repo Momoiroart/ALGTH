@@ -1,0 +1,15 @@
+{
+ "predict": {"code": "i = 0\ntotal = 0\nwhile i < 3:\n    i = i + 1\n    total = total + i\nprint(total)\n"},
+ "same": {"code": "i = 1\ns = 0\nwhile i <= 4:\n    s = s + i\n    i = i + 1\nprint(s)\n", "trace": true},
+ "first": {"code": "i = 2\ns = 0\nwhile i <= 5:\n    i = i + 1\n    s = s + i\nprint(s)\n"},
+ "count": {"code": "k = 5\nrounds = 0\nwhile k <= 12:\n    rounds = rounds + 1\n    k = k + 1\nprint(rounds)\n", "trace": true},
+ "tile": {"code": "i = 0\ns = 0\nwhile i ____ 4:\n    i = i + 1\n    s = s + i * i\nprint(s)\n", "show": true},
+ "tile-lt": {"code": "i = 0\ns = 0\nwhile i < 4:\n    i = i + 1\n    s = s + i * i\nprint(s)\n"},
+ "tile-le": {"code": "i = 0\ns = 0\nwhile i <= 4:\n    i = i + 1\n    s = s + i * i\nprint(s)\n"},
+ "tile-gt": {"code": "i = 0\ns = 0\nwhile i > 4:\n    i = i + 1\n    s = s + i * i\nprint(s)\n"},
+ "console": {"code": "a = 4\ns1 = 0\nwhile a < 8:\n    s1 = s1 + a\n    a = a + 1\nprint(s1)\nb = 4\ns2 = 0\nwhile b < 8:\n    b = b + 1\n    s2 = s2 + b\nprint(s2)\n"},
+ "q41-a": {"code": "i = 11\nans = 0\nwhile i <= 22:\n    ans = ans + (i+1)*(i+1)\n    i = i + 1\nprint(ans)\n"},
+ "q41-b": {"code": "i = 12\nans = 0\nwhile i < 24:\n    ans = ans + i * i\n    i = i + 1\nprint(ans)\n"},
+ "q41-c": {"code": "i = 11\nans = 0\nwhile i <= 22:\n    i = i + 1\n    ans = ans + i * i\nprint(ans)\n"},
+ "q41-d": {"code": "i = 12\nans = 0\nwhile i <= 23:\n    i = i + 1\n    ans = ans + i * i\nprint(ans)\n"}
+}

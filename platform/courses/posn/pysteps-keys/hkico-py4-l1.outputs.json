@@ -1,0 +1,104 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "031291f68ec98a58a7249bb09968c217009f16759fdcd6d7fb55f951a4ee84c4",
+  "out": "9\n",
+  "error": null
+ },
+ "return-or-print": {
+  "hash": "812cf674ed6f9540e5df6472cb1b6efebf9e276289bede4a80186725379d4d93",
+  "out": "Hi Wun\nNone\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "greet": "<function greet at 0x0000026EB85FCBF0>"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "greet": "<function greet at 0x0000026EB85FCBF0>",
+     "r": "None"
+    },
+    "out": "Hi Wun\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "greet": "<function greet at 0x0000026EB85FCBF0>",
+     "r": "None"
+    },
+    "out": "Hi Wun\nNone\n"
+   }
+  ]
+ },
+ "early-return": {
+  "hash": "5ec436b81ff7c3fe20fa8bde915d74dec6823bf830add70a9cba2aa3e62cf16e",
+  "out": "big\nsmall\n",
+  "error": null
+ },
+ "print-not-return": {
+  "hash": "07a1d281201713ffae0594c716f58308bc63a23b0d3469a4105fc12e0bb69665",
+  "out": "5\nNone\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "f8945c1da6a3e08641a9a028b5ce1cda59fed9daae265da6ebfaf5a8794210a0",
+  "out": "15\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "17\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "82\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "37\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "170\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "2\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "16\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "4\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "26\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "14\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "58\n",
+    "error": null
+   }
+  }
+ }
+}

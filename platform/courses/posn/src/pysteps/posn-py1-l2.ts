@@ -18,8 +18,8 @@ export const posnPy1L2: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '3', th: '3' }, note: { en: 'That is C\'s whole-number division. In Python, / keeps the decimal part.', th: 'แบบนั้นคือการหารแบบจำนวนเต็มของภาษา C ใน Python เครื่องหมาย / เก็บส่วนทศนิยมไว้' } },
         { id: 'b', text: { en: '3.5', th: '3.5' }, note: { en: 'In Python, / always gives a decimal number (a float).', th: 'ใน Python เครื่องหมาย / ให้ผลเป็นทศนิยม (float) เสมอ' } },
-        { id: 'c', text: { en: '4', th: '4' }, note: { en: '/ does not round; it keeps the .5.', th: '/ ไม่ได้ปัดเศษ แต่เก็บ .5 ไว้' } },
-        { id: 'd', text: { en: '3.0', th: '3.0' }, note: { en: 'The answer is a float, but the .5 is not dropped.', th: 'ผลเป็นทศนิยมก็จริง แต่ .5 ไม่ได้หายไป' } },
+        { id: 'c', text: { en: '4', th: '4' }, note: { en: '/ does not round the result up. Think about what kind of number / gives.', th: '/ ไม่ได้ปัดผลขึ้น ลองคิดว่า / ให้ตัวเลขแบบไหน' } },
+        { id: 'd', text: { en: '3.0', th: '3.0' }, note: { en: 'It is a float, yes. But does 7 share into 2 equal parts with nothing left?', th: 'เป็นทศนิยมก็จริง แต่ 7 แบ่งเป็น 2 ส่วนเท่า ๆ กันได้ลงตัวไหม' } },
       ] },
     },
     {
@@ -33,8 +33,8 @@ export const posnPy1L2: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '/ always gives a decimal (a float).', th: '/ ให้ผลเป็นทศนิยม (float) เสมอ' }, note: { en: 'Yes: q holds 3.5.', th: 'ใช่ q เก็บค่า 3.5' } },
         { id: 'b', text: { en: '// gives the whole-number part, rounded down.', th: '// ให้ส่วนที่เป็นจำนวนเต็ม โดยปัดลง' }, note: { en: 'Yes: f holds 3.', th: 'ใช่ f เก็บค่า 3' } },
-        { id: 'c', text: { en: '% gives the percent of a.', th: '% คือเปอร์เซ็นต์ของ a' }, note: { en: '% is the remainder after //: 7 = 2 × 3 + 1, so r is 1.', th: '% คือเศษที่เหลือจากการหาร //: 7 = 2 × 3 + 1 จึงได้ r เป็น 1' } },
-        { id: 'd', text: { en: 'In Python, 7 / 2 is 3.', th: 'ใน Python 7 / 2 ได้ 3' }, note: { en: 'That is C; Python\'s 7 / 2 is 3.5.', th: 'แบบนั้นคือภาษา C ใน Python 7 / 2 ได้ 3.5' } },
+        { id: 'c', text: { en: '% gives the percent of a.', th: '% คือเปอร์เซ็นต์ของ a' }, note: { en: '% is not percent: it is what is left after the whole shares. Look at box r.', th: '% ไม่ใช่เปอร์เซ็นต์ แต่คือเศษที่เหลือหลังแบ่งเต็ม ๆ แล้ว ลองดูกล่อง r' } },
+        { id: 'd', text: { en: 'In Python, 7 / 2 is 3.', th: 'ใน Python 7 / 2 ได้ 3' }, note: { en: 'That is how C divides. Look at box q: what did Python\'s / put there?', th: 'แบบนั้นคือการหารของภาษา C ลองดูกล่อง q ว่า / ของ Python ใส่ค่าอะไรไว้' } },
       ] },
     },
     {
@@ -46,7 +46,7 @@ export const posnPy1L2: PyStepsLesson = {
         { id: 'a', text: { en: '2', th: '2' }, note: { en: 'Even when it divides exactly, / gives a float.', th: 'แม้หารลงตัว / ก็ยังให้ผลเป็นทศนิยม' } },
         { id: 'b', text: { en: '2.00', th: '2.00' }, note: { en: 'Python prints a float with as few digits as it needs.', th: 'Python พิมพ์ทศนิยมเท่าที่จำเป็นเท่านั้น' } },
         { id: 'c', text: { en: '2.0', th: '2.0' }, note: { en: '/ gives a float, and a whole float prints with .0.', th: '/ ให้ทศนิยม และทศนิยมที่เป็นจำนวนเต็มจะพิมพ์ .0 ต่อท้าย' } },
-        { id: 'd', text: { en: '4', th: '4' }, note: { en: '8 / 4 is two, not four.', th: '8 / 4 ได้สอง ไม่ใช่สี่' } },
+        { id: 'd', text: { en: '4', th: '4' }, note: { en: 'Read the division again: which number is shared, and into how many parts?', th: 'อ่านการหารอีกครั้ง เลขไหนถูกแบ่ง และแบ่งเป็นกี่ส่วน' } },
       ] },
     },
     {
@@ -59,9 +59,9 @@ export const posnPy1L2: PyStepsLesson = {
         ] },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '// rounds down, so -7 // 2 is -4.', th: '// ปัดลง ดังนั้น -7 // 2 ได้ -4' }, note: { en: 'Yes: -3.5 rounded down is -4.', th: 'ใช่ -3.5 ปัดลงได้ -4' } },
-        { id: 'b', text: { en: '-7 % 2 is -1 in Python.', th: 'ใน Python -7 % 2 ได้ -1' }, note: { en: 'Python keeps % the same sign as the divisor: -7 = 2 × (-4) + 1.', th: 'Python ให้เศษมีเครื่องหมายเดียวกับตัวหาร: -7 = 2 × (-4) + 1' } },
+        { id: 'b', text: { en: '-7 % 2 is -1 in Python.', th: 'ใน Python -7 % 2 ได้ -1' }, note: { en: 'In Python, % takes the sign of the number you divide by. Look at the screen line for %.', th: 'ใน Python เศษจาก % มีเครื่องหมายเดียวกับตัวหาร ลองดูบรรทัดบนจอของ %' } },
         { id: 'c', text: { en: 'int() drops the decimal part (moves toward 0), so int(-3.5) is -3.', th: 'int() ตัดทศนิยมทิ้ง (ขยับเข้าหา 0) ดังนั้น int(-3.5) ได้ -3' }, note: { en: 'Yes: int() drops the decimal part.', th: 'ใช่ int() ตัดส่วนทศนิยมทิ้ง' } },
-        { id: 'd', text: { en: '// and int(a / b) always agree.', th: '// กับ int(a / b) ได้ผลเท่ากันเสมอ' }, note: { en: 'Not for negatives: -4 and -3 here.', th: 'ไม่เสมอไปสำหรับจำนวนลบ ในโปรแกรมนี้ได้ -4 กับ -3' } },
+        { id: 'd', text: { en: '// and int(a / b) always agree.', th: '// กับ int(a / b) ได้ผลเท่ากันเสมอ' }, note: { en: 'Not for minus numbers. Compare the screen lines for // and int().', th: 'ไม่เสมอไปสำหรับจำนวนลบ ลองเทียบบรรทัดบนจอของ // กับ int()' } },
       ] },
     },
     {
@@ -121,7 +121,7 @@ export const posnPy1L2: PyStepsLesson = {
       // Each wrong card is a real CPython run of a misreading: / instead of //, count = instead of count = count +,
       // or stopping after the first round.
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '2.5 5.75', th: '2.5 5.75' }, note: { en: 'That is what / would give. // rounds down, so n stays a whole number: 23 // 2 = 11.', th: 'แบบนั้นคือผลของ / แต่ // ปัดลง n จึงยังเป็นจำนวนเต็ม: 23 // 2 = 11' } },
+        { id: 'a', text: { en: '2.5 5.75', th: '2.5 5.75' }, note: { en: 'That is what / would give. // rounds down, so n stays a whole number.', th: 'แบบนั้นคือผลของ / แต่ // ปัดลง n จึงยังเป็นจำนวนเต็ม' } },
         { id: 'b', text: { en: '1 5', th: '1 5' }, note: { en: 'count = count + ... adds to what count already holds; it does not start again.', th: 'count = count + ... บวกเพิ่มจากค่าที่ count มีอยู่แล้ว ไม่ได้เริ่มใหม่' } },
         { id: 'c', text: { en: '2 5', th: '2 5' }, note: { en: '23 and 11 are both odd, so count gets 1 twice, and n is halved twice: 23 → 11 → 5.', th: '23 กับ 11 เป็นเลขคี่ทั้งคู่ count จึงได้ 1 สองครั้ง และ n ถูกหารครึ่งสองครั้ง: 23 → 11 → 5' } },
         { id: 'd', text: { en: '1 11', th: '1 11' }, note: { en: 'The two lines run twice: read on past the first n = n // 2.', th: 'สองบรรทัดนั้นทำงาน 2 รอบ อ่านต่อหลัง n = n // 2 บรรทัดแรกด้วย' } },

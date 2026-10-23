@@ -1,0 +1,100 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "6be5b4ff5c087a7b73607325fbe9d4d4367fe0a06d6bd8679f6c8f52c413861d",
+  "out": "3\n",
+  "error": null
+ },
+ "call-stack": {
+  "hash": "9e7c192ebdb098bf6cb55511abc17495db43f4abb04e27f7b8a8dac190b45aac",
+  "out": "in 2\nin 1\ngo\nout 1\nout 2\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 9,
+    "vars": {
+     "down": "<function down at 0x000001E0BC210BF0>"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "down": "<function down at 0x000001E0BC210BF0>"
+    },
+    "out": "in 2\nin 1\ngo\nout 1\nout 2\n"
+   }
+  ]
+ },
+ "power": {
+  "hash": "43d25ff0740090d15f6acff5512145abb0632f41b4af037b4ee23043ab8530e8",
+  "out": "16\n",
+  "error": null
+ },
+ "reverse": {
+  "hash": "fd09bfb83f54f1e3391056ae8b7968e5dd02d57e6adf9d4b174686c1767411f7",
+  "out": "tac\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "cba7129f7c5507036de53b8bce40aa163826e3797da0ef5c454ce64990d6c80a",
+  "out": "",
+  "error": null
+ },
+ "challenge-print": {
+  "hash": "47407dd2a95f287562088d260af113643c5699b438ca293d73dbc0fd6b1a0d89",
+  "out": "1\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "10\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "0\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "28\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "45\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "120\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "4\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "2\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "6\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "5\n",
+    "error": null
+   }
+  }
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "e461cf034658a745947635c56ccde98c45c8ff21e313caa700e049c620a1d0fc",
+  "out": "3 1\n2 0\n",
+  "error": null
+ },
+ "knobs": {
+  "hash": "e7093e334fec0de88d753cca81c8e08a5a0d7be9102aed476ac4c1101801482e",
+  "out": "###2\n**2\n#5\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "box": "<function box at 0x000002129690CD50>"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "box": "<function box at 0x000002129690CD50>"
+    },
+    "out": "###2\n"
+   },
+   {
+    "line": 6,
+    "vars": {
+     "box": "<function box at 0x000002129690CD50>"
+    },
+    "out": "###2\n**2\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "box": "<function box at 0x000002129690CD50>"
+    },
+    "out": "###2\n**2\n#5\n"
+   }
+  ]
+ },
+ "two-values": {
+  "hash": "ea58a88f40ffedf10cfd0f8673e328c4b2b95b0f58405e034502c62f54b25dfe",
+  "out": "(1, 9)\n",
+  "error": null
+ },
+ "star-args": {
+  "hash": "3cb5bbfeddcb85865d69332b35909fe03e284607fb42d39686421fc8a2260dfb",
+  "out": "3 15\n0 0\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "173188b2d06871c8ff79cab05f30011d92604fa2baf78a9b58b9a1eef8599027",
+  "out": "(8, 7)\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "30\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "41\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "3\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "100\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "28\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "15 9\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "6 2\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "2 7\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "70 40\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "20 8\n",
+    "error": null
+   }
+  }
+ }
+}

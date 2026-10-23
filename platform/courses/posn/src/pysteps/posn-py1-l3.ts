@@ -20,7 +20,7 @@ export const posnPy1L3: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '20', th: '20' }, note: { en: 'That adds first. Python multiplies before it adds.', th: 'แบบนั้นคือบวกก่อน แต่ Python คูณก่อนบวก' } },
-        { id: 'b', text: { en: '24', th: '24' }, note: { en: 'Only 3 is multiplied by 4, then 2 is added.', th: 'มีแค่ 3 ที่คูณ 4 แล้วค่อยบวก 2' } },
+        { id: 'b', text: { en: '24', th: '24' }, note: { en: 'That multiplies the 2 as well. Check which numbers sit right next to the *.', th: 'แบบนั้นเอา 2 ไปคูณด้วย ลองดูว่าเลขไหนอยู่ติดกับ * จริง ๆ' } },
         { id: 'c', text: { en: '14', th: '14' }, note: { en: '* comes before +: 3 * 4 = 12, then 2 + 12 = 14.', th: '* มาก่อน +: 3 * 4 = 12 แล้ว 2 + 12 = 14' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Mixing + and * in one expression is allowed.', th: 'ใช้ + กับ * ในนิพจน์เดียวกันได้' } },
       ] },
@@ -42,7 +42,7 @@ export const posnPy1L3: PyStepsLesson = {
         { id: 'a', text: { en: '** is done before * and /.', th: '** ทำก่อน * และ /' }, note: { en: 'Yes: the power is worked out first.', th: 'ใช่ ยกกำลังคิดก่อน' } },
         { id: 'b', text: { en: '+ is done before *.', th: '+ ทำก่อน *' }, note: { en: 'It is the other way round: * and / before + and -.', th: 'กลับกัน: * และ / ทำก่อน + และ -' } },
         { id: 'c', text: { en: 'One / anywhere makes the result a float.', th: 'มี / แม้แค่ตัวเดียว ผลลัพธ์ก็เป็นทศนิยม' }, note: { en: 'Yes: 10 / 2 is 5.0, so c is 23.0.', th: 'ใช่ 10 / 2 ได้ 5.0 จึงได้ c เป็น 23.0' } },
-        { id: 'd', text: { en: 'Python works out 2 * 3 before anything else.', th: 'Python คิด 2 * 3 ก่อนงานอื่น' }, note: { en: 'The first job (line 2) is a = 3 ** 2, so 2 * 3 is never worked out: 2 multiplies the 9.', th: 'งานแรก (บรรทัด 2) คือ a = 3 ** 2 จึงไม่มีการคิด 2 * 3 เลย 2 คูณกับ 9 ต่างหาก' } },
+        { id: 'd', text: { en: 'Python works out 2 * 3 before anything else.', th: 'Python คิด 2 * 3 ก่อนงานอื่น' }, note: { en: 'Look at line 2 again: it is the first job, and it is not 2 * 3.', th: 'ลองดูบรรทัด 2 อีกครั้ง นั่นคืองานแรก และไม่ใช่ 2 * 3' } },
       ] },
     },
     {
@@ -103,7 +103,7 @@ export const posnPy1L3: PyStepsLesson = {
         { id: 'p1', text: { en: 'Program A', th: 'โปรแกรม ก' }, code: 'ans = 5\ni = 3\nans = ans * 2*i+1\nprint(ans)', note: { en: 'No brackets: 5 * 2 * 3 = 30 first, then + 1 gives 31.', th: 'ไม่มีวงเล็บ: คิด 5 * 2 * 3 = 30 ก่อน แล้ว + 1 ได้ 31' } },
         { id: 'p2', text: { en: 'Program B', th: 'โปรแกรม ข' }, code: 'ans = 5\ni = 3\nans = ans * (2*i+1)\nprint(ans)', note: { en: 'The brackets go first: 2*3+1 = 7, then 5 * 7 = 35.', th: 'วงเล็บทำก่อน: 2*3+1 = 7 แล้ว 5 * 7 = 35' } },
         { id: 'p3', text: { en: 'Program C', th: 'โปรแกรม ค' }, code: 'ans = 5\ni = 3\nans = 2*i+1\nprint(ans)', note: { en: 'ans = 2*i+1 throws the 5 away, so ans is just 7.', th: 'ans = 2*i+1 ทิ้งเลข 5 ไป ans จึงเป็นแค่ 7' } },
-        { id: 'p4', text: { en: 'Program D', th: 'โปรแกรม ง' }, code: 'ans = 0\ni = 3\nans = ans * (2*i+1)\nprint(ans)', note: { en: 'The line is right, but ans starts at 0, and 0 times any number is 0.', th: 'บรรทัดนั้นถูกแล้ว แต่ ans เริ่มที่ 0 และ 0 คูณเลขอะไรก็ได้ 0' } },
+        { id: 'p4', text: { en: 'Program D', th: 'โปรแกรม ง' }, code: 'ans = 0\ni = 3\nans = ans * (2*i+1)\nprint(ans)', note: { en: 'Check the first line: what does ans start at? 0 times any number is 0.', th: 'ลองดูบรรทัดแรก ans เริ่มที่เท่าไร 0 คูณเลขอะไรก็ได้ 0' } },
       ] },
     },
     {

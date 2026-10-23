@@ -41,9 +41,9 @@ export const posnPy2L4: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '12 <= 12 is True, because <= includes the number itself.', th: '12 <= 12 เป็น True เพราะ <= นับเลขนั้นด้วย' }, note: { en: 'Yes: so kid prints.', th: 'ใช่ จึงขึ้น kid' } },
-        { id: 'b', text: { en: 'Age 12 goes to teen, because 12 is not less than 12.', th: 'อายุ 12 ไปทาง teen เพราะ 12 ไม่ได้น้อยกว่า 12' }, note: { en: 'That is <. The sign is <=, so 12 still counts as a kid.', th: 'แบบนั้นคือ < แต่ป้ายนี้ใช้ <= อายุ 12 จึงยังนับเป็น kid' } },
+        { id: 'b', text: { en: 'Age 12 goes to teen, because 12 is not less than 12.', th: 'อายุ 12 ไปทาง teen เพราะ 12 ไม่ได้น้อยกว่า 12' }, note: { en: 'That is how < works. Look at the sign again: is it < or <=?', th: 'แบบนั้นคือวิธีของ < ลองดูป้ายอีกครั้งว่าใช้ < หรือ <=' } },
         { id: 'c', text: { en: 'With age = 13, the screen would show teen.', th: 'ถ้า age = 13 จอจะขึ้น teen' }, note: { en: 'Yes: 13 <= 12 is False, so the else runs.', th: 'ใช่ 13 <= 12 เป็น False จึงไปทาง else' } },
-        { id: 'd', text: { en: '<= and < give the same answer for 12.', th: '<= กับ < ให้คำตอบเดียวกันเมื่อเป็น 12' }, note: { en: '12 < 12 is False, so with < the kid road would not run.', th: '12 < 12 เป็น False ถ้าใช้ < จะไม่ได้ไปทาง kid' } },
+        { id: 'd', text: { en: '<= and < give the same answer for 12.', th: '<= กับ < ให้คำตอบเดียวกันเมื่อเป็น 12' }, note: { en: 'Not at the edge. Try the age with each sign: does the number itself count?', th: 'ไม่ใช่ตรงค่าขอบ ลองเอาอายุไปเทียบกับทั้งสองป้าย ว่านับเลขนั้นด้วยไหม' } },
       ] },
     },
     {
@@ -169,7 +169,7 @@ export const posnPy2L4: PyStepsLesson = {
         { id: 'v18t', text: { en: 'age = 18, member = True', th: 'age = 18, member = True' }, note: { en: '18 <= 18 is True: 18 still counts as young, so 60 Baht.', th: '18 <= 18 เป็น True: อายุ 18 ยังนับเป็นเด็ก จึงได้ 60 บาท' } },
         { id: 'v19t', text: { en: 'age = 19, member = True', th: 'age = 19, member = True' }, note: { en: '19 <= 18 is False, so the outer else; member is True, so 100 Baht.', th: '19 <= 18 เป็น False จึงไปทาง else ตัวนอก และ member เป็น True จึงได้ 100 บาท' } },
         { id: 'v18f', text: { en: 'age = 18, member = False', th: 'age = 18, member = False' }, note: { en: 'Young and not a member: 80 Baht.', th: 'เป็นเด็กและไม่ใช่สมาชิก: 80 บาท' } },
-        { id: 'v40f', text: { en: 'age = 40, member = False', th: 'age = 40, member = False' }, note: { en: 'The right half of the outer if, but member must be True for 100 Baht: 120 Baht.', th: 'ไปถูกครึ่งของ if ตัวนอกแล้ว แต่ member ต้องเป็น True จึงจะได้ 100 บาท: ได้ 120 บาท' } },
+        { id: 'v40f', text: { en: 'age = 40, member = False', th: 'age = 40, member = False' }, note: { en: 'member is False here, so the inner if takes its other road: 120 Baht.', th: 'ข้อนี้ member เป็น False if ตัวในจึงไปอีกทาง: ได้ 120 บาท' } },
       ] },
     },
   ],

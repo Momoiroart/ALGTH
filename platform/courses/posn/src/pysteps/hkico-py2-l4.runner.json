@@ -1,0 +1,1 @@
+{"lookup":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"d":"{'rope': 3, 'net': 5}"},"out":""},{"line":3,"vars":{"d":"{'rope': 3, 'net': 5}"},"out":"True False\n"},{"line":4,"vars":{"d":"{'rope': 3, 'net': 5}"},"out":"True False\n0\n"},{"line":0,"vars":{"d":"{'rope': 3, 'net': 5}"},"out":"True False\n0\n['net', 'rope'] [3, 5]\n"}]}

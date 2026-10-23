@@ -89,6 +89,26 @@ describe('the Order lines in the lessons', () => {
       'x = a + c *2 **a**b -> x = a + (c * (2 ** (a ** b)))',
       // module 2 (PY2 L3 flags): the only shown line outside an if that mixes operators
       'even = x % 2 == 0 -> even = (x % 2) == 0',
+      // module 4 (loop patterns): the accumulator lines, 2569 Q28, 2568 Q41 and 2569 Q45
+      'ans = ans * x + 1 -> ans = (ans * x) + 1',
+      'water = water + (2 * day + 1) -> water = water + ((2 * day) + 1)',
+      'ans = ans * (2 * x -1) -> ans = ans * ((2 * x) - 1)',
+      's = s + i * i -> s = s + (i * i)',
+      'ans = ans + (i+1)*(i+1) -> ans = ans + ((i + 1) * (i + 1))',
+      'ans = ans + i * i -> ans = ans + (i * i)',
+      'total = total + (2*n + 1) -> total = total + ((2 * n) + 1)',
+      'total = total + (2*(n-1) + 1) -> total = total + ((2 * (n - 1)) + 1)',
+      // HKICO Python module 1 (operators and strings): its 5-card steps hold these back until answered (orderWaits)
+      'print(q * b + r) -> print((q * b) + r)',
+      'print(2 + 3 * 4 ** 2 // 5) -> print(2 + ((3 * (4 ** 2)) // 5))',
+      'print(-7 // 2, -7 % 2, -2 ** 2) -> print((-7) // 2, (-7) % 2, -(2 ** 2))',
+      'b = x % 2 == 0 -> b = (x % 2) == 0',
+      'print(True + True * 3, 3 > 2 > 1, 3 > 2 == True) -> print(True + (True * 3), 3 > 2 > 1, 3 > 2 == True)',
+      'line = word * 3 + "!" -> line = (word * 3) + "!"',
+      'print("ab" * 2 * 2 + "c", 2 * "ab" + "c") -> print((("ab" * 2) * 2) + "c", (2 * "ab") + "c")',
+      'print(s, "n=" + "3" * 2) -> print(s, "n=" + ("3" * 2))',
+      'var = "James" * 2  * 3 -> var = ("James" * 2) * 3',
+      's = s + i * v -> s = s + (i * v)',
     ]);
   });
   const python = spawnSync(process.env.PYTHON ?? 'python', ['-I', '-c', 'print(1)'], { encoding: 'utf8' }).stdout?.trim() === '1';
@@ -123,7 +143,9 @@ describe('the Order panel', () => {
     expect(waits).toContain('posn-py1-final challenge');
     expect(waits).toContain('posn-py1-l3 brackets');
     expect(waits).toContain('posn-py1-l5 challenge');
-    for (const lesson of pyStepLessons) for (const s of lesson.steps) if (s.phase !== 'challenge' && !(s.ask.kind === 'choice' && s.ask.mode === 'program')) expect(orderWaits(s)).toBe(false);
+    for (const lesson of pyStepLessons) for (const s of lesson.steps) if (s.phase !== 'challenge' && !(s.ask.kind === 'choice' && (s.ask.mode === 'program' || s.ask.options.length === 5))) expect(orderWaits(s)).toBe(false);
+    // HKICO paper-style steps (5 cards) wait too: L1's precedence card would show its brackets before the answer.
+    expect(waits).toContain('hkico-py1-l1 order');
   });
   it('the final (2569 Q29): no Order line before answering; after a wrong answer it shows, in English and Thai, the code unchanged', () => {
     const before = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: posnPy1Final, locale: 'en', initialCode: right('predict', 'learn') }));

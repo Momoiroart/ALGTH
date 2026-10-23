@@ -1,0 +1,126 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "6855db020ed3061a58008d7adbfff4123d9f8a44409bffc0e039aeefcdcf2b39",
+  "out": "20 40 4\n",
+  "error": null
+ },
+ "methods": {
+  "hash": "ccb261a5c3c0b0ebd967289b7391ae33d023832d1ef08093ed928806eea858dd",
+  "out": "['rope', 'map', 'oar'] box\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "c": "['rope', 'net', 'oar']"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "c": "['rope', 'net', 'oar', 'box']"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "c": "['rope', 'map', 'net', 'oar', 'box']"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "c": "['rope', 'map', 'net', 'oar']",
+     "x": "'box'"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "c": "['rope', 'map', 'oar']",
+     "x": "'box'"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "c": "['rope', 'map', 'oar']",
+     "x": "'box'"
+    },
+    "out": "['rope', 'map', 'oar'] box\n"
+   }
+  ]
+ },
+ "slices": {
+  "hash": "5818884df8ca23f29b99ffbd87ccf5948d0cad79138de741c17016ae1594be45",
+  "out": "[6, 9, 12] [3, 9, 15]\n",
+  "error": null
+ },
+ "remove-pop": {
+  "hash": "4fdf9814d0365ff95f98fd728217c630e886fbeb556e7c06521fc433371b9df6",
+  "out": "[5, 2] 1\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "0b00f88ec0b23be8be55dcda40ae4852b5b61435f36ef1e2c16a41444a9df7cb",
+  "out": "",
+  "error": "TypeError: list.append() takes exactly one argument (2 given)"
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "['box', 'net', 'oar', 'rope'] 4 box\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "['lamp', 'rope'] 2 lamp\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "['k1', 'k2', 'k3', 'k4', 'k5', 'rope'] 6 k1\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "['tin', 'tin', 'rope'] 3 tin\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "['keg', 'rope'] 2 keg\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "Dock Lantern ['Beacon', 'Meadow']\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "aa bb []\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "x1 x3 ['x2']\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "one six ['two', 'three', 'four', 'five']\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "p s ['q', 'r']\n",
+    "error": null
+   }
+  }
+ }
+}

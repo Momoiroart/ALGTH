@@ -6,11 +6,23 @@ export const pyCopy = {
     // The bar shows the phases a lesson has, then Done (PyStepsPlayer barSteps).
     phase: { predict: 'Predict', learn: 'Learn', practise: 'Practise', fix: 'Fix', write: 'Write', challenge: 'Challenge' }, doneStep: 'Done',
     stepsLabel: 'Lesson steps', stepOf: 'Step {n} of {total} · {name}', notNeeded: 'not needed',
+    // The lesson map and the verdict on the card (HKICO round 2).
+    mapLabel: 'Lesson map', mapQuestions: '{n} questions', hardest: 'Hardest', mapLine: 'Step {n}/{total} · {name} · question {q} of {k}',
+    notYet: 'Not yet', tryAgain: 'Try again', judgedRight: 'this one is right', judgedWrong: 'not this one',
+    // The verdict tray's fold button (the Owner 21 Oct): it folds the reason and the help to a chip, and opens them again.
+    trayHide: 'Hide details', trayShow: 'Show details',
+    noPoints: 'no points, just a guess', needHint: 'Need a hint?', mapQ: 'Q{n}', mapLineFinal: 'Question {n} of {total}',
+    sayHard: 'This is the hardest one. Go one line at a time.',
+    // The goal line pinned over the editor (round 2, Fix/Write): what goes in, what should show, what showed.
+    goalEnter: 'Enter', goalWant: 'Should show', goalGot: 'Got', goalNotRun: '(not run yet)', goalLabel: 'The goal for the first example',
+    // Wun's line in the scene (round 2): what to do now, in a friend's words.
+    sayPick: 'Pick the answer you think is right.', sayType: 'Type what you think shows on the screen.', sayPicked: 'Got your answer? Press Check.',
+    sayRight: 'Well done! On we go.', sayWrong: 'No problem. Let\'s look at it again together.',
     stepDone: 'done', task: 'Question {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
     // A card's finished run that printed nothing (the Owner 19 Oct, M3 decision 17): no "yet".
     noOutputDone: '(nothing on the screen)',
-    boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', line: 'Line {n} runs next', stoppedAt: 'Stopped on line {n}', end: 'The program has finished',
-    check: 'Check', checking: 'Checking…', pickOne: 'Pick one answer', pickMany: 'Tick every true sentence (there may be more than one)', pickCount: 'Tick the {n} true sentences',
+    boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', runAll: 'Run to the end', seeItRun: 'See it run', round: 'Round {n}', line: 'Line {n} runs next', stoppedAt: 'Stopped on line {n}', end: 'The program has finished',
+    check: 'Check', checking: 'Checking…', pickOne: 'Pick one answer', pickMany: 'Tick every true sentence (there may be more than one)', pickCount: 'Tick the {n} true sentences', pickCountProgram: 'Tick the {n} right programs',
     typeLines: 'Type only what shows on the screen, not the code (one line per print). Example: print("hi" * 2) shows hihi, so you type hihi.', answerPlaceholder: 'line 1\nline 2',
     nudgeTitle: 'Stuck? Try this', nudge: { output: 'Run the program in your head, one line at a time, and write down what each box holds.', true: "Exactly {n} sentences are true. Press 'Next line' through the program again and check each sentence against the boxes.", tile: "Your card is run when you press 'Check': compare what shows on the screen with what the step asks for, then try another card.", program: "Your pick is run when you press 'Check': compare what shows on the screen with what the step asks for.", console: 'Type only what shows on the screen, not the code. Work line by line: what does each print show?' },
     spaces: 'Show my spaces as ·', right: 'Right, {learner}!', rightPlain: 'Right!', look: 'Look again', run: 'Run your pick', runTitle: 'What your pick really does',
@@ -82,9 +94,17 @@ export const pyCopy = {
   th: {
     phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
     stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก {total} · {name}', notNeeded: 'ไม่ต้องทำ',
+    mapLabel: 'แผนที่บทเรียน', mapQuestions: '{n} ข้อ', hardest: 'ยากสุด', mapLine: 'ขั้น {n}/{total} · {name} · ข้อ {q} จาก {k}',
+    notYet: 'ยังไม่ใช่', tryAgain: 'ลองอีกครั้ง', judgedRight: 'ข้อนี้ถูก', judgedWrong: 'ไม่ใช่ข้อนี้',
+    trayHide: 'ซ่อนรายละเอียด', trayShow: 'ดูรายละเอียด',
+    noPoints: 'ไม่คิดคะแนน ทายเล่น ๆ', needHint: 'ต้องการคำใบ้?', mapQ: 'ข้อ {n}', mapLineFinal: 'ข้อ {n} จาก {total}',
+    sayHard: 'ข้อนี้ยากสุดแล้ว ไล่ทีละบรรทัดนะ',
+    goalEnter: 'ป้อน', goalWant: 'ควรขึ้น', goalGot: 'ได้', goalNotRun: '(ยังไม่รัน)', goalLabel: 'เป้าหมายของตัวอย่างแรก',
+    sayPick: 'เลือกข้อที่คิดว่าใช่ได้เลย', sayType: 'พิมพ์สิ่งที่คิดว่าจะขึ้นบนจอได้เลย', sayPicked: 'ได้คำตอบแล้ว กดตรวจได้เลย',
+    sayRight: 'เก่งมาก ไปต่อกันเลย', sayWrong: 'ไม่เป็นไร มาดูด้วยกันอีกทีนะ',
     stepDone: 'เสร็จแล้ว', task: 'ข้อ {n} จาก {total}', code: 'โปรแกรม', input: 'สิ่งที่เราป้อน', output: 'สิ่งที่ขึ้นบนจอ', noOutput: '(จอยังว่างอยู่)', noOutputDone: '(ไม่มีอะไรขึ้นบนจอ)',
-    boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', line: 'บรรทัด {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บรรทัด {n}', end: 'โปรแกรมทำงานจบแล้ว',
-    check: 'ตรวจคำตอบ', checking: 'กำลังตรวจ…', pickOne: 'เลือก 1 ข้อ', pickMany: 'ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ)', pickCount: 'ติ๊ก {n} ข้อที่ถูก',
+    boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', runAll: 'รันจนจบ', seeItRun: 'ดูโปรแกรมทำงาน', round: 'รอบที่ {n}', line: 'บรรทัด {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บรรทัด {n}', end: 'โปรแกรมทำงานจบแล้ว',
+    check: 'ตรวจคำตอบ', checking: 'กำลังตรวจ…', pickOne: 'เลือก 1 ข้อ', pickMany: 'ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ)', pickCount: 'ติ๊ก {n} ข้อที่ถูก', pickCountProgram: 'ติ๊ก {n} โปรแกรมที่ถูก',
     typeLines: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด (print 1 ครั้ง = 1 บรรทัด) ตัวอย่าง: print("hi" * 2) จอขึ้น hihi จึงพิมพ์ลงช่องว่า hihi', answerPlaceholder: 'บรรทัดที่ 1\nบรรทัดที่ 2',
     nudgeTitle: 'ติดอยู่ใช่ไหม ลองแบบนี้', nudge: { output: 'ลองรันโปรแกรมในใจทีละบรรทัด แล้วจดว่าแต่ละกล่องเก็บค่าอะไร', true: "มีข้อที่ถูก {n} ข้อพอดี กด 'บรรทัดถัดไป' ดูโปรแกรมอีกครั้ง แล้วเทียบแต่ละข้อกับค่าในกล่อง", tile: "เมื่อกด 'ตรวจคำตอบ' การ์ดที่เลือกจะถูกรันให้ดู ให้เทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการ แล้วลองการ์ดอื่น", program: "เมื่อกด 'ตรวจคำตอบ' โปรแกรมที่เลือกจะถูกรันให้ดู ให้เทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการ", console: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด ทำทีละบรรทัด: print แต่ละครั้งทำให้จอขึ้นอะไร' },
     spaces: 'แสดงช่องว่างที่พิมพ์เป็น ·', right: 'ถูกต้อง {learner}!', rightPlain: 'ถูกต้อง!', look: 'ลองดูอีกครั้ง', run: 'รันคำตอบที่เลือก', runTitle: 'สิ่งที่คำตอบที่เลือกทำจริง ๆ',

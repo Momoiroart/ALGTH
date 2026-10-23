@@ -2,18 +2,20 @@ import { LearnerLink as Link } from './LearnerLink';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, CloudCheck, Ellipsis } from 'lucide-react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { registerPendingSave } from '../../lib/pending-saves';
 import { LessonSoundToggle } from '../shell/DevicePreferences';
+import { useDevicePrefs } from '../../lib/devicePrefs';
 import { TourHelp } from '../shell/PageTour';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
 import { useStudentCopy } from './copy';
 import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
-import { courseMapKey, finishStep, mapLink, useCourseMap } from './courseMap';
-import { isMastered } from './courseMapModel';
+import { backLink, courseMapKey, finishStep, useCourseMap } from './courseMap';
+import { finishScope, freshMap, isMastered, lessonLink, moduleFinish } from './courseMapModel';
+import { LessonBurst, ModuleBurst } from './v2/Bursts';
 import { players, type Evidence, type PlayerModule } from './players';
 
 type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; clean_retry_at?: string|null; retry_started_at?: string|null; retry_revealed?: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
@@ -144,7 +146,7 @@ export async function lessonProgress(client: Client, user: string, lessonId: str
   return first.error?.code === '42703' ? await client.from('lesson_progress').select('draft_code,hints_used,answer_revealed,attempts,status,content_version,updated_at').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle() : first;
 }
 export default function LessonPage() {
-  const { lessonId = '' } = useParams(); const auth = useAuth(); const t = useStudentCopy();
+  const { lessonId = '' } = useParams(); const [params] = useSearchParams(); const auth = useAuth(); const t = useStudentCopy();
   // P1 (the Owner 17 Oct 08:43): gcTime 0, so every visit reads the row afresh. A cached row from an earlier visit (its draft
   // never follows the saves) opened the lesson at the old step and the mount's save wrote that old draft over the server's.
   const query = useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], gcTime: 0, queryFn: async (): Promise<SavedState|null> => {
@@ -165,11 +167,11 @@ export default function LessonPage() {
   if (query.isPending || !query.isFetchedAfterMount || (known && player.isPending)) return <DataState loading/>;
   if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
   const source = query.data && player.data?.find(query.data.slug);
-  if (!query.data || !source || !player.data) return <><Link to="/learn/courses">← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
+  if (!query.data || !source || !player.data) return <><Link to={backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') })}>← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
   return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source} Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>;
 }
 function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedState; lesson: NonNullable<ReturnType<PlayerModule['find']>>; Player: PlayerModule['Player']; finishInResult: boolean }) {
-  const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient(); const [params] = useSearchParams();
+  const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient(); const [params] = useSearchParams(); const { look } = useDevicePrefs();
   const draftKey = `algorithmics.draft.${auth.session!.user.id}.${saved.id}`;
   const [initialCode] = useState(() => {
     let local: unknown = null;
@@ -194,7 +196,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   // loaded since that finish, in the picked class.
   const [doneAt, setDoneAt] = useState(0);
   const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;
-  const map = useCourseMap({ enabled: !!award || !!finishedAs });
+  // Also when the lesson's link carries no topic (a bare URL): Back then still finds its lesson list (Relief 01:58 P3).
+  const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') });
   const picked = params.get('class') ?? '';
   const { next, classId, topic } = finishStep(map, doneAt, picked, saved.id);
   const draftTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined); const noteTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -300,7 +303,23 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   // "Show one answer" recorded after the pass (only a POSN retry does that) marks the cached retry too, once the server
   // has it: in the queue's order, so a retry opening ahead of it cannot clear the mark in the cache afterwards.
   const hint = (value:{count:number;answerRevealed:boolean}) => { void enqueue(async()=>{await rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count});if(value.answerRevealed)queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,true));}).catch(()=>undefined); };
+  // Student v2 P1: a first finish this visit gets the lesson celebration over the page, or the module one when it was the
+  // module's last open lesson (read from a map loaded since the finish, in the picked class), until the learner closes it.
+  const [moduleClosed, setModuleClosed] = useState(false);
+  const fresh = look && doneAt ? freshMap(map, doneAt) : undefined;
+  const finishedModule = fresh ? moduleFinish(finishScope(fresh, picked, saved.id).lessons, saved.id) : null;
+  const moduleTitle = finishedModule && fresh?.modules.find(each => each.id === finishedModule.moduleId)?.title[auth.locale];
+  const burst = !look || !award || !doneAt ? null
+    : finishedModule && moduleTitle ? !moduleClosed && <ModuleBurst t={t} title={moduleTitle} total={finishedModule.total} stars={finishedModule.stars} next={next.kind === 'next' ? lessonLink(next.lesson.id, classId) : undefined} onClose={() => setModuleClosed(true)}/>
+    : <LessonBurst key={doneAt} t={t}/>;
   // The "You did it" card goes where the learner is after passing: under POSN's result (finishInResult), else at the top.
   const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId} topic={topic} locale={auth.locale}/> : undefined;
-  return <div className="lesson-page" data-tour-course={saved.kind}><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><LessonSoundToggle/><TourHelp lesson/><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId} topic={topic} locale={auth.locale}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={hint} onRun={recordRun} onCheckStep={(step,answer)=>enqueue(()=>rpc('check_lesson_step',{p_lesson_id:saved.id,p_step:step,p_answer:answer}))} onRevealStep={step=>enqueue(()=>rpc('reveal_lesson_step',{p_lesson_id:saved.id,p_step:step}))} onCaseInputs={step=>enqueue(()=>rpc('code_case_inputs',{p_lesson_id:saved.id,p_step:step})).then(cases=>(cases as {id:string;input:string}[]).map(each=>({id:each.id,input:each.input?each.input.split('\n'):[]})))} onCheckCases={(step,code,outputs)=>enqueue(()=>rpc('check_code_cases',{p_lesson_id:saved.id,p_step:step,p_code:code,p_outputs:outputs}))} onComplete={complete} onRetry={retry} finishSlot={finishInResult ? celebration : undefined}/></div>;
+  // Student v2 P1: back, title, a quiet save mark (its words shown only when not saved) and More holding sound and the tour.
+  const quiet = look && !error;
+  const saveNotice = <span className="save-notice" role="status" data-state={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{quiet && <CloudCheck size={22} aria-hidden="true"/>}<span className={quiet ? 'lesson-sr-only' : undefined}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span></span>;
+  const saveAgain = error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>;
+  const header = look
+    ? <header className="lesson-header lesson-header-v2"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })} aria-label={t.myLessons}><ChevronLeft size={24} aria-hidden="true"/></Link><h1>{lesson.title[auth.locale]}</h1>{saveNotice}{saveAgain}<details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details></header>
+    : <header className="lesson-header"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><LessonSoundToggle/><TourHelp lesson/>{saveNotice}{saveAgain}</header>;
+  return <div className="lesson-page" data-tour-course={saved.kind}>{header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId} topic={topic} locale={auth.locale}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={hint} onRun={recordRun} onCheckStep={(step,answer)=>enqueue(()=>rpc('check_lesson_step',{p_lesson_id:saved.id,p_step:step,p_answer:answer}))} onRevealStep={step=>enqueue(()=>rpc('reveal_lesson_step',{p_lesson_id:saved.id,p_step:step}))} onCaseInputs={step=>enqueue(()=>rpc('code_case_inputs',{p_lesson_id:saved.id,p_step:step})).then(cases=>(cases as {id:string;input:string}[]).map(each=>({id:each.id,input:each.input?each.input.split('\n'):[]})))} onCheckCases={(step,code,outputs)=>enqueue(()=>rpc('check_code_cases',{p_lesson_id:saved.id,p_step:step,p_code:code,p_outputs:outputs}))} onComplete={complete} onRetry={retry} finishSlot={finishInResult ? celebration : undefined}/></div>;
 }

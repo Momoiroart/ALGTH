@@ -1,0 +1,9 @@
+{
+ "q1": {"code": "a = [1,2,3]\n\na[6:] = [7]\n\nprint(a)\n"},
+ "q2": {"code": "(2,) == (2,) != [2,]\n"},
+ "q2-print": {"code": "print((2,) == (2,) != [2,])\n"},
+ "q3": {"code": "a=(1,2,3)\nb=a.update(4,)\n"},
+ "q4": {"code": "a={i: i*i for i in range(6)}\nprint(a)\n"},
+ "challenge": {"code": "list1=[1,2,3,4]\nlist2=[2,4,5,6]\nlist3=[2,6,7,8]\nresult=list()\nresult.extend(i for i in list1 if i not in (list2+list3) and i not in result)\nresult.extend(i for i in list2 if i not in (list1+list3) and i not in result)\nresult.extend(i for i in list3 if i not in (list1+list2) and i not in result)\n"},
+ "challenge-print": {"code": "list1=[1,2,3,4]\nlist2=[2,4,5,6]\nlist3=[2,6,7,8]\nresult=list()\nresult.extend(i for i in list1 if i not in (list2+list3) and i not in result)\nresult.extend(i for i in list2 if i not in (list1+list3) and i not in result)\nresult.extend(i for i in list3 if i not in (list1+list2) and i not in result)\nprint(result)\n"}
+}

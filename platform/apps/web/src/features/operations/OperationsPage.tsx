@@ -14,6 +14,10 @@ import { useInboxCopy } from './registrations/copy';
 import { useOpsAction, useOpsCopy, useOpsData } from './useOps';
 import { teacherIncomeShown } from './classFacts';
 import './operations.css';
+import { adminV2En, adminV2Th } from '../../i18n/admin-v2';
+import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
+import './admin-v2/workspace.css';
+import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
 
 type Tab = 'classes' | 'class-database' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports' | 'courses' | 'registrations';
 const segments: Record<Tab, { teach: string; admin: string }> = {
@@ -45,9 +49,18 @@ export function tabFromPath(path: string): Tab {
 export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const copy = useOpsCopy(), courseCopy = useCourseCopy(), registerCopy = useClassRegisterCopy(), inboxCopy = useInboxCopy();
   const auth = useAuth();
+  const canPreview = admin && auth.roles.includes('admin');
+  const sharedWorkspace = useSharedAdminWorkspace();
+  const workspace = { ...sharedWorkspace, enabled: canPreview && sharedWorkspace.enabled };
+  const previewCopy = auth.locale === 'en' ? adminV2En : adminV2Th;
   const location = useLocation();
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
+  const shellCopy = auth.locale === 'en' ? schoolShellEn : schoolShellTh;
+  const previewTitle = tab === 'calendar' ? shellCopy.schedule : tab === 'classes'
+    ? location.hash === '#families' ? shellCopy.families : shellCopy.classes
+    : tab === 'registrations' ? shellCopy.inbox : tab === 'courses' ? courseCopy.tab
+    : tab === 'class-database' ? registerCopy.tab : copy.tabs[tab];
   const base = admin ? '/admin' : '/teach';
   const tabs = (Object.keys(segments) as Tab[]).filter((t) => t !== 'class-database' && (admin || (t !== 'audit' && t !== 'imports' && t !== 'courses' && t !== 'registrations' && (t !== 'pay' || teacherIncomeShown()))));
 
@@ -70,7 +83,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
     observer.observe(nav);
     observer.observe(active);
     return () => observer.disconnect();
-  }, [location.pathname, auth.locale]);
+  }, [location.pathname, auth.locale, workspace.enabled]);
 
   if (admin && tab === 'class-database') {
     const query = new URLSearchParams(location.search);
@@ -80,26 +93,36 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   if (!admin && (tab === 'imports' || tab === 'courses' || tab === 'registrations' || tab === 'class-database' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
 
   return (
-    <section className="ops-page">
-      <header>
-        <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>
-        <h1>{copy.title}</h1>
+    <section className={`ops-page${workspace.enabled ? ' admin-v2' : ''}`}>
+      <header className={workspace.enabled && tab === 'calendar' ? 'school-calendar-page-heading' : undefined}>
+        {!workspace.enabled && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
+        <h1>{workspace.enabled ? previewTitle : copy.title}</h1>
       </header>
-      <nav ref={tabsRef} className={`ops-tabs${admin ? ' ops-admin-tabs' : ''}`} aria-label={copy.pages}>
+      {canPreview && !(workspace.enabled && tab === 'calendar') && <div className="admin-v2-switch">
+        <button type="button" onClick={workspace.toggle}>
+          {workspace.enabled ? previewCopy.currentView : previewCopy.tryView}
+        </button>
+        {workspace.enabled && <p>{previewCopy.note}</p>}
+      </div>}
+      {!workspace.enabled && <nav ref={tabsRef} className={`ops-tabs${admin ? ' ops-admin-tabs' : ''}`} aria-label={copy.pages}>
         {tabs.map((t) => (
           <NavLink key={t} to={`${base}/${segments[t][admin ? 'admin' : 'teach']}`} aria-current={tab === t ? 'page' : undefined}>
             {t === 'class-database' ? registerCopy.tab : t === 'courses' ? courseCopy.tab : t === 'registrations' ? inboxCopy.tab : copy.tabs[t]}
           </NavLink>
         ))}
-      </nav>
+      </nav>}
       {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
-        : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
+        : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields preview={workspace.enabled} tab={tab} admin={admin && auth.roles.includes('admin')} />}
+      {workspace.enabled && tab === 'calendar' && <div className="admin-v2-switch school-calendar-preview-note">
+        <button type="button" onClick={workspace.toggle}>{previewCopy.currentView}</button>
+        <p>{previewCopy.note}</p>
+      </div>}
     </section>
   );
 }
 
-function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'imports' | 'courses' | 'class-database' | 'registrations'>; admin: boolean }) {
+function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; tab: Exclude<Tab, 'calendar' | 'imports' | 'courses' | 'class-database' | 'registrations'>; admin: boolean }) {
   const copy = useOpsCopy();
   const query = useOpsData();
   const action = useOpsAction(() => query.refetch());
@@ -143,7 +166,7 @@ function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'impo
       {query.isError && <div className="ops-refresh-error" role="alert"><p>{copy.refreshError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={retryRead}>{query.isFetching ? copy.loading : copy.retry}</button></div>}
       {tab === 'classes' && admin && <AdminClassesNav />}
       <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
-        {tab === 'classes' && !registerView && <ClassesTab {...props} />}
+        {tab === 'classes' && !registerView && <ClassesTab {...props} preview={preview} />}
         {tab === 'logs' && <LogsTab {...props} />}
         {tab === 'pay' && <PayTab {...props} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}

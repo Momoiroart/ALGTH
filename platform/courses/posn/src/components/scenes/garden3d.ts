@@ -8,7 +8,7 @@
 // (DPR by tier, 24 fps idle cap, no shadow maps or bloom, render only while something moves) live in stage3d.ts.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { loadModel } from './cast3d.ts';
+import { FRIEND_CLIPS, loadModel, type FriendState } from './cast3d.ts';
 import type { World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
 import { gardenWindowStart, windowSpot, windowPlots, windowBeds, GARDEN_WINDOW_SIZE } from './gardenLayout.ts';
@@ -32,6 +32,8 @@ export interface Garden3D {
   finale(): void;
   /** A round finished right (GameStage's cheer, at that round's react): Tumtum jumps with a spin and waves, Mok and the lantern join. */
   cheer(): void;
+  /** The new look's state no beat acts out (Student v2 P2): Tumtum plays the state's first clip the model carries (FRIEND_CLIPS). */
+  setFriendState(state: FriendState): void;
   /** Where the child's pointer is across the island (-1 left to 1 right; 0 when it leaves): Tumtum turns a little toward it. */
   gaze(x: number): void;
   /** A tap on Tumtum (the count so far): a hop, and every third a spin. Never tied to an answer; ignored during a beat. */
@@ -663,6 +665,10 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       scenery.celebrate();
       pendingReaction = null; playing = actions.idle; play(cheerClip, .3, true); waveNext = true; cheerJump(3);
       const id = cheerId; if (encore) clearTimeout(encore); encore = setTimeout(() => { if (id === cheerId) cheerJump(2); }, 2100);
+    },
+    setFriendState(state) {
+      const name = FRIEND_CLIPS.tumtum[state].find(each => gltf.animations.some(clip => clip.name === each));
+      if (name) play(name, .25, true);
     },
     cheer() {
       // The round's cheer starts now, within the 900 ms beat (Relief 07:48: it came 1.5 s late behind the planting and the

@@ -19,7 +19,7 @@ export const posnPy2L3: PyStepsLesson = {
         th: 'กล่องเก็บ True หรือ False ได้ และ if ใช้กล่องนั้นเป็นคำถามได้เลย จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'mud', th: 'mud' }, note: { en: 'mud needs rain to be True, but the box holds False.', th: 'จะขึ้น mud ได้ rain ต้องเป็น True แต่กล่องเก็บ False' } },
+        { id: 'a', text: { en: 'mud', th: 'mud' }, note: { en: 'mud needs rain to be True. Look at line 1: what does the box rain hold?', th: 'จะขึ้น mud ได้ rain ต้องเป็น True ลองดูบรรทัด 1 ว่ากล่อง rain เก็บค่าอะไร' } },
         { id: 'b', text: { en: 'dust', th: 'dust' }, note: { en: 'rain holds False, so if rain: is False and the else road runs.', th: 'rain เก็บ False ดังนั้น if rain: เป็น False จึงไปทาง else' } },
         { id: 'c', text: { en: 'False', th: 'False' }, note: { en: 'The if only uses the value to pick a road; the prints show mud or dust.', th: 'if ใช้ค่านั้นเลือกทางเท่านั้น สิ่งที่ขึ้นบนจอคือ mud หรือ dust' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'if rain: is allowed: the box already holds True or False.', th: 'if rain: เขียนได้ เพราะกล่องเก็บ True หรือ False อยู่แล้ว' } },
@@ -41,7 +41,7 @@ export const posnPy2L3: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'full holds False, because 5 > 8 is not true.', th: 'full เก็บ False เพราะ 5 > 8 ไม่จริง' }, note: { en: 'Yes: the box shows False.', th: 'ใช่ กล่องแสดง False' } },
-        { id: 'b', text: { en: 'full holds the text 5 > 8.', th: 'full เก็บข้อความ 5 > 8' }, note: { en: 'Python works the comparison out first; the box holds its answer, False.', th: 'Python คิดการเปรียบเทียบก่อน กล่องจึงเก็บคำตอบ คือ False' } },
+        { id: 'b', text: { en: 'full holds the text 5 > 8.', th: 'full เก็บข้อความ 5 > 8' }, note: { en: 'Python works the comparison out first and puts its answer in the box. Look at box full.', th: 'Python คิดการเปรียบเทียบก่อน แล้วเอาคำตอบใส่กล่อง ลองดูกล่อง full' } },
         { id: 'c', text: { en: 'not full is True, so dry and not full is True.', th: 'not full เป็น True ดังนั้น dry and not full เป็น True' }, note: { en: 'Yes: True and True is True, so the long road prints.', th: 'ใช่ True and True ได้ True จึงขึ้น long road' } },
         { id: 'd', text: { en: 'and needs only one side to be True.', th: 'and ต้องการแค่ฝั่งเดียวที่เป็น True' }, note: { en: 'That is or. and needs both sides.', th: 'แบบนั้นคือ or ส่วน and ต้องจริงทั้งสองฝั่ง' } },
       ] },
@@ -58,10 +58,10 @@ export const posnPy2L3: PyStepsLesson = {
         math: [{ en: '"True" (text) and True (a bool) are different kinds of value', th: '"True" (ข้อความ) กับ True (ค่าความจริง) เป็นค่าคนละแบบ' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'yes', th: 'yes' }, note: { en: '"True" in quotes is text, and text never equals the bool True.', th: '"True" ที่มีเครื่องหมายคำพูดคือข้อความ และข้อความไม่มีทางเท่ากับ True' } },
+        { id: 'a', text: { en: 'yes', th: 'yes' }, note: { en: 'Look at the quotes on line 1: ok holds text. Can text be the same as the bool True?', th: 'ดูเครื่องหมายคำพูดในบรรทัด 1 ok เก็บข้อความ ข้อความจะเหมือนกับ True ที่เป็นค่าความจริงได้ไหม' } },
         { id: 'b', text: { en: 'no', th: 'no' }, note: { en: 'ok holds the text "True", and "True" == True is False, so the else road runs.', th: 'ok เก็บข้อความ "True" และ "True" == True เป็น False จึงไปทาง else' } },
         { id: 'c', text: { en: 'True', th: 'True' }, note: { en: 'The prints show yes or no here, never the comparison.', th: 'print ในข้อนี้ขึ้น yes หรือ no ไม่ได้ขึ้นผลการเปรียบเทียบ' } },
-        { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Comparing text with True is allowed; the answer is just False.', th: 'เปรียบเทียบข้อความกับ True ได้ แค่คำตอบเป็น False' } },
+        { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'Comparing text with True is allowed: Python just works out True or False.', th: 'เปรียบเทียบข้อความกับ True ได้ Python แค่คิดออกมาเป็น True หรือ False' } },
       ] },
     },
     {
@@ -97,9 +97,9 @@ export const posnPy2L3: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'A box name is only a label: look inside the box.', th: 'ชื่อกล่องเป็นแค่ป้ายชื่อ ต้องดูค่าข้างในกล่อง' }, note: { en: 'Yes: the box yes holds False.', th: 'ใช่ กล่อง yes เก็บ False' } },
-        { id: 'b', text: { en: 'if yes: runs, because the word yes means True.', th: 'if yes: ทำงาน เพราะคำว่า yes แปลว่าใช่' }, note: { en: 'Python never reads the name\'s meaning; yes holds False, so this sign is False.', th: 'Python ไม่ได้อ่านความหมายของชื่อ yes เก็บ False ป้ายนี้จึงเป็น False' } },
+        { id: 'b', text: { en: 'if yes: runs, because the word yes means True.', th: 'if yes: ทำงาน เพราะคำว่า yes แปลว่าใช่' }, note: { en: 'Python never reads the name\'s meaning. Look at what the box yes holds.', th: 'Python ไม่ได้อ่านความหมายของชื่อ ลองดูว่ากล่อง yes เก็บค่าอะไร' } },
         { id: 'c', text: { en: 'elif no: runs, because the box no holds True.', th: 'elif no: ทำงาน เพราะกล่อง no เก็บ True' }, note: { en: 'Yes: so B prints.', th: 'ใช่ จึงขึ้น B' } },
-        { id: 'd', text: { en: 'Nothing prints, because no means False.', th: 'ไม่มีอะไรขึ้น เพราะ no แปลว่าไม่' }, note: { en: 'The box no holds True, so its branch runs.', th: 'กล่อง no เก็บ True ทางของมันจึงทำงาน' } },
+        { id: 'd', text: { en: 'Nothing prints, because no means False.', th: 'ไม่มีอะไรขึ้น เพราะ no แปลว่าไม่' }, note: { en: 'Python never reads what a name means. Look at what the box no holds.', th: 'Python ไม่ได้อ่านความหมายของชื่อ ลองดูว่ากล่อง no เก็บค่าอะไร' } },
       ] },
     },
     {

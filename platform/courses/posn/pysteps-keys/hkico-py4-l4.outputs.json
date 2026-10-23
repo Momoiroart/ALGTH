@@ -1,0 +1,128 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "8ffa1f6c47612560f8fee276edbf3a8b038704815cc96050a8551ca1771ec59c",
+  "out": "15\n",
+  "error": null
+ },
+ "belt": {
+  "hash": "ba6496a572a0f270e483614ec24076c1eb7b9d64c3b3444ae6a9aac61e486ef6",
+  "out": "[8, 6]\n[16, 12]\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "nums": "[3, 8, 1, 6]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "nums": "[3, 8, 1, 6]",
+     "big": "[8, 6]"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "nums": "[3, 8, 1, 6]",
+     "big": "[8, 6]",
+     "twice": "[16, 12]"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "nums": "[3, 8, 1, 6]",
+     "big": "[8, 6]",
+     "twice": "[16, 12]"
+    },
+    "out": "[8, 6]\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "nums": "[3, 8, 1, 6]",
+     "big": "[8, 6]",
+     "twice": "[16, 12]"
+    },
+    "out": "[8, 6]\n[16, 12]\n"
+   }
+  ]
+ },
+ "by-length": {
+  "hash": "460c8d5ea4d9947e71ad2bd52493812db7b4bb92bd2a133ada73f7bafcde3ad6",
+  "out": "['fig', 'kiwi', 'banana']\n",
+  "error": null
+ },
+ "sort-pairs": {
+  "hash": "2fb3ea0cf69db7692e316a979db5530225c99c49698b1e12dda00b17238fe669",
+  "out": "Tao\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "0c47aa5a97e2dce4fbbc97a9a6dbf39ca476151bf9466191c52bc9b966897fe7",
+  "out": "",
+  "error": null
+ },
+ "challenge-print": {
+  "hash": "be5ded7520b3156345d85bfa64c658f72df81eb2396181a21a632acac6e5cfbd",
+  "out": "1\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "[4, 16]\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "[36]\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "[]\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "[100, 144]\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "[4, 64]\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "[31, 25, 47]\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "[9]\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "[70, 63, 4, 18]\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "[12, 56]\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "[101, 22, 85, 39]\n",
+    "error": null
+   }
+  }
+ }
+}

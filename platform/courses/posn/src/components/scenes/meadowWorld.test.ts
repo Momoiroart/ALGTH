@@ -135,3 +135,45 @@ it('discards a superseded count build without replacing the latest cast or label
   expect(layouts.mock.calls.at(-1)![0].slimes).toHaveLength(1); expect(stale.dispose).toHaveBeenCalledOnce(); expect(current.dispose).not.toHaveBeenCalled();
   api.dispose(); expect(current.dispose).toHaveBeenCalledOnce();
 });
+
+it('acts each stepped line of the Python step player once per new key; the box sign hangs on the slime, never on the flying tag (the Owner 20 Oct P1, Relief 09:33)', async () => {
+  const a = asset(), s = stage(), actors: CastMember[] = [];
+  vi.mocked(createStage).mockReturnValue(s.stage);
+  vi.mocked(loadModel).mockResolvedValue(a as unknown as Awaited<ReturnType<typeof loadModel>>);
+  vi.mocked(loadCast).mockImplementation(async () => { const made = cast(); actors.push(made); return made; });
+  const canvas = { dataset: {} as Record<string, string> } as unknown as HTMLCanvasElement;
+  const api = await mountMeadow3D(canvas, { wun: 'wun', slime: 'slime', environment: 'environment' }, vi.fn(), vi.fn());
+  const view = { count: 3, actor: 1, moods: ['idle', 'idle', 'idle'] as const, phase: 'idle' as const };
+  api.update(view); await tick();
+  const [wun, , second] = actors; const tag = s.stage.scene.getObjectByName('meadow-message-tag')!;
+  api.update({ ...view, line: { key: '1:var:p@1', kind: 'var', actor: 1 } });
+  expect(second!.play).toHaveBeenCalledWith('hop', expect.anything()); expect(tag.visible).toBe(false);
+  expect(canvas.dataset.actorBeat).toBe('1:var:p@1');
+  api.update({ ...view, cheer: 1, line: { key: '1:var:p@1', kind: 'var', actor: 1 } });
+  expect(vi.mocked(second!.play).mock.calls.filter(call => call[0] === 'hop')).toHaveLength(1);
+  api.update({ ...view, line: { key: '2:test:true', kind: 'test', actor: -1, ok: true } });
+  expect(tag.visible).toBe(false); expect(wun!.play).toHaveBeenCalledWith('fits', { speed: 1 });
+  api.update({ ...view, line: { key: '3:test:false', kind: 'test', actor: -1, ok: false } });
+  expect(wun!.play).toHaveBeenCalledWith('look', { speed: 1 });
+  api.update({ ...view, line: { key: '4:print', kind: 'print', actor: -1 } });
+  expect(wun!.play).toHaveBeenCalledWith('speak', { speed: 2.5 });
+  api.dispose();
+});
+
+it('a slime popped on every quick line returns to its rest size: overlapping pops never grow it (Relief 18:14 P1, the brown screen)', async () => {
+  const a = asset(), s = stage(), actors: CastMember[] = [];
+  vi.mocked(createStage).mockReturnValue(s.stage);
+  vi.mocked(loadModel).mockResolvedValue(a as unknown as Awaited<ReturnType<typeof loadModel>>);
+  vi.mocked(loadCast).mockImplementation(async () => { const made = cast(); actors.push(made); return made; });
+  let clock = 0; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock);
+  const run = (at: number) => { for (let i = s.animations.length - 1; i >= 0; i--) if (!s.animations[i]!(16, at)) s.animations.splice(i, 1); };
+  const api = await mountMeadow3D({ dataset: {} } as unknown as HTMLCanvasElement, { wun: 'wun', slime: 'slime', environment: 'environment' }, vi.fn(), vi.fn());
+  const view = { count: 3, actor: 0, moods: ['idle', 'idle', 'idle'] as const, phase: 'idle' as const };
+  api.update(view); await tick();
+  const slot0 = actors[1]!.root; const rest = slot0.scale.x;
+  // A recursion lesson: slot 0 (n) acts every line, faster than one 380 ms pop.
+  for (let line = 0; line < 12; line++) { api.update({ ...view, line: { key: `${line}:var:n`, kind: 'var', actor: 0 } }); clock += 120; run(clock); }
+  clock += 5000; run(clock);
+  expect(slot0.scale.x).toBeCloseTo(rest, 6); expect(slot0.scale.y).toBeCloseTo(rest, 6);
+  now.mockRestore(); api.dispose();
+});

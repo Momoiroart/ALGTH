@@ -7,6 +7,20 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { Stage } from './stage3d.ts';
 import { outline } from '@algorithmics/stage3d/look';
+import type { FriendState } from '@algorithmics/lantern-art/friendState';
+export type { FriendState };
+
+/**
+ * Each friend's clips for the five shared states (Student v2 P2), tried in order with playFirst: a clip the model may
+ * gain later first, then the clip it ships today (provenance.json), so the last name always plays. The coded moves
+ * (held tilt, nod, wobble, pop) stay with each scene.
+ */
+export const FRIEND_CLIPS: Record<'wun' | 'young' | 'tumtum' | 'tao', Record<FriendState, readonly string[]>> = {
+  wun: { idle: ['idle'], watching: ['count'], cheering: ['celebrate', 'wave', 'hop'], puzzled: ['look', 'idle'], encouraging: ['nod', 'wave'] },
+  young: { idle: ['idle'], watching: ['hop'], cheering: ['hop', 'wave'], puzzled: ['look', 'idle'], encouraging: ['wave'] },
+  tumtum: { idle: ['idle'], watching: ['plant'], cheering: ['celebrate', 'wave'], puzzled: ['look'], encouraging: ['wave'] },
+  tao: { idle: ['idle'], watching: ['focus', 'load'], cheering: ['celebrate', 'wave'], puzzled: ['timetable'], encouraging: ['wave'] },
+};
 
 type Gltf = Awaited<ReturnType<GLTFLoader['loadAsync']>>;
 const models = new Map<string, Promise<Gltf>>();
@@ -38,6 +52,9 @@ export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
   root.traverse(node => {
     const mesh = node as THREE.Mesh;
     if (!mesh.isMesh) return;
+    // A skinned model's bounds are its rest pose: a lifted, hopping slime at the edge of a narrow scene was culled while
+    // still on screen (Relief 14:56 #1). Four characters, so drawing them always costs nothing that matters.
+    mesh.frustumCulled = false;
     const before = mesh.material as THREE.MeshStandardMaterial;
     const painted = stage.toon(before.color?.getHex?.() ?? 0xffffff);
     if (before.map) { painted.map = before.map; painted.color.set(0xffffff); }
@@ -52,7 +69,10 @@ export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
   const actions = new Map(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
   let playing: THREE.AnimationAction | null = null;
   const start = (action: THREE.AnimationAction, fade: number) => {
-    if (playing && playing !== action) playing.fadeOut(fade);
+    // The same clip again (a hop each stepped line) restarts at full weight: fading it in from 0 left nothing posed when
+    // lines came faster than the fade.
+    if (playing === action) { action.reset().setEffectiveWeight(1).play(); return; }
+    if (playing) playing.fadeOut(fade);
     action.reset().fadeIn(fade).play(); playing = action;
   };
   const idle = actions.get('idle');

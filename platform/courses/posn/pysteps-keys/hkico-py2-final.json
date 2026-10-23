@@ -1,0 +1,14 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000205",
+ "gate": "challenge",
+ "answers": {
+  "q1": "d",
+  "q2": "a",
+  "q3": "c",
+  "q4": "c",
+  "challenge": "a"
+ },
+ "cards": {
+  "q3": "error:AttributeError:immutable"
+ }
+}

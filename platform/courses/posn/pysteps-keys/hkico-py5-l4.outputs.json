@@ -1,0 +1,125 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "c703a1b728944e56e9a9ce98bd0d92ba8beb2dd5de742860d8bdad999153e337",
+  "out": "Boat Kite\n",
+  "error": null
+ },
+ "same-or-equal": {
+  "hash": "b24c599c972b0533146638e9ef87b71a74ed3ad2e6e88354ab65275f7a533995",
+  "out": "False True\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "P": "<class '__main__.P'>"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "P": "<class '__main__.P'>",
+     "a": "<__main__.P object at 0x000002460EB6AA50>"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "P": "<class '__main__.P'>",
+     "a": "<__main__.P object at 0x000002460EB6AA50>",
+     "b": "<__main__.P object at 0x000002460EB5A350>"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "P": "<class '__main__.P'>",
+     "a": "<__main__.P object at 0x000002460EB6AA50>",
+     "b": "<__main__.P object at 0x000002460EB5A350>",
+     "c": "<__main__.P object at 0x000002460EB6AA50>"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "P": "<class '__main__.P'>",
+     "a": "<__main__.P object at 0x000002460EB6AA50>",
+     "b": "<__main__.P object at 0x000002460EB5A350>",
+     "c": "<__main__.P object at 0x000002460EB6AA50>"
+    },
+    "out": "False True\n"
+   }
+  ]
+ },
+ "coin-eq": {
+  "hash": "362a32ba2c3c694d62ea2571a6bfcad0babdd712a7815ec0d8dd3a2138125364",
+  "out": "True False\n",
+  "error": null
+ },
+ "min-max": {
+  "hash": "9c80eb469aab7181dba6891d2b53002162ddb28a4491c37b5889200f34eda230",
+  "out": "B1 B3\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "2eefd02cebd70438fdd8972c0201c2831f4c861badbfcebc4596c1335a36ddec",
+  "out": "Hello (7, 8)\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "3/4\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1/2\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "11/3\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "-5/8\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "7/100\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "True\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "False\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "False\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "True\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "True\n",
+    "error": null
+   }
+  }
+ }
+}

@@ -10,19 +10,21 @@ import type { Copy } from './types.ts';
 /** POSN C (the C topic modules) and POSN Python, its own course since the Owner's 16 Oct decision. */
 export const POSN_COURSE_ID = 'd1000000-0000-4000-8000-000000000003';
 export const POSN_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000004';
+/** HKICO Python (the Owner 19 Oct): its own course, built in this package so the py-steps player, keys and recorder are reused. */
+export const HKICO_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000005';
 
 export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy;
   /** A module of the POSN Python course (POSN_PYTHON_COURSE_ID; the Owner 16 Oct): ids e1400000-…-N and sort_order
-   * 200 + 10 × N. Its lessons' sort_order is 100 × N + their place in the module, so a module can grow without
-   * renumbering the next one. */
+   * 200 + 10 × N, unless the module passes its own (topic 8: 245). Its lessons' sort_order is 100 × N + their place in
+   * the module, so a module can grow without renumbering the next one. */
   language?: 'python' }
 
 const topicModule = (topic: Topic, slug: string, en: string, th: string): PosnModule => ({
   topic, id: `e1310000-0000-4000-8000-00000000000${topic}`, slug, sortOrder: 100 + 10 * topic, title: { en, th },
 });
 
-const pythonModule = (topic: Topic, slug: string, en: string, th: string): PosnModule => ({
-  topic, id: `e1400000-0000-4000-8000-00000000000${topic}`, slug, sortOrder: 200 + 10 * topic, title: { en, th }, language: 'python',
+const pythonModule = (topic: Topic, slug: string, en: string, th: string, sortOrder = 200 + 10 * topic): PosnModule => ({
+  topic, id: `e1400000-0000-4000-8000-00000000000${topic}`, slug, sortOrder, title: { en, th }, language: 'python',
 });
 
 /** The topic modules that have lessons, in course order: the C modules (POSN C), then the POSN Python course's. */
@@ -36,6 +38,18 @@ export const posnModules: readonly PosnModule[] = [
   pythonModule(3, 'posn-py-decisions', 'POSN Python · Decisions', 'สอวน. Python · การตัดสินใจ'),
   // Renamed for the learner by the M3 content checkpoint (the Owner 19 Oct, decision 27).
   pythonModule(4, 'posn-py-loops', 'POSN Python · while loops', 'สอวน. Python · วนซ้ำด้วย while'),
+  // Loop patterns (the M4 content checkpoint, the Owner 19 Oct): topic 8, sorted right after while loops (240) by its own sort_order.
+  pythonModule(8, 'posn-py-patterns', 'POSN Python · Loop patterns', 'สอวน. Python · รูปแบบการวนซ้ำ', 245),
+];
+
+/** The HKICO Python course's modules (not POSN topics): module N has id e1500000-…-N and sort_order 300 + 10 × N; its lessons'
+ * sort_order is 100 × N + their place. The seed and supabase/bootstrap/hkico-python-course.sql insert exactly these rows. */
+export const hkicoModules: readonly { id: string; slug: string; sortOrder: number; title: Copy }[] = [
+  { id: 'e1500000-0000-4000-8000-000000000001', slug: 'hkico-py-operators', sortOrder: 310, title: { en: 'HKICO Python · Operators and strings', th: 'HKICO Python · ตัวดำเนินการและข้อความ' } },
+  { id: 'e1500000-0000-4000-8000-000000000002', slug: 'hkico-py-collections', sortOrder: 320, title: { en: 'HKICO Python · Lists, tuples, dicts and sets', th: 'HKICO Python · ลิสต์ ทูเพิล ดิกชันนารี และเซต' } },
+  { id: 'e1500000-0000-4000-8000-000000000003', slug: 'hkico-py-loops', sortOrder: 330, title: { en: 'HKICO Python · Loops', th: 'HKICO Python · ลูป' } },
+  { id: 'e1500000-0000-4000-8000-000000000004', slug: 'hkico-py-functions', sortOrder: 340, title: { en: 'HKICO Python · Functions', th: 'HKICO Python · ฟังก์ชัน' } },
+  { id: 'e1500000-0000-4000-8000-000000000005', slug: 'hkico-py-classes', sortOrder: 350, title: { en: 'HKICO Python · Classes and objects', th: 'HKICO Python · คลาสและออบเจกต์' } },
 ];
 
 /**

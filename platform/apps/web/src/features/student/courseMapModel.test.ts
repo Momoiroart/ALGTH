@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, test } from 'vitest';
-import { buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isMastered, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow, type ProgressRow } from './courseMapModel';
+import { backLink, buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isMastered, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow, type ProgressRow } from './courseMapModel';
 import { practiceShare } from './practiceScorecard';
 import { collects } from './trapDeckModel';
 
@@ -217,6 +217,23 @@ describe('the next step after a finished lesson', () => {
     expect(mapLink('', 'unit-1')).toBe('/learn/courses?unit=unit-1');
     expect(mapLink('class-b')).toBe('/learn/courses?class=class-b');
     expect(mapLink('class-b', 'unit-1')).toBe('/learn/courses?unit=unit-1&class=class-b');
+  });
+  test('Back from a lesson opens its own topic’s lesson list in the class that holds it; unknown to the map, the map start (Owner 20 Oct e2)', () => {
+    expect(backLink(map, 'class-a', 'lesson-find-the-platform')).toBe('/learn/courses?course=luau-course&unit=module-1&class=class-a');
+    expect(backLink(map, '', 'lesson-find-the-platform')).toBe('/learn/courses?course=luau-course&unit=module-1');
+    expect(backLink(map, 'class-z', 'lesson-find-the-platform')).toBe('/learn/courses?course=luau-course&unit=module-1');
+    expect(backLink(map, 'class-a', 'lesson-not-on-the-map')).toBe('/learn/courses?class=class-a');
+    expect(backLink(undefined, 'class-a', 'lesson-find-the-platform')).toBe('/learn/courses?class=class-a');
+  });
+  test('a lesson link carries its course and topic, so Back after a reload (no map yet) still opens the lesson list (Owner 20 Oct 21:46)', () => {
+    expect(lessonLink('l1', 'class-a', { courseId: 'c1', moduleId: 'm1' })).toBe('/learn/lesson/l1?class=class-a&course=c1&unit=m1');
+    expect(lessonLink('l1', '', { courseId: 'c1', moduleId: 'm1' })).toBe('/learn/lesson/l1?course=c1&unit=m1');
+    expect(lessonLink('l1', 'class-a')).toBe('/learn/lesson/l1?class=class-a');
+    expect(backLink(undefined, 'class-a', 'l1', { course: 'c1', unit: 'm1' })).toBe('/learn/courses?course=c1&unit=m1&class=class-a');
+    expect(backLink(undefined, '', 'l1', { course: null, unit: 'm1' })).toBe('/learn/courses?unit=m1');
+    expect(backLink(undefined, 'class-a', 'l1', { course: 'c1', unit: null })).toBe('/learn/courses?class=class-a');
+    // The map, once loaded, wins over the link's own ids.
+    expect(backLink(map, 'class-a', 'lesson-find-the-platform', { course: 'x', unit: 'y' })).toBe('/learn/courses?course=luau-course&unit=module-1&class=class-a');
   });
   test('the page’s step: pending while no map since the finish is there, also while a refetch runs after a failure; unknown only once a failed load has ended (Relief 15:03 P3 #4)', () => {
     const query = (extra: Partial<Parameters<typeof finishStep>[0]> = {}) => ({ data: undefined, dataUpdatedAt: 0, isError: false, isFetching: false, ...extra });

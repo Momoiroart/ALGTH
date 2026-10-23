@@ -7,14 +7,17 @@ import { describe, expect, it } from 'vitest';
 const css = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const steps = css('../pysteps.css'); const code = css('./pycode.css');
 const marker = '\n\n/* F1';
-const split = (text: string) => { const at = text.indexOf(marker); return { before: text.slice(0, at + 1), f1: text.slice(at) }; };
+// HKICO round 2 (Owner 20 Oct 21:46) comes after F1 and restyles choice and console steps on purpose: F1 ends there.
+const round2 = '\n\n/* HKICO round 2';
+const split = (text: string) => { const at = text.indexOf(marker); const end = text.indexOf(round2); return { before: text.slice(0, at + 1), f1: text.slice(at, end > at ? end : undefined) }; };
 const sha = (text: string) => createHash('sha256').update(text).digest('hex');
 describe('F1 + H1: the code-step layout (CSS)', () => {
   it('leaves everything before it as it was at 508e9fd0 (choice and console steps unchanged)', () => {
     expect(steps.indexOf(marker)).toBeGreaterThan(0);
     expect(code.indexOf(marker)).toBeGreaterThan(0);
     // pysteps.css re-pinned for the Order panel (the Owner 18 Oct: .py-order rules only; was 290fc5f4bd5f…)
-    expect(sha(split(steps).before)).toBe('4b657023a88daaa091996456e735fa348a1568630dc712d01c9ef62b775e03c7');
+    // and for the HKICO card letters (19 Oct: the .py-option-letter rule only; was 4b657023a88d…)
+    expect(sha(split(steps).before)).toBe('0e3df838101755a995847b86a565624fdbae9804d458d36dfdab8cdca00ede87');
     expect(sha(split(code).before)).toBe('a570455e3cca6fe4387c7ea5433f9bf36c193d509d473d01e5829eb6384cdd14');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {

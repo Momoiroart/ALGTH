@@ -46,10 +46,10 @@ export const posnPy1L5: PyStepsLesson = {
           { en: '** before /: 2 ** 4/2 = (2 ** 4) / 2 = 16 / 2 = 8.0', th: '** ก่อน /: 2 ** 4/2 = (2 ** 4) / 2 = 16 / 2 = 8.0' },
         ] },
       ask: { kind: 'choice', mode: 'tile', options: [
-        { id: 'plain', text: { en: '1/2', th: '1/2' }, note: { en: 'Without brackets it is (9 ** 1) / 2.', th: 'ถ้าไม่มีวงเล็บจะเป็น (9 ** 1) / 2' } },
-        { id: 'two', text: { en: '2', th: '2' }, note: { en: '** 2 squares; the root is ** (1/2).', th: '** 2 คือยกกำลังสอง ส่วนรากคือ ** (1/2)' } },
+        { id: 'plain', text: { en: '1/2', th: '1/2' }, note: { en: 'Python does ** before /, so here the power is not one half.', th: 'Python ทำ ** ก่อน / แบบนี้เลขชี้กำลังจึงไม่ใช่ครึ่งหนึ่ง' } },
+        { id: 'two', text: { en: '2', th: '2' }, note: { en: 'That squares the number. A square root goes the other way: which power undoes a square?', th: 'แบบนั้นคือยกกำลังสอง แต่รากที่สองทำกลับกัน ลองคิดว่ายกกำลังเท่าไรถึงย้อนการยกกำลังสองได้' } },
         { id: 'paren', text: { en: '(1/2)', th: '(1/2)' }, note: { en: 'The brackets make the power one half: the square root.', th: 'วงเล็บทำให้เลขชี้กำลังเป็นครึ่งหนึ่ง คือรากที่สอง' } },
-        { id: 'floor', text: { en: '(1//2)', th: '(1//2)' }, note: { en: '1//2 is 0, and 9 ** 0 is 1.', th: '1//2 ได้ 0 และ 9 ** 0 ได้ 1' } },
+        { id: 'floor', text: { en: '(1//2)', th: '(1//2)' }, note: { en: '// rounds the power down to 0, and any number to the power 0 is 1.', th: '// ปัดเลขชี้กำลังลงเหลือ 0 และเลขใดยกกำลัง 0 ก็ได้ 1' } },
       ] },
     },
     {

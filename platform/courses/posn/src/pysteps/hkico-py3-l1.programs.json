@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "for i in range(3):\n    print(i * 2)\n"},
+ "range-step": {"code": "total = 0\nfor k in range(2, 9, 3):\n    total = total + k\n    print(k, total)\n", "trace": true},
+ "count-down": {"code": "for n in range(5, 0, -2):\n    print(n)\n"},
+ "positions": {"code": "w = 'map'\nfor i in range(len(w)):\n    print(i, w[i])\n"},
+ "challenge": {"code": "for x in range(0.5, 5.5, 0.5):\n\n    print(x)\n"}
+}

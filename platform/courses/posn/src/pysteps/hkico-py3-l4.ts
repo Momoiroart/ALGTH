@@ -1,0 +1,292 @@
+// HKICO PY3 L4: Loops with else (HKICO Python module 3, loops; the Owner-approved
+// module 3 plan). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Final Round 2024-2025 (Python), question 10 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py3-l4.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy3L4: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py3-l4',
+  module: 'hkico-py-loops',
+  order: 4,
+  time: 20,
+  language: 'python',
+  title: { en: 'Loops with else', th: 'ลูปที่มี else' },
+  story: {
+    en: 'At dawn Wun writes the report. If the watch ended early because a ship came, the report says so; if the whole night passed, the else line says: no ship seen.',
+    th: 'ตอนเช้าวุ่นเขียนรายงาน ถ้าเลิกเฝ้าก่อนเพราะมีเรือมา รายงานก็บอกแบบนั้น ถ้าผ่านไปทั้งคืน บรรทัด else จะบอกว่า ไม่พบเรือ',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '0\n1\n2\ndone', th: '0\n1\n2\ndone' },
+            note: {
+              en: 'The loop prints 0, 1, 2; it ends without break, so the else block runs once: done.',
+              th: 'ลูปพิมพ์ 0, 1, 2 และจบโดยไม่มี break บล็อก else จึงทำงาน 1 ครั้ง: done',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '0\n1\n2', th: '0\n1\n2' },
+            note: { en: 'Look at the else block: when does a loop\'s else run?', th: 'ลองดูบล็อก else ดี ๆ else ของลูปทำงานเมื่อไหร่' },
+          },
+          {
+            id: 'c',
+            text: { en: '0\ndone\n1\ndone\n2\ndone', th: '0\ndone\n1\ndone\n2\ndone' },
+            note: {
+              en: 'That is print(\'done\') inside the loop. Check how often a loop\'s else runs.',
+              th: 'นั่นคือ print(\'done\') ที่อยู่ในลูป ลองเช็กว่า else ของลูปทำงานกี่ครั้ง',
+            },
+          },
+          { id: 'd', text: { en: 'done', th: 'done' }, note: { en: 'The loop body runs before the else. Check what the loop itself prints.', th: 'ส่วนในลูปทำงานก่อน else ลองเช็กว่าตัวลูปเองพิมพ์อะไรออกมา' } },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'else after a for loop is allowed in Python.', th: 'Python ยอมให้มี else ต่อจากลูป for' } },
+        ],
+      },
+    },
+    {
+      id: 'break-skips-else',
+      phase: 'learn',
+      program: 'break-skips-else',
+      runner: 'break-skips-else',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'Check each n. If break runs, the loop and its else are both done.', th: 'ตรวจ n ทีละตัว ถ้า break ทำงาน ทั้งลูปและ else ของลูปก็จบด้วยกัน' },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'The else block runs because the loop reached its end.', th: 'บล็อก else ทำงานเพราะลูปทำงานจนจบ' },
+            note: { en: 'Check each n: does the loop really reach its end, or does something end it early?', th: 'ลองตรวจ n ทีละตัว ลูปทำงานจนจบจริงไหม หรือมีอะไรมาจบลูปก่อน' },
+          },
+          { id: 'b', text: { en: 'The loop checks 10.', th: 'ลูปได้ตรวจ 10' }, note: { en: 'Check each n in order: does anything end the loop before 10?', th: 'ลองตรวจ n ทีละตัวตามลำดับ มีอะไรมาจบลูปก่อนถึง 10 ไหม' } },
+          {
+            id: 'c',
+            text: { en: 'break at 9 skips the else block.', th: 'break ที่ 9 ทำให้ข้ามบล็อก else' },
+            note: { en: 'A loop that ends by break never runs its else.', th: 'ลูปที่จบด้วย break จะไม่ทำ else ของตัวเองเลย' },
+          },
+          { id: 'd', text: { en: 'Only one line is printed.', th: 'พิมพ์ออกมาแค่บรรทัดเดียว' }, note: { en: 'Only odd 9 is printed.', th: 'พิมพ์แค่ odd 9' } },
+        ],
+      },
+    },
+    {
+      id: 'while-else',
+      phase: 'practise',
+      program: 'while-else',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'A while loop with no break always ends by its condition becoming False. Then its else runs.',
+        th: 'ลูป while ที่ไม่มี break จะจบเพราะเงื่อนไขเป็น False เสมอ แล้ว else ของลูปจึงทำงาน',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          { id: 'a', text: { en: 'end', th: 'end' }, note: { en: 'Check how this loop ends: by break, or by its condition becoming False?', th: 'ลองเช็กว่าลูปนี้จบแบบไหน จบด้วย break หรือเพราะเงื่อนไขเป็น False' } },
+          {
+            id: 'b',
+            text: { en: 'else 1\nend', th: 'else 1\nend' },
+            note: { en: 'The loop goes on until i > 0 is False. Check which i that happens at.', th: 'ลูปทำต่อจนกว่า i > 0 จะเป็น False ลองเช็กว่าเกิดขึ้นตอน i เป็นเท่าไร' },
+          },
+          {
+            id: 'c',
+            text: { en: 'else 0\nend', th: 'else 0\nend' },
+            note: {
+              en: 'i goes 2, 1, 0; then i > 0 is False, the else prints else 0, and the last line prints end.',
+              th: 'i เป็น 2, 1, 0 แล้ว i > 0 เป็น False บล็อก else พิมพ์ else 0 และบรรทัดสุดท้ายพิมพ์ end',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: 'else 0', th: 'else 0' },
+            note: { en: 'Look at the last line too, after the loop and its else.', th: 'อย่าลืมดูบรรทัดสุดท้ายที่อยู่หลังลูปและ else ของลูปด้วย' },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'search',
+      phase: 'practise',
+      program: 'search',
+      points: 2,
+      prompt: {
+        en: 'break when found, else when not found. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'เจอแล้ว break ไม่เจอค่อยเข้า else What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'Try d = 2, 3, ... in order. What happens to the else when break runs?', th: 'ลอง d = 2, 3, ... ตามลำดับ ถ้า break ทำงาน else จะเป็นอย่างไร' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'found 3\nnone', th: 'found 3\nnone' },
+            note: {
+              en: 'That is the loop without break, which runs to the end and then its else. Check what break does to the else.',
+              th: 'นั่นคือลูปที่ไม่มี break ซึ่งทำงานจนจบแล้วจึงทำ else ลองเช็กว่า break ทำอะไรกับ else',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: 'found 3', th: 'found 3' },
+            note: {
+              en: '9 % 2 is 1, 9 % 3 is 0: found 3 is printed, and break ends the loop and skips the else.',
+              th: '9 % 2 ได้ 1 และ 9 % 3 ได้ 0 จึงพิมพ์ found 3 แล้ว break จบลูปและข้าม else',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: 'none', th: 'none' },
+            note: { en: 'Try d = 2, 3, ... in order: does one of them divide 9?', th: 'ลอง d = 2, 3, ... ตามลำดับ มีตัวไหนหาร 9 ลงตัวไหม' },
+          },
+          { id: 'd', text: { en: 'found 9', th: 'found 9' }, note: { en: 'range(2, 9) stops before 9, so d is never 9.', th: 'range(2, 9) หยุดก่อน 9 ดังนั้น d จึงไม่มีวันเป็น 9' } },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'The Beacon checks ship numbers. Read a whole number n (3 or more). If a number from 2 to n - 1 divides n, print divisible by and the first such number; if none does, print prime. In the example we enter 7, so the screen should show prime. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ประภาคารตรวจหมายเลขเรือ รับจำนวนเต็ม n (3 ขึ้นไป) ถ้ามีตัวเลขตั้งแต่ 2 ถึง n - 1 ที่หาร n ลงตัว ให้พิมพ์ divisible by ตามด้วยตัวเลขตัวแรกที่หารลงตัว ถ้าไม่มีเลย ให้พิมพ์ prime ในตัวอย่าง ป้อน 7 จอจึงควรขึ้น prime {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with 7: prime comes out again and again. Where must else stand to run once, after the loop? What stops the loop at the first divisor?',
+        th: 'กด \'รัน\' ด้วย 7 จะเห็น prime ออกมาซ้ำหลายครั้ง else ต้องอยู่ตรงไหนจึงจะทำงานครั้งเดียวหลังลูป และอะไรที่หยุดลูปตรงตัวหารตัวแรก',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'n = int(input())\nfor d in range(2, n):\n    if n % d == 0:\n        print(\'divisible by\', d)\n    else:\n        print(\'prime\')\n',
+        visibleCases: [{ id: 'case-1', input: ['7'], expected: ['prime'] }],
+        skeleton: 'n = int(input())\nfor d in range(2, n):\n    if n % d == 0:\n        print(\'divisible by\', d)\n        # stop at the first divisor\n        ___\n# this else lines up with for: it runs only when the loop ends without break\nelse:\n    print(___)\n',
+        skeletonTh: 'n = int(input())\nfor d in range(2, n):\n    if n % d == 0:\n        print(\'divisible by\', d)\n        # หยุดที่ตัวหารตัวแรก\n        ___\n# else นี้ตรงกับ for: ทำงานเฉพาะตอนที่ลูปจบโดยไม่มี break\nelse:\n    print(___)\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a program. Read a word. Find the first vowel (a, e, i, o or u): print its position and the letter, like 1 o for the word dock, and stop looking. If the word has no vowel, print no vowel (use the loop\'s else). In the example we enter rhythm, so the screen should show no vowel. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ หาสระตัวแรก (a, e, i, o หรือ u) แล้วพิมพ์ตำแหน่งและตัวอักษรนั้น เช่น 1 o สำหรับคำว่า dock แล้วเลิกหา ถ้าคำนั้นไม่มีสระเลย ให้พิมพ์ no vowel (ใช้ else ของลูป) ในตัวอย่าง ป้อน rhythm จอควรขึ้น no vowel กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Loop over the positions with range(len(w)); w[i] in \'aeiou\' tests for a vowel. break when found; the loop\'s else prints no vowel.',
+        th: 'วนตามตำแหน่งด้วย range(len(w)) และใช้ w[i] in \'aeiou\' ตรวจว่าเป็นสระ เจอแล้ว break ส่วน else ของลูปพิมพ์ no vowel',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        showHow: 'partial',
+        starter: '# 1. Read the word\n\n# 2. Look at each position: stop at the first vowel and print it\n\n# 3. The loop\'s else: no vowel\n',
+        visibleCases: [{ id: 'case-1', input: ['rhythm'], expected: ['no vowel'] }],
+        skeleton: 'w = input()\nfor i in range(len(w)):\n    if w[i] in \'aeiou\':\n        print(i, w[i])\n        # found: stop looking\n        ___\n# lined up with for: runs only if no break happened\nelse:\n    print(___)\n',
+        skeletonTh: 'w = input()\nfor i in range(len(w)):\n    if w[i] in \'aeiou\':\n        print(i, w[i])\n        # เจอแล้ว: เลิกหา\n        ___\n# ตรงกับ for: ทำงานเฉพาะเมื่อไม่มี break\nelse:\n    print(___)\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Final Round 2024-2025 (Python), question 10: the code and the 5 choices as printed.',
+        th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 10: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! end=", " prints a comma and a space instead of a new line. Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! end=", " พิมพ์จุลภาคกับช่องว่างแทนการขึ้นบรรทัดใหม่ Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '0, 1, 2, 3,', th: '0, 1, 2, 3,' },
+            note: { en: 'Follow i round by round: in the round that meets break, is i printed first?', th: 'ไล่ i ทีละรอบ ในรอบที่เจอ break ได้พิมพ์ i ก่อนหรือเปล่า' },
+          },
+          {
+            id: 'b',
+            text: { en: '0, 1, 2,', th: '0, 1, 2,' },
+            note: {
+              en: 'Each round prints i, then adds 1. When i becomes 3, break ends the loop, and break skips the while\'s else, so no 0 is printed. (Python also prints a space after the last comma.)',
+              th: 'แต่ละรอบพิมพ์ i แล้วบวก 1 พอ i เป็น 3 คำสั่ง break จบลูป และ break ข้าม else ของ while จึงไม่พิมพ์ 0 (Python พิมพ์ช่องว่างต่อท้ายจุลภาคตัวสุดท้ายด้วย)',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '1, 2, 3,', th: '1, 2, 3,' },
+            note: { en: 'print comes before i += 1: check which i the first round prints.', th: 'print อยู่ก่อน i += 1 ลองเช็กว่ารอบแรกพิมพ์ i ค่าไหน' },
+          },
+          { id: 'd', text: { en: '3, 2, 1,', th: '3, 2, 1,' }, note: { en: 'i counts up from 0; nothing here counts down.', th: 'i นับขึ้นจาก 0 ไม่มีอะไรในข้อนี้นับถอยหลัง' } },
+          {
+            id: 'e',
+            text: { en: 'None of the above', th: 'None of the above' },
+            note: {
+              en: 'One of the cards above matches; the paper only leaves out the space Python prints after the last comma.',
+              th: 'ข้อข้างบนข้อหนึ่งตรงแล้ว ข้อสอบแค่ไม่ได้แสดงช่องว่างที่ Python พิมพ์ต่อท้ายจุลภาคตัวสุดท้าย',
+            },
+          },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'Follow i round by round. break ends the loop; a while loop\'s else runs only when the condition becomes False, never after break.',
+      th: 'ไล่ i ทีละรอบ break จบลูป ส่วน else ของ while ทำงานเฉพาะตอนที่เงื่อนไขเป็น False ไม่ทำงานหลัง break',
+      math: [{ en: 'print(i, end=", ") → i, then ", " (no new line)', th: 'print(i, end=", ") → i ตามด้วย ", " (ไม่ขึ้นบรรทัดใหม่)' }],
+    },
+    {
+      en: 'Round by round:',
+      th: 'ทีละรอบ:',
+      math: [
+        { en: 'i = 0, 1, 2: each is printed, then i grows', th: 'i = 0, 1, 2: พิมพ์แต่ละตัว แล้ว i เพิ่มขึ้น' },
+        { en: 'after 2 is printed, i becomes 3 → break', th: 'หลังพิมพ์ 2 แล้ว i เป็น 3 → break' },
+        { en: 'break skips the else, so 0 is not printed: 0, 1, 2,. Answer: B', th: 'break ข้าม else จึงไม่พิมพ์ 0 ได้ 0, 1, 2, ตอบข้อ B' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'A for or while loop can have an else, lined up with the loop. It runs once, after the loop ends normally: the items run out or the condition becomes False. A break skips it. Search pattern: break when found, and let the else say not found.',
+    th: 'ลูป for หรือ while มี else ได้ โดยวางตรงกับลูป else ทำงาน 1 ครั้งหลังลูปจบตามปกติ คือสมาชิกหมดหรือเงื่อนไขเป็น False ถ้าลูปจบด้วย break จะข้าม else รูปแบบการค้นหา: เจอแล้ว break และให้ else บอกว่าไม่เจอ',
+  },
+  notePrompt: { en: 'When does a loop\'s else run, and when is it skipped?', th: 'else ของลูปทำงานเมื่อไหร่ และถูกข้ามเมื่อไหร่' },
+  trap: {
+    line: 7,
+    code: 'else:',
+    habit: null,
+    trap: { en: 'Thinking a loop\'s else always runs after the loop, so 0 is printed too.', th: 'คิดว่า else ของลูปทำงานหลังลูปเสมอ จึงพิมพ์ 0 ด้วย' },
+    rule: { en: 'A loop\'s else runs only when the loop ends normally; break skips it.', th: 'else ของลูปทำงานเฉพาะเมื่อลูปจบตามปกติ ถ้าจบด้วย break จะข้าม else' },
+  },
+};

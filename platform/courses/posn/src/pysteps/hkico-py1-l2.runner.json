@@ -1,0 +1,1 @@
+{"checks":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"x":"7"},"out":""},{"line":3,"vars":{"x":"7","a":"True"},"out":""},{"line":4,"vars":{"x":"7","a":"True","b":"False"},"out":""},{"line":5,"vars":{"x":"7","a":"True","b":"False"},"out":"True False\n"},{"line":0,"vars":{"x":"7","a":"True","b":"False"},"out":"True False\nFalse True True\n"}]}

@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "a = \"4\"\nb = \"5\"\nprint(a + b, a * 3)\n"},
+ "repeat": {"code": "word = \"py\"\nline = word * 3 + \"!\"\nprint(line)\nprint(len(line), line.upper())\n", "trace": true},
+ "twice": {"code": "print(\"ab\" * 2 * 2 + \"c\", 2 * \"ab\" + \"c\")\n"},
+ "str": {"code": "n = 3\ns = \"n=\" + str(n * 2)\nprint(s, \"n=\" + \"3\" * 2)\n"},
+ "challenge": {"code": "var = \"James\" * 2  * 3\nprint(var)\n"}
+}

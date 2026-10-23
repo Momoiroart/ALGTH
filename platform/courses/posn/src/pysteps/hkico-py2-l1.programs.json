@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "c = [10, 20, 30, 40]\nprint(c[1], c[-1], len(c))\n"},
+ "methods": {"code": "c = ['rope', 'net', 'oar']\nc.append('box')\nc.insert(1, 'map')\nx = c.pop()\nc.remove('net')\nprint(c, x)\n", "trace": true},
+ "slices": {"code": "c = [3, 6, 9, 12, 15]\nprint(c[1:4], c[::2])\n"},
+ "remove-pop": {"code": "c = [5, 1, 5, 2]\nc.remove(5)\ny = c.pop(0)\nprint(c, y)\n"},
+ "challenge": {"code": "sampleList = [\"Jon\", \"Kelly\", \"Jessa\"]\nsampleList.append(2, \"Scott\")\nprint(sampleList)\n"}
+}

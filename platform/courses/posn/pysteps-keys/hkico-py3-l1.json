@@ -1,0 +1,110 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000301",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "range-step": "a,c",
+  "count-down": "d",
+  "positions": "c",
+  "challenge": "e"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nfor k in range(n, 0, -1):\n    print(k)\nprint('Go!')\n",
+   "how": "# input() gives text: int() turns it into a whole number\nn = int(input())\n# start at n, stop before 0 (so 1 is printed), step -1 counts down\nfor k in range(n, 0, -1):\n    print(k)\nprint('Go!')\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input()\nk = int(input())\nfor i in range(1, k + 1):\n    print(i, w)\n",
+   "how": "# 1. the word, then the number (int() turns text into a whole number)\nw = input()\nk = int(input())\n# 2. range(1, k + 1) gives 1, 2, ..., k\nfor i in range(1, k + 1):\n    print(i, w)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "Lamp",
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "qx",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "ROPE",
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "kelp",
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "zz9",
+      "5"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ },
+ "cards": {
+  "challenge": "error:TypeError"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "predict": {"code": "print(0b101, 0x1F)\n"},
+ "bits": {"code": "a = 12\nb = 10\nprint(bin(a), bin(b))\nprint(a & b, a | b, a ^ b)\n", "trace": true},
+ "tilde": {"code": "print(~5, ~-3)\n"},
+ "xor": {"code": "print(bin(5 ^ 3), 5 ^ 3 == 6)\n"},
+ "challenge": {"code": "~~~~~~~6\n"},
+ "challenge-print": {"code": "print(~~~~~~~6)\n"}
+}

@@ -22,7 +22,7 @@ export const posnPy3L1: PyStepsLesson = {
         { id: 'a', text: { en: '1\n2\n3', th: '1\n2\n3' }, note: { en: 'print has no indent, so it is not in the loop: it runs once, after the loop. (With print indented, the screen would show 1, 2, 3.)', th: 'print ไม่ได้ย่อหน้า จึงไม่อยู่ในลูป ทำงานครั้งเดียวหลังลูปจบ (ถ้า print ย่อหน้าอยู่ในลูป จอจะขึ้น 1, 2, 3)' } },
         { id: 'b', text: { en: '3', th: '3' }, note: { en: 'n goes 1, 2, 3. When n is 3, 3 < 3 is False, so the loop stops and print runs once.', th: 'n เป็น 1, 2, 3 พอ n เป็น 3 จะได้ 3 < 3 เป็น False ลูปจึงหยุด แล้ว print ทำงานครั้งเดียว' } },
         { id: 'c', text: { en: '2', th: '2' }, note: { en: 'When n is 2, 2 < 3 is still True, so there is one more round.', th: 'ตอน n เป็น 2 ยังได้ 2 < 3 เป็น True จึงมีอีกหนึ่งรอบ' } },
-        { id: 'd', text: { en: '4', th: '4' }, note: { en: 'The loop stops as soon as n < 3 is False, at n = 3. No round runs after that.', th: 'ลูปหยุดทันทีที่ n < 3 เป็น False คือตอน n = 3 หลังจากนั้นไม่มีรอบไหนทำงานอีก' } },
+        { id: 'd', text: { en: '4', th: '4' }, note: { en: 'The loop stops at the first n that makes n < 3 False, and no round runs after that. Check which n that is.', th: 'ลูปหยุดที่ค่า n ตัวแรกที่ทำให้ n < 3 เป็น False และหลังจากนั้นไม่มีรอบไหนทำงานอีก ลองหาดูว่า n ตัวนั้นคือเท่าไร' } },
       ] },
     },
     {
@@ -38,7 +38,7 @@ export const posnPy3L1: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'The condition is checked before every round, and one last time when it is False.', th: 'เงื่อนไขถูกตรวจก่อนทุกรอบ และตรวจอีกครั้งสุดท้ายตอนเป็น False' }, note: { en: 'Yes: crossed is 0, 1, 2 (True) and then 3 (False), so it is checked 4 times and the body runs 3 times.', th: 'ใช่ crossed เป็น 0, 1, 2 (True) แล้วเป็น 3 (False) จึงตรวจ 4 ครั้ง และทำส่วนในลูป 3 ครั้ง' } },
-        { id: 'b', text: { en: 'The body runs 4 times.', th: 'ส่วนในลูปทำงาน 4 ครั้ง' }, note: { en: 'The screen shows cross 3 times. The 4th check is False, so there is no 4th round.', th: 'จอขึ้น cross 3 ครั้ง การตรวจครั้งที่ 4 เป็น False จึงไม่มีรอบที่ 4' } },
+        { id: 'b', text: { en: 'The body runs 4 times.', th: 'ส่วนในลูปทำงาน 4 ครั้ง' }, note: { en: 'Count how many times cross shows on the screen: a check that is False does not start a round.', th: 'นับดูว่าจอขึ้น cross กี่ครั้ง การตรวจที่เป็น False จะไม่เริ่มรอบใหม่' } },
         { id: 'c', text: { en: 'crossed = crossed + 1 is the update: without it, crossed stays 0 and the loop never ends.', th: 'crossed = crossed + 1 คือการอัปเดต ถ้าไม่มี crossed จะเป็น 0 ตลอด และลูปไม่มีวันจบ' }, note: { en: 'Yes: the update moves the counter towards the stop.', th: 'ใช่ การอัปเดตพาตัวนับไปสู่จุดหยุด' } },
         { id: 'd', text: { en: 'print("bank:", crossed) runs once in every round.', th: 'print("bank:", crossed) ทำงานรอบละครั้ง' }, note: { en: 'It has no indent, so it is after the loop and runs once: bank: 3.', th: 'บรรทัดนี้ไม่ได้ย่อหน้า จึงอยู่หลังลูป และทำงานครั้งเดียว: bank: 3' } },
       ] },
@@ -55,7 +55,7 @@ export const posnPy3L1: PyStepsLesson = {
         math: [{ en: 'the value after the loop is the first value that makes the condition False', th: 'ค่าหลังลูปคือค่าแรกที่ทำให้เงื่อนไขเป็น False' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '9', th: '9' }, note: { en: '9 < 10 is True, so there is one more round: 9 + 4 = 13.', th: '9 < 10 เป็น True จึงมีอีกหนึ่งรอบ: 9 + 4 = 13' } },
+        { id: 'a', text: { en: '9', th: '9' }, note: { en: '9 < 10 is still True, so the loop runs again. Keep going until k < 10 is False.', th: '9 < 10 ยังเป็น True ลูปจึงทำอีกรอบ ไล่ต่อไปจนกว่า k < 10 จะเป็น False' } },
         { id: 'b', text: { en: '10', th: '10' }, note: { en: 'k never equals 10: it jumps by 4. The value after the loop is the first one that fails k < 10.', th: 'k ไม่เคยเท่ากับ 10 เพราะกระโดดทีละ 4 ค่าหลังลูปคือค่าแรกที่ทำให้ k < 10 ไม่จริง' } },
         { id: 'c', text: { en: '13', th: '13' }, note: { en: 'k goes 1 → 5 → 9 → 13. 13 < 10 is False, so the loop stops, and 13 stays in k.', th: 'k เป็น 1 → 5 → 9 → 13 แล้ว 13 < 10 เป็น False ลูปจึงหยุด และ k ยังเป็น 13' } },
         { id: 'd', text: { en: '3', th: '3' }, note: { en: '3 is the number of rounds, but print shows k.', th: '3 คือจำนวนรอบ แต่ print แสดงค่า k' } },
@@ -91,7 +91,7 @@ export const posnPy3L1: PyStepsLesson = {
       hint: {
         en: 'Write n at every check: 0, 4, 8, 12. Which sign stops the loop when n is 12?',
         th: 'เขียนค่า n ทุกครั้งที่ตรวจ: 0, 4, 8, 12 เครื่องหมายไหนทำให้ลูปหยุดตอน n เป็น 12',
-        math: [{ en: '< stops when n reaches 12; <= lets 12 run one more round', th: '< หยุดเมื่อ n ถึง 12 ส่วน <= ให้ 12 วนอีกหนึ่งรอบ' }],
+        math: [{ en: 'the loop stops at the first check that is False', th: 'ลูปหยุดที่การตรวจครั้งแรกที่เป็น False' }],
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'le', text: { en: '<=', th: '<=' }, note: { en: '12 <= 12 is True, so there is one more round: 16.', th: '12 <= 12 เป็น True จึงมีอีกหนึ่งรอบ: 16' } },
@@ -161,10 +161,10 @@ export const posnPy3L1: PyStepsLesson = {
         th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! แต่ละรอบ counter เพิ่ม 1 และ x เพิ่ม 3 หลังลูปจบ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '5 20', th: '5 20' }, note: { en: 'x does end at 20, but count the rounds: the checks with x = 2, 5, 8, 11, 14, 17 are True, so the body runs 6 times.', th: 'x จบที่ 20 จริง แต่ลองนับรอบ: ตอน x = 2, 5, 8, 11, 14, 17 เงื่อนไขเป็น True จึงทำซ้ำ 6 รอบ' } },
-        { id: 'b', text: { en: '5 23', th: '5 23' }, note: { en: 'Both numbers are off: the 6th round takes x from 17 to 20, and then 20 < 20 is False, so there is no 7th round.', th: 'ผิดทั้งสองค่า: รอบที่ 6 พา x จาก 17 ไปเป็น 20 แล้ว 20 < 20 เป็น False จึงไม่มีรอบที่ 7' } },
+        { id: 'a', text: { en: '5 20', th: '5 20' }, note: { en: 'Count the rounds again: write x at every check and count the checks that are True.', th: 'ลองนับรอบใหม่: เขียนค่า x ทุกครั้งที่ตรวจ แล้วนับว่าเงื่อนไขเป็น True กี่ครั้ง' } },
+        { id: 'b', text: { en: '5 23', th: '5 23' }, note: { en: 'Both numbers are off. Write x at every check, count the True checks, and see where < stops the loop.', th: 'ผิดทั้งสองค่า ลองเขียนค่า x ทุกครั้งที่ตรวจ นับครั้งที่เป็น True แล้วดูว่า < ทำให้ลูปหยุดตรงไหน' } },
         { id: 'c', text: { en: '6 20', th: '6 20' }, note: { en: 'Right: x goes 2 → 5 → 8 → 11 → 14 → 17 → 20 in 6 rounds. 20 < 20 is False, so the loop stops with x = 20.', th: 'ถูกต้อง: x เป็น 2 → 5 → 8 → 11 → 14 → 17 → 20 ใน 6 รอบ แล้ว 20 < 20 เป็น False ลูปจึงหยุดตอน x = 20' } },
-        { id: 'd', text: { en: '6 23', th: '6 23' }, note: { en: '6 rounds is right, but 23 would need a 7th round. < does not let 20 in: 20 < 20 is False.', th: '6 รอบถูกแล้ว แต่จะได้ 23 ต้องมีรอบที่ 7 ซึ่ง < ไม่ให้ 20 ผ่าน เพราะ 20 < 20 เป็น False' } },
+        { id: 'd', text: { en: '6 23', th: '6 23' }, note: { en: 'That x needs one round too many. Check the last x the loop reaches: does x < 20 still let it run again?', th: 'ค่า x นี้ต้องทำเกินไป 1 รอบ ลองดูค่า x สุดท้ายที่ลูปไปถึง: x < 20 ยังให้ทำอีกรอบไหม' } },
       ] },
     },
   ],

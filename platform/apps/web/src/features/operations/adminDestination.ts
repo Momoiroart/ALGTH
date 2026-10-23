@@ -1,4 +1,4 @@
-const destinations = new Set(['#class-setup', '#staff-accounts', '#lesson-access', '#rooms', '#chosen-booking']);
+const destinations = new Set(['#class-setup', '#staff-accounts', '#families', '#lesson-access', '#rooms', '#chosen-booking']);
 
 /** Reveal only named admin tools; ordinary links must not steal focus. */
 export function focusAdminDestination(hash: string) {

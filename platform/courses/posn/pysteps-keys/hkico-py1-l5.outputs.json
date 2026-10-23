@@ -1,0 +1,125 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "8f5e59dfcda247123d86b7df2ea5823144d53bd6584581d8e4468948cd8b6dd3",
+  "out": "p n yth\n",
+  "error": null
+ },
+ "slices": {
+  "hash": "4c1f986be316c4c0bfcbc28fa372017b533d6afc5494d72a37a004862c4ebde6",
+  "out": "MPU CPE RETUPMOC\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "s": "'COMPUTER'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "s": "'COMPUTER'",
+     "a": "'MPU'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'COMPUTER'",
+     "a": "'MPU'",
+     "b": "'CPE'"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'COMPUTER'",
+     "a": "'MPU'",
+     "b": "'CPE'",
+     "c": "'RETUPMOC'"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "s": "'COMPUTER'",
+     "a": "'MPU'",
+     "b": "'CPE'",
+     "c": "'RETUPMOC'"
+    },
+    "out": "MPU CPE RETUPMOC\n"
+   }
+  ]
+ },
+ "step": {
+  "hash": "10f1ce5cd9499817d3b15e92f0b319b130bf37cfe6c91b606fb942c3283bb97a",
+  "out": "bdf fgh\n",
+  "error": null
+ },
+ "past": {
+  "hash": "ce41b5741223a17f3216ae820438185c4c00846bf7411262a2b68b80283891d1",
+  "out": "at!\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "2666a260337715d223b2a0d83f3f1054bd587742523d7809a2665b37658f035f",
+  "out": "maJ\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "ele ant\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "sun sun\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "pla net\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "rai bow\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "moo oon\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "level True\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "edit False\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "noon True\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "a True\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "dnalsi False\n",
+    "error": null
+   }
+  }
+ }
+}

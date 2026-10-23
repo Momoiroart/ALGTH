@@ -11,7 +11,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
 import type { Pose } from '@algorithmics/lantern-art';
-import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
+import { Friend, RevisedFriendArt } from '@algorithmics/lantern-art/revised';
+import type { FriendState } from '@algorithmics/lantern-art/friendState';
 import { TUMTUM_CELL, tumtumFrame, tumtumPoster, tumtumSheet, tumtumUrls, type TumtumClip } from '@algorithmics/lantern-art/tumtum';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
@@ -107,7 +108,7 @@ function SeedFlight({ run, to }: { run: { n: number; from: string; row: number }
  * for a checked fits, look for a look again and the rest pose for saved or pattern; idle loops its breath and blink. Lite,
  * calm, reduced motion and the server keep the approved flat master, and those never fetch a sheet.
  */
-function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: string | null; verdict: string | null; pose: Pose }) {
+function TumtumSprite({ phase, act, verdict, pose, friend }: { phase: string; act: string | null; verdict: string | null; pose: Pose; friend?: FriendState }) {
   const [moving] = useState(() => !still());
   const [now, setNow] = useState(0);
   const since = useRef(0);
@@ -123,7 +124,8 @@ function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: strin
   }, [moving, phase]);
   useEffect(() => { if (moving) for (const url of tumtumUrls()) { const image = new Image(); image.src = url; } }, [moving]);
   // One Tumtum everywhere (A5): the flat garden shows the still of the reworked model, not the older drawing.
-  if (!moving) return <RevisedFriendArt friend="tumtum" pose={pose} className="garden-breathe"/>;
+  // The still is the shared Friend (Student v2 P2): the old look's pose, and the new look's state on data-state.
+  if (!moving) return <Friend id="tumtum" state={friend ?? (pose === 'fits' ? 'cheering' : pose === 'look' ? 'puzzled' : 'idle')} pose={pose} className="garden-breathe"/>;
   const digging = act === 'step' || act === 'outer';
   const clip: TumtumClip | null = phase === 'act' ? (digging ? (now < 260 ? 'dig' : 'plant') : 'drip')
     : phase === 'react' ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : null)
@@ -150,7 +152,7 @@ function useGarden3d() {
 /** Tumtum's Meshy model for the 3D garden (garden-assets/provenance.json; the G1 sprites still serve the flat garden). */
 // Separate authored long garden preserves the lesson coordinates; never stretch the guest island.
 const GARDEN_MODELS: GardenModelUrls = { activity: new URL('./garden-assets/activity-r12.glb', import.meta.url).href, environment: new URL('./garden-assets/environment-r12.glb', import.meta.url).href, tumtum: new URL('./garden-assets/tumtum.glb', import.meta.url).href, mok: new URL('./garden-assets/mok.glb', import.meta.url).href };
-function Garden3DView({ world, stage, tour, pokes, replay, finale, cheer, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; replay: number | null; finale: number; cheer: number; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
+function Garden3DView({ world, stage, tour, pokes, replay, finale, cheer, friend, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; replay: number | null; finale: number; cheer: number; friend?: FriendState; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<Garden3D | null>(null);
   const latest = useRef({ world, stage, onLayout, onReady }); latest.current = { world, stage, onLayout, onReady };
@@ -174,6 +176,9 @@ function Garden3DView({ world, stage, tour, pokes, replay, finale, cheer, onLayo
   // A round finished right on this visit: the character's cheer, once per round (never replayed by a remount).
   const cheered = useRef(cheer);
   useEffect(() => { if (cheer > cheered.current) view.current?.cheer(); cheered.current = cheer; }, [cheer]);
+  // The new look's encouraging (a failed hand-in): no beat acts it, so Tumtum plays its clip here (FRIEND_CLIPS).
+  // The new look's reactions reach the 3D Tumtum too: a checked cell cheers or puzzles him (Relief 21 Oct P3).
+  useEffect(() => { if (friend === 'encouraging' || friend === 'cheering' || friend === 'puzzled') view.current?.setFriendState(friend); }, [friend]);
   // Tumtum turns toward the child's pointer over the island (life, never a hint).
   useEffect(() => {
     const field = canvas.current?.parentElement;
@@ -250,7 +255,7 @@ function Sky({ lit }: { lit: boolean }) {
   );
 }
 
-export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, act = null, verdict = null, quiet = false, commit = null, explorer, replay = null, finale = 0, cheer = 0 }: GameSceneProps) {
+export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, act = null, verdict = null, quiet = false, commit = null, explorer, replay = null, finale = 0, cheer = 0, friend }: GameSceneProps) {
   // Only a checked fits cheers; a saved or own-pattern box stays neutral with its own words (the Owner, 10 Oct 21:32).
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : soft ? `, ${soft === 'pattern' ? t.softPattern : t.softSaved}` : '');
   // The Director (v2 plan 3.0): during the neutral act the world does the same thing for any value, so the chosen box's
@@ -386,7 +391,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         {explorer && <span className="garden-explorer"><span className="garden-breathe">{explorer}</span></span>}
         <span className="garden-tumtum" style={{ ['--lean' as string]: `${lean}deg` }} onPointerDown={press}>
           {/* Lean on the outer box, the dig on this one, the squish on the keyed inner one: no animation undoes another. */}
-          <span className="garden-dig"><span key={dent} className="garden-dent" data-on={dent > 0 || undefined}><TumtumSprite phase={phase} act={act} verdict={verdict} pose={tumtum}/></span></span>
+          <span className="garden-dig"><span key={dent} className="garden-dent" data-on={dent > 0 || undefined}><TumtumSprite phase={phase} act={act} verdict={verdict} pose={tumtum} friend={friend}/></span></span>
         </span>
       </>}
     </span>
@@ -555,7 +560,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       )}
       {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
       {three ? <div className="garden-field" data-3d={(threeReady && layout) ? '' : undefined}>
-        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict, box: commit ? `${commit.row}-${commit.col}` : null }} tour={tour} pokes={pokes} replay={replay} finale={finale} cheer={cheer} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
+        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict, box: commit ? `${commit.row}-${commit.col}` : null }} tour={tour} pokes={pokes} replay={replay} finale={finale} cheer={cheer} friend={friend} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
         {threeReady && layout ? overlay(layout) : soilBlock}
       </div> : soilBlock}
       {(shown3d || pinnedAway) && <CoachLine text={tour ? '' : coach} unseen={!shown3d}/>}

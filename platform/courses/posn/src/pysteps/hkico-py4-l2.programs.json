@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "def tea(cups, sugar=1):\n    print(cups, sugar)\n\ntea(3)\ntea(2, 0)\n"},
+ "knobs": {"code": "def box(w, h=2, fill='#'):\n    return fill * w + str(h)\n\nprint(box(3))\nprint(box(2, fill='*'))\nprint(box(h=5, w=1))\n", "trace": true},
+ "two-values": {"code": "def min_max(nums):\n    return min(nums), max(nums)\n\nr = min_max([4, 9, 1])\nprint(r)\n"},
+ "star-args": {"code": "def total(*nums):\n    print(len(nums), sum(nums))\n\ntotal(4, 5, 6)\ntotal()\n"},
+ "challenge": {"code": "def add(a, b):\n    return a+5, b+5\n\nresult = add(3, 2)\nprint(result)\n"}
+}

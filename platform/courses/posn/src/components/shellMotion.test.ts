@@ -41,7 +41,8 @@ describe('the lesson shell motion kit', () => {
     expect(html.match(/<span class="trace-wun" data-mood="lean" aria-hidden="true">/g)).toHaveLength(2);
     expect(html).toContain('data-friend="wun" data-pose="look"');
     const page = readFileSync(new URL('../TracePlayground.tsx', import.meta.url), 'utf8');
-    expect(page).toContain("mood={wunGlow ? 'glow' : tool === 'hints' && (!phone || sheetOpen) ? 'lean' : 'idle'}");
+    // The pose rule itself is traceFriendState (friendStates.test.ts): glow first, then Hints open leans.
+    expect(page).toContain("mood={traceFriendState({ glow: wunGlow, hintsOpen: tool === 'hints' && (!phone || sheetOpen),");
     expect(page).toContain("if (handInFeedback?.cue !== 'pass') return; setWunGlow(true);");
     const css = readFileSync(new URL('../trace.css', import.meta.url), 'utf8');
     expect(css).toContain('.trace-player[data-phone][data-entry] .trace-wun{display:none}');

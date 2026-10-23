@@ -22,7 +22,7 @@ export const posnPy3L4: PyStepsLesson = {
         { id: 'a', text: { en: 'odd', th: 'odd' }, note: { en: 'The if is checked in every round, not once.', th: 'if ถูกตรวจทุกรอบ ไม่ใช่ครั้งเดียว' } },
         { id: 'b', text: { en: 'even\neven', th: 'even\neven' }, note: { en: 'The odd rounds go to the else road.', th: 'รอบที่เป็นเลขคี่ไปทาง else' } },
         { id: 'c', text: { en: 'odd\neven\nodd\neven', th: 'odd\neven\nodd\neven' }, note: { en: 'n is 1, 2, 3, 4, and every round checks the if again: odd, even, odd, even.', th: 'n เป็น 1, 2, 3, 4 ทุกรอบตรวจ if ใหม่ จึงได้ odd, even, odd, even' } },
-        { id: 'd', text: { en: 'odd\neven', th: 'odd\neven' }, note: { en: 'The loop goes on until n is 5, so there are 4 rounds.', th: 'ลูปทำต่อจน n เป็น 5 จึงมี 4 รอบ' } },
+        { id: 'd', text: { en: 'odd\neven', th: 'odd\neven' }, note: { en: 'The loop goes on longer than that. Write n at every check and count the rounds.', th: 'ลูปทำงานนานกว่านั้น ลองเขียนค่า n ทุกครั้งที่ตรวจ แล้วนับจำนวนรอบ' } },
       ] },
     },
     {
@@ -90,9 +90,9 @@ export const posnPy3L4: PyStepsLesson = {
         th: 'บรรทัด 4 มีเงื่อนไขหายไป (ตรง ____) เลือกเงื่อนไขที่ทำให้โปรแกรมพิมพ์ 12 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเงื่อนไขนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
       },
       hint: {
-        en: '12 = 2 + 4 + 6: the even numbers up to 6.',
-        th: '12 = 2 + 4 + 6 คือเลขคู่จนถึง 6',
-        math: [{ en: 'n % 2 == 0 ↔ n is even', th: 'n % 2 == 0 ↔ n เป็นเลขคู่' }],
+        en: 'Which of the numbers in the loop add up to 12? Find what they have in common.',
+        th: 'เลขตัวไหนบ้างในลูปที่บวกกันได้ 12 ลองหาว่าเลขพวกนั้นมีอะไรเหมือนกัน',
+        math: [{ en: 'n % 2 is the remainder after dividing by 2', th: 'n % 2 คือเศษจากการหารด้วย 2' }],
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'odd', text: { en: '% 2 == 1', th: '% 2 == 1' }, note: { en: 'It adds the odd numbers: 1 + 3 + 5 = 9.', th: 'บวกเลขคี่: 1 + 3 + 5 = 9' } },
@@ -118,7 +118,7 @@ export const posnPy3L4: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '16', th: '16' }, note: { en: 'Right: x goes 1, 2, …, 20 (x grows before the check). Four of those are multiples of 5 (5, 10, 15, 20), so 20 − 4 = 16 rounds count.', th: 'ถูกต้อง: x เป็น 1, 2, …, 20 (x เพิ่มก่อนตรวจ) มี 4 ตัวที่หารด้วย 5 ลงตัว (5, 10, 15, 20) จึงนับ 20 − 4 = 16 รอบ' } },
-        { id: 'b', text: { en: '18', th: '18' }, note: { en: 'That skips only 2 rounds. But 5, 10, 15 and 20 are all skipped: x reaches 20 before the loop stops.', th: 'แบบนี้ข้ามแค่ 2 รอบ แต่ 5, 10, 15 และ 20 ถูกข้ามทั้งหมด เพราะ x ไปถึง 20 ก่อนลูปหยุด' } },
+        { id: 'b', text: { en: '18', th: '18' }, note: { en: 'That skips only 2 rounds. List every x the loop meets (x grows before the check), then mark each multiple of 5.', th: 'แบบนี้ข้ามแค่ 2 รอบ ลองเขียน x ทุกค่าที่ลูปเจอ (x เพิ่มก่อนตรวจ) แล้ววงพหุคูณของ 5 ทุกตัว' } },
         { id: 'c', text: { en: '20', th: '20' }, note: { en: '20 is the number of rounds. The if lets counter grow only when x % 5 != 0, "x is not a multiple of 5".', th: '20 คือจำนวนรอบทั้งหมด แต่ if ให้ counter เพิ่มเฉพาะเมื่อ x % 5 != 0 คือ x ไม่ใช่พหุคูณของ 5' } },
         { id: 'd', text: { en: '22', th: '22' }, note: { en: 'There are only 20 rounds, and counter grows by at most 1 per round, so it cannot pass 20.', th: 'มีแค่ 20 รอบ และ counter เพิ่มได้อย่างมากรอบละ 1 จึงเกิน 20 ไม่ได้' } },
       ] },
@@ -169,9 +169,9 @@ export const posnPy3L4: PyStepsLesson = {
         th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ดูทั้ง x และ y และดูว่าหลังลูปจบ x เป็นเท่าไร จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '18', th: '18' }, note: { en: '18 = 8 + 10, and 10 counts only the even rounds (4 + 6). The else adds 1 in every odd round too (x = 3, 5, 7), so y ends at 13.', th: '18 = 8 + 10 ซึ่ง 10 นับแค่รอบเลขคู่ (4 + 6) แต่ else ก็บวก 1 ในทุกรอบเลขคี่ด้วย (x = 3, 5, 7) y จึงจบที่ 13' } },
-        { id: 'b', text: { en: '19', th: '19' }, note: { en: 'That is what while x < 7 would print. Here it is <=, so x = 7 gets its round too (y + 1).', th: 'นี่คือผลของ while x < 7 แต่โจทย์ใช้ <= รอบ x = 7 จึงทำงานด้วย (y + 1)' } },
-        { id: 'c', text: { en: '20', th: '20' }, note: { en: 'y is 13, but x is not 7 after the loop. The last round makes x 8, and 8 <= 7 is False, so the loop stops with x = 8.', th: 'y คือ 13 แต่หลังจบลูป x ไม่ใช่ 7 รอบสุดท้ายทำให้ x เป็น 8 และ 8 <= 7 เป็น False ลูปจึงหยุดตอน x = 8' } },
+        { id: 'a', text: { en: '18', th: '18' }, note: { en: 'That counts only the even rounds into y. The else adds 1 in every odd round too: follow y again round by round.', th: 'แบบนี้นับเข้า y แค่รอบเลขคู่ แต่ else ก็บวก 1 ในทุกรอบเลขคี่ด้วย ลองไล่ค่า y ใหม่ทีละรอบ' } },
+        { id: 'b', text: { en: '19', th: '19' }, note: { en: 'That is what while x < 7 would print. Look at the sign again: which x gets the last round?', th: 'นี่คือผลของ while x < 7 ลองดูเครื่องหมายอีกครั้ง: x ค่าไหนได้ทำรอบสุดท้าย' } },
+        { id: 'c', text: { en: '20', th: '20' }, note: { en: 'y is right, but x is not 7 after the loop. The last round still runs x = x + 1: check x when x <= 7 turns False.', th: 'y ถูกแล้ว แต่หลังจบลูป x ไม่ใช่ 7 รอบสุดท้ายยังทำ x = x + 1 ลองดูค่า x ตอนที่ x <= 7 กลายเป็น False' } },
         { id: 'd', text: { en: '21', th: '21' }, note: { en: 'Right: y = 1 + 4 + 1 + 6 + 1 = 13, and after the loop x = 8. 8 + 13 = 21.', th: 'ถูกต้อง: y = 1 + 4 + 1 + 6 + 1 = 13 และหลังจบลูป x = 8 ได้ 8 + 13 = 21' } },
       ] },
     },

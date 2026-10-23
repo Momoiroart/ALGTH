@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "synthetic-local-only",
+  "revision": 1,
+  "complete": true,
+  "rows": [
+    {"classCode":"SYN-CLASS-001","courseCode":"SYN-COURSE-001","roomCode":"SYN-ROOM-001","day":"Mon","time":"10:00"},
+    {"classCode":"SYN-CLASS-002","courseCode":"SYN-COURSE-002","roomCode":"SYN-ROOM-002","day":"Tue","time":"13:30"},
+    {"classCode":"SYN-CLASS-003","courseCode":"SYN-COURSE-001","roomCode":"SYN-ROOM-003","day":"Sat","time":"09:00"}
+  ]
+}
