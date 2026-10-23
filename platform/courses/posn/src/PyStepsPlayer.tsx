@@ -502,6 +502,19 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const many = step?.ask.kind === 'choice' && !!step.ask.many;
   const stuck = !!verdict && !verdict.correct && wrong >= 2;
   const hintInPanel = !!verdict && !verdict.correct && !stuck && !past && !!step?.hint && step.ask.kind !== 'code';
+  // The challenge's paid Hint 1 / Hint 2 ladder follows the same rule (Relief 23 Oct 12:51), also once stuck: it has no rescue copy.
+  const ladderInPanel = !!verdict && !verdict.correct && !past && !isCode && step?.phase === 'challenge';
+  // Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points).
+  const ladder = step?.phase === 'challenge' && (!past || (review && hints > 0)) && (
+    <details className="py-hints py-step-hint">
+      <summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary>
+      {!past && <button type="button" className="trace-btn" onClick={() => openHint(1)}>{t.hint1}</button>}
+      {hints >= 1 && <HintBody hint={lesson.hints[0]} locale={locale}/>}
+      {!past && <p className="trace-help">{t.hint2Warn}</p>}
+      {!past && <button type="button" className="trace-btn" onClick={() => openHint(2)}>{t.hint2}</button>}
+      {hints >= 2 && <HintBody hint={lesson.hints[1]} locale={locale}/>}
+    </details>
+  );
   const rescue = stuck ? verdict.rescue : undefined;
   const ticks = rescue && 'wrongIds' in rescue ? rescue : undefined;
   const lines = rescue && 'lines' in rescue ? rescue : undefined;
@@ -609,7 +622,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   friend={verdict && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   label={verdict && <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
                     {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>}
-                  detail={(why || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel) && <>
+                  detail={(why || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
                       {why && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
                       {/* A predict run is the answer: only after a right pick or Hint 2 (the Owner 21 Oct 17:45), also for a run kept in an older draft. */}
                       {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
@@ -625,6 +638,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                         </div>
                       )}
                       {hintInPanel && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+                      {ladderInPanel && ladder}
                     </>}/>}
                 {view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
                 {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
@@ -642,17 +656,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {saveError && <><p role="alert">{t.saveError}</p><button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
                 {!past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
               </div></InSlot>
-              {/* Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points). */}
-              {step.phase === 'challenge' && (!past || (review && hints > 0)) && (
-                <details className="py-hints py-step-hint">
-                  <summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary>
-                  {!past && <button type="button" className="trace-btn" onClick={() => openHint(1)}>{t.hint1}</button>}
-                  {hints >= 1 && <HintBody hint={lesson.hints[0]} locale={locale}/>}
-                  {!past && <p className="trace-help">{t.hint2Warn}</p>}
-                  {!past && <button type="button" className="trace-btn" onClick={() => openHint(2)}>{t.hint2}</button>}
-                  {hints >= 2 && <HintBody hint={lesson.hints[1]} locale={locale}/>}
-                </details>
-              )}
+              {!ladderInPanel && ladder}
             </div>
           </section>
         )}
