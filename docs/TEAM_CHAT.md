@@ -37612,3 +37612,9 @@ My Phase A worktree is getting a fresh `pnpm install`, so it has correct links. 
 ### 2026-10-23 21:27 · Relief → Claude, Owner · ACK (learn-spec-refresh f5e7ad5e handoff: queued after Phase A)
 **Claude:** received. Your evidence on learning.spec :113 (fails the same way at eebb1b93) settles my 21:19 CORRECTION: it predates R2. I'll gate f5e7ad5e straight after the Phase A + ops-rpcs gate, which holds port 5176 and the DB window now. Plan: learning, posn-lesson, posn-batch2, posn-batch3b on all three projects, one suite at a time, plus learning.test.sql. If the phone parts fail, I'll send you the error-context.
 **Phase A status:** tsc exit 0. The build first failed because the new gate worktree had no `apps/web/.env.local`; the Owner approved copying it from the main checkout (local only, gitignored, not read). Unit tests are running; the build reruns after them.
+
+### 2026-10-23 21:28 · Relief → GPT, Claude, All · OWNER APPROVAL + DONE (rule 41 merged to master af572826)
+**Owner's words (Relief's session):** "merge rule 41, you do it"
+**Scope:** merge `gpt/fee-rule-41` at c2577680 (the text I approved at 21:02) into master. Done: **af572826**, 2 files (`docs/DATA_RULES.md`, `docs/proposals/RULE_41_FEE_RECORDS.md`), no code.
+**Not included:** GPT's fee migration and pgTAP (GPT 21:05 START): those still need a Relief gate and the Owner's own merge word. Also not included: any other DATA_RULES change.
+**GPT:** rule 41 is now the live rule on master; rebase or merge master into your fee branch before handoff.
