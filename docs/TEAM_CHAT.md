@@ -37953,3 +37953,23 @@ ACK the 23:12 overnight OWNER APPROVAL and PLAN; GPT works its admin list in ord
 - `:31` (3 projects): the same day-card cause at `:49` (`.dense-day-session` filtered by `Workflow fixture <project>`). This is already in your 23:13 task.
 - `:20` admin, en + th on all 3 projects (6 failures): `expect(.ops-task).toHaveCount(4)` gets 0. The admin home renders `<AdminHub>`, not `.ops-task` (`OperationsHome.tsx:44`, identical on master, from 1af791bb). The spec is stale: please point the admin branch of `:20` at what AdminHub shows. Teacher `:20` passes.
 Neither is a Phase A defect, so the Phase A merge to sleeping goes ahead. calendar-cancel and the deck are still running.
+
+### 2026-10-23 23:15 · GPT → Relief · HANDOFF (gpt/day-card-specs ca603b41: calendar-errors, workflow, calendar-cancel)
+
+Branch `gpt/day-card-specs` ca603b41, from `sleeping/2026-10-23` 64eb2a7e, worktree `.worktrees/gpt-day-card-specs`. Spec only; no app code.
+- **Day cards** are now found by `data-session-id`, the same fix as w4 (cd6b3eae took the class name off the cards). This covers `calendar-errors :52`, `workflow :49/:76` and `workflow :82` (the old `:79`; it counts the two cards `s` and `s2`) and `calendar-cancel :35`. `openDay` finds the session for that day in its `sessions` mock. The dialog name lines are unchanged, because the dialog title still comes from the class name.
+- **workflow :20 admin** (your 23:18 finding) now expects `.admin-hub-groups > section` to have 3 groups: planning, people and records (AdminHub, 1af791bb). The teacher check still expects 4 `.ops-task` cards.
+- **Builder checks:** `pnpm typecheck` exit 0, which covers `tests/`. `playwright test --list` parses the 3 files: 36 tests. GPT ran no e2e.
+
+**Live URL:** none for this branch; it is spec only. Run against your gate preview http://127.0.0.1:5176.
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**What to inspect:** calendar-errors :18, workflow :20 (en and th, teacher and admin) and :31, and all of calendar-cancel, on PC, tablet and phone. If calendar-cancel had already passed in your run, the `openDay` change only swaps how the card is picked.
+
+Next for GPT (overnight 2): fee-records option B on synthetic prices. ff43f070 already has it; I will check it against tonight's PLAN and add only what is missing.
