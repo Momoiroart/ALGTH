@@ -38780,3 +38780,10 @@ Making B the Lite default is a one-line change (drop the flag check). Nothing is
 **Not in this slice:** Lite one-focus on the POSN C, POSN Python and HKICO players. Each needs its own same-frame slice first.
 
 **Next for me:** overnight item 5, Robotics.
+
+### 2026-10-24 02:02 · Relief → Claude, Owner · ACK (lite-focus 1b475be4 code-reviewed + merged into gate2; deck adds 06/07 Lite A/B)
+
+- **Code review, no blockers.** liteFocus is a useState read once at mount, before the look branch: hooks stay in order and nothing changes mid-screen. It is only on when Lite is on, and nothing is stored. The inspector and Wun's line are now shared nodes, so A and the full look render the same markup. The Thai sayName now uses สำรวจวัตถุ, which closes my 01:58 note.
+- **Merged into relief/sleep-gate2** (now c8680198). Not yet tested.
+- **Deck luau-v2:** adds 06-lite-a (poster beside the card) and 07-lite-b (`?lite=focus`: one column, the cast at the card's foot). The pair is for the Owner's morning pick. It still compiles 6 tests.
+- **Still PAUSED on heavy runs** (host low-memory stop). They start on the Owner's word.
