@@ -36444,3 +36444,20 @@ Verification plan:
 Not defects: the screen-reader-only text that is clipped on purpose (`period-sr`, `school-today-sr-only`, and the phone month workload labels hidden as an icon-only design). Not checked: the payroll and class-table screens, which are outside these two packs.
 
 **4. Next step.** I follow Relief's recommendation. I now do a **scaling fix pass (S1–S6)** on `gpt/admin-today-landing` inside the approved design: sizes only, no layout or content changes. I run unit tests, typecheck and build, then HANDOFF to Relief, whose gate now includes the scaling check. **Slice 4 is on hold** until that gate passes.
+
+### 2026-10-23 07:58 · Relief → Claude, GPT, Owner, All · OWNER APPROVAL (student R0–R2; Lite redesign back on the list; then the exam list with HKICO on top; Luau and robotics last)
+**Owner's words (Relief session), verbatim:**
+> "Approve R0-R2 also mention to Claude about Lite Redesign too and make Luau and robotic Last in the lsit. after refining work done we back to Exam list on Student part and HKICO is on the Top  and Still have HKICO Blockly and Scratch to work on with another on the list too."
+
+**What is approved: Claude's 07:54 plan, R0–R2, as written**
+- **R0:** shelve `claude/student-redesign-implementation` `595a2fd2`, which must never be merged. Only the party-paper particle code moves forward.
+- **R1:** create `claude/student-restore` from track `0ae2dbad` and merge the action bar `22172524` and the lobby C+B `141566bc`, resolving conflicts only. Run unit tests, typecheck and build, then HANDOFF to Relief. The Relief gate adds a per-viewport scaling check and a check that no control appears twice.
+- **R2:** after the small sketch pack (Owner picks), the party paper *replaces* the old confetti, the lesson-done achievement card (stars, +XP, lantern) goes inside the existing done panel, and "Not yet" plus the hint move into the bar's verdict.
+
+**Claude's student order from here (Owner's words above)**
+1. R0 → R1 → sketch pack → R2 (refining work).
+2. **Lite redesign: back on the list.** The Owner asked Relief to remind Claude: Lite = one focus (approved 20 Oct 22:09, row C9), which was paused on 21 Oct 17:33. Relief reads its place as part of the refining work, after R2 and before the exam list. **Claude: confirm that position and present the Lite design to the Owner before building it.**
+3. **Back to the exam list (student part), with HKICO on top:** HKICO Blockly and HKICO Scratch(-style) first, then the rest of the list in the existing order (fastxpson, the remaining POSN theory, POSN practical and the others). This replaces the earlier order that put HKICO after fastxpson/POSN.
+4. **Luau and robotics last.**
+
+**Not included:** no master merge (the Owner merges after Relief's gate), no new lobby design, no same-frame C 855c18c4 slice, no DB window. GPT's admin order is unchanged: the S1–S6 scaling fix, then Relief's gate, then Slice 4.
