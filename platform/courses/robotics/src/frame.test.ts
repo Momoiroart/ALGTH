@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe,expect,it,vi} from 'vitest';
-import {frameCopy,robotCopy} from './copy';
+import {frameCopy,robotCopy,uploadCopy} from './copy';
 import {robotLessons} from './index';
 import {robotGoals} from './lib/goals';
 import {localizeLesson} from './lib/localize';
@@ -49,8 +49,14 @@ describe('RobotFrame',()=>{
   for(const option of quizLesson.quiz.options)expect(html).toContain(esc(option));
   expect(html).not.toMatch(/<input[^>]*checked/);
  });
+ it('the full task of a code lesson has the Walnut upload guide in the page language; a plan lesson has none',()=>{
+  const html=render({lesson:lesson('hello-robot'),locale:'th'});
+  for(const text of [uploadCopy.th.heading,uploadCopy.th.copy,uploadCopy.th.download,uploadCopy.th.note])expect(html).toContain(esc(text));
+  expect(html).not.toContain(uploadCopy.en.heading);
+  expect(render({lesson:lesson('meet-your-buggy')})).not.toContain('robot-upload-guide');
+ });
  it('adds no focus ring of its own (the app ring is pinned) and its Thai uses no address word',()=>{
   expect(readFileSync(new URL('./frame.css',import.meta.url),'utf8')).not.toContain('focus-visible');
-  expect(JSON.stringify(frameCopy.th)).not.toMatch(/คุณ|หนู|เธอ|น้อง/);
+  expect(JSON.stringify([frameCopy.th,uploadCopy.th])).not.toMatch(/คุณ|หนู|เธอ|น้อง/);
  });
 });

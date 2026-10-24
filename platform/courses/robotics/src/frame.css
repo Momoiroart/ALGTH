@@ -34,3 +34,10 @@
 .robot-worlds button[aria-pressed=true]{background:var(--color-primary-soft,#ede5fc);border-color:var(--color-primary,#663bc4);color:var(--color-primary,#5830a8)}.robot-worlds button:disabled{opacity:.55;cursor:default}
 /* Phones and tablets: the card first, then the simulator; the action row stays in reach at the foot of the card. */
 @media(max-width:1023px){.robot-frame-body{grid-template-columns:1fr}.robot-scene{position:static}.robot-card{scroll-padding-bottom:80px}.robot-actions{position:sticky;bottom:0;z-index:5;margin:0 -16px -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#dce0ea);border-radius:0 0 18px 18px;background:var(--color-surface,#fff)}}
+/* RB3: the real-robot upload guide inside the full task */
+.robot-upload-guide{display:grid;gap:8px;padding:12px;border:1px solid var(--line,#dce0ea);border-radius:12px;background:var(--color-surface,#fff)}
+.robot-upload-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.robot-upload-heading h2{margin:0}
+.robot-upload-status{padding:2px 10px;border:1px solid var(--line,#dce0ea);border-radius:999px;font-size:13px;font-weight:700}
+.robot-upload-guide p,.robot-upload-steps{margin:0;font-size:14px;line-height:1.7}.robot-upload-steps{display:grid;gap:6px;padding-inline-start:20px}
+.robot-upload-actions{display:flex;flex-wrap:wrap;gap:8px}.robot-upload-actions button,.robot-upload-guide a{display:inline-flex;align-items:center;gap:6px}.robot-upload-guide a{align-self:flex-start;min-height:44px;color:var(--color-primary,#5830a8);font-weight:700}
+.robot-upload-guide .robot-upload-note{font-size:13px;color:var(--color-muted,#5b6475)}.robot-upload-done:empty{display:none}

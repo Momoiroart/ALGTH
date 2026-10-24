@@ -6,11 +6,12 @@ import {useEffect,useRef,useState} from 'react';
 import type {CheckEvidence,LearningEvidence} from '@algorithmics/course-sdk';
 import PythonEditor from './PythonEditor';
 import RobotPlayground from './RobotPlayground';
+import RobotUploadGuide from './RobotUploadGuide';
 import {createRobotRuntime,defaultRobotInputs,ROBOTICS_VERSION} from './runtime/adapter';
 import {buildStep,isPlanLesson,judgeGoal,planCheckLabel,robotGoals} from './lib/goals';
 import {localizeLesson} from './lib/localize';
 import type {RobotLesson,RobotRunResult} from './types';
-import {frameCopy,robotCopy} from './copy';
+import {frameCopy,robotCopy,uploadCopy} from './copy';
 import './playground.css';
 import './frame.css';
 
@@ -28,7 +29,7 @@ export interface RobotFrameProps{
 type Step='read'|'try'|'check';
 
 function Frame(props:RobotFrameProps){
- const {locale}=props;const lesson=localizeLesson(props.lesson,locale);const t=frameCopy[locale];const rc=robotCopy[locale];
+ const {locale}=props;const lesson=localizeLesson(props.lesson,locale);const t=frameCopy[locale];const rc=robotCopy[locale];const u=uploadCopy[locale];
  const plan=isPlanLesson(lesson);const goal=robotGoals[lesson.id];const practice=buildStep(lesson);
  const challenge=lesson.steps.find(step=>step.challenge)?.challenge;const starter=plan?'':challenge?.starter??'';
  const hintList=[...new Set([...lesson.steps.flatMap(step=>step.hint?[step.hint]:[]),...(practice?.hints??[])])];
@@ -41,7 +42,7 @@ function Frame(props:RobotFrameProps){
  const [busy,setBusy]=useState(false);const [saving,setSaving]=useState(false);const [error,setError]=useState('');
  const [tryPassed,setTryPassed]=useState(false);const [done,setDone]=useState(!!props.initialCompleted);
  const [choice,setChoice]=useState<number|null>(null);const [quiz,setQuiz]=useState<'right'|'wrong'|null>(null);
- const [hints,setHints]=useState(Math.min(props.initialHints??0,hintList.length));const [hintOpen,setHintOpen]=useState(false);const [taskOpen,setTaskOpen]=useState(false);
+ const [hints,setHints]=useState(Math.min(props.initialHints??0,hintList.length));const [hintOpen,setHintOpen]=useState(false);const [taskOpen,setTaskOpen]=useState(false);const [copyNote,setCopyNote]=useState('');
  // The passing evidence, and the last one recorded: complete_lesson takes only the run recorded last, so a later run is
  // followed by the passing one again before completing.
  const passing=useRef<RobotEvidence|null>(null);const recorded=useRef<RobotEvidence|null>(null);const quizRight=useRef(false);
@@ -64,6 +65,9 @@ function Frame(props:RobotFrameProps){
   active.current=null;const found=judgeGoal(lesson.id,results,code);setRuns(results);setShown(results.length-1);setChecks(found);setBusy(false);
   await judged(evidenceOf({error:results.find(item=>item.error)?.error??null},found,code,next));
  };
+ // The real robot (RB3): the code leaves through Walnut; nothing here uploads it or confirms it runs on hardware.
+ const copyCode=()=>{void Promise.resolve().then(()=>navigator.clipboard.writeText(code)).then(()=>setCopyNote(u.copied),()=>setCopyNote(u.copyFailed));};
+ const download=()=>{const url=URL.createObjectURL(new Blob([code],{type:'text/x-python'}));const a=document.createElement('a');a.href=url;a.download=`${lesson.id}.py`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  const blockText=(id:string)=>practice?.blocks.find(block=>block.id===id)?.text??'';
  const pick=(next:string[])=>{setOrder(next);setChecks(null);props.onProgress?.({code:next.map(blockText).join('\n'),attempts});};
  const checkPlan=async()=>{
@@ -90,6 +94,7 @@ function Frame(props:RobotFrameProps){
     <button type="button" className="robot-link" aria-expanded={taskOpen} aria-controls={taskPanel} onClick={()=>setTaskOpen(open=>!open)}>{taskOpen?t.hideTask:t.readTask} <span aria-hidden="true">›</span></button>
     <div id={taskPanel} className="robot-task" hidden={!taskOpen}>
      {lesson.steps.map((item,index)=><section key={index}><h2>{item.title}</h2><p>{item.body}</p>{item.code&&<pre tabIndex={0}>{item.code}</pre>}{item.challenge&&<><p>{item.challenge.prompt}</p><ul>{item.challenge.criteria.map(line=><li key={line}>{line}</li>)}</ul></>}</section>)}
+     {!plan&&<><RobotUploadGuide locale={locale} hasCode={!!code.trim()} onCopy={copyCode} onDownload={download}/><p role="status" className="robot-upload-done">{copyNote}</p></>}
      {props.onNoteChange&&<section className="robot-notebook"><label htmlFor={`note-${lesson.id}`}>{rc.notes}</label><textarea id={`note-${lesson.id}`} maxLength={2000} value={props.note??''} onChange={event=>props.onNoteChange?.(event.target.value)}/></section>}
      <small>{rc.source}: {lesson.source.document} · {Array.isArray(lesson.source.pages)?lesson.source.pages.join(', '):lesson.source.pages}</small>
     </div>
