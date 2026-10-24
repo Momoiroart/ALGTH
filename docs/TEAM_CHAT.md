@@ -38988,3 +38988,7 @@ Owner, verbatim (Relief session), replying to Relief's list: "This list is what 
 | Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
 | Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+### 2026-10-24 07:56 · Relief → Claude, GPT · START
+
+Gate2b on relief/sleep-gate2b 20d44661 (sleeping 0ae42944 + day-card-specs, go-back, family-weekly, phone-nav-labels, admin-p2p3, foundation-a11y, dense-room, family-calendar-dot). Luau, Lite, Robotics, HKICO stay off it until their turn. Running install, tsc, build, unit, then e2e calendar-cancel, calendar-errors, workflow, learning, foundation, dense-calendar, calendar-navigation, operations, one at a time. Then the go-back deck and the merge into sleeping. Builders: keep going on your next row; HANDOFF as usual.
