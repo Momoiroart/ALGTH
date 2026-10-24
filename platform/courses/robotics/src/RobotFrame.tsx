@@ -8,6 +8,7 @@ import PythonEditor from './PythonEditor';
 import RobotPlayground from './RobotPlayground';
 import {createRobotRuntime,defaultRobotInputs,ROBOTICS_VERSION} from './runtime/adapter';
 import {buildStep,isPlanLesson,judgeGoal,planCheckLabel,robotGoals} from './lib/goals';
+import {localizeLesson} from './lib/localize';
 import type {RobotLesson,RobotRunResult} from './types';
 import {frameCopy,robotCopy} from './copy';
 import './playground.css';
@@ -27,14 +28,15 @@ export interface RobotFrameProps{
 type Step='read'|'try'|'check';
 
 function Frame(props:RobotFrameProps){
- const {lesson,locale}=props;const t=frameCopy[locale];const rc=robotCopy[locale];
+ const {locale}=props;const lesson=localizeLesson(props.lesson,locale);const t=frameCopy[locale];const rc=robotCopy[locale];
  const plan=isPlanLesson(lesson);const goal=robotGoals[lesson.id];const practice=buildStep(lesson);
  const challenge=lesson.steps.find(step=>step.challenge)?.challenge;const starter=plan?'':challenge?.starter??'';
  const hintList=[...new Set([...lesson.steps.flatMap(step=>step.hint?[step.hint]:[]),...(practice?.hints??[])])];
  const [step,setStep]=useState<Step>(props.initialCompleted?'check':props.initialAttempts?'try':'read');
  const [code,setCode]=useState(props.initialCode||starter);const [attempts,setAttempts]=useState(props.initialAttempts??0);
- // A plan lesson's saved draft is its chosen blocks, one text per line (what onProgress stored).
- const [order,setOrder]=useState<string[]>(()=>{const ids:string[]=[];for(const line of (props.initialCode??'').split('\n')){const block=practice?.blocks.find(item=>item.text===line&&!ids.includes(item.id));if(block)ids.push(block.id);}return ids;});
+ // A plan lesson's saved draft is its chosen blocks, one text per line (what onProgress stored), in either language.
+ const english=buildStep(props.lesson)?.blocks;
+ const [order,setOrder]=useState<string[]>(()=>{const ids:string[]=[];for(const line of (props.initialCode??'').split('\n')){const block=practice?.blocks.find((item,index)=>(item.text===line||english?.[index]?.text===line)&&!ids.includes(item.id));if(block)ids.push(block.id);}return ids;});
  const [runs,setRuns]=useState<RobotRunResult[]|null>(null);const [shown,setShown]=useState(0);const [checks,setChecks]=useState<CheckEvidence[]|null>(null);
  const [busy,setBusy]=useState(false);const [saving,setSaving]=useState(false);const [error,setError]=useState('');
  const [tryPassed,setTryPassed]=useState(false);const [done,setDone]=useState(!!props.initialCompleted);
@@ -85,7 +87,6 @@ function Frame(props:RobotFrameProps){
     <p className="robot-step-label">{t.stepOf.replace('{n}',String(order3.indexOf(step)+1))} · {labels[step]}</p>
     <h1 id={`robot-title-${lesson.id}`}>{lesson.title}</h1>
     <p className="robot-ask">{lesson.mission?.goal??lesson.summary}</p>
-    {locale==='th'&&<p className="robot-note">{rc.language}</p>}
     <button type="button" className="robot-link" aria-expanded={taskOpen} aria-controls={taskPanel} onClick={()=>setTaskOpen(open=>!open)}>{taskOpen?t.hideTask:t.readTask} <span aria-hidden="true">›</span></button>
     <div id={taskPanel} className="robot-task" hidden={!taskOpen}>
      {lesson.steps.map((item,index)=><section key={index}><h2>{item.title}</h2><p>{item.body}</p>{item.code&&<pre tabIndex={0}>{item.code}</pre>}{item.challenge&&<><p>{item.challenge.prompt}</p><ul>{item.challenge.criteria.map(line=><li key={line}>{line}</li>)}</ul></>}</section>)}

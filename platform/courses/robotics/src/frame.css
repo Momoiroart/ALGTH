@@ -11,7 +11,7 @@
 .robot-card{display:flex;flex-direction:column;gap:10px;padding:16px}.robot-card h1{margin:0;font-size:20px;line-height:1.4}.robot-card h2{margin:0 0 6px;font-size:15px}.robot-card p{margin:0;font-size:14px;line-height:1.7}
 .robot-card button{min-height:44px;padding:8px 12px;border:1px solid var(--line,#dce0ea);border-radius:10px;background:var(--color-surface,#fff);color:var(--color-ink,#25334b);font:inherit;cursor:pointer}
 .robot-card button[aria-pressed=true]{background:var(--color-primary-soft,#ede5fc);border-color:var(--color-primary,#663bc4);color:var(--color-primary,#5830a8)}.robot-card button:disabled{opacity:.55;cursor:default}
-.robot-card .robot-step-label{font-size:13px;font-weight:800;color:var(--color-primary,#5830a8)}.robot-card .robot-ask{font-size:16px}.robot-card .robot-note{font-size:13px;color:var(--color-muted,#5b6478)}
+.robot-card .robot-step-label{font-size:13px;font-weight:800;color:var(--color-primary,#5830a8)}.robot-card .robot-ask{font-size:16px}
 .robot-frame .robot-link{align-self:flex-start;border-color:transparent;background:none;color:var(--color-primary,#5830a8);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding-inline:4px}
 .robot-task,.robot-hints{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--color-primary-soft,#f3eff9)}.robot-task section{display:grid;gap:6px}.robot-task ul{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.7}
 .robot-task small{font-size:12px;overflow-wrap:anywhere}.robot-notebook{display:grid;gap:6px}.robot-notebook label{font-size:14px;font-weight:800}.robot-notebook textarea{width:100%;min-height:100px;border:1px solid var(--line,#dce0ea);border-radius:12px;padding:10px;font:inherit;font-size:14px}

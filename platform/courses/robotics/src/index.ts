@@ -8,5 +8,6 @@ export type {RobotLessonPlaygroundProps,KnowledgeEvidence} from './RobotLessonPl
 export {RobotFrame} from './RobotFrame';
 export type {RobotFrameProps,RobotEvidence} from './RobotFrame';
 export {isPlanLesson} from './lib/goals';
+export {localizeLesson} from './lib/localize';
 export {createRobotRuntime,defaultRobotInputs,ROBOTICS_VERSION} from './runtime/adapter';
 export type {RobotLesson,RobotInputs,RobotRunResult,RobotSimulation} from './types';

@@ -3,9 +3,10 @@ import {readFileSync} from 'node:fs';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe,expect,it,vi} from 'vitest';
-import {frameCopy} from './copy';
+import {frameCopy,robotCopy} from './copy';
 import {robotLessons} from './index';
 import {robotGoals} from './lib/goals';
+import {localizeLesson} from './lib/localize';
 import {RobotFrame,type RobotFrameProps} from './RobotFrame';
 
 // RobotPlayground reads the viewport width while rendering; the server render has no window.
@@ -33,6 +34,14 @@ describe('RobotFrame',()=>{
   expect(html).toContain('data-plan=""');
   expect(html).not.toContain('class="robot-scene"');
   expect(html).toContain(`<ol class="robot-order"><li><code>${esc(first.text)}</code></li></ol>`);
+ });
+ it('in Thai shows the Thai lesson, with no "still in English" note, and restores an order saved in English',()=>{
+  const plan=lesson('meet-your-buggy');const practice=plan.steps.find(step=>step.practice)!.practice!;const first=practice.blocks.find(block=>block.id===practice.solution[0])!;
+  const local=localizeLesson(plan,'th');const localFirst=local.steps.find(step=>step.practice)!.practice!.blocks.find(block=>block.id===first.id)!;
+  const html=render({lesson:plan,locale:'th',initialAttempts:1,initialCode:first.text});
+  expect(html).toContain(esc(local.title));
+  expect(html).not.toContain(robotCopy.th.language);
+  expect(html).toContain(`<ol class="robot-order"><li><code>${esc(localFirst.text)}</code></li></ol>`);
  });
  it('opens a passed lesson on Check without marking any option',()=>{
   const quizLesson=lesson('first-moves');const html=render({lesson:quizLesson,initialCompleted:true});
