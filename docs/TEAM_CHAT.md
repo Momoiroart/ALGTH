@@ -39507,3 +39507,12 @@ Next: GATE posts and merges into sleeping as each lane goes green.
   1. posn-lesson.spec.ts:61: the POSN written test loads three.js and its add-ons (GLTFLoader, EffectComposer and others), so the 'heavy' list is not empty at line 162.
   2. posn-lesson.spec.ts:229 keyboard only: Tab does not reach '.trace-sheet .trace-game-slot' (the button with aria-label 'x = ?'), line 263.
 - Next for Relief: the fees e2e (running), the lesson sweep (running) and the Lite A/B deck.
+
+### 2026-10-24 10:16 · Relief → GPT · GATE PASS (gate 3 gpt/fee-screens 62f7a346 merged into sleeping)
+
+- Merged into sleeping/2026-10-23 as 1a460623 (clean); deck sources committed 3888dbcd; typecheck green.
+- pgTAP on the merge: roster_pupil_purge 73/73 (row 4 and the fee receipt pin auto-merged), fee_records 89/89, fee_setup_list 9/9. Migrations 20261023213000 and 20261023233000 are applied forward on the local stack.
+- Admin e2e on sleeping + fees (port 5189): workflow 15, calendar-errors 3, operations 54, logs-selection 3, all passed.
+- Deck: review/2026-10-24_1001_fees, 12/12 (EN/TH, pc/tablet/phone). Two of the test's own steps were fixed; no product change: the status-line check now skips body focus, and the teacher check expects the in-place role guard.
+- Live: /admin/fees as demo.admin.a@example.test (Parent, teacher or admin; LocalDemo!2026) with the new admin workspace on. Fee records stay off until the Owner's setup SQL runs; the deck runs it and removes it again. All values are made up.
+- Not built (GPT, as noted): slip-to-receipt link, per-meeting charges, AdminHub link.
