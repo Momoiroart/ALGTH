@@ -472,6 +472,28 @@ test('diagnostic run and quarantine records have explicit bounds and visible evi
   assert.throws(() => createSyntheticSync({ maxQuarantine: 0 }), /RECORD_LIMIT_CONFIG/);
 });
 
+test('the quarantine cap never evicts a held candidate that awaits admin review', async () => {
+  const sync = enabledSync({ maxQuarantine: 2 });
+  await sync.poll(() => source());
+  await sync.poll(() => source(2, fixture.rows.slice(0, 1)));
+  const heldId = sync.quarantine().at(-1).id;
+  for (let index = 0; index < 4; index++) await sync.poll(() => { throw { code: 'SOURCE_JSON' }; });
+  assert.deepEqual(sync.quarantine().map((run) => run.id), [heldId, 6]);
+  assert.equal(sync.status().droppedQuarantine, 3);
+  sync.acceptHeld(heldId);
+  assert.equal(sync.status().activeCount, 1);
+  // The accepted hold and older diagnostics go first; a new diagnostic is dropped before any hold.
+  await sync.poll(() => source(3, []));
+  await sync.poll(() => source(4, []));
+  await sync.poll(() => { throw { code: 'SOURCE_JSON' }; });
+  assert.deepEqual(sync.quarantine().map((run) => [run.id, run.code, run.accepted]),
+    [[8, 'EMPTY_REQUIRES_CONFIRMATION', false], [9, 'EMPTY_REQUIRES_CONFIRMATION', false]]);
+  assert.equal(sync.status().droppedQuarantine, 6);
+  // Holds alone may exceed the cap: they are kept, and quarantineCount shows it.
+  await sync.poll(() => source(5, []));
+  assert.equal(sync.status().quarantineCount, 3);
+});
+
 
 test('auth rejection survives as a nontransient actionable code', async () => {
   const sync = enabledSync();

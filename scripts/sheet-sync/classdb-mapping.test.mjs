@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CLASSDB_COLUMNS, mapSyntheticClassDb, parseClassStartDate, parseClassTimetable, previewSyntheticClassDbArchive } from './classdb-mapping.mjs';
+import { CLASSDB_COLUMNS, compareWithAcceptedClassDb, mapSyntheticClassDb, parseClassStartDate, parseClassTimetable, previewSyntheticClassDbArchive } from './classdb-mapping.mjs';
 import { createClassDbFixture } from './classdb-fixture.mjs';
 
 const course = 'หลักสูตรทดสอบ ไพทอน';
@@ -105,6 +105,38 @@ test('malformed pupil count still holds while course mismatch is a coordinate-on
   const d = doc(); d.rows[0][8] = 'หลักสูตรอื่น'; d.rows[0][9] = '8 people';
   assert.deepEqual(mapped(d).issues.map(i=>i.code), ['PUPIL_COUNT']);
   assert.equal(mapped(d).warnings[0].code, 'COURSE_MISMATCH');
+});
+
+test('room codes must be SY/PK/EK/Z plus a number, so swapped room and branch columns hold', () => {
+  for (const room of ['SY1', 'PK4', 'EK3', 'Z8', 'Z12']) {
+    const d = doc(); d.rows[0][6] = room;
+    assert.equal(mapped(d).publishable, true, room);
+  }
+  for (const room of ['สาขาทดสอบ PK', 'PK', 'PK0', 'pk1', 'XX1', 'PK123', ' PK1']) {
+    const d = doc(); d.rows[0][6] = room;
+    const r = mapped(d);
+    assert.equal(r.publishable, false, room);
+    assert.deepEqual(r.issues, [{ code: 'ROOM_CODE', row: 2, column: 7, sourceColumn: 18, line: null }], room);
+    assert.equal(JSON.stringify(r).includes(room), false, room);
+  }
+  const swapped = doc(); [swapped.rows[0][6], swapped.rows[0][7]] = [swapped.rows[0][7], swapped.rows[0][6]];
+  assert.deepEqual(mapped(swapped).issues.map(i => i.code), ['ROOM_CODE']);
+});
+
+test('a snapshot losing half the last accepted classes is held, never published', () => {
+  const d = createClassDbFixture({ count: 4 }), ids = d.rows.map(r => r[4]);
+  assert.deepEqual(compareWithAcceptedClassDb(mapped(d), []),
+    { publish: true, hold: null, acceptedCount: 0, removedCount: 0 });
+  const smaller = structuredClone(d); smaller.rows.splice(0, 1);
+  assert.equal(compareWithAcceptedClassDb(mapped(smaller), ids).publish, true);
+  smaller.rows.splice(0, 1);
+  const held = compareWithAcceptedClassDb(mapped(smaller), ids);
+  assert.deepEqual(held, { publish: false, hold: 'LARGE_DELETION_REQUIRES_CONFIRMATION', acceptedCount: 4, removedCount: 2 });
+  assert.equal(ids.some(id => JSON.stringify(held).includes(id)), false);
+  assert.equal(compareWithAcceptedClassDb(mapped({ ...d, rows: [] }), ids).publish, false);
+  for (const bad of [null, 'all', [42]]) {
+    assert.deepEqual(compareWithAcceptedClassDb(mapped(d), bad).hold, 'ACCEPTED_SNAPSHOT');
+  }
 });
 
 

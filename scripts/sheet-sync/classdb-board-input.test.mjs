@@ -95,13 +95,13 @@ test('strict projections exclude contacts, source labels, pupil counts and stude
   const doc = fixture();
   const canary = 'TEST-CONTACT-999';
   doc.rows[0][1] = canary;
-  doc.rows[0][6] = canary;
+  doc.rows[0][6] = 'EK97'; // A valid room code absent from the fixture.
   doc.rows[0][7] = canary;
   doc.rows[0][10] = canary;
   doc.lessonStudent = { username: 'PRIVATE-CANARY', notes: 'PRIVATE-CANARY' };
   const result = adapt(doc);
   const serialized = JSON.stringify(result);
-  for (const forbidden of [canary, 'TEST-CONTACT-', 'PRIVATE-CANARY', 'adminContactsByClassId', 'pupilCount', 'lessonStudent', 'teacherLabel']) {
+  for (const forbidden of [canary, 'EK97', 'TEST-CONTACT-', 'PRIVATE-CANARY', 'adminContactsByClassId', 'pupilCount', 'lessonStudent', 'teacherLabel']) {
     assert.equal(serialized.includes(forbidden), false, forbidden);
   }
   for (const group of Object.values(result.groups)) {
@@ -115,7 +115,7 @@ test('readable synthetic labels are global across groups and stable under reorde
   const doc = fixture();
   for (const row of doc.rows) {
     row[1] = 'TEST-CONTACT-999';
-    row[6] = 'TEST-CONTACT-999';
+    row[6] = 'EK97';
     row[7] = 'TEST-CONTACT-999';
   }
   const opts = options(doc);
@@ -128,6 +128,7 @@ test('readable synthetic labels are global across groups and stable under reorde
     assert.deepEqual(group.input.rooms.map(row => row.branch), ['Synthetic Branch 001']);
   }
   assert.equal(JSON.stringify(result).includes('TEST-CONTACT-999'), false);
+  assert.equal(JSON.stringify(result).includes('EK97'), false);
   doc.rows.reverse();
   assert.deepEqual(adapt(doc, opts), result);
   const multiple = adapt(fixture());

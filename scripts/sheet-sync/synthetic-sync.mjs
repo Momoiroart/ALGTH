@@ -261,8 +261,11 @@ export function createSyntheticSync({ retentionMs = RETENTION_MS, readTimeoutMs 
         repeated.lastSeenAt = run.endedAt;
       } else quarantined.set(run.id, { run: structuredClone(run), rows: structuredClone(progress.safeRows),
         candidate: heldCandidate, accepted: false, occurrences: 1, lastRunId: run.id, lastSeenAt: run.endedAt });
+      // Rule 40i: a held candidate awaiting admin review is kept; only diagnostics are evicted.
       while (quarantined.size > maxQuarantine) {
-        quarantined.delete(quarantined.keys().next().value);
+        const oldest = [...quarantined].find(([, entry]) => !entry.candidate || entry.accepted)?.[0];
+        if (oldest === undefined) break;
+        quarantined.delete(oldest);
         droppedQuarantine++;
       }
     } finally {
