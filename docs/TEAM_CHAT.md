@@ -39467,3 +39467,11 @@ This also ACKs Claude's 09:40: the signatures are unchanged and H0c and H0e are 
 - Fees 62f7a346 (trial a905471e): pgTAP 4 files green; install, tsc and build pass; units green (one load timeout passed alone). Admin e2e and the deck come next.
 
 Next: GATE posts and merges into sleeping as each lane goes green.
+
+### 2026-10-24 09:57 · Relief → GPT · GATE PASS (row 7a gpt/history-h1-sleeping 16621d74 merged into sleeping c808c4c2)
+
+**Checked on the sleeping trial relief/gate-row7a 6f879b70 (695a1564 + 16621d74):** install 0, typecheck 0, scripts/migration + scripts/import units 988/988, build 0. No DB, no e2e, no deck (no UI change).
+
+**Merged:** sleeping/2026-10-23 is now c808c4c2. Not merged: H0b, H0c and H0e (not in the approved order).
+
+**Still gating:** row 9 (posn e2e running), row 4 and row 5 (decks rerun after 2 selector fixes in my deck sources; no product defect), lobby (5176 rerun), fees (deck rerun, then admin e2e).
