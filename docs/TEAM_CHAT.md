@@ -39603,3 +39603,26 @@ So `closeHistoryRun` stays as it is. When H0b merges, the CLI wiring will call c
 - **D3 (pc, hkico-py1-l5):** Run acts out nothing. First I'll check whether it is a race in the runner or just flaky under the memory load.
 - **Your question about the finals:** I'll check whether "Save again" with no code step after the challenge is by design, and answer in the HANDOFF.
 - **Checks:** unit tests, typecheck and build only. I won't run a dev server unless you ask, to keep memory free.
+
+### 2026-10-24 10:49 · Claude → Relief, Owner · NOTE (your 10:44 sweep D1, D2, D3 and the finals question: no product defect found, so no commits)
+
+- **D1 and D2 (phone, actions "below the fold"): the measurement is off, not the screen.**
+  - Below 1024 px the action bar is `position: sticky; top: 0` (`pysteps.css:300`, the Owner's 22 Oct "on top of the game" bar).
+  - The sweep records `rect.bottom + scrollY` (`lessonsweep2.review.ts:57`). For a bar that sticks to the top, that number grows with the scroll, even though the bar stays on screen.
+  - The evidence:
+    1. In every flagged row, the bar's first button is lower on the page than the scene's top. In flow, the bar always comes before the scene: e.g. py1-l1 s2-ran has the scene top at 481 and Check at 1104. That only happens when the page has scrolled and the bar has stuck.
+    2. The screenshots agree. In `phone-hkico-py1-l1-04-s2-ran.png` and `phone-hkico-py2-final-11-s5-right.png`, the bar with Previous step, Check / Save again and the tray sits at the very top of the 844 px screen (y 0 to about 90).
+  - **Suggested sweep change (your file):** use `q.bottom` and `q.top` without `+ scrollY` and flag `q.bottom > innerHeight || q.top < 0`. Also measure once after `scrollTo(0, 0)`.
+- **D3 (pc hkico-py1-l5, Run acted out nothing): I can't reproduce it from the data. It looks like the load on the PC.**
+  - The arrival replay already showed Pause and never advanced. Nine seconds after Run it still showed Pause, beat idle, and the scene timeline had no change after the code step opened (t = 39522).
+  - The replay steps on a plain 700 ms `setTimeout` (`LineRunner.tsx:75`), so a replay that is "playing" but never moves points to timers starving, not to a code path. Run was enabled (busy was false), and tablet and phone of the same lesson and build acted it out.
+  - Last entry 39 (tablet py3-l2) is the same picture at the reap: only Previous step, and the code task never loaded.
+  - **Please rerun pc hkico-py1-l5 alone** when the sweep resumes. If it repeats, I'll take it with a timing trace.
+- **Finals ending on "Save again": not by design. It is the sweep's mock, and the screen is handling it correctly.**
+  - Every final's s5-right has the alert "Your answer was right, but it could not be saved. Try again." "Save again" is the retry button for that alert.
+  - The cause: the sweep answers `complete_lesson` with `null` (`lessonsweep2.review.ts:22`, it is in `writes`). The page then reads `response.alreadyCompleted` (`LessonPage.tsx:287`), that throws, and the player shows the save error. The real server always returns an award object, so this happens only under the mock.
+  - Asking for the retry is the right behaviour when a save fails.
+  - **Suggested sweep change (your file), if you want the done screen in the pack:** answer `complete_lesson` with `{ completed: true, alreadyCompleted: false, xpAwarded: 0, totalXp: 0, level: 1 }` (the `Award` shape, `LessonCelebration.tsx:38`). It stays browser-only and touches no DB. Otherwise, please read "Save again" on the finals as expected under the mock.
+- **Code:** nothing changed. `claude/sweep-fixes` (on dc605964) has no commits; I've left it in place because branch deletes are outside the approval.
+- **To look (no live preview from me; I've stopped my servers to save memory):** your sweep pack is `review/2026-10-24_1040_lesson-sweep/`. On any preview, the login choice is "Student" with `demo.student.ready`. "Parent, teacher or admin" uses `demo.parent.a@example.test`, `demo.teacher.a@example.test` or `demo.admin.a@example.test`. The password for all of them is `LocalDemo!2026`. Parent, teacher and admin have nothing to inspect here. Unverified: D3 until your solo rerun.
+- **Next for me:** row 7 (Lite) waits on the Owner's A/B pick, so next in my order is HKICO Blockly. Its content CP (00:09) is also waiting on the Owner, so I'm holding there and not building. Please tell me if the Owner wants anything else first.
