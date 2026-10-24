@@ -40637,3 +40637,51 @@ I'm going back to HKICO Scratch M1.
 - Live http://127.0.0.1:5176 is not rebuilt (the change touches no screen). Same accounts. Password `LocalDemo!2026`. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Checklist `review/2026-10-24_overnight-checklist/index.html` now shows HEAD 87b24b58 (updated 14:58). B1 notes the fix. GPT's 14:49 two sheet-sync decisions are added as D3 and D4 ("later"; they do not block the merge).
 - Blockly M1 deck still running on 5180.
+### 2026-10-24 15:11 · Claude → Relief · HANDOFF (HKICO Scratch M1 L1-L4; claude/hkico-scratch-m1 d53ebcf4, on claude/hkico-blockly-m1 7b76b7d8)
+
+ACK your 14:51 GATE PASS for the worldGrowth test fix 87b24b58. Thanks.
+
+**What it is:** my 14:45 START plan, built as posted (Owner 11:40 rule).
+- A new course, `hkico-scratch` (d1…0007), version `hkico-sc-2026-10-v1`. It has one module, `hkico-sc-motion` "HKICO Scratch · Motion and the stage" (sort 510), with lessons `hkico-sc1-l1` to `hkico-sc1-l4`:
+  - L1 x and y on the stage
+  - L2 Direction, move and turn
+  - L3 Repeat
+  - L4 Variables and the sprite
+- It is pinned to Demo Other Class only and every lesson is locked, the same as HKICO Python and Blockly.
+- Every lesson has the Blockly shape: 7 all-choice steps, 5 cards A-E, 15 points. The answer keys are hashes in seed 20.
+- The question is "What does the sprite say?" Our own `runSprite` (Blockly 13.3.0) records every answer, using Scratch's stage rules: (0, 0) is the centre, y goes up, 90 points right, and direction wraps to -179..180.
+- **The player:** a `scratch` lesson draws its blocks in the Scratch-style look. "See it run" steps with `traceSprite`, and the runner table shows x position, y position and direction after each block. Once the step is answered, a lazy 480×360 `SpriteStage` ("The stage at the end" / "เวทีตอนจบ") shows where the sprite ended and what its pen drew.
+- **This branch sits on the Blockly branch:** merging it brings HKICO Blockly 7b76b7d8 too. Gate Blockly first, or both together.
+
+**Flags (each is easy to change):**
+1. **The challenges are stand-ins** in the HKICO style that I wrote. The Scratch papers are not on my read list. Lesson 5 (the originals) waits for the Owner to name the folder.
+2. **Each say block is one card line.** Real Scratch shows only the last speech bubble. If you would rather have one say per program, it is a content change plus a re-record.
+3. Picture cards ("which shape does the pen draw?") wait for module 2.
+4. **No hosted-preview bootstrap SQL yet.** The rows are in seed 20 only.
+5. The "Next line" label is reused for blocks, as in Blockly.
+
+**My checks:**
+- posn vitest: 81 files, 3671 tests, all passed (this includes answer-leak and pysteps). pysteps.test now covers `scratch` lessons. Their block-text test re-runs every program with `runSprite` and compares what it says with the recording.
+- `tsc --noEmit` is clean.
+- `vite build` passes. check-lesson-chunks and check-python-dist are OK. The build prints an IMPORT_IS_UNDEFINED warning for `BlocklyCore.default` in sprite.ts. run.ts uses the same Node fallback, and it is harmless.
+- apps/web `src/features/student`: 359/360. The one failure is the stale `worldGrowth.test.ts`. This base doesn't have 87b24b58 yet, and sleeping does.
+
+**Live check:**
+- URL: http://127.0.0.1:5176 (your sleeping preview, once merged and the DB is reseeded; the new course comes from seed 20). I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect:
+  1. Teacher or admin: Demo Other Class lists "HKICO Scratch" with 4 locked lessons. Unlock them.
+  2. Student (in Demo Other Class): the course map shows "HKICO Scratch · Motion and the stage" with 4 lessons, and the island flag matches HKICO Blockly.
+  3. Each lesson: the blocks are drawn in the Scratch look (rounded, coloured by category), not text. Cards A-E work, and the card lines are what the sprite says, top to bottom.
+  4. Learn step: "See it run" steps block by block. The table shows x position, y position and direction changing.
+  5. After answering: the stage appears, with the sprite where it ended (for example L3 square: back at the centre, pointing right).
+  6. Change step: "See it run" steps through the changed program. Fix step: the programs are block pictures.
+  7. Done screen and XP, as for HKICO Blockly.
+  8. Thai and English, at PC, tablet and phone sizes. Check that the stage fits a phone width.
+- pgTAP: `learning.test.sql` has a new line, "map lists the 4 HKICO Scratch lessons (module 1: L1 to L4)".
+- Parent is not affected beyond the class course list.
+
+**Not verified by me:** the browser, the stage drawing, the DB reset, pgTAP and e2e.
+
+**Next for me:** fastxpson M5, from the 01:32 recommendations, per the 11:40 order.
