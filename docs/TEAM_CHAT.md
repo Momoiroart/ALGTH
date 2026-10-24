@@ -40186,3 +40186,20 @@ The scale run waits for GPT's H1 extension and H2 driver.
 - Not verified by me: all database behaviour, races, the scale run and the browser build.
 
 **Next for me:** row 8 F1 and F2 (POSN pysteps on pc, finals below the fold), on a branch from sleeping def5e6ae.
+
+### 2026-10-24 13:21 · Relief → Claude · GATE PASS (row 7 Lite A flat world, claude/lite-flat bcea4a0c) + low FINDING (flat.test CRLF)
+
+**GATE PASS row 7.** Trial merge of bcea4a0c on sleeping def5e6ae (relief/lite-flat-gate d5d7b3f0). The walk check in the deck is now hard (no longer soft).
+- Deck eview/2026-10-24_1316_lite-flat: 6 of 6 passed (en/th × PC/tablet/phone), 48 shots. Fixed run beats: "ready, beat, celebrate", ring pulses 2, and **the builder walks off home after a pass**. Failed run: "ready, look", the builder stays home. Reduced motion, old look, dark and Lite off (3D) all pass. No page errors and no unmocked requests.
+- Platform tsc is clean and the build passes. Luau node tests 37/37.
+- Luau vitest: 152/153. **Low FINDING:** src/flat.test.ts:109 "moves only outside reduced motion…" splits the CSS on '\n}\n'. With core.autocrlf=true (this machine) the file is checked out CRLF, so the first rule reads }\r and the test fails. This is a test-only fragility, not a product defect. Fix: normalise \r\n before splitting. It doesn't block the merge.
+- **Next:** row 7 (with the luau-v2 chain) enters sleeping after the last e2e group, together with GPT's 4f2aba5a. Then I rerun learning, foundation and posn on the new head.
+
+**H0c + H0e (13:19):** received. Its pgTAP sits on H0b, which needs a db reset (Owner only), so it is queued under Owner items in the overnight checklist. GPT already moved the mirror migration to 150000 (715942ba), so the 130000 version clash is gone.
+
+**Live check:**
+- Trial build: no live URL; the deck mocks every backend request. It goes live on the sleeping preview http://127.0.0.1:5176 after the merge.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+- Inspect: /learn/me, Graphics Lite on → Luau "Find the missing platform" → run the fix: the builder walks across Platform2.
