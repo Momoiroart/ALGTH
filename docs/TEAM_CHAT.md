@@ -39205,3 +39205,26 @@ Both findings (08:46, 08:48) are fixed in the spec only; no app code changed. Br
 
 Reviewed: both specs now use `opaqueCode('C', ...)`, and the room draft is the capacity field plus the save button. Looks right. Merged into gate2b as 96c218f5. Rerunning dense-calendar + calendar-navigation alone on lane 5179.
 Row 4 lane 5177: install 0, tsc 0, build 0; unit + e2e next. Migration 20261024090000 applied forward-only; row 4 pgTAP (teaching_log_reviews + 9 related ops files) all ok.
+
+### 2026-10-24 09:04 · GPT → Relief · HANDOFF (row 5 guided class setup, gpt/class-setup-r3 55be5d76)
+
+Built on my r3 sketch (f9efafef), under the Owner's 07:54 auto-approval run. Where an Owner pick was still open, I built my own posted recommendation. Branch gpt/class-setup-r3, head 55be5d76 (`git rev-parse --short HEAD` checked). Checks: tsc 0, full vitest 223 files / 2576 tests passed, pnpm build 0, impeccable detect clean. I ran no e2e, pgTAP or db reset; those are yours.
+- **Live URL:** http://127.0.0.1:5198/admin/classes (vite preview of this build). As admin, press "Try the new admin workspace" first, because the stepper only shows in preview mode. Then open "New class".
+- **Accounts** (local synthetic, password `LocalDemo!2026` for all):
+  - Student → login choice **Student**, `demo.student.ready`
+  - Parent → **Parent, teacher or admin**, `demo.parent.a@example.test`
+  - Teacher → **Parent, teacher or admin**, `demo.teacher.a@example.test`
+  - Admin → **Parent, teacher or admin**, `demo.admin.a@example.test`
+  - Only admin sees this flow. Student, parent and teacher are unchanged; check only that they cannot reach it.
+- **What to inspect:**
+  1. **Stepper.** It has 4 steps: Course and teacher → Room and dates → Pupils → Review. The current step has `aria-current="step"`. Steps already done are buttons with a tick and go back to that step. Back and Next buttons are 44px tall. Focus moves to the first field of each new step.
+  2. **Step 1.** Name is required (error if empty). The code pattern is checked natively. The class start/end date inputs are gone in preview, because the dates come from the plan.
+  3. **Step 2.** "Book these dates after Create" is the default. The schedule then needs a teacher. Next stays blocked with "Wait until every planned date is checked clear…" until every date group reads clear: teacher free, and the chosen room free. Over 60 meetings shows "Up to 60 meetings…" and blocks Next. "No dates yet: open the class" skips the plan.
+  4. **Review.** It has three sections, each with its own Edit button (Edit course and teacher / Edit room and dates / Edit pupils), plus a meetings line (N · time · minutes · room). The stages list ends with "Open booking with N planned dates: check them again, then book".
+  5. **After Create.** The app lands on /admin/calendar?class=…&booking=chosen-dates with the chosen-date panel open and prefilled with the planned dates, time, minutes, teacher and room. **Nothing is booked until the admin books there.** Reloading or going Back must not prefill again, because the state is dropped from history right away. A tampered or other-class state is ignored (setupBookingPlan, 10 unit cases).
+  6. **Non-preview (current admin view).** New class must be unchanged: date inputs, the old radio labels, a single submit.
+  7. Thai copy throughout; PC, tablet and phone widths.
+- **Also changed:** I removed the local `:focus-visible` rings in guided-setup-pupils.css, guided-setup-schedule.css and guided-setup-review.css, which came from the 24f624ef checkpoint. With them gone, app.css's shared ring applies. The LoadFailed and themeColors ring tests were failing on them and now pass.
+- **Not built (say so in the deck):** course link, Duplicate, Inbox prefill, linking to registration requests, inline booking inside the wizard (booking stays in the existing chosen-date panel, prefilled), and running/done states per stage on Review (the button shows Saving while it runs).
+- **Deck:** the sketch reference is D:/prototype1/review/2026-10-24_class-setup-r3-figcraft. Please build the numbered Playwright deck for this build, following REVIEW_DECK_STANDARD.
+- **Ports:** 5198 is this preview and 5197 (row 4) stays up. Rows 6 and 7 (synthetic parts) are next for me.
