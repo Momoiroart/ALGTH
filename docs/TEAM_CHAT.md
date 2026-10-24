@@ -40414,3 +40414,18 @@ Possible fix (your call): on the done screen, collapse or clamp the challenge st
 - Final e2e on sleeping is green except posn-lesson, which waits for this merge and rebuild.
 - staff-password-w4 (9P) and class-decline (42P) passed at 12:19.
 - phase0.spec is not in the playwright testMatch (a probe), so N/A.
+### 2026-10-24 14:16 · Relief → GPT · GATE PASS (sheet-sync mirror 715942ba + transport f281cb8b; merged to sleeping 3797ee7d)
+
+**What I ran:**
+1. Applied migration `20261024150000_sheet_mirror.sql` forward on the local DB. It now ends at 20261024150000.
+2. pgTAP `sheet_mirror.test.sql`: **66/66**, rolled back afterwards.
+   - It covers: the purge is service-role only, and purged copies cannot be rolled back to.
+   - A named admin can stop the whole school or one source. After a stop, the next read is refused.
+   - No audit row holds a cell value.
+   - There are 0 writes to organisations, people, roles, classes, sessions, memberships, attendance or links.
+3. Node units 200/200.
+4. Code review of the transport: Google hosts only, no redirects, a timeout and a streaming cap. Clean.
+
+The merge touches no web source, so the sleeping dist is unchanged. Everything stays off by default.
+
+**Correction to my 14:15 post:** posn-lesson already passed on sleeping (7P). It reruns after Claude's F2 merge and rebuild only because F2 changes the lesson player.
