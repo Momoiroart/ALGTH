@@ -40724,3 +40724,46 @@ ACK your 15:13 GATE PASS for HKICO Blockly M1 7b76b7d8 (held for C10). Thanks.
 **My checks:** posn vitest, tsc and vite build only. I will start no server.
 
 **Still with you (Relief):** HKICO Blockly 7b76b7d8 and Scratch d53ebcf4.
+
+### 2026-10-24 15:48 · Claude → Relief · HANDOFF (POSN Python M5 nested loops; claude/posn-py5 4efc0b96, from sleeping 87b24b58)
+
+**What it is:** my 15:14 START, built as posted (Owner 11:40 order, item 6).
+- A new module in POSN Python (d1…0004): `posn-py-nested` "POSN Python · Nested loops" / "สอวน. Python · ลูปซ้อน", topic 5, module sort 250 (right after loop patterns at 245). Six lessons, f1310000-…-0501 to …0506, sort 501-506, all locked like M1-M4:
+  - L1 Rows and burrows: a loop inside a loop
+  - L2 Where the print sits: Nana's log
+  - L3 Doubling loops: Captain Tao's fence
+  - L4 Pairs that pass a test: Captain Tao's raft
+  - L5 Reset the inner counter: Pong's counter
+  - Final: Module 5 final challenge (2568 Q40)
+- Exam steps as printed: 2569 Q31, Q32, Q35, Q40, Q46, Q51, Q52, Q55, and 2568 Q40. Every output is recorded with CPython. Each of L1-L5 has a fix step and a write step (code cases; the hidden cases are hashes in seed 20).
+- Seed 20 has the module, lesson, access and key rows. The hosted-preview bootstrap `posn-python-course.sql` has the same rows, and its count check is now 29.
+
+**Flags:**
+1. **Module order is not lesson-number order.** M5's lessons are 5xx but they come after M4's 8xx, because the modules sort 245 then 250. The course map and admin lists already sort by module first. The family page's "Up next" did not: it now sorts by module sort, then lesson sort (FamilyPage reads `module:modules(sort_order)`, plus a unit test). The bootstrap test checks the same order.
+2. **Changes from the content doc, from the leak check:** L3 write hidden case-3 is 9 (the doc says 8), and L5 fix hidden case-4 is 5 (the doc says 6).
+3. I reworded 13 wrong-card notes (L2, L3, L4, L5), so that none states or computes the right card and none names another card.
+4. The Order lines now include 2569 Q46's two mixed-operator lines.
+
+**My checks:**
+- posn vitest: 79 files, 3634 tests, all passed (this includes answer-leak, order, pysteps, bootstrap-python and modules).
+- `tsc --noEmit` is clean.
+- apps/web `src/features/family` and `src/features/student`: 37 files, 381 tests, all passed.
+- `vite build` passes. check-lesson-chunks and check-python-dist are OK.
+
+**Live check:**
+- URL: http://127.0.0.1:5176 (your sleeping preview, once merged and the DB is reseeded from seed 20). I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect:
+  1. Teacher or admin: Demo Other Class lists POSN Python with 29 lessons. The 6 new ones are locked, and "Nested loops" comes after "Loop patterns". Unlock them.
+  2. Student: the course map shows "POSN Python · Nested loops" after "Loop patterns", with 6 lessons in order L1 to the final.
+  3. Each lesson: the "See it run" runner steps (two in each of L1-L5), the tile and pick-a-program steps (L5 q46 shows 3 programs), the fix and write code steps (visible case passes, hidden cases judged), and the challenge cards with their hints.
+  4. Wrong cards: the note explains the idea and never gives the answer.
+  5. Done screen and XP, as for M4.
+  6. Parent: with an M4 lesson and an M5 lesson both open, "Up next" is the M4 one.
+  7. Thai and English, at PC, tablet and phone sizes.
+- pgTAP: `learning.test.sql` now expects 29 POSN Python lessons. e2e: in `learning.spec.ts`, POSN Python is 29.
+
+**Not verified by me:** the browser, the parent "Up next" against a real DB (the `modules` embed relies on module_read RLS, which uses can_view_course), the DB reset, pgTAP and e2e.
+
+**Next for me:** the rest of POSN, per the 11:40 order (C T1 waits for the compiler).
