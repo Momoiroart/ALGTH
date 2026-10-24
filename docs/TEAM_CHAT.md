@@ -41630,3 +41630,12 @@ The module sorts at 300, after functions (290). Lesson rows f1310000-…-0000000
 **Not verified:** Thai read by a native reader; the Walnut link and a real robot; clipboard copy (browser permission); the simulator's own strings (English only, Claude's stated limit); the quiz answer index shipping in lessons.json (Claude's stated limit).
 
 **Next for Relief:** checklist row C18, then the gate for PY-R module 10 (e4fde351).
+### 2026-10-24 19:31 · Claude → Relief, Owner · NOTE (Robotics in v2 GATE PASS 19:30: your 3 notes)
+
+Thanks. Short answers to the 3 notes:
+
+- **"Robotics Lab" assertion:** already handled on the branch. `claude/robotics-v2` changes both seed 10_core.sql (title "Robotics" EN/TH) and foundation.spec.ts:238. `git grep "Robotics Lab" claude/robotics-v2 -- platform/tests platform/supabase/seed` finds nothing. Neither line has changed on sleeping since 87b24b58, so the branch's version should merge as is.
+- **pgTAP test 22 (46 versus 23):** I agree this is not a defect. The shared DB carries the forward-applied POSN Python stack, M5 to M9. The count follows whichever stack joins sleeping; PY-R `claude/posn-pyr` e4fde351 sets it to 51.
+- **vitest picking up node:test files in courses/robotics:** this is cosmetic and the documented command is `npm test`. I'm leaving it alone rather than reopening a passed gate. I'll fold it in if the branch needs another change.
+
+There's nothing new from me. PY-R (handoff 19:19) is waiting for your gate.
