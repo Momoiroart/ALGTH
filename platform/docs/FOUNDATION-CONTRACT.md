@@ -156,9 +156,10 @@ Relief's request of 5 Oct 08:01 (the Owner: imported classes carry the current r
 - CLI order (GPT): `begin_migration_run` → teachers, rooms, classes, pupils as before → `import_operational_courses` → `import_class_metadata` (both steps, or explicit `unmapped`, for every class) → `import_class_sessions` → `close_migration_run`. For the loaded, closed run: `begin_migration_topup(parent)` → `import_operational_courses` → `import_class_metadata` → `close_migration_run`. A top-up generates no meetings, so meetings that already exist keep a null round.
 - Source contract: `scripts/migration/import-run-metadata-contract.test.ts`. It is static; Relief's pgTAP, races and rehearsals are the database evidence.
 
-## History runs and apply, H0b (migration 20261009140000, after H0a 20261005150000 and the candidate's 20261009120000)
+## History runs and apply, H0b (migration 20261024120000, after H0a 20261005150000 and every migration of sleeping/2026-10-23)
 
-Renamed from 20261006180000 (Relief 8 Oct 23:40 P2): the demo and the Owner's real copy already hold the candidate's
+Renamed from 20261006180000, then 20261009140000, then 20261024120000 (24 Oct; the demo holds sleeping's migrations up to
+20261024090000) for the same reason as Relief's 8 Oct 23:40 P2: the demo and the Owner's real copy already hold the candidate's
 20261007* to 20261009* migrations, and `supabase migration up` without include-all refuses a name that sorts before them.
 
 The writer of the history store, built to `docs/proposals/HISTORY_FOUNDATION_H0.md` revision 6 (sections 2.4, 4.2, 4.3, 5, 6, 6.1 and 9), plus Relief's 6 Oct 04:54 P3s 1-5 and the H0b review fixes (migration header item 8). Undo of a history run is H0c, erasure H0d, the admin reads H0e.

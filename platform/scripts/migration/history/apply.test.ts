@@ -22,7 +22,7 @@ const plan = (): HistoryPlan => structuredClone({ planSha256: projection.planSha
 const rpcError = (code: string, message: string) => Object.assign(new Error('rpc'), { code, message, rpc: true });
 
 type Hook = (name: string, args: Record<string, unknown>, db: { safety: Record<string, number> }) => unknown;
-/** An in-memory stand-in for H0b's four functions (20261009140000_history_apply.sql), counting as apply_row counts. */
+/** An in-memory stand-in for H0b's four functions (20261024120000_history_apply.sql), counting as apply_row counts. */
 function fakeServer(hook?: Hook) {
   const db = {
     run: null as null | { plan: string; status: string }, batches: new Map<number, { sha: string; counts: unknown }>(),

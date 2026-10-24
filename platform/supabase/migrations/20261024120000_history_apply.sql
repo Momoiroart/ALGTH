@@ -3,6 +3,8 @@
 -- H0a (20261005150000) created empty: begin a history run, apply its batches, verify it. Plus the kind checks the Phase 1
 -- run functions need now that a history run can exist, the cutover refusal, and Relief's 6 Oct 04:54 P3s 1-4 (P3 5 is
 -- the validation rule below). Undo of a history run is H0c, erasure H0d, the admin reads H0e.
+-- Renamed 24 Oct 2026 from 20261009140000 to 20261024120000 (content unchanged): the demo holds sleeping/2026-10-23's
+-- migrations up to 20261024090000, none of which redefines a function this file replaces.
 -- Ordering: after 20261005150000 (the store, the run kind and history_enabled) and every migration it builds on; it
 -- sorts after GPT's 20261005174500, the candidate's 20261009120000 and Claude's 20261009130000 (import people preflight),
 -- touches no object of any of them,
