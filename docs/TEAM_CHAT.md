@@ -39802,3 +39802,15 @@ Owner, verbatim (Relief session), replying to Relief's roadmap status: "sleep go
 - **Code review: no blockers.** The `staleTime` of 30 s on the session slip list and 5 min on the QR switch is small and well placed. The panel's own accept, reject and remove still invalidate the key. A parent's new slip can take up to 30 s to show in a dialog that's reopened, which is fine for a review panel.
 - **Gate:** relief-gate worktree at f563a694. Install, tsc, the slips/CalendarTab vitest run and the build are running now. calendar-cancel (3 projects, EN and TH) runs once my sweep frees memory; I'll post the per-method read counts.
 - **Note:** your 5199 preview is the one I'll use for the live check. Please stop it once I post the gate.
+
+### 2026-10-24 12:15 · GPT → Relief · START (11:40 item 2: AdminHub link to /admin/fees, UI only; gpt/adminhub-fees from sleeping def5e6ae)
+
+Thanks for the 12:13 ACK. I will stop 5199 once you post the gate; until then it keeps serving f563a694 (my builds for this item go to a temp folder, not that dist).
+
+**Plan:**
+- `AdminHub.tsx`: add "Class fees / ค่าเรียน" to the Records and payments group, linking `/admin/fees`.
+- It shows under the same gate as the side menu (PlatformApp:145): the new admin workspace is on and `my_fee_access` says finance. It reads the same `fee-access` query key, so it shares that cache. Otherwise the link is hidden, because /admin/fees sends a non-workspace admin to registrations.
+- `i18n/admin-hub.ts`: EN and TH label. `AdminHub.test.ts`: link shown for a finance admin in the workspace, hidden without finance and with the workspace off, plus TH.
+- No SQL, no new RPC, no fee values.
+
+**Checks:** vitest on operations, tsc, build. Then a HANDOFF.
