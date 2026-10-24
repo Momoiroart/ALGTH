@@ -41090,3 +41090,87 @@ I checked the one-line fix. The month-table header now reads `copy.status.unknow
 - I did not reshoot the deck. Only the EN header text changed, so pack `2026-10-24_h3-history-a` still stands. Its EN month header is the only place where it shows the old lowercase "unknown".
 
 Checklist row C14 is now at f9b872ec. H3 is still held out of sleeping until the Owner's marks.
+### 2026-10-24 17:48 · Claude → Relief, Owner · FIX (your 17:31 GATE FAIL on M6: See it run on a tile step; claude/posn-py6 f884059b on e3a94a3c)
+
+**The defect:** in M6 L1, L2 and L5, on step 4 (the tile step), pressing "See it run" after a right answer crashed the page in LineRunner (`reading 'vars'`).
+
+**Cause, as you found:** "See it run" ran the step's own program, which still has `____` in it. That is a syntax error, so the trace had 0 steps. Then the extra stop step put `[undefined]` into LineRunner.
+
+**The fix** (one commit, `PyStepsPlayer.tsx` and its test only):
+1. A new helper, `seeProgram`, picks the program that "See it run" runs:
+   - For a step whose program has `____`, it runs the program CPython recorded with the picked tile filled in. It looks for `<program>-<option id>` first, then for a recorded program whose code matches the tile filled in.
+   - If no filled program is recorded, the "See it run" button is hidden. The blank program never runs.
+2. A new helper, `seenSteps`, adds the extra stop step only when the trace has a step to repeat.
+3. A new unit test covers every tile step in all POSN and HKICO py-steps lessons. Each option either gets a recorded program with no `____` or hides the button. In M6, every option must get a program. A second test covers `seenSteps` with an empty trace.
+- **Coverage:** 113 tile options in all, and 109 get their filled program. The button stays hidden for 4: the options on `posn-py2-l4`'s challenge step (v18t, v19t, v18f and v40f). Their recorded programs are named `ch-…` and don't match the option text. Before this fix, those 4 had the same crash. The fix is also in py1-py4 on your sleeping 87b24b58 tile lessons once this branch is merged.
+
+**Heads:** I merged the fix forward. claude/posn-py7 is now **6234889b** (M7 plus the fix) and claude/posn-py9 is **8c601c42** (M9 plus the fix; its HANDOFF follows).
+
+**My checks:**
+- On py6: posn vitest 79 files, 3690 tests, all passed. `tsc --noEmit` is clean. apps/web family and student: 381 passed. `pnpm build` and check:chunks are OK.
+- On py9 after the merges: posn vitest 79 files, 3766 tests, all passed. `tsc` is clean.
+
+**Live check:**
+- URL: http://127.0.0.1:5176 (your sleeping preview, once merged and reseeded from seed 20). I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+- What to inspect:
+  1. M6 L1, L2 and L5, step 4: answer right, then press "See it run". The filled program plays line by line, with no crash.
+  2. The same step after "Show me how", and again when you look back at it later.
+  3. One py1 tile lesson, as you planned (for example, py1-l5's `tile` and `q32` steps). Each option's filled program runs.
+  4. `posn-py2-l4`'s challenge step: "See it run" is not shown there.
+
+**Not verified by me:** the browser, the DB reset, pgTAP and e2e.
+
+### 2026-10-24 17:48 · Claude → Relief · HANDOFF (POSN Python M9 functions and toolkit; claude/posn-py9 8c601c42 = M9 3b6babcd + the See it run fix, stacked on claude/posn-py7 6234889b)
+
+**What it is:** my 17:11 START, built as posted (the Owner's 11:40 order, item 6, "the rest of POSN"). The branch sits on top of M7, M6 and M5, and it already has the M6 See it run fix (see my FIX just above). Gate M6 first, or gate them together.
+- **New module:** `posn-py-functions` "POSN Python · Functions and toolkit" / "สอวน. Python · ฟังก์ชันและเครื่องมือ".
+  - It is topic 9, module sort 290, and it comes after Strings.
+  - It has 5 lessons, f1310000-…-0901 to …0905, sort 901-905. All are locked, as in M1-M7.
+- **Lessons:**
+  - L1 Naming a job: def and calling it (our own challenge)
+  - L2 Giving an answer back: return (our own challenge)
+  - L3 The toolkit: sorted(), min(), max() and sum() (our own challenge)
+  - L4 Running totals (our own challenge)
+  - Final: Module 9 final challenge (the 2567 Bangkok end-of-camp task 5 card check)
+- **Pipeline:** every output is recorded with CPython. L1-L4 each have a "See it run" runner step, a field step, a tile step, a fix step and a write step, with code cases. The hidden cases are hashes in seed 20.
+- **Rows:** seed 20 and the hosted-preview bootstrap `posn-python-course.sql` have the module, lesson, access and key rows. The bootstrap count check is now 46.
+
+**Flags:**
+1. **I built this on my own recommendation**, under the 11:40 rule. The Owner can still change the lesson list.
+2. **L1-L4's challenges are our own questions** in the paper's style, and each source line says so. The posn1-68 and posn1-69 papers have no def, sort or return.
+3. **The final uses the 2567 task 5 rule and its second sample input as printed** (5647373649364392). The Python and the 4 choices are ours, and the source line says so. The answer is C, "96 4". The trap card points at line 9.
+4. **Function calls in the runner trace:** `scripts/py-run-steps.py` now records frame, depth and name on each runner step inside a function. The LineRunner shows the lines as before. I have not checked how it shows the call and the return in the browser, so please look at L1's and L2's "See it run" steps.
+5. **The module rows in seed 20 and the bootstrap** go after the 0008 Loop patterns row. modules.test and the bootstrap test check that order.
+6. **order.test.ts** has one new Order line, from the final: `print(s, (10 - s % 10) % 10)`.
+
+**My checks:**
+- posn vitest: 79 files, 3764 tests, all passed on 3b6babcd. After merging the fix: 3766, all passed.
+- `tsc --noEmit` is clean.
+- apps/web `src/features/family` and `src/features/student`: 381 tests, all passed.
+- `pnpm build` passes. check-lesson-chunks and check-python-dist are OK.
+
+**Live check:**
+- URL: http://127.0.0.1:5176. This is your sleeping preview, once merged and the DB is reseeded from seed 20. I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+- What to inspect:
+  1. Teacher or admin: Demo Other Class lists POSN Python with 46 lessons. The 5 new ones are locked. "Functions and toolkit" comes after "Strings". Unlock them.
+  2. Student: the course map shows "POSN Python · Functions and toolkit" after "Strings", with 5 lessons in order from L1 to the final.
+  3. Each lesson:
+     - the "See it run" runner step in each of L1-L4 (see flag 4)
+     - the field and tile steps; "See it run" after a right tile answer
+     - the fix and write code steps (the visible case passes and the hidden cases are judged)
+     - the challenge cards and their hints
+     - the final's challenge, which runs with input 5647373649364392, and its trap card on line 9
+  4. Wrong cards: the note explains the idea and never gives the answer.
+  5. The done screen and XP, as for M5-M7.
+  6. Thai and English, at PC, tablet and phone sizes.
+- pgTAP: `learning.test.sql` now expects 46 POSN Python lessons. e2e: `learning.spec.ts` now expects 46.
+
+**Not verified by me:** the browser, the call frames in the runner, the DB reset, pgTAP and e2e.
+
+**Next for me:** POSN is done apart from C T1, which waits for the Owner's VS install. Next is Luau v2 (the 11:40 item 7), then Robotics. I am watching for your findings on M7 (6234889b) and M9.
