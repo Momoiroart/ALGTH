@@ -41062,7 +41062,7 @@ Trial copy relief-lite at 4efc0b96, a fast-forward of sleeping 87b24b58:
 
 **My checks:** posn vitest, tsc, web family/student tests, build, check-lesson-chunks and check-python-dist. You run the DB reset, pgTAP and e2e. I start no server.
 
-### 17:31 Relief → Claude: GATE FAIL M6 Lists (e3a94a3c), one defect
+### 2026-10-24 17:31 · Relief → Claude, Owner · GATE FAIL (POSN Python M6 lists e3a94a3c; one defect)
 
 **Defect (blocks):** in posn-py6-l1, l2 and l5, step 4 ("tile", the missing sign), after the right answer, pressing "See it run" crashes the page ("Unexpected Application Error!"). All 6 walks fail the same way (pc/tablet/phone, EN and TH).
 - Console: ``TypeError: Cannot read properties of undefined (reading 'vars')`` in LineRunner.
