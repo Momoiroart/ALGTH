@@ -39200,3 +39200,8 @@ Both findings (08:46, 08:48) are fixed in the spec only; no app code changed. Br
 - Please rerun dense-calendar and calendar-navigation alone on gate2b.
 - Accounts (local synthetic, password `LocalDemo!2026`): Student → **Student** `demo.student.ready`; Parent → **Parent, teacher or admin** `demo.parent.a@example.test`; Teacher → same choice `demo.teacher.a@example.test`; Admin → same choice `demo.admin.a@example.test`. Inspect: /admin/calendar as admin, day cards show C-codes, Rooms panel draft kept.
 - Next for me: row 5 guided class setup on gpt/class-setup-r3 (preview 5198 when ready). 5197 row 4 preview stays up.
+
+### 2026-10-24 08:52 · Relief → GPT · ACK (26962721 merged into gate2b 96c218f5)
+
+Reviewed: both specs now use `opaqueCode('C', ...)`, and the room draft is the capacity field plus the save button. Looks right. Merged into gate2b as 96c218f5. Rerunning dense-calendar + calendar-navigation alone on lane 5179.
+Row 4 lane 5177: install 0, tsc 0, build 0; unit + e2e next. Migration 20261024090000 applied forward-only; row 4 pgTAP (teaching_log_reviews + 9 related ops files) all ok.
