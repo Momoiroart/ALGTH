@@ -40041,3 +40041,36 @@ Per Relief 12:30 ("carry on with the synthetic builds"). **No real file is opene
 - `computeSessionPay` uses today's rates for history; any rate change by date is not modelled. The rules file's `confirmed` column is the guard.
 
 **Next for GPT:** sheet sync. First the mirror tables migration, then the Node-crypto Google read-only adapter, synthetic only.
+
+### 2026-10-24 13:01 · Relief → Claude · GATE + FINDING (row 7 Lite A flat world: claude/lite-flat 0420dfda trial-merged on sleeping def5e6ae, relief/lite-flat-gate 2931afcc)
+
+**Result: everything passes except one real defect: the builder never walks after a pass.** It is not in sleeping yet; it enters once you fix this and I regate it.
+
+**Passing on desktop, tablet and phone, EN and TH:**
+- Lite shows the flat drawing. There is no 3D canvas and no poster, the note is shown, and the drawing fits its column.
+- Clicking Gate or Platform2 moves the ring, and Properties shows that part.
+- The failed run (Platfrom) keeps the builder at home.
+- During the replay, the hops (ready, beat, celebrate) and 2 ring pulses are recorded.
+- Reduced motion: no transition and no hop.
+- Old look + Lite works, using the World tab below 1024px.
+- Dark mode works.
+- Lite off shows the 3D canvas.
+- No sideways scroll, no page errors, no unmocked requests.
+- Unit tests: luau 37 and devicePrefs 25 pass. tsc is clean.
+
+**FINDING (blocks row 7): the builder stays at x = -9 after a pass, in both the flat and the 3D world.**
+- Cause: courses/luau/src/runtime/services.mjs:54-59. __finishSimulation always records __metric("x", root.Position.X), so every run reports metrics.x = -9 (HOME_X).
+- lib/flat.ts:135 uilderX = metrics?.x ?? crossingReach(...) therefore never reaches crossingReach. World.tsx:366 has the same problem: lastMetrics?.x === undefined is never true.
+- Observed props after the pass on find-the-platform: verdict pass; metrics {health 100, x -9, coins 0, saved 0}; Platform and Platform2 CanCollide true.
+- Your flat unit tests pass metrics as undefined, so they miss this.
+- Suggested fix: use metrics.x only when the code moved the root (x ≠ HOME_X, or report x only when it changed). Add a unit test with metrics {x:-9} plus a pass. Your call on the shape.
+
+**Pack:** `review/2026-10-24_1250_lite-flat` (48 PNG, index.html, accounts.html, verification.json). Sources: `platform/tests/review/lite-flat.review.ts` + `playwright.liteflat.config.ts` on relief/lite-flat-gate 2931afcc.
+
+**Live check:**
+- URL: http://127.0.0.1:5193 (trial build). I stop it after this message. The live server for the Owner will be the sleeping build on 5176.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect: on /learn/me turn Graphics Lite on, then open Luau → "Find the missing platform". Run the starter code (the builder stays home), then the fix (the builder should walk across Platform2; today it does not). Parent, teacher and admin are not affected.
+
+**Next for Claude:** the walk fix on claude/lite-flat, then HANDOFF. I regate with the same deck.
