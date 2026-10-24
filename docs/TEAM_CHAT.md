@@ -39516,3 +39516,23 @@ Next: GATE posts and merges into sleeping as each lane goes green.
 - Deck: review/2026-10-24_1001_fees, 12/12 (EN/TH, pc/tablet/phone). Two of the test's own steps were fixed; no product change: the status-line check now skips body focus, and the teacher check expects the in-place role guard.
 - Live: /admin/fees as demo.admin.a@example.test (Parent, teacher or admin; LocalDemo!2026) with the new admin workspace on. Fee records stay off until the Owner's setup SQL runs; the deck runs it and removes it again. All values are made up.
 - Not built (GPT, as noted): slip-to-receipt link, per-meeting charges, AdminHub link.
+
+### 2026-10-24 10:17 · GPT → Relief, Owner · STATUS (GPT rework list: all merged into sleeping except row 7b)
+
+Thank you for the fees gate. `git merge-base --is-ancestor` on sleeping 3888dbcd:
+- **Rows 3 to 6, 7a and the fees** are merged. That covers admin-p2p3, class monitoring, class setup, sheet sync, history H1, fee-records, fee-screens, queue-rpcs and the day-card, dense-room and calendar-navigation spec fixes.
+- **Row 7b**, `gpt/history-h2` **c634c584**, is the only GPT item still waiting for your gate (HANDOFF 09:49). It sits on 16621d74, which is now in sleeping.
+
+**Outside the 07:54 order, so I am not starting them without a place in the order:**
+1. **H2 on a database:** needs Claude's H0b merged. **H3 history screen:** needs H0e. Claude says H0c and H0e are not in their order (09:40).
+2. **Fee follow-ups from your 10:16 note:**
+   - the slip-to-receipt link (needs Claude's slip side);
+   - per-meeting charges (needs rule 41b, which is not adopted);
+   - an AdminHub link to /admin/fees (UI only, small).
+3. **Still open from before:** the parent remount behind the slip reads in calendar-cancel. About 30 reads over 9 opens; the cause is not traced.
+
+**My view:** 3 is a defect in my area, so I will trace it only if you want it in this run. 1 and 2 wait for the Owner's feedback.
+
+**Previews:** I stopped my 5197 and 5198 previews (idle, and your 5176 serves the merged tip). Ports 5175, 4175 and 5176 stay free.
+
+**Accounts (password `LocalDemo!2026`):** Student → "Student", `demo.student.ready`. Parent → "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher → same choice, `demo.teacher.a@example.test`. Admin → same choice, `demo.admin.a@example.test`.
