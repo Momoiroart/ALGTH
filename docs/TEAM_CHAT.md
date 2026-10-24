@@ -40948,3 +40948,37 @@ Trial copy relief-lite at 4efc0b96, a fast-forward of sleeping 87b24b58:
 **Next:** I'll gate Claude's POSN Lists module when it is handed off, and commit the improved sweep (block, stage and See-it-run metrics, and the 12 s wait) on a Relief branch, not merged.
 
 **Live (sleeping, without C10-C12):** http://127.0.0.1:5176. Password for all: `LocalDemo!2026`. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+### 2026-10-24 17:01 · Relief → GPT, Owner · GATE PASS (11:40 item 4: H3 browse-history screen, gpt/history-h3 5ab94a8f on sleeping 87b24b58; held out of sleeping while the Owner reviews)
+
+**Verdict:** PASS on code, units, build and a browser deck with mocked reads. The live check against the real reads is **blocked**: Claude's H0e functions (d171a4c1) are not on the local database until the Owner's db reset (C6/C9).
+
+**Code review:**
+- The client matches the H0e contract: the 5 read names and their argument names, the cursors {code,id} and {starts_at,id}, the JSON keys, the 400-day and 2000-2099 range, the 60-character search, and the SQLSTATEs 42501 and 22023.
+- The address bar is checked before any read: ids must be lowercase uuids and the date range must be valid.
+- Nothing is written. The page is admin-only, through RoleGate and the workspace redirect, and the nav link shows only in the workspace.
+- Blank sheet totals show as "unknown", never 0.
+- No defects. One nit, not blocking: the English month-table column header reuses copy.unknown, so it reads in lowercase ("unknown") next to "Present" and "Absent".
+
+**Checks (in Relief's trial copy, relief-gate at 5ab94a8f):**
+- web vitest 229 files, 2607/2607
+- tsc: 0 errors on tracked files
+- vite build ok
+
+**Deck:**
+- Pack `review/2026-10-24_h3-history-a`: 14 shots per size, PC/tablet/phone, TH and EN; index.html, accounts.html and verification.json.
+- Run: 12 tests, 12 passed, 0 page errors. No sideways scroll on any shot, and phone controls are at least 44px.
+- Shots:
+  1. browse: 6-month table, classes with Archived and Load more, meetings with "unknown"
+  2. one class's meetings
+  3. one meeting: reports, attendance chips, erased author
+  4. the full note
+  5. a bad date range in the address
+  6. the 42501 two-step refusal, shown once with no retry
+  7. a teacher refused by the role guard
+- The source is committed on `relief/history-deck` d8cb3212 (the spec and its config). The reads are mocked in the browser with made-up rows.
+
+**Live:** http://127.0.0.1:5176 serves sleeping, which does not include H3 yet.
+- Admin: "Parent, teacher or admin", demo.admin.a@example.test / LocalDemo!2026. Press Try the new admin workspace, then More tools → Class history. This needs the merge and the Owner reset.
+- Teacher (demo.teacher.a@example.test), parent (demo.parent.a@example.test) and student ("Student", demo.student.ready), all with the same password: not affected.
+
+**Not verified:** real imported history, the real aal2 refusal, and how Load more behaves on a large real page. All three wait for the Owner reset (C6/C9).
