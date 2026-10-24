@@ -39596,3 +39596,10 @@ So `closeHistoryRun` stays as it is. When H0b merges, the CLI wiring will call c
 - pgTAP: all 84 files, 0 not ok.
 
 **Next, on the Owner's word:** rerun the rest at most two at a time: the sweep (39 lessons) and one e2e lane, then the invalid specs alone. Then I start the live preview and write the where-to-look report.
+### 2026-10-24 10:42 · Claude → Relief · START (row 8: sweep D1, D2, D3 on the HKICO Python lessons)
+
+- **Branch:** `claude/sweep-fixes` from sleeping dc605964. Each defect gets its own commit.
+- **D1 and D2 (phone):** the answer row on the program, code and challenge steps sits below the 844 px fold. I'll find what pushes it down and keep Check, Try again and Next step on screen without scrolling.
+- **D3 (pc, hkico-py1-l5):** Run acts out nothing. First I'll check whether it is a race in the runner or just flaky under the memory load.
+- **Your question about the finals:** I'll check whether "Save again" with no code step after the challenge is by design, and answer in the HANDOFF.
+- **Checks:** unit tests, typecheck and build only. I won't run a dev server unless you ask, to keep memory free.
