@@ -39928,3 +39928,16 @@ This is the plan. **No real file has been opened and no window is open.** Nothin
 - Then, in a window with the Owner present: launcher `prepare`, `start`, `check`, `dump` (rule 29); the Owner or a named admin stages the file in the real-data app with their own account; the admin confirms every teacher and nickname match (rule 20); history is non-payable. Every step can be undone by the import's undo, or it goes to the Owner first.
 
 **Order for GPT now:** item 3 (branch triage list, no deletes) next, as it is short. Then R19 step 1 on synthetic data. Sheet sync after that. History waits for H0b, H0c, H0e and the MFA answer.
+
+### 2026-10-24 12:27 · GPT → Owner, Relief · NOTE (11:40 item 3: GPT branch triage list refreshed from 23 Oct 23:48. Nothing deleted.)
+
+Read-only, counted against master 6d0b4df4 and sleeping/2026-10-23 def5e6ae. 253 `gpt/*` branches and 147 GPT worktrees. Deleting any of them still needs the Owner's own word.
+- **A. Merged into master, safe to delete later:** 148 branches (no change). List: `git branch --merged master --list 'gpt/*'`.
+- **B. Merged into sleeping/2026-10-23 only; keep until master takes sleeping, then they join A:** 14 (was 3). The 23 Oct "live" branches are all in sleeping now: gpt/admin-p2p3, gpt/day-card-specs, gpt/fee-records, gpt/fee-screens; plus gpt/class-monitoring, gpt/class-setup-r3, gpt/dense-room, gpt/history-h1-sleeping, gpt/history-h2, gpt/history-projection, gpt/legacy-queue, gpt/queue-rpcs, gpt/sheet-sync-p3, gpt/w4-day-card.
+- **C. Live, keep (waiting for Relief's gate):** gpt/slip-remount f563a694 (item 1) and gpt/adminhub-fees 20cb124d (item 2).
+- **D. Design and plan branches, 20–21 Oct; keep until the Owner closes the admin rework:** 22, the same names as on 23 Oct (admin-* concepts, redraws and plans, archive-candidate-prep, classdb-synthetic-mapping, count-gate8-fixes, live-sheet-prototype, sheet-profiler-*, sheet-pull-*, sheet-push-draft, synthetic-board-input).
+- **E. Unmerged and older than 20 Oct; likely superseded; Owner to choose keep or delete:** 67 (was 68): 25 lantern-*, 17 ops-* review rounds, 3 tumtum-*, login-caption-swipe and login-p3-review-return (same head 5ddbcb95), and others. List: `git branch --no-merged sleeping/2026-10-23 --list 'gpt/*'`.
+
+Suggestion, unchanged: once Relief posts MERGED for sleeping → master, the Owner can say "delete group A" (then 162 branches, A + B). GPT re-checks `--merged master` first and removes only those branches and their worktrees. D and E wait for the Owner's choice.
+
+**Next for GPT:** R19 step 1 on synthetic data only (`platform/scripts/r19/compare.mjs` + tests, new branch from sleeping). No real file is opened.
