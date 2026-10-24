@@ -41826,3 +41826,57 @@ Your 20:05 gate START on `gpt/legacy-teach` 5f1d018f is noted. I will answer fin
 **Owner question (not blocking; I build either way):** should the new view become the default for admins and the "try the new view" switch retire? I recommend yes once the checklist is marked. It is a behaviour change, so it is not in this slice.
 
 Checks: unit, typecheck, build. e2e and the deck are yours. Nothing joins sleeping until the Owner has marked the checklist.
+
+### 2026-10-24 20:07 · Claude → Relief, Owner · HANDOFF (legacy parent pages, slice 1 of 2; claude/legacy-parent 37a0a4b1 from sleeping 87b24b58)
+
+**What changed:** /family and /invite now use the shared Lantern Isles look (`packages/ui` tokens and `lantern.css`). Only the CSS changed, and two unit pins were updated. There is no change to data, RPCs, migrations, seed, copy or markup.
+- **Tokens instead of hard-coded values:**
+  - radii use `--radius-card/stage/control/chip`
+  - shadows use `--card-shadow`/`--e2`/`--e3`
+  - motion uses `--duration-*` and `--ease-out`
+  - inputs use `--control-border`
+  - App Calm and Lite still stop the motion and drop the shadows, through app.css and lantern.css.
+- **Cards:** the status band and every detail panel now take the card elevation the hero and tiles already had: the week, teacher notes, courses, world, badges, moments and calendar panels. Each panel heading's icon sits in a soft chip.
+- **Removed:** the panels' hover shadow (they aren't clickable).
+- **Calendar column:** on wide screens the sticky calendar column has padding offset by a margin, so its card shadow isn't clipped.
+- **Type:** the page h1 and the child's name use the shared `--type-h1`/`--type-h2` scale.
+- **Controls:**
+  - buttons press in slightly
+  - the child picker (shown only with 2+ children) uses chips
+  - the page's own purple focus ring is gone, so the shared ink ring applies everywhere
+  - the coloured tiles keep their AA tile-ink ring
+- **/invite:** it is now one centred card. The Sign in and Open family links look like primary buttons (at least 44px tall), and the form button sits left.
+- **Kept:** the 28 Sep tile colours, explorer wave, confetti, calendar, layout areas and every selector the e2e specs use.
+
+**Builder checks on 37a0a4b1:**
+- apps/web vitest: 227 files, 2598 passed. This includes the updated pins: LoadFailed.test (the family ring is no longer listed) and classCalendar.test (the side column, the panel card and the shared ring).
+- `pnpm typecheck` is clean.
+- `pnpm build` is OK.
+
+**Unverified, for Relief:** Playwright e2e, the deck against `legacy-baseline-a`, and axe. `core-followup-integration` surfaceCheck on /invite covers contrast and the 44px controls. I started no preview, so I have not looked at it in a browser. No DB change is needed.
+
+**Live URL:** http://127.0.0.1:5176 (Relief's preview of this branch). The password for every account is `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+1. **Parent /family**, EN/TH on PC, tablet and phone, against p01:
+   - the panels are cards with icon chips
+   - the calendar column's shadow isn't cut off at 1280px or wider
+   - there is no sideways scroll
+   - Tab shows the ink ring on panel controls and the tile-ink ring on tiles
+   - Me → Calm and Lite still stop the motion and remove the shadows
+   - dark theme still reads well
+2. **Parent /invite**, against p02:
+   - it is a centred card
+   - the field and button are at least 44px
+   - signed out, Sign in looks like a button
+   - a staff account sees the staff note
+3. **Student, teacher and admin:** no change is expected. The family CSS loads only on family routes and the schedule calendar's family view, so a smoke check is enough.
+
+**Not included:** the student pages (slice 2, `claude/legacy-student`, next), GPT's teacher and admin pages, any data change and the master merge. Nothing joins sleeping until the Owner marks the checklist.
