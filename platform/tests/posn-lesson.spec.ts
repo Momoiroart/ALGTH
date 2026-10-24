@@ -64,14 +64,15 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   const t = traceCopy[locale]; const s = locale === 'en' ? studentEn : studentTh;
   const learner = freshLearner(140 + project); removeFixture = learner.remove; pinPosn(learner.classId);
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  const heavy: string[] = []; page.on('request', request => { if (/players\/luau|courses\/luau\/src\/(index|LessonPlayground)|three|codemirror|luau-web|\/assets\/(luau|LessonPlayground)-[\w-]+\.js/i.test(request.url())) heavy.push(request.url()); });
+  const heavy: string[] = []; page.on('request', request => { if (/players\/luau|courses\/luau\/src\/(index|LessonPlayground)|codemirror|luau-web|\/assets\/(luau|LessonPlayground)-[\w-]+\.js/i.test(request.url())) heavy.push(request.url()); });
   await signIn(page, learner.username, locale);
 
   // 1. Locked for the class: closed even by direct URL.
   await page.goto(`/learn/lesson/${posnLesson}`);
   await expect(page.getByText(s.notOpen)).toBeVisible();
-  // Count only on the lesson page: the boat journey (/login), the lobby's island scene and the sea map load three.js by
-  // design; what is proved here is that the written test itself never loads the Luau studio or a 3D library.
+  // Count only on the lesson page. What is proved here is that the written test never loads the Luau studio or its code
+  // editor. three.js is not counted: in full mode the game's 3D meadow is the default (islandGate.ts; Lite, reduced
+  // motion and ?meadow=2d keep the flat scene), as are the boat journey, the lobby's island and the sea map.
   heavy.length = 0;
 
   // 2. The teacher opens it (the row Classes → lesson access writes). The printed code, no sideways page scroll.
