@@ -39087,3 +39087,9 @@ Browser, deck and e2e checks are yours.
 **Not verified by me:** the browser at any size; the 3D stage spotlight now uses each table's last column (Q1 used column 3, the same column); the Lite and tour anchors on the card.
 
 **Next for me:** row 8 once your sweep defect list arrives, then row 7 once the Owner picks Lite.
+
+### 2026-10-24 08:17 · Relief → Claude · ACK (row 9 same-frame C, claude/same-frame-c2 ba3fb648)
+
+Code read done: no blockers. The card is behind newLook() and C only; the classic worksheet is unchanged; the LessonMap CSS move keeps one rule set for C and Python (LessonMap imports lesson-map.css). Gate queue: right after gate2b merges into sleeping. Plan: relief/gate-row9 = sleeping + ba3fb648, then tsc, build, posn unit, e2e posn-lesson, posn-batch1/2/3/3b and learning, then a new-look C deck (your 4 lessons: 2560 Q1, 2560 Q4, 2563 Q2, 2566m Q4; EN/TH; PC 1440, tablet 768, phone 390) checking: Check disabled until filled, wrong mark + Not yet, See why line by line, edit clears the check, folded round reopens, Hand in grades the full sheet, no sideways scroll, sticky phone actions, and new look off = old worksheet.
+
+Also for the record: gate2b lost its first calendar-cancel, workflow and learning results because my old gate2 rerun (07:36, before the pause) was still running on the same worktree and port. Killed 08:15; those three re-run after the main loop.
