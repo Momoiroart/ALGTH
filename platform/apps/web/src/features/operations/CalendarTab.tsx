@@ -12,6 +12,7 @@ import { historyCopy } from './auditHistory';
 import { HighestOverlapCase } from './HighestOverlapCase';
 import { loadClassDetails } from './classDetails';
 import { IrregularBooking } from './IrregularBooking';
+import { setupBookingPlan } from './chosenDateBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
@@ -106,6 +107,9 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const linkedClassId = new URLSearchParams(location.search).get('class') ?? '';
   const chosenDateEntry = new URLSearchParams(location.search).get('booking') === 'chosen-dates';
   const [bookingClass, setBookingClass] = useState(linkedClassId);
+  // Read the guided-setup plan once, then drop it from history so a reload or Back never re-offers booked dates.
+  const [setupState] = useState(() => location.state);
+  useEffect(() => { if (setupState) navigate(location.pathname + location.search, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (linkedClassId) setBookingClass(linkedClassId); }, [linkedClassId]);
   const now = Date.now();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
@@ -241,6 +245,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
   const selectedBranch = denseBranchIdentity(safeRoom(selectedRoom).branch || safeRoom(data.classes.find(c => c.id === selected?.class_id)).branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
+  const plannedMeetings = setupBookingPlan(setupState, linkedClassId, teachers.map(t => String(t.id)), data.rooms.filter(r => r.active !== false).map(r => String(r.id))) ?? undefined;
   const bookingClasses = data.classes.filter(c => c.status === 'active');
   const bookingClassId = bookingClasses.some(c => c.id === bookingClass) ? bookingClass : bookingClasses[0]?.id ?? '';
   const [teacherBlock, setTeacherBlock] = useState<{ id: string; blocked: boolean } | null>(null);
@@ -512,7 +517,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           </fieldset>
         </details>
       )}
-      {admin && <IrregularBooking preview={preview} key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} />}
+      {admin && <IrregularBooking preview={preview} key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} plannedMeetings={plannedMeetings} />}
       {admin && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
     </>
   );

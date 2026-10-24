@@ -27,7 +27,7 @@ import { calendarDaySummaries } from './CalendarAppearance';
 import './irregular-booking.css';
 import { BookingSummary } from './admin-v2/booking-summary';
 
-export function IrregularBooking({ data, disabled = false, initialClassId = '', initiallyOpen = false, preview = false }: { data: OpsData; disabled?: boolean; initialClassId?: string; initiallyOpen?: boolean; preview?: boolean }) {
+export function IrregularBooking({ data, disabled = false, initialClassId = '', initiallyOpen = false, preview = false, plannedMeetings }: { data: OpsData; disabled?: boolean; initialClassId?: string; initiallyOpen?: boolean; preview?: boolean; plannedMeetings?: MeetingDraft[] }) {
   const auth = useAuth(), ops = useOpsCopy(), copy = auth.locale === 'en' ? irregularBookingEn : irregularBookingTh;
   const classes = data.classes.filter(c => c.status === 'active' && !c.declined_at), [choice, setChoice] = useState(() => (initialClassId || classes[0]?.id) ?? '');
   const [open, setOpen] = useState(initiallyOpen), [locked, setLocked] = useState(false);
@@ -42,11 +42,11 @@ export function IrregularBooking({ data, disabled = false, initialClassId = '', 
     <summary ref={summary}>{initiallyOpen ? entryCopy.action : copy.title}</summary>
     {!row && <p role="status">{entryCopy.unavailable}</p>}
     <label className="ops-field">{ops.classLabel}<select disabled={disabled || locked} value={row?.id ?? ''} onChange={e => setChoice(e.target.value)}>{!row && <option value="">{entryCopy.choose}</option>}{row && !classes.some(c => c.id === row.id) && <option value={row.id}>{row.name}</option>}{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-    {row && open && <IrregularClassDraft key={`${auth.session?.user.id}:${row.id}`} row={row} data={data} disabled={disabled} onLocked={setLocked} preview={preview} />}
+    {row && open && <IrregularClassDraft key={`${auth.session?.user.id}:${row.id}`} row={row} data={data} disabled={disabled} onLocked={setLocked} preview={preview} plannedMeetings={row.id === initialClassId ? plannedMeetings : undefined} />}
   </details>;
 }
 
-export function IrregularClassDraft({ row, data, disabled = false, onLocked, preview = false }: { row: Row; data: OpsData; disabled?: boolean; onLocked: (value: boolean) => void; preview?: boolean }) {
+export function IrregularClassDraft({ row, data, disabled = false, onLocked, preview = false, plannedMeetings = [] }: { row: Row; data: OpsData; disabled?: boolean; onLocked: (value: boolean) => void; preview?: boolean; plannedMeetings?: MeetingDraft[] }) {
   const auth = useAuth(), client = useQueryClient(), ops = useOpsCopy();
   const copy = auth.locale === 'en' ? irregularBookingEn : irregularBookingTh, detailCopy = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
   const details = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, row.id], retry: false,
@@ -66,10 +66,11 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked, pre
   }, [payChoice, template.isSuccess, template.isFetching, template.data, initialCourse]);
   const refinement = auth.locale === 'en' ? adminRefinementEn : adminRefinementTh;
   const defaultTeacherEdited = useRef(false);
-  const initialMeetings = useRef(new Map<string, MeetingDraft>());
+  // Planned dates from guided class setup start the draft; they are checked and booked here as usual.
+  const initialMeetings = useRef(new Map<string, MeetingDraft>(plannedMeetings.map(m => [m.day, m])));
   const [month, setMonth] = useState(() => bangkokMonth(Date.now()));
-  const [defaults, setDefaults] = useState({ time: '10:00', minutes: 90, teacher: teachers.some(t => t.id === row.teacher_id) ? row.teacher_id as string : '', room: null as string | null, shareRoom: false, mixedPay: '' as MixedPayChoice });
-  const [meetings, setMeetings] = useState<MeetingDraft[]>([]), [round, setRound] = useState('');
+  const [defaults, setDefaults] = useState({ time: plannedMeetings[0]?.time ?? '10:00', minutes: plannedMeetings[0]?.minutes ?? 90, teacher: teachers.some(t => t.id === row.teacher_id) ? row.teacher_id as string : '', room: (plannedMeetings[0]?.room ?? null) as string | null, shareRoom: false, mixedPay: '' as MixedPayChoice });
+  const [meetings, setMeetings] = useState<MeetingDraft[]>(plannedMeetings), [round, setRound] = useState('');
   const [bulkFields, setBulkFields] = useState({ ...emptyBulkSelection });
   const [bulkUndo, setBulkUndo] = useState<MeetingDraft[] | null>(null);
   const [bulkMessage, setBulkMessage] = useState(''), [bulkError, setBulkError] = useState('');

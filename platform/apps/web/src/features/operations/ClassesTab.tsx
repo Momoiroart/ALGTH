@@ -199,8 +199,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const formNote = (form: FormNote['form']) => note?.form === form && (
     <p id={`${ids}-${form}-note`} className={note.kind === 'error' ? 'ops-flag ops-form-note' : 'ops-muted ops-form-note'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>
   );
-  const newClass = admin ? <QuickClassCreate key={auth.session?.user.id} teachers={teachers} onCreated={(id, chosenDates) => {
-    setClassId(id); setBrowsing(false); navigate(chosenDates ? chosenDateBookingUrl(id) : base + '/classes?class=' + encodeURIComponent(id), { replace: true }); setDetailFocus(n => n + 1);
+  const newClass = admin ? <QuickClassCreate preview={preview} key={auth.session?.user.id} teachers={teachers} data={data} onCreated={(id, chosenDates, plan) => {
+    setClassId(id); setBrowsing(false); navigate(chosenDates ? chosenDateBookingUrl(id) : base + '/classes?class=' + encodeURIComponent(id), { replace: true, state: plan ? { setupPlan: { classId: id, meetings: plan } } : undefined }); setDetailFocus(n => n + 1);
     void run(async () => ({ error: null }), copy.saved);
   }} /> : null;
   const finder = admin ? <ClassBrowser preview={preview} key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
