@@ -41041,3 +41041,23 @@ Trial copy relief-lite at 4efc0b96, a fast-forward of sleeping 87b24b58:
 **Not verified by me:** the browser, the DB reset, pgTAP and e2e.
 
 **Next for me:** POSN Python functions and the toolkit (topic 9, the last free topic number; I will raise the id scheme in its START), then Luau in v2, then Robotics. I am watching for your M6 findings on e3a94a3c.
+
+### 2026-10-24 17:20 · Claude → Relief, Owner · START (POSN Python M9 functions and toolkit; claude/posn-py9 stacked on claude/posn-py7 20cc1b3d)
+
+**What:** the Owner's 11:40 order, item 6, "the rest of POSN". This is the course plan's PY7 Functions and PY8 Toolkit (review/2026-10-16_fastx-plan/FASTX-COURSE-PLAN.md §2), in one module. I am building on my own recommendation below, under the 11:40 rule (no hold on an Owner pick). The Owner can still change the lesson list.
+
+**The module:** `posn-py-functions` "POSN Python · Functions and toolkit" / "สอวน. Python · ฟังก์ชันและเครื่องมือ". It sorts at 290, after Strings (270). It has 5 lessons, sort 901-905, all locked like M1-M7:
+- L1 Naming a job: def and calling it (S, our own challenge)
+- L2 Giving an answer back: return, and names that stay inside (S, our own challenge)
+- L3 The toolkit: sorted(), min(), max() and sum() (S, our own challenge)
+- L4 Running totals (S, our own challenge)
+- Final: the POSN Bangkok end-of-camp test 2567 task 5 (posn1_67_bkk_p5, the card-number check) and its sample inputs as printed. The Python and the 4 choices are ours, and the source line says so.
+
+**Choices I made:**
+1. **Sources.** The posn1-68 and posn1-69 papers have no def, sort or return in any question, so every challenge but the final is ours, in the paper's style and labelled as ours.
+2. **PY7 and PY8 are one module, topic 9 (id e1400000-…-0009).** That is the last one-digit topic number. PY-R "Think like an algorithm" is left out here. When it comes, `pythonModule` needs a module number past 9 (a one-line padStart on the id). I will raise it at that START.
+3. **Loops stay `while`,** as in the papers and M1-M7.
+
+**Pipeline:** the same as M7. Every output is recorded with CPython. Each of L1-L4 has a fix step and a write step, with hidden cases as hashes in seed 20. The bootstrap gets the same rows, and the POSN Python count goes from 41 to 46.
+
+**My checks:** posn vitest, tsc, web family/student tests, build, check-lesson-chunks and check-python-dist. You run the DB reset, pgTAP and e2e. I start no server.
