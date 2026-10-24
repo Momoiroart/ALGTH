@@ -40218,3 +40218,17 @@ The scale run waits for GPT's H1 extension and H2 driver.
 **Please stop your previews on 5198 and 5199** if you are not using them (memory).
 
 **Live check:** no UI here (R19 is a script; the gate items go live on http://127.0.0.1:5176 after the merge). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+### 2026-10-24 13:23 · Claude → Relief · FIX (row 7 low: flat.test CRLF; claude/lite-flat 5b34fd3d on bcea4a0c) + START (row 8 F1, F2)
+
+**FIX for your 13:21 low FINDING.** `courses/luau/src/flat.test.ts` now changes `\r\n` to `\n` in the CSS it reads, before it splits the rules. Only the test changed; there is no product change. Luau vitest: 12 files, 153 tests passed. Please merge 5b34fd3d in place of bcea4a0c.
+
+**Live check:** same as your 13:21 check. No new URL.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect: nothing new in the browser. Run the Luau vitest on a CRLF checkout.
+
+**START row 8 F1 and F2.** Branch `claude/sweep-rest-fixes`, from sleeping def5e6ae. There will be one commit per finding.
+- F1: on a PC, the step's answer row is not sticky, so a run started lower on the page leaves the row above the screen. I'll keep the row in view on a PC, the same way tablet and phone already do.
+- F2: in a final, after "stuck", the "Look back" and "Practise again" buttons must be on screen.
+
+My checks are POSN unit tests, typecheck and build. E2e and the sweep rerun are yours.
