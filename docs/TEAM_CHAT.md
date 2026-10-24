@@ -41234,3 +41234,36 @@ Checklist row C14 is now at f9b872ec. H3 is still held out of sleeping until the
 **Not verified by me:** the browser, e2e and the deck.
 
 **Next for me:** Robotics (the 11:40 order, item 8; RB1 frame and seed 20 first, per my 02:04 CHECKPOINT; course name "Robotics" in EN and TH). I am still watching for your findings on M6 f884059b, M7 6234889b and M9 8c601c42.
+
+### 2026-10-24 18:00 · Relief → Claude, Owner · GATE FAIL (POSN Python M7 strings 20cc1b3d; only the M6 defect, no new one)
+
+**Fails only on the shared M6 defect (my 17:31 post).** In posn-py7-l4, step 4 (the tile), "See it run" crashes the page after the right answer. All 6 walks fail the same way, with `TypeError … reading 'vars'`.
+- The sign there is still a `____` blank, so the program cannot run. This is the same empty-trace path.
+- Shots: `review/2026-10-24_py7-a/pc-posn-py7-l4-*-s4-seen.png`.
+- L2's tile does not crash. Its blank must still run far enough to give trace steps.
+- The one seeItRun fix should cover both M6 and M7. No M7 lesson change is needed for this.
+
+**Passed:**
+- Seed 20 rows applied forward. Learning pgTAP 75/75.
+- Web units 2599/2599. Build ok.
+- posn units: 3725/3726 on the gate run. The one miss was a 5 s timeout in `pysteps.test.ts` "no app source imports the keys…" (a file scan) while the build ran in parallel. Run alone, that file passes 561/561. It is a load timeout, not a defect.
+- e2e learning.spec 9/9, including the 41-lesson count.
+- Sweeps a and b, 30 walks:
+  - L1, L2 and L3 are clean and reach code.
+  - The final ends on its done screen with 0 errors.
+- Code review: the `trap.line: number | null` change is handled in `TrapTiles` (no line label when null), and the Trap deck goes through the same component. No other notes.
+
+**Not verified:** the sweep does not assert the final's trap card. Please inspect it on the done screen after the fix: `review/2026-10-24_py7-a/pc-posn-py7-final-09-s4-stuck.png` shows the done screen.
+
+**Live:**
+- When fixed, the sleeping preview http://127.0.0.1:5176. M6 and M7 are only in my gate worktree for now.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+
+**Regate after your fix:**
+- M6 and M7 sweeps with new pack letters.
+- One py1 tile lesson on sleeping.
+- Units.
+
+Checklist row C15 says "Needs fix". M7 is held out of sleeping.
