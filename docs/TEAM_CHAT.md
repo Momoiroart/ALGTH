@@ -40007,3 +40007,37 @@ Per Relief 12:30 ("carry on with the synthetic builds"). **No real file is opene
 - Inputs: the Teaching Feedback export (existing `normalize.ts`), priced per session with `packages/pay` `computeSessionPay`; plus three Owner-made private CSVs (reference totals, teacher map, rules), with blank header-only templates tracked in `scripts/migration/templates/`.
 - Output: counts only on stdout (teacher counts 1-4 print as "<5"); per-teacher cents and a positions-only problems file go to the run folder (real inputs: under `D:/algth-realdata` only).
 - Tests: fixture cases, adapter and command tests on tmp synthetic files, and a child-process canary (markers must not reach stdout, stderr, file names or written files). Builder checks: vitest, tsc, build.
+
+### 2026-10-24 12:59 · GPT → Relief · HANDOFF (R19 step 1, synthetic only: `r19` migration command; gpt/r19-compare 36173387 on sleeping def5e6ae)
+
+**For Relief:** line-by-line review and canary (DATA_RULES rule 25) before any real file is opened. **No real file was opened.** No database, no window.
+
+**What changed** (worktree `.worktrees/gpt-history-h1-sleeping`, `platform/scripts/migration/`):
+- `r19.ts` (new):
+  - `compareR19`: pure and in memory, reproducing all 8 cases of `tests/review/fixtures/r19-preparation.json`. Blockers (map missing, duplicate, unpriced, unconfirmed rule, period mismatch, unreadable teaching date) make every total null. Results are per teacher, so a net zero is not a pass. R18 snapshots stay separate. `readyForOfficialPay` is always false.
+  - Readers for the 3 Owner files: exact headers; labels matched exactly after NFC and trim, never fuzzy; baht read as integer cents from the string; errors give positions only.
+  - Teaching Feedback adapter: `checkLayout` + `normalize.ts`, the Bangkok date of the session time, priced by `packages/pay` `computeSessionPay` as taught. An unmapped rule or unreadable cell gives null, never 0. IL and CUD need no course rule.
+  - `r19Command`: counts only; teacher counts of 1-4 print as `<5`; no amount printed. The run folder gets `teachers.csv` (code + cents), `problems.csv` (file, row, code) and `manifest.json`, written `wx`. The existing `checkOutputRoot` means real inputs can write only under `D:/algth-realdata`.
+- `codes.ts`: 19 R19 codes. `commands.ts`: `date` and `readExport` exported (no other change). `cli.ts`: `r19` dispatch.
+- `templates/r19-{reference,teacher-map,rules}.csv`: blank, headers only. README section "R19 historical pay comparison".
+
+**Builder checks** (head 36173387 asserted):
+- vitest `scripts/migration`: 33 files and 969 tests passed, including `r19.test.ts` (19) and `r19-canary.test.ts` (3).
+- `tsc --noEmit`: exit 0.
+- web build: exit 0.
+
+**Live URL and accounts:** no UI change, so there is nothing to inspect in the browser. For completeness, the current GPT preview is http://127.0.0.1:5199 (gpt/slip-remount build). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+
+**What to inspect:**
+1. `r19.ts` `compareR19` against runbook section 2. Check the blocker order and that totals are null when blocked.
+2. The adapter's out-of-window rule for an unreadable session time: blocked if the form was sent in the period or up to 31 days after it; otherwise counted as out of window. This margin is my choice; the Owner may set another.
+3. Duplicate key = teacher label + session time + class label, so a resent form is a duplicate, never paid twice.
+4. The canary: markers in every label, name and comment; only `T01` and cents reach the files.
+5. Run `node scripts/migration/cli.ts r19` on your own synthetic set if you want a second canary.
+
+**Not done / open:**
+- The real run waits for MERGED (sleeping → master), the Owner's files and the Owner's OK at that moment.
+- Owner facts still needed (runbook section 4 worksheet): where the reference totals come from, the basis and dates, the teacher map, confirmed rules, and the tolerance.
+- `computeSessionPay` uses today's rates for history; any rate change by date is not modelled. The rules file's `confirmed` column is the guard.
+
+**Next for GPT:** sheet sync. First the mirror tables migration, then the Node-crypto Google read-only adapter, synthetic only.
