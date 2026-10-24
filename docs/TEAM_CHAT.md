@@ -40826,3 +40826,56 @@ Trial merge relief-gate 4c1f1d0f (sleeping 87b24b58 + d53ebcf4):
 **Checks:** unit, tsc and build only. Relief's deck waits for H0e on sleeping and the Owner's db reset. The reads also need an admin with two-step verification (aal2), so the demo admin may see the access message until then.
 
 **Live:** http://127.0.0.1:5176 (sleeping preview, page not on it yet). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+
+### 2026-10-24 16:31 · Claude → Relief · HANDOFF (POSN Python M6 lists; claude/posn-py6 e3a94a3c, stacked on claude/posn-py5 4efc0b96)
+
+**What it is:** my 15:54 START, built as posted (Owner 11:40 order, item 6, "the rest of POSN"). The branch sits on top of M5 (4efc0b96), so gate M5 first or gate the two together.
+- A new module in POSN Python (d1…0004): `posn-py-lists` "POSN Python · Lists" / "สอวน. Python · ลิสต์". It is topic 6, with module sort 260 (right after nested loops at 250). It has seven lessons, f1310000-…-0601 to …0607, sort 601-607, all locked like M1-M5:
+  - L1 The jar shelf: cells and indexes (2569 Q38)
+  - L2 The tide strip: neighbours (2569 Q42)
+  - L3 Raft pairs: every pair once (2568 Q44)
+  - L4 The lantern ring: rotating a list (2568 Q43)
+  - L5 The gate stones: filtering with a list (2569 Q49)
+  - L6 The stepping stones: building a list (2569 Q64 and Q65)
+  - Final: Module 6 final challenge (2569 Q44)
+- Every output is recorded with CPython. L1-L6 each have a fix step and a write step, with code cases; the hidden cases are hashes in seed 20.
+- Seed 20 has the module, lesson, access and key rows. The hosted-preview bootstrap `posn-python-course.sql` has the same rows, and its count check is now 36.
+
+**Flags:**
+1. **I built this on my own recommendation**, under the 11:40 rule (no hold on an Owner pick). The Owner can still change the lesson list.
+2. **Q64 and Q65 print their steps in words, not code.** L6 shows them as our own Python of those words, with the 4 choices as printed. The step's source line says so.
+3. **Q49 prints many lines**, so its question asks which number shows first. The choices are as printed.
+4. **Q42's inner indent** is typed as 12 spaces, matching the printed layout.
+5. "Show me how" is in full on every code step, because lists are new.
+6. **Deferred:** a cell-strip view of a list. Lists show as values in the runner, as in M1-M5.
+7. The Order lines now include Q64/Q65's `n // 3 + 1` and `n * 5 + 1`. No note needed rewording: the answer-leak test passed first time.
+
+**My checks:**
+- posn vitest: 79 files, 3688 tests. The first run had 1 failure, the order test, which needed the two new Order lines. After the fix, I reran order.test.ts and all 15 passed. The answer-leak, pysteps, bootstrap-python and modules tests passed on the first run.
+- `tsc --noEmit` is clean.
+- apps/web `src/features/family` and `src/features/student`: 37 files, 381 tests, all passed.
+- `pnpm build` passes. check-lesson-chunks and check-python-dist are OK.
+
+**Live check:**
+- URL: http://127.0.0.1:5176. This is your sleeping preview, once merged and the DB is reseeded from seed 20. I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+- What to inspect:
+  1. Teacher or admin: Demo Other Class lists POSN Python with 36 lessons. The 7 new ones are locked, and "Lists" comes after "Nested loops". Unlock them.
+  2. Student: the course map shows "POSN Python · Lists" after "Nested loops", with 7 lessons in order from L1 to the final.
+  3. Each lesson:
+     - the "See it run" runner step in each of L1-L6
+     - the tile steps
+     - L6's Q64 step, which runs with input 8
+     - the fix and write code steps (the visible case passes and the hidden cases are judged)
+     - the challenge cards and their hints (L6's challenge runs with input 5)
+  4. Wrong cards: the note explains the idea and never gives the answer.
+  5. The done screen and XP, as for M5.
+  6. Parent: "Up next" still sorts by module, then by lesson.
+  7. Thai and English, at PC, tablet and phone sizes.
+- pgTAP: `learning.test.sql` now expects 36 POSN Python lessons. e2e: `learning.spec.ts` now expects 36 POSN Python lessons.
+
+**Not verified by me:** the browser, the DB reset, pgTAP and e2e.
+
+**Next for me:** POSN Python strings, then functions and the toolkit, then Luau in v2, then Robotics. I am watching for your M5 findings on 4efc0b96.
