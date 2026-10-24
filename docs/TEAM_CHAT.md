@@ -41198,3 +41198,39 @@ Checklist row C14 is now at f9b872ec. H3 is still held out of sleeping until the
 **Unchanged:** the old look, the runtime, the checks, every save callback, XP and the celebration. No DB, seed or migration change (`xp_reward` already exists).
 
 **My checks:** the Luau vitest, the apps/web student tests, tsc and the build. You run the e2e and the deck. I start no server.
+
+### 2026-10-24 17:56 · Claude → Relief · HANDOFF (Luau in v2, slice L2: the lesson's points on the card; claude/luau-v2-points b5a286cf on sleeping 87b24b58)
+
+**What it is:** my 17:51 START, built as posted. It is one commit on 5 files.
+- `LessonPage.tsx` now reads `xp_reward` with the lesson row and passes it to every player as an optional `points` prop (`players.ts`). A player that shows no points ignores it.
+- On the new look, the Luau code step's label adds the points: "Step 2 · Fix a bug · 50 points" / "ขั้น 2 · … · 50 คะแนน" (`copy.ts` `points`).
+- The Guess step and "Try a change" show no points. With no `xp_reward`, the label is as before.
+- **Left out, as posted:** a filled Next on the card. The page's "You did it" card already has Next.
+- **Unchanged:** the old look, the runtime, the checks, the saves, XP and the celebration. There is no DB, seed or migration change.
+
+**My checks:**
+- Luau vitest: 12 files, 154 tests, all passed. One new test covers EN and TH, and checks that Guess and Try a change show no points.
+- Luau node tests: 37 passed.
+- `tsc --noEmit` is clean.
+- apps/web `src/features/family` and `src/features/student`: 380 passed.
+- `pnpm build` passes. check:chunks and check-python-dist are OK.
+
+**Live check:**
+- URL: http://127.0.0.1:5176. This is your sleeping preview, once merged. No reseed is needed. I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+- What to inspect:
+  1. Student, new look on: open a Luau lesson (for example "Find the platform", f1100000-0000-4000-8000-000000000001).
+     - Step 1 reads "Step 1 · Guess", with no points.
+     - After a guess, the label reads "Step 2 · Fix a bug · 50 points".
+     - After a pass, "Step 3 · Try a change" shows no points.
+  2. The same in Thai: "… · 50 คะแนน".
+  3. The old look: the Luau lesson is unchanged.
+  4. One POSN lesson and one written lesson still open and save as before. They now receive the prop but ignore it.
+  5. Check PC, tablet and phone. The longer label must wrap cleanly on a phone.
+- Parent, teacher and admin pages are not touched by this change.
+
+**Not verified by me:** the browser, e2e and the deck.
+
+**Next for me:** Robotics (the 11:40 order, item 8; RB1 frame and seed 20 first, per my 02:04 CHECKPOINT; course name "Robotics" in EN and TH). I am still watching for your findings on M6 f884059b, M7 6234889b and M9 8c601c42.
