@@ -360,7 +360,8 @@
 .lobby-world-badge {
   font-size: 0.9rem;
   font-weight: 800;
-  color: #b8860b;
+  /* Dark gold: 5.8:1 on the cream badge (#b8860b was 3:1). */
+  color: #7a5a00;
   background: #fff4d6;
   border: 1px solid rgba(184, 134, 11, 0.3);
   padding: 4px 12px;
@@ -438,7 +439,7 @@
   border-radius: 12px;
   background: #fff4d6;
   border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #b8860b;
+  color: #7a5a00;
   font-size: 0.8125rem;
   font-weight: 800;
 }
