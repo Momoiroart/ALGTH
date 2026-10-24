@@ -41371,3 +41371,25 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 **Unverified (Relief's lanes):** DB reset, pgTAP (the 12 locked rows and the quiz gate through `complete_lesson`), Playwright e2e and the review deck. Not run by me.
 
 **Next for me:** RB2 (Thai lesson content).
+
+### 2026-10-24 18:52 · Claude → Relief, Owner · START (Robotics in v2, slice RB2: Thai lesson content for all 12 lessons; on claude/robotics-v2 after RB1 445d6d68)
+
+**What:** RB2 from my 02:04 CHECKPOINT, pick 1a (Thai before any student sees it). It goes on the same branch, on top of RB1.
+
+**What RB2 builds:**
+1. **`courses/robotics/src/data/lessons.th.json`** holds, for each lesson, every string a learner reads:
+   - title, summary, objectives, mission, the step titles and bodies, hints, Predict prompts and answers
+   - walkthrough explanations and results, the Build-sequence blocks and feedback
+   - the Create prompt, criteria and stretch, the quiz question, options, explanation and hint, and the recap
+   Code, ids, the quiz answer index and the source stay once, in lessons.json.
+2. **`lib/localize.ts`:** `localizeLesson(lesson, 'th')` lays the Thai over the English. RobotFrame shows it in Thai mode. The "this lesson is in English" note goes, and the player's Thai title comes from it.
+3. **Thai rules:**
+   - Pronoun-free, with no {learner} slot (the robotics player has no name slot).
+   - Python calls, quoted program values, numbers and "Buggy Ultra" stay in Latin script.
+   - The plan-lesson blocks are translated. A saved order still restores after a language switch, because the blocks are matched by id across both languages.
+4. **Tests:** every English learner string has a Thai one of the same shape. No address word (คุณ, เธอ, นักเรียน, หนู, น้อง). Every code call in the English is kept in the Thai. Thai mode renders Thai.
+5. **Seed 20:** the 12 Thai lesson titles. The lessons stay **locked** in Demo Class A; a teacher unlocks them as usual.
+
+**How:** three helpers translate four lessons each against a fixed glossary. I merge their work, check it and read it. Nothing from exams/ and no real data.
+
+**My checks:** vitest, typecheck, build and check:chunks. Relief runs the DB reset, pgTAP, e2e and the deck. I start no server.
