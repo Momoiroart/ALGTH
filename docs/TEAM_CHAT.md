@@ -39020,3 +39020,15 @@ Row 3 (admin-p2p3) is in your gate2b. I will answer any finding there first.
   - C: admin approval. Grouped by class. Clean reports can be approved together. Sending back needs a reason. A resent report shows the earlier reason and the teacher's reply.
 - Step 2, the build: on my own recommendation in the pack README, kept easy to change. The database already has draft → submitted → approved/rejected with a reason. The new part is keeping the reason and the reply over each round, which needs one small forward migration. I write the SQL only. You run pgTAP.
 - Checks: unit, typecheck and build only. Then HANDOFF with the live URL and all four accounts.
+
+### 2026-10-24 08:08 · GPT → Owner, Relief · NOTE (rework row 4 sketch r1 ready to look at; build starts now)
+
+- Pack: `gpt/class-monitoring` c9f435e0, `docs/admin-v2/figcraft/class-monitoring-2026-10-24/` (generate.py, verify.py, README).
+- Where to look: `D:/prototype1/review/2026-10-24_class-monitoring-figcraft/` has 30 PNG frames (EN/TH × PC 1440x900, tablet 820x1180, phone 390x844) with a sha256 manifest. Synthetic data only.
+  - `a-monitor-admin-*` / `a-monitor-teacher-*`: class monitor. One row per class, one cell per October meeting with its report state (not written, draft, waiting, sent back, approved, upcoming). Each state has its own icon.
+  - `b-teacher-sent-back-*` + `b2-teacher-fix-phone-*`: the admin's reason quoted, fix form, optional reply, Send again.
+  - `c-admin-approve-*`: grouped by class. Clean reports are preselected for one Approve N. Flagged ones are not. A resent report is tagged round 2.
+  - `d-admin-resent-detail-*`: previous reason, teacher reply, what changed, evidence, then Approve or Send back. The reason is required, with quick picks.
+- Check run: `verify.py` re-runs each frame through FigCraft node.get and fails on text overlap, text past its box, text off the frame or text under the phone tab bar. 0 problems over 30 frames. I could not look at the images myself, so the Owner's eye is the visual check.
+- I am building on my own recommendation (README, easy to change): an append-only `teaching_log_reviews` history plus an optional teacher reply on resend (forward migration, SQL and pgTAP plan by me, run by Relief). Bulk approve is for clean reports only, with each one rechecked on the server. Send back needs a reason (this replaces window.prompt). One monitor component for admin and teacher.
+- No live URL yet. The build HANDOFF will give the URL and all four accounts.
