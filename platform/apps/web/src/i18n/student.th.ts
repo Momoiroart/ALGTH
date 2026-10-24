@@ -46,6 +46,7 @@ export const studentTh: StudentCopy = {
   journeyGuide: 'ตามเส้นทางจุดไข่ปลา แล้วเลือกจุดหมายเพื่อเปิดบทเรียน',
   journeyEnd: 'ปลายทางของโมดูลนี้',
   courseName: 'คอร์ส', chooseCourse: 'เลือกคอร์ส', chooseCourseGuide: 'เลือกคอร์ส แล้วเลือกหน่วยการเรียนเพื่อดูบทเรียน',
+  backToCourses: 'กลับไปเลือกคอร์ส', backToIslands: 'กลับไปแผนที่หมู่เกาะ',
   wardrobeSections: 'ตั้งค่านักสำรวจ', wardrobeNote: 'เลือกปรับได้ทุกส่วน ภาพตัวอย่างจะเปลี่ยนทันที กดบันทึกเพื่อเก็บตัวเลือกทั้งหมดพร้อมกัน', wardrobeSave: 'บันทึกการเปลี่ยนแปลง', wardrobeReset: 'ยกเลิกสิ่งที่ยังไม่บันทึก',
   newDiscoveries: (badges: number, places: number) => [badges > 0 ? `ได้รับตราใหม่ ${badges} ตรา` : '', places > 0 ? `เปิดสถานที่ใหม่ ${places} แห่ง` : ''].filter(Boolean).join(' และ'),
   chartOverview: 'แผนที่หมู่เกาะ', chartExplore: 'สำรวจบทเรียนบนเกาะนี้',

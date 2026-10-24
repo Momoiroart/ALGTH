@@ -389,7 +389,7 @@ describe('the stylesheet', () => {
     const side = [...family.matchAll(/(?:^|[}\s])\.family-side\{([^{}]*)\}/g)].map(match => match[1]);
     expect(side).toEqual(['grid-area:side;position:sticky;top:16px;display:grid;gap:12px;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain',
       'position:static;max-height:none;overflow-y:visible']);
-    expect(family).toContain('@media(max-width:1180px){.family-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "tiles" "reports" "side" "courses" "more"}.family-side{position:static;max-height:none;overflow-y:visible}}');
+    expect(family).toContain('@media(max-width:1180px){.family-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "tiles" "week" "reports" "side" "courses" "more"}.family-side{position:static;max-height:none;overflow-y:visible}}');
     // The calendar panel inside keeps 20px or more between a focused control's 6px ring and the scrolled edge.
     expect(family).toContain('.family-panel{min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:20px 22px}');
     expect(family).toContain('.family-page :is(button,input,select,summary):focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}');

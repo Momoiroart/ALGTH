@@ -200,7 +200,9 @@ for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 
     await expect(page.locator('.lobby-tile-value').first()).toBeVisible(); await settled(page);
     const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lobby-tiles').include('.lobby-primary-quest').include('.lobby-courses').analyze();
     expect(home.violations).toEqual([]);
-    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
+    // /learn/courses opens on the course board now; the lesson path (and its .lesson-action) is in the unit view.
+    await page.locator('.voyage-caption-link').click(); await expect(page).toHaveURL(/\/learn\/courses\?.*unit=/);
+    await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
     const learn = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lesson-grid').analyze();
     expect(learn.violations).toEqual([]);
   });
@@ -248,8 +250,10 @@ test('parent sees only the verified child, with that child’s own courses; logo
   const calendar = page.locator('.family-calendar');
   await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
   for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
-  // Phones mark class days with dots in the grid (the list below opens the details).
-  if (page.viewportSize()!.width <= 700) await expect(calendar.locator('.fam-calendar-dots i').first()).toBeVisible();
+  // Phones keep the class blocks in the month grid (Owner layout return, 63d24df6): the month canvas scrolls sideways, the page does not.
+  const month = calendar.locator('.fam-month-viewport');
+  await expect(month.locator('.fam-calendar-class').first()).toBeVisible();
+  if (page.viewportSize()!.width <= 700) expect(await month.evaluate(box => box.scrollWidth > box.clientWidth && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await calendar.locator('.fam-calendar-list button').first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading')).toHaveText('Demo Class A');

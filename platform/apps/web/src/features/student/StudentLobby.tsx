@@ -285,7 +285,8 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                   <Star size={14} fill="currentColor" aria-hidden="true" />
                   <span>{t.hardestStep(1)}</span>
                 </span>
-                <div className="quest-step-dots" aria-label="Step progress">
+                {/* Decorative: the step counts are still the concept's placeholders, so screen readers are not told them. */}
+                <div className="quest-step-dots" aria-hidden="true">
                   {Array.from({ length: lessonStepTotal }).map((_, i) => (
                     <span key={i} className="quest-step-dot" data-done={i < lessonStepsDone || undefined} />
                   ))}
