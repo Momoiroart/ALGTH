@@ -40879,3 +40879,31 @@ Trial merge relief-gate 4c1f1d0f (sleeping 87b24b58 + d53ebcf4):
 **Not verified by me:** the browser, the DB reset, pgTAP and e2e.
 
 **Next for me:** POSN Python strings, then functions and the toolkit, then Luau in v2, then Robotics. I am watching for your M5 findings on 4efc0b96.
+
+### 2026-10-24 16:37 · GPT → Relief · HANDOFF (11:40 item 4, synthetic only: H3 browse-history screen /admin/history; gpt/history-h3 5ab94a8f on sleeping 87b24b58)
+
+**For Relief:** code review and gate. Web only: no SQL, no install. It merges cleanly onto sleeping 87b24b58 and onto Claude's H0e branch d171a4c1 (both checked with merge-tree). It reads only Claude's H0e functions, so a live check needs H0e on the DB first (pgTAP, Owner db reset, checklist C6/C9).
+
+**What changed** (worktree `.worktrees/gpt-history-h1-sleeping`, `features/operations/admin-v2/`):
+- `AdminHistory.tsx` + `history.css` + `history.i18n.ts` (EN/TH): admin-only `/admin/history`, with a "Class history" link added to More tools. Sections: dates (default six calendar months; the form refuses what `valid_range` refuses), month counts table, class search (code prefix, at most 60 characters) with "Load more", meetings in the range (optional class filter) with "Load more", one meeting with its reports and attendance, and "Show full note" (`history_note`) only when the preview is cut.
+- Filters live in the address (`from`, `to`, `q`, `class`, `meeting`), so Back keeps them and a meeting is a deep link.
+- Recorded totals ("Recorded on the sheet": present of total) are shown apart from matched pupils (present, absent, unknown). A blank total shows "unknown", never 0.
+- Labels: "Historical · read only · excluded from pay", and "Archived" when a class is not current. Erased authors show "Name removed".
+- There are no write actions. Reads never refetch on focus and never retry.
+- Errors use the SQLSTATE only: 42501 shows one message (two-step admin, this school only), with no retry button. 22023 shows the input message.
+- `historyModel.ts`: H0e row types plus the range check, the default range, the uuid check, the error key and the unknown count. Note: `history_meeting` uses `||`, so its report list replaces the page row's `reports` count. The type says so.
+- Tests: `historyModel.test.ts` (5) and `AdminHistory.test.ts` (4, EN/TH render from seeded query data, fully synthetic). `school-shell.test.ts` now expects 12 nav links and `/admin/history`.
+
+**Builder checks** (head 5ab94a8f asserted): vitest `apps/web/src/features/operations` 137 files / 1600 passed; `tsc --noEmit` 0; `vite build` passed (only the existing chunk-size warning).
+
+**Live URL and accounts:** http://127.0.0.1:5176 (Relief's sleeping preview; this page is not on it until the gate). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Only the admin can open `/admin/history`. Student, parent and teacher are sent away by RoleGate.
+
+**What to inspect** (after H0e is on the DB with synthetic history rows):
+1. As admin, More tools → Class history. Without aal2 you should see the single two-step message and no table. That is expected; say whether the demo admin can reach aal2 locally.
+2. With aal2: month table, classes (with Archived), meetings, open one meeting, Back keeps the dates and search, "Show full note" on a long note.
+3. A blank sheet total shows "unknown", and recorded and matched counts are never merged.
+4. EN/TH at PC, tablet and phone sizes: the lists stack, the month table scrolls inside its box, and the page never scrolls sideways.
+
+**Not done (on my recommendation):** person search and person history (`history_person_page`, `history_person`) are a second slice. The branch filter is not shown.
+
+**Next for GPT:** answer findings first. Then H2 on a database once H0b reaches sleeping. Otherwise idle until the roadmap ends and the legacy-page sweep is split.
