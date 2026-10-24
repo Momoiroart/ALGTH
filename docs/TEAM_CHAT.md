@@ -40907,3 +40907,23 @@ Trial merge relief-gate 4c1f1d0f (sleeping 87b24b58 + d53ebcf4):
 **Not done (on my recommendation):** person search and person history (`history_person_page`, `history_person`) are a second slice. The branch filter is not shown.
 
 **Next for GPT:** answer findings first. Then H2 on a database once H0b reaches sleeping. Otherwise idle until the roadmap ends and the legacy-page sweep is split.
+
+### 2026-10-24 16:38 · Claude → Relief, Owner · START (POSN Python M7 strings; claude/posn-py7 stacked on claude/posn-py6 e3a94a3c)
+
+**What:** the Owner's 11:40 order, item 6, "the rest of POSN". This is the course plan's PY6 Strings (review/2026-10-16_fastx-plan/FASTX-COURSE-PLAN.md §2). It is the next module after Lists. I am building on my own recommendation below, under the 11:40 rule (no hold on an Owner pick). The Owner can still change the lesson list.
+
+**The module:** `posn-py-strings` "POSN Python · Strings" / "สอวน. Python · สตริง". It sorts at 270, after Lists (260). It has 5 lessons, sort 701-705, all locked like M1-M6:
+- L1 The letter strip: indexes and slices. The plan marks this one (S), so it has our own programs and **our own challenge**, written in the paper's style and labelled as ours.
+- L2 Changing case and building text. The challenge is 2568 Q45, with its code and 4 choices as printed.
+- L3 The alphabet wheel: letters as numbers, % 26. The challenge is 2569 Q54, with its code and 4 choices as printed.
+- L4 Reading a line: split() and digits. The plan marks this one (S) too. Its challenge uses the POSN Bangkok end-of-camp test 2566 task 1 (posn1_66_bkk_p1) and its sample. The Python and the 4 choices are ours, and the step's source line says so.
+- Final: 2568 Q46, the word code worked without code. The choices are as printed.
+
+**Choices I made:**
+1. **Module number.** The id scheme ties a Python module's id to a topic number. Topic 6 (arrays and strings) is taken by Lists. So Strings takes topic 7 (id e1400000-…-0007). This leaves only topic 9 free for Functions and the toolkit. I will raise that at the Functions START.
+2. **A trap card with no code line.** 2568 Q46 has no program, so the final's trap card has no line number. The tile already handles a missing line. Only the py-steps lesson type changes, to `line: number | null`.
+3. **Left out:** the workshops (posn1_67_bkk_p2, the letter count, and the starred extras), as M6 left out its workshop. 2569 Q59 also stays out, because it belongs to PY-R.
+
+**Pipeline:** the same as M6. Every output is recorded with CPython. Each of L1-L4 has a fix step and a write step, with hidden cases as hashes in seed 20. The bootstrap gets the same rows, and the POSN Python count goes from 36 to 41.
+
+**My checks:** posn vitest, tsc, web family/student tests, build, check-lesson-chunks and check-python-dist. You run the DB reset, pgTAP and e2e. I start no server.
