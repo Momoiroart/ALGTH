@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "keys": [
+    {
+      "label": "current class",
+      "kind": "hc",
+      "parts": [
+        "class",
+        "00000000-0000-0000-0000-000000000123"
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hc\",\"class\",\"00000000-0000-0000-0000-000000000123\"]",
+      "result": "hc:7f5dbbbf7118225c"
+    },
+    {
+      "label": "ended class",
+      "kind": "hc",
+      "parts": [
+        "ended",
+        "a000",
+        "Samyan",
+        "2026-04-01"
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hc\",\"ended\",\"a000\",\"Samyan\",\"2026-04-01\"]",
+      "result": "hc:35a9dce73bf0c3dd"
+    },
+    {
+      "label": "former teacher",
+      "kind": "hst",
+      "parts": [
+        "teacher",
+        "Demo instructor 0 0",
+        null
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hst\",\"teacher\",\"Demo instructor 0 0\",null]",
+      "result": "hst:0cb847dcf260b708"
+    },
+    {
+      "label": "former pupil 0",
+      "kind": "hst",
+      "parts": [
+        "pupil",
+        "hc:35a9dce73bf0c3dd",
+        "Demo pupil 0",
+        null
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hst\",\"pupil\",\"hc:35a9dce73bf0c3dd\",\"Demo pupil 0\",null]",
+      "result": "hst:59fc284690c0a293"
+    },
+    {
+      "label": "former pupil 1",
+      "kind": "hst",
+      "parts": [
+        "pupil",
+        "hc:35a9dce73bf0c3dd",
+        "Demo pupil 1",
+        null
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hst\",\"pupil\",\"hc:35a9dce73bf0c3dd\",\"Demo pupil 1\",null]",
+      "result": "hst:14efa47b6dbeac9d"
+    },
+    {
+      "label": "meeting minute",
+      "kind": "hm",
+      "parts": [
+        "hc:35a9dce73bf0c3dd",
+        "2026-04-05T10:00"
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hm\",\"hc:35a9dce73bf0c3dd\",\"2026-04-05T10:00\"]",
+      "result": "hm:6f97e40976667375"
+    },
+    {
+      "label": "former report author",
+      "kind": "hr",
+      "parts": [
+        "hm:6f97e40976667375",
+        "hst:0cb847dcf260b708"
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hr\",\"hm:6f97e40976667375\",\"hst:0cb847dcf260b708\"]",
+      "result": "hr:a7aea43bad231271"
+    },
+    {
+      "label": "linked report author",
+      "kind": "hr",
+      "parts": [
+        "hm:6f97e40976667375",
+        "pid:00000000-0000-0000-0000-000000000123"
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hr\",\"hm:6f97e40976667375\",\"pid:00000000-0000-0000-0000-000000000123\"]",
+      "result": "hr:fc5c4dfbc0987fcd"
+    },
+    {
+      "label": "integer discriminator alias",
+      "kind": "hst",
+      "parts": [
+        "teacher",
+        "Demo previous instructor",
+        2
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hst\",\"teacher\",\"Demo previous instructor\",2]",
+      "result": "hst:c426d8affcd32277"
+    },
+    {
+      "label": "non-ASCII teacher",
+      "kind": "hst",
+      "parts": [
+        "teacher",
+        "ครูทดลอง é",
+        null
+      ],
+      "preimage": "[\"algth-history-key\",1,\"hst\",\"teacher\",\"ครูทดลอง é\",null]",
+      "result": "hst:10076cd741d89a72"
+    }
+  ],
+  "canonical": {
+    "value": {
+      "z": "ไทย\n\"quoted\"\u0001",
+      "a": [
+        null,
+        2,
+        "é"
+      ]
+    },
+    "expected": "{\"a\":[null,2,\"é\"],\"z\":\"ไทย\\n\\\"quoted\\\"\\u0001\"}"
+  },
+  "wire": {
+    "class": {
+      "source_key": "hc:35a9dce73bf0c3dd",
+      "class_id": null,
+      "code": "a000",
+      "branch": "Samyan",
+      "course_id": null,
+      "starts_on": "2026-04-01",
+      "ends_on": "2026-10-04"
+    },
+    "meeting": {
+      "source_key": "hm:6f97e40976667375",
+      "starts_at": "2026-04-05T10:00:00+07:00",
+      "ends_at": "2026-04-05T11:30:00+07:00",
+      "room_id": null,
+      "kind": "weekly"
+    },
+    "people": [
+      {
+        "ref": "hst:0cb847dcf260b708",
+        "profile_id": null,
+        "display_name": "Demo instructor 0 0",
+        "aliases": []
+      },
+      {
+        "ref": "hst:14efa47b6dbeac9d",
+        "profile_id": null,
+        "display_name": "Demo pupil 1",
+        "aliases": []
+      },
+      {
+        "ref": "hst:59fc284690c0a293",
+        "profile_id": null,
+        "display_name": "Demo pupil 0",
+        "aliases": []
+      }
+    ],
+    "reports": [
+      {
+        "source_key": "hr:a7aea43bad231271",
+        "author": "hst:0cb847dcf260b708",
+        "submitted_at": "2026-04-07T10:00:00+07:00",
+        "lessons": [
+          "M1L1"
+        ],
+        "reported_present": 1,
+        "reported_total": 2,
+        "class_note": "Synthetic class note\nSecond line",
+        "attendance": [
+          {
+            "person": "hst:14efa47b6dbeac9d",
+            "status": "unknown",
+            "comment": "Synthetic pupil comment"
+          },
+          {
+            "person": "hst:59fc284690c0a293",
+            "status": "present",
+            "comment": "Synthetic pupil comment"
+          }
+        ],
+        "decision_sha256": "98886dba1c5c84d36f033e9d022630515611f74308d5ceb56115bcbfb32bf1f2"
+      }
+    ]
+  },
+  "decision_sha256": "98886dba1c5c84d36f033e9d022630515611f74308d5ceb56115bcbfb32bf1f2",
+  "plan_sha256": "5da187cf90a62f17263e6afa431679ea14217bbd140c563f3a79ef359f4f9e67",
+  "batch_sha256": "b300dcc24b051e79f2831aa7a640fcd7fb8ca323b15ff31aab1667b9c5d75178",
+  "aliased_wire": {
+    "class": {
+      "source_key": "hc:35a9dce73bf0c3dd",
+      "class_id": null,
+      "code": "a000",
+      "branch": "Samyan",
+      "course_id": null,
+      "starts_on": "2026-04-01",
+      "ends_on": "2026-10-04"
+    },
+    "meeting": {
+      "source_key": "hm:6f97e40976667375",
+      "starts_at": "2026-04-05T10:00:00+07:00",
+      "ends_at": "2026-04-05T11:30:00+07:00",
+      "room_id": null,
+      "kind": "weekly"
+    },
+    "people": [
+      {
+        "ref": "hst:0cb847dcf260b708",
+        "profile_id": null,
+        "display_name": "Demo instructor 0 0",
+        "aliases": [
+          "hst:c426d8affcd32277"
+        ]
+      },
+      {
+        "ref": "hst:14efa47b6dbeac9d",
+        "profile_id": null,
+        "display_name": "Demo pupil 1",
+        "aliases": []
+      },
+      {
+        "ref": "hst:59fc284690c0a293",
+        "profile_id": null,
+        "display_name": "Demo pupil 0",
+        "aliases": []
+      }
+    ],
+    "reports": [
+      {
+        "source_key": "hr:a7aea43bad231271",
+        "author": "hst:0cb847dcf260b708",
+        "submitted_at": "2026-04-07T10:00:00+07:00",
+        "lessons": [
+          "M1L1"
+        ],
+        "reported_present": 1,
+        "reported_total": 2,
+        "class_note": "Synthetic class note\nSecond line",
+        "attendance": [
+          {
+            "person": "hst:14efa47b6dbeac9d",
+            "status": "unknown",
+            "comment": "Synthetic pupil comment"
+          },
+          {
+            "person": "hst:59fc284690c0a293",
+            "status": "present",
+            "comment": "Synthetic pupil comment"
+          }
+        ],
+        "decision_sha256": "98886dba1c5c84d36f033e9d022630515611f74308d5ceb56115bcbfb32bf1f2"
+      }
+    ]
+  },
+  "aliased_plan_sha256": "4757059c25ab42fbf5662d4ec264b13877547c736525d2b4f937763ba6a69b27",
+  "aliased_batch_sha256": "a855c4ab91ef7461010ee86c4bc09d56205d51bee35bf251c08ca03399cdc285",
+  "wire_keys": {
+    "row": [
+      "class",
+      "meeting",
+      "people",
+      "reports"
+    ],
+    "class": [
+      "branch",
+      "class_id",
+      "code",
+      "course_id",
+      "ends_on",
+      "source_key",
+      "starts_on"
+    ],
+    "meeting": [
+      "ends_at",
+      "kind",
+      "room_id",
+      "source_key",
+      "starts_at"
+    ],
+    "person": [
+      "aliases",
+      "display_name",
+      "profile_id",
+      "ref"
+    ],
+    "report": [
+      "attendance",
+      "author",
+      "class_note",
+      "decision_sha256",
+      "lessons",
+      "reported_present",
+      "reported_total",
+      "source_key",
+      "submitted_at"
+    ],
+    "attendance": [
+      "comment",
+      "person",
+      "status"
+    ]
+  }
+}
