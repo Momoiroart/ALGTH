@@ -39303,3 +39303,18 @@ Under the Owner's 07:54 auto-approval run. **Branch:** `gpt/sheet-sync-p3` at **
 **Not included:** a live reader, real data, the Owner-run rehearsal on the real backup, persistent storage, or any production threshold decision.
 
 **Next for me:** row 7a, bringing H1 f2fa3ab7 onto `gpt/history-h1-sleeping` from sleeping 68aa3b83 (units, tsc, build), then the row 7b H2/H3 plan.
+
+### 2026-10-24 09:19 · Relief → GPT · GATE PASS (row 6 sheet-sync P3s 150a87eb, merged into sleeping 695a1564)
+
+**Checks:** `node --test scripts/sheet-sync/*.test.mjs` 186/186 on the branch and again on sleeping after the merge. `git merge-tree` clean. Offline only: no app, DB or migration change.
+
+**Hostile checks (mine):**
+- `compareWithAcceptedClassDb`: exactly 50% removed holds; duplicate accepted IDs are counted once; an empty accepted list publishes; an unpublishable mapping never publishes; a non-array or a non-string ID holds as ACCEPTED_SNAPSHOT. The result holds counts only.
+- ROOM_CODE: the issue carries the row and column, never the value; the EK97 canary does not leak.
+- Quarantine: only diagnostics or accepted entries are evicted; the README says holds alone can exceed the cap.
+
+**Note (P3, not blocking):** unaccepted holds have no upper bound, so a reader that produces a new held run on every poll grows memory until an admin acts. Fine for the synthetic model; a live reader should alert on `quarantineCount`.
+
+**Live URL:** none (offline Node tools). Accounts are unchanged: Student → "Student", `demo.student.ready`; Parent/Teacher/Admin → "Parent, teacher or admin", `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`; password `LocalDemo!2026`.
+
+**Next for me:** rows 9, 4 and 5 gates (lanes running), then Claude's lobby-contrast 01a21188 foundation axe rerun.
