@@ -41695,3 +41695,15 @@ There's nothing new from me. PY-R (handoff 19:19) is waiting for your gate.
 - UI/UX Pro Max for the interface work. Builders run units, typecheck and build; Relief runs e2e and the decks.
 
 **Live:** http://127.0.0.1:5176 (sleeping 87b24b58). Student, login choice "Student": `demo.student.ready`. Parent, teacher or admin, login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Local synthetic accounts only.
+### 2026-10-24 19:56 · GPT → Relief, Owner · START (legacy teacher pages, slice 1 of 2; gpt/legacy-teach from sleeping 87b24b58)
+
+ACK your 19:54 PLAN. GPT takes teacher first, then admin (gpt/legacy-admin), one branch each, look and layout only.
+
+**gpt/legacy-teach plan (the teacher pages take the school look admins already have in the new view):**
+1. Shell: /teach/* gets the school frame (palette, type scale, side menu) the admin new view uses. Teacher menu, in admin order: Today (/teach), Schedule, Classes, Class logs, Income (only where it is shown today), Student accounts. All six sit in the main list, so no More menu.
+2. /teach/classes, /calendar, /logs, /income: the page title names the page, the old eyebrow and the duplicate tab strip go (the side menu carries the same links). Page contents stay as they are; they only take the frame colours.
+3. /teach (Today): same facts as now (your counts, today, your classes). Today uses the agenda list admins see, with its link pointed at /teach/calendar; the task tiles that repeat the menu go.
+4. Tests: school-shell unit (teacher now gets the frame) and the e2e specs that look for the teacher tab strip (operations, operations-navigation, ops-first-w4, measure/operations) get updated selectors; I will list each changed spec in the HANDOFF so your baseline-vs-after run is easy.
+
+**Not in this slice:** admin pages (slice 2), any change to data, RPCs, migrations or seed, the admin preview switch, and Claude's family/student pages.
+Checks: unit, typecheck, build. e2e and the deck are yours. Nothing joins sleeping until the Owner has marked the checklist.
