@@ -88,7 +88,7 @@ function MonthTable({ rows, ctx }: { rows: MonthCount[]; ctx: Ctx }) {
     <h2 id={`${id}-months`}>{copy.monthsTitle}</h2><p className="ops-muted">{copy.monthsNote}</p>
     <div className="admin-history-scroll" role="region" aria-labelledby={`${id}-months`} tabIndex={0}>
       <table className="admin-history-table">
-        <thead><tr>{[copy.month, copy.meetings, copy.reports, copy.present, copy.absent, copy.unknown, copy.sourceRows, copy.classNotes, copy.comments]
+        <thead><tr>{[copy.month, copy.meetings, copy.reports, copy.present, copy.absent, copy.status.unknown, copy.sourceRows, copy.classNotes, copy.comments]
           .map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{rows.map(row => <tr key={row.month}>
           <th scope="row">{monthName(row.month)}</th><td>{n(row.meetings)}</td><td>{n(row.reports)}</td><td>{n(row.people.present)}</td>
