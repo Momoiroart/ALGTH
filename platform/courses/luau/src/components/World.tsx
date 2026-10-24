@@ -9,7 +9,7 @@ import { adoptWorldHardHat, bindWorldHardHat, createWorldEnvironment, disposeWor
 import { antialiasFor, createRenderLoop, pageQuality } from '@algorithmics/stage3d';
 import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
-import { crossingReach, dyeOf, HOME_X, reactionOf, type Verdict } from '../lib/effects';
+import { crossingReach, dyeOf, HOME_X, reactionOf, runnerX, type Verdict } from '../lib/effects';
 
 type TravelMode = 'build' | 'walk' | 'camera';
 /** GPT's rigged explorer (assets/provenance.json), its height in the world (the figure it replaces stood about 2.95) and the island top it stands on. */
@@ -360,11 +360,12 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     const react = (name: Shot, height: number, times = 1) => { if (motion.matches) return; if (!shotOf(name)) hop(height, 420, times); else if (name === 'celebrate') hop(height, 460, times); busy(); };
     // Where the explorer looks while standing: the camera (null), or a part it turned to.
     let lookAt: THREE.Vector3 | null = null; let walking = false; let lastVerdict: Verdict | null = null; let lastMetrics: Record<string, number> | undefined;
-    // The run's place for the explorer: the runner's own x when the code set one, else the crossing the final scene allows
-    // after a pass (lib/effects crossingReach), else home.
+    // The run's place for the explorer: the runner's own x when the code moved it (lib/effects runnerX), else the crossing
+    // the final scene allows after a pass (crossingReach), else home.
     const place = () => {
-      const reach = lastMetrics?.x === undefined && lastShown ? crossingReach(lastShown.state, lastVerdict) : null;
-      walking = reach !== null; avatarTargetX = (lastMetrics?.x ?? reach ?? HOME_X) - HOME_X; avatarTargetScale = (lastMetrics?.health ?? 100) <= 0 ? .15 : 1; busy();
+      const moved = runnerX(lastMetrics);
+      const reach = moved === undefined && lastShown ? crossingReach(lastShown.state, lastVerdict) : null;
+      walking = reach !== null; avatarTargetX = (moved ?? reach ?? HOME_X) - HOME_X; avatarTargetScale = (lastMetrics?.health ?? 100) <= 0 ? .15 : 1; busy();
     };
     // CanCollide in the world (Relief 05:15: a rim, never opacity, so the learner's own Transparency and Color stay as
     // written): a solid part wears a firm dark rim, a pass-through part a light dashed one.

@@ -69,6 +69,11 @@ describe('the builder', () => {
     expect(builderX(scene({ Platform: { ...solid, CanCollide: false } }), pass)).toBe(HOME_X);
     expect(builderX(scene(), { ...pass, kind: 'fail' })).toBe(HOME_X);
     expect(builderX(scene(), null, { x: 2 })).toBe(2);
+    // The runtime reports x after every run: an x still at home is no move, so a pass still crosses (Relief 13:01).
+    const unmoved = { health: 100, x: HOME_X, coins: 0, saved: 0 };
+    expect(builderX(scene(), pass, unmoved)).toBe(GATE_STOP_X);
+    expect(builderX(scene({ Gate: { ...solid, CanCollide: false } }), pass, unmoved)).toBe(FAR_X);
+    expect(builderX(scene(), { ...pass, kind: 'fail' }, unmoved)).toBe(HOME_X);
     expect(builderDown({ health: 0 })).toBe(true);
     expect(builderDown({})).toBe(false);
   });
@@ -78,6 +83,10 @@ describe('the builder', () => {
     const html = draw({ verdict: pass, state: scene({ Gate: { ...solid, CanCollide: false } }) });
     expect(html).toContain(`translate(${builderAt(FAR_X).x}px, ${builderAt(FAR_X).y}px)`);
     expect(html).toContain('--walk-ease:linear');
+    // The same walk with the metrics the runtime reports after a pass that did not move the root.
+    const reported = draw({ verdict: pass, state: scene({ Gate: { ...solid, CanCollide: false } }), metrics: { health: 100, x: HOME_X, coins: 0, saved: 0 } });
+    expect(reported).toContain(`translate(${builderAt(FAR_X).x}px, ${builderAt(FAR_X).y}px)`);
+    expect(reported).toContain('--walk-ease:linear');
     expect(draw({ metrics: { health: 0 } })).toContain('class="flat-health" data-down=""');
   });
   it('wears the learner\'s colours, the hard hat or a reward hat, and draws earned upgrades and props', () => {

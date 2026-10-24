@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Language, PartId, SceneState } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
-import { crossingReach, reactionOf, type Verdict } from '../lib/effects';
+import { crossingReach, reactionOf, runnerX, type Verdict } from '../lib/effects';
 import { boxFaces, builderAt, builderDown, builderX, CLOUDS, cube, distance, GROUND, outline, PART_BOXES, PART_IDS, partLook, project, rimBox, ringBox, SCENERY, scaleAt, upgradeBoxes, VIEW_BOX, walkSeconds, type Box } from '../lib/flat';
 import { playgroundCopy } from '../copy';
 
@@ -80,7 +80,7 @@ export function WorldFlat({ state, selected, onSelect, lang, cosmetics, metrics,
     lastState.current = state;
   }, [state]);
   // Where the builder stands; a crossing walks at the 3D's pace, anything else eases there.
-  const x = builderX(state, verdict, metrics), walking = metrics?.x === undefined && crossingReach(state, verdict) !== null;
+  const x = builderX(state, verdict, metrics), walking = runnerX(metrics) === undefined && crossingReach(state, verdict) !== null;
   const lastX = useRef(x);
   // Fixed per move, so a re-render mid-walk keeps the walk's own length.
   const seconds = useMemo(() => (walking ? walkSeconds(lastX.current, x) : .6), [x, walking]);

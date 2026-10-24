@@ -1,5 +1,5 @@
 import type { Part, PartId, SceneState } from '../types';
-import { crossingReach, HOME_X, type Verdict } from './effects';
+import { crossingReach, HOME_X, runnerX, type Verdict } from './effects';
 
 // Graphics Lite's world (the Owner, 24 Oct 11:36: "make a 2d art with animation replicate 3d version"): the 3D bridge
 // scene drawn flat in SVG from the same home camera, the same boxes and the same palette (components/World.tsx). Pure
@@ -133,7 +133,7 @@ export const GROUND = pointList(([[-40, -40], [40, -40], [40, 18], [-40, 18]] as
 
 /** Where the builder stands: a runner's own x, else the crossing a pass earned, else home (World.tsx's place()). */
 export function builderX(scene: SceneState, verdict: Verdict | null, metrics?: Record<string, number>) {
-  return metrics?.x ?? crossingReach(scene, verdict) ?? HOME_X;
+  return runnerX(metrics) ?? crossingReach(scene, verdict) ?? HOME_X;
 }
 /** A runner whose health reached 0 lies flat, as in the 3D. */
 export const builderDown = (metrics?: Record<string, number>) => (metrics?.health ?? 100) <= 0;

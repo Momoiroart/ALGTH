@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { collideWord, crossingReach, dyeOf, FAR_X, GATE_STOP_X, lineNote, luauFriendState, reactionOf, verdictOf, type Verdict } from './lib/effects';
+import { collideWord, crossingReach, dyeOf, FAR_X, GATE_STOP_X, HOME_X, lineNote, luauFriendState, reactionOf, runnerX, verdictOf, type Verdict } from './lib/effects';
 import type { SceneState } from './types';
 
 // A7 (the Owner: "not just plain paper with code"; Relief 05:15): the world shows what the run really did, and no more.
@@ -54,6 +54,13 @@ describe('the crossing (never drawn unless the run supports it)', () => {
   it('the learner\'s Transparency never decides it: a see-through solid part is walked, an opaque pass-through one is not', () => {
     const glass = scene(true, true, false); glass.Platform.Transparency = 1;
     expect(crossingReach(glass, verdict('pass'))).toBe(FAR_X);
+  });
+  it('an x still at home is no move: the runtime reports x after every run (Relief 13:01)', () => {
+    expect(runnerX(undefined)).toBeUndefined();
+    expect(runnerX({ health: 100 })).toBeUndefined();
+    expect(runnerX({ health: 100, x: HOME_X, coins: 0, saved: 0 })).toBeUndefined();
+    expect(runnerX({ x: 2 })).toBe(2);
+    expect(runnerX({ x: FAR_X })).toBe(FAR_X);
   });
 });
 
