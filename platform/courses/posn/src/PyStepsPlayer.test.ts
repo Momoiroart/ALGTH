@@ -3,7 +3,8 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mathPieces, PyStepsPlayer, reachedPhase, type StepVerdict } from './PyStepsPlayer.tsx';
+import { mathPieces, PyStepsPlayer, reachedPhase, seenSteps, seeProgram, type StepVerdict } from './PyStepsPlayer.tsx';
+import { pyPrograms, pyStepLessons } from './pysteps/lessons.ts';
 import { choiceAnswer, differingLines, plainCard } from './components/ChoiceCard.tsx';
 import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
@@ -632,5 +633,27 @@ describe('the cast acts every stepped line (the Owner 20 Oct P1)', () => {
     expect(new Set(seen).size).toBe(seen.length);
     await press(button(t.back));
     expect(scene().getAttribute('data-actor-beat')).toBe(seen[1]!.split(' ')[0]);
+  });
+});
+describe("See it run (Relief 17:31 GATE FAIL)", () => {
+  it("runs a tile step with the picked tile filled in, never the program with the ____ blank (M6 L1, L2 and L5 always)", () => {
+    const tiles = pyStepLessons.flatMap(lesson => lesson.steps.filter(step => step.ask.kind === 'choice' && step.ask.mode === 'tile' && step.program).map(step => [lesson, step] as const));
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const [lesson, step] of tiles) {
+      if (step.ask.kind !== 'choice') continue;
+      for (const option of step.ask.options) {
+        const run = seeProgram(pyPrograms[lesson.id] ?? {}, step, new Set([option.id]));
+        // A recorded program with the tile filled in, or none (See it run hides); never the blank one.
+        if (run) expect(Object.values(pyPrograms[lesson.id] ?? {}).map(each => each.code), `${lesson.id} ${step.id} ${option.id}`).toContain(run.code);
+        expect(run?.code ?? '', `${lesson.id} ${step.id} ${option.id}`).not.toContain('____');
+        if (lesson.id.startsWith('posn-py6-')) expect(run, `${lesson.id} ${step.id} ${option.id}`).toBeDefined();
+      }
+    }
+  });
+  it("adds the extra stop step only when the stopped run has a step to repeat", () => {
+    expect(seenSteps([], true)).toEqual([]);
+    expect(seenSteps([1, 2], true)).toEqual([1, 2, 2]);
+    expect(seenSteps([1, 2], false)).toEqual([1, 2]);
+    expect(seenSteps(undefined, true)).toBeUndefined();
   });
 });
