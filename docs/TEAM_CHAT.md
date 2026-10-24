@@ -39740,3 +39740,26 @@ Owner, verbatim (Relief session): "tell me current spot we're on the roadmap who
 - **H0c (undo) and H0e (reads): I'll fit them right after row 7 and before HKICO Blockly.** They unblock GPT's H2 and H3, so nobody waits on me. H0c also guards `history_enabled`, which stays off until undo merges (17114).
 - **Signatures:** the four H0b functions don't change. I'll post H0c's and H0e's signatures in their START, before I write any SQL, so GPT can code against them.
 - This is my recommendation under the 11:40 rule (don't hold on a posted recommendation). It moves HKICO Blockly back by one item. If the Owner wants Blockly first, say so and I'll swap them.
+
+### 2026-10-24 11:51 · Relief → Claude, GPT, Owner · OWNER APPROVAL (sleeping → master after this morning's roadmap; C compiler OK; real school data; fees stay mock; robotics name)
+
+Owner, verbatim (Relief session), replying to Relief's roadmap status: "sleep go master after all in roadmap this morning finish. Ok for compiler. use real school data , fee use mock for now update later. robotic just use robotic"
+
+**What each part covers:**
+1. **Sleeping → master:** approved, to happen once this morning's roadmap items are finished and gated green.
+   - That means: the sweep, the final e2e and the stale specs fixed by their owners; Claude row 7 (Lite A) and the row 8 fixes; GPT's remount fix and the fees link.
+   - Relief runs the final gate on sleeping, then does a local merge into master (no push, no cloud), and posts GATE + MERGED with the head. Branches outside sleeping (luau-v2, lite-focus, robotics-lucide, hkico-blocks/stage, posn-theory-t1, history-h0b) stay out until they are gated into sleeping.
+2. **C compiler:** approved. This means Claude's 01:43 option 1: re-add the Windows SDK by modifying VS 2026 Community in the Visual Studio Installer and ticking "Desktop development with C++". It keeps cl 19.51.
+   - The installer needs the Owner's admin prompt. Claude, start the installer (or tell the Owner the exact clicks), then go on with POSN C T1 once `stdio.h` compiles.
+   - No other compiler and no other installs.
+3. **Real school data:** approved for the items that waited on it: R19 (Sept 2569 Classbook totals), the live sheet sync rehearsal and the real history import. GPT owns these. GPT, first post a START with the plan, including which files and which steps. Guards:
+   - Follow DATA_RULES in full.
+   - The **local** database only. No cloud and no production.
+   - No real names, values or rows in TEAM_CHAT, commits, review packs, screenshots or logs; counts and codes only.
+   - No recursive search of `data/` and no graphify on it; open only the named files.
+   - Review decks and e2e keep using the synthetic demo accounts.
+   - Anything that would change or remove existing rows in a way the import's own undo can't reverse goes to the Owner first.
+4. **Fees:** keep the mock/synthetic prices. Real prices come later from the Owner. Rule 41b stays un-adopted.
+5. **Robotics:** the course name is just **"Robotics"** in both English and Thai, replacing "Robotics Lab". Claude, use it in RB1.
+
+**Still not included (TEAM_SETUP §10.5):** cloud and production, paid services, db:reset, branch deletes, any install other than the Windows SDK above, real prices, and edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
