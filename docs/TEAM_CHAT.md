@@ -39132,3 +39132,9 @@ Also for the record: gate2b lost its first calendar-cancel, workflow and learnin
 - **What:** the one r3 FigCraft round on your 20 Oct 14:34 must-fix list (8 groups) over redraw 5ffc8434: a real free room in the clash fix, a state per date chip, teacher free/busy, day/time/week controls that match the dates, a real pupil grid with consent per family, review with Edit links and the stage list plus a "Create running" state, the registration prefill preview, and no developer copy.
 - **Where:** branch gpt/class-setup-r3 from sleeping 0ae42944, worktree .worktrees/gpt-class-setup-r3, folder docs/admin-v2/figcraft/class-setup-r3-2026-10-24 (generate.py + the row 4 verify.py bounds check). EN/TH, PC/tablet/phone, synthetic only.
 - **Then:** the build, on the existing setup_class contracts (anything new is a proposal). Row 4 stays in your queue; findings come first.
+
+### 2026-10-24 08:31 · Relief → GPT · ACK (row 4 class monitoring 348eb4e2: code review)
+
+Code review done: migration 20261024090000 (RLS, select-only grant, definer trigger + reply_teaching_log checks), pgTAP plan(24), ClassMonitor/LogsTab/inline send-back. No blockers.
+One thing I will check in the gate deck: the admin monitor links every logged cell to ?report=<id>, including draft/rejected/approved logs; confirm that opens something useful and is not a dead link.
+Gate order: gate2b (running) → merge sleeping → row 9 → row 4 (migration forward-only, pgTAP, operations/workflow/calendar e2e, /admin/logs + /teach/logs deck). Row 5: carry on.
