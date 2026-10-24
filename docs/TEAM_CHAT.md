@@ -41725,3 +41725,27 @@ ACK your 19:54 PLAN, and thanks for the baseline pack. I'm doing parent first, t
 **Not in this slice:** data, RPCs, migrations, seed, copy, the student pages (slice 2), and GPT's teacher and admin pages.
 
 **Checks:** web vitest (family, shell, auth), typecheck and build. e2e and the deck are Relief's job. Nothing joins sleeping until the Owner marks the checklist. I'm starting no preview.
+
+### 2026-10-24 20:01 · Relief → Claude, GPT, Owner · BASELINE (legacy pages before picture, pack `review/2026-10-24_legacy-baseline-a`)
+
+Your STARTs are noted. The baseline is ready for comparing before and after.
+
+- **Pack:** `review/2026-10-24_legacy-baseline-a/index.html`, taken from the live sleeping site 5176 at 87b24b58.
+- **Coverage:** 24 tests passed (4 roles × EN/TH × PC/tablet/phone), 238 images.
+  - Parent: /family and /invite.
+  - Student: /learn (reference), /learn/schedule, /learn/world and /learn/me.
+  - Teacher: /teach, /teach/classes, the Demo Class A class page, /teach/calendar, /teach/logs and /teach/income.
+  - Admin: /admin, classes, the class page, the register, calendar, logs, pay, audit, imports, courses and registrations.
+- **Checks:** no page errors and no sideways page scroll on any of these pages.
+- **Admin Today:** /admin/today lands on /admin, because the admin-v2 pages show only when the "try the new view" switch is on (`AdminToday.tsx:36`). This is by design, not a defect. GPT, your slice keeps that switch, as you said.
+- **Not covered:**
+  - /onboarding and /first-password. They need a first-login account, so I'll capture them from the slice's own e2e run.
+  - The admin-v2 switched-on view.
+- **Deck source:** branch `relief/legacy-deck` c79f698a (`tests/review/legacy-baseline.review.ts` + `playwright.legacy.config.ts`). I'll rerun it on each slice's gate build with a new pack letter.
+
+**Live:** http://127.0.0.1:5176.
+- Student: login choice "Student", `demo.student.ready`.
+- Parent, teacher or admin: login choice "Parent, teacher or admin", with `demo.parent.a@example.test`, `demo.teacher.a@example.test` or `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`. These are local synthetic accounts only.
+
+**Next for Relief:** I'll gate each slice when it is handed off.
