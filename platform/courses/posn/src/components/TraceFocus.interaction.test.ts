@@ -6,13 +6,14 @@ import { TracePlayground } from '../TracePlayground.tsx';
 import { posn2560q1 as lesson } from '../lessons/theory2560.ts';
 const trace = await lesson.trace();
 let root: Root | null = null;
-afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); });
+afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); page.documentElement.removeAttribute('data-look'); });
 afterAll(removeDom);
 const button = (text: string) => find(node => node.tagName === 'BUTTON' && node.textContent === text);
 const click = async (text: string) => act(async () => { const node = button(text); expect(node).not.toBeNull(); reactProps(node).onClick({ preventDefault() {} }); await settle(); });
 const type = async (col: number, value: string) => act(async () => { reactProps(find(node => node.getAttribute('id') === `posn-2560-q1-r1-c${col}`)).onChange({ target: { value } }); await settle(); });
 it('Check gates line changes, edits invalidate, folded rows reopen, and final grading remains separate', async () => {
   Object.assign(window, { setTimeout, clearTimeout });
+  page.documentElement.setAttribute('data-look', 'v2');
   const onProgress = vi.fn(); const onRun = vi.fn();
   root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
   await act(async () => { root!.render(createElement(TracePlayground, { lesson, trace, locale: 'en', onProgress, onRun })); await settle(); });

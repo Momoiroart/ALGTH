@@ -46,8 +46,8 @@ import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet }
 import { stageFor } from './stage/py.ts';
 import { rowViews } from './stage/run.ts';
 import './trace.css';
-import { TraceFocus } from './components/TraceFocus.tsx';
-import { focusCopy } from './focus-copy.ts';
+import { focusPlan, TraceFocus } from './components/TraceFocus.tsx';
+import { focusText } from './focus-copy.ts';
 
 export type { Prediction };
 /** Two sets of rows hold the same text in every cell. */
@@ -156,6 +156,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // What the code does: each column's recipe, from the code alone (Relief 11:37, P1 2), and which names hold letters.
   // The lesson's language family: C (compiled) or Python (fastxpson), each with its own syntax and arithmetic.
   const { recipe: recipeOf, family } = stageFor(lesson);
+  // The same-frame card (row 9): C lessons on the new look; the classic look keeps the four-column worksheet.
+  const focus = lesson.language !== 'python' && newLook();
   const plainRecipe = useMemo(() => recipeOf(lesson, code), [lesson, code, recipeOf]);
   // A short loop (TraceTable.short) has no far round: Jump ahead gets no columns, so it says there is none.
   const jumpRecipe = useMemo(() => (lesson.table.short ? { ...plainRecipe, cells: plainRecipe.cells.map(cell => ({ ...cell, target: '' })) } : plainRecipe), [plainRecipe, lesson.table.short]);
@@ -432,11 +434,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   });
   const workOut = (row: number, column: number, start: string) => {
     const cell = `${id}-r${row - 1}-c${column}`;
-    if (id === 'posn-2560-q1' && row > table.example && row <= rounds.rows.length) setFocusRequest({ row: row - 1, col: column });
+    if (focus && row > table.example && row <= rounds.rows.length) setFocusRequest({ row: row - 1, col: column });
     if (row - 1 < table.example + sheet.rows.length) { document.getElementById(cell)?.focus(); return; }
     if (row <= table.maxRows) {
       if (!canAdd) return;
-      if (id !== 'posn-2560-q1') workCell.current = cell;
+      if (!focus) workCell.current = cell;
       update({ ...sheet, rows: [...sheet.rows, ...Array.from({ length: row - 1 - table.example - sheet.rows.length + 1 }, () => table.columns.map(() => ''))].slice(0, table.maxRows - table.example) });
       return;
     }
@@ -481,7 +483,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const kind = pause?.kind;
     const round = pause && 'round' in pause ? pause.round : table.example;
     const col = pause && 'col' in pause ? pause.col : 0;
-    if (id === 'posn-2560-q1' && kind !== 'output' && kind !== 'box') { workOut((kind === 'blank' ? table.example : round) + 1, col, ''); return; }
+    if (focus && kind !== 'output' && kind !== 'box') { workOut((kind === 'blank' ? table.example : round) + 1, col, ''); return; }
     const target = kind === 'output' || kind === 'box' ? `${id}-answer` : `${id}-r${kind === 'blank' ? table.example : round}-c${col}`;
     (document.getElementById(target) ?? document.getElementById(`${id}-add`) ?? answerRef.current)?.focus();
   };
@@ -552,7 +554,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const pickCell = (row: number, col: number) => (document.getElementById(`${id}-r${row}-c${col}`) ?? (row >= table.example + sheet.rows.length ? document.getElementById(`${id}-add`) ?? answerRef.current : null))?.focus();
   // The first empty box of the child's table, else the add-a-round button (the Jump card's action, brief 3.7).
   const focusTable = () => {
-    if (id === 'posn-2560-q1') { const r = sheet.rows.findIndex(values => values.some(value => !value.trim())); const row = r < 0 ? table.example : r + table.example; workOut(row + 1, Math.max(0, sheet.rows[row - table.example]?.findIndex(value => !value.trim()) ?? 0), ''); return; }
+    if (focus) { const { checked } = focusPlan(table); const r = sheet.rows.findIndex(values => checked.some(c => !values[c]!.trim())); const row = r < 0 ? table.example : r + table.example; workOut(row + 1, checked.find(c => !sheet.rows[row - table.example]?.[c]?.trim()) ?? checked[0]!, ''); return; }
     const boxes = [...document.querySelectorAll<HTMLInputElement>(`input[id^="${id}-r"]`)].filter(box => /-r\d+-c\d+$/.test(box.id) && !box.disabled && !box.readOnly);
     (boxes.find(box => !box.value.trim()) ?? document.getElementById(`${id}-add`) ?? boxes[0])?.focus();
   };
@@ -661,18 +663,18 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       {/* data-entry: a table box has focus, so a phone hides its bottom bar and sheet (brief 3.1, check 4). */}
       {/* data-tour*: the guided tour's anchors (GPT S7): five parts, the module for per-learner, per-module memory. */}
       <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-game-out={(!wide && gameOut) || undefined} data-tour-module={lesson.module || undefined}>
-        {id !== 'posn-2560-q1' && <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>}
+        {!focus && <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>}
         {/* Wide: the steps sit in the sheet's top row (one screen); narrower, above everything. */}
-        {id === 'posn-2560-q1' ? <TraceFocus ctx={ctx} rows={sheet.rows} focusRequest={focusRequest} onEdit={editCell} onAdd={addRound} predicted={!!prediction} submitted={!!sheet.last} prediction={predictCard}
+        {focus ? <TraceFocus ctx={ctx} rows={sheet.rows} focusRequest={focusRequest} onEdit={editCell} onAdd={addRound} predicted={!!prediction} submitted={!!sheet.last} prediction={predictCard}
           answer={<AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
             onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }} onHandIn={skip => void handIn(skip)} onChoosePrediction={() => { setPredictionRequest(n => n + 1); requestAnimationFrame(() => predictRef.current?.focus()); }}/>}
           onFocusColumn={setFocusColumn} toolsOpen={!!tool} predictionRequest={predictionRequest}
           topLink={<a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}><ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/></a>}
-          result={resultCard} tools={<ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools.filter(item => item.key !== 'result')}/>}
+          result={resultCard} tools={<ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools.filter(item => item.key !== 'result')}/>} toolsLabel={tools.filter(item => item.key !== 'result').map(item => item.label).join(' · ')}
           stage={(row, checked, explanation) => <><GameStage id={id} locale={locale} t={ctx.t} example={table.example}
             recipe={{ ...recipe, sent: checked ? recipe.sent : undefined, cells: recipe.cells.map(cell => ({ ...cell, recipe: undefined })) }} family={family}
-            rows={mine} row={row} col={3} chars={charNames} charTargets={charColumns} settled={() => checked} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
-            module={lesson.module} code={code} explorer={props.explorer} run={runButton} say={run ? runSay : explanation || focusCopy[locale].watch}/>
+            rows={mine} row={row} col={table.columns.length - 1} chars={charNames} charTargets={charColumns} settled={() => checked} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
+            module={lesson.module} code={code} explorer={props.explorer} run={runButton} say={run ? runSay : explanation || focusText(locale, table).watch}/>
             {explanation && <p className="trace-focus-stage-change" role="status">{explanation}</p>}</>}/>
         : <>
         {!wide && steps}

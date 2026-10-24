@@ -33,11 +33,11 @@ const tEn = traceCopy.en; const tTh = traceCopy.th;
 describe('where the scratch paper sits', () => {
   it.each(['en', 'th'] as const)('a tab of the deck beside the working table, above the answer (%s)', locale => {
     const html = render({ locale });
-    expect(html).toContain('class="trace-focus-card"');
-    expect(html).not.toContain('<section class="trace-scratch"');
+    const work = html.slice(html.indexOf('<div class="trace-work">'), html.indexOf('<div class="trace-panel">'));
+    expect(work).toContain('<section class="trace-scratch"');
     // The deck in the side panel (the Owner, 10 Oct 06:43): Crack the pattern (Owner, 9 Oct 05:17), then the scratch
     // paper in a tab of its own, closed until its tab opens it; the answer box after the deck.
-    const deck = html.slice(html.indexOf('<details class="trace-focus-tools">'));
+    const deck = html.slice(html.indexOf('<div class="trace-panel">'), html.indexOf('class="trace-answer'));
     expect(deck).toMatch(/<section class="trace-tools"[\s\S]*?<section class="trace-crack"[\s\S]*?<div id="posn-2560-q1-tool-scratch" class="trace-tool-panel" role="tabpanel" aria-labelledby="posn-2560-q1-tab-scratch" tabindex="0" hidden=""><section class="trace-calc" aria-labelledby="posn-2560-q1-calc-title">/);
     expect(html.match(/class="trace-calc"/g)).toHaveLength(1);
     const t = traceCopy[locale];
