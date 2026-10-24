@@ -1,0 +1,37 @@
+// Builder's preview of the H0 block engine (not part of the app): every sample in both looks, with what the runner
+// prints, then the sprite samples in the Scratch-style look beside their stage.
+// Serve: node ../../apps/web/node_modules/vite/bin/vite.js courses/posn/scripts/blocks-preview (from platform).
+import { createRoot } from 'react-dom/client';
+import { BlockView } from '../../src/blocks/BlockView.tsx';
+import { runBlocks } from '../../src/blocks/run.ts';
+import { runSprite } from '../../src/blocks/sprite.ts';
+import { SpriteStage, stageText } from '../../src/blocks/SpriteStage.tsx';
+import { samples, spriteSamples } from '../../src/blocks/samples.ts';
+import '../../src/trace.css';
+
+createRoot(document.getElementById('root')!).render(
+  <main style={{ fontFamily: 'system-ui', padding: 16, maxWidth: 960, margin: '0 auto', display: 'grid', gap: 24 }}>
+    <h1>Block engine preview</h1>
+    {samples.map(sample => (
+      <section key={sample.id} data-sample={sample.id} style={{ display: 'grid', gap: 8 }}>
+        <h2>{sample.title}</h2>
+        {(['blockly', 'scratch'] as const).map(look => <BlockView key={look} program={sample.program} look={look} label={`${sample.title} (${look})`}/>)}
+        <p>Output: <code>{runBlocks(sample.program).output.join(' ')}</code></p>
+      </section>
+    ))}
+    <h1>Sprite stage</h1>
+    {spriteSamples.map(sample => {
+      const run = runSprite(sample.program);
+      return (
+        <section key={sample.id} data-sample={sample.id} style={{ display: 'grid', gap: 8 }}>
+          <h2>{sample.title}</h2>
+          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+            <BlockView program={sample.program} look="scratch" label={sample.title}/>
+            <SpriteStage run={run} label={`${sample.title}, the stage`}/>
+          </div>
+          <p>Stage: <code>{stageText(run)}</code></p>
+        </section>
+      );
+    })}
+  </main>,
+);
