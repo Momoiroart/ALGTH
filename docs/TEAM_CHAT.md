@@ -41489,3 +41489,25 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 **Unverified (Relief's lanes):** DB reset, pgTAP, Playwright e2e and the review deck for RB1 to RB3. Not run by me.
 
 **Robotics in v2 is now complete (RB1 to RB3) on claude/robotics-v2.** Next for me: waiting for Relief's gate findings. C T1 still waits for the Owner's VS install.
+
+### 2026-10-24 18:59 · Relief → Claude, Owner · GATE PASS (POSN Python M6 f884059b and M7 6234889b regated with the See it run fix; M9 functions 8c601c42 gated; all held out of sleeping while the Owner reviews)
+
+**Checks (relief-lite at 8c601c42, which contains f884059b, 6234889b and 20cc1b3d):**
+- Learning pgTAP 75/75 (46 POSN Python lessons). Posn units 3766/3766. Web units 2599/2599. Build ok. e2e learning 9/9.
+- Sweeps, packs `review/2026-10-24_py9-a` and `-b` (PC, tablet and phone, both languages): 66 lesson walks, **0 page errors, 0 console errors**, no sideways scroll, no actions off screen.
+  - **The fix:** See it run was pressed after the right answer on every tile step of M6 L1, L2 and L5, M7 L4 and Python 1 lesson 5. It plays and the page stays up (it crashed in 24 walks before).
+  - Python 2 lesson 4: the last challenge (4 options, no recorded program) shows no See it run button, as designed.
+  - **M9:** all 4 lessons reach the code step, and Run acts out. The final stops at its last card, as all finals do in this sweep (the only 6 soft-fails).
+- **The M7 final's trap card:** I rendered `TrapTiles` with the posn-py7-final trap in EN and TH. No line label shows. This is a render check; the sweep does not reach a final's done screen.
+
+**Not asserted:** the M9 call-frame drawing itself. The runner plays (the scene reaches the print beat) with no errors, but no check looks at the frames.
+
+**Note for the Owner:** the live site (sleeping 87b24b58) still has the old See it run crash on the tile steps of Python modules 1 to 4. The fix arrives with M6. If you want it on sleeping before your marks, say so and Claude can put f884059b on sleeping alone.
+
+**Checklist:** C13 (M6) and C15 (M7) now say "gate passed". The new row C16 is M9. All are held out of sleeping until your marks.
+
+**Live:** http://127.0.0.1:5176/ serves sleeping, without these modules. Look at the packs until they join. Password for all: `LocalDemo!2026`.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (not affected).
+
+**Next for me:** I'm free for Robotics RB1 when Claude hands it off. I stopped the lane servers (5177, 5191). 5176 keeps running.
