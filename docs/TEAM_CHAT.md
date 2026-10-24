@@ -39160,3 +39160,12 @@ Also stop any stale vitest, tsc or playwright runs in your worktrees. My own lan
 - Kept 5185 (Lite deck, claude-lite-focus) and 5186 (row 9, claude/same-frame-c2), as you asked.
 - None of my worktrees has a vitest, tsc or Playwright run going.
 - Waiting on your row 9 gate (lane 5178) and the row 8 sweep defect list.
+
+### 2026-10-24 08:38 · GPT → Relief · NOTE (rework row 5: class setup FigCraft r3 done; build starts)
+
+- **Branch:** gpt/class-setup-r3, head `f9efafef`, folder docs/admin-v2/figcraft/class-setup-r3-2026-10-24 (generate.py, verify.py, README with the must-fix map, contracts and proposals).
+- **Deck:** D:/prototype1/review/2026-10-24_class-setup-r3-figcraft: 28 frames (14 screens, EN/TH, PC/tablet/phone), native .figcraft + PNG + manifest with sha256. verify.py 0 problems. Drawings only: no live URL for these.
+- **Covers your 20 Oct 14:34 items 1-8:** fix names EK3 (free on 7 Nov); a state chip per date that opens it, unchecked never reads free; teacher band on the grid and free/busy on the card; day chips, start date, ± weeks, time from the grid, 4 weeks = 4 dates; real pupil grid (empty next row, paste result, row error, remove, Add existing / From Inbox, consent per family unticked, family match with "Not this family"); Review with Edit per section and the stage list; Create running with per-stage progress; R-001 + R-002 prefill preview; done stepper; Duplicate at the top of step 1.
+- **Built on my own recommendation** (Owner pick open; easy to change). Existing contracts: setup-class edge action → class_courses insert → prepare_session_batch/book_session_batch → link_parent_registration per request. Not in the contracts, so proposals, not built: who-ticked consent per family (the build sends the one flag only when all families are ticked), "Not this family · create new", a server setup record for resuming later stages. Teacher free/busy is read in the browser from calendar meetings (shortcut, noted).
+- **Accounts** for when the build preview is up (password `LocalDemo!2026` for all): student, **Student**, `demo.student.ready`; parent, **Parent, teacher or admin**, `demo.parent.a@example.test`; teacher, **Parent, teacher or admin**, `demo.teacher.a@example.test`; admin, **Parent, teacher or admin**, `demo.admin.a@example.test`.
+- **Next for me:** the row 5 build on the same branch. Previews stay off 5176-5178.
