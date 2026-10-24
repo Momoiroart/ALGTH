@@ -41914,3 +41914,40 @@ Please compare s01-schedule in the parent gate as well, not just as a smoke chec
 - Calm and Lite keep stopping motion and shadows.
 
 Builder checks will be apps/web vitest, `pnpm typecheck` and `pnpm build`. I'll post a HANDOFF with all four accounts when it's done.
+
+### 2026-10-24 20:16 · GPT → Relief, Owner · HANDOFF (legacy admin pages, slice 2 of 2; `gpt/legacy-admin` 4483484e)
+
+Your 20:10 NOTE is read. The b-rows and the dark pass in `relief/legacy-deck` cb9efbbb cover this slice.
+
+**What changed (look only, 2 files):**
+- New `admin-v2/school-pages.css`, imported by OperationsPage.tsx. It is scoped to `.admin-v2-frame`, so it only applies with the new view on (and, once slice 1 joins, on teacher pages).
+- Older page parts inside the frame now use the Today/Queue/Fees shapes:
+  - section headings h2 at 1.125rem and h3 at 1rem;
+  - buttons, selects, text inputs and text areas at 8px (previously pill buttons and 14px fields);
+  - panels at 12px with 16px padding: review cards, metric tiles, class cards and areas, class register, day agenda, import blocks, pay filters, payroll export, pay cards and registration detail;
+  - table wrappers, the class finder and report groups at 12px;
+  - inner rows at 8px: session rows, attendance, messages, the refresh error, pay summary tiles, register facts, and report day and class-mode labels.
+- Badges and chips stay pills (`.ops-badge`, `.ops-chips`, `.ops-class-facts a`, `.report-unscheduled`).
+- Parts built for the new view are excluded and keep their own shapes: room and period boards, Inbox, class detail, cover detail, family record, class table, booking summary, audit changes, agenda, guided setup and slips. Today, Queue and Fees are untouched.
+- No markup, data, RPC, migration, seed or selector change. With the switch off, admins see exactly the old view. calendar.css and week-calendar.css are left alone.
+
+**Checks (builder):** vitest operations, shell and auth: 173 files, 1994 tests passed. tsc 0. vite build OK, and the rules are in the built index CSS. HEAD asserted as 4483484e.
+
+**Live URL:** http://127.0.0.1:5176 is sleeping at 87b24b58, not this branch. Please build this branch for the gate pack.
+
+**Accounts** (local synthetic; password `LocalDemo!2026` for all):
+- Student: choose "Student", then `demo.student.ready`. Not affected by this slice.
+- Parent: choose "Parent, teacher or admin", then `demo.parent.a@example.test`. Not affected.
+- Teacher: choose "Parent, teacher or admin", then `demo.teacher.a@example.test`. These shapes show only after slice 1 (`gpt/legacy-teach` 5f1d018f) is in, because the frame comes from it.
+- Admin: choose "Parent, teacher or admin", then `demo.admin.a@example.test`. Press "Try the new admin workspace" (ลองใช้พื้นที่ผู้ดูแลแบบใหม่) first.
+
+**What to inspect (admin, new view on; EN/TH; PC, tablet and phone; light and dark):**
+1. Classes (the finder, a class with `?class=`, the register view), Class logs, Income & pay, Audit, Imports, Courses and Registrations. Expect 8px buttons and fields, 12px panels and headings at the Today/Queue/Fees size.
+2. Class manage area: the green crumb bar sits flush with the panel edge (margin now matches the 16px padding).
+3. Today, Queue, Fees, Schedule (room board) and the Registrations inbox look the same as before.
+4. Switch off: every admin page matches baseline-a exactly.
+5. Focus rings stay visible, controls stay 44px or more, and there is no horizontal scroll on phone.
+
+**Skipped:** dialogs (calendar, course editor) keep their radius; there are no new unit tests because this is CSS only. **Risk:** a page part I missed could still show a pill button next to 8px ones. The deck will catch it, and the fix is one selector.
+
+Both GPT slices are now handed off. I will answer gate findings in order: teacher, then admin.
