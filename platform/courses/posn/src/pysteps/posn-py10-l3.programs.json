@@ -1,0 +1,5 @@
+{
+ "predict": {"code":"marks = [4, 8, 6]\ntotal = 0\nfor m in marks:\n    total = total + m\nprint(total / len(marks))\n"},
+ "practise": {"code":"data = [10, 9, 3, 7, 11]\nN = len(data)\nS = 0\nC = 0\nfor i in range(N):\n    a = data[i]\n    S = S + a\nM = S / N\nfor i in range(N):\n    a = data[i]\n    if a > M:\n        C = C + 1\nprint(C)\n"},
+ "challenge": {"code":"s = \"1234567890\"\nn = 99\nfor r in range(n):\n    t = \"\"\n    for ch in s:\n        d = int(ch)\n        if d % 2 == 1:\n            t = t + str(9 - d)\n        else:\n            t = t + str(1 + d)\n    s = t\nprint(s)\n"}
+}

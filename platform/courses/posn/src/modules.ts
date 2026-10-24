@@ -1,6 +1,6 @@
 // POSN P2 (2 Oct 2026): the course's units are topic modules, in the order of the topic path (coverage.ts topics), and
 // not paper years. A module exists only once it has a lesson. The scheme is fixed so later modules slot in:
-//   id e1310000-0000-4000-8000-00000000000N and sort_order 100 + 10 × N, for topic N (1-9)
+//   id e1310000-0000-4000-8000-00000000000N and sort_order 100 + 10 × N, for topic N (1-9; POSN Python adds 10, padded to 12 digits)
 // sort_order 100+ keeps Luau's units (1-5) first on the course map, which sorts the units of all courses together.
 // The seed and supabase/bootstrap/posn-topic-modules.sql insert exactly these rows (modules.test.ts).
 // The paper and year of each lesson stay in its title, slug, citation and source; only the unit changed.
@@ -13,7 +13,8 @@ export const POSN_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000004';
 /** HKICO Python (the Owner 19 Oct): its own course, built in this package so the py-steps player, keys and recorder are reused. */
 export const HKICO_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000005';
 
-export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy;
+// Python module 10 (Think like an algorithm, PY-R 24 Oct) has no C ledger topic, so a module topic may also be 10.
+export interface PosnModule { topic: Topic | 10; id: string; slug: string; sortOrder: number; title: Copy;
   /** A module of the POSN Python course (POSN_PYTHON_COURSE_ID; the Owner 16 Oct): ids e1400000-…-N and sort_order
    * 200 + 10 × N, unless the module passes its own (topic 8: 245). Its lessons' sort_order is 100 × N + their place in
    * the module, so a module can grow without renumbering the next one. */
@@ -23,8 +24,8 @@ const topicModule = (topic: Topic, slug: string, en: string, th: string): PosnMo
   topic, id: `e1310000-0000-4000-8000-00000000000${topic}`, slug, sortOrder: 100 + 10 * topic, title: { en, th },
 });
 
-const pythonModule = (topic: Topic, slug: string, en: string, th: string, sortOrder = 200 + 10 * topic): PosnModule => ({
-  topic, id: `e1400000-0000-4000-8000-00000000000${topic}`, slug, sortOrder, title: { en, th }, language: 'python',
+const pythonModule = (topic: Topic | 10, slug: string, en: string, th: string, sortOrder = 200 + 10 * topic): PosnModule => ({
+  topic, id: `e1400000-0000-4000-8000-${String(topic).padStart(12, '0')}`, slug, sortOrder, title: { en, th }, language: 'python',
 });
 
 /** The topic modules that have lessons, in course order: the C modules (POSN C), then the POSN Python course's. */
@@ -48,6 +49,8 @@ export const posnModules: readonly PosnModule[] = [
   pythonModule(8, 'posn-py-patterns', 'POSN Python · Loop patterns', 'สอวน. Python · รูปแบบการวนซ้ำ', 245),
   // Functions and toolkit (24 Oct): topic 9 at the default 290, after strings (270).
   pythonModule(9, 'posn-py-functions', 'POSN Python · Functions and toolkit', 'สอวน. Python · ฟังก์ชันและเครื่องมือ'),
+  // Think like an algorithm (PY-R, 24 Oct): topic 10 at the default 300, after functions (290).
+  pythonModule(10, 'posn-py-reasoning', 'POSN Python · Think like an algorithm', 'สอวน. Python · คิดแบบอัลกอริทึม'),
 ];
 
 /** The HKICO Python course's modules (not POSN topics): module N has id e1500000-…-N and sort_order 300 + 10 × N; its lessons'

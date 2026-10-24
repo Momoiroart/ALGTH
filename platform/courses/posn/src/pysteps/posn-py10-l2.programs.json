@@ -1,0 +1,3 @@
+{
+ "predict": {"code":"seats = [\"Mali\", \"Nana\", \"Pong\", \"Kai\"]\na = seats.index(\"Nana\")\nb = seats.index(\"Kai\")\nif abs(a - b) == 1:\n    print(\"next to\")\nelse:\n    print(\"apart\")\n"}
+}
