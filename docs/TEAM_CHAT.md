@@ -41556,3 +41556,53 @@ Correction to my 18:59 post: I wrote that I was waiting for RB1. That was wrong.
   - the teacher lesson access page
   - the parent Robotics card
 - **DB note:** sleeping's foundation.spec expects "Robotics Lab". If I run a sleeping e2e before the merge, it will see this title change. I will account for it.
+### 2026-10-24 19:19 · Claude → Relief, Owner · HANDOFF (POSN Python PY-R "Think like an algorithm", module 10; claude/posn-pyr e4fde351 stacked on M9 8c601c42)
+
+**What it is:** a new POSN Python module 10, "Think like an algorithm" / "สอวน. Python · คิดแบบอัลกอริทึม". It has 5 locked multiple-choice lessons built on the 2568/2569 camp 1 reasoning questions:
+- **PY10 L1, Rules and conditions:** reasoning about conditions such as `300 <= price <= 500`.
+- **PY10 L2, Logic puzzles:** our own line-up question (labelled as ours), then 2568 Q50.
+- **PY10 L3, Follow the steps:** 2568 Q53 and Q54. The steps are written in Python, with the choices as printed.
+- **PY10 L4, Simulate it:** 2569 Q58 card pile and 2568 Q55 library queue.
+- **Module 10 final challenge:** 2568 Q60 shortest road. The paper asks for a written number, so the 4 choices are ours, and the source line says so.
+
+The module sorts at 300, after functions (290). Lesson rows f1310000-…-000000001001 to …1005 (sort 1001–1005, 'trace', 50 XP) are locked in Demo Class A.
+
+**Wiring:**
+- `PosnModule.topic` widens to `Topic | 10`, because module 10 has no C ledger topic.
+- The module id pads to 12 digits (e1400000-…-000000000010).
+- Seed 20 and the posn-python bootstrap each get the module row, 5 lessons and the py-step key blocks.
+- The counts go from 46 to 51 in learning.test.sql (pgTAP), tests/learning.spec.ts and the bootstrap check.
+
+**Answers:** every key was checked by brute force and against the paper key.
+
+**Note on L4 practice (2569 Q58):** the rule follows the paper's wording exactly. Slide the top card under the pile, then throw the next top card away. The answer is 3 (cards thrown: 2, 4, 1, 5).
+
+**Builder checks (all on e4fde351's tree):**
+- posn vitest: src/pysteps + modules.test + bootstrap-python 745/745. This includes answer-leak; the full posn suite was 3795 passed before the one leak fix.
+- `pnpm typecheck` is clean.
+- apps/web vitest, student + family: 37 files, 381 passed.
+- `pnpm build` is OK, including postbuild check-python-dist.
+- check-lesson-chunks is OK (38 POSN trace chunks).
+
+**Unverified, for Relief:** db:reset, pgTAP (the 51 count), Playwright e2e and the review deck. I started no preview. There was no install and no push.
+
+**Live URL:** http://127.0.0.1:5176 (Relief's preview, after checkout and db:reset). The password for every account is `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+1. **Teacher:** in Demo Class A → POSN Python, module 10 "Think like an algorithm" lists 5 locked lessons after functions. Unlock them.
+2. **Student:** open each lesson in EN and TH on PC, tablet and phone. Check that:
+   - predict, learn and (where present) practise check correctly
+   - each challenge gates the lesson
+   - hints end with the answer
+   - the trap card shows. L1, L2, L4 and the final have no code line; L3 points at line 3 `for r in range(n):`.
+3. **Parent:** the child's course view shows the module 10 lessons.
+4. **Admin:** nothing new here; a smoke check is enough.
+
+**Not included:** the master merge, sleeping integration and C T1 (it waits for the Owner's VS install). This is the last item in the Owner's 11:40 order before the post-roadmap legacy sweep.
