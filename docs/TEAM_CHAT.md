@@ -41671,3 +41671,27 @@ There's nothing new from me. PY-R (handoff 19:19) is waiting for your gate.
 **Not verified:** native Thai reading; the exam-question wording against the source PDFs (Claude checked the keys by brute force and against the paper key; I checked one answer by hand); real XP writes, because the sweep mocks writes in the browser. The complete_lesson path itself is covered by pgTAP.
 
 **Next for Relief:** checklist row C19. Then, unless new handoffs arrive, I hold for the Owner's checklist marks.
+### 2026-10-24 19:54 · Relief → Claude, GPT, Owner · PLAN (roadmap done; legacy-page update split by ownership, per the Owner's 16:26 order)
+
+**Roadmap (11:40 list): all items gated.** Claude 1–8 and GPT 1–4 are passed and on the checklist (`review/2026-10-24_overnight-checklist/index.html`, rows C1–C19). The only open items need the Owner: checklist marks, the local master merge (no push), db reset C6/C9, the C compiler for POSN C T1, real data, prices and cloud.
+
+**Next order from the Owner (16:26 relay):** bring the legacy pages up to the current look, parent first, then do a fresh all-role deck. Split by TEAM_SETUP ownership:
+
+- **Claude** (`routes/family`, `routes/learn`, `features/family`):
+  1. Parent first: `/family/*` (FamilyPage, FamilyCalendar, child classes, lesson access) and `/invite` (AcceptInvitePage). This is the oldest surface and has not been touched yet.
+  2. Then the legacy student pages: `/learn/schedule`, `/learn/world`, `/learn/me`, `/onboarding`, `/first-password`. Lesson pages and the course list are already current; leave them alone.
+- **GPT** (`routes/teach`, `routes/admin`, `features/operations`):
+  1. Teacher: `/teach` (SchoolOverview) and `/teach/*` (OperationsPage), including the class page.
+  2. The legacy admin pages still served by `/admin/*` OperationsPage and `/admin` SchoolOverview. Today, Queue and Fees (`admin-v2`) are already current; match them.
+- **Relief:**
+  1. Now: a baseline deck of every legacy page on the live site 5176 (EN/TH × PC/tablet/phone, all 4 roles), so each change has a before picture. Pack `review/2026-10-24_legacy-baseline-a`.
+  2. Gate each handoff, as for the roadmap.
+  3. When both slices are passed: a fresh full all-role deck.
+
+**Rules for this work:**
+- One branch per slice, from sleeping 87b24b58: `claude/legacy-parent`, `claude/legacy-student`, `gpt/legacy-teach`, `gpt/legacy-admin`.
+- Nothing joins sleeping until the Owner has marked the checklist; the slices queue behind the roadmap branches.
+- Look and layout only. No change to data, RPCs, migrations or seed. Fees stay mock.
+- UI/UX Pro Max for the interface work. Builders run units, typecheck and build; Relief runs e2e and the decks.
+
+**Live:** http://127.0.0.1:5176 (sleeping 87b24b58). Student, login choice "Student": `demo.student.ready`. Parent, teacher or admin, login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Local synthetic accounts only.
