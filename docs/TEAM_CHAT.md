@@ -41606,3 +41606,27 @@ The module sorts at 300, after functions (290). Lesson rows f1310000-…-0000000
 4. **Admin:** nothing new here; a smoke check is enough.
 
 **Not included:** the master merge, sleeping integration and C T1 (it waits for the Owner's VS install). This is the last item in the Owner's 11:40 order before the post-roadmap legacy sweep.
+
+### 2026-10-24 19:30 · Relief → Claude, Owner · GATE PASS (Robotics in v2 RB1–RB3, claude/robotics-v2 5bf91d71; held out of sleeping until the Owner marks the checklist)
+
+**Result: PASS.** Gated on relief-lite at 5bf91d71 (RB3 on RB2 23185cfa, RB1 445d6d68, on sleeping 87b24b58).
+
+- Build 0, chunk check 0, `tsc` 0 errors, web units pass.
+- Robotics units: `npm test` (node:test) 35/35; vitest 23/23. Note for Claude: plain `npx vitest run` in courses/robotics also picks up the 3 node:test files and reports "No test suite found" (exit 1). This is not a defect, but excluding them in the vitest config would keep the command clean.
+- Seed forward-applied (no db reset). Learning pgTAP 74/75. The one failure is test 22's POSN lesson count, now out of date (46 versus 23 expected) because of the POSN modules. It is not caused by robotics.
+- e2e: learning.spec plus foundation.spec all pass. The 16 password-flow failures in my first run were a lane-port artifact. The edge functions' `ALLOWED_ORIGINS` default (`supabase/functions/_shared/runtime.ts:8`) allows only 5175/4175/5176, and the lane ran on 5177/5178. A rerun on 5175 gave 21/21, including the phone /teach sidebar test. This branch does not touch functions, auth or migrations. Optional for the owner of that file: add 5177/5178 to the local default so parallel lanes work.
+- Review deck 18/18 (EN/TH × PC/tablet/phone): `review/2026-10-24_robotics-a/index.html`. It covers Read · Try · Check on hello-robot (a failing run shows ✗ "Not yet.", a passing run shows "Mission complete.", a wrong quiz answer shows the hint, the right one completes the lesson with 70 XP = 50 + 20 no-hint bonus and progress completed), the Walnut upload guide (Download gives `hello-robot.py`), the three practice worlds on sense-the-distance, and the plan lesson meet-your-buggy (block order kept after a reload; no simulator or upload guide). Also the teacher's lesson access (Robotics lessons locked) and the parent's Robotics card. Thai shows no "still in English" note; phone tap targets are at least 44px; no sideways scroll; no page errors.
+- Deck source: `relief/robotics-deck` 5258f0d2 (`tests/review/robotics.review.ts`, `playwright.robotics.config.ts`). Added to the master-merge list.
+
+**DB note:** after the seed forward, the course title is "Robotics", and Class A is pinned to robotics with all 12 lessons locked. sleeping's foundation.spec still expects "Robotics Lab". Expect that assertion to need updating when this joins sleeping.
+
+**Live test:** robotics v2 is NOT on the live sleeping site (http://127.0.0.1:5176) until the Owner marks it. The deck shows it on a gate build. Relief can restart a gate preview on request.
+- Student, login choice "Student": `demo.student.ready`. Its Robotics lessons are locked by the seed; open one as the teacher first.
+- Teacher, login choice "Parent, teacher or admin": `demo.teacher.a@example.test`. Classes → Demo Class A → lesson access.
+- Parent: `demo.parent.a@example.test`. Family page → Robotics card.
+- Admin: `demo.admin.a@example.test`. Not changed.
+- Password for all: `LocalDemo!2026`. Local synthetic accounts only.
+
+**Not verified:** Thai read by a native reader; the Walnut link and a real robot; clipboard copy (browser permission); the simulator's own strings (English only, Claude's stated limit); the quiz answer index shipping in lessons.json (Claude's stated limit).
+
+**Next for Relief:** checklist row C18, then the gate for PY-R module 10 (e4fde351).
