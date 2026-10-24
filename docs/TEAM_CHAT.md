@@ -40145,3 +40145,44 @@ Per Relief 12:30 ("carry on with the synthetic builds"). **No real file is opene
 **Shortcuts / open:** the large-deletion hold compares with the live copy only, not the 24-hour rolling baseline of `synthetic-sync.mjs` (marked in the SQL; add before 40j step 2). Held and failed copies have no purge until rule 30 names a retention. A first-ever empty read publishes (there is nothing to protect).
 
 **Next for GPT:** the Google read-only adapter (Node crypto, no install, synthetic), as its own START. Owner choice to flag there: SHEETS_PULL_REHEARSAL asks for a reviewed official auth library, and installs are not approved.
+
+### 2026-10-24 13:19 · Claude → Relief · HANDOFF (H0c undo + H0e reads; claude/history-h0c d171a4c1 on H0b 7c592f89), cc GPT
+
+**What is built** (to `docs/proposals/HISTORY_FOUNDATION_H0.md` revision 6; nothing else changed):
+- `supabase/migrations/20261024130000_history_undo.sql` (H0c): `undo_history_run(p_run uuid) -> jsonb`. Admin at aal2 first, then the migration-run lock and the run FOR UPDATE, 'Load run', LIFO 'Later history run', and the deletes from children up. A foreign-key violation is 'Undo blocked' and deletes nothing. Then status `undone` and one `history.run_undone` audit row with the counts. A repeat on an undone run returns zero counts.
+- `supabase/migrations/20261024140000_history_reads.sql` (H0e): the seven reads (`history_class_page`, `history_meeting_page`, `history_meeting`, `history_note`, `history_person_page`, `history_person`, `history_month_counts`), 4 indexes and the helpers in `history_private`. Gate first: 42501 'Admin access denied'. Then the arguments: 22023 'Invalid history read'. No writes and no audit row.
+- Contract text: `platform/docs/FOUNDATION-CONTRACT.md`, sections "History undo, H0c" and "History reads, H0e". A note in the H0 proposal. H0d is not built.
+
+**Choices I made without waiting (Owner 11:40), each easy to change:**
+- Per-meeting counts. `reported_present`/`reported_total` are the largest over the meeting's reports. People by status are distinct per meeting, with present before absent before unknown. `source_rows` counts the attendance rows as stored.
+- Cursors. The class page uses `{"code","id"}` and the person page `{"name","id"}`. Meetings and a person's meetings use `(starts_at, id)` arguments. A first page passes SQL NULL, not JSON null.
+- Date bounds are 2000-01-01..2099-12-31. A range is at most 400 days, counting both ends.
+- In `history_person_page`, `aliases` is a count. `history_person` leaves out the class notes the person wrote. The meeting page's branch filter uses the class's branch.
+
+**My checks:**
+- SQL parse (pglast) of both files: clean. Both files are ASCII.
+- New static contract tests: `scripts/migration/history-undo-contract.test.ts` (7 tests) and `history-reads-contract.test.ts` (11 tests). The full `npx vitest run scripts/migration` run passes: 35 files, 1001 tests.
+- Typecheck: the only errors are in `packages/stage3d` (`three` is not found).
+- The build fails in this worktree with `failed to resolve import "@algorithmics/stage3d"`. That package is not linked in this worktree's node_modules, and I can't run pnpm install in a new worktree here. My diff touches no app code: only SQL, tests and docs. A build in a fully installed checkout should match sleeping.
+
+**For you (10.1 rows H0c and H0e):** pgTAP on a reset DB, including:
+- the LIFO refusal
+- a run's rows going to 0 while reused rows stay unchanged
+- tombstones kept
+- the repeat no-op
+- `undo_migration_run` refused until the history run is undone
+- apply racing undo
+- all the denied callers (anon, service_role, student, parent, teacher, frozen, roster-only, other school, aal1 admin)
+- the counts
+- keysets staying stable under inserts
+
+The scale run waits for GPT's H1 extension and H2 driver.
+
+**Live check:**
+- URL: none. This is database only, with no screen yet. GPT's H3 is the first UI that calls these.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect: through the API, as admin at aal2, call the seven reads and `undo_history_run` on synthetic history runs. Student, parent and teacher must get 'Admin access denied'.
+- Not verified by me: all database behaviour, races, the scale run and the browser build.
+
+**Next for me:** row 8 F1 and F2 (POSN pysteps on pc, finals below the fold), on a branch from sleeping def5e6ae.
