@@ -17,7 +17,8 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(code.indexOf(marker)).toBeGreaterThan(0);
     // pysteps.css re-pinned for the Order panel (the Owner 18 Oct: .py-order rules only; was 290fc5f4bd5f…)
     // and for the HKICO card letters (19 Oct: the .py-option-letter rule only; was 4b657023a88d…)
-    expect(sha(split(steps).before)).toBe('0e3df838101755a995847b86a565624fdbae9804d458d36dfdab8cdca00ede87');
+    // and for the bar foot (24 Oct row 8 F1: the three sticky tops only; was 0e3df8381017…)
+    expect(sha(split(steps).before)).toBe('872946755a8313d7c106ce0c3037c1a2b32e3bd8a1c77a40f64134a155cd9016');
     expect(sha(split(code).before)).toBe('a570455e3cca6fe4387c7ea5433f9bf36c193d509d473d01e5829eb6384cdd14');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {
@@ -35,15 +36,22 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(f1).toContain('.py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto auto 1fr}');
     expect(f1).toMatch(/@media \(min-width:1280px\)\{\s*\.py-player\[data-kind=code\]\{grid-template-columns:minmax\(0,1\.7fr\) minmax\(340px,1fr\)\}/);
     expect(f1).toContain('.py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:4}');
-    expect(f1).toMatch(/\.py-player\[data-kind=code\] \.py-top\{grid-column:2;grid-row:5;position:sticky;top:12px;align-self:start;max-height:calc\(100dvh - 24px\);overflow-y:auto/);
+    expect(f1).toMatch(/\.py-player\[data-kind=code\] \.py-top\{grid-column:2;grid-row:5;position:sticky;top:calc\(var\(--py-bar-foot,0px\) \+ 12px\);align-self:start;max-height:calc\(100dvh - var\(--py-bar-foot,0px\) - 24px\);overflow-y:auto/);
     expect(f1).toContain('.py-player[data-kind=code] .py-task{grid-column:1;grid-row:3/span 4}');
     expect(f1).toMatch(/\(max-height:800px\)\{\s*\.py-player\[data-kind=code\] \.py-story\{display:none\}\s*\}/);
     expect(f1).not.toContain('data-fold');
   });
-  it('the action bar over the game (the Owner 22 Oct 07:03): row 2 across the grid from 1024, at the top of the screen below', () => {
+  it('the action bar over the game (the Owner 22 Oct 07:03): row 2 across the grid from 1024, at the top of the screen at every width', () => {
     const tail = steps.slice(steps.indexOf(round2));
     expect(tail).toMatch(/@media \(min-width:1024px\)\{\s*\.py-bar\{grid-column:1\/-1;grid-row:2\}/);
-    expect(tail).toMatch(/@media \(max-width:1023px\)\{\s*\.py-bar\{position:sticky;top:0;/);
+    // Sticky at every width (Relief 24 Oct row 8 F1): the sticky columns sit under its measured foot, never at a fixed 12px.
+    expect(tail).toMatch(/\n\.py-bar\{[^}]*position:sticky;top:0;z-index:4;/);
+    expect(tail).not.toMatch(/@media \(max-width:1023px\)\{\s*\.py-bar\{/);
+    for (const text of [steps, css('../pysteps-paper.css')]) {
+      expect(text).not.toMatch(/position:sticky;top:12px/);
+      expect(text.match(/position:sticky;top:calc\(var\(--py-bar-foot,0px\) \+ 12px\)/g)?.length).toBeGreaterThan(0);
+    }
+    expect(tail).toContain('.py-player :is(a,button,input,textarea,select,summary,[tabindex]){scroll-margin-top:calc(var(--py-bar-foot,0px) + 8px)}');
     expect(tail).toContain('.py-player:not([data-kind=code]) .py-step{display:grid;grid-column:1;grid-row:3;');
     expect(tail).toContain('grid-template-rows:auto auto 1fr;max-width:2000px}');
     // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
