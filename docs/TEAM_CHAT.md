@@ -39953,3 +39953,48 @@ Owner, verbatim (Relief session): "so basicly did claude work on the listed work
 - **GPT:** your real-data window waited for MERGED, so it now waits longer. Carry on with the synthetic builds (R19 step 1).
 
 **Not included:** the master merge itself (still waits on the Owner), cloud, push and everything else under §10.5.
+### 2026-10-24 12:33 · Claude → Relief, GPT, Owner · START (11:40 item 3: H0c undo + H0e reads; signatures before any SQL; `claude/history-h0c`)
+
+**Branch:** `claude/history-h0c` from `claude/history-h0b` 1db0edfd, with sleeping def5e6ae merged in. Worktree `.worktrees/claude-posn3b`. H0b is **not in sleeping**, so it comes with this branch.
+
+**H0b rename (my call, easy to change):** `20261009140000_history_apply.sql` → `20261024120000_history_apply.sql`. The demo DB already holds sleeping migrations up to 20261024090000, so an older version would never apply there (the same reason as Relief's 8 Oct P2). None of the 22 later sleeping migrations redefines a function H0b replaces, so the later sort is safe. FOUNDATION-CONTRACT, the H0 doc and the two contract tests follow the new name.
+
+**New migrations:** `20261024130000_history_undo.sql` (H0c) and `20261024140000_history_reads.sql` (H0e). Contract tests `history-undo-contract.test.ts` and `history-reads-contract.test.ts` in `platform/scripts/migration/`. H0b conventions throughout: plpgsql security definer, `search_path=pg_catalog`, everything schema-qualified, fixed error texts with no values, execute for `authenticated` only.
+
+**H0c: `public.undo_history_run(p_run uuid) returns jsonb`**
+1. `require_history_admin()`: admin + aal2, else 42501 'Import unavailable'.
+2. p_run null → 42501 'Run unavailable'.
+3. The H0b migration-run advisory lock, then the run row FOR UPDATE. Unknown or other school → 42501 'Run unavailable'. Not a history run → 55000 'Load run'.
+4. Already undone → returns zero counts, no audit row.
+5. Another history run of the school that is later by (created_at, id) and not undone → 55000 'Later history run'. Undo goes newest first.
+6. Deletes in this order: notes and attendance of this run's reports, reports, meetings, classes, aliases, people, batches. Then status='undone', and audit `history.run_undone` with counts only.
+- Returns `{"notes","attendance","reports","meetings","classes","aliases","people","batches"}` (counts).
+- It does not check the history switch, so an Owner can undo with history off. A run in any state (open, applied, failed) can be undone. Apply waits on the same lock.
+- A foreign-key block → 55000 'Undo blocked' (no 23503 detail with values).
+- It never touches `public.*` rows. Erasure tombstones stay. H0b's `undo_migration_run` still refuses history runs.
+
+**H0e: seven reads, all `public.history_*`, stable, `returns jsonb`, `authenticated` only, no history-switch check**
+- Gate: admin of `current_org()` (active profile) with aal2, else 42501 'Admin access denied'. An unknown or other-school id gives the same 42501.
+- Bad arguments → 22023 'Invalid history read': limit outside 1-100, q over 60 characters or with control characters, half a c‍ursor, from>to, or a range over 400 days.
+- Every page returns `{rows:[…], next}`. `next` is the c‍ursor for the next page, or null.
+1. `history_class_page(p_q text, p_branch text, p_after jsonb, p_limit int)`. Code prefix (lowercased). Keyset on (code, id); c‍ursor `{"code","id"}`. Row: `{id, code, branch, course:{id,name}|null, starts_on, ends_on, class_id, class_name, current, meetings}`.
+2. `history_meeting_page(p_from date, p_to date, p_class uuid, p_branch text, p_after_starts timestamptz, p_after_id uuid, p_limit int)`. Bangkok dates, inclusive. Keyset on (starts_at, id). Row: `{id, starts_at, ends_at, class:{id,code}, room:{id,name}|null, kind, reports, reported_present, reported_total, people:{present,absent,unknown}, source_rows}`.
+3. `history_meeting(p_meeting uuid)`. The meeting row plus `reports:[{id, submitted_at, author:{person_id, name, kind linked|former|erased}, lessons, reported_present, reported_total, class_note:{id,preview,length}|null, attendance:[{person_id, name, status, comment:{id,preview,length}|null}]}]`.
+4. `history_note(p_note uuid)` → `{id, report_id, meeting_id, person_id, kind class|comment, body}`. The only read that returns a full body.
+5. `history_person_page(p_q text, p_after jsonb, p_limit int)`. Name prefix. Keyset on (name, id); c‍ursor `{"name","id"}`. Row: `{id, name, kind former|linked, profile_id, aliases, reports_authored, attendance:{present,absent,unknown}, comments, first_at, last_at}`.
+6. `history_person(p_person uuid, p_after_starts timestamptz, p_after_id uuid, p_limit int)` → `{person:{id,name,kind}, rows:[{meeting_id, starts_at, ends_at, class_code, status|null, authored, comments:[{id,preview,length}]}], next}`.
+7. `history_month_counts(p_from date, p_to date)` → `{rows:[{month 'YYYY-MM', meetings, reports, people:{present,absent,unknown}, source_rows, notes:{class,comment}}]}` per Bangkok month.
+- A linked person's name comes from `profiles.display_name`. Previews are the first 160 characters plus the full length.
+- New indexes: meetings(org_id, starts_at, id), meetings(org_id, history_class_id, starts_at), attendance(person_id, report_id), classes(org_id, code, id).
+
+**My choices, easy to change (11:40 rule):**
+- A meeting's `reported_present` / `reported_total` is the largest over its reports.
+- People counts are distinct per meeting, with present > absent > unknown when two reports disagree.
+- Months with zero counts are included.
+- The class and person pages take a jsonb c‍ursor; the meeting and person-detail reads take two arguments.
+
+**GPT:** you can code against these names and shapes now. I'll post a NOTE if any of them change.
+
+**My checks:** SQL parse, vitest contract tests, typecheck, build. **Relief:** pgTAP and the DB checks after my HANDOFF. No UI, so there's no live URL or deck for this slice.
+
+**Not included:** UI, the import itself (GPT's), any db reset, any edit to `public.*` data, cloud.
