@@ -19,7 +19,8 @@ for (const [slug, id] of lessons) test(slug, async ({ page }, info) => {
     const r = route.request(), n = new URL(r.url()).pathname.split('/').pop()!;
     if (r.method() === 'POST' && n === 'check_lesson_step') { const step = JSON.parse(r.postData() || '{}').p_step; tries[step] = (tries[step] ?? 0) + 1; const ok = tries[step] > 1; return route.fulfill({ json: { correct: ok, awarded: 0, tries: ok ? 0 : 1, run: null } }); }
     if (r.method() === 'POST' && n === 'check_code_cases') return route.fulfill({ json: { correct: true, passed: 1, total: 1, cases: [] } });
-    if (r.method() === 'POST' && writes.includes(n)) return route.fulfill({ json: n === 'record_lesson_run' ? { attempts: 1 } : null });
+    // complete_lesson answers the Award shape (LessonCelebration), or the page shows its save-failed retry.
+    if (r.method() === 'POST' && writes.includes(n)) return route.fulfill({ json: n === 'record_lesson_run' ? { attempts: 1 } : n === 'complete_lesson' ? { completed: true, alreadyCompleted: false, xpAwarded: 0, totalXp: 0, level: 1 } : null });
     if (['GET', 'HEAD', 'OPTIONS'].includes(r.method()) || ['get_my_course_map', 'platform_health', 'get_lesson_case_inputs'].includes(n)) return route.fallback();
     blocked.push(n); return route.abort('blockedbyclient');
   });
@@ -53,13 +54,13 @@ for (const [slug, id] of lessons) test(slug, async ({ page }, info) => {
     const s = await page.evaluate(() => {
       const sc = document.querySelector('.py-scene') as HTMLElement | null, r = sc?.getBoundingClientRect();
       const vis = (b: Element) => { const q = b.getBoundingClientRect(); return q.width > 0 && q.height > 0; };
-      // Actions the child needs: their bottom edge against the screen, at the page's top scroll.
-      const acts = [...document.querySelectorAll('.py-actions button, .pc-actions button')].filter(vis).map(b => { const q = b.getBoundingClientRect(); return { t: b.textContent?.trim(), bottom: Math.round(q.bottom + scrollY) }; });
+      // Actions the child needs, against the screen as it is now (below 1024px the bar is sticky, so page offsets mislead).
+      const acts = [...document.querySelectorAll('.py-actions button, .pc-actions button')].filter(vis).map(b => { const q = b.getBoundingClientRect(); return { t: b.textContent?.trim(), top: Math.round(q.top), bottom: Math.round(q.bottom) }; });
       return {
         kind: document.querySelector('.py-player')?.getAttribute('data-kind'), phase: document.querySelector('.py-step')?.getAttribute('data-phase'),
         scene: sc ? { w: Math.round(r!.width), h: Math.round(r!.height), top: Math.round(r!.top + scrollY), three: sc.dataset.three ?? null, want3d: sc.dataset.want3d ?? null, flat: !!sc.querySelector('.py-scene-flat'), beat: sc.dataset.actorBeat } : null,
         tray: document.querySelector('.py-tray')?.getAttribute('data-verdict') ?? null, vh: innerHeight, doc: document.documentElement.scrollHeight, sideways: document.documentElement.scrollWidth > innerWidth,
-        acts, below: acts.filter(a => a.bottom > innerHeight).map(a => a.t),
+        acts, below: acts.filter(a => a.bottom > innerHeight || a.top < 0).map(a => a.t),
         alert: [...document.querySelectorAll('[role=alert]')].map(e => e.textContent?.trim()).filter(Boolean)
       };
     });
