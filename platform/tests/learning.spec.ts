@@ -99,13 +99,13 @@ test('ordinary seeded student: Continue opens a playable lesson, no dead studio 
   await expect(page.getByText(copy.en.notOpen)).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Open full studio' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'My experiment' })).toHaveCount(0);
-  // Exactly the 18 real Luau lessons, the 37 POSN written-test lessons, the 23 POSN Python lessons and the 29 HKICO Python lessons (Demo Other Class, seed
+  // Exactly the 18 real Luau lessons, the 37 POSN written-test lessons, the 29 POSN Python lessons and the 29 HKICO Python lessons (Demo Other Class, seed
   // 20_learning.sql); the seed's placeholder lessons are not offered. The course list holds every course's count in one
   // place: ?look=classic shows it as the quest board (CourseDestinations, no 3D, the cel look's own fallback), one card per course.
   await page.goto('/learn/courses?look=classic');
   const destinations = page.locator('a.course-destination');
   await expect(destinations).toHaveCount(4);
-  for (const [title, total] of [['Luau Lab', 18], ['POSN code tracing', 37], ['POSN Python', 23], ['HKICO Python', 29]] as const) {
+  for (const [title, total] of [['Luau Lab', 18], ['POSN code tracing', 37], ['POSN Python', 29], ['HKICO Python', 29]] as const) {
     const card = destinations.filter({ has: page.locator('.course-destination-title', { hasText: new RegExp(`^${title}$`) }) });
     await expect(card.locator('.course-destination-details')).toContainText(`${total} lessons`);
   }

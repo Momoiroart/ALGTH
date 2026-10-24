@@ -1,0 +1,120 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000505",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "stuck": "c,d",
+  "reset": "d",
+  "zero": "b,c",
+  "tile": "one",
+  "q46": "a",
+  "challenge": "v1776"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "one": "tile-one",
+   "i": "tile-i",
+   "zero": "tile-zero"
+  },
+  "q46": {
+   "a": "q46-a",
+   "b": "q46-b",
+   "c": "q46-c"
+  },
+  "challenge": {
+   "v1776": "ch-1776",
+   "v1976": "ch-1976",
+   "v1984": "ch-1984",
+   "v2444": "ch-2444"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\ns = 0\ni = 1\nwhile i <= n:\n    j = 1\n    while j <= n:\n        s = s + i * j\n        j = j + 1\n    i = i + 1\nprint(s)\n",
+   "how": "# j goes back to 1 at the start of every row: this line moves inside the outer loop, just above the inner loop\n    j = 1\n# s is one total for all rows: it must start once, not again in every row\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "N = int(input())\nfound = False\ni = 0\nwhile i <= 5:\n    j = 0\n    while j <= 5:\n        if 2 * i + 3 * j == N:\n            print(i, j)\n            found = True\n        j = j + 1\n    i = i + 1\nif found == False:\n    print(\"NO\")\n",
+   "how": "# Read N; found starts as False, above both loops; i runs from 0 to 5\n# j starts again for every i: inside the outer loop, just above the inner loop\n    j = 0\n# inside both loops: when 2 * i + 3 * j == N, print i and j, and found becomes True\n# after both loops: if found is still False, print NO\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "6"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "13"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "25"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

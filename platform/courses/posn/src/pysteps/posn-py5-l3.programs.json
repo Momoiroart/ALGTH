@@ -1,0 +1,12 @@
+{
+ "predict": {"code":"c = 0\ni = 1\nwhile i <= 4:\n    j = 1\n    while j <= i:\n        c = c + 1\n        j = j * 2\n    i = i * 2\nprint(c)\n"},
+ "jumps": {"code":"i = 1\nwhile i < 30:\n    print(i)\n    i = i * 3\n","trace":true},
+ "double": {"code":"c = 0\nj = 1\nwhile j <= 10:\n    c = c + j\n    j = j * 2\nprint(c)\n"},
+ "grow": {"code":"i = 1\nwhile i < 20:\n    j = 1\n    while j <= i:\n        print(i, j)\n        j = j * 2\n    i = i * 4\n","trace":true},
+ "tile": {"code":"c = 0\ni = 1\nwhile i <= 16:\n    j = 1\n    while j <= i:\n        c = c + 1\n        j = j * 2\n    i = i * ____\nprint(c)\n","show":true},
+ "tile-two": {"code":"c = 0\ni = 1\nwhile i <= 16:\n    j = 1\n    while j <= i:\n        c = c + 1\n        j = j * 2\n    i = i * 2\nprint(c)\n"},
+ "tile-three": {"code":"c = 0\ni = 1\nwhile i <= 16:\n    j = 1\n    while j <= i:\n        c = c + 1\n        j = j * 2\n    i = i * 3\nprint(c)\n"},
+ "tile-four": {"code":"c = 0\ni = 1\nwhile i <= 16:\n    j = 1\n    while j <= i:\n        c = c + 1\n        j = j * 2\n    i = i * 4\nprint(c)\n"},
+ "console": {"code":"i = 3\nwhile i <= 12:\n    j = 1\n    while j < i:\n        j = j * 2\n    print(i, j)\n    i = i * 2\n"},
+ "challenge": {"code":"i = 1\nc = 0\nwhile i < 199:\n    j = 1\n    while j <= i:\n        c = c + j\n        j = j * 2\n    i = i * 4\nprint(c)\n"}
+}

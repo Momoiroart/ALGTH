@@ -242,6 +242,7 @@ insert into public.course_versions(id,org_id,course_id,version,published) values
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-values','{"en":"POSN Python · Variables, input/output and operators","th":"สอวน. Python · ตัวแปร การรับส่งข้อมูล และตัวดำเนินการ"}',210) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-decisions','{"en":"POSN Python · Decisions","th":"สอวน. Python · การตัดสินใจ"}',230) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000004','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-loops','{"en":"POSN Python · while loops","th":"สอวน. Python · วนซ้ำด้วย while"}',240) on conflict do nothing;
+insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000005','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-nested','{"en":"POSN Python · Nested loops","th":"สอวน. Python · ลูปซ้อน"}',250) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1400000-0000-4000-8000-000000000008','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','posn-py-patterns','{"en":"POSN Python · Loop patterns","th":"สอวน. Python · รูปแบบการวนซ้ำ"}',245) on conflict do nothing;
 update public.modules set title='{"en":"POSN Python · while loops","th":"สอวน. Python · วนซ้ำด้วย while"}' where id='e1400000-0000-4000-8000-000000000004' and course_id='d1000000-0000-4000-8000-000000000004';
 insert into public.class_courses(org_id,class_id,course_id,version_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','d1000000-0000-4000-8000-000000000104') on conflict do nothing;
@@ -321,6 +322,20 @@ insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,k
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000804','locked') on conflict do nothing;
 insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000805','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000008','posn-py4-final','{"en":"Module 4 final challenge","th":"โจทย์ท้าทายท้ายบทที่ 4"}',805,'trace',50,'posn-2026-09-v1','["posn-py4-final:challenge"]') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000805','locked') on conflict do nothing;
+-- Module 5, nested loops (Python module 5 for the learner; the M5 content checkpoint, 24 Oct): PY5 L1 to L5, then the
+-- final lesson. Its module sorts at 250, right after loop patterns (245); its lessons are 100 x topic + place.
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000501','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000005','posn-py5-l1','{"en":"Rows and burrows: a loop inside a loop","th":"แถวและโพรง: ลูปในลูป"}',501,'trace',50,'posn-2026-09-v1','["posn-py5-l1:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000501','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000502','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000005','posn-py5-l2','{"en":"Where the print sits: Nana''s log","th":"print อยู่ตรงไหน: บันทึกของนานา"}',502,'trace',50,'posn-2026-09-v1','["posn-py5-l2:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000502','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000503','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000005','posn-py5-l3','{"en":"Doubling loops: Captain Tao''s fence","th":"ลูปที่คูณ 2: เสารั้วของกัปตันเต่า"}',503,'trace',50,'posn-2026-09-v1','["posn-py5-l3:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000503','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000504','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000005','posn-py5-l4','{"en":"Pairs that pass a test: Captain Tao''s raft","th":"คู่ที่ผ่านเงื่อนไข: แพของกัปตันเต่า"}',504,'trace',50,'posn-2026-09-v1','["posn-py5-l4:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000504','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000505','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000005','posn-py5-l5','{"en":"Reset the inner counter: Pong''s counter","th":"ตั้งตัวนับกลับ: ตัวนับของป๋อง"}',505,'trace',50,'posn-2026-09-v1','["posn-py5-l5:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000505','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1310000-0000-4000-8000-000000000506','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000005','posn-py5-final','{"en":"Module 5 final challenge","th":"โจทย์ท้าทายท้ายบทที่ 5"}',506,'trace',50,'posn-2026-09-v1','["posn-py5-final:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000004','f1310000-0000-4000-8000-000000000506','locked') on conflict do nothing;
 -- HKICO Python (the Owner 19 Oct, "Approve, build it"): its own course, id …0005, course version hkico-py-2026-10-v1. Module N:
 -- id e1500000-…-N, sort_order 300 + 10 × N (courses/posn/src/modules.ts hkicoModules); a lesson's sort_order is 100 × N + its
 -- place and its id f1500000-… ends in that number. Lessons keep content_version posn-2026-09-v1 (they ship in the POSN package).
@@ -1630,6 +1645,156 @@ insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,
 ('f1500000-0000-4000-8000-000000000506'::uuid,'challenge','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',5,true,'{}'::jsonb,array['c'],'{}'::text[])
 on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
 -- end py-step keys hkico-py5-final
+
+-- py-step keys posn-py5-l1 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000501'::uuid and step not in ('predict','rows','field','sums','tile','q32','challenge','fix:case-1','fix:case-2','fix:case-3','fix:case-4','fix:case-5','fix:how','write:case-1','write:case-2','write:case-3','write:case-4','write:case-5','write:how');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1310000-0000-4000-8000-000000000501'::uuid,'predict','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',0,false,'{"*":{"out":"6\n","error":null}}'::jsonb,array['c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000501'::uuid,'rows','82eb852e86de9ba79157ee14766349933a9aead18193e50a4c5fbd720012cf46',2,false,'{}'::jsonb,array['b','d'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000501'::uuid,'field','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',2,false,'{}'::jsonb,array['b'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000501'::uuid,'sums','d9cfcddb37a0c7da0c00edc6bfa180efe7f40fd1e5494d4c59a2dcaaac84af84',2,false,'{}'::jsonb,array['b','c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000501'::uuid,'tile','67d4143062b55c25f383c9fabbbf1422fad06a2fe0644b43da67c17886dd4bd4',2,false,'{"lt":{"out":"6\n","error":null},"le":{"out":"10\n","error":null},"gt":{"out":"0\n","error":null}}'::jsonb,array['lt'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000501'::uuid,'q32','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',2,false,'{}'::jsonb,array['c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000501'::uuid,'challenge','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',5,true,'{}'::jsonb,array['d'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
+('f1310000-0000-4000-8000-000000000501'::uuid,'fix:case-1','4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5',1,true,'{}'::jsonb,'{}'::text[],array['10'],E'4',true),
+('f1310000-0000-4000-8000-000000000501'::uuid,'fix:case-2','6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1',false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'fix:case-3','76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'8',false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'fix:case-4','1da51b8d8ff98f6a48f80ae79fe3ca6c26e1abb7b7d125259255d6d2b875ea08',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'13',false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'fix:case-5','9e11c362bc3d3572970b973d5cd86c073da358b6f9bceaa3be65d1a6487f8819',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'25',false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'fix:how','7647127a1b74951ed59182642a5402f1a7676066893d069cb8fdd54e051ea847',5,false,'{}'::jsonb,'{}'::text[],array['n = int(input())','total = 0','r = 1','# Rows 1 to n: the last row, r = n, is visited too, so <=','while r <= n:','    # Inside the outer loop, so every row starts again at burrow 1','    b = 1','    # Row r has r burrows, so the inner limit is r, not n','    while b <= r:','        total = total + 1','        b = b + 1','    r = r + 1','# After both loops (no indent): it prints once','print(total)'],null,false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'write:case-1','19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7',1,true,'{}'::jsonb,'{}'::text[],array['9'],E'3',true),
+('f1310000-0000-4000-8000-000000000501'::uuid,'write:case-2','6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1',false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'write:case-3','b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'5',false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'write:case-4','89aa1e580023722db67646e8149eb246c748e180e34a1cf679ab0b41a416d904',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'11',false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'write:case-5','51e8ea280b44e16934d4d611901f3d3afc41789840acdff81942c2f65009cd52',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'16',false),
+('f1310000-0000-4000-8000-000000000501'::uuid,'write:how','893c00014c6f85c06947baab2856255ecdcc3ca3ca033db7852f3aad6489ec08',5,false,'{}'::jsonb,'{}'::text[],array['# 1. Read n','n = int(input())','count = 0','r = 1','# 2. One outer round per row, rows 1 to n','while r <= n:','    # every row starts again at burrow 1','    b = 1','    # row r has 2 * r - 1 burrows','    while b <= 2 * r - 1:','        count = count + 1','        b = b + 1','    r = r + 1','# 3. After both loops: the count','print(count)'],null,false)
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;
+-- end py-step keys posn-py5-l1
+
+-- py-step keys posn-py5-l2 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000502'::uuid and step not in ('predict','where','pairs','rowsum','tile','console','challenge','fix:case-1','fix:case-2','fix:case-3','fix:case-4','fix:case-5','fix:how','write:case-1','write:case-2','write:case-3','write:case-4','write:case-5','write:how');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1310000-0000-4000-8000-000000000502'::uuid,'predict','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',0,false,'{"*":{"out":"1 1\n1 2\n1 3\n2 1\n2 2\n2 3\n","error":null}}'::jsonb,array['d'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000502'::uuid,'where','e6bc6511e14418594177bd2cbec35961165fd497a528437a4b1481daaa939657',2,false,'{}'::jsonb,array['a','d'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000502'::uuid,'pairs','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',2,false,'{}'::jsonb,array['b'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000502'::uuid,'rowsum','c4b3419db7621d449539d916fe5fe03f09933ee26d0c76ce0a1b9b5eeb71af2a',2,false,'{}'::jsonb,array['a','c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000502'::uuid,'tile','61098a4bf2a5e216533e5f2994d8f290308b310f2efa046548a96302afe412ea',2,false,'{"lt":{"out":"1 2\n1 3\n2 3\n","error":null},"le":{"out":"1 1\n1 2\n1 3\n2 2\n2 3\n3 3\n","error":null},"gt":{"out":"2 1\n3 1\n3 2\n","error":null}}'::jsonb,array['le'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000502'::uuid,'console','f24ec5e0e9f60d5e85186cd627301f6806b70e8ba484fad4d1ea1473a5813c0d',3,false,'{}'::jsonb,'{}'::text[],array['1 1','1 2','1 3','2 2','2 3']),
+('f1310000-0000-4000-8000-000000000502'::uuid,'challenge','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',5,true,'{}'::jsonb,array['b'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
+('f1310000-0000-4000-8000-000000000502'::uuid,'fix:case-1','80372a91a9f08a9f1d3afe720c9e5e48e560f6b8b135f3b78502d16996520608',1,true,'{}'::jsonb,'{}'::text[],array['1','1','2','1','2','3'],E'3',true),
+('f1310000-0000-4000-8000-000000000502'::uuid,'fix:case-2','6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1',false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'fix:case-3','acd5a7a6279bc1aec3d6a6cb472a5833c36d135632d32411f239b7fd55825097',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'4',false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'fix:case-4','65de6ad82b9f704f1029ccb83ff4afeacc83a07b443f7b422961bb36ff91e66a',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'2',false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'fix:case-5','e0f5c9a512c15abe68a787675ab0cc8c72e993a4943c26e7675aa5078c4b9b7b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'5',false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'fix:how','c9dc746f1cada7c6d0ade46c1d71a6980f22dced7e241b422e09fe2351a179cd',5,false,'{}'::jsonb,'{}'::text[],array['# Row i calls 1, 2, ..., i: the number i too, so <=','    while j <= i:','# one line for every number called: move print(j) into the inner loop, above j = j + 1','# the other lines stay as they are'],null,false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'write:case-1','3c70606483c634c1d6b450aeba581f87072fa50f94f303371b8ca6ab6fe77a6e',1,true,'{}'::jsonb,'{}'::text[],array['2','3','6'],E'3',true),
+('f1310000-0000-4000-8000-000000000502'::uuid,'write:case-2','d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'2',false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'write:case-3','3b0f228818e6bc4a4f9d3790e81012cc8cd94ec820d7e6663a76fbc6f9907d96',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'4',false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'write:case-4','a854f3fcbb4d40d8d64c22ee541d7bc1708b3fb3569ea64ffd96129397491011',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'5',false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'write:case-5','fb9345d72e6371fa3df493114fe169ea4eaeec7d4fd6ba55f81f5c8c4b18c240',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'6',false),
+('f1310000-0000-4000-8000-000000000502'::uuid,'write:how','bbf7fd11c7f8d18b04f3c20a574f61894b32a0f2886ea50d563877440f94b8f5',5,false,'{}'::jsonb,'{}'::text[],array['# Read n; the outer loop takes i from 1 to n, and inside it the inner loop takes j from 1 to n','# inside both loops: only the pairs with i smaller than j','        if i < j:','# the print goes inside that if, and j = j + 1 after it','# (nothing after the loops)'],null,false)
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;
+-- end py-step keys posn-py5-l2
+
+-- py-step keys posn-py5-l3 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000503'::uuid and step not in ('predict','jumps','double','grow','tile','console','challenge','fix:case-1','fix:case-2','fix:case-3','fix:case-4','fix:case-5','fix:how','write:case-1','write:case-2','write:case-3','write:case-4','write:case-5','write:how');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1310000-0000-4000-8000-000000000503'::uuid,'predict','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',0,false,'{"*":{"out":"6\n","error":null}}'::jsonb,array['b'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000503'::uuid,'jumps','c4b3419db7621d449539d916fe5fe03f09933ee26d0c76ce0a1b9b5eeb71af2a',2,false,'{}'::jsonb,array['a','c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000503'::uuid,'double','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',2,false,'{}'::jsonb,array['b'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000503'::uuid,'grow','82eb852e86de9ba79157ee14766349933a9aead18193e50a4c5fbd720012cf46',2,false,'{}'::jsonb,array['b','d'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000503'::uuid,'tile','04efaf080f5a3e74e1c29d1ca6a48569382cbbcd324e8d59d2b83ef21c039f00',2,false,'{"two":{"out":"15\n","error":null},"three":{"out":"7\n","error":null},"four":{"out":"9\n","error":null}}'::jsonb,array['four'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000503'::uuid,'console','b4bf57129200e690fc54e46e05c1b63b7ecde82e09c8c733aaecaba472de8b5a',3,false,'{}'::jsonb,'{}'::text[],array['3 4','6 8','12 16']),
+('f1310000-0000-4000-8000-000000000503'::uuid,'challenge','ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',5,true,'{}'::jsonb,array['a'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
+('f1310000-0000-4000-8000-000000000503'::uuid,'fix:case-1','4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5',1,true,'{}'::jsonb,'{}'::text[],array['10'],E'8',true),
+('f1310000-0000-4000-8000-000000000503'::uuid,'fix:case-2','6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1',false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'fix:case-3','e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'5',false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'fix:case-4','6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'50',false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'fix:case-5','811786ad1ae74adfdd20dd0372abaaebc6246e343aebd01da0bfc4c02bf0106c',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'300',false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'fix:how','78538dd8ecd158c0e9121305bd92870234372165dcf33045578aa477708081c0',5,false,'{}'::jsonb,'{}'::text[],array['# Nana''s jumps go 1, 2, 4, ...: each jump is twice the last, so multiply','        j = j * 2','# the posts stand at 1, 2, 4, 8, ...: the post line must double the same way','# the other lines stay as they are'],null,false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'write:case-1','581e1dacd3abae91ad339ae6cb252343c49208ad77728b8f936a0634a4b058f6',1,true,'{}'::jsonb,'{}'::text[],array['1','2','4','5'],E'30',true),
+('f1310000-0000-4000-8000-000000000503'::uuid,'write:case-2','6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'2',false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'write:case-3','056eabd43c96f0dd8476bdb34f11f0d73b12863352134cdf0035b90339d91642',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'9',false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'write:case-4','b00a60cedaf2d4ae685f64d630c6d110516bd2a3af0783177e43c1c6115e27aa',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'100',false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'write:case-5','d9d87b8b54c3119d4b7abbb1b6f6c0508718bdfa1ac31f11337b78482dbf55d3',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'500',false),
+('f1310000-0000-4000-8000-000000000503'::uuid,'write:how','88d4ee0987e4d8f2edfb08a1b02532fb74788c2292b7bebdb1a01f872c809dfe',5,false,'{}'::jsonb,'{}'::text[],array['# Read n; one outer round per post, starting at i = 1 while i <= n','# in each post: c starts at 0, j starts at 1, and the inner loop counts the jumps while j <= i, doubling j','# after the inner loop: print c, then the next post is three times as far','    i = i * 3'],null,false)
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;
+-- end py-step keys posn-py5-l3
+
+-- py-step keys posn-py5-l4 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000504'::uuid and step not in ('predict','grid','ineq','ring','tile','q55','challenge','fix:case-1','fix:case-2','fix:case-3','fix:case-4','fix:case-5','fix:how','write:case-1','write:case-2','write:case-3','write:case-4','write:case-5','write:how');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1310000-0000-4000-8000-000000000504'::uuid,'predict','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',0,false,'{"*":{"out":"3\n","error":null}}'::jsonb,array['b'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000504'::uuid,'grid','82eb852e86de9ba79157ee14766349933a9aead18193e50a4c5fbd720012cf46',2,false,'{}'::jsonb,array['b','d'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000504'::uuid,'ineq','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',2,false,'{}'::jsonb,array['c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000504'::uuid,'ring','e6bc6511e14418594177bd2cbec35961165fd497a528437a4b1481daaa939657',2,false,'{}'::jsonb,array['a','d'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000504'::uuid,'tile','67d4143062b55c25f383c9fabbbf1422fad06a2fe0644b43da67c17886dd4bd4',2,false,'{"lt":{"out":"4\n","error":null},"le":{"out":"5\n","error":null},"eq":{"out":"1\n","error":null}}'::jsonb,array['lt'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000504'::uuid,'q55','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',2,false,'{}'::jsonb,array['c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000504'::uuid,'challenge','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',5,true,'{}'::jsonb,array['d'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
+('f1310000-0000-4000-8000-000000000504'::uuid,'fix:case-1','2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3',1,true,'{}'::jsonb,'{}'::text[],array['8'],E'12',true),
+('f1310000-0000-4000-8000-000000000504'::uuid,'fix:case-2','6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'5',false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'fix:case-3','4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'9',false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'fix:case-4','670671cd97404156226e507973f2ab8330d3022ca96e0c93bdbdb320c41adcaf',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'20',false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'fix:case-5','108c995b953c8a35561103e2014cf828eb654a99e310f87fab94c2f4b7d2a04f',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'30',false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'fix:how','21bba644e379549d52b386c1d2b159a9ae879115df733860d4f10b6abd8dff2d',5,false,'{}'::jsonb,'{}'::text[],array['# every pair counted carries at least one water jug, so b starts at 1, not 0','    b = 1','# a load of exactly n kg is allowed too: check the sign in the if','# the other lines stay as they are'],null,false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'write:case-1','3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278',1,true,'{}'::jsonb,'{}'::text[],array['13'],E'2',true),
+('f1310000-0000-4000-8000-000000000504'::uuid,'write:case-2','6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'0',false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'write:case-3','ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1',false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'write:case-4','0e17daca5f3e175f448bacace3bc0da47d0655a74c8dd0dc497a3afbdad95f1f',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'4',false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'write:case-5','6c658ee83fb7e812482494f3e416a876f63f418a0b8a1f5e76d47ee4177035cb',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'6',false),
+('f1310000-0000-4000-8000-000000000504'::uuid,'write:how','b56a401387a30489b23d46013cf9a0cb2568b26e300407e9a821aba16a6f19b4',5,false,'{}'::jsonb,'{}'::text[],array['# Read r; count starts at 0','# both loops run from -r to r: x starts at -r here, and y starts at -r inside the outer loop','x = -r','# inside both loops: count the point when x * x + y * y is at most r * r','# after both loops: print the count'],null,false)
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;
+-- end py-step keys posn-py5-l4
+
+-- py-step keys posn-py5-l5 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000505'::uuid and step not in ('predict','stuck','reset','zero','tile','q46','challenge','fix:case-1','fix:case-2','fix:case-3','fix:case-4','fix:case-5','fix:how','write:case-1','write:case-2','write:case-3','write:case-4','write:case-5','write:how');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1310000-0000-4000-8000-000000000505'::uuid,'predict','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',0,false,'{"*":{"out":"3\n","error":null}}'::jsonb,array['b'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000505'::uuid,'stuck','707a18593548bcbbb00b565b44fce7fdd573811a8f5ea9eb524bb702bc8294d1',2,false,'{}'::jsonb,array['c','d'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000505'::uuid,'reset','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',2,false,'{}'::jsonb,array['d'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000505'::uuid,'zero','d9cfcddb37a0c7da0c00edc6bfa180efe7f40fd1e5494d4c59a2dcaaac84af84',2,false,'{}'::jsonb,array['b','c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000505'::uuid,'tile','7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed',2,false,'{"one":{"out":"6\n","error":null},"i":{"out":"3\n","error":null},"zero":{"out":"9\n","error":null}}'::jsonb,array['one'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000505'::uuid,'q46','ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',2,false,'{"a":{"out":"26855\n","error":null},"b":{"out":"110\n","error":null},"c":{"out":"27675\n","error":null}}'::jsonb,array['a'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000505'::uuid,'challenge','61bbc9fdb9e916763c47615ec1af23579fa6a25faaf7bf8663a6cf53cb93fc22',5,true,'{"v1776":{"out":"YES\n","error":null},"v1976":{"out":"NO\n","error":null},"v1984":{"out":"NO\n","error":null},"v2444":{"out":"NO\n","error":null}}'::jsonb,array['v1776'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines,input,visible) values
+('f1310000-0000-4000-8000-000000000505'::uuid,'fix:case-1','76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269',1,true,'{}'::jsonb,'{}'::text[],array['36'],E'3',true),
+('f1310000-0000-4000-8000-000000000505'::uuid,'fix:case-2','6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1',false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'fix:case-3','ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'4',false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'fix:case-4','0e6523810856a138a75dec70a9cf3778a5c70b83ac915f22c33f05db97cb3e68',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'5',false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'fix:case-5','b2b2f104d32c638903e151a9b20d6e27b41d8c0c84cf8458738f83ca2f1dd744',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'9',false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'fix:how','92cebaad9dce1ac6a85ffb5ed61c06e84df1d2f8a9b4987925085b2616644450',5,false,'{}'::jsonb,'{}'::text[],array['# j goes back to 1 at the start of every row: this line moves inside the outer loop, just above the inner loop','    j = 1','# s is one total for all rows: it must start once, not again in every row','# the other lines stay as they are'],null,false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'write:case-1','7e34db047d3a8aa008dd793713ae31c1bb84229b4c482d8299f41f0e201c6829',1,true,'{}'::jsonb,'{}'::text[],array['0 2','3 0'],E'6',true),
+('f1310000-0000-4000-8000-000000000505'::uuid,'write:case-2','23794d91c53ae875c8e247d72561e35d9d06ee07c70c9e0dbcc977a6d161504a',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'1',false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'write:case-3','8a6612e86d4f3a760fd0a6424138ebe0141cec952d2de0b51a37b9bfa36828bb',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'9',false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'write:case-4','753f1ad74094b7ef4373bd7ec25c018775e085607bdefb79e777e2476bb15522',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'13',false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'write:case-5','b1766f061523cc0d6619c0d86cf5b6781cfd51553de9f483940e611ce8b8591a',1,true,'{}'::jsonb,'{}'::text[],'{}'::text[],E'25',false),
+('f1310000-0000-4000-8000-000000000505'::uuid,'write:how','bb7a0b4bfcacf1d33bbfc15cf7281d46362f6b193ac7899df4b3202901af39fb',5,false,'{}'::jsonb,'{}'::text[],array['# Read N; found starts as False, above both loops; i runs from 0 to 5','# j starts again for every i: inside the outer loop, just above the inner loop','    j = 0','# inside both loops: when 2 * i + 3 * j == N, print i and j, and found becomes True','# after both loops: if found is still False, print NO'],null,false)
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines,input=excluded.input,visible=excluded.visible;
+-- end py-step keys posn-py5-l5
+
+-- py-step keys posn-py5-final (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1310000-0000-4000-8000-000000000506'::uuid and step not in ('predict','learn','challenge');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1310000-0000-4000-8000-000000000506'::uuid,'predict','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',0,false,'{"*":{"out":"*\n*\n*\n*\n*\n*\n","error":null}}'::jsonb,array['c'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000506'::uuid,'learn','1eb7c54d52831bbfe8942af0b1c56b7409523a59ed6ca99c1174fef7eb32c1b5',2,false,'{}'::jsonb,array['a','b'],'{}'::text[]),
+('f1310000-0000-4000-8000-000000000506'::uuid,'challenge','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',5,true,'{}'::jsonb,array['c'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+-- end py-step keys posn-py5-final
 
 -- Initial cosmetic catalog: data-only simple shapes rendered by the platform.
 insert into public.items(id,name,kind,rarity,price,asset)

@@ -1,0 +1,111 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000502",
+ "gate": "challenge",
+ "answers": {
+  "predict": "d",
+  "where": "a,d",
+  "pairs": "b",
+  "rowsum": "a,c",
+  "tile": "le",
+  "console": {
+   "program": "console"
+  },
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "lt": "tile-lt",
+   "le": "tile-le",
+   "gt": "tile-gt"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\ni = 1\nwhile i <= n:\n    j = 1\n    while j <= i:\n        print(j)\n        j = j + 1\n    i = i + 1\n",
+   "how": "# Row i calls 1, 2, ..., i: the number i too, so <=\n    while j <= i:\n# one line for every number called: move print(j) into the inner loop, above j = j + 1\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\ni = 1\nwhile i <= n:\n    j = 1\n    while j <= n:\n        if i < j:\n            print(i * j)\n        j = j + 1\n    i = i + 1\n",
+   "how": "# Read n; the outer loop takes i from 1 to n, and inside it the inner loop takes j from 1 to n\n# inside both loops: only the pairs with i smaller than j\n        if i < j:\n# the print goes inside that if, and j = j + 1 after it\n# (nothing after the loops)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "6"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

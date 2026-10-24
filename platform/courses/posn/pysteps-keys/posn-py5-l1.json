@@ -1,0 +1,109 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000501",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "rows": "b,d",
+  "field": "b",
+  "sums": "b,c",
+  "tile": "lt",
+  "q32": "c",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "lt": "tile-lt",
+   "le": "tile-le",
+   "gt": "tile-gt"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\ntotal = 0\nr = 1\nwhile r <= n:\n    b = 1\n    while b <= r:\n        total = total + 1\n        b = b + 1\n    r = r + 1\nprint(total)\n",
+   "how": "n = int(input())\ntotal = 0\nr = 1\n# Rows 1 to n: the last row, r = n, is visited too, so <=\nwhile r <= n:\n    # Inside the outer loop, so every row starts again at burrow 1\n    b = 1\n    # Row r has r burrows, so the inner limit is r, not n\n    while b <= r:\n        total = total + 1\n        b = b + 1\n    r = r + 1\n# After both loops (no indent): it prints once\nprint(total)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "13"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "25"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\ncount = 0\nr = 1\nwhile r <= n:\n    b = 1\n    while b <= 2 * r - 1:\n        count = count + 1\n        b = b + 1\n    r = r + 1\nprint(count)\n",
+   "how": "# 1. Read n\nn = int(input())\ncount = 0\nr = 1\n# 2. One outer round per row, rows 1 to n\nwhile r <= n:\n    # every row starts again at burrow 1\n    b = 1\n    # row r has 2 * r - 1 burrows\n    while b <= 2 * r - 1:\n        count = count + 1\n        b = b + 1\n    r = r + 1\n# 3. After both loops: the count\nprint(count)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "11"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "16"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

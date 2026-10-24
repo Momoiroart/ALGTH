@@ -98,6 +98,9 @@ describe('the Order lines in the lessons', () => {
       'ans = ans + i * i -> ans = ans + (i * i)',
       'total = total + (2*n + 1) -> total = total + ((2 * n) + 1)',
       'total = total + (2*(n-1) + 1) -> total = total + ((2 * (n - 1)) + 1)',
+      // module 5 (nested loops): 2569 Q46's programs (PY5 L5)
+      'ans = ans + i +2*j -> ans = (ans + i) + (2 * j)',
+      'ans = i +2*j -> ans = i + (2 * j)',
       // HKICO Python module 1 (operators and strings): its 5-card steps hold these back until answered (orderWaits)
       'print(q * b + r) -> print((q * b) + r)',
       'print(2 + 3 * 4 ** 2 // 5) -> print(2 + ((3 * (4 ** 2)) // 5))',
