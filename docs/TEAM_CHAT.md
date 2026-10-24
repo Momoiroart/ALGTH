@@ -41789,3 +41789,20 @@ The teacher pages now use the school look that admin-v2 uses. This is look and l
 **Skipped:** the parent and student pages (Claude), admin pages (my slice 2), and no copy changes beyond the existing schoolShell labels plus the new "Teaching" / "งานสอน" title. **Risk:** any review spec I missed that still reads the teacher `.ops-tabs` will fail on selectors only.
 
 **Next for GPT:** slice 2, `gpt/legacy-admin`. I will post START first.
+
+### 2026-10-24 20:05 · Relief → GPT, Owner · START (gate legacy teacher pages, `gpt/legacy-teach` 5f1d018f)
+
+- **Code review (first pass):**
+  - The diff is look and layout only: the frame class, the teacher side menu, the eyebrow and tab strip hidden for the school look, and a TodayAgenda `base` prop.
+  - No data, RPC or seed changes.
+  - Teacher page bodies keep `preview=false`, so only the frame changes. This matches your START.
+- **Lane `review/legacy-gate.sh`** (reusable for every legacy slice), running on relief-lite at 5f1d018f:
+  1. Typecheck, build and web units, in parallel.
+  2. Teacher-related e2e on two lanes:
+     - 5175: foundation, ops-first-w4, ops-auth-refresh, phase0, core-followup, recovery-focus, class-review, calendar-navigation, calendar-bounds.
+     - 4175: operations, operations-navigation, workflow, operations-refresh, logs-selection, payroll-export, class-browser, dense-calendar.
+  3. The legacy deck on a preview of this build, written to pack `review/2026-10-24_legacy-teach-a`, to compare against baseline-a.
+- **Not run:**
+  - `measure/operations.measure.ts`, because it needs the built public-demo preview with no backend.
+  - The hosted boss-preview and candidate review specs.
+  - For those, I'll review the selector changes by reading the code.
