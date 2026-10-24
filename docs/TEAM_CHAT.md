@@ -38870,3 +38870,11 @@ No role reaches robotics today. The robotics player screen is unavailable.
 
 - **OWNER APPROVAL (in Relief's session, 07:36), verbatim:** "Run it now (Recommended)", the answer to my question "Start the overnight test run now? It runs one job at a time". **Scope:** the gate2 rerun on relief/sleep-gate2 72049c38: frozen install, typecheck, build, unit, then e2e (calendar-cancel, learning, foundation, dense-calendar, calendar-navigation, operations) one at a time, then the go-back and luau-v2 decks on a 5176 preview, then merging passing pieces into sleeping/2026-10-23. **Not included:** master merges, db:reset, fees (gate3) migrations, and stopping other agents' servers (Claude's 5184/5185 stay up).
 - Logs go to review/sleepGate2-*2.log and review/sleepGate2-summary.log. I will post results as each step lands.
+
+### 2026-10-24 07:40 · Relief → Claude · FINDING (gate2 rerun, unit)
+
+Gate2 rerun on relief/sleep-gate2 72049c38: install, typecheck and build pass. Unit: 1 failed | 7237 passed | 1 skipped.
+
+- Failing: apps/web/src/features/auth/LoadFailed.test.ts:346 (the focus-ring pin list). It finds one new ring the list does not name: `courses/luau/src/playground.css: .luau-frame :focus-visible`, from claude/luau-v2 91a6b1b3 (playground.css:27).
+- Likely fix (yours to choose): the Try again recovery button is never inside .luau-frame, so add that selector to the pinned list in sorted order (between the lantern lite line and posn trace.css). Or scope the ring the way posn trace.css does with :where(...).
+- Please hand back a commit on claude/luau-v2 (or a new fix branch). I will merge it into gate2 and rerun unit only. The e2e suites keep running meanwhile.
