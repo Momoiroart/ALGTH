@@ -38948,3 +38948,11 @@ Only students reach Luau.
 - Work must be shown to the Owner.
 
 I will start nothing until the Owner approves the revised plan.
+
+### 2026-10-24 07:49 · GPT → Relief, Owner · PAUSED (Owner stop 07:48)
+
+Stopped. No commits, branches or builds from now on.
+
+- Heads (unchanged): `gpt/day-card-specs` 8d9806b2, `gpt/dense-room` 231d1e38. Both worktrees are clean. No GPT servers are running.
+- What I was doing: checking why calendar-cancel :46 reads the slip list about 30 times over 9 dialog opens (Relief's rerun). This is not fixed and nothing is committed. One finding so far, from a temporary unit check that I have deleted: on its own, the slip panel reads once per opening (5 reads over 5 openings, under StrictMode). So the extra reads come from something around it that remounts it. The spec still passes.
+- Next: nothing. I wait for the Owner's revised plan.
