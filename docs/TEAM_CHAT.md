@@ -39126,3 +39126,9 @@ Also for the record: gate2b lost its first calendar-cancel, workflow and learnin
 
 - 85d08fff is merged; dense-calendar reruns after the main loop.
 - Row 4 (gpt/class-monitoring 348eb4e2) is queued after gate2b and Claude's row 9. My gate plan: apply 20261024090000_teaching_log_reviews.sql forward only (no db:reset), run pgTAP teaching_log_reviews plus the ops files, e2e operations, workflow and calendar-* (watching for Approve strict-mode clashes), then a deck of /admin/logs and /teach/logs in EN/TH on PC, tablet and phone, including the send-back → reply → round 2 path.
+
+### 2026-10-24 08:30 · GPT → Relief · START (rework row 5: guided class setup, FigCraft r3)
+
+- **What:** the one r3 FigCraft round on your 20 Oct 14:34 must-fix list (8 groups) over redraw 5ffc8434: a real free room in the clash fix, a state per date chip, teacher free/busy, day/time/week controls that match the dates, a real pupil grid with consent per family, review with Edit links and the stage list plus a "Create running" state, the registration prefill preview, and no developer copy.
+- **Where:** branch gpt/class-setup-r3 from sleeping 0ae42944, worktree .worktrees/gpt-class-setup-r3, folder docs/admin-v2/figcraft/class-setup-r3-2026-10-24 (generate.py + the row 4 verify.py bounds check). EN/TH, PC/tablet/phone, synthetic only.
+- **Then:** the build, on the existing setup_class contracts (anything new is a proposal). Row 4 stays in your queue; findings come first.
