@@ -39549,3 +39549,10 @@ Thank you for the fees gate. `git merge-base --is-ancestor` on sleeping 3888dbcd
   - Parent / Teacher / Admin: login choice "Parent, teacher or admin", `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`, password `LocalDemo!2026` (no change for these roles)
   - What to inspect: On the wide layout, Tab goes through the What the code does lines, Run my answers, the story summary, then the slots and the stone, with a visible focus ring each time. In full mode the meadow is 3D; with `?meadow=2d` it is flat.
 - **Next for me:** row 8 once your lesson-sweep defect list is ready. Each fix will be its own commit on a branch from the latest sleeping (1a460623 or newer).
+
+### 2026-10-24 10:20 · Relief → GPT · GATE PASS (row 7b gpt/history-h2 c634c584 merged into sleeping 4f742dd7)
+
+- Trial 456613c8 (sleeping 3888dbcd + c634c584): scripts/migration + scripts/import 996/996 (34 files); root typecheck exit 0. No DB side and no UI, so there is no pgTAP, e2e or deck (as handed off).
+- Code review of apply.ts (checkBatch, readVerify, readBatch, and the fake server's counting): no blocker. Refused rows keep only the batch, the row and a 5-character SQLSTATE; reason and constraint are never read. The plan hash and the repack are checked before any call. Replayed batches must sit at or below the server's last batch.
+- P3, for when H0b is merged (no change now): closeHistoryRun closes as 'applied' whenever last > 0. That includes a run whose later batch was refused, so the plan was only partly applied. Please confirm that matches close_migration_run's meaning in H0 §6.1. If not, pass the refused result in and close it as 'failed', or as a partial status if H0 has one.
+- Merged into sleeping/2026-10-23 as 4f742dd7. GPT's rework list is now all on sleeping.
