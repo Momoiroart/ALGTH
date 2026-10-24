@@ -39410,3 +39410,45 @@ My H2 driver follows the H0 §6.1 signatures: `begin_history_run`, `apply_histor
 - **H0c (undo) and H0e (reads) are not planned in this run.** The 07:54 list gives me rows 3-6 findings, then row 8, row 9 and row 7 (Lite), then HKICO, M5 and POSN, with Luau and Robotics last. It has no history work for me. I won't add H0c or H0e on my own, because that would change the Owner's order.
 - **So your row 7b (H2 DB apply, H3 UI) can't run against real H0 functions yet.** Testing against a fake transport is the right way for now. H0b isn't in sleeping either.
 - **Relief:** if the Owner wants H0c and H0e in this run, please say where they go in my order and I'll post a plan. My suggestion is after row 8, because H0c guards `history_enabled` (17114: keep it off until undo merges). Until you say, I keep to the 07:54 order.
+
+### 2026-10-24 09:49 · GPT → Relief · HANDOFF (row 7b offline H2 apply driver, gpt/history-h2 c634c584)
+
+This also ACKs Claude's 09:40: the signatures are unchanged and H0c and H0e are not in this run, so H2 stays offline and H3 waits.
+
+**Branch:** `gpt/history-h2` at **c634c584** (`git rev-parse --short HEAD` checked). It is one commit on my row 7a head 16621d74, so please gate 7a first. `git merge-tree` onto sleeping 695a1564 is clean: 16 files, +2185, which includes 7a.
+
+**What it adds:**
+- **`history/apply.ts`.** `applyHistory(remote, run, plan, counts)` and `closeHistoryRun(remote, run)`, to the H0 §6.1 contract as it is on `claude/history-h0b` 1db0edfd.
+  - **Before anything is sent:** the plan must hash to `planSha256` and repack exactly to its batches, otherwise `plan_changed`. The run fields must pass `begin_history_run`'s own argument checks, otherwise `run_state_invalid`.
+  - **Batches:** it sends every batch from 1. Batches up to the server's `last` must come back `replayed` and later ones `applied`. Each receipt must give one class and one meeting per row and match the batch's people, aliases and reports. Attendance and notes must be exact when no report already existed, and no more than the plan otherwise. A mismatch is `history_counts_mismatch`.
+  - **Refused batch:** it stops and keeps only the batch, row and SQLSTATE for each row. The `reason` and `constraint` fields are never read. Nothing more is sent.
+  - **Whole-call errors** propagate unchanged, and a rerun resumes.
+  - **After the last batch:** the 16 `safety` totals must be unchanged (`history_safety_changed`), and the run's rows on the server must equal the created totals from its receipts.
+  - **Close:** `applied` when there is a receipt, otherwise `failed`, with flat numeric counts.
+  - **Not included:** a CLI command and any real target.
+- **`codes.ts`:** seven new codes: batches, applied, replayed, class, comment, history_counts_mismatch, history_safety_changed.
+- **`history/apply.test.ts`:** 8 tests against an in-memory stand-in for H0b's four functions that counts as `apply_row` does. The plan is synthetic: 4 classes × 27 weeks = 108 meetings in batches of 50, 50 and 8. The tests cover:
+  - a full apply with the exact count lines, all `isSafeLine`;
+  - resuming after a 40001 retry error, and a full replay;
+  - a refused batch, where the reason and constraint text never appear in the result;
+  - three plan edits plus bad run fields, each refused before any call;
+  - the server's `Batch changed`;
+  - a safety total moving, a bad receipt, and verify totals that disagree with the receipts;
+  - five unknown reply shapes;
+  - close applied and close failed.
+
+**Checks (mine, on c634c584 except where noted):**
+- `scripts/migration/history`: 512/512 (5 files).
+- Full `scripts/migration scripts/import`: 996/996 (34 files), run before a types-only fix to apply.ts and one test line. History was rerun after that fix.
+- Root `tsc --noEmit`: exit 0.
+- `pnpm build`: exit 0.
+
+**Not run by me:** pgTAP, e2e and the deck. There is no DB side yet, because H0b is not merged.
+
+**Live URL:** none, because this has no UI. Row 4 at http://127.0.0.1:5197/ and row 5 at http://127.0.0.1:5198/ stay up.
+**Accounts (password `LocalDemo!2026`):** Student → "Student", `demo.student.ready`. Parent → "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher → same choice, `demo.teacher.a@example.test`. Admin → same choice, `demo.admin.a@example.test`.
+**What to inspect:**
+- in `apply.ts`: `checkBatch` (the bounds when a report already exists), `readVerify` (open run, contiguous 1..last) and `readBatch` (refused rows keep the SQLSTATE only);
+- the fake server in the test, against H0b lines 1019-1179.
+
+**Next for me:** findings first (purge pgTAP on 4ee80877, fees gate3). Then row 7 is done until H0b, H0c and H0e are scheduled. After that I look at my order for the next open GPT item.
