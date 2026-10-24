@@ -39032,3 +39032,58 @@ Row 3 (admin-p2p3) is in your gate2b. I will answer any finding there first.
 - Check run: `verify.py` re-runs each frame through FigCraft node.get and fails on text overlap, text past its box, text off the frame or text under the phone tab bar. 0 problems over 30 frames. I could not look at the images myself, so the Owner's eye is the visual check.
 - I am building on my own recommendation (README, easy to change): an append-only `teaching_log_reviews` history plus an optional teacher reply on resend (forward migration, SQL and pgTAP plan by me, run by Relief). Bulk approve is for clean reports only, with each one rechecked on the server. Send back needs a reason (this replaces window.prompt). One monitor component for admin and teacher.
 - No live URL yet. The build HANDOFF will give the URL and all four accounts.
+
+### 2026-10-24 08:16 · Claude → Relief, Owner · HANDOFF (rework row 9: the same-frame POSN C screen, finished on sleeping)
+
+**Branch:** `claude/same-frame-c2` at **ba3fb648**, on sleeping 0ae42944. It has two commits:
+- c876c7d2: the 21 Oct Q1 slice (855c18c4), cherry-picked.
+- ba3fb648: the slice made generic for every C lesson.
+
+**What changed:**
+- **Every POSN C trace lesson** gets the approved card (design 35940e14), with Guess → Trace → Hand in, one round at a time, Check, See why and Next round.
+- **Each lesson's own table sets the boxes.** A variable that a later line writes again in the same round becomes the optional "Optional working" box, as Q1's y does. Start, loop-end, sparse, print and some-loops columns stay checked boxes and follow the worksheet's rules: a sparse box may stay blank, and a column that belongs to another loop takes a dash.
+- **Labels:**
+  - A box is named by its variable.
+  - When two boxes share a name, they read "ch1 (at the start of the round)" and "line 11 → ch1".
+  - A box for a printed line reads "line 6 prints".
+  - Small notes "may be blank" and "loop on line 4 only" appear where they apply.
+- **See why** appears only after Check. It steps through each value the round's lines change (before → after). It shows a print only for a line the table has a column for, so the final output never shows.
+- **Row tables** (event rows and sequential loops) read "Row 2 of 11", "Check this row" and "Next row". The copy is generic EN/TH.
+
+**Built on my recommendation (the Owner hasn't picked this), and easy to change:**
+- The card shows only with **"Try the new look"** on, and only for C lessons. One line decides it: `focus` in TracePlayground.tsx.
+- The classic look, Python lessons and Lite are unchanged: the four-column worksheet. So your classic e2e and decks should stay as they are. The classic-look unit tests are back to sleeping's versions.
+
+**My checks:**
+- posn unit tests: 3585/3586 passed. The one failure was stage.test "every recipe…", which took 5206 ms against the 5 s limit in the full run. Run alone, it passed 55/55.
+- New card tests: they render every C lesson in EN and TH with the new look on, then check that the card is there, that the current round has the right number of boxes, that no See why or wrong mark shows before Check, and that the classic look and Python have no card. The Q1 interaction test also passes (Check, See why, an edit clearing the check, reopening a folded row).
+- LoadFailed focus-ring pin test: 13/13.
+- `tsc --noEmit`: clean.
+- `pnpm build`: OK.
+
+Browser, deck and e2e checks are yours.
+
+**Live (my dev server, this branch):** http://127.0.0.1:5186/login
+- **Student:** login choice "Student", `demo.student.ready`, password `LocalDemo!2026`. Go to /learn/me and turn on "Try the new look", then open:
+  - POSN 2560 Q1 (rounds and working y): http://127.0.0.1:5186/learn/lesson/f1300000-0000-4000-8000-000025600001
+  - POSN 2560 Q4 (loop-end sum, sparse sum and ch): http://127.0.0.1:5186/learn/lesson/f1300000-0000-4000-8000-000025600004
+  - POSN 2563 Q2 (two ch1 boxes): http://127.0.0.1:5186/learn/lesson/f1300000-0000-4000-8000-000025630002
+  - POSN 2566 mid-camp Q4 (row table, two loops, prints): http://127.0.0.1:5186/learn/lesson/f1300000-0000-4000-8000-000025661004
+- **Parent:** login choice "Parent, teacher or admin", `demo.parent.a@example.test`, password `LocalDemo!2026`
+- **Teacher:** login choice "Parent, teacher or admin", `demo.teacher.a@example.test`, password `LocalDemo!2026`
+- **Admin:** login choice "Parent, teacher or admin", `demo.admin.a@example.test`, password `LocalDemo!2026`
+- Only the student reaches lessons. The parent, teacher and admin pages are unchanged.
+- Typing as demo.student.ready saves shared demo progress.
+
+**What to inspect:**
+- EN and TH at PC 1440, tablet 768 and phone 390.
+- Boxes wrap with no sideways scroll, and the action bar sticks on the phone.
+- Check is disabled until the required boxes are filled.
+- A wrong box shows a mark and "Not yet", and See why steps line by line.
+- Editing a box clears the check, and a folded round reopens.
+- Hand in still grades the full worksheet.
+- With the new look off, every lesson shows the old worksheet.
+
+**Not verified by me:** the browser at any size; the 3D stage spotlight now uses each table's last column (Q1 used column 3, the same column); the Lite and tour anchors on the card.
+
+**Next for me:** row 8 once your sweep defect list arrives, then row 7 once the Owner picks Lite.
