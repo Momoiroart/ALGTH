@@ -259,5 +259,6 @@ describe('whole meetings and workbook',()=>{
   });
   it('provides >100 classes per branch and >1000 six-month reports without changing Phase 1 R17',()=>{
     const s=syntheticHistory(),r=run(s);expect(s.decisions.classes).toHaveLength(404);expect(r.plan).toHaveLength(10908);expect(r.records.every(v=>v.disposition==='accepted')).toBe(true);expect(r.plan.at(-1)!.meeting.starts_at.startsWith('2026-10-04')).toBe(true);
-  },30000);
+  // 10,908 meetings take about 35 s on a busy shared host (24 Oct, alone or in the suite), so allow 120 s.
+  },120000);
 });
