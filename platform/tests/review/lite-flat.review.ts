@@ -6,7 +6,7 @@ import { revealSignIn } from '../support/sign-in';
 import { mockIslandWorld, reads, SCOPE } from './island-world-r7-mocks';
 import { lessons } from '../../courses/luau/src/lessons';
 
-// Owner review pack: row 7, Graphics Lite = A with the 3D world drawn as animated flat 2D art (claude/lite-flat 0420dfda,
+// Owner review pack: row 7, Graphics Lite = A with the 3D world drawn as animated flat 2D art (claude/lite-flat bcea4a0c,
 // trial-merged on sleeping def5e6ae). Lesson "Find the missing platform": arrival, clicking parts, the failed starter run,
 // the fixed run's replay and walk, reduced motion, the old look, dark, and Lite off (the 3D world). Every backend request
 // is browser-mocked (island-world-r7-mocks); nothing is stored.
@@ -70,9 +70,9 @@ function writeReviewArtifacts(dir: string, base: string) {
 <body><h1>Graphics Lite: the flat 2D world (row 7, A)</h1><p>Live URL: <a href="${base}/learn/lesson/${LESSON}">${base}/learn/lesson/${LESSON}</a>. Password for all: <code>LocalDemo!2026</code></p>
 <table><tr><th>Role</th><th>Login choice</th><th>Account</th><th>What to inspect</th></tr>
 ${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('\n')}</table>
-<p>A preview of claude/lite-flat 0420dfda trial-merged on sleeping def5e6ae. The deck mocks every backend request in the browser; real saving is not checked here.</p></body></html>`);
+<p>A preview of claude/lite-flat bcea4a0c trial-merged on sleeping def5e6ae. The deck mocks every backend request in the browser; real saving is not checked here.</p></body></html>`);
   writeFileSync(join(dir, 'verification.json'), JSON.stringify({
-    schema: 1, topic: 'lite-flat', source: { branch: 'claude/lite-flat', head: '0420dfda', trialMergeOn: 'sleeping/2026-10-23 def5e6ae' },
+    schema: 1, topic: 'lite-flat', source: { branch: 'claude/lite-flat', head: 'bcea4a0c', trialMergeOn: 'sleeping/2026-10-23 def5e6ae' },
     server: { url: base, backend: 'none: every auth/rest request browser-mocked (island-world-r7-mocks)' },
     checksRun: ['Lite: flat drawing shown, no world-canvas, no poster, Lite note', 'Drawing fits its column', 'Click Gate / Platform2: ring moves, Properties shows that part',
       'Failed run (Platfrom): builder stays home, Explorer shows the missing name', 'Fixed run: ring pulses and builder hops during the replay, builder walks after',
@@ -121,8 +121,8 @@ for (const locale of ['en', 'th'] as const) {
     const passBeats = await run(page);
     await expect(page.locator('.luau-verdict')).toHaveAttribute('data-verdict', 'pass');
     const walked = await builder(page);
-    // Soft: on 24 Oct the run reports metrics.x = -9 (home) for every lesson, so builderX never takes the crossing (FINDING to Claude).
-    expect.soft(walked, '04: the builder walks after a pass').not.toBe(home);
+    // Hard since bcea4a0c (runnerX): the run reports x = -9 at home, which no longer hides the crossing.
+    expect(walked, '04: the builder walks after a pass').not.toBe(home);
     expect.soft(passBeats.hops.length, '04: the builder hops during the replay').toBeGreaterThan(0);
     expect.soft(passBeats.pulses, '04: the ring pulses on the replay steps').toBeGreaterThan(0);
     await shot(page, info, locale, '04-pass', 'The fixed run passes', `Expected: "Right!"; Platform2 now drawn solid with a dark rim; the builder has walked across Platform2 and stopped before the gate. Builder beats seen: ${passBeats.hops.join(', ')}; ring pulses seen: ${passBeats.pulses}.`);
