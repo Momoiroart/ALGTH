@@ -40,7 +40,7 @@ end $seed$;
 
 insert into public.courses(id,org_id,slug,title,published) values
  ('d1000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','luau','{"en":"Luau Lab","th":"Luau Lab"}',true),
- ('d1000000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','robotics','{"en":"Robotics Lab","th":"Robotics Lab"}',true),
+ ('d1000000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','robotics','{"en":"Robotics","th":"Robotics"}',true),
  ('d2000000-0000-4000-8000-000000000001','22222222-2222-4222-8222-222222222222','luau','{"en":"Demo Luau B","th":"Demo Luau B"}',true) on conflict do nothing;
 insert into public.course_versions(id,org_id,course_id,version,published)
 select id,org_id,id,'demo-v1',true from public.courses where id in ('d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000002','d2000000-0000-4000-8000-000000000001') on conflict do nothing;

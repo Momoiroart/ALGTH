@@ -12,7 +12,7 @@ const dir = new URL('../apps/web/dist/assets/', import.meta.url);
 const files = readdirSync(dir).filter(name => name.endsWith('.js'));
 const asset = name => join(dir.pathname.replace(/^\/(\w:)/, '$1'), name);
 const pick = prefix => { const found = files.filter(name => name.startsWith(`${prefix}-`)); assert.equal(found.length, 1, `expected one ${prefix}-*.js chunk, found ${found.length}`); return found[0]; };
-const heavyNames = /^(luau|LessonPlayground|CodeTask)-/;
+const heavyNames = /^(luau|LessonPlayground|CodeTask|robotics|python-worker)-/;
 const heavyCode = [['three.js', 'WebGLRenderer'], ['CodeMirror', 'EditorView'], ['Luau runtime', 'luau-web'], ['Pyodide', 'loadPyodide']];
 
 const staticImports = source => [
@@ -48,6 +48,14 @@ const pyWorker = files.filter(name => /^worker-/.test(name) && readFileSync(asse
 assert.equal(pyWorker.length, 1, `expected one Pyodide worker chunk, found ${pyWorker.length}`);
 assert.ok(holds(pycode, pyWorker[0]), `the CodeTask chunk should start ${pyWorker[0]}`);
 assert.ok(!seen.has(pycode), `${pycode} is statically reachable from the written-test lesson`);
+// The Robotics player (RB1) is a lazy chunk too, robotics-*.js (players.ts import()): it loads the editor and starts the
+// simulator's own Pyodide worker, python-worker-*.js (courses/robotics runtime), which only that chunk names.
+const robotics = pick('robotics');
+assert.ok(holds(robotics, 'EditorView'), 'the robotics chunk should load the code editor');
+const robotWorker = pick('python-worker');
+assert.ok(readFileSync(asset(robotWorker), 'utf8').includes('loadPyodide'), `${robotWorker} should start Pyodide`);
+assert.ok(holds(robotics, robotWorker), `the robotics chunk should start ${robotWorker}`);
+assert.ok(files.every(name => name === robotics || !readFileSync(asset(name), 'utf8').includes(robotWorker)), `only ${robotics} should start ${robotWorker}`);
 const TRACE_CHUNK_MAX = 640 * 1024;
 const traces = files.filter(name => /^posn-.+\.trace-[\w-]+\.js$/.test(name)).map(name => ({ name, size: statSync(asset(name)).size }));
 // Exactly one per written-test lesson, so a renamed or merged trace chunk cannot slip past the size check.
@@ -57,4 +65,5 @@ for (const { name, size } of traces) assert.ok(size <= TRACE_CHUNK_MAX, `${name}
 const largest = traces.reduce((a, b) => (b.size > a.size ? b : a));
 console.log(`OK written-test lesson reaches ${seen.size} chunks (${[...seen].join(', ')}); none is ${luau} or ${pycode} and none contains three.js, CodeMirror, the Luau runtime or Pyodide.`);
 console.log(`OK ${pycode} (${Math.round(statSync(asset(pycode)).size / 1024)} KB) loads ${loads(pycode).slice(1).join(', ')} with the editor and starts the Pyodide worker ${pyWorker[0]}.`);
+console.log(`OK ${robotics} (${Math.round(statSync(asset(robotics)).size / 1024)} KB) is lazy, loads the editor and alone starts the simulator worker ${robotWorker}.`);
 console.log(`OK ${traces.length} POSN trace chunks are each within 640 KB (largest ${largest.name}, ${Math.round(largest.size / 1024)} KB).`);

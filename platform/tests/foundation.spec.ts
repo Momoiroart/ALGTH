@@ -235,7 +235,7 @@ test('parent sees only the verified child, with that child’s own courses; logo
   // Class A has two courses: Luau (some lessons open) and the robot demo (none open for this class).
   await expect(page.locator('.family-course')).toHaveCount(2);
   await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p').first()).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
-  await expect(page.locator('.family-course', { hasText: 'Robotics Lab' }).locator('p')).toHaveText('No lessons are open in this course yet.');
+  await expect(page.locator('.family-course', { hasText: 'Robotics' }).locator('p')).toHaveText('No lessons are open in this course yet.');
   await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('.family-next')).toHaveText(/^(Now on: .+|All open lessons done!)$/);
   // The first screen answers "how is it going?": a status line and four glance tiles.
   await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);

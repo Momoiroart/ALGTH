@@ -85,7 +85,7 @@ function PlaygroundContent({simulation,frames,position,rotations,playing,speed,r
         {simulation&&!count&&<p className="playground-caption">No robot actions in this run. Check the Python output.</p>}
       </details>
     </div>
-    <div className="playground-action"><span>{count ? `${Math.ceil(position)} / ${count}` : 'Ready'}</span><p title={action || ''}>{action || (busy ? 'Running your code...' : count ? 'Watch or step through your run.' : 'Run code, or try the moving demo.')}</p></div>
+    <div className="playground-action"><span>{count ? `${Math.ceil(position)} / ${count}` : 'Ready'}</span><p title={action || ''}>{action || (busy ? 'Running your code...' : count ? 'Watch or step through your run.' : onLoadDemo ? 'Run code, or try the moving demo.' : 'Run code to see the robot move.')}</p></div>
     <div className="playground-wheel-strip" role="group" aria-label="Wheel activity" data-moving={moving}>
       <b>{!playing && state.motors.mode==='continuous' ? 'Motion requested' : moving ? 'Wheels turning' : playing ? 'Wheels stopped' : position>0 && position<count ? 'Replay paused' : 'Wheels stopped'}</b>
       {WHEEL_NAMES.map((name,i)=><span key={name} aria-label={`${name} wheel ${moving && wheels.signs[i] ? wheels.signs[i]>0?'forward':'reverse':'stopped'}`}><small>{name}</small><i>{moving && wheels.signs[i] ? wheels.signs[i]>0?'\u2191':'\u2193':'\u2014'}</i></span>)}
@@ -98,7 +98,7 @@ function PlaygroundContent({simulation,frames,position,rotations,playing,speed,r
     <p className="playground-audio-note">{motorSource === 'recording' ? 'Recorded motor / preview sounds' : motorSource === 'synthetic' ? 'Motor recording unavailable / synthetic fallback' : 'Sound off / tap the speaker to listen'}</p>
     <div className="playground-bottom">
       <button ref={inspectButton} className="playground-inspect-trigger" aria-expanded={inspectOpen} onClick={() => setInspectOpen(value => !value)}>Inspect robot</button>
-      <button className="playground-demo" onClick={onLoadDemo} disabled={busy}>Load moving demo</button>
+      {onLoadDemo && <button className="playground-demo" onClick={onLoadDemo} disabled={busy}>Load moving demo</button>}
     </div>
   </>;
 }
