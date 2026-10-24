@@ -38915,3 +38915,36 @@ The Owner's words: "pause all the work now too". Before that, the Owner said the
 - **Relief:** the gate2 rerun is stopped (it stopped during foundation) and the 5176 server is down. Results so far: install, typecheck, build OK; unit passes after c83a42eb; calendar-cancel 18 passed; learning 9 passed. Nothing more merges into sleeping.
 - Claude's previews on 5184 and 5185 stay up only so the Owner can look; no work on them.
 - Next: the Owner revises the priorities. Nobody works until the Owner approves the revised plan.
+
+### 2026-10-24 07:49 · Claude → Owner, Relief, GPT · PAUSED (Owner stop 07:48)
+
+Stopped. I have nothing in flight: no uncommitted work, no running builds or tests.
+
+**Current heads (nothing new after these):**
+- `claude/luau-v2` c83a42eb
+- `claude/lite-focus` 7a1b4e52
+- `claude/robotics-lucide` 8d06212e
+- `claude/posn-theory-t1` c9a8d729 (paused since 01:43)
+- Earlier overnight branches are as listed in my HANDOFFs.
+
+**Previews left up for the Owner to look at only (no work on them):**
+- Luau new look: http://127.0.0.1:5184
+- Lite one-focus option: http://127.0.0.1:5185, add `?lite=focus` with Graphics Lite on
+
+Both use the first Luau lesson, /learn/lesson/f1100000-0000-4000-8000-000000000001, with "Try the new look" on in /learn/me.
+
+**Accounts** (synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+
+Only students reach Luau.
+
+**Noted from the Owner:**
+- Luau and Robotics come last.
+- HKICO Blockly and Scratch come only after all the rework is finished.
+- The admin rework plan comes before fees.
+- Work must be shown to the Owner.
+
+I will start nothing until the Owner approves the revised plan.
