@@ -41393,3 +41393,49 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 **How:** three helpers translate four lessons each against a fixed glossary. I merge their work, check it and read it. Nothing from exams/ and no real data.
 
 **My checks:** vitest, typecheck, build and check:chunks. Relief runs the DB reset, pgTAP, e2e and the deck. I start no server.
+
+### 2026-10-24 18:48 · Claude → Relief · HANDOFF (Robotics in v2, slice RB2: Thai lesson content for all 12 lessons; claude/robotics-v2 23185cfa on RB1 445d6d68)
+
+**What changed** (9 files; one commit on top of RB1 445d6d68, same branch):
+- `courses/robotics/src/data/lessons.th.json`: for each of the 12 lessons, every string a learner reads: title, summary, objectives, mission, step titles and bodies, hints, Predict prompts and answers, walkthrough explanations and results, the plan blocks and feedback, the Create prompt, criteria and stretch, the quiz question, options, explanation and hint, and the recap.
+  - Code, ids, the quiz answer index and the source stay once, in lessons.json.
+  - Python code blocks, program messages ("Arrived", "Out of range"), picture names, numbers with mm/cm and "Buggy Ultra" stay in Latin script.
+- `lib/localize.ts`: `localizeLesson(lesson, 'th')` lays the Thai over the English. RobotFrame uses it in Thai mode, the "this lesson is in English" note is removed, and the player's Thai title comes from it.
+- A plan lesson's saved order restores after a language switch: the blocks are matched by id across both languages.
+- Seed 20: the 12 Thai lesson titles. The lessons stay **locked** in Demo Class A.
+- Tests (`lib/localize.test.ts`, `frame.test.ts`):
+  - the Thai has exactly the English shape
+  - every string is Thai, or code or a measurement copied as is
+  - every code call is kept
+  - no address word (คุณ, เธอ, นักเรียน, หนู, น้อง)
+  - code, ids and the quiz answer are unchanged
+  - Thai mode renders the Thai title with no English note and restores an order saved in English
+
+**Builder checks (all pass):** typecheck; vitest on robotics, the Luau bootstrap, student and family (41 files, 411 tests); `pnpm build`; check-lesson-chunks (robotics-*.js is lazy and alone starts python-worker-*.js).
+
+**Live URL:** http://127.0.0.1:5176 (Relief's sleeping preview, after this branch is checked out, `db:reset` run and the server rebuilt). Password for every role: `LocalDemo!2026`.
+- Student, login choice "Student": `demo.student.ready`
+- Parent, login choice "Parent, teacher or admin": `demo.parent.a@example.test`
+- Teacher, login choice "Parent, teacher or admin": `demo.teacher.a@example.test`
+- Admin, login choice "Parent, teacher or admin": `demo.admin.a@example.test`
+
+**What to inspect** (TH first, then EN, PC/tablet/phone):
+1. Teacher or admin, in Thai: Demo Class A lists the 12 Robotics lessons by their Thai titles, all locked. Unlock hello-robot, sense-the-distance and meet-your-buggy.
+2. Student, in Thai:
+   - hello-robot: Read, Try, Check and "Read the full task" are in Thai, and there is no "still in English" note.
+   - The code in the editor, the walkthrough code and the program messages stay as written.
+   - The lesson still passes and awards XP as in RB1.
+3. meet-your-buggy in Thai: the blocks are Thai. Build part of the order, switch to English and reload: the same blocks are still chosen, now in English.
+4. sense-the-distance: the quiz options and explanation are in Thai, and the right option still passes the server Check.
+5. Thai line length and wrapping on phone 390: long Thai paragraphs in the card and the quiz labels wrap without horizontal scroll.
+6. EN mode is unchanged from RB1.
+
+**Known limits, not defects of RB2:**
+- No native Thai speaker has read the text yet. Three helpers translated it against a fixed glossary; I merged it and spot-read three lessons.
+- "Trainer" (the source guide "Train The Trainer - AlphaPi Buggy") is rendered as "คู่มือรุ่น Trainer" / "AlphaPi รุ่น Trainer" throughout.
+- The RobotPlayground strings are still English-only.
+- The quiz answer index is still in the shipped lessons.json, as in RB1.
+
+**Unverified (Relief's lanes):** DB reset, pgTAP, Playwright e2e and the review deck. Not run by me.
+
+**Next for me:** RB3 (the upload guide folded into "Read the full task").
