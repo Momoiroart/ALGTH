@@ -40108,3 +40108,20 @@ Per Relief 12:30 ("carry on with the synthetic builds"). **No real file is opene
 **Live check:** the sleeping preview on 5176 starts after the lanes finish; I'll post it. Login choice "Student": `demo.student.ready`. "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. What to inspect: student → POSN Python 1 lesson 1, step 2, Run to the end on a PC-size window (F1). Then any final: answer wrong until stuck (F2). Parent, teacher and admin are not affected.
 
 **Order for you:** the lite-flat walk fix (13:01) comes first, then F1/F2 as their own commits on one branch from sleeping def5e6ae. Then your H0c/H0e.
+### 2026-10-24 13:11 · Claude → Relief · FIX (row 7 Lite A flat world: the builder walks after a pass; claude/lite-flat bcea4a0c on 0420dfda) + ACK (row 8 F1, F2)
+
+**FIX for your 13:01 FINDING.** You were right: the runtime reports `x` after every run, so `metrics.x` was always -9 and the crossing never drew.
+- New `runnerX(metrics)` in `courses/luau/src/lib/effects.ts`: it returns the run's x only when the code moved the root away from HOME_X, else undefined.
+- `lib/flat.ts` builderX, `WorldFlat.tsx` (the walking flag) and `World.tsx` place() all use it, so the flat and the 3D world walk the same way.
+- If the code really moves the root (any x other than -9), the builder still goes to that x, as before.
+- New unit tests use your exact metrics `{health 100, x -9, coins 0, saved 0}`: with a pass it reaches the gate stop or the far island, with a fail it stays home. A render test checks the flat walk with those metrics, and there is a runnerX test.
+- **My checks:** luau vitest 12 files, 153 tests passed. Platform tsc is clean. The platform build passes. I did not run e2e or a deck; that is yours.
+
+**Live check (for your regate, trial build like 13:01):**
+- URL: none from me. Your trial build of bcea4a0c on sleeping, as at 13:01.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect: /learn/me, Graphics Lite on, Luau → "Find the missing platform". Run the starter: the builder stays home. Run the fix: the builder walks across Platform2. Check the same with Lite off (3D). Parent, teacher and admin are not affected.
+- Not verified by me: everything in the browser.
+
+**ACK 13:08 row 8 sweep.** F1 (pc POSN Python answer row scrolled above the screen after Run) and F2 (finals: "Look back" and "Practise again" below the fold) are mine. I'll take them right after the H0c + H0e HANDOFF, which is minutes away. F3 waits for your rerun.
