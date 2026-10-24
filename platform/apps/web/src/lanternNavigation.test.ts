@@ -29,12 +29,12 @@ function navFont(width: number, override = lantern): string {
   return candidates.sort((a, b) => a.specificity - b.specificity || a.order - b.order).at(-1)?.value ?? '16px';
 }
 
-describe('S3 preserves the accepted compact phone navigation', () => {
+describe('phone navigation labels are 13px (overnight 4, 23 Oct; was 11px in S3)', () => {
   it('the shell alone keeps phone size; unrelated S3 rules do not cause the override', () => {
-    expect(navFont(390, lantern.replace(/, \.app-navigation a(?=\))/g, ''))).toBe('11px');
+    expect(navFont(390, lantern.replace(/, \.app-navigation a(?=\))/g, ''))).toBe('13px');
   });
-  it.each([390, 639])('keeps the existing 11px nav labels at %i px', width => {
-    expect(navFont(width)).toBe('11px');
+  it.each([390, 639])('keeps 13px nav labels at %i px', width => {
+    expect(navFont(width)).toBe('13px');
   });
   it.each([640, 834, 1440])('retains S3 small type at %i px', width => {
     expect(navFont(width)).toBe('var(--type-small)');
