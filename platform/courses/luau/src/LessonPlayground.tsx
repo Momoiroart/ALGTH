@@ -30,6 +30,8 @@ export interface LessonPlaygroundProps {
   learnerName?: string | null;
   /** The world places the learner's XP has opened (WORLD_UPGRADES ids); the app works them out, the world draws them. */
   upgrades?: readonly string[];
+  /** lessons.xp_reward: the new look's code step shows it on the card (the Guess and Try a change steps award none). */
+  points?: number;
   onProgress?: (value: { code: string; attempts: number }) => void;
   onPredict?: (value: 'pass'|'more'|'unsure') => void;
   onHint?: (value: { count: number; answerRevealed: boolean }) => void;
@@ -136,7 +138,7 @@ function Playground(props: LessonPlaygroundProps) {
       <nav className="luau-map" aria-label={t.mapLabel}><ol>{steps.map((item,index)=><li key={item.id} data-done={item.done?'':undefined}>{item.open?<button type="button" aria-current={item===shown?'step':undefined} onClick={()=>setStep(item.id)}><span className="luau-map-mark" aria-hidden="true">{item.done?'✓':index+1}</span>{item.label}{item.done&&<span className="luau-sr"> · {t.goalPass}</span>}</button>:<span className="luau-map-closed"><span className="luau-map-mark" aria-hidden="true">{index+1}</span>{item.label}</span>}</li>)}</ol></nav>
       <div className="luau-frame-body">
         <section ref={card} className="luau-card" aria-labelledby={`luau-title-${lesson.id}`}>
-          <p className="luau-step-label">{t.stepOf.replace('{n}',String(at+1))} · {shown.label}</p>
+          <p className="luau-step-label">{t.stepOf.replace('{n}',String(at+1))} · {shown.label}{shown.id==='code'&&props.points ? ` · ${t.points.replace('{n}',String(props.points))}` : ''}</p>
           <h1 id={`luau-title-${lesson.id}`}>{say(lesson.title[locale])}</h1>
           <p className="luau-ask">{say(lesson.description[locale])}</p>
           <button type="button" className="luau-link" aria-expanded={taskOpen} aria-controls={taskPanel} onClick={()=>setTaskOpen(open=>!open)}>{taskOpen?t.hideTask:t.readTask} <span aria-hidden="true">›</span></button>
