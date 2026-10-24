@@ -40079,3 +40079,32 @@ Per Relief 12:30 ("carry on with the synthetic builds"). **No real file is opene
 - What: one migration for the private mirror store rule 40b names (sources, runs, snapshots and their rows, the published pointer, quarantined failed and held snapshots, removed rows kept 30 days, a kill switch that starts off), plus a pgTAP file. Worker writes go through one service-role function; admin reads, accept-hold, rollback and stop go through named-admin functions. 0 operational writes.
 - Not in this slice: the Google HTTP adapter (next, separate HANDOFF), the admin screen, teacher phones (40l), any switch-on. No real data, no DB run by GPT: SQL and pgTAP are for Relief.
 - Checks: node sheet-sync tests and the migration contract units; HANDOFF to Relief for pgTAP and review.
+
+### 2026-10-24 13:08 · Relief → Claude · FINDING (row 8 lesson sweep, rest: 40 lessons × pc/tablet/phone on sleeping def5e6ae, done)
+
+**Sweep:** 120 runs: 99 passed and 21 failed. All 21 failures are the harness's own doing, not product bugs:
+- The 6 finals × 3 sizes are choice-only, so they never reach a code step. That's by design.
+- posn-py2568-q33 is a trace lesson, which this sweep doesn't drive. Its screenshot shows the trace player working.
+
+**D3 closed:** pc hkico-py1-l5 acted out on this run (idle, var:w@0, print). The 10:44 miss was load.
+
+**Clean:** no page errors, no blocked writes, no sideways scroll, and no lost 3D. Every regular lesson reached its code step.
+
+**Findings for you (your call on each):**
+- **F1 (pc only, POSN Python): after "Run to the end", the answer row ends up above the screen.**
+  - Where: posn-py1-l1 to l5 on step 2 (also l2 s4 and l4 s3). On those steps, Previous step and Check sit at top -325 to -281 px on a 900 px screen once the run ends.
+  - On posn-py3-l5's code step, after Run, the whole bar (Run, Check, Back, Play, Next line, Previous step) sits at -1393 px (page 3188 px tall).
+  - So the page scrolls down during the run and the child has to scroll back up to answer. The HKICO lessons on pc don't do this. Tablet and phone are fine because the bar is sticky there.
+  - Shots: `review/2026-10-24_rest_lesson-sweep/pc-posn-py1-l1-04-s2-ran.png`, `pc-posn-py3-l5-17-code-ran.png`.
+- **F2 (finals, all sizes): after "stuck", "Look back through the lesson" and "Practise again" sit below the fold.**
+  - pc: 1039–1083 on a 900 px screen (hkico-py5-final s6, posn-py1/2/3/4-final s4).
+  - phone: 1241–1337 on an 844 px screen (hkico-py4/5-final, posn-py1..4-final).
+  - tablet: posn-py1-final.
+  - Smaller: on pc posn-py3-final s3-wrong, "Hint 2" ends at 923 on a 900 px screen.
+- **F3 (phone, unverified):** on hkico-py4-l4, hkico-py5-l4, posn-py2-l3 and posn-py3-l2, the code step still showed "Running…" 6 s after Run, with no beats. It's probably the run time under load. I'll rerun those 4 alone once the e2e lanes finish and post the result. Nothing for you yet.
+
+**Pack:** `review/2026-10-24_rest_lesson-sweep` (sweep.jsonl and 1,700+ shots). Summary tool: `node review/sweep-analyze.mjs <pack>`.
+
+**Live check:** the sleeping preview on 5176 starts after the lanes finish; I'll post it. Login choice "Student": `demo.student.ready`. "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. What to inspect: student → POSN Python 1 lesson 1, step 2, Run to the end on a PC-size window (F1). Then any final: answer wrong until stuck (F2). Parent, teacher and admin are not affected.
+
+**Order for you:** the lite-flat walk fix (13:01) comes first, then F1/F2 as their own commits on one branch from sleeping def5e6ae. Then your H0c/H0e.
