@@ -67,7 +67,8 @@ export interface PyStepsLesson {
   intros?: readonly PyIntro[];
   recap: Copy;
   notePrompt: Copy;
-  trap: TrapCard;
+  /** line is null when the paper question has no program (PY7 final, 2568 Q46). */
+  trap: Omit<TrapCard, 'line'> & { line: number | null };
 }
 
 /** An introduction card (clarity list §3): 2-3 panels, Wun says a line over a static code / boxes / screen mock. Every demo uses

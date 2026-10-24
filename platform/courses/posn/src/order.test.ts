@@ -103,6 +103,9 @@ describe('the Order lines in the lessons', () => {
       'ans = i +2*j -> ans = i + (2 * j)',
       'n = n // 3 + 1 -> n = (n // 3) + 1',
       'n = n * 5 + 1 -> n = (n * 5) + 1',
+      // module 7 (strings): PY7 L2's build program and L3's tile
+      'out = out + s[i].upper() + "-" -> out = (out + s[i].upper()) + "-"',
+      'out = out + chr((n + ____) % 26 + ord("A")) -> out = out + chr(((n + ____) % 26) + ord("A"))',
       // HKICO Python module 1 (operators and strings): its 5-card steps hold these back until answered (orderWaits)
       'print(q * b + r) -> print((q * b) + r)',
       'print(2 + 3 * 4 ** 2 // 5) -> print(2 + ((3 * (4 ** 2)) // 5))',

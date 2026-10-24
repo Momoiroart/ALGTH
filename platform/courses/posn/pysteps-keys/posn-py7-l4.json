@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000704",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "digits": "a,c",
+  "field": "b",
+  "tile": "minus",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "minus": "tile-minus",
+   "plus": "tile-plus",
+   "times": "tile-times"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "t = input().split()\ns = 0\ni = 0\nwhile i < len(t):\n    s = s + int(t[i])\n    i = i + 1\nprint(len(t), s)\n",
+   "how": "# split() with () cuts the line into a list of texts\nt = input().split()\ns = 0\ni = 0\nwhile i < len(t):\n    # Each piece is text: int() before adding it\n    s = s + int(t[i])\n    i = i + 1\nprint(len(t), s)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4 10 6"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1 2 3 4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "100 250"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7 7 7 7 7"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w, k = input().split()\nk = int(k)\nif k > len(w):\n    print(\"_\")\nelse:\n    print(w[k - 1])\n",
+   "how": "# 1. Read the word and k\nw, k = input().split()\nk = int(k)\n# 2. Is the word long enough?\nif k > len(w):\n    print(\"_\")\nelse:\n    # 3. The k-th letter counting from 1 is at place k - 1\n    print(w[k - 1])\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "PYTHON 3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "CAT 4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "A 1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "MANGO 5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "HELLO 6"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

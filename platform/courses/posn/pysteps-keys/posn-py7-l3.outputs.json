@@ -1,0 +1,284 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "99d0027423a4353c8176868687ef13d74e982163df2668e9214d93dac6d97ab5",
+  "out": "1\n",
+  "error": null
+ },
+ "wheel": {
+  "hash": "3eee2f5e01f03e1362ad8a81e8054f20e6da0db1706b137f5db1d63abdeadba5",
+  "out": "ZAB\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "w": "'XYZ'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "''"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "''",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "''",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "''",
+     "i": "0",
+     "n": "23"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "''",
+     "i": "0",
+     "n": "25"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'Z'",
+     "i": "0",
+     "n": "25"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'Z'",
+     "i": "1",
+     "n": "25"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'Z'",
+     "i": "1",
+     "n": "25"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'Z'",
+     "i": "1",
+     "n": "24"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'Z'",
+     "i": "1",
+     "n": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZA'",
+     "i": "1",
+     "n": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZA'",
+     "i": "2",
+     "n": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZA'",
+     "i": "2",
+     "n": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZA'",
+     "i": "2",
+     "n": "25"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZA'",
+     "i": "2",
+     "n": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZAB'",
+     "i": "2",
+     "n": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZAB'",
+     "i": "3",
+     "n": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 9,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZAB'",
+     "i": "3",
+     "n": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "w": "'XYZ'",
+     "out": "'ZAB'",
+     "i": "3",
+     "n": "1"
+    },
+    "out": "ZAB\n"
+   }
+  ]
+ },
+ "field": {
+  "hash": "9dfc41b0ddb07d38912328fe8fbcc9b76d56a3f933a956b2f9861a576efc1ffb",
+  "out": "1\n5\n3\n",
+  "error": null
+ },
+ "tile-k1": {
+  "hash": "e7660ee8d2225779ca7dadb0c6faad9c9476edd3090a97019af1081cfad2a8f3",
+  "out": "IBM\n",
+  "error": null
+ },
+ "tile-k25": {
+  "hash": "b079568833ad7ff66a371ba673b1df15e66c82b7817436e4000547c2243d8ee3",
+  "out": "GZK\n",
+  "error": null
+ },
+ "tile-k2": {
+  "hash": "7c92561575c00089155b030a109e60be026a8313f843570e3b5beb94e53607bc",
+  "out": "JCN\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "c88b935182594bc692e2bed2a778d5da38caebf4476774e37c64e610b9e13c35",
+  "out": "15\n3\n22\n10\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "CRR\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "ABC\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "SRVQ\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "Z\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "KHOOR\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "ABC\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "ZXY\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "POSN\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "A\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "YAN\n",
+    "error": null
+   }
+  }
+ }
+}

@@ -1,0 +1,3 @@
+{
+ "predict": {"code":"w = \"BED\"\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    if w[i] == \"E\":\n        n = n + 2\n    else:\n        n = n + 1\n    out = out + chr(n + ord(\"A\"))\n    i = i + 1\nprint(out)\n"}
+}
