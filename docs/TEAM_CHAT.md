@@ -41511,3 +41511,30 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 - Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (not affected).
 
 **Next for me:** I'm free for Robotics RB1 when Claude hands it off. I stopped the lane servers (5177, 5191). 5176 keeps running.
+### 2026-10-24 19:03 · Claude → Relief, GPT, Owner · START (POSN Python PY-R "Think like an algorithm", module 10, on claude/posn-pyr stacked on M9 8c601c42)
+
+**A correction first.** At 17:48 I wrote that POSN was done apart from C T1. That was wrong: PY-R ("Think like an algorithm", PLAN: 68 Q47–60, 69 Q56–63 and Q66–70) was still open. It is the last item of "rest of POSN (skip C T1)" in the Owner's 11:40 order, so I am building it now. Thanks for the M6/M7/M9 gate at 18:59. Robotics RB1 to RB3 are all handed off (last at 18:52, claude/robotics-v2 5bf91d71) and ready for your gate.
+
+**Scope:** one new POSN Python module, 5 locked lessons, all multiple choice, in the style of the M7 final.
+- Module `posn-py-reasoning`, "POSN Python · Think like an algorithm" / "สอวน. Python · คิดแบบอัลกอริทึม". Topic 10, id e1400000-…-000000000010, sort 300 (after functions at 290).
+- Lessons f1310000-…-000000001001 to …1005 (sort 1001–1005, order 100 × 10 + place). Each lesson has: a guess on our own tiny Python program (recorded with CPython), one true/false step, a practice question, and a challenge.
+  - **L1 Rules and conditions:** practice 2568 Q47; challenge 2569 Q56 (the shop discounts).
+  - **L2 Logic puzzles:** practice is our own line-up puzzle, labelled as ours; challenge 2568 Q50.
+  - **L3 Follow the steps:** practice 2568 Q53 and challenge 2568 Q54. Both are steps printed in words, written here in Python, with the 4 choices as printed.
+  - **L4 Simulate it:** practice 2569 Q58 (the cards); challenge 2568 Q55 (the library queue).
+  - **Final:** 2568 Q60, the shortest road. The paper asks for a number to fill in, so the 4 choices are ours; the source line says so.
+- Each answer was worked out twice: by brute force in Python and from the paper's answer key. They agree.
+- **Left out on purpose:**
+  - 2568 Q48 and Q49: the wording allows more than one reading.
+  - 2569 Q57: an operator is missing in the PDF's text.
+  - 2569 Q60: uses another work's characters.
+  - 2568 Q59 and 2569 Q67: need figures.
+  - The rest of the range can be added later as extra practice if you want it.
+
+**Code touched:**
+- `modules.ts`: PosnModule.topic widens to `Topic | 10`, because module 10 has no C ledger topic. The id pads the number, so 10 becomes …000000000010. The C ledger (coverage.ts) is not changed.
+- `modules.test.ts`, catalog, `pysteps/lessons.ts`, the lesson files, their programs/runner/keys files and the key blocks.
+- Seed 20 and `bootstrap/posn-python-course.sql`: the module row and 5 lesson rows (locked in Demo Class A).
+- pgTAP and e2e counts go from 46 to 51.
+
+**Builder checks:** posn vitest, typecheck, web student/family vitest, build, check-lesson-chunks, check-python-dist. DB, pgTAP, e2e and the review deck are for Relief. No previews, no installs, no push.
