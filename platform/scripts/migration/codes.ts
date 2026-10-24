@@ -79,7 +79,7 @@ const CODES = [
   // Local privacy checks on this PC (section 10), printed as privacy.<key>; each must be 0.
   'names_with_pupil_name', 'display_names_with_surname', 'teacher_full_names', 'rooms_with_links', 'names_with_contact',
   // R19 historical pay comparison (runbook r19-acceptance-preparation section 2), printed as r19.<key>; positions only.
-  'r19', 'reference', 'payable', 'nonpayable', 'teacher_map_missing', 'duplicate_record', 'amount_unavailable',
+  'r19', 'reference', 'payable', 'nonpayable', 'teacher_map_missing', 'duplicate_record', 'reference_missing', 'amount_unavailable',
   'rule_unconfirmed', 'period_mismatch', 'teaching_date_unreadable', 'blocked', 'compared', 'mismatched',
   'net_zero_not_a_pass', 'case_pass', 'ready_for_official_pay', 'r19_input_invalid', 'r19_map_duplicate', 'r19_rule_duplicate',
 ] as const;

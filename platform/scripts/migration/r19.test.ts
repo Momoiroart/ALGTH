@@ -32,6 +32,9 @@ const RULES = [[...R19_HEADERS.rules], ['course', 'Synthetic Python', 'python-st
 const SEPT = { basis: 'month', start: '2026-09-01', end: '2026-09-30' } as const;
 const candidates = (rows: Record<number, string>[], rules = RULES) =>
   candidateRecords(feedback(rows), readTeacherMap(MAP), readRules(rules), SEPT, '2026-10-24');
+// T01's reference row, so the adapter tests below see only the blockers they are about.
+const T01_REFERENCE = referenceRecords([[...R19_HEADERS.reference], ['Synthetic Old A', '2026-09-01', '2026-09-30', '1']], readTeacherMap(MAP));
+const compareSept = (records: R19Input['records']) => compareR19({ periodBasis: 'month', periodStart: SEPT.start, periodEnd: SEPT.end, toleranceCents: 0, records });
 
 describe('R19 Owner files', () => {
   it('reads baht as integer cents without floating point', () => {
@@ -68,21 +71,33 @@ describe('R19 Teaching Feedback adapter', () => {
   it('keeps unmapped and unconfirmed rules as separate blockers', () => {
     const rows = candidates([{ ...ROW, 9: 'Unmapped course' }, { ...ROW, 8: '27/9/2026 10:00:00', 37: 'Thai' }]).candidates;
     expect(rows.map(row => [row.calculatedCents, row.confirmedRules])).toEqual([[null, true], [70000, false]]);
-    const result = compareR19({ periodBasis: 'month', periodStart: SEPT.start, periodEnd: SEPT.end, toleranceCents: 0, records: rows });
+    const result = compareSept([...T01_REFERENCE, ...rows]);
     expect(result).toMatchObject({ codes: ['amount-unavailable', 'rule-unconfirmed'], calculatedCents: null, comparedTeachers: 0 });
     expect(result.problems).toEqual([{ at: { file: 'feedback', row: 2 }, code: 'amount-unavailable' }, { at: { file: 'feedback', row: 3 }, code: 'rule-unconfirmed' }]);
   });
   it('counts a resent form as a duplicate and sessions outside the period as out of window', () => {
     const { candidates: rows, outOfWindow } = candidates([ROW, { ...ROW, 4: '27/9/2026 08:00:00' }, { ...ROW, 8: '1/10/2026 10:00:00' }, { ...ROW, 8: '31/8/2026 10:00:00' }]);
     expect([rows.length, outOfWindow]).toEqual([2, 2]);
-    expect(compareR19({ periodBasis: 'month', periodStart: SEPT.start, periodEnd: SEPT.end, toleranceCents: 0, records: rows }).codes).toEqual(['duplicate-record']);
+    expect(compareSept([...T01_REFERENCE, ...rows]).codes).toEqual(['duplicate-record']);
   });
   it('blocks an unreadable session time sent in the period or its late-form margin, and skips one sent long after', () => {
     const { candidates: rows, outOfWindow } = candidates([{ ...ROW, 8: 'not a time' }, { ...ROW, 4: '30/10/2026 08:00:00', 8: 'not a time' }, { ...ROW, 4: '1/12/2026 08:00:00', 8: 'not a time' }]);
     expect([rows.length, outOfWindow]).toEqual([2, 1]);
-    const result = compareR19({ periodBasis: 'month', periodStart: SEPT.start, periodEnd: SEPT.end, toleranceCents: 0, records: rows });
+    const result = compareSept([...T01_REFERENCE, ...rows]);
     expect(rows.map(row => [row.platformTeacherKey, row.calculatedCents, row.teachingAt])).toEqual([['T01', null, null], ['T01', null, null]]);
     expect(result).toMatchObject({ codes: ['amount-unavailable', 'teaching-date-unreadable'], unreadableDateRecords: 2, unpricedRecords: 2 });
+  });
+  it('blocks a mapped teacher with sessions but no reference row, instead of a reference of 0', () => {
+    const result = compareSept(candidates([ROW]).candidates);
+    expect(result).toMatchObject({ codes: ['reference-missing'], missingReferenceRecords: 1, referenceCents: null, comparedTeachers: 0, teachers: [] });
+    expect(result.problems).toEqual([{ at: { file: 'feedback', row: 2 }, code: 'reference-missing' }]);
+  });
+  it('makes a second reference row for the same teacher code and period a duplicate, even under another label', () => {
+    const map = readTeacherMap([...MAP, ['reference', 'Synthetic Old A2', 'T01']]);
+    const rows = referenceRecords([[...R19_HEADERS.reference], ['Synthetic Old A', '2026-09-01', '2026-09-30', '600'], ['Synthetic Old A2', '2026-09-01', '2026-09-30', '600']], map);
+    const result = compareSept([...rows, ...candidates([ROW, { ...ROW, 8: '27/9/2026 10:00:00' }]).candidates]);
+    expect(result).toMatchObject({ codes: ['duplicate-record'], duplicateRecords: 1, referenceCents: null, casePass: false });
+    expect(result.problems).toEqual([{ at: { file: 'reference', row: 3 }, code: 'duplicate-record' }]);
   });
 });
 

@@ -15,7 +15,7 @@ import { Counts } from './output.ts';
 import { addDays } from './parse.ts';
 
 export type R19Code = 'matched' | 'teacher-amount-mismatch' | 'net-zero-not-a-pass' | 'teacher-map-missing' | 'duplicate-record'
-  | 'amount-unavailable' | 'rule-unconfirmed' | 'period-mismatch' | 'teaching-date-unreadable' | 'r18-positive-nonpayable-excluded';
+  | 'reference-missing' | 'amount-unavailable' | 'rule-unconfirmed' | 'period-mismatch' | 'teaching-date-unreadable' | 'r18-positive-nonpayable-excluded';
 export type R19Record = {
   rowKey: string;
   /** A 'reference' row has only a reference amount and a 'candidate' row only a calculated one; the fixture's rows have both. */
@@ -44,7 +44,7 @@ export type R19Teacher = { teacher: string; referenceCents: number; calculatedCe
 
 // Blockers, in the order their codes print. Any one makes every total null and every teacher count 0 (section 2).
 const BLOCKERS = [
-  ['unmappedRecords', 'teacher-map-missing'], ['duplicateRecords', 'duplicate-record'], ['unpricedRecords', 'amount-unavailable'],
+  ['unmappedRecords', 'teacher-map-missing'], ['duplicateRecords', 'duplicate-record'], ['missingReferenceRecords', 'reference-missing'], ['unpricedRecords', 'amount-unavailable'],
   ['unconfirmedRuleRecords', 'rule-unconfirmed'], ['periodMismatchRecords', 'period-mismatch'], ['unreadableDateRecords', 'teaching-date-unreadable'],
 ] as const;
 type Blocker = typeof BLOCKERS[number][0];
@@ -62,7 +62,7 @@ const bangkokDate = (at: string | null) => {
  */
 export function compareR19(input: R19Input) {
   const { records, periodStart: start, periodEnd: end } = input;
-  const counts: Record<Blocker, number> = { unmappedRecords: 0, duplicateRecords: 0, unpricedRecords: 0, unconfirmedRuleRecords: 0, periodMismatchRecords: 0, unreadableDateRecords: 0 };
+  const counts: Record<Blocker, number> = { unmappedRecords: 0, duplicateRecords: 0, missingReferenceRecords: 0, unpricedRecords: 0, unconfirmedRuleRecords: 0, periodMismatchRecords: 0, unreadableDateRecords: 0 };
   const problems: { at: NonNullable<R19Record['at']>; code: R19Code }[] = [];
   const flag = (record: R19Record, key: Blocker) => {
     counts[key]++;
@@ -87,6 +87,7 @@ export function compareR19(input: R19Input) {
     return { ...result, codes: excluded ? ['r18-positive-nonpayable-excluded'] as R19Code[] : [], snapshotPayableCents };
   }
   const seen = new Set<string>(), totals = new Map<string, { reference: number; calculated: number }>();
+  const referenced = new Set<string>(), candidateOnly: R19Record[] = [];
   for (const record of records) {
     // The second and later occurrences of a row key are duplicates; they are counted, never paid or dropped quietly.
     if (seen.has(record.rowKey)) { flag(record, 'duplicateRecords'); continue; }
@@ -100,11 +101,14 @@ export function compareR19(input: R19Input) {
     if (candidate && day === null) flag(record, 'unreadableDateRecords');
     if (record.comparisonPeriodStart !== start || record.comparisonPeriodEnd !== end || (day !== null && (day < start || day > end))) flag(record, 'periodMismatchRecords');
     if (teacher === null) continue;
+    if (reference) referenced.add(teacher); else candidateOnly.push(record);
     const sum = totals.get(teacher) ?? { reference: 0, calculated: 0 };
     if (reference) sum.reference += record.referenceCents ?? 0;
     if (candidate && record.payable) sum.calculated += record.calculatedCents ?? 0;
     totals.set(teacher, sum);
   }
+  // A mapped teacher with sessions but no reference row has no reference total: that blocks, it is never 0 (section 2).
+  for (const record of candidateOnly) if (!referenced.has(record.platformTeacherKey!)) flag(record, 'missingReferenceRecords');
   const blocked = BLOCKERS.filter(([key]) => counts[key] > 0).map(([, code]) => code);
   if (blocked.length) return { ...result, ...counts, codes: blocked };
   const teachers = [...totals].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([teacher, sum]) => {
@@ -205,7 +209,10 @@ export function readRules(records: string[][]): R19Rules {
 
 export type R19Period = { basis: 'month' | 'half-month'; start: string; end: string };
 
-/** Reference rows: one per teacher and period. Another row for the same teacher and period is a duplicate. */
+/**
+ * Reference rows: one per teacher code and period. Another row for the same code and period is a duplicate, even under
+ * another label, so two rows can never add up quietly. An unmapped label is keyed by the label itself.
+ */
 export function referenceRecords(records: string[][], map: R19Map): R19Record[] {
   checkHeader(records, R19_HEADERS.reference);
   return records.slice(1).map(([teacher, start, end, amount], index) => {
@@ -214,7 +221,7 @@ export function referenceRecords(records: string[][], map: R19Map): R19Record[] 
       try { date(value); } catch { throw invalid(row, column); }
     }
     return {
-      rowKey: JSON.stringify(['reference', key, start, end]), side: 'reference', at: { file: 'reference', row },
+      rowKey: JSON.stringify(['reference', code === null ? 'label' : 'teacher', code ?? key, start, end]), side: 'reference', at: { file: 'reference', row },
       referenceTeacherKey: code, platformTeacherKey: code, referenceCents: thbCents(amount), calculatedCents: null, storedCents: null,
       payable: true, confirmedRules: true, teachingAt: null, comparisonPeriodStart: start, comparisonPeriodEnd: end,
     };

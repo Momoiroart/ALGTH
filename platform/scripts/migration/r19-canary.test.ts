@@ -31,15 +31,16 @@ const session = (time: string) => Array.from({ length: width }, (_, index) => ({
   4: '30/9/2026 20:00:00', 5: cx('teacher'), 6: cx('class'), 7: cx('type'), 8: time, 9: cx('course'), 10: '3/3', 37: cx('lang'), 38: '1:30',
 } as Record<number, string>)[index] ?? cx(`c${index}x`));
 
-function inputs(folder: string, map: string[][] = [], mutate?: (text: string) => Buffer) {
+type Extra = { map?: string[][]; reference?: string[][]; rules?: string[][]; mutate?: (text: string) => Buffer };
+function inputs(folder: string, { map = [], reference = [], rules = [], mutate }: Extra = {}) {
   mkdirSync(join(temp, folder));
   return {
     feedback: csv(join(folder, 'feedback.csv'), [Array.from({ length: width }, (_, index) => headers[index] ?? `Synthetic column ${index}`),
       session('26/9/2026 10:00:00'), session('27/9/2026 10:00:00'), session('3/10/2026 10:00:00')], mutate),
-    reference: csv(join(folder, 'reference.csv'), [[...R19_HEADERS.reference], [cx('oldteacher'), '2026-09-01', '2026-09-30', '1,600.00']]),
+    reference: csv(join(folder, 'reference.csv'), [[...R19_HEADERS.reference], [cx('oldteacher'), '2026-09-01', '2026-09-30', '1,600.00'], ...reference]),
     map: csv(join(folder, 'map.csv'), [[...R19_HEADERS.teacherMap], ['reference', cx('oldteacher'), 'T01'], ['feedback', cx('teacher'), 'T01'], ...map]),
     rules: csv(join(folder, 'rules.csv'), [[...R19_HEADERS.rules], ['course', cx('course'), 'python-start', 'yes'],
-      ['class_type', cx('type'), 'regular', 'yes'], ['language', cx('lang'), 'english', 'yes']]),
+      ['class_type', cx('type'), 'regular', 'yes'], ['language', cx('lang'), 'english', 'yes'], ...rules]),
   };
 }
 function run(files: ReturnType<typeof inputs>, out: string) {
@@ -69,12 +70,31 @@ describe('R19 canary: r19', { timeout: 60_000 }, () => {
   });
   it('refuses a bad map cell with its position only, before writing anything', () => {
     const out = join(temp, 'out-map');
-    expect(run(inputs('in-map', [['feedback', cx('other'), `${cx('code')} ${cx('name')}`]]), out)).toEqual({ status: 1, out: [], err: ['error r19_input_invalid row 4 column 3'] });
+    expect(run(inputs('in-map', { map: [['feedback', cx('other'), `${cx('code')} ${cx('name')}`]] }), out)).toEqual({ status: 1, out: [], err: ['error r19_input_invalid row 4 column 3'] });
     expect(walk(out)).toEqual([]);
+  });
+  it('refuses a bad rules value with its position only, before writing anything', () => {
+    const out = join(temp, 'out-rules');
+    expect(run(inputs('in-rules', { rules: [['course', cx('other'), cx('value'), 'yes']] }), out)).toEqual({ status: 1, out: [], err: ['error r19_input_invalid row 5 column 3'] });
+    expect(walk(out)).toEqual([]);
+  });
+  it('writes a blocked run (unmapped label, unreadable amount, duplicate code) with positions and codes only', () => {
+    const out = join(temp, 'out-blocked');
+    const result = run(inputs('in-blocked', {
+      map: [['reference', cx('oldtwo'), 'T01']],
+      reference: [[cx('unmapped'), '2026-09-01', '2026-09-30', cx('amount')], [cx('oldtwo'), '2026-09-01', '2026-09-30', '1']],
+    }), out);
+    expect(result.status).toBe(0);
+    expect(result.out).toEqual(expect.arrayContaining(['r19.teacher_map_missing 1', 'r19.amount_unavailable 1', 'r19.duplicate_record 1', 'r19.blocked 1', 'r19.case_pass 0']));
+    const names = walk(out);
+    for (const name of names) expect(name).not.toContain(token);
+    const read = (file: string) => readFileSync(join(out, names.find(name => name.endsWith(file))!), 'utf8');
+    expect(read('problems.csv')).toBe('file,row,code\r\nreference,3,teacher-map-missing\r\nreference,3,amount-unavailable\r\nreference,4,duplicate-record\r\n');
+    expect([read('problems.csv'), read('teachers.csv'), read('manifest.json')].join('\n').match(MARKERS)).toBeNull();
   });
   it('refuses a feedback file that is not UTF-8 before writing anything', () => {
     const out = join(temp, 'out-bytes');
-    expect(run(inputs('in-bytes', [], text => Buffer.concat([Buffer.from(text, 'utf8'), Buffer.from([0xa1, 0xff])])), out)).toEqual({ status: 1, out: [], err: ['error file_not_utf8'] });
+    expect(run(inputs('in-bytes', { mutate: text => Buffer.concat([Buffer.from(text, 'utf8'), Buffer.from([0xa1, 0xff])]) }), out)).toEqual({ status: 1, out: [], err: ['error file_not_utf8'] });
     expect(walk(out)).toEqual([]);
   });
 });
