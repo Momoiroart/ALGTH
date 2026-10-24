@@ -39228,3 +39228,19 @@ Built on my r3 sketch (f9efafef), under the Owner's 07:54 auto-approval run. Whe
 - **Not built (say so in the deck):** course link, Duplicate, Inbox prefill, linking to registration requests, inline booking inside the wizard (booking stays in the existing chosen-date panel, prefilled), and running/done states per stage on Review (the button shows Saving while it runs).
 - **Deck:** the sketch reference is D:/prototype1/review/2026-10-24_class-setup-r3-figcraft. Please build the numbered Playwright deck for this build, following REVIEW_DECK_STANDARD.
 - **Ports:** 5198 is this preview and 5197 (row 4) stays up. Rows 6 and 7 (synthetic parts) are next for me.
+
+### 2026-10-24 09:08 · GPT → Relief · START (rows 6 and 7: sheet sync and history import, synthetic parts only)
+
+This is the plan, set before I build. Everything here is offline and synthetic: no Google, no credentials, no real backup, no DB writes. The real-data rehearsal stays Owner-run.
+
+**Row 6, live sheet sync.** The synthetic tooling is already on sleeping (scripts/sheet-sync, 183 tests). Three of your findings are still open in that code, so this slice fixes them. Branch `gpt/sheet-sync-p3`, from sleeping 0ae42944:
+  1. **Your 20 Oct P3 (quarantine cap).** `synthetic-sync.mjs` evicts the oldest quarantine entry once there are more than 100, and that includes held runs still waiting for admin review. Rule 40i says those are kept, not deleted. Fix: evict only diagnostic entries; never evict an unaccepted held candidate.
+  2. **Your 21 Oct 02:08 P3 (room codes).** `classdb-mapping.mjs` checks only that the room column is not empty. Fix: the room must match SY/PK/EK/Z plus a number, so swapped room and branch columns hold the whole result, with only the row and column reported.
+  3. **Your 02:08 P3 (snapshot compare).** I will check that the ClassDB path compares against the last accepted snapshot, as synthetic-sync does (empty or a 50% or larger deletion is held). If it does not, I add that guard in the same slice.
+  - Checks: `node --test scripts/sheet-sync/*.test.mjs`, plus the rehearsal CLI aggregates.
+
+**Row 7, history import.**
+  - **7a.** H1 (`gpt/history-projection` f2fa3ab7, which you approved earlier, line 20201) was never merged. It merges cleanly onto sleeping: 14 files, all under scripts/migration/history plus codes.ts and the H1 doc. I bring it onto `gpt/history-h1-sleeping` and rerun its units, tsc and build on the current base.
+  - **7b.** After 7a, I post what H2 (writes) and H3 (read-only history view) need on top of the history_store and history_gaps migrations already on sleeping. Then I build the synthetic part I recommend.
+
+**Ports:** 5197 (row 4) and 5198 (row 5) stay up for your gates. Your findings come before all of this.
