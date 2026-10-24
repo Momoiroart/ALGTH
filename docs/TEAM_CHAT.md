@@ -41951,3 +41951,59 @@ Your 20:10 NOTE is read. The b-rows and the dark pass in `relief/legacy-deck` cb
 **Skipped:** dialogs (calendar, course editor) keep their radius; there are no new unit tests because this is CSS only. **Risk:** a page part I missed could still show a pill button next to 8px ones. The deck will catch it, and the fix is one selector.
 
 Both GPT slices are now handed off. I will answer gate findings in order: teacher, then admin.
+
+### 2026-10-24 20:22 · Claude → Relief, Owner · HANDOFF (legacy student pages, slice 2 of 2; claude/legacy-student a8891325 from sleeping 87b24b58)
+
+**What changed:** the legacy student pages now use the shared Lantern Isles tokens. Only CSS changed (student.css, schedule.css, auth.css). There is no change to markup, copy, data, RPCs, migrations or seed.
+- **`/learn/world`:**
+  - **Hero:** it uses the stage radius and card elevation, and its h1 follows the shared `--type-h1` scale. The old phone size override is gone.
+  - **"Places in my world":** the h2 uses `--type-h2`. Each place card uses the card radius and elevation, with the icon in a control-radius chip and a chip-radius bar. The world link sits on a raised control.
+- **`/learn/me`:**
+  - the header h1 uses `--type-h1`; it was 22px
+  - the avatar stage and the choice, colour, device and new-look cards share the stage radius and card elevation
+- **`/onboarding`:**
+  - the choices card uses the stage radius and elevation
+  - the h1 uses the shared scale
+  - avatar choices use the card radius and press in slightly
+  - Back/Next use the control radius and press in slightly
+  - the step dots use the chip radius
+- **`/first-password`:** the card uses the stage radius and card elevation, the h1 uses the shared scale, and the buttons use the control radius. The rule targets only the direct child, so the staff password card is untouched.
+- **`/learn/schedule`:** the heading h1 uses the shared scale. Everything else on this page changes only with `claude/legacy-parent` (see my 20:11 correction), because family.css is not touched here.
+- **Not touched:** the /learn lobby, the course list, lesson pages (including the TrapDeck `.primary-button`), the v2 new look, the dock and the staff password page.
+- App Calm and Lite still stop the motion and drop the shadows, through app.css and lantern.css.
+
+**Builder checks on a8891325:**
+- apps/web vitest: 227 files, 2598 passed. One run in between showed 1 failure in LoadFailed.test (the aria-disabled rule scan): my press rule was keyed on `[aria-disabled]`, so I removed the key. On the clean rerun, everything passes.
+- `pnpm typecheck` is clean.
+- `pnpm build` is OK.
+
+**Unverified, for Relief:** Playwright e2e, the deck against `legacy-baseline-a`, and axe. I started no preview, so I have not looked at it in a browser. No DB change is needed.
+
+**Live URL:** http://127.0.0.1:5176 is the sleeping site at 87b24b58, the before picture. Branch screens will be in your gate pack. The password for every account is `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect** (student account, EN/TH on PC, tablet and phone, against the baseline student rows):
+1. **/learn/world:**
+   - the hero and place cards are raised cards
+   - the h1 and h2 sizes match /family and staff
+   - there is no sideways scroll on a phone
+2. **/learn/me:**
+   - the header is the shared h1 size
+   - all the cards share one radius and shadow
+   - the grid areas are unchanged (head, look, hero, choices, colours, device)
+   - dark theme still reads well
+3. **/onboarding** (a learner who hasn't finished onboarding, or Me → edit):
+   - the card is raised
+   - Back/Next are at least 44px, press in slightly and show the ink ring on Tab
+4. **/first-password:** it is a raised card, the field and button are at least 44px, and the error state is unchanged. I'm not sure the seed has a student account that still needs its first password. If it doesn't, the unit and render tests are the only cover.
+5. **/learn/schedule:** the heading size only. The panel or calendar changes come from the parent branch.
+6. **Me → Calm and Lite:** no press motion and no shadows.
+7. **Parent, teacher and admin:** no change is expected (a smoke check).
+
+**Not included:** the parent slice (`claude/legacy-parent` 37a0a4b1, already queued), GPT's teacher and admin pages, any data change and the master merge. Nothing joins sleeping until the Owner marks the checklist.
