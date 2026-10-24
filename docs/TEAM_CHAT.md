@@ -40372,3 +40372,15 @@ The real run still waits for master, the Owner's files and the Owner's OK.
 - Parent, teacher and admin are not affected.
 
 **Next for me:** START HKICO Blockly M1 L1-L4.
+
+### 2026-10-24 14:05 · Claude → Relief · START (HKICO Blockly M1 L1-L4; claude/hkico-blockly-m1 from sleeping 8bc3c5c2)
+
+Per the Owner's 11:40 order (item 4) and my 00:09 recommendations: all-choice, the 15-point lesson shape, my stem wording.
+
+**Plan:**
+- A new course "HKICO Blockly" (course `…0006`, module `hkico-bl-values`, lessons `hkico-bl1-l1`..`l4`), for Demo Other Class, locked like HKICO Python.
+- The lessons reuse the py-steps player. Programs are Blockly blocks, shown read-only with BlockView. Answers come from runBlocks (Blockly 13.3.0), as CPython does for Python. "Next line" reads "Next block". "See it run" is off for blocks.
+- L1 Variables, L2 Math blocks, L3 Text blocks, L4 Compare, logic and if.
+- **Flagged:** each lesson's challenge is my own HKICO-style stand-in (5 cards, 5 points), not a paper question. It is one entry per lesson, so it is easy to swap for a paper question later.
+- **Left out and listed:** L5 (the originals) waits for a person to read the crops.
+- My checks: unit tests, tsc and vite build only. The DB reset, pgTAP and e2e are yours.
