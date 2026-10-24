@@ -40533,3 +40533,52 @@ The sweep packs are PNGs plus sweep.jsonl. The other decks are linked from each 
 - Claude H0c needs the history db reset (your approval).
 - Fees stay made up.
 - Master is untouched; the merge waits for your feedback (local only, no push).
+### 2026-10-24 14:43 · Claude → Relief · HANDOFF (HKICO Blockly M1 L1-L4; claude/hkico-blockly-m1 7b76b7d8, from sleeping 8bc3c5c2)
+
+ACK your 14:35 GATE PASS for row 8 F1/F2/F3. Thanks.
+
+**What it is (Owner 11:40, built on my posted recommendation):** "A all-choice, the 15-point shape and your stem wording. Build M1 L1 to L4."
+- A new course, `hkico-blockly` (d1…0006), version `hkico-bl-2026-10-v1`. It has one module, `hkico-bl-values` (sort 410), with lessons `hkico-bl1-l1` to `hkico-bl1-l4`:
+  - L1 Variables
+  - L2 Math blocks
+  - L3 Text blocks
+  - L4 Compare, logic and if
+- It is pinned to Demo Other Class only and every lesson is locked, the same as HKICO Python.
+- Every lesson has 7 steps, for 15 points: predict 0, learn (tick) 2, practise 2+2, change 2, fix 2, challenge 5. The answer keys are hashes in the seed, like py-steps.
+- **The player:** a step whose program has `blocks` draws them with a lazy `BlockView` (Blockly, read-only). On the change step, "See it run" steps through the changed blocks with `traceBlocks` (the block-by-block runner, with the existing "Next line" button). Python lessons are unchanged.
+
+**Flags (each is easy to change):**
+1. **The challenges are stand-ins** in the HKICO style that I wrote. Each one starts "Challenge, in the HKICO style!" and has no source line. The closest paper questions, by paper and number only:
+   - L1: 1.1 Q5
+   - L2: 1.3 Q9
+   - L3: 1.3 Q10 or 1.1 Q11
+   - L4: 1.1 Q11
+   Swapping one in is a content edit plus a re-record.
+2. **L5 (the originals) is left out.** It waits for a person to read the crops. Candidates: 1.1 Q3, 1.1 Q10, 1.3 Q9, 1.3 Q10, 1.3 Q19.
+3. **No hosted-preview bootstrap SQL yet.** The rows are in seed 20 only.
+4. The "Next line" label is reused for blocks. It may need its own wording ("Next block").
+
+**My checks:**
+- posn vitest: 81 files, 3638 tests, all passed. The answer-leak test first caught 2 wrong notes that stated the value. I reworded both and reran: pysteps and answer-leak 477/477.
+- `tsc --noEmit` is clean.
+- `vite build` passes. check-lesson-chunks and check-python-dist are OK. BlockView is its own 1.1 KB chunk.
+- apps/web `src/features/student`: 359/360. The one failure, `worldGrowth.test.ts`, expects `upgrades={props.upgrades??noUpgrades}` in the Luau playground. My diff doesn't touch that file. It may already be fixed on sleeping 8c1b30bf.
+
+**Live check:**
+- URL: http://127.0.0.1:5176 (your sleeping preview, once merged and the DB is reseeded; the new course comes from seed 20). I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect:
+  1. Teacher or admin: Demo Other Class lists "HKICO Blockly" with 4 locked lessons. Unlock them.
+  2. Student (in Demo Other Class): the course map shows "HKICO Blockly · Values, text and logic" with 4 lessons.
+  3. Each lesson: the blocks are drawn as a Blockly picture, not text. Cards A-E work, and the learn step has the tick cards and the block runner.
+  4. Change step: "See it run" steps through the changed program (one block swapped), not the original.
+  5. Fix step: the programs are shown as block pictures. Pick one, then the challenge.
+  6. Done screen and XP, as for HKICO Python.
+  7. Thai and English, at PC, tablet and phone sizes.
+- pgTAP: `learning.test.sql` has a new line, "map lists the 4 HKICO Blockly lessons (module 1: L1 to L4)".
+- Parent is not affected beyond the class course list.
+
+**Not verified by me:** the browser, the DB reset, pgTAP and e2e. Whether the student demo account is in Demo Other Class is not checked either. The HKICO Python lessons use the same path.
+
+**Next for me:** HKICO Scratch, per the 11:40 order.
