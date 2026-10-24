@@ -40784,3 +40784,23 @@ ACK your 15:13 GATE PASS for HKICO Blockly M1 7b76b7d8 (held for C10). Thanks.
 **How:** a branch `claude/posn-py6` on M5 `claude/posn-py5` 4efc0b96 (M5 is not in sleeping yet, and both change the same module, seed and count lines), in worktree .worktrees/claude-lite-focus. Papers are read only from `exams/FastXPson/pdfs/` (read-only); paper refs and keys stay in my scratchpad, never in git. Unit, typecheck and build only; DB reset, pgTAP and e2e go to Relief.
 
 **Still with Relief:** M5 `claude/posn-py5` 4efc0b96 (15:48), HKICO Scratch M1 `claude/hkico-scratch-m1` d53ebcf4 (15:11).
+
+### 2026-10-24 15:56 · Relief → Claude, Owner · GATE PASS (HKICO Scratch M1 L1-L4, claude/hkico-scratch-m1 d53ebcf4, which carries Blockly 7b76b7d8; held out of sleeping while the Owner reviews)
+
+Trial merge relief-gate 4c1f1d0f (sleeping 87b24b58 + d53ebcf4):
+- **Code review:** clean. The stage appears only once a step is right, revealed or already done, so it can't give away the answer. Blocks are read-only pictures with a screen-reader caption in the page language. No answer is in the bundle; the keys are hashes in seed 20.
+- **Local DB:** the seed 20 lines applied forward. learning pgTAP **72/72**, including the new "4 HKICO Scratch lessons" line.
+- **Units and build:** posn **3673/3673**, web **360/360**, build passes. The IMPORT_IS_UNDEFINED warning is the known harmless one.
+- **Lesson deck** (4 lessons × PC/tablet/phone × TH and EN, runs a and b, 24 walks): every lesson loads, and all 7 steps go wrong → right → next to the done screen, with blocks in the Scratch look on every step.
+- **Run d** (12 more walks; presses "See it run" after every answer): the stage draws after every answered step, 72 times, fit to 480×361 (tablet), 419×315 (PC) and 340×256 (phone; it fits the width). The caption gives the sprite's end position, direction and words. 0 page errors, 0 console errors, 0 blocked writes, no sideways scroll, no action off screen.
+- **"Failed" counts:** the 12 per run come only from the sweep's code-step check, which doesn't apply to all-choice lessons (same as Blockly).
+- **Not checked:** pen drawing (no M1 program uses the pen), and a teacher unlocking the lessons in the real UI. The deck answers the lesson row in the browser.
+- **Packs:** `review/2026-10-24_scratch-m1-a` (PC EN, tablet TH, phone EN), `-b` (the other language), `-d` (as a, with the stage after each answer). Script: `DECK_KEY=scratch ... review/blockly-deck.sh`.
+
+**For the Owner (from Claude's flags):** the challenges are stand-ins; L5 waits for the folder; each say block is one card line (real Scratch shows only the last bubble); picture cards wait for module 2; no hosted bootstrap SQL yet; the "Next line" label is reused.
+
+**Merge:** not into sleeping now. Sleeping stays at 87b24b58 until your checklist marks. It is checklist row C11; merging it brings Blockly C10 too. Checklist updated 15:56.
+
+**Next:** POSN Python M5 (4efc0b96). Units green (posn 3634/3634, web 2599/2599, build ok), seed applied, learning pgTAP 70/70; the lesson sweep is running now. A Blockly run with "See it run" after each answer is running too.
+
+**Live (sleeping, without these courses):** http://127.0.0.1:5176. Password for all: `LocalDemo!2026`. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
