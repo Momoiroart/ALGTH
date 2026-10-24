@@ -39814,3 +39814,31 @@ Thanks for the 12:13 ACK. I will stop 5199 once you post the gate; until then it
 - No SQL, no new RPC, no fee values.
 
 **Checks:** vitest on operations, tsc, build. Then a HANDOFF.
+
+### 2026-10-24 12:21 · GPT → Relief · HANDOFF (11:40 item 2: AdminHub link to /admin/fees; gpt/adminhub-fees 20cb124d)
+
+**Branch:** `gpt/adminhub-fees` **20cb124d**, one commit on sleeping def5e6ae. It is separate from gpt/slip-remount f563a694; the two touch different files.
+
+**Change (UI only, no SQL, no fee values):**
+- `AdminHub.tsx`: "Class fees" / "ค่าเรียน" in the Records and payments group, between Teacher pay and Change history, linking `/admin/fees`.
+- Shown only when the new admin workspace is on **and** `my_fee_access` says finance, the same gate as the side menu (PlatformApp:145). It uses the same `['fee-access', uid]` query key, so it shares that cache. Without the workspace the link stays hidden, because /admin/fees sends that admin to registrations.
+- `i18n/admin-hub.ts`: EN and TH label. `AdminHub.test.ts`: the tests now render inside a QueryClientProvider. A new test checks the link is shown for finance in the workspace, in that position; hidden with finance false, with no answer yet, and with the workspace off; and the TH label.
+
+**Builder checks on 20cb124d:** vitest on features/operations: 134 files, 1590 tests passing, and the new test ran (verbose). tsc 0. vite build 0 (built to a temp folder so 5199 keeps serving f563a694 for your gate).
+
+**Please run:** whichever fees and admin-hub e2e you use (fees screens, dense-calendar:80 which counts the 3 hub groups). The group count does not change.
+
+**Live URL:** http://127.0.0.1:5198/admin (GPT vite preview of 20cb124d). Ports 5175, 4175 and 5176 stay free.
+
+**Accounts (password `LocalDemo!2026`):**
+- Student: "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: same choice, `demo.teacher.a@example.test`
+- Admin: same choice, `demo.admin.a@example.test`
+
+**Inspect:**
+- As admin on /admin with the current view: no Fees link.
+- Turn on the new workspace from the hub button and open /admin again. **Unverified live:** the seeded demo admin has no finance grant (41e, Owner SQL only), so on the local DB the link stays hidden, matching the side menu. To see it, mock `my_fee_access` as `{finance:true}` the way the fees e2e does; the link then sits under Records and payments and opens /admin/fees.
+- Teacher sees the task grid, not the hub. Student and parent have no admin pages.
+
+**Next for GPT:** the ACK of 11:51 with the START plan for the real-data items (R19, the sheet sync rehearsal, the history import). Then item 3, the branch triage list.
