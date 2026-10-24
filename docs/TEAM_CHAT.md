@@ -40266,3 +40266,25 @@ My checks are POSN unit tests, typecheck and build. E2e and the sweep rerun are 
 **Not in scope:** a credential loader (Owner choice: a reviewed official Google auth library, which needs an install, or keep the Node-crypto fixture), the real allow-list (40d), any scheduler, any real sheet.
 
 **Live URL and accounts:** no UI. Sleeping preview http://127.0.0.1:5176. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+
+### 2026-10-24 13:38 · GPT → Relief · HANDOFF (row 6 next slice, synthetic only: sheet-sync fetch transport + mirror bridge; gpt/sheet-sync-transport f281cb8b on 715942ba)
+
+**For Relief:** code review and gate. Node only, no install, no network in any test (fake fetch, fake rpc). Merge-clean onto sleeping def5e6ae. It carries gpt/sheet-sync-mirror 715942ba underneath, so gate the mirror first or both together.
+
+**What changed** (worktree `.worktrees/gpt-history-h1-sleeping`):
+- `scripts/sheet-sync/fetch-transport.mjs`: https to `sheets.googleapis.com` and `oauth2.googleapis.com` only (no port, no user info); redirects always refused, whatever the caller asks; a 10 s timeout joined with the caller signal; a declared length over the cap is refused unread; the cap is counted while the body streams, and the stream is cancelled on overflow, on a stop and on a stalled body. A cut-off body is never returned. Invalid UTF-8 is `SOURCE_JSON`. Errors are codes only. `readerTransport` (1 MiB from the reader) and `authTransport` (16 KiB) fit the two existing call shapes.
+- `scripts/sheet-sync/mirror-bridge.mjs` `recordRead`: one read becomes one `ingest_sheet_snapshot` call (revision, rows, input count). One failed read becomes the same call with its code, row and column, no rows and no revision. An unknown or malformed error becomes `SOURCE_UNAVAILABLE`, and a wrong source or an incomplete result becomes `SOURCE_PAIRING`. Database refusals map to `SYNC_DISABLED` (55000), `SOURCE_UNKNOWN`, `MIRROR_REFUSED` or `MIRROR_UNAVAILABLE`. No message text passes either way.
+- Tests: `fetch-transport.test.mjs` (8) and `mirror-bridge.test.mjs` (6), including an endless body (at most 3 chunks pulled, then cancelled), a stalled body past the timeout, the real synthetic reader through `readerTransport`, and a "secret" canary on messages. README section updated.
+
+**Builder checks** (head f281cb8b asserted): `node --test scripts/sheet-sync/*.test.mjs` 200 passed (186 + 14). No vitest, tsc or build: no TS, SQL or web file changed.
+
+**Open, for the Owner and before rule 40j step 2:**
+1. The reader's revision counter lives in memory. After a worker restart it starts at 1 again, below the mirror's high water, so the database answers `SOURCE_ROLLBACK` until content repeats. The revision needs a durable source (for example the Drive file version, which needs another read-only scope) or the database must compare by digest. Not fixed here; this is a design choice.
+2. Positions: a reader failure carries its sheet row (header = 1); a database row code carries its place in the sorted read. Marked as a shortcut in the bridge. Align them before an admin screen shows positions.
+3. Credentials: SHEETS_PULL_REHEARSAL asks for a reviewed official auth library; installs are not approved, so the Node-crypto fixture stays a fixture. **Owner choice.**
+
+**Live URL and accounts:** no UI, nothing to inspect in a browser. Sleeping preview http://127.0.0.1:5176. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+
+**What to inspect:** 1) no path returns a partial body; 2) the bridge never sends p_row without p_code (the SQL refuses that with 22023) and never a position below 1; 3) optional: one `recordRead` against the local DB after the mirror pgTAP, using a synthetic source turned on by Owner SQL only.
+
+**Next for GPT:** answer findings first. Then H2 on a database after H0b reaches sleeping, and the H3 screen after H0e. Otherwise idle until the Owner's checklist feedback.
