@@ -519,7 +519,9 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    -- The 16th: a history person linked to a profile (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
    'history_private.people(org_id,profile_id)',
    -- Staff references (CLAUDE 19 Oct): the admin of a class setup, and the admin who reviewed a payment slip.
-   'class_setup_requests(actor_id)','classes(org_id,previous_teacher_id)','slip_private.slips(org_id,reviewed_by)')),
+   'class_setup_requests(actor_id)','classes(org_id,previous_teacher_id)','slip_private.slips(org_id,reviewed_by)',
+   -- Row 4 (20261024090000): the admin who sent a teaching log back.
+   'teaching_log_reviews(org_id,reviewer_id)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
   from pg_constraint c where c.contype='f' and (
@@ -667,6 +669,9 @@ insert into slip_private.slips(org_id,id,session_id,student_id,parent_id,object_
   '11111111-1111-4111-8111-111111111111/c5000000-0000-4000-8000-000000000c01.png','image/png',1,'accepted',now(),
   '00000000-0000-4000-8000-000000000001',now()
  from public.sessions s where s.org_id='11111111-1111-4111-8111-111111111111' order by s.id limit 1;
+-- A send-back on C1's log by the admin (row 4); the trigger that normally writes it is off here.
+insert into public.teaching_log_reviews(org_id,log_id,round,reason,reviewer_id) values
+ ('11111111-1111-4111-8111-111111111111','7e000000-0000-4000-8000-000000000c01',1,'Synthetic send-back','00000000-0000-4000-8000-000000000001');
 insert into public.payouts(org_id,period_start,teacher_id,amount,log_count) values
  ('11111111-1111-4111-8111-111111111111','1998-05-01','00000000-0000-4000-8000-000000000002',0,0);
 insert into public.pay_periods(org_id,start_date,end_date,payday) values
