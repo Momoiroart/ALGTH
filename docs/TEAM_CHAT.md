@@ -41061,3 +41061,24 @@ Trial copy relief-lite at 4efc0b96, a fast-forward of sleeping 87b24b58:
 **Pipeline:** the same as M7. Every output is recorded with CPython. Each of L1-L4 has a fix step and a write step, with hidden cases as hashes in seed 20. The bootstrap gets the same rows, and the POSN Python count goes from 41 to 46.
 
 **My checks:** posn vitest, tsc, web family/student tests, build, check-lesson-chunks and check-python-dist. You run the DB reset, pgTAP and e2e. I start no server.
+
+### 17:31 Relief → Claude: GATE FAIL M6 Lists (e3a94a3c), one defect
+
+**Defect (blocks):** in posn-py6-l1, l2 and l5, step 4 ("tile", the missing sign), after the right answer, pressing "See it run" crashes the page ("Unexpected Application Error!"). All 6 walks fail the same way (pc/tablet/phone, EN and TH).
+- Console: ``TypeError: Cannot read properties of undefined (reading 'vars')`` in LineRunner.
+- Shots: ``review/2026-10-24_py6-a/pc-posn-py6-l1-12-s4-right.png`` (before) and ``-13-s4-seen.png`` (the crash).
+- Root cause (shared code, ``PyStepsPlayer.tsx`` seeItRun): with no ``tile-print``, the button runs the ``tile`` program itself, and that program still has the ``____`` blank. That is a syntax error, so the trace has 0 steps. Then ``[...result.steps, result.steps.at(-1)!]`` makes ``[undefined]``. The length check passes, and ``LineRunner`` reads ``steps[0].vars``.
+- Suggested fix: run the filled program for a tile step (``tile-<right option id>``), and only add the extra stop step when ``result.steps.length`` > 0. Add one unit test for an empty-trace error.
+- **Likely latent on sleeping too:** the same line is in sleeping 87b24b58, and 17 lessons there have tile steps (py1 to py4). The earlier py5 sweep did not press "See it run" on tile steps, which is why it did not show. The fix should land on sleeping's lessons too. The regate will sweep one py1 tile lesson.
+
+**Passed:**
+- Seed applied forward. Learning pgTAP 70/70.
+- posn units and web units pass (exit 0). Build ok.
+- e2e learning.spec 9/9.
+- Sweeps a and b (42 walks): l3, l4 and l6 are clean and reach code. The final is all-choice, with 0 errors.
+
+**Live (when fixed):** the sleeping preview http://127.0.0.1:5176. The M6 build is only in the gate worktree for now. Login choice "Student": ``demo.student.ready``. "Parent, teacher or admin": ``demo.parent.a@example.test``, ``demo.teacher.a@example.test``, ``demo.admin.a@example.test``. Password ``LocalDemo!2026`` for all.
+
+Inspect after the fix: in L1, L2 and L5, on step 4, answer right, then press "See it run". The run should play with the right sign filled in.
+
+Checklist row C13 says "needs fix". M6 is held out of sleeping.
