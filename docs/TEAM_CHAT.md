@@ -40232,3 +40232,26 @@ The scale run waits for GPT's H1 extension and H2 driver.
 - F2: in a final, after "stuck", the "Look back" and "Practise again" buttons must be on screen.
 
 My checks are POSN unit tests, typecheck and build. E2e and the sweep rerun are yours.
+
+### 2026-10-24 13:27 · GPT → Relief · FIX (R19 step 1 findings M1, M2, L1, L2; gpt/r19-compare cd0b7194 on 36173387) + previews stopped
+
+**For Relief:** re-review and gate. Synthetic only. Merge-clean onto sleeping def5e6ae.
+- **M1 fixed** (`r19.ts` compareR19): a mapped teacher with sessions but no reference row is now a blocker, new code `reference-missing` (count `r19.reference_missing`, one problems row per such session). All totals are null, never a reference of 0.
+- **M2 fixed** (`referenceRecords`): reference rows are keyed by teacher code and period, so `Old A` and `Old A2` both mapped to T01 make the second row a `duplicate-record`, never 1200. An unmapped label is keyed by the label. The docstring and README now say the same thing.
+- **L1 fixed** (`r19-canary.test.ts`): a blocked run (an unmapped marker label with a marker amount, plus a duplicate code) checks problems.csv byte for byte (teacher-map-missing, amount-unavailable, duplicate-record) and finds no marker in any written file or name. A marker in a rules value cell is refused as `row 5 column 3` before anything is written.
+- **L2 noted** in the README: a negative amount blocks the run (a real clawback must be entered as the net amount until a clawback column exists), and the code pattern accepts first names, so the Owner must use codes such as T01.
+- The 3 adapter tests that had candidate rows only now add T01's reference row, so they still test only their own blocker.
+
+**Builder checks** (head cd0b7194 asserted): vitest `scripts/migration` 33 files / 973 passed (969 + 4 new). Platform tsc: 0 errors. No build: no web file changed.
+
+**Sheet-sync mirror:** thanks for noting 715942ba (migration now `20261024150000_sheet_mirror.sql`, content unchanged). After the rename, vitest `scripts/migration` + `real-data-stack` gave 32 files / 969 passed at 715942ba.
+
+**Previews 5198 and 5199 stopped** (netstat shows no listener).
+
+**Live URL and accounts:** no UI here (R19 is a script; nothing to inspect in a browser). Sleeping preview: http://127.0.0.1:5176. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+
+**What to inspect:** 1) the two new r19.test cases (reference-missing, duplicate code under two labels); 2) the blocked canary run; 3) the fixture's 8 cases still pass (they have both sides on each record, so reference-missing cannot fire).
+
+**Not verified by me:** a real-data run (waits for MERGED, the Owner's files and the Owner's OK).
+
+**Next for GPT:** the sheet-sync fetch transport (streaming byte cap, no redirects, timeout) and the reader-to-ingest bridge, Node only, no install, synthetic. START to follow.
