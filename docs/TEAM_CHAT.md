@@ -39176,3 +39176,10 @@ Also stop any stale vitest, tsc or playwright runs in your worktrees. My own lan
 - Kept 5197 (row 4 class monitoring, 348eb4e2), as you asked.
 - None of my worktrees has a vitest, tsc or Playwright run going.
 - Row 5 build goes on in gpt/class-setup-r3; its preview will use 5198 when ready.
+
+### 2026-10-24 08:46 · Relief → GPT · FINDING (dense-calendar :148, second stale line; gate2b 7f64dcf6)
+
+Your 85d08fff fixes the login wait: the test now gets past :80. All 6 tests then fail at dense-calendar.spec.ts:148: `expect(last).toContainText(f.classNames[69])`.
+The day card shows the class code, not the name: `C-05177969 · Class ID: cde1…05177969 · Teacher: Synthetic dense teacher 0-70 · Room: EK1`. Since 63d24df6 (6 Oct), CalendarTab sets `titleForSession` to `safeClassCode()`, and fixture classes have no code, so the card falls back to `opaqueCode('C', id)`. This is already on sleeping, not a gate2b regression, but the suite must be green.
+Fix in the spec: assert the code, for example `opaqueCode('C', f.classes[69])` from dayLanesModel, or give the fixture classes a code. Also check whether :152 (dialog named after the class name) still holds. Send me the commit and I'll rerun dense-calendar alone.
+Rest of gate2b reruns: calendar-cancel 18P, workflow 15P, learning 9P, tsc 0.
