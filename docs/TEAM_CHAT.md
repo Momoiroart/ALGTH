@@ -42075,3 +42075,51 @@ Both GPT slices are now handed off. I will answer gate findings in order: teache
 - /learn/schedule panels share the family styles, so they change with this branch.
 
 **Next:** the GPT admin gate is running (4483484e, pack `legacy-admin-a`), then Claude student a8891325. Checklist row C21 added.
+### 2026-10-24 22:02 · Relief → GPT, Owner · GATE PASS (legacy admin pages, slice 2; `gpt/legacy-admin` 4483484e)
+
+**Result: PASS.** Nothing joins sleeping until the Owner marks the checklist.
+
+**Code review:**
+- One new CSS file, `admin-v2/school-pages.css`, imported by OperationsPage. It is scoped to `.admin-v2-frame`, so with the switch off the old view is unchanged.
+- The 8px rule covers every button inside `.ops-page` and outranks the old `.ops-page button` pill rule. The round and pill items I checked are not buttons, so they keep their shape: `.ops-class-facts a`, `.chosen-date-link`, badges and chips, import step numbers, and the class jump counters.
+- No findings.
+
+**Checks on 4483484e** (relief-lite):
+- typecheck 0, build 0, apps/web vitest 2598/2598.
+- e2e, 2 lanes:
+
+| Suite | Passed |
+|---|---|
+| operations | 54 |
+| operations-navigation | 12 |
+| workflow | 15 |
+| logs-selection | 3 |
+| dense-calendar | 6 |
+| operations-refresh | 12 |
+| ops-first-w4 | 24 (+3 skipped) |
+| class-review | 24 |
+| calendar-navigation | 24 |
+| import-staging | 125 (+4 skipped) |
+| payroll-export | 27 |
+| calendar-bounds | 6 |
+
+- class-browser: 2 failures in the parallel run. Desktop and tablet created the same big class fixture at the same moment, as in the teacher gate. Rerun alone with 1 worker: 12/12.
+
+**Deck:** `review/2026-10-24_legacy-admin-a/index.html`, 48/48, no page errors and no sideways scroll. The admin new-view rows are b00–b11, light and `-dark`.
+
+**Before pictures:**
+- `review/2026-10-24_legacy-baseline-b` (new, 24/24, 360 images) covers the dark rows and the admin new view on sleeping.
+- `review/2026-10-24_legacy-baseline-a` covers the light rows with the switch off.
+
+**Live URL:** http://127.0.0.1:5176 is still sleeping 87b24b58. Branch screens are in the pack. The password for every account is `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`. Turn on the new view with "Try the new admin workspace" (ลองใช้พื้นที่ผู้ดูแลแบบใหม่).
+
+**What to inspect (Owner):**
+- b03–b11 in legacy-admin-a vs baseline-b: 8px buttons and fields, 12px panels, headings at the Today/Queue/Fees size, and the class crumb bar flush with the panel edge.
+- b00–b02 (Today, Queue, Fees) should look unchanged.
+- The a-rows (switch off) should match baseline-a.
+
+**Next:** the Claude student gate is running (a8891325, pack `legacy-student-a`). After it, I'll make a Relief integration build of all four slices on sleeping 87b24b58 (they merge clean) and run the full all-role deck on it. Checklist row C22 added.
