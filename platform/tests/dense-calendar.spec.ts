@@ -77,7 +77,7 @@ async function loginAdmin(page: Page, locale: Locale) {
   await page.waitForURL(/\/admin$/);
   // Finish dashboard loading before recording calendar requests: the dashboard
   // legitimately reads data that the month calendar must not download.
-  await expect(page.locator('.ops-task')).toHaveCount(4);
+  await expect(page.locator('.admin-hub-groups > section')).toHaveCount(3);
 }
 
 async function fitsAndAccessible(page: Page) {
