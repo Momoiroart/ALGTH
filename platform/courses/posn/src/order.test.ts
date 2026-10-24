@@ -106,6 +106,8 @@ describe('the Order lines in the lessons', () => {
       // module 7 (strings): PY7 L2's build program and L3's tile
       'out = out + s[i].upper() + "-" -> out = (out + s[i].upper()) + "-"',
       'out = out + chr((n + ____) % 26 + ord("A")) -> out = out + chr(((n + ____) % 26) + ord("A"))',
+      // module 9 (functions and toolkit): the final's check digit
+      'print(s, (10 - s % 10) % 10) -> print(s, (10 - (s % 10)) % 10)',
       // HKICO Python module 1 (operators and strings): its 5-card steps hold these back until answered (orderWaits)
       'print(q * b + r) -> print((q * b) + r)',
       'print(2 + 3 * 4 ** 2 // 5) -> print(2 + ((3 * (4 ** 2)) // 5))',

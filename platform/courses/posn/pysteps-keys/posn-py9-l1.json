@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000901",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "greet": "a,c",
+  "field": "b",
+  "tile": "k3",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "k3": "tile-k3",
+   "kstr": "tile-kstr",
+   "kn": "tile-kn"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "def total(price, qty):\n    print(price * qty)\np = int(input())\nq = int(input())\ntotal(p, q)\n",
+   "how": "# A def line ends with :\ndef total(price, qty):\n    print(price * qty)\np = int(input())\nq = int(input())\n# One value for each name, by place: p goes to price, q goes to qty\ntotal(p, q)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "12",
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5",
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "0",
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "7",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "100",
+      "2"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "def line(n):\n    print(\"=\" * n)\nn = int(input())\nline(n)\nprint(\"SHOP\")\nline(n)\n",
+   "how": "# 1. Name the job once: a line of n = signs\ndef line(n):\n    print(\"=\" * n)\n# 2. Read n\nn = int(input())\n# 3. Call the job twice, with SHOP between\nline(n)\nprint(\"SHOP\")\nline(n)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "10"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

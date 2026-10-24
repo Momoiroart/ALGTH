@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"def add(a, b):\n    return a + b\nx = add(2, 3)\nprint(x * 10)\n"},
+ "half": {"code":"def half(n):\n    n = n // 2\n    return n\nn = 10\nk = half(n)\nprint(n, k)\n","trace":true},
+ "field": {"code":"def big(a, b):\n    if a > b:\n        return a\n    return b\nprint(big(4, 9), big(7, 2))\n"},
+ "tile": {"code":"def sq(n):\n    ____(n * n)\nx = sq(4)\nprint(x + 1)\n","show":true},
+ "tile-return": {"code":"def sq(n):\n    return(n * n)\nx = sq(4)\nprint(x + 1)\n"},
+ "tile-print": {"code":"def sq(n):\n    print(n * n)\nx = sq(4)\nprint(x + 1)\n"},
+ "tile-str": {"code":"def sq(n):\n    str(n * n)\nx = sq(4)\nprint(x + 1)\n"},
+ "challenge": {"code":"def f(n):\n    n = n + 3\n    return n * 2\nn = 4\nm = f(n)\nprint(n, m)\n"}
+}

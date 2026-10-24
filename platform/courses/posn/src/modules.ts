@@ -46,6 +46,8 @@ export const posnModules: readonly PosnModule[] = [
   pythonModule(7, 'posn-py-strings', 'POSN Python · Strings', 'สอวน. Python · สตริง'),
   // Loop patterns (the M4 content checkpoint, the Owner 19 Oct): topic 8, sorted right after while loops (240) by its own sort_order.
   pythonModule(8, 'posn-py-patterns', 'POSN Python · Loop patterns', 'สอวน. Python · รูปแบบการวนซ้ำ', 245),
+  // Functions and toolkit (24 Oct): topic 9 at the default 290, after strings (270).
+  pythonModule(9, 'posn-py-functions', 'POSN Python · Functions and toolkit', 'สอวน. Python · ฟังก์ชันและเครื่องมือ'),
 ];
 
 /** The HKICO Python course's modules (not POSN topics): module N has id e1500000-…-N and sort_order 300 + 10 × N; its lessons'

@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"a = [5, 2, 8]\nprint(sorted(a), a)\n"},
+ "tools": {"code":"p = [30, 10, 25, 10]\nprint(min(p), max(p), sum(p))\np.sort()\nprint(p)\nprint(sum(p) / len(p))\n","trace":true},
+ "field": {"code":"s = [7, 3, 9, 1]\nt = sorted(s)\nprint(t[0] + t[-1], len(t))\n"},
+ "tile": {"code":"s = [40, 15, 30, 20]\nprint(sorted(s)[____])\n","show":true},
+ "tile-k1": {"code":"s = [40, 15, 30, 20]\nprint(sorted(s)[1])\n"},
+ "tile-k2": {"code":"s = [40, 15, 30, 20]\nprint(sorted(s)[2])\n"},
+ "tile-km1": {"code":"s = [40, 15, 30, 20]\nprint(sorted(s)[-1])\n"},
+ "challenge": {"code":"a = [6, 2, 9, 4]\nb = sorted(a)\nprint(a[1] + b[1], max(a) - min(b))\n"}
+}
