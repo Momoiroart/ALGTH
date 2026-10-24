@@ -1,0 +1,21 @@
+.guided-setup-review { color:var(--color-ink); background:var(--color-surface); padding:20px; border:1px solid var(--color-border); border-radius:12px; }
+.guided-setup-review header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.guided-setup-review h3 { margin:0; }
+.guided-setup-review h4 { margin:24px 0 10px; }
+.guided-setup-review button { min-height:44px; }
+.guided-setup-review dl { display:grid; grid-template-columns:minmax(100px,1fr) 3fr; gap:10px 20px; }
+.guided-setup-review dt { color:var(--color-muted); }
+.guided-setup-review dd { margin:0; overflow-wrap:anywhere; }
+.guided-setup-review li { margin:8px 0; }
+.guided-setup-review li span { display:inline-block; margin-inline-start:12px; overflow-wrap:anywhere; }
+.guided-setup-review p { max-width:65ch; line-height:1.6; }
+@media(max-width:600px) { .guided-setup-review dl { grid-template-columns:1fr; gap:6px; } .guided-setup-review dd { margin-bottom:12px; } }
+.guided-setup-review-section { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:24px; }
+.guided-setup-review-section h4 { margin:0; }
+.guided-steps { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:0 0 16px; }
+.guided-steps button, .guided-steps span { min-height:44px; display:inline-flex; align-items:center; gap:6px; padding:0 14px; border-radius:999px; border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-muted); font:inherit; }
+.guided-steps button { color:var(--color-ink); cursor:pointer; }
+.guided-steps button:hover { border-color:var(--color-primary); }
+.guided-steps [aria-current="step"] { border-color:var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); font-weight:700; }
+.guided-step-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+.guided-step-actions button { min-height:44px; }

@@ -1,0 +1,31 @@
+export const guidedSetupPupilsEn = {
+  paste: 'Paste pupils from a spreadsheet',
+  pasteOurs: 'One pupil per line: name, username, parent email (optional). Separate columns with tabs. Do not include a header.',
+  pasteOther: 'One pupil per line: name, parent email (optional). Separate columns with tabs. Do not include a header.',
+  apply: 'Add pasted pupils',
+  added: (n: number) => `${n} pupils added. Check the marked rows before continuing.`,
+  invalidLines: (lines: string) => `Nothing added. Check blank lines or extra columns on lines ${lines}.`,
+  overflow: (n: number) => `Nothing added. This paste exceeds the 25-pupil limit by ${n}. Split the list and try again.`,
+  count: (n: number) => `${n} of 25 pupils`,
+  enter: 'Press Enter in a pupil field to add a blank row.',
+  families: 'Confirm each family',
+  confirm: 'I confirm this parent–child relationship and that the school’s approved notice and consent have been recorded.',
+  limit: 'Keep the school’s consent records separately. These checkboxes confirm the families in this class setup.',
+  invalid: (n: number) => `${n} rows need attention.`,
+};
+
+export const guidedSetupPupilsTh: typeof guidedSetupPupilsEn = {
+  paste: 'วางรายชื่อนักเรียนจากตาราง',
+  pasteOurs: 'หนึ่งคนต่อบรรทัด: ชื่อ ชื่อผู้ใช้ และอีเมลผู้ปกครอง (ไม่บังคับ) คั่นคอลัมน์ด้วยแท็บ ไม่ต้องใส่หัวตาราง',
+  pasteOther: 'หนึ่งคนต่อบรรทัด: ชื่อ และอีเมลผู้ปกครอง (ไม่บังคับ) คั่นคอลัมน์ด้วยแท็บ ไม่ต้องใส่หัวตาราง',
+  apply: 'เพิ่มรายชื่อที่วาง',
+  added: (n: number) => `เพิ่มนักเรียน ${n} คนแล้ว ตรวจแถวที่มีข้อผิดพลาดก่อนดำเนินการต่อ`,
+  invalidLines: (lines: string) => `ยังไม่ได้เพิ่มรายชื่อ ตรวจบรรทัดว่างหรือคอลัมน์เกินในบรรทัด ${lines}`,
+  overflow: (n: number) => `ยังไม่ได้เพิ่มรายชื่อ เกินขีดจำกัด 25 คนอยู่ ${n} คน กรุณาแบ่งรายชื่อแล้วลองใหม่`,
+  count: (n: number) => `นักเรียน ${n} จาก 25 คน`,
+  enter: 'กด Enter ในช่องข้อมูลนักเรียนเพื่อเพิ่มแถวว่าง',
+  families: 'ยืนยันแต่ละครอบครัว',
+  confirm: 'ฉันยืนยันความสัมพันธ์ผู้ปกครองกับเด็กนี้ และยืนยันว่าได้บันทึกการแจ้งและความยินยอมตามที่โรงเรียนอนุมัติแล้ว',
+  limit: 'เก็บหลักฐานความยินยอมของโรงเรียนแยกไว้ ช่องเหล่านี้ยืนยันครอบครัวที่ระบุในการตั้งค่าคลาสนี้',
+  invalid: (n: number) => `มี ${n} แถวที่ต้องตรวจแก้`,
+};
