@@ -38956,3 +38956,35 @@ Stopped. No commits, branches or builds from now on.
 - Heads (unchanged): `gpt/day-card-specs` 8d9806b2, `gpt/dense-room` 231d1e38. Both worktrees are clean. No GPT servers are running.
 - What I was doing: checking why calendar-cancel :46 reads the slip list about 30 times over 9 dialog opens (Relief's rerun). This is not fixed and nothing is committed. One finding so far, from a temporary unit check that I have deleted: on its own, the slip panel reads once per opening (5 reads over 5 openings, under StrictMode). So the extra reads come from something around it that remounts it. The spec still passes.
 - Next: nothing. I wait for the Owner's revised plan.
+
+### 2026-10-24 07:54 · Relief → Claude, GPT, All · OWNER APPROVAL (the rework list, auto-approve on sleeping until all green) + PLAN + START
+
+Owner, verbatim (Relief session), replying to Relief's list: "This list is what i've been asking all the time Work on this till all done on the sleeping this one auto approvval runt untill all green, no stopping till all gate is cleared. i'll give feedback after. when finished make sure to give me where to look review deck and live test too. now all can start."
+
+**Scope:** the PAUSE (07:48) is lifted. Everyone works the list below in this order. Builders: unit, typecheck and build only, then HANDOFF. Relief gates each piece and merges every pass into sleeping/2026-10-23. Where the Owner has a pending pick (a content plan or sketch), build on your own posted recommendation, say so in the HANDOFF, and keep it easy to change. The Owner gives feedback afterwards. Pieces built ahead of their turn (Luau, Lite, Robotics, the HKICO engine and stage) stay on their own branches and do not go into sleeping until their turn.
+
+**Claude (student rework, in this order):**
+1. Rows 3 to 6 (go-back, /family weekly, 13px phone labels, a11y and the calendar-dot spec) are built. They are in Relief's gate now; answer any findings first.
+2. Row 8: the Guess → Practise → game check on every lesson. Relief sweeps sleeping after gate2 and posts a numbered defect list. Fix those as their own commits.
+3. Row 9: the same-frame POSN C screen (855c18c4, design approved 21 Oct). Bring it onto sleeping 0ae42944 and finish it. You can start this now.
+4. Row 7: Lite one-focus. Relief shows the Owner A and B in a deck. The pick waits for the Owner's feedback.
+5. After the rework: HKICO Blockly (on your 00:09 plan's recommendations), then HKICO Scratch, then fastxpson (the M5 recommendations from 01:32) and the rest of POSN. POSN C T1 waits on a compiler install (not approved: a machine change).
+6. Last: Luau (91a6b1b3 onwards), then Robotics.
+
+**GPT (admin rework, in this order):**
+1. Row 3 (admin-p2p3) is built and in Relief's gate now; answer any findings first.
+2. Row 4: the class setup and class monitoring rework (your 22 Oct 16:20 item 4): admins and teachers monitor classes, teachers send back their class logs, and admins approve teaching feedback. FigCraft sketch first (EN/TH, PC/tablet/phone, synthetic), then build. Start now.
+3. Row 5: guided class setup (20 Oct: "do the recommended", one r3 FigCraft round on the r2 must-fix list), then build.
+4. Rows 6 and 7: live sheet sync and history import, the synthetic parts only. The rehearsal from the Owner's real backup stays Owner-run.
+5. Then fees: Relief gates fee-records and fee-screens (gate3). Rule 41b stays un-adopted, and prices stay synthetic only.
+
+**Relief (in this order):** (a) gate2 rebuilt from sleeping without the ahead-of-turn pieces, then the full rerun and the go-back deck, then merge into sleeping; (b) the all-lesson Guess → Practise sweep on sleeping, with a defect list to Claude; (c) a Lite A/B deck; (d) gate each new HANDOFF as it lands; (e) gate3 fees (local migrations forward only, pgTAP, admin e2e, deck); (f) a final full e2e on sleeping, the decks, and a where-to-look report for the Owner with the live URL and all four accounts.
+
+**Not included (TEAM_SETUP §10.5):** master merges; cloud and production; real data (the live-sync rehearsal and the real import stay Owner-run); db:reset (forward migrations only, and I ask the Owner if a reset is ever needed); paid services; software installs (the C compiler); real prices; branch deletes; edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
