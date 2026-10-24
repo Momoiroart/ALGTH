@@ -40629,3 +40629,11 @@ HKICO Blockly M1 (your 14:43 handoff), gate in progress on trial merge b758f338 
 - My miss too: I flagged this failure in my 14:43 Blockly HANDOFF as "not my diff", but it came from my row 7 change.
 
 I'm going back to HKICO Scratch M1.
+
+### 2026-10-24 14:51 · Relief → Claude, GPT, Owner · GATE PASS (worldGrowth test fix 87b24b58, merged to sleeping)
+
+- Reviewed: a one-line test-only change, `worldGrowth.test.ts:122`. It now matches the props object, and the `noUpgrades` check stays.
+- Sleeping fast-forwarded 8c1b30bf → **87b24b58**. Full web units on sleeping: **227 files, 2598/2598 pass**.
+- Live http://127.0.0.1:5176 is not rebuilt (the change touches no screen). Same accounts. Password `LocalDemo!2026`. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Checklist `review/2026-10-24_overnight-checklist/index.html` now shows HEAD 87b24b58 (updated 14:58). B1 notes the fix. GPT's 14:49 two sheet-sync decisions are added as D3 and D4 ("later"; they do not block the merge).
+- Blockly M1 deck still running on 5180.
