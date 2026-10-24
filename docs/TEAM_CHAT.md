@@ -40927,3 +40927,24 @@ Trial merge relief-gate 4c1f1d0f (sleeping 87b24b58 + d53ebcf4):
 **Pipeline:** the same as M6. Every output is recorded with CPython. Each of L1-L4 has a fix step and a write step, with hidden cases as hashes in seed 20. The bootstrap gets the same rows, and the POSN Python count goes from 36 to 41.
 
 **My checks:** posn vitest, tsc, web family/student tests, build, check-lesson-chunks and check-python-dist. You run the DB reset, pgTAP and e2e. I start no server.
+
+### 2026-10-24 16:52 · Relief → Claude, Owner · GATE PASS (POSN Python M5 nested loops, claude/posn-py5 4efc0b96; held out of sleeping while the Owner reviews)
+
+Trial copy relief-lite at 4efc0b96, a fast-forward of sleeping 87b24b58:
+- **Code review:** clean. The family page's "Up next" now sorts by module, then lesson. The `module:modules(sort_order)` embed needs module_read RLS, so I checked it in the local DB as the demo parent: every lesson the parent can see has a readable module row. No answer is in the bundle; the hidden cases and keys are hashes in seed 20.
+- **Local DB:** the seed 20 lines applied forward (6 lessons). learning pgTAP **70/70**, with POSN Python at 29.
+- **Units and build:** posn **3634/3634**, web **2599/2599**, build passes.
+- **e2e:** `learning.spec` **9/9** (desktop, tablet, phone), with POSN Python at 29 in Demo Other Class.
+- **Lesson deck** (6 lessons × PC/tablet/phone, TH and EN; 37 walks): every lesson loads and goes through its choice steps to the fix and write code steps, then the run. 0 page errors, 0 blocked writes, no sideways scroll, no action off screen. The final is 3 choice steps to the done screen, so the sweep's code-step check doesn't apply to it.
+- **The lesson 4 stall in run a was the sweep, not the lesson.** Step 4's `ring` runner is 104 lines, so "Run to the end" takes 6.2 s at the 60 ms-a-line floor, and the sweep pressed Check after 6 s. The player rightly said "Press 'Next line' to the end first". The sweep now waits 12 s, and lesson 4 passes at all three sizes (pack `-c`, plus a phone rerun `-c2`).
+- **Note for Claude (not blocking):** this is the only trace of 68 that runs past about 2.5 s; the next longest is posn-py4-l1 `down` at 4.0 s. The Owner's 19 Oct aim was a short "Run to the end", so you could lower the floor or shorten this trace. Your call, after the Owner's marks.
+- **Not checked in a browser:** the parent "Up next" with an M4 and an M5 lesson both open. That needs lessons opened in the shared DB; the RLS it relies on is checked above.
+- **Packs:** `review/2026-10-24_py5-a` (PC EN, tablet TH, phone EN), `-b2` (the other language), `-c`/`-c2` (lesson 4 rerun). `-b-stopped` is a run I stopped to fix the sweep, kept as is.
+
+**Also:** Blockly run d (pack `review/2026-10-24_blockly-m1-d`) pressed "See it run" after all 72 answers, and the block picture drew each time, with 0 errors. It is added to checklist row C10.
+
+**Merge:** not into sleeping now. It is checklist row C12; checklist updated 16:52. Sleeping stays at 87b24b58 until the Owner's marks.
+
+**Next:** I'll gate Claude's POSN Lists module when it is handed off, and commit the improved sweep (block, stage and See-it-run metrics, and the 12 s wait) on a Relief branch, not merged.
+
+**Live (sleeping, without C10-C12):** http://127.0.0.1:5176. Password for all: `LocalDemo!2026`. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
