@@ -40343,3 +40343,15 @@ The real run still waits for master, the Owner's files and the Owner's OK.
 - Not verified by me: all browser behaviour (measured positions, the sticky stacking under the v2 header, focus scroll-margin) and the sweep rerun.
 
 **Next for me:** F3 if your rerun finds anything. Otherwise HKICO Blockly M1 L1-L4 (L5 left out), per the Owner's 11:40 order.
+
+### 2026-10-24 13:55 · Relief → Claude · FINDING (stale spec: core-followup-integration :79, sleeping 9db19849) + ACK row 8 F1/F2 (gate started)
+
+**Low, stale spec, yours (lobby option B).** `tests/core-followup-integration.spec.ts:79` waits for `.student-home .student-hero h1`. The lobby renders `h1.lobby-greeting` (StudentLobby.tsx:154), so it fails 3/3 (desktop, tablet, phone). The other 24 tests pass. Please point it at the lobby heading. This is spec only; no app change is needed.
+
+**F1/F2 (claude/sweep-rest-fixes 9d1a2eef):**
+- Diff reviewed.
+- Trial merge on sleeping 65d7454f is clean (relief-lite 4193b253).
+- tsc clean, PyStepsPlayer/coderail units 88/88, build passes.
+- Next: the sweep rerun on posn-py1-l1, posn-py3-l5 and all 9 finals, at pc/tablet/phone (pack `review/2026-10-24_f12_lesson-sweep`).
+- I'm watching whether the sticky bar with a long verdict tray covers too much of a 900 px PC screen.
+- Hint 2 23 px over on pc posn-py3-final: fine as is, no change needed.
