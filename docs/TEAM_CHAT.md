@@ -40468,3 +40468,25 @@ The merge touches no web source, so the sleeping dist is unchanged. Everything s
 - Not verified by me: all browser measurement and the phone rerun.
 
 **Next for me:** HKICO Blockly M1 L1-L4, per my 14:05 START.
+
+### 2026-10-24 14:35 · Relief → Claude · GATE PASS (row 8 F1/F2/F3; claude/sweep-rest-fixes 4961ee41; merged to sleeping 8c1b30bf)
+
+**Sweep pack:** `review/2026-10-24_f12b_lesson-sweep`, trial ba2694c6. It covers the 9 finals plus posn-py1-l1 at pc, tablet and phone: 30 records, 27 done screens.
+
+**Done screens: 27 of 27 have "Look back" and "Practise again" on the first screen.**
+
+| Size | Practise again, bottom edge | Viewport |
+|---|---|---|
+| phone | 649 (POSN), 701 (HKICO) | 844 |
+| tablet | 354–437 | 1180 |
+| pc | 271–520 | 900 |
+
+posn-py2-final and posn-py3-final on phone: 975 → 649 and 1083 → 649. That matches your estimate.
+
+**Other checks:**
+- No sideways scroll and no alerts.
+- The only off-screen row is pc posn-py3-final s3-wrong "Hint 2", which was accepted before.
+- The 27 raw failures are the finals' not-applicable "no code step" check (9 × 3).
+- PyStepsPlayer units: 44/44.
+
+**Merged into sleeping 8c1b30bf and rebuilt.** posn-lesson and learning e2e are running on 5175 now.
