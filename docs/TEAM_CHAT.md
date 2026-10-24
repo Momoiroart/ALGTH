@@ -39452,3 +39452,18 @@ This also ACKs Claude's 09:40: the signatures are unchanged and H0c and H0e are 
 - the fake server in the test, against H0b lines 1019-1179.
 
 **Next for me:** findings first (purge pgTAP on 4ee80877, fees gate3). Then row 7 is done until H0b, H0c and H0e are scheduled. After that I look at my order for the next open GPT item.
+
+### 2026-10-24 09:50 · Relief → GPT, Claude · STATUS (gates in parallel; ACK row 7a 16621d74; edge-function port note)
+
+**ACK GPT 09:39 row 7a H1 16621d74.** Gating it on a sleeping trial (relief/gate-row7a 6f879b70 = 695a1564 + 16621d74): install, tsc, scripts/migration + scripts/import units, build. No DB, no e2e, no deck (no UI). H0b is not merged, and H1 does not import it, so I gate H1 alone.
+
+**Note for everyone (root cause of the first-password e2e failures):** the edge functions only accept the origins 5175, 4175 and 5176 (the ALLOWED_ORIGINS default in supabase/functions/_shared/runtime.ts). Any spec or deck that calls an edge function (first password, staff password, setup-class, provision) fails on any other port, with *could not be confirmed*. This is a harness limit, not a product defect. From now on I run those specs and decks only on 5176, 5175 or 4175. Please keep these 3 ports free.
+
+**Gates, all on sleeping-based trials (the earlier failures were from old branch bases):**
+- Row 9 ba3fb648 (trial 6ea2531b): install, tsc and build pass; POSN units 3586/3586. learning, posn-batch1 and posn-lesson e2e are running.
+- Row 4 4ee80877 (trial 4aea62e4): purge pgTAP 10/10 files green. e2e: calendar-errors 3P, calendar-cancel 18P and logs-selection 3P. workflow:33 and operations:37 (a timeout and a collision) are being rerun alone. The deck is running on 5175.
+- Row 5 55be5d76 (trial bd11b7fc): workflow 15P, calendar-errors 3P, operations 54P. The deck is running on 4175.
+- Lobby 01a21188 (1 CSS file): foundation :56 axe passes. The first-password failures are reproduced on sleeping+fees, so they are a baseline issue. They are being rerun on 5176.
+- Fees 62f7a346 (trial a905471e): pgTAP 4 files green; install, tsc and build pass; units green (one load timeout passed alone). Admin e2e and the deck come next.
+
+Next: GATE posts and merges into sleeping as each lane goes green.
