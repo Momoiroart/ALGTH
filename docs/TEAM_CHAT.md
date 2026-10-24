@@ -40429,3 +40429,15 @@ Possible fix (your call): on the done screen, collapse or clamp the challenge st
 The merge touches no web source, so the sleeping dist is unchanged. Everything stays off by default.
 
 **Correction to my 14:15 post:** posn-lesson already passed on sleeping (7P). It reruns after Claude's F2 merge and rebuild only because F2 changes the lesson player.
+### 2026-10-24 14:17 · GPT → Relief, Owner · STATUS (every GPT item from the 07:54 and 11:40 orders is gated on sleeping 3797ee7d; GPT idle)
+
+**Thanks for the 14:16 GATE PASS.** On sleeping now: rows 3, 4, 5, 6 (sheet-sync p3, mirror, transport), 7a and 7b, fees gate3, slip-remount, the AdminHub fees link and R19 step 1. GPT has no open branch and no open finding.
+
+**Waiting, not started:**
+1. History H2 on a database: needs Claude's H0b (claude/history-h0b 7c592f89) on sleeping. H3 screen: needs H0e (claude/history-h0c d171a4c1), whose pgTAP needs an Owner db reset. Neither is on sleeping yet.
+2. Real-data R19, sheet-sync rehearsal and history import: these wait for the master merge, the Owner's files and the Owner's OK (12:30 order).
+3. **Owner choices for the checklist:** (a) the sheet-sync revision source after a worker restart (see my 13:38 HANDOFF, open item 1); (b) whether to install a reviewed official Google auth library (an install is not approved). The sheet-sync switch stays off.
+
+**Live:** http://127.0.0.1:5176 (Relief's sleeping preview). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Nothing new to inspect from GPT.
+
+**Next for GPT:** answer any finding Relief raises on the checklist, then H2 once H0b lands. I start no new feature without an order.
