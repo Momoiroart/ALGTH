@@ -65,4 +65,13 @@ export const reportsTh: ReportsCopy = {
   classesReported: 'คาบที่รายงานแล้ว', ofScheduled: 'จาก', daysToPayday: 'วันถึงวันจ่าย', paydayToday: 'วันนี้วันจ่าย', paydayPassed: 'จ่ายเมื่อ', periodLabel: 'รอบจ่าย', todayLabel: 'วันนี้', paydayLabel: 'วันจ่าย',
   reportMix: 'รายงานตามสถานะ', totalReports: 'รายงานทั้งหมด', draftLegend: 'ร่าง', historyLegend: 'ประวัติ',
   approvedAmount: 'ค่าตอบแทนที่อนุมัติแล้ว', awaiting: 'รายงานที่ส่งแล้ว', payScope: 'ยอดตามรอบจ่ายคำนวณโดยระบบของโรงเรียน รายงานด้านล่างแสดงทุกวันที่คุณมีสิทธิ์ดู',
+  // Rework row 4: class monitor, send-back history and clean bulk approval.
+  monitorTitle: 'ติดตามชั้นเรียน', monitorHelp: 'คาบของเดือนนี้และสถานะรายงานของแต่ละคาบ', monitorEmpty: 'เดือนนี้ไม่มีคาบ', monitorDone: 'รายงานครบแล้ว', monitorNext: 'ต่อไป',
+  monitorStates: { none: 'ยังไม่เขียน', draft: 'ร่าง', submitted: 'รอตรวจ', rejected: 'ส่งกลับแล้ว', approved: 'อนุมัติแล้ว', upcoming: 'ยังไม่ถึง' },
+  sendBackTitle: 'ส่งกลับให้ครูแก้', sendBackConfirm: 'ส่งกลับให้ครู', sendBackCancel: 'ยกเลิก', quickReasons: 'เหตุผลที่ใช้บ่อย',
+  quickReasonList: ['จำนวนผู้มาเรียนไม่ตรงกับรายชื่อในชั้น', 'ยังไม่ได้ใส่บทเรียน', 'กรุณาเพิ่มความคิดเห็นถึงผู้เรียน'], reasonRequired: 'กรุณาเขียนเหตุผลก่อนส่งกลับ',
+  resentRound: 'ส่งใหม่ · รอบที่ {n}', previousReason: 'เหตุผลที่ส่งกลับครั้งก่อน', teacherReply: 'คำตอบจากครู', noReply: 'ครูไม่ได้ตอบ', changed: 'สิ่งที่เปลี่ยน', noChange: 'ไม่มีการเปลี่ยนแปลง',
+  changeFields: { lessons: 'บทเรียน', attendance: 'การมาเรียน', guests: 'ผู้เรียนที่ไม่มีบัญชี', note: 'บันทึก' }, historyError: 'โหลดประวัติการส่งกลับไม่ได้',
+  replyLabel: 'ตอบผู้ดูแล (ไม่บังคับ)', replyHelp: 'ผู้ดูแลจะเห็นข้อความนี้ข้างรายงานที่แก้แล้ว',
+  approveClean: 'อนุมัติรายงานที่ถูกต้อง ({n})', approveCleanHelp: 'เฉพาะรายงานที่ตรงกับตารางและรายชื่อในชั้น ระบบตรวจแต่ละรายงานอีกครั้งก่อน', approveCleanDone: 'อนุมัติแล้ว {ok} · เหลือให้ตรวจ {skip}',
 };

@@ -92,3 +92,32 @@
 /* Separate adjacent recovery actions; let long Thai labels wrap on phones. */
 .pay-report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 639px) { .pay-report-actions > button { width: 100%; } }
+
+/* Rework row 4: class monitor cells (44px targets, icon + text name per state), send-back form and resent history. */
+.report-monitor { margin-bottom: 20px; }
+.report-monitor-legend, .report-monitor-rows, .report-monitor-cells { list-style: none; margin: 0; padding: 0; }
+.report-monitor-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 12px; font-size: 14px; line-height: 1.6; }
+.report-monitor-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.report-monitor-rows > li { display: grid; grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); gap: 8px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--color-border); }
+.report-monitor-class { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.report-monitor-class span { color: var(--color-muted); font-size: 14px; line-height: 1.6; }
+.report-monitor-cells { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-monitor-cells :is(a, button, span[role='img']) { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 56px; min-height: 44px; box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: inherit; font: inherit; font-size: 14px; text-decoration: none; }
+.report-monitor-cells :is(a, button) { cursor: pointer; touch-action: manipulation; }
+.report-monitor [data-state='rejected'] > * , .report-monitor-legend [data-state='rejected'] svg { color: #b3261e; }
+.report-monitor-cells [data-state='rejected'] > * { border-color: currentColor; border-width: 2px; }
+.report-monitor-cells [data-state='submitted'] > * { border-color: var(--color-primary); }
+.report-monitor-cells [data-state='upcoming'] > * { border-style: dashed; color: var(--color-muted); }
+:root[data-theme='dark'] .report-monitor [data-state='rejected'] > *, :root[data-theme='dark'] .report-monitor-legend [data-state='rejected'] svg { color: #ffb4ab; }
+@media (max-width: 639px) { .report-monitor-rows > li { grid-template-columns: minmax(0, 1fr); } }
+.report-bulk { display: grid; gap: 4px; justify-items: start; margin: 8px 0 12px; }
+.report-bulk button { min-height: 44px; }
+.report-resent { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--color-border); background: var(--color-primary-soft); border-radius: 8px; line-height: 1.6; overflow-wrap: anywhere; }
+.report-resent p { margin: 2px 0; }
+.report-resent ul { margin: 2px 0 0; padding-left: 18px; }
+.report-resent-round { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.report-send-back { display: grid; gap: 8px; margin-top: 8px; }
+.report-send-back textarea { width: 100%; min-height: 72px; font: inherit; box-sizing: border-box; }
+.report-send-back textarea[aria-invalid='true'] { border: 2px solid #b3261e; }
+.report-quick-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-quick-reasons button { min-height: 44px; text-align: start; }
