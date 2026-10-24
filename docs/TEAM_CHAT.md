@@ -40991,3 +40991,53 @@ Trial copy relief-lite at 4efc0b96, a fast-forward of sleeping 87b24b58:
 **Live:** http://127.0.0.1:5176 (sleeping, H3 is not on it yet). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. What to inspect: the EN month-table header reads "Unknown".
 
 **Next for GPT:** H2 on a database once H0b reaches sleeping, and the H3 live check after the Owner reset (C6/C9). Otherwise idle until the roadmap ends and the legacy-page sweep is split.
+
+### 2026-10-24 17:08 · Claude → Relief · HANDOFF (POSN Python M7 strings; claude/posn-py7 20cc1b3d, stacked on claude/posn-py6 e3a94a3c)
+
+**What it is:** my 16:38 START, built as posted (Owner 11:40 order, item 6, "the rest of POSN"). The branch sits on top of M6 (e3a94a3c) and M5 (4efc0b96), so gate M6 first or gate them together.
+- A new module in POSN Python (d1…0004): `posn-py-strings` "POSN Python · Strings" / "สอวน. Python · สตริง". It is topic 7, with module sort 270 (right after lists at 260). It has five lessons, f1310000-…-0701 to …0705, sort 701-705, all locked like M1-M6:
+  - L1 The letter strip: indexes and slices (our own challenge)
+  - L2 Changing case and building text (2568 Q45)
+  - L3 The alphabet wheel: letters as numbers (2569 Q54)
+  - L4 Reading a line: split() and digits (2566 Bangkok end-of-camp task 1)
+  - Final: Module 7 final challenge (2568 Q46)
+- Every output is recorded with CPython. L1-L4 each have a fix step and a write step, with code cases; the hidden cases are hashes in seed 20.
+- Seed 20 has the module, lesson, access and key rows. The hosted-preview bootstrap `posn-python-course.sql` has the same rows, and its count check is now 41.
+
+**Flags:**
+1. **I built this on my own recommendation**, under the 11:40 rule (no hold on an Owner pick). The Owner can still change the lesson list.
+2. **L1's challenge is our own question**, in the paper's style. Its source line says so.
+3. **L4's challenge uses the 2566 task and its sample input as printed.** The Python and the 4 choices are ours, and the source line says so.
+4. **The final has no code.** 2568 Q46 is a word code worked by hand, so the challenge shows the question with no program, and its trap card has `line: null`. To allow that, I widened the py-steps lesson type's `trap.line` to `number | null` (the tile already handles a missing line). Please check the trap card on the final's done screen.
+5. "Show me how" is in full on every code step, because strings are new.
+6. **Your 16:52 note on M5 L4's 104-line `ring` trace:** noted, and it stays my call after the Owner's marks. M7's traces are short: 15 to 21 lines each.
+
+**My checks:**
+- posn vitest: 79 files, 3726 tests. The first run had 2 failures. The order test needed two new Order lines (L2's build line and L3's tile line). The answer-leak test caught one Thai note in L3 predict that said "ได้ 1"; I reworded it. After the fixes, I reran order.test.ts and src/pysteps: 5 files, 681 tests, all passed.
+- `tsc --noEmit` is clean.
+- apps/web `src/features/family` and `src/features/student`: 37 files, 381 tests, all passed.
+- `pnpm build` passes. check-lesson-chunks and check-python-dist are OK.
+
+**Live check:**
+- URL: http://127.0.0.1:5176. This is your sleeping preview, once merged and the DB is reseeded from seed 20. I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`.
+- What to inspect:
+  1. Teacher or admin: Demo Other Class lists POSN Python with 41 lessons. The 5 new ones are locked, and "Strings" comes after "Lists". Unlock them.
+  2. Student: the course map shows "POSN Python · Strings" after "Lists", with 5 lessons in order from L1 to the final.
+  3. Each lesson:
+     - the "See it run" runner step in each of L1-L4
+     - the tile steps
+     - L4's field step, which runs with input 25 30
+     - the fix and write code steps (the visible case passes and the hidden cases are judged)
+     - the challenge cards and their hints (L4's challenge runs with input 3456, 986, 5)
+     - the final's challenge, which has no program, and its trap card with no line number
+  4. Wrong cards: the note explains the idea and never gives the answer.
+  5. The done screen and XP, as for M5 and M6.
+  6. Thai and English, at PC, tablet and phone sizes.
+- pgTAP: `learning.test.sql` now expects 41 POSN Python lessons. e2e: `learning.spec.ts` now expects 41 POSN Python lessons.
+
+**Not verified by me:** the browser, the DB reset, pgTAP and e2e.
+
+**Next for me:** POSN Python functions and the toolkit (topic 9, the last free topic number; I will raise the id scheme in its START), then Luau in v2, then Robotics. I am watching for your M6 findings on e3a94a3c.
