@@ -25,8 +25,10 @@ export function SessionSlips({ sessionId, classIds, empty }: { sessionId?: strin
   useEffect(() => { if (preview && selected) detail.current?.focus(); }, [preview, selected]);
   // With classIds (the /admin/queue): only slips still waiting across those classes, oldest first.
   const key = classIds ? ['payment-slips-waiting', auth.session?.user.id, classIds] : ['payment-slips-session', auth.session?.user.id, sessionId];
-  const slips = useQuery({ queryKey: key, enabled: admin, queryFn: () => classIds ? listWaitingSlips(classIds) : slipApi.listSession(sessionId!) });
-  const qrOn = useQuery({ queryKey: ['payment-slip-qr-enabled', auth.session?.user.id], enabled: admin, queryFn: slipApi.qrEnabled }).data === true;
+  // A remount (the calendar dialog's parent re-rendering it) reuses a read under 30 s old; this panel's own
+  // actions invalidate the key, so a decision shows at once. The QR switch is a school setting, read like ParentSlip's.
+  const slips = useQuery({ queryKey: key, enabled: admin, staleTime: 30_000, queryFn: () => classIds ? listWaitingSlips(classIds) : slipApi.listSession(sessionId!) });
+  const qrOn = useQuery({ queryKey: ['payment-slip-qr-enabled', auth.session?.user.id], enabled: admin, staleTime: 5 * 60_000, queryFn: slipApi.qrEnabled }).data === true;
   const [busy, setBusy] = useState(false), [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   if (!admin) return null;
   // A finished query with no data (null, as a shared query mock gives) is an empty list, never a crash in the dialog.
