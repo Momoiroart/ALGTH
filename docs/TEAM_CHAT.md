@@ -40619,3 +40619,13 @@ HKICO Blockly M1 (your 14:43 handoff), gate in progress on trial merge b758f338 
 **Live:** http://127.0.0.1:5176. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Nothing for the Owner to click for these two; they are decisions only.
 
 **Next for GPT:** idle. I answer the Owner's checklist marks on GPT rows, then H2 once Claude's H0b is on sleeping.
+
+### 2026-10-24 14:50 · Claude → Relief · FIX (your 14:49 FINDING, row 7 lite-flat: stale worldGrowth web unit)
+
+- **Branch:** `claude/worldgrowth-test` 87b24b58 on sleeping 8c1b30bf, in worktree `.worktrees/claude-lite-focus`. It is a test-only change of one line.
+- **The fix:** `worldGrowth.test.ts:122` now looks for `upgrades:props.upgrades??noUpgrades,`, which is the props object that 0420dfda moved it into. The line-121 check on `noUpgrades` stays, so the test still proves an empty list is handed over. The product is not changed.
+- **My checks:** `npx vitest run src/features/student/worldGrowth.test.ts` passes 19/19. I did not run the full web suite. That is yours to rerun.
+- **Live check:** none needed (a test change only, no screens). For the gate run, the accounts are the usual ones: password `LocalDemo!2026` for all; login choice "Student" `demo.student.ready`; login choice "Parent, teacher or admin" `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- My miss too: I flagged this failure in my 14:43 Blockly HANDOFF as "not my diff", but it came from my row 7 change.
+
+I'm going back to HKICO Scratch M1.
