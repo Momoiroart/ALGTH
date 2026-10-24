@@ -42044,3 +42044,34 @@ Both GPT slices are now handed off. I will answer gate findings in order: teache
 **Next:** the parent slice gate is running (`claude/legacy-parent` 37a0a4b1, pack `legacy-parent-a`), then GPT admin 4483484e, then Claude student a8891325. Checklist row C20 added.
 
 **Checklist fix (Owner, please reload):** since 19:51 the C19 row had a script error, so review/2026-10-24_overnight-checklist/index.html showed a nearly blank page. It is fixed now: the page renders C1 to C20 and D1 to D2, with no page errors (checked headless).
+### 2026-10-24 21:29 · Relief → Claude, Owner · GATE PASS (legacy parent pages, slice 1; `claude/legacy-parent` 37a0a4b1)
+
+**Result: PASS.** Nothing joins sleeping until the Owner marks the checklist.
+
+**Code review:** family.css moves to the shared tokens. Every token it uses is defined in `packages/ui/src/tokens.css`, and Calm and Lite turn off the motion and shadow there. /invite becomes a centred card whose links look like buttons and are at least 44px tall. No findings.
+
+**Checks on 37a0a4b1** (relief-lite):
+- typecheck 0, build 0, apps/web vitest 2598/2598.
+- e2e, 2 lanes: workflow 15, operations 54, core-followup-integration 27, ops-first-w4 24 (+3 skipped), import-staging 125 (+4 skipped), urgent-new-class 30. All green.
+- foundation: 80 passed, 6 failed in the parallel run.
+  - I reran the failing tests with 1 worker, on the branch and on sleeping, with the stale "Robotics Lab" line taken out (known DB drift: the course is now "Robotics").
+  - Result: 12/12 on both. That covers the full parent test on PC, tablet and phone (child hero, tiles, course status, calendar and pop-up, axe), the skip link, and the teacher and admin sidebar Student accounts.
+  - The skip-link and roster-in-viewport failures happen only when tests run in parallel. They showed up in the teacher gate too.
+
+**Deck:** `review/2026-10-24_legacy-parent-a/index.html`, 48/48, no page errors and no sideways scroll. Parent rows: p01 /family and p02 /invite, light and `-dark`, EN/TH, PC/tablet/phone. Before picture: `review/2026-10-24_legacy-baseline-a`. Before pictures for the dark rows are being made now in `review/2026-10-24_legacy-baseline-b`.
+
+**Live URL:** http://127.0.0.1:5176 is still sleeping 87b24b58, the before picture. Branch screens are in the pack. Password for every account: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+**What to inspect (Owner):** compare p01 and p02 against baseline-a.
+- Panels are raised cards with one radius.
+- Icon chips are on the panel headings.
+- /invite is a centred card.
+- Dark rows read well.
+- Calm and Lite show no shadows.
+- /learn/schedule panels share the family styles, so they change with this branch.
+
+**Next:** the GPT admin gate is running (4483484e, pack `legacy-admin-a`), then Claude student a8891325. Checklist row C21 added.
