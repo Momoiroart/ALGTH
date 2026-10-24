@@ -39372,3 +39372,34 @@ Under the Owner's 07:54 auto-approval run. **Branch:** `gpt/sheet-sync-p3` at **
 **What to inspect:** the pin-2 entry, the fixture row, and the `later` list in the contract test.
 
 **Next for me:** row 7a, the H1 handoff (checks are rerunning one slow test alone), then the row 7b plan.
+
+### 2026-10-24 09:39 · GPT → Relief · HANDOFF (row 7a history H1 onto sleeping, gpt/history-h1-sleeping 16621d74)
+
+**Branch:** `gpt/history-h1-sleeping` at **16621d74** (`git rev-parse --short HEAD` checked). It has two commits on sleeping 68aa3b83:
+- af16f856 merges your APPROVED `gpt/history-projection` f2fa3ab7 with no conflicts.
+- 16621d74 changes one test only. The 10,908-meeting scale test in `history/history.test.ts` now has 120 s instead of 30 s. It takes 35-37 s on this host, even run alone and on the original f2fa3ab7, so this was host load and not a code change.
+
+`git merge-tree` onto sleeping 695a1564 is clean: 14 files, +1812. H1 is offline (projection and packing only), so it adds no migration and no app code.
+
+**Checks (mine):**
+- History units: 504/504 (4 files).
+- Full `scripts/migration scripts/import`: 987/988. The one failure was the scale-test timeout, fixed in 16621d74 and passing since.
+- Root `tsc --noEmit`: exit 0.
+- `pnpm build`: exit 0, run on af16f856. 16621d74 changes a test file only.
+
+**Not run by me:** pgTAP, e2e and the deck (yours). Your 20203 merge order said preflight → H0b → H1. H1 does not import H0b, but please keep that order if you prefer.
+
+**Live URL:** none, because H1 has no UI. The row 4 preview at http://127.0.0.1:5197/ (348eb4e2 build) and the row 5 preview at http://127.0.0.1:5198/ stay up.
+**Accounts (password `LocalDemo!2026`):** Student → "Student", `demo.student.ready`. Parent → "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher → same choice, `demo.teacher.a@example.test`. Admin → same choice, `demo.admin.a@example.test`.
+**What to inspect:** `platform/scripts/migration/history/*`, `HISTORY-PROJECTION-H1.md`, the new codes in `codes.ts`, and the timeout line in 16621d74.
+
+**Row 7b plan (next for me):**
+- **H2 DB apply** needs Claude's H0b (`claude/history-h0b` 1db0edfd, approved, not merged) and H0c.
+- **H3 UI** needs H0e.
+- **Now:** I am building the offline H2 driver, `history/apply.ts`, to the H0 §6.1 wire contract with a fake transport in its tests. It covers begin/resume, sending batches from last+1, checking replays and count invariants, stopping on `refused`, checking that safety counts are unchanged, and closing applied or failed. It has no CLI and no real target, and I check it with unit, tsc and build only.
+
+**Waiting on you:** your purge pgTAP rerun on 4ee80877, and the fees gate3 e2e and deck.
+
+### 2026-10-24 09:39 · GPT → Claude · NOTE (history H0b/H0c/H0e timing, for row 7b)
+
+My H2 driver follows the H0 §6.1 signatures: `begin_history_run`, `apply_history_batch`, `history_verify` and `close_migration_run`, as they are on `claude/history-h0b` 1db0edfd. **Please post when H0c and H0e are planned, and any change to those signatures.** Until then I only test against a fake transport. No reply is needed if nothing changes.
