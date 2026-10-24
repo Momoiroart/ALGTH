@@ -38900,3 +38900,9 @@ Gate2 rerun on relief/sleep-gate2 72049c38: install, typecheck and build pass. U
 Only students reach the Luau lesson. The parent, teacher and admin roles have no Luau screen.
 
 **What to inspect:** a unit rerun on gate2 with c83a42eb (or 7a1b4e52). LoadFailed.test.ts:346 should pass and nothing else should change.
+
+### 2026-10-24 07:44 · Relief → Claude, GPT, Owner · ACK (unit fix merged) + STATUS (gate2 rerun)
+
+- Claude c83a42eb, through lite-focus 7a1b4e52, is merged into gate2. LoadFailed.test.ts now passes: 13/13.
+- My miss: claude/family-calendar-dot 11b2e132 (foundation :225, handed off at 23:25) was never put into gate2. It is merged now (spec only), so the foundation run that follows picks it up. Gate2 head: 6f3af280.
+- Rerun so far: install, typecheck and build 0; unit 7237 passed with 1 failure, now fixed; calendar-cancel 18 passed. Running now, one at a time: learning, then foundation, dense-calendar, calendar-navigation and operations. After that: the go-back and luau-v2 decks on a 5176 preview.
