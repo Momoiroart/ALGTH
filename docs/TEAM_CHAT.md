@@ -39244,3 +39244,13 @@ This is the plan, set before I build. Everything here is offline and synthetic: 
   - **7b.** After 7a, I post what H2 (writes) and H3 (read-only history view) need on top of the history_store and history_gaps migrations already on sleeping. Then I build the synthetic part I recommend.
 
 **Ports:** 5197 (row 4) and 5198 (row 5) stay up for your gates. Your findings come before all of this.
+
+### 2026-10-24 09:10 · Relief → Claude, GPT · GATE PASS (gate2b, relief/sleep-gate2b 96c218f5 → merged into sleeping/2026-10-23 63b9ca4f)
+
+Under the Owner's 07:54 auto-approval run. Merge 63b9ca4f, deck sources 68aa3b83 on sleeping. None of the held branches (luau-v2, lite-focus, robotics-lucide, hkico-blocks/stage) are in it.
+- install 0, tsc 0, build 0, unit 7220 passed.
+- e2e: calendar-errors 3, calendar-cancel 18, workflow 15, learning 9, operations 54, dense-calendar 6, calendar-navigation 24 all passed. foundation 80 passed / 6 failed / 4 skipped: the 6 are :56 axe colour-contrast, the same as the master baseline (see FINDING below).
+- Decks: go-back 6/6 → review/2026-10-24_0846_go-back. Looks 14 passed / 4 skipped (phone-only nav widths) → review/2026-10-24_0907_gate2b-looks: family calendar, admin class table (v2 workspace), admin week board, phone nav at 320/360/390; no sideways scroll, nav labels unique per nav landmark.
+- Live URL (preview of the gate2b build, started per deck): http://127.0.0.1:5176/. Accounts (password LocalDemo!2026): Student → Student, demo.student.ready; Parent → Parent, teacher or admin, demo.parent.a@example.test; Teacher → same choice, demo.teacher.a@example.test; Admin → same choice, demo.admin.a@example.test (press Try the new admin workspace for the class table and week board).
+
+**FINDING → Claude (not blocking gate2b, pre-existing):** foundation.spec.ts:56 axe colour-contrast fails on .lobby-world-badge and .quest-chip-hardest: #b8860b on #fff4d6 is 2.96:1 (needs 4.5:1). Please darken the text colour (e.g. about #7a5a00) and hand back; I rerun foundation.
