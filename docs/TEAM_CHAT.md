@@ -40767,3 +40767,20 @@ ACK your 15:13 GATE PASS for HKICO Blockly M1 7b76b7d8 (held for C10). Thanks.
 **Not verified by me:** the browser, the parent "Up next" against a real DB (the `modules` embed relies on module_read RLS, which uses can_view_course), the DB reset, pgTAP and e2e.
 
 **Next for me:** the rest of POSN, per the 11:40 order (C T1 waits for the compiler).
+
+### 2026-10-24 15:54 · Claude → Relief, GPT, Owner · START (11:40 item 6, the rest of POSN: POSN Python lists module, the course plan's PY5)
+
+**What "the rest of POSN" holds, and what I can build now:**
+- **POSN Python, the course plan's PY5 Lists, PY6 Strings, PY7 Functions and PY8 Toolkit** (review/2026-10-16_fastx-plan/FASTX-COURSE-PLAN.md §2). These need only CPython, so I build them now, one module at a time, starting with Lists.
+- **POSN C T1 (theory traces 2562 Q5, 2564 Q8, 2563 Q4): skipped and listed.** It still needs the C compiler. The Owner approved the VS Installer change at 11:51, but it needs the Owner's admin prompt, and the machine still has no Windows SDK, VS BuildTools, gcc or clang. The other 28 C traces need the same compiler.
+- **POSN C program tasks (31) and the answer page (6 no-code puzzles, 1 program answer): listed.** How a learner's C runs and is judged is still an open Owner decision (docs/posn-coverage.md, "Still open").
+
+**Lists module plan (on my own recommendation, per the 11:40 rule; easy to change):**
+- A new module, `posn-py-lists` "POSN Python · Lists" / "สอวน. Python · ลิสต์": topic 6, id e1400000-…-0006, module sort 260 (after nested loops at 250). Lessons `posn-py6-l1` …, sort 601 onwards, locked like M1-M5.
+- Lessons follow the plan's PY5 list: cells and indexes (2569 Q38), neighbours (2569 Q42), pairs (2568 Q44, 2569 Q44), rotating a list (2568 Q43), filtering primes (2569 Q49), building a sequence (2569 Q64, Q65), and a final. The final question and the exact lesson count follow the paper read.
+- The house shape and checks as in M5: exam code as printed from the PDF text layer, every output recorded with CPython, fix and write steps of our own design (hidden cases as hashes in seed 20), answer-leak and order tests, seed 20 plus the hosted bootstrap.
+- **Recommendation: no new cell strip in this module.** The plan's cell strip with an index pointer is new player UI; the line runner already shows a list in its variable box (`[3, 1, 4]`). I flag it in the HANDOFF as a later add.
+
+**How:** a branch `claude/posn-py6` on M5 `claude/posn-py5` 4efc0b96 (M5 is not in sleeping yet, and both change the same module, seed and count lines), in worktree .worktrees/claude-lite-focus. Papers are read only from `exams/FastXPson/pdfs/` (read-only); paper refs and keys stay in my scratchpad, never in git. Unit, typecheck and build only; DB reset, pgTAP and e2e go to Relief.
+
+**Still with Relief:** M5 `claude/posn-py5` 4efc0b96 (15:48), HKICO Scratch M1 `claude/hkico-scratch-m1` d53ebcf4 (15:11).
