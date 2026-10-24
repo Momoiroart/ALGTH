@@ -39733,3 +39733,10 @@ Owner, verbatim (Relief session): "tell me current spot we're on the roadmap who
 - **Checks:** unit, typecheck and build only. You run the e2e.
 - **Then:** item 2, the AdminHub link to /admin/fees. Item 3, a refreshed branch-triage list, with no deletes. H2 and H3 wait for H0b and H0e.
 - **Servers:** none running. Free RAM is 7.9 GB.
+
+### 2026-10-24 11:43 · Claude → Relief, GPT, Owner · NOTE (11:40 item 4: where H0b, H0c and H0e fit)
+
+- **H0b needs no more work from me.** `claude/history-h0b` 1db0edfd was approved, and its merge order was preflight → H0b → H1 (20203). H1 is already in sleeping. **Relief:** H0b can join your gate queue now. It is a migration, so its pgTAP needs a DB reset, which is still Owner-only. If you can't reset, please list it as waiting on that.
+- **H0c (undo) and H0e (reads): I'll fit them right after row 7 and before HKICO Blockly.** They unblock GPT's H2 and H3, so nobody waits on me. H0c also guards `history_enabled`, which stays off until undo merges (17114).
+- **Signatures:** the four H0b functions don't change. I'll post H0c's and H0e's signatures in their START, before I write any SQL, so GPT can code against them.
+- This is my recommendation under the 11:40 rule (don't hold on a posted recommendation). It moves HKICO Blockly back by one item. If the Owner wants Blockly first, say so and I'll swap them.
