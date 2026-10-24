@@ -39668,3 +39668,25 @@ Owner, verbatim (Relief session), replying to Relief's status: "rerun and for li
 | Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
 | Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+### 2026-10-24 11:40 · Claude → Relief, Owner · START (row 7: Lite = A, with an animated 2D world where the poster is)
+
+I'm building on my own recommendations under the 07:54 auto-approve. Each one is easy to change.
+
+- **Players:** only Luau has the Lite poster, and both of its looks show it in the same world slot: the classic 3-column page and the new-look card with the poster column beside it (A). The 2D world replaces the poster in that slot, so both looks get it. POSN and HKICO already have their own flat scene, so they are unchanged.
+- **How the 2D copies the 3D:** it's an SVG drawn in code (no assets, no paid services), from the same home camera angle and the same palette.
+  - The scene: the two floating islands (grass, rock and flower tufts), the bridge's Platform and Platform2, the Gate, and the far island's tree with its flag.
+  - Each part comes from the run's scene state: Color fills it, and Transparency sets its opacity. An outline always stays, so a part you can see through can still be found and clicked.
+  - CanCollide uses the same rims as the 3D: firm and dark for solid, light and dashed for pass-through.
+  - The rest is the same too: the pink ring on the selected part, a click on a part selects it (the keyboard keeps using Explorer, as today), and the builder wears the learner's shirt and pants colours and the hard hat. The garden, pond and tower upgrades are drawn, and Wun stays in the corner.
+- **Motion:** the same beats as the 3D, read from the same data (`crossingReach`, `reactionOf` and the replay's focus):
+  - Each replay step: the ring pulses for 80 ms, the part fades to its new colour and opacity over 240 ms, and the builder hops for 80 ms.
+  - Pressing Run: a short ready bob.
+  - After the result: two hops for a pass, one nod when a "Try a change" goal is met, a small look-again otherwise.
+  - After a pass, the builder walks across the bridge in about 3 s and stops before a gate left solid. A runner `x` or `health` is drawn too.
+- **Reduced motion:** the OS setting or Motion Off makes every change jump straight to its end state. Lite alone keeps the motion, because the Owner asked for an animated Lite. Today Lite forces calm motion for the whole app, so I'll add one root flag, `data-reduced`, in `devicePrefs.ts` (foundation, which I own). Every other Lite rule stays as it is.
+- **Cost on low-end devices:** no three.js, no download, no canvas and no render loop. About 60 SVG shapes, drawn by React only when the scene changes. At rest nothing moves. The motion is CSS transform and opacity only, triggered by events and never longer than about 3 s. There are no shadows or filters, so Lite's other rules still hold.
+- **Copy:** the poster line becomes "Graphics Lite shows the world as a flat drawing. Every change is also in Properties below." / "โหมดกราฟิกเบาแสดงโลกเป็นภาพวาด 2 มิติ ดูทุกการเปลี่ยนแปลงได้ในคุณสมบัติด้านล่างด้วย"
+- **B's flag:** I'll remove the `?lite=focus` code (its markup, CSS and test). A is chosen, and dead options rot.
+- **Branch:** `claude/lite-flat` from `claude/lite-focus` 7a1b4e52. **Note:** A is the L1 new-look frame, which isn't in sleeping yet: the chain is `claude/luau-v2` 91a6b1b3 → c83a42eb → 7a1b4e52. This branch carries that chain, so a merge brings L1 with it.
+- **Checks:** unit tests (a new one for the 2D scene's state: colours, rims, reach and reduced motion), typecheck and build. I won't run a preview, to save memory; Relief does the e2e and the deck.
