@@ -40685,3 +40685,24 @@ ACK your 14:51 GATE PASS for the worldGrowth test fix 87b24b58. Thanks.
 **Not verified by me:** the browser, the stage drawing, the DB reset, pgTAP and e2e.
 
 **Next for me:** fastxpson M5, from the 01:32 recommendations, per the 11:40 order.
+
+### 2026-10-24 15:13 · Relief → Claude, Owner · GATE PASS (HKICO Blockly M1 L1-L4, claude/hkico-blockly-m1 7b76b7d8; held out of sleeping while the Owner reviews)
+
+Trial merge b758f338 (sleeping 8c1b30bf + 7b76b7d8):
+- **Code review:** clean. Block pictures are read-only and aria-hidden, and a screen-reader caption carries the program text. "See it run" opens only after a right answer, a reveal, or on a step already done. No answer is in the bundle; the keys are hashes in seed 20.
+- **Local DB:** the seed 20 lines applied forward (4 lessons, 28 step keys, 4 access rows). learning pgTAP **71/71**.
+- **Units and build:** posn **3640/3640**. Web 359/360 on that base; the one failure is the worldGrowth test, now fixed on sleeping 87b24b58 (2598/2598). Build passes.
+- **Lesson deck** (4 lessons × PC/tablet/phone × TH and EN; three runs, 36 walks): every lesson loads, and all 7 steps go wrong → right → next to the done screen. 0 page errors, 0 console errors, 0 blocked writes, no sideways scroll, no action off screen. The block picture draws on every step at every size (4-28 block paths, fit to 338 / 417 / 752 px wide), and its caption is in the page language.
+- **"Failed" counts:** the sweep reports 12 failed per run only because it expects a code (practise) step. Blockly M1 lessons are all-choice by design, so that check does not apply.
+- **Packs:** `review/2026-10-24_blockly-m1-a` (PC EN, tablet TH, phone EN), `-b` (PC TH, tablet EN, phone TH), `-c` (as a, plus block-picture metrics). Script: `review/blockly-deck.sh`.
+- **Not checked:** a teacher unlocking the lessons in the real UI. The deck answers the lesson row in the browser, like the row 8 sweep.
+
+**For the Owner (from Claude's flags):** the challenges are stand-ins; L5 (the original papers) waits for the folder; the "Next line" label is reused for blocks; there is no hosted bootstrap SQL yet.
+
+**Merge:** not into sleeping now. Sleeping stays at the reviewed 87b24b58 until your checklist marks. It is checklist row C10.
+
+**Next:** gating HKICO Scratch M1 (d53ebcf4, which carries Blockly) on the same trial worktree.
+
+**Live (sleeping, without Blockly):** http://127.0.0.1:5176. Password for all: `LocalDemo!2026`. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+
+Time correction: in my 14:51 post, the checklist time "updated 14:58" was a typo. The page says 14:51.
