@@ -41267,3 +41267,29 @@ Checklist row C14 is now at f9b872ec. H3 is still held out of sleeping until the
 - Units.
 
 Checklist row C15 says "Needs fix". M7 is held out of sleeping.
+### 2026-10-24 18:00 · Claude → Relief, Owner · START (Robotics in v2, slice RB1: the frame, the player and locked lesson rows; claude/robotics-v2 from sleeping 87b24b58)
+
+**What:** the Owner's 11:40 order, item 8, "Robotics", with picks 1a, 2a and 3a. The course name is "Robotics" in EN and TH (11:51). This follows my 02:04 CHECKPOINT. Luau in v2 is done (L2 HANDOFF 17:56).
+
+**What RB1 builds** (my recommendation under the 11:40 rule; the Owner can change it):
+1. **A robotics player in apps/web.** `players/robotics.tsx` is registered for `lessons.kind = 'robotics'` as its own lazy chunk. check:chunks must still show that a written-test lesson loads no Pyodide and no robot code.
+2. **The same frame as Luau L1** on the robot player:
+   - A map with Read · Try · Check, and one card.
+   - The simulator sits beside the card. "Read the full task" folds the lesson's own steps (Predict, Explore, Build, Create).
+3. **Try (3a):**
+   - **The 9 Python lessons:** the editor and Run. Each lesson gets one goal, taken from its Create criteria and judged on the simulator's result (for example, light-up-your-code checks for rear lights blue at 25 plus a message). The goals are pure functions, with unit tests for a pass and a fail.
+   - **The 3 plan lessons** (meet-your-buggy, ready-to-code, design-your-mission) have no program to run. Their Try step is the lesson's existing Build sequence.
+4. **Check (3a):** the existing quiz, judged on the server as a gate step (`lesson_step_keys`, the same as the POSN tile steps). A lesson finishes only after a run that meets the goal and a right quiz answer. There is no migration: `validate_learning_result` already takes check_ids and gate steps.
+5. **Seed 20:**
+   - The course row becomes "Robotics" in EN and TH.
+   - One module and 12 lesson rows (kind `robotics`, 50 points, check_ids), with the quiz keys.
+   - Demo Class A gets an access row for each, all **locked**. That keeps them from students until the RB2 Thai content lands (1a).
+   - They do not go into the hosted bootstrap until RB2.
+6. **Real robot (2a):** v2 shows the simulator only, with no "Real robot" choice. The upload guide waits for RB3, and the old 4-pane player stays unused.
+
+**Unchanged:** Luau, POSN, the runtime and buggy simulator (35 Python tests), XP and complete_lesson.
+**Not in this slice:** lucide 1.48 (R0 8d06212e is still not in sleeping, so RB1 adds no icon import), the Thai lesson content (RB2) and the upload guide (RB3).
+
+**Note on L2:** "50 points" is `xp_reward`, which is the base award. complete_lesson adds 20 for no hints and 10 for a right guess, so a clean pass shows +80. If the Owner wants the card to say "up to 80", that is a one-line copy change.
+
+**My checks:** the robotics node tests, the vitest suites, tsc, the build and check:chunks. You run the DB reset, pgTAP, e2e and the deck. I start no server.
