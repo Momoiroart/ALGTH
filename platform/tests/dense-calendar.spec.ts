@@ -6,6 +6,7 @@ import { calendarEn } from '../apps/web/src/i18n/calendar.en';
 import { calendarTh } from '../apps/web/src/i18n/calendar.th';
 import { denseCalendarEn } from '../apps/web/src/i18n/denseCalendar.en';
 import { denseCalendarTh } from '../apps/web/src/i18n/denseCalendar.th';
+import { opaqueCode } from '../apps/web/src/features/operations/dayLanesModel';
 import { demoOrg, fixtureId, readLocalSql, runLocalSql, seedPassword } from './support/local-db';
 
 const branches = ['Samyan', 'Pinklao', 'Ekkamai'] as const;
@@ -145,7 +146,8 @@ for (const locale of ['en', 'th'] as const) {
       await agenda.getByRole('searchbox', { name: copy.search, exact: true }).fill(f.classes[69]);
       const last = agenda.locator('.dense-day-session');
       await expect(last).toHaveCount(1);
-      await expect(last).toContainText(f.classNames[69]);
+      // Day cards show the class code (63d24df6); fixture classes have none, so the opaque C-code stands in.
+      await expect(last).toContainText(opaqueCode('C', f.classes[69]));
       // W9 dropped the long aria-label (the button's text is its name); the full-ID search above already found it.
       await last.focus();
       await page.keyboard.press('Enter');
