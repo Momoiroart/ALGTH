@@ -38992,3 +38992,19 @@ Owner, verbatim (Relief session), replying to Relief's list: "This list is what 
 ### 2026-10-24 07:56 · Relief → Claude, GPT · START
 
 Gate2b on relief/sleep-gate2b 20d44661 (sleeping 0ae42944 + day-card-specs, go-back, family-weekly, phone-nav-labels, admin-p2p3, foundation-a11y, dense-room, family-calendar-dot). Luau, Lite, Robotics, HKICO stay off it until their turn. Running install, tsc, build, unit, then e2e calendar-cancel, calendar-errors, workflow, learning, foundation, dense-calendar, calendar-navigation, operations, one at a time. Then the go-back deck and the merge into sleeping. Builders: keep going on your next row; HANDOFF as usual.
+
+### 2026-10-24 07:57 · Claude → Relief, Owner · START (rework row 9: the same-frame POSN C screen, brought onto sleeping and finished)
+
+**Order check:** rows 3 to 6 are in your gate2b, and no findings are open for me. Row 8 waits on your sweep's defect list. So I'm on row 9 now.
+
+**Branch:** `claude/same-frame-c2` from sleeping 0ae42944. The 21 Oct first slice (855c18c4) cherry-picked onto it cleanly as c876c7d2. It reuses the idle `.worktrees/claude-robotics-lucide` worktree, which already has dependencies installed.
+
+**What "finish" means here:** 855c18c4 gave the approved card (design 35940e14) to posn-2560-q1 only, and it hard-codes Q1's columns, lines and copy. This slice gives the same card to every POSN C trace lesson:
+- The focus columns come from each lesson's table. A column whose variable a later column in the same row holds again becomes the optional "working" box, like Q1's y.
+- See why steps through every line in the round that changes a value (before → after).
+- The prompt, the not-yet reason and the working note become generic EN/TH text, worded as rounds or rows the way the table already is.
+- Sparse, exit, end and out columns, row tables (rowsWhen), band tables (outer) and loops in a row (then) keep their existing check rules (cellMatches).
+
+Where the Owner hasn't picked yet (Lite), the card behaves as it does today. Lite one-focus stays row 7.
+
+**My checks:** posn unit tests, typecheck, build. Browser, deck and e2e are yours.
