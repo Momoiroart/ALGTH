@@ -30,10 +30,12 @@ These map to the existing `teaching_logs.status` values: none, draft, submitted,
 
 The Owner pick is still open. GPT will build on this unless the Owner says otherwise.
 
-1. **Keep the full history.** Add a small append-only `teaching_log_reviews` table with one row per send-back, approval and resend. Each row holds the round, the actor, the reason or reply, and the time. Today `submit_teaching_log` clears `review_reason`, so the history is lost. Add an optional `p_reply` to `submit_teaching_log`, kept to 1000 characters like the reason. It is a forward migration only. GPT writes the SQL and the pgTAP plan. Relief runs it.
+1. **Keep the full history.** Add a small append-only `teaching_log_reviews` table with one row per send-back, approval and resend. Each row holds the round, the actor, the reason or reply, and the time. Today `submit_teaching_log` clears `review_reason`, so the history is lost. The teacher's optional reply (1000 characters at most, like the reason) is saved by a separate `reply_teaching_log` call, so the pinned `submit_teaching_log(uuid)` signature stays as it is. It is a forward migration only (`20261024090000_teaching_log_reviews.sql`). GPT writes the SQL and the pgTAP plan. Relief runs it.
 2. **Approving several reports at once is only for clean reports.** Clean means the attendance count matches the class list and there is a lesson. The server still checks each report one by one.
 3. **Sending back always needs a reason.** This replaces today's `window.prompt` with an inline form and quick picks.
 4. **One monitor component** for admin (all classes) and teacher (own classes only, enforced by RLS, not by hiding).
+
+Build r1 differences from the drawings (easy to change): the monitor sits at the top of the Reports page (`/admin/logs`, `/teach/logs`), not on a separate Classes page. It shows the current month only. The Branch, Teacher and "Needs action only" filters are not built yet. The approve list stays one card per report: "Approve clean reports (N)" sits above it, and there are no checkboxes.
 
 ## Interaction contract
 

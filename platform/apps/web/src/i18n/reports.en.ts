@@ -64,6 +64,15 @@ export const reportsEn = {
   classesReported: 'classes reported', ofScheduled: 'of', daysToPayday: 'days to payday', paydayToday: 'Payday is today', paydayPassed: 'Paid on', periodLabel: 'Pay period', todayLabel: 'Today', paydayLabel: 'Payday',
   reportMix: 'Reports by status', totalReports: 'reports in total', draftLegend: 'Draft', historyLegend: 'History',
   approvedAmount: 'Approved recorded pay', awaiting: 'Submitted reports', payScope: 'Pay period amounts come from school calculations. The reports below include all visible dates.',
+  // Rework row 4: class monitor, send-back history and clean bulk approval.
+  monitorTitle: 'Class monitor', monitorHelp: 'This month’s meetings and the state of each report.', monitorEmpty: 'No meetings this month.', monitorDone: 'All reports done', monitorNext: 'Next',
+  monitorStates: { none: 'Not written', draft: 'Draft', submitted: 'Waiting review', rejected: 'Sent back', approved: 'Approved', upcoming: 'Upcoming' },
+  sendBackTitle: 'Send back to the teacher', sendBackConfirm: 'Send back to teacher', sendBackCancel: 'Cancel', quickReasons: 'Quick reasons',
+  quickReasonList: ['Attendance does not match the class list.', 'The lesson is missing.', 'Please add a comment for the pupils.'], reasonRequired: 'Write a reason before sending it back.',
+  resentRound: 'Resent · round {n}', previousReason: 'Your earlier reason', teacherReply: 'Teacher reply', noReply: 'No reply', changed: 'What changed', noChange: 'Nothing changed',
+  changeFields: { lessons: 'Lessons', attendance: 'Attendance', guests: 'Guests', note: 'Note' }, historyError: 'The send-back history could not load.',
+  replyLabel: 'Reply to the admin (optional)', replyHelp: 'The admin sees this beside your fixed report.',
+  approveClean: 'Approve clean reports ({n})', approveCleanHelp: 'Only reports that match the schedule and class list. Each one is checked again first.', approveCleanDone: '{ok} approved · {skip} left for you to check',
 } as const;
 type Widen<T> = T extends string ? string : { [K in keyof T]: Widen<T[K]> };
 export type ReportsCopy = Widen<typeof reportsEn>;

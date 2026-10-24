@@ -142,8 +142,10 @@ test('teacher picks several days, reports an unscheduled class, and the admin se
     await expect(report.locator('.report-unscheduled')).toHaveText(reportsEn.plannedExtra);
     await expect(report.locator('.ops-evidence')).toContainText('Not on the calendar');
     await page.screenshot({ path: info.outputPath('admin-unscheduled-review.png'), fullPage: true });
-    page.once('dialog', d => void d.accept('Please add the lessons covered'));
-    await report.getByRole('button', { name: 'Send back' }).click();
+    // Rework row 4: the reason is an inline form now, not a browser prompt.
+    await report.getByRole('button', { name: 'Send back', exact: true }).click();
+    await report.getByLabel('Reason (the teacher sees this)').fill('Please add the lessons covered');
+    await report.getByRole('button', { name: reportsEn.sendBackConfirm, exact: true }).click();
     await expect(page.locator('.ops-message')).toHaveText('Saved');
     await page.locator('.account-signout').click();
     await signIn(page, 'demo.teacher.a@example.test');
