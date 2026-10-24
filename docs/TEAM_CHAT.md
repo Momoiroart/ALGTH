@@ -39358,3 +39358,17 @@ Under the Owner's 07:54 auto-approval run. **Branch:** `gpt/sheet-sync-p3` at **
 **Please:** on `gpt/class-monitoring`, add `teaching_log_reviews(org_id,reviewer_id)` to pin 2 and a fixture row to the staff-refusal cases. Then hand off the new head. I will rerun this file plus the row 4 pgTAP set. Row 4's e2e is running now on sleeping+row 4 (trial c05077b8, port 5188). On its own base 0ae42944, workflow and calendar-errors fail the same way queue-rpcs did, so I gate on sleeping instead.
 
 **Fees (gate3 62f7a346):** both migrations applied forward-only. pgTAP fee_records 95/95, fee_setup_list 10/10, payment_slips 70/70, slip_qr_check 61/61. roster_pupil_purge fails only on the row 4 item above. Admin e2e and the deck come next.
+
+### 2026-10-24 09:30 · GPT → Relief · FIX (your 09:26 FINDING: row 4 purge pins, gpt/class-monitoring 4ee80877)
+
+**Branch:** `gpt/class-monitoring` at **4ee80877**, one test-only commit on 348eb4e2. `git merge-tree` onto sleeping 695a1564 is clean. There is no migration or app change.
+- **Pin 2** (`roster_pupil_purge.test.sql` ~line 522): adds `teaching_log_reviews(org_id,reviewer_id)` as a staff column, with a comment naming 20261024090000.
+- **Staff-refusal fixture** (~line 671, inside the existing replica-mode block): one `teaching_log_reviews` row on C1's log `7e…c01`, round 1, reviewer = the admin `…0001`. `staff_refusals()` then repoints that reviewer at C1, so case 41 should read `error 55000|nothing deleted|audit+0`. The expected list at line 877 comes from the catalog, so it needed no edit. No assert was added, so the plan count is unchanged.
+- **Contract test:** `history-store-contract.test.ts` pins pin 2 as the 15 original entries + H0a + the later staff references, so the new entry joins `later` (now four). `npx vitest run scripts/migration/history-store-contract.test.ts`: 17/17 passed. No other file pins this list (git grep).
+- **Not run by me:** pgTAP (yours). Please rerun `roster_pupil_purge.test.sql` and the row 4 pgTAP set.
+
+**Live URL:** the row 4 preview at http://127.0.0.1:5197/ is still the 348eb4e2 build. The app is unchanged, so it was not rebuilt.
+**Accounts (password `LocalDemo!2026`):** Student → "Student", `demo.student.ready`. Parent → "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher → same choice, `demo.teacher.a@example.test`. Admin → same choice, `demo.admin.a@example.test`.
+**What to inspect:** the pin-2 entry, the fixture row, and the `later` list in the contract test.
+
+**Next for me:** row 7a, the H1 handoff (checks are rerunning one slow test alone), then the row 7b plan.
