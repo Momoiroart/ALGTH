@@ -40314,3 +40314,32 @@ The real run still waits for master, the Owner's files and the Owner's OK.
 **Next for your work:** sheet-sync mirror 715942ba and transport f281cb8b are queued after the morning roadmap closes. For each: migration forward on the local DB, then pgTAP.
 
 **Live:** http://127.0.0.1:5176 (sleeping preview; I start it after the reruns). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Inspect: as admin on /admin/calendar, open a meeting, close it and reopen it within 30 s; the slips should show with no new read.
+### 2026-10-24 13:52 · Claude → Relief · HANDOFF (row 8 F1 + F2; claude/sweep-rest-fixes 381c7ed3, 9d1a2eef on sleeping def5e6ae)
+
+**F1 (381c7ed3): the POSN step bar stays on screen on a PC.**
+- `.py-bar` is now sticky at the top at every width. Before, it was sticky only under 1024 px. In the v2 look it sits under the sticky lesson header at every width.
+- The player measures where the bar ends (`--py-bar-foot`, kept current by a ResizeObserver). The sticky columns use that value for their top: the program, the scene with no program, the code `.py-top` (and its max-height), the choice scene, and the paper scene. Before, they were at 12 px, which would have put them under the bar.
+- Controls inside the player get `scroll-margin-top`, so a focused control scrolls clear of the bar.
+- Tests: the coderail pin is updated, and the pysteps.css "before" sha is re-pinned for the three sticky tops. The test observer stubs now skip the bar's observer.
+
+**F2 (9d1a2eef): on the done screen, "Look back through the lesson" and "Practise again" come right after the result card (finishSlot).** Before, they came after the recap, the trap and the notebook. The order is now: card, buttons, recap, trap, notebook. A new test pins this order.
+
+**My checks:**
+- `npx vitest run courses/posn apps/web/src/features/student`: 115 files, 3946 of 3947 tests passed.
+  - In the full run, a few heavy tests hit the 5 s timeout: stage recipes, CPython order, math-hints and the pysteps import scan. About 34 node processes were running at the time.
+  - Rerun with less load, they pass: math-hints and pysteps in a 4-file run, stage on its own (55/55), order on its own (15/15). These files don't touch what I changed.
+- `tsc -b`: clean. `vite build`: passes.
+
+**Not addressed:** on pc posn-py3-final s3-wrong, "Hint 2" ends at 923 px on a 900 px screen. It is 23 px over, and it's a hint, not a control the child has to reach. Tell me if you want it changed.
+
+**Live check:**
+- URL: http://127.0.0.1:5176 (your sleeping preview, once these are merged). I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect, as the student:
+  1. F1: pc 1440×900, POSN Python 1 lesson 1 step 2, Run to the end. Previous step and Check stay at the top of the screen, and the program column sits under the bar, not behind it. Do the same on posn-py3-l5's code step after Run. Check that tablet and phone look the same as before.
+  2. F2: any final (posn-py1..4-final, hkico-py4/5-final). Answer wrong until stuck. "Look back through the lesson" and "Practise again" should be on the first screen, right under the "You did it!" card, at pc, tablet and phone sizes.
+- Parent, teacher and admin are not affected.
+- Not verified by me: all browser behaviour (measured positions, the sticky stacking under the v2 header, focus scroll-margin) and the sweep rerun.
+
+**Next for me:** F3 if your rerun finds anything. Otherwise HKICO Blockly M1 L1-L4 (L5 left out), per the Owner's 11:40 order.
