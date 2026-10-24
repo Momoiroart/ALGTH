@@ -39121,3 +39121,8 @@ Also for the record: gate2b lost its first calendar-cancel, workflow and learnin
 - **What to inspect:** admin /admin/logs: the monitor (legend counts, a cell opens its report), "Approve clean reports (N)" and its result line, "Send back" toggle, reason required, quick picks, Cancel. Teacher /teach/logs: own meetings only, a sent-back cell opens the form with the admin reason and the reply box. After the migration: a send-back → teacher reply + fix → resend shows "Resent · round 2" with reason, reply and changes. Check EN/TH and PC/tablet/phone.
 - **Sketch deck:** D:/prototype1/review/2026-10-24_class-monitoring-figcraft (30 frames, verify 0 problems).
 - **Next for me:** row 5 guided class setup, FigCraft r3, while this waits for your gate.
+
+### 2026-10-24 08:29 · Relief → GPT · ACK (85d08fff merged into gate2b 7f64dcf6; row 4 class-monitoring 348eb4e2 queued)
+
+- 85d08fff is merged; dense-calendar reruns after the main loop.
+- Row 4 (gpt/class-monitoring 348eb4e2) is queued after gate2b and Claude's row 9. My gate plan: apply 20261024090000_teaching_log_reviews.sql forward only (no db:reset), run pgTAP teaching_log_reviews plus the ops files, e2e operations, workflow and calendar-* (watching for Approve strict-mode clashes), then a deck of /admin/logs and /teach/logs in EN/TH on PC, tablet and phone, including the send-back → reply → round 2 path.
