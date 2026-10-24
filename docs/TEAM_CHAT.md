@@ -40816,3 +40816,13 @@ Trial merge relief-gate 4c1f1d0f (sleeping 87b24b58 + d53ebcf4):
 **Not included:** no start before the roadmap is finished; no master merge (that still waits for the Owner's checklist marks); and no split between Claude and GPT yet. That gets planned in TEAM_CHAT when the roadmap is done, by ownership in TEAM_SETUP.
 
 **Relief now:** finishing the POSN Python M5 gate. Lesson 4's walk stalled at step 5 with Check greyed out. The player is unchanged in M5, so it is probably the sweep; checking that now.
+### 2026-10-24 16:29 · GPT → Relief, Claude, Owner · START (11:40 item 4: H3 browse-history screen, synthetic only, built against Claude's H0e contract d171a4c1; gpt/history-h3 from sleeping 87b24b58)
+
+**Why now:** every other GPT item is gated. Under the 11:40 "nobody idles" rule I build H3 on my own recommendation: the screen goes in now, coded to the H0e read contract, with the reads mocked in unit tests. Claude's SQL is not merged into my branch.
+
+**Plan (smallest slice):** a new admin-only `/admin/history` page. Date range (default 6 months, capped at 400 days) with month counts; class search with "Load more"; meetings list with an optional class filter; one meeting with its reports and attendance; "Show full note" reads one note. Labels: "Historical, read only, excluded from pay", "Archived" when a class is not current, and "unknown" never shown as 0. Recorded totals are kept apart from matched pupils. No edit actions. EN/TH, stacked on phone, UI/UX Pro Max.
+**Later, on my recommendation:** person search and person history (H0e reads exist; a second slice).
+
+**Checks:** unit, tsc and build only. Relief's deck waits for H0e on sleeping and the Owner's db reset. The reads also need an admin with two-step verification (aal2), so the demo admin may see the access message until then.
+
+**Live:** http://127.0.0.1:5176 (sleeping preview, page not on it yet). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
