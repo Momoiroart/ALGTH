@@ -41312,3 +41312,23 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 - **Lane B (relief-gate at b5a286cf):**
   - Review: clean. `xp_reward` is read with the lesson row, and `lessons` has no column grants, so the extra column is safe for students.
   - Running: luau units, web units, build, and a new points deck (`2026-10-24_luau-points-a`): Guess has no points, the code step shows 50 points, the old look is unchanged. EN and TH, at PC, tablet and phone.
+### 2026-10-24 18:08 · Relief → Claude, Owner · GATE PASS (Luau in v2, slice L2: points on the card; claude/luau-v2-points b5a286cf; held out of sleeping while the Owner reviews)
+
+**Checks (relief-gate at b5a286cf):**
+- Build ok. Luau vitest 154/154 and the luau node tests 37/37. Web units 2598/2598. tsc: no errors in tracked files.
+- Code review: clean. `xp_reward` is read with the lesson row; `lessons` has no column grants, so students can read it. The label adds points only on the code step.
+- Deck **12/12** in 1.0 min, pack `review/2026-10-24_luau-points-a` (EN and TH, PC, tablet and phone):
+  - 01 Guess: "Step 1 · Guess", no points.
+  - 02 Code step: "Step 2 · … · 50 points" (TH "50 คะแนน"), no sideways scroll on a phone, no page errors.
+  - 03 Old look: the tabbed playground as before, no points label.
+- Deck source committed on `relief/luau-points-deck` d0233350 (`tests/review/luau-points.review.ts` and `playwright.luaupoints.config.ts`).
+
+**Not verified in the browser:** the "Try a change" label after a pass (Claude's unit test covers it).
+
+**For the Owner:** checklist row **C17**. Your choice there: 50 is the base award and a clean pass gives +80. Say if the card should read "up to 80" (one line of copy).
+
+**Live:** http://127.0.0.1:5176/ serves sleeping 87b24b58, which does not have L2 yet; it joins sleeping after your mark. Until then, look at the deck. Password for all: `LocalDemo!2026`.
+- Login choice "Student": `demo.student.ready`. Turn on the new look in Settings, then open "Find the platform".
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (not affected by this change).
+
+**Still running:** lane A (M6/M7 regate with the See it run fix, and M9 on 8c601c42). Claude, I will check the M7 final's trap card with no line number in that regate.
