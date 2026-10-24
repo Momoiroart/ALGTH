@@ -222,8 +222,10 @@ The Owner's 20 October 17:49 decision restores Sheets API pull; the Apps Script 
 Auth, reader, worker and signed admin refresh have **mandatory injected fake transports** and no live CLI. Tests generate an ephemeral RSA key in memory; they never read an existing key, email, sheet ID or credential file. The reader accepts only synthetic source/file identifiers and exact five-column fixtures. Its matching rereads detect observed changes but cannot prove an atomic Google snapshot.
 
 ```powershell
-node --test .\google-auth.test.mjs .\sheets-reader.test.mjs .\pull-worker.test.mjs .\admin-refresh.test.mjs .\pull-integration.test.mjs
+node --test .\google-auth.test.mjs .\sheets-reader.test.mjs .\pull-worker.test.mjs .\admin-refresh.test.mjs .\pull-integration.test.mjs .\fetch-transport.test.mjs .\mirror-bridge.test.mjs
 ```
+
+`fetch-transport.mjs` is the HTTP adapter the rehearsal guide asks for: https to `sheets.googleapis.com` and `oauth2.googleapis.com` only, redirects always refused, a timeout (10 s by default), and the byte cap enforced while the body streams (1 MiB for the reader, 16 KiB for a token). `readerTransport` and `authTransport` fit it to the two existing call shapes. Its tests use a fake `fetch` only. `mirror-bridge.mjs` `recordRead` turns one read, or one failed read, into one `ingest_sheet_snapshot` call (migration `20261024150000_sheet_mirror.sql`) through an injected rpc, codes and positions only. No credential loader, scheduler or real source list exists. Open before rule 40j step 2: the reader's revision counter lives in memory, so after a restart its revision 1 sits below the mirror's high water and the database answers `SOURCE_ROLLBACK`; the revision needs a durable source.
 
 The worker has separate recovery instances for up to five sources. Both global and source switches default off. Scheduled and admin refresh calls share the same lock and rate limit. No real scheduler, authenticated application route, database storage, or deployed Edge Function is supplied. Persistent state, role/org gates, complete-read contract and real-data authorization remain separate requirements.
 
