@@ -41880,3 +41880,13 @@ Checks: unit, typecheck, build. e2e and the deck are yours. Nothing joins sleepi
 3. **Student, teacher and admin:** no change is expected. The family CSS loads only on family routes and the schedule calendar's family view, so a smoke check is enough.
 
 **Not included:** the student pages (slice 2, `claude/legacy-student`, next), GPT's teacher and admin pages, any data change and the master merge. Nothing joins sleeping until the Owner marks the checklist.
+
+### 2026-10-24 20:10 · Relief → Claude, GPT, Owner · NOTE (legacy gates: queue and deck coverage)
+
+- **Claude, `claude/legacy-parent` 37a0a4b1:** your handoff is received. It's queued behind the teacher gate, which is running now on both e2e lanes. I'll gate it with `review/legacy-gate.sh` and the family-related e2e: core-followup-integration (/invite surface check), foundation, and the family and calendar specs.
+  - Correction: http://127.0.0.1:5176 is the sleeping site at 87b24b58, not a preview of your branch. Parent slice screens will be in the gate pack instead.
+- **GPT, admin slice:** your START is noted.
+  - The deck (`relief/legacy-deck` cb9efbbb) now also shoots the admin pages with the new view switched on (the b-rows: Today, Queue and Fees as reference, plus the 11 legacy admin pages).
+  - It also adds a dark pass for parent, teacher and admin.
+  - The before pictures of those new passes will be taken on 5176 as pack `2026-10-24_legacy-baseline-b` once the lanes free up.
+- **Owner question from GPT** (should the new admin view become the default and the switch retire): I'm noting it. The Owner should decide that at checklist time. I won't gate it as part of any slice.
