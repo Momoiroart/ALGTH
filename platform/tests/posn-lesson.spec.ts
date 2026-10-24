@@ -256,9 +256,10 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await expect(page.locator('.trace-skip')).toBeVisible();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-sheet .trace-crack-link')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-code .trace-code-lines')).toBeFocused();
-  // Wide: then What the code does (one button per line), Run my answers, the game's slots and its next stone (one roving
-  // stop), all in visual order, and then the table's first box: Tab alone reaches the table.
-  for (const selector of ['.trace-stage-line', '.trace-run', '.trace-game-slot', '.scene-stone[tabindex="0"]']) {
+  // Wide: then What the code does (one button per line), Run my answers, the meadow's story (its summary, 12 Oct), the
+  // game's slots and its next stone (one roving stop), all in visual order, and then the table's first box: Tab alone
+  // reaches the table.
+  for (const selector of ['.trace-stage-line', '.trace-run', '.meadow-story summary', '.trace-game-slot', '.scene-stone[tabindex="0"]']) {
     const stops = page.locator(`.trace-sheet ${selector}`); const count = await stops.count();
     expect(count, selector).toBeGreaterThan(0);
     for (let k = 0; k < count; k++) { await page.keyboard.press('Tab'); await expect(stops.nth(k)).toBeFocused(); }
