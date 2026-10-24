@@ -11,6 +11,8 @@ const CODES = [
   'class_anchor_missing', 'meeting_time_seconds', 'meeting_conflict', 'meeting_too_large', 'alias_limit',
   'key_collision', 'history_invalid', 'history_date', 'history_duration', 'history_author', 'history_person',
   'history_link', 'history_link_classes', 'history_link_people', 'history_link_reports', 'history_text_limit', 'history_attendance', 'history_overlap', 'history_decision_changed',
+  // H2 history apply: batch outcomes, receipt count keys and the driver's own checks.
+  'batches', 'applied', 'replayed', 'class', 'comment', 'history_counts_mismatch', 'history_safety_changed',
   // The handler's own counters and generic counts.
   'suppressed', 'console', 'warnings', 'writes', 'files', 'rows',
   // Offline bundled ClassDB rehearsal: aggregate keys and fixed hold reason only.
