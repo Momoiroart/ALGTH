@@ -678,13 +678,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             <h2 id={`${id}-done`} ref={headingRef} tabIndex={-1} className={props.finishSlot ? 'trace-sr' : undefined}>{t.doneTitle}</h2>
             {practice > 0 && <p>{fill(t.points, { n: practice })}</p>}
             {props.finishSlot}
-            <div className="py-recap"><h3>{t.recap}</h3><p><Prose text={keepMai(lesson.recap[locale])}/></p></div>
-            <div className="py-trap"><h3>{t.trapTitle}</h3><TrapTiles card={lesson.trap}/></div>
-            <div className="trace-notebook">
-              <label htmlFor={`${id}-note`}>{t.noteTitle}</label>
-              <p id={`${id}-note-help`} className="trace-help"><Prose text={lesson.notePrompt[locale]}/></p>
-              <textarea id={`${id}-note`} value={props.note ?? ''} rows={3} maxLength={2000} aria-describedby={`${id}-note-help`} onChange={event => props.onNoteChange?.(event.target.value)}/>
-            </div>
+            {/* Look back and Practise again right under the result, so a finished final shows them on the first screen (Relief 24 Oct row 8 F2). */}
             <div className="py-actions">
               <button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.lookBack}</button>
               {props.onRetry && (hasCode
@@ -692,6 +686,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   <button type="button" className="trace-btn" onClick={() => void practiseAgain(false)}>{t.againWhole}</button>
                   <button type="button" className="trace-btn" onClick={() => void practiseAgain(true)}>{t.againCode}</button></div>
                 : <button type="button" className="trace-btn" onClick={() => void practiseAgain()}>{t.again}</button>)}
+            </div>
+            <div className="py-recap"><h3>{t.recap}</h3><p><Prose text={keepMai(lesson.recap[locale])}/></p></div>
+            <div className="py-trap"><h3>{t.trapTitle}</h3><TrapTiles card={lesson.trap}/></div>
+            <div className="trace-notebook">
+              <label htmlFor={`${id}-note`}>{t.noteTitle}</label>
+              <p id={`${id}-note-help`} className="trace-help"><Prose text={lesson.notePrompt[locale]}/></p>
+              <textarea id={`${id}-note`} value={props.note ?? ''} rows={3} maxLength={2000} aria-describedby={`${id}-note-help`} onChange={event => props.onNoteChange?.(event.target.value)}/>
             </div>
           </section>
         )}

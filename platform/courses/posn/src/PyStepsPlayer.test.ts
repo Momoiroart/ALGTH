@@ -85,6 +85,15 @@ describe('the Python step player', () => {
     expect(page).toContain('trace-trap-tiles');
     expect(page).toContain('trace-notebook');
   });
+  it('Look back and Practise again sit right under the result card, before the recap, the trap and the notebook (Relief 24 Oct row 8 F2)', () => {
+    const page = render({ initialCompleted: true, onRetry: async () => true, finishSlot: createElement('p', { className: 'stub-card' }, 'card') });
+    const at = (text: string) => page.indexOf(text);
+    expect(at('stub-card')).toBeGreaterThan(-1);
+    expect(at(pyCopy.en.lookBack)).toBeGreaterThan(at('stub-card'));
+    expect(at(pyCopy.en.againWhole)).toBeGreaterThan(at(pyCopy.en.lookBack));
+    expect(at(pyCopy.en.againWhole)).toBeLessThan(at(pyCopy.en.recap));
+    expect(at(pyCopy.en.recap)).toBeLessThan(at('trace-notebook'));
+  });
 });
 
 // The clarity pass (Relief's list 16 Oct) on a small synthetic lesson, so the lesson files can change under it.
