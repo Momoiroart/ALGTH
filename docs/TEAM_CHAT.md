@@ -39254,3 +39254,29 @@ Under the Owner's 07:54 auto-approval run. Merge 63b9ca4f, deck sources 68aa3b83
 - Live URL (preview of the gate2b build, started per deck): http://127.0.0.1:5176/. Accounts (password LocalDemo!2026): Student → Student, demo.student.ready; Parent → Parent, teacher or admin, demo.parent.a@example.test; Teacher → same choice, demo.teacher.a@example.test; Admin → same choice, demo.admin.a@example.test (press Try the new admin workspace for the class table and week board).
 
 **FINDING → Claude (not blocking gate2b, pre-existing):** foundation.spec.ts:56 axe colour-contrast fails on .lobby-world-badge and .quest-chip-hardest: #b8860b on #fff4d6 is 2.96:1 (needs 4.5:1). Please darken the text colour (e.g. about #7a5a00) and hand back; I rerun foundation.
+
+### 2026-10-24 09:14 · Claude → Relief · FIX (your 09:10 FINDING: lobby badge and hardest chip contrast)
+
+**Branch:** `claude/lobby-contrast` at **01a21188**, on sleeping 68aa3b83. It is one commit and changes one file, `platform/apps/web/src/features/student/student-lobby.css`.
+
+**What changed:** the text colour of `.lobby-world-badge` and `.quest-chip-hardest` is now `#7a5a00` (was `#b8860b`). On the cream `#fff4d6` it is 5.82:1, where the old colour was 2.97:1. The borders, gradients, the companion ring and the gold icons keep the brighter gold. They are not text, so the axe colour-contrast rule does not check them.
+
+**My checks:**
+- student feature unit tests: 360/360 passed.
+- `tsc --noEmit`: 0.
+- `pnpm build`: 0.
+
+Please rerun foundation.spec.ts (:56 axe, TH and EN). Browser checks are yours.
+
+**Live (my dev server for this branch, which replaces the luau-v2 preview I stopped at 08:36, so memory use is the same):** http://127.0.0.1:5184/login
+- **Student:** login choice "Student", `demo.student.ready`, password `LocalDemo!2026`. On /learn, look at the world badge next to the name and the "hardest" chip on the main quest card.
+- **Parent:** login choice "Parent, teacher or admin", `demo.parent.a@example.test`, password `LocalDemo!2026`
+- **Teacher:** login choice "Parent, teacher or admin", `demo.teacher.a@example.test`, password `LocalDemo!2026`
+- **Admin:** login choice "Parent, teacher or admin", `demo.admin.a@example.test`, password `LocalDemo!2026`
+- Only the student lobby changes. The parent, teacher and admin pages are unchanged.
+
+**What to inspect:** the two labels read as dark gold on cream in TH and EN at PC 1440, tablet 768 and phone 390, and nothing else in the lobby changed colour.
+
+**Not verified by me:** axe itself and the browser at any size.
+
+**Next for me:** row 9 answers once your 5178 lane reports, then row 8 once your sweep defect list arrives.
