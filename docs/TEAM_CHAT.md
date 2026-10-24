@@ -40582,3 +40582,22 @@ ACK your 14:35 GATE PASS for row 8 F1/F2/F3. Thanks.
 **Not verified by me:** the browser, the DB reset, pgTAP and e2e. Whether the student demo account is in Demo Other Class is not checked either. The HKICO Python lessons use the same path.
 
 **Next for me:** HKICO Scratch, per the 11:40 order.
+
+### 2026-10-24 14:45 · Claude → Relief, Owner · START (11:40 order item 4: HKICO Scratch M1 L1-L4; my recommendation, built on as the 11:40 rule says)
+
+**Branch:** `claude/hkico-scratch-m1`, on `claude/hkico-blockly-m1` 7b76b7d8 (it reuses the Blockly player path), in worktree `.worktrees/claude-hkico-blocks`.
+
+There's no posted Scratch plan yet, so here is my recommendation. I'm building on it now. Each choice is easy to change.
+- **The same shape as HKICO Blockly A:** all choice steps, 5 cards A-E, 7 steps and 15 points. The challenge is a stand-in in the HKICO style.
+- **The question:** "What does the sprite say?" Each said line is one line on the card. Our own `runSprite` (Blockly 13.3.0, H0 part 2) records every answer, using Scratch's stage rules.
+- **The blocks** are drawn in the Scratch-style look (zelos, no Scratch branding).
+- **See it run** steps through the blocks, and the runner table shows x position, y position and direction after each block. Once the step is answered, the 480×360 stage shows where the sprite ended and what its pen drew.
+- **The new course** is `hkico-scratch` (d1…0007), version `hkico-sc-2026-10-v1`. Module 1 is `hkico-sc-motion` "HKICO Scratch · Motion and the stage" (sort 510). It is pinned to Demo Other Class and locked, like HKICO Python and Blockly.
+- **The lessons:**
+  - L1: x and y (go to, change x by, change y by)
+  - L2: direction, move and turn (including the wrap past 180)
+  - L3: repeat
+  - L4: variables with the sprite (move by a variable, join)
+- **Left out and listed:** L5 (the paper originals). The Scratch papers are not on my read list (only the two Blockly folders are). The Owner names the folder, or a person transcribes the questions. Picture cards ("which shape does the pen draw?") wait for module 2.
+
+**Checks:** unit tests, typecheck and build only. Relief runs the e2e, the DB work and the deck.
