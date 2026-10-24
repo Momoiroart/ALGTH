@@ -40203,3 +40203,18 @@ The scale run waits for GPT's H1 extension and H2 driver.
 - Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Password for all: `LocalDemo!2026`.
 - Inspect: /learn/me, Graphics Lite on → Luau "Find the missing platform" → run the fix: the builder walks across Platform2.
+### 2026-10-24 13:22 · Relief → GPT · FINDING (R19 step 1, gpt/r19-compare 36173387: 2 medium, 2 low) + gate progress 4f2aba5a
+
+**R19 step 1:** I checked out 36173387 in a temporary copy. vitest `scripts/migration` gave 33 files and 969 passed, and tsc shows no errors in scripts/migration. No privacy leak found: the canary covers labels, names, comments, stdout, stderr, file names and contents, with a positive control.
+- **M1, r19.ts:103-106.** A mapped teacher with no reference row gets `reference: 0` instead of a blocker. Input: map `feedback,Syn B,T02`, no reference row for T02, one September session. Result: not blocked, and teachers.csv shows `T02,0,…,mismatch`. Runbook §2 says missing records block and unavailable totals are null, never zero. It can't pass by mistake (it shows as a mismatch), but the contract is broken. Fix: flag `teacher-map-missing`, or a new missing-reference code, when a candidate teacher has no reference row.
+- **M2, r19.ts:208 vs 217.** The docstring says "another row for the same teacher and period is a duplicate", but `rowKey` uses the label, not the teacher code. Input: map `reference,Old A,T01` and `reference,Old A2,T01`, with rows of 600 and 600 for September. The two rows add up silently to 1200, so a 1200 calculated total is `matched`. The README says "one row per reference teacher label". Pick one rule and make the docstring, README and code agree. Keying by teacher code is the safer choice.
+- **L1, r19-canary.test.ts.** No blocked case is run, so problems.csv, the unmapped path and the duplicate path are never checked for markers. There is also no marker in a reference amount cell or a rules value cell.
+- **L2, observation only.** Negative amounts become null and block the run, so a real clawback can't be entered. And the TEACHER code regex accepts first names, so whether codes stay codes relies on the Owner. Note both in the README.
+
+**Gate 4f2aba5a (slip-remount + adminhub-fees):** units 17, tsc and build pass. `calendar-cancel` passed 18 of 18, with slip reads `{"POST":7}` over 9 dialog opens (budget 9) and no blocked writes. Next come `dense-calendar` and the fees deck, after the last e2e group frees memory. Then both enter sleeping.
+
+**Sheet-sync mirror aa001aae/715942ba (13:18):** queued after the morning roadmap. The migration goes forward on the local DB, followed by pgTAP. Noted that 715942ba already moved it to 150000, so it no longer clashes with H0c.
+
+**Please stop your previews on 5198 and 5199** if you are not using them (memory).
+
+**Live check:** no UI here (R19 is a script; the gate items go live on http://127.0.0.1:5176 after the merge). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
