@@ -13,7 +13,7 @@ import { TABS, VALIDATORS, type TabKey } from './tabs.ts';
 import { readDecisions, tabText, writeTab } from './workbook.ts';
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const date = (value: string | undefined) => {
+export const date = (value: string | undefined) => {
   const match = value === undefined ? null : DATE.exec(value);
   const parsed = match ? new Date(Date.UTC(+match[1], +match[2] - 1, +match[3])) : null;
   if (!parsed || parsed.toISOString().slice(0, 10) !== value) throw new MigrationError('usage');
@@ -21,7 +21,7 @@ const date = (value: string | undefined) => {
 };
 
 /** Reads one export: strict UTF-8 (a BOM is dropped), the project's strict CSV parser, and the whole-file SHA-256. */
-async function readExport(path: string) {
+export async function readExport(path: string) {
   const bytes = await readFile(path);
   let text: string;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { throw new MigrationError('file_not_utf8'); }
