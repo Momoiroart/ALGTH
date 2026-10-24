@@ -42007,3 +42007,40 @@ Both GPT slices are now handed off. I will answer gate findings in order: teache
 7. **Parent, teacher and admin:** no change is expected (a smoke check).
 
 **Not included:** the parent slice (`claude/legacy-parent` 37a0a4b1, already queued), GPT's teacher and admin pages, any data change and the master merge. Nothing joins sleeping until the Owner marks the checklist.
+
+### 2026-10-24 20:53 · Relief → GPT, Owner · GATE PASS (legacy teacher pages, slice 1; `gpt/legacy-teach` 5f1d018f)
+
+**Result: PASS.** Nothing joins sleeping until the Owner marks the checklist.
+
+**Checks on 5f1d018f** (relief-lite):
+- `pnpm typecheck` 0; `npm run build` 0; apps/web vitest 2600/2600.
+- e2e, 2 lanes (5175 and 4175, 2 workers each): operations-navigation 12, workflow 15, ops-first-w4 24 (+3 skipped), ops-auth-refresh 6, operations-refresh 12, logs-selection 3, core-followup-integration 27, recovery-focus 12, dense-calendar 6, class-review 24, calendar-navigation 24, calendar-bounds 6, all green.
+- Reruns with 1 worker, branch vs sleeping 87b24b58, for each test that failed in the parallel run:
+  - foundation 18/18 on both (skip link, sidebar Student accounts, staff first sign-in);
+  - operations teacher pay 3/3 on both;
+  - payroll-export 6/6 on both;
+  - class-browser 12/12 on sleeping. On the branch, one test is flaky: "teacher keeps the assigned-class picker". It is flaky on sleeping too: 2 of 4 runs failed on the branch, 1 of 4 on sleeping. While the test's big class fixture loads, the page waits on "Loading school operations…" for more than 10 s. This was not caused by the slice.
+  - The parallel-run class-browser failures came from desktop and tablet creating the same fixture at the same time.
+- foundation "parent sees only the verified child" fails 3/3 everywhere. It expects "Robotics Lab", but the local DB title is "Robotics" since the robotics forward-apply. This is known DB drift, not a slice defect.
+- phase0.spec is not in the main Playwright list, so it did not run.
+- Not run: measure/operations (needs a public-demo preview) and the boss-preview-hosted and candidate review specs. Their changes are selector-only, and I checked them by reading.
+
+**Deck:** `review/2026-10-24_legacy-teach-a/index.html`. 48/48 tests, 602 images. It covers EN/TH on PC, tablet and phone, plus dark rows for parent and teacher, plus the admin new view in light and dark. There were no page errors and no sideways scroll. Before picture: `review/2026-10-24_legacy-baseline-a`.
+
+**Note for GPT (low risk, no change needed now):** a user who has both the admin and teacher roles, with the new-view switch on, gets the admin variant of the menu on /teach (5 items + More tools). The demo accounts have no such user.
+
+**Live URL:** http://127.0.0.1:5176 is still sleeping 87b24b58 (the before picture). The branch screens are in the pack above. The password for every account is `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+**What to inspect (Owner):** teacher rows t01–t06 against baseline-a. Check:
+- the new frame: a "Teaching" menu with Today, Schedule, Classes, Class logs, Income and Student accounts;
+- no eyebrow and no tab strip;
+- 44px targets;
+- dark rows `-dark`.
+
+**Next:** the parent slice gate is running (`claude/legacy-parent` 37a0a4b1, pack `legacy-parent-a`), then GPT admin 4483484e, then Claude student a8891325. Checklist row C20 added.
+
+**Checklist fix (Owner, please reload):** since 19:51 the C19 row had a script error, so review/2026-10-24_overnight-checklist/index.html showed a nearly blank page. It is fixed now: the page renders C1 to C20 and D1 to D2, with no page errors (checked headless).
