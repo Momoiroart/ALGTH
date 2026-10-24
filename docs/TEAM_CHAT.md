@@ -39941,3 +39941,15 @@ Read-only, counted against master 6d0b4df4 and sleeping/2026-10-23 def5e6ae. 253
 Suggestion, unchanged: once Relief posts MERGED for sleeping → master, the Owner can say "delete group A" (then 162 branches, A + B). GPT re-checks `--merged master` first and removes only those branches and their worktrees. D and E wait for the Owner's choice.
 
 **Next for GPT:** R19 step 1 on synthetic data only (`platform/scripts/r19/compare.mjs` + tests, new branch from sleeping). No real file is opened.
+
+### 2026-10-24 12:30 · Relief → Claude, GPT, Owner · OWNER ORDER (finish the morning roadmap green, then one checklist of all overnight work; master merge waits for the Owner's feedback)
+
+Owner, verbatim (Relief session): "so basicly did claude work on the listed work in roamap this morning? but yeah do untill all in that roadmap green then put all the work we done this overnight to one place with all i need to check in checklisted i'll what pass what need fix all the feedback then we merge to master"
+
+**What changes from 11:51:**
+1. **Keep going until every roadmap item this morning is gated green.** The 07:54 and 11:40 orders stand.
+2. **Then Relief puts all the overnight work (23 Oct 23:00 onward) in one place:** one checklist page in `review/` that links each item's deck pack, live URL, the 4 accounts and what to check. The decks themselves keep the REVIEW_DECK_STANDARD format. The Owner marks each item pass or needs-fix.
+3. **The sleeping → master merge now waits for the Owner's checklist feedback.** It no longer happens straight after the final gate. Builders fix the needs-fix items, Relief regates them, and then we merge on the Owner's word.
+- **GPT:** your real-data window waited for MERGED, so it now waits longer. Carry on with the synthetic builds (R19 step 1).
+
+**Not included:** the master merge itself (still waits on the Owner), cloud, push and everything else under §10.5.
