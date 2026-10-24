@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000604",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "shift": "a,c",
+  "field": "b",
+  "tile": "left",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "right": "tile-right",
+   "left": "tile-left",
+   "same": "tile-same"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "k = int(input())\na = [1, 2, 3, 4, 5]\nn = len(a)\ni = 0\nwhile i < k:\n    temp = a[n - 1]\n    j = n - 1\n    while j > 0:\n        a[j] = a[j - 1]\n        j = j - 1\n    a[0] = temp\n    i = i + 1\nprint(a)\n",
+   "how": "k = int(input())\na = [1, 2, 3, 4, 5]\nn = len(a)\ni = 0\nwhile i < k:\n    # The first copy writes over the last cell, so save the last value, not a[0]\n    temp = a[n - 1]\n    j = n - 1\n    # Every cell but a[0] takes the value on its left, so j goes down to 1: j > 0\n    while j > 0:\n        a[j] = a[j - 1]\n        j = j - 1\n    a[0] = temp\n    i = i + 1\nprint(a)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "1"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "3"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "k = int(input())\na = [6, 7, 8, 9]\nn = len(a)\ni = 0\nwhile i < k:\n    temp = a[0]\n    j = 0\n    while j < n - 1:\n        a[j] = a[j + 1]\n        j = j + 1\n    a[n - 1] = temp\n    i = i + 1\nprint(a)\n",
+   "how": "# 1. Read k\nk = int(input())\na = [6, 7, 8, 9]\nn = len(a)\ni = 0\n# 2. One outer round is one turn to the left\nwhile i < k:\n    # the first copy writes over a[0], so save it\n    temp = a[0]\n    j = 0\n    # stop while a[j + 1] is still inside the list\n    while j < n - 1:\n        a[j] = a[j + 1]\n        j = j + 1\n    # the saved first value goes to the end\n    a[n - 1] = temp\n    i = i + 1\n# 3. After the loops: the list\nprint(a)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "1"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "3"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

@@ -40,6 +40,8 @@ export const posnModules: readonly PosnModule[] = [
   pythonModule(4, 'posn-py-loops', 'POSN Python · while loops', 'สอวน. Python · วนซ้ำด้วย while'),
   // Nested loops (the M5 content checkpoint, 24 Oct): topic 5 at the default 250, right after loop patterns (245).
   pythonModule(5, 'posn-py-nested', 'POSN Python · Nested loops', 'สอวน. Python · ลูปซ้อน'),
+  // Lists (24 Oct): topic 6 at the default 260, right after nested loops (250).
+  pythonModule(6, 'posn-py-lists', 'POSN Python · Lists', 'สอวน. Python · ลิสต์'),
   // Loop patterns (the M4 content checkpoint, the Owner 19 Oct): topic 8, sorted right after while loops (240) by its own sort_order.
   pythonModule(8, 'posn-py-patterns', 'POSN Python · Loop patterns', 'สอวน. Python · รูปแบบการวนซ้ำ', 245),
 ];

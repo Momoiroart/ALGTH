@@ -1,0 +1,223 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "fc5da369d4b3130647516159effffdec8eb83b57e30a8d813fb5f86553de5c61",
+  "out": "[9, 8, 9]\n",
+  "error": null
+ },
+ "shift": {
+  "hash": "f1e748fcd5dff1bfbbbd0d988a6bad84bb80d8c84cd3a100d0bb3041d6ebb656",
+  "out": "[4, 1, 2, 3]\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "[1, 2, 3, 4]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "[1, 2, 3, 4]",
+     "temp": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[1, 2, 3, 4]",
+     "temp": "4",
+     "j": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "[1, 2, 3, 4]",
+     "temp": "4",
+     "j": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "[1, 2, 3, 3]",
+     "temp": "4",
+     "j": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[1, 2, 3, 3]",
+     "temp": "4",
+     "j": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "[1, 2, 3, 3]",
+     "temp": "4",
+     "j": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "[1, 2, 2, 3]",
+     "temp": "4",
+     "j": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[1, 2, 2, 3]",
+     "temp": "4",
+     "j": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "[1, 2, 2, 3]",
+     "temp": "4",
+     "j": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "[1, 1, 2, 3]",
+     "temp": "4",
+     "j": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[1, 1, 2, 3]",
+     "temp": "4",
+     "j": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "a": "[1, 1, 2, 3]",
+     "temp": "4",
+     "j": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "a": "[4, 1, 2, 3]",
+     "temp": "4",
+     "j": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "[4, 1, 2, 3]",
+     "temp": "4",
+     "j": "0"
+    },
+    "out": "[4, 1, 2, 3]\n"
+   }
+  ]
+ },
+ "field": {
+  "hash": "2acdbe60a6289af2d6b9e992418e5098414f50c7ba78e460dd8fbf8a76bffb74",
+  "out": "[6, 7, 8, 5]\n",
+  "error": null
+ },
+ "tile-right": {
+  "hash": "41f123e34c9208685a4b15a2f94dd6d4183d95a402219ee16b14879df19c1652",
+  "out": "",
+  "error": "IndexError: list index out of range"
+ },
+ "tile-left": {
+  "hash": "f1e748fcd5dff1bfbbbd0d988a6bad84bb80d8c84cd3a100d0bb3041d6ebb656",
+  "out": "[4, 1, 2, 3]\n",
+  "error": null
+ },
+ "tile-same": {
+  "hash": "12788a486fd354fc94ac4d316a606c031d8a04c10869cd807649321ea2ed09f4",
+  "out": "[4, 2, 3, 4]\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "610f549a0874654a03d0f748ab5b9c7c52ab286a4ebe60cd6563a4928857dad3",
+  "out": "[50, 60, 10, 20, 30, 40]\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "[5, 1, 2, 3, 4]\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "[4, 5, 1, 2, 3]\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "[3, 4, 5, 1, 2]\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "[2, 3, 4, 5, 1]\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "[3, 4, 5, 1, 2]\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "[7, 8, 9, 6]\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "[8, 9, 6, 7]\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "[9, 6, 7, 8]\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "[8, 9, 6, 7]\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "[9, 6, 7, 8]\n",
+    "error": null
+   }
+  }
+ }
+}

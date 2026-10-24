@@ -41,6 +41,13 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-py5-l4',
   'posn-py5-l5',
   'posn-py5-final',
+  'posn-py6-l1',
+  'posn-py6-l2',
+  'posn-py6-l3',
+  'posn-py6-l4',
+  'posn-py6-l5',
+  'posn-py6-l6',
+  'posn-py6-final',
   // HKICO Python (its own course, the Owner 19 Oct): its lessons ship in this package with this content version.
   'hkico-py1-l1',
   'hkico-py1-l2',

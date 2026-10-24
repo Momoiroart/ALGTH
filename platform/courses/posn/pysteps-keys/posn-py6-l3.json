@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000603",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "pairs": "a,c",
+  "field": "b",
+  "tile": "next",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "same": "tile-same",
+   "next": "tile-next",
+   "zero": "tile-zero"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "a = input().split()\nt = int(input())\nc = 0\ni = 0\nwhile i < len(a):\n    j = i + 1\n    while j < len(a):\n        if int(a[i]) + int(a[j]) == t:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n",
+   "how": "a = input().split()\nt = int(input())\nc = 0\ni = 0\nwhile i < len(a):\n    # j starts after i: no cell meets itself and each pair comes once\n    j = i + 1\n    while j < len(a):\n        # The cells are text: int() on both before adding\n        if int(a[i]) + int(a[j]) == t:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3 1 4 2",
+      "5"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1 1 1",
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "6",
+      "6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2 8 5 5 0",
+      "10"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "4 4 4 4",
+      "8"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "a = input().split()\nc = 0\ni = 0\nwhile i < len(a):\n    j = i + 1\n    while j < len(a):\n        if int(a[i]) > int(a[j]):\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n",
+   "how": "# 1. Read the numbers into a list\na = input().split()\nc = 0\ni = 0\nwhile i < len(a):\n    # 2. j is a later cell, so it starts at i + 1\n    j = i + 1\n    while j < len(a):\n        # the earlier number is bigger, compared as numbers\n        if int(a[i]) > int(a[j]):\n            c = c + 1\n        j = j + 1\n    i = i + 1\n# 3. After both loops: the count\nprint(c)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3 1 2"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1 2 3"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "4 3 2 1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "10 9"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

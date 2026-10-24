@@ -1,0 +1,214 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "80179e5f6acbea4ed20fdb610d54168d821c609e6cceb4810aba859a955eb09a",
+  "out": "1\n",
+  "error": null
+ },
+ "cells": {
+  "hash": "75620ab0a333385b7bd028fe93959f2f4e1ad20a400aac528cfbb1079073baf9",
+  "out": "17\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "[5, 8, 4]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "0",
+     "s": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "0",
+     "s": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "0",
+     "s": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "1",
+     "s": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "1",
+     "s": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "1",
+     "s": "13"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "2",
+     "s": "13"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "2",
+     "s": "13"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "2",
+     "s": "17"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "3",
+     "s": "17"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "3",
+     "s": "17"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "[5, 8, 4]",
+     "i": "3",
+     "s": "17"
+    },
+    "out": "17\n"
+   }
+  ]
+ },
+ "field": {
+  "hash": "916023586142d380117bb71347f87e7831a96f171dbb80bdc32520f632421936",
+  "out": "18\n",
+  "error": null
+ },
+ "tile-lt": {
+  "hash": "e8eac848bbb9fcceda91f97c06a5692f375acf9057fd8cc08484739185a9ed0b",
+  "out": "20\n",
+  "error": null
+ },
+ "tile-le": {
+  "hash": "7beff08a2c9d14745799302b9035386a938355d8d3d37b08cbbdca4328897482",
+  "out": "",
+  "error": "IndexError: list index out of range"
+ },
+ "tile-gt": {
+  "hash": "a42ca5a184aba744fb776e9502f3eade469471857b6937d10b98c70bfcddbfea",
+  "out": "0\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "b93826eb75cb4529d6d7d9af66bbba26b12ef35d79cc46b4da09167503f08283",
+  "out": "15\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "21\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "5\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "12\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "13\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "9\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "27\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "7\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "1\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "4\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "160\n",
+    "error": null
+   }
+  }
+ }
+}

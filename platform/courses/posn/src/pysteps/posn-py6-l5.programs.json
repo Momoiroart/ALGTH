@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"print(17 % 3, 18 % 3)\n"},
+ "divides": {"code":"a = [2, 3, 5]\nx = 9\nc = 0\nj = 0\nwhile j < len(a):\n    if x % a[j] != 0:\n        c = c + 1\n    j = j + 1\nprint(c)\n","trace":true},
+ "field": {"code":"a = [2, 3, 5]\nx = 20\nwhile x < 40:\n    j = 0\n    c = 0\n    while j < len(a):\n        if x % a[j] != 0:\n            c = c + 1\n        j = j + 1\n    if c == len(a):\n        print(x)\n    x = x + 1\n"},
+ "tile": {"code":"a = [2, 3, 5]\nx = 21\nc = 0\nj = 0\nwhile j < len(a):\n    if x % a[j] ____ 0:\n        c = c + 1\n    j = j + 1\nprint(c)\n","show":true},
+ "tile-eq": {"code":"a = [2, 3, 5]\nx = 21\nc = 0\nj = 0\nwhile j < len(a):\n    if x % a[j] == 0:\n        c = c + 1\n    j = j + 1\nprint(c)\n"},
+ "tile-ne": {"code":"a = [2, 3, 5]\nx = 21\nc = 0\nj = 0\nwhile j < len(a):\n    if x % a[j] != 0:\n        c = c + 1\n    j = j + 1\nprint(c)\n"},
+ "tile-lt": {"code":"a = [2, 3, 5]\nx = 21\nc = 0\nj = 0\nwhile j < len(a):\n    if x % a[j] < 0:\n        c = c + 1\n    j = j + 1\nprint(c)\n"},
+ "challenge": {"code":"a = [2, 3, 5, 7, 11, 13, 17, 53]\ni = 325\nwhile i < 1000:\n    j = 0\n    c = 0\n    while j < len(a):\n        if i % a[j] != 0:\n            c = c + 1\n        j = j+ 1\n    if c == len(a):\n        print(i)\n    i = i + 1\n"}
+}

@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000602",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "pairs": "a,c",
+  "field": "b",
+  "tile": "ne",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "eq": "tile-eq",
+   "ne": "tile-ne",
+   "gt": "tile-gt"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "a = input().split()\nc = 0\ni = 1\nwhile i < len(a):\n    if a[i] == a[i - 1]:\n        c = c + 1\n    i = i + 1\nprint(c)\n",
+   "how": "a = input().split()\nc = 0\n# The first pair is (a[0], a[1]): start at 1, so a[i - 1] is a real cell (a[-1] would be the last cell)\ni = 1\n# The last cell is a[len(a) - 1], so stop before len(a): <, not <=\nwhile i < len(a):\n    if a[i] == a[i - 1]:\n        c = c + 1\n    i = i + 1\nprint(c)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4 4 7 7 7"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1 2 3 4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "6 6 6 6 6 6"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "3 3 1 3 3"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "a = input().split()\nc = 0\ni = 1\nwhile i < len(a):\n    if int(a[i]) > int(a[i - 1]):\n        c = c + 1\n    i = i + 1\nprint(c)\n",
+   "how": "# 1. Read the readings into a list\na = input().split()\nc = 0\n# start at the second cell, so a[i - 1] is the first\ni = 1\nwhile i < len(a):\n    # 2. Compare numbers, not text: int() on both cells\n    if int(a[i]) > int(a[i - 1]):\n        c = c + 1\n    i = i + 1\n# 3. After the loop: the count\nprint(c)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "2 5 3 8 9"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "9 10"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5 4 3"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "1 2 1 2 1 2"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

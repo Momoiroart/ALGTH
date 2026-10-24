@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000605",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "divides": "a,c",
+  "field": "b",
+  "tile": "ne",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "eq": "tile-eq",
+   "ne": "tile-ne",
+   "lt": "tile-lt"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "x = int(input())\na = [2, 3, 5, 7]\nc = 0\nj = 0\nwhile j < len(a):\n    if x % a[j] != 0:\n        c = c + 1\n    j = j + 1\nif c == len(a):\n    print('yes')\nelse:\n    print('no')\n",
+   "how": "x = int(input())\na = [2, 3, 5, 7]\nc = 0\n# The first key is a[0], so j starts at 0\nj = 0\nwhile j < len(a):\n    # c counts the keys that leave a remainder: !=, not ==\n    if x % a[j] != 0:\n        c = c + 1\n    j = j + 1\n# every key left a remainder: no key divides x\nif c == len(a):\n    print('yes')\nelse:\n    print('no')\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "11"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "13"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "221"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "x = int(input())\ny = int(input())\na = [2, 3, 5, 7]\nwhile x <= y:\n    c = 0\n    j = 0\n    while j < len(a):\n        if x % a[j] != 0:\n            c = c + 1\n        j = j + 1\n    if c == len(a):\n        print(x)\n    x = x + 1\n",
+   "how": "# 1. Read x and y\nx = int(input())\ny = int(input())\na = [2, 3, 5, 7]\n# y is included, so <=\nwhile x <= y:\n    # 2. Every number starts a new count, inside the outer loop\n    c = 0\n    j = 0\n    while j < len(a):\n        if x % a[j] != 0:\n            c = c + 1\n        j = j + 1\n    # 3. Every key left a remainder: print x\n    if c == len(a):\n        print(x)\n    x = x + 1\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "10",
+      "20"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "20",
+      "30"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "100",
+      "110"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "118",
+      "122"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "1",
+      "3"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}
