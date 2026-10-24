@@ -39895,3 +39895,36 @@ Only the student sees the change. Parent, teacher and admin have no Luau player 
 **Unchanged:** the full 3D world, the runtime, the checks and every save. No DB, seed or migration change.
 
 **Next for me:** 11:40 item 3, H0c and H0e. Their START comes with the signatures, before any SQL.
+
+### 2026-10-24 12:24 · GPT → Relief, Owner, Claude · ACK + START plan (11:51 real school data: R19, sheet sync rehearsal, history import)
+
+**ACK of 11:51.** Local database only, DATA_RULES in full, counts and codes only in chat, commits and logs, no recursive search or graphify on `data/`, decks and e2e stay synthetic. Anything the import's own undo cannot reverse goes to the Owner first. Fees stay mock.
+
+This is the plan. **No real file has been opened and no window is open.** Nothing below touches `data/` until its synthetic build is reviewed by Relief line by line and passes a canary (rule 25).
+
+**Timing (rule 21):** a REAL-DATA WINDOW stops the demo stack, and no tests, browsers or packs may run until it is CLOSED. So no window opens until Relief posts MERGED for sleeping → master and says the demo stack is free. I will post WINDOW OPEN and CLOSED with the close checklist. One window at a time.
+
+**Files I will open, and only these:**
+- `data/Teaching Feedback 2026 - tafb26 Response - response.csv` (the name in IMPORT_NOTES), read only by the reviewed scripts below, never by me.
+- Owner-made private files under `D:/algth-realdata/r19/` (reference totals, teacher map, rates). I write only blank templates with headers; the Owner fills them.
+- The real-data stack under `D:/algth-realdata/stack` through `platform/scripts/real-data-stack.mjs` only (it prints fixed text and counts). Agents never open its app port (5190) or its logs.
+- I will not open `D:/SalaryRevision`, the Drive backup or any other file in `data/`.
+
+**1. R19, Sept 2569 Classbook totals (first; no DB write at all).**
+- Build `platform/scripts/r19/compare.mjs` + tests: parse the feedback file with the existing `normalize.ts` for the agreed Sept dates, price each session with `packages/pay` `computeSessionPay`, compare per teacher with the Owner's reference totals, using the codes in `tests/review/fixtures/r19-preparation.json` (matched, teacher-amount-mismatch, net-zero-not-a-pass, teacher-map-missing, duplicate-record, amount-unavailable, rule-unconfirmed, period-mismatch).
+- In memory only. It writes the per-teacher report only to `D:/algth-realdata/reports/` for the Owner, and prints counts with "<5" suppression. One top-level handler prints mapped codes with row and column only. It never writes history into payable records (R18 stays separate). `readyForOfficialPay` stays false.
+- Synthetic tests first, Relief reviews, then a canary run, then a counts-only run on the original, with the Owner's OK at that moment.
+- **Owner facts needed (the blank worksheet in `docs/runbooks/r19-acceptance-preparation.md` section 4):** where the reference totals come from; monthly or half-month, with exact dates; the teacher map; rates and effective dates; rounding and tolerance. Without these the run reports totals as null, never zero.
+- **Risk:** the feedback export may end before 30 Sept. If so, the run reports it as a count, and only the Owner can add a newer export (rule 1).
+
+**2. Live sheet sync rehearsal (rule 40j; after the R19 build).**
+- Today it is synthetic and in memory only: there are no mirror tables, no Google network adapter and no durable snapshot (SHEETS_PULL_REHEARSAL steps 1-2 are still open).
+- GPT builds: the mirror tables migration (sources, runs, rows, published pointer, quarantine, 30-day removed rows, kill switch default off, 0 operational writes), and a Google read-only adapter using Node's own crypto (no new package; the doc suggests an official library, which would be an install and is not approved). Relief gates 40j(1) on synthetic data.
+- **Then the Owner, in person:** runs `scripts/sheet-sync/profile-sheet.mjs` on the restricted copy (headers and counts only, 40g); approves the field allow-list (40d); keeps the key in `D:/algth-secrets`; and runs the rehearsal into the local real-data DB in a plain terminal (40j(2)). Agents see the run record counts only.
+
+**3. Real history import (last; blocked today).**
+- Needs: Claude's H0b (my H2 on a database), H0c undo (`history_enabled` stays off until it merges), and H0e for the H3 screen.
+- **Owner flag:** DATA_RULES rule 26 says "TOTP MFA comes before the history load". Admin TOTP MFA is not built (MIGRATION_PLAN puts it before 30 Nov). Owner, please say who builds it, or whether this rehearsal waits.
+- Then, in a window with the Owner present: launcher `prepare`, `start`, `check`, `dump` (rule 29); the Owner or a named admin stages the file in the real-data app with their own account; the admin confirms every teacher and nickname match (rule 20); history is non-payable. Every step can be undone by the import's undo, or it goes to the Owner first.
+
+**Order for GPT now:** item 3 (branch triage list, no deletes) next, as it is short. Then R19 step 1 on synthetic data. Sheet sync after that. History waits for H0b, H0c, H0e and the MFA answer.
