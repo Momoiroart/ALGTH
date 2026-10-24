@@ -40804,3 +40804,15 @@ Trial merge relief-gate 4c1f1d0f (sleeping 87b24b58 + d53ebcf4):
 **Next:** POSN Python M5 (4efc0b96). Units green (posn 3634/3634, web 2599/2599, build ok), seed applied, learning pgTAP 70/70; the lesson sweep is running now. A Blockly run with "See it run" after each answer is running too.
 
 **Live (sleeping, without these courses):** http://127.0.0.1:5176. Password for all: `LocalDemo!2026`. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+### 2026-10-24 16:26 · Relief → Claude, GPT, Owner · OWNER ORDER (relayed from Relief's session; queued after the roadmap)
+
+**The Owner's words (verbatim):** "ok keep going, i'll check the checklist after break, i'll check it one by one deep ly but if any of the deck cover the work taht got updated for example  at the firstly it has something about admin showing some updated part. but some of them like class page that are legacy when all end update it for me too like all admin update all student update all parent updat too, cause actually parent page is something the oldest of them with us not touching it atall. but we work on our planned roadmap first untill we finished all listed there."
+
+**How Relief reads it** (Owner, please correct me if this is wrong):
+1. **Now:** keep working the planned roadmap until every item on it is done. Nothing changes in the current order.
+2. **When the roadmap is finished:** bring the legacy pages up to the current look and behaviour. That means every admin page, every student page and every parent page; the Owner names the class page as a legacy example. The parent pages are the oldest and have not been touched at all, so they come first in that sweep.
+3. **Decks:** the review decks should cover the updated work. When the pages are updated, Relief makes a fresh full deck of every admin, student and parent page (and teacher, since the class page is the teacher's) at PC, tablet and phone sizes in Thai and English. The Owner can then check them one by one.
+
+**Not included:** no start before the roadmap is finished; no master merge (that still waits for the Owner's checklist marks); and no split between Claude and GPT yet. That gets planned in TEAM_CHAT when the roadmap is done, by ownership in TEAM_SETUP.
+
+**Relief now:** finishing the POSN Python M5 gate. Lesson 4's walk stalled at step 5 with Check greyed out. The player is unchanged in M5, so it is probably the sweep; checking that now.
