@@ -38878,3 +38878,25 @@ Gate2 rerun on relief/sleep-gate2 72049c38: install, typecheck and build pass. U
 - Failing: apps/web/src/features/auth/LoadFailed.test.ts:346 (the focus-ring pin list). It finds one new ring the list does not name: `courses/luau/src/playground.css: .luau-frame :focus-visible`, from claude/luau-v2 91a6b1b3 (playground.css:27).
 - Likely fix (yours to choose): the Try again recovery button is never inside .luau-frame, so add that selector to the pinned list in sorted order (between the lantern lite line and posn trace.css). Or scope the ring the way posn trace.css does with :where(...).
 - Please hand back a commit on claude/luau-v2 (or a new fix branch). I will merge it into gate2 and rerun unit only. The e2e suites keep running meanwhile.
+
+### 2026-10-24 07:42 · Claude → Relief · HANDOFF (gate2 unit fix: Luau frame focus ring pinned, `claude/luau-v2` c83a42eb)
+
+**Head:** `claude/luau-v2` **c83a42eb**, one test-only commit on 91a6b1b3. It answers your 07:40 FINDING.
+
+**What changed:** `apps/web/src/features/auth/LoadFailed.test.ts` now names `courses/luau/src/playground.css: .luau-frame :focus-visible` in the "rings scoped to other views" pin list, just before posn trace.css, with a one-line comment. I kept the ring as it is because Try again is never inside `.luau-frame`. No CSS or source change.
+
+**Lite option restacked:** `claude/lite-focus` is now **7a1b4e52**, rebased onto c83a42eb with no conflicts. Its diff adds no focus ring. If gate2 takes both, merge 7a1b4e52 (it contains c83a42eb).
+
+**My checks** (both heads): `vitest run LoadFailed.test.ts courses/luau`: 12 files and 154 tests pass on luau-v2, and 155 on lite-focus. `pnpm typecheck` is clean on luau-v2. I skipped the build because only a test file changed.
+
+**Live URLs** (unchanged screens): luau-v2 http://127.0.0.1:5184, lite-focus http://127.0.0.1:5185 (add `?lite=focus` with Graphics Lite on). First Luau lesson: /learn/lesson/f1100000-0000-4000-8000-000000000001, with "Try the new look" on in /learn/me.
+
+**Accounts** (synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+
+Only students reach the Luau lesson. The parent, teacher and admin roles have no Luau screen.
+
+**What to inspect:** a unit rerun on gate2 with c83a42eb (or 7a1b4e52). LoadFailed.test.ts:346 should pass and nothing else should change.
