@@ -163,9 +163,12 @@ describe('the wiring (by source: the replay plays in a browser; Relief’s deck 
   it('the world, the inspector and the editor follow the step', () => {
     expect(playground).toContain('const state=shownScene(execution?.result.scene || lesson.initial,scenes,replay);');
     expect(playground).toContain('const scenes=useMemo(()=>execution?stepScenes(lesson.initial,execution.result.changes):[],[execution,lesson.initial]);');
-    expect(playground).toContain('<World state={state} ');
-    expect(playground).toContain(' metrics={shownMetrics(execution?.result.metrics,replay)} ');
-    expect(playground.match(/metrics=\{/g)).toHaveLength(1);
+    // Both worlds (3D and Lite's flat one) take the same props.
+    expect(playground).toContain('const worldProps={state,selected,');
+    expect(playground).toContain(',metrics:shownMetrics(execution?.result.metrics,replay),');
+    expect(playground).toContain('<WorldFlat {...worldProps}>');
+    expect(playground).toContain('<World {...worldProps} ');
+    expect(playground.match(/metrics[=:]/g)).toHaveLength(1);
     expect(playground).toContain('{(Object.keys(state) as PartId[]).map(');
     expect(playground).toContain('Object.entries(state[selected])');
     expect(playground).toContain('highlightLine={replayChange?.line??null}');

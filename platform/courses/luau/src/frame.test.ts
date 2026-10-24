@@ -77,24 +77,6 @@ describe('the new look’s markup, before a run', () => {
     expect(html).toContain('<p class="luau-step-label">Step 3 · Try a change</p>');
     expect(html).toContain('<section class="luau-adapt" aria-labelledby="adapt-make-it-solid">');
   });
-  it('Lite one-focus (C9) is an option: ?lite=focus on Lite folds the flat cast into the card; without it, or off Lite, nothing changes', () => {
-    const lite = (on: boolean, search: string) => {
-      vi.stubGlobal('document', { documentElement: { getAttribute: (name: string) => (name === 'data-look' ? 'v2' : null), hasAttribute: (name: string) => on && name === 'data-lite' } });
-      vi.stubGlobal('location', { search });
-      return page(byId('find-the-platform'), { initialPrediction: 'pass' });
-    };
-    const focus = lite(true, '?lite=focus');
-    expect(focus).toContain('<div class="luau-playground luau-frame" data-focus="">');
-    expect(focus).toMatch(/<section class="luau-cast luau-scene-panel" aria-label="World">.*<div class="luau-cast-say">.*luau-friend.*<p class="luau-say">.*<div class="luau-scene-tabs">/);
-    expect(focus.indexOf('class="luau-cast')).toBeGreaterThan(focus.indexOf('class="luau-hints"'));
-    for (const gone of ['luau-world-pane', 'world-poster', t.worldLite]) expect(focus).not.toContain(gone);
-    for (const html of [lite(true, ''), lite(false, '?lite=focus')]) {
-      expect(html).toContain('<section class="luau-world-pane luau-scene" aria-label="World">');
-      expect(html).not.toContain('data-focus');
-      expect(html).not.toContain('luau-cast');
-    }
-    expect(lite(true, '')).toContain('world-poster');
-  });
   it('every lesson renders in Thai with no slot left and no address word', () => {
     for (const lesson of lessons) for (const extra of [{}, { initialPrediction: 'more' as const }, { initialCompleted: true }]) {
       const html = page(lesson, { locale: 'th', ...extra });

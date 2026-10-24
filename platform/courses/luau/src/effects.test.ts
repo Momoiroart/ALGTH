@@ -81,7 +81,7 @@ describe('the same facts in words (Lite, reduced motion)', () => {
   it('the page shows them and hands the world the verdict only after the replay; the world draws CanCollide as a rim, not opacity', () => {
     const page = readFileSync(new URL('./LessonPlayground.tsx', import.meta.url), 'utf8');
     expect(page).toContain('verdictOf(checked,adaptMet&&edited,attempts)');
-    expect(page).toContain('verdict={worldVerdict} running={busy}');
+    expect(page).toContain('verdict:worldVerdict,running:busy}');
     expect(page).toContain("key==='CanCollide'&&");
     const world = readFileSync(new URL('./components/World.tsx', import.meta.url), 'utf8');
     expect(world).toContain('rim.solid.visible = part.CanCollide; rim.ghost.visible = !part.CanCollide;');

@@ -50,7 +50,17 @@ describe('device preferences', () => {
     const env = setup({ reduce: true });
     const prefs = await load();
     expect(prefs.calm()).toBe(true);
-    expect(env.dataset).toEqual({ motion: 'calm' });
+    expect(env.dataset).toEqual({ motion: 'calm', reduced: '' });
+  });
+
+  it('marks reduced motion apart from Lite, so Lite alone can keep the flat Luau world moving (24 Oct 11:36)', async () => {
+    const env = setup({ stored: { 'algth.lite': '1' } });
+    await load();
+    expect(env.dataset).toEqual({ motion: 'calm', lite: '' });
+    setup({ reduce: true, stored: { 'algth.lite': '1' } });
+    const again = await load();
+    expect(again.getDevicePrefs().reducedMotion).toBe(true);
+    expect(document.documentElement.dataset).toEqual({ motion: 'calm', lite: '', reduced: '' });
   });
 
   it('keeps defaults and in-page choices when storage is blocked', async () => {
@@ -88,9 +98,10 @@ describe('the new look (Student v2 P0)', () => {
     const env = setup({ stored: { 'algth.look': '1', 'algth.motion': '0' } });
     const prefs = await load();
     expect(prefs.getDevicePrefs()).toMatchObject({ reducedMotion: true, osReducedMotion: false, lite: false });
-    expect(env.dataset.motion).toBe('calm');
+    expect(env.dataset).toMatchObject({ motion: 'calm', reduced: '' });
     prefs.setDevicePref('motion', true);
     expect(env.dataset.motion).toBe('full');
+    expect(env.dataset.reduced).toBeUndefined();
     setup({ reduce: true, stored: { 'algth.look': '1' } });
     expect((await load()).calm()).toBe(true);
   });
