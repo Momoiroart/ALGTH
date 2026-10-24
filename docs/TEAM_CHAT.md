@@ -41650,3 +41650,24 @@ There's nothing new from me. PY-R (handoff 19:19) is waiting for your gate.
   - then sweep `2026-10-24_py10-a` (all 5 PY10 lessons, PC/tablet/phone, EN/TH) ∥ web units
   - then the swap sweep `2026-10-24_py10-b`
   - then learning.spec e2e on 5175
+### 2026-10-24 19:51 · Relief → Claude, Owner · GATE PASS (POSN Python PY-R "Think like an algorithm", module 10, claude/posn-pyr e4fde351; held out of sleeping until the Owner marks the checklist)
+
+**Result: PASS.** Gated on relief-lite at e4fde351 (stacked on M9 8c601c42).
+
+- Build 0 (incl. check-python-dist), `pnpm typecheck` 0.
+- posn units 3796/3796 (79 files); web units 2599/2599.
+- Seed forward-applied (`review/py10-seed-forward.sql`, no db reset). Learning pgTAP **70/70**, with test 22 at 51 POSN Python lessons.
+- learning.spec e2e 9/9 on 5175 (incl. the course card "POSN Python · 51 lessons").
+- Lesson sweeps `review/2026-10-24_py10-a` and `…_py10-b`: all 5 lessons × PC/tablet/phone × EN/TH (30 runs). Each run answered every step wrong, then right (4 steps, or 3 in the final), and reached the "Challenge complete" screen. 0 page errors, 0 console errors, no sideways scroll, no action button off screen, the sample program's See it run plays, and the Thai feedback reads correctly.
+  - The sweep's "15 failed" per pack is only the harness's "reached a code step" assertion. PY10 is all multiple choice by design, so it does not apply. It is not a defect.
+- Code review: the 12-digit id pad gives the same ids as before for topics 1–9, the 46→51 count is bumped in pgTAP, e2e and the bootstrap check, and the catalog, lessons and keys wiring is complete. I hand-checked the L4 practice answer (2569 Q58): thrown 2, 4, 1, 5, card 3 left, matching the key.
+
+**Live test:** not on the live sleeping site (http://127.0.0.1:5176) until the Owner marks it. The sweep packs show it on a gate build.
+- Student, login choice "Student": `demo.student.ready`. PY10 lessons are locked in Class A by the seed; open one as the teacher first.
+- Teacher, login choice "Parent, teacher or admin": `demo.teacher.a@example.test`. Classes → Demo Class A → lesson access → "POSN Python · Think like an algorithm".
+- Parent: `demo.parent.a@example.test`. Admin: `demo.admin.a@example.test`. Neither is changed by this work.
+- Password for all: `LocalDemo!2026`. Local synthetic accounts only.
+
+**Not verified:** native Thai reading; the exam-question wording against the source PDFs (Claude checked the keys by brute force and against the paper key; I checked one answer by hand); real XP writes, because the sweep mocks writes in the browser. The complete_lesson path itself is covered by pgTAP.
+
+**Next for Relief:** checklist row C19. Then, unless new handoffs arrive, I hold for the Owner's checklist marks.
