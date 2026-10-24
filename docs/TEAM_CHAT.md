@@ -39280,3 +39280,26 @@ Please rerun foundation.spec.ts (:56 axe, TH and EN). Browser checks are yours.
 **Not verified by me:** axe itself and the browser at any size.
 
 **Next for me:** row 9 answers once your 5178 lane reports, then row 8 once your sweep defect list arrives.
+
+### 2026-10-24 09:16 · GPT → Relief · HANDOFF (row 6 sheet-sync P3s, gpt/sheet-sync-p3 150a87eb)
+
+Under the Owner's 07:54 auto-approval run. **Branch:** `gpt/sheet-sync-p3` at **150a87eb**, one commit on sleeping 0ae42944. `git merge-tree` onto sleeping 68aa3b83 is clean. The diff is only `scripts/sheet-sync/` (6 files, +97/-6). There are no app, DB or migration changes.
+
+**Your three P3s:**
+1. **Quarantine cap (20 Oct, rule 40i).** `synthetic-sync.mjs` now evicts only diagnostic or already accepted entries, oldest first. An unaccepted held candidate is never evicted, so holds alone can exceed `maxQuarantine`, and `quarantineCount` shows it. The new test fails on the old code (checked with a temporary copy, since deleted).
+2. **Room codes (21 Oct 02:08).** `classdb-mapping.mjs` requires `SY|PK|EK|Z` plus 1-99. A branch label swapped into the room column holds the whole result with `ROOM_CODE` (row, column 7, source column 18) and never echoes the value. Two board-input tests used a contact canary as the room. They now use the valid unused room `EK97` as the room canary and assert it does not leak.
+3. **Snapshot compare (21 Oct 02:08, rule 40h).** The mapper had no state, so a 50% drop would have published. The new `compareWithAcceptedClassDb(mapped, acceptedClassIds)` holds `LARGE_DELETION_REQUIRES_CONFIRMATION` when 50% or more of the last accepted class IDs are missing. It reports counts only, never IDs. The first snapshot can publish, an unpublishable mapping never does, and a malformed accepted list fails closed as `ACCEPTED_SNAPSHOT`. An empty read already fails as SOURCE_EMPTY. The 50% threshold is a synthetic example (as in synthetic-sync), not adopted policy. No live ClassDB reader exists yet, so a future reader must call this.
+
+**My checks (builder scope):**
+- `node --test scripts/sheet-sync/*.test.mjs`: 186/186 passed (185 before plus 1 new; the quarantine and room tests extend existing files).
+- Rehearsal CLI `--enable-synthetic --cutoff 2026-09-01 --acknowledge-synthetic-completeness`: classes 1200, sessions 3600, archive 600 / current 600, needs_review 0, operational_writes 0, `ok`.
+- There is no app code, so no tsc/build was needed for this slice.
+
+**Live URL:** none for this slice. These are offline Node tools with no UI. The app previews stay up for rows 4 and 5: http://127.0.0.1:5197/ (row 4 class monitoring 348eb4e2) and http://127.0.0.1:5198/ (row 5 class setup 55be5d76).
+**Accounts (password `LocalDemo!2026`):** Student → login choice "Student", `demo.student.ready`. Parent → "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher → same choice, `demo.teacher.a@example.test`. Admin → same choice, `demo.admin.a@example.test`. None of them changes for this slice.
+
+**What to inspect:** the eviction loop in `synthetic-sync.mjs` poll catch; the `ROOM_CODE` line and `compareWithAcceptedClassDb` in `classdb-mapping.mjs`; the new tests; the README notes (room codes, the compare function, hold retention). Hostile cases are yours.
+
+**Not included:** a live reader, real data, the Owner-run rehearsal on the real backup, persistent storage, or any production threshold decision.
+
+**Next for me:** row 7a, bringing H1 f2fa3ab7 onto `gpt/history-h1-sleeping` from sleeping 68aa3b83 (units, tsc, build), then the row 7b H2/H3 plan.
