@@ -59,8 +59,13 @@ it('shows courses, then module choices, then only the selected module lessons', 
   expect(selected).toContain('id="unit-heading">Next unit');
   expect(selected).not.toContain('class="island-chart"');
   expect(selected).toContain('class="lesson-journey"');
-  expect(selected).toContain('class="island-all" href="/learn/courses?course=course"');
-  expect(selected).toContain('class="course-all" href="/learn/courses"');
+  // One back control, one level up: from a unit to its course's island map, from the map to the courses.
+  expect(selected.match(/class="course-back"/g)).toHaveLength(1);
+  expect(selected).toContain('class="course-back" href="/learn/courses?course=course"');
+  expect(selected).toContain('Back to the island map');
+  expect(overview.match(/class="course-back"/g)).toHaveLength(1);
+  expect(overview).toContain('class="course-back" href="/learn/courses"');
+  expect(overview).toContain('Back to courses');
 });
 it('keeps class-wide practice available in a closed native disclosure', () => {
   const data = { ...map, courses: [{ ...map.courses[0]!, slug: 'posn' }] };

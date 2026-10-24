@@ -6,7 +6,7 @@ import { CourseDestinations } from './chart/CourseDestinations';
 import { CourseChart } from './chart/CourseChart';
 import { pageLook } from '@algorithmics/stage3d';
 import { dockFriend, lobbyScope, playerKind } from './dock/model';
-import { ArrowLeft, BookOpen, Lock, Palette } from 'lucide-react';
+import { BookOpen, ChevronLeft, Lock, Palette } from 'lucide-react';
 import { RevisedFriendArt as FriendArt } from '../auth/journey/RevisedFriendArt';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
@@ -71,13 +71,15 @@ function CourseMapView() {
         pageLook() === 'cel'
           ? <CourseChart courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>
           : <CourseDestinations courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>) : <>
+      {/* One back control, one level up (Owner Image #3, 23 Oct): from a unit to the island map, from the map to the courses. */}
       <nav className="course-selection-bar" aria-label={t.courseName}>
-        <MapLink className="course-all" to={mapLink(classId)}><ArrowLeft size={18} aria-hidden="true"/>{t.chooseCourse}</MapLink>
+        <MapLink className="course-back" to={activeModule ? mapLink(classId, '', course.id) : mapLink(classId)}>
+          <span className="course-back-icon" aria-hidden="true"><ChevronLeft size={20}/></span>{activeModule ? t.backToIslands : t.backToCourses}
+        </MapLink>
         <span className="course-selected-title">{course.title[auth.locale] || course.title.en}</span>
       </nav>
       {!activeModule && <IslandChart key={course.id} modules={modules} lessons={source} active="" classId={classId} courseId={course.id} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
       {activeModule && <section className="course-map-unit" aria-labelledby="unit-heading">
-        <MapLink className="island-all" to={mapLink(classId, '', course.id)}><ArrowLeft size={18} aria-hidden="true"/>{t.chartOverview}</MapLink>
         <h2 ref={heading} tabIndex={-1} id="unit-heading">{unitTitle(activeModule)}</h2>
         <dl className="course-map-counts">
           <div><dt>{t.countTotal}</dt><dd>{counts.total}</dd></div><div><dt>{t.countLearning}</dt><dd>{counts.learning}</dd></div>
