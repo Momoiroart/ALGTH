@@ -74,6 +74,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** 'YYYY-MM-DD' of an instant in Bangkok. */
 export const bangkokDay = (value: string | Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
 
+/** The last 7 Bangkok days, oldest first, each marked when the child learned that day (any of the given instants). */
+export function weekDays(learnedAt: (string | null | undefined)[], now = Date.now()) {
+  const learned = new Set(learnedAt.filter((value): value is string => !!value).map(bangkokDay));
+  return Array.from({ length: 7 }, (_, index) => { const key = bangkokDay(new Date(now - (6 - index) * DAY_MS)); return { key, learned: learned.has(key), today: index === 6 }; });
+}
+
 export type CalendarDay = { key: string; day: number; inMonth: boolean };
 /** Weeks (Monday first) covering a month; month is 0-11. Only weeks that touch the month are kept. */
 export function monthGrid(year: number, month: number): CalendarDay[][] {

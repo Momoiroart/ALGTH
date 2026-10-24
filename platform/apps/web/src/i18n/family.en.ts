@@ -46,6 +46,12 @@ export const familyEn = {
   achievements: 'Badges', noAchievements: 'Their first badge is still ahead.',
   moments: 'Recent activity', noMoments: 'Saved learning activity will appear here.', allMoments: (n: number) => `Show all ${n}`,
   completedLesson: 'Completed a lesson', triedCode: 'Tried their code', activity: 'Learning activity', discoveryFallback: 'A learning discovery',
+  // The weekly summary and world snapshot (plan phase 5). No weekly minutes: lesson time is a total with no date.
+  weekTitle: 'The last 7 days', weekDays: 'Days with learning', dayLearned: (day: string) => `${day}: learned`, dayRest: (day: string) => `${day}: no learning`,
+  weekLearnedDays: (n: number) => `Learned on ${n} of 7 days`, weekXp: (n: number) => `+${n} XP this week`,
+  weekNoHint: (n: number, of: number) => `${n} of ${of} ${of === 1 ? 'lesson' : 'lessons'} finished without a hint`,
+  worldTitle: (name: string) => `${name}’s world`, worldXp: (xp: number) => `${xp} XP so far`,
+  placeOpen: 'Open', placeToGo: (xp: number) => `${xp} XP to go`, placeAt: (xp: number) => `Opens at ${xp} XP`,
   acceptTitle: 'Join your child’s learning journey',
   acceptIntro: 'Use the invitation code from your teacher. Your confirmed account email must match the invitation.',
   checkingAccount: 'Checking your account…', signInFirst: 'Sign in with the adult account named in your invitation first.',

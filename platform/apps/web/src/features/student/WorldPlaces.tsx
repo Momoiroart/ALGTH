@@ -8,7 +8,7 @@ import type { UpgradeId } from '@algorithmics/luau/world';
 import type { StudentCopy } from '../../i18n/student.en';
 import { worldPlaces } from './worldGrowth';
 
-const placeIcon: Record<UpgradeId, LucideIcon> = { garden: Trees, pond: Flower2, lookout: Telescope };
+export const placeIcon: Record<UpgradeId, LucideIcon> = { garden: Trees, pond: Flower2, lookout: Telescope };
 
 export function WorldPlaces({ xp, t, locale }: { xp: number; t: StudentCopy; locale: 'en' | 'th' }) {
   const places = worldPlaces(xp);

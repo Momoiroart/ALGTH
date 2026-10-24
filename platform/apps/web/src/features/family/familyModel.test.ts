@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { familyEn } from '../../i18n/family.en';
 import { familyTh } from '../../i18n/family.th';
-import { bangkokDay, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson } from './familyModel';
+import { bangkokDay, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson, weekDays } from './familyModel';
 
 const now = Date.parse('2026-09-27T12:00:00Z');
 const classCourses = [{ class_id: 'class-a', course_id: 'luau' }, { class_id: 'class-b', course_id: 'robotics' }];
@@ -136,5 +136,15 @@ describe('staff accounts and parent invitations (Owner 28 Sep)', () => {
     expect(inviteFailure({ error: 'operation_failed' })).toBe('other');
     expect(inviteFailure(null)).toBe('other');
     expect(inviteFailure('staff_account')).toBe('other');
+  });
+});
+
+describe('weekDays', () => {
+  it('lists the last 7 Bangkok days, oldest first, marking the days with learning', () => {
+    // 2026-09-27 12:00Z is 19:00 in Bangkok; 2026-09-26 18:30Z is already 01:30 on the 27th there.
+    const days = weekDays(['2026-09-26T18:30:00Z', '2026-09-22T03:00:00Z', '2026-09-20T03:00:00Z', null], now);
+    expect(days.map(day => day.key)).toEqual(['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27']);
+    expect(days.filter(day => day.learned).map(day => day.key)).toEqual(['2026-09-22', '2026-09-27']);
+    expect(days.map(day => day.today)).toEqual([false, false, false, false, false, false, true]);
   });
 });
