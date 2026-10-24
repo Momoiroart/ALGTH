@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { answerHash, cardMatches, codeStepProblems, keyRows, normalize, rightAnswer, stepLessonProblems, type CodeOutputs, type Keys, type Recording } from '../scripts/py-steps-build.ts';
 import type { Runner } from '../scripts/pycode-build.ts';
 import { blockText, runBlocks, type BlockProgram } from './blocks/run.ts';
+import { runSprite } from './blocks/sprite.ts';
 import { pyStepLessons } from './pysteps/lessons.ts';
 import type { PyStepsLesson } from './pysteps/types.ts';
 
@@ -18,7 +19,7 @@ describe('Python step lessons', () => {
     const code = (outputs as unknown as { code?: CodeOutputs }).code ?? {};
     const keys = read(`../pysteps-keys/${lesson.id}.json`) as Keys;
     it('is recorded with CPython 3 (a Blockly lesson: Blockly 13) and passes every build check', () => {
-      if (lesson.language === 'blockly') expect(outputs.blockly).toMatch(/^13\.\d+\.\d+$/);
+      if (lesson.language !== 'python') expect(outputs.blockly).toMatch(/^13\.\d+\.\d+$/);
       else expect(outputs.python).toMatch(/^3\.\d+\.\d+$/);
       expect(stepLessonProblems(lesson, programs, outputs, keys)).toEqual([]);
     });
@@ -69,10 +70,10 @@ describe('Python step lessons', () => {
         expect(matching, `${step.id}: ${run.out}${run.error ?? ''}`).toEqual([keys.answers[step.id]]);
       }
     });
-    if (lesson.language === 'blockly') it('Blockly: each program’s code is its block text, and its blocks still print what was recorded', () => {
+    if (lesson.language !== 'python') it('Blockly and Scratch: each program’s code is its block text, and its blocks still print (Scratch: say) what was recorded', () => {
       for (const [id, program] of Object.entries(programs) as [string, { code: string; blocks: BlockProgram }][]) {
         expect(program.code, id).toBe(`${blockText(program.blocks).join('\n')}\n`);
-        const run = runBlocks(program.blocks);
+        const run = lesson.language === 'scratch' ? (said => ({ output: said.said, error: said.error }))(runSprite(program.blocks)) : runBlocks(program.blocks);
         expect({ out: run.output.length ? `${run.output.join('\n')}\n` : '', error: run.error ?? null }, id).toEqual({ out: outputs[id]!.out, error: outputs[id]!.error });
       }
     });

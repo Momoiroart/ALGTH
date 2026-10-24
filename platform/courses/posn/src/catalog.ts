@@ -69,6 +69,10 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'hkico-bl1-l2',
   'hkico-bl1-l3',
   'hkico-bl1-l4',
+  'hkico-sc1-l1',
+  'hkico-sc1-l2',
+  'hkico-sc1-l3',
+  'hkico-sc1-l4',
 ]);
 
 /**

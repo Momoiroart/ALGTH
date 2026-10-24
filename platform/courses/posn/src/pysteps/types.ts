@@ -54,7 +54,7 @@ export interface PyStepsLesson {
   module: string;
   order: number;
   time: number;
-  language: 'python' | 'blockly';
+  language: 'python' | 'blockly' | 'scratch';
   title: Copy;
   /** Wun's job for the lesson (the story line under the title). */
   story: Copy;

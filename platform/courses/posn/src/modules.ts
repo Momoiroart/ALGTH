@@ -14,6 +14,8 @@ export const POSN_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000004';
 export const HKICO_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000005';
 /** HKICO Blockly (the Owner 24 Oct 11:40): its own course on the same py-steps player, with the blocks drawn by Blockly. */
 export const HKICO_BLOCKLY_COURSE_ID = 'd1000000-0000-4000-8000-000000000006';
+/** HKICO Scratch (the Owner 24 Oct 11:40): its own course on the same player, Scratch-look blocks and a sprite stage. */
+export const HKICO_SCRATCH_COURSE_ID = 'd1000000-0000-4000-8000-000000000007';
 
 export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy;
   /** A module of the POSN Python course (POSN_PYTHON_COURSE_ID; the Owner 16 Oct): ids e1400000-…-N and sort_order
@@ -57,6 +59,11 @@ export const hkicoModules: readonly { id: string; slug: string; sortOrder: numbe
 /** The HKICO Blockly course's modules: module N has id e1600000-…-N and sort_order 400 + 10 × N, lessons 100 × N + their place. */
 export const hkicoBlocklyModules: readonly { id: string; slug: string; sortOrder: number; title: Copy }[] = [
   { id: 'e1600000-0000-4000-8000-000000000001', slug: 'hkico-bl-values', sortOrder: 410, title: { en: 'HKICO Blockly · Values, text and logic', th: 'HKICO Blockly · ค่า ข้อความ และตรรกะ' } },
+];
+
+/** The HKICO Scratch course's modules: module N has id e1700000-…-N and sort_order 500 + 10 × N, lessons 100 × N + their place. */
+export const hkicoScratchModules: readonly { id: string; slug: string; sortOrder: number; title: Copy }[] = [
+  { id: 'e1700000-0000-4000-8000-000000000001', slug: 'hkico-sc-motion', sortOrder: 510, title: { en: 'HKICO Scratch · Motion and the stage', th: 'HKICO Scratch · การเคลื่อนที่และเวที' } },
 ];
 
 /**

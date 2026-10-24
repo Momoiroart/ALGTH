@@ -4,6 +4,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as Blockly from 'blockly/core';
 import { blockText, type BlockProgram } from './run.ts';
+// The sprite blocks a Scratch-look program uses must be defined before it loads.
+import './sprite.ts';
 import './blocks.css';
 
 export type BlockLook = 'blockly' | 'scratch';

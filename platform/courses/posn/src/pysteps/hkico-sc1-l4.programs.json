@@ -1,0 +1,1152 @@
+{
+ "predict": {
+  "code": "set step to 15\nmove step steps\nmove step steps\nsay x position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "step"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 15
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_move",
+        "inputs": {
+         "STEPS": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "step"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_move",
+          "inputs": {
+           "STEPS": {
+            "block": {
+             "type": "variables_get",
+             "fields": {
+              "VAR": {
+               "id": "step"
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "sprite_x"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "step",
+     "id": "step"
+    }
+   ]
+  }
+ },
+ "grow": {
+  "code": "set size to 10\nrepeat 3 times do\n  move size steps\n  change size by 10\nsay x position\nsay size\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "size"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 10
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_repeat_ext",
+        "inputs": {
+         "TIMES": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 3
+           }
+          }
+         },
+         "DO": {
+          "block": {
+           "type": "sprite_move",
+           "inputs": {
+            "STEPS": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "size"
+               }
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "math_change",
+             "fields": {
+              "VAR": {
+               "id": "size"
+              }
+             },
+             "inputs": {
+              "DELTA": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 10
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "sprite_x"
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "size"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "size",
+     "id": "size"
+    }
+   ]
+  },
+  "trace": true
+ },
+ "join": {
+  "code": "set n to 4\nchange x by n × 5\nsay create text with \"x=\" x position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 4
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_change_x",
+        "inputs": {
+         "DX": {
+          "block": {
+           "type": "math_arithmetic",
+           "fields": {
+            "OP": "MULTIPLY"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "n"
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 5
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "text_join",
+             "extraState": {
+              "itemCount": 2
+             },
+             "inputs": {
+              "ADD0": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "x="
+                }
+               }
+              },
+              "ADD1": {
+               "block": {
+                "type": "sprite_x"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    }
+   ]
+  }
+ },
+ "remember": {
+  "code": "change x by 30\nset here to x position\nchange x by 20\nsay here\nsay x position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "sprite_change_x",
+      "inputs": {
+       "DX": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 30
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "here"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "sprite_x"
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_change_x",
+          "inputs": {
+           "DX": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 20
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "here"
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "sprite_say",
+              "inputs": {
+               "MESSAGE": {
+                "block": {
+                 "type": "sprite_x"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "here",
+     "id": "here"
+    }
+   ]
+  }
+ },
+ "change": {
+  "code": "set s to 10\nrepeat 4 times do\n  move s steps\nsay x position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "s"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 10
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_repeat_ext",
+        "inputs": {
+         "TIMES": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 4
+           }
+          }
+         },
+         "DO": {
+          "block": {
+           "type": "sprite_move",
+           "inputs": {
+            "STEPS": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "s"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "sprite_x"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "s",
+     "id": "s"
+    }
+   ]
+  }
+ },
+ "change-changed": {
+  "code": "set s to -10\nrepeat 4 times do\n  move s steps\nsay x position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "s"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": -10
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_repeat_ext",
+        "inputs": {
+         "TIMES": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 4
+           }
+          }
+         },
+         "DO": {
+          "block": {
+           "type": "sprite_move",
+           "inputs": {
+            "STEPS": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "s"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "sprite_x"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "s",
+     "id": "s"
+    }
+   ]
+  }
+ },
+ "fix": {
+  "code": "set d to 90\npoint in direction d\nmove 50 steps\nsay y position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "d"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 90
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_point",
+        "inputs": {
+         "DIRECTION": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "d"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_move",
+          "inputs": {
+           "STEPS": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 50
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "sprite_y"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "d",
+     "id": "d"
+    }
+   ]
+  }
+ },
+ "fix-a": {
+  "code": "set d to 180\npoint in direction d\nmove 50 steps\nsay y position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "d"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 180
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_point",
+        "inputs": {
+         "DIRECTION": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "d"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_move",
+          "inputs": {
+           "STEPS": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 50
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "sprite_y"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "d",
+     "id": "d"
+    }
+   ]
+  }
+ },
+ "fix-b": {
+  "code": "set d to 90\npoint in direction d\nmove 100 steps\nsay y position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "d"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 90
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_point",
+        "inputs": {
+         "DIRECTION": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "d"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_move",
+          "inputs": {
+           "STEPS": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 100
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "sprite_y"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "d",
+     "id": "d"
+    }
+   ]
+  }
+ },
+ "fix-c": {
+  "code": "set d to -90\npoint in direction d\nmove 50 steps\nsay y position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "d"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": -90
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_point",
+        "inputs": {
+         "DIRECTION": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "d"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_move",
+          "inputs": {
+           "STEPS": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 50
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "sprite_y"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "d",
+     "id": "d"
+    }
+   ]
+  }
+ },
+ "fix-d": {
+  "code": "set d to 90\npoint in direction d\nsay y position\nmove 50 steps\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "d"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 90
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_point",
+        "inputs": {
+         "DIRECTION": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "d"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "sprite_y"
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_move",
+            "inputs": {
+             "STEPS": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 50
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "d",
+     "id": "d"
+    }
+   ]
+  }
+ },
+ "fix-e": {
+  "code": "set d to 0\npoint in direction d\nmove 50 steps\nsay y position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "d"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 0
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_point",
+        "inputs": {
+         "DIRECTION": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "d"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_move",
+          "inputs": {
+           "STEPS": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 50
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "sprite_y"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "d",
+     "id": "d"
+    }
+   ]
+  }
+ },
+ "challenge": {
+  "code": "set k to 5\nrepeat 3 times do\n  change x by k\n  change k by 5\nsay x position\nsay k\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "k"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 5
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_repeat_ext",
+        "inputs": {
+         "TIMES": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 3
+           }
+          }
+         },
+         "DO": {
+          "block": {
+           "type": "sprite_change_x",
+           "inputs": {
+            "DX": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "k"
+               }
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "math_change",
+             "fields": {
+              "VAR": {
+               "id": "k"
+              }
+             },
+             "inputs": {
+              "DELTA": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 5
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "sprite_x"
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_say",
+            "inputs": {
+             "MESSAGE": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "k"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "k",
+     "id": "k"
+    }
+   ]
+  }
+ }
+}

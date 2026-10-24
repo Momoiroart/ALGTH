@@ -1,0 +1,441 @@
+// HKICO SC1 L1: x and y on the stage (HKICO Scratch module 1, motion and the stage; the Owner 24 Oct 11:40 order,
+// shaped like HKICO Blockly module 1: all-choice, 15 points, 5 cards A-E). The question is "What does the sprite say?":
+// each 'say' block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one
+// block changes, and the fix step picks the one change that says the goal. The challenge is our own stand-in in the
+// paper's style, not a paper question (the Scratch papers wait for the Owner, lesson 5). Recorded with Blockly 13.3.0
+// and our sprite stage (src/blocks/sprite.ts); the right answers are in pysteps-keys/hkico-sc1-l1.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoSc1L1: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-sc1-l1',
+  module: 'hkico-sc-motion',
+  order: 1,
+  time: 20,
+  language: 'scratch',
+  title: { en: 'x and y on the stage', th: 'x และ y บนเวที' },
+  story: {
+    en: 'Wun is training for the HKICO Scratch paper at the Beacon. On the keeper\'s stage a sprite follows blocks from the top down. (0, 0) is the middle of the stage: x goes right and y goes up.',
+    th: 'วุ่นฝึกทำข้อสอบ HKICO Scratch ที่ประภาคาร บนเวทีของผู้ดูแล ตัวละครทำตามบล็อกจากบนลงล่าง (0, 0) คือกลางเวที x ไปทางขวา และ y ขึ้นด้านบน',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What does the sprite say? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '50', th: '50' },
+            note: {
+              en: '\'change x by 30\' runs before the say, so x is no longer 50.',
+              th: '\'change x by 30\' ทำงานก่อน say ตอนพูด x จึงไม่ใช่ 50 แล้ว',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '30', th: '30' },
+            note: {
+              en: '\'change x by\' moves x on from where it is. Only \'go to\' would put x at 30.',
+              th: '\'change x by\' เลื่อน x ต่อจากที่อยู่เดิม ถ้าเป็น \'go to\' จึงจะวาง x ที่ 30',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '80', th: '80' },
+            note: {
+              en: 'x starts at 50 and change x by 30 adds 30: 50 + 30 = 80.',
+              th: 'x เริ่มที่ 50 แล้ว change x by 30 บวกเพิ่ม 30: 50 + 30 = 80',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '20', th: '20' },
+            note: { en: '20 is where y is. \'x position\' tells you x.', th: '20 คือตำแหน่ง y ส่วน \'x position\' บอกค่า x' },
+          },
+          {
+            id: 'e',
+            text: { en: '100', th: '100' },
+            note: {
+              en: 'Only x changes. y\'s 20 is not added to x.',
+              th: 'มีแค่ x ที่เปลี่ยน ค่า 20 ของ y ไม่ได้ถูกบวกเข้า x',
+            },
+          },
+        ],
+      },
+    },
+    {
+      id: 'place',
+      phase: 'learn',
+      program: 'place',
+      runner: 'place',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes, and watch x position, y position and direction. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู x position, y position และ direction 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'A minus x is left of the middle, and a minus y is below it.',
+        th: 'x ติดลบอยู่ทางซ้ายของกลางเวที และ y ติดลบอยู่ด้านล่าง',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'After \'change y by -80\', y position is -30.', th: 'หลัง \'change y by -80\' y position เป็น -30' },
+            note: { en: '50 - 80 = -30.', th: '50 - 80 = -30' },
+          },
+          {
+            id: 'b',
+            text: {
+              en: '\'go to x: -100 y: 50\' puts the sprite right of the middle.',
+              th: '\'go to x: -100 y: 50\' วางตัวละครไว้ทางขวาของกลางเวที',
+            },
+            note: {
+              en: 'A minus x is left of the middle: 100 steps to the left.',
+              th: 'x ติดลบอยู่ทางซ้ายของกลางเวที: ห่างไปทางซ้าย 100 ก้าว',
+            },
+          },
+          {
+            id: 'c',
+            text: {
+              en: '\'change x by 40\' leaves y position as it is.',
+              th: '\'change x by 40\' ไม่ทำให้ y position เปลี่ยน',
+            },
+            note: { en: 'It moves the sprite along x only.', th: 'บล็อกนี้เลื่อนตัวละครตามแนว x เท่านั้น' },
+          },
+          {
+            id: 'd',
+            text: { en: 'The sprite says -100 first.', th: 'ตัวละครพูด -100 เป็นอย่างแรก' },
+            note: { en: 'x has changed by 40 before the first \'say\'.', th: 'x เปลี่ยนไป 40 แล้วก่อนถึง \'say\' อันแรก' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'both',
+      phase: 'practise',
+      program: 'both',
+      points: 2,
+      prompt: {
+        en: 'What does the sprite say? Pick 1, then press \'Check\'.',
+        th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '\'go to\' puts the sprite at a place. What happens to the 50 from before?',
+        th: '\'go to\' วางตัวละครไว้ที่ตำแหน่งหนึ่ง แล้วค่า 50 ก่อนหน้าเป็นอย่างไร',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '55\n10', th: '55\n10' },
+            note: {
+              en: '\'go to\' puts the sprite at (10, 10) and forgets the 50 from before.',
+              th: '\'go to\' วางตัวละครไว้ที่ (10, 10) และไม่สนค่า 50 ก่อนหน้า',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '15\n10', th: '15\n10' },
+            note: {
+              en: '\'go to\' puts the sprite at (10, 10), then x changes by 5: x = 15, y = 10.',
+              th: '\'go to\' วางตัวละครไว้ที่ (10, 10) แล้ว x เปลี่ยนไป 5: x = 15, y = 10',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '5\n10', th: '5\n10' },
+            note: {
+              en: '\'change x by 5\' moves on from the 10 that \'go to\' gave x.',
+              th: '\'change x by 5\' เลื่อนต่อจาก 10 ที่ \'go to\' ให้ x ไว้',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '15\n15', th: '15\n15' },
+            note: {
+              en: 'Only x changes by 5. y stays where go to put it.',
+              th: 'มีแค่ x ที่เปลี่ยนไป 5 ส่วน y อยู่ที่เดิมตามที่ go to วางไว้',
+            },
+          },
+          {
+            id: 'e',
+            text: { en: '65\n10', th: '65\n10' },
+            note: { en: '\'go to\' replaces x, so the 50 is gone.', th: '\'go to\' แทนที่ค่า x ค่า 50 จึงหายไป' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'down',
+      phase: 'practise',
+      program: 'down',
+      points: 2,
+      prompt: {
+        en: 'What does the sprite say? Pick 1, then press \'Check\'.',
+        th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Write y down after each change. A minus number takes away.',
+        th: 'จดค่า y หลังแต่ละ change เลขติดลบคือลบออก',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '30\n-50\n0', th: '30\n-50\n0' },
+            note: {
+              en: '\'change y by -50\' moves on from the 30 already there.',
+              th: '\'change y by -50\' เลื่อนต่อจาก 30 ที่มีอยู่แล้ว',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '30\n20\n0', th: '30\n20\n0' },
+            note: { en: 'Taking 50 away from 30 goes below 0.', th: 'เอา 30 ลบ 50 จะต่ำกว่า 0' },
+          },
+          {
+            id: 'c',
+            text: { en: '30\n-20\n30', th: '30\n-20\n30' },
+            note: { en: 'Only y changed. x stayed where it started.', th: 'มีแค่ y ที่เปลี่ยน x ยังอยู่ที่จุดเริ่มต้น' },
+          },
+          {
+            id: 'd',
+            text: { en: '30\n-20\n0', th: '30\n-20\n0' },
+            note: {
+              en: 'y = 0 + 30 = 30, then 30 - 50 = -20. x never changes, so it stays 0.',
+              th: 'y = 0 + 30 = 30 แล้ว 30 - 50 = -20 ส่วน x ไม่เปลี่ยนเลย จึงยังเป็น 0',
+            },
+          },
+          {
+            id: 'e',
+            text: { en: '30\n-20', th: '30\n-20' },
+            note: {
+              en: 'There are three \'say\' blocks, so the sprite says three lines.',
+              th: 'มีบล็อก \'say\' 3 อัน ตัวละครจึงพูด 3 บรรทัด',
+            },
+          },
+        ],
+      },
+    },
+    {
+      id: 'change',
+      phase: 'practise',
+      program: 'change',
+      points: 2,
+      prompt: {
+        en: 'Change one block: the second \'change x by 20\' becomes \'go to x: 20 y: 0\'. What does the sprite say? Pick 1, then press \'Check\'.',
+        th: 'เปลี่ยนบล็อก 1 จุด: \'change x by 20\' อันที่ 2 กลายเป็น \'go to x: 20 y: 0\' ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '\'go to\' does not add. It puts the sprite at that place.',
+        th: '\'go to\' ไม่ได้บวกเพิ่ม แต่วางตัวละครไว้ที่ตำแหน่งนั้น',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '40', th: '40' },
+            note: { en: 'That is what it says before the change.', th: 'นั่นคือสิ่งที่พูดก่อนเปลี่ยนบล็อก' },
+          },
+          {
+            id: 'b',
+            text: { en: '0', th: '0' },
+            note: {
+              en: '\'go to x: 20\' puts x at a number, and that number is not 0.',
+              th: '\'go to x: 20\' วาง x ไว้ที่ตัวเลขหนึ่ง และตัวเลขนั้นไม่ใช่ 0',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '60', th: '60' },
+            note: {
+              en: '\'go to\' does not move on from where the sprite is.',
+              th: '\'go to\' ไม่ได้เลื่อนต่อจากตำแหน่งเดิมของตัวละคร',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '20', th: '20' },
+            note: {
+              en: 'x becomes 20, then \'go to x: 20 y: 0\' puts it at 20 again.',
+              th: 'x กลายเป็น 20 แล้ว \'go to x: 20 y: 0\' วางไว้ที่ 20 อีกครั้ง',
+            },
+          },
+          {
+            id: 'e',
+            text: { en: '2020', th: '2020' },
+            note: { en: 'Numbers are added, not joined like text.', th: 'ตัวเลขถูกบวกกัน ไม่ได้ต่อกันแบบข้อความ' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      program: 'fix',
+      points: 2,
+      prompt: {
+        en: 'These blocks should say 50, but they say 70. Which ONE change makes them say 50? Pick 1, then press \'Check\'.',
+        th: 'บล็อกชุดนี้ควรพูดว่า 50 แต่พูดว่า 70 เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พูดว่า 50 {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Run each change in your head and see what x is at the say.',
+        th: 'ลองทำแต่ละแบบในใจ แล้วดูว่า x เป็นเท่าไรตอน say',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'program',
+        options: [
+          {
+            id: 'a',
+            text: {
+              en: 'Change \'change x by -30\' into \'change x by 50\'.',
+              th: 'เปลี่ยน \'change x by -30\' เป็น \'change x by 50\'',
+            },
+            note: { en: 'x becomes 100 + 50 = 150.', th: 'x กลายเป็น 100 + 50 = 150' },
+          },
+          {
+            id: 'b',
+            text: {
+              en: 'Change \'go to x: 100 y: 0\' into \'go to x: 100 y: 50\'.',
+              th: 'เปลี่ยน \'go to x: 100 y: 0\' เป็น \'go to x: 100 y: 50\'',
+            },
+            note: { en: 'That moves y. x is still 100 - 30 = 70.', th: 'แบบนี้ย้ายแค่ y ส่วน x ยังเป็น 100 - 30 = 70' },
+          },
+          {
+            id: 'c',
+            text: {
+              en: 'Change \'change x by -30\' into \'change x by -50\'.',
+              th: 'เปลี่ยน \'change x by -30\' เป็น \'change x by -50\'',
+            },
+            note: { en: '100 - 50 = 50.', th: '100 - 50 = 50' },
+          },
+          {
+            id: 'd',
+            text: {
+              en: 'Move \'say x position\' above \'change x by -30\'.',
+              th: 'ย้าย \'say x position\' ไปไว้เหนือ \'change x by -30\'',
+            },
+            note: { en: 'The sprite says x while it is still 100.', th: 'ตัวละครพูดค่า x ตอนที่ยังเป็น 100' },
+          },
+          {
+            id: 'e',
+            text: {
+              en: 'Change \'go to x: 100 y: 0\' into \'go to x: 50 y: 0\'.',
+              th: 'เปลี่ยน \'go to x: 100 y: 0\' เป็น \'go to x: 50 y: 0\'',
+            },
+            note: { en: '50 - 30 = 20.', th: '50 - 30 = 20' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      prompt: {
+        en: 'Challenge, in the HKICO style! What does the sprite say? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายแบบ HKICO! ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '-15\n-40', th: '-15\n-40' },
+            note: {
+              en: '\'change x by -10\' is the last move: it takes 10 away.',
+              th: '\'change x by -10\' คือการเลื่อนครั้งสุดท้าย ลบออก 10',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: '-25\n-40', th: '-25\n-40' },
+            note: {
+              en: 'x = -40 + 25 - 10 = -25 and y = 60 - 100 = -40.',
+              th: 'x = -40 + 25 - 10 = -25 และ y = 60 - 100 = -40',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: '-25\n160', th: '-25\n160' },
+            note: {
+              en: '\'change y by -100\' takes 100 away. It does not add.',
+              th: '\'change y by -100\' ลบออก 100 ไม่ได้บวกเพิ่ม',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: '-40\n-25', th: '-40\n-25' },
+            note: {
+              en: 'The first \'say\' block tells x, the second tells y.',
+              th: 'บล็อก \'say\' อันแรกบอก x อันที่สองบอก y',
+            },
+          },
+          {
+            id: 'e',
+            text: { en: 'None of the above', th: 'None of the above' },
+            note: {
+              en: 'One of the cards does match. Write x, y and direction down after every block.',
+              th: 'มีตัวเลือกหนึ่งที่ตรง ลองจด x, y และ direction หลังแต่ละบล็อก',
+            },
+          },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'Write x and y down after every block. \'change x by\' only moves x, and \'change y by\' only moves y.',
+      th: 'จดค่า x และ y หลังแต่ละบล็อก \'change x by\' เลื่อนแค่ x และ \'change y by\' เลื่อนแค่ y',
+    },
+    {
+      en: 'Block by block:',
+      th: 'ไล่ทีละบล็อก:',
+      math: [
+        { en: 'go to: x = -40, y = 60', th: 'go to: x = -40, y = 60' },
+        { en: 'change x by 25: x = -15', th: 'change x by 25: x = -15' },
+        { en: 'change y by -100: y = -40', th: 'change y by -100: y = -40' },
+        { en: 'change x by -10: x = -25', th: 'change x by -10: x = -25' },
+        { en: 'It says -25, then -40. Answer: B', th: 'พูดว่า -25 แล้ว -40 ตอบข้อ B' },
+      ],
+    },
+  ],
+  recap: {
+    en: '(0, 0) is the middle of the stage: x goes right, y goes up, and a minus number is left or down. \'go to\' puts the sprite at a place; \'change x by\' and \'change y by\' move it on from where it is. Each \'say\' is one line of what the sprite says.',
+    th: '(0, 0) คือกลางเวที x ไปทางขวา y ขึ้นด้านบน และเลขติดลบคือทางซ้ายหรือด้านล่าง \'go to\' วางตัวละครไว้ที่ตำแหน่งหนึ่ง ส่วน \'change x by\' และ \'change y by\' เลื่อนต่อจากที่อยู่เดิม \'say\' แต่ละอันคือคำพูด 1 บรรทัด',
+  },
+  notePrompt: { en: 'How do you keep track of where the sprite is?', th: 'ติดตามตำแหน่งของตัวละครได้อย่างไร' },
+  trap: {
+    line: 3,
+    code: 'change y by -100',
+    habit: null,
+    trap: { en: 'Adding 100 to y, or mixing up which say tells x.', th: 'บวก 100 เข้า y หรือสับสนว่า say อันไหนบอก x' },
+    rule: {
+      en: 'A minus number takes away: 60 - 100 = -40. The says run in order: x first, then y.',
+      th: 'เลขติดลบคือลบออก: 60 - 100 = -40 และ say ทำงานตามลำดับ: x ก่อน แล้ว y',
+    },
+  },
+};

@@ -1,0 +1,160 @@
+{
+ "blockly": "13.3.0",
+ "predict": {
+  "hash": "f376007a6aabe64a999b6d16c08d11316cb3678a864a865f14802c14e0057e12",
+  "out": "30\n",
+  "error": null
+ },
+ "inside": {
+  "hash": "d7cdc20e9e739b82bce2155994ee3be14b5ae1a853953483382c9a57479bdea0",
+  "out": "20\n40\n5\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x position": "0",
+     "y position": "20",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 1,
+    "vars": {
+     "x position": "0",
+     "y position": "20",
+     "direction": "90"
+    },
+    "out": "20\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x position": "0",
+     "y position": "20",
+     "direction": "90"
+    },
+    "out": "20\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x position": "0",
+     "y position": "40",
+     "direction": "90"
+    },
+    "out": "20\n"
+   },
+   {
+    "line": 1,
+    "vars": {
+     "x position": "0",
+     "y position": "40",
+     "direction": "90"
+    },
+    "out": "20\n40\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x position": "0",
+     "y position": "40",
+     "direction": "90"
+    },
+    "out": "20\n40\n"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x position": "5",
+     "y position": "40",
+     "direction": "90"
+    },
+    "out": "20\n40\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "x position": "5",
+     "y position": "40",
+     "direction": "90"
+    },
+    "out": "20\n40\n5\n"
+   }
+  ]
+ },
+ "square": {
+  "hash": "8ea2da2964527b0e9ce8335320b42ef88c89d0168efd0913fb10581737de0267",
+  "out": "0\n0\n90\n",
+  "error": null
+ },
+ "nested": {
+  "hash": "4477aafff5e064a2003e191343444b5c1233793c75030c485ec98fe69eddda05",
+  "out": "6\n",
+  "error": null
+ },
+ "change": {
+  "hash": "5acf1af09eb960910594415f3e6f6c112fe98d5e62acdfa067768814c094745d",
+  "out": "40\n",
+  "error": null
+ },
+ "change-changed": {
+  "hash": "f2d030ab5467696c5d40a17afea71aaee790265c6b31dd654220ea2ff187df6b",
+  "out": "60\n",
+  "error": null
+ },
+ "fix": {
+  "hash": "909b39db613c5166e130833b7a4c07eb59fd15a9bfcf67d150c7e08088a3d55a",
+  "out": "-20\n",
+  "error": null
+ },
+ "fix-a": {
+  "hash": "8ee5549c6621b56adf50220571050d0f8bce5876dd0a5c2194be1b3c1d3927ab",
+  "out": "-40\n",
+  "error": null
+ },
+ "fix-b": {
+  "hash": "74214523ae7c68477ac6f0c94c0d5ffe689165b34bee9bd103c7e10d987f1cb1",
+  "out": "20\n",
+  "error": null
+ },
+ "fix-c": {
+  "hash": "0c4b24e3f5f0dbda18a2270e7466fdff9e5a230e07f9cc616ea30a57a42e263a",
+  "out": "-20\n",
+  "error": null
+ },
+ "fix-d": {
+  "hash": "4cee57453c01e49672db8c6a83bdddc9d8890147a9436827de73c5b486f7979d",
+  "out": "0\n",
+  "error": null
+ },
+ "fix-e": {
+  "hash": "60dee921e286a99a8bc20afb5803b358066b91e5310c35dd5d94d3ad06722c65",
+  "out": "-10\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "137d9486441e1c5b97d52bd84b8f8b15c277b5c9a53636cf35db5ebb64e63f4a",
+  "out": "30\n15\n",
+  "error": null
+ }
+}

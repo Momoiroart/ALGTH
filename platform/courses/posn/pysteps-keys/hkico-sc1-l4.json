@@ -1,0 +1,25 @@
+{
+ "lessonUuid": "f1700000-0000-4000-8000-000000000104",
+ "gate": "challenge",
+ "answers": {
+  "predict": "d",
+  "grow": "a,c",
+  "join": "c",
+  "remember": "e",
+  "change": "d",
+  "fix": "e",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "fix": {
+   "a": "fix-a",
+   "b": "fix-b",
+   "c": "fix-c",
+   "d": "fix-d",
+   "e": "fix-e"
+  }
+ }
+}

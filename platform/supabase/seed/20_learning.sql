@@ -408,6 +408,22 @@ insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,k
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000006','f1600000-0000-4000-8000-000000000103','locked') on conflict do nothing;
 insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1600000-0000-4000-8000-000000000104','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000006','e1600000-0000-4000-8000-000000000001','hkico-bl1-l4','{"en":"Compare, logic and if","th":"การเปรียบเทียบ ตรรกะ และ if"}',104,'trace',50,'posn-2026-09-v1','["hkico-bl1-l4:challenge"]') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000006','f1600000-0000-4000-8000-000000000104','locked') on conflict do nothing;
+-- HKICO Scratch (the Owner 24 Oct 11:40, module 1 lessons 1-4; the Scratch papers and lesson 5 wait for the Owner): its own
+-- course, id …0007, course version hkico-sc-2026-10-v1. Module N: id e1700000-…-N, sort_order 500 + 10 × N (courses/posn/src/
+-- modules.ts hkicoScratchModules); a lesson's sort_order is 100 × N + its place and its id f1700000-… ends in that number.
+-- Pinned to Demo Other Class only, locked, like HKICO Python and Blockly. No hosted-preview bootstrap file yet.
+insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000007','11111111-1111-4111-8111-111111111111','hkico-scratch','{"en":"HKICO Scratch","th":"HKICO Scratch"}',true) on conflict do nothing;
+insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000107','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000007','hkico-sc-2026-10-v1',true) on conflict do nothing;
+insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1700000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000007','hkico-sc-motion','{"en":"HKICO Scratch · Motion and the stage","th":"HKICO Scratch · การเคลื่อนที่และเวที"}',510) on conflict do nothing;
+insert into public.class_courses(org_id,class_id,course_id,version_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000007','d1000000-0000-4000-8000-000000000107') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1700000-0000-4000-8000-000000000101','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000007','e1700000-0000-4000-8000-000000000001','hkico-sc1-l1','{"en":"x and y on the stage","th":"x และ y บนเวที"}',101,'trace',50,'posn-2026-09-v1','["hkico-sc1-l1:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000007','f1700000-0000-4000-8000-000000000101','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1700000-0000-4000-8000-000000000102','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000007','e1700000-0000-4000-8000-000000000001','hkico-sc1-l2','{"en":"Direction, move and turn","th":"ทิศทาง การเดิน และการหมุน"}',102,'trace',50,'posn-2026-09-v1','["hkico-sc1-l2:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000007','f1700000-0000-4000-8000-000000000102','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1700000-0000-4000-8000-000000000103','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000007','e1700000-0000-4000-8000-000000000001','hkico-sc1-l3','{"en":"Repeat","th":"การทำซ้ำด้วย repeat"}',103,'trace',50,'posn-2026-09-v1','["hkico-sc1-l3:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000007','f1700000-0000-4000-8000-000000000103','locked') on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1700000-0000-4000-8000-000000000104','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000007','e1700000-0000-4000-8000-000000000001','hkico-sc1-l4','{"en":"Variables and the sprite","th":"ตัวแปรกับตัวละคร"}',104,'trace',50,'posn-2026-09-v1','["hkico-sc1-l4:challenge"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000007','f1700000-0000-4000-8000-000000000104','locked') on conflict do nothing;
 -- CP-C (the Owner's pick A, 16 Oct): a database seeded before it still has the old coding lessons posn-pyc1-fix1, -write1
 -- and -challenge (kind 'pycode', now code steps inside the step lessons) and module 2. Their keys (answers cascade) and
 -- access rows go; each lesson row goes too unless a learner's history (progress, XP, snapshots, notes, events) still names
@@ -1702,6 +1718,62 @@ insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,
 ('f1600000-0000-4000-8000-000000000104'::uuid,'challenge','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',5,true,'{}'::jsonb,array['d'],'{}'::text[])
 on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
 -- end py-step keys hkico-bl1-l4
+
+-- py-step keys hkico-sc1-l1 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1700000-0000-4000-8000-000000000101'::uuid and step not in ('predict','place','both','down','change','fix','challenge');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1700000-0000-4000-8000-000000000101'::uuid,'predict','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',0,false,'{"*":{"out":"80\n","error":null}}'::jsonb,array['c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000101'::uuid,'place','c4b3419db7621d449539d916fe5fe03f09933ee26d0c76ce0a1b9b5eeb71af2a',2,false,'{}'::jsonb,array['a','c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000101'::uuid,'both','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',2,false,'{}'::jsonb,array['b'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000101'::uuid,'down','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',2,false,'{}'::jsonb,array['d'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000101'::uuid,'change','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',2,false,'{}'::jsonb,array['d'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000101'::uuid,'fix','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',2,false,'{"a":{"out":"150\n","error":null},"b":{"out":"70\n","error":null},"c":{"out":"50\n","error":null},"d":{"out":"100\n","error":null},"e":{"out":"20\n","error":null}}'::jsonb,array['c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000101'::uuid,'challenge','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',5,true,'{}'::jsonb,array['b'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+-- end py-step keys hkico-sc1-l1
+
+-- py-step keys hkico-sc1-l2 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1700000-0000-4000-8000-000000000102'::uuid and step not in ('predict','walk','wrap','corner','change','fix','challenge');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1700000-0000-4000-8000-000000000102'::uuid,'predict','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',0,false,'{"*":{"out":"180\n","error":null}}'::jsonb,array['c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000102'::uuid,'walk','1eb7c54d52831bbfe8942af0b1c56b7409523a59ed6ca99c1174fef7eb32c1b5',2,false,'{}'::jsonb,array['a','b'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000102'::uuid,'wrap','ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',2,false,'{}'::jsonb,array['a'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000102'::uuid,'corner','3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea',2,false,'{}'::jsonb,array['e'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000102'::uuid,'change','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',2,false,'{}'::jsonb,array['c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000102'::uuid,'fix','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',2,false,'{"a":{"out":"50\n","error":null},"b":{"out":"-50\n","error":null},"c":{"out":"0\n","error":null},"d":{"out":"-50\n","error":null},"e":{"out":"-50\n","error":null}}'::jsonb,array['c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000102'::uuid,'challenge','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',5,true,'{}'::jsonb,array['c'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+-- end py-step keys hkico-sc1-l2
+
+-- py-step keys hkico-sc1-l3 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1700000-0000-4000-8000-000000000103'::uuid and step not in ('predict','inside','square','nested','change','fix','challenge');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1700000-0000-4000-8000-000000000103'::uuid,'predict','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',0,false,'{"*":{"out":"30\n","error":null}}'::jsonb,array['b'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000103'::uuid,'inside','c4b3419db7621d449539d916fe5fe03f09933ee26d0c76ce0a1b9b5eeb71af2a',2,false,'{}'::jsonb,array['a','c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000103'::uuid,'square','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',2,false,'{}'::jsonb,array['c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000103'::uuid,'nested','3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d',2,false,'{}'::jsonb,array['b'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000103'::uuid,'change','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',2,false,'{}'::jsonb,array['d'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000103'::uuid,'fix','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',2,false,'{"a":{"out":"-40\n","error":null},"b":{"out":"20\n","error":null},"c":{"out":"-20\n","error":null},"d":{"out":"0\n","error":null},"e":{"out":"-10\n","error":null}}'::jsonb,array['d'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000103'::uuid,'challenge','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',5,true,'{}'::jsonb,array['d'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+-- end py-step keys hkico-sc1-l3
+
+-- py-step keys hkico-sc1-l4 (generated by courses/posn/scripts/py-steps-build.ts; do not edit)
+-- removed steps lose their keys; their answers cascade
+delete from public.lesson_step_keys where lesson_id='f1700000-0000-4000-8000-000000000104'::uuid and step not in ('predict','grow','join','remember','change','fix','challenge');
+insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,right_ids,right_lines) values
+('f1700000-0000-4000-8000-000000000104'::uuid,'predict','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',0,false,'{"*":{"out":"30\n","error":null}}'::jsonb,array['d'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000104'::uuid,'grow','c4b3419db7621d449539d916fe5fe03f09933ee26d0c76ce0a1b9b5eeb71af2a',2,false,'{}'::jsonb,array['a','c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000104'::uuid,'join','2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6',2,false,'{}'::jsonb,array['c'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000104'::uuid,'remember','3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea',2,false,'{}'::jsonb,array['e'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000104'::uuid,'change','18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4',2,false,'{}'::jsonb,array['d'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000104'::uuid,'fix','3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea',2,false,'{"a":{"out":"-50\n","error":null},"b":{"out":"0\n","error":null},"c":{"out":"0\n","error":null},"d":{"out":"0\n","error":null},"e":{"out":"50\n","error":null}}'::jsonb,array['e'],'{}'::text[]),
+('f1700000-0000-4000-8000-000000000104'::uuid,'challenge','ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb',5,true,'{}'::jsonb,array['a'],'{}'::text[])
+on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
+-- end py-step keys hkico-sc1-l4
 
 -- Initial cosmetic catalog: data-only simple shapes rendered by the platform.
 insert into public.items(id,name,kind,rarity,price,asset)

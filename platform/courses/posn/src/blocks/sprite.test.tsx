@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { blockCode, blockText } from './run.ts';
-import { runSprite } from './sprite.ts';
+import { runSprite, traceSprite } from './sprite.ts';
 import { SpriteStage, stageText } from './SpriteStage.tsx';
 import { chain, get, num, program, set, spriteSamples, text } from './samples.ts';
 
@@ -63,4 +63,11 @@ it('the stage picture is hidden from screen readers, which get the same facts as
   expect(html).toContain('points="0,0 100,0 100,100 0,100 0,0"');
   expect(stageText(run)).toBe('sprite at x 0, y 0, pointing in direction 90, saying "done", 1 pen stroke');
   expect(html).toContain('Square: sprite at x 0');
+});
+
+it('traceSprite shows x position, y position and direction before each block, and what the sprite has said', () => {
+  const steps = traceSprite(program([], one('sprite_change_x', 10, 'DX'), one('sprite_turn_right', 90, 'DEGREES'), block('sprite_say', { MESSAGE: { block: { type: 'sprite_direction' } } })));
+  expect(steps.map(step => step.line)).toEqual([1, 2, 3, 0]);
+  expect(steps[1]!.vars).toEqual({ 'x position': '10', 'y position': '0', direction: '90' });
+  expect(steps.at(-1)).toEqual({ line: 0, vars: { 'x position': '10', 'y position': '0', direction: '180' }, out: '180\n' });
 });

@@ -1,10 +1,12 @@
 // HKICO sprite stage (H0 part 2): Scratch-style motion, looks and pen blocks (our own Blockly definitions, English
 // words, no Scratch branding), and runSprite, which runs a program on the 480×360 stage with Scratch's rules: (0, 0)
 // is the centre, y goes up, direction 90 points right and 0 points up. It is the answer oracle for sprite questions.
-import * as Blockly from 'blockly/core';
+import * as BlocklyCore from 'blockly/core';
 import { javascriptGenerator, Order } from 'blockly/javascript';
-import { runBlocks, type BlockProgram, type BlockRun } from './run.ts';
+import { runBlocks, traceBlocks, type BlockProgram, type BlockRun, type BlockStep } from './run.ts';
 
+// Node (the lesson build script) loads Blockly's CommonJS build, which keeps everything on default (as run.ts).
+const Blockly = (BlocklyCore as unknown as { default?: typeof BlocklyCore }).default ?? BlocklyCore;
 const MOTION = '#4c97ff', LOOKS = '#9966ff', PEN = '#0fbd8c';
 const statement = (type: string, message0: string, names: string[], colour: string, check: string | null = 'Number') => ({
   type, message0, colour, previousStatement: null, nextStatement: null, inputsInline: true,
@@ -57,6 +59,23 @@ const number = (value: unknown) => Number(value) || 0;
  * shortcut: no stage fence (Scratch keeps a costume partly on stage), so lessons keep their sprites inside ±240/±180;
  * add a fence if a question ever sends the sprite off the stage. */
 export function runSprite(program: BlockProgram, input: readonly string[] = []): SpriteRun {
+  const { api, sprite, said, strokes } = stage();
+  const run = runBlocks(program, input, { sprite: api });
+  return {
+    ...run, said,
+    sprite: { ...sprite, x: tidy(sprite.x), y: tidy(sprite.y) },
+    strokes: strokes.map(stroke => stroke.map(([x, y]): Point => [tidy(x), tidy(y)])),
+  };
+}
+
+/** The block runner's states for a sprite program: each shows x position, y position and direction, and the output is
+ * everything the sprite has said. */
+export function traceSprite(program: BlockProgram, input: readonly string[] = []): BlockStep[] {
+  const { api, said } = stage();
+  return traceBlocks(program, input, { extra: { sprite: api }, printed: said, watch: () => ({ 'x position': api.x(), 'y position': api.y(), direction: api.direction() }) });
+}
+
+function stage() {
   const sprite: Sprite = { x: 0, y: 0, direction: 90, saying: '' };
   const said: string[] = []; const strokes: Point[][] = []; let pen = false;
   const moveTo = (x: number, y: number) => { sprite.x = x; sprite.y = y; if (pen) strokes.at(-1)!.push([x, y]); };
@@ -76,10 +95,5 @@ export function runSprite(program: BlockProgram, input: readonly string[] = []):
     penUp: () => { pen = false; },
     x: () => tidy(sprite.x), y: () => tidy(sprite.y), direction: () => sprite.direction,
   };
-  const run = runBlocks(program, input, { sprite: api });
-  return {
-    ...run, said,
-    sprite: { ...sprite, x: tidy(sprite.x), y: tidy(sprite.y) },
-    strokes: strokes.map(stroke => stroke.map(([x, y]): Point => [tidy(x), tidy(y)])),
-  };
+  return { api, sprite, said, strokes };
 }

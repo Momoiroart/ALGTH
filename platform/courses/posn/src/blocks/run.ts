@@ -75,22 +75,24 @@ function execute(js: string, input: readonly string[], extra: Record<string, unk
   }
 }
 
-/** Runs the program a block at a time for the block runner: the state before each block, then the end (line 0). */
-export function traceBlocks(program: BlockProgram, input: readonly string[] = []): BlockStep[] {
+/** Runs the program a block at a time for the block runner: the state before each block, then the end (line 0). The sprite
+ * stage passes its `window` objects (`extra`, as runBlocks's), the values it adds to each state (`watch`: x position, y
+ * position, direction) and the list its say block writes to (`printed`, the output shown). */
+export function traceBlocks(program: BlockProgram, input: readonly string[] = [],
+  { extra = {}, watch = () => ({}), printed = [] }: { extra?: Record<string, unknown>; watch?: () => Record<string, unknown>; printed?: string[] } = {}): BlockStep[] {
   const at = new Map<string, number>();
   const js = generate(program, TRAP, 'window.step(%1, __vars__);\n', at);
   const names = /^var ([\w$, ]+);/m.exec(js)?.[1]!.split(', ') ?? [];
   const steps: BlockStep[] = [];
-  const printed: string[] = [];
   const show = (value: unknown) => (typeof value === 'string' ? JSON.stringify(value) : String(value));
   const state = (line: number, values: Record<string, unknown>) => ({
     line,
-    vars: Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined).map(([name, value]) => [name, show(value)])),
+    vars: Object.fromEntries(Object.entries({ ...values, ...watch() }).filter(([, value]) => value !== undefined).map(([name, value]) => [name, show(value)])),
     out: printed.map(each => `${each}\n`).join(''),
   });
   let last: () => Record<string, unknown> = () => ({});
   const step = (id: string, values: () => Record<string, unknown>) => { last = values; steps.push(state(at.get(id)!, values())); };
-  execute(js.replaceAll('__vars__', `() => ({${names.join(', ')}})`), input, { step }, printed);
+  execute(js.replaceAll('__vars__', `() => ({${names.join(', ')}})`), input, { ...extra, step }, printed);
   steps.push(state(0, last()));
   return steps;
 }

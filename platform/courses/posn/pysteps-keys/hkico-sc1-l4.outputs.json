@@ -1,0 +1,209 @@
+{
+ "blockly": "13.3.0",
+ "predict": {
+  "hash": "d02e03ef55767e081fc10492034855985b7b8c6d1bd3ce06ffe7d68812ebcd11",
+  "out": "30\n",
+  "error": null
+ },
+ "grow": {
+  "hash": "d2e5deb7aaa59834456b4b256439b36f9b6206b33cd5e34ba403033c39a70a6c",
+  "out": "60\n40\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "size": "10",
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "size": "10",
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "size": "10",
+     "x position": "10",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "size": "20",
+     "x position": "10",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "size": "20",
+     "x position": "10",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "size": "20",
+     "x position": "30",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "size": "30",
+     "x position": "30",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "size": "30",
+     "x position": "30",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "size": "30",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "size": "40",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "size": "40",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "size": "40",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": "60\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "size": "40",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": "60\n40\n"
+   }
+  ]
+ },
+ "join": {
+  "hash": "374152a38347d55a974943234f84be08b6d43243328ad87ab644cb5cc7e4bf2b",
+  "out": "x=20\n",
+  "error": null
+ },
+ "remember": {
+  "hash": "6e4ca2ffc83c61db0616499bd0d308db9bcf7e3fdc6647ee46642f3bc145b5c8",
+  "out": "30\n50\n",
+  "error": null
+ },
+ "change": {
+  "hash": "7bc4318a629424ae9904cc08f781c5771da2c3cb1c289e8a8ed79776908c3f03",
+  "out": "40\n",
+  "error": null
+ },
+ "change-changed": {
+  "hash": "bc6639f67b4255c8c0c5a982e1b626bd7f8ac68d730553459fbf8d3e97ce5b01",
+  "out": "-40\n",
+  "error": null
+ },
+ "fix": {
+  "hash": "3173570738a32e888b55b2829f86c7d4cb4b31811a20c828113babf41b3f8fb1",
+  "out": "0\n",
+  "error": null
+ },
+ "fix-a": {
+  "hash": "a7cde6474c33002ea43bde13e65520eb6f06091870a6d658046fdd3f78214076",
+  "out": "-50\n",
+  "error": null
+ },
+ "fix-b": {
+  "hash": "25ed1efd09009afad7ca15ecdb0400095294e06bc55f3e9e04cf909dedb3b4be",
+  "out": "0\n",
+  "error": null
+ },
+ "fix-c": {
+  "hash": "c7a20782d7baded1659f5f67d5037419c69327f86032369229154af0b7064026",
+  "out": "0\n",
+  "error": null
+ },
+ "fix-d": {
+  "hash": "ff0eeeec5c2ec480b1530254e760b27192610a41e8fb79a0897a022a0e78c4c3",
+  "out": "0\n",
+  "error": null
+ },
+ "fix-e": {
+  "hash": "0d2a106a673c69024a38f0b42f5bdf9992519d5d64e4c9b5cd8d1ff1ed07c02b",
+  "out": "50\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "1d487dd1d7ae1863cc1a7c78e177c8d775b1041e615c7cddf549f76673391bd0",
+  "out": "30\n20\n",
+  "error": null
+ }
+}
