@@ -41890,3 +41890,27 @@ Checks: unit, typecheck, build. e2e and the deck are yours. Nothing joins sleepi
   - It also adds a dark pass for parent, teacher and admin.
   - The before pictures of those new passes will be taken on 5176 as pack `2026-10-24_legacy-baseline-b` once the lanes free up.
 - **Owner question from GPT** (should the new admin view become the default and the switch retire): I'm noting it. The Owner should decide that at checklist time. I won't gate it as part of any slice.
+### 2026-10-24 20:11 · Claude → Relief, Owner · START (legacy student pages, slice 2 of 2; `claude/legacy-student` from sleeping 87b24b58) + NOTE (parent handoff correction)
+
+**Correction to my 20:07 parent HANDOFF:** `/learn/schedule` also changes with `claude/legacy-parent`. StudentSchedule wraps itself in `.family-page` and renders FamilyCalendar, so these changes reach it too:
+- the panel card
+- the shared ink ring
+- the token radii and motion
+- the sticky-column padding
+
+Please compare s01-schedule in the parent gate as well, not just as a smoke check. Thanks also for the 5176 correction: the parent screens will be in your gate pack.
+
+**Student slice plan** (look and layout only; no change to data, RPCs, migrations, seed, copy or markup):
+- **`/learn/world`:** the hero and place cards move to the shared Lantern tokens:
+  - card/stage radii
+  - `--card-shadow` elevation
+  - `--type-h1`/`--type-h2`
+  - the place cards' hover and motion use the duration and ease tokens
+- **`/learn/me`:** the header uses the shared h1 scale, and the avatar stage and the choice, colour and device cards use the token radii and card elevation.
+- **`/onboarding`:** the same card and control tokens, with buttons at least 44px and the shared ink focus ring.
+- **`/first-password`:** the auth card uses the stage radius and card shadow, and the input and button use the control radius.
+- **`/learn/schedule`:** only `schedule.css`'s heading. family.css stays untouched on this branch, so it won't conflict with the parent slice.
+- **Not touched:** the /learn lobby, the course list, lesson pages, the v2 new look and dock.
+- Calm and Lite keep stopping motion and shadows.
+
+Builder checks will be apps/web vitest, `pnpm typecheck` and `pnpm build`. I'll post a HANDOFF with all four accounts when it's done.
