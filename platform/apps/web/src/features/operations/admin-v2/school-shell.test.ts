@@ -30,7 +30,7 @@ function render({ preview = true, role = 'admin', locale = 'en', hash = '', savi
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 it('opens More tools for its current destinations including account anchors', () => {
-  for (const path of ['/admin', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/fees']) expect(adminSecondaryRoute(path, '')).toBe(true);
+  for (const path of ['/admin', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/fees', '/admin/history']) expect(adminSecondaryRoute(path, '')).toBe(true);
   expect(adminSecondaryRoute('/admin/classes', '#accounts')).toBe(true);
   for (const path of ['/admin/calendar', '/admin/classes', '/admin/queue', '/admin/registrations', '/teach/pay']) expect(adminSecondaryRoute(path, '')).toBe(false);
   expect(adminSecondaryRoute('/admin/classes', '#families')).toBe(false);
@@ -49,7 +49,7 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: preview has five prim
   expect(html).toContain('aria-expanded="false" aria-controls="admin-v2-links"');
   expect(html).toContain('id="admin-v2-links" class="admin-v2-nav-links" hidden=""');
   expect(html).not.toContain('>' + copy.overview + '<');
-  for (const path of ['/admin/classes#accounts', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports']) expect(html).toContain(`href="${path}"`);
+  for (const path of ['/admin/classes#accounts', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/history']) expect(html).toContain(`href="${path}"`);
 });
 
 it('keeps the legacy shell when preview is off and excludes teacher routes even with a saved preference', () => {
@@ -64,7 +64,7 @@ it('keeps the legacy shell when preview is off and excludes teacher routes even 
 it('holds every preview destination while a password is saving and hides navigation during a forced change', () => {
   const html = render({ saving: true });
   const nav = html.match(/<nav class="app-navigation admin-v2-navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
-  expect(nav.match(/<a /g)?.length).toBe(11);
-  expect(nav.match(/aria-disabled="true"/g)?.length).toBe(11);
+  expect(nav.match(/<a /g)?.length).toBe(12);
+  expect(nav.match(/aria-disabled="true"/g)?.length).toBe(12);
   expect(render({ saving: true, forced: true })).not.toContain('class="app-navigation');
 });

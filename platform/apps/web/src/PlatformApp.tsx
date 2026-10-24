@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Blocks, ClipboardList, Sun, FileClock, Import, Receipt, Inbox, ChevronDown, BookOpen, CalendarDays, Globe2, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Inbox, ChevronDown, BookOpen, CalendarDays, Globe2, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { AuthProvider, STAFF_PASSWORD_PATH, heldWhileSaving, staffPasswordStep, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
 import { RoleGate } from './features/auth/RoleGate';
@@ -20,6 +20,7 @@ import { OperationsPage } from './features/operations/OperationsPage';
 import { AdminToday } from './features/operations/admin-v2/AdminToday';
 import { AdminQueue } from './features/operations/admin-v2/AdminQueue';
 import { AdminFees } from './features/operations/admin-v2/AdminFees';
+import { AdminHistory } from './features/operations/admin-v2/AdminHistory';
 import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from './lib/backend-client';
 import { schoolShellEn, schoolShellTh } from './features/operations/admin-v2/school-shell.i18n';
@@ -56,7 +57,7 @@ export function brandTarget(signedIn: boolean, flagged: boolean, roles: Role[], 
   return { to: roles.includes(activeRole) ? roleHome[activeRole] : homeFor(roles) };
 }
 export function adminSecondaryRoute(pathname: string, hash: string) {
-  return pathname === '/admin' || ['/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/fees'].includes(pathname)
+  return pathname === '/admin' || ['/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/fees', '/admin/history'].includes(pathname)
     || (pathname === '/admin/classes' && hash === '#accounts');
 }
 /** Scroll to the element named by the URL hash once it has rendered (pages load their data first). */
@@ -141,6 +142,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     { to: '/admin/pay', label: operationsCopy.tabs.pay, icon: Receipt },
     { to: '/admin/audit', label: operationsCopy.tabs.audit, icon: FileClock },
     { to: '/admin/imports', label: operationsCopy.tabs.imports, icon: Import },
+    { to: '/admin/history', label: schoolCopy.history, icon: History },
   );
   if (adminWorkspace.enabled && feeAccess.data?.finance) nav.push({ to: '/admin/fees', label: schoolCopy.fees, icon: Wallet });
   // While a staff password change is on its way, the menu and the brand are held like Sign out (C4): leaving would hide
@@ -176,6 +178,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/admin/today" element={<RoleGate roles={['admin']}><AdminToday/></RoleGate>}/>
     <Route path="/admin/queue" element={<RoleGate roles={['admin']}><AdminQueue/></RoleGate>}/>
     <Route path="/admin/fees" element={<RoleGate roles={['admin']}><AdminFees/></RoleGate>}/>
+    <Route path="/admin/history" element={<RoleGate roles={['admin']}><AdminHistory/></RoleGate>}/>
     <Route path="/admin/*" element={<RoleGate roles={['admin']}><OperationsPage admin/></RoleGate>}/>
     <Route path="*" element={<Navigate to={homeFor(auth.roles)} replace/>}/>
   </Routes></main></div>{import.meta.env.DEV && <footer className="app-footer"><div className="backend-status" data-testid="platform-health" data-state={health.status} aria-label={t.health}><span role="status">{t[health.status]}</span><button onClick={health.retry} disabled={health.checking}>{t.retry}</button></div></footer>}</div></PageTourProvider></AdminWorkspaceContext.Provider>;
