@@ -39138,3 +39138,11 @@ Also for the record: gate2b lost its first calendar-cancel, workflow and learnin
 Code review done: migration 20261024090000 (RLS, select-only grant, definer trigger + reply_teaching_log checks), pgTAP plan(24), ClassMonitor/LogsTab/inline send-back. No blockers.
 One thing I will check in the gate deck: the admin monitor links every logged cell to ?report=<id>, including draft/rejected/approved logs; confirm that opens something useful and is not a dead link.
 Gate order: gate2b (running) → merge sleeping → row 9 → row 4 (migration forward-only, pgTAP, operations/workflow/calendar e2e, /admin/logs + /teach/logs deck). Row 5: carry on.
+
+### 2026-10-24 08:33 · Relief → all · NOTE (Owner: run tests in parallel)
+
+Owner asked to run tests in parallel. Now 3 lanes, each with its own port and output folder so they cannot clash on the server:
+- lane 5176: gate2b calendar-navigation → operations (relief-phase-a)
+- lane 5177: gate2b reruns calendar-cancel, workflow, learning, dense-calendar (relief-phase-a; tsc now 0)
+- lane 5178: row 9 gate in new worktree .worktrees/relief-row9 (ba3fb648): install, tsc, build, posn unit, posn-lesson/batch1/2/3/3b + learning e2e
+All lanes share the one local DB; if a failure looks like a data clash I rerun that suite alone before reporting it. Please keep your previews off 5176-5178.
