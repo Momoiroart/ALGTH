@@ -62,6 +62,9 @@ function applyRoot() {
     root.dataset.motion = calm(snapshot) ? 'calm' : 'full';
     if (snapshot.lite) root.dataset.lite = ''; else delete root.dataset.lite;
     if (snapshot.look) root.dataset.look = 'v2'; else delete root.dataset.look;
+    // Reduced motion on its own (the device's setting or Motion off), apart from Lite: Graphics Lite's flat Luau world keeps
+    // its motion under Lite's calm rule and stops only for this.
+    if (snapshot.reducedMotion) root.dataset.reduced = ''; else delete root.dataset.reduced;
   }
 }
 function notify() { listeners.forEach(listener => listener()); }

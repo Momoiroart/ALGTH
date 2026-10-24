@@ -32,7 +32,7 @@ describe('the Luau world on the shared stage rules', () => {
     // Before the state effect, so the step's new colour tweens in; null (the replay over) eases the camera home.
     expect(world).toMatch(/useEffect\(\(\) => \{ api\.current\?\.beat\(focus\?\.object \?\? null\); \}, \[focus\?\.step, focus\?\.object\]\);\s*useEffect\(\(\) => \{ api\.current\?\.update\(state, selected\); \}/);
     const playground = source('./LessonPlayground.tsx');
-    expect(playground).toContain(' focus={replay&&replayChange?{object:replayChange.object,step:replay.step}:null} verdict={worldVerdict} running={busy}>{corner}</World>');
+    expect(playground).toContain('focus:replay&&replayChange?{object:replayChange.object,step:replay.step}:null,verdict:worldVerdict,running:busy};');
     expect(playground).toContain("useEffect(()=>{if(replay)cue('place');},[replay?.step,replay?.total]);");
   });
   it('the builder is our own explorer (the Owner chose look B, 16:51), not the blocky Roblox-like figure', () => {
@@ -70,27 +70,29 @@ describe('the Luau world on the shared stage rules', () => {
     expect(playground).not.toMatch(/^import \{ World \}/m);
     expect(playground).toContain("lazy(() => import('./components/World')");
     expect(source('./components/World.tsx')).toMatch(/^import \* as THREE from 'three';/m);
-    for (const file of ['./LessonPlayground.tsx', './index.ts', './lib/replay.ts', './lib/adapt.ts']) expect(source(file), file).not.toMatch(/from 'three'/);
+    for (const file of ['./LessonPlayground.tsx', './index.ts', './lib/replay.ts', './lib/adapt.ts', './components/WorldFlat.tsx', './lib/flat.ts']) expect(source(file), file).not.toMatch(/from 'three'/);
   });
-  it('a page that measured Lite earlier gets the poster too, with no three.js (Relief 14:37 P1)', async () => {
+  it('a page that measured Lite earlier gets the flat world too, with no three.js (Relief 14:37 P1)', async () => {
     const { pageQuality } = await import('@algorithmics/stage3d');
     const before = pageQuality.tier;
     pageQuality.tier = 'lite';
-    try { expect(renderToStaticMarkup(createElement(LessonPlayground, { lesson: lessons[0]!, locale: 'en' }))).toContain('world-poster'); }
+    try { expect(renderToStaticMarkup(createElement(LessonPlayground, { lesson: lessons[0]!, locale: 'en' }))).toContain('world-flat'); }
     finally { pageQuality.tier = before; }
   });
-  it('Lite shows the poster card and its words in both languages, never the world', () => {
+  it('Lite draws the world flat (the Owner, 24 Oct 11:36) with its note in both languages, never the 3D', () => {
     vi.stubGlobal('document', { documentElement: { hasAttribute: (name: string) => name === 'data-lite' } });
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(LessonPlayground, { lesson: lessons[0]!, locale }));
-      expect(html).toContain(`<div class="world-shell world-poster"><p>${playgroundCopy[locale].worldLite}</p></div>`);
+      expect(html).toContain('<div class="world-shell world-flat"><svg class="flat-scene" role="img"');
+      expect(html).toContain(`<p class="world-flat-note">${playgroundCopy[locale].worldLite}</p></div>`);
+      expect(html).not.toContain('world-canvas');
       // The property list stays the source of truth.
       expect(html).toContain('class="luau-inspector"');
     }
   });
   it('a full device gets the world (its place held while it loads), no poster', () => {
     const html = renderToStaticMarkup(createElement(LessonPlayground, { lesson: lessons[0]!, locale: 'en' }));
-    expect(html).not.toContain('world-poster');
+    expect(html).not.toContain('world-flat');
     expect(html).toContain('<div class="world-shell"></div>');
   });
 });

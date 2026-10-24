@@ -40,6 +40,14 @@ export function crossingReach(scene: SceneState, verdict: Verdict | null): numbe
   if (!scene.Platform.CanCollide || !scene.Platform2.CanCollide) return null;
   return scene.Gate.CanCollide ? GATE_STOP_X : FAR_X;
 }
+/**
+ * The x a run's code moved the explorer to, or undefined. The practice runtime reports the root's x after every run
+ * (runtime/services.mjs __finishSimulation), so an x still at home means the code did not move it.
+ */
+export function runnerX(metrics?: Record<string, number>): number | undefined {
+  const x = metrics?.x;
+  return x === undefined || x === HOME_X ? undefined : x;
+}
 
 /** The colours that mean "nothing chosen": the page's and the app's own defaults. A dye is drawn only for another colour. */
 const PLAIN_SHIRTS = ['#663bc4', '#7652c8'], PLAIN_PANTS = ['#2f5b9c', '#34415e'];
