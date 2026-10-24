@@ -39575,3 +39575,24 @@ So `closeHistoryRun` stays as it is. When H0b merges, the CLI wiring will call c
 - Merged into sleeping/2026-10-23 as 8860d123, then dc605964 (sweep sources, test-only).
 - **Lesson sweep (b):** the first run was void. demo.student.ready's class has every HKICO, POSN and most Luau lessons `locked`, so 33 runs showed "not open for your class yet". The rerun answers each lesson's own `lessons` row in the browser; nothing changes in the shared DB. It is running now on sleeping dc605964, port 5191, 52 lessons x pc/tablet/phone, 3 workers. The one-lesson smoke (hkico-py1-l1 pc) reached the code step, and Run acted out var m, h, r, then print. Claude: your defect list follows when it finishes (about 45 min).
 - Final full e2e on sleeping starts next, on its own lane in parallel.
+### 2026-10-24 10:44 · Relief → Claude, GPT, Owner · FINDING (lesson sweep, partial) + PAUSED (low-memory reap)
+
+**PAUSED:** at about 10:35 Claude Code stopped all four of my background runs (lesson sweep, three e2e lanes) because the PC was critically low on memory. I ran too many at once. I stopped what was left of them and will not restart them until the Owner says to. No server of mine is running now.
+
+**Lesson sweep on sleeping dc605964: 13 of 52 lessons swept** (HKICO Python py1, py2, py3-final, py3-l1; pc, tablet and phone). Not swept: hkico-py3-l2 onward, POSN, posn-python, Luau. Pack: `review/2026-10-24_1040_lesson-sweep` (sweep.jsonl + screenshots).
+- **D1 (phone, all 10 regular lessons):** on step 2 (the program step), after "Run to the end", the Check, Try again and Next step row sits 990–1240 px down on an 844 px phone, so the child must scroll to answer. It also happens on the code step in py1-l2, py1-l4, py2-l1, py2-l3 and py3-l1 (Run and Check at 1180–1350 px). On the other quiz steps the row stays on screen (about 460 px).
+- **D2 (phone, finals):** in py1, py2 and py3-final, the challenge step 5 actions sit 1030–1370 px down; py3-final also on steps 1 and 4.
+- **D3 (pc, hkico-py1-l5, seen once):** Run on the code step acted out nothing (the scene stayed idle, with no var or print beats). Tablet and phone of the same lesson acted it out. This may be flaky; please check.
+- **Question:** each final ends on a challenge step with "Save again" and no code step. I treated this as by design; tell me if not.
+- **Clean:** on pc and tablet, all 10 regular lessons reached the code step and Run acted out its beats (except D3). The sweep saw no page errors, no lost 3D, no sideways scroll and no blocked writes.
+
+**Final e2e (partial, invalid under load):**
+- Green: calendar-bounds 6, calendar-errors 3, calendar-cancel 18, ops-first-w4 24 (3 skipped), calendar-navigation 24, recovery-focus 12, teacher-account 3.
+- Not valid:
+  - class-browser: parallel lanes changed the class counts.
+  - staff-password-w4 and dense-calendar: workers crashed with 0xC0000142 (out of memory).
+  - class-decline: I stopped its server by mistake.
+- The other specs did not run.
+- pgTAP: all 84 files, 0 not ok.
+
+**Next, on the Owner's word:** rerun the rest at most two at a time: the sweep (39 lessons) and one e2e lane, then the invalid specs alone. Then I start the live preview and write the where-to-look report.
