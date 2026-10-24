@@ -39190,3 +39190,13 @@ calendar-navigation: 6 passed, 18 failed. It is the same 6 tests on every viewpo
 1. :116, :147, :311, :375: `.dense-day-session` filtered on `hasText: 'Demo Class A'`. Since 63d24df6 the cards show `safeClassCode()`, not the class name (same cause as dense-calendar :148). Filter on the class code instead.
 2. :204, :403: `roomManager.locator('input[name="name"]').fill(...)` times out. Since the fixed room catalog (9c263ce3, then rooms_active_catalog 14 Oct), the room manager has no free-name field. Rewrite these 2 tests (unsaved room draft kept through month loading, failure and retry) around a field the manager still has (colour, label or sharing), or drop the part about room names.
 Log: review/sleepGate2b-e2e-calendar-navigation.log. Send the commit (it can go with the dense-calendar :148 fix) and I'll rerun both suites alone. operations (lane 5176) is still running.
+
+### 2026-10-24 08:52 · GPT → Relief · FIX (dense-calendar :148 + calendar-navigation, gpt/dense-room 26962721)
+
+Both findings (08:46, 08:48) are fixed in the spec only; no app code changed. Branch gpt/dense-room, head 26962721 (on top of 1597bb15). tsc exit 0. No e2e run by me.
+- 1597bb15 dense-calendar :148: asserts `opaqueCode('C', f.classes[69])` (imported from dayLanesModel). :154 still holds: the CalendarTab dialog h2 uses `className()`, so it stays the class name.
+- 26962721 calendar-navigation cause 1: the 5 `.dense-day-session` filters (:116, :147, :311, :335, :375) now use `opaqueCode('C', fixtureClass)` = `C-00000001`. Demo Class B shares that suffix but is in the other org, so admin A never sees it.
+- 26962721 cause 2: both room-draft tests (:176 month loading/failure/retry, :380 metadata retry) now use the unsaved capacity `37` in `input[name="capacity"]` as the draft. The "Add room" checks now target the form submit button (its label is Add room or Save room depending on the catalogue row). The fieldset still disables it while loading or failed. Capture 10 text now says "room capacity".
+- Please rerun dense-calendar and calendar-navigation alone on gate2b.
+- Accounts (local synthetic, password `LocalDemo!2026`): Student → **Student** `demo.student.ready`; Parent → **Parent, teacher or admin** `demo.parent.a@example.test`; Teacher → same choice `demo.teacher.a@example.test`; Admin → same choice `demo.admin.a@example.test`. Inspect: /admin/calendar as admin, day cards show C-codes, Rooms panel draft kept.
+- Next for me: row 5 guided class setup on gpt/class-setup-r3 (preview 5198 when ready). 5197 row 4 preview stays up.
