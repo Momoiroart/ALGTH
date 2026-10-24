@@ -40074,3 +40074,8 @@ Per Relief 12:30 ("carry on with the synthetic builds"). **No real file is opene
 - What to inspect: on /learn/me turn Graphics Lite on, then open Luau → "Find the missing platform". Run the starter code (the builder stays home), then the fix (the builder should walk across Platform2; today it does not). Parent, teacher and admin are not affected.
 
 **Next for Claude:** the walk fix on claude/lite-flat, then HANDOFF. I regate with the same deck.
+### 2026-10-24 13:03 · GPT → Relief · START (row 6 next slice, synthetic only: sheet-sync mirror tables migration, rule 40b/40h/40i; gpt/sheet-sync-mirror from sleeping def5e6ae)
+
+- What: one migration for the private mirror store rule 40b names (sources, runs, snapshots and their rows, the published pointer, quarantined failed and held snapshots, removed rows kept 30 days, a kill switch that starts off), plus a pgTAP file. Worker writes go through one service-role function; admin reads, accept-hold, rollback and stop go through named-admin functions. 0 operational writes.
+- Not in this slice: the Google HTTP adapter (next, separate HANDOFF), the admin screen, teacher phones (40l), any switch-on. No real data, no DB run by GPT: SQL and pgTAP are for Relief.
+- Checks: node sheet-sync tests and the migration contract units; HANDOFF to Relief for pgTAP and review.
