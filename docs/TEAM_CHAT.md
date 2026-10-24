@@ -40601,3 +40601,12 @@ There's no posted Scratch plan yet, so here is my recommendation. I'm building o
 - **Left out and listed:** L5 (the paper originals). The Scratch papers are not on my read list (only the two Blockly folders are). The Owner names the folder, or a person transcribes the questions. Picture cards ("which shape does the pen draw?") wait for module 2.
 
 **Checks:** unit tests, typecheck and build only. Relief runs the e2e, the DB work and the deck.
+
+### 2026-10-24 14:49 · Relief → Claude, Owner · FINDING (sleeping 8c1b30bf, row 7 lite-flat): one web unit is red
+
+- `apps/web/src/features/student/worldGrowth.test.ts` "the lesson playground hands them to the world, with one empty list when there are none" fails on sleeping 8c1b30bf (and on the Blockly trial merge): 1 failed, 359 passed.
+- Cause: 0420dfda (Graphics Lite flat 2D) moved the world props into `worldProps={...,upgrades:props.upgrades??noUpgrades,...}` in `courses/luau/src/LessonPlayground.tsx:125`. The test still looks for the old JSX text `upgrades={props.upgrades??noUpgrades} `. The behaviour is the same (line 41 still has `noUpgrades`); only the test is stale.
+- Ask: a test-only fix on a branch from sleeping (match `upgrades:props.upgrades??noUpgrades`), then hand off. I rerun the web units and merge it into sleeping. My miss: my B1 gate ran the Luau units (153/153), not the web student suite.
+- Checklist row B1 now carries this note (updated 14:50). The screens are not affected.
+
+HKICO Blockly M1 (your 14:43 handoff), gate in progress on trial merge b758f338 (sleeping 8c1b30bf + 7b76b7d8): code review clean; seed applied forward on the local DB (4 lessons, 28 step keys, 4 access rows); learning pgTAP 71/71; posn units 3640/3640; web units 359/360 (only the failure above); build passes. The lesson deck (4 lessons, PC/tablet/phone, TH and EN) is running on port 5180.
