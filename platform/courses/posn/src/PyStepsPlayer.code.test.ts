@@ -491,7 +491,7 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(run: () => void) { grown.push(run); } observe() {} disconnect() {} };
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
     wide(true);
     try {
       await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
@@ -513,7 +513,7 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(run: () => void) { grown.push(run); } observe() {} disconnect() {} };
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
     win.matchMedia = (query: string) => ({ matches: query.includes('min-width') || query.includes('prefers-reduced-motion'), addEventListener() {}, removeEventListener() {} });
     try {
       await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
@@ -531,7 +531,7 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(run: () => void) { grown.push(run); } observe() {} disconnect() {} };
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
     g.MutationObserver = class { constructor(run: () => void) { tourDone.push(run); } observe() {} disconnect() {} };
     wide(true);
     const card = page.createElement('section'); card.setAttribute('class', 'page-tour');

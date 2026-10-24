@@ -257,6 +257,17 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     tour?.observe(document.body, { childList: true });
     return () => { events.forEach(name => window.removeEventListener(name, mark)); window.removeEventListener('scroll', moved); grow?.disconnect(); tour?.disconnect(); clearTimeout(stop); };
   }, [view, prevView, codePhase]);
+  // The sticky bar's foot (its sticky top plus its height), so the sticky columns and a focused control sit clear under it
+  // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1).
+  const [bar, setBar] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!bar || !player || typeof ResizeObserver === 'undefined') return;
+    const place = () => player.style.setProperty('--py-bar-foot', `${Math.round(bar.offsetHeight + (typeof window.getComputedStyle === 'function' ? parseFloat(window.getComputedStyle(bar).top) || 0 : 0))}px`);
+    place();
+    const watch = new ResizeObserver(place); watch.observe(bar);
+    return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); };
+  }, [bar]);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -552,7 +563,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
-        {!done && step && <div className="py-bar"><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
+        {!done && step && <div ref={setBar} className="py-bar"><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
           {!(on3d && ready3d) && <div className="py-scene-flat"><FlatCast pose={flatMood} beat={actor} alt={(replay?.at ?? 0) % 2 === 1} say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}/></div>}
@@ -667,13 +678,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             <h2 id={`${id}-done`} ref={headingRef} tabIndex={-1} className={props.finishSlot ? 'trace-sr' : undefined}>{t.doneTitle}</h2>
             {practice > 0 && <p>{fill(t.points, { n: practice })}</p>}
             {props.finishSlot}
-            <div className="py-recap"><h3>{t.recap}</h3><p><Prose text={keepMai(lesson.recap[locale])}/></p></div>
-            <div className="py-trap"><h3>{t.trapTitle}</h3><TrapTiles card={lesson.trap}/></div>
-            <div className="trace-notebook">
-              <label htmlFor={`${id}-note`}>{t.noteTitle}</label>
-              <p id={`${id}-note-help`} className="trace-help"><Prose text={lesson.notePrompt[locale]}/></p>
-              <textarea id={`${id}-note`} value={props.note ?? ''} rows={3} maxLength={2000} aria-describedby={`${id}-note-help`} onChange={event => props.onNoteChange?.(event.target.value)}/>
-            </div>
+            {/* Look back and Practise again right under the result, so a finished final shows them on the first screen (Relief 24 Oct row 8 F2). */}
             <div className="py-actions">
               <button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.lookBack}</button>
               {props.onRetry && (hasCode
@@ -681,6 +686,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   <button type="button" className="trace-btn" onClick={() => void practiseAgain(false)}>{t.againWhole}</button>
                   <button type="button" className="trace-btn" onClick={() => void practiseAgain(true)}>{t.againCode}</button></div>
                 : <button type="button" className="trace-btn" onClick={() => void practiseAgain()}>{t.again}</button>)}
+            </div>
+            <div className="py-recap"><h3>{t.recap}</h3><p><Prose text={keepMai(lesson.recap[locale])}/></p></div>
+            <div className="py-trap"><h3>{t.trapTitle}</h3><TrapTiles card={lesson.trap}/></div>
+            <div className="trace-notebook">
+              <label htmlFor={`${id}-note`}>{t.noteTitle}</label>
+              <p id={`${id}-note-help`} className="trace-help"><Prose text={lesson.notePrompt[locale]}/></p>
+              <textarea id={`${id}-note`} value={props.note ?? ''} rows={3} maxLength={2000} aria-describedby={`${id}-note-help`} onChange={event => props.onNoteChange?.(event.target.value)}/>
             </div>
           </section>
         )}

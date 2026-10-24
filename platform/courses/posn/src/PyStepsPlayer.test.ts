@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -84,6 +85,24 @@ describe('the Python step player', () => {
     expect(page).toContain('ให้ค่าเป็นข้อความเสมอ');
     expect(page).toContain('trace-trap-tiles');
     expect(page).toContain('trace-notebook');
+  });
+  it('Look back and Practise again sit right under the result card, before the recap, the trap and the notebook (Relief 24 Oct row 8 F2)', () => {
+    const page = render({ initialCompleted: true, onRetry: async () => true, finishSlot: createElement('p', { className: 'stub-card' }, 'card') });
+    const at = (text: string) => page.indexOf(text);
+    expect(at('stub-card')).toBeGreaterThan(-1);
+    expect(at(pyCopy.en.lookBack)).toBeGreaterThan(at('stub-card'));
+    expect(at(pyCopy.en.againWhole)).toBeGreaterThan(at(pyCopy.en.lookBack));
+    expect(at(pyCopy.en.againWhole)).toBeLessThan(at(pyCopy.en.recap));
+    expect(at(pyCopy.en.recap)).toBeLessThan(at('trace-notebook'));
+  });
+  it('in one column the done screen drops the story and puts the scene under the result (Relief 24 Oct row 8 F3, phone)', () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(css).toContain('@media (max-width:1023px){\n  .py-player[data-done] .py-story{display:none}\n  .py-player[data-done]>.py-scene{order:1}\n}');
+    // The scene is a direct child of the player, so order moves it; the story stays on every step that is not done.
+    const page = render({ initialCompleted: true });
+    expect(page).toContain('data-done="true"');
+    expect(page).toMatch(/<\/header><div[^>]*class="py-scene/);
+    expect(render()).not.toContain('data-done');
   });
 });
 

@@ -16,7 +16,7 @@
   .py-player[data-paper][data-program] .py-top{grid-column:1;grid-row:2}
   .py-player[data-paper][data-program] .py-program{grid-column:1;grid-row:3;position:static}
   .py-player[data-paper][data-program] .py-task{grid-column:1;grid-row:4}
-  .py-player[data-paper][data-program] .py-scene{grid-column:2;grid-row:3/span 2;position:sticky;top:12px;aspect-ratio:auto;height:min(60vh,560px);max-height:none}
+  .py-player[data-paper][data-program] .py-scene{grid-column:2;grid-row:3/span 2;position:sticky;top:calc(var(--py-bar-foot,0px) + 12px);aspect-ratio:auto;height:min(60vh,560px);max-height:none}
 }
 @media (min-width:1600px){
   .py-player[data-paper][data-program] :is(.py-top,.py-program,.py-task){grid-column:1/span 2}
