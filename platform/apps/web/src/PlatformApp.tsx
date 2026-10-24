@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Blocks, ClipboardList, Sun, FileClock, Import, Receipt, Inbox, ChevronDown, BookOpen, CalendarDays, Globe2, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Blocks, ClipboardList, Sun, FileClock, Import, Receipt, Inbox, ChevronDown, BookOpen, CalendarDays, Globe2, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { AuthProvider, STAFF_PASSWORD_PATH, heldWhileSaving, staffPasswordStep, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
 import { RoleGate } from './features/auth/RoleGate';
@@ -19,6 +19,9 @@ import { StudentSchedule } from './features/schedule/StudentSchedule';
 import { OperationsPage } from './features/operations/OperationsPage';
 import { AdminToday } from './features/operations/admin-v2/AdminToday';
 import { AdminQueue } from './features/operations/admin-v2/AdminQueue';
+import { AdminFees } from './features/operations/admin-v2/AdminFees';
+import { useQuery } from '@tanstack/react-query';
+import { getSupabaseClient } from './lib/backend-client';
 import { schoolShellEn, schoolShellTh } from './features/operations/admin-v2/school-shell.i18n';
 import { usePlatformHealth } from './lib/backend';
 import { en } from './i18n/en';
@@ -53,7 +56,7 @@ export function brandTarget(signedIn: boolean, flagged: boolean, roles: Role[], 
   return { to: roles.includes(activeRole) ? roleHome[activeRole] : homeFor(roles) };
 }
 export function adminSecondaryRoute(pathname: string, hash: string) {
-  return pathname === '/admin' || ['/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports'].includes(pathname)
+  return pathname === '/admin' || ['/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/fees'].includes(pathname)
     || (pathname === '/admin/classes' && hash === '#accounts');
 }
 /** Scroll to the element named by the URL hash once it has rendered (pages load their data first). */
@@ -85,6 +88,10 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const adminCopy = language === 'en' ? adminHubEn : adminHubTh;
   const operationsCopy = language === 'en' ? opsEn : opsTh;
   const schoolCopy = language === 'en' ? schoolShellEn : schoolShellTh;
+  // Rule 41: the Fees link shows for finance admins only; the page itself checks again.
+  const feeAccess = useQuery({ queryKey: ['fee-access', auth.session?.user.id], enabled: adminWorkspace.enabled, queryFn: async () => {
+    const { data, error } = await (await getSupabaseClient()).rpc('my_fee_access'); if (error) throw error; return data as { finance: boolean; can_correct: boolean };
+  } });
   const [adminMenuOpen, setAdminMenuOpen] = useState(() => adminWorkspace.enabled && adminSecondaryRoute(location.pathname, location.hash));
   const adminMenuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => { setAdminMenuOpen(adminWorkspace.enabled && adminSecondaryRoute(location.pathname, location.hash)); }, [location.key, location.pathname, location.hash, adminWorkspace.enabled]);
@@ -135,6 +142,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     { to: '/admin/audit', label: operationsCopy.tabs.audit, icon: FileClock },
     { to: '/admin/imports', label: operationsCopy.tabs.imports, icon: Import },
   );
+  if (adminWorkspace.enabled && feeAccess.data?.finance) nav.push({ to: '/admin/fees', label: schoolCopy.fees, icon: Wallet });
   // While a staff password change is on its way, the menu and the brand are held like Sign out (C4): leaving would hide
   // the result (review of 31f699e).
   const held = heldWhileSaving(auth.passwordSaving);
@@ -167,6 +175,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/admin" element={<RoleGate roles={['admin']}><SchoolOverview admin/></RoleGate>}/>
     <Route path="/admin/today" element={<RoleGate roles={['admin']}><AdminToday/></RoleGate>}/>
     <Route path="/admin/queue" element={<RoleGate roles={['admin']}><AdminQueue/></RoleGate>}/>
+    <Route path="/admin/fees" element={<RoleGate roles={['admin']}><AdminFees/></RoleGate>}/>
     <Route path="/admin/*" element={<RoleGate roles={['admin']}><OperationsPage admin/></RoleGate>}/>
     <Route path="*" element={<Navigate to={homeFor(auth.roles)} replace/>}/>
   </Routes></main></div>{import.meta.env.DEV && <footer className="app-footer"><div className="backend-status" data-testid="platform-health" data-state={health.status} aria-label={t.health}><span role="status">{t[health.status]}</span><button onClick={health.retry} disabled={health.checking}>{t.retry}</button></div></footer>}</div></PageTourProvider></AdminWorkspaceContext.Provider>;
