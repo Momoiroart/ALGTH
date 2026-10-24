@@ -76,8 +76,9 @@ test('student demo still signs in to its own home without a data mutation', asyn
   await page.locator('#login-identifier').fill('demo.student.ready');
   await page.locator('#login-password').fill(password); await page.locator('form .auth-primary').click();
   await expect(page).toHaveURL(/\/learn$/);
-  await expect(page.locator('.student-home .student-hero h1')).toContainText('Demo Student Ready');
-  await expect(page.locator('.student-home .home-grid')).toBeVisible();
+  // The learner home is the lobby now: greeting in the HUD, tiles under it (Relief 24 Oct 13:55).
+  await expect(page.locator('.student-home .student-lobby h1.lobby-greeting')).toContainText('Demo Student Ready');
+  await expect(page.locator('.student-home .lobby-tiles')).toBeVisible();
   await expect(page.locator('.student-home [role=alert]')).toHaveCount(0);
   await expect(page.locator('.account-signout')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
