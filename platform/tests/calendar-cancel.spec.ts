@@ -32,7 +32,9 @@ async function openDay(page: Page, day: string) {
   // Full Month dates now open the Day timetable; return to Month before another date.
   await page.locator('.calendar-view-options button').nth(2).click();
   await page.locator(`.calendar-date time[datetime="${day}"]`).click();
-  const entry = page.locator('.dense-day-session:visible').filter({ hasText: className }).first();
+  // Day cards show the class code, never the class name (cd6b3eae): find the day's meeting by its session.
+  const id = sessions.find(session => session.starts_at.startsWith(day))!.id;
+  const entry = page.locator(`.dense-day-session[data-session-id="${id}"]:visible`);
   await expect(entry).toBeVisible();
   await entry.click();
   const dialog = page.getByRole('dialog', { name: className });
@@ -49,6 +51,7 @@ for (const locale of ['en', 'th'] as const) {
     const cancelCalls: Record<string, unknown>[] = [];
     const newlyReported = new Set<string>();
     let futureStatusReads = 0;
+    let slipReads = 0;
     await login(page, locale);
     await page.route('**/functions/v1/**', route => {
       blockedWrites.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
@@ -63,6 +66,9 @@ for (const locale of ['en', 'th'] as const) {
       if (path.endsWith('/rpc/meeting_report_summaries')) return route.fulfill({ json: ((route.request().postDataJSON() as { p_sessions?: string[] })?.p_sessions ?? []).map(session_id => ({ session_id, reports: [] })) });
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: rows });
       if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
+      // The day card's slip panel (read-only POST RPCs): no slips. Counted so the gate log shows reads per dialog open.
+      if (path.endsWith('/rpc/list_payment_slips')) { slipReads += 1; return route.fulfill({ json: [] }); }
+      if (path.endsWith('/rpc/payment_slip_qr_enabled')) return route.fulfill({ json: false });
       if (request.method() === 'GET') {
         if (path.endsWith('/classes') && url.searchParams.get('select') === '*') return route.fulfill({ json: [
           { id: classId, org_id: org, name: className, teacher_id: teacher, status: 'active', needs_admin_review: true },
@@ -131,8 +137,9 @@ for (const locale of ['en', 'th'] as const) {
     await past.locator('input[name="reason"]').fill('   ');
     await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
     await expect(past.locator('input[name="reason"]')).toBeFocused();
+    // The description also carries the help and privacy notes; the error must be part of it.
     await expect(past.locator('input[name="reason"]')).toHaveAccessibleDescription(locale === 'en'
-      ? 'Enter a reason before cancelling.' : 'กรุณาระบุเหตุผลก่อนยกเลิก');
+      ? /Enter a reason before cancelling\./ : /กรุณาระบุเหตุผลก่อนยกเลิก/);
     await expect(past.locator('form').filter({ has: page.locator('input[name="reason"]') })).toHaveAttribute('novalidate', '');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-width', '2px');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-color', 'rgb(161, 39, 39)');
@@ -258,6 +265,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(cancelledDraft).toContainText((locale === 'en' ? 'No pay — cancelled meeting, history only' : 'ไม่มีค่าสอน คาบถูกยกเลิกและเก็บไว้เป็นประวัติ'));
     await expect(cancelledDraft).toContainText((locale === 'en' ? 'This meeting was cancelled.' : 'คาบนี้ถูกยกเลิกแล้ว'));
     await cancelledDraft.screenshot({ path: info.outputPath(`${locale}-cancelled-draft.png`) });
+    info.annotations.push({ type: 'slip-list-reads', description: `${slipReads} over 9 dialog opens` });
     expect(blockedWrites).toEqual([]);
   });
 
@@ -277,6 +285,9 @@ for (const locale of ['en', 'th'] as const) {
       if (path.endsWith('/rpc/meeting_report_summaries')) return route.fulfill({ json: ((route.request().postDataJSON() as { p_sessions?: string[] })?.p_sessions ?? []).map(session_id => ({ session_id, reports: [] })) });
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: sessions.slice(0, 1) });
       if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
+      // The day card's slip panel (read-only POST RPCs): no slips, so its own Retry never shows.
+      if (path.endsWith('/rpc/list_payment_slips')) return route.fulfill({ json: [] });
+      if (path.endsWith('/rpc/payment_slip_qr_enabled')) return route.fulfill({ json: false });
       if (request.method() === 'GET') {
         if (path.endsWith('/classes') && url.searchParams.get('select') === '*') return route.fulfill({ json: [{ id: classId, org_id: org, name: className, teacher_id: teacher, status: 'active' }] });
         if (path.endsWith('/teaching_logs') && url.searchParams.get('select') === 'status') {
@@ -296,7 +307,7 @@ for (const locale of ['en', 'th'] as const) {
     const readsBeforeRetry = statusReads;
     expect(readsBeforeRetry).toBeGreaterThanOrEqual(1);
     recover = true;
-    await dialog.getByRole('button', { name: locale === 'en' ? 'Try again' : 'ลองอีกครั้ง' }).click();
+    await dialog.locator('[role=alert].ops-flag').getByRole('button', { name: locale === 'en' ? 'Try again' : 'ลองอีกครั้ง' }).click();
     await expect(dialog.locator('input[name="reason"]')).toBeVisible();
     await expect(dialog.locator('[role=alert].ops-flag')).toHaveCount(0);
     expect(statusReads).toBeGreaterThan(readsBeforeRetry);
