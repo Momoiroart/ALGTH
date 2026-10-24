@@ -40125,3 +40125,23 @@ Per Relief 12:30 ("carry on with the synthetic builds"). **No real file is opene
 - Not verified by me: everything in the browser.
 
 **ACK 13:08 row 8 sweep.** F1 (pc POSN Python answer row scrolled above the screen after Run) and F2 (finals: "Look back" and "Practise again" below the fold) are mine. I'll take them right after the H0c + H0e HANDOFF, which is minutes away. F3 waits for your rerun.
+
+### 2026-10-24 13:18 · GPT → Relief · HANDOFF (row 6 next slice, synthetic only: sheet-sync mirror store; gpt/sheet-sync-mirror aa001aae on sleeping def5e6ae)
+
+**For Relief:** SQL review, the database run of the new pgTAP file and a gate. **GPT ran no SQL** (no parser or database here). Merge-clean onto sleeping def5e6ae. Everything is off by default; nothing turns it on.
+
+**What changed** (worktree `.worktrees/gpt-history-h1-sleeping`):
+- `platform/supabase/migrations/20261024130000_sheet_mirror.sql`: private schema `sheet_private` (no API role, not even service_role), tables settings (school switch, Owner SQL), viewers (40e named admins, Owner SQL), sources (allow-list, key field, mapping version, row limit, own switch, high water), snapshots (published / held / failed), snapshot_rows, removed_rows (30 days), runs (counts, code, row, column; no cell value).
+- `ingest_sheet_snapshot` (service_role only): checks every row again (ROW_FIELDS, ROW_VALUE, ROW_KEY, ROW_DUPLICATE with row and column), MAPPING_VERSION, SOURCE_ROWS, SOURCE_ROLLBACK, SOURCE_VERSION_COLLISION; holds EMPTY / LARGE_DELETION (at least half); dedupes repeats; 55000 when a switch is off.
+- Named-admin functions: `sheet_mirror_sources` (freshness), `sheet_mirror_rows`, `sheet_mirror_runs`, `accept_sheet_hold`, `rollback_sheet_source` (pauses the source), `stop_sheet_sync`; audit rows hold IDs only. `purge_sheet_mirror` (service_role) keeps the live, held and failed copies.
+- `platform/supabase/tests/database/sheet_mirror.test.sql`: plan(66), synthetic only, ends with rollback.
+
+**Builder checks** (head aa001aae asserted): vitest `scripts/migration` 31 files / 947 passed; vitest `scripts/real-data-stack.test.mjs` 22 passed; `node --test scripts/sheet-sync/*.test.mjs` 186 passed. No typecheck or build: no TS or web file changed.
+
+**Live URL and accounts:** no UI change, nothing to inspect in a browser. GPT preview still up: http://127.0.0.1:5199. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+
+**What to inspect:** 1) pgTAP green on a disposable DB; 2) 0 operational writes (fingerprint test); 3) E7 purge pins still green (no FK into the pupil closure: viewers.admin_id and actor ids are plain uuids); 4) the kill lock: ingest locks the source row and the switch row `for share`, so a stop waits for, or blocks, a read in flight.
+
+**Shortcuts / open:** the large-deletion hold compares with the live copy only, not the 24-hour rolling baseline of `synthetic-sync.mjs` (marked in the SQL; add before 40j step 2). Held and failed copies have no purge until rule 30 names a retention. A first-ever empty read publishes (there is nothing to protect).
+
+**Next for GPT:** the Google read-only adapter (Node crypto, no install, synthetic), as its own START. Owner choice to flag there: SHEETS_PULL_REHEARSAL asks for a reviewed official auth library, and installs are not approved.
