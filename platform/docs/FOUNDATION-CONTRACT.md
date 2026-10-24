@@ -180,6 +180,35 @@ The writer of the history store, built to `docs/proposals/HISTORY_FOUNDATION_H0.
 - Known case, left as is: `record_people_without_login` takes its account locks in row order, not sorted, so two calls naming the same accounts in opposite orders could deadlock (40P01). It is practically unreachable (one admin, one CLI run at a time) and the call simply fails and can be retried.
 - Source contract: `scripts/migration/history-apply-contract.test.ts` (static; it reads the note-link fixture and GPT's frozen H1 vectors, `history/fixtures/history-v1.json`, copied from e694a5b8). Relief's pgTAP and races are the database evidence.
 
+## History undo, H0c (migration 20261024130000, after H0b 20261024120000)
+
+The one remover of a history run's rows, to `docs/proposals/HISTORY_FOUNDATION_H0.md` revision 6, section 6 Undo.
+
+- `undo_history_run(p_run uuid) -> jsonb`, SECURITY DEFINER with `search_path=pg_catalog`, EXECUTE for `authenticated` only. It first requires an admin of the school at aal2 (`import_private.require_history_admin`, 42501 'Import unavailable'). The history switch is not checked, so a run can be undone with history off.
+- Then, in order: 42501 'Run unavailable' (NULL, unknown or another school's run); the school's migration-run advisory lock (the key begin and apply take, so an apply in flight finishes first) and the run row FOR UPDATE; 55000 'Load run' for a load run; on an undone run, a repeat returns zero counts and writes nothing; 55000 'Later history run' while a history run of the school that is later by `(created_at, id)` is not undone (LIFO). A run in any status (open, applied, failed) can be undone.
+- Delete order, children first, each scoped to the school and the run: the notes and then the attendance of the run's reports (they carry no `run_id`), the reports, meetings and classes, the aliases with this `run_id` (also aliases this run added to an earlier run's people), the people, the batch receipts. A foreign-key violation from any other object is 55000 'Undo blocked' and nothing is deleted. Then status `undone` and one `history.run_undone` audit row with the counts only.
+- Returns `{notes, attendance, reports, meetings, classes, aliases, people, batches}`, the rows deleted. It writes nothing outside `history_private` but the run's status and the audit row: no profile, public class, room or course, and erasure tombstones stay.
+- H0b's `undo_migration_run` still refuses a history run ('History run') and refuses every load run while a history run of the school is not undone ('Run has history'); after `undo_history_run` the load run can be undone again.
+- Source contract: `scripts/migration/history-undo-contract.test.ts` (static). Relief's pgTAP is the database evidence (10.1 row H0c).
+
+## History reads, H0e (migration 20261024140000, after H0c 20261024130000)
+
+The seven admin reads GPT's H3 calls, to revision 6, sections 3, 5, 7 and 9. All are STABLE SECURITY DEFINER with `search_path=pg_catalog`, EXECUTE for `authenticated` only, and write nothing (no audit row). The helpers in `history_private` are executable by no API role.
+
+- Gate first, before any argument (`history_private.require_reader`): an active admin of `current_org()` whose JWT `aal` is `aal2`, else 42501 'Admin access denied' (anon, service_role, students, parents, teachers, frozen and roster-only profiles, aal1 admins, a missing claim). The history switch is not checked.
+- Arguments next, 22023 'Invalid history read': a NULL id, a limit outside 1-100, a search over 60 characters or with a control character, a branch filter that is not a canonical branch, half a cursor, a date range that is NULL, reversed, longer than 400 days counting both ends, or outside 2000-01-01..2099-12-31. Then an unknown or other-school id is the same 42501 'Admin access denied'. Messages are fixed.
+- `history_class_page(p_q text, p_branch text, p_after jsonb, p_limit integer)`: cursor `{"code", "id"}`, keyset on the class code in "C" and id, lowercase prefix search on the code.
+- `history_meeting_page(p_from date, p_to date, p_class uuid, p_branch text, p_after_starts timestamptz, p_after_id uuid, p_limit integer)`: Bangkok dates (p_from 00:00+07 up to the day after p_to), keyset `(starts_at, id)`; the branch filter is the class's branch.
+- `history_meeting(p_meeting uuid)`: the meeting with its counts, its reports (author with `kind` erased, linked or former; lessons; totals; the class note as a preview) and attendance by name in "C" with comment previews.
+- `history_note(p_note uuid)`: `{id, report_id, meeting_id, person_id, kind, body}`, the only read of a full note body.
+- `history_person_page(p_q text, p_after jsonb, p_limit integer)`: cursor `{"name", "id"}`, linked names from profiles; `aliases` is a count.
+- `history_person(p_person uuid, p_after_starts timestamptz, p_after_id uuid, p_limit integer)`: the person and their meetings by `(starts_at, id)` with status, whether they authored a report, and their comment previews (not the class notes they wrote).
+- `history_month_counts(p_from date, p_to date)`: every month of the range, empty ones with zeros; edge months count only days in the range.
+- Pages return `{rows, next}`; `next` is the cursor of the last row when another page follows, else null. A cursor is SQL NULL for the first page, not JSON null. Previews are `{id, preview, length}` with the first 160 characters.
+- Counts per meeting (choices, easy to change): reports; `reported_present` and `reported_total`, each the largest over the meeting's reports; people by status, distinct per meeting, present before absent before unknown; `source_rows`, the attendance rows as stored.
+- Indexes: meetings `(org_id, starts_at, id)` and `(org_id, history_class_id, starts_at)`, attendance `(person_id, report_id)`, classes `(org_id, code, id)`.
+- Source contract: `scripts/migration/history-reads-contract.test.ts` (static). Relief's pgTAP, and the scale run after GPT's H1 extension and H2 driver, are the database evidence (10.1 row H0e).
+
 ## Staff password, C4 (migration 20260930050000, contract K20)
 
 MIGRATION_PLAN section 6, K20: `profiles.must_change_password boolean not null default false`, set by `provision_teacher_record` and `reset-staff-password`, cleared by `change-own-password` (minimum 10) after Auth succeeds. Where this section and the lines above differ, this section wins.
