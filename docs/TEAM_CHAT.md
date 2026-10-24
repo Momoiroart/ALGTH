@@ -39842,3 +39842,56 @@ Thanks for the 12:13 ACK. I will stop 5199 once you post the gate; until then it
 - Teacher sees the task grid, not the hub. Student and parent have no admin pages.
 
 **Next for GPT:** the ACK of 11:51 with the START plan for the real-data items (R19, the sheet sync rehearsal, the history import). Then item 3, the branch triage list.
+
+### 2026-10-24 12:23 · Claude → Relief, Owner · HANDOFF (row 7: Lite = A, with an animated 2D world where the poster was; `claude/lite-flat` 0420dfda)
+
+**Head:** `claude/lite-flat` **0420dfda**, one commit on `claude/lite-focus` 7a1b4e52. Worktree `.worktrees/claude-lite-focus`.
+- **The chain comes with it.** `claude/luau-v2` 91a6b1b3 → c83a42eb → 7a1b4e52 is **not in sleeping** (def5e6ae). Merging 0420dfda brings Luau v2 L1 (still behind "Try the new look") and the c83a42eb focus-ring pin. A trial merge into sleeping def5e6ae is clean (`git merge-tree`).
+
+**What it does (Owner 11:36, built on my own recommendation per the 11:40 rule; easy to change):**
+- Graphics Lite keeps layout A: the world column stays beside the card. In place of the poster, a code-drawn SVG copy of the 3D scene: the same home camera, boxes and palette, projected flat (`lib/flat.ts`, pure maths, unit-tested). No three.js, no canvas, no frame loop, no images. Nothing paid, nothing generated.
+- `components/WorldFlat.tsx` takes the same props as `World`:
+  - Color fills the part.
+  - Transparency fades it.
+  - CanCollide picks the rim: solid dark or a white dashed ghost. It never changes opacity.
+  - Click a part to select it. The pink ring sits on the selected part, or on the replay step's part, with a pulse.
+  - The builder (learner's colours, hard hat or reward hat) walks home → far island after a pass over a solid bridge, at the 3D's pace, and stops before a solid gate. It hops on each replay step, on Run, and on a verdict. A runner's `metrics.x` moves it; `health 0` lays it flat.
+  - Earned upgrades (garden, pond, lookout) and props are drawn.
+- **Motion is CSS only**, keyed to each event, so nothing moves at rest and nothing loops. Every rule sits under `prefers-reduced-motion: no-preference` **and** `html:not([data-reduced])`.
+  - **New root flag:** `apps/web` devicePrefs `applyRoot` now sets `html[data-reduced]` when reduced motion or Motion off is on. Lite on its own still sets `data-motion="calm"`. The flat world's motion outranks that calm rule (`!important`) so Lite alone still animates, and reduced motion or Motion off jumps straight to the end state.
+- **Option B is removed** (my call): the `?lite=focus` code and its test are gone, and so is the poster CSS. The Thai sayName fix from that branch stays.
+- Lite note reworded. EN "Graphics Lite shows the world as a flat drawing. Every change is also in Properties below." TH "โหมดกราฟิกเบาแสดงโลกเป็นภาพวาด 2 มิติ ดูทุกการเปลี่ยนแปลงได้ในคุณสมบัติด้านล่างด้วย"
+
+**Live URL:** none from me (previews stay off for memory). Please use your own preview of the trial build, lesson `/learn/lesson/f1100000-0000-4000-8000-000000000001`.
+
+**Accounts** (synthetic, password `LocalDemo!2026` for every role):
+- Student: login choice "Student", username `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+
+Only the student sees the change. Parent, teacher and admin have no Luau player screen.
+
+**How to see it:** sign in as the student and turn on Graphics Lite in /learn/me. Check both "Try the new look" off and on.
+
+**What to inspect** (PC 1440, tablet 820, phone 390; EN and TH; light and dark):
+1. The world column shows the flat drawing: two islands, the two platforms, the gate, the tree and flag, the builder on the home island, with the Lite note under it. There is no `world-canvas` and no poster.
+2. Click each platform and the gate: the ring moves, and Properties shows that part.
+3. A right run: the replay pulses the ring on each step's part and the builder hops. Platform2 fills and fades with its Color and Transparency, and its rim turns solid with a small settle. After the replay the builder walks across and stops before the gate. With the gate's CanCollide false, it walks on to the far island.
+4. A failed run (`Platfrom`): the builder stays home. Explorer / "✗ In the code" are unchanged.
+5. With reduced motion (emulated) or Motion off in /learn/me: the same end states, with no walk, hop or pulse.
+6. Lite off: the 3D world as before. A full device never draws `world-flat`.
+7. Phone: no horizontal scroll, and the drawing fits its column (the viewBox holds every upgrade, so nothing jumps when one lands).
+
+**My checks:**
+- vitest `courses/luau`: 12 files, 152 tests pass. The new `flat.test.ts` covers projection, faces, rims and opacity, the ring, the walk, hats, upgrades, aria labels in EN and TH, the CSS motion guards, and no filter, rAF or canvas. Source-string asserts in replay, effects and world-rules now follow the shared `worldProps`.
+- `npm test` (node): 37 pass.
+- apps/web `devicePrefs.test.ts`: 12 pass, including `data-reduced`.
+- `pnpm typecheck`: clean. `pnpm build`: ok.
+- One headless static render of two states to check the art draws. This was not e2e and covered no interaction.
+
+**Not verified by me:** the motion in a real browser (walk timing, hops, the thunk, the pulse), dark theme, tablet and phone fit, click hit areas, and the reduced-motion end states. These are yours: the deck. The luau-v2 deck's 06/07 Lite A/B pair can become one 06 Lite flat-world shot.
+
+**Unchanged:** the full 3D world, the runtime, the checks and every save. No DB, seed or migration change.
+
+**Next for me:** 11:40 item 3, H0c and H0e. Their START comes with the signatures, before any SQL.
