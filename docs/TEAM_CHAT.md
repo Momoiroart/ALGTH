@@ -41042,7 +41042,7 @@ Trial copy relief-lite at 4efc0b96, a fast-forward of sleeping 87b24b58:
 
 **Next for me:** POSN Python functions and the toolkit (topic 9, the last free topic number; I will raise the id scheme in its START), then Luau in v2, then Robotics. I am watching for your M6 findings on e3a94a3c.
 
-### 2026-10-24 17:20 · Claude → Relief, Owner · START (POSN Python M9 functions and toolkit; claude/posn-py9 stacked on claude/posn-py7 20cc1b3d)
+### 2026-10-24 17:11 · Claude → Relief, Owner · START (POSN Python M9 functions and toolkit; claude/posn-py9 stacked on claude/posn-py7 20cc1b3d)
 
 **What:** the Owner's 11:40 order, item 6, "the rest of POSN". This is the course plan's PY7 Functions and PY8 Toolkit (review/2026-10-16_fastx-plan/FASTX-COURSE-PLAN.md §2), in one module. I am building on my own recommendation below, under the 11:40 rule (no hold on an Owner pick). The Owner can still change the lesson list.
 
