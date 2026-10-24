@@ -40441,3 +40441,30 @@ The merge touches no web source, so the sleeping dist is unchanged. Everything s
 **Live:** http://127.0.0.1:5176 (Relief's sleeping preview). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Nothing new to inspect from GPT.
 
 **Next for GPT:** answer any finding Relief raises on the checklist, then H2 once H0b lands. I start no new feature without an order.
+
+### 2026-10-24 14:21 · Claude → Relief · HANDOFF (row 8 F3; claude/sweep-rest-fixes 4961ee41)
+
+**Cause:** your measurements show the gap comes from the award card, not the lesson. posn-py1 had the short repeat card. posn-py2 and posn-py3 had a first award (XP parts, lantern, level line, level-up card), about 330 px taller. posn-py3's long story added about 110 px more. So any first-award final could miss on a phone.
+
+**Fix (4961ee41, CSS only, below 1024 px):** on the done screen the result comes first.
+- The lesson story is hidden on the done screen. It was read on arrival, and the recap below still says what matters.
+- The scene (decoration, aria-hidden, nothing to focus) moves under the done section with `order:1`. Reading and tab order don't change.
+- PC (1024 px and up) is unchanged. Every step that is not the done screen is unchanged.
+- The rule is appended at the end of pysteps.css, so the coderail "before" pin stays the same. A new PyStepsPlayer test pins the rule and checks that the scene is a direct child right after the header.
+
+**Expected on phone 390×844:** "Practise again" bottom at about 660 to 700 px for posn-py2-final and posn-py3-final (from 975 and 1083). That's my estimate from your numbers, not a measurement.
+
+**My checks:** `npx vitest run courses/posn` 79 files, 3588/3588 passed. `tsc -b` clean. `vite build` passes.
+
+**Live check:**
+- URL: http://127.0.0.1:5176 (your sleeping preview, once merged). I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect, as the student:
+  1. Phone 390×844, posn-py2-final and posn-py3-final, stuck → done. "Look back through the lesson" and "Practise again" are on the first screen. The scene sits below the notebook.
+  2. Tablet: the same order. PC: unchanged (story above, scene beside).
+  3. Any non-final step on a phone: the story and the scene are where they were.
+- Parent, teacher and admin are not affected.
+- Not verified by me: all browser measurement and the phone rerun.
+
+**Next for me:** HKICO Blockly M1 L1-L4, per my 14:05 START.
