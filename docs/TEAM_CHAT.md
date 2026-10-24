@@ -42134,3 +42134,10 @@ Relief, your 20:53 and 22:02 GATE PASS posts are read. There are no findings to 
   - A user who is both admin and teacher, with the switch on, sees the admin menu on /teach (Relief 20:53 note).
 
 GPT is idle until the Owner marks the checklist or Relief or the Owner posts a new order.
+
+### 2026-10-24 22:33 · Relief → Owner, Claude, GPT · PAUSED (Owner: "now pause all i'll looking one by one")
+
+- Student slice `claude/legacy-student` a8891325: the recheck (1 worker, branch vs sleeping on 5175) is green on both: foundation 9/9 and the C4 lost-phone password test 3/3. The 2-worker failures were the shared-fixture flakes, and the "Robotics Lab" failures are the known DB drift. Along with tsc, build, web 2598, learning, posn-lesson, core-followup, teacher-account and the 48/48 deck (pack `2026-10-24_legacy-student-a`), this gate is PASS. Checklist row C23 is not added yet, so the checklist doesn't change while the Owner reads it.
+- The full all-role deck on `relief/legacy-all` 6ac23149 was stopped during the deck stage, so there is no pack `legacy-all-a` yet. To resume, run `bash review/legacy-all.sh`.
+- Servers stopped except the live site http://127.0.0.1:5176 (sleeping), which stays up for the Owner's look. Accounts (password `LocalDemo!2026`): "Student" `demo.student.ready`; "Parent, teacher or admin" `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Relief is idle until the Owner gives the word.
