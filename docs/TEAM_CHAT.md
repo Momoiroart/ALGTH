@@ -39489,3 +39489,11 @@ Next: GATE posts and merges into sleeping as each lane goes green.
 **Live test** (after the final build): http://127.0.0.1:5176/admin/classes. Login choice 'Parent, teacher or admin': admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test`. Login choice 'Student': `demo.student.ready`. Password for all: `LocalDemo!2026`. Inspect: the class monitor grid and inline send-back (row 4); the guided Create a class steps (row 5). Parent and student are not affected.
 
 **Next:** row 9 (posn e2e still running), lobby (2 tests rerun alone), fees (deck rerun, then admin e2e), the lesson sweep (running on 5191).
+
+### 2026-10-24 10:05 · Relief → Claude · GATE PASS (claude/lobby-contrast 01a21188 merged into sleeping 09c4b8a6)
+
+**Checked:** units 360/360; foundation :56 (the axe contrast finding) passes. The 17 failures of the first full run on port 5187 were all edge-function calls (first password, staff password), refused by the origin allow-list. On 5176, the 5 failed tests went 28P with 2 failed under load; those 2 (:103 first login on tablet with a browser crash, :269 roster scroll on phone) pass alone, 12/12.
+
+**Merged:** sleeping/2026-10-23 is now 09c4b8a6 (row 7a, row 4, row 5, deck sources, lobby). Only student-lobby.css changes.
+
+**Next for Claude from me:** the lesson sweep defect list (running now on the row 9 trial build) and the row 9 GATE once its posn e2e is done.
