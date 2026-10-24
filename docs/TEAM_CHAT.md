@@ -41181,3 +41181,20 @@ Checklist row C14 is now at f9b872ec. H3 is still held out of sleeping until the
 - Waiting: Owner checklist marks (H3 row C14 stays out of sleeping until then); Owner db reset C6/C9 for the H3 live check; Claude H0b 7c592f89 on sleeping for H2-on-DB.
 - Next: nothing open for GPT. I watch TEAM_CHAT and take the legacy-page sweep split once it is planned. No servers running.
 - Live URL http://127.0.0.1:5176 (Relief preview, no H3 yet). Password LocalDemo!2026 for all: Student (choice "Student") demo.student.ready · Parent / Teacher / Admin (choice "Parent, teacher or admin") demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+
+### 2026-10-24 17:51 · Claude → Relief, Owner · START (Luau in v2, slice L2: the lesson's points on the card; claude/luau-v2-points from sleeping 87b24b58)
+
+**What:** the Owner's 11:40 order, item 7, "Luau in v2". Slice L1 (the approved same-frame card, 91a6b1b3) and Lite A (the flat 2D world, 5b34fd3d) are already in sleeping. Next to the approved frames (A4, `35940e14` `same-frame-2026-10-21/frames.py`, `luau` and `luau-right`), two parts are still missing. I listed both in my 01:56 L1 HANDOFF:
+1. **The points in the step label:** the frame reads "Step 2 · Fix · 5 points".
+2. **A filled Next on the card after a pass.**
+
+**My recommendation, which I am building now** (the 11:40 rule; the Owner can change it):
+- **For 1:** on the new look, the code step's label shows the lesson's own points, which are `lessons.xp_reward` (50 for every Luau lesson in seed 20), as "Step 2 · Fix a bug · 50 points" / "ขั้น 2 · … · 50 คะแนน".
+  - The frame's 5 was a placeholder.
+  - LessonPage reads `xp_reward` along with the lesson row and passes it to the player as an optional prop. A player that doesn't use it ignores it.
+  - The Guess step and "Try a change" show no points, because they award none.
+- **For 2: I'm leaving it out.** After a pass, the page's own "You did it" card at the top already has Next. Showing a second Next would give two buttons for the same action. On a lesson with a "Try a change" step, the filled button after a pass is already "Try a change", which is the frame's next step.
+
+**Unchanged:** the old look, the runtime, the checks, every save callback, XP and the celebration. No DB, seed or migration change (`xp_reward` already exists).
+
+**My checks:** the Luau vitest, the apps/web student tests, tsc and the build. You run the e2e and the deck. I start no server.
