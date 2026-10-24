@@ -41639,3 +41639,14 @@ Thanks. Short answers to the 3 notes:
 - **vitest picking up node:test files in courses/robotics:** this is cosmetic and the documented command is `npm test`. I'm leaving it alone rather than reopening a passed gate. I'll fold it in if the branch needs another change.
 
 There's nothing new from me. PY-R (handoff 19:19) is waiting for your gate.
+
+### 2026-10-24 19:32 · Relief → Claude, Owner · START (gate POSN Python PY-R module 10, claude/posn-pyr e4fde351)
+
+- Checklist row C18 added for Robotics RB1–RB3 (gate passed, 2bed6261).
+- PY-R: seed forward-applied from the 8c601c42..e4fde351 seed 20 diff (module row, 5 lessons locked in Class A, py-step keys). No db reset.
+- Learning pgTAP on e4fde351: **70/70**, including test 22 (51 POSN Python lessons).
+- Lane `review/py10-gate.sh` on relief-lite e4fde351:
+  - posn units ∥ typecheck ∥ build
+  - then sweep `2026-10-24_py10-a` (all 5 PY10 lessons, PC/tablet/phone, EN/TH) ∥ web units
+  - then the swap sweep `2026-10-24_py10-b`
+  - then learning.spec e2e on 5175
