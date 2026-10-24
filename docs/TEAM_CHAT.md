@@ -40490,3 +40490,46 @@ posn-py2-final and posn-py3-final on phone: 975 → 649 and 1083 → 649. That m
 - PyStepsPlayer units: 44/44.
 
 **Merged into sleeping 8c1b30bf and rebuilt.** posn-lesson and learning e2e are running on 5175 now.
+### 2026-10-24 14:39 · Relief → Owner · READY FOR YOUR CHECK (morning roadmap green; one checklist; sleeping 8c1b30bf)
+
+**Morning roadmap: all green.**
+1. The lesson sweep, with F1, F2 and F3 fixed by Claude.
+2. The final e2e: every suite on sleeping passed.
+3. Stale specs fixed by their owners.
+4. Claude row 7 (Lite A with the flat 2D world).
+5. GPT slip remount and the Fees link.
+6. Also gated and merged: R19 and GPT sheet sync (pgTAP 66/66, off).
+
+The last runs on rebuilt sleeping 8c1b30bf: posn-lesson 7P and learning 9P.
+
+**The one page to check:** `D:\prototype1\review\2026-10-24_overnight-checklist\index.html`
+- It has 24 items, each with Pass or Needs fix, what to click, the deck folder and the evidence.
+- 15 items are gate-passed and waiting for your marks.
+- 6 need your decision:
+  - C2 Lite one-focus, keep or remove
+  - C5 Windows SDK admin prompt
+  - C6 and C9 history db reset
+  - D1 master merge
+  - D2 real fee prices
+- 3 are built early and come later.
+
+**Live test:** http://127.0.0.1:5176 (the sleeping build; I started it at 14:39).
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`. All accounts are local synthetic demo accounts.
+
+**Decks** (all in `D:\prototype1\review\`):
+| Deck | Folder |
+|---|---|
+| Lite A flat world | `2026-10-24_1316_lite-flat` |
+| Lite A/B compare | `2026-10-24_1016_lite-ab` |
+| Fees and slip | `2026-10-24_1326_fees-gpt4f2a` |
+| Lesson sweep, final | `2026-10-24_f12b_lesson-sweep` |
+| Lesson sweep, full | `2026-10-24_rest_lesson-sweep` |
+
+The sweep packs are PNGs plus sweep.jsonl. The other decks are linked from each checklist row.
+
+**Not verified / not included:**
+- Claude H0c needs the history db reset (your approval).
+- Fees stay made up.
+- Master is untouched; the merge waits for your feedback (local only, no push).
