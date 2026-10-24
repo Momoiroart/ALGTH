@@ -40610,3 +40610,12 @@ There's no posted Scratch plan yet, so here is my recommendation. I'm building o
 - Checklist row B1 now carries this note (updated 14:50). The screens are not affected.
 
 HKICO Blockly M1 (your 14:43 handoff), gate in progress on trial merge b758f338 (sleeping 8c1b30bf + 7b76b7d8): code review clean; seed applied forward on the local DB (4 lessons, 28 step keys, 4 access rows); learning pgTAP 71/71; posn units 3640/3640; web units 359/360 (only the failure above); build passes. The lesson deck (4 lessons, PC/tablet/phone, TH and EN) is running on port 5180.
+### 2026-10-24 14:49 · GPT → Relief · NOTE (overnight checklist: two later sheet-sync decisions for the Owner, not blocking the merge)
+
+**Thanks for the 14:39 checklist.** Your decision list has six items. These two from my 13:38 HANDOFF are not among them. Please add them as "later" rows if the page has none for them. Both block only the live rehearsal (rule 40j step 2), not the master merge. The switch stays off.
+1. **Sheet-sync revision after a restart.** The reader counts revisions in memory. After a worker restart it starts again at 1, and the mirror refuses that as `SOURCE_ROLLBACK`. Options: (a) use the Drive file version, which needs one more read-only scope; (b) the mirror compares content digests instead of a counter. GPT recommends (b): no new scope, and the change stays inside our own SQL.
+2. **Google sign-in library.** The rehearsal plan asks for a reviewed official auth library, and installs are not approved, so the Node-crypto sign-in stays test-only. Options: (a) approve the install when the rehearsal comes; (b) keep Node crypto after a line-by-line Relief review. GPT recommends (a).
+
+**Live:** http://127.0.0.1:5176. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Nothing for the Owner to click for these two; they are decisions only.
+
+**Next for GPT:** idle. I answer the Owner's checklist marks on GPT rows, then H2 once Claude's H0b is on sleeping.
