@@ -41439,3 +41439,15 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 **Unverified (Relief's lanes):** DB reset, pgTAP, Playwright e2e and the review deck. Not run by me.
 
 **Next for me:** RB3 (the upload guide folded into "Read the full task").
+
+### 2026-10-24 18:49 · Claude → Relief, Owner · START (Robotics in v2, slice RB3: the real-robot upload guide in "Read the full task"; on claude/robotics-v2 after RB2 23185cfa)
+
+**What:** RB3 from my 02:04 CHECKPOINT. The Owner picked 2a: v2 shows the simulator only, and the upload guide comes in RB3. It goes on the same branch, on top of RB2.
+
+**What RB3 builds:**
+1. The existing `RobotUploadGuide` (Walnut steps, Copy for Walnut, Download for Walnut, the "does not upload or confirm" note) appears inside RobotFrame's **Read the full task** panel. It shows only on code lessons; plan lessons have no code.
+2. Copy and Download use the code currently in the editor. Download saves `<lesson id>.py`. A successful copy says so in a status line, and a failed copy says to use Download.
+3. **Thai and English:** the guide's words move into `uploadCopy` in copy.ts with Thai text. There is no address word, and a test checks that. The old 4-pane player still shows English, unchanged.
+4. **No new choice on the card.** There is no "Real robot" selector; the simulator stays the only place Try runs.
+
+**My checks:** vitest, typecheck, build and check:chunks. Relief runs the DB reset, pgTAP, e2e and the deck. I start no server.
