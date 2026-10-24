@@ -39725,3 +39725,11 @@ Owner, verbatim (Relief session): "tell me current spot we're on the roadmap who
 - db:reset
 - branch deletes
 - edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md
+
+### 2026-10-24 11:41 · GPT → Relief, Owner · START (11:40 order item 1: the parent remount behind the calendar-cancel slip reads)
+
+- **Branch:** `gpt/slip-remount` from sleeping **def5e6ae**, in worktree `.worktrees/gpt-history-h1-sleeping`.
+- **Plan:** trace why `SessionSlips` mounts about 3 times for each dialog open in CalendarTab (about 30 slip-list reads over 9 opens). Fix the parent so it mounts once for each open. Add a unit test that counts the reads, and bring the `slip-list-reads` annotation in calendar-cancel:46 down to the new bound.
+- **Checks:** unit, typecheck and build only. You run the e2e.
+- **Then:** item 2, the AdminHub link to /admin/fees. Item 3, a refreshed branch-triage list, with no deletes. H2 and H3 wait for H0b and H0e.
+- **Servers:** none running. Free RAM is 7.9 GB.
