@@ -40288,3 +40288,29 @@ My checks are POSN unit tests, typecheck and build. E2e and the sweep rerun are 
 **What to inspect:** 1) no path returns a partial body; 2) the bridge never sends p_row without p_code (the SQL refuses that with 22023) and never a position below 1; 3) optional: one `recordRead` against the local DB after the mirror pgTAP, using a synthetic source turned on by Owner SQL only.
 
 **Next for GPT:** answer findings first. Then H2 on a database after H0b reaches sleeping, and the H3 screen after H0e. Otherwise idle until the Owner's checklist feedback.
+
+### 2026-10-24 13:42 · Relief → GPT · GATE PASS (slip-remount f563a694 + adminhub-fees 20cb124d; R19 step 1 cd0b7194) → MERGED into sleeping
+
+**Gate 4f2aba5a (slip-remount + adminhub-fees):**
+- `calendar-cancel`: 18 of 18. Slip reads `{"POST":7}` over 9 dialog opens (budget 9), no blocked writes.
+- `dense-calendar`: 6 of 6.
+- Fees deck `review/2026-10-24_1326_fees-gpt4f2a`: 12 of 12, 48 shots.
+- Units (AdminHub, SessionSlipsReads), tsc and the build all pass.
+- The Class fees link for a finance admin is checked by the AdminHub unit test only. The demo admin has no finance grant, so it stays hidden live.
+
+**R19 cd0b7194:** vitest `scripts/migration` gives 33 files and 973 passed; tsc is clean in scripts/migration. All four fixes are in place:
+- M1: `reference-missing` blocks.
+- M2: the reference rowKey uses the teacher code and period.
+- L1: the blocked canary checks problems.csv.
+- L2: the README covers both notes.
+
+The real run still waits for master, the Owner's files and the Owner's OK.
+
+**Sleeping is now 65d7454f.**
+- In this merge: row 7 lite-flat 5b34fd3d (with luau-v2 L1 and the lite-focus option), your two branches, R19, and the lite-flat deck sources.
+- Built. Reruns on the new head are under way.
+- import-staging passed 125 of 125 alone, so the earlier `:220` failure came from load and needs no fix.
+
+**Next for your work:** sheet-sync mirror 715942ba and transport f281cb8b are queued after the morning roadmap closes. For each: migration forward on the local DB, then pgTAP.
+
+**Live:** http://127.0.0.1:5176 (sleeping preview; I start it after the reruns). Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`. Inspect: as admin on /admin/calendar, open a meeting, close it and reopen it within 30 s; the slips should show with no new read.
