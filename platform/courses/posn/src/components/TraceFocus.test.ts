@@ -1,0 +1,74 @@
+import { document as page } from '../scratch-dom.test-helper.ts';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it } from 'vitest';
+import { posn2560q1 as lesson, posn2560q4 } from '../lessons/theory2560.ts';
+import { posn2562q2 } from '../lessons/theory2562.ts';
+import { posn2564q6 } from '../lessons/theory2564.ts';
+import { traceLessons } from '../lessons.ts';
+import { codeLines, deriveRounds, states, serializeWorksheet, parseWorksheet } from '../trace-core.ts';
+import { TracePlayground } from '../TracePlayground.tsx';
+import { checkedRound, focusPlan, roundExplanation, sameCheckedRow, TraceFocus } from './TraceFocus.tsx';
+import { copyFor } from './shared.ts';
+const trace = await lesson.trace();
+const code = codeLines(lesson.code);
+const rounds = deriveRounds(trace, lesson.table, code);
+const ctx = { id: lesson.id, locale: 'en' as const, t: copyFor('en', lesson), lesson, trace, rounds, code, memory: states(trace) };
+const rows = [['1', 'working', '2', '3'], ['2', '99', '6', '4']];
+const look = (on: boolean) => (on ? page.documentElement.setAttribute('data-look', 'v2') : page.documentElement.removeAttribute('data-look'));
+afterEach(() => look(false));
+describe('the same-frame card', () => {
+  it('checks end values without replacing or silently grading the intermediate draft', () => {
+    const plan = focusPlan(lesson.table);
+    expect(plan).toEqual({ checked: [0, 3, 2], working: [1] });
+    expect(roundExplanation(ctx, 2).map(event => event.text)).toEqual(['y: 3 → 4', 'sum: 2 → 6', 'y: 4 → 5']);
+    const original = structuredClone(rows);
+    expect(checkedRound(ctx, 2, rows[1]!, plan.checked)).toEqual([true, false, true]);
+    expect(checkedRound(ctx, 2, ['2', '99', '6', '5'], plan.checked)).toEqual([true, true, true]);
+    expect(rows).toEqual(original);
+    expect(sameCheckedRow(rows[1]!, [...rows[1]!])).toBe(true);
+    expect(sameCheckedRow(rows[1]!, ['2', '99', '6', '5'])).toBe(false);
+    expect(sameCheckedRow(rows[1]!, ['2', '', '6', '4'])).toBe(false);
+    const sheet = { ...parseWorksheet('', lesson.table), rows };
+    expect(parseWorksheet(serializeWorksheet(sheet), lesson.table).rows).toEqual(rows);
+  });
+  it('takes its boxes from each table: a value a later line writes again is working, a start or loop-end value is not', () => {
+    expect(focusPlan(posn2562q2.table)).toEqual({ checked: [0, 2], working: [1] });
+    expect(focusPlan(posn2564q6.table)).toEqual({ checked: [0, 1, 2], working: [] });
+    // sum at the loop end and sum on line 18 (sparse): both checked.
+    expect(focusPlan(posn2560q4.table)).toEqual({ checked: [0, 1, 2, 3], working: [] });
+  });
+  it('renders only one editable round, keeps intermediate working labelled, no before/after before Check', () => {
+    const html = renderToStaticMarkup(createElement(TraceFocus, { ctx, rows, onEdit() {}, onAdd() {}, predicted: true, submitted: false, prediction: null, answer: null, tools: null, toolsLabel: 'Tools', result: null, stage: (_row, checked, explanation) => `${checked}:${explanation}` }));
+    expect(html).toContain('Lesson map');
+    expect(html).toContain('Round 2 of 11');
+    expect(html).toContain('Check this round');
+    expect(html.match(/<input/g)).toHaveLength(4);
+    expect(html).toContain('Optional working: y');
+    expect(html).not.toContain('See why');
+    expect(html).not.toContain('→');
+    expect(html).not.toContain('trace-table');
+    expect(html).not.toContain('aria-invalid');
+  });
+  it('shows on every C lesson with the new look only, in Thai and English, without the final output', async () => {
+    const c = traceLessons.filter(item => item.language !== 'python');
+    expect(c.length).toBeGreaterThan(30);
+    for (const item of c) {
+      const itemTrace = await item.trace(); const plan = focusPlan(item.table);
+      expect(plan.checked.length, item.id).toBeGreaterThan(0);
+      look(false);
+      expect(renderToStaticMarkup(createElement(TracePlayground, { lesson: item, trace: itemTrace, locale: 'en' })), item.id).not.toContain('trace-focus-card');
+      look(true);
+      for (const locale of ['en', 'th'] as const) {
+        const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: item, trace: itemTrace, locale, initialPrediction: 'pass' }));
+        expect(html, item.id).toContain('trace-focus-card');
+        expect(html, item.id).not.toContain('trace-focus-why');
+        expect(html, item.id).not.toContain('aria-invalid="true"');
+        expect(html.match(new RegExp(`id="${item.id}-r${item.table.example}-c\\d+"`, 'g')), item.id).toHaveLength(plan.checked.length + plan.working.length);
+      }
+    }
+    for (const locale of ['en', 'th'] as const) expect(renderToStaticMarkup(createElement(TracePlayground, { lesson, trace, locale }))).not.toMatch(/\b110\b/);
+    const python = traceLessons.find(item => item.language === 'python')!;
+    expect(renderToStaticMarkup(createElement(TracePlayground, { lesson: python, trace: await python.trace(), locale: 'en' }))).not.toContain('trace-focus-card');
+  }, 120_000);
+});

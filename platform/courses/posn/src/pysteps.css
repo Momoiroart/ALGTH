@@ -253,24 +253,7 @@
 /* HKICO round 2, concept A (Owner 20 Oct 17:18, accepted 21:46): one header row with the lesson map, ONE focus card for a
    choice or console step (prompt, program and answer together, not three boxes) and the scene beside it; the verdict sits
    on the card and on the picked answer (icon + word + colour). Code steps keep their own layout (data-kind=code) for now. */
-.py-map ol{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0;padding:0;list-style:none}
-.py-map li>button,.py-map li>span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 14px;border:1.5px solid transparent;border-radius:22px;background:#ece9f3;color:var(--color-muted);font:inherit;font-size:15px;line-height:1.3}
-.py-map li>button{cursor:pointer}
-.py-map li[data-done]>*{background:#e3f4ea;color:#1f7a4d}
-.py-map li[data-star]>*{border-color:#8a5a00;color:#8a5a00;background:#fff2cc}
-.py-map li[data-now]>*{border:2.5px solid var(--color-primary);background:var(--color-surface);color:var(--color-ink);font-weight:700}
-.py-map-star{font-size:13px;font-weight:700}
-.py-map-count{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 7px;border-radius:12px;background:var(--color-surface);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
-.py-map li[data-now] .py-map-count{background:var(--color-primary);color:var(--trace-on-primary,#fff)}
-.py-map-line{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--color-muted)}
-@media (max-width:1023px){
-  .py-map ol{flex-wrap:nowrap;justify-content:stretch}
-  .py-map li{flex:1 1 0;min-width:0}
-  .py-map li>button,.py-map li>span{width:100%;justify-content:center;padding:4px}
-  .py-map-name,.py-map-star{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .py-map li:is([data-done],[data-star]) .py-map-count{display:none}
-}
-@media (min-width:1024px){.py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* Lesson map styles live with LessonMap so C and Python load the same rules. */
 
 /* The mark on a judged card: ✓ right in green, ✗ wrong in orange, with words for a screen reader (ChoiceCard). */
 .py-choice li{position:relative}
