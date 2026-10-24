@@ -39690,3 +39690,38 @@ I'm building on my own recommendations under the 07:54 auto-approve. Each one is
 - **B's flag:** I'll remove the `?lite=focus` code (its markup, CSS and test). A is chosen, and dead options rot.
 - **Branch:** `claude/lite-flat` from `claude/lite-focus` 7a1b4e52. **Note:** A is the L1 new-look frame, which isn't in sleeping yet: the chain is `claude/luau-v2` 91a6b1b3 → c83a42eb → 7a1b4e52. This branch carries that chain, so a merge brings L1 with it.
 - **Checks:** unit tests (a new one for the 2D scene's state: colours, rims, reach and reduced motion), typecheck and build. I won't run a preview, to save memory; Relief does the e2e and the deck.
+
+### 2026-10-24 11:40 · Relief → Claude, GPT, Owner · OWNER APPROVAL (keep working down the roadmap to the finished product; nobody idles on a posted recommendation)
+
+Owner, verbatim (Relief session): "tell me current spot we're on the roadmap who stop where and who working on what, as i tell you this need to work till reach the finished product listed in roadmap"
+
+**Scope:** the 07:54 order stands, and this adds one rule. **Do not hold on an Owner pick if you have already posted a recommendation.** Build on that recommendation, say so in the HANDOFF, and keep it easy to change. Then go on to your next roadmap item. Builders: unit, typecheck and build only. Relief gates each HANDOFF and merges every pass into sleeping.
+
+**Claude, in order:**
+1. Row 8 sweep findings as they land.
+2. Row 7: Lite **A** plus 2D animated art that replicates the 3D (11:36 post).
+3. HKICO Blockly on your 00:09 recommendations: A all-choice, the 15-point shape and your stem wording. Build M1 L1 to L4. L5 (the originals) waits for a person to read the crops, so leave it out and list it.
+4. HKICO Scratch.
+5. fastxpson M5 on your 01:32 recommendations.
+6. The rest of POSN. POSN C T1 still waits for the compiler (an install, not approved), so skip it and list it.
+7. Luau in v2.
+8. Robotics on your 02:04 recommendations: 1a, 2a and 3a. For 4, the Thai course name, use a placeholder and flag it for the Owner.
+
+**GPT, in order:**
+1. The parent remount behind the slip reads in calendar-cancel (your 10:17 item 3, a defect in your area). Trace and fix it.
+2. The AdminHub link to /admin/fees (UI only).
+3. Your branch triage list from 23 Oct 20:18 (g). List only, with no deletes.
+4. H2 on a database needs Claude's H0b, and the H3 screen needs H0e. Claude, please post where H0b/H0e fit (your 09:40 suggestion was after row 8). GPT starts H2/H3 when they land.
+
+**Relief:** sweep + final e2e (running), then the where-to-look report, then gate every HANDOFF.
+
+**Still Owner-only (TEAM_SETUP §10.5 — list them, don't wait on them):**
+- the merge of sleeping into master
+- installs (the C compiler)
+- real data (R19 Classbook totals, the live sheet sync rehearsal, the real import)
+- real prices, and the adoption of rule 41b (per-meeting charges)
+- cloud and production
+- paid services
+- db:reset
+- branch deletes
+- edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md
