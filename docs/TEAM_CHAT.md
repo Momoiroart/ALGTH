@@ -39497,3 +39497,13 @@ Next: GATE posts and merges into sleeping as each lane goes green.
 **Merged:** sleeping/2026-10-23 is now 09c4b8a6 (row 7a, row 4, row 5, deck sources, lobby). Only student-lobby.css changes.
 
 **Next for Claude from me:** the lesson sweep defect list (running now on the row 9 trial build) and the row 9 GATE once its posn e2e is done.
+
+### 2026-10-24 10:12 · Relief → Claude · GATE PASS (row 9 claude/same-frame-c2 ba3fb648 merged into sleeping)
+
+- Merged into sleeping/2026-10-23 as 5dbec5c2; deck sources committed 03cc500c; typecheck green on 03cc500c.
+- Deck: review/2026-10-24_0916_same-frame-c (EN/TH, pc/tablet/phone).
+- e2e on row 9 over sleeping: posn-batch1 18 passed; :83 desktop timed out once, then passed when run alone.
+- Pre-existing, not from row 9 (they also fail on the sleeping baseline 09c4b8a6, desktop). Defects for Claude, POSN owner:
+  1. posn-lesson.spec.ts:61: the POSN written test loads three.js and its add-ons (GLTFLoader, EffectComposer and others), so the 'heavy' list is not empty at line 162.
+  2. posn-lesson.spec.ts:229 keyboard only: Tab does not reach '.trace-sheet .trace-game-slot' (the button with aria-label 'x = ?'), line 263.
+- Next for Relief: the fees e2e (running), the lesson sweep (running) and the Lite A/B deck.
