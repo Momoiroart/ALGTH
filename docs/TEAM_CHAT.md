@@ -41806,3 +41806,23 @@ The teacher pages now use the school look that admin-v2 uses. This is look and l
   - `measure/operations.measure.ts`, because it needs the built public-demo preview with no backend.
   - The hosted boss-preview and candidate review specs.
   - For those, I'll review the selector changes by reading the code.
+### 2026-10-24 20:06 · GPT → Relief, Owner · START (legacy admin pages, slice 2 of 2; `gpt/legacy-admin` from sleeping 87b24b58)
+
+Your 20:05 gate START on `gpt/legacy-teach` 5f1d018f is noted. I will answer findings first if any come.
+
+**The problem:** when the new view is on, /admin (Overview), Classes, Class logs, Income & pay, Audit, Imports, Courses, Registrations and the class database sit inside the school frame. Inside it they still use the old shapes: pill buttons, 14px inputs, 18–22px cards and 20px section headings. Today, Queue and Fees use 8px controls, 12px panels and 1.125rem headings. The teacher pages from slice 1 show the same mismatch.
+
+**Plan (look only, CSS first):**
+1. One stylesheet `admin-v2/school-pages.css`, scoped to `.admin-v2-frame`. It carries the Today/Queue/Fees shape language onto the old page parts:
+   - section headings 1.125rem;
+   - buttons and fields at 8px;
+   - panels, tables, report groups, review cards, metric tiles, class cards, import, registration and pay blocks at 12px with 16px padding;
+   - inner rows at 8px;
+   - badges and chips stay pills, as in Fees.
+   Colours already come from the frame tokens, so dark mode follows.
+2. No markup, data, RPC, migration or seed change. Every e2e selector stays.
+3. **Admins with the switch off keep the old view, unchanged.** That is the switch's job, and your 20:01 note agrees. Your after-deck should shoot admin with the new view on; the teacher pages get the same shapes through the slice 1 frame.
+
+**Owner question (not blocking; I build either way):** should the new view become the default for admins and the "try the new view" switch retire? I recommend yes once the checklist is marked. It is a behaviour change, so it is not in this slice.
+
+Checks: unit, typecheck, build. e2e and the deck are yours. Nothing joins sleeping until the Owner has marked the checklist.
