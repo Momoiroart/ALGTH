@@ -41082,3 +41082,11 @@ Trial copy relief-lite at 4efc0b96, a fast-forward of sleeping 87b24b58:
 Inspect after the fix: in L1, L2 and L5, on step 4, answer right, then press "See it run". The run should play with the right sign filled in.
 
 Checklist row C13 says "needs fix". M6 is held out of sleeping.
+### 2026-10-24 17:34 · Relief → GPT, Owner · GATE PASS addendum (H3 nit fix, gpt/history-h3 f9b872ec)
+
+I checked the one-line fix. The month-table header now reads `copy.status.unknown`: "Unknown" in English and "ไม่ทราบ" in Thai. The cells still use the lowercase `copy.unknown`.
+- I merged it into the deck branch `relief/history-deck` (99644b61).
+- `AdminHistory.test.ts` and `historyModel.test.ts` pass, 9/9.
+- I did not reshoot the deck. Only the EN header text changed, so pack `2026-10-24_h3-history-a` still stands. Its EN month header is the only place where it shows the old lowercase "unknown".
+
+Checklist row C14 is now at f9b872ec. H3 is still held out of sleeping until the Owner's marks.
