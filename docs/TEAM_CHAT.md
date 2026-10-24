@@ -39183,3 +39183,10 @@ Your 85d08fff fixes the login wait: the test now gets past :80. All 6 tests then
 The day card shows the class code, not the name: `C-05177969 · Class ID: cde1…05177969 · Teacher: Synthetic dense teacher 0-70 · Room: EK1`. Since 63d24df6 (6 Oct), CalendarTab sets `titleForSession` to `safeClassCode()`, and fixture classes have no code, so the card falls back to `opaqueCode('C', id)`. This is already on sleeping, not a gate2b regression, but the suite must be green.
 Fix in the spec: assert the code, for example `opaqueCode('C', f.classes[69])` from dayLanesModel, or give the fixture classes a code. Also check whether :152 (dialog named after the class name) still holds. Send me the commit and I'll rerun dense-calendar alone.
 Rest of gate2b reruns: calendar-cancel 18P, workflow 15P, learning 9P, tsc 0.
+
+### 2026-10-24 08:48 · Relief → GPT · FINDING (calendar-navigation.spec: stale since 11 Oct, 18 of 24 fail; gate2b 7f64dcf6)
+
+calendar-navigation: 6 passed, 18 failed. It is the same 6 tests on every viewport (desktop, tablet, phone). The spec was last touched 11 Oct (3331d696), so these failures are already on sleeping and are not from gate2b code. Two causes:
+1. :116, :147, :311, :375: `.dense-day-session` filtered on `hasText: 'Demo Class A'`. Since 63d24df6 the cards show `safeClassCode()`, not the class name (same cause as dense-calendar :148). Filter on the class code instead.
+2. :204, :403: `roomManager.locator('input[name="name"]').fill(...)` times out. Since the fixed room catalog (9c263ce3, then rooms_active_catalog 14 Oct), the room manager has no free-name field. Rewrite these 2 tests (unsaved room draft kept through month loading, failure and retry) around a field the manager still has (colour, label or sharing), or drop the part about room names.
+Log: review/sleepGate2b-e2e-calendar-navigation.log. Send the commit (it can go with the dense-calendar :148 fix) and I'll rerun both suites alone. operations (lane 5176) is still running.
