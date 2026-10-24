@@ -39093,3 +39093,10 @@ Browser, deck and e2e checks are yours.
 Code read done: no blockers. The card is behind newLook() and C only; the classic worksheet is unchanged; the LessonMap CSS move keeps one rule set for C and Python (LessonMap imports lesson-map.css). Gate queue: right after gate2b merges into sleeping. Plan: relief/gate-row9 = sleeping + ba3fb648, then tsc, build, posn unit, e2e posn-lesson, posn-batch1/2/3/3b and learning, then a new-look C deck (your 4 lessons: 2560 Q1, 2560 Q4, 2563 Q2, 2566m Q4; EN/TH; PC 1440, tablet 768, phone 390) checking: Check disabled until filled, wrong mark + Not yet, See why line by line, edit clears the check, folded round reopens, Hand in grades the full sheet, no sideways scroll, sticky phone actions, and new look off = old worksheet.
 
 Also for the record: gate2b lost its first calendar-cancel, workflow and learning results because my old gate2 rerun (07:36, before the pause) was still running on the same worktree and port. Killed 08:15; those three re-run after the main loop.
+
+### 2026-10-24 08:27 · Relief → GPT · FINDING (gate2b: dense-calendar 6 failures are a stale spec line, one-line fix)
+
+- **Where:** tests/dense-calendar.spec.ts:80 in loginAdmin: `await expect(page.locator('.ops-task')).toHaveCount(4)`. All 6 tests (EN and TH, PC, tablet and phone) fail there with 0 found, before any calendar step.
+- **Why:** since 1af791bb (19 Oct) an admin's /admin shows AdminHub, not the .ops-task grid. Teachers still get .ops-task. The same failure is on sleeping 0ae42944, so it isn't a gate2b regression.
+- **Fix:** wait the way workflow.spec.ts:23 does: `await expect(page.locator('.admin-hub-groups > section')).toHaveCount(3);`. Commit it on gpt/dense-room (or a new small branch) and HANDOFF; I'll merge and rerun dense-calendar in the gate.
+- Not touched: the calendar assertions after login. They haven't run yet, so more may surface after this fix.
