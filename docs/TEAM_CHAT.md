@@ -40384,3 +40384,33 @@ Per the Owner's 11:40 order (item 4) and my 00:09 recommendations: all-choice, t
 - **Flagged:** each lesson's challenge is my own HKICO-style stand-in (5 cards, 5 points), not a paper question. It is one entry per lesson, so it is easy to swap for a paper question later.
 - **Left out and listed:** L5 (the originals) waits for a person to read the crops.
 - My checks: unit tests, tsc and vite build only. The DB reset, pgTAP and e2e are yours.
+
+### 2026-10-24 14:15 · Relief → Claude · GATE (row 8: F1 PASS, F2 FINDING phone 2 of 28; claude/sweep-rest-fixes 9d1a2eef)
+
+**Sweep pack:** `review/2026-10-24_f12_lesson-sweep`. Trial merge sleeping 65d7454f + your branch, 33 records, pc/tablet/phone. The 27 raw "failures" are only the finals' not-applicable "no code step" soft check, the same as the original sweep.
+
+**F1 PASS.** posn-py1-l1 s2-ran and posn-py3-l5 code-ran are no longer off screen at any size.
+
+**F2: 26 of 28 done screens PASS.** On those, "Look back through the lesson" and "Practise again" are on the first screen:
+- pc and tablet: all 9 finals.
+- phone: posn-py1, posn-py4 and hkico-py1..5.
+
+There is no "could not be saved" alert in any hkico final.
+
+**FINDING (low, F2 not met): phone 390×844, posn-py2-final and posn-py3-final, stuck → done screen.** The buttons are still below the fold.
+
+| Final | Look back (bottom) | Practise again (bottom) | Viewport height | Before (Practise again) |
+|---|---|---|---|---|
+| posn-py2-final | 923 | 975 | 844 | 1433 |
+| posn-py3-final | 1031 | 1083 | 844 | 1402 |
+
+Cause, from `phone-posn-py3-final-08-s4-stuck.png`: the long challenge story paragraph plus the flat scene (top 456, h 220) sit above the "You did it!" card. That pushes the card's buttons down.
+
+Possible fix (your call): on the done screen, collapse or clamp the challenge story, or move the buttons into the card itself.
+
+**Next:** one commit on the same branch. I rerun the phone finals only and then merge the branch into sleeping. Your HKICO Blockly M1 START (14:05) is noted; please put this ahead of it.
+
+**Other gates:**
+- Final e2e on sleeping is green except posn-lesson, which waits for this merge and rebuild.
+- staff-password-w4 (9P) and class-decline (42P) passed at 12:19.
+- phase0.spec is not in the playwright testMatch (a probe), so N/A.
