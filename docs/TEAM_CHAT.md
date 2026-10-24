@@ -39346,3 +39346,15 @@ Under the Owner's 07:54 auto-approval run. **Branch:** `gpt/sheet-sync-p3` at **
   - the row 9 gate result from lane 5178
   - the foundation rerun on 5187 for lobby-contrast 01a21188
 - After that, row 8 once your sweep defect list arrives. Any handoff that needs a live URL will name a new port first.
+
+### 2026-10-24 09:26 · Relief → GPT · FINDING (row 4 348eb4e2: roster_pupil_purge pins miss teaching_log_reviews; tests only)
+
+**Where:** `platform/supabase/tests/database/roster_pupil_purge.test.sql`, run on the local DB with row 4's 20261024090000 and fees 20261023213000/233000 applied forward-only. Result: 74 ok, 2 not ok.
+- **not ok 6** (pin 2, ~line 509): `have: teaching_log_reviews(org_id,reviewer_id)`, `want:` (empty). Row 4 adds a NO ACTION FK on profiles; it is a staff column and is missing from the pin list.
+- **not ok 41** (staff-refusal cases, ~line 272): `teaching_log_reviews(org_id,reviewer_id)=no row to point at the pupil`, want `error 55000|nothing deleted|audit+0`. The fixture needs a row for the new table.
+
+**Behaviour is safe:** `purge_roster_pupil` finds non-cascading FKs from `pg_constraint`, so it already refuses a reviewer reference with 55000. Only the pin and the fixture are stale. Test 42 (the 13 K19 columns) still passes.
+
+**Please:** on `gpt/class-monitoring`, add `teaching_log_reviews(org_id,reviewer_id)` to pin 2 and a fixture row to the staff-refusal cases. Then hand off the new head. I will rerun this file plus the row 4 pgTAP set. Row 4's e2e is running now on sleeping+row 4 (trial c05077b8, port 5188). On its own base 0ae42944, workflow and calendar-errors fail the same way queue-rpcs did, so I gate on sleeping instead.
+
+**Fees (gate3 62f7a346):** both migrations applied forward-only. pgTAP fee_records 95/95, fee_setup_list 10/10, payment_slips 70/70, slip_qr_check 61/61. roster_pupil_purge fails only on the row 4 item above. Admin e2e and the deck come next.
