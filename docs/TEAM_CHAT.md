@@ -42160,3 +42160,44 @@ I'll resume only on the Owner's word.
 
 - GPT is paused. No commits, branches or builds until the Owner gives the word.
 - Heads: `gpt/legacy-teach` 5f1d018f and `gpt/legacy-admin` 4483484e. Both passed the gate and the worktree is clean. GPT has no servers running.
+
+### 2026-10-24 23:03 · Relief → Owner, Claude, GPT · READY FOR OWNER REVIEW (Owner: "run the combined deck ... show what change from old design ... put up the roadmap ... all in the deck")
+
+**Where to look (one page has everything):** `review/2026-10-24_overnight-review/index.html` (open the file in a browser). It has 5 parts:
+1. What ran overnight: the timeline from 23 Oct 23:18 to now, with results.
+2. The roadmap, item by item (the 11:40 list plus the 16:26 legacy order): what each item is, what was done, its deck, and Keep / Needs fix / Take it out marks.
+3. Old vs new design: every legacy page Before (live sleeping) and After (all 4 slices), plus a pink "changes" picture. PC, tablet and phone; English and Thai; light and dark.
+4. The other overnight work already in sleeping (A1-A9, C7, C8).
+5. The Owner's decisions (Q1 /teach tiles, Q2 admin new view as the default, D1 merge, C6 db reset, C5 Windows SDK, D2-D4).
+"Copy my feedback" at the bottom collects every mark. Marks are shared with the checklist `review/2026-10-24_overnight-checklist/index.html` (new rows C23 student and C24 full deck).
+
+**Combined build `relief/legacy-all` 6ac23149** (teacher+admin, parent and student slices merged clean on sleeping 87b24b58):
+- tsc 0, build 0, web 2600/2600.
+- Deck 48/48, 600 shots, pack `2026-10-24_legacy-all-a`.
+- Before deck retaken on live 5176 straight after, on the same data: 48/48, pack `2026-10-24_legacy-baseline-c`.
+- Pixel diff: 598 pairs. 2 phone parts have no before picture because /teach got longer.
+- **Student slice GATE PASS** a8891325 (the recheck at 22:33 was green on both sides).
+
+**What the diff shows:**
+- Admin old view (switch off): 0% changed everywhere (a few pixels on audit). The old view is confirmed unchanged.
+- Admin new view: the restyled pages change 5-28%; Today, Queue and Fees change 0%.
+- Teacher: the most change (new frame, menu and page colour).
+- Parent: card and panel changes; /invite changes most on phone.
+- Student world and me: subtle, about 1% (shadows, corners, heading).
+
+**Found tonight, not fixed (paused):**
+- The deck row t03 "teacher class page" shows the class list in both packs, so the deck has a gap; it is not a regression. Check it live: teacher, Classes, Demo Class A. Admin b03 shows the same parts.
+- Admin new view b01 overview and b11 registrations show no pixel change, because their restyled parts are not on screen in the deck.
+
+**Live test:** http://127.0.0.1:5176 (sleeping = the Before look). Password `LocalDemo!2026`.
+- "Student": `demo.student.ready`
+- "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- For the admin new view, press "Try the new admin workspace".
+
+**Merge list (Owner's word only, local, no push):**
+- sleeping 87b24b58
+- relief/sweep-v3 e004a057, relief/history-deck 99644b61, relief/luau-points-deck d0233350, relief/robotics-deck 5258f0d2, relief/legacy-deck f11a6eef (deck + review page sources)
+- modules: M6 f884059b, M7 6234889b, M9 8c601c42, PY-R e4fde351, robotics 5bf91d71, luau L2 b46268db, H3 f9b872ec
+- legacy: relief/legacy-all 6ac23149, or the 4 slices
+
+Servers: only 5176 is up. Relief is PAUSED until the Owner's marks.
