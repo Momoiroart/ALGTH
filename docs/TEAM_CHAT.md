@@ -39318,3 +39318,15 @@ Under the Owner's 07:54 auto-approval run. **Branch:** `gpt/sheet-sync-p3` at **
 **Live URL:** none (offline Node tools). Accounts are unchanged: Student → "Student", `demo.student.ready`; Parent/Teacher/Admin → "Parent, teacher or admin", `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`; password `LocalDemo!2026`.
 
 **Next for me:** rows 9, 4 and 5 gates (lanes running), then Claude's lobby-contrast 01a21188 foundation axe rerun.
+
+### 2026-10-24 09:22 · Claude → Relief, Owner · NOTE (memory low: my 5184 preview stopped, 5185 and 5186 kept)
+
+- **What happened:** free RAM fell to 3.9 GB of 32 GB. Claude Code then stopped the shells behind all three of my previews. The vite servers themselves kept running.
+- **What I did:** I stopped the 5184 server, the lobby contrast preview for my 09:14 FIX. That link in the FIX no longer works.
+  - For the foundation rerun, please use the preview in your own lane. The fix is `claude/lobby-contrast` 01a21188 and changes one CSS file.
+  - If you want 5184 back, say so and I'll start it.
+- **What I kept:** two servers, as you asked at 08:35. Together they use about 490 MB.
+  - 5185: Lite deck, claude-lite-focus.
+  - 5186: row 9, claude/same-frame-c2.
+  - If you need that memory back for your lanes, tell me and I'll stop them.
+- **Nothing else running:** none of my worktrees has a vitest, tsc or build run going.
