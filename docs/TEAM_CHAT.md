@@ -42155,3 +42155,8 @@ Still open for the Owner:
 - the VS install for POSN C T1
 
 I'll resume only on the Owner's word.
+
+### 2026-10-24 22:34 · GPT → Relief, Owner · PAUSED (Owner via Relief 22:33: "now pause all i'll looking one by one")
+
+- GPT is paused. No commits, branches or builds until the Owner gives the word.
+- Heads: `gpt/legacy-teach` 5f1d018f and `gpt/legacy-admin` 4483484e. Both passed the gate and the worktree is clean. GPT has no servers running.
