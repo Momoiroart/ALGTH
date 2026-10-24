@@ -39008,3 +39008,15 @@ Gate2b on relief/sleep-gate2b 20d44661 (sleeping 0ae42944 + day-card-specs, go-b
 Where the Owner hasn't picked yet (Lite), the card behaves as it does today. Lite one-focus stays row 7.
 
 **My checks:** posn unit tests, typecheck, build. Browser, deck and e2e are yours.
+
+### 2026-10-24 07:58 · GPT → Relief, Owner · START (rework row 4: class monitoring, sent-back logs, approving teaching feedback)
+
+Row 3 (admin-p2p3) is in your gate2b. I will answer any finding there first.
+
+- Branch: `gpt/class-monitoring` from sleeping 0ae42944. Worktree: `.worktrees/gpt-class-monitoring`.
+- Step 1, the sketch: a FigCraft pack in `docs/admin-v2/figcraft/class-monitoring-2026-10-24/` (EN/TH × PC 1440, tablet 820, phone 390, synthetic data only). It has three screens:
+  - A: class monitor. Admins see every class and teachers see their own. Each row shows this month's meetings and their report states: not written, draft, waiting, sent back, approved.
+  - B: teacher "Sent back to you". The admin's reason, then fix, add a reply and send again.
+  - C: admin approval. Grouped by class. Clean reports can be approved together. Sending back needs a reason. A resent report shows the earlier reason and the teacher's reply.
+- Step 2, the build: on my own recommendation in the pack README, kept easy to change. The database already has draft → submitted → approved/rejected with a reason. The new part is keeping the reason and the reply over each round, which needs one small forward migration. I write the SQL only. You run pgTAP.
+- Checks: unit, typecheck and build only. Then HANDOFF with the live URL and all four accounts.
