@@ -125,15 +125,17 @@ async function warmControls(page: Page, role: MeasureRole, count: FixtureClasses
   }
   // Reports may auto-read teaching_log_evidence. Income & pay has only the explicitly allowed teacher summary RPC.
   const base = role === 'admin' ? '/admin' : '/teach', segment = role === 'admin' ? 'pay' : 'income';
+  // Teachers have the school look: their pages are in the side menu, not the tab strip.
+  const tabs = role === 'admin' ? '.ops-tabs' : '.app-navigation';
   check('warm-navigation');
-  await page.locator(`.ops-tabs a[href="${base}/${segment}"]`).click();
-  await expect(page.locator(`.ops-tabs a[href="${base}/${segment}"]`)).toHaveAttribute('aria-current', 'page');
+  await page.locator(`${tabs} a[href="${base}/${segment}"]`).click();
+  await expect(page.locator(`${tabs} a[href="${base}/${segment}"]`)).toHaveAttribute('aria-current', 'page');
   await expect(page.locator(ROOT_WORKSPACE)).toHaveAttribute('aria-busy', 'false');
   if (role === 'admin') await expect(page.locator('.payroll-export')).toBeVisible();
   // Visible summary proves the teacher RPC has settled; no amount or report values are read.
   else await expect(page.locator('.pay-visual:not(.pay-visual-admin)')).toBeVisible();
-  await page.locator(`.ops-tabs a[href="${base}/classes"]`).click();
-  await expect(page.locator(`.ops-tabs a[href="${base}/classes"]`)).toHaveAttribute('aria-current', 'page');
+  await page.locator(`${tabs} a[href="${base}/classes"]`).click();
+  await expect(page.locator(`${tabs} a[href="${base}/classes"]`)).toHaveAttribute('aria-current', 'page');
 }
 
 test('sequential read-only local operations measurements', async ({ browser }) => {

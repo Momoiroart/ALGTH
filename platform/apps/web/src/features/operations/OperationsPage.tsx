@@ -52,6 +52,8 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const canPreview = admin && auth.roles.includes('admin');
   const sharedWorkspace = useSharedAdminWorkspace();
   const workspace = { ...sharedWorkspace, enabled: canPreview && sharedWorkspace.enabled };
+  // Teachers always have the school look (the side menu holds these pages); admins once they turn the new view on.
+  const schoolLook = workspace.enabled || !admin;
   const previewCopy = auth.locale === 'en' ? adminV2En : adminV2Th;
   const location = useLocation();
   const tabsRef = useRef<HTMLElement>(null);
@@ -95,8 +97,8 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   return (
     <section className={`ops-page${workspace.enabled ? ' admin-v2' : ''}`}>
       <header className={workspace.enabled && tab === 'calendar' ? 'school-calendar-page-heading' : undefined}>
-        {!workspace.enabled && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
-        <h1>{workspace.enabled ? previewTitle : copy.title}</h1>
+        {!schoolLook && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
+        <h1>{schoolLook ? previewTitle : copy.title}</h1>
       </header>
       {canPreview && !(workspace.enabled && tab === 'calendar') && <div className="admin-v2-switch">
         <button type="button" onClick={workspace.toggle}>
@@ -104,7 +106,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         </button>
         {workspace.enabled && <p>{previewCopy.note}</p>}
       </div>}
-      {!workspace.enabled && <nav ref={tabsRef} className={`ops-tabs${admin ? ' ops-admin-tabs' : ''}`} aria-label={copy.pages}>
+      {!schoolLook && <nav ref={tabsRef} className={`ops-tabs${admin ? ' ops-admin-tabs' : ''}`} aria-label={copy.pages}>
         {tabs.map((t) => (
           <NavLink key={t} to={`${base}/${segments[t][admin ? 'admin' : 'teach']}`} aria-current={tab === t ? 'page' : undefined}>
             {t === 'class-database' ? registerCopy.tab : t === 'courses' ? courseCopy.tab : t === 'registrations' ? inboxCopy.tab : copy.tabs[t]}

@@ -37,7 +37,8 @@ describe('R9 views', { timeout: 30_000 }, () => {
     const { OperationsHome } = await import('./OperationsHome');
     const { OperationsPage } = await import('./OperationsPage');
     expect(render('/teach', createElement(OperationsHome, {}))).toContain('href="/teach/income"');
-    expect(render('/teach/classes', createElement(OperationsPage, {}))).toContain('href="/teach/income"');
+    // The teacher's tab strip moved into the side menu (school look); school-shell.test covers the link there.
+    expect(render('/teach/classes', createElement(OperationsPage, {}))).not.toContain('ops-tabs');
     site.hosted = true;
     expect(render('/teach', createElement(OperationsHome, {}))).not.toContain('href="/teach/income"');
     expect(render('/teach/classes', createElement(OperationsPage, {}))).not.toContain('href="/teach/income"');

@@ -732,7 +732,7 @@ async function teacherChecks(run: RoleRun) {
   await recorder.check('teacher: Classes shows the preview class and its pupil', async () => {
     await expect(page.locator('.ops-workspace')).toBeVisible();
     const options = (await picker.count()) ? await picker.locator('option').allInnerTexts() : [];
-    const incomeTab = await page.locator('.ops-tabs a[href="/teach/income"]').count();
+    const incomeTab = await page.locator('.app-navigation a[href="/teach/income"]').count();
     const pupils = (await roster.count()) ? await roster.locator('tbody th[scope="row"]').evaluateAll(cells => cells.map(cell => cell.firstChild?.textContent?.trim() ?? '')) : [];
     if (hosted) {
       if (strict) {
@@ -751,7 +751,7 @@ async function teacherChecks(run: RoleRun) {
   if (await roster.count()) await shoot(run, { id: '20-teacher-classes',
     title: locale => label(locale, 'Teacher › Classes: class and roster', 'ครู › ชั้นเรียน: ชั้นเรียนและรายชื่อนักเรียน'),
     focus: () => page.locator('.ops-class-heading'),
-    before: async locale => { await expect(page.locator('.ops-tabs a[aria-current="page"]')).toHaveText(copyFor(locale).ops.tabs.classes); },
+    before: async locale => { await expect(page.locator('.app-navigation a[aria-current="page"]')).toHaveText(copyFor(locale).ops.tabs.classes); },
     check: locale => { const c = copyFor(locale); return checkText({
       location: `Teacher › ${label(locale, en.nav.classes, th.nav.classes)} (/teach/classes).`,
       inspect: `The class name and facts, then the roster row (${c.ops.student} / ${c.ops.account}) and the tabs above.`,
