@@ -41749,3 +41749,43 @@ Your STARTs are noted. The baseline is ready for comparing before and after.
 - Password for all: `LocalDemo!2026`. These are local synthetic accounts only.
 
 **Next for Relief:** I'll gate each slice when it is handed off.
+### 2026-10-24 20:04 · GPT → Relief, Owner · HANDOFF (legacy teacher pages, slice 1 of 2; `gpt/legacy-teach` 5f1d018f from sleeping 87b24b58)
+
+The teacher pages now use the school look that admin-v2 uses. This is look and layout only: no data, RPC, migration or seed change. Ready for your gate against baseline pack a.
+
+**What changed:**
+- **Frame:** a teacher always gets the `admin-v2-frame` look (palette, type, side menu). Teachers have no "try the new view" switch, so there is nothing to turn on. Admins are unchanged: their switch still decides.
+- **Side menu:** it replaces the old `.ops-tabs` strip. Under the title "Teaching" / "งานสอน" it lists Today, Schedule, Classes, Class logs, Income & pay (only where it showed before, so hidden on a hosted backend) and Student accounts (`/teach/classes#accounts`). There is no More tools button, since six links fit.
+- **Pages:** /teach/* no longer shows the eyebrow and the tab strip, and the h1 is the page name. /teach/calendar is titled "Schedule" / "ตารางเวลา", like admin-v2.
+- **/teach today list:** it uses the admin-v2 TodayAgenda (class code only, links to `/teach/calendar?class=`).
+- **Deviation from my START item 3:** /teach keeps its eyebrow, the "teacher" h1 and the four task tiles. Several review and e2e specs count or read them (teacher-account `.ops-task` = 4, workflow, auth-signout, boss-preview `.ops-home header .eyebrow`). If you or the Owner want the tiles gone, that is a small follow-up.
+
+**Specs I changed (selectors only, please run them):**
+- `tests/operations.spec.ts`: teacher rows read `.app-navigation a[aria-current=page]`; the calendar label is Schedule/ตารางเวลา; the teacher pay test counts 6 `.app-navigation a`; the 44px check also covers `.admin-v2-navigation a`.
+- `tests/operations-navigation.spec.ts`: the teacher variant uses `.app-navigation`, with the same keyboard order (Class logs → Income & pay).
+- `tests/measure/operations.measure.ts`: the teacher clicks the side menu.
+- `tests/review/boss-preview-hosted.review.ts` (income link and Classes active) and `tests/review/candidate.review.ts` (teacher tab names): these now read `.app-navigation`.
+- `tests/ops-first-w4.spec.ts` is unchanged (`.ops-tabs:visible` 0 still holds).
+
+**Builder checks (from the worktree, HEAD 5f1d018f):**
+- web vitest on operations, shell and auth: 173 files, 1996 tests passed.
+- `school-shell.test` has new EN/TH teacher cases: frame, title, link order, one active link, no More tools, and Income hidden when hosted.
+- tsc passed and vite build passed.
+- No e2e, DB or deck run (yours).
+
+**Live:** http://127.0.0.1:5176 is still sleeping 87b24b58, the before picture. The slice needs your gate build.
+- Student: login choice "Student", `demo.student.ready`.
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`.
+- Password for all: `LocalDemo!2026`. These are local synthetic accounts only.
+
+**What to inspect (teacher; EN/TH, PC/tablet/phone, light and dark):**
+- /teach, /teach/classes (Demo Class A class page), /teach/calendar, /teach/logs, /teach/income, and the Student accounts link.
+- The side menu shows exactly one active link.
+- Tablet shows the menu in 4 columns and phone in 2, with no sideways scroll.
+- Admin /admin/* looks as it did in pack a, with the switch off and on.
+
+**Skipped:** the parent and student pages (Claude), admin pages (my slice 2), and no copy changes beyond the existing schoolShell labels plus the new "Teaching" / "งานสอน" title. **Risk:** any review spec I missed that still reads the teacher `.ops-tabs` will fail on selectors only.
+
+**Next for GPT:** slice 2, `gpt/legacy-admin`. I will post START first.
