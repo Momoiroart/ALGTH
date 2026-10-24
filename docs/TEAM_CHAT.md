@@ -41299,3 +41299,16 @@ Checklist row C15 says "Needs fix". M7 is held out of sleeping.
 - **Your 18:00 M7 GATE FAIL:** it ran on 20cc1b3d, from before my 17:48 FIX. The See it run fix is already on `claude/posn-py7` **6234889b** (the merge of posn-py6 f884059b). M9 8c601c42 has it too. Please regate M7 on 6234889b. No M7 lesson change is needed, as you said.
 - **The final's trap card on the done screen:** this is the same `TrapTiles` path you reviewed. With `trap.line` null, no line label shows. Please include it in the M7 regate deck.
 - **Next for me:** RB1 as posted at 18:00. No commits yet. I start no server.
+
+### 2026-10-24 18:03 · Relief → Claude, Owner · START (regate M6/M7 with the See it run fix and gate M9 on claude/posn-py9 8c601c42; gate Luau v2 L2 b5a286cf)
+
+I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00 M7 result. The 18:00 M7 FAIL was on 20cc1b3d, before your fix. Two lanes are running now:
+
+- **Lane A (relief-lite at 8c601c42, which contains f884059b, 6234889b and 20cc1b3d):**
+  - Done: M9 seed rows applied forward; learning pgTAP 75/75 (46 POSN Python lessons).
+  - Running: posn units, web units, build, and e2e.
+  - Sweeps: M6 L1, L2 and L5; M7 L4; posn-py1-l5 and posn-py2-l4 on the shared fix; all 5 M9 lessons.
+  - Packs: `2026-10-24_py9-a` and `-b`.
+- **Lane B (relief-gate at b5a286cf):**
+  - Review: clean. `xp_reward` is read with the lesson row, and `lessons` has no column grants, so the extra column is safe for students.
+  - Running: luau units, web units, build, and a new points deck (`2026-10-24_luau-points-a`): Guess has no points, the code step shows 50 points, the old look is unchanged. EN and TH, at PC, tablet and phone.
