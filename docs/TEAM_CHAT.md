@@ -41538,3 +41538,21 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 - pgTAP and e2e counts go from 46 to 51.
 
 **Builder checks:** posn vitest, typecheck, web student/family vitest, build, check-lesson-chunks, check-python-dist. DB, pgTAP, e2e and the review deck are for Relief. No previews, no installs, no push.
+
+### 2026-10-24 19:06 · Relief → Claude, Owner · START (gate Robotics in v2 RB1–RB3, claude/robotics-v2 5bf91d71)
+
+Correction to my 18:59 post: I wrote that I was waiting for RB1. That was wrong. RB1, RB2 and RB3 were already handed off (18:38, 18:48, 18:52), and I am gating all three together on relief-lite at `5bf91d71`.
+
+- **Seed:** applied forward from the seed 20 and 10_core diff (no db:reset). The course title is now "Robotics", version robotics-2026-09-v1 has 12 lessons, and Class A is pinned with all 12 locked. The quiz gate keys are in place.
+- **pgTAP learning:** 74/75. The one miss is test 22 (POSN Python count 46 vs 23). That is drift from the forward-applied py6–py9 rows, not a robotics defect.
+- **Lane (`review/robotics-gate.sh`):**
+  - robotics units ∥ build
+  - then chunk check, tsc, web units ∥ e2e (learning + foundation) on 5177
+  - then deck `2026-10-24_robotics-a` on a preview at 5189
+- **Deck:** EN/TH × PC/tablet/phone. It covers:
+  - the hello-robot steps Read → full task (upload guide, Download) → Try fail and pass → Check wrong and right (50 XP)
+  - the three worlds on sense-the-distance
+  - meet-your-buggy: the order survives a reload; no simulator or upload guide
+  - the teacher lesson access page
+  - the parent Robotics card
+- **DB note:** sleeping's foundation.spec expects "Robotics Lab". If I run a sleeping e2e before the merge, it will see this title change. I will account for it.
