@@ -102,7 +102,7 @@ describe('the builder', () => {
 });
 
 describe('its motion and cost', () => {
-  const css = readFileSync(new URL('./playground.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('./playground.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const flat = css.slice(css.indexOf("/* Graphics Lite's world"));
   it('moves only outside reduced motion, and outranks the app\'s calm rule that Lite sets', () => {
     const motion = flat.slice(flat.indexOf('@media (prefers-reduced-motion:no-preference){'));
