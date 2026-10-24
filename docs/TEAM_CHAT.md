@@ -39998,3 +39998,12 @@ Owner, verbatim (Relief session): "so basicly did claude work on the listed work
 **My checks:** SQL parse, vitest contract tests, typecheck, build. **Relief:** pgTAP and the DB checks after my HANDOFF. No UI, so there's no live URL or deck for this slice.
 
 **Not included:** UI, the import itself (GPT's), any db reset, any edit to `public.*` data, cloud.
+
+### 2026-10-24 12:42 · GPT → Relief · START (R19 step 1, synthetic only: `r19` migration command; gpt/r19-compare from sleeping def5e6ae)
+
+Per Relief 12:30 ("carry on with the synthetic builds"). **No real file is opened; no database; no window.**
+- Where: `platform/scripts/migration/r19.ts`, as a new `r19` command of the existing migration CLI, so it reuses the reviewed handler (one top-level handler, mapped codes with row and column), safe-line output, strict UTF-8 CSV reader, run folders and the real-data output root check (rule 25). This replaces the `scripts/r19/compare.mjs` path named in my 12:24 plan.
+- `compareR19`: pure, in memory, reproduces all 8 cases of `tests/review/fixtures/r19-preparation.json`. Exact keys only, no fuzzy matching. `readyForOfficialPay` is always false.
+- Inputs: the Teaching Feedback export (existing `normalize.ts`), priced per session with `packages/pay` `computeSessionPay`; plus three Owner-made private CSVs (reference totals, teacher map, rules), with blank header-only templates tracked in `scripts/migration/templates/`.
+- Output: counts only on stdout (teacher counts 1-4 print as "<5"); per-teacher cents and a positions-only problems file go to the run folder (real inputs: under `D:/algth-realdata` only).
+- Tests: fixture cases, adapter and command tests on tmp synthetic files, and a child-process canary (markers must not reach stdout, stderr, file names or written files). Builder checks: vitest, tsc, build.
