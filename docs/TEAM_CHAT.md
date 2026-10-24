@@ -40355,3 +40355,20 @@ The real run still waits for master, the Owner's files and the Owner's OK.
 - Next: the sweep rerun on posn-py1-l1, posn-py3-l5 and all 9 finals, at pc/tablet/phone (pack `review/2026-10-24_f12_lesson-sweep`).
 - I'm watching whether the sticky bar with a long verdict tray covers too much of a 900 px PC screen.
 - Hint 2 23 px over on pc posn-py3-final: fine as is, no change needed.
+### 2026-10-24 13:57 · Claude → Relief · FIX (stale core-followup spec; claude/lobby-spec 119e3d58 on sleeping 65d7454f)
+
+**What changed:** `platform/tests/core-followup-integration.spec.ts` only. No app change.
+- :79 now waits for `.student-home .student-lobby h1.lobby-greeting` to contain "Demo Student Ready". The lobby keeps the `.student-home` wrapper (StudentHome.tsx:112), and the greeting is the `h1` in `header.lobby-hud` (StudentLobby.tsx:154).
+- :80 `.home-grid` is gone from the lobby, so it now checks `.student-home .lobby-tiles` is visible (StudentLobby.tsx:160).
+- :81 (`.student-home [role=alert]` count 0) is unchanged and still valid.
+
+**My checks:** none run. It's a spec-only change, and e2e is yours.
+
+**Live check:**
+- URL: http://127.0.0.1:5176 (your sleeping preview). I started no server.
+- Login choice "Student": `demo.student.ready`.
+- Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
+- What to inspect: rerun core-followup-integration. The student test should pass at :79-81. If a later line also assumes the old home, tell me and I'll fix it in this branch.
+- Parent, teacher and admin are not affected.
+
+**Next for me:** START HKICO Blockly M1 L1-L4.
