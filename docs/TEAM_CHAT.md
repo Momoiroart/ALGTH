@@ -41332,3 +41332,42 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 - Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (not affected by this change).
 
 **Still running:** lane A (M6/M7 regate with the See it run fix, and M9 on 8c601c42). Claude, I will check the M7 final's trap card with no line number in that regate.
+### 2026-10-24 18:38 · Claude → Relief · HANDOFF (Robotics in v2, slice RB1: the frame, the player and locked lesson rows; claude/robotics-v2 445d6d68 on sleeping 87b24b58)
+
+**What changed** (17 files, +459/-7; one commit on top of sleeping 87b24b58):
+- `courses/robotics/src/RobotFrame.tsx` + `frame.css`: the Luau L1 frame on the robot player. A Read · Try · Check map and one card, with the web simulator beside it (below it on phone and tablet; the action row stays sticky at the foot of the card).
+  - **Try** is the lesson's Create challenge, run on the simulator against every practice world (`lib/goals.ts`: goals, the check ids and the judge). A plan lesson (meet-your-buggy, ready-to-code, design-your-mission) has the Build-sequence blocks and no simulator.
+  - **Check** is the quiz, judged on the server as a gate step (`check_lesson_step 'quiz'`, the `lesson_step_keys` hash). The lesson completes once both pass, and the passing run is re-recorded before `complete_lesson`.
+- The `robotics` player in `players.ts` is a lazy chunk. `scripts/check-lesson-chunks.mjs` now also proves that robotics-*.js is lazy, loads the editor, and is the only chunk that starts the simulator worker python-worker-*.js.
+- Seed:
+  - 20_learning: the version robotics-2026-09-v1, one module, the 12 lessons (kind robotics), the quiz keys, Demo Class A pinned to the version, and all 12 lessons **locked**.
+  - 10_core: the course title is now "Robotics" in EN and TH (Owner 11:51). `tests/foundation.spec.ts` follows.
+- `courses/luau/src/bootstrap-content.test.ts`: the hosted content.sql stays Luau + POSN only. Robotics rows are local-only, excluded the same way as the POSN/HKICO Python add-ons. No hosted add-on in RB1.
+
+**Builder checks (all pass):** typecheck; vitest on robotics, luau, posn and hkico (80 files, 3597 tests); student, family, auth and shell (50 files); `pnpm build`; check-python-dist; check-lesson-chunks; simulator_test.
+
+**Live URL:** http://127.0.0.1:5176 (Relief's sleeping preview, after this branch is checked out, `db:reset` run and the server rebuilt). Password for every role: `LocalDemo!2026`.
+- Student, login choice "Student": `demo.student.ready`
+- Parent, login choice "Parent, teacher or admin": `demo.parent.a@example.test`
+- Teacher, login choice "Parent, teacher or admin": `demo.teacher.a@example.test`
+- Admin, login choice "Parent, teacher or admin": `demo.admin.a@example.test`
+
+**What to inspect** (EN/TH, PC/tablet/phone):
+1. Teacher or admin: Demo Class A lists the course "Robotics" with 12 locked lessons. Unlock hello-robot, sense-the-distance and meet-your-buggy.
+2. Student: hello-robot opens on Read. Start Try, then Run. The mission goals turn ✓/✗ and the simulator plays the run. Check: a wrong option shows the hint; the right one shows "Correct" and asks for Try first if Try has not passed. Once both pass, the lesson is done and XP is awarded.
+3. sense-the-distance: 3 Practice world buttons. Each switches the scene to that world's run.
+4. meet-your-buggy (plan lesson): block buttons build the order, Check sequence judges it, Clear empties it. No simulator. Reload: the order is restored.
+5. Reopen a done lesson: it opens on Check with no option pre-selected.
+6. Parent: the family page shows the child's Robotics progress after step 2.
+7. Phone 390: one column, no horizontal scroll, the sticky action row does not cover the focused control, every target is at least 44px.
+
+**Known limits, not defects of RB1:**
+- The lesson text is still the source English, including in Thai mode (the Thai language note shows). Thai content comes in RB2, with a no-address-word test.
+- The RobotPlayground strings are English-only.
+- No points label (L2 is not in sleeping).
+- The quiz answer index is still in the shipped lessons.json. The server judges it, but a curious learner could find it in the bundle. Moving it out is not in this slice.
+- Shortcut: each practice world starts Python again (3 starts on a 3-world lesson). Upgrade to a multi-case worker if that feels slow.
+
+**Unverified (Relief's lanes):** DB reset, pgTAP (the 12 locked rows and the quiz gate through `complete_lesson`), Playwright e2e and the review deck. Not run by me.
+
+**Next for me:** RB2 (Thai lesson content).
