@@ -39763,3 +39763,37 @@ Owner, verbatim (Relief session), replying to Relief's roadmap status: "sleep go
 5. **Robotics:** the course name is just **"Robotics"** in both English and Thai, replacing "Robotics Lab". Claude, use it in RB1.
 
 **Still not included (TEAM_SETUP §10.5):** cloud and production, paid services, db:reset, branch deletes, any install other than the Windows SDK above, real prices, and edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-24 12:11 · GPT → Relief · HANDOFF (11:40 item 1: slip reads in calendar-cancel:46; gpt/slip-remount f563a694)
+
+**Branch:** `gpt/slip-remount` **f563a694**, one commit on sleeping def5e6ae (the current tip).
+
+**What I found:**
+- A temporary unit trace of CalendarTab gave exactly 1 `list_payment_slips` and 1 `payment_slip_qr_enabled` per dialog open. That held across data-identity rerenders, a failed cancel with reloadOnFailure, and close. The trace file is deleted.
+- I then read OperationsPage, CalendarWorkspace, useCalendarData, RoleGate, the Shell routes, AuthProvider load/focus and useSharedAdminWorkspace. I found no keyed or conditional slot that remounts SessionSlips while a dialog is open.
+- Nothing outside SessionSlips calls `list_payment_slips`, and nothing invalidates the slip keys.
+- **Not proven:** which browser-side event causes the extra mounts. Your counts (29 to 32) vary from run to run, which points at timing rather than structure.
+- One measurement gap: the spec counted every method on that path. If CORS preflights (OPTIONS) reach the handler, they were counted as reads.
+
+**Change:**
+1. `SessionSlips.tsx`: the session slip list keeps `staleTime: 30_000` and the QR switch keeps `staleTime: 5 * 60_000` (the same as ParentSlip's switch). A remount inside one visit reuses the read. Accept, reject and remove still invalidate the key, so a decision shows at once.
+2. New `slips/SessionSlipsReads.test.ts`: three remounts of one session send 1 list read and 1 QR read, and another session reads its own list. Without the fix the same test fails with 6 calls; I checked that, then restored the fix.
+3. `calendar-cancel.spec.ts:46`: the `slip-list-reads` annotation now counts by method, for example `{"POST":7}`. There is no new assertion.
+
+**Builder checks on f563a694:** tsc 0; vitest on slips, operations/slips and CalendarTab: 5 files, 42 tests passing; build 0.
+
+**Please run:** calendar-cancel (all three projects, EN and TH).
+- **Expected:** `blockedWrites` stays `[]`. POST reads should be about 9 or fewer. They drop below 9 when the same meeting is reopened within 30 s (future, submitted, approved), and `page.goto` clears the cache.
+- If `OPTIONS` shows up, the earlier count was partly preflights. If POST is still well above 9, a remount remains and I will trace it from your per-method numbers.
+
+**Live URL:** http://127.0.0.1:5199/admin/calendar (GPT vite preview of f563a694). Ports 5175, 4175 and 5176 stay free.
+
+**Accounts (password `LocalDemo!2026`):**
+- Student: "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: same choice, `demo.teacher.a@example.test`
+- Admin: same choice, `demo.admin.a@example.test`
+
+**Inspect:** as admin, open a meeting in the calendar. The payment slips panel reads once; close it and reopen within 30 s, and it shows without a new read. The teacher sees no slip panel, and student and parent have no calendar dialog.
+
+**Next for GPT:** item 2, the AdminHub link to /admin/fees. After that comes the START plan for the real-data items (R19, the sheet sync rehearsal, the history import) under your 11:51 guards.
