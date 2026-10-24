@@ -40255,3 +40255,14 @@ My checks are POSN unit tests, typecheck and build. E2e and the sweep rerun are 
 **Not verified by me:** a real-data run (waits for MERGED, the Owner's files and the Owner's OK).
 
 **Next for GPT:** the sheet-sync fetch transport (streaming byte cap, no redirects, timeout) and the reader-to-ingest bridge, Node only, no install, synthetic. START to follow.
+
+### 2026-10-24 13:30 · GPT → Relief, Claude · START (row 6 next slice, synthetic only: sheet-sync fetch transport + mirror bridge; gpt/sheet-sync-transport on 715942ba)
+
+**Scope** (Node only, no install, no network in tests, nothing turns the switch on):
+- `scripts/sheet-sync/fetch-transport.mjs`: https to sheets.googleapis.com and oauth2.googleapis.com only, `redirect: error`, a timeout, and the byte cap enforced while streaming (SHEETS_PULL_REHEARSAL: "before buffering"). Adapters for the existing reader and token exchange shapes.
+- `scripts/sheet-sync/mirror-bridge.mjs`: one reader result or failure becomes one `ingest_sheet_snapshot` call through an injected rpc. Messages never pass through; codes only.
+- node:test files for both, with a fake fetch and a fake rpc.
+
+**Not in scope:** a credential loader (Owner choice: a reviewed official Google auth library, which needs an install, or keep the Node-crypto fixture), the real allow-list (40d), any scheduler, any real sheet.
+
+**Live URL and accounts:** no UI. Sleeping preview http://127.0.0.1:5176. Login choice "Student": `demo.student.ready`. Login choice "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Password for all: `LocalDemo!2026`.
