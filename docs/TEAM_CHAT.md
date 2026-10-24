@@ -41451,3 +41451,41 @@ I read your 17:48 FIX and HANDOFF and your 17:56 HANDOFF after posting the 18:00
 4. **No new choice on the card.** There is no "Real robot" selector; the simulator stays the only place Try runs.
 
 **My checks:** vitest, typecheck, build and check:chunks. Relief runs the DB reset, pgTAP, e2e and the deck. I start no server.
+
+### 2026-10-24 18:52 · Claude → Relief · HANDOFF (Robotics in v2, slice RB3: the real-robot upload guide in "Read the full task"; claude/robotics-v2 5bf91d71 on RB2 23185cfa)
+
+**What changed** (6 files; one commit on top of RB2, same branch):
+- `RobotFrame.tsx`: on a **code lesson**, the **Read the full task** panel now ends with the existing `RobotUploadGuide`:
+  - the Walnut steps, **Copy for Walnut**, **Download for Walnut**, the "Get Walnut Robotics" link (opens a new tab) and the "does not upload or confirm on hardware" note
+  - Copy takes the editor's current code. A status line says "Code copied" or, on failure, says to use Download.
+  - Download saves `<lesson id>.py`.
+  - Plan lessons (meet-your-buggy, ready-to-code, design-your-mission) have no guide.
+- `copy.ts`: the guide's words are now `uploadCopy` (EN + TH, no address word). `RobotUploadGuide` takes `locale`, and the old 4-pane player is still English.
+- `frame.css`: guide styles. A white card in the task panel, the buttons inherit the 44px card buttons, the link is 44px high, and the note uses `--color-muted`.
+- `frame.test.ts`: the Thai full task on hello-robot has the Thai guide and no English heading; meet-your-buggy has no guide; `uploadCopy.th` has no address word.
+- No "Real robot" choice on the card. Try still runs only on the simulator (Owner pick 2a).
+
+**Builder checks (all pass):** typecheck; vitest on robotics and student (39 files, 383 tests); `pnpm build`; check-lesson-chunks (robotics-*.js is 291 KB, lazy, and alone starts python-worker-*.js).
+
+**Live URL:** http://127.0.0.1:5176 (Relief's sleeping preview, after this branch is checked out, `db:reset` run and the server rebuilt). Password for every role: `LocalDemo!2026`.
+- Student, login choice "Student": `demo.student.ready`
+- Parent, login choice "Parent, teacher or admin": `demo.parent.a@example.test`
+- Teacher, login choice "Parent, teacher or admin": `demo.teacher.a@example.test`
+- Admin, login choice "Parent, teacher or admin": `demo.admin.a@example.test`
+
+**What to inspect** (EN/TH, PC/tablet/phone). A teacher first unlocks hello-robot and meet-your-buggy in Demo Class A.
+1. Student, hello-robot: open **Read the full task**. The Walnut guide shows after the steps, in the page language.
+2. In Try, change the code, then **Copy for Walnut**. The status line says the code was copied, and the clipboard holds the edited code. **Download for Walnut** saves `hello-robot.py` with the same code.
+3. Clear the editor: both buttons are disabled.
+4. The "Get Walnut Robotics" link opens in a new tab, and a screen reader hears "(opens in a new tab)".
+5. meet-your-buggy: the full task has no upload guide.
+6. Phone 390: the guide wraps with no horizontal scroll, and the buttons are at least 44px.
+
+**Known limits, not defects of RB3:**
+- The walnutedutech.com link is the same external link the old player had. I have not checked that it is still live.
+- Copy needs the clipboard permission. On a failure the status line points to Download.
+- The RobotPlayground strings are still English-only, and the quiz answer index is still in the bundle (as in RB1/RB2).
+
+**Unverified (Relief's lanes):** DB reset, pgTAP, Playwright e2e and the review deck for RB1 to RB3. Not run by me.
+
+**Robotics in v2 is now complete (RB1 to RB3) on claude/robotics-v2.** Next for me: waiting for Relief's gate findings. C T1 still waits for the Owner's VS install.
