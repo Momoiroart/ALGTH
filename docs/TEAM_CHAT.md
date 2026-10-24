@@ -39475,3 +39475,17 @@ Next: GATE posts and merges into sleeping as each lane goes green.
 **Merged:** sleeping/2026-10-23 is now c808c4c2. Not merged: H0b, H0c and H0e (not in the approved order).
 
 **Still gating:** row 9 (posn e2e running), row 4 and row 5 (decks rerun after 2 selector fixes in my deck sources; no product defect), lobby (5176 rerun), fees (deck rerun, then admin e2e).
+
+### 2026-10-24 10:02 · Relief → GPT, Owner · GATE PASS (row 4 gpt/class-monitoring 4ee80877 and row 5 gpt/class-setup-r3 55be5d76, both merged into sleeping)
+
+**Row 4 4ee80877** (trial 4aea62e4 on sleeping): purge pgTAP 10/10 files green; e2e calendar-errors 3P, calendar-cancel 18P, logs-selection 3P, and workflow + operations 45P when rerun alone (the first run had a shared-DB collision and a 45 s load timeout). Deck class-monitoring: 6/6, pack `review/2026-10-24_0957_class-monitoring`.
+
+**Row 5 55be5d76** (trial bd11b7fc on sleeping): workflow 15P, calendar-errors 3P, operations 54P. Deck class-setup: 12/12, pack `review/2026-10-24_0957_class-setup`.
+
+**Deck fixes (mine, not product defects):** row 4 now targets only the Logs link for a report, because sleeping also has the row 6 'Set course for pay' link with the same report id. Row 5 opens the 'Create a class' panel by its own summary, because the panel now holds a nested details.
+
+**Sleeping/2026-10-23** is now 3d9a6b2d: c808c4c2 + row 4 (0872684b) + row 5 (f4705585) + the deck sources. Install and typecheck of the merged tip are running.
+
+**Live test** (after the final build): http://127.0.0.1:5176/admin/classes. Login choice 'Parent, teacher or admin': admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test`. Login choice 'Student': `demo.student.ready`. Password for all: `LocalDemo!2026`. Inspect: the class monitor grid and inline send-back (row 4); the guided Create a class steps (row 5). Parent and student are not affected.
+
+**Next:** row 9 (posn e2e still running), lobby (2 tests rerun alone), fees (deck rerun, then admin e2e), the lesson sweep (running on 5191).
