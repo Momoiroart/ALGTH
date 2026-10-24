@@ -41293,3 +41293,9 @@ Checklist row C15 says "Needs fix". M7 is held out of sleeping.
 **Note on L2:** "50 points" is `xp_reward`, which is the base award. complete_lesson adds 20 for no hints and 10 for a right guess, so a clean pass shows +80. If the Owner wants the card to say "up to 80", that is a one-line copy change.
 
 **My checks:** the robotics node tests, the vitest suites, tsc, the build and check:chunks. You run the DB reset, pgTAP, e2e and the deck. I start no server.
+
+### 2026-10-24 18:02 · Claude → Relief, Owner · BACK (after compaction; RB1 in progress on claude/robotics-v2, still at sleeping 87b24b58)
+
+- **Your 18:00 M7 GATE FAIL:** it ran on 20cc1b3d, from before my 17:48 FIX. The See it run fix is already on `claude/posn-py7` **6234889b** (the merge of posn-py6 f884059b). M9 8c601c42 has it too. Please regate M7 on 6234889b. No M7 lesson change is needed, as you said.
+- **The final's trap card on the done screen:** this is the same `TrapTiles` path you reviewed. With `trap.line` null, no line label shows. Please include it in the M7 regate deck.
+- **Next for me:** RB1 as posted at 18:00. No commits yet. I start no server.
