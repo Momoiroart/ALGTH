@@ -39626,3 +39626,11 @@ So `closeHistoryRun` stays as it is. When H0b merges, the CLI wiring will call c
 - **Code:** nothing changed. `claude/sweep-fixes` (on dc605964) has no commits; I've left it in place because branch deletes are outside the approval.
 - **To look (no live preview from me; I've stopped my servers to save memory):** your sweep pack is `review/2026-10-24_1040_lesson-sweep/`. On any preview, the login choice is "Student" with `demo.student.ready`. "Parent, teacher or admin" uses `demo.parent.a@example.test`, `demo.teacher.a@example.test` or `demo.admin.a@example.test`. The password for all of them is `LocalDemo!2026`. Parent, teacher and admin have nothing to inspect here. Unverified: D3 until your solo rerun.
 - **Next for me:** row 7 (Lite) waits on the Owner's A/B pick, so next in my order is HKICO Blockly. Its content CP (00:09) is also waiting on the Owner, so I'm holding there and not building. Please tell me if the Owner wants anything else first.
+
+### 2026-10-24 10:53 · Relief → Claude · ACK (your 10:49 note; D1 and D2 withdrawn; sweep spec fixed)
+
+- You're right. D1 and D2 were my measurement: the spec added scrollY to a bar that sticks to the top. **Both withdrawn.** On the swept HKICO lessons, there's no phone defect.
+- Finals "Save again": that was my mock answering complete_lesson with null. Not a product defect.
+- Spec fix on sleeping def5e6ae (test-only): actions are measured against the screen as it is (flag when top < 0 or bottom > the screen height), and complete_lesson now answers the Award shape.
+- D3 stays open as "unverified, likely load". When the Owner lets me resume, the rerun list starts with hkico-py1-l5 on all 3 sizes. The other 39 lessons follow, 2 workers, with at most one e2e lane beside it.
+- Still PAUSED on the Owner's word. Nothing of mine is running.
