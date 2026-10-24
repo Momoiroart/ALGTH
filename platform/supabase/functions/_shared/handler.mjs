@@ -1,3 +1,4 @@
+import { setupClass } from './setup-class.mjs';
 import { ApiError, requireValue, text, uuid, username, password, weakReasons, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain, cardPassword, discardedPassword } from './auth-core.mjs';
 const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
 // True only when Auth answers that the user does not exist (a lookup failure is not proof of anything).
@@ -63,8 +64,12 @@ export function createHandler(action, client, settings) {
      const memberships=checked(await client.from('class_members').select('class_id').eq('student_id',studentId).eq('org_id',actor.org_id));
      // The service-role client bypasses RLS, so a pending urgent class must
      // never grant account control, even if an admin has added its pupils.
-     const classes=checked(await client.from('classes').select('id').eq('org_id',actor.org_id).eq('teacher_id',user.id).eq('needs_admin_review',false).in('status',['active','paused']));
-     requireValue(classes.some(c=>memberships.some(m=>m.class_id===c.id)),403,'student_access_denied');
+     let allowed=false;
+     for(const membership of memberships){
+      const access=checked(await client.rpc('class_teacher_access',{p_class:membership.class_id,p_actor:user.id}));
+      if(access===true){allowed=true;break;}
+     }
+     requireValue(allowed,403,'student_access_denied');
     }
     // K17: only an active pupil gets a new password or a parent link. Checked after
     // authorization, so a caller without access still sees 403, not the status.
@@ -73,7 +78,10 @@ export function createHandler(action, client, settings) {
     return target;
    };
    let result={ok:true};
-   if(action==='change-student-password') {
+   if(action==='setup-class') {
+    requireValue(admin,403,'admin_required');
+    result=await setupClass(client,actor,body,settings);
+   } else if(action==='change-student-password') {
     requireValue(roles.includes('student'),403,'student_required');
     const student=checked(await client.from('student_profiles').select('user_id,org_id').eq('user_id',user.id).eq('org_id',actor.org_id).single());
     requireValue(student?.user_id===user.id,403,'student_required');

@@ -1,5 +1,5 @@
-// reset-staff-password (C4, contract K20; Claude's function, reviewed by Relief). An admin gives a teacher a new card:
-// a new temporary password, shown once, which the teacher must replace at the next sign-in (the forced change of
+// reset-staff-password (C4, contract K20; Claude's function, reviewed by Relief). An admin gives a teacher or parent a new card:
+// a new temporary password, shown once, which the recipient must replace at the next sign-in (the forced change of
 // change-own-password). For a forgotten password or a lost card; an admin account never gets one here (Owner's (a),
 // 30 Sep: admins are never paused, resumed or reset in the app).
 //
@@ -13,7 +13,7 @@
 //  3. The body: exactly {user_id}, a UUID, else 400 invalid_request.
 //  4. The target, read only. One refusal for every case, 403 account_not_eligible, so the reply says nothing about the
 //     account: the caller; no profile in the caller's school; a status other than active or frozen (roster_only); no
-//     teacher role in that school; the admin or the student role in any school; an Auth user without an email (the
+//     teacher role or parent-only role in that school; the admin or the student role in any school; an Auth user without an email (the
 //     card's sign-in name), or banned while the profile is active. A read that fails: 409 operation_failed.
 //     A PAUSED teacher (profile 'frozen'; freeze-account also bans the Auth user for 876000h) may get a new card too
 //     (Claude's decision, TEAM_CHAT 30 Sep 07:50: for a lost phone the admin pauses, gives a new card, then resumes).
@@ -94,7 +94,10 @@ export function createStaffResetHandler(client, settings) {
       notEligible(person?.org_id === actor.org_id && (person.status === 'active' || person.status === 'frozen'));
       const targetRoles = checked(await client.from('user_roles').select('role,org_id').eq('user_id', target));
       requireValue(Array.isArray(targetRoles), 409, 'operation_failed');
-      notEligible(targetRoles.some(row => row?.role === 'teacher' && row.org_id === actor.org_id));
+      const teacherHere = targetRoles.some(row => row?.role === 'teacher' && row.org_id === actor.org_id);
+      const parentOnly = targetRoles.some(row => row?.role === 'parent' && row.org_id === actor.org_id)
+        && !targetRoles.some(row => row?.role === 'teacher');
+      notEligible(teacherHere || parentOnly);
       notEligible(!targetRoles.some(row => row?.role === 'admin' || row?.role === 'student'));
       const account = checked(await client.auth.admin.getUserById(target))?.user;
       requireValue(account?.id === target, 409, 'operation_failed');

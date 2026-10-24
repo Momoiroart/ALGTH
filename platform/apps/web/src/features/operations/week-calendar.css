@@ -1,10 +1,3 @@
-.week-calendar { --week-active:#166534; --week-active-bg:#f0fdf4; --week-review:#92400e; --week-review-bg:#fffbeb; --week-samyan:#1d4ed8; --week-pinklao:#0f766e; --week-eakamai:#9a4b08; --week-online:#7e22ce; --week-other:#526075; --week-samyan-bg:#eff6ff; --week-pinklao-bg:#ecfdf5; --week-eakamai-bg:#fff7ed; --week-online-bg:#faf5ff; --week-other-bg:#f1f5f9; min-width:0; max-width:100%; }
-:root[data-theme=dark] .week-calendar { --week-active:#86efac; --week-active-bg:#14532d; --week-review:#fcd34d; --week-review-bg:#451a03; --week-samyan:#93c5fd; --week-pinklao:#5eead4; --week-eakamai:#fdba74; --week-online:#d8b4fe; --week-other:#cbd5e1; --week-samyan-bg:#172c47; --week-pinklao-bg:#15352e; --week-eakamai-bg:#3c2c1b; --week-online-bg:#31203e; --week-other-bg:#263044; }
-.week-calendar [data-branch] { --week-accent:var(--week-other); --week-tint:var(--week-other-bg); }
-.week-calendar [data-branch=samyan] { --week-accent:var(--week-samyan); --week-tint:var(--week-samyan-bg); }
-.week-calendar [data-branch=pinklao] { --week-accent:var(--week-pinklao); --week-tint:var(--week-pinklao-bg); }
-.week-calendar [data-branch=eakamai] { --week-accent:var(--week-eakamai); --week-tint:var(--week-eakamai-bg); }
-.week-calendar [data-branch=online] { --week-accent:var(--week-online); --week-tint:var(--week-online-bg); }
 .calendar-view-options { display:flex; flex-wrap:wrap; gap:8px; margin-block:8px 16px; }
 .calendar-view-options button { min-height:44px; }
 .calendar-view-options [aria-pressed=true] { background:var(--color-primary-soft); border-color:var(--color-primary); font-weight:800; }
@@ -91,3 +84,61 @@
  .week-day-shortcut .week-warning { font-size:.75rem; }
 }
 @media(max-width:420px) { .week-day-strip { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+/* Day uses the Week canvas, with one full-width day and the same minute scale.
+   Dense overlaps scroll inside the canvas; the list keeps full-sized controls. */
+.week-calendar[data-day-only] { margin-block:16px; }
+.week-calendar[data-day-only] .week-time-grid { display:block; overflow:auto; max-height:62vh; }
+.week-calendar[data-day-only] .week-grid-head,
+.week-calendar[data-day-only] .week-grid-body { grid-template-columns:52px minmax(0,1fr); }
+.week-calendar[data-day-only] .week-block-content { font-size:13px; }
+.week-calendar[data-day-only] .week-block-content > span, .week-calendar[data-day-only] .week-block-content > strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.week-block-content > .calendar-branch-label { margin:0; padding:2px 6px; border-radius:4px 4px 0 0; }
+.week-block[data-warning=true] .week-block-content > .calendar-branch-label { margin-inline-end:0; padding-inline-end:20px; }
+
+.week-block-content > .week-block-time { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+
+/* Crowded days: every meeting stays a readable card. The day grows, the grid scrolls sideways, the time scale
+   and the day names stay pinned, and each booked room keeps one lane with its name on top. */
+.week-time-grid[data-crowded] { overflow-x:auto; }
+.week-time-grid[data-crowded] .week-grid-head, .week-time-grid[data-crowded] .week-grid-body { inline-size:max-content; min-inline-size:100%; }
+.week-time-grid[data-crowded] .week-grid-head > span:first-child, .week-time-grid[data-crowded] .week-hour-axis { position:sticky; inset-inline-start:0; z-index:4; background:var(--color-surface); box-shadow:1px 0 var(--color-border); }
+.week-time-grid[data-crowded] .week-grid-head { z-index:5; }
+.week-day-column[data-crowded] .week-block-content > span, .week-day-column[data-crowded] .week-block-content > strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.week-lane-head { display:flex; position:relative; margin-block-start:4px; border-block-start:1px solid var(--color-border); }
+.week-lane-label { box-sizing:border-box; min-inline-size:0; padding:3px 4px; font-size:.75rem; font-weight:800; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--color-ink); background:var(--week-tint,var(--color-background)); box-shadow:inset 0 3px var(--week-accent,var(--color-muted)),inset 1px 0 var(--color-border); }
+.week-use-title { position:absolute; inset-inline-start:0; inset-block:0; box-sizing:border-box; padding:3px 4px; font-size:.75rem; font-weight:800; line-height:1.4; text-align:start; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.week-lane-line { position:absolute; inset-block:0; inline-size:1px; background:var(--color-border); pointer-events:none; }
+.week-use-lane { position:absolute; inset-block:0; inset-inline-start:0; box-sizing:border-box; background:var(--color-background); border-inline-end:1px solid var(--color-border); }
+.week-use-hour { position:absolute; inset-inline:0; box-sizing:border-box; padding:3px; display:flex; flex-direction:column; gap:2px; overflow:hidden; border-block-start:1px solid var(--color-border); }
+.week-use-chip { display:flex; align-items:center; gap:2px; box-sizing:border-box; padding:0 4px; border-radius:4px; font-size:11px; line-height:1.5; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--color-ink); background:var(--color-surface); box-shadow:inset 3px 0 var(--week-accent,var(--color-muted)); }
+.week-use-chip svg { flex-shrink:0; }
+.week-use-chip[data-state=full] { font-weight:800; box-shadow:inset 3px 0 var(--week-accent,var(--color-muted)),inset 0 0 0 1px var(--color-ink); }
+.week-use-chip[data-state=over] { font-weight:800; color:var(--ops-danger,var(--color-ink)); box-shadow:inset 3px 0 var(--ops-danger,var(--color-ink)),inset 0 0 0 2px var(--ops-danger,var(--color-ink)); }
+/* Two meetings in one room at once: white hatching in the theme's surface colour (themeColors pins backdrop colours)
+   as well as the red edge and the warning label, so it is not colour alone. */
+.week-block[data-room-clash=true] { background-image:repeating-linear-gradient(135deg,transparent 0 6px,var(--color-surface) 6px 9px); }
+/* Sideways movement on a crowded day: buttons, branch jumps, mouse drag and a thicker scrollbar. */
+.week-scroll-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block:8px; }
+.week-scroll-hint { flex:1 1 16rem; font-size:.875rem; color:var(--color-muted); }
+.week-scroll-tools button { min-inline-size:44px; min-block-size:44px; display:inline-flex; align-items:center; justify-content:center; }
+.week-scroll-jumps { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:.875rem; }
+.ops-page .week-scroll-jumps button, .week-scroll-jumps button { padding-inline:12px; font-weight:800; color:var(--color-ink); background:var(--week-tint,var(--color-surface)); border:1px solid var(--week-accent,var(--color-border)); box-shadow:inset 4px 0 var(--week-accent,var(--color-muted)); }
+.week-time-grid[data-crowded] { cursor:grab; scrollbar-width:auto; scroll-padding-inline-start:52px; overscroll-behavior-x:contain; }
+.week-time-grid[data-crowded][data-panning] { cursor:grabbing; user-select:none; scroll-behavior:auto; }
+.week-time-grid[data-crowded][data-panning] .week-block { pointer-events:none; }
+.week-time-grid[data-crowded]::-webkit-scrollbar { block-size:16px; inline-size:12px; }
+.week-time-grid[data-crowded]::-webkit-scrollbar-thumb { background:var(--color-muted); border-radius:8px; border:3px solid var(--color-surface); }
+.week-time-grid[data-crowded]::-webkit-scrollbar-track { background:var(--color-background); }
+@media(max-width:767px) { .week-scroll-tools { display:none; } }
+/* The week opens squeezed. A crowded day offers Show rooms; the open day keeps its name pinned while scrolling. */
+.ops-page .week-rooms-toggle, .week-rooms-toggle { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-block-size:44px; padding-inline:10px; margin-block:4px; font-size:.8125rem; font-weight:800; border:1px solid var(--color-primary); border-radius:10px; background:var(--color-primary-soft); color:var(--color-ink); }
+.week-day-heading .week-rooms-toggle { inline-size:calc(100% - 4px); white-space:normal; line-height:1.3; }
+.week-day-heading[data-open] { text-align:start; background:var(--color-primary-soft); box-shadow:inset 0 3px var(--color-primary); }
+.week-day-heading[data-open] > button:not(.week-rooms-toggle), .week-day-heading[data-open] > small, .week-day-heading[data-open] > .week-rooms-toggle { position:sticky; inset-inline-start:60px; inline-size:max-content; max-inline-size:min(100%,320px); }
+.week-day-heading[data-open] > button:not(.week-rooms-toggle) { justify-content:flex-start; }
+.week-day-column[data-busy] { background-color:color-mix(in srgb,var(--color-primary-soft) 55%,transparent); }
+/* Phones have no Week grid: the list header offers Day view, where a crowded day has Same time (Owner, 9 Oct 05:54). */
+/* Beats .week-controls button (display:inline-flex), so the button stays hidden at 768 px and wider. */
+.week-controls .week-open-day { display:none; }
+@media(max-width:767px) { .week-controls .week-open-day { display:inline-flex; min-block-size:44px; align-items:center; } }

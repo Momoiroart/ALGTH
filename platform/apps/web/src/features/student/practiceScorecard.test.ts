@@ -55,13 +55,13 @@ describe('the practice points of a paper', () => {
   it('papers in year order, then by English name (end-of-camp 2566 before the 2566 midterm), whatever the map order', () => {
     const every = Object.keys(practiceQuestions).reverse().map(slug => lesson(slug, 'ready'));
     expect(practiceScorecard(every).map(score => score.paper.id))
-      .toEqual(['theory2560', 'theory2561', 'theory2562', 'theory2563', 'theory2564', 'theory2565', 'endcamp2566', 'theory2566m', 'theory2567m']);
+      .toEqual(['theory2560', 'theory2561', 'theory2562', 'theory2563', 'theory2564', 'theory2565', 'endcamp2566', 'theory2566m', 'theory2567m', 'posn1-68']);
     expect(practiceScorecard(every).map(score => score.paper.id)).toEqual(practicePapers.map(paper => paper.id));
   });
   it('every shipped question passed on one’s own: each paper complete at its full total of our points', () => {
     const all = practiceScorecard(Object.keys(practiceQuestions).map(slug => lesson(slug, 'mastered')));
     expect(all.every(score => score.complete && score.earned === score.possible)).toBe(true);
-    expect(all.reduce((sum, score) => sum + score.questions, 0)).toBe(37);
+    expect(all.reduce((sum, score) => sum + score.questions, 0)).toBe(38);
   });
   it('points are written as they are: whole numbers plain, halves and quarters as decimals, never rounded away', () => {
     expect([0, 4, 4.5, 1.75, 0.5, 12].map(practicePoints)).toEqual(['0', '4', '4.5', '1.75', '0.5', '12']);
@@ -139,23 +139,30 @@ describe('the learner’s lessons page', () => {
     expect(cards(html).map(text => text.split(' | ')[0])).toEqual(['POSN 2560', 'POSN 2561']);
     // Relief's P3: after the unit's region (labelled by the unit's name), not inside it, since it counts every unit.
     const unit = html.slice(html.indexOf('<section class="course-map-unit" aria-labelledby="unit-heading">'), html.indexOf('<section class="practice-papers"'));
-    expect(unit).toContain('<h2 id="unit-heading">Loops</h2>');
+    // The unit heading takes focus when a unit opens (tabindex -1).
+    expect(unit).toContain('<h2 tabindex="-1" id="unit-heading">Loops</h2>');
     expect(unit.split('<section').length, 'the unit region is closed before the scorecard opens').toBe(unit.split('</section>').length);
-    expect(html).toContain('<div class="course-map-main"><section class="course-map-unit" aria-labelledby="unit-heading">');
+    expect(html).toContain('<div class="course-map-main"><nav class="course-selection-bar"');
+    expect(html.indexOf('class="island-chart"')).toBeLessThan(html.indexOf('class="course-map-unit"'));
   });
   it('the class picked on the map: only that class’s lessons count', () => {
     const data = map([lesson('posn-2560-q1', 'mastered'), lesson('posn-2560-q2', 'ready')], new Map([['class-a', [lesson('posn-2560-q1', 'locked')]], ['class-b', [lesson('posn-2560-q1', 'mastered'), lesson('posn-2560-q2', 'ready')]]]));
-    expect(cards(page({ isPending: false, isError: false, data }, '/learn/courses?class=class-a'))).toEqual(['POSN 2560 | 0 of 1 question passed | 0 of 1 practice point']);
-    expect(cards(page({ isPending: false, isError: false, data }, '/learn/courses?class=class-b'))).toEqual(['POSN 2560 | 1 of 2 questions passed | 1 of 2 practice points']);
+    expect(cards(page({ isPending: false, isError: false, data }, '/learn/courses?course=posn&class=class-a'))).toEqual(['POSN 2560 | 0 of 1 question passed | 0 of 1 practice point']);
+    expect(cards(page({ isPending: false, isError: false, data }, '/learn/courses?course=posn&class=class-b'))).toEqual(['POSN 2560 | 1 of 2 questions passed | 1 of 2 practice points']);
   });
   it('in Thai too', () => {
-    expect(cards(page({ isPending: false, isError: false, data: map([lesson('posn-2560-q1', 'completed')]) }, '/learn/courses', 'th'))).toEqual(['สอวน. 2560 | ผ่าน 1 จาก 1 ข้อ | คะแนนฝึก 0.5 จาก 1 คะแนน | stamp (stamp shown)']);
+    expect(cards(page({ isPending: false, isError: false, data: map([lesson('posn-2560-q1', 'completed')]) }, '/learn/courses?course=posn', 'th'))).toEqual(['สอวน. 2560 | ผ่าน 1 จาก 1 ข้อ | คะแนนฝึก 0.5 จาก 1 คะแนน | stamp (stamp shown)']);
   });
-  it('while the map loads, and when it fails: the page’s own loading and retry states, no guessed scorecard', () => {
-    expect(page({ isPending: true, isError: false, data: undefined })).toContain(`<div class="data-state" role="status"><p>${studentEn.loading}</p></div>`);
-    const failed = page({ isPending: false, isError: true, data: undefined, refetch: vi.fn() as never });
+  it.each(['en', 'th'] as const)('while the map loads, and when it fails: loading and retry states, no guessed scorecard (%s)', locale => {
+    const t = locale === 'en' ? studentEn : studentTh;
+    const pending = page({ isPending: true, isError: false, data: undefined }, '/learn/courses', locale);
+    expect(pending).toContain('role="status"'); expect(pending).toContain(t.loading);
+    expect(pending).not.toContain('practice-papers'); expect(pending).not.toContain('island-chart');
+    const failed = page({ isPending: false, isError: true, data: undefined, refetch: vi.fn() as never }, '/learn/courses', locale);
     expect(failed).toContain('role="alert"');
+    expect(failed).toContain(t.loadError); expect(failed).toContain(`<button>${t.tryAgain}</button>`);
     expect(failed).not.toContain('practice-papers');
+    expect(failed).not.toContain('island-chart');
   });
   it('a map with only Luau lessons shows no section', () => {
     const luau = { ...lesson('luau-foundations-1', 'mastered'), courseId: 'posn' };

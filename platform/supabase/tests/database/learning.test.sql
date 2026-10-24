@@ -31,7 +31,9 @@ select throws_ok($$select public.save_lesson_draft('f1000000-0000-4000-8000-0000
 select lives_ok($$select public.save_lesson_draft('f1000000-0000-4000-8000-000000000001','print(1)','demo-v1')$$,'own draft persists');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='luau'),18::bigint,'map includes all18 safe Luau titles');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='luau' and x->>'access_state'='open'),1::bigint,'map exposes one open real lesson');
-select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='trace'),37::bigint,'map lists the 37 POSN written-test lessons');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='trace' and x->>'course_slug'='posn'),37::bigint,'map lists the 37 POSN C written-test lessons');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='posn-python'),23::bigint,'map lists the 23 POSN Python lessons (L1 to L5 and the final in module 1, PY2 L1 to L4 and the final in decisions, PY3 L1 to L5, Q33 and the final in while loops, PY4 L1 to L4 and the final in loop patterns)');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='hkico-python'),29::bigint,'map lists the 29 HKICO Python lessons (module 1: L1 to L5 and the final; module 2: L1 to L4 and the final; module 3: L1 to L5 and the final; module 4: L1 to L5 and the final; module 5: L1 to L5 and the final)');
 select ok(not exists(select 1 from jsonb_array_elements(public.get_my_course_map()) x where x ? 'code' or x ? 'answer'),'map does not expose solutions');
 select is((select draft_code from public.lesson_progress),'print(1)','saved exact draft');
 select is((select attempts from public.lesson_progress),0,'draft does not invent attempt');
@@ -70,7 +72,8 @@ select is((select count(*) from public.lesson_progress),0::bigint,'other-class t
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
 set local role authenticated;
-select is((select count(*) from public.lesson_progress),1::bigint,'assigned teacher sees learning');
+-- Scoped to the demo student this file reset: the teacher also teaches e2e fixture classes, whose rows may remain.
+select is((select count(*) from public.lesson_progress where student_id='00000000-0000-4000-8000-000000000005'),1::bigint,'assigned teacher sees learning');
 select throws_ok($$select public.save_notebook('f1000000-0000-4000-8000-000000000001','overwrite')$$,'42501',null,'teacher cannot write child note');
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',true);

@@ -1,0 +1,12 @@
+{
+ "weather": {"code": "t = 35\nif t > 30:\n    print(\"hot\")\nelif t > 20:\n    print(\"warm\")\nelse:\n    print(\"cool\")\n"},
+ "chain": {"code": "s = 72\nif s >= 80:\n    print(\"A\")\nelif s >= 70:\n    print(\"B\")\nelif s >= 60:\n    print(\"C\")\nelse:\n    print(\"D\")\n", "trace": true},
+ "order": {"code": "s = 95\nif s >= 50:\n    print(\"pass\")\nelif s >= 90:\n    print(\"star\")\nelse:\n    print(\"try again\")\n"},
+ "nested": {"code": "a = 6\nb = -2\nif a > 0:\n    if b > 0:\n        print(\"both\")\n    else:\n        print(\"only a\")\nelse:\n    print(\"a not positive\")\n", "trace": true},
+ "tile": {"code": "n = 5\nif n > 0:\n    print(\"plus\")\n____ n == 0:\n    print(\"zero\")\nelse:\n    print(\"minus\")\n", "show": true},
+ "tile-elif": {"code": "n = 5\nif n > 0:\n    print(\"plus\")\nelif n == 0:\n    print(\"zero\")\nelse:\n    print(\"minus\")\n"},
+ "tile-if": {"code": "n = 5\nif n > 0:\n    print(\"plus\")\nif n == 0:\n    print(\"zero\")\nelse:\n    print(\"minus\")\n"},
+ "tile-else": {"code": "n = 5\nif n > 0:\n    print(\"plus\")\nelse n == 0:\n    print(\"zero\")\nelse:\n    print(\"minus\")\n"},
+ "tie": {"code": "x = 7\ny = 7\nif x > y:\n    print(x - y)\nelif x == y:\n    print(\"tie\")\nelse:\n    print(y - x)\nif x % 2 == 1:\n    if y % 2 == 0:\n        print(\"odd-even\")\n    else:\n        print(\"odd-odd\")\n"},
+ "challenge": {"code": "x = -3\ny = -3\nif x==y:\n    if y>0 and x>0:\n        print(x+y)\n    else:\n        print(x*y)\nelif x>y:\n    print(x-y)\nelse:\n    print(y-x)\n"}
+}

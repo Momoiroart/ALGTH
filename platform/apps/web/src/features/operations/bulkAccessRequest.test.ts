@@ -98,3 +98,17 @@ describe('W5 request and recovery contract', () => {
     expect(bulkAuthorityKey({ ...data, classes: [{ ...data.classes[0], teacher_id: null, status: 'archived' }] }, 'class', { ...actor, roles: ['admin'] })).not.toBeNull();
   });
 });
+
+
+it('keeps lesson controls for both teachers before handover, then only the new teacher',()=>{
+ vi.useFakeTimers();
+ try {
+  const pending={...data,classes:[{...data.classes[0],teacher_id:'teacher',class_target_teacher_id:'next',previous_teacher_id:'teacher',teacher_effective_from:'2026-11-01'}]};
+  vi.setSystemTime(new Date('2026-10-31T16:59:59Z'));
+  expect(bulkAuthorityKey(pending,'class',actor)).not.toBeNull();
+  expect(bulkAuthorityKey(pending,'class',{...actor,id:'next'})).not.toBeNull();
+  vi.setSystemTime(new Date('2026-10-31T17:00:00Z'));
+  expect(bulkAuthorityKey(pending,'class',actor)).toBeNull();
+  expect(bulkAuthorityKey(pending,'class',{...actor,id:'next'})).not.toBeNull();
+ } finally {vi.useRealTimers();}
+});

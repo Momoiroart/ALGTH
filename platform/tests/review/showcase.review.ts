@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { freshLearner } from '../support/learner';
 import { clearLearningSql, demoOrg, runLocalSql, seedPassword } from '../support/local-db';
@@ -13,7 +14,7 @@ type Locale = 'en' | 'th';
 const settle = async (page: Page) => { await page.waitForLoadState('networkidle'); await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined)))); };
 
 async function signIn(page: Page, locale: Locale, user: string, adult = false) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   if (adult) await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user);
@@ -28,7 +29,7 @@ async function shot(page: Page, info: TestInfo, locale: Locale, id: string, titl
 
 for (const locale of ['en', 'th'] as const) {
   test(`${locale} login`, async ({ page }, info) => {
-    await page.goto('/login'); await page.locator('.language-switch select').selectOption(locale);
+    await openSignIn(page); await page.locator('.language-switch select').selectOption(locale);
     await page.waitForTimeout(600);
     await capture(page, info, { id: `01-login-${locale}`, title: `Sign-in with the rescue story (${locale === 'en' ? 'English' : 'ไทย'})`, fullPage: false,
       check: 'The story world (islands, bridge, explorers, Beep asking for help) is the main attraction; the mission card with three runnable code lines; the sign-in card with Student / Parent, teacher or admin. Phone: the sign-in form on the first screen.' });

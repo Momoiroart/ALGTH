@@ -12,7 +12,9 @@
  *  hold them, past 2^53 (99999 * 99999 * 99999 * 99999 is 99996000059999600001). wrapped: after an int overflow, what
  *  MSVC and gcc print when it differs from the exact value: every int step kept to 32 bits (2147483647 + 1 prints
  *  -2147483648, 1 << 31 >> 31 prints -1). */
-export interface CValue { type: 'int' | 'double'; value: number; letter?: boolean; logic?: boolean; digits?: string; wrapped?: string }
+export interface CValue { type: 'int' | 'double'; value: number; letter?: boolean; logic?: boolean; digits?: string; wrapped?: string;
+  /** The value as its language prints it, when not C (a Python lesson's scratch paper: 5.0, True). */
+  shown?: string }
 // times-sign: 3 x 4, 3 · 4, 2(3) or 3 4 (C writes times as *). decrement: ++ or -- (C reads 5--3 as 5 -- 3, not 5 - -3).
 // float: an f suffix (0.1f) or a (float) cast: float rounds to 24 bits, which the paper does not model (Relief, 4 Oct).
 export type CalcError = 'divide-by-zero' | 'modulo-double' | 'octal-digit' | 'char-literal' | 'shift-range' | 'unsupported' | 'incomplete' | 'times-sign' | 'decrement' | 'float' | 'conversion';
@@ -458,6 +460,7 @@ export function readLine(text: string): LineRead {
 /** '3', '-3', "67 'C'", '4.0', '3.5', '3.333333', '99996000059999600001': at most 6 decimals, a whole double keeps .0
  *  (no true/false words: the UI adds them from its copy). */
 export function formatValue(value: CValue): string {
+  if (value.shown !== undefined) return value.shown;
   const v = value.value;
   if (value.type === 'int') {
     const digits = value.digits ?? (Number.isInteger(v) ? BigInt(v).toString() : String(Math.trunc(v)));

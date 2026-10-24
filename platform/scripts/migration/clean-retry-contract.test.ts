@@ -45,7 +45,7 @@ describe('the clean retry migration (static contract, not DB evidence)', () => {
 describe('start_lesson_retry', () => {
   const retry = definitions('start_lesson_retry');
   const sql = retry[0]!.sql;
-  it('is defined once, here, SECURITY DEFINER with search_path pg_catalog', () => {
+  it('is defined here only, SECURITY DEFINER with search_path pg_catalog (POSN Python code steps live in trace lessons)', () => {
     expect(retry.map(item => item.file)).toEqual([NAME]);
     expect(sql.startsWith('create function public.start_lesson_retry(p_lesson_id uuid) returns jsonb language plpgsql security definer set search_path=pg_catalog as $$')).toBe(true);
   });

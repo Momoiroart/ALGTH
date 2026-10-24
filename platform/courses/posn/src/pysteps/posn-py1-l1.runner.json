@@ -1,0 +1,1 @@
+{"ages":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"a":"'5'"},"out":""},{"line":3,"vars":{"a":"'5'","b":"'7'"},"out":""},{"line":0,"vars":{"a":"'5'","b":"'7'"},"out":"57\n"}],"ages-int":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"a":"5"},"out":""},{"line":3,"vars":{"a":"5","b":"7"},"out":""},{"line":0,"vars":{"a":"5","b":"7"},"out":"12\n"}]}

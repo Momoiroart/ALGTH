@@ -18,7 +18,8 @@ const org = '11111111-1111-4111-8111-111111111111';
 const admin = '00000000-0000-4000-8000-000000000001';
 const teacher = 'bb920000-0000-4000-8000-000000000001';
 const classroom = 'ca920000-0000-4000-8000-000000000001';
-const room = 'b1920000-0000-4000-8000-000000000001';
+// Seeded catalog room (rooms_active_catalog): reused, never inserted or deleted.
+const roomName = 'SY3';
 const session = '5e920000-0000-4000-8000-000000000001';
 const reportSession = '5e920000-0000-4000-8000-000000000002';
 const applicationPrefix = 'algo-unscheduled-race-';
@@ -102,17 +103,15 @@ function cleanupFixtures() {
       if exists(select 1 from auth.users where id='${teacher}' and email is distinct from 'synthetic.unscheduled.race@example.test')
         or exists(select 1 from public.profiles where id='${teacher}' and (org_id<>'${org}' or display_name<>'Synthetic unscheduled race teacher'))
         or exists(select 1 from public.classes where id='${classroom}' and (org_id<>'${org}' or name<>'Synthetic unscheduled race class' or teacher_id is distinct from '${teacher}'::uuid))
-        or exists(select 1 from public.rooms where id='${room}' and (org_id<>'${org}' or name<>'Synthetic unscheduled race room'))
         or (exists(select 1 from public.pay_periods where org_id='${org}' and start_date='1996-02-01') and not exists(select 1 from public.classes where id='${classroom}' and org_id='${org}'))
       then raise exception 'Fixture identity mismatch; inspect before cleanup'; end if;
     end $$;
     delete from public.teaching_logs where author_id='${teacher}' and org_id='${org}' and session_id in (select id from public.sessions where class_id='${classroom}');
     delete from public.sessions where org_id='${org}' and class_id='${classroom}';
     delete from public.classes where org_id='${org}' and id='${classroom}';
-    delete from public.rooms where org_id='${org}' and id='${room}';
     delete from public.pay_periods where org_id='${org}' and start_date='1996-02-01';
     delete from auth.users where id='${teacher}'; commit;`, true);
-  assert.equal(sql(`select (select count(*) from auth.users where id='${teacher}')+(select count(*) from public.classes where id='${classroom}')+(select count(*) from public.rooms where id='${room}')+(select count(*) from public.pay_periods where org_id='${org}' and start_date='1996-02-01');`, true), '0');
+  assert.equal(sql(`select (select count(*) from auth.users where id='${teacher}')+(select count(*) from public.classes where id='${classroom}')+(select count(*) from public.pay_periods where org_id='${org}' and start_date='1996-02-01');`, true), '0');
   console.log('PASS cleanup: dedicated fixtures removed; seeded accounts and audit history preserved.');
 }
 
@@ -163,7 +162,7 @@ try {
   assert.equal(sql(`select
     (select count(*) from auth.users where id='${teacher}')+
     (select count(*) from public.classes where id='${classroom}')+
-    (select count(*) from public.rooms where id='${room}')+
+    (1-(select count(*) from public.rooms where org_id='${org}' and name='${roomName}' and branch='Samyan' and active))+
     (select count(*) from public.pay_periods where org_id='${org}' and start_date='1996-02-01');`), '0', 'Fixture IDs or target period already exist; inspect before rerunning.');
   created = true;
   sql(`begin;
@@ -171,7 +170,6 @@ try {
     insert into public.profiles(id,org_id,display_name,status) values('${teacher}','${org}','Synthetic unscheduled race teacher','active');
     insert into public.user_roles(user_id,org_id,role) values('${teacher}','${org}','teacher');
     insert into public.classes(id,org_id,name,teacher_id) values('${classroom}','${org}','Synthetic unscheduled race class','${teacher}');
-    insert into public.rooms(id,org_id,name,branch,capacity) values('${room}','${org}','Synthetic unscheduled race room','Samyan',8);
     insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,unscheduled,created_by) values
       ('${session}','${org}','${classroom}','${teacher}','1996-01-08 03:00Z','1996-01-08 04:00Z',true,'${teacher}'),
       ('${reportSession}','${org}','${classroom}','${teacher}','1996-03-08 03:00Z','1996-03-08 04:00Z',true,'${teacher}');
@@ -180,7 +178,7 @@ try {
   // The admin holds the school mutex while the teacher begins withdrawal. The
   // admin then moves the meeting and closes its new pay period before releasing.
   const move = connect('move-holder', admin);
-  send(move, `select (public.save_room('${room}','Synthetic unscheduled race room','Samyan',8,false)).id; select 'move-held';\n`);
+  send(move, `select (public.save_room(r.id,r.name,r.branch,r.capacity,r.allow_shared)).id from public.rooms r where r.org_id='${org}' and r.name='${roomName}'; select 'move-held';\n`);
   await marker(move, 'move-held');
   const withdraw = connect('withdraw-waiter', teacher);
   startWaiter(withdraw, `select (public.withdraw_unscheduled_session('${session}')).status;`);

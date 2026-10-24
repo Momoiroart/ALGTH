@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { freshLearner } from '../support/learner';
 import { demoOrg, runLocalSql, seedPassword } from '../support/local-db';
@@ -9,7 +10,7 @@ const cleanups: (() => void)[] = [];
 test.afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
 
 async function signIn(page: Page, user: string, adult = false) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   if (adult) await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user);
@@ -19,7 +20,7 @@ async function signIn(page: Page, user: string, adult = false) {
 const run = (page: Page, code: string) => page.getByRole('button', { name: `Run: ${code}` }).click();
 
 test('login story', async ({ page }, info) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await capture(page, info, { id: '01-story-start', title: 'Sign-in: the rescue story begins',
     check: 'Two islands. Near island (left): the human and the alien. Far island (right, by the red flag): Beep the robot with a bubble "Help! I can\'t cross!". The bridge between them is a faint dashed ghost. The code window is now "Mission: bring Beep home" with three empty stars; each line has a grey comment saying WHY (e.g. "-- Beep can\'t cross: the bridge is invisible!") and a "Run" button — the first Run button softly pulses. Under the lines: "Beep the robot is stuck on the far island. Run the code to help!" Phone: islands in the strip on top, sign-in card on the first screen, mission card below it.' });

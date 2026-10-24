@@ -1,0 +1,197 @@
+{
+ "python": "3.14.6",
+ "div": {
+  "hash": "3e9bf4dc9cf5b710d498d4a984cb1d99d8850016e0c806189b211843c70d1627",
+  "out": "3.5\n",
+  "error": null
+ },
+ "numbers": {
+  "hash": "a2d4b0b2848398a01b068a0fa1e746f8a1d8ee17cb86dd7fd0ebf67e636e37d3",
+  "out": "3.5 3 1\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "7"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "7",
+     "b": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "7",
+     "b": "2",
+     "q": "3.5"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "7",
+     "b": "2",
+     "q": "3.5",
+     "f": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "7",
+     "b": "2",
+     "q": "3.5",
+     "f": "3",
+     "r": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "7",
+     "b": "2",
+     "q": "3.5",
+     "f": "3",
+     "r": "1"
+    },
+    "out": "3.5 3 1\n"
+   }
+  ]
+ },
+ "even": {
+  "hash": "f944ac961e2968b7575799e0de7d348b31446aabe547c1cd2f29d2d63be2eac9",
+  "out": "2.0\n",
+  "error": null
+ },
+ "neg": {
+  "hash": "6cc5786c4465588499da417bc5b9b8439ed7966de3f4add1918189c8a5aab392",
+  "out": "-4\n1\n-3\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "-7"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "-7"
+    },
+    "out": "-4\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "-7"
+    },
+    "out": "-4\n1\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "-7"
+    },
+    "out": "-4\n1\n-3\n"
+   }
+  ]
+ },
+ "tile-floor": {
+  "hash": "57944b094102684ee82a660c9689c322954d9d701c81bea52b5d9fea334bffbb",
+  "out": "3\n",
+  "error": null
+ },
+ "tile-div": {
+  "hash": "8e38edd473696861aa02544dfd97576172d4eb760205f9d1ae7197775fce6b45",
+  "out": "3.4\n",
+  "error": null
+ },
+ "tile-mod": {
+  "hash": "70c55c45f99e00341d7b39199eb209077b154c258ba91b9656531a92855f7f7f",
+  "out": "2\n",
+  "error": null
+ },
+ "tile-mul": {
+  "hash": "0b20ba4f490eefb158b460002c92d3c11d2139706ef213ee4bb76c23a51eda83",
+  "out": "85\n",
+  "error": null
+ },
+ "mix": {
+  "hash": "8ce044bcf99908fdaa17942c2ac0c0c4af2497335da0746868e297462ead5be8",
+  "out": "3 2\n4.25\n-4\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "7ee031e5d6f406f1f53fab7c83d4f903d287a07e30b915abb21e84a5ff2199d9",
+  "out": "Enter n: 2 5\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "3\n2\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "4\n0\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "0\n3\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0\n0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "14\n2\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "1 1 1 1\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "0 0 0 0\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "0 23 59 59\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "1 0 0 0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "11574 1 46 40\n",
+    "error": null
+   }
+  }
+ }
+}

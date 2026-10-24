@@ -1,0 +1,1 @@
+{"boundary":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"age":"12"},"out":""},{"line":3,"vars":{"age":"12"},"out":""},{"line":0,"vars":{"age":"12"},"out":"kid\n"}],"no-else":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"x":"4"},"out":""},{"line":4,"vars":{"x":"4"},"out":""},{"line":0,"vars":{"x":"4"},"out":""}]}

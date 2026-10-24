@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { traceLessons } from './lessons.ts';
+import { traceLessons as allLessons } from './lessons.ts';
+
+// The P3 add-on (frozen once the Owner ran it on the preview) holds the C lessons; the fastxpson Python section has its
+// own course and add-on (posn-python-course.sql).
+const traceLessons = allLessons.filter(lesson => !lesson.language);
 import { posnModules } from './modules.ts';
 
 // The hosted add-on for P3 (supabase/bootstrap/posn-p3-lessons.sql), after P2's posn-topic-modules.sql. It must add

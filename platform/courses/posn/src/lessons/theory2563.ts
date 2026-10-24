@@ -76,7 +76,7 @@ export const posn2563q2: TraceLesson = {
   copy: { quizRight: c("Yes: '{value}'.", "ใช่แล้ว: '{value}'") },
   hints: [
     { ...c('Play round 1 slowly. printf("%c ",ch1++) prints the letter ch1 had before the ++, then a space, and ch1 moves one letter on. When the inner loop (line 8) ends, which letter does the next row start with? Line 11 decides that, not ch1++.',
-      '{learner}ลองไล่รอบแรกช้า ๆ printf("%c ",ch1++) พิมพ์ตัวอักษรที่ ch1 มีอยู่ก่อน ++ ตามด้วยช่องว่าง แล้ว ch1 ก็เลื่อนไปหนึ่งตัว เมื่อลูปด้านใน (บรรทัด 8) จบ แถวถัดไปจะเริ่มที่ตัวอักษรอะไร? บรรทัด 11 เป็นตัวกำหนด ไม่ใช่ ch1++'),
+      '{learner}ลองไล่รอบแรกช้า ๆ\nprintf("%c ",ch1++) พิมพ์ตัวอักษรที่ ch1 มีอยู่ก่อน ++ ตามด้วยช่องว่าง แล้ว ch1 ก็เลื่อนไปหนึ่งตัว\nเมื่อลูปด้านใน (บรรทัด 8) จบ แถวถัดไปจะเริ่มที่ตัวอักษรอะไร?\nบรรทัด 11 เป็นตัวกำหนด ไม่ใช่ ch1++'),
       math: [
         c('printf("%c ",ch1++) gets the letter ch1 had before the ++, and ch1 = ch1 + 1 moves ch1 one letter on.',
           'printf("%c ",ch1++) ได้ตัวอักษรที่ ch1 มีอยู่ก่อน ++ และ ch1 = ch1 + 1 เลื่อน ch1 ไปหนึ่งตัว'),
@@ -86,7 +86,7 @@ export const posn2563q2: TraceLesson = {
           'เมื่อ for ข้างในจบ บรรทัด 11 ตั้ง ch1 = \'B\'+x+y แถวถัดไปจึงเริ่มที่ตัวนั้น ไม่ใช่ตัวที่ ch1++ ไปถึง'),
       ] },
     { ...c("When does for(x=0;x<=5;x++) stop? Only when x<=5 is false, so x is not 5 when line 11 runs. Work out 'B'+x+y with that x: in ASCII, the letter code computers use, capital letters are numbered in order, so 'B'+1 is 'C'. Then count the rounds: y goes 0, 1, 2 … When does y<=5 become false?",
-      "for(x=0;x<=5;x++) หยุดเมื่อไร? หยุดเมื่อ x<=5 เป็นเท็จเท่านั้น ตอนบรรทัด 11 ทำงาน x จึงไม่ใช่ 5 {learner}ลองคำนวณ 'B'+x+y ด้วยค่า x นั้น ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ 'B'+1 จึงเป็น 'C' แล้วนับรอบ: y เป็น 0, 1, 2 … แล้ว y<=5 จะเป็นเท็จเมื่อไร?"),
+      "for(x=0;x<=5;x++) หยุดเมื่อไร?\nหยุดเมื่อ x<=5 เป็นเท็จเท่านั้น ตอนบรรทัด 11 ทำงาน x จึงไม่ใช่ 5\n{learner}ลองคำนวณ 'B'+x+y ด้วยค่า x นั้น\nใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ 'B'+1 จึงเป็น 'C'\nแล้วนับรอบ: y เป็น 0, 1, 2 … แล้ว y<=5 จะเป็นเท็จเมื่อไร?"),
       math: [
         c('Row 1 (y = 0) prints six letters from \'A\': ch1++ moves on one letter each time.',
           'แถวแรก (y = 0) พิมพ์หกตัวเริ่มจาก \'A\': ch1++ เลื่อนไปทีละหนึ่งตัว'),
@@ -222,7 +222,7 @@ export const posn2563q3: TraceLesson = {
   copy: { quizRight: c("Yes: '{value}'.", "ใช่แล้ว: '{value}'") },
   hints: [
     { ...c('Play round 1 slowly and count every space. For each x, the loop on line 11 prints x+1 spaces first (z goes 0 … x). Only then does line 13 check x>=y: when it is true, printf("%c",ch1++) prints the letter with no space after it, and ch1 moves one letter on.',
-      '{learner}ลองไล่รอบแรกช้า ๆ แล้วนับช่องว่างทุกช่อง สำหรับ x แต่ละค่า ลูปบรรทัด 11 พิมพ์ช่องว่าง x+1 ช่องก่อน (z เป็น 0 … x) จากนั้นบรรทัด 13 จึงตรวจ x>=y ถ้าเป็นจริง printf("%c",ch1++) จะพิมพ์ตัวอักษรโดยไม่มีช่องว่างตามหลัง แล้ว ch1 ก็เลื่อนไปหนึ่งตัว'),
+      '{learner}ลองไล่รอบแรกช้า ๆ แล้วนับช่องว่างทุกช่อง\nสำหรับ x แต่ละค่า ลูปบรรทัด 11 พิมพ์ช่องว่าง x+1 ช่องก่อน (z เป็น 0 … x)\nจากนั้นบรรทัด 13 จึงตรวจ x>=y\nถ้าเป็นจริง printf("%c",ch1++) จะพิมพ์ตัวอักษรโดยไม่มีช่องว่างตามหลัง แล้ว ch1 ก็เลื่อนไปหนึ่งตัว'),
       math: [
         c('For each x, the loop on line 11 prints x + 1 spaces (z = 0 … x).',
           'สำหรับ x แต่ละค่า ลูปบรรทัด 11 พิมพ์ช่องว่าง x + 1 ช่อง (z = 0 … x)'),
@@ -234,7 +234,7 @@ export const posn2563q3: TraceLesson = {
           'จากนั้นบรรทัด 17 ตั้ง ch1 = \'B\'+x+y ด้วยค่า x ที่ลูปบรรทัด 9 จบไว้'),
       ] },
     { ...c("From round 2 on, x>=y is false for the first values of x: no letter there, but the spaces for those x are still printed, so they pile up at the start of the row. When the loop on line 9 ends, x is past 5, and line 17 starts the next row at 'B'+x+y, not where ch1++ stopped. Then count the rounds: y goes 0, 1, 2 … When does y<=5 become false?",
-      "ตั้งแต่รอบที่ 2 เป็นต้นไป x>=y เป็นเท็จสำหรับค่า x แรก ๆ จึงไม่มีตัวอักษร แต่ช่องว่างของ x เหล่านั้นยังถูกพิมพ์ ช่องว่างจึงสะสมอยู่ที่หัวแถว เมื่อลูปบรรทัด 9 จบ x เกิน 5 ไปแล้ว บรรทัด 17 จึงให้แถวถัดไปเริ่มที่ 'B'+x+y ไม่ได้ต่อจากที่ ch1++ ไปถึง {learner}ลองนับรอบ: y เป็น 0, 1, 2 … แล้ว y<=5 จะเป็นเท็จเมื่อไร?"),
+      "ตั้งแต่รอบที่ 2 เป็นต้นไป x>=y เป็นเท็จสำหรับค่า x แรก ๆ จึงไม่มีตัวอักษร แต่ช่องว่างของ x เหล่านั้นยังถูกพิมพ์ ช่องว่างจึงสะสมอยู่ที่หัวแถว\nเมื่อลูปบรรทัด 9 จบ x เกิน 5 ไปแล้ว บรรทัด 17 จึงให้แถวถัดไปเริ่มที่ 'B'+x+y ไม่ได้ต่อจากที่ ch1++ ไปถึง\n{learner}ลองนับรอบ: y เป็น 0, 1, 2 … แล้ว y<=5 จะเป็นเท็จเมื่อไร?"),
       math: [
         c('Row 1 (y = 0): x = 0 … 5 print 1, 2, 3, 4, 5, 6 spaces, each followed by the next letter, \'A\' to \'F\'.',
           'แถวแรก (y = 0): x = 0 … 5 พิมพ์ช่องว่าง 1, 2, 3, 4, 5, 6 ช่อง แต่ละครั้งตามด้วยตัวอักษรถัดไป \'A\' ถึง \'F\''),

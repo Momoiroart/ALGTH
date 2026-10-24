@@ -102,19 +102,19 @@ export const posn2565q1: TraceLesson = {
   }],
   hints: [
     { ...c('Start with the example round (x = 2). Line 7 puts sum2 in sum1, then the for on line 8 runs while y < x+1: y goes 1, 2, … up to x. The if on line 10 has no { }, so it controls only line 11, and line 12 adds 1 in every pass. Then line 14 copies sum1 into sum3 and line 15 adds 1 to sum2. When the next round starts, what does line 7 do to the sum1 of the round before?',
-      '{learner}ลองเริ่มจากรอบตัวอย่าง (x = 2): บรรทัด 7 ใส่ sum2 ลงใน sum1 แล้ว for ในบรรทัด 8 วนขณะที่ y < x+1 เป็นจริง ค่า y จึงเป็น 1, 2, … ไปจนถึง x ส่วน if ในบรรทัด 10 ไม่มี { } จึงควบคุมแค่บรรทัด 11 และบรรทัด 12 บวก 1 ทุกครั้งที่วน จากนั้นบรรทัด 14 คัดลอก sum1 ไปใส่ sum3 และบรรทัด 15 บวก 1 ให้ sum2 เมื่อเริ่มรอบถัดไป บรรทัด 7 ทำอะไรกับ sum1 ของรอบก่อน?'),
+      '{learner}ลองเริ่มจากรอบตัวอย่าง (x = 2):\nบรรทัด 7 ใส่ sum2 ลงใน sum1 แล้ว for ในบรรทัด 8 วนขณะที่ y < x+1 เป็นจริง ค่า y จึงเป็น 1, 2, … ไปจนถึง x\nส่วน if ในบรรทัด 10 ไม่มี { } จึงควบคุมแค่บรรทัด 11 และบรรทัด 12 บวก 1 ทุกครั้งที่วน\nจากนั้นบรรทัด 14 คัดลอก sum1 ไปใส่ sum3 และบรรทัด 15 บวก 1 ให้ sum2\nเมื่อเริ่มรอบถัดไป บรรทัด 7 ทำอะไรกับ sum1 ของรอบก่อน?'),
       math: [
         c('In one round: sum1 = sum2, then x passes of the inner for (y = 1 … x).',
           'ในหนึ่งรอบ: sum1 = sum2 แล้ว for ข้างในวน x รอบ (y = 1 … x)'),
         c('Every pass adds 1 (line 12), and adds sum2 too when x%3 == 0 (line 11).',
           'ทุกรอบย่อยบวก 1 (บรรทัด 12) และบวก sum2 ด้วยเมื่อ x%3 == 0 (บรรทัด 11)'),
-        c('So a round ends with sum1 = sum2 + x when x%3 ≠ 0, and with sum1 = sum2 + x × (sum2 + 1) when x%3 == 0.',
-          'หนึ่งรอบจึงจบด้วย sum1 = sum2 + x เมื่อ x%3 ≠ 0 และ sum1 = sum2 + x × (sum2 + 1) เมื่อ x%3 == 0'),
+        c('So a round ends with sum1 = sum2 + x when x%3 ≠ 0, and with sum1 = sum2 + (x × (sum2 + 1)) when x%3 == 0.',
+          'หนึ่งรอบจึงจบด้วย sum1 = sum2 + x เมื่อ x%3 ≠ 0 และ sum1 = sum2 + (x × (sum2 + 1)) เมื่อ x%3 == 0'),
         c('Line 14 copies sum1 into sum3, then line 15 adds 1 to sum2.',
           'บรรทัด 14 คัดลอก sum1 ไปไว้ใน sum3 แล้วบรรทัด 15 บวก 1 เข้า sum2'),
       ] },
     { ...c('Line 7 starts sum1 again from sum2 in every round, and line 14 replaces sum3, so the sum3 that is printed comes from the last round only. sum2 goes up by 1 in every round: how many rounds does x<=22 give, starting at x = 2? In the last round, is x%3 zero, so does line 11 run at all? Then write both lines the way printf prints them: the word sum2, the spaces around = and the number, then sum3 the same way on the next line.',
-      'บรรทัด 7 เริ่ม sum1 ใหม่จาก sum2 ทุกรอบ และบรรทัด 14 แทนที่ค่า sum3 เดิม sum3 ที่พิมพ์ออกมาจึงมาจากรอบสุดท้ายรอบเดียว ส่วน sum2 เพิ่มขึ้น 1 ทุกรอบ {learner}ลองนับว่า x<=22 ทำให้มีกี่รอบเมื่อเริ่มที่ x = 2 และในรอบสุดท้าย x%3 เป็น 0 หรือไม่ บรรทัด 11 ได้ทำงานบ้างไหม? แล้วเขียนคำตอบตามที่ printf พิมพ์ทั้งสองบรรทัด: คำว่า sum2 ช่องว่างรอบเครื่องหมาย = และตัวเลข แล้วขึ้นบรรทัดใหม่เขียน sum3 แบบเดียวกัน'),
+      'บรรทัด 7 เริ่ม sum1 ใหม่จาก sum2 ทุกรอบ และบรรทัด 14 แทนที่ค่า sum3 เดิม sum3 ที่พิมพ์ออกมาจึงมาจากรอบสุดท้ายรอบเดียว\nส่วน sum2 เพิ่มขึ้น 1 ทุกรอบ\n{learner}ลองนับว่า x<=22 ทำให้มีกี่รอบเมื่อเริ่มที่ x = 2 และในรอบสุดท้าย x%3 เป็น 0 หรือไม่ บรรทัด 11 ได้ทำงานบ้างไหม?\nแล้วเขียนคำตอบตามที่ printf พิมพ์ทั้งสองบรรทัด: คำว่า sum2 ช่องว่างรอบเครื่องหมาย = และตัวเลข แล้วขึ้นบรรทัดใหม่เขียน sum3 แบบเดียวกัน'),
       math: [
         c('x runs {first} … {last}: {rounds} rounds, and sum2 goes up once in each: 3 + {rounds} = 24.',
           'x เป็น {first} … {last} รวม {rounds} รอบ และ sum2 เพิ่มขึ้นรอบละหนึ่ง: 3 + {rounds} = 24'),
@@ -266,19 +266,19 @@ export const posn2565q2: TraceLesson = {
   }],
   hints: [
     { ...c('Start with the example round (x = 2). Line 8 puts sum2 in sum1. The for on line 9 starts y at x*2 and counts it down while y > 0. In each pass the if/else on lines 11 to 14 runs exactly one of its two lines, and line 15 runs every time, writing a new letter into ch1. What is y on the last pass, and which pass writes the letter that ch1 keeps?',
-      '{learner}ลองเริ่มจากรอบตัวอย่าง (x = 2): บรรทัด 8 ใส่ sum2 ลงใน sum1 แล้ว for ในบรรทัด 9 เริ่ม y ที่ x*2 และนับลงทีละ 1 ขณะที่ y > 0 ในการวนแต่ละครั้ง if/else ในบรรทัด 11 ถึง 14 ทำแค่บรรทัดเดียวจากสองบรรทัด ส่วนบรรทัด 15 ทำงานทุกครั้งและเขียนตัวอักษรใหม่ลงใน ch1 การวนครั้งสุดท้ายมี y เป็นเท่าไร และตัวอักษรที่ ch1 เก็บไว้มาจากการวนครั้งไหน?'),
+      '{learner}ลองเริ่มจากรอบตัวอย่าง (x = 2): บรรทัด 8 ใส่ sum2 ลงใน sum1 แล้ว for ในบรรทัด 9 เริ่ม y ที่ x*2 และนับลงทีละ 1 ขณะที่ y > 0\nในการวนแต่ละครั้ง if/else ในบรรทัด 11 ถึง 14 ทำแค่บรรทัดเดียวจากสองบรรทัด ส่วนบรรทัด 15 ทำงานทุกครั้งและเขียนตัวอักษรใหม่ลงใน ch1\nการวนครั้งสุดท้ายมี y เป็นเท่าไร และตัวอักษรที่ ch1 เก็บไว้มาจากการวนครั้งไหน?'),
       math: [
-        c('In one round: sum1 = sum2, then y = 2 × x, 2 × x − 1, …, 1: 2 × x passes.',
-          'ในหนึ่งรอบ: sum1 = sum2 แล้ว y = 2 × x, 2 × x − 1, …, 1 รวม 2 × x รอบย่อย'),
+        c('In one round: sum1 = sum2, then y = 2 × x, (2 × x) − 1, …, 1: 2 × x passes.',
+          'ในหนึ่งรอบ: sum1 = sum2 แล้ว y = 2 × x, (2 × x) − 1, …, 1 รวม 2 × x รอบย่อย'),
         c('Each pass adds sum2 when x%3 == 0, and 1 otherwise.',
           'ทุกรอบย่อยบวก sum2 เมื่อ x%3 == 0 และบวก 1 ในกรณีอื่น'),
-        c('So a round ends with sum1 = sum2 + 2 × x when x%3 ≠ 0, and with sum1 = sum2 + 2 × x × sum2 when x%3 == 0.',
-          'หนึ่งรอบจึงจบด้วย sum1 = sum2 + 2 × x เมื่อ x%3 ≠ 0 และ sum1 = sum2 + 2 × x × sum2 เมื่อ x%3 == 0'),
+        c('So a round ends with sum1 = sum2 + (2 × x) when x%3 ≠ 0, and with sum1 = sum2 + (2 × x × sum2) when x%3 == 0.',
+          'หนึ่งรอบจึงจบด้วย sum1 = sum2 + (2 × x) เมื่อ x%3 ≠ 0 และ sum1 = sum2 + (2 × x × sum2) เมื่อ x%3 == 0'),
         c('Every pass sets ch1 = ch + (x+y)%25, with ch = \'A\', and the last pass has y = 1.',
           'ทุกรอบย่อยตั้ง ch1 = ch + (x+y)%25 โดย ch = \'A\' และรอบย่อยสุดท้ายมี y = 1'),
       ] },
     { ...c('Line 8 starts sum1 again from sum2 in every round, and lines 15 and 17 replace ch1 and sum3, so the printed sum3 and letter come from the last round only. In the last round, is x%3 zero? If not, the else runs in every pass: how many passes does y = x*2 … 1 give? sum2 goes up by 1 in every round: how many rounds are there from x = 2? Then write the three lines the way printf prints them: sum2, sum3 and Char with a capital C, each with the spaces around = and its value.',
-      'บรรทัด 8 เริ่ม sum1 ใหม่จาก sum2 ทุกรอบ และบรรทัด 15 กับ 17 แทนที่ค่า ch1 และ sum3 เดิม sum3 และตัวอักษรที่พิมพ์ออกมาจึงมาจากรอบสุดท้ายรอบเดียว {learner}ลองดูว่าในรอบสุดท้าย x%3 เป็น 0 หรือไม่ ถ้าไม่เป็น else จะทำงานทุกครั้งที่วน แล้ว y ตั้งแต่ x*2 ลงมาถึง 1 วนกี่ครั้ง? ส่วน sum2 เพิ่มขึ้น 1 ทุกรอบ ตั้งแต่ x = 2 มีกี่รอบ? แล้วเขียนคำตอบตามที่ printf พิมพ์ทั้งสามบรรทัด: sum2 แล้ว sum3 และ Char ที่ขึ้นต้นด้วย C ตัวใหญ่ แต่ละบรรทัดมีช่องว่างรอบเครื่องหมาย = แล้วตามด้วยค่า'),
+      'บรรทัด 8 เริ่ม sum1 ใหม่จาก sum2 ทุกรอบ และบรรทัด 15 กับ 17 แทนที่ค่า ch1 และ sum3 เดิม sum3 และตัวอักษรที่พิมพ์ออกมาจึงมาจากรอบสุดท้ายรอบเดียว\n{learner}ลองดูว่าในรอบสุดท้าย x%3 เป็น 0 หรือไม่\nถ้าไม่เป็น else จะทำงานทุกครั้งที่วน แล้ว y ตั้งแต่ x*2 ลงมาถึง 1 วนกี่ครั้ง?\nส่วน sum2 เพิ่มขึ้น 1 ทุกรอบ ตั้งแต่ x = 2 มีกี่รอบ?\nแล้วเขียนคำตอบตามที่ printf พิมพ์ทั้งสามบรรทัด: sum2 แล้ว sum3 และ Char ที่ขึ้นต้นด้วย C ตัวใหญ่ แต่ละบรรทัดมีช่องว่างรอบเครื่องหมาย = แล้วตามด้วยค่า'),
       math: [
         c('x runs {first} … {last}: {rounds} rounds, so sum2 ends at 3 + {rounds} = 24.',
           'x เป็น {first} … {last} รวม {rounds} รอบ sum2 จึงจบที่ 3 + {rounds} = 24'),
@@ -414,7 +414,7 @@ export const posn2565q9: TraceLesson = {
   }],
   hints: [
     { ...c('Line 7 runs only when line 6 is true, and && needs both parts to be true. Take them one at a time. x%3 == 0: which x from 0 to 20 divide by 3? Check x = 0 too: what is 0%3? (y%41)==0: y counts down from 100 while y > -1 is true, so what is the last y, and which y divide by 41?',
-      'บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง และ && ต้องจริงทั้งสองฝั่ง {learner}ลองดูทีละฝั่ง: x%3 == 0 คือ x ตั้งแต่ 0 ถึง 20 ค่าไหนหารด้วย 3 ลงตัว? อย่าลืมตรวจ x = 0 ด้วย: 0%3 ได้เท่าไร? ส่วน (y%41)==0 นั้น y นับถอยหลังจาก 100 ขณะที่ y > -1 เป็นจริง แล้ว y ค่าสุดท้ายคือเท่าไร และ y ค่าไหนหารด้วย 41 ลงตัว?'),
+      'บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง และ && ต้องจริงทั้งสองฝั่ง\n{learner}ลองดูทีละฝั่ง: x%3 == 0 คือ x ตั้งแต่ 0 ถึง 20 ค่าไหนหารด้วย 3 ลงตัว?\nอย่าลืมตรวจ x = 0 ด้วย: 0%3 ได้เท่าไร?\nส่วน (y%41)==0 นั้น y นับถอยหลังจาก 100 ขณะที่ y > -1 เป็นจริง แล้ว y ค่าสุดท้ายคือเท่าไร และ y ค่าไหนหารด้วย 41 ลงตัว?'),
       math: [
         c('&& is true only when both parts are true: x%3 == 0 and (y%41)==0.',
           '&& เป็นจริงเมื่อทั้งสองส่วนเป็นจริงเท่านั้น: x%3 == 0 และ (y%41)==0'),
@@ -426,7 +426,7 @@ export const posn2565q9: TraceLesson = {
           'ทุกครั้งที่จริงทั้งคู่ บรรทัด 7 บวก x + y เข้า sum'),
       ] },
     { ...c('Line 7 runs once for every pair of an x that passes x%3 == 0 and a y that passes (y%41)==0, and each run adds x + y. y > -1 lets y = 0 in, and 0%41 is 0, so y = 0 counts. Add the two parts separately: how many x pass, and what do the y that pass add up to for one x? Then each x is added once for every y that passes. Write the answer the way printf prints it: the word Sum with a capital S, the spaces around =, then the number.',
-      'บรรทัด 7 ทำงานหนึ่งครั้งต่อทุกคู่ของ x ที่ผ่าน x%3 == 0 กับ y ที่ผ่าน (y%41)==0 และแต่ละครั้งบวก x + y เงื่อนไข y > -1 ยอมให้ y = 0 ผ่าน และ 0%41 ได้ 0 ดังนั้น y = 0 ก็นับด้วย {learner}ลองแยกบวกสองส่วน: x ที่ผ่านมีกี่ค่า และ y ที่ผ่านรวมกันได้เท่าไรต่อ x หนึ่งค่า? จากนั้น x แต่ละค่าถูกบวกหนึ่งครั้งต่อ y ที่ผ่านแต่ละค่า แล้วเขียนคำตอบตามที่ printf พิมพ์: คำว่า Sum ที่ขึ้นต้นด้วย S ตัวใหญ่ ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
+      'บรรทัด 7 ทำงานหนึ่งครั้งต่อทุกคู่ของ x ที่ผ่าน x%3 == 0 กับ y ที่ผ่าน (y%41)==0 และแต่ละครั้งบวก x + y\nเงื่อนไข y > -1 ยอมให้ y = 0 ผ่าน และ 0%41 ได้ 0 ดังนั้น y = 0 ก็นับด้วย\n{learner}ลองแยกบวกสองส่วน: x ที่ผ่านมีกี่ค่า และ y ที่ผ่านรวมกันได้เท่าไรต่อ x หนึ่งค่า?\nจากนั้น x แต่ละค่าถูกบวกหนึ่งครั้งต่อ y ที่ผ่านแต่ละค่า\nแล้วเขียนคำตอบตามที่ printf พิมพ์: คำว่า Sum ที่ขึ้นต้นด้วย S ตัวใหญ่ ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
       math: [
         c('x passes for {first}, 3, 6, …, {last}: 7 values.',
           'x ที่ผ่านคือ {first}, 3, 6, …, {last} รวม 7 ค่า'),
@@ -570,7 +570,7 @@ export const posn2565q3: TraceLesson = {
   }],
   hints: [
     { ...c('Line 16 prints only when (x+y)%50 is 0. x goes up to 25 and y starts at 30, so x+y must be exactly 50: x = 20 with y = 30, x = 21 with y = 29 … x = 25 with y = 25. Those six passes are the rows. In each of them x is not bigger than y, so line 14 has just set ch4 = ch2-(y%25).',
-      'บรรทัด 16 พิมพ์เฉพาะเมื่อ (x+y)%50 เป็น 0 ค่า x ขึ้นไปถึง 25 และ y เริ่มที่ 30 ผลบวก x+y จึงต้องเป็น 50 พอดี คือ x = 20 กับ y = 30, x = 21 กับ y = 29 … จนถึง x = 25 กับ y = 25 การวน 6 ครั้งนี้คือแถวในตาราง และในแต่ละครั้ง x ไม่มากกว่า y บรรทัด 14 จึงเพิ่งกำหนด ch4 = ch2-(y%25)'),
+      'บรรทัด 16 พิมพ์เฉพาะเมื่อ (x+y)%50 เป็น 0\nค่า x ขึ้นไปถึง 25 และ y เริ่มที่ 30 ผลบวก x+y จึงต้องเป็น 50 พอดี คือ x = 20 กับ y = 30, x = 21 กับ y = 29 … จนถึง x = 25 กับ y = 25\nการวน 6 ครั้งนี้คือแถวในตาราง และในแต่ละครั้ง x ไม่มากกว่า y บรรทัด 14 จึงเพิ่งกำหนด ch4 = ch2-(y%25)'),
       math: [
         c('x goes up to 25 and y starts at 30, so (x+y)%50 == 0 means x + y = 50.',
           'x มีค่าไม่เกิน 25 และ y เริ่มที่ 30 ดังนั้น (x+y)%50 == 0 หมายถึง x + y = 50'),
@@ -580,7 +580,7 @@ export const posn2565q3: TraceLesson = {
           'ch3 เปลี่ยนเฉพาะเมื่อ x>y (บรรทัด 12) ส่วน ch4 เปลี่ยนเฉพาะเมื่อ x>y เป็นเท็จ (บรรทัด 14)'),
       ] },
     { ...c('ch3 changes only on line 12, when x>y. That happens at the end of every pass of x, down to y = 1, so when a line is printed, ch3 still holds what the end of the x before left there: work out that letter once. After both loops, line 20 prints ch3 and ch4 once more.',
-      'ch3 เปลี่ยนเฉพาะในบรรทัด 12 เมื่อ x>y ซึ่งเกิดขึ้นตอนท้ายของการวนของ x ทุกครั้งจนถึง y = 1 ตอนที่พิมพ์แต่ละบรรทัด ch3 จึงยังเป็นค่าที่ตอนท้ายของ x ก่อนหน้าทิ้งไว้ {learner}ลองหาตัวอักษรนั้นเพียงครั้งเดียว และหลังจากจบทั้งสองลูป บรรทัด 20 จะพิมพ์ ch3 และ ch4 อีกครั้ง'),
+      'ch3 เปลี่ยนเฉพาะในบรรทัด 12 เมื่อ x>y ซึ่งเกิดขึ้นตอนท้ายของการวนของ x ทุกครั้งจนถึง y = 1\nตอนที่พิมพ์แต่ละบรรทัด ch3 จึงยังเป็นค่าที่ตอนท้ายของ x ก่อนหน้าทิ้งไว้\n{learner}ลองหาตัวอักษรนั้นเพียงครั้งเดียว\nและหลังจากจบทั้งสองลูป บรรทัด 20 จะพิมพ์ ch3 และ ch4 อีกครั้ง'),
       math: [
         c('Line 16 prints when x + y = 50: x = {first} with y = 30, up to x = {last} with y = 25.',
           'บรรทัด 16 พิมพ์เมื่อ x + y = 50: x = {first} กับ y = 30 ไปจนถึง x = {last} กับ y = 25'),

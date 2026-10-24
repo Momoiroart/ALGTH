@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "created": "2026-10-12",
+  "method": "built-in image_gen, one call per asset; one additional targeted Tao background repair",
+  "purpose": "Original base/earned companion portraits for story-r12 learning presentation",
+  "scope": "Raster illustration only; not evidence of corresponding 3D model or runtime completion behavior.",
+  "originalArtwork": true,
+  "credits": "No Meshy calls or external API/CLI usage. Built-in tool only.",
+  "pixelEditing": "None. Original generated PNGs copied byte-for-byte.",
+  "note": "Tao files retain RGB color in fully transparent pixels; alpha verified. Inspect composited browser display when integrating. Final runtime optimization may be done separately while preserving these originals.",
+  "assets": [
+    {
+      "file": "companion-mok-base.png",
+      "bytes": 885544,
+      "sha256": "1b802b0715acf9b756f69904d37aa6d8bbf2cafbd2d9ad57c93559ae718c3bdb",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1012340,
+      "prompt": "Use case: stylized-concept. Generate one original transparent full-body companion portrait, not a scene. Reference is our own approved garden illustration: isolate the identity and soft premium 3D storybook style of the small PURPLE CLOUD companion beside the bear. Only Mok the cloud, no bear. BASE FORM: small floating lavender cloud creature composed of beautifully soft rounded billows, subtle blue/lilac/cream pearlescent shading, glossy warm brown expressive eyes, tiny smiling mouth and peach blush; softly rounded upward tuft, little side puffs like welcoming arms. A kind curious expression, gentle three-quarter front view facing viewer. Entire cloud centered, generous clear margin. Soft plush volumetric appearance, smooth clean surfaces, tasteful fine detail, warm studio light with cool soft fill. No evolution accessories yet. Actual transparent background with alpha, no ground, no shadow plane, no environment, no detached sparkles, no text, no UI or watermark. One cloud only; no limbs like a human, no spiky points or scary face.",
+      "reference": "module-posn-nested.png",
+      "originalPath": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-eba84643-a3f7-424f-8c71-9d6973941e79.png",
+      "visualInspection": "Full body and required identity/earned motif inspected in generated output; no text/UI/ground. RGBA transparent background verified without modifying pixels."
+    },
+    {
+      "file": "companion-mok-evolved.png",
+      "bytes": 935572,
+      "sha256": "a65701ddd17af9bfa8890aa83bbdec17c8290c2c81c86bd52617ad8789bba081",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 997888,
+      "prompt": "Use case: identity-preserve. Create an earned evolved form of our ORIGINAL Mok cloud shown in reference. Preserve cute lavender rounded cloud identity, glossy warm brown eyes, peach blush and tiny happy smile, soft little side puffs, same friendly scale and gentle three-quarter pose. Earned form: softly opalescent lilac/pearl/blue cloud shading, a graceful petal-like mist tuft at the top with softly curved rounded lobes (NOT spikes), and one small warm golden star-shaped glow accessory nestled on the front-side puff like a pin. Keep a cloud, no human body, no bear, no robe, no crown, not larger/scary. Premium polished 3D storybook plush cloud, smooth velvety gradients, soft studio light. Entire cloud and tuft centered with generous margins. Genuine transparent alpha background, no background halo, no detached sparkles, no ground or shadow plane, no scene, no lettering, UI or watermark. Glow stays closely within star accessory silhouette.",
+      "reference": "companion-mok-base.png",
+      "originalPath": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-808d62c6-6852-4b0a-995d-8fe6bfc5de17.png",
+      "visualInspection": "Full body and required identity/earned motif inspected in generated output; no text/UI/ground. RGBA transparent background verified without modifying pixels."
+    },
+    {
+      "file": "companion-tao-base.png",
+      "bytes": 1990549,
+      "sha256": "01435f6cd663c935d0143967a425aca8753f2df043a15637126cb70661b1339f",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "transparentPixels": 784093,
+      "prompt": "Use case: stylized-concept. Generate one original transparent full-body companion portrait for a children's coding adventure. Reference is our own approved new station illustration: use only Captain Tao's character identity and soft premium 3D storybook style, not train or station. BASE FORM: adorable small pale sage-green turtle, rounded head, large glossy warm brown expressive eyes, tiny gentle smile; visible olive rounded shell behind shoulders; blue/navy conductor coat with warm brass buttons and piping, matching peaked conductor cap with simple round golden badge. Friendly three-quarter front standing pose, one hand gives a welcoming small wave, other holds small plain cream inspection card with no writing. Entire cap, shell, hands and toes visible with generous margin. Soft smooth rounded forms, exquisite but restrained fabric/metal details, warm studio lighting, no scratches or facets. Actual transparent background alpha, no ground or floor shadow, no train, no scene, no extra character, no text, no UI or watermark. Preserve turtle species and uniform from reference, not human anatomy.",
+      "reference": "module-posn-arrays.png",
+      "originalPath": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-9f508183-61de-4061-bcb1-1256d3ced179.png",
+      "repairPrompt": "Use case: background-extraction. Edit this original Captain Tao portrait. Preserve his exact face, pose, sage-green turtle body, shell, blue conductor cap and coat, cream card, colors and detailed shading. REMOVE the entire soft blue/gold halo surrounding his silhouette and any background/outer glow. Make a clean full-body cutout with genuine alpha transparency immediately outside the character edge; no translucent glow, no floor, no shadow plane. Keep light and shadows INSIDE the character. Preserve generous margin, do not crop hat or toes, no text. Deliver one isolated character.",
+      "originalDraft": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-e77593c1-3cef-424f-8bb6-f90752d6a020.png",
+      "visualInspection": "Full body and required identity/earned motif inspected in generated output; no text/UI/ground. RGBA transparent background verified without modifying pixels."
+    },
+    {
+      "file": "companion-tao-evolved.png",
+      "bytes": 2316748,
+      "sha256": "635b21d79ebd9493dfaee7be5dffc9a918ddfb80a0facbdd01dfd3866bbb7570",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "transparentPixels": 708477,
+      "prompt": "Use case: identity-preserve. Create an earned evolved form of our ORIGINAL Captain Tao shown in reference. Keep the exact adorable small sage-green turtle species, round head, glossy warm brown eyes, warm welcoming smile, conductor uniform, visible shell, gentle three-quarter full-body pose with small wave and plain cream ticket. Earned design: elegant deeper navy-blue coat and cap with fine warm gold trim, small celestial star-and-moon cap badge, softly pearly sage/teal shell with restrained nacre highlights and rounded scutes. A more charming accomplished captain, never militaristic or regal. Beautifully crafted cloth buttons and cap brim, smooth rounded cute proportions. Subject lit with soft studio light only. Remove all surrounding background glow; clean actual transparent alpha immediately outside the entire body. Whole cap, shell, hands, feet visible with generous clear margins. No floor or cast floor shadow, no environment, no train, no text on ticket or badge, no UI/watermark, no spikes, no extra character.",
+      "reference": "companion-tao-base.png",
+      "originalPath": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-e53cdbc8-4ce9-4858-ac3e-0c93922bcf15.png",
+      "visualInspection": "Full body and required identity/earned motif inspected in generated output; no text/UI/ground. RGBA transparent background verified without modifying pixels."
+    },
+    {
+      "file": "companion-tumtum-base.png",
+      "bytes": 1750930,
+      "sha256": "335eb7aa434c408808f0bdf0e4fd91f18d0572af341d68a209e841c95a8003c5",
+      "size": [
+        1145,
+        1374
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 823932,
+      "prompt": "Use case: stylized-concept. Generate one original transparent full-body companion portrait, not a scene. Reference is our original approved illustration: use only Tumtum the cute BROWN BEAR gardener as identity and premium soft 3D storybook style, do not include purple cloud. BASE FORM: little round brown bear, large glossy warm eyes, cream muzzle, small dark nose and gentle happy smile; broad woven straw sunhat with muted teal band; golden ochre gardener overalls with practical front pocket. Stands with a small gardening trowel held safely down in one paw, other paw relaxed welcoming gesture. Gentle three-quarter front view, face toward viewer, entire body including hat and feet with generous empty margin. Plush fine fur not scratchy, soft clean rounded shapes, sophisticated warm studio lighting, beautifully detailed woven hat but simple readable silhouette. Actual transparent alpha background, no ground or floor shadow, no garden, no extra character, no text, no UI, no watermark. Preserve reference costume and species. Cute and approachable, not realistic animal.",
+      "reference": "module-posn-nested.png",
+      "originalPath": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-b0a2a19e-ce19-4d89-b27a-5e202b328ee0.png",
+      "visualInspection": "Full body and required identity/earned motif inspected in generated output; no text/UI/ground. RGBA transparent background verified without modifying pixels."
+    },
+    {
+      "file": "companion-tumtum-evolved.png",
+      "bytes": 2025280,
+      "sha256": "4d4a5e1d66c4d0c60d5cb0f6eeb1caa9e8275cf4deb6afcb788414a5310075f9",
+      "size": [
+        1145,
+        1374
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 749531,
+      "prompt": "Use case: identity-preserve. Create an earned evolved form of our ORIGINAL Tumtum shown in reference. Preserve same little warm brown bear, glossy warm brown eyes, cream muzzle, friendly smile, broad straw sunhat with teal band, golden gardener overalls, small safe trowel, soft premium 3D storybook style. Same full-body three-quarter welcoming gentle pose and cuddly proportions. Earned form: decorate hat band with a small graceful cluster of white moonflowers and sage leaves; refined gardening apron/overalls has tiny embroidered moonflower motif; add small warm ochre seed satchel at hip with two softly glowing seeds peeking out. A meaningful more accomplished gardener, not a different species, not oversized armor or crown. Rich restrained woven and fabric detail, beautifully smooth rounded silhouette, warm studio light confined to subject. Entire hat, tools, bag and feet within frame with generous clear margin. Genuine transparent alpha background, no glow outside body, no ground, shadow plane, environment, other characters, text, UI or watermark.",
+      "reference": "companion-tumtum-base.png",
+      "originalPath": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-fb038c5e-70a6-42f0-8a8e-0f8237bdca4f.png",
+      "visualInspection": "Full body and required identity/earned motif inspected in generated output; no text/UI/ground. RGBA transparent background verified without modifying pixels."
+    },
+    {
+      "file": "companion-wun-base.png",
+      "bytes": 1286115,
+      "sha256": "114f3f66fe9cee166d96894ae44bf1e2023488d0bca4840284105fe2352dce57",
+      "size": [
+        1237,
+        1271
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 918473,
+      "prompt": "Use case: stylized-concept. Create one original full-body transparent companion portrait for a children's coding adventure. Reference image is our own approved new Wun illustration: extract its CHARACTER IDENTITY AND SOFT PREMIUM 3D-ILLUSTRATION STYLE, not the environment. Wun BASE FORM: adorable mint-green rounded longan sprout creature, two broad green sprout leaves on top, tiny rounded arms and feet, smooth continuous pear-shaped belly, large glossy warm brown eyes, small smile, peach blush. Holds a small woven basket of golden longan fruit in one arm; other hand gently waves. Full body in gentle three-quarter front view, face toward viewer, centered with generous clear margin around leaf tips and feet. Warm soft studio light, beautifully smooth rounded silhouette, subtle velvety material, detailed basket but no scratchy surface, no hard facets. Transparent background with real alpha; no ground, no cast floor shadow, no scene, no separate props, no text, no UI, no watermark. Keep species and recognizable facial design from reference, no clothing in this base form. One character only.",
+      "reference": "module-posn-loops.png",
+      "originalPath": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-c71e6282-77ed-4009-b303-d358b71c2fb9.png",
+      "visualInspection": "Full body and required identity/earned motif inspected in generated output; no text/UI/ground. RGBA transparent background verified without modifying pixels."
+    },
+    {
+      "file": "companion-wun-evolved.png",
+      "bytes": 1404435,
+      "sha256": "66658f0a9016fc814713efb3c3e7018c05ca7a9798a82db958406ba6e016406c",
+      "size": [
+        1237,
+        1272
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 867399,
+      "prompt": "Use case: identity-preserve. Make an earned evolved form of our ORIGINAL Wun shown in reference. Preserve exact adorable mint-green sprout creature, continuous rounded belly, large warm brown eyes, tiny feet, happy expressive face, soft premium 3D illustration style. Same gentle three-quarter full-body pose and friendly scale. Evolved design adds a flowering longan sprout with a few small cream blossoms among the two head leaves, a short soft leaf cape over shoulders which does not cover face or belly, and a woven basket of warm softly luminous golden longan fruit. Keep him recognizable and cute, no bigger muscular body, no spikes, no armor. Make the flowering leaves and cape give a fresh beautifully crafted silhouette. Studio light confined to the subject, no halo. Entire character including sprout, cape, basket and feet inside frame with clear margins. Genuine transparent alpha background immediately outside clean silhouette; NO ground, scene, shadow plane, border, lettering, UI or watermark. One character only. This is original art, no game character copying.",
+      "reference": "companion-wun-base.png",
+      "originalPath": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-788b1cfd-e15f-4b90-bb32-d7abfc399ed3.png",
+      "visualInspection": "Full body and required identity/earned motif inspected in generated output; no text/UI/ground. RGBA transparent background verified without modifying pixels."
+    }
+  ]
+}

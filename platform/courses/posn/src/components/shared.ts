@@ -5,7 +5,7 @@ import type { CompiledTrace, Locale, TraceColumn, TraceLesson } from '../types.t
 
 export type { PlayerCopy };
 /** The player copy for one language, with row wording for event rows and the lesson's own rewording when a lesson is given. */
-export const copyFor = (locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer'>>): PlayerCopy => playerCopy(locale, lesson);
+export const copyFor = (locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer' | 'language'>>): PlayerCopy => playerCopy(locale, lesson);
 
 /**
  * Everything a presentational component may read about the lesson being played. With a box in the code (E17) the

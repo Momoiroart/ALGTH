@@ -92,7 +92,7 @@ export const posn2567mq1: TraceLesson = {
   }],
   hints: [
     { ...c('Start with the for line. x begins at -1, not at 0 or 1, and x<=100 lets 100 itself in. So line 14 adds every number from -1 up to 100, one by one, into sum. What do the first two rounds (x = -1 and x = 0) do to sum?',
-      '{learner}ลองเริ่มที่บรรทัด for: x เริ่มที่ -1 ไม่ใช่ 0 หรือ 1 และ x<=100 ยอมให้ 100 ผ่านด้วย บรรทัด 14 จึงบวกจำนวนเต็มทุกตัวตั้งแต่ -1 ถึง 100 เข้า sum สองรอบแรก (x = -1 และ x = 0) ทำให้ sum เปลี่ยนไปอย่างไร?'),
+      '{learner}ลองเริ่มที่บรรทัด for: x เริ่มที่ -1 ไม่ใช่ 0 หรือ 1 และ x<=100 ยอมให้ 100 ผ่านด้วย\nบรรทัด 14 จึงบวกจำนวนเต็มทุกตัวตั้งแต่ -1 ถึง 100 เข้า sum\nสองรอบแรก (x = -1 และ x = 0) ทำให้ sum เปลี่ยนไปอย่างไร?'),
       math: [
         c('x runs from −1 to 100, so line 14 adds every whole number in that range.',
           'x มีค่าตั้งแต่ −1 ถึง 100 บรรทัด 14 จึงบวกจำนวนเต็มทุกตัวในช่วงนี้'),
@@ -102,7 +102,7 @@ export const posn2567mq1: TraceLesson = {
           'ผลบวกต่อเนื่อง = (จำนวนพจน์) × (ตัวแรก + ตัวสุดท้าย) ÷ 2'),
       ] },
     { ...c('No need to write every round. Pair the numbers from both ends: -1 with 100, 0 with 99, 1 with 98 … Every pair adds up to the same number. How many numbers are there from -1 to 100, so how many pairs? Then write the answer the way printf prints it: the word Sum with a capital S, the spaces around =, then the number.',
-      'ไม่ต้องเขียนครบทุกรอบ {learner}ลองจับคู่ตัวเลขจากหัวกับท้าย: -1 คู่กับ 100, 0 คู่กับ 99, 1 คู่กับ 98 … ทุกคู่บวกกันได้เท่ากัน ตั้งแต่ -1 ถึง 100 มีตัวเลขกี่ตัว จึงได้กี่คู่? แล้วเขียนคำตอบตามที่ printf พิมพ์: คำว่า Sum ที่ขึ้นต้นด้วย S ตัวใหญ่ ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
+      'ไม่ต้องเขียนครบทุกรอบ\n{learner}ลองจับคู่ตัวเลขจากหัวกับท้าย: -1 คู่กับ 100, 0 คู่กับ 99, 1 คู่กับ 98 …\nทุกคู่บวกกันได้เท่ากัน\nตั้งแต่ -1 ถึง 100 มีตัวเลขกี่ตัว จึงได้กี่คู่?\nแล้วเขียนคำตอบตามที่ printf พิมพ์: คำว่า Sum ที่ขึ้นต้นด้วย S ตัวใหญ่ ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
       math: [
         c('Numbers from {first} to {last}: 100 − (−1) + 1 = {rounds}.',
           'จำนวนพจน์จาก {first} ถึง {last}: 100 − (−1) + 1 = {rounds}'),
@@ -241,7 +241,7 @@ export const posn2567mq7: TraceLesson = {
   }],
   hints: [
     { ...c('The for on line 12 has no { }, so it controls one statement: the whole for on line 13 with its block (lines 14 to 18). So for every x, y goes 2, 3, …, 10: 9 passes, and line 17 runs in every pass. Line 16 runs only when (x+y)%7 is 0, that is when x+y is 7 or 14. In round 1 (x = 0), which pass is that?',
-      'for ในบรรทัด 12 ไม่มี { } จึงควบคุมคำสั่งเดียว คือ for ทั้งชุดในบรรทัด 13 รวมบล็อกในบรรทัด 14 ถึง 18 ดังนั้นสำหรับ x แต่ละค่า y จะเป็น 2, 3, …, 10 รวม 9 ครั้ง และบรรทัด 17 ทำงานทุกครั้ง ส่วนบรรทัด 16 ทำงานเฉพาะเมื่อ (x+y)%7 เป็น 0 คือเมื่อ x+y เป็น 7 หรือ 14 {learner}ลองดูว่าในรอบที่ 1 (เมื่อ x = 0) บรรทัด 16 ทำงานในครั้งที่เท่าไร?'),
+      'for ในบรรทัด 12 ไม่มี { } จึงควบคุมคำสั่งเดียว คือ for ทั้งชุดในบรรทัด 13 รวมบล็อกในบรรทัด 14 ถึง 18\nดังนั้นสำหรับ x แต่ละค่า y จะเป็น 2, 3, …, 10 รวม 9 ครั้ง และบรรทัด 17 ทำงานทุกครั้ง\nส่วนบรรทัด 16 ทำงานเฉพาะเมื่อ (x+y)%7 เป็น 0 คือเมื่อ x+y เป็น 7 หรือ 14\n{learner}ลองดูว่าในรอบที่ 1 (เมื่อ x = 0) บรรทัด 16 ทำงานในครั้งที่เท่าไร?'),
       math: [
         c('m changes only on line 16, to x, when (x+y)%7 == 0: x + y is 7 or 14. In between, and from one round to the next, m keeps its value.',
           'm เปลี่ยนเฉพาะที่บรรทัด 16 เป็นค่า x เมื่อ (x+y)%7 == 0 คือ x + y เป็น 7 หรือ 14 ระหว่างนั้นและข้ามรอบ m ยังคงค่าเดิม'),
@@ -251,16 +251,16 @@ export const posn2567mq7: TraceLesson = {
           'หนึ่งรอบจึงบวก (m เดิม + x) ในรอบย่อยก่อนที่บรรทัด 16 จะทำงานครั้งแรก และบวก (x + x) ตั้งแต่รอบย่อยนั้น'),
       ] },
     { ...c('Only line 10 (once, before main) and line 16 put a value in m. In between, m keeps its value, from one pass to the next and from one round to the next. So in each round, the passes before line 16 first runs add the old m (from the round before) + x, and from the first pass where line 16 runs, each pass adds x + x. Add up each round, then write the answer the way printf prints it: the word sum, the spaces around =, then the number.',
-      'มีแค่บรรทัด 10 (ครั้งเดียวก่อน main เริ่ม) และบรรทัด 16 ที่ใส่ค่าลงใน m ระหว่างนั้น m เก็บค่าเดิมไว้ ทั้งจากครั้งหนึ่งไปอีกครั้ง และจากรอบหนึ่งไปอีกรอบ ดังนั้นในแต่ละรอบ ครั้งที่อยู่ก่อนบรรทัด 16 ทำงานครั้งแรกจะบวก m ค่าเดิม (จากรอบก่อน) + x และตั้งแต่ครั้งแรกที่บรรทัด 16 ทำงานเป็นต้นไป แต่ละครั้งจะบวก x + x {learner}ลองรวมทีละรอบ แล้วเขียนคำตอบตามที่ printf พิมพ์: คำว่า sum ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
+      'มีแค่บรรทัด 10 (ครั้งเดียวก่อน main เริ่ม) และบรรทัด 16 ที่ใส่ค่าลงใน m\nระหว่างนั้น m เก็บค่าเดิมไว้ ทั้งจากครั้งหนึ่งไปอีกครั้ง และจากรอบหนึ่งไปอีกรอบ\nดังนั้นในแต่ละรอบ ครั้งที่อยู่ก่อนบรรทัด 16 ทำงานครั้งแรกจะบวก m ค่าเดิม (จากรอบก่อน) + x และตั้งแต่ครั้งแรกที่บรรทัด 16 ทำงานเป็นต้นไป แต่ละครั้งจะบวก x + x\n{learner}ลองรวมทีละรอบ แล้วเขียนคำตอบตามที่ printf พิมพ์: คำว่า sum ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
       math: [
         c('x = 0: x + y = 7 at y = 7, so the 5 passes before it add 5 + 0, and the rest add 0 + 0: 5 × 5 = 25.',
           'x = 0: x + y = 7 ที่ y = 7 จึงมี 5 รอบย่อยก่อนหน้านั้นที่บวก 5 + 0 ส่วนรอบย่อยที่เหลือบวก 0 + 0: 5 × 5 = 25'),
-        c('x = 1 to 4: 4 × 1 + 5 × 2 = 14, 3 × 3 + 6 × 4 = 33, 2 × 5 + 7 × 6 = 52, 1 × 7 + 8 × 8 = 71.',
-          'x = 1 ถึง 4: 4 × 1 + 5 × 2 = 14, 3 × 3 + 6 × 4 = 33, 2 × 5 + 7 × 6 = 52, 1 × 7 + 8 × 8 = 71'),
+        c('x = 1 to 4: (4 × 1) + (5 × 2) = 14, (3 × 3) + (6 × 4) = 33, (2 × 5) + (7 × 6) = 52, (1 × 7) + (8 × 8) = 71.',
+          'x = 1 ถึง 4: (4 × 1) + (5 × 2) = 14, (3 × 3) + (6 × 4) = 33, (2 × 5) + (7 × 6) = 52, (1 × 7) + (8 × 8) = 71'),
         c('x = 5: x + y = 7 at y = 2, so every pass adds 5 + 5: 9 × 10 = 90.',
           'x = 5: x + y = 7 ที่ y = 2 ทุกรอบย่อยจึงบวก 5 + 5: 9 × 10 = 90'),
-        c('x = 6 to 9 (x + y = 14 now): 6 × 11 + 3 × 12 = 102, 5 × 13 + 4 × 14 = 121, 4 × 15 + 5 × 16 = 140, 3 × 17 + 6 × 18 = 159.',
-          'x = 6 ถึง 9 (ตอนนี้ x + y = 14): 6 × 11 + 3 × 12 = 102, 5 × 13 + 4 × 14 = 121, 4 × 15 + 5 × 16 = 140, 3 × 17 + 6 × 18 = 159'),
+        c('x = 6 to 9 (x + y = 14 now): (6 × 11) + (3 × 12) = 102, (5 × 13) + (4 × 14) = 121, (4 × 15) + (5 × 16) = 140, (3 × 17) + (6 × 18) = 159.',
+          'x = 6 ถึง 9 (ตอนนี้ x + y = 14): (6 × 11) + (3 × 12) = 102, (5 × 13) + (4 × 14) = 121, (4 × 15) + (5 × 16) = 140, (3 × 17) + (6 × 18) = 159'),
         c('sum = 25 + 14 + 33 + 52 + 71 + 90 + 102 + 121 + 140 + 159 = {total}, and printf prints {output}.',
           'sum = 25 + 14 + 33 + 52 + 71 + 90 + 102 + 121 + 140 + 159 = {total} แล้ว printf พิมพ์ {output}'),
       ] },
@@ -412,7 +412,7 @@ export const posn2567mq6: TraceLesson = {
   }],
   hints: [
     { ...c('Line 16 prints ch1 first, then lines 17 to 21 change it for the next pass: +1 every time, +2 more when x is even, and -3 when x divides by 3. The second loop does the opposite to ch2: -1, then -2 more when x is even, and +3 when x divides by 3. Each loop runs for x = 4 to 19, so each line prints 16 letters.',
-      'บรรทัด 16 พิมพ์ ch1 ก่อน แล้วบรรทัด 17 ถึง 21 จึงเปลี่ยนค่าไว้สำหรับการวนครั้งถัดไป: +1 ทุกครั้ง +2 เพิ่มเมื่อ x เป็นเลขคู่ และ -3 เมื่อ x หารด้วย 3 ลงตัว ลูปที่สองทำกลับกันกับ ch2 คือ -1 แล้ว -2 เพิ่มเมื่อ x เป็นเลขคู่ และ +3 เมื่อ x หารด้วย 3 ลงตัว แต่ละลูปวนเมื่อ x เป็น 4 ถึง 19 แต่ละบรรทัดจึงพิมพ์ 16 ตัวอักษร'),
+      'บรรทัด 16 พิมพ์ ch1 ก่อน แล้วบรรทัด 17 ถึง 21 จึงเปลี่ยนค่าไว้สำหรับการวนครั้งถัดไป: +1 ทุกครั้ง +2 เพิ่มเมื่อ x เป็นเลขคู่ และ -3 เมื่อ x หารด้วย 3 ลงตัว\nลูปที่สองทำกลับกันกับ ch2 คือ -1 แล้ว -2 เพิ่มเมื่อ x เป็นเลขคู่ และ +3 เมื่อ x หารด้วย 3 ลงตัว\nแต่ละลูปวนเมื่อ x เป็น 4 ถึง 19 แต่ละบรรทัดจึงพิมพ์ 16 ตัวอักษร'),
       math: [
         c('After each print, ch1 changes by + 1, then + 2 more when x%2 == 0, then − 3 when x%3 == 0.',
           'หลังพิมพ์แต่ละครั้ง ch1 เปลี่ยน + 1 แล้ว + 2 อีกเมื่อ x%2 == 0 แล้ว − 3 เมื่อ x%3 == 0'),
@@ -420,9 +420,11 @@ export const posn2567mq6: TraceLesson = {
           'ch2 ทำตรงข้าม: − 1, − 2 และ + 3'),
         c('When x%6 == 0: + 1 + 2 − 3 = 0, so the next letter is the same.',
           'เมื่อ x%6 == 0: + 1 + 2 − 3 = 0 ตัวอักษรถัดไปจึงเป็นตัวเดิม'),
+        c('x%2 and x%3 both repeat every 6 passes, so the changes repeat every 6 passes: one cycle of changes jumps 6 passes at once.',
+          'x%2 และ x%3 ซ้ำทุก 6 รอบ ค่าที่เปลี่ยนจึงซ้ำทุก 6 รอบ: ใช้ผลรวมหนึ่งรอบวงกระโดดข้ามได้ทีละ 6 รอบ'),
       ] },
     { ...c('When x divides by 6, both ifs are true and the changes cancel out (+1 +2 -3, or -1 -2 +3), so the next pass prints the same letter again. A set keeps each letter once: list the letters line 16 prints and those line 26 prints, then keep the letters that are in both lists.',
-      'เมื่อ x หารด้วย 6 ลงตัว if ทั้งสองเป็นจริงและการเปลี่ยนค่าหักล้างกันพอดี (+1 +2 -3 หรือ -1 -2 +3) การวนครั้งถัดไปจึงพิมพ์ตัวอักษรเดิมซ้ำ เซตเก็บตัวอักษรแต่ละตัวครั้งเดียว {learner}ลองเขียนตัวอักษรที่บรรทัด 16 พิมพ์และที่บรรทัด 26 พิมพ์ แล้วเก็บเฉพาะตัวที่อยู่ในทั้งสองรายการ'),
+      'เมื่อ x หารด้วย 6 ลงตัว if ทั้งสองเป็นจริงและการเปลี่ยนค่าหักล้างกันพอดี (+1 +2 -3 หรือ -1 -2 +3) การวนครั้งถัดไปจึงพิมพ์ตัวอักษรเดิมซ้ำ\nเซตเก็บตัวอักษรแต่ละตัวครั้งเดียว\n{learner}ลองเขียนตัวอักษรที่บรรทัด 16 พิมพ์และที่บรรทัด 26 พิมพ์ แล้วเก็บเฉพาะตัวที่อยู่ในทั้งสองรายการ'),
       math: [
         c('ch1 starts at \'A\' when x = 4 and moves +3 → \'D\', +1 → \'E\', +0 → \'E\', …; ch2 starts at \'Z\' and moves −3 → \'W\', −1 → \'V\', −0 → \'V\', …',
           'ch1 เริ่มที่ \'A\' เมื่อ x = 4 แล้วเลื่อน +3 → \'D\', +1 → \'E\', +0 → \'E\', … ส่วน ch2 เริ่มที่ \'Z\' แล้วเลื่อน −3 → \'W\', −1 → \'V\', −0 → \'V\', …'),
@@ -431,6 +433,8 @@ export const posn2567mq6: TraceLesson = {
           'ครบทั้ง 16 รอบของแต่ละลูป ตามที่บรรทัด 16 และ 26 พิมพ์: {output}'),
         c('Each letter once: A = {setA} and B = {setB}',
           'เก็บตัวอักษรละครั้ง: A = {setA} และ B = {setB}'),
+        c('Shortcut: every 6 passes ch1 moves + 3 + 1 + 0 + 1 + 3 − 2 = + 6, so it is \'G\' at x = 10 and \'M\' at x = 16; ch2 moves − 6: \'Z\', \'T\', \'N\'.',
+          'ทางลัด: ทุก 6 รอบ ch1 เลื่อน + 3 + 1 + 0 + 1 + 3 − 2 = + 6 จึงเป็น \'G\' เมื่อ x = 10 และ \'M\' เมื่อ x = 16 ส่วน ch2 เลื่อน − 6: \'Z\', \'T\', \'N\''),
         c('A ∩ B = {part1}',
           'A ∩ B = {part1}'),
       ] },
@@ -553,22 +557,26 @@ export const posn2567mq3: TraceLesson = {
   }],
   hints: [
     { ...c('Line 14 runs before the if on line 15, so in the pass where (m%5)==1 is true, sum still adds the old x; the new x (that pass’s m) counts from the next pass on. x starts at 2, and in C m%5 is -2 for m = -2 and -1 for m = -1, never 1: the first four passes (m = -2 to 1) add 2 each. After that x changes only at m = 6, 11, 16 …, and the passes in between all add the same x.',
-      'บรรทัด 14 ทำงานก่อน if ในบรรทัด 15 ในการวนที่ (m%5)==1 เป็นจริง sum จึงยังบวก x ค่าเดิม ส่วน x ค่าใหม่ (คือ m ของการวนครั้งนั้น) จะถูกบวกตั้งแต่การวนครั้งถัดไป x เริ่มที่ 2 และในภาษา C ค่าของ m%5 เป็น -2 เมื่อ m = -2 และเป็น -1 เมื่อ m = -1 ไม่เคยเป็น 1 การวนสี่ครั้งแรก (m = -2 ถึง 1) จึงบวกครั้งละ 2 หลังจากนั้น x เปลี่ยนเฉพาะเมื่อ m = 6, 11, 16 … และการวนที่อยู่ระหว่างนั้นบวก x ค่าเดียวกันทั้งหมด'),
+      'บรรทัด 14 ทำงานก่อน if ในบรรทัด 15 ในการวนที่ (m%5)==1 เป็นจริง sum จึงยังบวก x ค่าเดิม\nส่วน x ค่าใหม่ (คือ m ของการวนครั้งนั้น) จะถูกบวกตั้งแต่การวนครั้งถัดไป\nx เริ่มที่ 2 และในภาษา C ค่าของ m%5 เป็น -2 เมื่อ m = -2 และเป็น -1 เมื่อ m = -1 ไม่เคยเป็น 1\nการวนสี่ครั้งแรก (m = -2 ถึง 1) จึงบวกครั้งละ 2\nหลังจากนั้น x เปลี่ยนเฉพาะเมื่อ m = 6, 11, 16 … และการวนที่อยู่ระหว่างนั้นบวก x ค่าเดียวกันทั้งหมด'),
       math: [
         c('Each pass adds x before the if can change it: sum = sum + x.',
           'ทุกรอบบวก x ก่อนที่ if จะเปลี่ยนค่า: sum = sum + x'),
         c('(m%5)==1 at m = 1, 6, 11, …: x = m from the next pass on.',
           '(m%5)==1 เมื่อ m = 1, 6, 11, …: x = m ตั้งแต่รอบถัดไป'),
+        c('x changes every five passes, and each new x is 5 more than the last: the blocks form a series that steps by 5.',
+          'x เปลี่ยนทุกห้ารอบ และ x ค่าใหม่มากกว่าค่าก่อน 5 เสมอ ผลรวมของแต่ละช่วงจึงเป็นอนุกรมที่เพิ่มทีละ 5'),
         c('In C, m%5 for a negative m is 0 or below (−2%5 = −2, −5%5 = 0), never 1.',
           'ในภาษา C ถ้า m ติดลบ m%5 จะเป็น 0 หรือติดลบ (−2%5 = −2, −5%5 = 0) ไม่เคยเป็น 1'),
       ] },
     { ...c('The program prints Sum = 999, so the loop must stop right after the pass that makes sum 999. Keep adding rows while sum is below 999, then go on one pass at a time. When you find that pass, think: m < □ must be true for its m, and false for the very next m.',
-      'โปรแกรมพิมพ์ Sum = 999 ลูปจึงต้องหยุดทันทีหลังการวนครั้งที่ทำให้ sum เป็น 999 {learner}ลองเพิ่มแถวไปเรื่อย ๆ ตราบที่ sum ยังน้อยกว่า 999 แล้วไล่ต่อทีละครั้ง เมื่อเจอการวนครั้งนั้นแล้ว ลองคิดว่า m < □ ต้องเป็นจริงสำหรับ m ของครั้งนั้น และต้องเป็นเท็จสำหรับ m ถัดไปทันที'),
+      'โปรแกรมพิมพ์ Sum = 999 ลูปจึงต้องหยุดทันทีหลังการวนครั้งที่ทำให้ sum เป็น 999\n{learner}ลองเพิ่มแถวไปเรื่อย ๆ ตราบที่ sum ยังน้อยกว่า 999 แล้วไล่ต่อทีละครั้ง\nเมื่อเจอการวนครั้งนั้นแล้ว ลองคิดว่า m < □ ต้องเป็นจริงสำหรับ m ของครั้งนั้น และต้องเป็นเท็จสำหรับ m ถัดไปทันที'),
       math: [
         c('m = −2 … 1 add 2 each: 4 × 2 = 8.',
           'm = −2 … 1 บวกครั้งละ 2: 4 × 2 = 8'),
-        c('Then each block of five passes adds the x set before it: 8 + 5 × 1 = 13, 13 + 5 × 6 = 43, …',
-          'จากนั้นทุกช่วงห้ารอบบวก x ที่ตั้งไว้ก่อนช่วงนั้น: 8 + 5 × 1 = 13, 13 + 5 × 6 = 43, …'),
+        c('Then each block of five passes adds the x set before it: 8 + (5 × 1) = 13, 13 + (5 × 6) = 43, …',
+          'จากนั้นทุกช่วงห้ารอบบวก x ที่ตั้งไว้ก่อนช่วงนั้น: 8 + (5 × 1) = 13, 13 + (5 × 6) = 43, …'),
+        c('Shortcut: x = 1, 6, 11, …, 41 go up by 5, so the nine blocks add 5 × 9 × (1 + 41) / 2 = 945: sum = 8 + 945 = 953',
+          'ทางลัด: x = 1, 6, 11, …, 41 เพิ่มทีละ 5 เก้าช่วงจึงบวกรวม 5 × 9 × (1 + 41) / 2 = 945: sum = 8 + 945 = 953'),
         c('At the rows m = {first} … {last}: sum = {sums}',
           'ที่แถว m = {first} … {last}: sum = {sums}'),
         c('The pass m = 47 adds {last}: {total} + {last} = 999.',
@@ -683,7 +691,7 @@ export const posn2567mq4: TraceLesson = {
   }],
   hints: [
     { ...c('Use the example the question gives: with 1 in the box the loop runs once (x = 0), and line 19 prints Ans = 1. Each pass makes fib the sum of mx and my, then moves them along, so fib goes 1, 2, 3, 5, 8 … Write one row per pass until fib is 2584.',
-      '{learner}ลองใช้ตัวอย่างที่โจทย์ให้มา: ถ้าในกรอบเป็น 1 ลูปจะวนครั้งเดียว (x = 0) และบรรทัด 19 พิมพ์ Ans = 1 การวนแต่ละครั้งทำให้ fib เป็นผลบวกของ mx กับ my แล้วเลื่อนค่าต่อไป fib จึงเป็น 1, 2, 3, 5, 8 … เขียนหนึ่งแถวต่อการวนหนึ่งครั้งจนกว่า fib จะเป็น 2584'),
+      '{learner}ลองใช้ตัวอย่างที่โจทย์ให้มา: ถ้าในกรอบเป็น 1 ลูปจะวนครั้งเดียว (x = 0) และบรรทัด 19 พิมพ์ Ans = 1\nการวนแต่ละครั้งทำให้ fib เป็นผลบวกของ mx กับ my แล้วเลื่อนค่าต่อไป fib จึงเป็น 1, 2, 3, 5, 8 …\nเขียนหนึ่งแถวต่อการวนหนึ่งครั้งจนกว่า fib จะเป็น 2584'),
       math: [
         c('Each pass: fib = mx + my, then mx = my and my = fib.',
           'ทุกรอบ: fib = mx + my แล้ว mx = my และ my = fib'),
@@ -693,7 +701,7 @@ export const posn2567mq4: TraceLesson = {
           'x เริ่มที่ 0 เงื่อนไข x < □ จึงวนพอดี □ รอบ'),
       ] },
     { ...c('Count the rows it takes to reach 2584: each row is one pass. x starts at 0, so after n passes x has been 0, 1 … up to n - 1, and then the check x< □ must be false. So the box is the number of passes, not the last x.',
-      'นับจำนวนแถวที่ต้องใช้จนถึง 2584 แต่ละแถวคือการวนหนึ่งครั้ง x เริ่มที่ 0 หลังการวน n ครั้ง x จึงผ่านค่า 0, 1 … ไปจนถึง n - 1 แล้วการตรวจ x< □ ต้องเป็นเท็จ ค่าในกรอบจึงเป็นจำนวนครั้งของการวน ไม่ใช่ x ตัวสุดท้าย'),
+      'นับจำนวนแถวที่ต้องใช้จนถึง 2584\nแต่ละแถวคือการวนหนึ่งครั้ง\nx เริ่มที่ 0 หลังการวน n ครั้ง x จึงผ่านค่า 0, 1 … ไปจนถึง n - 1 แล้วการตรวจ x< □ ต้องเป็นเท็จ\nค่าในกรอบจึงเป็นจำนวนครั้งของการวน ไม่ใช่ x ตัวสุดท้าย'),
       math: [
         c('fib after each pass: {sums}',
           'fib หลังแต่ละรอบ: {sums}'),
@@ -824,7 +832,7 @@ export const posn2567mq8: TraceLesson = {
   }],
   hints: [
     { ...c('The for on line 11 has no { }, so it controls the whole for on line 12 with its block: for each x = 0 to 5, y runs from 2 up to the box, and line 16 adds m in every pass. m changes only on line 15, when x+y divides by 4, and keeps its value from pass to pass and from one x to the next.',
-      'for ในบรรทัด 11 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 12 รวมบล็อก: สำหรับ x แต่ละค่าตั้งแต่ 0 ถึง 5 ค่าของ y จะวนตั้งแต่ 2 ไปจนถึงค่าในกรอบ และบรรทัด 16 บวก m ทุกครั้ง ส่วน m เปลี่ยนเฉพาะที่บรรทัด 15 เมื่อ x+y หารด้วย 4 ลงตัว และเก็บค่าเดิมไว้ทั้งจากครั้งหนึ่งไปอีกครั้ง และจาก x ค่าหนึ่งไปอีกค่า'),
+      'for ในบรรทัด 11 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 12 รวมบล็อก: สำหรับ x แต่ละค่าตั้งแต่ 0 ถึง 5 ค่าของ y จะวนตั้งแต่ 2 ไปจนถึงค่าในกรอบ และบรรทัด 16 บวก m ทุกครั้ง\nส่วน m เปลี่ยนเฉพาะที่บรรทัด 15 เมื่อ x+y หารด้วย 4 ลงตัว และเก็บค่าเดิมไว้ทั้งจากครั้งหนึ่งไปอีกครั้ง และจาก x ค่าหนึ่งไปอีกค่า'),
       math: [
         c('m changes only on line 15, to x, when (x+y)%4 == 0, and keeps its value from pass to pass and from one x to the next.',
           'm เปลี่ยนเฉพาะที่บรรทัด 15 เป็นค่า x เมื่อ (x+y)%4 == 0 และคงค่าไว้ข้ามรอบย่อยและข้ามค่า x'),
@@ -834,16 +842,16 @@ export const posn2567mq8: TraceLesson = {
           'ถ้าค่าในกรอบเพิ่มขึ้น 1 แต่ละค่าของ x จะได้รอบย่อยเพิ่มอีกหนึ่งรอบตอนท้าย ซึ่งบวก m ค่าที่ x นั้นมีอยู่ตอนจบ'),
       ] },
     { ...c('Try a value for the box and work out the sum it gives, x by x. Then see what raising the box by 1 adds: every x gets one more pass at the end, which adds the m that x finished with. Keep going until the sum is 168.',
-      '{learner}ลองเดาค่าในกรอบแล้วหาผลรวมที่ได้ทีละค่าของ x จากนั้นดูว่าถ้าเพิ่มค่าในกรอบอีก 1 ผลรวมจะเพิ่มขึ้นเท่าไร: x ทุกค่าได้การวนเพิ่มอีกหนึ่งครั้งตอนท้าย ซึ่งบวก m ค่าสุดท้ายของ x นั้น ไล่ไปจนผลรวมเป็น 168'),
+      '{learner}ลองเดาค่าในกรอบแล้วหาผลรวมที่ได้ทีละค่าของ x\nจากนั้นดูว่าถ้าเพิ่มค่าในกรอบอีก 1 ผลรวมจะเพิ่มขึ้นเท่าไร: x ทุกค่าได้การวนเพิ่มอีกหนึ่งครั้งตอนท้าย ซึ่งบวก m ค่าสุดท้ายของ x นั้น\nไล่ไปจนผลรวมเป็น 168'),
       math: [
         c('Try □ = {box}: y = 2 … {box} for each x.',
           'ลอง □ = {box}: y = 2 … {box} สำหรับ x แต่ละค่า'),
-        c('x = 0: 5 + 5 = 10 (line 15 makes m 0 at y = 4); x = 1: 0, then 1 in the other ten passes: 0 + 10 × 1 = 10.',
-          'x = 0: 5 + 5 = 10 (บรรทัด 15 ทำให้ m เป็น 0 ที่ y = 4) และ x = 1: 0 แล้ว 1 ในอีกสิบรอบย่อย: 0 + 10 × 1 = 10'),
+        c('x = 0: 5 + 5 = 10 (line 15 makes m 0 at y = 4); x = 1: 0, then 1 in the other ten passes: 0 + (10 × 1) = 10.',
+          'x = 0: 5 + 5 = 10 (บรรทัด 15 ทำให้ m เป็น 0 ที่ y = 4) และ x = 1: 0 แล้ว 1 ในอีกสิบรอบย่อย: 0 + (10 × 1) = 10'),
         c('x = 2: m = 2 from y = 2, in every pass: 2 × ({box} − 1) = 22.',
           'x = 2: m = 2 ตั้งแต่ y = 2 ทุกรอบย่อย: 2 × ({box} − 1) = 22'),
-        c('x = 3: 3 × 2 + 8 × 3 = 30; x = 4: 2 × 3 + 9 × 4 = 42; x = 5: 1 × 4 + 10 × 5 = 54.',
-          'x = 3: 3 × 2 + 8 × 3 = 30; x = 4: 2 × 3 + 9 × 4 = 42; x = 5: 1 × 4 + 10 × 5 = 54'),
+        c('x = 3: (3 × 2) + (8 × 3) = 30; x = 4: (2 × 3) + (9 × 4) = 42; x = 5: (1 × 4) + (10 × 5) = 54.',
+          'x = 3: (3 × 2) + (8 × 3) = 30; x = 4: (2 × 3) + (9 × 4) = 42; x = 5: (1 × 4) + (10 × 5) = 54'),
         c('sum = 10 + 10 + 22 + 30 + 42 + 54 = {total}.',
           'sum = 10 + 10 + 22 + 30 + 42 + 54 = {total}'),
         c('One pass more or less adds or takes off each x’s last m, 0 + 1 + 2 + 3 + 4 + 5 = 15, so only □ = {box} gives {output}.',
@@ -962,7 +970,7 @@ export const posn2567mq9: TraceLesson = {
   }],
   hints: [
     { ...c('y takes 6, 4 and 2 (y = y-2 until y > 0 is false), and for each y, x takes 2, 3 and 4: three rows of three numbers. Line 15 makes m = x+y+1, and line 17 takes x+y away again only when x+y is more than 6.',
-      'ค่า y เป็น 6, 4 และ 2 (เพราะ y = y-2 จนกว่า y > 0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข บรรทัด 15 ทำให้ m = x+y+1 และบรรทัด 17 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
+      'ค่า y เป็น 6, 4 และ 2 (เพราะ y = y-2 จนกว่า y > 0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข\nบรรทัด 15 ทำให้ m = x+y+1 และบรรทัด 17 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
       math: [
         c('Rows: y = 6, 4, 2; columns: x = 2, 3, 4.',
           'แถว: y = 6, 4, 2 และหลัก: x = 2, 3, 4'),
@@ -970,11 +978,11 @@ export const posn2567mq9: TraceLesson = {
           'm = x+y+1 และเมื่อ x+y > 6 บรรทัด 17 จะลบ x+y ออก: m = x + y + 1 − (x + y) = 1'),
         c('A determinant expands along the first row: each number times the 2 × 2 determinant left when its row and column are crossed out, with signs + − +.',
           'ดีเทอร์มิแนนต์กระจายตามแถวแรกได้: แต่ละตัวคูณกับดีเทอร์มิแนนต์ 2 × 2 ที่เหลือเมื่อตัดแถวและหลักของตัวนั้นออก โดยใช้เครื่องหมาย + − + สลับกัน'),
-        c('2 × 2: the determinant of rows (p, q) and (r, s) is p × s − q × r, and it can be below 0.',
-          '2 × 2: ดีเทอร์มิแนนต์ของแถว (p, q) และ (r, s) คือ p × s − q × r และอาจน้อยกว่า 0 ได้'),
+        c('2 × 2: the determinant of rows (p, q) and (r, s) is (p × s) − (q × r), and it can be below 0.',
+          '2 × 2: ดีเทอร์มิแนนต์ของแถว (p, q) และ (r, s) คือ (p × s) − (q × r) และอาจน้อยกว่า 0 ได้'),
       ] },
     { ...c('Write the grid row by row as it is printed, then expand the determinant along the first row. A determinant can be below 0: keep the signs of the three terms (+, -, +) as you go.',
-      '{learner}ลองเขียนตารางทีละแถวตามที่พิมพ์ออกมา แล้วกระจายหาดีเทอร์มิแนนต์ตามแถวแรก ดีเทอร์มิแนนต์อาจน้อยกว่า 0 ได้ ระวังเครื่องหมายของทั้งสามพจน์ (+, -, +) ไปตลอด'),
+      '{learner}ลองเขียนตารางทีละแถวตามที่พิมพ์ออกมา แล้วกระจายหาดีเทอร์มิแนนต์ตามแถวแรก\nดีเทอร์มิแนนต์อาจน้อยกว่า 0 ได้\nระวังเครื่องหมายของทั้งสามพจน์ (+, -, +) ไปตลอด'),
       math: [
         c('y = 6: x+y = 8, 9, 10, all > 6, so m = 9 − 8 = 1, 10 − 9 = 1 and 11 − 10 = 1.',
           'y = 6: x+y = 8, 9, 10 มากกว่า 6 ทุกตัว จึงได้ m = 9 − 8 = 1, 10 − 9 = 1 และ 11 − 10 = 1'),
@@ -984,8 +992,8 @@ export const posn2567mq9: TraceLesson = {
           'y = 2: x+y = 4, 5, 6 ไม่มีตัวไหนมากกว่า 6 จึงได้ m = 5, 6, 7'),
         c('The grid, row by row: {output}.',
           'ตารางทีละแถว: {output}'),
-        c('Along the first row: det = 1 × (1 × 7 − 1 × 6) − 1 × (7 × 7 − 1 × 5) + 1 × (7 × 6 − 1 × 5) = 1 − 44 + 37 = {part1}.',
-          'ขยายตามแถวแรก: ดีเทอร์มิแนนต์ = 1 × (1 × 7 − 1 × 6) − 1 × (7 × 7 − 1 × 5) + 1 × (7 × 6 − 1 × 5) = 1 − 44 + 37 = {part1}'),
+        c('Along the first row: det = (1 × ((1 × 7) − (1 × 6))) − (1 × ((7 × 7) − (1 × 5))) + (1 × ((7 × 6) − (1 × 5))) = 1 − 44 + 37 = {part1}.',
+          'ขยายตามแถวแรก: ดีเทอร์มิแนนต์ = (1 × ((1 × 7) − (1 × 6))) − (1 × ((7 × 7) − (1 × 5))) + (1 × ((7 × 6) − (1 × 5))) = 1 − 44 + 37 = {part1}'),
       ] },
   ],
   // The rows and the expansion are pinned to the trace in lessons.test.ts; {part1} is E19's value from the printed grid.
@@ -1100,7 +1108,7 @@ export const posn2567mq5: TraceLesson = {
   }],
   hints: [
     { ...c('Line 15 prints dis before line 16 adds y to it, so along a row the letters move on 1, 2, 3 and 4 places; the last addition (y = 5) comes after the row’s last print. Then line 18 puts \'A\'+x in dis, so the next row starts one letter after the row before.',
-      'บรรทัด 15 พิมพ์ dis ก่อนที่บรรทัด 16 จะบวก y เข้าไป ตัวอักษรในแถวจึงเลื่อนไป 1, 2, 3 และ 4 ตำแหน่ง ส่วนการบวกครั้งสุดท้าย (y = 5) เกิดหลังจากพิมพ์ตัวสุดท้ายของแถวแล้ว จากนั้นบรรทัด 18 ใส่ \'A\'+x ลงใน dis แถวถัดไปจึงเริ่มถัดจากแถวก่อนหนึ่งตัวอักษร'),
+      'บรรทัด 15 พิมพ์ dis ก่อนที่บรรทัด 16 จะบวก y เข้าไป ตัวอักษรในแถวจึงเลื่อนไป 1, 2, 3 และ 4 ตำแหน่ง\nส่วนการบวกครั้งสุดท้าย (y = 5) เกิดหลังจากพิมพ์ตัวสุดท้ายของแถวแล้ว\nจากนั้นบรรทัด 18 ใส่ \'A\'+x ลงใน dis แถวถัดไปจึงเริ่มถัดจากแถวก่อนหนึ่งตัวอักษร'),
       math: [
         c('Line 15 prints dis before line 16 adds y, so the next letter is the one printed + y.',
           'บรรทัด 15 พิมพ์ dis ก่อนที่บรรทัด 16 จะบวก y ตัวถัดไปจึงเป็นตัวที่พิมพ์ + y'),
@@ -1114,7 +1122,7 @@ export const posn2567mq5: TraceLesson = {
           'ตรงกลางของกลุ่มขนาด 5 × 5 คือตัวกลางของแถวกลาง'),
       ] },
     { ...c('Write the group row by row: 5 rows of 5 letters. The centre is the middle letter of the middle row; then count the Ds in all 25 letters.',
-      '{learner}ลองเขียนกลุ่มตัวอักษรทีละแถว: 5 แถว แถวละ 5 ตัว ตัวที่อยู่ตรงกลางคือตัวกลางของแถวกลาง แล้วนับตัว D ในตัวอักษรทั้ง 25 ตัว'),
+      '{learner}ลองเขียนกลุ่มตัวอักษรทีละแถว: 5 แถว แถวละ 5 ตัว\nตัวที่อยู่ตรงกลางคือตัวกลางของแถวกลาง แล้วนับตัว D ในตัวอักษรทั้ง 25 ตัว'),
       math: [
         c('Row 1 starts at \'A\': \'A\' + 1 = \'B\', \'B\' + 2 = \'D\', \'D\' + 3 = \'G\', \'G\' + 4 = \'K\'.',
           'แถวที่ 1 เริ่มที่ \'A\': \'A\' + 1 = \'B\', \'B\' + 2 = \'D\', \'D\' + 3 = \'G\', \'G\' + 4 = \'K\''),

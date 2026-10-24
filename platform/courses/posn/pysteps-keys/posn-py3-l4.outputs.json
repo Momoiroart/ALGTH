@@ -1,0 +1,383 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "06ce7ecd54b5b13f06307b0fd3909d41e882b0229a05e0f463efff0c2fa68f82",
+  "out": "odd\neven\nodd\neven\n",
+  "error": null
+ },
+ "branch": {
+  "hash": "e7c502546f1463610d6a4bfc4ffe000a22e7914d8162fb0628e4a2d7b15b695f",
+  "out": "12\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "k": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "k": "1",
+     "total": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "k": "1",
+     "total": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "k": "1",
+     "total": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "k": "1",
+     "total": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "k": "2",
+     "total": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "k": "2",
+     "total": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "k": "2",
+     "total": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "k": "2",
+     "total": "11"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "k": "3",
+     "total": "11"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "k": "3",
+     "total": "11"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "k": "3",
+     "total": "11"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "k": "3",
+     "total": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "k": "4",
+     "total": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 9,
+    "vars": {
+     "k": "4",
+     "total": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "k": "4",
+     "total": "12"
+    },
+    "out": "12\n"
+   }
+  ]
+ },
+ "odd-sum": {
+  "hash": "b148f6da43f40d5a3cb6aa7f807c12df624d5189935d4f90a45441fd6c403447",
+  "out": "9\n",
+  "error": null
+ },
+ "update": {
+  "hash": "3528c47e4de0af41199d2cc29598a545fa13919a744f0e6111e08c785ac41590",
+  "out": "2 5\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x": "1",
+     "c": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "1",
+     "c": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "x": "1",
+     "c": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x": "2",
+     "c": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "2",
+     "c": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x": "2",
+     "c": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "x": "2",
+     "c": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x": "3",
+     "c": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "3",
+     "c": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "x": "3",
+     "c": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x": "4",
+     "c": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x": "4",
+     "c": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x": "4",
+     "c": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "x": "4",
+     "c": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x": "5",
+     "c": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "x": "5",
+     "c": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "x": "5",
+     "c": "2"
+    },
+    "out": "2 5\n"
+   }
+  ]
+ },
+ "tile-even": {
+  "hash": "52cbda8a11c59cd1b22d3805de4893752977db971376ed4008d2f61ba7e6c95d",
+  "out": "12\n",
+  "error": null
+ },
+ "tile-odd": {
+  "hash": "1163db23f2aceb1313a22e4958aff4e010905e010aaa709da7fff6ac724d3cf4",
+  "out": "9\n",
+  "error": null
+ },
+ "tile-big": {
+  "hash": "e690b6f7cd4190eac9a2cc3a48a357217e4f4077246884c33198251caea96670",
+  "out": "15\n",
+  "error": null
+ },
+ "tile-assign": {
+  "hash": "a2d53d289216190ea4353bf2ec0f96054c44cbb6810a0ed9a4974bde606a3dc5",
+  "out": "",
+  "error": "SyntaxError: cannot assign to expression here. Maybe you meant '==' instead of '='?"
+ },
+ "q33": {
+  "hash": "a16554663bf12d0be0d5a5ea5c0aa7aed0547bf1321bf5f354ce950d4f38c58a",
+  "out": "16\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "65a77ece32cc57618af9cb9d41134f69d386659cb5c239ac0ed57b2b52a834b1",
+  "out": "21\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "4\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "3\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "7\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "10\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "12\n16\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "6\n12\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "0\n7\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0\n0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "12\n15\n",
+    "error": null
+   }
+  }
+ }
+}

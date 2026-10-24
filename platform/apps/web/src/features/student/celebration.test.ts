@@ -90,6 +90,14 @@ describe('the card, in both languages', () => {
     expect(th).toContain('<span>เลเวล 2 · อีก 140 XP ถึงเลเวล 3</span>');
     expect(card(studentTh, award(70, 70), { name: null })).toContain('<span class="lesson-celebration-text">ทำได้แล้ว! +70 XP</span>');
   });
+  it('R2: a star for each XP part earned and the lantern line, on a first award only', () => {
+    const en = card(studentEn, award(80, 80));
+    expect(en.match(/lesson-celebration-part-star/g)).toHaveLength(3);
+    expect(en).toContain('Your lantern on the island is lit</p>');
+    expect(card(studentTh, award(60, 260)).match(/lesson-celebration-part-star/g)).toHaveLength(2);
+    expect(card(studentTh, award(60, 260))).toContain('โคมบนเกาะสว่างแล้ว</p>');
+    expect(card(studentEn, award(0, 80))).not.toContain('lesson-celebration-lantern');
+  });
   it('a total with no split shows the total alone, with no list', () => {
     const html = card(studentEn, award(55, 55));
     expect(html).toContain('You did it! +55 XP');
@@ -198,7 +206,7 @@ describe('the card, in both languages', () => {
         const opened = !value.alreadyCompleted && placeOpened(value.totalXp, value.xpAwarded) !== null;
         expect(head(folded)).toBe(head(open));
         expect(actions(folded)).toBe(opened ? actions(open).replace(/<\/span>$/, `<a href="/learn/world" data-discover="true">${t.visitWorld} →</a></span>`) : actions(open));
-        expect(hrefs(folded)[0]).toBe('/learn/lesson/lesson-2');
+        expect(hrefs(folded)[0]).toBe('/learn/lesson/lesson-2?course=luau&amp;unit=unit-1');
         expect(hrefs(folded), 'a way to My world').toContain('/learn/world');
         for (const href of hrefs(folded)) expect(hrefs(open)).toContain(href);
       }

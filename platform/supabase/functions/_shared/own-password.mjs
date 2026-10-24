@@ -1,4 +1,4 @@
-// change-own-password (C4, contract K20; Claude's function, reviewed by Relief). A teacher or an admin changes the
+// change-own-password (C4, contract K20; Claude's function, reviewed by Relief). A parent, teacher or admin changes the
 // own password: the forced first change (the password on the card) and "Change my password" later.
 //
 // Why an Edge function and not the browser's auth.updateUser: with secure password change on (MIGRATION_PLAN 8.1) a
@@ -10,13 +10,13 @@
 // Order (every refusal makes no later call):
 //  1. CORS, POST only (405), Bearer token verified with getUser (401), JSON (400, 413, 415), exactly
 //     {current_password, new_password}, both strings, the current one 1-72 UTF-8 bytes (400 invalid_request).
-//  2. An active profile (403 active_account_required) with the teacher or admin role (403 staff_required).
+//  2. An active profile (403 active_account_required) with a parent, teacher or admin role (403 adult_required).
 //  3. A verified MFA factor needs an aal2 token (403 mfa_required; ready for Phase 2 TOTP).
 //  4. The new password: under 10 characters 422 {error:'weak_password', reasons:['length']}; over 72 UTF-8 bytes or a
 //     control character U+0000-U+001F 400 invalid_request; equal to the current one 422 same_password.
 //  5. A staff Auth user always has an email (provision-teacher creates it with one); without one no password can be
 //     checked: 409 operation_failed, before the gate counts a try. Then own_password_gate, under the account lock,
-//     before EACH password check: 42501 -> 403 staff_required; per person in 15 minutes and since the newest admin
+//     before EACH password check: 42501 -> 403 adult_required; per person in 15 minutes and since the newest admin
 //     reset, 10 tries (password checks the gate let go on) or 5 wrong passwords -> 429 too_many_attempts, where every
 //     try counts as wrong until its current password proves right (a started row), so parallel requests that all pass
 //     the gate before any refusal row is written are held to 5 wrong passwords too (security review of 31f699e); an
@@ -110,11 +110,11 @@ export function createOwnPasswordHandler(client, settings) {
       const current = body.current_password, next = body.new_password;
       requireValue(typeof current === 'string' && typeof next === 'string' && current.length > 0 && bytes(current) <= MAX_PASSWORD_BYTES);
 
-      // 2. Staff only: students keep change-student-password (their teachers reset them); parents have no week-1 login.
+      // 2. Adult accounts only. Students retain their separate password flow.
       const actor = checked(await client.from('profiles').select('id,org_id,status').eq('id', user.id).single());
       requireValue(actor?.status === 'active', 403, 'active_account_required');
       const roles = checked(await client.from('user_roles').select('role').eq('user_id', user.id).eq('org_id', actor.org_id)).map(row => row.role);
-      requireValue(roles.includes('teacher') || roles.includes('admin'), 403, 'staff_required');
+      requireValue(roles.includes('teacher') || roles.includes('admin') || roles.includes('parent'), 403, 'adult_required');
       // 3. Phase 2 TOTP: a person with a verified factor changes the password only from an aal2 session.
       const verifiedFactor = Array.isArray(user.factors) && user.factors.some(factor => factor?.status === 'verified');
       requireValue(!verifiedFactor || tokenClaims(token).aal === 'aal2', 403, 'mfa_required');
@@ -128,7 +128,7 @@ export function createOwnPasswordHandler(client, settings) {
       requireValue(typeof user.email === 'string' && user.email.length > 0, 409, 'operation_failed');
       const passGate = async () => {
         const reply = await client.rpc('own_password_gate', { p_user: user.id });
-        if (reply.error?.code === '42501') throw new ApiError(403, 'staff_required');
+        if (reply.error?.code === '42501') throw new ApiError(403, 'adult_required');
         if (reply.error || typeof reply.data?.allowed !== 'boolean' || typeof reply.data.reset_pending !== 'boolean' || typeof reply.data.change_open !== 'boolean'
           || !(reply.data.reset === null || (Number.isSafeInteger(reply.data.reset) && reply.data.reset > 0))) throw new ApiError(409, 'operation_failed');
         return reply.data;

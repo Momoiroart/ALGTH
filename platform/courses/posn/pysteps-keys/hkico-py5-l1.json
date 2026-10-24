@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000501",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "blueprint": "a,c",
+  "same-object": "d",
+  "two-lamps": "c",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "class Boat:\n    def __init__(self, name, length):\n        self.name = name\n        self.length = length\n\nname = input()\nlength = int(input())\nb = Boat(name, length)\nprint(b.name, b.length * 3)\n",
+   "how": "class Boat:\n    def __init__(self, name, length):\n        # self.name stores the name on the boat itself\n        self.name = name\n        self.length = length\n\nname = input()\n# input() gives text: int() turns it into a whole number\nlength = int(input())\nb = Boat(name, length)\nprint(b.name, b.length * 3)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "Kite",
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "Wave",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "Gull",
+      "13"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "Puffin",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "Raft",
+      "30"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "class Crate:\n    def __init__(self, rows, cols):\n        self.rows = rows\n        self.cols = cols\n\nrows = int(input())\ncols = int(input())\nc = Crate(rows, cols)\nprint(c.rows * c.cols)\n",
+   "how": "# 1. __init__ stores both values on the new crate\nclass Crate:\n    def __init__(self, rows, cols):\n        self.rows = rows\n        self.cols = cols\n\n# 2. read, build, then use the attributes\nrows = int(input())\ncols = int(input())\nc = Crate(rows, cols)\nprint(c.rows * c.cols)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3",
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1",
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "6",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "8",
+      "9"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

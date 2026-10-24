@@ -1,0 +1,21 @@
+{
+  "name": "tumtum",
+  "bytes": 16144,
+  "triangles": 1472,
+  "draws": 1,
+  "textures": 0,
+  "sha256": "c8c564cbe1b810f8ebb78581ce7007d8ce9dc716b38f678a180cc32463dddfb3",
+  "baseSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+  "socketNames": [
+    "Head",
+    "Spine01",
+    "Hips"
+  ],
+  "poseSamples": 45,
+  "binding": "Exact original node and inverse-bind matrices; remap joints by name",
+  "limits": [
+    20480,
+    1600
+  ],
+  "limitations": "Offline packed geometry and rig checks. Scene budgets, animation contact, bilingual/device app review and completion wiring remain integration/Relief gates."
+}

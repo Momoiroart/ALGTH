@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { columnName, copyFor } from '../../courses/posn/src/components/shared';
@@ -28,7 +29,7 @@ type Locale = 'en' | 'th';
 const lang = (locale: Locale, dark = false) => `${locale === 'en' ? 'English' : 'ไทย'}${dark ? ', dark' : ''}`;
 
 async function signIn(page: Page, user: string, locale: Locale) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);
@@ -181,7 +182,7 @@ test('dark mode: contrast of the sheet, the result and the replay', async ({ pag
 });
 
 test('teacher: the Classes view of Demo Other Class (GPT area, screenshot only)', async ({ page }, info) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.teacher.other@example.test');

@@ -11,7 +11,7 @@ export function RoleGate({ roles, children, allowPasswordChange = false, allowOn
   if (!auth.profile || !auth.roles.length || (auth.roles.includes('student') && !auth.student)) return <Blocked title={t.setupTitle} body={t.setupBody}/>;
   if (auth.profile.status !== 'active') return <Blocked title={t.frozenTitle} body={t.frozenBody}/>;
   // C4: a teacher or admin with the card password goes to the forced first change from every page except that one.
-  const staffRoute = !!roles?.some(role => role === 'teacher' || role === 'admin');
+  const staffRoute = !!roles?.some(role => role === 'teacher' || role === 'admin' || role === 'parent');
   if (needsStaffPassword(auth.profile, auth.roles) && !(allowPasswordChange && staffRoute)) return <StaffPasswordRedirect/>;
   if (auth.student?.must_change_password && !allowPasswordChange) return <Navigate to="/first-password" replace />;
   if (auth.student && !auth.student.must_change_password && !auth.student.onboarding_complete && !allowOnboarding && !allowPasswordChange) return <Navigate to="/onboarding" replace />;

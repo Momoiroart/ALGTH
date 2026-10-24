@@ -293,7 +293,8 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     expect(html).toContain(opsTh.classNameHelp);
     expect(html).toContain(String.raw`pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"`);
     expect(html).toContain('<option value="Ekkamai">Ekkamai</option>');
-    expect(html).toContain(`<option value="algonova" selected="">${opsTh.learnsOnAlgonova}</option>`);
+    expect(html).toContain(`<option value="ours" selected="">${opsTh.platformOurs}</option>`);
+    expect(html).toContain(`<option value="algonova">${opsTh.learnsOnAlgonova}</option>`);
   });
 });
 

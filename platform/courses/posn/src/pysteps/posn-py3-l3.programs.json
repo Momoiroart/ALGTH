@@ -1,0 +1,16 @@
+{
+ "predict": {"code": "y = 1\nwhile y < 10:\n    y = y * 2\nprint(y)\n"},
+ "doubling": {"code": "x = 0\ny = 3\nwhile y < 50:\n    y = y * 2\n    x = x + 1\nprint(x, y)\n", "trace": true},
+ "q26": {"code": "x= 0\ny= 1\nwhile y <= 100:\n        y=y*2\n        x=x+1\nprint(x)\n"},
+ "peel": {"code": "n = 6\nwhile n > 0:\n    print(n % 2)\n    n = n // 2\n", "trace": true},
+ "tile": {"code": "n = 7\nn = n ____ 2\nprint(n)\n", "show": true},
+ "tile-floordiv": {"code": "n = 7\nn = n // 2\nprint(n)\n"},
+ "tile-div": {"code": "n = 7\nn = n / 2\nprint(n)\n"},
+ "tile-mod": {"code": "n = 7\nn = n % 2\nprint(n)\n"},
+ "table": {"code": "n = 13\nwhile n > 0:\n    print(n, n % 2)\n    n = n // 2\n"},
+ "challenge": {"code": "n = ____\ncount = 0\nwhile n > 0:\n    count = count + (n % 2)\n    n = n // 2\nprint(count)\n", "show": true},
+ "q34-n17": {"code": "n = 17\ncount = 0\nwhile n > 0:\n    count = count + (n % 2)\n    n = n // 2\nprint(count)\n"},
+ "q34-n31": {"code": "n = 31\ncount = 0\nwhile n > 0:\n    count = count + (n % 2)\n    n = n // 2\nprint(count)\n"},
+ "q34-n33": {"code": "n = 33\ncount = 0\nwhile n > 0:\n    count = count + (n % 2)\n    n = n // 2\nprint(count)\n"},
+ "q34-n67": {"code": "n = 67\ncount = 0\nwhile n > 0:\n    count = count + (n % 2)\n    n = n // 2\nprint(count)\n"}
+}

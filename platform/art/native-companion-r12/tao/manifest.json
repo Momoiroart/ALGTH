@@ -1,0 +1,21 @@
+{
+  "name": "tao",
+  "bytes": 13492,
+  "triangles": 924,
+  "draws": 1,
+  "textures": 0,
+  "sha256": "1c642202993cbb727d4b5df026f6bf694df95984eca5309e6a0ba3b3ddf23f03",
+  "baseSha256": "6add65cf09e21d64c205a98f8a3143fac1daacd1bd70dc0b4e045b5a37507ac3",
+  "socketNames": [
+    "Head",
+    "Spine02",
+    "Spine"
+  ],
+  "poseSamples": 69,
+  "binding": "Exact original node and inverse-bind matrices; remap joints by name",
+  "limits": [
+    16384,
+    1000
+  ],
+  "limitations": "Offline packed geometry and rig checks. Scene budgets, animation contact, bilingual/device app review and completion wiring remain integration/Relief gates."
+}

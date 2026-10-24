@@ -1,0 +1,386 @@
+/* The Python step player (fastx phase 1): one column on a phone, the scene beside the step on a wide screen (390-2560),
+   built on the written-test tokens so it reads as the same course. */
+.py-player{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);max-width:none;margin-inline:auto}
+.py-header{display:grid;gap:8px}
+.py-story{margin:0;color:var(--color-muted);max-width:65ch}
+.py-scene{position:relative;min-height:180px;border-radius:var(--radius-control);overflow:hidden;background:var(--color-primary-soft)}
+.py-scene .meadow-field{position:absolute;inset:0}
+.py-step,.py-done{display:grid;gap:12px;padding:16px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface);min-width:0}
+.py-step h2,.py-done h2{margin:0;font-size:1.15rem;text-wrap:balance}
+.py-prompt{margin:0;font-size:1.05rem;line-height:1.55;max-width:65ch;text-wrap:pretty;white-space:pre-line}
+.py-code{margin:0;align-self:start;border:1px solid var(--color-border);border-radius:12px;background:#fbf8f2;overflow-x:auto}
+.py-code ol{margin:0;padding:8px 12px 8px 44px;font:500 15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.py-code li{padding-inline:6px;border-radius:6px}
+.py-code li[aria-current=step]{background:var(--color-primary-soft);box-shadow:inset 3px 0 0 var(--color-primary)}
+.py-code code{background:none;border:0;padding:0;white-space:pre}
+.py-runner{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.py-runner-side{display:grid;gap:10px;align-content:start;min-width:0}
+.py-runner-side h4,.py-run h4{margin:0 0 4px;font-size:.9rem;color:var(--color-muted)}
+.py-boxes ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.py-boxes li{display:grid;min-width:72px;border:2px solid var(--color-border);border-radius:12px;overflow:hidden;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
+.py-box-name{padding:2px 8px;background:var(--color-primary-soft);font-weight:700}
+.py-box-value{padding:6px 8px;font-size:1.05rem}
+.py-tape ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.py-output pre,.py-run pre,.py-console-preview{margin:0;padding:8px 10px;min-height:2.6em;border-radius:10px;background:#1b2440;color:#f5f1e8;font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.py-runner-now{margin:0;font-weight:600}
+.py-runner-controls,.py-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:44px}
+.py-choice{margin:0;padding:0;border:0;min-width:0}
+.py-choice ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.py-choice[data-mode=output] ul,.py-choice[data-mode=tile] ul{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.py-choice li{border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface)}
+.py-choice li[data-picked]{border-color:var(--color-primary,#7652c8);background:var(--color-primary-soft)}
+.py-choice label{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;cursor:pointer}
+.py-choice code{background:none;border:0;padding:0;font-size:1.05rem;white-space:pre-wrap}
+.py-note{margin:0;padding:0 12px 10px 40px;color:var(--color-ink);font-size:.95rem}
+.py-console{display:grid;gap:6px}
+.py-console textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid var(--color-border);border-radius:10px;font:500 16px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.py-console-spaces{display:flex;gap:6px;align-items:center;min-height:44px}
+.py-tape-line{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.py-verdict:empty{display:none}
+.py-verdict{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;padding:10px 12px;border-radius:12px}
+.py-verdict>:not(.py-verdict-friend){grid-column:2}
+.py-verdict-friend{grid-column:1;grid-row:1/span 3;display:grid;place-items:center;width:56px}
+.py-verdict-friend .trace-wun{transform:scale(1.4)}
+.py-verdict[data-verdict=right]{background:#e3f4ea}
+.py-verdict[data-verdict=look]{background:#fdf0e1}
+.py-verdict-line{margin:0;font-weight:700}
+.py-run-error{margin:0;display:grid;gap:2px}
+.py-run-error strong{font-size:1.1rem}
+.py-run-error p{margin:0}
+/* D1: the line a Run stopped on, the end of a replay for screen readers. E3: Python's error message open under the plain
+   words (keeps its line breaks; a long traceback scrolls inside its own box). */
+.py-code li[data-error]{background:color-mix(in srgb,var(--color-danger,#b4233c) 14%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-danger,#b4233c)}
+.py-run-error h5{margin:8px 0 2px;font-size:.9rem;font-weight:600;color:var(--color-ink)}
+.py-run-error .py-error-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:20em;overflow:auto}
+/* E3: the run log, one button per line that ran, its own scroll; the current step marked like the code's current line. */
+.py-log ol{position:relative;display:grid;gap:2px;margin:0;padding:6px;max-height:15rem;overflow-y:auto;list-style:none;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary-soft) 35%,var(--color-surface))}
+.py-log button{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--color-ink);font:inherit;font-size:.95rem;text-align:start;cursor:pointer}
+.py-log button:hover{background:var(--color-primary-soft)}
+.py-log button[aria-current=step]{background:var(--color-primary-soft);box-shadow:inset 3px 0 0 var(--color-primary)}
+.py-log button[aria-current=step] .py-log-line::before{content:'▶ ';color:var(--color-primary)}
+.py-log-line{font-weight:700;white-space:nowrap}
+.py-log code{background:none;border:0;padding:0;font:500 14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+/* a row's code and what was printed keep every space as written */
+.py-log code,.py-log span.py-log-part{white-space:pre-wrap}
+.py-log code.py-log-part{padding:0 6px;border-radius:6px;background:var(--color-surface);border:1px solid var(--color-border)}
+.py-log li[data-kind=error] button{background:color-mix(in srgb,var(--color-danger,#b4233c) 8%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-danger,#b4233c)}
+.py-log li[data-kind=note] button{color:var(--color-muted);font-style:italic}
+.py-output .py-run-error{margin-top:8px;padding:8px 12px;border:1px solid var(--color-danger,#b4233c);border-radius:10px;background:color-mix(in srgb,var(--color-danger,#b4233c) 7%,var(--color-surface))}
+.py-output .py-run-error strong{font-size:1rem;line-height:1.5}
+.py-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* A phone: code, boxes and the screen in one column; the step buttons sit in the flow under the screen, never sticky, so
+   they never cover the boxes' values while the page scrolls (Relief P3, 17 Oct). */
+@media (max-width:599px){
+  .py-runner{grid-template-columns:minmax(0,1fr)}
+  .py-runner-controls{padding:8px 0;border-top:1px solid var(--color-border)}
+  .py-log ol{max-height:11rem}
+}
+.py-hints{display:grid;gap:8px}
+.py-hints summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;list-style:none}
+/* display:flex drops the native marker, so a chevron shows the fold opens (it turns down when open). */
+.py-hints summary::-webkit-details-marker{display:none}
+.py-hints summary::before{content:"";flex:none;width:.5em;height:.5em;margin-inline:2px 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease}
+.py-hints[open]>summary::before{transform:rotate(45deg)}
+.py-hints .pc-tap{margin-inline-start:auto;color:var(--color-muted);font-size:.9rem;font-weight:500}
+.py-hints[open]>summary .pc-tap{display:none}
+@media (prefers-reduced-motion:reduce){.py-hints summary::before{transition:none}}
+.py-hint{padding:8px 12px;border:1px solid var(--color-border);background:color-mix(in srgb,var(--color-primary,#7652c8) 6%,#fbf8f2);border-radius:8px}
+.py-hint p{margin:0 0 6px}
+.py-hint-math{margin:0;padding-left:20px}
+.py-recap,.py-trap{display:grid;gap:6px}
+.py-recap h3,.py-trap h3{margin:0;font-size:1rem}
+@media (prefers-reduced-motion:reduce){.py-player *{transition:none!important;animation:none!important}}
+.py-scene-flat{display:grid;place-items:center;min-height:inherit;padding:16px}
+.py-scene-flat .trace-wun{transform:scale(2.2);transform-origin:center}
+/* Wun's art is an <img> with its natural 384 px size: keep it inside the helper's box everywhere in the player (Relief 09:30: the
+   verdict showed only the lantern while the figure spilled out under the card on phones and into a corner on PC). */
+.py-player .trace-wun-body>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.py-verdict-friend .trace-wun{width:44px;height:44px;transform:none}
+
+.py-nudge{grid-column:2;padding:8px 12px;border:1px solid var(--color-border);background:color-mix(in srgb,var(--color-primary,#7652c8) 7%,var(--color-surface));border-radius:8px}
+.py-nudge h4{margin:0 0 4px;font-size:.95rem}.py-nudge p{margin:0}
+/* The clarity pass (Relief 16 Oct). The step's parts: on a phone they stack as before. */
+.py-top,.py-program,.py-task{display:grid;gap:12px;min-width:0;align-content:start}
+.py-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.py-count{margin:0;color:var(--color-muted);font-weight:700}
+.py-intro-again{margin-inline-start:auto;min-height:36px;padding:4px 12px;font-size:.9rem}
+/* 'Check' and 'Next line' in the primary colour (the class was never styled, so they looked disabled); greyed only with a reason. */
+.py-player .trace-btn.primary{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
+.py-check-why{color:var(--color-muted);font-size:.95rem}
+.py-intro{display:grid;gap:10px;padding:12px 14px;border:2px solid var(--color-primary);border-radius:16px;background:var(--color-primary-soft)}
+.py-intro h3{margin:0;font-size:1.05rem}
+.py-intro-panel{display:grid;gap:10px;animation:py-intro-in .25s ease-out}
+@keyframes py-intro-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.py-intro-say{display:flex;gap:10px;align-items:center;margin:0;font-weight:600}
+.py-intro-wun{flex:none;display:grid;place-items:center;width:44px;height:44px}
+.py-intro-wun .trace-wun{width:44px;height:44px;transform:none}
+.py-intro-cards{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.py-intro-cards li{min-width:56px;padding:6px 12px;border:2px solid var(--color-border);border-radius:10px;background:var(--color-surface);text-align:center}
+.py-intro-cards li[data-picked]{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--color-primary)}
+.py-intro-cards code{background:none;border:0;padding:0}
+.py-intro-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.py-intro-count{margin-inline-end:auto;color:var(--color-muted);font-size:.9rem}
+.py-intro-line,.py-remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:6px 12px;border-radius:12px;background:var(--color-primary-soft)}
+.py-intro-line span,.py-remind span{flex:1 1 12em;font-weight:600}
+.py-intro-line .trace-btn,.py-remind .trace-btn{min-height:36px;padding:4px 12px}
+.py-rescue{grid-column:2;display:grid;gap:6px;padding:8px 12px;border:1px solid #e6b98a;background:color-mix(in srgb,#d9822b 9%,var(--color-surface));border-radius:8px}
+.py-rescue h4,.py-rescue h5{margin:0;font-size:.95rem}.py-rescue p{margin:0}
+.py-rescue .trace-btn{justify-self:start}
+.py-option-program{display:grid;gap:4px;min-width:0}
+.py-option-caption{font-weight:700}
+.py-option-letter{flex:none;min-width:1.6em;font-weight:700;color:var(--color-muted)}
+.py-option-program code{display:block;white-space:pre;overflow-x:auto;font-size:.95rem}
+.py-code-line{display:block;padding-inline:4px;border-radius:4px}
+.py-code-line[data-differs]{background:#fff1c7;box-shadow:inset 0 0 0 1px #d9a400}
+/* The Order panel (components/OrderLines.tsx): what Python works out first, in brackets; wraps on a phone. */
+.py-order{display:grid;gap:4px;min-width:0;padding:8px 12px;border:1px dashed var(--color-border);border-radius:12px;background:var(--color-surface)}
+.py-order-title{font-size:.9rem;font-weight:700;color:var(--color-muted)}
+.py-order-row{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-width:0}
+.py-order-line{font-size:.85rem;color:var(--color-muted);white-space:nowrap}
+.py-order code,.py-option-program .py-order code{display:inline;background:none;border:0;padding:0;font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--color-ink);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+/* A hint's maths chip moves to the next line whole instead of breaking inside (fix 9). */
+.py-hint-math code.py-chip{display:inline-block;max-width:100%;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+
+/* Wide screens (§5): below 1024 as above. 1024-1599: the program on the left (sticky), the task on the right under a
+   scene strip. 1600-2199: program / task / scene. 2200 and up: the same, wider and in larger type. */
+@media (min-width:1024px){
+  .py-player{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start}
+  .py-header{grid-column:1/-1}
+  .py-step{display:contents}
+  .py-top,.py-program,.py-task{padding:16px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface)}
+  .py-program{grid-column:1;grid-row:2/span 3;position:sticky;top:12px}
+  .py-scene{grid-column:2;grid-row:2;min-height:0;aspect-ratio:16/7;max-height:35vh}
+  .py-top{grid-column:2;grid-row:3}
+  .py-task{grid-column:2;grid-row:4}
+  /* No program to show (a pick-the-program step): the task takes the left column. */
+  .py-player:not([data-program]) .py-top{grid-column:1;grid-row:2}
+  .py-player:not([data-program]) .py-task{grid-column:1;grid-row:3/span 2}
+  .py-player:not([data-program]) .py-scene{grid-row:2/span 2;position:sticky;top:12px;aspect-ratio:auto;height:min(60vh,560px);max-height:none}
+  .py-done{grid-column:1;grid-row:2/span 3}
+  .py-runner{grid-template-columns:minmax(0,3fr) minmax(200px,2fr)}
+}
+@media (min-width:1600px){
+  .py-player{grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,4fr);grid-template-rows:auto auto 1fr;max-width:2000px;column-gap:32px}
+  .py-program{grid-row:2/span 2}
+  .py-top{grid-row:2}
+  .py-task{grid-row:3}
+  .py-scene,.py-player:not([data-program]) .py-scene{grid-column:3;grid-row:2/span 2;position:sticky;top:12px;aspect-ratio:auto;height:min(60vh,560px);max-height:none}
+  .py-player:not([data-program]) .py-top{grid-column:1/span 2;grid-row:2}
+  .py-player:not([data-program]) .py-task{grid-column:1/span 2;grid-row:3}
+  .py-done{grid-column:1/span 2;grid-row:2/span 2}
+  .py-runner{grid-template-columns:minmax(0,1fr)}
+  .py-choice[data-mode=true] ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .py-choice[data-mode=output] ul,.py-choice[data-mode=tile] ul{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .py-choice[data-mode=program] ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .py-choice label{min-height:56px}
+  .py-prompt{font-size:1.15rem}
+  .py-code ol{font-size:16px}
+}
+@media (min-width:2200px){
+  .py-player{max-width:2400px;column-gap:48px;font-size:18.4px}
+  .py-scene,.py-player:not([data-program]) .py-scene{height:min(70vh,720px)}
+  .py-code ol,.py-output pre,.py-run pre,.py-console textarea{font-size:18px}
+  .py-prompt{font-size:20px}
+}
+
+/* CP-B: the bar holds the lesson's phases then Done, up to 7 (Predict, Learn, Practise, Fix, Write, Challenge, Done), in one
+   row at every width. With 6-7 steps the names sit under the dots and wrap from 1024 px; below that only the numbered dots
+   show and the current name is in "Step n of 7 · Name" under them (the names stay for screen readers): 7 dots of 28 px
+   fit in 358 px at 390. */
+.py-header .trace-steps ol{grid-template-columns:repeat(var(--py-steps,5),minmax(0,1fr))}
+.py-header:is([data-steps="6"],[data-steps="7"]) .trace-steps li{flex-direction:column;gap:2px;text-align:center;font-size:14px;line-height:1.3}
+.py-header:is([data-steps="6"],[data-steps="7"]) .trace-step-name{overflow-wrap:anywhere}
+@media (max-width:1023px){
+  .py-header:is([data-steps="6"],[data-steps="7"]) .trace-step-name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+}
+
+/* E2: looking back at a step done (a note with "Back to where I was"), the last round (read only), answering again. */
+.py-past{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:6px 12px;border:1px solid var(--color-primary);border-radius:12px;background:var(--color-primary-soft)}
+.py-past span{flex:1 1 12em;font-weight:700}
+.py-past .trace-btn{min-height:44px;padding:4px 12px;background:var(--color-surface)}
+.py-past[data-round=prev]{border-style:dashed}
+.py-round{justify-self:start;min-height:44px}
+.py-again-note,.py-review-cases{margin:0;color:var(--color-muted);font-weight:600}
+
+/* F1 + H1 (the Owner 17 Oct, TEAM_CHAT 05:55 and 14:54): a code step (fix the bug, write the program) is the editor and the
+   game. Every rule starts with .py-player[data-kind=code], so choice and console steps keep the layout above. The scene
+   and the game slot under it (CodeTask's boxes) read as one game panel. I1 (the Owner 17 Oct 19:13, "game not loaded on
+   here"): from 1024 wide and 761 tall the scene is the same 3D meadow as the other steps (PyStepsPlayer CODE_SCENE) with
+   real room; a shorter screen keeps Wun as a 56 px flat badge, a phone the 72 px flat strip (3D in a strip that small
+   shows nothing), so the editor keeps the height. Below 1024 one column: the game strip, the step's heading and task, the editor, the console, the tabs. From
+   1024 a side rail on the right like C (trace.css .trace-panel): the game panel, then the step's heading and the tabs
+   (Task, the hints, Compare: CodeTask portals them into .pc-rail) in a sticky box with its own scroll; the editor, the
+   console and the verdict are the main column (about 63% from 1280). */
+.py-player[data-kind=code] .py-scene{min-height:0;height:72px;border-end-start-radius:0;border-end-end-radius:0}
+.py-player[data-kind=code] .py-scene-flat{height:100%;min-height:0;padding:0}
+.py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(1.5)}
+.py-player[data-kind=code] .pc-game-slot{margin-top:-16px;min-width:0}
+.py-player[data-kind=code] .pc-game-slot:empty{display:none}
+.py-player[data-kind=code]:not(:has(.pc-game-slot:not(:empty))) .py-scene{border-radius:var(--radius-control)}
+@media (min-width:1024px){
+  .py-player[data-kind=code]{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px);grid-template-rows:auto auto auto auto auto 1fr}
+  .py-player[data-kind=code] .py-story{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;max-width:none}
+  .py-player[data-kind=code] .py-scene{grid-column:2;grid-row:3;position:relative;top:auto;aspect-ratio:auto;height:96px;max-height:none;padding:0}
+  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(2)}
+  .py-player[data-kind=code] .pc-game-slot{grid-column:2;grid-row:4}
+  .py-player[data-kind=code] .py-top{grid-column:2;grid-row:5;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+  .py-player[data-kind=code] .py-task{grid-column:1;grid-row:3/span 4}
+  .py-player[data-kind=code] .pc-rail{display:grid;gap:12px;min-width:0}
+  .py-player[data-kind=code] .pc-rail:empty{display:none}
+}
+@media (min-width:1280px){
+  .py-player[data-kind=code]{grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr)}
+}
+/* I1 review P2: the tall panel only where the 3D meadow can run (CODE_SCENE and data-want3d, which PyStepsPlayer drops
+   when the view fails); reduced motion, Lite, no WebGL or a failed view keep the 96 px panel with flat Wun as before I1. */
+@media (min-width:1024px) and (min-height:761px){
+  .py-player[data-kind=code] .py-scene[data-want3d]{height:clamp(200px,28vh,320px)}
+  .py-player[data-kind=code] .py-scene[data-want3d] .py-scene-flat .trace-wun{transform:scale(2.6)}
+}
+@media (min-width:1600px) and (min-height:1000px){
+  .py-player[data-kind=code] .py-scene[data-want3d]{height:clamp(260px,30vh,420px)}
+}
+/* Short screens: no story line; from 760 down Wun is a 56 px flat badge (no 3D), so the work keeps the height. */
+@media (min-width:1024px) and (max-height:800px){
+  .py-player[data-kind=code] .py-story{display:none}
+}
+@media (min-width:1024px) and (max-height:760px){
+  .py-player[data-kind=code] .py-scene{height:56px}
+  .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(1.25)}
+}
+
+/* HKICO round 2, concept A (Owner 20 Oct 17:18, accepted 21:46): one header row with the lesson map, ONE focus card for a
+   choice or console step (prompt, program and answer together, not three boxes) and the scene beside it; the verdict sits
+   on the card and on the picked answer (icon + word + colour). Code steps keep their own layout (data-kind=code) for now. */
+/* Lesson map styles live with LessonMap so C and Python load the same rules. */
+
+/* The mark on a judged card: ✓ right in green, ✗ wrong in orange, with words for a screen reader (ChoiceCard). */
+.py-choice li{position:relative}
+.py-choice li[data-judged=right]{border-color:#1f7a4d;background:#e3f4ea}
+.py-choice li[data-judged=wrong]{border-color:#a8490c;background:#fdf0e1}
+.py-judged{position:absolute;top:-10px;inset-inline-end:-10px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;z-index:1}
+.py-choice li[data-judged=right] .py-judged{background:#1f7a4d}
+.py-choice li[data-judged=wrong] .py-judged{background:#a8490c}
+.py-verdict[data-verdict=right]{border:1.5px solid #1f7a4d}
+.py-verdict[data-verdict=look]{border:1.5px solid #a8490c}
+.py-verdict-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.py-verdict-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;flex:none}
+.py-verdict[data-verdict=right] .py-verdict-mark{background:#1f7a4d}
+.py-verdict[data-verdict=look] .py-verdict-mark{background:#a8490c}
+.py-verdict[data-verdict=look] .py-verdict-line strong{color:#a8490c}
+@media (prefers-reduced-motion:no-preference){.py-judged,.py-verdict-mark{animation:py-mark-pop .28s cubic-bezier(.2,.9,.3,1.3)}}
+@keyframes py-mark-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* One focus card on a choice or console step from 1024: the card (about 65%) and the scene column (sticky) beside it. */
+@media (min-width:1024px){
+  .py-player:not([data-kind=code]):not([data-done]){grid-template-columns:minmax(0,65fr) minmax(0,35fr);grid-template-rows:auto auto 1fr;max-width:2000px}
+  .py-player:not([data-kind=code]) .py-step{display:grid;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr);gap:12px 20px;padding:20px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface)}
+  .py-player:not([data-kind=code])[data-program] .py-step{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .py-player:not([data-kind=code]) .py-step>:is(.py-top,.py-program,.py-task){grid-column:auto;grid-row:auto;position:static;padding:0;border:0;border-radius:0;background:none}
+  .py-player:not([data-kind=code])[data-program] .py-step>.py-top{grid-column:1/-1}
+  .py-player:not([data-kind=code]) .py-scene,.py-player:not([data-kind=code]):not([data-program]) .py-scene{grid-column:2;grid-row:3;position:sticky;top:12px;aspect-ratio:auto;height:min(70vh,560px);max-height:none}
+}
+/* Phone and tablet: the actions stay in reach at the bottom of the screen (one filled button). */
+@media (max-width:1023px){
+  .py-player:not([data-kind=code]) .py-step .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
+}
+/* The action bar over the game (the Owner 22 Oct 07:03, "put the next lesson on and previous top of the game and the run
+   and etc on the same"): one row between the lesson map and the scene on every step, so no action needs a scroll. The
+   code step's Run, Check and replay first (PyStepsPlayer's taskBar, CodeTask portals them), then the step's Back, Next,
+   Check and Try again (stepBar); the verdict tray takes its own line under the buttons. Below 1024 it stays at the top of
+   the screen while the work scrolls; from 1024 it is the full-width row 2 of the grid (the rows above move down one). */
+.py-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;padding:8px 12px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface)}
+.py-bar>:empty{display:none}
+.py-bar-task,.py-bar-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.py-bar :is(.py-actions,.pc-actions){flex:1 1 auto;margin:0}
+.py-bar .py-tray,.py-bar-task>:not(.pc-actions){order:9;flex:1 1 100%}
+.py-bar-step .py-actions>.trace-btn.primary{margin-inline-start:auto}
+@media (max-width:1023px){
+  .py-bar{position:sticky;top:0;z-index:4;box-shadow:0 2px 8px rgb(0 0 0 / .06)}
+}
+@media (max-width:479px){.py-bar{padding:8px}}
+@media (min-width:1024px){
+  .py-bar{grid-column:1/-1;grid-row:2}
+}
+/* Slice 2: the reason in the strip, "Need a hint?" and Wun's line at the foot of the scene. */
+.py-verdict-why{margin:0;font-weight:500}
+.py-step-hint{justify-self:end}
+.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--color-primary);font-weight:700;cursor:pointer;list-style:none}
+.py-step-hint summary::-webkit-details-marker{display:none}
+.py-step-hint[open]{justify-self:stretch;padding:8px 12px;border-radius:12px;background:var(--color-primary-soft)}
+.py-say{position:absolute;inset-inline:16px;bottom:16px;z-index:2;margin:0;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);font-weight:700;font-size:1.05rem;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.py-say[data-mood=right]{border-color:#1f7a4d}
+.py-say[data-mood=look]{border-color:#a8490c}
+@media (max-width:1023px){.py-say{inset-inline:10px;bottom:10px;padding:6px 10px;font-size:.95rem}}
+/* Slice 3: the real question's source as a chip, the hardest one's star and word beside it. */
+.py-source{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.py-source>span:first-child{padding:4px 10px;border-radius:8px;background:#ece9f3;color:var(--color-muted);font-weight:700;font-size:.9rem}
+.py-hard{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1.5px solid #8a5a00;border-radius:8px;background:#fff2cc;color:#8a5a00;font-weight:700;font-size:.9rem}
+/* The verdict tray (the Owner 21 Oct): on the actions, by Check, so the result is where the eyes are (on a phone or tablet the
+   actions stay at the foot of the screen). Cap long feedback; folding leaves the mark and word as a chip. */
+.py-tray{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;min-width:0}
+.py-tray:has(>.py-verdict:empty){display:none}
+.py-tray>.py-verdict{max-height:min(38vh,22rem);overflow-y:auto;overscroll-behavior:contain;color:#243047}
+.py-tray .py-verdict-mark{animation:none}
+.py-tray-body:empty{display:none}
+.py-tray-body{display:grid;gap:8px}
+.py-tray-body[hidden]{display:none}
+.py-tray-body>*{grid-column:1/-1}
+.py-tray[data-folded]>.py-verdict{justify-self:start;grid-template-columns:minmax(0,1fr);padding:4px 14px 4px 6px;border-radius:999px}
+.py-tray[data-folded]>.py-verdict>*{grid-column:1}
+.py-tray-toggle{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 10px;font-size:.95rem}
+.py-tray-toggle svg{flex:none}
+.py-tray:not([data-folded]):not([data-side]) .py-tray-toggle svg{transform:rotate(180deg)}
+@media (max-width:479px){.py-tray{grid-template-columns:minmax(0,1fr)}.py-tray-toggle{justify-self:end}}
+/* Phone fold (Relief 22 Oct sweep): in the bar the toggle sits on the row under the actions and the reason scrolls in a
+   shorter box, so Hide details stays on the first screen; folded, the chip and Show details share one row. */
+@media (max-width:479px){
+  .py-bar .py-tray-toggle{grid-row:1}
+  .py-bar .py-tray>.py-verdict{grid-row:2;max-height:min(26vh,13rem)}
+  .py-bar .py-tray[data-folded]{grid-template-columns:minmax(0,1fr) auto}
+  .py-bar .py-tray[data-folded]>.py-verdict{grid-row:1}
+}
+.py-tray[data-verdict=right] .py-verdict-mark{position:relative}
+.py-tray[data-verdict=right] .py-verdict-mark::after{content:'';position:absolute;inset:-4px;border:2px solid #1f7a4d;border-radius:50%;opacity:0;pointer-events:none}
+/* Its own motion: right lifts with a ring off the tick; not yet settles down softly (no shake); the detail opens, the chip folds fast. */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-verdict=right]{animation:py-tray-rise .28s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-verdict=right] .py-verdict-mark::after{animation:py-tray-spark .3s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-verdict=look]{animation:py-tray-settle .22s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray-body:not([hidden]){animation:py-tray-open var(--t-ui,180ms) var(--ease-settle,cubic-bezier(.16,1,.3,1))}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-folded]>.py-verdict{animation:py-tray-fold var(--t-ui-fast,120ms) ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray-toggle svg{transition:transform var(--t-ui-fast,120ms) var(--ease-settle,cubic-bezier(.16,1,.3,1))}
+}
+@keyframes py-tray-rise{from{opacity:0;transform:translateY(10px) scale(.98)}60%{opacity:1;transform:translateY(-2px) scale(1.01)}to{opacity:1;transform:none}}
+@keyframes py-tray-spark{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(1.5)}}
+@keyframes py-tray-settle{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes py-tray-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes py-tray-fold{from{opacity:.5;transform:scale(.97)}to{opacity:1;transform:none}}
+/* R2 (the Owner 23 Oct, sketch pack review/2026-10-23_r2-sketches): in the bar the verdict is a panel at the right edge of
+   the screen, 16px under the bar (VerdictTray sets --tray-top), with a Hide grip on its left edge. Pulled back, only a slim
+   tab stays: the mark and the word, which opens it again. The live region stays on the page, out of sight, while folded. */
+.py-tray[data-side]{position:fixed;z-index:30;top:var(--tray-top);right:0;display:block;width:min(360px,84vw);margin:0}
+.py-bar .py-tray[data-side]>.py-verdict{grid-template-columns:auto minmax(0,1fr);max-height:calc(100dvh - var(--tray-top) - 24px);padding:18px 18px 20px;border-width:2px 0 2px 2px;border-radius:20px 0 0 20px;box-shadow:-12px 12px 32px rgb(27 36 64 / .22)}
+.py-tray[data-side] .py-verdict-line{font-size:1.25rem;font-weight:800;line-height:1.3}
+.py-tray[data-side][data-verdict=right] .py-verdict-line{color:#1f7a4d}
+.py-tray[data-side][data-verdict=look] .py-verdict-line{color:#a8490c}
+.py-tray[data-side] .py-tray-body{font-size:1.05rem}
+.py-tray[data-side] .py-step-hint{justify-self:start}
+.py-tray[data-side] .py-step-hint summary{padding:0 14px;border-radius:12px;background:var(--color-surface);box-shadow:inset 0 0 0 2px var(--color-primary)}
+.py-tray[data-side] .py-step-hint[open]{justify-self:stretch}
+.py-tray[data-side]:not([data-folded]) .py-tray-toggle{position:absolute;right:100%;top:20px;flex-direction:column;justify-content:center;gap:2px;width:46px;min-height:76px;padding:6px 2px;border:2px solid currentColor;border-right:0;border-radius:14px 0 0 14px;background:var(--color-surface);color:var(--color-ink);font-size:13px;font-weight:800}
+.py-tray[data-side][data-folded]{width:auto}
+.py-tray[data-side][data-folded]>.py-verdict,.py-tray-sr{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.py-tray[data-side][data-folded] .py-tray-toggle{gap:8px;min-height:56px;padding:8px 16px 8px 10px;border:2px solid currentColor;border-right:0;border-radius:16px 0 0 16px;font-size:1.05rem;font-weight:800;box-shadow:-8px 8px 24px rgb(27 36 64 / .2)}
+.py-tray[data-side][data-folded][data-verdict=right] .py-tray-toggle{background:#e3f4ea;color:#1f7a4d}
+.py-tray[data-side][data-folded][data-verdict=look] .py-tray-toggle{background:#fdf0e1;color:#a8490c}
+.py-tray[data-side][data-folded][data-verdict=right] .py-verdict-mark{background:#1f7a4d}
+.py-tray[data-side][data-folded][data-verdict=look] .py-verdict-mark{background:#a8490c}
+@media (max-width:1023px){.py-bar .py-tray[data-side]>.py-verdict{max-height:calc(100dvh - var(--tray-top) - 96px)}}
+/* It slides in from the edge (a new verdict, or the tab pressed); the tab slides in when the panel is pulled back. */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-verdict]:not([data-folded]),
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-folded] .py-tray-toggle{animation:py-side-in .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
+}
+@keyframes py-side-in{from{transform:translateX(100%)}to{transform:none}}

@@ -200,10 +200,10 @@ async function edgeErrorCode(error: unknown): Promise<string | null> {
 }
 
 /** change-own-password refusals that a second Save never changes (Relief's P3 #7): the account was paused while the page
- * was open (403 active_account_required), it no longer has a staff role (403 staff_required), it needs an MFA session
+ * was open (403 active_account_required), it no longer has an adult role (403 adult_required), it needs an MFA session
  * (403 mfa_required), the function could not take the request (400 invalid_request), or an admin's new card is on its
  * way to Auth (409 try_again: nothing changed, and the password typed as the current one is being replaced). */
-const STAFF_BLOCKED = new Set(['active_account_required', 'staff_required', 'mfa_required', 'invalid_request', 'try_again']);
+const STAFF_BLOCKED = new Set(['active_account_required', 'adult_required', 'staff_required', 'mfa_required', 'invalid_request', 'try_again']);
 
 /** What to tell a member of staff after a refused change. Anything unknown, a network error included, is "not
  * confirmed" (staffPending). */

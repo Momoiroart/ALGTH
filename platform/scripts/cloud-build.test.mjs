@@ -138,12 +138,15 @@ test('build diagnostics expose only fixed messages, never credentials or caller-
 test('the Netlify headers allow only this project to be contacted, no referrer and no framing', () => {
   const headers = headersFor(TEST.url);
   const csp = /Content-Security-Policy: (.*)/.exec(headers)[1];
-  assert.match(csp, /connect-src 'self' https:\/\/testtesttesttesttest\.supabase\.co wss:\/\/testtesttesttesttest\.supabase\.co;/);
+  assert.match(csp, /connect-src 'self' blob: https:\/\/testtesttesttesttest\.supabase\.co wss:\/\/testtesttesttesttest\.supabase\.co;/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.match(csp, /script-src 'self' 'wasm-unsafe-eval';/);
   assert.doesNotMatch(csp, /'unsafe-eval'|\*/, 'no plain eval and no wildcard source');
   assert.match(headers, /Referrer-Policy: no-referrer/);
   assert.equal(headers.startsWith('/*\n'), true);
+  assert.match(headers, /\n\/python\/\*\n  Cache-Control: public, max-age=31536000, immutable\n/);
+  assert.match(headers, /\n\/assets\/\*\n  Cache-Control: public, max-age=31536000, immutable\n/);
+  assert.equal(headers.match(/Cache-Control/g).length, 2, 'index.html and the rest stay revalidated');
   assert.throws(() => headersFor('http://127.0.0.1:54321'));
 });
 
@@ -179,14 +182,16 @@ test('preview bundle check rejects either other project and retains the existing
   assert.deepEqual(bundleProblems([TEST.url, TEST.key], target, others), ['project URL missing', 'publishable key missing', 'other project']);
 });
 
-test('the actual SDK bare-prefix classifier is not a key but every concrete suffix remains forbidden', () => {
+test('the actual SDK bare-prefix classifier is not a key', () => {
   const sdkClassifier = readFileSync(join(platform, 'apps/web/node_modules/@supabase/supabase-js/src/lib/fetch.ts'), 'utf8');
   assert.match(sdkClassifier, /key\.startsWith\('sb_secret_'\)/, 'source breadcrumb must still be present');
   const clean = [PREVIEW.url, PREVIEW.key, sdkClassifier];
   assert.deepEqual(bundleProblems(clean, PREVIEW, []), []);
-  for (const suffix of ['a', '0', '_', '-', 'syntheticActualCredential']) {
-    assert.deepEqual(bundleProblems([...clean, `const leaked="sb_secret_${suffix}"`], PREVIEW, []), ['secret key']);
-  }
+});
+
+test.each(['a', '0', '_', '-', 'syntheticActualCredential'])('a concrete secret-key suffix %s remains forbidden beside a bare-prefix classifier', (suffix) => {
+  const clean = [PREVIEW.url, PREVIEW.key, "key.startsWith('sb_secret_')"];
+  assert.deepEqual(bundleProblems([...clean, `const leaked="sb_secret_${suffix}"`], PREVIEW, []), ['secret key']);
 });
 
 test('only the three pinned inert URL constructs are masked, each at most once across all bundle files', () => {
@@ -238,4 +243,15 @@ test('vendor-default mutations remain forbidden and injected request endpoints a
     'const socket=`wss://[::1]:54321`',
   ]) assert.deepEqual(bundleProblems([...clean, ...vendorConstructs, injection], PREVIEW, []), ['local address']);
   assert.deepEqual(bundleProblems([...clean, ...vendorConstructs, 'const key=`sb_secret_concreteSyntheticKey`', TEST.url], PREVIEW, [TEST]), ['secret key', 'other project']);
+});
+
+test('the router fallback may share a var declaration, but its body and unique occurrence stay pinned', () => {
+  const clean = [PREVIEW.url, PREVIEW.key];
+  const merged = `var previous=class{},${vendorConstructs[2].slice(4)}`;
+  assert.deepEqual(bundleProblems([...clean, merged], PREVIEW, []), []);
+  assert.deepEqual(bundleProblems([...clean, merged, vendorConstructs[2]], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, merged, merged], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, merged.replace('new URL(e.createHref(`/`),De)', 'fetch(De)')], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, merged.replace('catch{return De}', 'catch{return other}')], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, merged, 'fetch(`http://localhost`)'], PREVIEW, []), ['local address']);
 });

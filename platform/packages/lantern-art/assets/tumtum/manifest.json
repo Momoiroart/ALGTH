@@ -1,0 +1,666 @@
+{
+  "schemaVersion": 1,
+  "frameSize": [
+    192,
+    192
+  ],
+  "displaySizes": [
+    64,
+    96,
+    200
+  ],
+  "poster": "poster.webp",
+  "coordinateConvention": "fixed orthographic camera, feet grounded; root travel belongs to Director",
+  "clips": {
+    "idle": {
+      "durationMs": 4000,
+      "frameCount": 24,
+      "loop": true,
+      "image": "idle.webp",
+      "atlasSize": [
+        1536,
+        576
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 166.667
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 333.333
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 500
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 666.667
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 833.333
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1000
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1166.667
+        },
+        {
+          "x": 0,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1333.333
+        },
+        {
+          "x": 192,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1500
+        },
+        {
+          "x": 384,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1666.667
+        },
+        {
+          "x": 576,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1833.333
+        },
+        {
+          "x": 768,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2000
+        },
+        {
+          "x": 960,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2166.667
+        },
+        {
+          "x": 1152,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2333.333
+        },
+        {
+          "x": 1344,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2500
+        },
+        {
+          "x": 0,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2666.667
+        },
+        {
+          "x": 192,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2833.333
+        },
+        {
+          "x": 384,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3000
+        },
+        {
+          "x": 576,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3166.667
+        },
+        {
+          "x": 768,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3333.333
+        },
+        {
+          "x": 960,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3500
+        },
+        {
+          "x": 1152,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3666.667
+        },
+        {
+          "x": 1344,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3833.333
+        }
+      ]
+    },
+    "dig": {
+      "durationMs": 260,
+      "frameCount": 8,
+      "loop": false,
+      "image": "dig.webp",
+      "atlasSize": [
+        1536,
+        192
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 37.143
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 74.286
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 111.429
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 148.571
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 185.714
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 222.857
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 260
+        }
+      ]
+    },
+    "plant": {
+      "durationMs": 220,
+      "frameCount": 7,
+      "loop": false,
+      "image": "plant.webp",
+      "atlasSize": [
+        1344,
+        192
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 36.667
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 73.333
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 110
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 146.667
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 183.333
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 220
+        }
+      ]
+    },
+    "drip": {
+      "durationMs": 360,
+      "frameCount": 10,
+      "loop": false,
+      "image": "drip.webp",
+      "atlasSize": [
+        1536,
+        384
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 40
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 80
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 120
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 160
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 200
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 240
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 280
+        },
+        {
+          "x": 0,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 320
+        },
+        {
+          "x": 192,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 360
+        }
+      ]
+    },
+    "fits": {
+      "durationMs": 240,
+      "frameCount": 8,
+      "loop": false,
+      "image": "fits.webp",
+      "atlasSize": [
+        1536,
+        192
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 34.286
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 68.571
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 102.857
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 137.143
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 171.429
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 205.714
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 240
+        }
+      ]
+    },
+    "look": {
+      "durationMs": 240,
+      "frameCount": 8,
+      "loop": false,
+      "image": "look.webp",
+      "atlasSize": [
+        1536,
+        192
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 34.286
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 68.571
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 102.857
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 137.143
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 171.429
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 205.714
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 240
+        }
+      ]
+    }
+  },
+  "director": {
+    "highlightMs": 120,
+    "step": [
+      "dig",
+      "plant"
+    ],
+    "outer": [
+      "dig",
+      "plant"
+    ],
+    "work": [
+      "drip"
+    ],
+    "react": {
+      "fits": "fits",
+      "look": "look",
+      "saved": "poster",
+      "pattern": "poster"
+    },
+    "idle": "idle",
+    "stepActMs": 480,
+    "workActMs": 360,
+    "reactMs": 240
+  },
+  "fallback": "Lite/reduced motion use the revised still; animated sprite sheets are full motion only.",
+  "files": {
+    "artsheet.webp": {
+      "bytes": 89072,
+      "sha256": "d8083360a496f6d13a1e62a1b01ab6608d014861ee848551db89ebb7529aa540"
+    },
+    "back.webp": {
+      "bytes": 13706,
+      "sha256": "539f75aa96c5496dba264abc84ea21c87ae3410619349dc165dd4cf104151094"
+    },
+    "dig.webp": {
+      "bytes": 26092,
+      "sha256": "dc52b915be450b77f5ca0a78dd2ce9a37adb759c6f5ceba87d60e20fec30db10"
+    },
+    "drip.webp": {
+      "bytes": 33634,
+      "sha256": "5d8eb8b208a3d838baad0c018361db1a528caf3d8c15c0af472806f538f91892"
+    },
+    "fits.webp": {
+      "bytes": 27008,
+      "sha256": "94d5597bd4e50075de93cff7f84e75533449d366a64c15134816da521e786ef1"
+    },
+    "front-left.webp": {
+      "bytes": 19928,
+      "sha256": "fd6c1acba73426b6e2b0d0b6db2e7f93f06917a91ad74d72a48e8b1186f226fb"
+    },
+    "front.webp": {
+      "bytes": 18916,
+      "sha256": "5980a8fb46d3bec472745e73de2601c6e0bf6ec3913824742ab45557fe59726a"
+    },
+    "idle.webp": {
+      "bytes": 80092,
+      "sha256": "504e8c8e9eedb89780ee7c161b47e8c42b8a17981afb0d56102caa170f9ee8c0"
+    },
+    "look.webp": {
+      "bytes": 26958,
+      "sha256": "5c08e071623f134b02048ecd5d53708a62688c1332c8e3b27853a46fe6820d13"
+    },
+    "plant.webp": {
+      "bytes": 23966,
+      "sha256": "dc80540d48c056bb2518c628f12f669f47242cd8f1426f5ba43e3d1784ecdbdf"
+    },
+    "poster.webp": {
+      "bytes": 3980,
+      "sha256": "d89984866850c59b454e065d405ec7882883849c36f090b1a7d8b6293930cabc"
+    },
+    "reference-high.webp": {
+      "bytes": 16792,
+      "sha256": "cfa8e7100ef28b15a4416d4d87e0819a258004e9cab4a743dbf679e4b00f001d"
+    },
+    "side.webp": {
+      "bytes": 14008,
+      "sha256": "5f7fac98175143a1a40c6917e82e7fb0b3a31b657925a462066538a7ed37d145"
+    },
+    "three-quarter.webp": {
+      "bytes": 20474,
+      "sha256": "e23b041902f626cd3bc7aac54b6eb528f10532d53054f09ee7862615be1e0991"
+    },
+    "top.webp": {
+      "bytes": 11970,
+      "sha256": "3d2580d4f4c67c11a52fe399603b34308002a438ac307283661fbe761ffa68ad"
+    }
+  },
+  "runtimeBytes": 221730,
+  "spriteSource": {
+    "path": "apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb",
+    "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+    "version": "revised r2",
+    "renderer": "scripts/art/tumtum/r2_render.py",
+    "mapping": {
+      "idle": "idle",
+      "dig": "plant first half",
+      "plant": "plant second half",
+      "drip": "plant neutral tending gesture",
+      "fits": "fits",
+      "look": "look"
+    }
+  },
+  "retired": {
+    "note": "The older-model GLB and its .blend moved to platform/art/legacy-inputs/lantern-art-tumtum (A8, 14 Oct 2026); the sprite sheets are rendered from characters-r2/tumtum.glb (spriteSource).",
+    "files": {
+      "tumtum.glb": {
+        "bytes": 282900,
+        "sha256": "ce61ffa77dfdb63dcd3908a2458b10d591c5cc64b956af6f8a09e61fcb7b6fe1"
+      },
+      "tumtum.blend": {
+        "bytes": 233322,
+        "sha256": "6f99962178c23f54a5d6539e1991c8d4df69617cfac65f065255953e4cf4e967"
+      }
+    }
+  },
+  "animationOnlyDerivative": {
+    "sha256": "63917547f84dc28fb228eff5b1131f98adae44970edb1cb35225951598a4e320",
+    "spriteSourceSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+    "addedClips": [
+      "celebrate"
+    ],
+    "spritesRebaked": false
+  }
+}

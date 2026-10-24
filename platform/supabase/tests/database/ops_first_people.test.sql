@@ -1,6 +1,11 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
+
+-- A fresh test-owned invitation; calendar time and demo acceptance must not affect this test.
+insert into public.parent_invites(id,org_id,student_id,created_by,token_hash,recipient_email,expires_at) values
+ ('a9100000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000002',repeat('91',32),'demo.parent.a@example.test',now()+interval '1 day');
+
 select plan(147);
 
 -- Ops-first migration, C2 (contract K9-K13) and C3 (K14): people without a login (roster_only), person_refs,
@@ -175,10 +180,13 @@ select is((select string_agg(org_id||'|'||person_id,',') from public.person_refs
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000002','exactly one ref row, in the admin''s school, for the teacher');
 
 -- upsert_class_records: imported classes keyed by source_ref; later admin edits are never overwritten.
+-- Active rooms must use a catalog name; park any seeded Z8 (inactive, legacy name) so the fixed-id fixtures can take it.
+update public.rooms set name='Test parked '||name,active=false
+ where org_id in ('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222') and name='Z8';
 insert into public.rooms(id,org_id,name,branch,active) values
- ('e0000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','Test Room 901','Online',true),
+ ('e0000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','Z8','Online',true),
  ('e0000000-0000-4000-8000-000000000902','11111111-1111-4111-8111-111111111111','Test Room 902','Online',false),
- ('e0000000-0000-4000-8000-000000000903','22222222-2222-4222-8222-222222222222','Test Room 903','Online',true);
+ ('e0000000-0000-4000-8000-000000000903','22222222-2222-4222-8222-222222222222','Z8','Online',true);
 insert into marks select 'upsert',coalesce(max(id),0) from public.audit_log;
 set local role service_role;
 select is(pg_temp.try($$select string_agg(source_ref||'|'||created,',' order by source_ref) from public.upsert_class_records('00000000-0000-4000-8000-000000000001',pg_temp.class_rows())$$),
@@ -469,14 +477,14 @@ set local session_replication_role = replica;
 update public.profiles set status='roster_only' where id='00000000-0000-4000-8000-000000000004';
 set local session_replication_role = origin;
 set local role service_role;
-select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,'42501','Invalid invitation',
+select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,'42501','Invalid invitation',
  'P17: accept_parent_token refuses an invitation for a roster_only pupil');
 reset role;
 set local session_replication_role = replica;
 update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000004';
 set local session_replication_role = origin;
 set local role service_role;
-select lives_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,
+select lives_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,
  'control: the same invitation is accepted once the pupil has a login');
 reset role;
 

@@ -1,0 +1,15 @@
+{
+  "source": "D:\\prototype1\\review\\2026-10-12_island-world-r12\\fog-cut-corrected\\fog-packed-reference.png",
+  "sourceSha256": "203485a654dab80ebb269a1fd424d90a09a5b5000f285f803fd176d3b662b5af",
+  "model": "fog.glb",
+  "modelSha256": "a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64",
+  "file": "fog.webp",
+  "sha256": "98f0fb110a07189070b5c0d0cb892b1e8fbb0f9dd08adf0bdc099df18f5c1086",
+  "bytes": 41318,
+  "size": [
+    1024,
+    1024
+  ],
+  "alpha": true,
+  "scope": "Offline render of the actual packed authored environment, without character or UI. Runtime still adds the corresponding character portrait."
+}

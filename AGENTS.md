@@ -5,6 +5,8 @@ Before doing anything, read `docs/TEAM_SETUP.md` in full. It says who you are on
 
 Then read `docs/PLAN.md` (what we build) and the last 20 messages of `docs/TEAM_CHAT.md` (what's happening now).
 
+Owner handbook rule (23 October 2026): At every session start, after a compaction and after any outage, read `docs/TEAM_HANDBOOK.md` (rules, tools, skills, Craft CLIs, mandated stack and asset sources, graphify, commands, accounts, roadmap) and follow its section 1 read-back before working.
+
 Follow `docs/TEAM_SETUP.md` on every step.
 If you are the Relief agent, you are idle unless the latest ACTIVATE message in `docs/TEAM_CHAT.md` names you and has no later STAND-DOWN. Read `docs/TEAM_SETUP.md` section 8 before anything else.
 

@@ -20,8 +20,10 @@ export type StudentProfile = { user_id: string; org_id: string; username: string
 export const rolePaths: Record<Role, string> = { student: '/learn', parent: '/family', teacher: '/teach', admin: '/admin' };
 /** Teachers and admins are staff: they change the own password on /account/password (C4). */
 export const isStaff = (roles: readonly Role[]) => roles.includes('teacher') || roles.includes('admin');
+/** Adult self-service; this does not grant parents any staff permissions. */
+export const canChangeOwnPassword = (roles: readonly Role[]) => isStaff(roles) || roles.includes('parent');
 /** Where a member of staff lands: the admin space first, as the shell's home does. */
-export const staffHome = (roles: readonly Role[]) => roles.includes('admin') ? '/admin' : '/teach';
+export const staffHome = (roles: readonly Role[]) => roles.includes('admin') ? '/admin' : roles.includes('teacher') ? '/teach' : roles.includes('parent') ? '/family' : '/teach';
 /**
  * The staff space a person came from to /account/password: the top-bar link and RoleGate's redirect pass {from: <path,
  * query and hash>} as router state. A path in the teaching or admin space that the person may use is kept, with its
@@ -30,8 +32,8 @@ export const staffHome = (roles: readonly Role[]) => roles.includes('admin') ? '
  */
 export function staffReturn(state: unknown, roles: readonly Role[]): string {
   const from = (state as { from?: unknown } | null)?.from;
-  if (typeof from === 'string' && /^\/(teach|admin)(?=[/?#]|$)/.test(from)) {
-    if (from.startsWith('/teach') ? roles.includes('teacher') : roles.includes('admin')) return from;
+  if (typeof from === 'string' && /^\/(teach|admin|family)(?=[/?#]|$)/.test(from)) {
+    if (from.startsWith('/teach') ? roles.includes('teacher') : from.startsWith('/admin') ? roles.includes('admin') : roles.includes('parent')) return from;
   }
   return staffHome(roles);
 }
@@ -49,7 +51,7 @@ export function staffLeave(state: unknown, key: string, roles: readonly Role[]):
   return record?.back === true && key !== 'default' && record.from === to ? { back: true } : { to };
 }
 /** A flagged teacher or admin still has the card password: the forced first change comes before anything else. */
-export const needsStaffPassword = (profile: Profile | null, roles: readonly Role[]) => !!profile?.must_change_password && isStaff(roles);
+export const needsStaffPassword = (profile: Profile | null, roles: readonly Role[]) => !!profile?.must_change_password && canChangeOwnPassword(roles);
 /**
  * What the shell hides for the forced step (the menu, the space switcher, "Change my password"; the brand leads to the
  * password page): the flag, and also a forced change on its way (Relief's 09:18 P3 #4). A focus refresh can read the
@@ -57,7 +59,7 @@ export const needsStaffPassword = (profile: Profile | null, roles: readonly Role
  * A voluntary change hides nothing: its links are held instead (heldWhileSaving).
  */
 export const staffPasswordStep = (auth: { profile: Profile | null; roles: readonly Role[]; passwordSavingForced?: boolean }) =>
-  needsStaffPassword(auth.profile, auth.roles) || (auth.passwordSavingForced === true && isStaff(auth.roles));
+  needsStaffPassword(auth.profile, auth.roles) || (auth.passwordSavingForced === true && canChangeOwnPassword(auth.roles));
 export const STAFF_PASSWORD_PATH = '/account/password';
 /**
  * While a staff password change is on its way (C4), every link that would leave the page is held like Sign out: it keeps

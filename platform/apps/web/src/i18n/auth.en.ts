@@ -46,7 +46,7 @@ export const authEn = {
   },
   switchRole: 'Your spaces', roles: { student: 'My learning', parent: 'My family', teacher: 'Teaching', admin: 'School admin' },
   customColor: 'Your own color', themePreview: 'Preview', themePreviewButton: 'Keep building', themePreviewText: 'This is how your buttons and highlights will look.',
-  theme: 'Your colors', themeHint: 'Choose a color for your learning space.', saveTheme: 'Save colors', saved: 'Saved', color: 'Favorite color', mode: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match my device', purple: 'Purple', ocean: 'Ocean', berry: 'Berry', forest: 'Forest',
+  theme: 'Your colors', deviceTitle: 'On this device', deviceHint: 'These choices stay on this computer or tablet.', deviceSound: 'Sound', deviceSoundHint: 'Sounds for actions and feedback. Turn this off to mute them all.', deviceTypingSound: 'Typing sounds', deviceTypingSoundHint: 'Quiet sounds while typing or tapping an input. Other sounds stay on.', deviceLite: 'Lite mode', deviceLiteHint: 'Less motion and fewer effects, for slower computers.', deviceOn: 'On', deviceOff: 'Off', deviceReducedMotion: 'Your device asks for less motion, so animations stay still.', lookTitle: 'Try the new look', lookHint: 'Same lessons and points, new design. Switch back any time.', deviceMotion: 'Motion', deviceMotionHint: 'Characters and celebrations move. Off shows still pictures.', deviceMotionOs: 'This device asks for less motion, so motion stays off.', deviceReadAloud: 'Read aloud', deviceReadAloudHint: 'Adds a Listen button beside instructions, questions and hints.', deviceGraphics: 'Graphics', deviceGraphicsHint: 'Lite shows painted 2D scenes and no 3D. Lessons, points, friends and sound all stay.', graphicsAuto: 'Auto', graphicsFull: 'Full', graphicsLite: 'Lite', graphicsNext: 'Changes when the next page opens.', graphicsAutoLite: 'Auto chose Lite here, so lessons run smoothly.', graphicsAutoFull: 'Auto chose Full here.', themeHint: 'Choose a color for your learning space.', saveTheme: 'Save colors', saved: 'Saved', color: 'Favorite color', mode: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match my device', purple: 'Purple', ocean: 'Ocean', berry: 'Berry', forest: 'Forest',
   strengthLabel: 'Password length', strength: { tooShort: 'Not long enough yet', enough: 'Long enough', nice: 'Nice and long', tooLong: 'Too long for the system' },
   tooMany: 'Too many tries in a short time. Wait a minute, then try again.', sceneLabel: 'A tiny world to play with', dayNight: 'Switch between day and night', runBridge: 'Run', resetBridge: 'Reset', tryCode: 'Try some code — watch the world change',
   waveTo: ['Say hi to the human explorer', 'Say hi to the robot explorer', 'Say hi to the alien explorer'], hello: ['Hi there!', 'Beep boop, hello!', 'Zlorp! Hello!'],
@@ -62,4 +62,9 @@ export const authEn = {
   },
   beepSays: { stuck: "Help! I can't cross!", blocked: 'The bridge is not there!', home: 'Thanks, friends!' },
   beepLabel: 'Beep the robot', friendsLabel: ['Say hi to the human explorer', 'Say hi to the alien explorer'],
+  headingTemporary: 'Remembered for this visit. Browser storage is unavailable.',
+  headingReady: 'Your heading style is ready.',
+  headingFont: 'Heading style', headingFontChoice: 'Choose a heading font', headingFontHint: 'Headings only. Your choice stays on this device for your account. Body text and code stay the same.',
+  headingNunito: 'Nunito · default', headingMitr: 'Mitr', headingPreview: 'Heading preview', headingSample: 'Your next adventure',
+  headingLoading: 'Loading your heading style. Nunito stays on while you wait.', headingFailed: 'This font could not load. Nunito is still on.', headingRetry: 'Try loading Mitr again',
 } as const;

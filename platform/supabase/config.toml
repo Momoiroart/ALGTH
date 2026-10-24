@@ -463,3 +463,16 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+[functions.setup-class]
+verify_jwt = false
+
+# Rule 38: the public parent registration form. Genuinely public (no sign-in); refuses every request until
+# REGISTRATION_OPEN=true and its settings are set (38h).
+[functions.submit-registration]
+verify_jwt = false
+
+# Rule 39: payment slips. Verifies the Bearer JWT with Auth.getUser itself; every upload is refused while the school's
+# switch (slip_private.settings) is off (39g).
+[functions.payment-slip]
+verify_jwt = false

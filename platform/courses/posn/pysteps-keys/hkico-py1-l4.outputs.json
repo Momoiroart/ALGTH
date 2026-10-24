@@ -1,0 +1,112 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "4be2a77a0c9e2ab3bef5f6b8461f5ade87b519a067764805746ef94c4ab34bdd",
+  "out": "45 444\n",
+  "error": null
+ },
+ "repeat": {
+  "hash": "5b13d0cb6f5527e3ff594bf37b00b80e579fd269b7da51f17b5298dbeceab7ff",
+  "out": "pypypy!\n7 PYPYPY!\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "word": "'py'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "word": "'py'",
+     "line": "'pypypy!'"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "word": "'py'",
+     "line": "'pypypy!'"
+    },
+    "out": "pypypy!\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "word": "'py'",
+     "line": "'pypypy!'"
+    },
+    "out": "pypypy!\n7 PYPYPY!\n"
+   }
+  ]
+ },
+ "twice": {
+  "hash": "d917db3ffe0ecb2bcfa334b366258e761aa8eb8c9a7cc4ee10e83031de3219b9",
+  "out": "ababababc ababc\n",
+  "error": null
+ },
+ "str": {
+  "hash": "460d3a2d3c1f072ad6a04a71731cc87d1891b7612952429d69be8e9a76b8a81a",
+  "out": "n=6 n=33\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "cba1166441ff834500a9db4528eef79e00ae8b734b1d18fdc8e9eae10a8f101b",
+  "out": "JamesJamesJamesJamesJamesJames\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "hahaha 6\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "dog 3\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "xxxxx 5\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "HeyHeyHeyHey 12\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "zzzz 4\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "LOVELACE, Ada\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "HOPPER, Grace\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "TURING, Alan\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "Y, X\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "SHELLEY, Mary\n",
+    "error": null
+   }
+  }
+ }
+}

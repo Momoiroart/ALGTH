@@ -4,8 +4,21 @@
  * build one from data at a call site.
  */
 const CODES = [
+  // H1 history projection: fixed diagnostics and counters, never source values.
+  'history', 'source_records', 'parsed', 'structurally_invalid', 'blank_skipped', 'out_of_window', 'decision_reviews',
+  'exact_duplicate', 'needs_review', 'explicitly_excluded', 'accepted', 'meetings', 'people', 'aliases',
+  'notes', 'present', 'absent', 'unknown', 'matched', 'unmatched', 'conflicting', 'excluded', 'slots',
+  'class_anchor_missing', 'meeting_time_seconds', 'meeting_conflict', 'meeting_too_large', 'alias_limit',
+  'key_collision', 'history_invalid', 'history_date', 'history_duration', 'history_author', 'history_person',
+  'history_link', 'history_link_classes', 'history_link_people', 'history_link_reports', 'history_text_limit', 'history_attendance', 'history_overlap', 'history_decision_changed',
+  // H2 history apply: batch outcomes, receipt count keys and the driver's own checks.
+  'batches', 'applied', 'replayed', 'class', 'comment', 'history_counts_mismatch', 'history_safety_changed',
   // The handler's own counters and generic counts.
   'suppressed', 'console', 'warnings', 'writes', 'files', 'rows',
+  // Offline bundled ClassDB rehearsal: aggregate keys and fixed hold reason only.
+  'synthetic_rehearsal', 'synthetic_snapshot_held', 'current_candidate', 'archive_candidate', 'needs_review',
+  'synthetic_completeness_acknowledged', 'source_freshness_unavailable', 'importrange_lag_unavailable',
+  'availability_unavailable', 'end_date_comparison_unavailable', 'production_basis_undecided', 'operational_writes',
   // Toolkit failures.
   'internal_error', 'unregistered_code', 'unsafe_output', 'usage', 'syntax_error', 'module_not_found',
   'timeout', 'aborted', 'network_failed', 'connection_refused', 'host_not_found',

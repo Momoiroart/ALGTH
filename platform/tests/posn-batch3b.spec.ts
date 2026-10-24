@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -11,6 +12,7 @@ import { studentEn } from '../apps/web/src/i18n/student.en';
 import { studentTh } from '../apps/web/src/i18n/student.th';
 import { freshLearner, pinPosn, posnSeeded } from './support/learner';
 import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
+import { skipPageTour } from './support/lesson';
 
 // POSN batch 3b (29 Sep 2026, E13 nested loops): each new written-test lesson (2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5),
 // for a fresh synthetic learner whose class has only that lesson pinned (locked until the test opens it). The learner
@@ -18,7 +20,8 @@ import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
 // typed by hand) and gets the pass: 50 + 20 (no hint) + 10 (right prediction) = 80 XP. Then the E13 browser checks from
 // SPEC 2.5: 2560 Q4's exit column (its values, a wrong exit cell as the first difference, the paper replay stopping
 // before the step that writes that value), the band headers of 2566m Q5 (desktop, tablet, phone; also its char-0 memory
-// box and its longest code line at 834, 1280 and 1366 px) and 2565 Q9 (bands with event rows), no sideways scroll at
+// box and its longest code line whole at 834 px; on PC the code column is capped at 34% (Lantern Isles B6, the Owner's GO
+// 10 Oct 11:10), so a long line scrolls inside the code box there) and 2565 Q9 (bands with event rows), no sideways scroll at
 // 390 / 320 px, and axe on the replay and the worked table. Every fixture is removed after its test. Needs the local DB.
 // Fixture slots 312-329 (freshLearner): 312 + lesson * 3 + project for the passes, 324 the 2560 Q4 exit column,
 // 325-327 the 2566m Q5 bands (one per project), 328 the 2565 Q9 bands, 329 the phone widths. The review pack
@@ -26,6 +29,7 @@ import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
 // (batch 3a: 290-300 here, 302-311 in its review pack; the Thai review uses 360-361).
 let removeFixture: (() => void) | undefined;
 test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
+test.beforeEach(({ page }) => skipPageTour(page));
 
 const projects = ['desktop', 'tablet', 'phone'];
 const ids = ['posn-2560-q4', 'posn-2562-q8', 'posn-2565-q9', 'posn-2566m-q5'];
@@ -34,7 +38,7 @@ const pick = (id: string) => batch.find(lesson => lesson.id === id)!;
 const traceOf = (lesson: TraceLesson) => JSON.parse(readFileSync(new URL(`../courses/posn/src/traces/${lesson.id}.trace.json`, import.meta.url), 'utf8')) as CompiledTrace;
 
 async function signIn(page: Page, user: string, locale: 'en' | 'th') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);
@@ -55,6 +59,10 @@ const axe = async (page: Page, selector: string) =>
   (await new AxeBuilder({ page }).include(selector).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations;
 /** Hint 1 and 2, then Show one answer (confirmed): the worked answer and its computer's table open. */
 async function showAnswer(page: Page, t: ReturnType<typeof copyFor>, hintsUsed = 0) {
+  // Since the S8 deck the hints live in their own tab, and after a hand-in the Result tab is open: open Hints first (only
+  // when it is not already open: on a phone a click on the open tab closes the sheet).
+  const hintsTab = page.getByRole('tab', { name: t.hintsTitle });
+  if (await hintsTab.getAttribute('aria-selected') !== 'true') await hintsTab.click();
   for (let level = hintsUsed + 1; level <= 2; level++) await page.getByRole('button', { name: fill(t.revealHint, { n: level }) }).click();
   await page.getByRole('button', { name: t.showAnswer }).click();
   await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
@@ -100,8 +108,7 @@ batch.forEach((lesson, n) => {
     // The learner's sheet never groups its rows (the rows per band are part of the question).
     await expect(page.locator('.trace-scratch .trace-band, .trace-scratch th[scope="rowgroup"]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    // At 1440 x 900 no printed line of the question is cut: the code column is as wide as its longest line.
-    if (project === 0) expect(await page.locator('.trace-code .trace-code-lines').evaluate(list => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(0);
+    // On PC the code column is capped at 34% (B6, Owner GO 10 Oct 11:10): a long line scrolls inside the code box, never the page.
     if (project === 0) expect(await axe(page, '.trace-player')).toEqual([]);
 
     // Predict "first try", hand in the compiled program's output: exactly right, 80 XP, recorded once.
@@ -251,9 +258,9 @@ test('E13 2566m Q5: band headers in the computer’s table, never ahead of the r
   await signIn(page, learner.username, locale);
   await page.goto(`/learn/lesson/${lessonId}`);
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
-  // No printed line is cut: the code box holds line 12 (49 characters, the longest so far) whole on the tablet (834) and
-  // on the laptop sizes where the old grid squeezed the code column (1280 x 800, 1366 x 768; 1440 is checked above).
-  // The phone's code box scrolls sideways by design.
+  // The code box holds line 12 (49 characters, the longest so far) whole on the tablet (834). On the laptop sizes the code
+  // column is capped at 34% (B6, Owner GO 10 Oct 11:10), so the line scrolls inside the code box and the page never
+  // scrolls sideways; the phone's code box scrolls sideways by design.
   const cut = () => page.locator('.trace-code .trace-code-lines').evaluate(list => list.scrollWidth - list.clientWidth);
   const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(Math.max(...q5.code.split('\n').map(line => line.length))).toBe(49);
@@ -262,8 +269,7 @@ test('E13 2566m Q5: band headers in the computer’s table, never ahead of the r
     for (const size of [{ width: 1280, height: 800 }, { width: 1366, height: 768 }]) {
       await page.setViewportSize(size);
       await expect(page.locator('.trace-player[data-wide]')).toBeVisible();
-      await expect.poll(cut).toBeLessThanOrEqual(0);
-      expect(await sideways()).toBeLessThanOrEqual(0);
+      await expect.poll(sideways).toBeLessThanOrEqual(0);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
   }

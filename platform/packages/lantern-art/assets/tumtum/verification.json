@@ -1,0 +1,40 @@
+{
+  "result": "PASS",
+  "checks": [
+    "glTF v2 buffer ranges",
+    "one skin, ToolAttachment, no texture/decoder",
+    "exact clip durations and stationary root",
+    "finite positions, normalized skin weights sum to255",
+    "asset hashes and byte limits",
+    "unclipped sprite frames (pack assertion)",
+    "dig/plant continuity and resting end poses",
+    "visible full-mode blink"
+  ],
+  "triangles": 7094,
+  "weightedVertices": 4577,
+  "glbBytes": 282900,
+  "runtimeBytes": 621016,
+  "clipSeconds": {
+    "idle": 4.0,
+    "dig": 0.26,
+    "plant": 0.22,
+    "drip": 0.36,
+    "fits": 0.24,
+    "look": 0.24
+  },
+  "joinMeanPixelDifference": {
+    "dig-07.png -> plant-00.png": 0.0,
+    "plant-06.png -> idle-00.png": 0.0,
+    "drip-09.png -> idle-00.png": 0.0,
+    "fits-07.png -> idle-00.png": 0.0,
+    "look-07.png -> idle-00.png": 0.0
+  },
+  "masterOutlinePixels": 1974,
+  "notVerified": [
+    "Owner identity acceptance",
+    "Relief browser/viewport/native performance",
+    "Director runtime integration",
+    "real school PC and phone",
+    "authentication and role flows"
+  ]
+}

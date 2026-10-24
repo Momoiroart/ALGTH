@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { setupPupilIssues, type SetupPupil } from '../classSetup';
+import { allFamiliesConfirmed, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
+
+const row = (id: string, email = 'family@example.test'): SetupPupil =>
+  ({ row_id: id, display_name: `Pupil ${id}`, username: `pupil.${id}`, parent_email: email });
+
+describe('pupil spreadsheet paste', () => {
+  it('preserves column positions, CRLF and optional emails', () => {
+    const result = parsePupilPaste('A\tpupil.a\tfamily@example.test\r\nB\tpupil.b\t\r\n', 'ours', 0);
+    expect(result.count).toBe(2);
+    expect(result.rows.map(r => [r.display_name, r.username, r.parent_email])).toEqual([
+      ['A', 'pupil.a', 'family@example.test'], ['B', 'pupil.b', ''],
+    ]);
+    expect(new Set(result.rows.map(r => r.row_id)).size).toBe(2);
+  });
+  it('maps external platform columns without creating usernames', () => {
+    expect(parsePupilPaste('A\tfamily@example.test', 'external', 0).rows[0]).toMatchObject({ username: '', parent_email: 'family@example.test' });
+  });
+  it('rejects the whole paste on overflow without losing rows', () => {
+    const result = parsePupilPaste('A\tpupil.a\nB\tpupil.b', 'ours', 24);
+    expect(result).toMatchObject({ rows: [], count: 2, overflow: 1 });
+    expect(parsePupilPaste('A\tpupil.a', 'ours', 24).rows).toHaveLength(1);
+  });
+  it('reports internal blank lines and unsupported extra columns', () => {
+    expect(parsePupilPaste('A\tpupil.a\n\nB\tpupil.b\tx\textra', 'ours', 0))
+      .toMatchObject({ rows: [], count: 3, invalidLines: [2, 3] });
+  });
+  it('keeps invalid data visible for correction and marks duplicate usernames', () => {
+    const { rows } = parsePupilPaste('A\tduplicate\tbad-email\nB\tDUPLICATE', 'ours', 0);
+    expect(rows).toHaveLength(2);
+    expect(setupPupilIssues(rows, 'ours').map(issue => issue.code)).toEqual([
+      'username_duplicate', 'parent_email_invalid', 'username_duplicate',
+    ]);
+  });
+});
+
+describe('family confirmation identity', () => {
+  it('groups email case variants and starts unconfirmed', () => {
+    const families = pupilFamilies([row('a'), row('b', ' FAMILY@example.test ')], 'ours');
+    expect(families).toHaveLength(1);
+    expect(families[0].children).toHaveLength(2);
+    expect(allFamiliesConfirmed(families, [])).toBe(false);
+    expect(allFamiliesConfirmed(families, [families[0].key])).toBe(true);
+    expect(allFamiliesConfirmed([], [])).toBe(false);
+  });
+  it('invalidates only changed families for email, child edits, additions and removals', () => {
+    const original = [row('a'), row('b', 'other@example.test')];
+    const families = pupilFamilies(original, 'ours');
+    const keys = families.map(f => f.key);
+    for (const next of [
+      [{ ...original[0], parent_email: 'new@example.test' }, original[1]],
+      [{ ...original[0], display_name: 'Changed' }, original[1]],
+      [{ ...original[0], username: 'changed' }, original[1]],
+      [...original, row('c')],
+    ]) {
+      const changed = pupilFamilies(next, 'ours');
+      expect(retainFamilyConfirmations(keys, changed)).toEqual([families[1].key]);
+      expect(allFamiliesConfirmed(changed, keys)).toBe(false);
+    }
+    const siblings = pupilFamilies([...original, row('c')], 'ours');
+    expect(allFamiliesConfirmed(families, siblings.map(f => f.key))).toBe(false);
+  });
+  it('does not resurrect removed confirmation and ignores row order', () => {
+    const original = [row('a'), row('b')];
+    const families = pupilFamilies(original, 'ours');
+    const keys = families.map(f => f.key);
+    expect(allFamiliesConfirmed(pupilFamilies([...original].reverse(), 'ours'), keys)).toBe(true);
+    const pruned = retainFamilyConfirmations(keys, pupilFamilies([row('a')], 'ours'));
+    expect(allFamiliesConfirmed(families, pruned)).toBe(false);
+    expect(allFamiliesConfirmed(pupilFamilies(original, 'external'), keys)).toBe(false);
+  });
+});

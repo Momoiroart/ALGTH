@@ -76,12 +76,17 @@ describe('class-teacher course guard migration (static contract, not DB evidence
       + ' execute function public.guard_class_teacher_course();');
     // BEFORE row triggers on one table fire in name order (C collation).
     const names = [...all.matchAll(/create trigger ([a-z_]+) before [^;]*? on public\.classes/g)].map(match => match[1]).sort();
-    expect(names).toEqual(['guard_class_decline', 'guard_class_source_ref', 'guard_class_state', 'guard_class_teacher_course', 'normalize_class_pattern']);
+    expect(names).toEqual(['guard_class_decline', 'guard_class_source_ref', 'guard_class_state', 'guard_class_teacher_course', 'guard_class_teacher_handover', 'normalize_class_pattern']);
+    const handover=latest('guard_class_teacher_handover');
+    expect(handover).toContain("p.org_id=new.org_id and p.status in ('active','frozen') and r.role='teacher'");
+    expect(handover).toContain('t.teacher_id=new.previous_teacher_id');
+    expect(handover).toContain("raise exception 'Teacher not eligible for course' using errcode='22023'");
+    expect(all).toContain('revoke all on function public.guard_class_teacher_handover() from public,anon,authenticated,service_role;');
   });
 
   it('leaves the purge to its catalog-driven staff-reference refusal, which covers the eligibility list before any delete', () => {
-    // Not replaced since 20260930040000: one definition.
-    expect([...all.matchAll(/create (?:or replace )?function public\.purge_roster_pupil\(/g)]).toHaveLength(1);
+    // Defined in 20260930040000, replaced once by rule 41's fee records (receipt pin); the latest keeps the order below.
+    expect([...all.matchAll(/create (?:or replace )?function public\.purge_roster_pupil\(/g)]).toHaveLength(2);
     const purge = latest('purge_roster_pupil');
     ordered(purge, [
       "where c.contype='f' and c.confrelid='public.profiles'::pg_catalog.regclass and c.confdeltype<>'c'",

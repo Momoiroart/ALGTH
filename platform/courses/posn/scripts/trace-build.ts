@@ -137,7 +137,7 @@ export function buildTrace(e: TraceEvidence): CompiledTrace {
   return trace;
 }
 /** The size of a trace as src/traces/<id>.trace.json holds it (UTF-8, without the final newline). */
-export const traceBytes = (trace: CompiledTrace) => Buffer.byteLength(JSON.stringify(trace), 'utf8');
+export const traceBytes = (trace: object) => Buffer.byteLength(JSON.stringify(trace), 'utf8');
 
 /** Reads exams/<id>.* relative to the package root. */
 export function readEvidence(root: URL, id: string): TraceEvidence {

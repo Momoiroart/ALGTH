@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { freshFirstLoginStudent, seedPassword } from './support/first-login-student';
@@ -19,7 +20,7 @@ const scenarios = [
 ] as const;
 
 async function signIn(page: Page, user: string, adult = false, locale: 'th'|'en' = 'en', password = 'LocalDemo!2026') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   if (adult) await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user);
@@ -75,8 +76,17 @@ test('student never gets admin content by changing the URL; frozen account has n
   await expect(page.getByRole('heading',{level:1})).toHaveText('Your account is not available yet');
   await expect(page.locator('.school-metrics')).toHaveCount(0);
 });
+test('signed-in shell keeps a keyboard Skip to content link', async ({page}) => {
+  await signIn(page, 'demo.student.ready');
+  await expect(page).toHaveURL(/\/learn$/);
+  await page.reload();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+});
 test('student login has username input, password visibility, useful failure and keyboard skip', async ({page}) => {
-  await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
+  await openSignIn(page); await page.locator('.language-switch select').selectOption('en');
   await expect(page.getByLabel('Username',{exact:true})).toHaveAttribute('type','text');
   await expect(page.locator('input[type=email]')).toHaveCount(0);
   await page.locator('#login-password').fill('not-valid');
@@ -84,8 +94,9 @@ test('student login has username input, password visibility, useful failure and 
   await expect(page.locator('#login-password')).toHaveAttribute('type','text');
   await page.locator('#login-identifier').fill('missing.demo'); await page.locator('form .auth-primary').click();
   await expect(page.getByRole('alert')).toContainText('That sign-in did not work');
-  await page.reload(); await page.keyboard.press('Tab'); await expect(page.getByRole('link',{name:'Skip to content'})).toBeFocused();
-  await page.keyboard.press('Enter'); await expect(page.getByRole('main')).toBeFocused();
+  await page.reload(); await expect(page.locator('.boat-journey')).toBeFocused();
+  await page.keyboard.press('Tab'); await expect(page.locator('[data-journey-sign-in]')).toBeFocused();
+  await page.keyboard.press('Enter'); await expect(page.locator('#login-identifier')).toBeFocused();
   await accessible(page);
 });
 for (const locale of ['en','th'] as const) {
@@ -149,29 +160,30 @@ for (const locale of ['en','th'] as const) {
 test('too many sign-in tries says "wait a minute", not "wrong password"', async ({page}) => {
   // The auth service limits sign-ins per device; a 429 must not tell a child their password is wrong.
   await page.route('**/auth/v1/token?grant_type=password', route => route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ code: 'over_request_rate_limit', message: 'Request rate limit reached' }) }));
-  await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
+  await openSignIn(page); await page.locator('.language-switch select').selectOption('en');
   await page.locator('#login-identifier').fill('demo.student.ready'); await page.locator('#login-password').fill('LocalDemo!2026');
   await page.locator('form .auth-primary').click();
   await expect(page.getByRole('alert')).toHaveText('Too many tries in a short time. Wait a minute, then try again.');
 });
-test('phone: the sign-in form starts on the first screen, below a short strip of the scene', async ({page},info) => {
+test('phone: immediate sign-in shows the native form on the first screen and Back returns to the boat', async ({page},info) => {
   test.skip(info.project.name !== 'phone', 'phone layout only');
-  await page.goto('/login'); await page.locator('.language-switch select').selectOption('th');
+  await openSignIn(page); await page.locator('.language-switch select').selectOption('th');
+  await expect(page.locator('.journey-sheet')).toBeVisible();
   const box = await page.locator('#login-identifier').boundingBox();
-  expect(box).not.toBeNull();
+  expect(box).not.toBeNull(); expect(box!.y).toBeGreaterThanOrEqual(0);
   expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-  // The code window is below the card and still changes the scene.
-  await page.locator('.login-scene-line button').first().click();
-  await expect(page.locator('.login-scene')).toHaveAttribute('data-solid','true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.journey-sheet')).toBeHidden();
+  await expect(page.locator('[data-journey-sign-in]')).toBeFocused();
 });
-test('reduced motion: home highlights stand still and long Thai text wraps inside the box', async ({page}) => {
+// Lobby B (Owner 23 Oct): the ticker became three tiles and one card per course; their Thai text must stay inside.
+test('reduced motion: lobby tiles and course cards keep long Thai text inside the box', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await signIn(page,'demo.student.ready',false,'th'); await expect(page).toHaveURL(/\/learn$/);
-  const ticker = page.locator('.ticker');
-  await expect(ticker.locator('ul:not([aria-hidden]) li').first()).toBeVisible();
-  expect(await ticker.locator('.ticker-track').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
-  await expect(ticker.locator('ul[aria-hidden]')).toBeHidden();
-  const overflow = await ticker.evaluate(el => { const edge = el.getBoundingClientRect().right + 1; return [...el.querySelectorAll('ul:not([aria-hidden]) li')].filter(li => li.getBoundingClientRect().right > edge || li.scrollWidth > li.clientWidth + 1).length; });
+  await expect(page.locator('.lobby-tile')).toHaveCount(3);
+  await expect(page.locator('.lobby-week-day')).toHaveCount(7);
+  await expect(page.locator('.lobby-course-card').first()).toBeVisible();
+  const overflow = await page.locator('.lobby-tile, .lobby-course-card').evaluateAll(boxes => boxes.filter(box => box.scrollWidth > box.clientWidth + 1).length);
   expect(overflow).toBe(0);
 });
 
@@ -185,41 +197,31 @@ for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 
     runLocalSql(`update public.student_profiles set theme_mode='${theme.mode}', theme_color='${theme.color}' where user_id='${learner.id}';`);
     await signIn(page, learner.username, false, 'en');
     await expect(page).toHaveURL(/\/learn$/);
-    await expect(page.locator('.level-row b')).toBeVisible(); await settled(page);
-    const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.next-card').include('.level-row').include('.student-actions').analyze();
+    await expect(page.locator('.lobby-tile-value').first()).toBeVisible(); await settled(page);
+    const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lobby-tiles').include('.lobby-primary-quest').include('.lobby-courses').analyze();
     expect(home.violations).toEqual([]);
-    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
+    // /learn/courses opens on the course board now; the lesson path (and its .lesson-action) is in the unit view.
+    await page.locator('.voyage-caption-link').click(); await expect(page).toHaveURL(/\/learn\/courses\?.*unit=/);
+    await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
     const learn = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lesson-grid').analyze();
     expect(learn.violations).toEqual([]);
   });
 }
-test('login scene fills the whole window behind the header; the orbit stays still while the planet moves', async ({page},info) => {
+test('login journey fills the window below the header at phone and desktop sizes, with six map stops', async ({page},info) => {
   test.skip(info.project.name !== 'desktop', 'sizes are set explicitly below');
   for (const width of [390, 1440, 1920]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : width === 1440 ? 900 : 1080 });
     await page.goto('/login');
-    const scene = await page.locator('.login-scene').boundingBox();
-    expect(scene, `${width}px`).not.toBeNull();
-    expect(Math.round(scene!.x), `${width}px left edge`).toBe(0);
-    expect(Math.round(scene!.y), `${width}px top edge`).toBe(0);
-    expect(Math.round(scene!.width), `${width}px width`).toBe(width);
+    const box = await page.locator('.boat-journey').boundingBox();
+    expect(box, `${width}px journey`).not.toBeNull();
+    expect(Math.round(box!.x)).toBe(0); expect(Math.round(box!.width)).toBe(width);
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(Math.round(box!.y + box!.height)).toBe(page.viewportSize()!.height);
+    await expect(page.locator('.journey-map button')).toHaveCount(6);
+    await page.locator('[data-journey-sign-in]').click();
     await expect(page.locator('#login-identifier')).toBeVisible();
-    // The orbit circles the sun button itself.
-    const sun = await page.locator('.login-scene-sun').boundingBox(); const ring = await page.locator('.login-scene-orbit').boundingBox();
-    expect(Math.abs((ring!.x + ring!.width / 2) - (sun!.x + sun!.width / 2)), `${width}px orbit centre x`).toBeLessThan(2);
-    expect(Math.abs((ring!.y + ring!.height / 2) - (sun!.y + sun!.height / 2)), `${width}px orbit centre y`).toBeLessThan(2);
-    expect(ring!.x, `${width}px orbit starts on screen`).toBeGreaterThanOrEqual(0); expect(ring!.x + ring!.width, `${width}px orbit ends on screen`).toBeLessThanOrEqual(width);
-    // The planet never disappears behind the sun: the whole orbit clears the sun button.
-    const dot = (await page.locator('.login-scene-planet').boundingBox())!;
-    expect(ring!.height / 2 - sun!.height / 2, `${width}px orbit clears the sun top and bottom`).toBeGreaterThan(dot.height / 2);
-    expect(ring!.width / 2 - sun!.width / 2, `${width}px orbit clears the sun left and right`).toBeGreaterThan(dot.width / 2);
+    await page.keyboard.press('Escape'); await expect(page.locator('[data-journey-sign-in]')).toBeFocused();
   }
-  const orbit = page.locator('.login-scene-orbit'); const planet = page.locator('.login-scene-planet');
-  const first = { orbit: await orbit.boundingBox(), planet: await planet.boundingBox() };
-  await page.waitForTimeout(4500);
-  const later = { orbit: await orbit.boundingBox(), planet: await planet.boundingBox() };
-  expect(later.orbit).toEqual(first.orbit);
-  expect(Math.hypot(later.planet!.x - first.planet!.x, later.planet!.y - first.planet!.y)).toBeGreaterThan(20);
 });
 
 test('parent sees only the verified child, with that child’s own courses; logo returns to the family page', async ({page}) => {
@@ -248,8 +250,10 @@ test('parent sees only the verified child, with that child’s own courses; logo
   const calendar = page.locator('.family-calendar');
   await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
   for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
-  // Phones mark class days with dots in the grid (the list below opens the details).
-  if (page.viewportSize()!.width <= 700) await expect(calendar.locator('.fam-calendar-dots i').first()).toBeVisible();
+  // Phones keep the class blocks in the month grid (Owner layout return, 63d24df6): the month canvas scrolls sideways, the page does not.
+  const month = calendar.locator('.fam-month-viewport');
+  await expect(month.locator('.fam-calendar-class').first()).toBeVisible();
+  if (page.viewportSize()!.width <= 700) expect(await month.evaluate(box => box.scrollWidth > box.clientWidth && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await calendar.locator('.fam-calendar-list button').first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading')).toHaveText('Demo Class A');
@@ -295,59 +299,54 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
   });
 }
 
-test('login story: Beep cannot cross an invisible bridge; three lines bring him home and finish the mission', async ({page}) => {
+test('login journey: six calm chapters stay navigable and the same native form remains usable', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
-  const scene = page.locator('.login-scene'); const status = page.locator('.login-scene-status');
-  const run = (code: string) => page.getByRole('button', { name: `Run: ${code}` }).click();
-  await expect(status).toHaveText(/stuck on the far island/);
-  await expect(page.locator('.login-scene-beep .login-scene-bubble')).toHaveText("Help! I can't cross!");
-  const start = (await page.locator('.login-scene-beep').boundingBox())!;
-  // Out of order: walking first is refused, and the story says why.
-  await run('beep:MoveTo(home)');
-  await expect(status).toHaveText(/invisible bridge/); await expect(scene).toHaveAttribute('data-home', 'false');
-  await run('bridge.Transparency = 0');
-  await expect(scene).toHaveAttribute('data-solid', 'true'); await expect(status).toHaveText(/walk Beep across/);
-  await run('beep:MoveTo(home)');
-  await expect(scene).toHaveAttribute('data-home', 'true');
-  await expect.poll(async () => (await page.locator('.login-scene-beep').boundingBox())!.x).toBeLessThan(start.x - 50);
-  await run('Lighting.ClockTime = 20');
-  await expect(scene).toHaveAttribute('data-complete', 'true');
-  await expect(status).toHaveText('Mission complete! Sign in to start your own adventure.');
-  await expect(page.locator('.login-scene-progress')).toHaveAttribute('aria-label', '3 of 3 done');
-  await page.getByRole('button', { name: 'Reset' }).click();
-  await expect(scene).toHaveAttribute('data-home', 'false'); await expect(scene).toHaveAttribute('data-solid', 'false');
-  // The sign-in form still works on top of the story.
-  await page.locator('#login-identifier').fill('someone'); await expect(page.locator('#login-identifier')).toHaveValue('someone');
+  const journey = page.locator('.boat-journey');
+  for (let index = 1; index < 6; index++) {
+    await page.locator('.journey-bottom').getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(journey).toHaveAttribute('data-station', String(index));
+    await expect(page.locator('.journey-map button').nth(index)).toHaveAttribute('aria-current', 'step');
+  }
+  await expect(page.locator('.journey-bottom').getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  await page.locator('[data-journey-sign-in]').click();
+  await page.locator('#login-identifier').fill('someone');
+  await expect(page.locator('#login-identifier')).toHaveValue('someone');
+  await page.keyboard.press('Escape');
+  await expect(journey).toHaveAttribute('data-station', '5');
+  await page.locator('[data-journey-sign-in]').click();
+  await expect(page.locator('#login-identifier')).toHaveValue('someone');
 });
 
-test('login story: the sun changes the sky but never finishes or undoes the mission', async ({page}) => {
+test('login journey: Pause offers still chapters without blocking sign-in or clearing entered text', async ({page}) => {
   await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
-  const scene = page.locator('.login-scene'); const stars = page.locator('.login-scene-progress');
-  const run = (code: string) => page.getByRole('button', { name: `Run: ${code}` }).click();
-  await run('bridge.Transparency = 0'); await run('beep:MoveTo(home)');
-  await page.getByRole('button', { name: 'Switch between day and night' }).click();
-  await expect(scene).toHaveAttribute('data-night', 'true');
-  await expect(scene).toHaveAttribute('data-complete', 'false'); await expect(stars).toHaveAttribute('aria-label', '2 of 3 done');
-  await run('Lighting.ClockTime = 20');
-  await expect(scene).toHaveAttribute('data-complete', 'true'); await expect(stars).toHaveAttribute('aria-label', '3 of 3 done');
-  await page.getByRole('button', { name: 'Switch between day and night' }).click();
-  await expect(scene).toHaveAttribute('data-night', 'false');
-  await expect(scene).toHaveAttribute('data-complete', 'true'); await expect(page.locator('.login-scene-status')).toHaveText('Mission complete! Sign in to start your own adventure.');
+  await page.getByRole('button', { name: 'Pause motion', exact: true }).click();
+  await expect(page.locator('.boat-journey')).toHaveAttribute('data-calm', 'true');
+  await page.locator('.journey-map button').nth(2).click();
+  await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', '2');
+  await page.getByRole('button', { name: 'Resume motion', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause motion', exact: true })).toBeVisible();
+  await page.locator('[data-journey-sign-in]').click();
+  await page.locator('#login-identifier').fill('someone'); await page.keyboard.press('Escape');
+  await page.locator('[data-journey-sign-in]').click();
+  await expect(page.locator('#login-identifier')).toHaveValue('someone');
 });
 
 test('Me: my explorer comes first, and any theme colour can be chosen and saved', async ({page},info) => {
   const learner = freshLearner(70 + ['desktop','tablet','phone'].indexOf(info.project.name)); removeFixture = learner.remove;
   await signIn(page, learner.username); await expect(page).toHaveURL(/\/learn$/);
   await page.goto('/learn/me');
+  const colors = page.getByRole('region', { name: 'Your colors', exact: true });
   // Big explorer on the left (desktop) or on top (phone); explorer choices above the colours.
-  const hero = (await page.locator('.onboarding-intro').boundingBox())!; const choices = (await page.locator('.onboarding-choices').boundingBox())!; const theme = (await page.locator('.theme-preferences').boundingBox())!;
+  const hero = (await page.locator('.onboarding-intro').boundingBox())!; const choices = (await page.locator('.onboarding-choices').boundingBox())!; const theme = (await colors.boundingBox())!;
   expect(choices.y).toBeLessThan(theme.y);
   if (page.viewportSize()!.width < 900) expect(hero.y).toBeLessThan(choices.y); else expect(hero.x + hero.width).toBeLessThanOrEqual(choices.x);
   await page.locator('.theme-custom input[type=color]').fill('#e0524a');
   await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
   const previewBg = await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor);
   await page.getByRole('button', { name: 'Save colors' }).click();
-  await expect(page.locator('.theme-preferences [role=status]')).toHaveText('Saved');
+  // The nested heading-font preferences have their own live status.
+  await expect(colors.locator(':scope > form').getByRole('status')).toHaveText('Saved');
   await page.reload();
   await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
   // The app now uses the saved colour (adjusted for contrast), the same as the preview showed.

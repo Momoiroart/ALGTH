@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "n = 0\nwhile n < 3:\n    n = n + 1\nprint(n)\n"},
+ "checked-at-top": {"code": "total = 0\nk = 1\nwhile total < 10:\n    total = total + k\n    k = k + 2\nprint(k, total)\n", "trace": true},
+ "odd-steps": {"code": "n = 1\nwhile n != 9:\n    print(n)\n    n = n + 2\n"},
+ "enumerate": {"code": "s = 0\nfor i, v in enumerate([5, 6, 7]):\n    s = s + i * v\nprint(s)\n"},
+ "challenge": {"code": "sum = 0\nfor a, index in enumerate([4, 3, 2, 1]):\n    sum += a\nprint(sum)\n"}
+}

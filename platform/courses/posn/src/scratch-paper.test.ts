@@ -10,6 +10,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { calcResult, calcSays, canAddCalc, canRemoveCalc, pasteLines, SAY_AFTER, shownRead } from './components/ScratchPaper.tsx';
 import { englishPieces, lessonWords, thaiPieces } from './components/Prose.tsx';
+import { copyFor } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
@@ -30,13 +31,14 @@ const section = (html: string) => html.match(/<section class="trace-calc"[\s\S]*
 const tEn = traceCopy.en; const tTh = traceCopy.th;
 
 describe('where the scratch paper sits', () => {
-  it.each(['en', 'th'] as const)('inside the middle column, right under the working table, before the answer panel (%s)', locale => {
+  it.each(['en', 'th'] as const)('a tab of the deck beside the working table, above the answer (%s)', locale => {
     const html = render({ locale });
     const work = html.slice(html.indexOf('<div class="trace-work">'), html.indexOf('<div class="trace-panel">'));
     expect(work).toContain('<section class="trace-scratch"');
-    // The table's section closes and the scratch paper opens straight after it, as the last thing in the column.
-    expect(work).toMatch(/<\/table>[\s\S]*?<\/section><section class="trace-calc" aria-labelledby="posn-2560-q1-calc-title">[\s\S]*<\/section><\/div>$/);
-    expect(work.indexOf('class="trace-calc"')).toBeGreaterThan(work.indexOf('class="trace-scratch"'));
+    // The deck in the side panel (the Owner, 10 Oct 06:43): Crack the pattern (Owner, 9 Oct 05:17), then the scratch
+    // paper in a tab of its own, closed until its tab opens it; the answer box after the deck.
+    const deck = html.slice(html.indexOf('<div class="trace-panel">'), html.indexOf('class="trace-answer'));
+    expect(deck).toMatch(/<section class="trace-tools"[\s\S]*?<section class="trace-crack"[\s\S]*?<div id="posn-2560-q1-tool-scratch" class="trace-tool-panel" role="tabpanel" aria-labelledby="posn-2560-q1-tab-scratch" tabindex="0" hidden=""><section class="trace-calc" aria-labelledby="posn-2560-q1-calc-title">/);
     expect(html.match(/class="trace-calc"/g)).toHaveLength(1);
     const t = traceCopy[locale];
     expect(section(html)).toContain(`<h3 id="${id}-calc-title">${t.calcTitle}</h3>`);
@@ -307,7 +309,9 @@ describe('copy', () => {
       'calcIncomplete', 'calcTimesSign', 'calcDecrement'] as const;
     for (const each of traceLessons) {
       const words = lessonWords(each, await each.trace(), lessonLines(each));
-      for (const key of prose) expect(englishPieces(tEn[key], words).filter(piece => piece.code), `${each.id} ${key}`).toEqual([]);
+      // A Python lesson's scratch paper (stage/py.ts readLinePy) shows only its own help: never C's overflow, octal or float texts.
+      const keys = each.language === 'python' ? (['calcHelp'] as const) : prose; const t = copyFor('en', each);
+      for (const key of keys) expect(englishPieces(t[key], words).filter(piece => piece.code), `${each.id} ${key}`).toEqual([]);
     }
     expect(thaiPieces(tTh.calcHelp).filter(piece => piece.code)).toEqual([]);
   }, 20_000);

@@ -1,0 +1,55 @@
+{
+  "status": "authored environment candidate; no runtime integration or lesson completion claimed",
+  "file": "posn-garden-packed.glb",
+  "sha256": "9e4e1f525452ab6704da8a73a7c1a0926060e1e950018a286ad4bf65c396da01",
+  "bytes": 495976,
+  "source": "posn-garden-raw.glb",
+  "sourceSha256": "736cc3365b6b955a258363896398aec83ec801b3599b448a539f442078e0a843",
+  "flags": [
+    "-cc",
+    "-tw",
+    "-tl",
+    "1024",
+    "-tq",
+    "8",
+    "-si",
+    "0.44",
+    "-se",
+    "0.006",
+    "-sp",
+    "-vn",
+    "10",
+    "-kn"
+  ],
+  "gltfpackSha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20",
+  "requiredNodes": [
+    "garden-environment",
+    "garden-ground",
+    "garden-rich",
+    "garden-lantern-00",
+    "garden-lantern-01",
+    "garden-lantern-02",
+    "garden-lantern-03",
+    "garden-lantern-04",
+    "garden-lantern-05",
+    "garden-lantern-06",
+    "garden-lantern-07"
+  ],
+  "mediumEnvironmentTriangles": 31880,
+  "lowEnvironmentTriangles": 16247,
+  "optionalDecorationTriangles": 15633,
+  "textures": [
+    {
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "textureRgbaMipBytes": 11184810,
+  "coordinateContract": "Y-up meters; no normalization/rescaling; activity field untouched; ground and all eight glow nodes stay in Low",
+  "inspectionSha256": "27ca208832501a2e007a63c5117f27f493a144037cf057d6d05dbe8e7b44db6f",
+  "limits": "No learner plots, seed/sprout answers, actors or camera logic baked in. Offline cost excludes dynamic lesson geometry; runtime full-state budgets still required."
+}

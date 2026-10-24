@@ -1,0 +1,8 @@
+.heading-font-preferences{margin-top:24px!important;padding-top:20px!important;border-top:1px solid var(--color-border)!important;display:grid;gap:10px;min-width:0}
+.heading-font-preferences p{margin:0;line-height:1.6;font-size:14px}
+.heading-font-preferences select{width:100%;max-width:100%}
+.heading-font-preview{font-family:var(--font-display);font-size:22px!important;font-weight:800;min-height:2em;overflow-wrap:anywhere}
+.heading-font-preview[data-font=mitr]{font-family:Mitr,Nunito,"Noto Sans Thai",sans-serif;font-weight:600}
+/* Only the signed-in learner frame opts in. Heading metrics stay owned by each page; body/code/controls stay fixed. */
+.app-frame[data-heading-font=mitr]{--font-display:Mitr,Nunito,"Noto Sans Thai",sans-serif}
+.app-frame[data-heading-font=mitr] :where(h1,h2,h3){font-family:var(--font-display);font-weight:600}

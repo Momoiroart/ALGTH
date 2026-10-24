@@ -7,6 +7,8 @@
 .trace-player code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.95em}
 .trace-player :where(p,li,dd) code{background:var(--color-background);border:1px solid var(--color-border);border-radius:6px;padding:0 4px}
 .trace-status{padding:16px}
+/* Hidden means hidden, whatever display a class sets (a closed tool, the hint not shown: one at a time). */
+.trace-player [hidden]{display:none!important}
 .trace-help{color:var(--color-muted)}
 .trace-sr,.trace-skip:not(:focus){position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .trace-skip:focus{position:static;justify-self:start;display:inline-flex;align-items:center;min-height:var(--target-size);padding:0 16px;border-radius:var(--radius-control);background:var(--color-primary);color:var(--trace-on-primary);font-weight:800}
@@ -39,7 +41,14 @@
 .trace-steps li[aria-current=step] .trace-step-dot{background:var(--color-primary);border-color:var(--color-primary);color:var(--trace-on-primary)}
 .trace-step-name{min-width:0}
 .trace-step-now{font-size:14px;color:var(--color-muted)}
-@media(max-width:639px){.trace-steps li{flex-direction:column;gap:2px;text-align:center;font-size:13px;line-height:1.4}.trace-step-name small{display:block}}
+@media(max-width:639px){.trace-steps li{flex-direction:column;gap:2px;text-align:center;font-size:14px;line-height:1.4}.trace-step-name small{display:block}}
+/* E2 (StepBar onPick, the Python player): a step done or the current one is a button over its dot and name; the bar's own
+   current step keeps the filled dot (data-at), the step on screen when looking back gets a thin border and tint. */
+.trace-step-pick{display:flex;flex-direction:inherit;align-items:center;gap:inherit;min-width:0;width:100%;min-height:44px;margin:0;padding:2px 4px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;line-height:inherit;text-align:inherit;cursor:pointer;touch-action:manipulation}
+.trace-step-pick:hover{border-color:var(--color-primary)}
+.trace-steps li[data-at]{color:var(--color-ink)}
+.trace-steps li[data-at] .trace-step-dot{background:var(--color-primary);border-color:var(--color-primary);color:var(--trace-on-primary)}
+.trace-steps li[data-viewed] .trace-step-pick{border-color:var(--color-primary);background:var(--color-primary-soft)}
 @media(min-width:760px){.trace-steps{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}}
 
 /* Predict */
@@ -69,7 +78,7 @@
    padding keeps focus rings inside it). The page itself never scrolls sideways. */
 @media(min-width:760px){
   .trace-sheet{padding:20px;grid-template-columns:minmax(260px,max-content) minmax(0,1fr);grid-template-areas:"head head" "code work" "code panel"}
-  .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:12px;align-self:start}.trace-work{grid-area:work}.trace-panel{grid-area:panel}
+  .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:16px;align-self:start;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}.trace-work{grid-area:work}.trace-panel{grid-area:panel}
   .trace-work{overflow:auto hidden;overscroll-behavior-x:contain;padding:6px;margin:-6px}
   .trace-work .trace-table{min-width:calc(58px + 53px * var(--trace-cols,2))}
   .trace-work .trace-table:has(col:nth-child(4)){--trace-cols:3}
@@ -82,18 +91,17 @@
 /* 760-1023 px (iPad portrait): a lesson with a line longer than 44 characters (2566m Q5) stacks the code above the work,
    so the working space and answer keep the full width instead of a sliver beside the code. */
 @media(min-width:760px) and (max-width:1023px){.trace-player:not([data-wide]) .trace-sheet[data-long-code]{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "code" "work" "panel"}}
-.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(340px,27vw,420px);grid-template-areas:"head head head" "code work panel";column-gap:20px;row-gap:16px}
-.trace-player[data-wide] .trace-sheet>header{grid-template-columns:minmax(0,1fr) minmax(0,75ch);grid-template-areas:"label label" "question text";column-gap:32px;align-items:center}
+.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(320px,25vw,400px);grid-template-areas:"head head head" "code work panel";column-gap:20px;row-gap:12px}
+.trace-player[data-wide] .trace-sheet>header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label label" "question text";column-gap:32px;align-items:center}
 .trace-player[data-wide] .trace-sheet-label{grid-area:label}
 .trace-player[data-wide] .trace-sheet>header h2{grid-area:question}
-.trace-player[data-wide] .trace-instruction{grid-area:text}
 .trace-player[data-wide] .trace-sheet>header:has(.trace-goal){grid-template-areas:"label label" "question text" "goal text"}
 .trace-player[data-wide] .trace-goal{grid-area:goal}
 .trace-player[data-wide] .trace-panel{position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 4px 4px;margin:-4px -8px -4px -4px;gap:16px}
 .trace-player[data-wide] .trace-panel .trace-predict{padding:6px 12px 12px;border-radius:var(--radius-control)}
 .trace-player[data-wide] .trace-panel .trace-predict .trace-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .trace-player[data-wide] .trace-panel .trace-predict .trace-btn{padding:6px 8px;font-size:15px;line-height:1.25}
-.trace-player[data-wide] .trace-answer textarea{height:76px;min-height:76px}
+.trace-player[data-wide] .trace-answer textarea{height:52px;min-height:52px}
 /* Where supported, the answer box grows with what the learner writes (a six-line answer is not squeezed into 76px). */
 @supports (field-sizing:content){.trace-player[data-wide] .trace-answer textarea{height:auto}}
 /* The code box: as wide as its longest line up to about 50 characters (2566m Q5 prints 49; trace-data.test keeps
@@ -123,11 +131,13 @@
 .trace-col-round{width:max(16%,58px)}
 .trace-col-head{display:grid;justify-items:center;gap:2px;line-height:1.3}
 .trace-col-head small{font-weight:600;color:var(--color-muted)}
+/* No label under 13 px, Thai under 14 px (brief B12): the table's small words were 11.7 px. */
+.trace-table small{font-size:13px}.trace-table small:lang(th){font-size:14px}
 .trace-col-head code{background:none;border:0;padding:0}
 .trace-table input{width:100%;min-height:44px;font:16px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:center;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 2px}
 .trace-table input::placeholder{color:var(--color-muted);opacity:1;font-size:14px}
 .trace-table [data-flag] input{border:3px dashed var(--color-ink)}
-.trace-flag,.trace-yours{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:800;line-height:1.3;margin-top:2px}
+.trace-flag,.trace-yours{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:800;line-height:1.3;margin-top:2px}
 /* E2: a line that did not run in that round: a muted dash (read as "did not run"). */
 .trace-skipped{color:var(--color-muted);font-weight:700}
 .trace-focus-line{display:none}
@@ -246,6 +256,14 @@
    widening the card past its column on a phone (Relief's 16:54 P2). */
 .trace-math .trace-output{margin-top:4px}
 .trace-hint,.trace-math,.trace-math>li{min-width:0}
+/* Hint readability (the Owner, 9 Oct): one sentence per line; a code chip moves to the next line whole (it wraps inside
+   only when longer than the line); an equation breaks only before "=". Thai gets a size and line height that leave
+   room for its vowel and tone marks. */
+.trace-hint-text{display:grid;gap:6px}
+.trace-hint-text>p{margin:0}
+.trace-hints code{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:baseline}
+.trace-eq{display:inline-block;max-width:100%;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+.trace-hint-text:lang(th)>p,.trace-math:lang(th)>li{font-size:17px;line-height:1.85}
 /* Program output inside prose keeps its spaces ("13  80" is not "13 80"); a multi-line output is shown as printed. The
    math steps too: hint 2 ends with the output (Relief's 11:42 P2: 2566m Q6 showed the known wrong 13 80). */
 .trace-worked>p,.trace-say p,.trace-math li{white-space:pre-wrap}
@@ -305,7 +323,7 @@
 .trace-boxes>div[data-changed]{outline:3px solid var(--color-primary);outline-offset:-3px}
 .trace-boxes dt code{background:none;border:0;padding:0;font-weight:800}
 .trace-boxes dd{margin:0;font:22px/1.3 ui-monospace,Consolas,monospace;font-weight:800}
-.trace-boxes dd small{display:block;font:600 13px/1.4 var(--font-body,inherit);color:var(--color-muted)}
+.trace-boxes dd small{display:block;font:600 14px/1.5 var(--font-body,inherit);color:var(--color-muted)}
 .trace-lamp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .trace-lamp svg{color:var(--color-primary)}
 /* E7 "Finish this loop": one dock with the check lamp it acts on (only in a lesson that has the button; otherwise the
@@ -339,12 +357,12 @@
 .trace-screen-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}.trace-screen-head>span{font-weight:800}
 .trace-screen[data-drawn]{overflow-x:auto}
 .trace-draw{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(14px,1.75em));gap:2px;width:max-content;max-width:100%;font-size:15px;line-height:1}
-.trace-draw-num{display:grid;place-items:center;min-height:1.6em;padding:0 4px;color:#a9b4cc;font-size:11px}
+.trace-draw-num{display:grid;place-items:center;min-height:1.6em;padding:0 4px;color:#a9b4cc;font-size:13px}
 .trace-draw-cell{display:grid;place-items:center;height:1.75em;border:1px solid #4a5570;border-radius:4px;color:#e8f0ff;font-weight:700}
 .trace-draw-cell[data-kind=space]{border-style:dotted;border-color:#7c879f}.trace-draw-cell[data-kind=empty]{border-color:#2a3144}
 .trace-draw-cell[data-fresh]{background:#3d4f8a;border-color:#b9c8ff}
 .trace-draw-cell[data-cursor]{border:2px dashed #b9c8ff}
-@media(max-width:480px){.trace-draw{font-size:12px}}
+@media(max-width:480px){.trace-draw{font-size:13px}}
 .trace-say{display:grid;gap:4px;padding:10px 12px;border-left:4px solid var(--color-primary);background:var(--color-primary-soft);border-radius:0 12px 12px 0}
 .trace-narration{font-weight:700}
 .trace-pause,.trace-quiz-done{font-weight:600}
@@ -363,7 +381,8 @@
 .trace-ctable .trace-band code{background:none;border:0;padding:0}
 .trace-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--color-border)}
 .trace-slider{flex:1 1 160px;min-width:120px;height:var(--target-size);accent-color:var(--color-primary)}
-@media(max-width:759px){.trace-ctl{padding:8px}.trace-ctl-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* Phone (audit part 2 P1-1): every control keeps a short visible word under its icon, three to a row, the slider below. */
+@media(max-width:759px){.trace-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.trace-ctl{flex-direction:column;gap:2px;padding:6px 4px;font-size:14px;line-height:1.25}.trace-ctl-label{white-space:normal}.trace-slider{grid-column:1/-1;width:100%}}
 
 /* One animated element, only when motion is welcome. */
 @media(prefers-reduced-motion:no-preference){.trace-boxes>div[data-changed] dd{animation:trace-pop .15s ease-out}}
@@ -371,3 +390,1049 @@
 
 /* Thai: taller lines, no letter-spacing, no capitals or italics. */
 .trace-player:lang(th),.trace-player:lang(th) :where(p,li,dd,label,legend,button){line-height:1.7;letter-spacing:normal;text-transform:none;font-style:normal}
+/* Pattern strips (Owner, 8 Oct): one bar per pass under the computer's table once more than 10 passes are shown. The rule
+   is written out once the whole loop has played; the bars only show the shape. The newest pass is solid primary, earlier ones a lighter tint. */
+.trace-patterns{display:grid;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--color-border);min-width:0}
+details.trace-computer,.trace-worked{min-width:0}
+.trace-patterns h3{margin:0;font-size:1rem}
+.trace-pattern{margin:0;display:grid;gap:4px;min-width:0}
+.trace-pattern figcaption{font-weight:700;line-height:1.5}
+.trace-pattern[data-rule=none] figcaption{font-weight:400;color:var(--color-muted)}
+.trace-pattern-scroll{overflow-x:auto;padding-bottom:2px}
+.trace-pattern svg{display:block}
+.trace-pattern-bar{fill:color-mix(in srgb,var(--color-primary) 45%,var(--color-surface))}
+.trace-pattern-bar[data-last]{fill:var(--color-primary)}
+.trace-pattern-empty{fill:var(--color-border)}
+/* Crack the pattern (Owner, 9 Oct 05:17 and 05:25): the learner's own rows as bars on the lesson page, linked from the
+   question's header. A bar's height is its value (the reference videos' "the value is a thing"), the value sits on top,
+   the change from the row before sits under it, and a dashed "?" asks for the next row. Only the bar row scrolls
+   sideways, never the page; the one motion (a bar growing, transform only) is skipped under reduced motion. */
+.trace-crack-link{font-size:15px}
+@media(max-width:759px){.trace-crack-link{flex-basis:100%;min-height:48px}}
+.trace-crack{display:grid;gap:12px;min-width:0;margin-top:16px;padding:16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface)}
+.trace-crack>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.trace-crack h3{display:flex;align-items:center;gap:8px;margin:0;font-size:1.125rem}
+.trace-crack h4{margin:0;font-size:1rem}
+.trace-crack-body{display:grid;gap:12px;min-width:0}
+.trace-crack-body[hidden]{display:none}
+.trace-crack-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.trace-crack-pick .trace-btn[aria-pressed=true]{background:var(--color-primary);color:var(--trace-on-primary,var(--color-on-primary,#fff));border-color:var(--color-primary)}
+.trace-crack-figure{margin:0;display:grid;gap:8px;min-width:0;padding:8px;border:2px solid transparent;border-radius:var(--radius-control)}
+.trace-crack-figure[data-active]{border-color:var(--color-primary)}
+.trace-crack-figure figcaption{font-weight:700;line-height:1.5}
+.trace-crack-empty{display:block;margin-top:4px;font-weight:400;color:var(--color-muted)}
+.trace-crack-scroll{overflow-x:auto;padding-bottom:4px}
+.trace-crack-bars{list-style:none;margin:0;padding:6px 6px 0;display:flex;align-items:start;gap:8px;width:max-content}
+.trace-crack-bars>li{position:relative;display:grid;justify-items:center;gap:2px;min-width:32px;font-variant-numeric:tabular-nums}
+.trace-crack-value{height:24px;font-size:14px;font-weight:700;line-height:24px}
+.trace-crack-track{position:relative;display:block;width:28px;height:96px;border-bottom:2px solid var(--color-muted)}
+.trace-crack-bar{position:absolute;inset:auto 0 0;height:max(4px,calc(var(--s,0) * 100%));background:var(--color-primary);border-radius:4px 4px 0 0}
+.trace-crack-bars>li[data-given] .trace-crack-bar{background:transparent;border:3px solid var(--color-primary);border-bottom:0}
+.trace-crack-bars>li[data-none] .trace-crack-track{border-bottom-style:dashed}
+.trace-crack-n{height:22px;font-size:14px;line-height:22px;color:var(--color-muted)}
+.trace-crack-chip{min-height:22px;padding:0 6px;border-radius:999px;font-size:14px;font-weight:700;line-height:22px;background:color-mix(in srgb,var(--color-primary) 12%,var(--color-surface));color:var(--color-ink)}
+.trace-crack-chip[data-twice]{background:transparent;border:1px dashed var(--color-muted)}
+.trace-crack-chip[data-none]{visibility:hidden}
+.trace-crack-q{min-width:var(--target-size);height:96px;border:2px dashed var(--color-primary);border-radius:6px;background:transparent;color:var(--color-primary);font:inherit;font-size:24px;font-weight:800;cursor:pointer}
+.trace-crack-q[aria-disabled]{border-color:var(--color-muted);color:var(--color-muted);cursor:not-allowed}
+.trace-crack-body>.trace-btn{justify-self:start}
+.trace-crack-code{display:grid;gap:4px;min-width:0}
+.trace-crack-code p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+.trace-crack-code code{white-space:pre-wrap;overflow-wrap:anywhere}
+.trace-crack-ask{margin:0;padding-left:1.5em;display:grid;gap:6px}
+/* What the code does (the Owner, 9 Oct): on top of the working table, the row the child is on as the code runs it. One
+   thing moves (the value that lands), and only without reduced motion; every mark has an icon and a word, never colour
+   alone; each line is a 44 px button that moves focus to its box in the table. */
+.trace-stage{display:grid;gap:10px;min-width:0;padding:12px;border:2px solid var(--color-primary);border-radius:16px;background:var(--color-surface)}
+.trace-stage h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;color:var(--color-ink)}
+.trace-stage h3 svg{color:var(--color-primary);flex-shrink:0}
+.trace-stage h3 small{font-size:15px;font-weight:800;color:var(--color-primary);background:var(--color-primary-soft);border-radius:999px;padding:2px 10px}
+.trace-stage>.trace-help{margin:0}
+.trace-stage-lines{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-width:0}
+.trace-stage-lines>li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;min-width:0}
+.trace-stage-lines>li[data-now]{background:var(--color-primary-soft);outline:2px solid var(--color-primary)}
+.trace-player .trace-stage-line{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;width:100%;padding:6px 8px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-ink);text-align:start;font:inherit;cursor:pointer}
+.trace-player .trace-stage-line:disabled{cursor:default;opacity:1}
+.trace-player .trace-stage-line:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.trace-stage-line code{font-size:15px;overflow-wrap:anywhere;min-width:0}
+.trace-stage-ln{flex-shrink:0;min-width:2.2em;color:var(--color-muted);font-weight:800;font-variant-numeric:tabular-nums}
+.trace-stage-effect{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-inline:8px;min-width:0;font-size:16px}
+.trace-stage-gets code,.trace-stage-filled{font-weight:700}
+.trace-stage-filled{padding:2px 8px;border-radius:8px;background:var(--color-background);border:1px solid var(--color-border);overflow-wrap:anywhere}
+.trace-stage-value{min-width:2.2em;padding:2px 8px;border-radius:8px;border:2px solid var(--color-ink);text-align:center;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:17px}
+.trace-stage-value[data-blank]{border-style:dashed;border-color:var(--color-primary);color:var(--color-primary)}
+.trace-stage-mark{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px;line-height:20px;border-radius:999px;padding:2px 10px}
+/* Lines other than the chosen one show the mark as its icon (the word stays for screen readers), so a value arriving
+   never wraps the line and moves the table below. */
+.trace-stage-lines>li:not([data-now]) .trace-stage-mark{padding:2px 6px}
+.trace-stage-lines>li:not([data-now]) .trace-stage-mark-word{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+/* At 760 px and wider the chosen line too shows the icon only (Relief 18:48 P2): taking focus never changes a line's
+   height, so the table stays put; the word is in the strip above the table and for screen readers. */
+@media(min-width:760px){
+  .trace-stage-lines>li .trace-stage-mark{padding:2px 6px}
+  .trace-stage-lines>li .trace-stage-mark-word{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+}
+.trace-stage-mark[data-mark=fits]{color:#14532d;background:#dcfce7;border:1px solid #166534}
+.trace-stage-mark[data-mark=look]{color:#7c2d12;background:#ffedd5;border:1px solid #9a3412}
+/* Its space is always kept (one line of text), so nothing above the table moves while the child types (P2 6). */
+.trace-stage-why{margin:0;min-height:1.7em;min-height:1lh;visibility:hidden}
+/* On a phone the help can take two lines: keep both, so changing box never moves the table. */
+@media(max-width:759px){.trace-stage-why{min-height:3.5em;min-height:2lh}}
+.trace-stage-why[data-shown]{visibility:visible}
+.trace-player .trace-stage-from{min-height:44px;padding:4px 10px;border:1px dashed var(--color-primary);border-radius:10px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.trace-player .trace-stage-from:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.trace-stage-when{color:var(--color-muted);font-weight:700}
+.trace-stage-vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.trace-stage-var{display:grid;gap:2px;align-content:start;padding:6px 8px;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface);min-width:0}
+.trace-stage-var code{color:var(--color-muted);font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.trace-stage-var .trace-stage-now{color:var(--color-ink);font:800 22px/1.15 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.trace-stage-var[data-target]{border-style:dashed;border-color:var(--color-primary);background:var(--color-primary-soft)}
+.trace-stage-var[data-target] .trace-stage-now{color:var(--color-primary)}
+.trace-stage-var[data-carried] .trace-stage-now{color:var(--color-muted)}
+.trace-stage-bars{display:flex;align-items:flex-end;gap:3px;block-size:26px}
+.trace-stage-bars i{display:block;inline-size:7px;border-radius:2px 2px 0 0;background:var(--color-primary)}
+.trace-stage-bars i[data-blank]{background:none;border-bottom:2px dashed var(--color-primary)}
+.trace-stage-check{margin:0;padding-top:8px;border-top:1px dashed var(--color-border)}
+/* Two lines kept: the check filled with the child's value wraps, and must not move the table (Relief 14:19 P2 8). */
+.trace-stage-check{min-height:calc(8px + 3.2em);min-height:calc(8px + 2lh)}
+.trace-stage-check code{font-weight:700}
+.trace-strip-note{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:28px}
+/* A mark's slot: both words in one cell, only the current one visible, so the slot is always as wide as the longer. */
+.trace-stage-mark-slot{display:inline-grid}
+.trace-stage-mark-slot>.trace-stage-mark{grid-area:1/1;visibility:hidden}
+.trace-stage-mark-slot[data-mark=fits]>[data-mark=fits],.trace-stage-mark-slot[data-mark=look]>[data-mark=look]{visibility:visible}
+/* While a table box has focus the strip stays in view at every width (Relief 11:37, P2 5): on a PC the stage scrolls away
+   from round 10 on, and the strip keeps the chosen line, its numbers and its mark above the box. */
+@media(min-width:760px){
+  .trace-focus-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;position:sticky;top:0;z-index:2;min-height:44px;padding:8px 12px;background:var(--color-primary-soft);color:var(--color-ink);border-radius:12px;font-weight:700}
+  .trace-focus-line code{background:none;border:0;padding:0}
+  .trace-focus-line .trace-strip-note{flex-basis:100%;padding-inline-start:22px;min-height:28px}
+  .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-strip,44px) + 8px)}
+}
+.trace-stage-to{display:none;color:var(--color-muted);font-weight:700}
+/* Wide: each line on one row, its code then what it does. Narrow: the other lines are small line-number buttons and
+   the chosen line opens below them, so the table stays close. */
+@media(min-width:760px){.trace-stage-lines>li{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}}
+@media(max-width:759px){
+  .trace-stage{gap:8px;padding:10px}
+  .trace-stage>.trace-help:first-of-type{display:none}
+  .trace-stage-lines{display:flex;flex-wrap:wrap;gap:6px}
+  .trace-stage-lines>li:not([data-now]){padding:0}
+  .trace-stage-lines>li:not([data-now]) .trace-stage-line{min-width:44px;width:auto;justify-content:center;padding:6px 10px}
+  .trace-stage-lines>li:not([data-now]) .trace-stage-line>code,.trace-stage-lines>li:not([data-now]) .trace-stage-effect{display:none}
+  .trace-stage-lines>li:not([data-now]) .trace-stage-to{display:inline}
+  /* The strip's numbers go on their own line under the code, so a long for line never strands a dot. */
+  .trace-focus-line{flex-wrap:wrap}
+  .trace-strip-note{flex-basis:100%;padding-inline-start:22px}
+  .trace-stage-lines>li[data-now]{order:9;flex:1 1 100%}
+  .trace-stage-vars{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+  .trace-stage-var .trace-stage-now{font-size:19px}
+}
+.trace-strip-note code{font-weight:700}
+@media (prefers-reduced-motion:no-preference){
+  .trace-stage-lines>li[data-now] .trace-stage-value:not([data-blank]){animation:trace-land .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes trace-land{from{transform:translateY(-8px);opacity:.3}to{transform:none;opacity:1}}
+}
+/* The game view (the Owner 9 Oct 11:53 and 12:40): in the side panel beside the table on a wide page, behind Clear / Game
+   tabs in the stage box when narrower. A quiet dark panel; slimes of our own for the variables; one thing moves at a time
+   (the slime of the chosen cell, its change, a thrown number, the leader on the path), never with reduced motion; every
+   mark keeps its word. */
+.trace-stage-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.trace-player .trace-stage-tabs button{min-height:44px;min-width:96px;padding:6px 14px;border-radius:12px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:800;cursor:pointer}
+.trace-player .trace-stage-tabs button[aria-pressed=true]{background:var(--color-primary);border-color:var(--color-primary);color:var(--trace-on-primary)}
+.trace-stage-panes{display:grid;gap:12px;min-width:0}
+.trace-stage-panes[data-pane=clear]>.trace-game,.trace-stage-panes[data-pane=game]>.trace-stage-clear{display:none}
+.trace-stage-clear{display:grid;gap:10px;min-width:0;align-content:start}
+.trace-game{display:grid;gap:8px;min-width:0;padding:10px;border-radius:16px;background:#141a2b;color:#e8ecf7;border:1px solid #0b0f1a;overflow-x:clip}
+.trace-player .trace-game code{color:inherit;background:none;border:0;padding:0;box-shadow:none}
+/* Stage contract (plan 5.6): the top bar keeps one height while a run steps. Wide: one row, the check shrinks with an
+   ellipsis (its full text is in the stage line and the clear view); narrow: the check always has its own second row. */
+.trace-game-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"title round check run";align-items:center;gap:8px;min-height:44px}
+.trace-game-top>.trace-game-title{grid-area:title}.trace-game-top>.trace-game-round{grid-area:round}.trace-game-top>.trace-game-check{grid-area:check}.trace-game-top>.trace-run{grid-area:run}
+.trace-player:not([data-wide]) .trace-game-top{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"title round . run" "check check check check"}
+.trace-player:not([data-wide]) .trace-game-top>.trace-game-check{min-height:1.5em}
+/* On a narrow page the title keeps one line: the count of the child's rounds shows on wide pages only (the frame keeps one height). */
+.trace-player:not([data-wide]) .trace-game-count{display:none}
+.trace-game-title{margin:0;font-size:14px;font-weight:800;color:#c3cbe0}
+.trace-game-round{font:800 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#f6c35b;border:1px solid #f6c35b;border-radius:999px;padding:1px 10px}
+.trace-game-check{margin-inline-start:auto;display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:end;font-variant-numeric:tabular-nums;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-game-scene{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;min-height:150px;padding:34px 4px 6px;border-radius:12px;background:#182036;box-shadow:inset 0 -18px 0 #1e2740}
+.trace-player .trace-game-slot{position:relative;display:grid;justify-items:center;align-content:end;gap:2px;min-width:0;min-height:44px;padding:0;border:0;border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
+.trace-player .trace-game-slot:disabled{cursor:default}
+.trace-player .trace-game .trace-game-tag{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace;padding:0 8px;border-radius:8px;background:#0d1424;border:1px solid #3a4768;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.trace-player .trace-game .trace-game-slot[data-target] .trace-game-tag{border:2px dashed #4fd1c5;color:#4fd1c5}
+.trace-game-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-game-body{display:block;line-height:0}
+.trace-slime{display:block;overflow:visible}
+.trace-game-bubble{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(180px,calc(100% + 24px));overflow-wrap:anywhere;padding:3px 10px;border-radius:10px;background:#e8ecf7;color:#141a2b;font:800 14px ui-monospace,"Cascadia Mono",Consolas,monospace;z-index:2}
+.trace-player .trace-game .trace-game-bubble code{color:#141a2b}
+.trace-game-bubble::after{content:'';position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#e8ecf7}
+.trace-game-huh{position:absolute;top:18px;right:4px;font:800 18px var(--font-body,inherit);color:#ffc98f}
+.trace-game-throw{position:absolute;top:16px;left:50%;font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#ffd36e;opacity:0;z-index:3}
+/* Two lines, always: a longer line (Thai, "Running: ...") never changes the frame height mid-run (plan 1.1 cause 4). */
+.trace-game-says{margin:0;font-weight:800;color:#e8ecf7;line-height:1.5;height:3em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.trace-game-path{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:22px;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-player .trace-game-dot{position:relative;min-width:44px;min-height:44px;border-radius:22px;border:2px solid #6b58b8;background:#141a2b;color:#d8ccff;font:inherit;cursor:pointer}
+.trace-player .trace-game-dot[data-walked]{background:#b9a2ff;border-color:#b9a2ff;color:#141a2b}
+.trace-player .trace-game-dot[data-now]{border-color:#4fd1c5;box-shadow:0 0 0 3px rgba(79,209,197,.45)}
+.trace-player .trace-game-dot:disabled{cursor:default}
+.trace-game-leader{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);line-height:0}
+.trace-game-goal{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:22px;border:2px dashed #f6c35b;color:#f6c35b}
+.trace-game .trace-game-dot:focus-visible{outline:3px solid #4fd1c5;outline-offset:2px}
+/* The slimes stand on the pastel sky: a dark ring there (about 13:1), the teal one stays on the dark frame. */
+.trace-game-scene .trace-game-slot:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
+/* No hover words (brief B3: they clipped): a pickable slime lifts under the pointer; focus keeps the 3 px ink ring. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){html:not([data-motion=calm]) .trace-game-slot:not(:disabled) .trace-game-body{transition:transform .15s cubic-bezier(.16,1,.3,1)}html:not([data-motion=calm]) .trace-game-slot:not(:disabled):hover .trace-game-body{transform:translateY(-4px)}}
+.trace-game-goal[data-won]{border-style:solid;color:#ffd36e;border-color:#ffd36e}
+/* A compact game beside the table on a laptop screen (Relief 14:19 P2 9): a lower scene and smaller slimes, so more of
+   the side panel shows at once. The path is a window of rounds (GameStage), so it never grows with the table. */
+@media (max-height:900px){
+  .trace-player[data-wide] .trace-work .trace-game{gap:6px;padding:8px}
+  .trace-player[data-wide] .trace-work .trace-game-scene{min-height:96px;padding-top:28px}
+  .trace-player[data-wide] .trace-work .trace-game-body{zoom:.72}
+  .trace-player[data-wide] .trace-work .trace-game-tag{font-size:15px}
+  .trace-player[data-wide] .trace-work .trace-game-path{gap:4px}
+  .trace-player[data-wide] .trace-work .trace-game-goal{padding:0 8px}
+}
+/* Jump to a far round, under the table: plain and serious, the math said in words and a sum. */
+.trace-jump{display:grid;gap:8px;padding:12px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface)}
+.trace-jump h3{display:flex;align-items:center;gap:8px;margin:0}
+.trace-jump h3 svg{color:var(--color-primary)}
+.trace-jump>p{margin:0}
+.trace-jump-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.trace-jump-row label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.trace-jump-pick{display:inline-flex;flex-wrap:wrap;gap:6px}
+.trace-player .trace-jump-btn{min-height:44px;min-width:44px;padding:4px 10px;border-radius:10px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:700;cursor:pointer}
+.trace-player .trace-jump-btn[aria-pressed=true]{border:2px solid var(--color-primary);background:var(--color-primary-soft)}
+.trace-jump-input{min-height:44px;inline-size:6.5em;padding:4px 8px;border-radius:10px;border:1px solid var(--color-muted);font:700 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-jump-rule{font-weight:700}
+.trace-jump-from{color:var(--color-muted);font-weight:600}
+.trace-jump-sum code{font-weight:800;padding:2px 8px;border-radius:8px;background:var(--color-background);border:1px solid var(--color-border)}
+.trace-jump-note{min-height:1.6em}
+@media (prefers-reduced-motion:no-preference){
+  .trace-game-slot[data-mood=fits] .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)}
+  .trace-game-scene .trace-game-slot{animation:trace-drop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
+  .trace-game-tag[data-changed]{animation:trace-flash .35s ease-out}
+  .trace-game-scene[data-ended] .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(150ms + var(--i) * 90ms)}
+  .trace-game-goal[data-won]{animation:trace-glow 1.2s ease-out .15s 2}
+  @keyframes trace-drop{0%{opacity:0;transform:translateY(-18px)}70%{opacity:1;transform:translateY(3px)}100%{transform:none}}
+  @keyframes trace-flash{0%{background:#4fd1c5;color:#0d1424}100%{}}
+  @keyframes trace-glow{0%{box-shadow:0 0 0 0 rgba(255,211,110,.7)}100%{box-shadow:0 0 0 14px rgba(255,211,110,0)}}
+  .trace-game-slot[data-mood=look] .trace-game-body{animation:trace-wobble .5s ease-in-out}
+  .trace-game-slot[data-target]:not([data-mood=fits]):not([data-mood=look]) .trace-slime{animation:trace-breathe 2.4s ease-in-out 3}
+  .trace-game-throw{animation:trace-throw .6s cubic-bezier(.3,.7,.4,1)}
+  .trace-game-leader{transition:left .4s ease}
+  .trace-game-goal .trace-game-leader{animation:trace-leap .7s cubic-bezier(.2,.8,.2,1)}
+  @keyframes trace-hop{0%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.12,.86)}50%{transform:translateY(-16px) scale(.94,1.08)}80%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+  @keyframes trace-wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+  @keyframes trace-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+  @keyframes trace-throw{0%{opacity:1;transform:translate(calc(var(--trace-from) * 100% * 3), 0)}50%{opacity:1;transform:translate(calc(var(--trace-from) * 100% * 1.5), -22px)}100%{opacity:0;transform:translate(0, 0)}}
+  @keyframes trace-leap{0%{transform:translate(-160%,0)}50%{transform:translate(-80%,-20px)}100%{transform:translate(-50%,0)}}
+}
+/* A wide page (the game over the table): the clear view packs tighter, so the table starts in the first screen. */
+.trace-player[data-wide] .trace-stage{gap:6px;padding:10px}
+.trace-player[data-wide] .trace-stage>.trace-help:first-of-type{font-size:14px}
+.trace-player[data-wide] .trace-stage-lines{gap:3px}
+.trace-player[data-wide] .trace-stage-lines>li{padding:2px}
+/* The lesson overhaul (the Owner, 9 Oct 20:40; audit P1-1, P1-2, P2-14): one screen on a laptop, one thing at a time. */
+/* How to answer: open on a first visit, folded after; one line when folded. */
+/* The tools tray: one button each, one tool open at a time (its panel under the buttons). */
+.trace-tools{display:grid;gap:10px;align-content:start;min-width:0}
+/* An open tool never widens its column (on a wide page the code's width sets it): the tray takes the width it is given. */
+.trace-tools{contain:inline-size}
+/* The deck's tabs (brief 3.8): a warm track, the open tab a white pill with a 1 px edge, bold, and a 3 px ink underline. */
+.trace-tools-bar{display:flex;gap:4px;padding:4px;border-radius:14px;background:#f1ece4}
+.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:44px;min-height:44px;padding:4px 2px;gap:2px;border:1px solid transparent;border-radius:12px;background:none;color:#1b2440;font-size:13px;line-height:1.2;font-weight:600;text-align:center}
+.trace-player .trace-tools-bar .trace-tool:lang(th){font-size:14px}
+.trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:#fff;border-color:#8c8576;font-weight:800;box-shadow:inset 0 -3px 0 #1b2440}
+/* Thai has no spaces, so a label could break inside a word ("ผลการ|ส่ง"); keep each word whole, and keep the selected tab's
+   underline clear of a second line (Relief 16:16 P3). */
+.trace-player .trace-tools-bar .trace-tool-label:lang(th){word-break:keep-all;overflow-wrap:normal}
+.trace-player .trace-tools-bar .trace-tool[aria-selected=true]{padding-bottom:7px}
+.trace-tool-label{overflow-wrap:break-word;hyphens:manual}
+.trace-tool-panel{min-width:0}
+/* Wide: the question gets the width, the tools sit 2 x 2 under the code, the working space says its help once (the table
+   still reads it: aria-describedby), and the clear view shows only the chosen line under the game. */
+.trace-player[data-wide] .trace-sheet>header h2{font-size:19px;line-height:1.45}
+/* Wide: icons over 13 px labels (14 px Thai), every tab in one row. */
+.trace-player[data-wide] .trace-tools-bar .trace-tool{flex-direction:column;gap:2px;padding:4px 2px;font-size:13px;line-height:1.2;text-align:center}
+.trace-player[data-wide] .trace-tools-bar .trace-tool:lang(th){font-size:14px}
+.trace-player[data-wide] .trace-code{position:static;max-height:none;overflow:visible}
+.trace-player[data-wide] .trace-work{gap:10px}
+.trace-player[data-wide] .trace-scratch>h3+.trace-help{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+.trace-player .trace-stage>.trace-help,.trace-player .trace-stage-why,.trace-player .trace-stage-check{display:none}
+.trace-player .trace-stage-lines>li:not([data-now]){display:none}
+.trace-player .trace-stage>h3{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+.trace-player .trace-stage{padding:6px;border-width:1px}
+/* Fitted to the screen (data-fit, set by the player when the screen is tall enough): the page does not scroll; each
+   column scrolls on its own, the game stays on top of the table, Predict and the answer stay in the side panel's view. */
+.trace-player[data-wide] .trace-sheet[data-fit]{height:var(--trace-fit);grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+.trace-player[data-wide] .trace-sheet[data-fit]>:is(.trace-code,.trace-work,.trace-tools,.trace-panel){min-height:0;align-self:stretch;overflow-y:auto;overscroll-behavior:contain}
+/* The middle column: the game and the chosen line stay put, only the table scrolls (its head pinned), so the
+   chosen line, its numbers and its mark are always above the box (what the strip did: Relief 11:37, P2 5). */
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work{display:flex;flex-direction:column;overflow:hidden;margin:0;padding:0}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-arena{flex:none}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-scratch{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 4px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch thead :where(th,td){position:sticky;top:0;z-index:1}
+/* Whatever row a scroll brings to the top (a focused box, the next round) lands below the sticky header, never under it
+   (Relief 18:10, 2560 Q3: the header sat over "Row 2"). --trace-sticky is the measured header height (ScratchTable). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch{scroll-padding-top:calc(var(--trace-sticky,72px) + 6px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch .trace-table input[id]{scroll-margin-top:calc(var(--trace-sticky,72px) + 6px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch .trace-table input{scroll-margin-top:72px}
+.trace-player[data-wide] .trace-focus-line{display:none}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{position:static;max-height:none}
+/* Wide: a compact step bar (dots and names on one short row). */
+.trace-player[data-wide] .trace-steps li{font-size:14px;gap:6px}
+.trace-player[data-wide] .trace-step-dot{width:24px;height:24px;font-size:13px}
+.trace-player[data-wide] .trace-step-now{font-size:14px}
+.trace-player[data-wide]{gap:10px}
+.trace-player[data-wide] .trace-sheet{padding:14px 16px}
+.trace-player[data-wide] .trace-sheet>header{row-gap:4px}
+/* Predict folded to one line once chosen (Change opens it again until the first hand-in). */
+.trace-predict-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.trace-predict-line p{margin:0}
+/* Wide: one short row with the paper's name, points and the Crack way in; the question beside a folded How to answer. */
+.trace-player[data-wide] .trace-sheet>header{align-items:start}
+.trace-player[data-wide] .trace-sheet-label{gap:4px 10px}
+.trace-player[data-wide] .trace-sheet-label p{font-size:14px;line-height:1.5}
+/* Wide: the game's message and its round path share one row, so the table starts higher. */
+
+/* Wide: Predict says its question and three short choices; the lock note shows once chosen (folded line). */
+.trace-player[data-wide] .trace-panel .trace-predict>p:not(.trace-help){font-size:15px;line-height:1.5;margin:0}
+.trace-player[data-wide] .trace-panel .trace-predict:not([data-folded])>.trace-help{display:none}
+/* A laptop screen (fitted, up to 900 px tall): a lower game, so the table shows in the first screen. */
+@media (max-height:900px){
+  .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game{padding:6px 8px;row-gap:4px}
+  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-scene{min-height:72px;padding-top:26px}
+  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-path{padding-top:18px}
+}
+/* Wide: headings the layout already makes plain stay for screen readers only; How to answer starts at the left. */
+.trace-player[data-wide] :is(.trace-scratch>h3,.trace-answer>h3){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+/* A short laptop screen (720 px or less): a smaller game, so the table keeps room. */
+@media (max-height:720px){
+  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-scene{min-height:56px;padding-top:24px}
+  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-body{zoom:.6}
+  /* The round chip names the round, so the round path steps aside. */
+  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-path{display:none}
+}
+/* Every width: the chosen line is the only one (the game shows the rest): the line, then its numbers and its mark with the word
+   (the strip that carried the word is not needed here); a fixed height, so moving between boxes never moves the table. */
+.trace-player .trace-stage{height:104px;overflow:hidden;align-content:start}
+.trace-player .trace-stage-panes,.trace-player .trace-stage-clear{min-width:0}
+.trace-player .trace-stage-lines>li{grid-template-columns:minmax(0,1fr);gap:2px;padding:2px;outline-width:1px}
+.trace-player .trace-stage-line{min-height:40px;padding:4px 8px}
+.trace-player .trace-stage-line code{text-wrap-mode:nowrap;overflow-wrap:normal}
+.trace-player .trace-stage-effect{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:44px}
+.trace-player .trace-stage-lines>li .trace-stage-mark-word{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
+/* Wide: the step bar sits in the sheet's top row, as small dots and "Step n of 5". */
+.trace-sheet-label .trace-steps{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.trace-sheet-label .trace-steps ol{display:flex;gap:4px}
+.trace-sheet-label .trace-step-name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+.trace-sheet-label .trace-step-dot{width:22px;height:22px;font-size:13px}
+.trace-sheet-label .trace-step-now{font-size:14px;font-weight:700;color:var(--color-ink);margin:0}
+/* Fitted side panel: Hand in sticks to its bottom edge while the panel scrolls (audit P1-2). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:sticky;bottom:0;z-index:2;padding:6px 0;background:var(--color-surface);box-shadow:0 -8px 8px -8px color-mix(in srgb,var(--color-ink) 25%,transparent)}
+/* Phone and tablet: while a table box has focus and the game has scrolled away, a small copy of its slimes and values
+   is pinned at the top (audit P1-3), the line strip just under it. The copy takes no room in the page (a 0-height pin
+   with the strip drawn over it), and the real game keeps its size, so nothing ever moves (Relief 01:02 P2 7, 8). */
+.trace-game-pin{position:sticky;top:0;z-index:4;height:0}
+.trace-game-pin>.trace-game{position:absolute;inset:0 0 auto;height:var(--trace-game-strip);overflow:hidden;padding:4px 8px;box-shadow:0 6px 10px -6px rgba(0,0,0,.4)}
+.trace-game-pin>.trace-game>:not(.trace-game-scene){display:none}
+.trace-game-pin .trace-game-scene{min-height:0;padding-top:22px}
+.trace-game-pin .trace-game-body{zoom:.55}
+/* The line strip under it says the sum: no bubble cut at the strip's edge (Relief 23:23 P3 3). */
+.trace-game-pin :is(.trace-game-bubble,.trace-game-throw,.garden-sum){display:none}
+.trace-work[data-pinned] .trace-focus-line{top:var(--trace-game-strip)}
+.trace-work[data-pinned] .trace-table thead :where(th,td){top:calc(var(--trace-game-strip) + var(--trace-strip,44px))}
+/* Pinned (phone, a box focused): clear the game strip plus the measured strip and headers (--trace-sticky, ScratchTable),
+   not a guessed header height: two-line headers left the focused box a few px under them (Relief 15:3x note via GPT 15:38). */
+.trace-work[data-pinned] .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-sticky,132px) + 8px)}
+.trace-player{--trace-game-strip:104px}
+/* Garden v3 (plan §2): with the keyboard up the pinned 3D island keeps at least 160 px, the plot in focus and Tumtum in it;
+   the camera reframes to the strip (the stage follows its canvas size), the packets give way to the island. The strip is
+   176 px so the canvas itself, inside the pin's padding, is at least 160 (Relief 09:39 P2 4). */
+.trace-player:has(.trace-garden[data-three]){--trace-game-strip:176px}
+.trace-game-pin .trace-garden[data-three]{height:100%;min-height:0;padding:0}
+.trace-game-pin .trace-garden[data-three]>.garden-packets{display:none}
+/* Fitted wide page: the game has a fixed height for each screen height (its message can take one or two lines), so a
+   settling mark never moves the table under it (Relief 7d16afaf: the table never moves). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game{height:100%;overflow:clip;align-content:start}
+/* Tablet: the work column scrolls sideways only for a narrow table; while a box has focus it lets the game strip stick. */
+@media(min-width:760px) and (max-width:1231px){.trace-work:has(.trace-scratch input:focus){overflow:visible}}
+/* Lite mode (a slow machine, html[data-lite]): no scene shadows, no idle breathing; the "now" ring stays (it is a state). */
+html[data-lite] .trace-game-scene{box-shadow:none}
+html[data-lite] .trace-game-slot .trace-slime{animation:none!important}
+html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-width:3px}
+/* Wide: the tool buttons stay at the foot of the code column while the code scrolls above them, and never widen it; the
+   open tool shows over the table in place of the game and the chosen line (closing it brings them back). */
+
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-tool-panel:not([hidden]){flex:0 1 auto;min-height:0;max-height:60%;overflow:auto;overscroll-behavior:contain}
+/* Hints: one open at a time, a switch between the two once both are open. */
+.trace-hint-switch{display:flex;flex-wrap:wrap;gap:8px}
+/* Dark theme: the marks keep their meaning without glaring light chips (audit P2-12). */
+[data-theme=dark] .trace-stage-mark[data-mark=fits]{color:#bbf7d0;background:color-mix(in srgb,#22c55e 18%,var(--color-surface));border-color:#4ade80}
+[data-theme=dark] .trace-stage-mark[data-mark=look]{color:#fed7aa;background:color-mix(in srgb,#f97316 18%,var(--color-surface));border-color:#fb923c}
+/* Windows High Contrast (audit P2-13): the round dots keep their state with system colours, and a walked dot shows a check. */
+@media (forced-colors:active){
+  .trace-player .trace-game-dot{border:2px solid ButtonText;forced-color-adjust:none;background:Canvas;color:CanvasText}
+  .trace-player .trace-game-dot[data-walked]::after{content:"✓";margin-inline-start:2px}
+  .trace-player .trace-game-dot[data-now]{border:3px solid Highlight}
+  .trace-player .trace-game .trace-game-slot[data-target] .trace-game-tag{border:2px dashed Highlight}
+}
+/* A not-yet result looks different from a pass at a glance (audit part 2 P2-13): its own icon, a warm border (5:1 on
+   white, 6:1 dark) and background; the verdict words stay. */
+.trace-result h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.trace-result-icon{flex:none;color:var(--color-primary)}
+.trace-result:not([data-passed]){border-color:#b45309;background:color-mix(in srgb,#f59e0b 8%,var(--color-surface))}
+.trace-result:not([data-passed]) .trace-result-icon{color:#b45309}
+[data-theme=dark] .trace-result:not([data-passed]){border-color:#fb923c}
+[data-theme=dark] .trace-result:not([data-passed]) .trace-result-icon{color:#fb923c}
+/* Scratch paper: a right line's ✓ and a not-right line's ✗ in their own colours on a soft chip (audit part 2 P2-18). */
+.trace-calc-out[data-right] svg{box-sizing:content-box;padding:2px;border-radius:999px}
+.trace-calc-out[data-right=true] svg{color:#166534;background:#dcfce7}
+.trace-calc-out[data-right=false] svg{color:#9a3412;background:#ffedd5}
+[data-theme=dark] .trace-calc-out[data-right=true] svg{color:#bbf7d0;background:color-mix(in srgb,#22c55e 18%,var(--color-surface))}
+[data-theme=dark] .trace-calc-out[data-right=false] svg{color:#fed7aa;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+/* A wide replay uses the screen (audit part 2 P2-9): code, state and the computer's table side by side up to 1280 px. */
+.trace-replay[data-wide]{width:min(1280px,calc(100vw - 32px))}
+/* Fitted side panel: the answer box and Hand in stay pinned at its foot; Predict and the result scroll above them, so a
+   child fixing the table after a "not yet" can always hand in again (the result is above the answer on a wide page). */
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel>.trace-answer{position:sticky;bottom:0;z-index:2;background:#fbf3df;padding:10px 12px;box-shadow:0 -10px 10px -10px color-mix(in srgb,var(--color-ink) 30%,transparent)}
+/* Once the lesson is passed the "You did it" card sits in the result above the answer: the answer stops sticking so it never
+   covers the card (Relief 15:34, the Owner: the end celebration must be clear). */
+.trace-result-finish{display:contents}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel:has(.trace-result-finish)>.trace-answer{position:static;box-shadow:none}
+/* ...and the result's own scroll box (.trace-tools, squeezed to ~170 px on a short PC screen) grows to hold the whole card,
+   so the Thai card's wrapped name does not push its last line under the box's edge (Relief 16:10). */
+.trace-player[data-wide] .trace-panel>.trace-tools:has(.trace-result-finish){flex:0 0 auto;min-height:min(340px,70dvh)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:static;box-shadow:none;padding:0}
+/* The line strip keeps one shape focused or not (Relief 02:34 P2 9): the icon, a label of exactly two lines (clipped
+   with an ellipsis when longer), then the note in a row of its own fixed height; so focus, typing and blur never move
+   the table or the tools under it. */
+.trace-focus-line{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon label" "note note";align-items:start;column-gap:6px}
+.trace-focus-line>svg{grid-area:icon;margin-top:4px}
+.trace-strip-label{grid-area:label;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.5;height:3em}
+.trace-focus-line .trace-strip-note{grid-area:note;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;height:3.4em;overflow:hidden;padding-inline-start:22px;min-height:0}
+.trace-player[data-wide] .trace-focus-line{display:none!important}
+/* A box the stage cannot check (or the example row): a calm tag beside its value, so a value never goes unanswered. */
+.trace-stage-nocheck{flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font-size:14px;font-weight:700}
+/* The arena (the Owner, 10 Oct 06:43 and 06:49): the game is the main focus, big, with the clear "What the code does"
+   view beside it on a wide page; both fill a fixed share of the column's height (so the table under them never moves),
+   and on a 1440 px screen and wider they use the room instead of leaving margins. Narrower, the stage sits under the game. */
+.trace-arena{display:grid;gap:10px;min-width:0}
+.trace-player[data-wide] .trace-arena{grid-template-columns:minmax(0,1fr);align-items:stretch}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena{height:clamp(300px,64%,760px);overflow:clip}
+.trace-player[data-wide] .trace-arena>.trace-stage{height:auto;min-height:0;overflow:auto}
+/* Beside the game there is room for every line again: the chosen one stays marked, the others are buttons that move to their box. */
+.trace-player[data-wide] .trace-arena .trace-stage-lines>li:not([data-now]){display:grid}
+.trace-player[data-wide] .trace-arena .trace-stage>h3{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;font-size:16px}
+/* The side panel: Predict, the deck (its tabs and the open one, scrolling on its own), the answer pinned at the foot. */
+/* The code column takes its width up to 34% of the sheet, never more (brief B6: the game keeps the width); 260 px at least. */
+.trace-player[data-wide] .trace-sheet{grid-template-columns:fit-content(34%) minmax(0,1fr) clamp(320px,23vw,440px)}
+/* The code column is as wide as the code listing only: the "What the code does" panel under it changes with every step,
+   so it must not size the column, or the whole sheet jumps while Run my answers steps (the Owner, 10 Oct 21:14). */
+.trace-player[data-wide] .trace-code>.trace-stage{contain:inline-size}
+.trace-player[data-wide] .trace-sheet>.trace-code{min-width:260px}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{display:flex;flex-direction:column;gap:10px}
+.trace-player[data-wide] .trace-panel>.trace-tools{flex:1 1 auto;min-height:180px;overflow:auto;overscroll-behavior:contain}
+/* In the arena's side column the chosen line's numbers wrap as whole pieces (never one letter per line). */
+.trace-player[data-wide] .trace-arena .trace-stage-effect{flex-wrap:wrap;overflow:visible}
+.trace-player[data-wide] .trace-arena .trace-stage-effect code{text-wrap-mode:nowrap;overflow-wrap:normal}
+.trace-player[data-wide] .trace-arena .trace-stage-line code{text-wrap-mode:wrap}
+/* The panel's one column is the width it is given (its deck's tabs and chips wrap; nothing sizes it wider than the page). */
+.trace-panel{grid-template-columns:minmax(0,1fr)}
+/* Bigger games (the Owner, 10 Oct 06:43): in the fitted arena the scene takes every spare pixel of the game and its
+   characters grow with it (container units), instead of staying small in a big box. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game{display:flex;flex-direction:column}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene{flex:1 1 auto;min-height:0;container-type:size;padding-top:clamp(28px,12%,56px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-body{zoom:1}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-journey-team .trace-slime{width:auto;height:clamp(48px,46cqh,200px)}
+/* The walking hero stays smaller than every Holder (brief B4). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .scene-explorer .trace-slime{width:auto;height:clamp(28px,18cqh,64px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game .trace-game-tag{font-size:clamp(15px,9cqh,28px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-name{font-size:clamp(14px,7cqh,22px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-bubble{font-size:clamp(14px,7cqh,20px)}
+/* The loops scene, the reference videos' look (Relief 07:06): a pastel sky and grass, the slime being written in a soft
+   spotlight while the others wait a little dimmer (one action at a time), dark text kept readable on the light ground. */
+.trace-game-scene:not(.trace-garden):not(.trace-train){background:#d9ecff;box-shadow:inset 0 -48px 0 #c4e8c8,inset 0 -58px 0 #a9d9ae}
+.trace-game-scene:not(.trace-garden):not(.trace-train) .trace-game-name{color:#1b2440}
+.trace-game-scene:not(.trace-garden):not(.trace-train) .trace-game-huh{color:#b45309}
+.trace-game-scene:not(.trace-garden):not(.trace-train) .trace-game-throw{color:#a16207}
+.trace-game-scene[data-spot] .trace-game-slot:not([data-target]) .trace-game-body{opacity:.6;filter:saturate(.7)}
+.trace-game-scene[data-spot] .trace-game-slot[data-target]::before{content:"";position:absolute;left:50%;bottom:16px;width:86%;height:22px;transform:translateX(-50%);border-radius:50%;background:rgba(255,255,255,.8);filter:blur(5px);pointer-events:none}
+html[data-lite] .trace-game-scene[data-spot] .trace-game-slot:not([data-target]) .trace-game-body{filter:none}
+/* The table's column heads carry their variable's colour (the same value, the same colour in the game). */
+.trace-table th[data-coloured]{box-shadow:inset 0 4px 0 var(--var-colour)}
+/* Confetti on the flag reached: a short burst, once; none under calm or lite (the calm rule ends animations at once). */
+.trace-game{position:relative}
+.trace-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.trace-confetti i{position:absolute;top:-10px;left:calc(4% + var(--k) * 6%);width:8px;height:12px;border-radius:2px;background:hsl(calc(var(--k) * 40) 85% 70%);opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion="calm"]):not([data-lite]) .trace-confetti i{animation:trace-confetti 1.4s ease-in calc(var(--k) * 40ms) 1 both}
+  @keyframes trace-confetti{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(260px) rotate(540deg)}}
+}
+/* The arrays-and-strings game, "Letter train" (scenes/TrainScene.tsx): the tags (the garden's style), then the train,
+   one carriage per element the code prints, its index under it; the carriage at the child's index lights up. */
+.trace-game-scene.trace-train{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;padding:28px 6px 6px}
+.trace-game>.trace-game-scene.trace-train{align-self:start}
+.trace-train-track{display:flex;align-items:end;gap:6px;overflow-x:auto;padding:2px 2px 6px;border-bottom:3px solid #3a4768}
+.trace-train-engine{flex:none;display:grid;justify-items:center;gap:2px}
+/* The new look's Captain Tao still beside the flat train (Student v2 P2). */
+.trace-train-tao{position:relative;flex:none;display:block;width:44px;line-height:0}
+.trace-train-tao .revised-friend-art{width:100%;height:auto}
+.trace-train-engine code{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-train-cars{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+.trace-train-car{display:grid;justify-items:center;gap:2px;min-width:44px;padding:6px 6px 4px;border-radius:10px;background:#1b2440;border:2px solid #3a4768}
+.trace-train-letter{font:800 20px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#e8ecf7}
+.trace-train-index{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-train-car[data-lit]{border-color:#4fd1c5;background:#123a3a}
+.trace-train-car[data-mood=fits]{border-color:#7ee2a0}
+.trace-train-car[data-mood=look]{border-color:#ffc98f;border-style:dashed}
+@media (prefers-reduced-motion:no-preference){
+  .trace-train-car[data-lit]{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)}
+}
+@media (forced-colors:active){.trace-train-car[data-lit]{border:3px solid Highlight}}
+/* The loops journey (Relief 07:17): the variables' slimes as the team on top, then the path of rounds the hero walks one
+   stone per round, the loop's check as the gate at its end (green while true, closed when false, gold at the end). */
+.trace-game-scene.trace-slimes{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.trace-journey-team{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;flex:1 1 auto;min-height:0}
+/* The engine's primitives (components/scenes/primitives.tsx; brief R2, R10, B5). Track: the child's committed rounds as
+   44 px stones (the one round tracker), a plain dashed next stone, the fog with Mok at its edge, the goal at the far end. */
+.scene-track{position:relative;flex:none;display:flex;align-items:flex-end;gap:6px;padding:26px 8px 6px;min-height:76px}
+.scene-earlier{align-self:center;padding:0 2px;font:700 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#4a5570}
+.trace-player .scene-stone{position:relative;z-index:0;flex:none;display:grid;place-items:end center;width:44px;height:44px;padding:0 0 3px;border:0;border-radius:12px;background:none;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;cursor:pointer}
+.scene-stone::before{content:"";position:absolute;z-index:-1;left:4px;right:4px;bottom:0;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;box-sizing:border-box}
+.scene-stone[data-state=walked]::before{background:#bfe8c6;border-color:#3f9d55}
+.scene-stone[data-state=look]::before{background:#fff4e5;border:2px dashed #b45309}
+.scene-stone[data-next]::before{background:none;border:2px dashed #8c8576}
+.scene-stone[data-now]::before{border:3px solid #1b2440}
+.trace-game-scene .scene-stone:focus-visible,.trace-game .scene-plot:focus-visible,.trace-game .garden-plot:focus-visible,.trace-game .garden-packet:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
+.scene-explorer{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);line-height:0;pointer-events:none}
+.scene-fog{position:relative;flex:1 1 auto;align-self:stretch;min-width:24px;border-radius:12px;background:rgb(255 255 255/.45)}
+.scene-mok{position:absolute;left:0;bottom:0;line-height:0}
+.scene-goal{position:relative;flex:none;display:inline-flex;align-items:center}
+.scene-goal .trace-journey-gate{position:static}
+/* Dimmed until reached, but readable: at .7 the gate's code keeps 5.6:1 or more over every scene ground (.55 gave 3.64:1,
+   axe color-contrast in posn-batch1/2 and posn-lesson A; scenes.test.ts computes it). */
+.scene-goal:not([data-state=reached])>:not(b){opacity:.7}
+.scene-goal-sign,.scene-goal-chip{position:absolute;bottom:calc(100% + 4px);right:0;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid #8c8576;color:#1b2440;font:800 14px var(--font-body,inherit);width:max-content;max-width:180px}
+html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border-radius:0}
+/* Grid (nested loops): a bed per outer round the child wrote, a 44 px plot per committed round. */
+.scene-grid{display:flex;flex-direction:column;gap:6px}
+.scene-bed{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.scene-bed-key{min-width:2.5em;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#1b2440}
+.trace-player .scene-plot{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:12px;border:2px solid #b9ad93;background:#efe6d2;color:#1b2440;cursor:pointer}
+.scene-plot[data-state=walked]{border-color:#3f9d55;background:#dff3e2}
+.scene-plot[data-state=look]{border-style:dashed;border-color:#b45309;background:#fff4e5}
+.scene-plot[data-next]{border-style:dashed;border-color:#8c8576;background:none}
+.scene-plot[data-now]{border:3px solid #1b2440}
+/* Pointer: the lamp over the child's index. Holder: a variable's art sized by --size (0..1) and its tag. */
+.scene-pointer{display:flex;flex-wrap:wrap;gap:4px}
+.scene-pointer-stop{border:3px solid transparent;border-radius:10px}
+.scene-pointer-stop[data-lit]{border-color:#b45309}
+.trace-player .scene-holder{display:grid;justify-items:center;align-content:end;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.trace-player .scene-holder:disabled{cursor:default}
+.scene-holder-art{line-height:0;transform:scale(calc(.8 + .5 * var(--size,.5)));transform-origin:50% 100%}
+.scene-holder-tag{font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#1b2440}
+/* The beat (beat.ts): the explorer hops in the act phase; calm devices never get a phase. */
+@media (prefers-reduced-motion:no-preference){.trace-game[data-beat=act] .scene-explorer{animation:scene-hop .42s cubic-bezier(.16,1,.3,1)}}
+@keyframes scene-hop{0%,100%{transform:translateX(-50%)}45%{transform:translate(-50%,-10px)}}
+.trace-journey-gate{position:absolute;right:8px;bottom:6px;display:inline-flex;align-items:center;min-height:44px;max-width:116px;padding:2px 8px;border-radius:12px;border:3px solid #3f9d55;background:#f3fbf4;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.trace-player .trace-journey-gate code{color:#1b2440}
+.trace-journey-gate[data-holds=false]{border-style:dashed;border-color:#b45309;background:#fff4e5}
+.trace-journey-gate[data-ended]{border-color:#a16207;background:#fff6cc}
+/* What the code does beside the game: long lines wrap inside its column, never past it. */
+.trace-player[data-wide] .trace-arena .trace-stage-line code{text-wrap-mode:wrap;overflow-wrap:anywhere}
+/* The garden and the train in the same look as the loops journey (the Owner 06:43: bigger, fewer words; Relief 07:06):
+   pastel ground, bigger characters that grow with the arena, dark text that reads on the light ground. */
+.trace-game-scene.trace-train{background:#dcefff;box-shadow:inset 0 -12px 0 #c4d9ee}
+.trace-train-track{border-bottom-color:#8a7f6a}
+.trace-train-engine code{color:#1b2440}
+.trace-train-car{background:#ffffff;border-color:#8fa3c7}
+.trace-train-letter{color:#1b2440}
+.trace-train-index{color:#4a5876}
+.trace-train-car[data-lit]{border-color:#0f766e;background:#d9f7f2}
+.trace-train-car[data-mood=fits]{border-color:#15803d}
+.trace-train-car[data-mood=look]{border-color:#b45309}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-letter{font-size:clamp(20px,12cqh,44px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-car{min-width:clamp(44px,12cqw,96px);padding:clamp(6px,2cqh,14px) 8px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-marker{width:clamp(26px,9cqw,64px);height:auto}
+/* In the arena the game is a column and its scene fills it: the garden and the train stretch like the slimes do. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene:is(.trace-garden,.trace-train){align-self:stretch}
+/* These labels are code elements: the game's ".trace-game code {color: inherit}" would give them the dark frame's light
+   text; on the pastel scenes they keep the dark ink (4.5:1 or more). */
+.trace-player .trace-game :is(.trace-train-letter,.trace-train-engine code){color:#1b2440}
+.trace-player .trace-game .trace-train-index{color:#4a5876}
+/* In the arena the round path keeps clear of a two-line message above it. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-path{padding-top:30px}
+/* Wide (Relief 07:33): the game takes the whole middle column; What the code does sits under the code in the left column,
+   every line, scrolling on its own with its border as the visible edge (no card is cut off without a way to it). */
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-code{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-code>.trace-code-lines{flex:0 1 auto;min-height:120px;overflow:auto}
+.trace-player[data-wide] .trace-code>.trace-stage{flex:1 1 0;min-height:150px;height:auto;overflow:auto;overscroll-behavior:contain}
+.trace-player[data-wide] .trace-code .trace-stage-lines>li:not([data-now]){display:grid}
+.trace-player[data-wide] .trace-code .trace-stage>h3{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;font-size:16px}
+.trace-player[data-wide] .trace-code .trace-stage-effect{flex-wrap:wrap;overflow:visible}
+.trace-player[data-wide] .trace-code .trace-stage-line code{text-wrap-mode:wrap;overflow-wrap:anywhere}
+/* Phone and tablet: the "saved" sign goes under the value on its own line, in a stage a little taller (still fixed, so the
+   table never moves). */
+.trace-player:not([data-wide]) .trace-stage{height:136px}
+.trace-stage-effect:has(.trace-stage-nocheck){flex-wrap:wrap}
+.trace-stage-nocheck{flex-basis:100%}
+.trace-stage-gets{text-wrap-mode:nowrap}
+/* Its foot shows a soft edge, so a child sees there is more to scroll (Relief 07:33: no card cut without a sign). */
+.trace-player[data-wide] .trace-code>.trace-stage{box-shadow:inset 0 -14px 12px -12px color-mix(in srgb,var(--color-ink) 35%,transparent)}
+/* An empty tab (EmptyState, brief 3.7): a 40 px vignette, one sentence, one action. */
+.trace-empty{display:grid;justify-items:start;gap:8px;padding:12px;border:1px dashed #8c8576;border-radius:14px;background:#fbf8f2;color:#1b2440}
+.trace-empty-art{color:#4a5570}
+.trace-empty-text{margin:0;line-height:1.5}
+/* The answer scroll (brief 3.9): a cream card pinned at the panel's foot; a 52 px box and a 52 px Hand in. */
+.trace-answer-story{margin:0;font-size:13px;font-weight:800;letter-spacing:.02em;color:#6b5b3e}
+.trace-answer-story:lang(th){font-size:14px;letter-spacing:normal}
+.trace-player[data-wide] .trace-panel>.trace-answer{padding:10px 12px;border:1px solid #cbbfae;border-radius:20px;background:#fbf3df}
+.trace-player[data-wide] .trace-panel>.trace-answer .trace-hand-in-row{background:none}
+.trace-player .trace-hand-in-row .trace-btn[data-primary]{min-height:52px}
+/* A laptop-height panel (S8: at 1440x900 and 1440x780 the deck stays in view above the pinned answer): the story label
+   goes, Show spaces and the marking note share one line, Predict is tighter; under 820 px the answer's help is kept for
+   screen readers only (it stays the box's description). */
+@media (max-height:1000px){
+  .trace-player[data-wide] .trace-panel .trace-answer-story{display:none}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools{flex-wrap:nowrap;gap:10px;font-size:13px}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools:lang(th){font-size:14px}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools>*{min-height:32px}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools .trace-marking summary{padding:4px 0}
+  .trace-player[data-wide] .trace-panel .trace-predict .trace-btn{min-height:36px;padding:4px 6px;font-size:14px}
+  .trace-player[data-wide] .trace-panel .trace-predict>p:not(.trace-help){font-size:14px;line-height:1.4}
+}
+@media (max-height:820px){
+  .trace-player[data-wide] .trace-panel .trace-answer>.trace-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .trace-player[data-wide] .trace-panel>.trace-tools{min-height:110px}
+  .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{gap:8px}
+}
+/* A phone (brief 3.1, checks 3, 4, 6): the deck's tabs are a 56 px bar fixed at the foot (plus the safe area), a tab opens
+   its panel as a sheet no taller than half the screen, so the table stays in view above it; while a table box has focus
+   the bar and the sheet step aside for the keyboard. Close shows only in a sheet. */
+.trace-sheet-close{display:none}
+@media (max-width:759px){
+  .trace-player[data-phone]{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .trace-player[data-phone] .trace-tools{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column-reverse;gap:0;contain:none}
+  .trace-player[data-phone] .trace-tools-bar{box-sizing:border-box;min-height:calc(56px + env(safe-area-inset-bottom));padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid #cbbfae;background:#f1ece4}
+  .trace-player[data-phone] .trace-tools-bar .trace-tool{flex-direction:column;gap:2px;min-height:48px;padding:2px;font-size:13px;line-height:1.15;text-align:center}
+  .trace-player[data-phone] .trace-tools-bar .trace-tool:lang(th){font-size:14px}
+  .trace-player[data-phone] .trace-tools[data-open] .trace-tool-panel:not([hidden]){box-sizing:border-box;max-height:50dvh;overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px;border-radius:20px 20px 0 0;background:var(--color-surface,#fff);box-shadow:0 -12px 32px -12px rgb(27 36 64/.35)}
+  .trace-player[data-phone] .trace-sheet-close{display:inline-flex;float:inline-end;margin:0 0 4px 8px}
+  .trace-player[data-phone][data-entry] .trace-tools{display:none}
+}
+/* "Run my answers": the button at the end of the game's top bar; the round on show lights in the table with a ▸. */
+.trace-player .trace-game-top .trace-run{margin-inline-start:auto;min-height:44px;padding:4px 12px;font-size:14px}
+.trace-game-top .trace-game-check+.trace-run{margin-inline-start:8px}
+.trace-run-label{display:inline-grid}.trace-run-label>span{grid-area:1/1}.trace-run-label>span:not([data-on]){visibility:hidden}
+.trace-table tr[data-running]>*{background:color-mix(in srgb,#f6c35b 26%,var(--color-surface,#fff))}
+/* The run marker sits in the cell's padding, so the row header never rewraps (plan 1.1 cause 6). */
+.trace-table tr[data-running]>th{position:relative}.trace-table tr[data-running]>th::before{content:"▸";position:absolute;inset-inline-start:3px;top:50%;transform:translateY(-50%);color:#1b2440}
+/* The run log (RunLog): a console of the child's own run, one line per step, scrolling on its own; a mark is a sign and a
+   word, never colour alone. */
+.trace-runlog h3{margin:0 0 6px;font-size:16px}
+.trace-runlog-lines{margin:0;padding:6px 8px;list-style:none;display:grid;align-content:start;gap:4px;height:min(40vh,320px);overflow:auto;overscroll-behavior:contain;border:1px solid #cbbfae;border-radius:12px;background:#fbf8f2;font-size:14px;line-height:1.5}
+.trace-runlog-lines:lang(th){font-size:15px}
+.trace-runlog-lines>li{display:flex;flex-wrap:wrap;gap:2px 8px;padding:4px 6px;border:1px solid transparent;border-radius:8px}
+.trace-runlog-lines>li>span+span::before{content:"· ";color:#6b5b3e}
+.trace-runlog-lines>li[data-mark=look]{background:#fff4e5;border:1px dashed #b45309}
+.trace-runlog-mark{margin-inline-start:auto}
+.trace-runlog-lines>li[data-mark=fits] .trace-runlog-mark{color:#256c3a}
+.trace-runlog-lines>li[data-mark=look] .trace-runlog-mark{color:#8a3f06}
+/* Moon Garden (GardenScene; brief 1.2, check 23): a light frame with no dark ground, a sky band (fence, lantern tower),
+   cream seed packets, and the light tilled soil plot that always fills the middle, beds of the child's rounds in it.
+   Flat colours only (no gradients); every text on the light ground is the ink #1b2440 (about 13:1). */
+.trace-game:has(>.trace-garden){background:#fbf6ea;color:#1b2440;border-color:#cbbfae}
+.trace-game:has(>.trace-garden) :is(.trace-game-title,.trace-game-says,.trace-game-check,.trace-game-check code){color:#1b2440}
+.trace-game:has(>.trace-garden) .trace-game-round{color:#7a4a00;border-color:#b07a1a}
+.trace-game:has(>.trace-garden) .trace-game-goal{color:#7a4a00;border-color:#b07a1a}
+.trace-game-scene.trace-garden{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;min-height:240px;padding:0 6px 8px;border-radius:14px;background:#cfe8b9;box-shadow:none}
+.garden-sum{margin:0;align-self:center;max-width:100%;padding:2px 10px;border:1px solid #cbbfae;border-radius:999px;background:#fffaf0;color:#1b2440;font:700 14px var(--font-body,inherit);overflow-wrap:anywhere;text-align:center}
+.trace-player .trace-game .garden-sum code{color:#1b2440}
+.garden-sum[data-empty]{visibility:hidden}
+.garden-sum-name{font-weight:800}
+.garden-sky{position:relative;flex:none;height:clamp(44px,15%,64px);border-radius:12px 12px 0 0;background:#e8f3ff}
+.garden-fence{position:absolute;left:0;bottom:0;width:calc(100% - 52px);height:16px}
+.garden-tower{position:absolute;right:10px;bottom:0}
+.garden-lanterns{position:absolute;right:46px;bottom:6px;display:flex;gap:10px}
+.garden-packets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.trace-player .garden-packet{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:4px 10px;border:1px solid #cbbfae;border-top:6px solid var(--band,#8c8576);border-radius:10px;background:#fffaf0;color:#1b2440;cursor:pointer}
+.trace-player .garden-packet:disabled{cursor:default}
+.trace-player .garden-packet[data-target]{border-left:2px dashed #1b2440;border-right:2px dashed #1b2440;border-bottom:2px dashed #1b2440}
+.trace-player .garden-packet[data-mood=fits]{border-left-color:#2f7d45;border-right-color:#2f7d45;border-bottom-color:#2f7d45;border-left-style:solid;border-right-style:solid;border-bottom-style:solid}
+.trace-player .garden-packet[data-mood=look]{border-left-color:#b45309;border-right-color:#b45309;border-bottom-color:#b45309;border-left-style:solid;border-right-style:solid;border-bottom-style:solid}
+.trace-player .trace-game .garden-packet code{color:#1b2440}
+.garden-packet-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.garden-packet-value{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-player .garden-packet .trace-game-bubble{max-width:240px}
+.garden-soil{position:relative;flex:1 1 auto;align-self:center;box-sizing:border-box;min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain;max-height:min(46vh,360px);width:min(100%,max(64%,340px));min-height:150px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:10px;border:1.5px solid #8a6440;border-radius:10px;background:#c79a6b}
+.garden-bed{display:flex;align-items:center;gap:8px;min-width:0;min-height:52px}
+.trace-player .trace-game .garden-stake{flex:none;min-width:4.5em;padding:2px 6px;border:1px solid #8a6440;border-radius:6px;background:#fff7e6;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:center}
+.garden-furrow{flex:1 1 auto;display:flex;align-items:flex-end;gap:6px;min-width:0;min-height:52px;padding:6px 7px;border:2px solid #8a6440;border-radius:8px;background:#b5875a;overflow-x:auto;overscroll-behavior-x:contain}
+.garden-bed[data-next] .garden-furrow{border-style:dashed;background:#c79a6b}
+.trace-player .garden-plot{display:grid;justify-items:center;align-content:end;gap:1px;min-width:44px;min-height:48px;padding:0 2px 2px;border:2px solid transparent;border-radius:8px;background:none;color:#1b2440;cursor:pointer}
+.trace-player .garden-plot[data-now]{border-color:#1b2440;background:#d9b48a}
+.trace-player .garden-plot[data-next]{border:2px dashed #5b4026}
+.trace-player .garden-plot[data-next][data-now]{border:2px solid #1b2440}
+/* Centred while the beds fit; when they do not, the oldest stay reachable by scrolling (auto margins drop to 0 on overflow). */
+.garden-beds{display:flex;flex-direction:column;gap:6px;margin-block:auto}
+.trace-player .trace-game .garden-tag{padding:0 4px;border-radius:4px;background:#fff7e6;color:#1b2440;font:700 13px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.garden-plant{display:block;overflow:visible}
+.garden-earlier{align-self:center;font:700 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#3d2b17}
+/* The fog beyond the next plot (in the next bed's furrow), Mok at its near edge: it never covers a written plot. */
+.garden-fog{position:relative;flex:1 1 auto;align-self:stretch;min-width:58px;border-radius:6px;background:rgb(255 255 255/.4)}
+.garden-goal-sign{position:absolute;top:8px;right:8px;max-width:180px;padding:2px 8px;border:1px solid #8c8576;border-radius:999px;background:#fff;color:#1b2440;font:800 14px var(--font-body,inherit)}
+html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene.trace-garden{flex:1 1 auto;min-height:0;padding-top:0}
+/* A fitted laptop page: the sky band lies behind the packets, so the soil keeps at least half the scene (check 23). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-sky{position:absolute;top:0;left:0;right:0;height:clamp(40px,16%,64px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-packets{position:relative;padding:6px 176px 0 8px;justify-content:flex-start}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-mok[data-away]{left:auto;right:124px}
+/* The fitted page's soil is wider (a bed of four plots fits beside its stake and helpers without its own scroll). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{width:min(100%,92%)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-helpers{width:84px}
+/* At least 62% of the scene: about half of the whole game frame once its top bar and line are counted (check 23). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{min-height:0;max-height:none;overflow-y:auto}
+@media (max-width:759px){.garden-soil{width:100%}}
+@media (forced-colors:active){.trace-player .garden-plot[data-now]{border-color:Highlight}.trace-player .garden-packet[data-target]{border-color:Highlight}}
+/* The garden's motion (brief 3.6: transform and opacity only, about 300-420 ms, eased; calm and lite stay still): a seed
+   drops into a new plot, a sprout grows when its round fits, a "?" stake leans in, and the lanterns rise at the end. */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]) .garden-plot .garden-seed{animation:garden-drop .3s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .garden-sprout{transform-origin:16px 28px;animation:garden-sprout .28s cubic-bezier(.34,1.56,.64,1) both}
+  html:not([data-motion=calm]) .garden-ask{transform-origin:25px 30px;animation:garden-ask .26s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .garden-lantern{animation:garden-rise 1.6s cubic-bezier(.16,1,.3,1) calc(var(--k) * 180ms) both}
+  @keyframes garden-drop{0%{opacity:0;transform:translateY(-12px)}100%{opacity:1;transform:none}}
+  @keyframes garden-sprout{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+  @keyframes garden-ask{0%{opacity:0;transform:rotate(-14deg)}100%{opacity:1;transform:none}}
+  @keyframes garden-rise{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(-6px)}}
+}
+.garden-tilled{display:grid;gap:12px;padding:4px 6px}
+.garden-tilled>i{display:block;height:10px;border-radius:5px;background:#b5875a}
+/* The variable tags the letter train uses (TrainScene; GPT's S9 restyles the train): kept as they were. */
+.trace-game .trace-garden-tag:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
+.trace-garden-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.trace-player .trace-garden-tag{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:4px 10px;border-radius:12px;border:1px solid #3a4768;background:#0d1424;color:#e8ecf7;font:inherit;cursor:pointer}
+.trace-player .trace-garden-tag:disabled{cursor:default}
+.trace-player .trace-garden-tag[data-target]{border:2px dashed #4fd1c5}
+.trace-player .trace-garden-tag[data-mood=fits]{border-style:solid;border-color:#7ee2a0}
+.trace-player .trace-garden-tag[data-mood=look]{border-style:solid;border-color:#ffc98f}
+.trace-garden-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-garden-value{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (prefers-reduced-motion:no-preference){.trace-garden-value[data-changed]{animation:trace-flash .35s ease-out}}
+@media (forced-colors:active){.trace-player .trace-garden-tag[data-target]{border:2px dashed Highlight}}
+.trace-player .trace-garden-tag .trace-game-bubble{max-width:240px}
+/* The garden's helpers (part 2): Tumtum and the learner's explorer at the chosen bed, Mok at the fog's edge. Each sits in
+   a wrapper that takes the beat's move; the art inside breathes (brief R9: only these three have idle life). */
+.garden-helpers{flex:none;display:flex;align-items:flex-end;justify-content:flex-end;gap:2px;width:96px;min-height:52px}
+.garden-stake-space{flex:none;min-width:4.5em}
+.garden-explorer,.garden-tumtum,.garden-mok{display:block;line-height:0}
+.garden-explorer svg{width:40px;height:40px}
+.garden-tumtum svg{width:54px;height:54px}
+.garden-mok{position:absolute;left:4px;bottom:2px}
+.garden-mok svg{width:50px;height:50px}
+.garden-mok[data-away]{left:10px;top:4px;bottom:auto;z-index:1}
+.garden-mok[data-away] svg{width:40px;height:40px}
+.garden-breathe{display:block;transform-origin:50% 100%}
+@media (max-width:759px){.garden-helpers{width:72px}.garden-explorer svg{width:32px;height:32px}.garden-tumtum svg{width:42px;height:42px}.garden-mok svg{width:40px;height:40px}}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .garden-breathe{animation:garden-breathe 3.4s ease-in-out infinite alternate}
+  html:not([data-motion=calm]):not([data-lite]) .garden-explorer .garden-breathe{animation-duration:3.1s;animation-delay:-1.3s}
+  html:not([data-motion=calm]):not([data-lite]) .garden-mok .garden-breathe{animation-duration:3.9s;animation-delay:-2.2s}
+  html:not([data-motion=calm]) .trace-garden[data-beat=highlight] .garden-explorer{animation:garden-point .3s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .garden-mok[data-away]{animation:garden-away .6s cubic-bezier(.16,1,.3,1) both}
+  /* Idle loops rest while the game is scrolled out of view (brief 3.6); a hidden tab already stops them. */
+  .trace-player[data-game-out] .trace-arena .garden-breathe{animation-play-state:paused}
+  @keyframes garden-breathe{0%{transform:none}100%{transform:scale(1.03,.97)}}
+  @keyframes garden-point{0%,100%{transform:none}50%{transform:translateX(4px)}}
+  @keyframes garden-away{0%{opacity:0;transform:translateX(-16px) rotate(-8deg)}100%{opacity:1;transform:none}}
+}
+/* A narrow page (a phone, a tablet's column; no container query: size containment broke the scene's height): the furrow
+   drops under its stake and helpers at full width, so a bed shows its plots without its own sideways scroll. */
+.trace-player:not([data-wide]) .garden-bed{flex-wrap:wrap;row-gap:2px}
+.trace-player:not([data-wide]) .garden-bed>.garden-furrow{flex-basis:100%}
+.trace-player:not([data-wide]) .garden-helpers{min-height:44px}
+/* Phones and tablets: the scene is a one-column grid (a flex column let the soil spill under the line below it, Relief 17:26
+   P2 19); the soil and the sum line stay centred in their cells. The fitted laptop page keeps its flex column above. */
+.trace-player:not([data-wide]) .trace-game-scene.trace-garden{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.trace-player:not([data-wide]) .garden-soil,.trace-player:not([data-wide]) .garden-sum{justify-self:center}
+/* Two-speed timing (v2 plan 10.2 item 4; recon 6.2): the UI answers in 120-250 ms and settles; a big move takes about
+   1.8 s, eased in and out. Scenes and lesson chrome take their timing from these. */
+.trace-player{--t-ui-fast:120ms;--t-ui:180ms;--t-ui-slow:250ms;--t-move:1.8s;--ease-settle:cubic-bezier(.16,1,.3,1);--ease-move:cubic-bezier(.65,0,.35,1)}
+/* Garden B' (v2 plan 10.4, C1; recon section 8): the Director's acts on the flat garden. The neutral act (data-act on the
+   scene, during data-beat=act) is the same for any value: a step puffs the soil (the seeds fly in from the cell), any other
+   line drips once, a new outer round pops its stake. The verdict waits for react: only a checked fits bursts. Transform and
+   opacity only, in their own boxes (no layout moves); Lite, calm and reduced motion keep the end states only. */
+.trace-player .garden-plot{position:relative}
+.garden-fx{position:absolute;inset:0;z-index:0;pointer-events:none}
+.trace-player .trace-game .garden-plot>.garden-tag{position:relative;z-index:1}
+.garden-fx>i{position:absolute;opacity:0}
+.garden-puff{left:50%;bottom:4px;width:30px;height:10px;margin-left:-15px;border-radius:50%;background:#e9d2b0}
+.garden-drip{left:50%;top:2px;width:6px;height:9px;margin-left:-3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7cc4e8;border:1px solid #2f6f8f}
+.garden-burst{position:absolute;left:50%;top:40%;width:0;height:0}
+.garden-burst::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;background:rgb(255 236 150/.55);box-shadow:0 0 14px 6px rgb(255 226 122/.5);opacity:0}
+.garden-burst>i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 6px #ffd23f;opacity:0}
+.garden-ghost{position:absolute;inset:auto 0 18%;z-index:2;text-align:center;font:italic 800 clamp(18px,3.4vw,30px)/1 var(--font-heading,var(--font-body,inherit));color:#2f7d45;opacity:0;pointer-events:none}
+.garden-firefly{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3a8;box-shadow:0 0 6px 2px rgb(255 236 120/.7);opacity:.55}
+/* A9: a contact shadow under the explorer (the masters bring their own). */
+.garden-explorer{position:relative}
+.garden-explorer::after{content:"";position:absolute;left:12%;right:12%;bottom:-2px;height:6px;border-radius:50%;background:rgb(41 52 66/.18);z-index:-1}
+/* A10: Tumtum leans toward the chosen plot (the focus only). */
+.garden-tumtum{transform:rotate(var(--lean,0deg));transform-origin:50% 100%}
+.garden-dig,.garden-dent{display:block;transform-origin:50% 100%}
+/* Tumtum's B' sprite (GPT G1): one 192 px atlas cell scaled to --size; the Director picks the clip and frame (the frames
+   are the motion, nothing keyframed here). Lite, calm and reduced motion keep the flat SVG master instead. */
+.garden-sprite{--size:64px;display:block;width:var(--size);height:var(--size);background-repeat:no-repeat;background-size:calc(var(--aw) / 192 * var(--size)) calc(var(--ah) / 192 * var(--size));background-position:calc(var(--fx) / -192 * var(--size)) calc(var(--fy) / -192 * var(--size))}
+@media (max-width:759px){.garden-sprite{--size:52px}}
+/* The sprite needs a little more room than the flat master beside the explorer (64 + 40 px wide, 52 + 32 narrow). */
+.garden-helpers:has(.garden-sprite){width:110px}
+@media (max-width:759px){.garden-helpers:has(.garden-sprite){width:88px}}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-helpers:has(.garden-sprite){width:100px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-sprite{--size:56px}
+/* A14: the fog's density follows walked rounds only. */
+.garden-fog{opacity:var(--fog,1)}
+html[data-lite] .garden-firefly{box-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .garden-tumtum{transition:transform var(--t-ui) var(--ease-settle)}
+  html:not([data-motion=calm]):not([data-lite]) .garden-fog{transition:opacity var(--t-move) var(--ease-move)}
+  html:not([data-motion=calm]):not([data-lite]) .garden-flight{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
+  html:not([data-motion=calm]):not([data-lite]) .garden-flight>i{position:absolute;left:-5px;top:-4px;width:10px;height:8px;border-radius:50%;background:#e8c27a;border:1px solid #5b4026;animation:garden-fly .44s cubic-bezier(.45,0,.2,1) calc(var(--k) * 16ms) both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-puff{animation:garden-puff .4s cubic-bezier(.16,1,.3,1) .24s both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=work][data-beat=act] .garden-drip{animation:garden-drip .36s cubic-bezier(.55,0,.75,.2) both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=outer][data-beat=act] :is(.garden-bed:has(.garden-fx),.garden-bed[data-next]) .garden-stake{animation:garden-pop .36s cubic-bezier(.34,1.56,.64,1) .12s both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=outer][data-beat=act] .garden-explorer{animation:garden-stake .48s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .garden-dent[data-on]{animation:garden-squish .34s cubic-bezier(.34,1.56,.64,1)}
+  html:not([data-motion=calm]):not([data-lite]) .garden-burst::before{animation:garden-glow .28s ease-out both}
+  html:not([data-motion=calm]):not([data-lite]) .garden-burst>i{animation:garden-spark .28s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]):not([data-lite]) .garden-ghost{animation:garden-ghost .28s ease-out both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-verdict=look][data-beat=react] .garden-fog{animation:garden-drift .24s ease-in-out}
+  html:not([data-motion=calm]):not([data-lite]) .garden-firefly{animation:garden-float 4.2s ease-in-out calc(var(--k) * -0.9s) infinite alternate}
+  .trace-player[data-game-out] .trace-arena .garden-firefly{animation-play-state:paused}
+  @keyframes garden-fly{0%{opacity:0;transform:translate(var(--spread),0) scale(.6)}15%{opacity:1}55%{transform:translate(calc(var(--dx) * .55 + var(--spread) * .5),calc(var(--dy) * .55 - 46px)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.8)}}
+  @keyframes garden-puff{0%{opacity:0;transform:scale(.4)}40%{opacity:.85}100%{opacity:0;transform:scale(1.25,1)}}
+  @keyframes garden-drip{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}100%{opacity:0;transform:translateY(16px) scale(.8,1.1)}}
+  @keyframes garden-stake{0%,100%{transform:none}40%{transform:translateX(8px) translateY(-4px)}70%{transform:translateX(6px) translateY(1px)}}
+  @keyframes garden-pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
+  @keyframes garden-squish{0%{transform:none}30%{transform:scale(1.12,.84)}65%{transform:scale(.95,1.06)}100%{transform:none}}
+  @keyframes garden-glow{0%{opacity:0;transform:scale(.5)}35%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+  @keyframes garden-spark{0%{opacity:0;transform:rotate(calc(var(--k) * 45deg)) translateY(0)}30%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--k) * 45deg)) translateY(-26px)}}
+  @keyframes garden-ghost{0%{opacity:0;transform:translateY(6px)}40%{opacity:.32}100%{opacity:0;transform:none}}
+  @keyframes garden-drift{0%,100%{transform:none}50%{transform:translateX(-6px)}}
+  @keyframes garden-float{0%{transform:translate(0,0)}100%{transform:translate(6px,-5px)}}
+}
+/* C3: the real-time 3D spike (?garden=3d, full mode only). The canvas paints the field; once its first frame is drawn the
+   overlay replaces the sprite soil: the same plot buttons (focus ring, tags, effects), the stakes, the explorer and Mok,
+   each centred on the screen point the renderer reports. Until then (and on any failure) the sprite garden shows. */
+.garden-field{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-self:stretch;min-height:150px}
+.garden-field>.garden-soil{flex:1 1 auto}
+.garden-3d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;border-radius:12px}
+.garden-field:not([data-3d])>.garden-3d{opacity:0}
+.garden-overlay{position:absolute;inset:0}
+/* Garden v3 (plan §2.1): once the 3D island is drawn it fills the whole scene; the packets and the sum float over its sky. */
+.trace-garden[data-three]>.garden-sky{display:none}
+.trace-garden[data-three]>.garden-field{position:absolute;inset:0;min-height:0;z-index:0}
+.trace-garden[data-three]>.garden-field>.garden-3d{border-radius:14px}
+.trace-garden[data-three]>:is(.garden-packets,.garden-sum){position:relative;z-index:1}
+.trace-garden[data-three]>.garden-packets{padding:8px 8px 0;justify-content:flex-start}
+.trace-garden[data-three]>.garden-sum{align-self:flex-start;justify-self:start;margin-left:8px;padding:2px 10px;border-radius:999px;background:rgb(255 255 255 / .82)}
+/* The coach line (v3 plan §2.2) floats at the island's foot; the tour caption over it; Wun's lantern is the one pointer. */
+.trace-garden[data-three]>.garden-coach{position:absolute;left:50%;bottom:10px;z-index:1;transform:translateX(-50%);max-width:calc(100% - 24px);margin:0;padding:4px 12px;border-radius:999px;background:rgb(255 255 255 / .9);color:#3b2a1f;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trace-garden[data-three]>.garden-coach[data-empty]{visibility:hidden}
+.trace-game-pin .trace-garden[data-three]>.garden-coach{bottom:4px;font-size:.85rem}
+.trace-garden>.garden-tour{position:absolute;left:12px;right:12px;bottom:46px;z-index:2;margin:0;padding:8px 12px;border-radius:12px;background:#3b2a1f;color:#fff;font-weight:700;text-align:center}
+.trace-garden>.garden-tour small{display:block;font-weight:600;opacity:.85}
+.trace-garden>.garden-tour[data-empty]{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.garden-overlay .garden-wun{pointer-events:none;line-height:0}
+.garden-overlay .garden-poke{width:48px;height:60px;cursor:pointer;touch-action:manipulation}
+.garden-overlay .garden-wun svg{width:34px;height:34px}
+.garden-wun-lantern{position:absolute;right:-6px;top:6px;width:10px;height:12px;border-radius:4px 4px 5px 5px;background:#ffb347;box-shadow:0 0 10px 3px rgb(255 179 71 / .7)}
+/* The tour's spotlight: the table stays lit, everything else dims (the tour is 3D only, so never in Lite or reduced motion). */
+.trace-player[data-garden-tour=table]::after{content:'';position:fixed;inset:0;z-index:5;background:rgb(20 24 40 / .45);pointer-events:none}
+.trace-player[data-garden-tour=table] :is(.trace-scratch,.trace-game-scene.trace-garden){position:relative;z-index:6}
+.trace-player[data-garden-tour=close] .trace-garden[data-three]>:is(.garden-packets,.garden-sum),.trace-player[data-garden-tour=pull] .trace-garden[data-three]>:is(.garden-packets,.garden-sum){opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]) .garden-bob{animation:garden-bob 1.6s ease-in-out infinite alternate}
+  .trace-player[data-game-out] .trace-arena .garden-bob{animation-play-state:paused}
+  @keyframes garden-bob{0%{transform:none}100%{transform:translateY(-4px)}}
+}
+.garden-anchor{position:absolute;transform:translate(-50%,-50%)}
+/* Square 44 px hit areas centred on their 3D plots (spaced so neighbours never meet); the child's tag sits beside, not under. */
+.trace-player .garden-overlay .garden-plot{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:none;border-color:transparent;border-radius:50%}
+.trace-player .trace-game .garden-overlay .garden-plot>.garden-tag{position:absolute;left:calc(100% - 4px);top:50%;transform:translateY(-50%)}
+/* A stake stands at its bed's left end: its right edge on the anchor, so stakes never stack over the plots. */
+.garden-overlay .garden-stake[data-edge]{transform:translate(4px,-50%)}
+/* The cast never takes a click from a plot (Relief 02:13 P2 65). */
+.garden-overlay :is(.garden-mok,.garden-explorer,.garden-ghost){pointer-events:none}
+.garden-overlay .garden-mok{bottom:auto}
+.garden-overlay .garden-mok svg{width:46px;height:46px}
+.garden-overlay .garden-explorer svg{width:36px;height:36px}
+
+/* A round finished right, or the goal reached (the Owner 14 Oct: "when you got sequence right no celebration from
+   character"): the still scenes (Lite, reduced motion, no WebGL) cheer too. The star mark holds for the cheer, so the fact
+   is never motion alone; the friend's hop plays only where motion is allowed. The 3D scenes play the model's own clip. */
+.trace-game[data-cheer]>.trace-game-scene:not([data-three])::before{content:"★ ★ ★";position:absolute;top:8px;left:50%;translate:-50% 0;z-index:3;padding:2px 12px;border-radius:999px;background:#fff6d8;color:#7a4d00;font-weight:800;letter-spacing:.2em;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){html:not([data-motion=calm]):not([data-lite]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]){animation:trace-cheer-hop .52s cubic-bezier(.3,1.4,.5,1) 2}}
+@keyframes trace-cheer-hop{50%{transform:translateY(-18%) scale(1.06,.96)}}
+.trace-game[data-cheer]>.trace-train:not([data-three]){position:relative}
+/* The lesson shell in motion (student-side motion plan §3, lesson shell 1): the step line fills, a pill slides to the open
+   tab, a panel rises in, the Predict lock stamps its seal with its sound, the worksheet tucks in on hand-in. CSS only,
+   150-320 ms, transform and opacity only, the same for any answer. Lite, calm and reduced motion (the app's calm rule,
+   app.css, ends every animation at once): final states; the pill is a motion-only look, so those keep the tab's own look. */
+.trace-steps ol{position:relative}
+.trace-steps ol::before,.trace-steps ol::after{content:'';position:absolute;inset-inline:0;bottom:-3px;height:2px;border-radius:1px;background:var(--color-border);pointer-events:none}
+.trace-steps ol::after{background:var(--color-primary);transform:scaleX(var(--trace-fill,0));transform-origin:left}
+.trace-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-inline-start:8px;vertical-align:-4px;border-radius:50%;background:#b8463a;color:#fff6ea;box-shadow:inset 0 0 0 2px #9b382e,0 1px 0 rgb(27 36 64/.25);transform:rotate(-10deg)}
+@media (forced-colors:active){.trace-seal{border:2px solid CanvasText}}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .trace-step-dot{transition:background-color .24s ease-out,border-color .24s ease-out,color .24s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .trace-steps ol::after{transition:transform .32s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]{position:relative;isolation:isolate}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]::before{content:'';position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--tabs) - 1) * 4px) / var(--tabs));box-sizing:border-box;border:1px solid #8c8576;border-radius:12px;background:#fff;box-shadow:inset 0 -3px 0 #1b2440;transform:translateX(calc(var(--at) * (100% + 4px)));transition:transform .2s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-player[data-phone] .trace-tools-bar[data-pill]::before{left:8px;bottom:calc(4px + env(safe-area-inset-bottom));width:calc((100% - 16px - (var(--tabs) - 1) * 4px) / var(--tabs))}
+  html:not([data-motion=calm]):not([data-lite]) .trace-player .trace-tools-bar[data-pill] .trace-tool[aria-selected=true]{background:none;border-color:transparent;box-shadow:none}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tool-panel:not([hidden]){animation:trace-rise .22s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-seal[data-stamped]{animation:trace-stamp .24s cubic-bezier(.3,1.4,.5,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-work[data-tuck] .trace-table{animation:trace-tuck .32s ease-in-out}
+  @keyframes trace-rise{from{opacity:0;transform:translateY(8px)}}
+  @keyframes trace-stamp{0%{opacity:0;transform:rotate(-24deg) scale(1.8)}70%{opacity:1;transform:rotate(-8deg) scale(.92)}100%{transform:rotate(-10deg)}}
+  @keyframes trace-tuck{0%,100%{transform:none}45%{opacity:.85;transform:translateY(4px) scale(.99)}}
+}
+
+/* Wun as a helper (motion plan §3, lesson shell 3; the Owner 16:27): decorative, beside the dots in the wide header row,
+   at the start of "Step n of 5" when the steps stand alone; one copy shows. Hidden on phones while a box is typed in. */
+.trace-wun{position:relative;display:inline-block;flex:none;width:36px;height:36px;vertical-align:middle;margin-inline-end:6px;pointer-events:none}
+.trace-wun-body{position:absolute;inset:0;display:block;transform-origin:50% 90%}
+/* The revised still is an img (Relief 21 Oct P2: on the C pages only the lantern showed): sized like the old svg. */
+.trace-wun-body>svg,.trace-wun-body>img{display:block;width:100%;height:100%;object-fit:contain}
+.trace-wun-lantern{position:absolute;right:-6px;bottom:2px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 6px 2px rgb(255 190 90/.45)}
+.trace-wun[data-mood=lean] .trace-wun-body{transform:rotate(12deg) translateY(2px)}
+.trace-wun[data-mood=lean] .trace-wun-lantern,.trace-wun[data-mood=glow] .trace-wun-lantern{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}
+.trace-steps>.trace-wun,.trace-sheet-label .trace-step-now>.trace-wun{display:none}
+.trace-sheet-label .trace-steps>.trace-wun{display:inline-block}
+.trace-step-now>.trace-wun{width:28px;height:28px}
+.trace-wun-halo{position:absolute;inset:-8px;border-radius:50%;background:rgb(255 214 140/.7);box-shadow:0 0 10px 6px rgb(255 214 140/.55);opacity:0}
+.trace-player[data-phone][data-entry] .trace-wun{display:none}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun-body{transition:transform .2s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun-body[data-hop]{animation:trace-wun-hop .32s cubic-bezier(.3,1.4,.5,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun[data-mood=glow] .trace-wun-halo{animation:trace-wun-glow .32s ease-out}
+  @keyframes trace-wun-hop{0%,100%{translate:0 0}45%{translate:0 -6px}}
+  @keyframes trace-wun-glow{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
+}
+
+/* The 3D train (v3 plan §2.3, P5): the canvas fills a fixed field (the table under it never moves); the letters and
+   indexes are DOM chips over each car's roof. The flat track shows until the first 3D frame is drawn. */
+/* Give the controls their own row: projected scenery and Tao must never sit behind value tags.
+   The expression takes natural height inside its tag, including wrapped learner text. */
+.trace-player .trace-game>.trace-train[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-train[data-three]{position:relative;container-type:normal;min-height:0;padding:0;gap:8px;grid-template-rows:auto minmax(150px,1fr);align-content:stretch}
+.trace-train[data-three]>.train-field{position:relative;min-height:150px;z-index:0;border-radius:14px;overflow:hidden;background:#27386b}
+.trace-train[data-three]>.trace-garden-tags{position:relative;justify-content:flex-start;align-items:flex-end;padding:0 2px}
+.trace-train[data-three] .trace-garden-tag{display:grid;grid-template-columns:auto auto;justify-content:center;max-width:100%}
+.trace-player .trace-train[data-three] .trace-game-bubble{position:static;grid-column:1/-1;transform:none;width:auto;max-width:240px;font-size:14px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-train[data-three]){height:auto;min-height:64%}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-train[data-three])>.trace-game{height:auto}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-train[data-three]>.train-field{min-height:190px}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-train[data-three]){overflow-y:auto}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-train[data-three])>.trace-scratch{min-height:160px}
+.train-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.train-field:not([data-3d])>.train-3d{opacity:0}
+.train-field>.trace-train-track{position:absolute;left:6px;right:6px;bottom:6px}
+.train-label{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:0;min-width:28px;padding:2px 6px;border-radius:8px;background:#1b2440;border:2px solid #3a4768;pointer-events:none}
+.train-label code{font:800 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#e8ecf7}
+.train-label .train-label-index{font:700 12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.train-label[data-lit]{border-color:#4fd1c5;background:#123a3a}
+@media (forced-colors:active){.train-label[data-lit]{border:3px solid Highlight}}
+
+/* The 3D meadow: slots follow the canvas projection. Keep the round navigation below that canvas, rather than
+   painting its fog over the small slimes. The expanded story must not squeeze the qualified 187 px viewing height. */
+.trace-slimes{position:relative}
+.meadow-field{position:absolute;inset:0;z-index:0;border-radius:14px;overflow:hidden;pointer-events:none}
+.meadow-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.meadow-field:not([data-3d])>.meadow-3d{opacity:0}
+.trace-slimes[data-three]>:not(.meadow-field){position:relative;z-index:1}
+.trace-slimes[data-three] .trace-journey-team{position:static}
+.trace-slimes[data-three] .trace-game-slot{position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}
+.trace-slimes[data-three] .trace-game-body{display:none}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-slimes[data-three]){height:auto;min-height:64%}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-slimes[data-three])>.trace-game{height:auto}
+/* If the story needs more room, scroll the middle column instead of reducing the table to its sticky header.
+   The table retains its own scroll area, with room for the tallest supplied heading and a full 44 px input. */
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-slimes[data-three]){overflow-y:auto}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-slimes[data-three])>.trace-scratch{min-height:160px}
+.trace-player .trace-game>.trace-slimes[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-slimes[data-three]{min-height:263px;padding:0;gap:0}
+.trace-slimes[data-three]>.meadow-field{bottom:76px}
+.trace-slimes[data-three]>.trace-journey-team{min-height:187px}
+.trace-slimes[data-three]>.scene-track{box-sizing:border-box;height:76px}
+/* The container now includes navigation; value labels must size to the cast, not that extra band. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] .trace-game-tag{font-size:15px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] :is(.trace-game-name,.trace-game-bubble){font-size:14px}
+
+/* Retain the pinned 166 px content canvas beneath a separate 44 px control row and 8 px gap.
+   Existing measured table scroll offsets consume this same strip variable. */
+.trace-player:has(.trace-train[data-three]){--trace-game-strip:228px}
+.trace-game-pin .trace-train[data-three]{height:100%;min-height:0;padding:0}
+
+/* Wun's meadow and Captain Tao's station blend like the Moon Garden (the Owner 13 Oct: "Gamify scene in game got squeez
+   in Wun and Captain tao ... not balancing the datatabs and the game it self. it not blen in naturally like in tumtum and
+   mok"): the same light panel and ink, and the 3D field takes the scene's whole height with its controls floating over
+   it (as the garden's packets and coach line do), instead of stacking extra bands that squeeze the picture. */
+.trace-game:has(>:is(.trace-slimes,.trace-train)[data-three]){background:#fbf6ea;color:#1b2440;border-color:#cbbfae}
+.trace-game:has(>:is(.trace-slimes,.trace-train)[data-three]) :is(.trace-game-title,.trace-game-says,.trace-game-check,.trace-game-check code){color:#1b2440}
+.trace-game:has(>:is(.trace-slimes,.trace-train)[data-three]) :is(.trace-game-round,.trace-game-goal){color:#7a4a00;border-color:#b07a1a}
+/* The meadow: the canvas runs to the bottom; the round stones float on the grass in a light band. */
+.trace-slimes[data-three]>.meadow-field{bottom:0}
+.trace-slimes[data-three]>.trace-journey-team{min-height:0;height:calc(100% - 64px)}
+.trace-player .trace-game>.trace-slimes[data-three]>.scene-track{position:absolute;left:8px;right:8px;bottom:6px;height:auto;padding:0;background:transparent;box-shadow:none}
+.trace-player .trace-game>.trace-slimes[data-three]>.scene-track>.scene-fog{opacity:.55}
+/* Its story sits on one light line above the field (title, then the step), opening below when asked. */
+.trace-game:has(>.trace-slimes[data-three])>.meadow-story{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:0 10px;background:transparent}
+.trace-game:has(>.trace-slimes[data-three])>.meadow-story>details[open]{flex-basis:100%}
+.trace-game:has(>.trace-slimes[data-three])>.meadow-story>.meadow-action{flex:1 1 280px}
+/* The station: the value chips float over the field's top corner, as the garden's packets do; the field fills the scene. */
+.trace-player .trace-game>.trace-train[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-train[data-three]{grid-template-rows:minmax(240px,1fr)}
+.trace-train[data-three]>.train-field{grid-row:1;min-height:240px}
+.trace-train[data-three]>.trace-garden-tags{position:absolute;top:8px;left:8px;right:8px;z-index:2;grid-row:1;pointer-events:none}
+.trace-train[data-three]>.trace-garden-tags>*{pointer-events:auto}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-train[data-three]>.train-field{min-height:240px}
+/* The dark value chips keep their light text on the light panel (the game's code inherits its colour). */
+.trace-player .trace-game .train-label,.trace-player .trace-game .trace-slimes .trace-game-tag{color:#e8ecf7}
+.trace-player .trace-game .train-label .train-label-index{color:#c3cbe0}
+/* Phones draw the flat meadow (no 3D there); it takes the same light panel so the three islands match on every size. */
+.trace-game:has(>.trace-slimes:not([data-three])){background:#fbf6ea;color:#1b2440;border-color:#cbbfae}
+.trace-game:has(>.trace-slimes:not([data-three])) :is(.trace-game-title,.trace-game-says,.trace-game-check,.trace-game-check code){color:#1b2440}
+.trace-game:has(>.trace-slimes:not([data-three])) :is(.trace-game-round,.trace-game-goal){color:#7a4a00;border-color:#b07a1a}
+/* Round 2 (the Owner 13 Oct: "both of them gave more vertical space. and for message box that have code in it make it
+   to read easier"): Wun's and Captain Tao's scenes stand taller, and code inside a message reads as a clear chip. */
+.trace-player .trace-game>.trace-slimes[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-slimes[data-three]{min-height:340px}
+.trace-player .trace-game>.trace-train[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-train[data-three]{grid-template-rows:minmax(320px,1fr)}
+.trace-train[data-three]>.train-field,.trace-player[data-wide] .trace-sheet[data-fit] .trace-train[data-three]>.train-field{min-height:320px}
+@media (max-width:600px){
+  .trace-player .trace-game>.trace-slimes[data-three]{min-height:280px}
+  .trace-train[data-three]>.train-field{min-height:260px}
+  .trace-player .trace-game>.trace-train[data-three]{grid-template-rows:minmax(260px,1fr)}
+}
+/* Code in a message: monospace a size up, a light chip with room around it, the same in the story line, bubbles and tags. */
+.trace-player .trace-game :is(.meadow-action,.trace-game-says) code{display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:6px;background:#eef1fa;border:1px solid #c9cfe3;color:#1b2440;font:700 15px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.02em}
+.trace-player .trace-game .trace-game-bubble{font-size:15px;line-height:1.5;padding:4px 10px}
+/* A bubble is already the chip: its code a size up and never squeezed into a column over a narrow slime. */
+.trace-player .trace-game .trace-game-bubble code{font:700 15px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.02em}
+.trace-player .trace-slimes .trace-game-bubble{max-width:240px}
+.trace-player .trace-train[data-three] .trace-game-bubble{font-size:15px}
+.trace-player .trace-game .trace-garden-tag code{font-size:16px;letter-spacing:.02em}
+/* Round 3 (the Owner 13 Oct: "thees space on bottom eating to much space for no reason ... make it more blend in and gave
+   more space to game"): no plain bands under the picture. Captain Tao's round stops ride on the field's bottom edge over
+   the rails, and Wun's empty fog strip goes, leaving only her stone and the loop check standing on the grass. */
+.trace-game:has(>.trace-train[data-three])>:is(.trace-game-says,.trace-sr){order:3}
+.trace-game:has(>.trace-train[data-three])>.trace-game-path{order:2;position:relative;z-index:3;justify-self:start;align-self:start;
+  margin:-66px 0 0 10px;padding:16px 10px 6px;border-radius:14px;background:rgba(251,246,234,.82);box-shadow:0 2px 8px rgba(27,36,64,.16)}
+.trace-player .trace-game>.trace-slimes[data-three]>.scene-track>.scene-fog{opacity:0}
+/* Phones: the five stops do not fit on the field's edge in one row, so they keep their own row under it. */
+@container (max-width:420px){.trace-game:has(>.trace-train[data-three])>.trace-game-path{margin:0;padding:16px 0 0;background:none;box-shadow:none}}
+@media (max-width:600px){.trace-game:has(>.trace-train[data-three])>.trace-game-path{margin:0;padding:16px 0 0;background:none;box-shadow:none}}

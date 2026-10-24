@@ -1,6 +1,6 @@
 // Hints are open from the start: two hints, then "Show one answer" (confirmed; costs the no-hint bonus and half the
 // practice points; after a pass it opens at once and costs nothing: TracePlayground's showAnswer).
-import type { RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { Eye, Lightbulb, Play } from 'lucide-react';
 import { BOX } from '../box.ts';
 import { gridPartName } from '../copy.ts';
@@ -8,8 +8,30 @@ import { matrixLines, productGrids, productOf } from '../grid.ts';
 import { expectedSets, namedSets, partName, setText } from '../sets.ts';
 import { fill, lines } from '../trace-core.ts';
 import { ComputerTable } from './ComputerTable.tsx';
+import { PatternStrips } from './PatternStrips.tsx';
+import { EmptyState } from './EmptyState.tsx';
 import { Prose } from './Prose.tsx';
 import type { Ctx } from './shared.ts';
+import type { Locale } from '../types.ts';
+
+/**
+ * A hint as short lines, one sentence each (the Owner, 9 Oct: "make the word on hint more readable both th and eng").
+ * English sentences end at . ? or ! before a space; Thai marks a sentence end only with a space, so the lessons write
+ * a line break there, and ? or ! also ends one. Never inside a quoted string (printf("%d. ")).
+ */
+export function hintSentences(text: string, locale: Locale): string[] {
+  const end = locale === 'th' ? /[?!]/ : /[.?!]/;
+  const out: string[] = [];
+  for (const line of text.split('\n')) {
+    let from = 0;
+    for (let k = 1; k < line.length - 1; k++) {
+      if (!end.test(line[k - 1]) || line[k] !== ' ' || (line.slice(0, k).split('"').length - 1) % 2) continue;
+      out.push(line.slice(from, k)); from = k + 1;
+    }
+    out.push(line.slice(from));
+  }
+  return out.map(sentence => sentence.trim()).filter(Boolean);
+}
 
 export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, workedRef, answerWaits = false, onReveal, onAskAnswer, onWatchHint, onWatchAll }: {
   ctx: Ctx; hints: number; revealed: boolean; facts: Record<string, string | number>;
@@ -23,6 +45,9 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
   onReveal: () => void; onAskAnswer: () => void; onWatchHint: (index: number) => void; onWatchAll: () => void;
 }) {
   const { id, t, lesson, locale, trace } = ctx; const locked = hints < 2; const waits = !locked && answerWaits;
+  // One hint open at a time (audit part 2 P1-2): the newest one, and a switch back to the other once both are open.
+  const [shown, setShown] = useState(Math.max(hints - 1, 0));
+  useEffect(() => { setShown(Math.max(hints - 1, 0)); }, [hints]);
   // The Owner (3 Oct 11:41): hint 2 keeps the star, and Reveal hint 2 says that it is the full solution, in a lesson
   // whose hint 2 has math.
   const fullNext = hints === 1 && !!lesson.hints[1].math?.length;
@@ -49,11 +74,23 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
   return (
     <section className="trace-hints" aria-labelledby={`${id}-hints`}>
       <h3 id={`${id}-hints`}>{t.hintsTitle} <small>{fill(t.hintsUsed, { n: hints })}</small></h3>
-      <p className="trace-help">{t.hintCost}</p>
+      {/* What hints cost, until nothing is left to open (audit part 2 P3-27). */}
+      {!(hints === 2 && revealed) && <p className="trace-help">{t.hintCost}</p>}
+      {/* No hint open yet (brief 3.7): the lantern, one sentence, and the first hint as the one action. */}
+      {hints === 0 && <EmptyState vignette="bulb" text={t.hintsEmptyState} action={fill(t.revealHint, { n: 1 })} onAction={onReveal}/>}
+      {hints > 1 && (
+        <div className="trace-hint-switch" role="group" aria-label={t.hintsTitle}>
+          {lesson.hints.slice(0, hints).map((_, i) => (
+            <button key={i} type="button" className="trace-btn" aria-pressed={shown === i} aria-controls={`${id}-hint-${i}`} onClick={() => setShown(i)}>
+              <Lightbulb size={18} aria-hidden="true"/>{fill(t.hintN, { n: i + 1 })}
+            </button>
+          ))}
+        </div>
+      )}
       {lesson.hints.slice(0, hints).map((hint, i) => (
-        <div key={i} className="trace-hint">
+        <div key={i} id={`${id}-hint-${i}`} className="trace-hint" hidden={i !== shown}>
           <h4><Lightbulb size={18} aria-hidden="true"/>{fill(t.hintN, { n: i + 1 })}</h4>
-          <p><Prose text={hint[locale]}/></p>
+          <div className="trace-hint-text">{hintSentences(hint[locale], locale).map((line, k) => <p key={k}><Prose text={line} whole/></p>)}</div>
           {/* The related math as numbered steps (the Owner, 3 Oct): hint 2's are the full solution, filled from the run. A
               step that gives the printed rows ({screen}, exact spacing) shows them as the worked answer does: one row per
               line in the code font, a · for each space (Relief's 13:20 P3: in a sentence they ran together). */}
@@ -63,8 +100,8 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
                 const [text, rest] = step[locale].split('{screen}');
                 return (
                   <li key={k}>
-                    <Prose text={fill(text, facts)}/>
-                    {rest !== undefined && <><pre className="trace-output" translate="no" lang="en" dir="ltr">{screen}</pre>{rest.trim() && <Prose text={fill(rest, facts)}/>}</>}
+                    <Prose text={fill(text, facts)} whole/>
+                    {rest !== undefined && <><pre className="trace-output" translate="no" lang="en" dir="ltr">{screen}</pre>{rest.trim() && <Prose text={fill(rest, facts)} whole/>}</>}
                   </li>
                 );
               })}
@@ -74,7 +111,7 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
         </div>
       ))}
       <div className="trace-row">
-        {hints < 2 && <button type="button" className="trace-btn" onClick={onReveal} aria-describedby={fullNext ? `${id}-hint2-full` : undefined}><Lightbulb size={18} aria-hidden="true"/>{fill(t.revealHint, { n: hints + 1 })}</button>}
+        {hints > 0 && hints < 2 && <button type="button" className="trace-btn" onClick={onReveal} aria-describedby={fullNext ? `${id}-hint2-full` : undefined}><Lightbulb size={18} aria-hidden="true"/>{fill(t.revealHint, { n: hints + 1 })}</button>}
         {!revealed && (
           // Waiting, it points at Hand in, which reads "Handing in…" (no new words), and the player ignores it, as Practise
           // again does.
@@ -136,6 +173,7 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
             </div>
           )}
           <ComputerTable ctx={ctx} at={ctx.trace.steps.length} mine={mine} flag={null} caption={t.computerTable} fold/>
+          <PatternStrips ctx={ctx} at={ctx.trace.steps.length} named/>
           <button type="button" className="trace-btn" onClick={onWatchAll}><Play size={18} aria-hidden="true"/>{t.watchComputer}</button>
         </div>
       )}

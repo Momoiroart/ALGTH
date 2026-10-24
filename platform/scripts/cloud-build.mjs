@@ -75,7 +75,7 @@ export function assertPreviewBuildTool(current, exported) {
 }
 
 /**
- * Netlify headers for the built site (plan 8.1): a CSP whose connect-src is only this Supabase project, no referrer,
+ * Netlify headers for the built site (plan 8.1): a CSP whose connect-src is only this site's own blob: URLs (three.js GLB textures) and this Supabase project, no referrer,
  * no framing. Workers and WebAssembly (the course runtimes) are allowed from the site itself only.
  */
 export function headersFor(url) {
@@ -83,12 +83,16 @@ export function headersFor(url) {
   const host = new URL(url).host;
   const csp = [
     "default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-    "font-src 'self' data:", `connect-src 'self' https://${host} wss://${host}`, "worker-src 'self' blob:", "object-src 'none'",
+    "font-src 'self' data:", `connect-src 'self' blob: https://${host} wss://${host}`, "worker-src 'self' blob:", "object-src 'none'",
     "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "manifest-src 'self'",
   ].join("; ");
   return ["/*", `  Content-Security-Policy: ${csp}`, "  Referrer-Policy: no-referrer", "  X-Content-Type-Options: nosniff",
     "  X-Frame-Options: DENY", "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
-    "  Strict-Transport-Security: max-age=31536000", ""].join("\n");
+    "  Strict-Transport-Security: max-age=31536000",
+    // Never-changing files: Vite's content-hashed assets (the Python worker too) and Pyodide under its version folder,
+    // so each Run's new worker loads from the browser cache, offline after the first load.
+    "/assets/*", "  Cache-Control: public, max-age=31536000, immutable",
+    "/python/*", "  Cache-Control: public, max-age=31536000, immutable", ""].join("\n");
 }
 
 // Dependency constructs in the Vite production build, pinned deliberately to their exact emitted shape.
@@ -104,7 +108,7 @@ export function headersFor(url) {
 const PINNED_INERT_URL_CONSTRUCTS = [
   { url: "http://localhost:9999", source: '{a}=`2.117.2`,{b}=3e4,{c}=3*{b},{d}=2*{b},{e}=`http://localhost:9999`,{f}=`supabase.auth.token`,{g}={"X-Client-Info":`gotrue-js/${{a}}`}' },
   { url: "http://localhost", source: 'function {a}({b},{c},{d}=!1){let {e}=`http://localhost`;{b}&&({e}={b}.location.origin===`null`?{b}.location.href:{b}.location.origin),{f}({e},`No window.location.(origin|href) available to create URL`);let {g}=typeof {c}==`string`?{c}:{h}({c});return {g}={g}.replace(/ $/,`%20`),!{d}&&{i}.test({g})&&({g}={e}+{g}),new URL({g},{e})}' },
-  { url: "http://localhost", source: 'var {a}=new URL(`http://localhost`);function {b}({c}){if({c}.createURL)return {c}.createURL(`/`);try{return new URL({c}.createHref(`/`),{a})}catch{return {a}}}' },
+  { url: "http://localhost", mergedDeclaration: true, source: 'var {a}=new URL(`http://localhost`);function {b}({c}){if({c}.createURL)return {c}.createURL(`/`);try{return new URL({c}.createHref(`/`),{a})}catch{return {a}}}' },
 ];
 
 /** A pinned construct as a pattern: its text exactly, each {x} one minified name (the same name at every {x}). */
@@ -119,8 +123,11 @@ export function constructPattern(source) {
 }
 
 function localAddressScanText(text) {
-  for (const { url, source } of PINNED_INERT_URL_CONSTRUCTS) {
-    const found = text.match(constructPattern(source)) ?? [];
+  for (const { url, source, mergedDeclaration } of PINNED_INERT_URL_CONSTRUCTS) {
+    const exact = constructPattern(source);
+    // Oxc can join this initializer to the preceding var declaration. Keep its entire fallback function pinned.
+    const pattern = mergedDeclaration ? new RegExp(exact.source.replace(/^var /, '(?:var |,)'), 'g') : exact;
+    const found = text.match(pattern) ?? [];
     if (found.length === 1) text = text.replace(found[0], found[0].replace(url, "PINNED_INERT_URL_BASE"));
   }
   return text;

@@ -1,0 +1,102 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000405",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "call-stack": "b,d",
+  "power": "b",
+  "reverse": "d",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "def total(n):\n    if n == 0:\n        return 0\n    return n + total(n - 1)\n\nn = int(input())\nprint(total(n))\n",
+   "how": "# Plan: base case n == 0 gives 0; otherwise n plus the total of n - 1.\ndef total(n):\n    if n == 0:\n        return 0\n    ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "15"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "def digits(n):\n    if n < 10:\n        return 1\n    return 1 + digits(n // 10)\n\nn = int(input())\nprint(digits(n))\n",
+   "how": "# Plan: base case n < 10 gives 1; otherwise 1 + digits(n // 10).\ndef digits(n):\n    if n < 10:\n        return 1\n    ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4071"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "99"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "100000"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "58213"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

@@ -3,8 +3,10 @@
 // the true round count (counting the rounds is the trap). For the same reason it never groups rows into the
 // computer's bands (E13 table.outer) or loops (E15 table.then): that would show how many rows each pass of the outer
 // loop, or each loop, makes.
-import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
+import { cue } from '@algorithmics/course-sdk';
 import { lineList } from '../copy.ts';
 import { columnInputs, DID_NOT_RUN, fill, holds, isCharVar, loopChain } from '../trace-core.ts';
 import type { TraceColumn } from '../types.ts';
@@ -13,9 +15,21 @@ import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
 
-export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onWatchExample, onAdd, onRemove }: {
+export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onLeaveCell, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove, colours, runRow = null }: {
+  /** Each column's variable colour, as the game draws that variable (a stripe on its head). */
+  colours?: readonly (string | undefined)[];
+  /** The round "Run my answers" is showing (examples first): its row lights with a ▸ (never colour alone). */
+  runRow?: number | null;
   ctx: Ctx; rows: string[][]; flag: CellFlag | null; focusColumn: number | null; canAdd: boolean; canRemove: boolean;
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
+  /** The focus moves straight to another table cell: settle the cell just left (its own render, so its commit beat plays) without leaving the table. */
+  onLeaveCell?: () => void;
+  /** The box the child is on (its row counts the examples), for "What the code does" (CodeStage). */
+  onFocusCell?: (round: number, col: number) => void;
+  /** What the chosen line does with the child's numbers, after the line in the strip that sticks above the table on phones. */
+  stripNote?: ReactNode;
+  /** The chosen cell's name and code, as the stage gives them (start, end and exit cells in words). */
+  stripLabel?: { label: string; code: string } | null;
   onWatchExample: () => void; onAdd: () => void; onRemove: () => void;
 }) {
   const { id, t, lesson, rounds, code, trace, locale } = ctx; const table = lesson.table; const width = table.columns.length;
@@ -44,9 +58,14 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     : column.at === 'out' ? `${fill(t.line, { n: column.line })}, ${column.code}, ${t.printsCell}`
     : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, round: number, col: number) => {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
     event.preventDefault();
     const next = document.getElementById(col + 1 < width ? cellId(round, col + 1) : cellId(round + 1, 0)) ?? document.getElementById(`${id}-answer`);
+    // Enter at a round's last box steps to the next round (S2 hook); an IME's Enter only ends its composition.
+    if (col + 1 === width && next) cue('step');
+    // Enter moves the focus inside this handler, so the blur and the focus would land in one render and the commit's beat
+    // would be lost: settle the cell first, in its own render (as the browser's own Tab does).
+    flushSync(() => onLeaveCell?.());
     next?.focus();
   };
   // Below 760 px the "→ line N" strip and the column headers stick to the top of the screen (trace.css). Their measured
@@ -77,12 +96,22 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
       if (target.getBoundingClientRect().top < cover) target.scrollIntoView({ block: 'nearest' });
     });
   };
+  // The first empty box of the child's rows: where the guided tour hands focus back (GPT S7).
+  const firstRow = rows.findIndex(row => row.some(cell => !cell.trim()));
+  const firstEmpty = { row: firstRow, col: firstRow < 0 ? -1 : rows[firstRow].findIndex(cell => !cell.trim()) };
   return (
-    <section ref={sectionRef} className="trace-scratch" aria-labelledby={`${id}-work-title`} onFocus={unobscure}>
+    <section ref={sectionRef} className="trace-scratch" aria-labelledby={`${id}-work-title`} onFocus={unobscure} data-tour="table">
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
       <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
-      <div ref={stripRef} className="trace-focus-line" aria-hidden="true">
-        <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code>
+      {/* Always shown, its note row always there (Relief 12:39 P2 5): focus and blur never move the table, so a click on a
+          button below it is never lost. With no box chosen it names the round's loop line. */}
+      <div ref={stripRef} className="trace-focus-line" aria-hidden="true" data-focused={focusColumn !== null || undefined}>
+        <ArrowRight size={16} strokeWidth={2.5}/>{' '}
+        {/* Two lines exactly, focused or not (Relief 02:34 P2 9): a label that wraps differently never moves the table. */}
+        <span className="trace-strip-label">{focusColumn !== null && stripLabel
+          ? <>{stripLabel.label}{stripLabel.code && <> · <code translate="no" lang="en" dir="ltr"><Boxed text={stripLabel.code} locale={locale}/></code></>}</>
+          : <>{fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code></>}</span>
+        <span className="trace-strip-note">{focusColumn !== null && stripNote}</span>
       </div>
       <table className="trace-table" aria-describedby={`${id}-work-help`}>
         <caption className="trace-sr">{t.workingCaption}</caption>
@@ -91,7 +120,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
           <tr>
             <td/>
             {table.columns.map((column, c) => (
-              <th key={column.id} scope="col" id={`${id}-col-${c}`}>
+              <th key={column.id} scope="col" id={`${id}-col-${c}`} data-coloured={colours?.[c] ? '' : undefined} style={colours?.[c] ? { ['--var-colour' as string]: colours[c] } : undefined}>
                 <span className="trace-sr"><Prose text={headText(column) + (kinds[c].loops ? `, ${kinds[c].loops}` : '') + (kinds[c].letter ? `, ${t.letterCell}` : '') + (column.sparse ? `, ${t.sparseCell}` : '')}/></span>
                 <span aria-hidden="true" className="trace-col-head">
                   {column.at === 'start' || column.at === 'end'
@@ -131,17 +160,17 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
           {rows.map((row, i) => {
             const round = i + table.example;
             return (
-              <tr key={round}>
+              <tr key={round} data-running={round === runRow || undefined}>
                 <th scope="row" id={`${id}-row-${round}`}>{fill(t.round, { n: round + 1 })}</th>
                 {row.map((value, c) => {
                   const flagged = !!flag && flag.round === round && flag.col === c;
                   return (
                     <td key={c} data-flag={flagged || undefined}>
-                      <input id={cellId(round, c)} value={value} maxLength={12} inputMode={kinds[c].input} enterKeyHint="next" autoComplete="off" autoCorrect="off"
+                      <input id={cellId(round, c)} data-tour-first-empty={i === firstEmpty.row && c === firstEmpty.col || undefined} value={value} maxLength={12} inputMode={kinds[c].input} enterKeyHint="next" autoComplete="off" autoCorrect="off"
                         autoCapitalize={kinds[c].capitals ? 'characters' : 'off'} spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
-                        placeholder={i === 0 ? table.columns[c].guide : undefined}
+                        placeholder={i === 0 ? table.columns[c].guide : undefined} title={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}
-                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => onFocusColumn(c)} onBlur={() => onFocusColumn(null)}
+                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => { onFocusColumn(c); onFocusCell?.(round, c); }} onBlur={event => { if ((event?.relatedTarget as HTMLElement | null)?.closest?.('.trace-scratch table')) onLeaveCell?.(); else onFocusColumn(null); }}
                         onKeyDown={event => onKeyDown(event, round, c)}/>
                       {flagged && <span className="trace-flag"><Flag size={14} aria-hidden="true"/>{t.firstDifference}</span>}
                     </td>

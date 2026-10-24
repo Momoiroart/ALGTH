@@ -86,7 +86,7 @@ export const posn2562q2: TraceLesson = {
   }],
   hints: [
     { ...c('Lines 10 and 11 run only when line 8 is true, and (x%7)==0 means x is divisible by 7 (no remainder). Which x from 0 to 60 pass? Then look closely at lines 10 and 11: how many times is each of those x added?',
-      'บรรทัด 10 และ 11 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง และ (x%7)==0 คือ x หารด้วย 7 ลงตัว (ไม่มีเศษ) {learner}ลองดูว่า x ตั้งแต่ 0 ถึง 60 ค่าไหนผ่านบ้าง แล้วดูบรรทัด 10 กับ 11 ให้ดี: x แต่ละค่าที่ผ่านถูกบวกกี่ครั้ง?'),
+      'บรรทัด 10 และ 11 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง และ (x%7)==0 คือ x หารด้วย 7 ลงตัว (ไม่มีเศษ)\n{learner}ลองดูว่า x ตั้งแต่ 0 ถึง 60 ค่าไหนผ่านบ้าง\nแล้วดูบรรทัด 10 กับ 11 ให้ดี: x แต่ละค่าที่ผ่านถูกบวกกี่ครั้ง?'),
       math: [
         c('(x%7)==0: x = 7 × k, a multiple of 7.',
           '(x%7)==0: x = 7 × k คือพหุคูณของ 7'),
@@ -96,7 +96,7 @@ export const posn2562q2: TraceLesson = {
           'ดังนั้น sum = 2 × S โดย S คือผลบวกของพหุคูณของ 7 ที่ไม่เกิน 60'),
       ] },
     { ...c('The x that pass line 8 are the multiples of 7 from 0 to 56 (0%7 is 0, and 63 is past 60). Lines 10 and 11 are the same line written twice, and both run, so each of these x is added two times. Add the multiples up, then double the total.',
-      'x ที่ผ่านบรรทัด 8 คือพหุคูณของ 7 ตั้งแต่ 0 ถึง 56 (0%7 เป็น 0 และ 63 เกิน 60 แล้ว) บรรทัด 10 กับ 11 เป็นบรรทัดเดียวกันที่เขียนซ้ำสองครั้ง และทำงานทั้งคู่ x แต่ละค่าจึงถูกบวกสองครั้ง {learner}ลองบวกพหุคูณเหล่านี้ แล้วคูณผลรวมด้วย 2'),
+      'x ที่ผ่านบรรทัด 8 คือพหุคูณของ 7 ตั้งแต่ 0 ถึง 56 (0%7 เป็น 0 และ 63 เกิน 60 แล้ว)\nบรรทัด 10 กับ 11 เป็นบรรทัดเดียวกันที่เขียนซ้ำสองครั้ง และทำงานทั้งคู่ x แต่ละค่าจึงถูกบวกสองครั้ง\n{learner}ลองบวกพหุคูณเหล่านี้ แล้วคูณผลรวมด้วย 2'),
       math: [
         c('x that pass line 8 are 7 × k for k = 0 … 8: 0, 7, 14, …, 56 ({rounds} values).',
           'x ที่ผ่านบรรทัด 8 คือ 7 × k โดย k = 0 … 8: 0, 7, 14, …, 56 (รวม {rounds} ค่า)'),
@@ -230,7 +230,7 @@ export const posn2562q3: TraceLesson = {
   quiz: [],
   hints: [
     { ...c('Line 13 prints ch first, and only after that does line 14 change it: ch = ch+(j-m). So the first letter on the screen is the value ch starts with, and each pass adds j − m to ch. Look at the output: what is its first letter, and how far is each letter from the one before it?',
-      'บรรทัด 13 พิมพ์ ch ก่อน หลังจากนั้นบรรทัด 14 จึงเปลี่ยนค่า: ch = ch+(j-m) ตัวอักษรตัวแรกบนหน้าจอจึงเป็นค่าเริ่มต้นของ ch และทุกรอบจะบวก j - m เข้าไปใน ch {learner}ลองดูผลลัพธ์: ตัวอักษรตัวแรกคืออะไร และแต่ละตัวห่างจากตัวก่อนหน้ากี่ตัว?'),
+      'บรรทัด 13 พิมพ์ ch ก่อน หลังจากนั้นบรรทัด 14 จึงเปลี่ยนค่า: ch = ch+(j-m)\nตัวอักษรตัวแรกบนหน้าจอจึงเป็นค่าเริ่มต้นของ ch และทุกรอบจะบวก j - m เข้าไปใน ch\n{learner}ลองดูผลลัพธ์: ตัวอักษรตัวแรกคืออะไร และแต่ละตัวห่างจากตัวก่อนหน้ากี่ตัว?'),
       math: [
         c('Line 13 prints ch before line 14 changes it, so the first letter printed is ch’s first value.',
           'บรรทัด 13 พิมพ์ ch ก่อนที่บรรทัด 14 จะเปลี่ยนค่า ตัวแรกที่พิมพ์ออกมาจึงเป็นค่าแรกของ ch'),
@@ -240,7 +240,7 @@ export const posn2562q3: TraceLesson = {
           'char เก็บรหัสของตัวอักษร ระยะห่างของสองตัวจึงเท่ากับผลต่างของรหัส: \'E\' − \'A\' = 69 − 65 = 4'),
       ] },
     { ...c('Read the output row by row: nothing puts ch back between rows, so the letters run on through the alphabet. In C a char holds its letter’s code, so the step from one letter to the next is the difference of their codes. ch must start at the first letter, and j − m must be that step. Only the difference counts, so pick any m and make j fit.',
-      '{learner}ลองอ่านผลลัพธ์ทีละแถว: ไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไปตามลำดับ ในภาษา C ตัวแปรชนิด char เก็บรหัสของตัวอักษร ระยะจากตัวอักษรหนึ่งไปยังตัวถัดไปจึงเท่ากับผลต่างของรหัสทั้งสอง ch ต้องเริ่มที่ตัวอักษรตัวแรก และ j - m ต้องเท่ากับระยะนั้น นับแค่ผลต่าง จึงเลือก m เป็นค่าใดก็ได้ แล้วเลือก j ให้เข้ากัน'),
+      '{learner}ลองอ่านผลลัพธ์ทีละแถว: ไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไปตามลำดับ\nในภาษา C ตัวแปรชนิด char เก็บรหัสของตัวอักษร ระยะจากตัวอักษรหนึ่งไปยังตัวถัดไปจึงเท่ากับผลต่างของรหัสทั้งสอง\nch ต้องเริ่มที่ตัวอักษรตัวแรก และ j - m ต้องเท่ากับระยะนั้น\nนับแค่ผลต่าง จึงเลือก m เป็นค่าใดก็ได้ แล้วเลือก j ให้เข้ากัน'),
       math: [
         c('The output starts with \'{letter}\', so ch = {box1} (or its code, {code}).',
           'ผลลัพธ์เริ่มด้วย \'{letter}\' ดังนั้น ch = {box1} (หรือรหัสของตัวนี้ {code})'),
@@ -372,7 +372,7 @@ export const posn2562q8: TraceLesson = {
   }],
   hints: [
     { ...c('Trace round 1 (y = 0) slowly. The for on line 8 starts x at 50 and takes 2 off each pass while x>0 is true. Line 11 runs A++ only when (x%6) == (y%6). With y = 0, which x pass that check? Does x = 0 ever reach line 10? Then look at round 2, where y is 3: what is y%6, and can x%6 ever be the same?',
-      '{learner}ลองไล่รอบที่ 1 (เมื่อ y = 0) ช้า ๆ: for ในบรรทัด 8 เริ่ม x ที่ 50 และลดลงทีละ 2 ขณะที่ x>0 เป็นจริง บรรทัด 11 ทำ A++ เฉพาะเมื่อ (x%6) == (y%6) เมื่อ y = 0 ค่า x ไหนผ่านเงื่อนไขนี้บ้าง? x = 0 ได้ไปถึงบรรทัด 10 หรือไม่? จากนั้นดูรอบที่ 2 ซึ่ง y เป็น 3: y%6 ได้เท่าไร และ x%6 มีโอกาสได้ค่าเดียวกันไหม?'),
+      '{learner}ลองไล่รอบที่ 1 (เมื่อ y = 0) ช้า ๆ:\nfor ในบรรทัด 8 เริ่ม x ที่ 50 และลดลงทีละ 2 ขณะที่ x>0 เป็นจริง\nบรรทัด 11 ทำ A++ เฉพาะเมื่อ (x%6) == (y%6)\nเมื่อ y = 0 ค่า x ไหนผ่านเงื่อนไขนี้บ้าง?\nx = 0 ได้ไปถึงบรรทัด 10 หรือไม่?\nจากนั้นดูรอบที่ 2 ซึ่ง y เป็น 3: y%6 ได้เท่าไร และ x%6 มีโอกาสได้ค่าเดียวกันไหม?'),
       math: [
         c('x goes 50, 48, …, 2: always even, and x>0 stops it before 0.',
           'x เป็น 50, 48, …, 2 เป็นเลขคู่เสมอ และ x>0 หยุดลูปก่อนถึง 0'),
@@ -384,7 +384,7 @@ export const posn2562q8: TraceLesson = {
           'A++ บวก 1 ทุกครั้งที่ x%6 เท่ากับ y%6 และไม่มีอะไรตั้งค่า A ใหม่'),
       ] },
     { ...c('y goes 0, 3, 6, … up to 48; at 51, y<=50 is false. Count those rounds. y%6 takes turns, 0 then 3. x is always even, so x%6 is 0, 2 or 4, never 3: every round where y%6 is 3 adds nothing. Every round where y%6 is 0 adds 1 for each multiple of 6 that x takes on its way down from 50 (x = 0 never reaches line 10). Nothing resets A, so add up what the rounds give.',
-      'y เป็น 0, 3, 6, … ไปจนถึง 48 พอเป็น 51 เงื่อนไข y<=50 ก็เป็นเท็จ {learner}ลองนับว่ามีกี่รอบ y%6 สลับกันเป็น 0 กับ 3 ส่วน x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ไม่เคยเป็น 3 รอบที่ y%6 เป็น 3 จึงไม่ได้บวกอะไรเลย ส่วนรอบที่ y%6 เป็น 0 จะบวก 1 ทุกครั้งที่ x เป็นพหุคูณของ 6 ระหว่างที่ลดลงจาก 50 (ส่วน x = 0 ไม่ได้ไปถึงบรรทัด 10) และไม่มีบรรทัดไหนตั้ง A ใหม่ จึงนำค่าที่แต่ละรอบบวกเพิ่มมารวมกันได้เลย'),
+      'y เป็น 0, 3, 6, … ไปจนถึง 48 พอเป็น 51 เงื่อนไข y<=50 ก็เป็นเท็จ\n{learner}ลองนับว่ามีกี่รอบ\ny%6 สลับกันเป็น 0 กับ 3\nส่วน x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ไม่เคยเป็น 3\nรอบที่ y%6 เป็น 3 จึงไม่ได้บวกอะไรเลย\nส่วนรอบที่ y%6 เป็น 0 จะบวก 1 ทุกครั้งที่ x เป็นพหุคูณของ 6 ระหว่างที่ลดลงจาก 50 (ส่วน x = 0 ไม่ได้ไปถึงบรรทัด 10)\nและไม่มีบรรทัดไหนตั้ง A ใหม่ จึงนำค่าที่แต่ละรอบบวกเพิ่มมารวมกันได้เลย'),
       math: [
         c('y = {first}, 3, 6, …, {last}: {rounds} rounds (y<=50 fails at {exit}).',
           'y = {first}, 3, 6, …, {last} รวม {rounds} รอบ (y<=50 เป็นเท็จเมื่อถึง {exit})'),
@@ -392,8 +392,8 @@ export const posn2562q8: TraceLesson = {
           'รอบที่ y%6 = 3 ไม่เพิ่มอะไรเลย เพราะไม่มี x เลขคู่ตัวไหนที่ x%6 = 3'),
         c('Rounds with y%6 = 0 add 1 for each multiple of 6 from 48 down to 6: 48 ÷ 6 = 8.',
           'รอบที่ y%6 = 0 เพิ่มทีละ 1 สำหรับพหุคูณของ 6 แต่ละตัวจาก 48 ลงมาถึง 6: 48 ÷ 6 = 8'),
-        c('y%6 is 0 for y = 0, 6, 12, …, 48: 48 ÷ 6 + 1 = 9 rounds.',
-          'y%6 เป็น 0 เมื่อ y = 0, 6, 12, …, 48 รวม 48 ÷ 6 + 1 = 9 รอบ'),
+        c('y%6 is 0 for y = 0, 6, 12, …, 48: (48 ÷ 6) + 1 = 9 rounds.',
+          'y%6 เป็น 0 เมื่อ y = 0, 6, 12, …, 48 รวม (48 ÷ 6) + 1 = 9 รอบ'),
         c('Nothing resets A, so A = 9 × 8 = {total}; printf prints a space, then {output}.',
           'ไม่มีอะไรตั้งค่า A ใหม่ ดังนั้น A = 9 × 8 = {total} แล้ว printf พิมพ์ช่องว่างตามด้วย {output}'),
       ] },

@@ -1,0 +1,112 @@
+.school-today {
+  --today-risk: #a52d3f; --today-risk-soft: #fae5e8;
+  --today-busy: #7a4f00; --today-busy-soft: #fbefd5;
+  --today-calm-soft: #e2efe5; --today-skeleton: #e1e8e4; --today-track: #edf2ef; --today-bar: #8fb5a3;
+  --branch-samyan: #e5c1af; --branch-pinklao: #c2eb84; --branch-ekkamai: #b4dfbd; --branch-online: #c5c2ee;
+}
+:root[data-theme=dark] .school-today {
+  --today-risk: #f2a7b3; --today-risk-soft: #4a2229;
+  --today-busy: #f0cd86; --today-busy-soft: #43361a;
+  --today-calm-soft: #26402f; --today-skeleton: #2b4137; --today-track: #2b4137; --today-bar: #6f9886;
+}
+.school-today h2 { font-size: 1.125rem; line-height: 1.4; margin: 0; }
+.school-today-day { margin: 4px 0 20px; color: var(--color-muted); }
+.school-today-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Urgency band: colour, icon and words all carry the state. */
+.school-today-band { position: relative; padding: 16px 16px 16px 22px; border-radius: 12px; margin: 0 0 20px; }
+.school-today-band::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 6px; border-radius: 12px 0 0 12px; }
+.school-today-band[data-state=issues] { background: var(--today-risk-soft); }
+.school-today-band[data-state=issues]::before { background: var(--today-risk); }
+.school-today-band[data-state=issues] > h2 { color: var(--today-risk); display: inline; margin-inline-end: 16px; }
+.school-today-band[data-state=issues] > p { display: inline; color: var(--color-muted); font-size: 14px; }
+.school-today-band[data-state=clear] { background: var(--today-calm-soft); }
+.school-today-band[data-state=clear]::before { background: var(--color-primary); }
+.school-today-band[data-state=clear] h2 { display: flex; align-items: center; gap: 8px; color: var(--color-primary); }
+.school-today-band[data-state=clear] p { margin: 4px 0 0; }
+.school-today-band[data-state=loading] { background: var(--today-skeleton); color: var(--color-muted); font-weight: 700; min-block-size: 140px; }
+.school-today-issues { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.school-today-issue { display: grid; align-content: start; gap: 6px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 12px 14px; min-inline-size: 0; overflow-wrap: anywhere; }
+.school-today-issue strong { display: flex; gap: 8px; align-items: flex-start; }
+.school-today-issue strong svg { flex-shrink: 0; margin-top: 3px; color: var(--today-risk); }
+.school-today-issue > span { color: var(--color-muted); font-size: 14px; }
+.school-today-issue a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; text-decoration: none; }
+.school-today-issue a:hover { filter: brightness(1.08); }
+.school-today-band details { margin-top: 12px; }
+.school-today-band summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--color-primary); }
+
+.school-today-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.school-today-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px; min-inline-size: 0; }
+.school-today-skeleton .school-today-panel { min-block-size: 220px; background: var(--today-skeleton); border-color: transparent; }
+.school-today-panel > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.school-today-panel > header a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.school-today-hint { margin: 8px 0 0; font-size: 13px; color: var(--color-muted); }
+
+.school-today-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.school-today-kpis > div { display: flex; flex-direction: column-reverse; }
+.school-today-kpis dt { font-size: 13px; color: var(--color-muted); }
+.school-today-kpis dd { margin: 0; font-size: 1.625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.school-today-strip-title { margin: 16px 0 6px; font-size: 13px; color: var(--color-muted); }
+.school-today-strip { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; block-size: 96px; }
+.school-today-strip li { display: grid; grid-template-rows: 1fr auto; gap: 4px; font-size: 13px; text-align: center; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.school-today-bar { align-self: end; display: flex; justify-content: center; min-block-size: 2px; border-radius: 4px 4px 0 0; background: var(--today-bar); color: #fff; }
+.school-today-strip li[data-issue] .school-today-bar { background: var(--today-risk); }
+.school-today-strip li[data-issue] > span:last-child { color: var(--today-risk); font-weight: 700; }
+
+.school-today-branches, .school-today-work, .school-today-next { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.school-today-branches a { display: grid; grid-template-columns: 96px minmax(40px, 1fr) auto auto 16px; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border-radius: 8px; color: var(--color-ink); text-decoration: none; }
+.school-today-branches a:hover { background: var(--school-hover); }
+.school-today-branch-name, .school-today-room { justify-self: start; padding: 2px 8px; border-radius: 6px; font-weight: 600; font-size: 14px; background: var(--today-track); color: #193c37; }
+[data-branch='branch:samyan'] > .school-today-branch-name, .school-today-room[data-branch='branch:samyan'] { background: var(--branch-samyan); }
+[data-branch='branch:pinklao'] > .school-today-branch-name, .school-today-room[data-branch='branch:pinklao'] { background: var(--branch-pinklao); }
+[data-branch='branch:ekkamai'] > .school-today-branch-name, .school-today-room[data-branch='branch:ekkamai'] { background: var(--branch-ekkamai); }
+[data-branch='branch:online'] > .school-today-branch-name, .school-today-room[data-branch='branch:online'] { background: var(--branch-online); }
+.school-today-meter { block-size: 10px; border-radius: 5px; background: var(--today-track); overflow: hidden; }
+.school-today-meter > span { display: block; block-size: 100%; background: var(--today-bar); border-radius: 5px; }
+.school-today-branch-line { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.school-today-risk { display: inline-flex; align-items: center; gap: 4px; color: var(--today-risk); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+.school-today-work li { display: grid; grid-template-columns: 18px minmax(0, max-content) minmax(0, 1fr); align-items: center; gap: 4px 10px; padding: 8px 12px; border-radius: 8px; }
+.school-today-work li > span { justify-self: end; text-align: end; font-size: 14px; color: var(--color-ink); }
+.school-today-work [data-tone=risk] { background: var(--today-risk-soft); color: var(--today-risk); }
+.school-today-work [data-tone=busy] { background: var(--today-busy-soft); color: var(--today-busy); }
+.school-today-work [data-tone=calm] { background: var(--today-calm-soft); color: var(--color-primary); }
+
+.school-today-next li { display: grid; grid-template-columns: 48px auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; }
+.school-today-next time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.school-today-next li > span:nth-of-type(2) { overflow-wrap: anywhere; }
+.school-today-teacher { display: inline-flex; align-items: center; gap: 4px; color: var(--color-muted); }
+.school-today-next li[data-issue] .school-today-teacher { color: var(--today-risk); font-weight: 700; }
+
+.school-today-jumps h2 { margin-bottom: 12px; }
+.school-today-jumps ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.school-today-jumps a { display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-ink); text-decoration: none; }
+.school-today-jumps a:hover { background: var(--school-hover); }
+.school-today-jumps a > svg:first-child { color: var(--color-primary); }
+.school-today-jumps span { display: grid; min-inline-size: 0; }
+.school-today-jumps small { color: var(--color-muted); font-size: 13px; }
+.school-today-jumps small[data-issue] { color: var(--today-risk); font-weight: 600; }
+.school-today-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.school-today-error button { min-height: 44px; }
+
+@media (max-width: 1024px) {
+  .school-today-jumps ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .school-today-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .school-today-issues { grid-template-columns: minmax(0, 1fr); }
+  /* Phone: the earliest problem is the one large card with a full-width action; the rest stay compact. */
+  .school-today-issues > li:first-child a { justify-self: stretch; justify-content: center; }
+  .school-today-issues > li:not(:first-child) { grid-template-columns: minmax(0, 1fr) auto; }
+  .school-today-issues > li:not(:first-child) > strong { grid-column: 1 / -1; }
+  .school-today-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .school-today-branches a { grid-template-columns: 88px minmax(32px, 1fr) auto 16px; }
+  .school-today-branches .school-today-risk { grid-column: 1 / -1; grid-row: 2; }
+  .school-today-work li { grid-template-columns: 18px minmax(0, 1fr); }
+  .school-today-work li > span { grid-column: 2; justify-self: start; text-align: start; }
+  .school-today-next li { grid-template-columns: 48px minmax(0, 1fr); }
+  .school-today-next li > :nth-child(n+3) { grid-column: 2; }
+  .school-today-jumps ul { grid-template-columns: minmax(0, 1fr); }
+}

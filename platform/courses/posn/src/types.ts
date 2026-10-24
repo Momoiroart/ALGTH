@@ -15,8 +15,11 @@ export type Hint = Copy & { math?: readonly Copy[] };
 export type PlayerCopyKey = { [K in keyof typeof traceCopy.en]: (typeof traceCopy.en)[K] extends string ? K : never }[keyof typeof traceCopy.en];
 
 /** 'hidden' (E21): a value the replay does not show yet, a boxed variable's before the answer is right (box.ts maskBoxes). */
-export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number } | { t: 'hidden' };
-export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 'wait';
+export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number } | { t: 'hidden' }
+  // Python lessons (py-trace-build.ts): Python's own float, bool, str and list.
+  | { t: 'float'; v: number } | { t: 'bool'; v: boolean } | { t: 'str'; v: string } | { t: 'list'; v: CValue[] };
+/** 'jump': Python's continue, break or pass (it changes nothing; the narration says where it goes). */
+export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 'wait' | 'jump';
 /**
  * One executed step. line = the line number as printed on the paper (from TraceLesson.firstLine on); hl = [start, end)
  * of the part that ran. A step that only changes a variable by ++, -- or op= is kind 'update' on its own printed line,
@@ -115,6 +118,11 @@ export type Condition =
 /** A checked condition by its printed line and exact checked text (as in the code). */
 export interface CheckRef { line: number; hl: string }
 export interface TraceTable {
+  /**
+   * A loop with so few rounds that the child writes three or fewer: Jump ahead has no far round to offer, so it says so
+   * instead of asking for more rows (stage.test check 7.4). Python fastxpson Q33 has three rounds.
+   */
+  short?: boolean;
   /**
    * A round starts at each TRUE check of this loop condition, and its FALSE check ends the table ({exit}).
    * With `rowsWhen`, this is the loop that encloses the row checks: its FALSE check is still the exit.
@@ -250,6 +258,8 @@ export interface TraceLesson {
   citation: Copy;
   source: Copy;                  // bilingual: the Thai UI never shows English-only text
   code: string;                  // as printed; equals exams/<id>.display.txt (test)
+  /** The paper's language: absent = C (compiled with MSVC); 'python' = recorded with CPython (scripts/py-trace.py). */
+  language?: 'python';
   /**
    * E5: the number printed beside the first line of `code` (default 1), for a paper whose code starts at line 7 or 8.
    * Every line number in the lesson and the trace is the PRINTED number: the code view counts from it, and trace

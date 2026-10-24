@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { randomUUID } from 'node:crypto';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { readLocalSql, runLocalSql, runner, seedPassword } from './support/local-db';
@@ -34,7 +35,7 @@ function mustChange(email: string) {
 }
 
 async function signIn(page: Page, email: string, password: string) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.getByRole('button', { name: 'Parent, teacher or admin', exact: true }).click();
   await page.locator('#login-identifier').fill(email);

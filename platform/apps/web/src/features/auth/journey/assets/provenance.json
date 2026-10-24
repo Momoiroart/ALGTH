@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "ownerApprovals": [
+    "TEAM_CHAT 2026-10-11 08:28: up to200",
+    "Owner in GPT session 2026-10-11 13:06: Approve up to 89 credits",
+    "TEAM_CHAT 2026-10-11 13:07: remaining balance for quality 3D assets, private, quote before call",
+    "TEAM_CHAT 2026-10-11 16:30: characters approved; revise environments for next Owner look",
+    "TEAM_CHAT 2026-10-11 17:43: Approve it; R2 environments approved for P3, Relief exact-head gate required"
+  ],
+  "balanceBefore": 714,
+  "plannedCap": 89,
+  "actualSpent": 65,
+  "tasks": [
+    {
+      "character": "wun",
+      "taskId": "01a12996-0872-749d-a69f-de93b9a96589",
+      "type": "multi-image-to-3d",
+      "credits": 30,
+      "input": "sources/wun-master.png",
+      "status": "SUCCEEDED",
+      "visibility": "private API; no Community publication",
+      "rawMilestone": "D:\\prototype1\\tmp\\journey-p2-raw\\wun.glb",
+      "rawSha256": "83e7a40c346c230c4cce66bdbaec014a84b82689ac624cbbb132db7306e3309e",
+      "disposition": "Rejected: repeated face and fused/misplaced basket. Original local replacement in characters/wun.glb."
+    },
+    {
+      "character": "wun",
+      "taskId": "01a1299a-619e-7145-b85f-acc565e59ebb",
+      "type": "rigging",
+      "credits": 5,
+      "input": "parent Wun task",
+      "status": "SUCCEEDED",
+      "visibility": "private API; no Community publication",
+      "rawMilestone": "D:\\prototype1\\tmp\\journey-p2-raw\\wun-rig.glb",
+      "rawSha256": "425b628157e14f05b81136f413b3d8e3e17e1a462345d35c4aeacd59bec464c8",
+      "disposition": "Feasibility test only:24 humanoid bones. Not adopted for the replacement jelly; no paid animations."
+    },
+    {
+      "character": "tao",
+      "taskId": "01a1299c-c4d4-7334-8e2f-795de6927296",
+      "type": "image-to-3d",
+      "credits": 15,
+      "input": "sources/tao-master.png",
+      "status": "SUCCEEDED",
+      "visibility": "private API; no Community publication",
+      "rawMilestone": "D:\\prototype1\\tmp\\journey-p2-raw\\tao.glb",
+      "rawSha256": "2a5d42bedc353fce926fa96aa7f26294918f579c2fb7ec36b8a22c55329f2a16",
+      "disposition": "Rejected: near-flat relief, depth0.128/height1. Original local replacement in characters/tao.glb."
+    },
+    {
+      "character": "young",
+      "taskId": "01a1299c-de1f-7618-b8fc-25ee2a4c86af",
+      "type": "image-to-3d",
+      "credits": 15,
+      "input": "sources/young-master.png",
+      "status": "SUCCEEDED",
+      "visibility": "private API; no Community publication",
+      "rawMilestone": "D:\\prototype1\\tmp\\journey-p2-raw\\young.glb",
+      "rawSha256": "1ef2d0b380140293515c4781e6f5816a5d702add35b9e3d5c5d25ce25e42bc8a",
+      "disposition": "Accepted volume. Local1-bone rig and512pxJPEG textures in characters/young.glb."
+    }
+  ],
+  "inputs": {
+    "tao-master.png": "3c560d7cbb8bbe414acf0c380b4c1deb2b8d3ac0517f2171e2ef36402a2d5ff6",
+    "tao-master.svg": "6bec663ed6413e0f1f0005a412e0d7b31f5fec8b24a9d3a4b904459fbb287a89",
+    "wun-master.png": "90abdf5de387500b21a644c115987137ad6dfd035adf6cc42cfcf8c36d8558e3",
+    "wun-master.svg": "8dd452577192c50815723e54f375da5394d2996765be03a7da163b387537715b",
+    "young-master.png": "ddd305f17b35337eca60af16a21abe1f373bcdf354e38a7bc69dcdf7f9f753d7",
+    "young-master.svg": "4b580a8bb0cf4b68ea150311d35779a724b8e32ee4c6f86f1cb1796a29704913"
+  },
+  "master": "platform/packages/lantern-art/src/approved-masters.json at5bbd8b98, unchanged FriendArt; offline ReactSSR + resvg-py0.5.0 white PNG, no browser",
+  "scenery": "Environment R2: original isolated Blender geometry; irregular shoreline, layered planting, warm lanterns and distinct landmarks. scripts/art/journey/environment.py; 0 additional credits, no downloads.",
+  "notVerified": [
+    "Relief environment revision gate",
+    "runtime integration",
+    "browser performance",
+    "authentication",
+    "P3 atlas/outline/meshopt+KTX2 pipeline"
+  ],
+  "balanceAfter": 649,
+  "reusedPriorSpend": 110,
+  "sharedSpendTotal": 175,
+  "localReplacements": {
+    "wun": "characters.py, unchanged FriendArt contour/palette, real sprout lenses, eyes and woven longan basket,5 bones; local idle/count/hop/wave",
+    "tao": "characters.py, unchanged FriendArt conductor turtle/shell/cap/coat/lantern, full volume and7bones; local idle/load/timetable/wave",
+    "young": "private Meshy volume retained,1bone local idle/hop/wave; no paid rig/animation",
+    "boatAndScenery": "environment.py, original local mesh authoring using IslandArt/LanternMark palette and P1 proportions; no paid boat request"
+  },
+  "reuse": {
+    "tumtum": {
+      "source": "claude/garden-v3 c5c2c576 (same GLB as approved b47b8af4)",
+      "sha256": "3a8669ed780262353bafd1483137619f1efb2789c62734fe4dbcaa20125f40be",
+      "creditsHere": 0,
+      "sourceRecord": "characters/tumtum-source-provenance.json",
+      "exception": "Unchanged approved657692B/9688triangles/24bones; complete pack remains below3.5MiB with renderer reserve; Relief P2 art gate decides reuse exception."
+    },
+    "mok": "No GLB. Owner2D-derived code identity, Claude shared-stage module pending; no paid copy."
+  },
+  "pipeline": {
+    "blender": "5.2.2 LTS, isolated headless factory startup",
+    "renderer": "Offline Cycles8samples multi-angle GLB reimport and clip poses; no browser",
+    "raster": "ReactSSR unchanged masters, isolated resvg-py0.5.0",
+    "packing": "Pillow WebP88 background plates/turntables;512pxJPEG character texture",
+    "geometryCompression": "New GLBs use core glTF/no decoder; reuse Tumtum already hasMeshopt+WebP/quantization."
+  },
+  "environmentRevision": {
+    "id": "r2",
+    "base": "f34c48292f7a77ce1b9a5b22a9fe379b4446df6d",
+    "plan": "platform/docs/JOURNEY_ENVIRONMENT_R2.md",
+    "credits": 0,
+    "characterBytes": "unchanged",
+    "ownerLook": "approved via Relief OWNER APPROVAL 2026-10-11 17:43",
+    "runtimeIntegration": "not included"
+  },
+  "hopRevision": {
+    "id": "wun-p3",
+    "base": "ec32a626b4f9296bfb0614f9ead2037819f985b4",
+    "source": "scripts/art/journey/wun_hop.py patches saved native milestone; characters.py uses same pose function",
+    "durationSeconds": 0.8,
+    "fps": 30,
+    "phases": "rest; squash on ground at .1s; stretch aloft .2/.4/.6s; squash on ground at .7s; neutral .8s",
+    "unchanged": "geometry accessor/index bytes, materials, idle/count/wave sampler bytes; all other characters/environment/master inputs untouched",
+    "credits": 0,
+    "runtimeIntegration": "not included; Claude recopies course Wun only after Relief gate"
+  }
+}

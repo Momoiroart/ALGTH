@@ -117,7 +117,10 @@ describe('content.sql shared structure', () => {
     // 20_learning.sql: the version, module and lesson rows of both courses and the POSN course row; the Luau course row
     // comes from 10_core.sql (whose placeholder lessons and courses stay out), written the same way.
     const orgRows = [
-      ...seedLines.filter(line => /^insert into public\.(courses|course_versions|modules|lessons)\(/.test(line) && !posnUnitOrLesson(line)).map(reorg),
+      // The POSN Python course (the Owner 16 Oct) and the HKICO Python course (19 Oct) came after content.sql: each has
+      // its own add-on, posn-python-course.sql and hkico-python-course.sql.
+      ...seedLines.filter(line => /^insert into public\.(courses|course_versions|modules|lessons)\(/.test(line) && !posnUnitOrLesson(line)
+        && !line.includes("'d1000000-0000-4000-8000-000000000004'") && !line.includes("'d1000000-0000-4000-8000-000000000005'")).map(reorg),
       " insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000001',v_org,'luau','{\"en\":\"Luau Lab\",\"th\":\"Luau Lab\"}',true) on conflict do nothing;",
     ];
     expect(orgRows).toHaveLength(27);

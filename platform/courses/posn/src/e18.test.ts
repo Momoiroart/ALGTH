@@ -67,7 +67,7 @@ describe('E18 the player: a note under the code says how the program reads a mis
     const trace = await lesson.trace();
     for (const [locale, note] of [['en', 'Misprint on the paper: lines 10 and 12 print “= =”'], ['th', 'ข้อสอบพิมพ์ผิด: บรรทัด 10 และ 12 พิมพ์ว่า “= =”']] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson, locale, trace }));
-      const code = html.match(/<div class="trace-code">[\s\S]*?<\/div>/)?.[0] ?? '';
+      const code = html.match(/<div class="trace-code"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? '';
       expect(code).toContain('<p class="trace-help trace-misprint" role="note">');
       expect(text(code)).toContain(note);
     }

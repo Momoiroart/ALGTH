@@ -1,7 +1,9 @@
+import { openSignIn } from './support/sign-in';
 import { capture } from './review/support';
 import { expect, test } from '@playwright/test';
 import { seedPassword } from './support/local-db';
 import { routeKeyset } from './support/keyset-mock';
+import { opaqueCode } from '../apps/web/src/features/operations/dayLanesModel';
 
 // Response-only fixture: no DB rows are created, so the month never depends
 // on the seed's current Saturday schedule or local clock.
@@ -9,6 +11,8 @@ const fixtureMonth = '2034-05';
 const fixtureDay = '2034-05-06';
 const fixtureClass = 'c1000000-0000-4000-8000-000000000001';
 const fixtureTeacher = '00000000-0000-4000-8000-000000000002';
+// Day cards show the class code (63d24df6); the seed class has none, so the opaque C-code stands in.
+const fixtureCard = { hasText: opaqueCode('C', fixtureClass) };
 const fixtureSession = { id: '5fca0000-0000-4000-8000-000000000001', class_id: fixtureClass,
   teacher_id: fixtureTeacher, room_id: null, starts_at: `${fixtureDay}T03:00:00Z`, ends_at: `${fixtureDay}T04:30:00Z`, status: 'scheduled', course_levels: [] };
 const respondMonth = (route: import('@playwright/test').Route) => route.fulfill({ status: 200,
@@ -23,7 +27,7 @@ test('text fallback month box accepts sequential partial typing without committi
       set(value: string) { descriptor.set!.call(this, value === 'month' ? 'text' : value); },
     });
   });
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -66,7 +70,7 @@ test('text fallback month box accepts sequential partial typing without committi
 });
 
 test('first-load calendar Retry restores focus only after data mounts, including a second failed attempt', async ({ page }) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -94,7 +98,7 @@ test('first-load calendar Retry restores focus only after data mounts, including
 });
 
 test('a selected session removed by a successful refresh closes details and returns focus to its date', async ({ page, context }) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -112,7 +116,7 @@ test('a selected session removed by a successful refresh closes details and retu
   await page.getByLabel('Calendar month', { exact: true }).fill(fixtureMonth);
   const date = page.locator(`.calendar-day:has(time[datetime="${fixtureDay}"]) .calendar-date`);
   await date.click();
-  await page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first().click();
+  await page.locator('.dense-day-session').filter(fixtureCard).first().click();
   const dialog = page.locator('dialog[aria-labelledby="calendar-session-title"]');
   await expect(dialog).toBeVisible();
   removeSession = true;
@@ -124,12 +128,12 @@ test('a selected session removed by a successful refresh closes details and retu
     await expect.poll(() => refreshed).toBeGreaterThan(0);
     await expect(dialog).not.toBeVisible();
     await expect(page.getByRole('button', { name: 'Try again', exact: true })).toHaveCount(0);
-    await expect(date).toBeFocused();
+    await expect(page.locator('.calendar-day-controls input')).toBeFocused();
   } finally { await context.setOffline(false); }
 });
 
 test('metadata refresh failure explains disabled Manage controls inside an open session dialog', async ({ page, context }) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -143,11 +147,9 @@ test('metadata refresh failure explains disabled Manage controls inside an open 
   await page.goto('/admin/calendar');
   await page.getByLabel('Calendar month', { exact: true }).fill(fixtureMonth);
   await page.locator(`.calendar-day:has(time[datetime="${fixtureDay}"]) .calendar-date`).click();
-  await page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first().click();
+  await page.locator('.dense-day-session').filter(fixtureCard).first().click();
   const dialog = page.locator('dialog[aria-labelledby="calendar-session-title"]');
   await expect(dialog).toBeVisible();
-  const manage = dialog.getByText('Change this session', { exact: true });
-  await manage.click();
   const start = dialog.locator('input[name="start"]');
   await start.fill('2034-05-06T10:30');
   let failMetadata = true;
@@ -164,7 +166,7 @@ test('metadata refresh failure explains disabled Manage controls inside an open 
     await expect.poll(() => failures).toBeGreaterThan(0);
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('.ops-calendar-dialog-unavailable')).toContainText('Operations are unavailable');
-    await expect(dialog.getByRole('button', { name: 'Save changes', exact: true })).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Check changes and conflicts', exact: true })).toBeDisabled();
     await expect(start).toHaveValue('2034-05-06T10:30');
     await expect(dialog.getByRole('button', { name: 'Close details', exact: true })).toBeEnabled();
     failMetadata = false;
@@ -177,7 +179,7 @@ test('metadata refresh failure explains disabled Manage controls inside an open 
 test('calendar keeps filters and an unsaved room through month loading, failure and retry', async ({ page }, info) => {
   test.setTimeout(90_000);
   // Read-only synthetic demo account. No fixture creation or school-data writes.
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -192,7 +194,9 @@ test('calendar keeps filters and an unsaved room through month loading, failure 
   const teacherFilter = filters.getByRole('combobox', { name: 'Teacher', exact: true });
   const search = page.getByRole('searchbox', { name: 'Find a class' });
   const roomManager = page.locator('.room-manager');
-  const roomName = roomManager.locator('input[name="name"]');
+  // The room manager edits catalogue rooms; an unsaved capacity is the draft that must survive.
+  const roomDraft = roomManager.locator('input[name="capacity"]');
+  const roomSave = roomManager.locator('button[type="submit"]');
   const exportMonth = page.getByRole('button', { name: 'Export this month', exact: true });
   const classId = fixtureClass;
   const teacherId = fixtureTeacher;
@@ -202,14 +206,14 @@ test('calendar keeps filters and an unsaved room through month loading, failure 
   await teacherFilter.selectOption(teacherId);
   await search.fill('Keep this class search');
   await roomManager.locator('summary').click();
-  await roomName.fill(`Unsaved room ${info.project.name}`);
+  await roomDraft.fill('37');
 
   const assertRetained = async () => {
     await expect(classFilter).toHaveValue(classId);
     await expect(teacherFilter).toHaveValue(teacherId);
     await expect(search).toHaveValue('Keep this class search');
     await expect(roomManager).toHaveAttribute('open', '');
-    await expect(roomName).toHaveValue(`Unsaved room ${info.project.name}`);
+    await expect(roomDraft).toHaveValue('37');
   };
   let releaseDelay!: () => void;
   const delay = new Promise<void>(resolve => { releaseDelay = resolve; });
@@ -238,7 +242,7 @@ test('calendar keeps filters and an unsaved room through month loading, failure 
     await expect(exportMonth).toBeDisabled();
     await expect(page.locator('.dense-day-total')).not.toContainText('0 sessions');
     await expect(page.locator('.dense-day-empty')).toHaveCount(0);
-    await expect(roomManager.getByRole('button', { name: 'Add room', exact: true })).toBeDisabled();
+    await expect(roomSave).toBeDisabled();
     await expect(month).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Next month' })).toBeEnabled();
     await expect(month).toBeFocused();
@@ -260,7 +264,7 @@ test('calendar keeps filters and an unsaved room through month loading, failure 
     await expect(page.locator('.dense-day-result-line')).toContainText('Operations are unavailable');
     await expect(month).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Previous month' })).toBeEnabled();
-    await expect(roomManager.getByRole('button', { name: 'Add room', exact: true })).toBeDisabled();
+    await expect(roomSave).toBeDisabled();
     await assertRetained();
     await page.screenshot({ path: info.outputPath('calendar-month-failure-retains-draft.png'), fullPage: true });
     if (process.env.REVIEW_DIR) await capture(page, info, { id: "08-month-unavailable", title: "Calendar: failed month keeps your work", check: "The failed month says unavailable. Class/teacher filters, search and the unsaved room remain. Retry is visible; unknown totals are not shown as zero." });
@@ -268,7 +272,8 @@ test('calendar keeps filters and an unsaved room through month loading, failure 
     await error.getByRole('button', { name: 'Try again', exact: true }).click();
     await expect(error).toHaveCount(0);
     await expect(exportMonth).toBeEnabled();
-    await expect(roomName).toBeEnabled();
+    await expect(roomDraft).toBeEnabled();
+    await expect(roomSave).toBeEnabled();
     await expect(month).toBeFocused();
     await expect(page.getByRole('button', { name: 'Previous month' })).toBeEnabled();
     await assertRetained();
@@ -285,7 +290,7 @@ test('calendar details release the modal when a reconnect read fails so retry st
   test.setTimeout(90_000);
   // Read-only synthetic demo account. Offline/reconnect uses the app's actual
   // query lifecycle; window focus deliberately does not refetch in this app.
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -309,7 +314,7 @@ test('calendar details release the modal when a reconnect read fails so retry st
   await expect(month).toBeEnabled();
   await month.fill(fixtureMonth);
   await page.locator(`.calendar-date:has(time[datetime="${fixtureDay}"])`).click();
-  await page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first().click();
+  await page.locator('.dense-day-session').filter(fixtureCard).first().click();
   const dialog = page.locator('.calendar-dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Close details', exact: true })).toBeVisible();
@@ -332,8 +337,8 @@ test('calendar details release the modal when a reconnect read fails so retry st
     failRead = false;
     await error.getByRole('button', { name: 'Try again', exact: true }).click();
     await expect(error).toHaveCount(0);
-    await expect(month).toBeEnabled();
-    await page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first().click();
+    await expect(page.locator('.calendar-day-controls input')).toBeEnabled();
+    await page.locator('.dense-day-session').filter(fixtureCard).first().click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Close details', exact: true })).toBeEnabled();
     await dialog.getByRole('button', { name: 'Close details', exact: true }).click();
@@ -348,7 +353,7 @@ test('an unresolved class link stays visible and choosing All clears its calenda
   test.setTimeout(90_000);
   // The unknown UUID is only a URL filter. No class or fixture is created.
   const linkedClass = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -373,14 +378,14 @@ test('an unresolved class link stays visible and choosing All clears its calenda
   await expect(classFilter).toHaveValue('');
   await expect(classFilter.locator('option:checked')).toHaveText('All');
   await page.locator(`.calendar-date:has(time[datetime="${fixtureDay}"])`).click();
-  await expect(page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first()).toBeVisible();
+  await expect(page.locator('.dense-day-session').filter(fixtureCard).first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('calendar-cleared-class-link-shows-seeded-classes.png'), fullPage: true });
   await page.unroute(endpoint);
 });
 
 test('failed metadata refresh retains month, filters and an unsaved room draft', async ({ page, context }, info) => {
   test.setTimeout(90_000);
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -400,8 +405,8 @@ test('failed metadata refresh retains month, filters and an unsaved room draft',
   await classFilter.selectOption(fixtureClass);
   const roomManager = page.locator('.room-manager');
   await roomManager.locator('summary').click();
-  const roomName = roomManager.locator('input[name="name"]');
-  await roomName.fill('Unsaved metadata-retry room');
+  const roomDraft = roomManager.locator('input[name="capacity"]');
+  await roomDraft.fill('37');
   let failMetadata = true;
   let failures = 0;
   const metadataEndpoint = '**/rest/v1/classes**';
@@ -422,15 +427,15 @@ test('failed metadata refresh retains month, filters and an unsaved room draft',
     await expect(month).toHaveValue(fixtureMonth);
     await expect(month).toBeEnabled();
     await expect(classFilter).toHaveValue(fixtureClass);
-    await expect(roomName).toHaveValue('Unsaved metadata-retry room');
-    await expect(roomName).toBeDisabled();
+    await expect(roomDraft).toHaveValue('37');
+    await expect(roomDraft).toBeDisabled();
     await expect(page.locator('.dense-day-result-line')).toContainText('Operations are unavailable');
-    if (process.env.REVIEW_DIR) await capture(page, info, { id: '10-metadata-unavailable', title: 'Metadata retry keeps the draft', check: 'After a school-metadata refresh fails, the month and filters remain, the unsaved room name is retained but cannot be submitted, and Retry is available. Month navigation still works.' });
+    if (process.env.REVIEW_DIR) await capture(page, info, { id: '10-metadata-unavailable', title: 'Metadata retry keeps the draft', check: 'After a school-metadata refresh fails, the month and filters remain, the unsaved room capacity is retained but cannot be submitted, and Retry is available. Month navigation still works.' });
     failMetadata = false;
     await retry.click();
     await expect(retry).toHaveCount(0);
-    await expect(roomName).toBeEnabled();
-    await expect(roomName).toHaveValue('Unsaved metadata-retry room');
+    await expect(roomDraft).toBeEnabled();
+    await expect(roomDraft).toHaveValue('37');
     await expect(classFilter).toHaveValue(fixtureClass);
     await expect(month).toBeFocused();
   } finally {

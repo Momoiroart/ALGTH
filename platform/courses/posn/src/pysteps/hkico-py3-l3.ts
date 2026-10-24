@@ -1,0 +1,310 @@
+// HKICO PY3 L3: break and continue (HKICO Python module 3, loops; the Owner-approved
+// module 3 plan). Our own HKICO-style steps with 5 cards (A-E), fix and write code steps, and the challenge on
+// HKICO Final Round 2024-2025 (Python), question 23 with its code and 5 choices as printed.
+// Recorded with CPython (scripts/py-run-steps.py); the right answers, code cases, references and "Show me how" plans are in
+// pysteps-keys/hkico-py3-l3.json, not here.
+import type { PyStepsLesson } from './types.ts';
+
+export const hkicoPy3L3: PyStepsLesson = {
+  format: 'py-steps',
+  id: 'hkico-py3-l3',
+  module: 'hkico-py-loops',
+  order: 3,
+  time: 20,
+  language: 'python',
+  title: { en: 'break and continue', th: 'break และ continue' },
+  story: {
+    en: 'Wun watches the sea. At the first ship the watch ends (break); a foggy minute is skipped and the watch goes on (continue).',
+    th: 'วุ่นเฝ้ามองทะเล พอเห็นเรือลำแรกก็เลิกเฝ้า (break) ส่วนนาทีที่มีหมอกก็ข้ามไปแล้วเฝ้าต่อ (continue)',
+  },
+  steps: [
+    {
+      id: 'predict',
+      phase: 'predict',
+      program: 'predict',
+      points: 0,
+      prompt: {
+        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '3\n1', th: '3\n1' },
+            note: { en: 'That is what continue would give: skip a number and go on. Check what break does instead.', th: 'นั่นคือผลของ continue ที่ข้ามตัวเลขแล้วทำต่อ ลองเช็กว่า break ทำอะไรต่างไป' },
+          },
+          { id: 'b', text: { en: '3\n8', th: '3\n8' }, note: { en: 'Check the order inside the loop: does print still run in the round where break happens?', th: 'ลองดูลำดับในลูป ในรอบที่เจอ break คำสั่ง print ยังได้ทำงานไหม' } },
+          {
+            id: 'c',
+            text: { en: '3\n8\n1\n9', th: '3\n8\n1\n9' },
+            note: { en: 'That is the loop without break. Check what break does once n > 5 is True.', th: 'นั่นคือลูปที่ไม่มี break ลองเช็กว่า break ทำอะไรเมื่อ n > 5 เป็น True' },
+          },
+          {
+            id: 'd',
+            text: { en: '3', th: '3' },
+            note: {
+              en: '3 is printed; at 8, n > 5 is True and break ends the whole loop, so 1 and 9 are never checked.',
+              th: 'พิมพ์ 3 แล้วพอถึง 8 เงื่อนไข n > 5 เป็น True และ break จบทั้งลูป จึงไม่ได้ดู 1 และ 9 เลย',
+            },
+          },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
+        ],
+      },
+    },
+    {
+      id: 'skip-and-stop',
+      phase: 'learn',
+      program: 'skip-and-stop',
+      runner: 'skip-and-stop',
+      points: 2,
+      prompt: {
+        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'For each k, check the two ifs in order. continue goes to the next k; break ends the loop.',
+        th: 'สำหรับ k แต่ละค่า ให้ตรวจ if ทั้งสองตามลำดับ continue ไป k ถัดไป ส่วน break จบลูป',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'true',
+        many: true,
+        count: 2,
+        options: [
+          {
+            id: 'a',
+            text: { en: 'continue skips the print for k = 3 and goes on with k = 4.', th: 'continue ข้าม print ตอน k = 3 แล้วทำต่อที่ k = 4' },
+            note: { en: '3 % 3 == 0, so continue jumps to the next round.', th: '3 % 3 == 0 continue จึงข้ามไปรอบถัดไป' },
+          },
+          {
+            id: 'b',
+            text: { en: 'When k is 5 the loop ends, so 6 is never checked.', th: 'พอ k เป็น 5 ลูปจะจบ จึงไม่ได้ตรวจ 6 เลย' },
+            note: { en: 'break ends the whole loop at k = 5.', th: 'break จบทั้งลูปตอน k = 5' },
+          },
+          {
+            id: 'c',
+            text: { en: 'continue ends the loop, like break does.', th: 'continue จบลูปเหมือน break' },
+            note: {
+              en: 'continue only skips the rest of one round; the loop goes on.',
+              th: 'continue แค่ข้ามส่วนที่เหลือของรอบนั้น ลูปยังทำต่อ',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: 'The program prints 1, 2, 4 and 6.', th: 'โปรแกรมพิมพ์ 1, 2, 4 และ 6' },
+            note: { en: 'Not every k gets printed. Check the two ifs for each k, in order.', th: 'ไม่ใช่ k ทุกค่าที่ถูกพิมพ์ ลองตรวจ if ทั้งสองกับ k แต่ละค่าตามลำดับ' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'while-continue',
+      phase: 'practise',
+      program: 'while-continue',
+      points: 2,
+      prompt: {
+        en: 'Careful: i grows before the continue. What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'ระวัง i เพิ่มขึ้นก่อน continue What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'Go round by round: first i grows, then the if, then print.', th: 'ไล่ทีละรอบ: i เพิ่มก่อน แล้วตรวจ if แล้วจึง print' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '1\n2\n3\n4\n5', th: '1\n2\n3\n4\n5' },
+            note: { en: 'That is the loop without continue. Check which i makes continue skip the print.', th: 'นั่นคือลูปที่ไม่มี continue ลองเช็กว่า i ค่าไหนที่ทำให้ continue ข้าม print' },
+          },
+          {
+            id: 'b',
+            text: { en: '1\n3\n4\n5', th: '1\n3\n4\n5' },
+            note: { en: 'i grows first, so the prints are 1, 3, 4, 5: only i = 2 is skipped.', th: 'i เพิ่มก่อน จึงพิมพ์ 1, 3, 4, 5 มีแค่ i = 2 ที่ถูกข้าม' },
+          },
+          {
+            id: 'c',
+            text: { en: '0\n1\n3\n4', th: '0\n1\n3\n4' },
+            note: { en: 'i grows before print. Check which i the first and the last print show.', th: 'i เพิ่มก่อน print ลองเช็กว่า print ครั้งแรกและครั้งสุดท้ายแสดง i ค่าไหน' },
+          },
+          {
+            id: 'd',
+            text: { en: '1', th: '1' },
+            note: { en: 'That is what break would give. continue skips one round and the loop goes on.', th: 'นั่นคือผลของ break แต่ continue ข้ามแค่รอบเดียวแล้วลูปทำต่อ' },
+          },
+          {
+            id: 'e',
+            text: { en: 'It never stops', th: 'It never stops' },
+            note: { en: 'i grows before continue, so i still reaches 5 and the loop ends.', th: 'i เพิ่มก่อน continue i จึงยังไปถึง 5 และลูปจบ' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'first-match',
+      phase: 'practise',
+      program: 'first-match',
+      points: 2,
+      prompt: {
+        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
+        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: { en: 'After a for loop, i keeps the value it had when the loop ended.', th: 'หลังลูป for ตัวแปร i ยังเก็บค่าตอนที่ลูปจบไว้' },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: '1', th: '1' },
+            note: { en: '\'oar\' is first at position 1, and break ends the loop there, so i stays 1.', th: '\'oar\' อยู่ครั้งแรกที่ตำแหน่ง 1 และ break จบลูปตรงนั้น i จึงค้างที่ 1' },
+          },
+          {
+            id: 'b',
+            text: { en: '3', th: '3' },
+            note: { en: 'That is the loop without break: it runs to the end, and i is 3.', th: 'นั่นคือลูปที่ไม่มี break ซึ่งทำงานจนจบ และ i เป็น 3' },
+          },
+          {
+            id: 'c',
+            text: { en: '2', th: '2' },
+            note: { en: 'Positions start at 0. Count again up to the first \'oar\'.', th: 'ตำแหน่งเริ่มจาก 0 ลองนับใหม่จนถึง \'oar\' ตัวแรก' },
+          },
+          {
+            id: 'd',
+            text: { en: '4', th: '4' },
+            note: { en: 'range(len(words)) is range(4), which stops at 3, so i is never 4.', th: 'range(len(words)) คือ range(4) ซึ่งหยุดที่ 3 i จึงไม่มีวันเป็น 4' },
+          },
+          {
+            id: 'e',
+            text: { en: 'Error', th: 'Error' },
+            note: { en: 'After a for loop its variable keeps its last value, so print(i) works.', th: 'หลังลูป for ตัวแปรของลูปยังเก็บค่าสุดท้ายไว้ print(i) จึงทำงานได้' },
+          },
+        ],
+      },
+    },
+    {
+      id: 'fix',
+      phase: 'fix',
+      points: 5,
+      prompt: {
+        en: 'The Beacon reads ship names, one per line, until the word end. A line that starts with # is a note: skip it. Print a list of the ship names. In the example we enter Gull, #late, Tern and end, so the screen should show [\'Gull\', \'Tern\']. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ประภาคารรับชื่อเรือทีละบรรทัดจนเจอคำว่า end บรรทัดที่ขึ้นต้นด้วย # เป็นบันทึก ให้ข้ามไป แล้วพิมพ์ลิสต์ชื่อเรือ ในตัวอย่าง ป้อน Gull, #late, Tern และ end จอจึงควรขึ้น [\'Gull\', \'Tern\'] {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+      },
+      hint: {
+        en: 'Press \'Run\' with the example. break ends the whole loop; continue skips to the next round. Which one fits end, and which fits a note?',
+        th: 'กด \'รัน\' ด้วยตัวอย่าง break จบทั้งลูป ส่วน continue ข้ามไปรอบถัดไป อันไหนเหมาะกับ end และอันไหนเหมาะกับบันทึก',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        showHow: 'partial',
+        starter: 'kept = []\nwhile True:\n    w = input()\n    if w == \'end\':\n        continue\n    if w[0] == \'#\':\n        break\n    kept.append(w)\nprint(kept)\n',
+        visibleCases: [{ id: 'case-1', input: ['Gull', '#late', 'Tern', 'end'], expected: ['[\'Gull\', \'Tern\']'] }],
+        skeleton: 'kept = []\nwhile True:\n    w = input()\n    # end: stop reading for good\n    if w == \'end\':\n        ___\n    # a note: skip it, keep reading\n    if w[0] == \'#\':\n        ___\n    kept.append(w)\nprint(kept)\n',
+        skeletonTh: 'kept = []\nwhile True:\n    w = input()\n    # end: เลิกอ่านไปเลย\n    if w == \'end\':\n        ___\n    # บันทึก: ข้ามไป แล้วอ่านต่อ\n    if w[0] == \'#\':\n        ___\n    kept.append(w)\nprint(kept)\n',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 5,
+      prompt: {
+        en: 'Write a program. Read a whole number n (2 or more). Try d = 2, 3, 4, ... and stop at the first d that divides n (n % d == 0); then print that d. In the example we enter 15, so the screen should show 3. Press \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n (2 ขึ้นไป) ลอง d = 2, 3, 4, ... แล้วหยุดที่ d ตัวแรกที่หาร n ลงตัว (n % d == 0) จากนั้นพิมพ์ d ตัวนั้น ในตัวอย่าง ป้อน 15 จอควรขึ้น 3 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'A for loop over range(2, n + 1) always meets a number that goes into n exactly (n itself at the latest). Use break at that point: after the loop, the loop variable still keeps that number.',
+        th: 'ลูป for บน range(2, n + 1) เจอตัวเลขที่หาร n ลงตัวเสมอ (อย่างน้อยคือ n เอง) ให้ break ตรงนั้น และหลังลูป ตัวแปรของลูปยังเก็บตัวเลขนั้นไว้',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '# 1. Read n\n\n# 2. Try d = 2, 3, ...; stop at the first d that divides n\n\n# 3. Print d\n',
+        visibleCases: [{ id: 'case-1', input: ['15'], expected: ['3'] }],
+        skeleton: 'n = int(input())\nfor d in range(2, n + 1):\n    if n % d == 0:\n        # the first one found: stop the loop\n        ___\nprint(d)\n',
+        skeletonTh: 'n = int(input())\nfor d in range(2, n + 1):\n    if n % d == 0:\n        # เจอตัวแรกแล้ว: หยุดลูป\n        ___\nprint(d)\n',
+      },
+    },
+    {
+      id: 'challenge',
+      phase: 'challenge',
+      program: 'challenge',
+      points: 5,
+      source: {
+        en: 'HKICO Final Round 2024-2025 (Python), question 23: the code and the 5 choices as printed.',
+        th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 23: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
+      },
+      prompt: {
+        en: 'Challenge from a real HKICO paper! short() runs its loop over the letters of "talking" and gives back out. Which of the following will be printed after the execution of the script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! short() วนลูปทีละตัวอักษรของ "talking" แล้วส่ง out กลับมา Which of the following will be printed after the execution of the script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+      },
+      ask: {
+        kind: 'choice',
+        mode: 'output',
+        options: [
+          {
+            id: 'a',
+            text: { en: 'tlk', th: 'tlk' },
+            note: {
+              en: 't is added; a is skipped by continue; l and k are added; at i, break ends the loop, so short gives tlk.',
+              th: 't ถูกเพิ่ม a ถูก continue ข้ามไป l และ k ถูกเพิ่ม พอถึง i คำสั่ง break จบลูป short จึงให้ tlk',
+            },
+          },
+          {
+            id: 'b',
+            text: { en: 'talk', th: 'talk' },
+            note: {
+              en: 'That keeps the a. Check what continue does to the rest of that round.',
+              th: 'นั่นคือเก็บ a ไว้ด้วย ลองเช็กว่า continue ทำอะไรกับส่วนที่เหลือของรอบนั้น',
+            },
+          },
+          {
+            id: 'c',
+            text: { en: 'ting', th: 'ting' },
+            note: {
+              en: 'The loop starts at the first letter, t. Go letter by letter and check each if.',
+              th: 'ลูปเริ่มที่ตัวอักษรแรก t ลองไล่ทีละตัวอักษรแล้วตรวจ if ทุกตัว',
+            },
+          },
+          {
+            id: 'd',
+            text: { en: 'tlkng', th: 'tlkng' },
+            note: { en: 'That keeps going after the i. Check what break does there.', th: 'นั่นคือทำต่อหลัง i ลองเช็กว่า break ทำอะไรตรงนั้น' },
+          },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+        ],
+      },
+    },
+  ],
+  hints: [
+    {
+      en: 'Go letter by letter through talking. continue skips the rest of the round (the letter is not added); break ends the loop.',
+      th: 'ไล่ทีละตัวอักษรของ talking: continue ข้ามส่วนที่เหลือของรอบ (ตัวอักษรนั้นไม่ถูกเพิ่ม) ส่วน break จบลูป',
+      math: [{ en: 'talking = t, a, l, k, i, n, g', th: 'talking = t, a, l, k, i, n, g' }],
+    },
+    {
+      en: 'Letter by letter:',
+      th: 'ทีละตัวอักษร:',
+      math: [
+        { en: 't → out = \'t\'', th: 't → out = \'t\'' },
+        { en: 'a → continue: skipped', th: 'a → continue: ข้าม' },
+        { en: 'l, k → out = \'tlk\'', th: 'l, k → out = \'tlk\'' },
+        { en: 'i → break: the loop ends, short gives tlk. Answer: A', th: 'i → break: ลูปจบ short ให้ tlk ตอบข้อ A' },
+      ],
+    },
+  ],
+  recap: {
+    en: 'break ends the whole loop at once; continue skips the rest of this round and goes on with the next. Both work in for and while loops. After a for loop, its variable keeps the last value it had. while True: runs until a break.',
+    th: 'break จบทั้งลูปทันที ส่วน continue ข้ามส่วนที่เหลือของรอบนี้แล้วทำรอบถัดไป ใช้ได้ทั้งในลูป for และ while หลังลูป for ตัวแปรของลูปยังเก็บค่าสุดท้ายไว้ และ while True: ทำงานไปจนกว่าจะเจอ break',
+  },
+  notePrompt: { en: 'When do you use break, and when continue?', th: 'เมื่อไหร่ใช้ break และเมื่อไหร่ใช้ continue' },
+  trap: {
+    line: 5,
+    code: 'break',
+    habit: null,
+    trap: { en: 'Thinking break only skips the letter i, like continue.', th: 'คิดว่า break แค่ข้ามตัว i เหมือน continue' },
+    rule: { en: 'break ends the whole loop at once; continue only skips to the next round.', th: 'break จบทั้งลูปทันที ส่วน continue แค่ข้ามไปรอบถัดไป' },
+  },
+};

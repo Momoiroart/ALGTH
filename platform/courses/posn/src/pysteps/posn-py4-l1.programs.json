@@ -1,0 +1,12 @@
+{
+ "predict": {"code": "count = 0\nn = 1\nwhile n <= 6:\n    if n % 3 == 0:\n        count = count + 1\n    n = n + 1\nprint(count)\n"},
+ "rounds": {"code": "n = 1\ncount = 0\nwhile n <= 10:\n    if n % 2 == 0 or n % 5 == 0:\n        count = count + 1\n    n = n + 1\nprint(count)\n", "trace": true},
+ "andor": {"code": "n = 1\ncount = 0\nwhile n <= 20:\n    if n % 2 == 0 and n % 3 == 0:\n        count = count + 1\n    n = n + 1\nprint(count)\n"},
+ "down": {"code": "a = 20\ncount = 0\nwhile a > 0:\n    if a % 6 == 0:\n        count = count + 1\n    a = a - 1\nprint(count, a)\n", "trace": true},
+ "tile": {"code": "n = 7\ncount = 0\nwhile n ____ 35:\n    if n % 7 == 0:\n        count = count + 1\n    n = n + 1\nprint(count)\n", "show": true},
+ "tile-le": {"code": "n = 7\ncount = 0\nwhile n <= 35:\n    if n % 7 == 0:\n        count = count + 1\n    n = n + 1\nprint(count)\n"},
+ "tile-lt": {"code": "n = 7\ncount = 0\nwhile n < 35:\n    if n % 7 == 0:\n        count = count + 1\n    n = n + 1\nprint(count)\n"},
+ "tile-gt": {"code": "n = 7\ncount = 0\nwhile n > 35:\n    if n % 7 == 0:\n        count = count + 1\n    n = n + 1\nprint(count)\n"},
+ "q53": {"code": "n=55\ncount = 0\nwhile n <= 80:\n       if   n % 2 == 0 or n % 7 == 0:\n            count = count + 1\n       n= n+1\nprint(count)\n"},
+ "challenge": {"code": "A  =  50\nx  =  0\nwhile A > 0 and A < 100:\n    if A%7 == 0 or A%11 == 0:\n        x  =  x + 1\n    A = A - 1\nprint(x)\n"}
+}

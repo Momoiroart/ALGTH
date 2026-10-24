@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Code2, Globe2, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarCheck2, CalendarDays, Check, CheckCircle2, Code2, Globe2, Lock, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { Avatar } from '../student/Avatar';
 import { AlgonovaLink } from '../student/LearnsElsewhere';
+import { placeIcon } from '../student/WorldPlaces';
+import { worldPlaces } from '../student/worldGrowth';
 import { useFamilyCopy } from './copy';
 import { FamilyCalendar } from './FamilyCalendar';
-import { childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, groupMoments, nextOpenLesson, openLessonIds, type ChildStatus } from './familyModel';
+import { childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, groupMoments, nextOpenLesson, openLessonIds, weekDays, type ChildStatus } from './familyModel';
 import './family.css';
 
 // The family page is read in a spare minute: who, how is it going, what's next, what did the teacher
@@ -25,9 +27,10 @@ export const childClassMembers = (client: Pick<SupabaseClient, 'from'>, childId:
 
 /** The child's classes with where each one learns, so a child whose every class is on learn.algonova.id is told so. A
  * backend without migration 20260930010000 has no learning_platform column (42703; every class learns here), so the
- * names are then read without it instead of failing. */
+ * names are then read without it instead of failing. The class's own branch (the same migration) colours a meeting
+ * with no room in the calendar, as on the staff calendar. */
 export async function childClasses(client: Pick<SupabaseClient, 'from'>, classIds: string[]) {
-  const result = await client.from('classes').select('id,name,status,learning_platform').in('id', classIds);
+  const result = await client.from('classes').select('id,name,status,learning_platform,branch').in('id', classIds);
   if (result.error?.code !== '42703') return result;
   return await client.from('classes').select('id,name,status').in('id', classIds);
 }
@@ -56,10 +59,11 @@ function useChildDetails(childId: string | undefined) {
     const client = await getSupabaseClient(); const id = childId!;
     const weekAgo = new Date(Date.now() - WEEK_MS).toISOString();
     const [progress, xp, events, weekRuns, awards, members, notes] = await Promise.all([
-      client.from('lesson_progress').select('lesson_id,status,time_spent_seconds,completed_at').eq('student_id', id),
-      client.from('xp_ledger').select('amount').eq('student_id', id),
+      client.from('lesson_progress').select('lesson_id,status,time_spent_seconds,completed_at,hints_used').eq('student_id', id),
+      client.from('xp_ledger').select('amount,created_at').eq('student_id', id),
       client.from('activity_events').select('id,kind,lesson_id,created_at').eq('student_id', id).order('created_at', { ascending: false }).limit(30),
-      client.from('activity_events').select('id', { count: 'exact', head: true }).eq('student_id', id).eq('kind', 'run').gte('created_at', weekAgo),
+      // The count is exact; the times mark the days on the 7-day strip. shortcut: only the latest 1000 run times are read, enough for one child in a week.
+      client.from('activity_events').select('created_at', { count: 'exact' }).eq('student_id', id).eq('kind', 'run').gte('created_at', weekAgo).order('created_at', { ascending: false }).limit(1000),
       client.from('student_achievements').select('achievement_id,awarded_at,achievements(name)').eq('student_id', id),
       childClassMembers(client, id),
       client.from('teacher_notes').select('id,body,created_at').eq('student_id', id).eq('share_with_parents', true).order('created_at', { ascending: false }).limit(20),
@@ -82,12 +86,12 @@ function useChildDetails(childId: string | undefined) {
     if (courses.error || lessons.error) throw new Error('courses');
     const lessonRows = lessons.data as { id: string; course_id: string; title: Label; sort_order: number }[];
     return {
-      progress: progress.data, xp: xp.data.reduce((sum, row) => sum + row.amount, 0), events: events.data, weekRuns: weekRuns.count ?? 0,
+      progress: progress.data, xp: xp.data.reduce((sum, row) => sum + row.amount, 0), xpRows: xp.data, events: events.data, weekRuns: weekRuns.count ?? 0, runTimes: weekRuns.data.map(row => row.created_at as string),
       awards: awards.data, notes: notes.data ?? [], notesUnavailable: !!notes.error,
       courses: courses.data as { id: string; title: Label; slug: string }[], lessons: lessonRows,
       totals: childCourseTotals(classIds, classCourses.data, access.data, lessonRows, progress.data, courses.data.map(course => course.id)),
       open: openLessonIds(classIds, access.data),
-      classIds, classes: (classes.data ?? []) as { id: string; name: string; learning_platform?: string | null }[], classesUnavailable: !!classes.error,
+      classIds, classes: (classes.data ?? []) as { id: string; name: string; learning_platform?: string | null; branch?: string | null }[], classesUnavailable: !!classes.error,
       sessions: sessions.data ?? [], sessionsUnavailable: !!sessions.error,
     };
   } });
@@ -161,6 +165,7 @@ export function FamilyPage() {
   const retry = (refetch: () => unknown, message: string) => <div role="alert"><p>{message}</p><button onClick={() => void refetch()}>{t.tryAgain}</button></div>;
   const courseName = (id: string) => { const course = data?.courses.find(item => item.id === id); return label(course?.title, auth.locale, course?.slug); };
   const className = (id: string) => data?.classes.find(c => c.id === id)?.name || t.classFallback;
+  const classBranch = (id: string) => data?.classes.find(c => c.id === id)?.branch;
 
   // Numbers that count up need hooks at the top level, so they are computed before the summary.
   const weekCount = data ? completedThisWeek(data.progress) : 0;
@@ -177,6 +182,14 @@ export function FamilyPage() {
     const StatusIcon = statusIcon[status]; const next = data.sessions[0]; const note = data.notes[0];
     const moments = groupMoments(data.events);
     const courses = [...data.totals].sort((a, b) => courseName(a.courseId).localeCompare(courseName(b.courseId)));
+    // The last 7 days: a day counts when a lesson was finished, XP was earned or code was run. Hints are kept per
+    // lesson, so "without a hint" covers only the lessons finished this week.
+    const since = Date.now() - WEEK_MS; const recent = (value: string | null) => !!value && Date.parse(value) >= since;
+    const weekDone = data.progress.filter(row => row.status === 'completed' && recent(row.completed_at));
+    const days = weekDays([...weekDone.map(row => row.completed_at), ...data.xpRows.map(row => row.created_at), ...data.runTimes]);
+    const weekXp = data.xpRows.filter(row => recent(row.created_at)).reduce((sum, row) => sum + row.amount, 0);
+    const weekday = (key: string, style: 'short' | 'long') => new Intl.DateTimeFormat(locale, style === 'short' ? { weekday: 'short', timeZone: 'UTC' } : { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
+    const placeLocale = auth.locale === 'en' ? 'en' : 'th';
     summary = <div className="family-layout">
       <section className="family-status" data-status={status} aria-labelledby="family-status-title">
         {status === 'active'
@@ -186,12 +199,26 @@ export function FamilyPage() {
         <div><h2 id="family-status-title">{t.status[status].title}</h2><p>{t.status[status].body(week, data.weekRuns)}</p></div>
       </section>
       <div className="family-tiles">
-        <Tile icon={BookOpen} title={t.tileWeek} value={t.tileWeekValue(weekShown)} sub={t.tileWeekSub(data.weekRuns)} target="family-moments"/>
+        <Tile icon={BookOpen} title={t.tileWeek} value={t.tileWeekValue(weekShown)} sub={t.tileWeekSub(data.weekRuns)} target="family-week"/>
         <Tile icon={CheckCircle2} title={t.tileCourse} value={open ? `${percentShown}%` : '–'} sub={open ? t.tileCourseSub(done, open) : elsewhere ? t.tileCourseElsewhere : t.tileCourseNone} target="family-courses" art={open ? <TileRing share={done / open}/> : undefined}/>
         {/* A failed request says so; it never pretends there is nothing scheduled or nothing written. */}
         <Tile icon={CalendarDays} title={t.tileNext} value={data.sessionsUnavailable ? t.tileUnavailable : next ? day(next.starts_at) : t.tileNextNone} sub={!data.sessionsUnavailable && next ? className(next.class_id) : undefined} target="family-calendar"/>
         <Tile icon={MessageSquareText} title={t.tileNote} value={data.notesUnavailable ? t.tileUnavailable : note ? note.body : t.tileNoteNone} sub={!data.notesUnavailable && note ? date(note.created_at) : undefined} target="family-reports"/>
       </div>
+      <section className="family-panel family-week" id="family-week" aria-labelledby="family-week-title"><h2 id="family-week-title"><CalendarCheck2 size={20} aria-hidden="true"/>{t.weekTitle}</h2>
+        <ol className="family-week-days" aria-label={t.weekDays}>{days.map(item => {
+          const name = item.today ? `${weekday(item.key, 'long')}, ${t.today}` : weekday(item.key, 'long');
+          return <li key={item.key} data-learned={item.learned || undefined} data-today={item.today || undefined}>
+            <span aria-hidden="true">{weekday(item.key, 'short')}</span>
+            <span className="family-week-dot" role="img" aria-label={item.learned ? t.dayLearned(name) : t.dayRest(name)}>{item.learned && <Check size={18} aria-hidden="true"/>}</span>
+          </li>;
+        })}</ol>
+        <ul className="family-week-facts">
+          <li>{t.weekLearnedDays(days.filter(item => item.learned).length)}</li>
+          <li>{t.weekXp(weekXp)}</li>
+          {weekDone.length > 0 && <li>{t.weekNoHint(weekDone.filter(row => row.hints_used === 0).length, weekDone.length)}</li>}
+        </ul>
+      </section>
       {/* Teacher reports, then course status, one under the other; the class calendar runs down the side. */}
       <section className="family-panel family-reports" id="family-reports"><h2><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>
         {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? <p>{t.noNotes}</p> : <>
@@ -214,9 +241,22 @@ export function FamilyPage() {
       </section>
       <div className="family-side">
         {data.classesUnavailable && <p role="status">{t.classesUnavailable}</p>}
-        <FamilyCalendar classIds={data.classIds} className={className}/>
+        <FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch} studentId={childId}/>
       </div>
       <div className="family-more">
+        {/* The same three places the child sees in My World, opened by the same XP total. */}
+        <section className="family-panel family-world" aria-labelledby="family-world-title"><h2 id="family-world-title"><Globe2 size={20} aria-hidden="true"/>{t.worldTitle(child?.display_name ?? '')}</h2>
+          <p className="family-world-sub">{[child?.world_name, t.worldXp(data.xp)].filter(Boolean).join(' · ')}</p>
+          <ol className="family-world-places">{worldPlaces(data.xp).map(place => {
+            const Icon = placeIcon[place.id];
+            return <li key={place.id} data-state={place.state}>
+              <span className="family-world-icon" aria-hidden="true"><Icon size={22}/></span>
+              <div><strong>{place.name[placeLocale]}</strong>
+                <small>{place.state === 'unlocked' ? <><CheckCircle2 size={14} aria-hidden="true"/>{t.placeOpen}</> : place.state === 'next' ? t.placeToGo(place.toGo) : <><Lock size={14} aria-hidden="true"/>{t.placeAt(place.xp)}</>}</small>
+              </div>
+            </li>;
+          })}</ol>
+        </section>
         <section className="family-panel"><h2><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>
           {!data.awards.length ? <p>{t.noAchievements}</p> : <ul className="family-badges">{data.awards.map(item => <li key={item.achievement_id}><Trophy size={16} aria-hidden="true"/>{label((item.achievements as unknown as { name: Label })?.name, auth.locale, item.achievement_id)}<small>{date(item.awarded_at)}</small></li>)}</ul>}
         </section>

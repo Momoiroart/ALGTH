@@ -1,0 +1,102 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000105",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "slices": "a,b",
+  "step": "d",
+  "past": "a",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "w = input()\nprint(w[0:3], w[-3:])\n",
+   "how": "# the first 3 letters sit at 0, 1, 2: w[0:3]\n# the last 3 start at -3 and run to the end: leave the end out\nprint(w[0:3], w[-3:])\n# line 1 stays as it is\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "elephant"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "sun"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "planet"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "rainbow"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "moon"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input()\nr = w[::-1]\nprint(r, w == r)\n",
+   "how": "# a step of -1 walks the word backwards\nr = w[::-1]\n# read w first; then print r, and whether w == r\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "level"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "tide"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "noon"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "a"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "island"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

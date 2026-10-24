@@ -1,12 +1,22 @@
 // The POSN written-test player: practise the printed question by hand like the real test (answer box +
 // optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Star } from 'lucide-react';
-import type { LearningEvidence } from '@algorithmics/course-sdk';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowDown, ChartColumnIncreasing, Play, Square, Star } from 'lucide-react';
+import { cue, isCalm, type LearningEvidence } from '@algorithmics/course-sdk';
+import { runLog, runPlan, type RunStep } from './stage/scene.ts';
+import { RunLog } from './components/RunLog.tsx';
 import { AnswerBox } from './components/AnswerBox.tsx';
+import { EmptyState } from './components/EmptyState.tsx';
+import { jumpCue } from './components/feedback.ts';
+import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
+import { GameStage } from './components/GameStage.tsx';
+import { TrainPlaybackContext } from './components/scenes/TrainScene.tsx';
+import type { TrainSnapshot } from './components/scenes/train3d.ts';
+import { JumpMath, type JumpState } from './components/JumpMath.tsx';
 import { CodeView } from './components/CodeView.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { CrackPattern } from './components/CrackPattern.tsx';
 import { Explain } from './components/Explain.tsx';
 import { HelpPanel } from './components/HelpPanel.tsx';
 import { Notebook } from './components/Notebook.tsx';
@@ -17,7 +27,11 @@ import { ResultCard } from './components/ResultCard.tsx';
 import { canAddCalc, canRemoveCalc, ScratchPaper } from './components/ScratchPaper.tsx';
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
-import { useMedia, WIDE } from './components/useMedia.ts';
+import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
+import { WunHelper } from './components/WunHelper.tsx';
+import { newLook, traceFriendState } from './components/friendStates.ts';
+import { colourMap } from './components/scenes/colours.ts';
+import { PHONE, useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
@@ -25,13 +39,20 @@ import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
 import { trapCard } from './trapCard.ts';
 import {
-  CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
-  parseWorksheet, reach, replayLimit, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
+  CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, isCharVar, isDash, lessonLines, norm, paperLimit, paperRows,
+  parseWorksheet, reach, replayLimit, sentMarks, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
+import { stageFor } from './stage/py.ts';
+import { rowViews } from './stage/run.ts';
 import './trace.css';
+import { focusPlan, TraceFocus } from './components/TraceFocus.tsx';
+import { focusText } from './focus-copy.ts';
 
 export type { Prediction };
+/** Two sets of rows hold the same text in every cell. */
+const sameRows = (a: readonly (readonly string[])[], b: readonly (readonly string[])[]) =>
+  a.length === b.length && a.every((row, r) => row.length === b[r].length && row.every((cell, c) => cell === b[r][c]));
 export interface TracePlaygroundProps {
   lesson: TraceLesson; locale: Locale;
   /** The compiled trace; loaded from lesson.trace() (a lazy chunk) when not given. */
@@ -64,7 +85,17 @@ export interface TracePlaygroundProps {
   onRetry?: () => Promise<boolean> | void;
   /** The app's next step after the lesson is finished, shown under the passed result, where hand-in brings the learner. */
   finishSlot?: ReactNode;
+  /**
+   * The learner's own explorer (the app's Avatar, decorative), drawn by the island scene where the brief puts the explorer;
+   * omitted, a scene draws no stand-in (Lantern Isles brief 1.0 R8).
+   */
+  explorer?: ReactNode;
 }
+
+/** One step of "Run my answers" on screen: about the brief's beat (≤ 900 ms), so each box can be seen and heard. */
+const RUN_STEP_MS = 800;
+/** Less of the game than this in view (CSS px: about its round dots alone) counts as scrolled out, so a focused box pins it. */
+const GAME_SEEN_PX = 140, GAME_BACK_PX = 220;
 
 export function TracePlayground(props: TracePlaygroundProps) {
   return <Loader key={props.lesson.id} {...props}/>;
@@ -122,6 +153,18 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // By printed line number (E5: a paper may number its code from 7 or 8).
   const code = useMemo(() => lessonLines(lesson), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
+  // What the code does: each column's recipe, from the code alone (Relief 11:37, P1 2), and which names hold letters.
+  // The lesson's language family: C (compiled) or Python (fastxpson), each with its own syntax and arithmetic.
+  const { recipe: recipeOf, family } = stageFor(lesson);
+  // The same-frame card (row 9): C lessons on the new look; the classic look keeps the four-column worksheet.
+  const focus = lesson.language !== 'python' && newLook();
+  const plainRecipe = useMemo(() => recipeOf(lesson, code), [lesson, code, recipeOf]);
+  // A short loop (TraceTable.short) has no far round: Jump ahead gets no columns, so it says there is none.
+  const jumpRecipe = useMemo(() => (lesson.table.short ? { ...plainRecipe, cells: plainRecipe.cells.map(cell => ({ ...cell, target: '' })) } : plainRecipe), [plainRecipe, lesson.table.short]);
+  // Each column in its variable's colour, as the game draws it (the same value, the same colour in both views).
+  const columnColours = useMemo(() => { const map = colourMap(plainRecipe); return plainRecipe.cells.map(cell => (cell.target ? map.get(cell.target) : undefined)); }, [plainRecipe]);
+  const charNames = useMemo(() => new Set(trace.vars.filter(name => isCharVar(trace, name))), [trace]);
+  const charColumns = useMemo(() => table.columns.map(column => isCharVar(trace, column.var)), [trace, table]);
   const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
   const facts = useMemo(() => ({ ...traceFacts(trace, rounds, table), ...answerFacts(lesson, trace) }), [trace, rounds, table, lesson]);
   const words = useMemo(() => lessonWords(lesson, trace, code), [code, trace, lesson]);
@@ -130,6 +173,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
+  // This player is keyed by lesson; only the main/pinned presentation shares this plain snapshot.
+  const [predictionRequest, setPredictionRequest] = useState(0);
+  const [focusRequest, setFocusRequest] = useState<{ row: number; col: number } | null>(null);
+  const [trainPlayback, setTrainPlayback] = useState<{ current: TrainSnapshot | null }>(() => ({ current: null }));
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [hints, setHints] = useState(Math.min(Math.max(props.initialHints ?? 0, 0), 2));
   // A retry carried on from the server (initialRetry), only for a saved pass still at half its practice points.
@@ -162,15 +209,27 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [saving, setSaving] = useState(false); const [error, setError] = useState('');
   const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
   const [focusColumn, setFocusColumn] = useState<number | null>(null);
+  const [stageCell, setStageCell] = useState<StageFocus | null>(null);
+  // "Run my answers" (the Owner, 10 Oct 13:39): the child's own boxes played in order; `at` is the step on show.
+  const [run, setRun] = useState<{ steps: RunStep[]; stop: 'look' | 'end'; at: number; done: boolean } | null>(null);
+  // The far round's check from "Jump to a far round", for the game's leap to the flag.
+  const [jump, setJump] = useState<JumpState | null>(null);
+  // The cell being typed in: no mark for it until a pause, Enter or leaving the box (Relief 11:37, P2 6).
+  const [typing, setTyping] = useState<StageFocus | null>(null);
+  useEffect(() => { if (!typing) return; const timer = window.setTimeout(() => setTyping(null), 700); return () => window.clearTimeout(timer); }, [typing, sheet.rows]);
   const [replay, setReplay] = useState<{ at: number } | null>(null);
   // "Draw it" in the replay's Screen (idea 3): kept on between replays of this visit, never saved.
   const [drawn, setDrawn] = useState(false);
   const [confirm, setConfirm] = useState<'answer' | 'practise' | null>(null);
   const [note, setNote] = useState(props.note ?? '');
+  // One tool open at a time (audit P1-1); a tool that has to show something opens itself (scratch line, worked answer).
+  const [tool, setTool] = useState<ToolKey | null>(null);
+  // How to answer is open on a first visit, folded after (audit P2-14), and folded on a wide page to keep one screen;
+  // the child can toggle it any time.
   const launcher = useRef<HTMLElement | null>(null);
   const answerRef = useRef<HTMLElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
-  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE);
+  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE); const phone = useMedia(PHONE); const [sheetOpen, setSheetOpen] = useState(false); const crackRef = useRef<HTMLHeadingElement>(null); const [crackOpen, setCrackOpen] = useState(0);
   // Predict moves between the page and the side panel when the width crosses the wide breakpoint (a tablet
   // turning, a window resize). If it had keyboard focus, put focus back on the same choice (or the card).
   const predictBox = useRef<HTMLFieldSetElement>(null); const predictFocus = useRef<string | null>(null); const wasWide = useRef(wide);
@@ -182,15 +241,65 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const target = (where ? box.querySelector<HTMLElement>(`button[data-choice="${where}"]:not(:disabled)`) : null) ?? box;
     target.focus();
   }, [wide]);
+  // A wide page fits the sheet to the screen (the Owner 20:40: one screen, no scroll): its columns scroll on their own,
+  // the game stays on top of the table and the answer stays in view. A screen too short for it keeps the natural page.
+  const sheetRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    if (!wide || !sheet) return;
+    const fit = () => {
+      const top = sheet.getBoundingClientRect().top + window.scrollY;
+      const height = Math.floor(window.innerHeight - top - 12);
+      if (height >= 440) { sheet.style.setProperty('--trace-fit', `${height}px`); sheet.dataset.fit = ''; }
+      else { sheet.style.removeProperty('--trace-fit'); delete sheet.dataset.fit; }
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    watch?.observe(document.body);
+    return () => { window.removeEventListener('resize', fit); watch?.disconnect(); sheet.style.removeProperty('--trace-fit'); delete sheet.dataset.fit; };
+  }, [wide]);
+  // Phone and tablet: is the real game scrolled out of view? Then a box with focus pins a small copy of it (trace.css).
+  const workRef = useRef<HTMLDivElement>(null); const [gameOut, setGameOut] = useState(false);
+  useEffect(() => {
+    const game = workRef.current?.querySelector(':scope > .trace-arena > .trace-game');
+    if (wide || !game || typeof IntersectionObserver !== 'function') return;
+    // Out of view once less than GAME_SEEN_PX of the game shows (a tablet keeps its round dots in view while the scene above
+    // them is gone; Relief 19:33 P2 1), and back only past GAME_BACK_PX: the pin swaps the main scene's 3D for its flat
+    // version, whose height differs, so one cut-off could pin and unpin in a loop (Relief 19:59 P2 1). Not only through the
+    // top edge: a phone's focus can scroll the game from below the fold to above it with no frame in between.
+    const watch = new IntersectionObserver(([entry]) => {
+      const seen = entry.isIntersecting ? entry.intersectionRect.height : 0;
+      setGameOut(was => seen < (was ? GAME_BACK_PX : GAME_SEEN_PX));
+    }, { threshold: Array.from({ length: 21 }, (_, k) => k / 20) });
+    watch.observe(game);
+    return () => watch.disconnect();
+  }, [wide]);
+  const pinned = !wide && focusColumn !== null && gameOut;
+  const trainOwnership = useMemo(() => ({ snapshot: trainPlayback, pinned }), [trainPlayback, pinned]);
+  // The pinned game takes the top of the screen after the box was scrolled into view, so bring the typed box back above the
+  // keyboard once the pin is up (Relief 11:36: a phone with the keyboard up kept its last pixels under the keyboard).
+  useEffect(() => {
+    if (!pinned) return;
+    const timer = setTimeout(() => {
+      const box = document.activeElement as HTMLElement | null;
+      if (box?.closest?.('.trace-scratch table')) box.scrollIntoView?.({ block: 'nearest' });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [pinned]);
   const generation = useRef(0); const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; }; }, []);
 
   const lastMarks = sheet.last ? checks.map(check => check.test(sheet.last!.answer)) : null;
   const passed = passedOnce || (!!lastMarks && lastMarks.every(Boolean));
+  // A retry of a lesson at half points shows the run round by round, like the first try (the Owner, 9 Oct 19:14 #5): its
+  // replay, box values and the computer's whole run open with the retry's own right hand-in, not the earlier pass. The
+  // steps, Explain and the app's finish keep the saved pass.
+  const opened = retrying ? !!lastMarks && lastMarks.every(Boolean) : passed;
   // E21: until the answer is right or shown, the replay, its memory boxes and the computer's table show a box for every
   // value a boxed variable holds (the Owner, 3 Oct: "Hide the box values"). The rounds, marks, facts and replay gates
   // above come from the real run; the printed letters stay, since the question shows them.
-  const hide = hidesBoxes(lesson, { passed, revealed });
+  const hide = hidesBoxes(lesson, { passed: opened, revealed });
   const shown = useMemo(() => (hide ? maskBoxes(lesson, trace) : trace), [hide, lesson, trace]);
   const memory = useMemo(() => states(shown), [shown]);
   // With hint 2's math open (the full solution), the box texts say what the replay waits for (hintCopy).
@@ -198,20 +307,26 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // E16/E17: a sets or number answer is not printed text, so printed text never pauses the paper replay (its 'out'
   // columns do); E17: nor does it play the step that gives the box's value away.
   const gateInput = { last: sheet.last, spacing: lesson.spacing, answerIsPrinted: !lesson.answer, boxAt };
-  const gate = replayLimit(trace, rounds, table, { passed, revealed, hints, ...gateInput });
-  const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing, !lesson.answer, boxAt) : null;
-  const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || JSON.stringify(sheet.rows) !== JSON.stringify(sheet.last.rows));
+  const gate = replayLimit(trace, rounds, table, { passed: opened, revealed, hints, ...gateInput });
+  const paper = sheet.last && !opened ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing, !lesson.answer, boxAt) : null;
+  // Compared cell by cell (no JSON of every row on each key: audit P2-8, a slow school PC).
+  const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || !sameRows(sheet.rows, sheet.last.rows));
   // Where the paper first differs is help: shown only once hint 1 is used (Owner, 28 Sep).
   const unlocked = hints >= 1 || revealed;
   const pause = unlocked ? paper?.pause : null;
   const flag = pause && (pause.kind === 'wrong' || pause.kind === 'empty') && !changedSince ? { round: pause.round, col: pause.col, invalid: pause.kind === 'wrong' } : null;
-  const mine = paperRows(rounds, table, sheet.rows);
+  const mine = useMemo(() => paperRows(rounds, table, sheet.rows), [rounds, table, sheet.rows]);
   /**
    * Each hint's replay: the round it reaches (1-based), and whether it stops just before that round ends (a printed
    * value written at its end, reach); it opens at that round's start.
    */
   const hintReach = [1, 2].map(level => reach(rounds, hintLimit(trace, rounds, table, { hints: level, ...gateInput })));
-  const handedRows = sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine;
+  const handedRows = useMemo(() => (sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine), [rounds, table, sheet.last, mine]);
+  // Every box can be checked (the Owner 14 Oct 07:13: "make you can check all so we can run celebrating too"): a box the
+  // code alone cannot check (no recipe) is compared with the real run when it is committed, the comparison Explain uses.
+  // So a round finished right is always known and every lesson can cheer. This ends "saved = neutral" for table boxes
+  // (10 Oct); the final answer is still marked only when sent.
+  const recipe = useMemo(() => ({ ...plainRecipe, sent: sentMarks(rounds, table, mine) }), [plainRecipe, rounds, table, mine]);
   // A cell whose line did not run in that round (an if branch) matches a blank or a dash (E2). Only the rounds the sheet
   // can hold are compared (a loop may run longer than table.maxRows: Explain says so).
   const same = rounds.rows.slice(0, table.maxRows).filter((round, r) => table.columns.every((column, c) => cellMatches(handedRows[r]?.[c], round.cells[column.id]))).length;
@@ -240,6 +355,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setNotice(''); const ticket = ++generation.current; const lap = round.current; const next = attempts + 1;
     const handed: Worksheet = { ...sheet, last: { answer: sheet.answer, rows: sheet.rows } };
     const marks = checks.map(check => check.test(sheet.answer));
+    // Not yet sounds at once; a pass only once its save resolves (Relief 23:23 P2 2).
+    if (!marks.every(Boolean)) { setHandInFeedback({ attempt: next, cue: 'fail' }); setAfterFail(true); }
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(lesson, check), passed: marks[i] })),
       passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
@@ -247,14 +364,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     };
     setSheet(handed); setAttempts(next); props.onProgress?.({ code: evidence.code, attempts: next });
     if (evidence.passed) setPassedOnce(true);
-    setSaving(true); setError('');
+    setSaving(true); setError(''); setTool('result'); setSheetOpen(true);
     requestAnimationFrame(() => reveal(resultRef.current, '.trace-result'));
     try {
       await props.onRun?.(evidence);
       if (evidence.passed) {
         const reply = await props.onComplete?.(evidence);
         // Said once, for the pass that brought the points back (the server calls every later pass of that retry clean too).
-        if (mounted.current) { setSavedPass(true); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
+        if (mounted.current) { setSavedPass(true); setHandInFeedback({ attempt: next, cue: 'pass' }); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
       }
     }
     catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
@@ -265,14 +382,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setPrediction(value); props.onPredict?.(value);
     if (notice === 'predict') setNotice('');
   };
-  const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: answerShown }); };
+  const revealHint = () => { if (hints >= 2) return; cue('hint'); const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: answerShown }); };
   /** "Show where my paper first differs" is exactly Reveal hint 1, then the difference gets focus. */
   const unlockDifference = () => { if (hints === 0) revealHint(); requestAnimationFrame(() => reveal(diffRef.current, '.trace-diff')); };
   // After a saved pass the worked answer opens at once (no confirm: there is no bonus or practice point left to lose) and
   // is not recorded, so a lesson passed on one's own stays passed on one's own. In a retry of a lesson at half points it
   // is confirmed and recorded again, as the retry's (costly).
   const showAnswer = () => {
-    setRevealed(true);
+    setRevealed(true); setTool('hints'); setSheetOpen(true);
     if (costly) { if (retrying) setShownInRetry(true); else setShownBeforePass(true); props.onHint?.({ count: hints, answerRevealed: true }); }
     requestAnimationFrame(() => workedRef.current?.focus());
   };
@@ -280,8 +397,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const closeReplay = () => { setReplay(null); launcher.current?.focus(); };
   const askConfirm = (kind: 'answer' | 'practise') => { launcher.current = document.activeElement as HTMLElement | null; setConfirm(kind); };
   const closeConfirm = () => { setConfirm(null); launcher.current?.focus(); };
-  const editCell = (row: number, col: number, value: string) =>
+  const editCell = (row: number, col: number, value: string) => {
+    setTyping({ row: row + table.example, col }); cue('type'); setRun(null); setAfterFail(false);
     update({ ...sheet, rows: sheet.rows.map((cells, r) => (r === row ? cells.map((cell, c) => (c === col ? value.slice(0, 12) : cell)) : cells)) });
+  };
   const canAdd = sheet.rows.length + table.example < table.maxRows;
   const canRemove = sheet.rows.length > 1 && sheet.rows[sheet.rows.length - 1].every(cell => !cell.trim());
   const addRound = () => { if (canAdd) update({ ...sheet, rows: [...sheet.rows, table.columns.map(() => '')] }); };
@@ -294,6 +413,49 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const removeCalc = () => { if (canRemoveCalc(calc)) update(withCalc(sheet, calc.slice(0, -1))); };
   // A paste of several lines saves them all at once (ScratchPaper's pasteLines keeps them to the paper's size).
   const pasteCalc = (lines: string[]) => update(withCalc(sheet, lines));
+  // Crack the pattern's "?": the first blank scratch-paper line, or a new one, ready to work the next row out.
+  const blankCalc = calc.findIndex(text => !text.trim());
+  const paperFull = blankCalc < 0 && !canAddCalc(calc);
+  // The line is focused after the render that draws it (a new line does not exist until then).
+  const workLine = useRef<number | null>(null);
+  useEffect(() => {
+    if (workLine.current === null) return;
+    const box = document.getElementById(`${id}-calc-${workLine.current}`);
+    if (box) { workLine.current = null; box.focus(); }
+  });
+  // Crack the pattern's "?" (Relief 9 Oct 06:38): a row the table can hold is filled in the table, in the column the card
+  // shows; a row past the table's end starts a scratch-paper line with its name ("Round 25: fib = "). A box that does not
+  // exist yet (a new row, a new line) is focused after the render that draws it; nothing is left armed otherwise.
+  const workCell = useRef<string | null>(null);
+  useEffect(() => {
+    if (workCell.current === null) return;
+    const box = document.getElementById(workCell.current);
+    if (box) { workCell.current = null; box.focus(); }
+  });
+  const workOut = (row: number, column: number, start: string) => {
+    const cell = `${id}-r${row - 1}-c${column}`;
+    if (focus && row > table.example && row <= rounds.rows.length) setFocusRequest({ row: row - 1, col: column });
+    if (row - 1 < table.example + sheet.rows.length) { document.getElementById(cell)?.focus(); return; }
+    if (row <= table.maxRows) {
+      if (!canAdd) return;
+      if (!focus) workCell.current = cell;
+      update({ ...sheet, rows: [...sheet.rows, ...Array.from({ length: row - 1 - table.example - sheet.rows.length + 1 }, () => table.columns.map(() => ''))].slice(0, table.maxRows - table.example) });
+      return;
+    }
+    scratchLine(start);
+  };
+  /** A line on the scratch paper, focused: the one already started with this text, else the first blank one, else a new one. */
+  const scratchLine = (start: string) => {
+    const started = calc.findIndex(text => text.startsWith(start.trim()));
+    // The scratch paper is a tool: opened first, its line focused after the render that shows it.
+    if (tool !== 'scratch') setTool('scratch');
+    setSheetOpen(true);
+    if (started >= 0) { if (tool === 'scratch') document.getElementById(`${id}-calc-${started}`)?.focus(); else workLine.current = started; return; }
+    if (blankCalc >= 0) { workLine.current = blankCalc; editCalc(blankCalc, start); return; }
+    if (!canAddCalc(calc)) return;
+    workLine.current = calc.length;
+    update(withCalc(sheet, [...calc, start]));
+  };
   // A retry opens only for a saved pass of a lesson at half points; the worked answer closes, so showing it is a choice
   // again. A lesson passed on its own (or already back to full points) practises as before: nothing is at stake.
   // Practise again waits while a hand-in is saving (the 16:10 review's P3 3; Explain's button, as Hand in waits): a pass
@@ -304,6 +466,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // A server with no retry to open (onRetry false: a backend without it) leaves the retry, as a Practise again with
   // nothing at stake: no retry line, and the answer opens at once again, open if it was (the 16:10 fix 1 review's P3).
   const practiseAgain = () => {
+    setTrainPlayback({ current: null });
     update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); const lap = ++round.current;
     if (savedPass && shownBeforePass && !cleanBack && props.onRetry) {
       const wasRevealed = revealed;
@@ -313,15 +476,134 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       });
     }
   };
+  // The way in at the top (Owner, 9 Oct 05:17) opens Crack the pattern in the tools tray, its card open, and brings it into view.
+  const openCrack = () => { setTool('crack'); setSheetOpen(true); setCrackOpen(n => n + 1); requestAnimationFrame(() => reveal(crackRef.current, '.trace-crack')); };
   const changeNote = (value: string) => { setNote(value); props.onNoteChange?.(value); };
   const goToDifference = () => {
     const kind = pause?.kind;
     const round = pause && 'round' in pause ? pause.round : table.example;
     const col = pause && 'col' in pause ? pause.col : 0;
+    if (focus && kind !== 'output' && kind !== 'box') { workOut((kind === 'blank' ? table.example : round) + 1, col, ''); return; }
     const target = kind === 'output' || kind === 'box' ? `${id}-answer` : `${id}-r${kind === 'blank' ? table.example : round}-c${col}`;
     (document.getElementById(target) ?? document.getElementById(`${id}-add`) ?? answerRef.current)?.focus();
   };
-  const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);
+  // The chosen cell as the stage names it (Relief 12:39 P2 3): a line that writes it is lit and named; a row-start, row-end
+  // or exit cell no single line writes is named in words, and no line is lit for it.
+  const stripCell = focusColumn === null ? null : recipe.cells[focusColumn];
+  // While the child's answers run, the code lights the line of the box on show (the static column map, brief R3).
+  const runStep = run ? run.steps[run.at] ?? null : null;
+  // The round a 3D island re-plays: the latest one the run has finished (its last box, or the box the run stops at), so
+  // its react never reads a box the run has not reached yet (Relief 14:37 P3); null before the first round ends and after.
+  let runRound: number | null = null;
+  if (run && !run.done) for (let k = run.at; k >= 0; k--) if (run.steps[k + 1]?.row !== run.steps[k]!.row) { runRound = run.steps[k]!.row; break; }
+  const lineColumn = runStep ? runStep.col : focusColumn;
+  const lineCell = lineColumn === null ? null : recipe.cells[lineColumn];
+  const active = !lineCell ? null
+    : lineCell.kind === 'line' || lineCell.kind === 'out' ? columnLine(lesson, code, table.columns[lineColumn!])
+    : lineCell.text && lineCell.unit.kind === 'line' ? { line: lineCell.unit.line, hl: null } : null;
+  // What the code does: the cell chosen last (kept while focus moves to the stage's own buttons), else the next blank one.
+  const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
+  const stripLabel = stripCell ? { label: stripCell.text ? unitName(ctx.t, stripCell.unit) : cellName(ctx.t, stripCell, fill(ctx.t.round, { n: stageFocus.row + 1 })), code: stripCell.text } : null;
+  // A round chosen by the arrow keys on the game's stones: the stage follows, focus stays on the stone (Relief 12:06).
+  const chooseCell = (row: number, col: number) => setStageCell({ row, col });
+  // "Run my answers": each written box in order shows in the game, its line and its row, with its sound; the run stops at
+  // the first look again (saying where, never the value) or where the writing ends. A calm device jumps to the stop.
+  const runCue = (mark: RunStep['mark']) => cue(mark === 'fits' ? 'fits' : mark === 'look' ? 'look' : 'saved');
+  const startRun = () => {
+    setTool('run'); setSheetOpen(true);
+    const plan = runPlan({ recipe, family, rows: mine, example: table.example, chars: charNames, charTargets: charColumns });
+    const last = plan.steps.at(-1);
+    if (!last || isCalm()) {
+      if (last) { setStageCell({ row: last.row, col: last.col }); runCue(last.mark); }
+      setRun({ ...plan, at: Math.max(0, plan.steps.length - 1), done: true });
+      return;
+    }
+    setRun({ ...plan, at: 0, done: false });
+  };
+  // The run log follows the run: the steps shown so far, all of them once it is done (the Owner 14:22).
+  const runLines = run ? runLog({ recipe, rows: mine }, run.done ? run.steps : run.steps.slice(0, run.at + 1)) : [];
+  const lineOf = (col: number) => { const cell = recipe.cells[col]; return cell && (cell.kind === 'line' || cell.kind === 'out') ? columnLine(lesson, code, table.columns[col]).line : 0; };
+  useEffect(() => {
+    if (!run || run.done) return;
+    const step = run.steps[run.at];
+    setStageCell({ row: step.row, col: step.col }); runCue(step.mark);
+    const last = run.at >= run.steps.length - 1;
+    // The last step keeps its full time too, so a 3D island can re-plant and react to the round it ends in (Relief 14:37 P2 2).
+    const timer = window.setTimeout(() => setRun(now => now && (last ? { ...now, done: true } : { ...now, at: now.at + 1 })), RUN_STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [run?.at, run?.done, run?.steps]);
+  const runWhere = (step: RunStep) => {
+    const cell = recipe.cells[step.col]; const round = fill(t.round, { n: step.row + 1 });
+    return cell && (cell.kind === 'line' || cell.kind === 'out') ? fill(t.runWhereLine, { round, n: columnLine(lesson, code, table.columns[step.col]).line }) : round;
+  };
+  // A finished run is clean only when every box it played was checked and fits: a saved box is no "fits" (the Owner 14
+  // Oct: the line said every value fits while a box was only saved), and only a clean run cheers.
+  const runClean = !!run && run.done && run.stop === 'end' && run.steps.length > 0 && run.steps.every(step => step.mark === 'fits' || isDash(norm(mine[step.row]?.[step.col])));
+  const [runCheer, setRunCheer] = useState(0);
+  useEffect(() => { if (runClean) setRunCheer(count => count + 1); }, [runClean, run?.steps]);
+  const runSay = !run ? '' : !runStep ? t.runNothing : !run.done ? fill(t.runGoing, { where: runWhere(runStep) })
+    : run.stop === 'look' ? fill(t.runLook, { where: runWhere(runStep) }) : runClean ? t.runAllFit : t.runSaved;
+  const runButton = (
+    <button type="button" className="trace-btn trace-run" onClick={() => (run && !run.done ? setRun(null) : startRun())}>
+      {run && !run.done ? <Square size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}
+      {/* Both labels share one cell, the other one hidden: the button keeps the wider label's width (stage contract). */}
+      <span className="trace-run-label"><span data-on={!(run && !run.done) || undefined}>{t.runMine}</span><span data-on={(run && !run.done) || undefined}>{t.runStop}</span></span>
+    </button>
+  );
+  // The scene's next stone past the table's last row picks the add-a-round button (the answer when the table is full).
+  const pickCell = (row: number, col: number) => (document.getElementById(`${id}-r${row}-c${col}`) ?? (row >= table.example + sheet.rows.length ? document.getElementById(`${id}-add`) ?? answerRef.current : null))?.focus();
+  // The first empty box of the child's table, else the add-a-round button (the Jump card's action, brief 3.7).
+  const focusTable = () => {
+    if (focus) { const { checked } = focusPlan(table); const r = sheet.rows.findIndex(values => checked.some(c => !values[c]!.trim())); const row = r < 0 ? table.example : r + table.example; workOut(row + 1, checked.find(c => !sheet.rows[row - table.example]?.[c]?.trim()) ?? checked[0]!, ''); return; }
+    const boxes = [...document.querySelectorAll<HTMLInputElement>(`input[id^="${id}-r"]`)].filter(box => /-r\d+-c\d+$/.test(box.id) && !box.disabled && !box.readOnly);
+    (boxes.find(box => !box.value.trim()) ?? document.getElementById(`${id}-add`) ?? boxes[0])?.focus();
+  };
+  const settled = useCallback((column: number) => !(typing && typing.row === stageFocus.row && typing.col === column), [typing, stageFocus.row]);
+  // The strip that sticks above the table (at every width while a box has focus: P2 5) carries the chosen line's numbers
+  // and its settled mark, as a chip with a word like the stage's (P3).
+  const stripView = focusColumn === null ? null : rowViews(recipe, family, mine, stageFocus.row, charNames, charColumns, settled)[focusColumn];
+  // Always there while a box has focus, the mark in a slot of its own width, so nothing moves as a value settles (P2 4).
+  const stripNote = stripView && focusColumn !== null ? (
+    <>
+      {stripView.filled && <><code translate="no" lang="en" dir="ltr">{stripView.filled}</code> →{' '}</>}
+      {stripView.from && <>{fill(ctx.t.stageFrom, { where: sourceName(ctx.t, recipe.cells[stripView.from.column], fill(ctx.t.round, { n: stageFocus.row + stripView.from.row + 1 })) })} →{' '}</>}
+      <code translate="no" lang="en" dir="ltr">{norm(mine[stageFocus.row]?.[focusColumn]) || '?'}</code>
+      {(recipe.cells[focusColumn]?.recipe || stripView.mark !== 'none') && <MarkSlot t={ctx.t} mark={stripView.mark}/>}
+    </>
+  ) : null;
+  // The chosen box's mark sound plays with its beat in the arena's game (GameStage, brief R3): one sound per beat.
+  // Hand-in, pass/fail and Jump sound after their visual state is on the page (S2 hooks for GPT's sound map).
+  const [handInFeedback, setHandInFeedback] = useState<{ attempt: number; cue: 'pass' | 'fail' } | null>(null);
+  // A failed hand-in encourages until the child edits again (P2 checker: it stayed on for the whole lesson).
+  const [afterFail, setAfterFail] = useState(false);
+  const soundedAttempt = useRef(attempts);
+  // The worksheet tucks in with the hand-in sound (motion plan §3, shell kit): a 320 ms CSS beat, the same for any answer.
+  const [tucking, setTucking] = useState(false);
+  useEffect(() => {
+    const before = soundedAttempt.current; soundedAttempt.current = attempts;
+    if (attempts <= before) return;
+    cue('handin'); setTucking(true);
+    const timer = setTimeout(() => setTucking(false), 320);
+    return () => clearTimeout(timer);
+  }, [attempts]);
+  useEffect(() => { if (handInFeedback) cue(handInFeedback.cue); }, [handInFeedback]);
+  // The island's finale after a saved pass (motion plan §3, results 2): 'pass' feedback comes only once the pass is saved.
+  const finale = handInFeedback?.cue === 'pass' ? handInFeedback.attempt : 0;
+  // Wun's lantern glows once after a saved pass (the 'pass' feedback comes only once the pass is saved).
+  const [wunGlow, setWunGlow] = useState(false);
+  useEffect(() => { if (handInFeedback?.cue !== 'pass') return; setWunGlow(true); const timer = setTimeout(() => setWunGlow(false), 1400); return () => clearTimeout(timer); }, [handInFeedback]);
+  useEffect(() => { const name = jumpCue(jump?.result ?? null); if (name) cue(name); }, [jump]);
+  // A phone's keyboard (check 4): the focused table box stays inside the visual viewport as the keyboard opens.
+  useEffect(() => {
+    const view = typeof window === 'undefined' ? null : window.visualViewport;
+    if (!phone || focusColumn === null || !view) return;
+    const keep = () => {
+      const box = document.activeElement instanceof HTMLElement ? document.activeElement : null; const at = box?.getBoundingClientRect();
+      if (box && at && (at.bottom > view.offsetTop + view.height || at.top < view.offsetTop)) box.scrollIntoView({ block: 'center' });
+    };
+    view.addEventListener('resize', keep);
+    return () => view.removeEventListener('resize', keep);
+  }, [phone, focusColumn]);
   const points = pointsText(t, lesson.points);
   // In a retry, a status line under the score: there from the retry's first hand-in (the result's heading takes focus
   // then), filled when the server says the pass was clean, so it is read out once, as it arrives. No XP: that stays as it was.
@@ -329,27 +611,89 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     ? <p className="trace-clean-retry" role="status">{cleanLine && <><Star size={18} fill="currentColor" aria-hidden="true"/>{t.cleanRetry}</>}</p>
     : null;
 
+  // Practise again clears the hand-in, so the result goes; the app's finish (its next step) stays in its place.
+  const resultCard = attempts > 0 && sheet.last && lastMarks ? (
+      <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
+        checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={retryLine ? <>{retryLine}{props.finishSlot}</> : props.finishSlot}
+        onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
+    ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>;
+  // The deck keeps one tab open (the Owner 06:43): a click on the open tab leaves it open.
+  // On a phone the deck is a bottom sheet (brief 3.1): a tab opens it, the open tab (or Close, or Esc) closes it.
+  const openTool = (next: ToolKey | null) => {
+    if (!next) return;
+    if (phone && sheetOpen && next === deckOpen) { setSheetOpen(false); return; }
+    setTool(next); setSheetOpen(true); if (next === 'crack') setCrackOpen(n => n + 1);
+  };
+  const tools: Tool[] = [
+    // Before the first hand-in the Result tab says what fills it, with a way to the answer (brief 3.7).
+    { key: 'result', label: t.resultTab, content: resultCard || <EmptyState vignette="scroll" text={t.resultEmptyState} action={t.resultGoAnswer} onAction={() => answerRef.current?.focus()}/> },
+    { key: 'run', label: t.runLogTab, content: <RunLog id={id} t={ctx.t} recipe={recipe} lines={runLines} lineOf={lineOf} onRun={startRun}/> },
+    { key: 'jump', label: t.toolJump, content: (
+      // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
+      <JumpMath id={id} t={ctx.t} example={table.example} recipe={jumpRecipe} family={family} rows={mine} chars={charNames} charTargets={charColumns}
+        answerInCode={!!lesson.blank || !!lesson.boxes?.length || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'boxes'}
+        onScratch={scratchLine} onTable={focusTable} onResult={setJump}/>
+    ) },
+    { key: 'crack', label: t.crackTitle, content: (
+      // The computer's whole run only after a pass; once the answer was shown the worked answer has it.
+      <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={opened && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} onTable={focusTable} openSignal={crackOpen}/>
+    ) },
+    { key: 'scratch', label: t.calcTitle, content: <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/> },
+    { key: 'hints', label: t.hintsTitle, content: (
+      // "Show one answer" waits while a hand-in saves (Relief's 15:15 P3 1): a pass in flight is no saved pass yet, so
+      // it would ask with the before-a-pass cost and record the answer, which the server ignores once the pass is in.
+      <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef} answerWaits={saving}
+        onReveal={revealHint} onAskAnswer={() => { if (!saving) { if (costly) askConfirm('answer'); else showAnswer(); } }}
+        onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
+    ) },
+  ];
+  // The open tab: the one chosen, else the result once there is one, else the hints.
+  const deckOpen: ToolKey = tool && tools.some(each => each.key === tool) ? tool : resultCard ? 'result' : 'hints';
+  // Wun leans in while the child has Hints open (never on her own: the deck's default tab does not count).
+  const wun = <WunHelper step={done.filter(Boolean).length} mood={traceFriendState({ glow: wunGlow, hintsOpen: tool === 'hints' && (!phone || sheetOpen), failedSend: afterFail && handInFeedback?.cue === 'fail', revealed, look: newLook() })}/>;
+  const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1} helper={wun}/>;
   const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef}
     boxRef={predictBox} onFocusChange={where => { predictFocus.current = where; }} onPredict={predict}/>;
 
-  // One DOM order at every width (= visual order = tab order). Narrow: steps, Predict, the sheet (code, working
-  // space, then the panel below). Wide (about 1200 px of player): code | working space | a sticky side panel
-  // that holds Predict, the answer box, the result and the hints, so the whole task fits in one screen.
+  // One DOM order at every width (= tab order). Narrow: steps, Predict, the sheet (code, working space, the tools, then
+  // the panel below). Wide (about 1200 px of player): code with the tools under it | the game over the working space |
+  // a side panel with Predict, the answer box and the result, so the task fits in one screen (the Owner 20:40).
   return (
     <ProseContext.Provider value={{ locale, words, learner }}>
-      <div className="trace-player" lang={locale} data-wide={wide || undefined}>
-        <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
-        <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>
+      {/* data-entry: a table box has focus, so a phone hides its bottom bar and sheet (brief 3.1, check 4). */}
+      {/* data-tour*: the guided tour's anchors (GPT S7): five parts, the module for per-learner, per-module memory. */}
+      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-game-out={(!wide && gameOut) || undefined} data-tour-module={lesson.module || undefined}>
+        {!focus && <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>}
+        {/* Wide: the steps sit in the sheet's top row (one screen); narrower, above everything. */}
+        {focus ? <TraceFocus ctx={ctx} rows={sheet.rows} focusRequest={focusRequest} onEdit={editCell} onAdd={addRound} predicted={!!prediction} submitted={!!sheet.last} prediction={predictCard}
+          answer={<AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
+            onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }} onHandIn={skip => void handIn(skip)} onChoosePrediction={() => { setPredictionRequest(n => n + 1); requestAnimationFrame(() => predictRef.current?.focus()); }}/>}
+          onFocusColumn={setFocusColumn} toolsOpen={!!tool} predictionRequest={predictionRequest}
+          topLink={<a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}><ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/></a>}
+          result={resultCard} tools={<ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools.filter(item => item.key !== 'result')}/>} toolsLabel={tools.filter(item => item.key !== 'result').map(item => item.label).join(' · ')}
+          stage={(row, checked, explanation) => <><GameStage id={id} locale={locale} t={ctx.t} example={table.example}
+            recipe={{ ...recipe, sent: checked ? recipe.sent : undefined, cells: recipe.cells.map(cell => ({ ...cell, recipe: undefined })) }} family={family}
+            rows={mine} row={row} col={table.columns.length - 1} chars={charNames} charTargets={charColumns} settled={() => checked} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
+            module={lesson.module} code={code} explorer={props.explorer} run={runButton} say={run ? runSay : explanation || focusText(locale, table).watch}/>
+            {explanation && <p className="trace-focus-stage-change" role="status">{explanation}</p>}</>}/>
+        : <>
+        {!wide && steps}
         {!wide && predictCard}
         {/* A line longer than 44 characters (2566m Q5) stacks the code above the work on iPad portrait (trace.css). */}
-        <section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>
+        <section ref={sheetRef} className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>
           <header>
             <div className="trace-sheet-label">
               <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>
               <span className="trace-chip">{points}</span>
+              {/* The way in to Crack the pattern, at the top of every lesson (Owner, 9 Oct 05:17: "i cant even find where it is"). */}
+              <a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}>
+                <ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/>
+              </a>
+              {wide && steps}
             </div>
             {/* Prose: a prompt may name code or sets (2566m Q4's "set A"), which Thai shows as code. */}
-            <h2 id={`${id}-question`}>{lesson.number}. <Prose text={lesson.prompt[locale]}/> ({points})</h2>
+            {/* The points show once, in the chip above (audit P2-14). */}
+            <h2 id={`${id}-question`}>{lesson.number}. <Prose text={lesson.prompt[locale]}/></h2>
             {/* E21: the output the question gives, as the compiled program prints it. */}
             {lesson.answer?.kind === 'boxes' && (
               <figure className="trace-goal">
@@ -357,42 +701,62 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 <pre className="trace-output" translate="no" lang="en" dir="ltr">{trace.stdout.replace(/\n$/, '')}</pre>
               </figure>
             )}
-            <p className="trace-instruction">{t.instruction}</p>
+            {/* The guided tour ("?", GPT S7) now introduces the page (the Owner, 10 Oct 16:43: keep the new tour only); the
+                question's own instruction stays, in view on a phone or tablet and for a screen reader on a wide page. */}
+            <p className={wide ? 'trace-instruction trace-sr' : 'trace-instruction'}>{t.instruction}</p>
           </header>
-          <div className="trace-code">
+          <div className="trace-code" data-tour="code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
             <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}/>
             {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
+            {/* Wide (Relief 07:33: the game must be the biggest block): What the code does sits under the code, every line,
+                scrolling on its own, so the game takes the whole middle column. */}
+            {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
+              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
           </div>
-          <div className="trace-work">
-            <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
-              onEdit={editCell} onFocusColumn={setFocusColumn} onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
-            <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/>
+          <TrainPlaybackContext.Provider value={trainOwnership}>
+          <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
+            {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
+            {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
+            {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
+              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
+            </div>}
+            {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
+                (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
+            <div className="trace-arena" data-tour="game">
+            <GameStage id={id} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
+              run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
+            {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
+            <p className="trace-sr trace-run-say" aria-live="polite">{run?.done ? runSay : ''}</p>
+            {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}
+            {!wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
+              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
+            </div>
+            <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} runRow={runStep?.row ?? null} canAdd={canAdd} canRemove={canRemove}
+              onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onLeaveCell={() => setTyping(null)} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
+              onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
           </div>
+          </TrainPlaybackContext.Provider>
           <div className="trace-panel">
             {wide && predictCard}
+            {/* The deck: the result, the hints and the tools as tabs, one open at a time, beside the game and the table
+                (the Owner 06:43); the answer and Hand in stay pinned under it. */}
+            <ToolsTray id={id} title={t.toolsTitle} open={phone && !sheetOpen ? null : deckOpen} onOpen={openTool} tools={tools}
+              sheet={phone ? { closeLabel: t.sheetClose, onClose: () => setSheetOpen(false) } : undefined}/>
             <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
-            {/* Practise again clears the hand-in, so the result goes; the app's finish (its next step) stays in its place. */}
-            {attempts > 0 && sheet.last && lastMarks ? (
-              <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
-                checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={retryLine ? <>{retryLine}{props.finishSlot}</> : props.finishSlot}
-                onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
-            ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>}
-            {/* "Show one answer" waits while a hand-in saves (Relief's 15:15 P3 1): a pass in flight is no saved pass yet, so
-                it would ask with the before-a-pass cost and record the answer, which the server ignores once the pass is in. */}
-            <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef} answerWaits={saving}
-              onReveal={revealHint} onAskAnswer={() => { if (!saving) { if (costly) askConfirm('answer'); else showAnswer(); } }}
-              onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>
+        </>}
         {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => { if (!saving) askConfirm('practise'); }} practiseWaits={saving}/>}
         <Notebook ctx={ctx} note={note} onNote={changeNote}/>
         <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
         {replay && (
-          <ReplayDialog ctx={ctx} gate={gate} start={replay.at} open={!passed && !revealed} trap={sheet.trap} mine={mine}
+          <ReplayDialog ctx={ctx} gate={gate} start={replay.at} open={!opened && !revealed} trap={sheet.trap} mine={mine}
             flag={pause && (pause.kind === 'wrong' || pause.kind === 'empty') ? { round: pause.round, col: pause.col } : null}
             drawn={drawn} onDraw={() => setDrawn(value => !value)}
             onTrap={value => update({ ...sheet, trap: value })} onWatched={() => { if (!sheet.watched) update({ ...sheet, watched: true }); }} onClose={closeReplay}/>

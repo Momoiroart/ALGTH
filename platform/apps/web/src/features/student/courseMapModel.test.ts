@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, test } from 'vitest';
-import { buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isMastered, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow, type ProgressRow } from './courseMapModel';
+import { backLink, buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isMastered, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow, type ProgressRow } from './courseMapModel';
 import { practiceShare } from './practiceScorecard';
 import { collects } from './trapDeckModel';
 
@@ -98,6 +98,14 @@ describe('POSN written-test lessons', () => {
     expect(isPlayable(posn({ slug: 'posn-2599-q1' }))).toBe(false);
     expect(isPlayable(posn({ course_slug: 'luau' }))).toBe(false);
     expect(isPlayable(posn({ content_version: version }))).toBe(false);
+  });
+  test('the POSN Python course (its own course since 16 Oct) offers its shipped lessons, in unit order', () => {
+    const py = (slug: string, module_id: string, sort_order: number) => posn({ id: slug, slug, course_id: 'posn-python-course', course_slug: 'posn-python', module_id, sort_order });
+    const rows = [py('posn-py2568-q33', 'py-loops', 401), py('posn-py1-final', 'py-values', 106), py('posn-py1-l3', 'py-values', 103), py('posn-py1-l1', 'py-values', 101)];
+    expect(rows.every(isPlayable)).toBe(true);
+    expect(isPlayable(py('posn-pyc1-write1', 'py-values', 104))).toBe(false);
+    const units = new Map([['py-values', 210], ['py-loops', 240]]);
+    expect(buildLessons(rows, [], units).map(lesson => lesson.slug)).toEqual(['posn-py1-l1', 'posn-py1-l3', 'posn-py1-final', 'posn-py2568-q33']);
   });
 });
 
@@ -210,6 +218,23 @@ describe('the next step after a finished lesson', () => {
     expect(mapLink('class-b')).toBe('/learn/courses?class=class-b');
     expect(mapLink('class-b', 'unit-1')).toBe('/learn/courses?unit=unit-1&class=class-b');
   });
+  test('Back from a lesson opens its own topic’s lesson list in the class that holds it; unknown to the map, the map start (Owner 20 Oct e2)', () => {
+    expect(backLink(map, 'class-a', 'lesson-find-the-platform')).toBe('/learn/courses?course=luau-course&unit=module-1&class=class-a');
+    expect(backLink(map, '', 'lesson-find-the-platform')).toBe('/learn/courses?course=luau-course&unit=module-1');
+    expect(backLink(map, 'class-z', 'lesson-find-the-platform')).toBe('/learn/courses?course=luau-course&unit=module-1');
+    expect(backLink(map, 'class-a', 'lesson-not-on-the-map')).toBe('/learn/courses?class=class-a');
+    expect(backLink(undefined, 'class-a', 'lesson-find-the-platform')).toBe('/learn/courses?class=class-a');
+  });
+  test('a lesson link carries its course and topic, so Back after a reload (no map yet) still opens the lesson list (Owner 20 Oct 21:46)', () => {
+    expect(lessonLink('l1', 'class-a', { courseId: 'c1', moduleId: 'm1' })).toBe('/learn/lesson/l1?class=class-a&course=c1&unit=m1');
+    expect(lessonLink('l1', '', { courseId: 'c1', moduleId: 'm1' })).toBe('/learn/lesson/l1?course=c1&unit=m1');
+    expect(lessonLink('l1', 'class-a')).toBe('/learn/lesson/l1?class=class-a');
+    expect(backLink(undefined, 'class-a', 'l1', { course: 'c1', unit: 'm1' })).toBe('/learn/courses?course=c1&unit=m1&class=class-a');
+    expect(backLink(undefined, '', 'l1', { course: null, unit: 'm1' })).toBe('/learn/courses?unit=m1');
+    expect(backLink(undefined, 'class-a', 'l1', { course: 'c1', unit: null })).toBe('/learn/courses?class=class-a');
+    // The map, once loaded, wins over the link's own ids.
+    expect(backLink(map, 'class-a', 'lesson-find-the-platform', { course: 'x', unit: 'y' })).toBe('/learn/courses?course=luau-course&unit=module-1&class=class-a');
+  });
   test('the page’s step: pending while no map since the finish is there, also while a refetch runs after a failure; unknown only once a failed load has ended (Relief 15:03 P3 #4)', () => {
     const query = (extra: Partial<Parameters<typeof finishStep>[0]> = {}) => ({ data: undefined, dataUpdatedAt: 0, isError: false, isFetching: false, ...extra });
     const step = (extra: Partial<Parameters<typeof finishStep>[0]>, finishedAt = 1000, picked = '') => finishStep(query(extra), finishedAt, picked, 'lesson-find-the-platform');
@@ -222,6 +247,9 @@ describe('the next step after a finished lesson', () => {
     expect(fresh.classId).toBe('');
     expect(fresh.next.kind === 'next' && fresh.next.lesson.id).toBe('lesson-use-a-variable');
     expect(step({ data: map, dataUpdatedAt: 1000, isError: true, isFetching: true }).next.kind, 'a later refetch, even after a failure, keeps the step').toBe('next');
-    expect(step({ data: map, dataUpdatedAt: 1000 }, 1000, 'class-a'), 'in the picked class').toEqual({ next: { kind: 'waiting' }, classId: 'class-a' });
+    const inClass = step({ data: map, dataUpdatedAt: 1000 }, 1000, 'class-a');
+    expect(inClass, 'in the picked class').toMatchObject({ next: { kind: 'waiting' }, classId: 'class-a' });
+    expect(inClass.topic?.id, 'the finished lesson, for its topic link').toBe('lesson-find-the-platform');
+    expect(step({ isFetching: true }).topic).toBeUndefined();
   });
 });

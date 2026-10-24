@@ -1,0 +1,157 @@
+{
+ "python": "3.14.6",
+ "fork": {
+  "hash": "c4d482881b22aef32541e213185b9357e716f41b1fee30a1d8e1c97c8eefc605",
+  "out": "long road\ndone\n",
+  "error": null
+ },
+ "branch": {
+  "hash": "9dde8606b1b73a864f5050ce4e4876c6c0c7227de9db045dc4d7c08d3cfba72c",
+  "out": "go\nend\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "water": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "water": "12"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "water": "12"
+    },
+    "out": "go\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "water": "12"
+    },
+    "out": "go\nend\n"
+   }
+  ]
+ },
+ "parity": {
+  "hash": "730da9dccaa3aa9ac66eb22fd4a0bbc1c9813ca8191a3ca353d6e8cb2f1d4df6",
+  "out": "odd\n",
+  "error": null
+ },
+ "indent": {
+  "hash": "e1d7eaa90c7a02b3645c8ae913a5904fd466457967184b95d7d2ddd1aeb7c6ee",
+  "out": "C\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "x": "3"
+    },
+    "out": "C\n"
+   }
+  ]
+ },
+ "tile-eq": {
+  "hash": "4ad895bd6e9efe066aec64a78e8979dd94eb80e7f49e51b4880c47231e2b68d1",
+  "out": "same\n",
+  "error": null
+ },
+ "tile-assign": {
+  "hash": "a6f448d37a6fc7c752de8879d8ddf9cbf8302f9151fb82b241a399ae892dfc09",
+  "out": "",
+  "error": "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?"
+ },
+ "tile-ne": {
+  "hash": "79c6bf3a89f47f4e75e15db80311006ea928fe64f6966514ab683506750cfc2c",
+  "out": "different\n",
+  "error": null
+ },
+ "signs": {
+  "hash": "74d60c2a77771b9d8712c636e03bb9f07a94549699d1eb1673455b54a84cb2c9",
+  "out": "A\nD\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "75190fdf83956045a10a5d21cb2b91ec2bdfcb0ca9ec54277b9eadffe0895854",
+  "out": "A\nA\nB\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "long\nnot full\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "long\nnot full\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "long\nfull\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "short\nnot full\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "short\nnot full\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "pairs\nsmall\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "one left\nsmall\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "pairs\nbig\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "one left\nbig\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "one left\nsmall\n",
+    "error": null
+   }
+  }
+ }
+}

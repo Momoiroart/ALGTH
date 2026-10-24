@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { PredictCard } from './components/PredictCard.tsx';
+import { ToolsTray } from './components/ToolsTray.tsx';
 import { codeWords, englishPieces, thaiPieces } from './components/Prose.tsx';
+import { copyFor } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
@@ -43,8 +47,8 @@ describe('first open (EN)', () => {
     expect(tag(html, 'posn-2560-q1-r1-c1')).toContain('placeholder="x*2"');
     expect(tag(html, 'posn-2560-q1-r2-c1')).not.toContain('placeholder');
   });
-  it('narrow by default (server render): Predict first, then the sheet with code, working space and the panel in that order', () => {
-    const order = ['class="trace-predict"', 'class="trace-sheet"', 'class="trace-code"', 'class="trace-work"', 'class="trace-panel"', 'id="posn-2560-q1-answer"', 'class="trace-hints"'].map(part => html.indexOf(part));
+  it('narrow by default (server render): Predict first, then the sheet with code, working space, and the panel: the deck (hints among its tabs), then the answer', () => {
+    const order = ['class="trace-predict"', 'class="trace-sheet"', 'class="trace-code"', 'class="trace-work"', 'class="trace-panel"', 'class="trace-tools"', 'class="trace-hints"', 'id="posn-2560-q1-answer"'].map(part => html.indexOf(part));
     expect(order.every(at => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).not.toContain('data-wide');
@@ -113,7 +117,8 @@ describe('restoring a saved lesson', () => {
   it('an old Luau draft (the superseded coin-run lesson) opens the starter sheet', () => {
     const html = render({ initialCode: 'local basket = 0\nfor stop = 0, 3 do\nend\nprint(basket)' });
     expect(html.match(/<th[^>]*scope="row"/g)?.length).toBe(lesson.table.startRows);
-    expect(html).not.toContain('basket');
+    // None of the old draft's code shows (Wun's own drawing in the header has a "basket" part, so test the code itself).
+    expect(html).not.toMatch(/local basket|print\(basket\)|>basket</);
   });
 });
 
@@ -142,7 +147,7 @@ describe('Thai', () => {
     }
   });
   it('sets lang on the player and marks code as not to be translated', () => {
-    expect(pages[0]).toMatch(/<div class="trace-player" lang="th">/);
+    expect(pages[0]).toMatch(/<div class="trace-player" lang="th"[ >]/);
     expect(pages[0]).toContain('ขั้นที่ 1 จาก 5');
     expect(pages[0]).toContain('จงหาผลลัพธ์จากการทำงานของโปรแกรม');
   });
@@ -216,7 +221,123 @@ describe('the app’s next step under a passed result', () => {
     expect(card(page), 'no result card').toBe('');
     expect(page).toContain('<div class="trace-finish"><p class="synthetic-next-step">Next lesson (synthetic)</p></div>');
     expect(page.match(/synthetic-next-step/g)).toHaveLength(1);
-    expect(page.indexOf('trace-finish'), 'in the panel, after the answer box').toBeGreaterThan(page.indexOf('class="trace-answer'));
+    // In the panel's deck (the Result tab, where the result was: the Owner 10 Oct 06:43), above the pinned answer box.
+    const deck = page.slice(page.indexOf('class="trace-panel"'), page.indexOf('class="trace-answer'));
+    expect(deck, 'in the panel deck, before the answer box').toContain('trace-finish');
+    expect(deck).toMatch(/id="posn-2560-q1-tool-result" class="trace-tool-panel" role="tabpanel" aria-labelledby="posn-2560-q1-tab-result" tabindex="0">/);
     expect(render({ initialAttempts: 1, finishSlot }), 'not passed: nothing').not.toContain('synthetic-next-step');
+  });
+});
+
+describe('the overhaul (the Owner, 9 Oct 20:40; audit P1-1, part 2 P1-2)', () => {
+  it('opens one hint at a time: with both open, hint 2 shows and hint 1 waits behind its switch (both stay in the page)', () => {
+    const page = render({ initialHints: 2 });
+    expect(page).toContain('<div class="trace-hint-switch" role="group"');
+    expect(page).toMatch(/<div id="posn-2560-q1-hint-0" class="trace-hint" hidden="">/);
+    expect(page).toMatch(/<div id="posn-2560-q1-hint-1" class="trace-hint">/);
+    // One hint: no switch.
+    expect(render({ initialHints: 1 })).not.toContain('trace-hint-switch');
+  });
+  it('keeps the tools in one deck of tabs, one always open: Hints first, the others until their tab opens them (check 32)', () => {
+    const page = render();
+    expect(page).toContain('<div class="trace-tools-bar" role="tablist"');
+    expect(page).toMatch(/role="tab" id="posn-2560-q1-tab-hints" class="trace-btn trace-tool" aria-selected="true" aria-controls="posn-2560-q1-tool-hints" tabindex="0"/);
+    expect(page).toMatch(/<div id="posn-2560-q1-tool-hints" class="trace-tool-panel" role="tabpanel" aria-labelledby="posn-2560-q1-tab-hints" tabindex="0">/);
+    for (const tool of ['result', 'jump', 'crack', 'scratch']) {
+      expect(page).toMatch(new RegExp(`id="posn-2560-q1-tab-${tool}" class="trace-btn trace-tool" aria-selected="false" aria-controls="posn-2560-q1-tool-${tool}" tabindex="-1"`));
+      expect(page).toMatch(new RegExp(`<div id="posn-2560-q1-tool-${tool}" class="trace-tool-panel" role="tabpanel" aria-labelledby="posn-2560-q1-tab-${tool}" tabindex="0" hidden="">`));
+    }
+    // No result yet: the Result tab says what fills it, with a way to the answer (brief 3.7, check 36).
+    const result = page.slice(page.indexOf('id="posn-2560-q1-tool-result"'), page.indexOf('id="posn-2560-q1-tool-jump"'));
+    expect(result).toContain('Hand in your answer to see the keeper’s reply.');
+    expect(result).toMatch(/<button type="button" class="trace-btn">Go to my answer<\/button>/);
+  });
+  it('every empty tab has a vignette, one sentence and one enabled action (check 36)', () => {
+    const page = render();
+    for (const [tool, action] of [['result', 'Go to my answer'], ['run', 'Run my answers'], ['jump', 'Write the next round'], ['crack', 'Go to the table'], ['scratch', 'Start the first line'], ['hints', 'Reveal hint 1 of 2']]) {
+      const panel = page.slice(page.indexOf(`id="posn-2560-q1-tool-${tool}"`));
+      const empty = panel.slice(panel.indexOf('<div class="trace-empty">'), panel.indexOf('</div>', panel.indexOf('<div class="trace-empty">')));
+      expect(empty, tool).toMatch(/<svg class="trace-empty-art"[^>]*width="40" height="40"/);
+      expect(empty, tool).toMatch(/<p class="trace-empty-text">/);
+      expect(empty, tool).toContain(`<button type="button" class="trace-btn">${action}</button>`);
+    }
+  });
+});
+
+describe('hidden means hidden (a closed tool, the hint not shown)', () => {
+  it('the stylesheet never lets a class’s display show a hidden element', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-player [hidden]{display:none!important}');
+  });
+});
+
+describe('the line strip keeps one shape (Relief 02:34 P2 9)', () => {
+  it('wraps its label in a two-line box and gives its note a fixed height, focused or not', async () => {
+    expect(render()).toContain('<span class="trace-strip-label">');
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.trace-strip-label\{[^}]*-webkit-line-clamp:2;[^}]*height:3em\}/);
+    expect(css).toMatch(/\.trace-focus-line \.trace-strip-note\{[^}]*height:3\.4em;/);
+  });
+});
+
+describe('Jump ahead is never an empty tab (the Owner, 10 Oct 10:30)', () => {
+  it('before three rounds are written it says what it needs', () => {
+    const page = render();
+    const jump = page.slice(page.indexOf('id="posn-2560-q1-tool-jump"'), page.indexOf('id="posn-2560-q1-tool-crack"'));
+    expect(jump).toContain('class="trace-jump"');
+    expect(jump).toContain('Write at least three rounds in the table first.');
+    expect(jump).toMatch(/<button type="button" class="trace-btn">Write the next round<\/button>/);
+  });
+});
+
+describe('the locked Predict card is never empty (brief B2, check 8)', () => {
+  const card = (locale: 'en' | 'th') => renderToStaticMarkup(createElement(PredictCard, {
+    t: copyFor(locale, lesson), question: 'q', prediction: 'pass', locked: true, compact: true, firstRef: { current: null }, onPredict: () => undefined }));
+  it('folds to one line that says the guess and that it is locked', () => {
+    expect(card('en')).toContain('data-folded=""');
+    expect(card('en')).toMatch(/<p class="trace-help">Your guess: “[^”<]+” · Locked in<\/p>/);
+    expect(card('th')).toMatch(/<p class="trace-help">คำทาย: “[^”<]+” · ล็อกแล้ว<\/p>/);
+  });
+});
+
+describe('the phone sheet (brief 3.1, check 6)', () => {
+  const tools = [{ key: 'hints' as const, label: 'Hints', content: 'h' }, { key: 'jump' as const, label: 'Jump ahead', content: 'j' }];
+  const tray = (open: 'hints' | null) => renderToStaticMarkup(createElement(ToolsTray, { id: 'p', title: 'Tools', open, onOpen: () => undefined, tools, sheet: { closeLabel: 'Close', onClose: () => undefined } }));
+  it('closed: every panel hidden, the first tab is the one tab stop; open: its panel has Close', () => {
+    const closed = tray(null);
+    expect(closed.match(/class="trace-tool-panel"[^>]*hidden=""/g)).toHaveLength(2);
+    expect(closed).toMatch(/id="p-tab-hints"[^>]*aria-selected="false"[^>]*tabindex="0"/);
+    const open = tray('hints');
+    expect(open).toContain('data-sheet=""');
+    expect(open).toMatch(/<div id="p-tool-hints"[^>]*><button type="button" class="trace-btn trace-sheet-close">[\s\S]*?Close<\/button>h<\/div>/);
+  });
+});
+
+describe('the guided tour’s anchors (GPT S7 contract)', () => {
+  it('five parts once each, the module on the root, every tab, and the first empty box', () => {
+    const page = render();
+    for (const part of ['game', 'code', 'table', 'tools', 'answer']) expect(page.match(new RegExp(`data-tour="${part}"`, 'g')), part).toHaveLength(1);
+    expect(page).toContain('data-tour-module="posn-loops"');
+    for (const tab of ['result', 'jump', 'crack', 'scratch', 'hints']) expect(page).toContain(`data-tour-tab="${tab}"`);
+    expect(page.match(/data-tour-first-empty="true"/g)).toHaveLength(1);
+    expect(page).toMatch(/<input id="posn-2560-q1-r1-c0" data-tour-first-empty="true"/);
+  });
+});
+
+describe('a focused box clears the sticky headers on a phone (Relief, via GPT 15:38)', () => {
+  it('while the game is pinned, the scroll margin uses the measured strip and headers, not a guessed height', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-work[data-pinned] .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-sticky,132px) + 8px)}');
+    expect(css).not.toContain('var(--trace-strip,44px) + 56px');
+  });
+});
+
+describe('the guided tour is the page’s only introduction (the Owner, 10 Oct 16:43)', () => {
+  it('has no "How this page works" disclosure; the question’s instruction stays', () => {
+    const page = render();
+    expect(page).not.toContain('trace-howto');
+    expect(page).not.toContain('How this page works');
+    expect(page).toContain('<p class="trace-instruction">');
   });
 });

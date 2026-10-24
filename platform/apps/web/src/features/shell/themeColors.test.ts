@@ -11,7 +11,7 @@ describe('theme primary colour always reaches AA', () => {
     test(`${dark ? 'dark' : 'light'} mode, ${picks.length} colours`, () => {
       for (const color of picks) {
         const { primary, onPrimary, soft } = themeColors(color, dark);
-        const surfaces = dark ? ['#20283b', '#151b2b'] : ['#ffffff', '#f7f8fc'];
+      const surfaces = dark ? ['#20283b', '#151b2b'] : ['#ffffff', '#fbf8f3'];
         for (const partner of [onPrimary, soft, ...surfaces]) expect(contrast(primary, partner), `${color} → ${primary} on ${partner}`).toBeGreaterThanOrEqual(4.5);
       }
     });
@@ -74,9 +74,16 @@ describe('the focus ring in the theme’s primary', () => {
       // The primary itself, by its full name: --color-primary-soft is no ring colour (1:1 on the soft tint; Relief's 16:54 P2).
       .filter(([, colour]) => !/^var\(--color-primary\s*[,)]/.test(colour)).map(([where, colour]) => `${where} → ${colour}`);
     expect(kept.sort()).toEqual([
+      // S3 ink ring supersedes the feature-local primary rings. Forced colours use the OS palette.
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible → Highlight',
       // Focus targets of the skip link and the page heading, not controls.
       'apps/web/src/app.css: main → none',
       'apps/web/src/features/shell/platform-shell.css: .app-content:focus → none',
+      // The opened unit's heading, focused by the page when a unit opens (tabindex -1), not a control.
+      'apps/web/src/features/student/chart/chart.css: .course-map-unit #unit-heading:focus → none',
+      // The registration page's heading, focused when the form turns into the thank-you or the closed notice (tabindex -1).
+      'apps/web/src/features/registration/registration.css: .registration-page h1:focus → none',
       // The sign-in scene: a white ring inside a purple band (box-shadow). By night the white one carries it; by day, on
       // the light sky, the purple one does (the white is 1.12-1.34:1 there).
       'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible → #fff',
@@ -84,6 +91,14 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/family/family.css: .family-page button.family-tile:focus-visible → var(--tile-ink)',
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',
+      // The POSN game view's dark panel (#141a2b), where the primary is about 2.2:1: a light teal ring, about 9.5:1 there.
+      'courses/posn/src/trace.css: .trace-game .trace-game-dot:focus-visible → #4fd1c5',
+      // The slimes on the game's pastel sky (Relief's 10 Oct 07:06 notes): a dark ring, about 13:1 there.
+      'courses/posn/src/trace.css: .trace-game-scene .trace-game-slot:focus-visible → #1b2440',
+      // The engine's stones and plots stand on the same pastel ground (brief B5, R2: the one round tracker).
+      'courses/posn/src/trace.css: .trace-game-scene .scene-stone:focus-visible,.trace-game .scene-plot:focus-visible,.trace-game .garden-plot:focus-visible,.trace-game .garden-packet:focus-visible → #1b2440',
+      // The garden's and the train's tags stand on their pastel scenes: the dark ring, as the slimes' (10 Oct).
+      'courses/posn/src/trace.css: .trace-game .trace-garden-tag:focus-visible → #1b2440',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a
@@ -93,7 +108,9 @@ describe('the focus ring in the theme’s primary', () => {
   // reader converts (#abc to #aabbccdd, rgb(), white, black), or the test fails: hsl(), a named colour, currentColor,
   // color-mix() (Relief's 3 Oct 16:54 P3 #2).
   const DARK = ':root[data-theme=dark] ';
-  const FILLS = ['.theme-custom-swatch', '.xp-bar span', ".pay-visual [data-kind='waiting'], .pay-visual [data-kind='submitted']", ".pay-visual [data-kind='rejected']", ".pay-visual [data-kind='cancelled-history']", '.trace-code-lines'];
+  const FILLS = ['.theme-custom-swatch', '.xp-bar span', ".pay-visual [data-kind='waiting'], .pay-visual [data-kind='submitted']", ".pay-visual [data-kind='rejected']", ".pay-visual [data-kind='cancelled-history']", '.trace-code-lines',
+    // The lobby C+B's XP fill, its quest card's label badge and the dashed voyage connector: fills with no control inside (21 Oct lobby).
+    '.lobby-xp-fill', '.quest-scroll-badge', '.voyage-chain-link'];
   const gradients = rules.filter(({ body }) => declarations(body).some(([name, text]) => /^background(?:-image)?$/.test(name) && /gradient\(/.test(text)));
   const replaced = new Set(gradients.filter(({ selector }) => selector.startsWith(DARK)).map(({ selector }) => selector.slice(DARK.length)));
   /** #abc, #abcd, #aabbcc, #aabbccdd, rgb() and rgba() as #aabbcc (the alpha left out), white and black too. */
@@ -175,13 +192,13 @@ describe('the focus ring in the theme’s primary', () => {
     // shadow, which was painted over a piece of its ring (Relief's 3 Oct 16:54 P3 #9).
     expect(['outline-offset', 'position', 'z-index'].map(property => value(student, '.color-choices button:focus-visible', property))).toEqual(['8px', 'relative', '1']);
   });
-  test('the Home ticker clips in its window only, so the Pause button keeps its whole ring (Relief’s 3 Oct 13:38 P3 #5)', () => {
-    const student = 'apps/web/src/features/student/student.css';
-    // Nothing on the ticker itself clips: no overflow (or its longhands), paint containment or clip (Relief's 16:54 P3 #11).
-    const clips = rules.filter(({ file, selector }) => file === student && selector === '.ticker').flatMap(({ body }) => declarations(body))
+  test('the Home dock clips its art only, so the Pause button keeps its whole ring (Relief’s 3 Oct 13:38 P3 #5)', () => {
+    const student = 'apps/web/src/features/student/dock/dock.css';
+    // Nothing on the dock itself clips: no overflow (or its longhands), paint containment or clip (Relief's 16:54 P3 #11).
+    const clips = rules.filter(({ file, selector }) => file === student && ['.dock-hero', '.dock-content', '.dock-controls'].includes(selector)).flatMap(({ body }) => declarations(body))
       .filter(([name, text]) => (/^overflow(?:-x|-y|-block|-inline)?$/.test(name) && text !== 'visible') || (name === 'contain' && /paint|strict|content/.test(text)) || /^clip(?:-path)?$/.test(name));
     expect(clips).toEqual([]);
-    expect(value(student, '.ticker-window', 'overflow')).toBe('hidden');
+    expect(value(student, '.dock-art', 'overflow')).toBe('hidden');
   });
   test('the fixed purple it replaces fell below 3:1 in dark: 2.44:1 on the page, 2.09:1 on the top bar', () => {
     expect([contrast('#663bc4', '#151b2b'), contrast('#663bc4', '#20283b')].map(value => Math.round(value * 100) / 100)).toEqual([2.44, 2.09]);

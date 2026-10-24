@@ -94,7 +94,7 @@ insert into public.student_profiles(user_id,org_id,username) values('00000000-00
 insert into public.classes(id,org_id,name,teacher_id) values
  ('ca600000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Demo Class A61 history','00000000-0000-4000-8000-000000000002');
 insert into public.rooms(id,org_id,name,branch,capacity,active) values
- ('b0a60000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Demo Room A61','',8,true);
+ ('b0a60000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Demo Room A61','',8,false); -- inactive legacy room: rooms_active_catalog only binds active rooms
 insert into public.operational_courses(id,org_id,name,kind) values
  ('c0a60000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Synthetic history course A61','custom'),
  ('c0a60000-0000-4000-8000-000000000002','22222222-2222-4222-8222-222222222222','Synthetic history course A62','custom');

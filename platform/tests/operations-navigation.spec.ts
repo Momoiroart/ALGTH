@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { routeKeyset } from './support/keyset-mock';
@@ -29,7 +30,7 @@ for (const role of ['teacher', 'admin'] as const) {
         if (read) await route.continue();
         else { blockedWrites.push(new URL(request.url()).pathname); await route.abort(); }
       });
-      await page.goto('/login');
+      await openSignIn(page);
       const language = page.locator('.language-switch select');
       await language.selectOption('en');
       await page.locator('.auth-kind button').nth(1).click();

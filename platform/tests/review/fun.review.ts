@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { freshLearner } from '../support/learner';
 import { clearLearningSql, demoOrg, runLocalSql, seedPassword } from '../support/local-db';
@@ -11,7 +12,7 @@ const childA = '00000000-0000-4000-8000-000000000004';
 const settle = (page: Page) => page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))));
 
 async function signIn(page: Page, user: string, adult = false) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   if (adult) await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user);
@@ -20,7 +21,7 @@ async function signIn(page: Page, user: string, adult = false) {
 }
 
 test('login world', async ({ page }, info) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await capture(page, info, { id: '01-login-world', title: 'Sign-in: bigger story world in the middle, characters without circles', fullPage: false,
     check: 'The two islands with the bridge now sit bigger, near the middle-bottom of the screen (desktop), between the mission card and the sign-in card. The human, alien and Beep stand on the islands as real characters — no round badge behind them, just a soft shadow. They gently breathe up and down; Beep wobbles worriedly while stuck; clouds drift in the sky. Phone: the islands in the strip at the top, characters without circles.' });

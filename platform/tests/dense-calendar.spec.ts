@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { capture } from './review/support';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -5,9 +6,14 @@ import { calendarEn } from '../apps/web/src/i18n/calendar.en';
 import { calendarTh } from '../apps/web/src/i18n/calendar.th';
 import { denseCalendarEn } from '../apps/web/src/i18n/denseCalendar.en';
 import { denseCalendarTh } from '../apps/web/src/i18n/denseCalendar.th';
-import { demoOrg, fixtureId, runLocalSql, seedPassword } from './support/local-db';
+import { opaqueCode } from '../apps/web/src/features/operations/dayLanesModel';
+import { demoOrg, fixtureId, readLocalSql, runLocalSql, seedPassword } from './support/local-db';
 
-const branches = ['Samyan', 'Pinklao', 'Eakamai'] as const;
+const branches = ['Samyan', 'Pinklao', 'Ekkamai'] as const;
+// Only the 18 catalog rooms may be active (rooms_active_catalog, 14 Oct), so every variant borrows the same
+// three and shares them for its meetings. One advisory lock orders create and cleanup across parallel workers.
+const roomNames = ['SY1', 'PK1', 'EK1'];
+const roomLock = "select pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('e2e:dense-calendar-rooms'));";
 const branchCounts = [24, 23, 23];
 type Locale = 'en' | 'th';
 
@@ -23,15 +29,19 @@ function denseFixture(info: TestInfo, locale: Locale) {
   const teachers = Array.from({ length: 70 }, (_, i) => fixtureId(`bde1000${variant}`, 900 + i));
   const classes = Array.from({ length: 70 }, (_, i) => fixtureId(`cde1000${variant}`, 900 + i));
   const sessions = Array.from({ length: 70 }, (_, i) => fixtureId(`5de1000${variant}`, 900 + i));
-  const rooms = branches.map((_, i) => fixtureId(`ade1000${variant}`, 973 + i));
-  const classNames = classes.map((_, i) => `Synthetic dense class ${variant}-${String(i + 1).padStart(2, '0')}`);
-  const roomNames = branches.map(branch => `Synthetic dense ${branch} ${variant}`);
   const values = (ids: string[]) => ids.map(id => `'${id}'`).join(',');
-  const cleanup = () => runLocalSql(`
+  const rooms = readLocalSql(`select string_agg(id::text, ',' order by array_position(array[${values(roomNames)}], name))
+    from public.rooms where org_id='${demoOrg}' and active and name in (${values(roomNames)});`).split(',');
+  expect(rooms).toHaveLength(3);
+  const classNames = classes.map((_, i) => `Synthetic dense class ${variant}-${String(i + 1).padStart(2, '0')}`);
+  // shortcut: sharing goes back to the catalog default (private) once no shared booking remains in the room, so a
+  // room an admin had shared locally ends up private; record and restore the old value if that ever matters.
+  const cleanup = () => runLocalSql(`${roomLock}
     delete from public.teaching_logs where session_id in (${values(sessions)});
     delete from public.sessions where id in (${values(sessions)});
     delete from public.classes where id in (${values(classes)});
-    delete from public.rooms where id in (${values(rooms)});
+    update public.rooms r set allow_shared=false where r.id in (${values(rooms)}) and r.allow_shared
+      and not exists(select 1 from public.sessions s where s.room_id=r.id and s.room_shared);
     delete from auth.refresh_tokens where user_id in (${values(teachers)});
     delete from auth.users where id in (${values(teachers)});
   `);
@@ -41,17 +51,16 @@ function denseFixture(info: TestInfo, locale: Locale) {
     const userRows = teachers.map(id => `('${id}','authenticated','authenticated','dense-${id}@example.test','{}','{}',now(),now(),now())`).join(',');
     const profileRows = teachers.map((id, i) => `('${id}','${demoOrg}','Synthetic dense teacher ${variant}-${i + 1}','active')`).join(',');
     const roleRows = teachers.map(id => `('${id}','${demoOrg}','teacher')`).join(',');
-    const roomRows = rooms.map((id, i) => `('${id}','${demoOrg}','${roomNames[i]}','${branches[i]}',100,true,true)`).join(',');
     const classRows = classes.map((id, i) => `('${id}','${demoOrg}','${classNames[i]}','${teachers[i]}')`).join(',');
     const sessionRows = sessions.map((id, i) => {
       const branch = i < 24 ? 0 : i < 47 ? 1 : 2;
       return `('${id}','${demoOrg}','${classes[i]}','${teachers[i]}','${rooms[branch]}','${starts}','${ends}')`;
     }).join(',');
-    runLocalSql(`
+    runLocalSql(`${roomLock}
+      update public.rooms set allow_shared=true where id in (${values(rooms)}) and not allow_shared;
       insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,email_confirmed_at,created_at,updated_at) values ${userRows};
       insert into public.profiles(id,org_id,display_name,status) values ${profileRows};
       insert into public.user_roles(user_id,org_id,role) values ${roleRows};
-      insert into public.rooms(id,org_id,name,branch,capacity,active,allow_shared) values ${roomRows};
       insert into public.classes(id,org_id,name,teacher_id) values ${classRows};
       insert into public.sessions(id,org_id,class_id,teacher_id,room_id,starts_at,ends_at) values ${sessionRows};
     `);
@@ -60,7 +69,7 @@ function denseFixture(info: TestInfo, locale: Locale) {
 }
 
 async function loginAdmin(page: Page, locale: Locale) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -69,7 +78,7 @@ async function loginAdmin(page: Page, locale: Locale) {
   await page.waitForURL(/\/admin$/);
   // Finish dashboard loading before recording calendar requests: the dashboard
   // legitimately reads data that the month calendar must not download.
-  await expect(page.locator('.ops-task')).toHaveCount(4);
+  await expect(page.locator('.admin-hub-groups > section')).toHaveCount(3);
 }
 
 async function fitsAndAccessible(page: Page) {
@@ -100,12 +109,17 @@ for (const locale of ['en', 'th'] as const) {
       });
       await page.goto('/admin/calendar');
       const calendar = page.locator('.session-calendar');
-      await expect(calendar).toHaveAttribute('data-summary-only', 'true');
+      await expect(calendar).toHaveAttribute('data-summary-only', 'false');
+      await expect(calendar).toHaveAttribute('data-month-board', 'true');
       await calendar.locator('input[type=month]').fill('2099-05');
       const day = calendar.locator('.calendar-date').filter({ has: page.locator(`time[datetime="${f.day}"]`) });
       await expect(day.locator('.calendar-date-count')).toHaveText('70');
-      await expect(calendar.locator('.calendar-day-sessions, .calendar-session')).toHaveCount(0);
-      await day.click();
+      // The approved Month board shows three class blocks, with all 70 still
+      // available through its overflow action and the complete Day agenda.
+      const cell = calendar.locator(`.calendar-day:has(time[datetime="${f.day}"])`);
+      await expect(cell.locator('.calendar-session')).toHaveCount(3);
+      await expect(cell.locator('.calendar-more')).toContainText('70');
+      await cell.locator('.calendar-more').click();
       const agenda = page.locator('.dense-day-agenda');
       await expect(agenda.locator('.dense-day-session')).toHaveCount(70);
       await expect(agenda.locator('.dense-day-total strong')).toHaveText('70');
@@ -117,7 +131,7 @@ for (const locale of ['en', 'th'] as const) {
       }
       await fitsAndAccessible(page);
       await page.screenshot({ path: info.outputPath(`${locale}-70-class-overview.png`), fullPage: true });
-      if (process.env.REVIEW_DIR) await capture(page, info, { id: `11-dense-overview-${locale}`, title: `70 simultaneous classes in three branches (${locale})`, check: "One day contains 70 sessions: Samyan24, Pinklao23, Eakamai23. The month shows a count; the agenda shows class identities and branch groups. Phone uses a stacked layout.", fullPage: true });
+      if (process.env.REVIEW_DIR) await capture(page, info, { id: `11-dense-overview-${locale}`, title: `70 simultaneous classes in three branches (${locale})`, check: "One day contains 70 sessions: Samyan24, Pinklao23, Ekkamai23. Month shows three class blocks and View all 70; the complete Day agenda shows identities and branch groups. Phone uses a stacked layout.", fullPage: true });
 
       const branch = agenda.getByRole('combobox', { name: copy.branch, exact: true });
       for (let i = 0; i < branches.length; i++) {
@@ -132,7 +146,8 @@ for (const locale of ['en', 'th'] as const) {
       await agenda.getByRole('searchbox', { name: copy.search, exact: true }).fill(f.classes[69]);
       const last = agenda.locator('.dense-day-session');
       await expect(last).toHaveCount(1);
-      await expect(last).toContainText(f.classNames[69]);
+      // Day cards show the class code (63d24df6); fixture classes have none, so the opaque C-code stands in.
+      await expect(last).toContainText(opaqueCode('C', f.classes[69]));
       // W9 dropped the long aria-label (the button's text is its name); the full-ID search above already found it.
       await last.focus();
       await page.keyboard.press('Enter');
@@ -162,12 +177,14 @@ for (const locale of ['en', 'th'] as const) {
       expect(requests.filter(request => forbidden.has(request.path.slice('/rest/v1/'.length)) && !openedReportStatus(request))).toEqual([]);
       expect(requests.filter(request => request.path === '/rest/v1/rpc/get_teaching_context')).toEqual([]);
 
+      const roomRow = `select r::text from public.rooms r where id='${f.rooms[0]}'`;
+      const roomBefore = readLocalSql(roomRow);
       const manager = page.locator('.room-manager');
       await manager.locator('summary').click();
-      await manager.getByRole('combobox', { name: copy.manageRoom, exact: true }).selectOption(f.rooms[0]);
+      await manager.getByRole('combobox', { name: copy.manageRoom, exact: true }).selectOption(f.roomNames[0]);
       await expect(manager.getByRole('checkbox', { name: copy.allowSharing, exact: true })).toBeChecked();
       await manager.getByRole('checkbox', { name: copy.allowSharing, exact: true }).uncheck();
-      const response = page.waitForResponse(reply => reply.url().endsWith('/rest/v1/rpc/save_room') && reply.request().method() === 'POST');
+      const response = page.waitForResponse(reply => reply.url().endsWith('/rest/v1/rpc/save_room_with_colour') && reply.request().method() === 'POST');
       await manager.getByRole('button', { name: copy.saveRoom, exact: true }).click();
       const rejected = await response;
       expect(rejected.ok()).toBe(false);
@@ -175,9 +192,9 @@ for (const locale of ['en', 'th'] as const) {
       await expect(manager.getByRole('alert')).toHaveText(copy.sharingConflict);
       // The UI error must represent an atomic rejection, not a failed room
       // change that already rewrote any concurrent reservations.
+      expect(readLocalSql(roomRow)).toBe(roomBefore);
       runLocalSql(`do $$ begin
-        if not exists(select 1 from public.rooms where id='${f.rooms[0]}' and allow_shared and name='${f.roomNames[0]}' and branch='Samyan' and capacity=100)
-          or (select count(*) from public.sessions where id in (${f.sessions.map(id => `'${id}'`).join(',')}) and room_shared and starts_at='${f.starts}'::timestamptz and ends_at='${f.ends}'::timestamptz) <> 70
+        if (select count(*) from public.sessions where id in (${f.sessions.map(id => `'${id}'`).join(',')}) and room_shared and starts_at='${f.starts}'::timestamptz and ends_at='${f.ends}'::timestamptz) <> 70
         then raise exception 'Failed privacy change modified synthetic room or reservations'; end if;
       end $$;`);
       await page.screenshot({ path: info.outputPath(`${locale}-shared-room-conflict.png`), fullPage: true });

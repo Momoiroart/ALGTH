@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000103",
+ "gate": "challenge",
+ "answers": {
+  "predict": "e",
+  "bits": "a,d",
+  "tilde": "b",
+  "xor": "d",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "a = int(input())\nb = int(input())\nprint(a ^ b, a & b)\n",
+   "how": "# ** is a power and the word and looks at True/False:\n# XOR is ^ and AND bit by bit is &\nprint(a ^ b, a & b)\n# lines 1 and 2 stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "12",
+      "10"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "7",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5",
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "255",
+      "17"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "9",
+      "6"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "a = int(input())\nb = int(input())\nprint(bin(a ^ b))\n",
+   "how": "# a lamp flips where b has a 1: that is XOR\nprint(bin(a ^ b))\n# before it: read a, then b, with int(input())\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "10",
+      "6"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "0",
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "255",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "32",
+      "3"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

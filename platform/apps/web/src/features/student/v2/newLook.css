@@ -1,0 +1,253 @@
+/* Student v2 "Try the new look" (brief sections 3, 4, 10, 11), P0: tokens, type, Me settings, the phone tab bar.
+   Loaded only once the look is turned on (PlatformApp); every rule is scoped to html[data-look=v2] and the learner
+   frame (data-learner-sound), so the old look and the staff and parent screens never change. Lesson pages
+   (.workspace) keep their fitted type until the lesson shell phase. */
+/* Noto Sans Thai Looped (SIL OFL 1.1, Owner OK 19 Oct), Thai subset only, bundled from @fontsource and served from our
+   own origin; look.ts loads it with this sheet (no @import: LoadFailed.test bans it in every sheet). Licence:
+   public/licenses/noto-sans-thai-looped-OFL.txt. */
+html[data-look=v2] .app-frame[data-learner-sound] {
+  /* Nunito has Latin only, so every Thai character takes the looped face first; Tahoma and the old Thai face follow
+     while it loads. */
+  --font-learner: Nunito, "Noto Sans Thai Looped", "IBM Plex Sans Thai Looped", Tahoma, "Noto Sans Thai", sans-serif;
+  /* Headings too (Relief P2 19 Oct: h1/h2 stayed loopless): the looped face before the old Thai one. */
+  --font-display: Nunito, "Noto Sans Thai Looped", "Noto Sans Thai", sans-serif;
+  /* The soft ring: 3px #5b8def with a 2px gap, drawn by lantern.css's shared focus-visible rule through its tokens. */
+  --color-focus: #5b8def;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --target-size: 48px;
+  --nav-h: 64px;
+}
+html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) .app-content {
+  font-family: var(--font-learner);
+  font-size: 17px;
+  line-height: 1.6;
+}
+html[data-look=v2]:lang(th) .app-frame[data-learner-sound]:not(.workspace) .app-content { line-height: 1.7; }
+/* A child's Mitr heading choice stays first; Thai glyphs Mitr lacks fall to the looped face. */
+html[data-look=v2] .app-frame[data-learner-sound][data-heading-font=mitr] { --font-display: Mitr, Nunito, "Noto Sans Thai Looped", "Noto Sans Thai", sans-serif; }
+/* Body copy at the brief's size (Relief P3: Me paragraphs were 15px on PC); phones get 18px below. */
+html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) main p { font-size: 17px; }
+html[data-look=v2] .v2-word { white-space: nowrap; }
+
+/* Me: standard switches that read as on or off by their shape, and the Graphics choice as a three-way control. */
+html[data-look=v2] .app-frame :is(.device-settings, .new-look-card) button[role=switch] { min-height: var(--target-size); }
+html[data-look=v2] .app-frame :is(.device-settings, .new-look-card) button[role=switch] b {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  min-width: 52px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--color-input-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0;
+}
+html[data-look=v2] .app-frame :is(.device-settings, .new-look-card) button[role=switch] b::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-input-border);
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+html[data-look=v2] .app-frame :is(.device-settings, .new-look-card) button[role=switch][aria-checked=true] b {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+html[data-look=v2] .app-frame :is(.device-settings, .new-look-card) button[role=switch][aria-checked=true] b::after {
+  transform: translateX(22px);
+  background: var(--color-on-primary, #fff);
+}
+html[data-look=v2] .app-frame .device-settings button[role=switch]:disabled { cursor: not-allowed; opacity: .6; }
+html[data-look=v2] .app-frame .device-settings .device-nested { margin-inline-start: 32px; }
+html[data-look=v2] .app-frame .device-settings small { font-size: 15px; }
+html[data-look=v2] .app-frame .device-graphics { display: grid; gap: 8px; margin-top: 20px; }
+html[data-look=v2] .app-frame .device-graphics legend { font-size: 16px; margin-bottom: 8px; }
+html[data-look=v2] .app-frame .device-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--color-tab-track);
+}
+html[data-look=v2] .app-frame .device-segmented label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  margin: 0;
+  padding: 8px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+html[data-look=v2] .app-frame .device-segmented input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+/* The chosen option: surface, primary border and heavier weight (not colour alone). */
+html[data-look=v2] .app-frame .device-segmented label:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 800;
+}
+/* The input is invisible, so its label carries the keyboard ring. */
+html[data-look=v2] .app-frame .device-segmented label:has(input:focus-visible) {
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-focus-offset), 0 0 0 calc(var(--focus-offset) + var(--focus-width)) var(--color-focus);
+}
+html[data-look=v2] .app-frame .device-settings .device-note:empty { display: none; }
+
+/* Phones: the bottom tab bar (brief section 4: 64px plus the safe area, 48px targets, labels under icons). Today's
+   bar starts at 639px, so the new look takes the same range and no width is left without a bar. */
+@media (max-width: 639px) {
+  html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) main p { font-size: 18px; }
+  html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) .app-content { font-size: 18px; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px); }
+  html[data-look=v2] .app-frame[data-learner-sound] .app-navigation {
+    height: auto;
+    min-height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding: 8px 4px max(8px, env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  html[data-look=v2] .app-frame[data-learner-sound] .app-navigation a {
+    position: relative;
+    min-height: var(--target-size);
+    padding: 4px 2px;
+    gap: 2px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  /* The current place also gets a bar on top, so it does not depend on colour. */
+  html[data-look=v2] .app-frame[data-learner-sound] .app-navigation a.active::before {
+    content: "";
+    position: absolute;
+    inset: 0 28% auto;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: currentColor;
+  }
+  /* Focused controls scrolled into view stay above the bar. */
+  html[data-look=v2] { scroll-padding-bottom: calc(var(--nav-h, 64px) + env(safe-area-inset-bottom) + 16px); }
+}
+
+/* P1, the lesson page (brief section 5): back, title, a quiet save mark and More in one row; one filled action in a
+   bar that stays at the bottom of the step while it scrolls; no developer footer. The tab bar is already hidden in
+   lessons (.workspace). */
+html[data-look=v2] .app-footer { display: none; }
+html[data-look=v2] .lesson-header-v2 {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-block: 6px;
+  background: var(--color-background);
+}
+html[data-look=v2] .lesson-header-v2 > a { min-width: var(--target-size); justify-content: center; border-radius: 50%; }
+html[data-look=v2] .lesson-header-v2 h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-look=v2] .lesson-header-v2 .save-notice { display: inline-flex; align-items: center; min-height: var(--target-size); }
+html[data-look=v2] .lesson-header-v2 .save-notice[data-state=saving] svg { opacity: .45; }
+html[data-look=v2] .lesson-header-v2 .save-notice[data-state=error] { color: var(--color-ink); font-size: 14px; font-weight: 700; }
+html[data-look=v2] .lesson-more { position: relative; }
+html[data-look=v2] .lesson-more > summary {
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  list-style: none;
+  border: 2px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+html[data-look=v2] .lesson-more > summary::-webkit-details-marker { display: none; }
+html[data-look=v2] .lesson-more > div {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  z-index: 6;
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .14);
+}
+html[data-look=v2] .lesson-more .lesson-sound-toggle { min-height: var(--target-size); }
+html[data-look=v2] .lesson-page .py-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+html[data-look=v2] .lesson-page :is(.py-actions .trace-btn.primary, .trace-btn.trace-run) {
+  flex: 1 1 100%;
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 18px;
+}
+/* The action bar over the game (the Owner 22 Oct 07:03): the actions sit in one row at the top, not in a bar at the
+   bottom, so the filled button keeps its size but shares the row; below 1024 the bar stays under the sticky header. */
+html[data-look=v2] .lesson-page .py-bar .py-actions {
+  position: static;
+  padding: 0;
+  border-top: 0;
+  background: none;
+}
+html[data-look=v2] .lesson-page .py-bar :is(.trace-btn.primary, .trace-btn.trace-run) { flex: 0 1 auto; min-width: 9em; }
+@media (max-width: 1023px) {
+  html[data-look=v2] .lesson-page .py-bar { top: calc(var(--target-size) + 12px); }
+}
+
+/* P1, the Done card (brief section 7): one card for Python and POSN, centred, Next lesson the one filled button and
+   full width, the other links as quiet full-width buttons under it. Luau's compact card keeps its one-screen layout. */
+html[data-look=v2] .lesson-celebration:is([data-kind=award], [data-kind=repeat], [data-kind=finished]):not([data-compact]) {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 20px;
+  border: 2px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-surface);
+  text-align: center;
+}
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-head { justify-content: center; font-size: 26px; }
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-level { width: 100%; }
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-actions { display: grid; width: 100%; margin: 0; gap: 10px; }
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-actions a {
+  justify-content: center;
+  min-height: var(--target-size);
+  border: 2px solid var(--color-border);
+  border-radius: 16px;
+  color: var(--color-ink);
+}
+html[data-look=v2] .lesson-celebration:not([data-compact]) .lesson-celebration-actions a.lesson-next {
+  order: -1;
+  min-height: 56px;
+  border-color: var(--color-primary);
+  color: var(--color-on-primary, #fff);
+  font-size: 18px;
+}

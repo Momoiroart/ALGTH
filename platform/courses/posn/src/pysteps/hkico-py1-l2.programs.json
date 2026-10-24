@@ -1,0 +1,7 @@
+{
+ "predict": {"code": "print(5 == 5.0, 5 != 5, bool(0))\n"},
+ "checks": {"code": "x = 7\na = 1 < x < 10\nb = x % 2 == 0\nprint(a, b)\nprint(a and b, a or b, not b)\n", "trace": true},
+ "empty": {"code": "print(bool(''), bool(' '), bool(0.0), bool(-1))\n"},
+ "chain": {"code": "print(True + True * 3, 3 > 2 > 1, 3 > 2 == True)\n"},
+ "challenge": {"code": "print(bool(0), bool(3.14159), bool(-3), bool(1.0+1j))\n"}
+}

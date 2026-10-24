@@ -61,7 +61,7 @@ describe('Week calendar actions and readable alternatives', () => {
     expect(selects[1].textContent).toContain('SY.1'); expect(selects[1].textContent).not.toContain('PK.1');
     await act(async () => { reactProps(selects[0]).onChange({ target: { value: 'branch:pinklao' } }); await settle(); });
     expect(props.onFilters).toHaveBeenCalledWith({ branchKey: 'branch:pinklao', roomId: '' });
-    for (const label of ['Samyan', 'Pinklao', 'Eakamai', 'Online']) expect(dom.document.body.textContent).toContain(label);
+    for (const label of ['Samyan', 'Pinklao', 'Ekkamai', 'Online']) expect(dom.document.body.textContent).toContain(label);
   });
   it('shows a non-colour conflict icon and count after another room is filtered away', async () => {
     const props = fixture();
@@ -144,9 +144,9 @@ describe('Week calendar actions and readable alternatives', () => {
   it('uses selected-day Thai wording and distinct contrast-safe status tokens in both themes', () => {
     expect(weekCalendarTh.exportDay).toBe('ส่งออกตารางวันที่เลือก');
     expect(weekCalendarTh.earlier).toBe('เริ่มก่อนวันที่เลือก'); expect(weekCalendarTh.later).toBe('จบหลังวันที่เลือก');
-    const css = readFileSync(new URL('./week-calendar.css', import.meta.url), 'utf8');
+    const css = readFileSync(new URL('./calendar-appearance.css', import.meta.url), 'utf8');
     const luminance = (hex: string) => hex.match(/\w\w/g)!.map(v => parseInt(v,16)/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((sum,v,i) => sum+v*[.2126,.7152,.0722][i],0);
-    for (const theme of [css.match(/^\.week-calendar \{([^}]+)/)![1], css.match(/:root\[data-theme=dark\] \.week-calendar \{([^}]+)/)![1]]) {
+    for (const theme of [css.match(/^\.calendar-palette \{([^}]+)/)![1], css.match(/:root\[data-theme=dark\] \.calendar-palette \{([^}]+)/)![1]]) {
       const token = (name:string) => theme.match(new RegExp(`--week-${name}:#([a-f0-9]{6})`))?.[1] ?? '';
       expect(token('active')).not.toBe(token('review'));
       for (const status of ['active','review']) {

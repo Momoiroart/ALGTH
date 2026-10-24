@@ -1,8 +1,8 @@
 // The marked hand-in: one heading (focused, so it is announced once), the checks in words and icons,
 // and, when not yet right, where the paper and the computer first differ. Seeing that costs hint 1
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
-import type { ReactNode, RefObject } from 'react';
-import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { ArrowDown, Check, CheckCircle2, Crosshair, Lightbulb, Play, RotateCcw, X } from 'lucide-react';
 import { gridPartName } from '../copy.ts';
 import { matrixCells, matrixLines, productGrids } from '../grid.ts';
 import { answerParts, boxesFirstWrap, boxesOctal, boxesWrap, partName } from '../sets.ts';
@@ -78,9 +78,9 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   const octal = boxes && !passed ? boxesOctal(lesson, ctx.trace, answer) : null;
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
-      <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
+      <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{passed ? <CheckCircle2 className="trace-result-icon" size={26} aria-hidden="true"/> : <RotateCcw className="trace-result-icon" size={26} aria-hidden="true"/>}{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
       <p className="trace-score">{fill(t.score, { got: passed ? lesson.points : 0, points: pointsText(t, lesson.points) })}</p>
-      {lessonPassed && finish}
+      {lessonPassed && finish && <FinishSlot>{finish}</FinishSlot>}
       {answer.trim() ? (
         <div className="trace-echo-box">
           <p id={`${id}-echo`} className="trace-echo-label">{exact ? t.yourAnswerSpaces : t.yourAnswer}</p>
@@ -138,4 +138,18 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
       )}
     </section>
   );
+}
+
+/**
+ * The app's "You did it" card inside the result. It arrives after the pass is saved, so once it is on the page its last
+ * line is scrolled into the side column's view (Relief 15:52: in Thai the name wraps and the last line sat under the
+ * column's scroll edge). The wrapper itself has no box (display: contents).
+ */
+function FinishSlot({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const last = ref.current?.lastElementChild;
+    if (last && typeof last.scrollIntoView === 'function') last.scrollIntoView({ block: 'nearest' });
+  }, []);
+  return <div ref={ref} className="trace-result-finish">{children}</div>;
 }

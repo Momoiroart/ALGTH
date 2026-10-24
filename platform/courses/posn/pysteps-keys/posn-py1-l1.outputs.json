@@ -1,0 +1,189 @@
+{
+ "python": "3.14.6",
+ "ages": {
+  "hash": "ed0e503b1137c19f574923d966c6437e4a62161da9470625313f833ef6c58d4c",
+  "out": "57\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "'5'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "'5'",
+     "b": "'7'"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "'5'",
+     "b": "'7'"
+    },
+    "out": "57\n"
+   }
+  ]
+ },
+ "repeat": {
+  "hash": "0c4557426b243fd2cdd929d7a434c1d46c4e5c636371e45358ecbbf0a49b0c3d",
+  "out": "hahaha\n",
+  "error": null
+ },
+ "ages-int": {
+  "hash": "9f89665c4c30cd63b779972e783efebae7a97c216b18b7c8d823ffd2c37259cd",
+  "out": "12\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "5",
+     "b": "7"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "5",
+     "b": "7"
+    },
+    "out": "12\n"
+   }
+  ]
+ },
+ "tile-int": {
+  "hash": "9f89665c4c30cd63b779972e783efebae7a97c216b18b7c8d823ffd2c37259cd",
+  "out": "12\n",
+  "error": null
+ },
+ "tile-str": {
+  "hash": "869dbd1db89157bfef2897b94c9ed884e79b626bc317f294077d4f72f221e128",
+  "out": "",
+  "error": "TypeError: unsupported operand type(s) for +: 'int' and 'str'"
+ },
+ "tile-len": {
+  "hash": "6161016cb852c5c7566747259b756a123f4739d7ab673116ac7ff9f86cfd4a2c",
+  "out": "6\n",
+  "error": null
+ },
+ "tile-print": {
+  "hash": "2fd97b5849ad276dbed2a530dba8033839c07d8328355d6a28a1701fcc860033",
+  "out": "7\n",
+  "error": "TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'"
+ },
+ "name": {
+  "hash": "92004404b9df37946f27aecfe29244f0e229c235aa589ec266403da576a952c8",
+  "out": "WunWun\n3\nWun!\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "name": "'Wun'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "name": "'Wun'"
+    },
+    "out": "WunWun\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "name": "'Wun'"
+    },
+    "out": "WunWun\n3\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "name": "'Wun'"
+    },
+    "out": "WunWun\n3\nWun!\n"
+   }
+  ]
+ },
+ "challenge": {
+  "hash": "12905b0c45d86a929855126d9088648288e67704f29952a2d9985d167549fbb5",
+  "out": "80 2\n802\n222\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "20\n15\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "5\n0\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "75\n70\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "10\n5\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "101\n96\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "12\n14\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "49\n28\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "1\n4\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "100\n58\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "108\n42\n",
+    "error": null
+   }
+  }
+ }
+}

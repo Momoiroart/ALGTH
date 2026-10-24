@@ -18,18 +18,26 @@
 // course (finishNext); with none open, a line saying more lessons of this course are coming (one is still locked) or
 // that every open lesson of this course is finished, and "Back to my lessons". Either is the primary action; the world
 // link stays the secondary one (inside the level-up card when there is one).
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { BookCheck, CheckCircle2, LightbulbOff, PartyPopper, Star, Target } from 'lucide-react';
+import { CheckCircle2, Lamp, PartyPopper, Star } from 'lucide-react';
 import { fillLearner } from '@algorithmics/course-sdk';
 import type { StudentCopy } from '../../i18n/student.en';
 import { levelProgress, placeOpened, xpSplit, type XpPart } from './celebration';
-import { lessonLink, mapLink, type FinishNext } from './courseMapModel';
+import { lessonLink, mapLink, type FinishNext, type MapLesson } from './courseMapModel';
 import { LearnerText } from './LearnerText';
+import { playCue } from '../../lib/sound';
+import { useAwardMotion } from './rewardMotion';
+import './meMotion.css';
+
+/** Awards already cheered (a remount, or React's development double run, never plays the cue twice). */
+const cheered = new WeakSet<object>();
+const won = new WeakSet<object>();
 
 /** complete_lesson's answer. cleanRetry (a repeat pass only, 20261005140000): the pass was a clean retry; no XP with it. */
 export type Award = { completed: boolean; alreadyCompleted: boolean; xpAwarded: number; totalXp: number; level: number; cleanRetry?: boolean };
-type Next = { next?: FinishNext; classId?: string };
+/** topic: the finished lesson's row (its course and topic), for "All lessons in this topic"; locale names the next lesson. */
+type Next = { next?: FinishNext; classId?: string; topic?: Pick<MapLesson, 'courseId' | 'moduleId'>; locale?: 'en' | 'th' };
 
 /**
  * The next step's line and actions. The row of actions keeps its place from the start and stays empty while the map
@@ -37,20 +45,21 @@ type Next = { next?: FinishNext; classId?: string };
  * be loaded ('unknown'), it holds the world link alone, as before the next step existed. `world` false leaves the
  * world link out, for a card that already links to My world.
  */
-function NextStep({ t, next = { kind: 'unknown' }, classId = '', world = true }: Next & { t: StudentCopy; world?: boolean }) {
+function NextStep({ t, next = { kind: 'unknown' }, classId = '', topic, locale, world = true }: Next & { t: StudentCopy; world?: boolean }) {
   const end = next.kind === 'waiting' || next.kind === 'courseDone';
   if (next.kind === 'unknown' && !world) return null; // nothing to offer: no empty 44 px row
   return <>
     {end && <span className="lesson-celebration-note">{next.kind === 'waiting' ? t.nextWaiting : t.courseDone}</span>}
     <span className="lesson-celebration-actions">{next.kind !== 'pending' && <>
-      {next.kind === 'next' && <Link className="lesson-next" to={lessonLink(next.lesson.id, classId)}>{t.nextLesson} →</Link>}
-      {end && <Link className="lesson-next" to={mapLink(classId)}>{t.backToLessons}</Link>}
+      {next.kind === 'next' && <Link className="lesson-next" data-cue="select" to={lessonLink(next.lesson.id, classId, next.lesson)}>{locale ? t.nextLessonNamed.replace('{title}', () => next.lesson.title[locale]) : t.nextLesson} →</Link>}
+      {/* Every finish path ends on the topic's lesson list, never the course choice (Owner 20 Oct 21:46). */}
+      {end && <Link className="lesson-next" to={topic ? mapLink(classId, topic.moduleId, topic.courseId) : mapLink(classId)}>{t.backToLessons}</Link>}
+      {topic && next.kind === 'next' && <Link to={mapLink(classId, topic.moduleId, topic.courseId)}>{t.topicLessons}</Link>}
       {world && <Link to="/learn/world">{t.visitWorld} →</Link>}
     </>}</span>
   </>;
 }
 
-const partIcon = { lesson: BookCheck, noHints: LightbulbOff, prediction: Target } as const;
 const partLabel = (t: StudentCopy, part: XpPart['part']) => ({ lesson: t.xpLesson, noHints: t.xpNoHints, prediction: t.xpPrediction })[part];
 
 /**
@@ -63,28 +72,36 @@ const partLabel = (t: StudentCopy, part: XpPart['part']) => ({ lesson: t.xpLesso
  * "See my world" goes with it, so the next step's own "Visit my world" comes back (the one thing the fold reads out):
  * the learner was just told a place opened, and the world stays one link away.
  */
-export function LessonCelebration({ award, t, name, mastered = false, compact = false, collapsed = false, next, classId }: { award: Award; t: StudentCopy; name?: string | null; mastered?: boolean; compact?: boolean; collapsed?: boolean } & Next) {
+export function LessonCelebration({ award, t, name, mastered = false, compact = false, collapsed = false, next, classId, topic, locale }: { award: Award; t: StudentCopy; name?: string | null; mastered?: boolean; compact?: boolean; collapsed?: boolean } & Next) {
   const repeat = award.alreadyCompleted || award.xpAwarded <= 0;
+  const reveal = useAwardMotion(award, award.completed && !repeat);
   const bar = levelProgress(award.totalXp, repeat ? 0 : award.xpAwarded);
   const parts = repeat ? [] : xpSplit(award.xpAwarded);
   const levelUp = bar.levelUp; // never on a repeat: its bar starts and ends at the same total
   const place = repeat ? null : placeOpened(award.totalXp, award.xpAwarded);
   const fill = { '--from': String(bar.from), '--to': String(bar.to) } as CSSProperties;
   const folded = compact && collapsed;
+  // The bright cue when the lesson's practice points are awarded (the Owner, 9 Oct 21:48 option a): once per award.
+  useEffect(() => {
+    if (repeat || won.has(award)) return;
+    if (!cheered.has(award)) { cheered.add(award); playCue('point'); }
+    const timer = setTimeout(() => { won.add(award); playCue('win'); }, 400);
+    return () => clearTimeout(timer);
+  }, [award, repeat]);
   // compact: above Luau's one-screen layout, the same parts on fewer rows (student.css), so the panes move down little.
-  return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} data-collapsed={folded || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
+  return <div className="lesson-celebration" data-reveal={reveal || undefined} data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} data-collapsed={folded || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
     <p className="lesson-celebration-head"><CheckCircle2 className="lesson-celebration-check" size={repeat ? 21 : compact ? 24 : 40} aria-hidden="true"/><span className="lesson-celebration-text"><LearnerText text={t.didIt} name={name}/> {repeat ? t.alreadyInStory : `+${award.xpAwarded} XP`}</span></p>
-    {!folded && parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) => {
-      const Icon = partIcon[part];
-      return <li key={part}><Icon size={18} aria-hidden="true"/><span>{partLabel(t, part)}</span><b>+{xp} XP</b></li>;
-    })}</ul>}
+    {/* R2 (the Owner 23 Oct, approved): one star for each XP part earned, then the lesson's lantern lit. */}
+    {!folded && parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) =>
+      <li key={part}><Star className="lesson-celebration-part-star" size={18} aria-hidden="true"/><span>{partLabel(t, part)}</span><b>+{xp} XP</b></li>)}</ul>}
+    {!folded && !repeat && <p className="lesson-celebration-lantern"><Lamp size={24} aria-hidden="true"/>{t.lanternLit}</p>}
     {!folded && !repeat && mastered && <p className="lesson-celebration-star"><Star size={20} fill="currentColor" aria-hidden="true"/>{t.mastered}</p>}
     {!folded && <div className="lesson-celebration-level">
       {!repeat && <span className="lesson-celebration-bar" aria-hidden="true"><span style={fill} data-level-up={levelUp || undefined}/></span>}
       <span>{t.levelToNext(bar.level, bar.toNext, bar.level + 1)}</span>
     </div>}
     {!folded && (levelUp || place) && <p className="lesson-celebration-levelup"><PartyPopper size={24} aria-hidden="true"/><span>{levelUp && <><strong>{t.levelUp(bar.level)}</strong> {t.levelUpBody}</>}{levelUp && place && ' '}{place && t.placeOpened(place.name)}</span>{place && <Link to="/learn/world">{t.levelUpWorld} →</Link>}</p>}
-    <NextStep t={t} next={next} classId={classId} world={!place || folded}/>
+    <NextStep t={t} next={next} classId={classId} topic={topic} locale={locale} world={!place || folded}/>
   </div>;
 }
 
@@ -102,6 +119,6 @@ export function awardSpoken(award: Award, t: StudentCopy, name?: string | null) 
 }
 
 /** A lesson finished on an earlier visit, opened again: its state and the same next step, without a new celebration. */
-export function LessonFinished({ state, t, next, classId }: { state: 'mastered' | 'completed'; t: StudentCopy } & Next) {
-  return <div className="lesson-celebration" data-kind="finished">{state === 'mastered' ? <Star size={21} fill="currentColor"/> : <CheckCircle2 size={21}/>}<span className="lesson-celebration-text">{state === 'mastered' ? t.stateMastered : t.stateCompleted}</span><NextStep t={t} next={next} classId={classId}/></div>;
+export function LessonFinished({ state, t, next, classId, topic, locale }: { state: 'mastered' | 'completed'; t: StudentCopy } & Next) {
+  return <div className="lesson-celebration" data-kind="finished">{state === 'mastered' ? <Star size={21} fill="currentColor"/> : <CheckCircle2 size={21}/>}<span className="lesson-celebration-text">{state === 'mastered' ? t.stateMastered : t.stateCompleted}</span><NextStep t={t} next={next} classId={classId} topic={topic} locale={locale}/></div>;
 }

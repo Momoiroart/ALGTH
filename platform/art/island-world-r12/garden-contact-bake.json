@@ -1,0 +1,15 @@
+{
+  "sourcePackedSha256": "11e6d125732f8f8a90a2b9779d7bb261edf49f13724527a746715c7f4c843a74",
+  "sourceInspectionSha256": "9ca587d84d4a18f433e3d0e010b5903fce762fa2dafdeaaf3e19afbf2e6b47bd",
+  "samples": 32,
+  "radiusMetres": 0.6,
+  "strength": 0.62,
+  "floor": 0.72,
+  "vertexCount": 15826,
+  "triangleCount": 26744,
+  "minimum": 0.7230552434921265,
+  "mean": 0.9949000263943257,
+  "below0_98": 526,
+  "statistics": "Stored normalized BYTE_COLOR values; only upward-facing grass/soil/paver/bench contacts. Shore sides, foam, foliage, flowers and glow excluded.",
+  "limits": "Static candidate only. Short-range contacts, no directional shadow/actor shadow; originals retained. No extra textures or topology edits."
+}

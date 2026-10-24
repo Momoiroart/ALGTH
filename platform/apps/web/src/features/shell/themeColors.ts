@@ -5,7 +5,7 @@
 const NAVY = '#15213a';
 const WHITE = '#ffffff';
 const TARGET = 4.6; // a little above 4.5 so rounding never lands below AA
-const SURFACES = { light: { surface: '#ffffff', background: '#f7f8fc' }, dark: { surface: '#20283b', background: '#151b2b' } };
+const SURFACES = { light: { surface: '#ffffff', background: '#fbf8f3' }, dark: { surface: '#20283b', background: '#151b2b' } };
 /** The colours a child can pick in one tap (ThemePreferences); tests check each of them, light and dark. */
 export const themePresets = [{ color: '#663bc4', name: 'purple' }, { color: '#126b83', name: 'ocean' }, { color: '#943a63', name: 'berry' }, { color: '#327451', name: 'forest' }] as const;
 

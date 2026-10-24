@@ -98,7 +98,10 @@ describe('pay course recovery migration contract (static, not DB evidence)', () 
   });
 
   it('prevents closure of exactly-no-rate approved reports under the period advisory lock', () => {
-    const source = definition('lock_pay_period');
+    // 20261007012000 moved the period lock into lock_pay_period_before_mixed; lock_pay_period wraps it (mixed pay).
+    const wrapper = definition('lock_pay_period');
+    ordered(wrapper, ["if not public.has_role('admin',org)", 'perform public.lock_room_schedule(org);', "'Review all mixed class reports before locking pay period'", 'return query select * from public.lock_pay_period_before_mixed(p_date);']);
+    const source = definition('lock_pay_period_before_mixed');
     ordered(source, ["pg_advisory_xact_lock(hashtextextended(o::text||':'||p.start_date::text,0))", "l.pay_detail->'reasons'='[\"no-rate\"]'::jsonb", "'Resolve unpriced reports before locking pay period' using errcode='55000'", 'insert into public.pay_periods']);
     expect(source).toContain("l.org_id=o and l.status='approved'");
     expect(source).toContain('s.org_id=o');
@@ -113,6 +116,6 @@ describe('pay course recovery migration contract (static, not DB evidence)', () 
     const source = definition('schedule_extra_session');
     expect(source).toContain("where id=p_class and org_id=org and status='active' for share");
     expect(source).not.toContain("'paused'");
-    for (const guard of ['c.teacher_id is distinct from me', 'public.lock_room_schedule(org)', 'public.require_open_pay_period', 'public.require_after_cutover', 'checked_at:=clock_timestamp()', 'p_starts_at<checked_at', '>=20']) expect(source).toContain(guard);
+    for (const guard of ['not public.class_teacher_access_internal(c.id,me)', 'public.lock_room_schedule(org)', 'public.require_open_pay_period', 'public.require_after_cutover', 'checked_at:=clock_timestamp()', 'p_starts_at<checked_at', '>=20']) expect(source).toContain(guard);
   });
 });

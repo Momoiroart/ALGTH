@@ -1,0 +1,33 @@
+{
+  "purpose": "Optional canonical-completion display only; base-only guest login",
+  "sourceBranches": [
+    "gpt/earned-forms-a2-revised",
+    "gpt/earned-accessories-a2@195f6312"
+  ],
+  "packages": {
+    "wun": {
+      "file": "wun.glb",
+      "bytes": 10236,
+      "sha256": "7ffd03d8c4114e4c4387539eb7fbca773e7ad9d2480c381724ddcf1dbb9409c9",
+      "native": "art/native-companion-r12/wun"
+    },
+    "tumtum": {
+      "file": "tumtum.glb",
+      "bytes": 16144,
+      "sha256": "c8c564cbe1b810f8ebb78581ce7007d8ce9dc716b38f678a180cc32463dddfb3",
+      "native": "art/native-companion-r12/tumtum"
+    },
+    "mok": {
+      "file": "mok.glb",
+      "bytes": 4228,
+      "sha256": "c048e98f65887654513f748a6db6620853db22d8bda5a145bd5a7ecf14704e35",
+      "native": "art/native-companion-r12/mok"
+    },
+    "tao": {
+      "file": "tao.glb",
+      "bytes": 13492,
+      "sha256": "1c642202993cbb727d4b5df026f6bf694df95984eca5309e6a0ba3b3ddf23f03",
+      "native": "art/native-companion-r12/tao"
+    }
+  }
+}

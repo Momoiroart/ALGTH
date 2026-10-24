@@ -4,17 +4,17 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { buildLessons, courseMapKey, splitClasses, type ClassRow, type CourseMap, type MapRow, type ProgressRow } from './courseMapModel';
 
-export { countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type CourseMap, type FinishNext, type LessonState, type MapLesson } from './courseMapModel';
+export { backLink, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type CourseMap, type FinishNext, type LessonState, type MapLesson } from './courseMapModel';
 
 type Client = Pick<SupabaseClient, 'from'>;
 /** The student's classes, active or paused (a paused class keeps its lessons), split by where they learn: `here` feeds
  * the course map; `elsewhere` (learn.algonova.id, no courses in this app) only lets the page say where the lessons are
  * when no class learns here. RLS limits rows to the student's own. A backend without migration 20260930010000 has no
- * learning_platform column (42703) and no class that learns elsewhere, so the map then asks without that column
+ * learning_platform or branch column (42703) and no class that learns elsewhere, so the map then asks without that column
  * instead of failing to load. */
 export async function courseMapClasses(client: Client) {
   const statuses = ['active', 'paused'];
-  const first = await client.from('classes').select('id,name,learning_platform').in('status', statuses);
+  const first = await client.from('classes').select('id,name,learning_platform,branch').in('status', statuses);
   const result = first.error?.code === '42703' ? await client.from('classes').select('id,name').in('status', statuses) : first;
   if (result.error) return { error: result.error, here: [], elsewhere: [] };
   return { error: null, ...splitClasses(result.data as ClassRow[]) };

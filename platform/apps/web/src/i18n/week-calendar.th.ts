@@ -1,12 +1,13 @@
 import type { WeekCalendarCopy } from './week-calendar.en';
 export const weekCalendarTh: WeekCalendarCopy = {
+  colourLegend: 'สีสาขาและคาบเรียนที่ยกเลิก',
   view: 'มุมมองตารางเรียน', day: 'วัน', week: 'สัปดาห์', month: 'เดือน',
   previous: 'สัปดาห์ก่อน', next: 'สัปดาห์ถัดไป', today: 'วันนี้', date: 'เลือกวันที่',
   exportWeek: 'ส่งออกตารางสัปดาห์นี้', exportDay: 'ส่งออกตารางวันที่เลือก',
   title: 'ตารางเรียนรายสัปดาห์', list: 'คาบเรียนในวันที่เลือก', skip: 'ไปยังรายการคาบเรียนแบบอ่านง่าย',
   help: 'ความสูงของแต่ละช่องแสดงเวลาเรียนจริง กดหัววันที่เพื่อดูรายวัน ช่องที่เล็กหรือแน่นอ่านรายละเอียดได้ในรายการด้านล่าง',
   scope: 'คำเตือนอ้างอิงคาบเรียนที่คุณมีสิทธิ์ดู ระบบยังตรวจสอบซ้ำเมื่อจอง',
-  allRooms: 'ทุกห้องเรียน', branchColours: 'สีประจำสาขา', other: 'อื่น ๆ / ยังไม่ระบุ',
+  allRooms: 'ทุกห้องเรียน', noRoomYet: 'ยังไม่มีห้อง', branchColours: 'สีประจำสาขา', other: 'อื่น ๆ / ยังไม่ระบุ',
   status: 'สถานะชั้นเรียน', unknownStatus: 'ยังไม่มีข้อมูลสถานะ', review: 'รอผู้ดูแลตรวจสอบ', declined: 'ไม่อนุมัติ',
   previousDay: 'วันก่อน', nextDay: 'วันถัดไป', openDay: 'เปิดมุมมองรายวัน',
   dayOverview: 'เลือกวันที่: จำนวนคาบเรียนและคาบที่มีเวลาชนกัน',
@@ -16,4 +17,7 @@ export const weekCalendarTh: WeekCalendarCopy = {
   earlier: 'เริ่มก่อนวันที่เลือก', later: 'จบหลังวันที่เลือก', unavailableDay: 'อยู่นอกช่วงวันที่ของปฏิทิน',
   open: 'เปิดคาบเรียน', shared: 'ห้องเรียนใช้ร่วมกัน', cancelled: 'ยกเลิกแล้ว',
   teacherConflict: 'ครูมีเวลาสอนชนกัน', roomConflict: 'ห้องเรียนมีเวลาชนกัน',
+  roomsUsed: 'ห้องที่ใช้', roomsFull: 'เต็ม', roomsOver: 'เกิน', roomsNone: 'ไม่มีห้อง',
+  showRooms: 'แสดงตามห้อง', hideRooms: 'กลับเป็นสัปดาห์ปกติ', showing: day => `กำลังแสดงตามห้องของ${day}`,
+  scrollHint: 'ลากตารางไปด้านข้าง หรือใช้ปุ่มเหล่านี้', scrollLeft: 'เลื่อนไปทางซ้าย', scrollRight: 'เลื่อนไปทางขวา', jumpTo: 'ไปที่',
 };

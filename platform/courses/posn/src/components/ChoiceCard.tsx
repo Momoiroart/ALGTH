@@ -1,0 +1,72 @@
+// The choice card (fastx phase 1): pick the output, tick every true sentence, pick the program, or fill one tile. It
+// knows the options, never which is right: the answer goes to the server, and each judged option then shows its note.
+import { Check, X } from 'lucide-react';
+import { Prose } from './Prose.tsx';
+import { OrderLines } from './OrderLines.tsx';
+import { fill } from '../trace-core.ts';
+import type { Locale } from '../types.ts';
+import type { PyCopy } from '../pysteps/copy.ts';
+import type { PyAsk } from '../pysteps/types.ts';
+
+type Choice = Extract<PyAsk, { kind: 'choice' }>;
+
+/** An HKICO paper-style card set: 5 cards, lettered A-E like the paper, so hint 2 can say "Answer: B" (POSN steps have 4 at most). */
+export const paperCards = (ask: Choice) => ask.options.length === 5;
+/** A paper card that is an outcome, not printed output ("None of the above", "Runtime Error", "Error: invalid syntax"):
+ * body text, not the code font (Relief 20 Oct P1). */
+export const plainCard = (text: string) => /^(?:None of the above|No Output|Runtime Error|Error(?:: [a-z ]+)?)$/.test(text);
+
+/** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
+export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
+
+const codeLines = (code: string) => code.replace(/\n$/, '').split('\n');
+/** For a pick-the-program step: the 0-based lines that are not the same in every option (highlighted in each, so the
+ * child compares only those, clarity list §2 L5 step 6). */
+export const differingLines = (codes: readonly string[]) => {
+  const split = codes.map(codeLines);
+  const longest = Math.max(0, ...split.map(lines => lines.length));
+  return new Set(Array.from({ length: longest }, (_, i) => i).filter(i => split.some(lines => lines[i] !== split[0]![i])));
+};
+
+/** `notes`: the options whose note shows (the player decides: the judged pick, or the wrongly ticked ones in a rescue). */
+/** `order`: whether a program option shows its Order lines (the player holds them back until a pick-the-program step is answered). */
+/** `judged`: the picked cards the verdict speaks for, right or wrong (round 2: the mark sits on the card, icon + colour + words). */
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged }: {
+  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>;
+}) {
+  const many = !!ask.many;
+  const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
+  const letters = paperCards(ask);
+  const differ = ask.mode === 'program' ? differingLines(ask.options.map(option => option.code ?? '')) : new Set<number>();
+  const toggle = (option: string) => {
+    if (!many) return onPick(new Set([option]));
+    const next = new Set(picked); if (next.has(option)) next.delete(option); else next.add(option); onPick(next);
+  };
+  return (
+    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} disabled={disabled}>
+      <legend className="trace-sr">{howMany}</legend>
+      <p className="trace-help" aria-hidden="true">{howMany}</p>
+      <ul>
+        {ask.options.map((option, index) => {
+          const on = picked.has(option.id); const mark = judged?.get(option.id);
+          return (
+            <li key={option.id} data-picked={on || undefined} data-judged={mark}>
+              {mark && <span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
+              <label>
+                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
+                {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
+                {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
+                  <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
+                  : letters && plainCard(option.text?.en ?? '') ? <span className="py-option-plain">{option.text?.[locale]}</span>
+                  : ask.mode === 'output' || ask.mode === 'tile' ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
+                  : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
+              </label>
+              {mark && <span className="trace-sr">{mark === 'right' ? t.judgedRight : t.judgedWrong}</span>}
+              {notes.has(option.id) && <p className="py-note"><Prose text={option.note[locale]}/></p>}
+            </li>
+          );
+        })}
+      </ul>
+    </fieldset>
+  );
+}

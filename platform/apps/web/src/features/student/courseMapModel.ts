@@ -27,11 +27,12 @@ export type ProgressRow = { lesson_id: string; status: 'started' | 'completed'; 
  */
 export const isMastered = (progress: Pick<ProgressRow, 'answer_revealed' | 'clean_retry_at'>) => !progress.answer_revealed || progress.clean_retry_at != null;
 
-export type ClassRow = { id: string; name: string; learning_platform?: string | null };
+export type ClassRow = { id: string; name: string; learning_platform?: string | null; branch?: string | null };
 /** Splits the student's classes by where they learn. A row without learning_platform comes from a backend before
- * migration 20260930010000, where every class learns here. */
+ * migration 20260930010000, where every class learns here. The class's own branch is kept when it was read (My schedule
+ * colours a meeting with no room by it). */
 export function splitClasses(rows: ClassRow[]) {
-  const pick = ({ id, name }: ClassRow) => ({ id, name });
+  const pick = ({ id, name, branch }: ClassRow) => ({ id, name, ...(branch === undefined ? {} : { branch }) });
   return {
     here: rows.filter(row => (row.learning_platform ?? 'ours') === 'ours').map(pick),
     elsewhere: rows.filter(row => row.learning_platform === 'algonova').map(pick),
@@ -50,6 +51,10 @@ export function learnsElsewhere(map: Pick<CourseMap, 'classes' | 'elsewhere' | '
 const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> = {
   luau: { version: luauVersion, slugs: luauSlugs },
   posn: { version: posnVersion, slugs: posnSlugs },
+  // POSN Python (the Owner 16 Oct: its own course): its lessons carry POSN's content version and ship in the POSN package.
+  'posn-python': { version: posnVersion, slugs: posnSlugs },
+  // HKICO Python (the Owner 19 Oct: its own course) ships in the POSN package the same way.
+  'hkico-python': { version: posnVersion, slugs: posnSlugs },
 };
 export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_version'>) => {
   const course = shipped[row.course_slug];
@@ -116,19 +121,38 @@ export function freshMap<T>(query: { data?: T; dataUpdatedAt: number }, finished
 }
 
 /**
- * The lesson page's next step from the course-map query: from a map loaded since the finish (freshMap), in the picked
+ * The lesson page's next step from the course-map query (and the finished lesson's row, `topic`): from a map loaded since the finish (freshMap), in the picked
  * class (finishScope). 'pending' while there is no such map yet, also while a refetch runs after an earlier failure;
  * 'unknown' only once a load has failed and none is running (Relief 15:03 P3 #4). classId: the class its links keep.
  */
-export function finishStep(query: { data?: Pick<CourseMap, 'lessons' | 'byClass'>; dataUpdatedAt: number; isError: boolean; isFetching: boolean }, finishedAt: number, picked: string, finishedId: string): { next: FinishNext; classId: string } {
+export function finishStep(query: { data?: Pick<CourseMap, 'lessons' | 'byClass'>; dataUpdatedAt: number; isError: boolean; isFetching: boolean }, finishedAt: number, picked: string, finishedId: string): { next: FinishNext; classId: string; topic?: MapLesson } {
   const fresh = freshMap(query, finishedAt);
   if (!fresh) return { next: query.isError && !query.isFetching ? { kind: 'unknown' } : { kind: 'pending' }, classId: '' };
   const scope = finishScope(fresh, picked, finishedId);
-  return { next: finishNext(scope.lessons, finishedId), classId: scope.classId };
+  // topic: the finished lesson's row, for the link to every lesson of its topic (CP-B).
+  return { next: finishNext(scope.lessons, finishedId), classId: scope.classId, topic: scope.lessons.find(lesson => lesson.id === finishedId) };
+}
+
+/** Back from a lesson (Owner 20 Oct e2, 21:46): its own topic's lesson list when the map knows the lesson, else the topic
+ * its link carried (a reload, before the map loads), else the map start. The courses page drops ids it does not know. */
+export function backLink(map: Pick<CourseMap, 'lessons' | 'byClass'> | undefined, picked: string, lessonId: string, from: { course?: string | null; unit?: string | null } = {}) {
+  const scope = map && finishScope(map, picked, lessonId);
+  const row = scope?.lessons.find(lesson => lesson.id === lessonId);
+  return row ? mapLink(scope!.classId, row.moduleId, row.courseId) : from.unit ? mapLink(picked, from.unit, from.course ?? '') : mapLink(picked);
 }
 
 /** The query key of the student's course map: useCourseMap reads it and a finished lesson refreshes it. */
 export const courseMapKey = (userId: string | undefined) => ['student-lessons', userId] as const;
+
+/** Student v2 P1: the finished lesson's module once every lesson of it in these lessons is done (none locked or still
+ * open), with its lesson count and stars (mastered); null otherwise. */
+export function moduleFinish(lessons: MapLesson[], finishedId: string) {
+  const done = lessons.find(lesson => lesson.id === finishedId);
+  if (!done) return null;
+  const own = lessons.filter(lesson => lesson.courseId === done.courseId && lesson.moduleId === done.moduleId);
+  return own.every(lesson => lesson.state === 'mastered' || lesson.state === 'completed')
+    ? { moduleId: done.moduleId, total: own.length, stars: own.filter(lesson => lesson.state === 'mastered').length } : null;
+}
 
 /** The course map's search after a class is picked: ?class= set, or gone for every class; the unit and the rest stay. */
 export function withClass(params: URLSearchParams, classId: string) {
@@ -148,13 +172,38 @@ export function finishScope(map: Pick<CourseMap, 'lessons' | 'byClass'>, classId
 }
 
 /** Links that keep the class picked on the course map, so a lesson's next step stays in that class. */
-export const lessonLink = (lessonId: string, classId = '') => `/learn/lesson/${lessonId}${classId ? `?class=${encodeURIComponent(classId)}` : ''}`;
-export function mapLink(classId = '', unit = '') {
+/** A lesson's address; `from` (its course and topic) rides along so Back and a reload still know the lesson list (Owner 20 Oct e2). */
+export function lessonLink(lessonId: string, classId = '', from?: Pick<MapLesson, 'courseId' | 'moduleId'>) {
   const query = new URLSearchParams();
+  if (classId) query.set('class', classId);
+  if (from) { query.set('course', from.courseId); query.set('unit', from.moduleId); }
+  const text = query.toString();
+  return `/learn/lesson/${lessonId}${text ? `?${text}` : ''}`;
+}
+export function mapLink(classId = '', unit = '', course = '') {
+  const query = new URLSearchParams();
+  if (course) query.set('course', course);
   if (unit) query.set('unit', unit);
   if (classId) query.set('class', classId);
   const text = query.toString();
   return text ? `/learn/courses?${text}` : '/learn/courses';
+}
+
+/** Course → module → lessons, using only the chosen class's visible map rows. Legacy unit links infer their course;
+ * an explicit course always wins, so a conflicting/invalid unit cannot expose another course's lessons. */
+export function courseSelection(map: CourseMap, params: URLSearchParams) {
+  const pickedClass = params.get('class') ?? '';
+  const classId = map.classes.length > 1 && map.classes.some(item => item.id === pickedClass) ? pickedClass : '';
+  const courseIds = classId ? map.classes.find(item => item.id === classId)!.courseIds : map.courses.map(course => course.id);
+  const scoped = (classId ? map.byClass.get(classId) ?? [] : map.lessons).filter(lesson => courseIds.includes(lesson.courseId));
+  const courses = map.courses.filter(course => scoped.some(lesson => lesson.courseId === course.id));
+  const visibleModules = map.modules.filter(module => scoped.some(lesson => lesson.moduleId === module.id && lesson.courseId === module.courseId));
+  const requestedUnit = visibleModules.find(module => module.id === params.get('unit'));
+  const course = courses.find(item => item.id === (params.has('course') ? params.get('course') : requestedUnit?.courseId));
+  const modules = course ? visibleModules.filter(module => module.courseId === course.id) : [];
+  const activeModule = modules.some(module => module.id === requestedUnit?.id) ? requestedUnit!.id : '';
+  const source = course ? scoped.filter(lesson => lesson.courseId === course.id) : [];
+  return { classId, courses, course, modules, activeModule, source };
 }
 
 /** The next few lessons in course order, starting with the one "Keep building" opens. */

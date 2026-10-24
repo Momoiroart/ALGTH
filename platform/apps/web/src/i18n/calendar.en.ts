@@ -1,4 +1,5 @@
 export const calendarEn = {
+  monthBoard: 'Monthly timetable',
   recovered: 'Calendar updated.',
   month: 'Calendar month', previous: 'Previous month', next: 'Next month', today: 'This month',
   timezone: 'Bangkok time · UTC+7', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
@@ -7,7 +8,7 @@ export const calendarEn = {
   statuses: { scheduled: 'Scheduled', cancelled: 'Cancelled' } as Record<string, string>,
   classStatuses: { active: 'Active', paused: 'Paused', archived: 'Archived' } as Record<string, string>,
   selectedDay: 'Selected day', noDaySessions: 'No sessions on this day.', details: 'Session details', close: 'Close details',
-  sessionCount: 'sessions', chooseDay: 'Choose day', cancellation: 'Cancellation reason', reasonRequired: 'Enter a reason before cancelling.',
+  viewAll: 'View all', sessionCount: 'sessions', chooseDay: 'Choose day', cancellation: 'Cancellation reason', reasonRequired: 'Enter a reason before cancelling.',
   cancelHelp: 'Give a reason, then confirm before this meeting is cancelled.',
   confirmCancel: 'Confirm cancellation', confirmCancelHelp: 'This cancels the meeting. Select Confirm cancellation to continue, or change the reason to start again.',
   manage: 'Change this session', start: 'Starts (Bangkok)', end: 'Ends (Bangkok)', save: 'Save changes',
@@ -36,5 +37,8 @@ export const calendarEn = {
   saveType: 'Save the session type',
   typeApproved: 'This meeting’s report is approved, so its type cannot change. Nothing was saved.',
   typeLocked: 'That pay period is closed, so this meeting’s type cannot change. Nothing was saved.',
+  editLockedReport: 'No edit tools here: a report was already sent for this meeting, so its time, teacher and room are locked.',
+  editLockedCancelled: 'No edit tools here: this meeting is cancelled.',
+  editLockedPast: 'No edit tools here: this meeting has already started.',
 };
 export type CalendarCopy = typeof calendarEn;

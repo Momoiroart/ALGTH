@@ -1,0 +1,102 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000202",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "names": "a,d",
+  "join-repeat": "c",
+  "sort-names": "a",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "w = input().split()\ns = sorted(w)\nprint(s)\nprint(w)\n",
+   "how": "# sorted(w) makes a new sorted list and leaves w as typed:\ns = sorted(w)\n# it replaces lines 2 and 3; the two print lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "oar box net"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "delta gamma beta alpha"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "pear"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "k3 k1 k2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "zz aa"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input().split()\ns = sorted(w)\nprint(s[0], s[-1])\nprint(sorted(w, reverse=True))\n",
+   "how": "# s = sorted(w): s[0] comes first in A-Z order and s[-1] last\n# then print(sorted(w, reverse=True)) for Z to A\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "net oar box"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "m2 m10 m1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "solo"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "b a"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "kiwi fig plum date"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

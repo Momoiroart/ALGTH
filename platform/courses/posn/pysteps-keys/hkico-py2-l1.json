@@ -1,0 +1,105 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000201",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "methods": "b,c",
+  "slices": "d",
+  "remove-pop": "b",
+  "challenge": "e"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "c = input().split()\nc.append('rope')\nprint(c, len(c), c[0])\n",
+   "how": "c = input().split()\n# append changes the list itself (and gives back None), so no \"c =\" in front\nc.append('rope')\n# positions start at 0: the first crate is c[0]\nprint(c, len(c), c[0])\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "box net oar"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "lamp"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "k1 k2 k3 k4 k5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "tin tin"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "keg"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input().split()\nprint(w[0], w[-1], w[1:-1])\n",
+   "how": "# 1. split() turns the line into a list of words\nw = input().split()\n# 2. w[0] first, w[-1] last; w[1:-1] runs from position 1 up to, not including, the last\nprint(w[0], w[-1], w[1:-1])\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "Dock Beacon Meadow Lantern"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "aa bb"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "x1 x2 x3"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "one two three four five six"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "p q r s"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ },
+ "cards": {
+  "challenge": "error:TypeError"
+ }
+}

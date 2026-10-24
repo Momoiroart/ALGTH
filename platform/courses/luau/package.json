@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@algorithmics/course-sdk": "workspace:*",
+    "@algorithmics/stage3d": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "three": "0.186.0",
@@ -21,7 +22,8 @@
     "@codemirror/legacy-modes": "6.5.4",
     "@codemirror/state": "6.7.5",
     "@codemirror/view": "6.43.12",
-    "@lezer/highlight": "1.2.3"
+    "@lezer/highlight": "1.2.3",
+    "@algorithmics/lantern-art": "workspace:*"
   },
   "scripts": {
     "test": "node --experimental-strip-types --test tests/runtime.test.mjs tests/world.test.mjs"

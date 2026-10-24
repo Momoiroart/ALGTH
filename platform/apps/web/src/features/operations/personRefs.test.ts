@@ -51,6 +51,23 @@ describe('admin person references', () => {
     }
   });
 
+  it('skips the audit log read for non-admins and keeps it for admins', async () => {
+    const paths = async (roles: string[]) => {
+      const seen: string[] = [];
+      const client = createClient('https://synthetic.example.test', 'synthetic-publishable-key', {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        global: { fetch: async input => {
+          seen.push(new URL(String(input)).pathname);
+          return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
+        } },
+      });
+      const data = await loadOpsData(client, roles);
+      return { audit: seen.some(p => p.endsWith('/audit_log')), rows: data.audit_log };
+    };
+    expect(await paths(['teacher'])).toEqual({ audit: false, rows: [] });
+    expect((await paths(['admin'])).audit).toBe(true);
+  });
+
   it.each([
     { name: 'duplicate tuple in one page', pages: [[ref, ref]] },
     { name: 'repeated continuation', pages: [[ref], [ref]] },

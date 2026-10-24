@@ -1,0 +1,111 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000804",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "table": "a,b",
+  "order": "c",
+  "xy": "a,d",
+  "tile": "b",
+  "console": {
+   "program": "console"
+  },
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "a": "tile-a",
+   "b": "tile-b",
+   "c": "tile-c"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\na = 1\nb = 2\ni = 2\nwhile i < n:\n    c = a + b\n    a = b\n    b = c\n    i = i + 1\nprint(b)\n",
+   "how": "# Make the new count first, while the old a is still there; then slide along\n    c = a + b\n    a = b\n    b = c\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "6"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "10"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "14"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\na = 1\nb = 1\ni = 2\nwhile i < n:\n    c = b + 2 * a\n    a = b\n    b = c\n    i = i + 1\nprint(b)\n",
+   "how": "# The same slide as the burrow count; only the rule for the new term changes\n    c = b + 2 * a\n    a = b\n    b = c\n# before the loop: read n, start a = 1, b = 1 and i = 2, and go round while i < n (i goes up by 1); after it: print b\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "5"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "8"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "14"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

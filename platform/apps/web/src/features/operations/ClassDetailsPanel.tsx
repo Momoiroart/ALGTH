@@ -12,8 +12,14 @@ import { dateRange } from './classFacts';
 import { formatMeetingSpan } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import './class-details.css';
+import './admin-v2/school-class.css';
+import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
+import { schoolClassEn, schoolClassTh } from './admin-v2/school-class.i18n';
+import { safeClassCode } from './dayLanesModel';
 import { MeetingReportSummary, useMeetingReports } from './MeetingReports';
 import { ScheduleCopyPanel } from './ScheduleCopyPanel';
+import { classTeacherAt } from './classTeacherAccess';
+import { bangkokDay } from './calendarModel';
 
 export function ClassDetailsEditor({ details, classId, rooms, onSaved, onClose, onReload }: {
   details: ClassDetails | null; classId: string; rooms: Row[]; onSaved: (r: ClassDetails) => void; onClose: () => void; onReload: () => Promise<ClassDetails | null>;
@@ -59,8 +65,23 @@ export function ClassDetailsEditor({ details, classId, rooms, onSaved, onClose, 
   </form>;
 }
 
+export function SchoolClassSummary({ code, course, teacher, defaultTeacher, status, meeting, locale }: { code: string; course: string; teacher: string; defaultTeacher?: string; status: string; meeting?: Row; locale: 'th' | 'en' }) {
+  const copy = locale === 'en' ? schoolClassEn : schoolClassTh;
+  return <div className="school-class-summary">
+    <h4>{code}</h4>
+    <dl><div><dt>{copy.course}</dt><dd>{course || copy.missingCourse}</dd></div>
+      <div><dt>{meeting ? copy.meetingTeacher : copy.teacher}</dt><dd>{teacher}</dd></div>
+      {meeting && !meeting.teacher_id && defaultTeacher && <div><dt>{copy.teacher}</dt><dd>{defaultTeacher}</dd></div>}
+      {status && <div><dt>{copy.status}</dt><dd>{status}</dd></div>}
+    </dl>
+    {meeting && <time aria-label={copy.booking} dateTime={meeting.starts_at}>{formatMeetingSpan(meeting.starts_at, meeting.ends_at, locale, true)}</time>}
+  </div>;
+}
+
 export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false }: { row: Row; data: OpsData; admin: boolean; meeting?: Row; disabled?: boolean }) {
   const auth = useAuth(), client = useQueryClient(), ops = useOpsCopy(), t = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
+  const preview = useSharedAdminWorkspace().enabled && admin && auth.roles.includes('admin');
+  const schoolCopy = auth.locale === 'en' ? schoolClassEn : schoolClassTh;
   const statusCopy = auth.locale === 'en' ? calendarEn : calendarTh, id = useId();
   const key = ['class-details', auth.profile?.org_id, auth.session?.user.id, row.id];
   const query = useQuery({ queryKey: key, enabled: !!auth.session?.user.id, retry: false,
@@ -81,13 +102,15 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
   const close = () => { returned.current = true; setEditing(false); };
   const name = (teacher: string) => data.profiles.find(p => p.id === teacher)?.display_name || t.unassigned;
   const room = (roomId: string) => data.rooms.find(r => r.id === roomId)?.name || t.unassigned;
-  const line = classInfoLine(row, courseNameFor(data, row.id, auth.locale), row.teacher_id ? name(row.teacher_id) : '', details?.default_room_id ? room(details.default_room_id) : '');
+  const classTeacher = classTeacherAt(row, meeting ? bangkokDay(meeting.starts_at) : undefined);
+  const line = classInfoLine(row, courseNameFor(data, row.id, auth.locale), classTeacher ? name(classTeacher) : '', details?.default_room_id ? room(details.default_room_id) : '');
   const pages = Math.max(1, Math.ceil((meetings.data?.length ?? 0) / 20)), currentPage = Math.min(page, pages);
   const visibleMeetings = meetings.data?.slice((currentPage - 1) * 20, currentPage * 20) ?? [];
   const reports = useMeetingReports([...(meeting ? [meeting.id] : []), ...(expanded && !meetings.isError ? visibleMeetings.map(m => m.id) : [])], admin);
-  return <section className="ops-panel class-detail-panel" aria-labelledby={`${id}-title`}>
+  return <section className={`ops-panel class-detail-panel${preview ? ' school-class-detail' : ''}`} aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`} ref={heading} tabIndex={-1}>{t.title}</h3>
-    {!meeting && <p className="class-info-line" aria-label={t.infoLine} style={{ '--class-colour': details?.colour ?? undefined } as CSSProperties}>{line}</p>}
+    {preview && <SchoolClassSummary code={safeClassCode(row)} course={courseNameFor(data, row.id, auth.locale)} teacher={meeting ? (meeting.teacher_id ? name(meeting.teacher_id) : schoolCopy.noTeacher) : (classTeacher ? name(classTeacher) : schoolCopy.noTeacher)} defaultTeacher={classTeacher ? name(classTeacher) : undefined} status={statusCopy.classStatuses[row.status] ?? ''} meeting={meeting} locale={auth.locale === 'en' ? 'en' : 'th'}/>}
+    {!preview && !meeting && <p className="class-info-line" aria-label={t.infoLine} style={{ '--class-colour': details?.colour ?? undefined } as CSSProperties}>{line}</p>}
     <dl className="class-detail-facts">
       {!meeting && (row.starts_on || row.ends_on) && <div><dt>{t.starts} / {t.ends}</dt><dd>{dateRange(row.starts_on, row.ends_on, auth.locale, ops.from)}</dd></div>}
       {query.isSuccess && query.data.available && <>
@@ -97,6 +120,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
         <div><dt>{t.colour}</dt><dd>{details?.colour ? <><span className="class-detail-colour" style={{ background: details.colour }} />{details.colour}</> : t.noColour}</dd></div>
       </>}
     </dl>
+    {preview && <p className="school-class-defaults">{schoolCopy.defaults}</p>}
     {meeting && reports.allowed && <MeetingReportSummary sessionId={meeting.id} startsAt={meeting.starts_at} state={reports.query} retry={() => reports.query.refetch()}/>}
     {query.isPending && <p role="status">{t.loading}</p>}
     {query.isError && <div role="alert"><p>{t.loadError}</p><button disabled={query.isFetching} onClick={async () => { await query.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>}
@@ -115,7 +139,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
         <p className="ops-muted">{t.older}</p>
         {(meetings.isPending || meetings.isFetching) && <p role="status">{t.loading}</p>}
         {meetings.isError ? <div role="alert"><p>{t.meetingError}</p><button disabled={meetings.isFetching} onClick={async () => { await meetings.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>
-          : meetings.isSuccess && !meetings.isFetching && <>
+          : meetings.isSuccess && <>
             {!meetings.data.length && <p>{t.noMeetings}</p>}
             <ol className="class-meeting-list">{visibleMeetings.map(m => <li key={m.id}>
               <strong>{m.round_meeting_number == null ? t.notNumbered : `${t.meeting} ${m.round_meeting_number}`}</strong>

@@ -330,7 +330,7 @@ function fakeBackend({ tables = {}, failure = () => null, context = { classes: [
 }
 
 describe('actual exported operations reads with wholly fictional clients', () => {
-  it.each([[['admin'], 24], [['teacher'], 22], [['admin', 'teacher'], 25]])('counts the complete production load for roles %j', async (roles, expected) => {
+  it.each([[['admin'], 24], [['teacher'], 21], [['admin', 'teacher'], 25]])('counts the complete production load for roles %j', async (roles, expected) => {
     const fake = fakeBackend();
     await loadOpsData(fake.client, roles);
     const measured = fake.collector.close({ elapsedMs: 40 });
@@ -340,6 +340,8 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(fake.requests.filter(row => row.kind === 'rpc').map(row => row.key)).toEqual(roles.includes('teacher') ? ['get_teaching_context'] : []);
     expect(fake.requests.some(row => row.key === 'person_refs')).toBe(roles.includes('admin'));
     expect(fake.requests.some(row => row.key === 'pay_periods')).toBe(roles.includes('admin'));
+    expect(fake.requests.filter(row => ['operational_courses', 'class_operational_courses', 'operational_course_teachers'].includes(row.key)).map(row => row.key).sort())
+      .toEqual(['class_operational_courses', 'operational_courses']);
   });
   it('counts populated pay-period pages without retaining their values in the public report', async () => {
     const periods = ['2026-09-01', '2026-09-16'].map(start_date => ({
@@ -392,15 +394,18 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(measured.tableCounts.find(row => row.key === 'classes')).toMatchObject({ requests: expectedPages, rows: length });
     expect(JSON.stringify(measured)).not.toContain(canary);
   });
-  it('uses audit200 without paging it and preserves teacher context deduplication', async () => {
+  it('skips audit for teachers, uses audit200 for admins without paging it, and preserves teacher context deduplication', async () => {
     const current = { id: 'e1900000-0000-4000-8000-000000000001' }, historical = { id: 'e1900000-0000-4000-8000-000000000002' };
     const fake = fakeBackend({ tables: { classes: [current], audit_log: Array.from({ length: 250 }, (_, id) => ({ id })) },
       context: { classes: [current, historical], profiles: [], class_members: [] } });
     const data = await loadOpsData(fake.client, ['teacher']);
-    expect(data.audit_log).toHaveLength(200);
+    expect(data.audit_log).toEqual([]);
     expect(data.classes).toEqual([current, historical]);
-    expect(fake.requests.filter(row => row.key === 'audit_log')).toEqual([{ kind: 'table', key: 'audit_log', from: 0, limit: 200 }]);
-    expect(fake.collector.close({ elapsedMs: 50 }).requests).toBe(23);
+    expect(fake.requests.filter(row => row.key === 'audit_log')).toEqual([]);
+    expect(fake.collector.close({ elapsedMs: 50 }).requests).toBe(22);
+    const admin = fakeBackend({ tables: { audit_log: Array.from({ length: 250 }, (_, id) => ({ id })) } });
+    expect((await loadOpsData(admin.client, ['admin'])).audit_log).toHaveLength(200);
+    expect(admin.requests.filter(row => row.key === 'audit_log')).toEqual([{ kind: 'table', key: 'audit_log', from: 0, limit: 200 }]);
   });
   it('does not hide optional-admin read errors which the production loader intentionally catches', async () => {
     const fake = fakeBackend({ failure: key => key === 'person_refs' ? { code: 'PGRST205', status: 404 } : key === 'ops_settings' ? { code: '42501', status: 403 } : null });
@@ -440,6 +445,6 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(result).toBe(false);
     expect(busy).toEqual([true, false]);
     expect(messages.at(-1)).toBe(opsEn.errors.denied);
-    expect(fake.collector.close({ elapsedMs: 80 }).requests).toBe(reloadOnFailure ? 44 : 22);
+    expect(fake.collector.close({ elapsedMs: 80 }).requests).toBe(reloadOnFailure ? 42 : 21);
   });
 });

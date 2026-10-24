@@ -99,7 +99,7 @@ export const posn2566eq6: TraceLesson = {
   }],
   hints: [
     { ...c('The four loops run one after another; none is inside another. For each loop, list the values its variable takes until its check is false, and add each one to sum. Between the loops, lines 8 and 9, then 12 and 13, then 15 each run once, in order: work out what i and sum hold after each of them.',
-      'ลูปทั้งสี่ทำงานต่อกันทีละลูป ไม่มีลูปไหนอยู่ข้างในอีกลูป {learner}ลองเขียนค่าของตัวแปรในแต่ละลูปไปจนกว่าเงื่อนไขจะเป็นเท็จ แล้วบวกแต่ละค่าเข้า sum ระหว่างลูป บรรทัด 8 และ 9 จากนั้นบรรทัด 12 และ 13 แล้วบรรทัด 15 ทำงานอย่างละครั้งตามลำดับ ลองหาว่าหลังแต่ละบรรทัด i และ sum มีค่าเท่าไร'),
+      'ลูปทั้งสี่ทำงานต่อกันทีละลูป ไม่มีลูปไหนอยู่ข้างในอีกลูป\n{learner}ลองเขียนค่าของตัวแปรในแต่ละลูปไปจนกว่าเงื่อนไขจะเป็นเท็จ แล้วบวกแต่ละค่าเข้า sum\nระหว่างลูป บรรทัด 8 และ 9 จากนั้นบรรทัด 12 และ 13 แล้วบรรทัด 15 ทำงานอย่างละครั้งตามลำดับ\nลองหาว่าหลังแต่ละบรรทัด i และ sum มีค่าเท่าไร'),
       math: [
         c('Each loop does sum = sum + v, where v is each value its variable takes.',
           'แต่ละลูปทำ sum = sum + v โดย v คือแต่ละค่าที่ตัวแปรของลูปนั้นมี'),
@@ -109,7 +109,7 @@ export const posn2566eq6: TraceLesson = {
           'ตัวแปรของ for ออกจากลูปด้วยค่าที่ทำให้เงื่อนไขเป็นเท็จ'),
       ] },
     { ...c('A for loop’s variable leaves the loop holding the value that made its check false. After the loop on line 6, y is 20, and line 8 puts that 20 in i; line 12 adds it after the loop on line 10. Line 14 prints the word SUM, the spaces around =, the number and one more space, with no new line; line 15 then sets sum back to 0 for the last loop. j is never printed.',
-      'ตัวแปรของลูป for จะออกจากลูปพร้อมค่าที่ทำให้เงื่อนไขเป็นเท็จ หลังลูปบรรทัด 6 จบ y เป็น 20 และบรรทัด 8 ใส่ 20 นั้นลงใน i แล้วบรรทัด 12 นำไปบวกหลังลูปบรรทัด 10 จบ บรรทัด 14 พิมพ์คำว่า SUM ช่องว่างรอบเครื่องหมาย = ตัวเลข และช่องว่างอีกหนึ่งช่อง โดยไม่ขึ้นบรรทัดใหม่ จากนั้นบรรทัด 15 ตั้ง sum กลับเป็น 0 ก่อนลูปสุดท้าย ส่วน j ไม่ถูกพิมพ์เลย'),
+      'ตัวแปรของลูป for จะออกจากลูปพร้อมค่าที่ทำให้เงื่อนไขเป็นเท็จ\nหลังลูปบรรทัด 6 จบ y เป็น 20 และบรรทัด 8 ใส่ 20 นั้นลงใน i แล้วบรรทัด 12 นำไปบวกหลังลูปบรรทัด 10 จบ\nบรรทัด 14 พิมพ์คำว่า SUM ช่องว่างรอบเครื่องหมาย = ตัวเลข และช่องว่างอีกหนึ่งช่อง โดยไม่ขึ้นบรรทัดใหม่\nจากนั้นบรรทัด 15 ตั้ง sum กลับเป็น 0 ก่อนลูปสุดท้าย\nส่วน j ไม่ถูกพิมพ์เลย'),
       math: [
         c('Loop on line 4: −1 + 0 + 1 + 2 + 3 + 4 = 9',
           'ลูปบรรทัด 4: −1 + 0 + 1 + 2 + 3 + 4 = 9'),

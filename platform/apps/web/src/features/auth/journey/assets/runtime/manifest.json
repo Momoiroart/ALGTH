@@ -1,0 +1,48 @@
+{
+  "tool": "gltfpack 0.25",
+  "flags": [
+    "-cc",
+    "-tc",
+    "-tq",
+    "10",
+    "-af",
+    "30"
+  ],
+  "assets": [
+    {
+      "source": "platform/art/boat-a3/boat-low-editable.blend",
+      "sourceSha256": "f4a924d0985adf358642b0290c5b1ced3ad3a209370538c10acea65e3edb3e59",
+      "file": "boat.glb",
+      "sha256": "56c36c9baf04ebd382a3a63279141ae0a7988f5e82b389410d05353b8ed6da96",
+      "bytes": 25780,
+      "triangles": 1792,
+      "primitives": 3,
+      "keepNamedNodes": true,
+      "clips": [],
+      "extensions": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression"
+      ],
+      "flags": [
+        "-cc",
+        "-kn",
+        "-si",
+        "0.25",
+        "-se",
+        "0.05",
+        "-sp"
+      ]
+    }
+  ],
+  "toolSha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20",
+  "mok": {
+    "source": "packages/lantern-art/src/index.tsx",
+    "sourceSha256": "90fd69bd9a50593904d129ca4100fc9015511ca2515c0dce303f3c7ee2d983f4",
+    "svgSha256": "f1f973a53a4483d3e8b2c8f1a921afb275ea01ec79285b15ef4b4fac9278859d",
+    "pngSha256": "762a39caee6ab12650ddf0470fa6997d90b15f57c0a8c58ed1e705173a918955",
+    "pixels": [
+      512,
+      512
+    ]
+  }
+}

@@ -338,7 +338,7 @@ describe('the replay on iPad portrait with a long code line (Relief’s 16:05 P3
     expect(replay(q5, 1)).toContain('<dialog class="trace-replay" data-long-code="true" aria-labelledby=');
     expect(replay(q3, 1)).toContain('<dialog class="trace-replay" aria-labelledby=');
     const player = readFileSync(new URL('./TracePlayground.tsx', import.meta.url), 'utf8');
-    expect(player).toContain('<section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>');
+    expect(player).toContain('<section ref={sheetRef} className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>');
   });
   it('only from 760 to 1023 px: one column, the code above the state; two columns beside short code, PC and phone unchanged', () => {
     expect(css).toContain('@media(min-width:760px) and (max-width:1023px){.trace-replay[data-long-code] .trace-replay-body{grid-template-columns:minmax(0,1fr)}}');

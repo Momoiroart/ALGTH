@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
@@ -19,7 +20,7 @@ const copy = {
 } as const;
 
 async function login(page: Page, email: string, locale: 'en' | 'th') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(email);

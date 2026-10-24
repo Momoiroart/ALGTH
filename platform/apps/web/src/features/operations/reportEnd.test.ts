@@ -174,3 +174,27 @@ it.each(locales)('gives teacher and admin distinct server-refusal guidance in $l
   expect(reportEndError({ ...error, code: '42501' }, 'approve', reportCopy)).toBeNull();
   expect(reportEndError({ ...error, message: 'private unknown message' }, 'approve', reportCopy)).toBeNull();
 });
+
+describe('admin send-back and resent history (rework row 4)', () => {
+  it.each(locales)('opens the reason form inline instead of a browser prompt in $locale', ({ locale, copy, reportCopy }) => {
+    const html = render(createElement(ReviewCard, { log: report, data: data(end), run: async () => true }), locale);
+    expect(button(html, copy.reject)).toContain('aria-expanded="false"');
+    expect(html).not.toContain(reportCopy.sendBackConfirm);
+  });
+
+  it.each(locales)('shows the round, the earlier reason, the reply and what changed in $locale', ({ locale, reportCopy }) => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    client.setQueryData(['evidence', report.id, report.updated_at], { matches: true, flags: [] });
+    client.setQueryData(['log-reviews', report.id, report.updated_at], [
+      { round: 1, reason: 'Synthetic reason', reply: 'Synthetic reply', seen: { lessons: ['synthetic-lesson'], present: 0, total: 1, guests: 0, note: '' } },
+    ]);
+    clients.push(client);
+    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client,
+      children: createElement(AuthProvider, { locale, children: createElement(ReviewCard, { log: report, data: data(end), run: async () => true }) }),
+    }));
+    expect(html).toContain(reportCopy.resentRound.replace('{n}', '2'));
+    expect(html).toContain('Synthetic reason');
+    expect(html).toContain('Synthetic reply');
+    expect(html).toContain(`${reportCopy.changeFields.attendance}: 0/1 → 1/1`);
+  });
+});

@@ -1,0 +1,9 @@
+{
+ "q1": {"code": "def addItem(listParam):\n    listParam+=[0,1]\n\nmylist=[1,2,3,4]\naddItem(mylist)\nprint(len(mylist))\n"},
+ "q2": {"code": "def displayPerson(*args):\n    for i in args:\n        print(i)\n\ndisplayPerson(name=\"Emma\", age=\"25\")\n"},
+ "q3": {"code": "(lambda a, b=3: a ** b)(3)\n"},
+ "q3-print": {"code": "print((lambda a, b=3: a ** b)(3))\n"},
+ "q4": {"code": "a = lambda b: b * 2\nb = lambda c: a(c)\nc = 3\nprint(a(b(c)))\n"},
+ "challenge": {"code": "def recur(i):\n    if i > 0:\n        return recur(i - 1)\n    if i < 0:\n        return recur(5)\n    return i\n"},
+ "challenge-print": {"code": "def recur(i):\n    if i > 0:\n        return recur(i - 1)\n    if i < 0:\n        return recur(5)\n    return i\nprint(recur(-14))\n"}
+}

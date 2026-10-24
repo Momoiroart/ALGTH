@@ -1,0 +1,19 @@
+{
+  "name": "@algorithmics/stage3d",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./character-motion": "./src/character-motion.ts",
+    "./look": "./src/look.ts",
+    "./world": "./src/world.ts"
+  },
+  "peerDependencies": {
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.186.0",
+    "three": "0.186.0"
+  }
+}

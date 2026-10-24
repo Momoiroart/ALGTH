@@ -1,0 +1,28 @@
+{
+  "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7",
+  "bytes": 10468,
+  "coast": {
+    "triangles": 540,
+    "components": 10
+  },
+  "buoy": {
+    "triangles": 22,
+    "components": 1
+  },
+  "draws": 2,
+  "textureCount": 0,
+  "routeTrianglesWith32Buoys": 4482,
+  "buoyBounds": {
+    "min": [
+      -0.180000007,
+      0,
+      -0.156000003
+    ],
+    "max": [
+      0.180000007,
+      0.600000024,
+      0.156000003
+    ]
+  },
+  "limits": "Closed original native coast/marker proof. Runtime foreground projection, lifecycle and actual browser screenshots remain separate."
+}

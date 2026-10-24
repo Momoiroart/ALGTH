@@ -1,0 +1,22 @@
+{
+  "status": "separate trunk-seam and contact candidate; runtime approval pending",
+  "sha256": "e3fcd83df9ee9233ab75c6a93ff5cffeca6d1318da4e98fce0423f3ba73c9dba",
+  "bytes": 349852,
+  "triangles": 32372,
+  "draws": 38,
+  "textures": 1,
+  "originalTextureBytesPreserved": true,
+  "textureHashes": [
+    "267e7ec306dc745c0819f1f7ce0ecfc5c1d6882026176e7b18aed95147293243"
+  ],
+  "rgbaMipBytesConservative": 5592405,
+  "newTextureBytes": 0,
+  "oldAcceptedModelSha256": "9e4e1f525452ab6704da8a73a7c1a0926060e1e950018a286ad4bf65c396da01",
+  "nativeSource": "posn-garden-seams-delivery.blend",
+  "colorAttribute": "COLOR_0",
+  "coloredMaterials": [],
+  "limits": "Six inherited trunk root seams are capped; 492 triangles added. No actor or directional shadows; original terrain and materials retained except matte trunk bark. Existing accepted model and native artist source remain unchanged.",
+  "mediumEnvironmentTriangles": 32372,
+  "lowEnvironmentTriangles": 16493,
+  "optionalDecorationTriangles": 15879
+}

@@ -1,0 +1,4 @@
+{
+ "ask": {"code": "k = 1\nwhile k <= 7:\n    k = k + 3\nprint(k)\n"},
+ "challenge": {"code": "x = 2\ny = 1\nwhile x <= 20:\n    if x % 3 == 0:\n         y = y + x\n    else:\n         y = y * 2\n    if y > 20:\n         y = y - 5\n    x = x + 6\nprint(y)\n"}
+}

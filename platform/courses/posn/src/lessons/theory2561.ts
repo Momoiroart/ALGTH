@@ -89,7 +89,7 @@ export const posn2561q5: TraceLesson = {
   }],
   hints: [
     { ...c('Lines 10 and 12 are printed with “= =”: read them as ==. The outer for runs x = 1 to 5, and for each x the inner for runs y = 2 and 3: ten passes. In each pass, z = x+y, then line 10 checks (z+x)%4 against 1 and line 12 checks (x+y*z)%4 against 0.',
-      'บรรทัด 10 และ 12 พิมพ์เป็น “= =” ให้อ่านเป็น == ลูป for ด้านนอกวนเมื่อ x = 1 ถึง 5 และสำหรับ x แต่ละค่า ลูปด้านในวนเมื่อ y = 2 และ 3 รวม 10 ครั้ง ในแต่ละครั้ง z = x+y แล้วบรรทัด 10 ตรวจว่า (z+x)%4 เท่ากับ 1 หรือไม่ และบรรทัด 12 ตรวจว่า (x+y*z)%4 เท่ากับ 0 หรือไม่'),
+      'บรรทัด 10 และ 12 พิมพ์เป็น “= =” ให้อ่านเป็น ==\nลูป for ด้านนอกวนเมื่อ x = 1 ถึง 5 และสำหรับ x แต่ละค่า ลูปด้านในวนเมื่อ y = 2 และ 3 รวม 10 ครั้ง\nในแต่ละครั้ง z = x+y แล้วบรรทัด 10 ตรวจว่า (z+x)%4 เท่ากับ 1 หรือไม่ และบรรทัด 12 ตรวจว่า (x+y*z)%4 เท่ากับ 0 หรือไม่'),
       math: [
         c('Read = = as ==: line 10 checks (z+x)%4 == 1, line 12 checks (x+y*z)%4 == 0.',
           'อ่าน = = เป็น ==: บรรทัด 10 ตรวจ (z+x)%4 == 1 และบรรทัด 12 ตรวจ (x+y*z)%4 == 0'),
@@ -101,14 +101,14 @@ export const posn2561q5: TraceLesson = {
           'ทุกรอบตั้ง z = x+y โดย x เป็น 1 ถึง 5 และ y เป็น 2 กับ 3: 5 × 2 = 10 รอบ'),
       ] },
     { ...c('In x+y*z the * comes first: x plus y times z. Check both ifs in every pass, in order. Line 11 prints a space and z; line 13 prints x, y and x+y with two spaces between them.',
-      'ใน x+y*z ต้องคูณก่อน คือ x บวกกับ y คูณ z {learner}ลองตรวจ if ทั้งสองตัวในทุกการวนตามลำดับ บรรทัด 11 พิมพ์ช่องว่างตามด้วย z ส่วนบรรทัด 13 พิมพ์ x, y และ x+y โดยมีช่องว่าง 2 ช่องคั่น'),
+      'ใน x+y*z ต้องคูณก่อน คือ x บวกกับ y คูณ z\n{learner}ลองตรวจ if ทั้งสองตัวในทุกการวนตามลำดับ\nบรรทัด 11 พิมพ์ช่องว่างตามด้วย z ส่วนบรรทัด 13 พิมพ์ x, y และ x+y โดยมีช่องว่าง 2 ช่องคั่น'),
       math: [
         c('x = 1, y = 3: z = 4 and (4 + 1)%4 = 1, so line 11 prints a space and 4.',
           'x = 1, y = 3: z = 4 และ (4 + 1)%4 = 1 บรรทัด 11 จึงพิมพ์ช่องว่างกับ 4'),
         c('x = 3, y = 3: z = 6 and (6 + 3)%4 = 1, so line 11 prints 6.',
           'x = 3, y = 3: z = 6 และ (6 + 3)%4 = 1 บรรทัด 11 จึงพิมพ์ 6'),
-        c('x = 4, y = 2: z = 6 and (4 + 2 × 6)%4 = 16%4 = 0, so line 13 prints 4, 2 and 6, two spaces apart.',
-          'x = 4, y = 2: z = 6 และ (4 + 2 × 6)%4 = 16%4 = 0 บรรทัด 13 จึงพิมพ์ 4, 2 และ 6 เว้นสองช่อง'),
+        c('x = 4, y = 2: z = 6 and (4 + (2 × 6))%4 = 16%4 = 0, so line 13 prints 4, 2 and 6, two spaces apart.',
+          'x = 4, y = 2: z = 6 และ (4 + (2 × 6))%4 = 16%4 = 0 บรรทัด 13 จึงพิมพ์ 4, 2 และ 6 เว้นสองช่อง'),
         c('x = 5, y = 3: z = 8 and (8 + 5)%4 = 1, so line 11 prints 8.',
           'x = 5, y = 3: z = 8 และ (8 + 5)%4 = 1 บรรทัด 11 จึงพิมพ์ 8'),
         c('The other six passes fail both checks, so the screen shows, in pass order: {output}.',

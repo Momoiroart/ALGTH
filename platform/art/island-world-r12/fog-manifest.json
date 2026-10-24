@@ -1,0 +1,24 @@
+{
+  "sha256": "a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64",
+  "bytes": 93432,
+  "triangles": 17806,
+  "draws": 3,
+  "textureCount": 0,
+  "lowGuestWithMokAndRoute": 41038,
+  "groundBounds": {
+    "min": [
+      -5.34599972,
+      -0.430000007,
+      -3.99600005
+    ],
+    "max": [
+      4.932141455451999,
+      0.27014072130399996,
+      3.763265655792
+    ]
+  },
+  "clearanceSamples": 49,
+  "maxDecorationHeight": 0.4416682648294708,
+  "guestContact": "Mok(0,.75,1.2) with idleY.66...84, height1.75; radius.65 clear below floating body, stones <=.56",
+  "limits": "Packed geometry/contact candidate only. Actual camera/pose/browser review required. No actors or answers baked in."
+}

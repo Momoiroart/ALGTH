@@ -1,0 +1,132 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000304",
+ "gate": "challenge",
+ "answers": {
+  "predict": "v10",
+  "boundary": "a,c",
+  "tile-right": "v6",
+  "no-else": "a,d",
+  "tile-b": "v8",
+  "compass": {
+   "program": "compass"
+  },
+  "challenge": "v19t"
+ },
+ "runs": {
+  "predict": {
+   "v15": "ask-15",
+   "v11": "ask-11",
+   "v10": "ask-10",
+   "v100": "ask-100"
+  },
+  "tile-right": {
+   "v5": "right-5",
+   "v6": "right-6",
+   "v3": "right-3",
+   "v7": "right-7"
+  },
+  "tile-b": {
+   "v6": "b-6",
+   "v8": "b-8",
+   "v9": "b-9",
+   "v7": "b-7"
+  },
+  "challenge": {
+   "v18t": "ch-v18t",
+   "v19t": "ch-v19t",
+   "v18f": "ch-v18f",
+   "v40f": "ch-v40f"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nif n > 20:\n    print(\"herd\")\nelif n >= 5:\n    print(\"group\")\nelse:\n    print(\"few\")",
+   "how": "# With no else, a number that fits no sign prints nothing.\n# 5 to 20 is a group: does > 5 let 5 in?\nelif n >= 5:\n    print(\"group\")\n# Then add an else: for the rest, under 5",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "20"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "21"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = int(input())\nd = int(input())\nif d < w:\n    print(\"cross\")\nelif d < 2 * w:\n    print(\"slow\")\nelse:\n    print(\"wait\")",
+   "how": "# 1. Read the wheel height w, then the depth d\nw = int(input())\nd = int(input())\n# 2. The first true sign wins, so the smallest depth goes first:\nif d < w:\n    print(\"cross\")\n# then elif for d < 2 * w, then else",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "60",
+      "30"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "60",
+      "60"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "60",
+      "119"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "60",
+      "120"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "50",
+      "0"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

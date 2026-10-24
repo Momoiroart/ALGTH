@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "purpose": "The Train and Meadow islands' cast in 3D (v3 plan §2.3, P5; motion plan §3 island scenes 2).",
+  "source": "gpt/journey-assets-p2 exact f34c4829 (Relief APPROVED as an asset pack 2026-10-11 14:44), platform/apps/web/src/features/auth/journey/assets/characters/",
+  "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved (the environment's engine and carriage: see \"environment\").",
+  "credits": 0,
+  "note": "Characters retain corrected reworked assets. Train vehicles retain approved overnight generation; scenery replaced with the detailed local props-r3 family on 12 October. Low and higher tiers use the same compact 9848-triangle library.",
+  "files": {
+    "tao.glb": {
+      "bytes": 476280,
+      "sha256": "6add65cf09e21d64c205a98f8a3143fac1daacd1bd70dc0b4e045b5a37507ac3",
+      "clips": [
+        "idle",
+        "load",
+        "timetable",
+        "wave"
+      ],
+      "source": "apps/web/src/features/auth/journey/assets/characters-r2/tao.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json."
+    },
+    "wun.glb": {
+      "bytes": 252572,
+      "sha256": "eba2066a240bc2f2e147b546d84e3960e7ce508cde84d2e23b22eff4a0f8f224",
+      "clips": [
+        "idle",
+        "count",
+        "hop",
+        "wave"
+      ],
+      "source": "apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical. R12 WebP1024/q8 replaces ETC1S; R9 sculpt, paint/UVs, normals, basket, skin and four clips unchanged. Compressed nontexture bytes pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json."
+    },
+    "young.glb": {
+      "bytes": 85520,
+      "sha256": "6fdf67b3c48deffae5e6af783d9d2e2947df6d06795f9f466f753fd4b2130a39",
+      "clips": [
+        "idle",
+        "hop",
+        "wave"
+      ],
+      "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/slime-r2/young.glb, byte-identical (WebP texture repack 18 Oct, see slime-r2/manifest.json textureRepack); Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39",
+      "derivation": "Approved private Meshy task 01a12e32-8074-70dd-9854-c3ffd89a42b3 consumed30; flat body rejected. Local full-volume jelly/face/rooted stem/idle-hop-wave, recovered painted sprout; exact provenance in login slime-r2/manifest.json. No spend for this copy."
+    },
+    "train-engine.glb": {
+      "bytes": 242208,
+      "sha256": "e86ec3683c714393ab67f6238bb56590b35dda8e0391adb3cdcc1916bf9bb489",
+      "source": "packages/lantern-art/assets/models/engine.glb",
+      "note": "Shared canonical URL, no course-local copy. Full provenance in shared manifest."
+    },
+    "train-cart.glb": {
+      "bytes": 168140,
+      "sha256": "90268f3a8054a38ab19118fe74a4c5f86f39eedd28170fb00d614edb17a5a647",
+      "source": "packages/lantern-art/assets/models/cart.glb",
+      "note": "Shared canonical URL, no course-local copy. Full provenance in shared manifest."
+    }
+  },
+  "environment": {
+    "source": "gpt/journey-environment-r2 exact ec32a626, platform/apps/web/src/features/auth/journey/assets/environment/",
+    "ownerApproval": "TEAM_CHAT 2026-10-11 17:43 (Relief relay): \"Approve it\" (GPT's redone journey environment); for the lesson Train island, the Owner in CLAUDE's session 2026-10-11 18:09: \"B · GPT's train\".",
+    "note": "Byte-identical copies; re-copy if GPT changes them before the pack lands on master."
+  }
+}

@@ -299,6 +299,13 @@ describe('Try again’s colours', () => {
    * fit the button's ancestors in order (a child combinator is read as a descendant one). A sibling combinator (+ ~)
    * counts as reaching, as in reaches(). */
   const reachesHere = (part: string) => {
+    // Native transition snapshots are document pseudo-elements, never recovery controls.
+    if (/^::view-transition(?:-[\w-]+)?\(/.test(part)) return false;
+    // S3 explicitly preserves this recovery control. Only a top-level exclusion on
+    // the styled compound counts: an ancestor or a nested :is alternative does not.
+    const styled = split(part, /[\s>+~]/).at(-1)!;
+    const topLevel = styled.replace(/:(?:is|where|has)\((?:[^()]|\([^()]*\))*\)/g, '');
+    if (/:not\(\.auth-retry\)/.test(topLevel)) return false;
     if (!reaches(part)) return false;
     if (/[+~]/.test(part.replace(/\([^)]*\)|\[[^\]]*\]/g, ''))) return true;
     let next = 0;
@@ -307,10 +314,18 @@ describe('Try again’s colours', () => {
       return next++ < ancestors.length;
     });
   };
+  it('only an explicit exclusion on the recovery button removes a rule from its local pins', () => {
+    expect(reachesHere('::view-transition-old(learner-page)')).toBe(false);
+    expect(reachesHere('::view-transition-new(learner-page)')).toBe(false);
+    expect(reachesHere('html body button:not(.auth-retry):focus-visible')).toBe(false);
+    expect(reachesHere('html body button:not(.auth-retry)::before')).toBe(false);
+    expect(reachesHere('html:not(.auth-retry) body button:focus-visible')).toBe(true);
+    expect(reachesHere('html body :is(button:not(.auth-retry), button):focus-visible')).toBe(true);
+  });
   it('its focus ring is app.css’s 3px solid ring in the theme’s primary, 4px outside the button, so it never merges with the same-coloured fill; no other rule recolours, thins or moves it (Relief 3 Oct 12:11 P3s #3 and #4)', () => {
     // The shell's frame, body and main open in this order before the routes.
     const shell = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
-    const opens = ['className={`app-frame', '<div className="app-body">', '<main className="app-content" id="main-content" tabIndex={-1}><Routes>'].map(text => shell.indexOf(text));
+    const opens = ['className={`app-frame', '<div className="app-body">', '<main data-learner={activeRole === \'student\' && showNavigation || undefined} className="app-content" id="main-content" tabIndex={-1}><Routes>'].map(text => shell.indexOf(text));
     expect(opens.every((at, k) => at >= 0 && (k === 0 || at > opens[k - 1])), `${opens}`).toBe(true);
     // And nothing wraps them: the body follows the top bar, and only the menu, closed again, comes between the body and
     // the main (Relief's 3 Oct 13:38 P3 #2: a wrapper added to the shell).
@@ -329,12 +344,21 @@ describe('Try again’s colours', () => {
     // All of them, pinned: a ring on a wrapper the shell pin misses (around the header and body, above the frame, around
     // one route) would land here unseen (Relief's 3 Oct 16:54 P3 #7). Strings read empty ([role=""]).
     expect(elsewhere.sort()).toEqual([
+      // S3's ink rings explicitly exclude the recovery button (which keeps its
+      // primary 3px ring and 4px gap), including lite and forced-colour modes.
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible',
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible',
+      'apps/web/src/lantern.css: html[data-lite] body :not(.auth-retry):focus-visible',
       'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible',
       'apps/web/src/features/family/family.css: .family-page :is(button,input,select,summary):focus-visible',
       'apps/web/src/features/operations/admin-pay-scope.css: .admin-pay-controls :focus-visible',
       'apps/web/src/features/operations/calendar.css: .calendar-dialog button:focus-visible',
       'apps/web/src/features/operations/calendar.css: .session-calendar button:focus-visible',
       'apps/web/src/features/operations/class-browser.css: .ops-class-browser button:focus-visible',
+      // The class register's and the meeting editor's rings: app.css's 3px primary ring, scoped to their own views
+      // (GPT's class register 75290b38 and edit clarity e7a4b8c5; pinned by CLAUDE for Relief's 8 Oct 22:33 item C).
+      "apps/web/src/features/operations/class-register.css: .class-register :is(button, input, select, a, summary):focus-visible",
+      "apps/web/src/features/operations/class-register.css: .class-register [tabindex='']:focus",
       'apps/web/src/features/operations/denseDay.css: .dense-day-agenda button:focus-visible',
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role=""]:focus-visible',
       'apps/web/src/features/operations/imports/imports.css: .import-workspace :is(button, input, select, textarea, summary, h3):focus-visible',
@@ -344,10 +368,16 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/operations/operational-courses.css: .ops-course-catalog :focus-visible',
       'apps/web/src/features/operations/pay-correction.css: .pay-correction :is(button, input, fieldset, h2, [role=""]):focus-visible',
       'apps/web/src/features/operations/payroll-export.css: .payroll-export :focus-visible',
+      'apps/web/src/features/operations/session-edit.css: .session-edit :is(input, select, button, a, summary):focus-visible',
       "apps/web/src/features/operations/teacherAccounts.css: .teacher-accounts [role='']:focus",
       'apps/web/src/features/student/student.css: .color-choices button:focus-visible',
+      // The module and course charts' toolbar, markers and camera controls (R12-R16): the primary 3px ring, scoped to the chart.
+      'apps/web/src/features/student/chart/chart.css: .module-voyage button:focus-visible',
+      'apps/web/src/features/student/chart/chart.css: .voyage-camera-controls button:focus-visible',
+      'apps/web/src/features/student/chart/chart.css: .course-map-modes button:focus-visible',
+      // The POSN game view's dark panel: a light teal 3px ring (themeColors.test keeps its colour on purpose).
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
-    ]);
+    ].sort());
   });
   it('every rule that can paint Try again where it stands is pinned: its fill, label, border, fade, filter or animation (Relief 3 Oct 16:54 P3 #8)', () => {
     // An equivalent selector (.auth-state>.auth-retry), an !important, a renamed spinner or a rule in another sheet shows

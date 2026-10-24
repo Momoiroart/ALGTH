@@ -1,0 +1,12 @@
+{
+ "predict": {"code": "a = 1\nb = 5\nk = 0\nwhile k < 3:\n    c = a + b\n    a = b\n    b = c\n    k = k + 1\nprint(b)\n"},
+ "table": {"code": "a = 2\nb = 3\ni = 1\nwhile i <= 3:\n    c = a + b\n    a = b\n    b = c\n    i = i + 1\nprint(a, b)\n", "trace": true},
+ "order": {"code": "a = 1\nb = 2\ni = 0\nwhile i < 3:\n    a = b\n    b = a + b\n    i = i + 1\nprint(b)\n"},
+ "xy": {"code": "x = 1\ny = 0\nwhile x <= 4:\n    y = y + x\n    x = x + y\nprint(x, y)\n", "trace": true},
+ "tile": {"code": "a = 1\nb = 1\ni = 1\nwhile i <= 4:\n    c = a + b\n    a = ____\n    b = c\n    i = i + 1\nprint(b)\n", "show": true},
+ "tile-a": {"code": "a = 1\nb = 1\ni = 1\nwhile i <= 4:\n    c = a + b\n    a = a\n    b = c\n    i = i + 1\nprint(b)\n"},
+ "tile-b": {"code": "a = 1\nb = 1\ni = 1\nwhile i <= 4:\n    c = a + b\n    a = b\n    b = c\n    i = i + 1\nprint(b)\n"},
+ "tile-c": {"code": "a = 1\nb = 1\ni = 1\nwhile i <= 4:\n    c = a + b\n    a = c\n    b = c\n    i = i + 1\nprint(b)\n"},
+ "console": {"code": "a = 0\nb = 1\nwhile b < 20:\n    print(b)\n    c = a + b\n    a = b\n    b = c\n"},
+ "challenge": {"code": "n = 5\nif n <= 2:\n   print(2)\nelse:\n   a = 2\n   b = 1\n   i = 3\n   while i <= n:\n      c = a + b\n      a = b\n      b = c\n      i = i + 1\n   print(c)\n"}
+}

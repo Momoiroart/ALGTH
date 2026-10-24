@@ -1,0 +1,168 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "0e878b6931ce49a656c8496196e44d4e9a1bd01bcbdd34eb6fde8d27a2b7bd13",
+  "out": "0\n2\n4\n",
+  "error": null
+ },
+ "range-step": {
+  "hash": "54f9c6e44a8ef367a260e983404d9a6d1bab14f717bff9e07d71adfc0af7199c",
+  "out": "2 2\n5 7\n8 15\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "total": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "total": "0",
+     "k": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "total": "2",
+     "k": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "total": "2",
+     "k": "2"
+    },
+    "out": "2 2\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "total": "2",
+     "k": "5"
+    },
+    "out": "2 2\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "total": "7",
+     "k": "5"
+    },
+    "out": "2 2\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "total": "7",
+     "k": "5"
+    },
+    "out": "2 2\n5 7\n"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "total": "7",
+     "k": "8"
+    },
+    "out": "2 2\n5 7\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "total": "15",
+     "k": "8"
+    },
+    "out": "2 2\n5 7\n"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "total": "15",
+     "k": "8"
+    },
+    "out": "2 2\n5 7\n8 15\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "total": "15",
+     "k": "8"
+    },
+    "out": "2 2\n5 7\n8 15\n"
+   }
+  ]
+ },
+ "count-down": {
+  "hash": "f1daaa60e7a6e51106fec30515e5e439ed53ebf98109fa8eba33ba5c09d2a807",
+  "out": "5\n3\n1\n",
+  "error": null
+ },
+ "positions": {
+  "hash": "b040e2383b12570cb6b7870174d3a453d56a7fa98531b8c18de966e34983d4ee",
+  "out": "0 m\n1 a\n2 p\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "51321a3e8faec7408b34f4e34eb2e588242e1b445bd702e00347c66b853b37d1",
+  "out": "",
+  "error": "TypeError: 'float' object cannot be interpreted as an integer"
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "3\n2\n1\nGo!\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1\nGo!\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "5\n4\n3\n2\n1\nGo!\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "2\n1\nGo!\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "8\n7\n6\n5\n4\n3\n2\n1\nGo!\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "1 Lamp\n2 Lamp\n3 Lamp\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1 qx\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "1 ROPE\n2 ROPE\n3 ROPE\n4 ROPE\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "1 kelp\n2 kelp\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "1 zz9\n2 zz9\n3 zz9\n4 zz9\n5 zz9\n",
+    "error": null
+   }
+  }
+ }
+}

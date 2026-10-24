@@ -1,0 +1,72 @@
+{
+  "source": "Original props-r3 GLBs rendered by scripts/art/props-r3/inspect_props.py",
+  "encode": "python scripts/art/encode-island-maps.py <final-render-directory> apps/web/src/features/auth/journey/assets/props-r3/maps",
+  "settings": {
+    "format": "WebP",
+    "quality": 90,
+    "method": 6,
+    "alpha": true
+  },
+  "assets": {
+    "dock": {
+      "file": "dock.webp",
+      "source": "dock/reference.png",
+      "width": 768,
+      "height": 768,
+      "sourceSha256": "59638d7062bb84dcbc1a25fc5a2c07c567fab841ada42bcf5a39d0248df8b751",
+      "modelSha256": "39dddf3c97c06a6e72c76b3f89bfd51873b67387fe31f32234a63cb25866a61b",
+      "sha256": "9a893be4fd149feeb28b8eb4d967dfaf0f1df8a7d0bcb29c6fa9df950e3d982a",
+      "bytes": 35554
+    },
+    "meadow": {
+      "file": "meadow.webp",
+      "source": "meadow/reference.png",
+      "width": 1024,
+      "height": 1024,
+      "sourceSha256": "21c4175d66f1730466cc587328e4df0da7630f0dfef356ac38ace4e4ccc43508",
+      "modelSha256": "e097ff5a85079d01f9d8def9806ebb12df9df800e9d781ad88374f76769d0144",
+      "sha256": "778430ab412fcfcc98e3fde56f1e1f4f74d610c51a40e0520719313f4eaa894e",
+      "bytes": 48406
+    },
+    "garden": {
+      "file": "garden.webp",
+      "source": "garden/reference.png",
+      "width": 768,
+      "height": 768,
+      "sourceSha256": "d878f3dd7b7292f8902a285daf55d91601701602c5ff2ccf32fc512c3fbf98da",
+      "modelSha256": "589cb6baa7d93c107c6967c5f78fce5617ece641eb3cb6a8bef40f719dcbe6f0",
+      "sha256": "d366c7082261d3e6fd54366bf5a32535b3f527fcdc8d13472f76be962f443d54",
+      "bytes": 39068
+    },
+    "train": {
+      "file": "train.webp",
+      "source": "train/reference.png",
+      "width": 1024,
+      "height": 1024,
+      "sourceSha256": "b24eec8f6ba9521b8b763c93783bdb5710ce36197d262d203cc50cdc3b0ca7c7",
+      "modelSha256": "c8b37e3df6098b11b1a51a6cedfa7582fced19fbe9a3cd533fccd18e8ca9998c",
+      "sha256": "b21f55fb9f2467d4ef49debb009d03f3ca9455ba4ff7c364757a7f081ae87953",
+      "bytes": 60584
+    },
+    "beacon": {
+      "file": "beacon.webp",
+      "source": "beacon/reference.png",
+      "width": 1024,
+      "height": 1024,
+      "sourceSha256": "0a9bf6b8df68d95b8ea7379c921ef60d476d53b1c5a682e67552bc8ac929eca8",
+      "modelSha256": "b7fba99f67db40b95be8a85c6ec6f416335d97d2085bb190a955572675253adc",
+      "sha256": "b6bd8f27397546558e629b0023e3129fe7321e737881e8dc321df0346ee1c54c",
+      "bytes": 49262
+    },
+    "fog": {
+      "file": "fog.webp",
+      "source": "fog/reference.png",
+      "width": 768,
+      "height": 768,
+      "sourceSha256": "f3fd4f2a89b7f83d8f0f46a88b2d73e96456429436149ec9dbcf1292048d4dfa",
+      "modelSha256": "9d22d908390550b43b659ce629abd5b0c56197e57d3d96a40abf06ca9d58ea43",
+      "sha256": "6a775c1d2f0c856a23bc845e89bdfa2abcb921bca1e7f727414c71149860f2e7",
+      "bytes": 31776
+    }
+  }
+}

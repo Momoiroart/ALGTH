@@ -1,5 +1,175 @@
 # Operations Week calendar
 
+## Review return and small pickers (6 October 16:04)
+
+This increment after `39f54ffc` addresses Relief's 04:40 items 1-5 and the
+Owner's 15:51/15:52 picker approval. `invalidateCalendarQueries` is the one
+inactive-range eviction helper used by operations actions, extra withdrawal
+entry points and irregular booking (including an uncertain save). Withdrawal
+now requests recovery on failure, as cancellation and type changes already do.
+
+Day lists have the same 5px branch accent as Week; Day/lane hover feedback is
+restored without changing cancelled black. Day totals, branch groups, filtered
+totals, Week strip/grid headings and selected-day heading identify cancellations
+separately. Month adds an icon/count for affected visible meetings, calculated
+with authorized unfiltered context; cancelled or hidden meetings do not inflate
+that count. The combined Month/Day page renders one legend. Empty filtered Day
+results use the Week wording exactly once; Thai cancellation wording is unified.
+
+Report and irregular-booking month pickers now use the same bounded branch/count
+badges and legend. Check rings still mean dates selected for a report or a draft,
+never existing meetings. The urgent dialog keeps its labelled date input and
+adds an expandable matching picker below it, with the exact same min/max limits.
+These pickers do not acquire a time grid, booking actions or extra data reads.
+Report counts remain reportable meetings only; irregular/urgent context is the
+chosen class's already loaded meetings, not an availability guarantee.
+
+Reproduction: three isolated regressions failed before the correction (uncertain
+withdrawal recovery, missing cancellation counts, inconsistent empty copy).
+Validation: **74 operations files / 1,099 tests passed**, typecheck/build passed.
+Added cases pin type-change recovery, Month conflict privacy, actual black-badge
+markup, 70 distinct branch inputs bounded to six badges, one legend, cached range
+eviction on lost booking reply, and urgent-picker date bounds. Fixture errors
+(missing sessions, over-broad query mock and an aria-label/text assertion) were
+corrected in tests; no production guard was relaxed. The compile-only build is
+unserved. Device geometry, keyboard focus and real refresh remain Relief's gate.
+
+Relief: compose this increment with your cal2 baseline, then use the standard
+TH/EN PC/tablet/phone deck. Include busy Month at 390px and sidebar width, cancelled
+black in dark mode, compact lane status, Day/lanes hover, all three small pickers,
+one legend, role-scoped clashes and cached Week recovery after withdrawal/booking.
+Claude's family/student slice retains its separate scope and optional visual API.
+
+Baseline live URL: http://127.0.0.1:5175/login, restored by Relief at 15:46 with
+8/8 four-role checks; it **does not include this increment**. Student choice:
+`demo.student.ready`. Adult choice **Parent, teacher or admin**:
+`demo.parent.a@example.test`, `demo.teacher.a@example.test`,
+`demo.admin.a@example.test`. All passwords `LocalDemo!2026`, synthetic.
+Inspect new views only after Relief installs its candidate. Existing baseline
+decks do not evidence this return. No merge, database/browser run or deployment.
+
+## Staff calendar appearance (6 October 00:38)
+
+Source: `gpt/calendar-view-consistency`, after `4a512c52`. The accepted Week
+palette is now reused in staff Day lists, room/teacher lanes and Month counts.
+Month retains its compact overview: at most six count categories per date,
+then the existing detailed day agenda. It never expands seventy meetings into
+seventy Month cells. Existing Week geometry and true-duration Day lanes remain.
+
+Cancelled blocks and count badges are black with white text, a labelled legend,
+and a cancellation icon/text in meeting details. Cancelled meetings still do
+not contribute conflicts. Class status is a separate labelled badge, using the
+same status interpretation as Week. The Day agenda and Week selected-day list
+now distinguish filters hiding meetings from an empty authorized schedule.
+
+Reusable API for Claude: `CalendarAppearance.tsx` exports `CalendarLegend` and
+`calendarBranchTone`; `calendar-appearance.css` scopes visual tokens beneath
+`.calendar-palette`. Blocks use `data-calendar-block`, `data-branch` (samyan,
+pinklao, eakamai, online, other) and `data-cancelled`. Family/learner wrappers
+can reuse those visual pieces with their own authorized data. They must not
+reuse staff class-status/conflict/actions/export controls. No shared-package
+move or student/parent route changes are included here.
+
+Builder evidence: 74 operations files / 1,089 tests pass; subsequent focused
+appearance/theme checks pass 21/21, including the new 70-meeting bounded-count
+case. Typecheck/build pass. Initial Thai fixture expected a shortened label;
+corrected to the actual localized text. The theme guard caught a decorative
+swatch outline; changed it to a border without weakening the guard. Palette
+checks prove black/white 21:1 and branch-count text >=4.5:1 in both themes.
+These are synthetic unit/render/static checks, not measured browser contrast.
+
+Relief review: light/dark TH/EN PC/tablet/phone; especially Month badge wrapping
+at 390px and busy dates, no hidden labels behind fixed navigation, keyboard
+date selection, black cancelled blocks in every staff view and no extra clash
+warnings. Check role scope and filtered-empty recovery. Use the standard dated
+deck, all-role account card, manifest and evidence verification.
+
+Live URL/accounts and baseline-only packs are below; the new compile-only
+build is unserved. No database, booking, pay, private-data or cloud change.
+
+## Cache and dialog recovery return (6 October 00:26)
+
+Increment after `1ad0f1ee`, addressing Relief's 00:08 required A and P3s 1/3.
+Inactive calendar ranges and metadata are now removed after a write or recovery;
+active observers keep their existing refresh. Invalidation alone was insufficient
+with production's default staleTime: reopening a range rendered its old clickable
+meeting while fetching. Dialog moves, cancellations and type changes now request
+recovery on failure, including an uncertain response after a committed write.
+Picking a room also records its displayed automatic branch as an explicit choice.
+
+Evidence: five failing assertions across cache/room/dialog reproductions before
+the correction. The first corrected run caught a harness expectation (`find`
+returns null, not undefined); corrected without weakening the no-button check.
+Final **73 operations files / 1,084 pass; typecheck and build pass**. QueryClient
+uses production stale-time defaults, a deferred fetch proves the old button is
+absent until replacement data arrives, and the real CalendarTab cancellation
+path reaches useOpsAction recovery. No live network, database or browser used.
+The deferred Week case is an isolated query/render harness, not device evidence.
+
+Relief: compose this increment after `1ad0f1ee`; confirm cached Week reopening,
+timeout recovery, and room/branch continuity in the standard device deck. The
+filtered-empty Day/day-list wording follows the separate all-calendar visual work.
+The live baseline, four-role accounts and baseline-only packs below are unchanged;
+Relief closed its DB window at 00:03. This compile-only build is not served.
+
+## Calendar follow-up return (5 October 23:58)
+
+Source: `gpt/calendar-followups`, based on `4d246d35`. This follow-up fixes
+Relief's four 23:34 P3s and the earlier cache-invalidation P3. The accepted
+Week appearance is unchanged; the newly approved all-calendar visual scope is
+separate work.
+
+- Week distinguishes an empty authorized scope from user filters hiding meetings.
+  Explicit scope IDs precede class/course/teacher/status filtering; standalone
+  callers keep their existing teacher-scope behavior.
+- An automatic lane branch stays local to Day. Only deliberate selections carry
+  between Day and Week. Day export uses the effective displayed branch; Week
+  export uses the user's shared filters.
+- Lane defaults are derived when data arrives, including after an initially
+  empty/loading date. An explicit All branches or room choice remains respected.
+- Roomless Online meetings are searchable by their visible Thai branch label
+  as well as the canonical English label; no private fields enter search.
+- Successful writes and uncertain-write recovery invalidate every cached calendar
+  range and metadata before the existing active-view refresh. Refused writes
+  without recovery do not invalidate unrelated caches.
+
+Evidence: fail-first 8 failures / 26 passes across four files; one new empty-copy
+selector needed narrowing to a paragraph before it reproduced the actual text
+failure. The broader run then caught the historical standalone teacher-scope
+contract, which was preserved. Final operations units: **72 files / 1,081 pass**;
+**typecheck and build pass**. Build uses loopback/dummy publishable configuration
+and is compile-only, unserved. Luau externalization/chunk-size warnings remain.
+An initial build configuration was correctly refused for a non-Supabase domain;
+no code or validation was weakened to build.
+
+Cause: scope counts were computed after display filters; lane click handling
+persisted an implicit default and ran only once; search omitted the translated
+fallback label; write refresh only refreshed the active cache key. Existing
+explicit-filter, role-isolation and refused-write cases act as controls. No
+browser debugger/DB was used; reproduction is real React plus synthetic DOM
+and QueryClient, with source tracing of those state/query paths.
+
+Relief: independently check Day/Week exports, loading-to-loaded lane defaults,
+Thai search, role-empty copy and returning to a previously cached range after
+writes; create the standard TH/EN PC/tablet/phone evidence after composition.
+
+Live baseline: http://127.0.0.1:5175/login, Relief `fae71291`, asset
+`index-jOGe_jhY.js`, four-role desktop/phone 8/8 at 23:41. It does **not** include
+this follow-up. Relief opened a separate DB window at 23:54; GPT makes no DB or
+browser claim. Existing packs `review/2026-10-05_1837_week-calendar/index.html`
+and `review/2026-10-05_1853_ops-workflow/index.html` are baseline evidence only.
+
+All accounts are local synthetic, password `LocalDemo!2026`:
+
+| Role | Login choice | Username/email | Inspect after composition |
+| --- | --- | --- | --- |
+| Student | Student | `demo.student.ready` | Existing learning unchanged |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | Existing linked-child view unchanged |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | Own scope, Day/Week filters and export |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | Filters, Thai Online search, loading defaults, cache refresh |
+
+The material below records earlier checkpoints and their historical evidence.
+
 Owner scope: Relief's 5 October 2026 14:58 approval relay. Branch
 `gpt/ops-week-calendar`, based on the unmerged operations candidate `fa7a39d9`.
 

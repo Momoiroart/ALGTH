@@ -32,6 +32,18 @@ beforeEach(() => { mock.locale = 'en'; mock.details.mockResolvedValue({ availabl
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); vi.clearAllMocks(); resetDom(); });
 afterAll(removeDom);
 describe('round disclosure', () => {
+  it('keeps the same round list and focused pagination mounted during background refetch', async () => {
+    mock.meetings.mockResolvedValue(Array.from({length:21},(_,index)=>({...meeting,id:`meeting-${index}`,starts_at:'2026-10-05T03:00:00Z',ends_at:'2026-10-05T04:30:00Z'})));
+    await mount(meeting); await toggle(true);
+    const list=find(e=>e.tagName==='OL'), next=find(e=>e.tagName==='BUTTON'&&e.textContent==='Next');
+    next!.focus(); let resolve!: (value:unknown[])=>void;
+    mock.meetings.mockImplementation(()=>new Promise(done=>{resolve=done;}));
+    await act(async()=>{void client.invalidateQueries({queryKey:['class-meetings']});await settle();});
+    expect(find(e=>e.tagName==='OL')).toBe(list);
+    expect(dom.document.activeElement).toBe(next);
+    expect(dom.document.body.textContent).toContain('Loading');
+    await act(async()=>{resolve([]);await settle();});await act(settle);
+  });
   it.each(['en', 'th'] as const)('exposes the complete meeting date as text without naming the time element (%s)', async locale => {
     mock.locale = locale;
     const starts_at = '2026-11-13T22:30:00Z', ends_at = '2026-11-14T00:00:00Z';

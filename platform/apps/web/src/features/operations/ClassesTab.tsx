@@ -1,3 +1,8 @@
+import './chosen-date-booking.css';
+import { chosenDateBookingEn, chosenDateBookingTh } from '../../i18n/chosen-date-booking';
+import { chosenDateBookingUrl } from './chosenDateBooking';
+import { focusAdminDestination } from './adminDestination';
+import { hasClassTeacherAccess, classTeacherEdit } from './classTeacherAccess';
 import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { QuickClassCreate } from './QuickClassCreate';
@@ -10,15 +15,17 @@ import { ClassCoursePicker } from './ClassCoursePicker';
 import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
-import { bangkokInputToIso } from './domain';
+import { lessonOpenAt, bangkokInput } from './calendarModel';
 import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type ActionOptions, type OpsData } from './useOps';
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
 import './workflow.css';
+import { ParentPasswordCards } from './ParentPasswordCards';
 import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
+import { ArrowLeft, KeyRound, Plus, Users } from 'lucide-react';
 import { ClassBrowser } from './ClassBrowser';
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { classBrowserTh } from '../../i18n/class-browser.th';
@@ -37,7 +44,7 @@ type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; tex
 const NO_CARDS = { classId: '', list: [] as Card[] }, NO_INVITE = { classId: '', token: '' };
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
-export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
+export function ClassesTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   // C4 (Claude 30 Sep 07:46): the staff still to replace the card password. Before C4 is installed the function is
   // missing, and then there is neither the list nor New card.
@@ -77,6 +84,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const [filter, setFilter] = useState<BrowserFilter>(NO_BROWSER_FILTER);
   const [browsing, setBrowsing] = useState(!params.get('class') && location.hash !== '#accounts');
   const [detailFocus, setDetailFocus] = useState(0);
+  useEffect(() => { if (admin) focusAdminDestination(location.hash); }, [admin, location.hash, classId, browsing]);
   // The "Add pupil (no login)" attempt in progress: its new: ref belongs to one name in one class (P3 #9).
   const [pendingPupil, setPendingPupil] = useState<PendingPupil | null>(null);
   const [note, setNote] = useState<FormNote | null>(null);
@@ -114,7 +122,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   }, [detailFocus]);
 
   const visibleClasses = data.classes
-    .filter(c => admin || (c.teacher_id === auth.session?.user.id && (['active','paused'].includes(c.status) || c.declined_at)))
+    .filter(c => admin || (hasClassTeacherAccess(c, auth.session?.user.id) && (['active','paused'].includes(c.status) || c.declined_at)))
     .sort((a, b) => {
       const rank = (c: typeof a) => c.declined_at ? 0 : admin && c.needs_admin_review === true ? 2 : 1;
       return rank(b) - rank(a);
@@ -191,11 +199,11 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const formNote = (form: FormNote['form']) => note?.form === form && (
     <p id={`${ids}-${form}-note`} className={note.kind === 'error' ? 'ops-flag ops-form-note' : 'ops-muted ops-form-note'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>
   );
-  const newClass = admin ? <QuickClassCreate key={auth.session?.user.id} teachers={teachers} onCreated={id => {
-    setClassId(id); setBrowsing(false); navigate(base + '/classes?class=' + encodeURIComponent(id), { replace: true }); setDetailFocus(n => n + 1);
+  const newClass = admin ? <QuickClassCreate preview={preview} key={auth.session?.user.id} teachers={teachers} data={data} onCreated={(id, chosenDates, plan) => {
+    setClassId(id); setBrowsing(false); navigate(chosenDates ? chosenDateBookingUrl(id) : base + '/classes?class=' + encodeURIComponent(id), { replace: true, state: plan ? { setupPlan: { classId: id, meetings: plan } } : undefined }); setDetailFocus(n => n + 1);
     void run(async () => ({ error: null }), copy.saved);
   }} /> : null;
-  const finder = admin ? <ClassBrowser key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
+  const finder = admin ? <ClassBrowser preview={preview} key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
     selected={selected} browsing={browsing || !selected} searchRef={searchInput}
     onOpen={id => { setClassId(id); setBrowsing(false); navigate(`${base}/classes?class=${encodeURIComponent(id)}`, { replace: true }); setDetailFocus(n => n + 1); }} /> : null;
   // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
@@ -268,12 +276,19 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     </details>
   ) : null;
   // Keyed, like the finder and the new-class form, so React keeps each by identity in both paths (Claude 04:25 #5).
-  const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</Fragment> : null;
+  const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}<ParentPasswordCards data={data} /></Fragment> : null;
   // Browse, empty and detail paths keep the same keyed browser/create/accounts order.
   // Filtering preserves the search field and one-time teacher cards; opening/back keeps browser state.
-  if (!selected || (admin && browsing)) return <>{finder}
-    {!admin && <p key="picker">{copy.noClasses}</p>}
-    {newClass}{accounts}</>;
+  const areas = (hidden: boolean) => admin ? <div key="areas" className="ops-class-areas" hidden={hidden}>
+    <section className="ops-class-area" data-area="classes" aria-labelledby={`${ids}-area-classes`}>
+      <h2 id={`${ids}-area-classes`}><Users size={20} aria-hidden="true" />{t.areaClasses}</h2><p className="ops-muted">{t.areaClassesHelp}</p>{finder}</section>
+    <section id="class-setup" className="ops-class-area" data-area="new" aria-labelledby={`${ids}-area-new`}>
+      <h2 id={`${ids}-area-new`}><Plus size={20} aria-hidden="true" />{t.areaNew}</h2><p className="ops-muted">{t.areaNewHelp}</p>{newClass}</section>
+    <section id="staff-accounts" className="ops-class-area" data-area="accounts" aria-labelledby={`${ids}-area-accounts`}>
+      <h2 id={`${ids}-area-accounts`}><KeyRound size={20} aria-hidden="true" />{t.areaAccounts}</h2><p className="ops-muted">{t.areaAccountsHelp}</p>{accounts}</section>
+  </div> : null;
+  if (!selected || (admin && browsing)) return <>{areas(false)}
+    {!admin && <p key="picker">{copy.noClasses}</p>}</>;
   const current = selected.id;
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const roster = data.class_members.filter((m) => m.class_id === current);
@@ -342,23 +357,29 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
 
   return (
     <>
-      {finder}
+      {areas(true)}
       {!admin && <label key="picker" className="ops-field">
         {copy.classLabel}
         <select value={current} onChange={(e) => setClassId(e.target.value)}>
           {shownClasses.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}{c.declined_at ? ` · ${t.classDeclined}` : c.needs_admin_review ? ` · ${t.reviewPending}` : ''}</option>)}
         </select>
       </label>}
-      {newClass}
-      {accounts}
+      <section key="manage" className="ops-class-manage" aria-label={selected.name}>
+      {admin && <div className="ops-class-crumb">
+        <button type="button" onClick={() => { setBrowsing(true); navigate(`${base}/classes`, { replace: true }); }}><ArrowLeft size={18} aria-hidden="true" />{(locale === 'en' ? classBrowserEn : classBrowserTh).back}</button>
+        <span className="ops-class-kicker">{t.managing}</span>
+      </div>}
       <div className="ops-class-heading"><h2 ref={classHeading} tabIndex={admin || declined ? -1 : undefined}>{selected.name}</h2>
-        {admin && <button type="button" onClick={() => { setBrowsing(true); navigate(`${base}/classes`, { replace: true }); }}>{(locale === 'en' ? classBrowserEn : classBrowserTh).back}</button>}
         <div className="ops-class-badges">
         <span className="ops-badge" data-status={selected.status}>{selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span>
         {pendingReview && <span className="ops-badge" data-status="pending-review">{t.reviewPending}</span>}
         {declined && <span className="ops-badge" data-status="declined">{t.classDeclined}</span>}
         {algonova && <span className="ops-badge" data-status="algonova">{copy.learnsOnAlgonova}</span>}
       </div></div>
+      {admin && !declined && <nav className="ops-class-jump" aria-label={t.jump}><span aria-hidden="true">{t.jump}</span>
+        {([['setup', t.groupSetup], ['people', t.groupPeople], ...(canManageAccounts && !algonova ? [['lessons', t.groupLessons]] : [])] as [string, string][]).map(([key, label], n) =>
+          <button type="button" key={key} onClick={() => document.getElementById(`${ids}-${key}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><b>{n + 1}</b>{label}</button>)}</nav>}
+      <h3 className="ops-class-group" id={`${ids}-setup`}><b>1</b>{t.groupSetup}</h3>
       <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
       {algonova && <p className="ops-muted ops-class-note">{admin || teacherIncomeShown() ? copy.algonovaHelp : copy.algonovaHelpNoPay}</p>}
       {pendingReview && <section className="ops-class-review" aria-label={t.reviewPending}>
@@ -411,15 +432,16 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
       </div>
+      {admin && !declined && selected.status === 'active' && <div className="ops-toolbar"><Link className="chosen-date-link" to={chosenDateBookingUrl(current)}>{(locale === 'en' ? chosenDateBookingEn : chosenDateBookingTh).action}</Link></div>}
       <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={selected} data={data} admin={admin} />
-      {!declined && <>{admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
+      {!declined && <>{admin && <h3 className="ops-class-group" id={`${ids}-people`}><b>2</b>{t.groupPeople}</h3>}{admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
         <form key={current + selected.name + selected.starts_on + selected.ends_on + selected.teacher_id + selected.status + (selected.code ?? '') + (selected.branch ?? '') + (selected.learning_platform ?? '')} className="ops-form-grid" onSubmit={e=>{
           e.preventDefault(); const f=new FormData(e.currentTarget);
           if (!String(f.get('name') ?? '').trim()) { setNote({ form: 'manage', kind: 'error', text: copy.nameRequired }); return; }
           if (!validClassDates(String(f.get('starts_on') ?? ''), String(f.get('ends_on') ?? ''))) { setNote({ form: 'manage', kind: 'error', text: detailCopy.invalidDates }); return; }
           // Switching a class with courses to learn.algonova.id is refused (23503, K7): say what to do first (P3 #7).
           const toAlgonova = f.get('learning_platform') === 'algonova' && !algonova;
-          submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({name:String(f.get('name')).trim(),teacher_id:f.get('teacher') || null,status:f.get('status'),starts_on:f.get('starts_on') || null,ends_on:f.get('ends_on') || null,...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
+          submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({name:String(f.get('name')).trim(),...classTeacherEdit(selected, String(f.get('teacher') ?? '') || null),status:f.get('status'),starts_on:f.get('starts_on') || null,ends_on:f.get('ends_on') || null,...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
             copy.saved, (error) => classSaveError(error, copy, { toAlgonova, hasCourses }));
         }}>
           <label className="ops-field">{copy.className}<input name="name" required maxLength={120} defaultValue={selected.name} /></label>
@@ -435,7 +457,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
           {classFields('manage', selected)}
           <small className="ops-teacher-help" id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small>
-          <button ref={manageSave}>{t.saveClass}</button>
+          <div className="ops-class-save"><button className="primary" ref={manageSave}>{t.saveClass}</button></div>
           {note?.field !== 'teacher' && formNote('manage')}
         </form>
         {availableStudents.length ? <form className="ops-inline" onSubmit={e=>{
@@ -558,11 +580,16 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       </details>}
 
       {cards.classId === current && cards.list.length > 0 && (
-        <section className="ops-cards" aria-live="polite">
+        <section className="ops-cards ops-pupil-cards" aria-live="polite">
           <h3>{copy.cardsTitle}</h3>
           <p>{copy.cardsHelp}</p>
           <div>{cards.list.map((c) => <article key={c.username}><strong>{c.username}</strong><code>{c.temporary_password}</code></article>)}</div>
-          <button type="button" onClick={() => window.print()}>{copy.printCards}</button>
+          <button type="button" onClick={event => {
+            const card = event.currentTarget.closest('section')!;
+            card.setAttribute('data-print', '');
+            window.addEventListener('afterprint', () => card.removeAttribute('data-print'), { once: true });
+            window.print();
+          }}>{copy.printCards}</button>
           <button type="button" onClick={() => setCards(NO_CARDS)}>{copy.clearCodes}</button>
         </section>
       )}
@@ -575,7 +602,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </aside>
       )}
 
-      {canManageAccounts && !algonova && <><h3>{copy.lessonAccess}</h3>
+      {canManageAccounts && !algonova && <><h3 className="ops-class-group" id={`${ids}-lessons`}><b>{admin ? 3 : 1}</b>{t.groupLessons}</h3><h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
       <BulkLessonAccessSection data={data} classId={current}>
       <p className="ops-muted">{t.accessHelp}</p>
       <div className="ops-list">
@@ -583,7 +610,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           const access = data.class_lesson_access.find((a) => a.class_id === current && a.lesson_id === l.id);
           return (
             <form
-              key={`${current}-${l.id}-${access?.state}`}
+              key={`${current}-${l.id}-${access?.state}-${access?.open_at ?? ''}`}
               className="ops-inline ops-lesson-access"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -593,7 +620,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
                   const c = await getSupabaseClient();
                   return c.from('class_lesson_access').upsert({
                     org_id: auth.profile!.org_id, class_id: current, course_id: l.course_id, lesson_id: l.id,
-                    state: f.get('state'), open_at: open ? bangkokInputToIso(open) : null,
+                    state: f.get('state'), open_at: lessonOpenAt(open, access?.open_at),
                   });
                 });
               }}
@@ -602,13 +629,14 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
               <select name="state" aria-label={localized(l.title, locale)} defaultValue={access?.state ?? 'locked'}>
                 {(['hidden', 'locked', 'open'] as const).map((s) => <option key={s} value={s}>{copy.accessStates[s]}</option>)}
               </select>
-              <label>{copy.openAt}<input type="datetime-local" name="open" /></label>
+              <label>{copy.openAt}<input type="datetime-local" name="open" defaultValue={access?.open_at ? bangkokInput(access.open_at) : ''} /></label>
               <button>{copy.saveAccess}</button>
             </form>
           );
         })}
       </div></BulkLessonAccessSection></>}
       </>}
+      </section>
     </>
   );
 }

@@ -1,0 +1,178 @@
+{
+ "python": "3.14.6",
+ "rain": {
+  "hash": "390e40b6ac80d6d23a8abbb6fee8a116edf2c0348a95b12f79baf98baeb38b67",
+  "out": "dust\n",
+  "error": null
+ },
+ "lamps": {
+  "hash": "6b35166db3beda1f855d8b7b29fec74579f2ec76acbf46f495f082bc99045fa8",
+  "out": "long road\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "dry": "True"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "dry": "True",
+     "full": "False"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "dry": "True",
+     "full": "False"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "dry": "True",
+     "full": "False"
+    },
+    "out": "long road\n"
+   }
+  ]
+ },
+ "string-true": {
+  "hash": "0684ccb4929d9c700c2bc6a2dffc7f14b2662264956254e723e7cc63c211854a",
+  "out": "no\n",
+  "error": null
+ },
+ "tile-and": {
+  "hash": "c347fcd9ed07dd1049d63f85b6b2d3ba919116bd4df4be833f63e28bbf5852b2",
+  "out": "stop\n",
+  "error": null
+ },
+ "tile-or": {
+  "hash": "8a17cc77e2a6db39c6f76c8c183a95b2d34ffbbfc515cc61991135126b1b249d",
+  "out": "go\n",
+  "error": null
+ },
+ "tile-not": {
+  "hash": "d1eb26b06dff7a265e1b2fb1546c16d1013c9cdc16aebb557875e427beef1168",
+  "out": "",
+  "error": "SyntaxError: invalid syntax"
+ },
+ "names": {
+  "hash": "b21fafb12e3a9062c2e28c8c81ec53fe3474d04eace88897dfc3250e56efd99c",
+  "out": "B\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "yes": "False"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "yes": "False",
+     "no": "True"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "yes": "False",
+     "no": "True"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "yes": "False",
+     "no": "True"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "yes": "False",
+     "no": "True"
+    },
+    "out": "B\n"
+   }
+  ]
+ },
+ "flags": {
+  "hash": "67c2ba8e040f92769926031f977fd536ad157455ae17d7f2976d09876ce25ca4",
+  "out": "True True\nQ\nS\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "51c962d3568ba11f890746827ddcae8fe2c8151ab80824ef92ce695d13ac159f",
+  "out": "C\nTrue 1 False\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "long road\ndust\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "short road\npuddles\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "long road\ndust\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "short road\ndust\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "short road\npuddles\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "C\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "D\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "C\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "A\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "C\n",
+    "error": null
+   }
+  }
+ }
+}

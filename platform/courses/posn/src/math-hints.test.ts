@@ -43,6 +43,8 @@ function keeps(path: Element[]): boolean {
     if (tag === 'p' && (path[i - 1]?.classes.includes('trace-worked') || above('trace-say'))) return true;
     if (tag === 'li' && above('trace-math')) return true;
     if (tag === 'code' && above('trace-preview')) return true;
+    // Crack the pattern's code band keeps a printf's spaces, as the code box does (Relief's review of 7b4cb18c).
+    if (tag === 'code' && above('trace-crack-code')) return true;
   }
   return false;
 }
@@ -175,8 +177,8 @@ export function equations(step: string): [string, string][] {
 
 describe('the math under each hint (the Owner, 3 Oct)', () => {
   it('every lesson has steps under both hints, in both languages, with every {slot} filled', () => {
-    expect(done.length).toBe(37);
-    expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-arrays-strings', 'posn-loops', 'posn-nested-loops']);
+    expect(done.length).toBe(38);
+    expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-arrays-strings', 'posn-loops', 'posn-nested-loops', 'posn-py-loops']);
     for (const { raw, steps, facts } of done) {
       expect([raw.hints[0].math?.length ?? 0, raw.hints[1].math?.length ?? 0].map(n => n >= 1), raw.id).toEqual([true, true]);
       expect(raw.hints[1].math!.length, raw.id).toBeGreaterThanOrEqual(2);
@@ -379,20 +381,51 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
     for (const rule of KEPT) expect(css, rule).toContain(rule);
     // keeps() models the stylesheets by hand, so the white-space rules it models are pinned: trace.css's own, and none
-    // elsewhere on code or li but two scoped to other views (the robotics guide's code, the home ticker's li). A new rule
+    // elsewhere on code or li but two scoped to other views (the robotics guide's code). A new rule
     // on the code chips (<code translate lang dir>) or the steps' li fails here first: one could show 2560 Q9's "T  R"
     // in a Thai chip as "T R" (Relief's 13:20 P3). The longhand white-space-collapse counts too (Relief's 16:54 P3).
     const spaces = stylesheetRules().filter(({ body }) => /(?:^|;)\s*white-space(?:-collapse)?\s*:/i.test(body));
     expect(spaces.filter(({ file }) => file === 'courses/posn/src/trace.css').map(({ selector }) => selector)).toEqual([
       '.trace-sr,.trace-skip:not(:focus)', '.trace-code-lines', '.trace-echo.trace-echo-parts,.trace-output.trace-worked-parts', '.trace-preview code',
-      '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label',
+      // A hint's equation side is one block (the Owner, 9 Oct): it wraps inside only when longer than the line, and keeps
+      // its spaces as written (pre-wrap).
+      '.trace-eq', '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label', '.trace-crack-code code',
+      // The game's loop check stays on one line with an ellipsis (stage contract, 10 Oct 21:32): nowrap collapses spaces exactly
+      // as the default does, and its full text is in the stage line and the clear view.
+      '.trace-game-check',
+      // Garden v3's coach line ("Fill i in Row 2", v3 plan §2.2): plain text, no code chip, one line with an ellipsis; nowrap
+      // collapses spaces as the default does, and its full text is in the live region.
+      '.trace-garden[data-three]>.garden-coach',
     ]);
     // A selector whose last compound could be a chip or a list item: code, li, * or no type at all (an attribute or a
     // pseudo-class alone).
     const reachesChip = (selector: string) => selector.split(',').some(part => /^(?:code|li|\*)?(?:[[:]|$)|^(?:code|li)\b/i.test(part.trim().split(/[\s>+~]+/).at(-1) ?? ''));
     expect(spaces.filter(({ file, selector }) => file !== 'courses/posn/src/trace.css' && reachesChip(selector)).map(({ file, selector }) => `${file}: ${selector}`)).toEqual([
-      'apps/web/src/features/student/student.css: .ticker li', 'apps/web/src/features/student/student.css: .ticker li', 'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',
+      // An HKICO paper card's printed output stays on its one line (pre, Relief 20 Oct P1): spaces as printed.
+      'courses/posn/src/pysteps-paper.css: .py-choice[data-paper] label>code',
+      // The Python step player's code lines and choice codes keep every space too (pre / pre-wrap): printed output and code as written.
+      'courses/posn/src/pysteps.css: .py-code code',
+      'courses/posn/src/pysteps.css: .py-choice code',
+      // E3 review: the run log's code and printed text keep repeated spaces (pre-wrap), as the code and the screen show them.
+      'courses/posn/src/pysteps.css: .py-log code,.py-log span.py-log-part',
+      // A pick-the-program option's code (pre) and a hint's maths chip (pre-wrap, one block): spaces as written (clarity pass).
+      'courses/posn/src/pysteps.css: .py-option-program code',
+      // The Order line under shown code (the Owner 18 Oct): pre-wrap, so it wraps on a phone and keeps its spaces.
+      'courses/posn/src/pysteps.css: .py-order code,.py-option-program .py-order code',
+      'courses/posn/src/pysteps.css: .py-hint-math code.py-chip',
+      // D2: the evidence panel's screen lines (pre-wrap): the server compares spaces, so they show as printed.
+      'courses/posn/src/pycode/pycode.css: .pc-ev-col code',
+      // D2 review: the skeleton hint's code lines wrap (pre-wrap) so nothing is cut at 390; spaces as written.
+      'courses/posn/src/pycode/pycode.css: .pc-hints .py-code code',
+      // H1: the code step's hint tabs wrap the plan's long lines (pre-wrap) instead of cutting them; spaces as written.
+      'courses/posn/src/pycode/pycode.css: .py-player[data-kind=code] .pc-hint-tab .py-code code',
+      // HKICO round 2: the goal line's expected and got output (pre-wrap): spaces as printed, the server compares them.
+      'courses/posn/src/pycode/pycode.css: .pc-goal code',
+      // The meadow story's code line (R12) is pre-wrap: it keeps every space as written, the opposite of collapsing them.
+      'courses/posn/src/components/scenes/meadowStory.css: .meadow-story code',
+      'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',
     ]);
+    expect(stylesheetRules().find(({ selector }) => selector === '.meadow-story code')?.body).toMatch(/white-space:\s*pre-wrap/);
     for (const { raw, original } of all) for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));
       const browser = refs(shown(html.replace(/<span class="trace-ln">\d+<\/span>/g, '')));

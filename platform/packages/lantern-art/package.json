@@ -1,0 +1,19 @@
+{
+  "name": "@algorithmics/lantern-art",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./tumtum": "./src/tumtum.ts",
+    "./revised": "./src/revised.tsx",
+    "./models": "./src/models.ts",
+    "./friendState": "./src/friendState.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "react-dom": "19.3.0"
+  }
+}

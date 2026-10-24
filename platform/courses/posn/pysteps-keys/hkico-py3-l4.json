@@ -1,0 +1,105 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000304",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "break-skips-else": "c,d",
+  "while-else": "c",
+  "search": "b",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nfor d in range(2, n):\n    if n % d == 0:\n        print('divisible by', d)\n        break\nelse:\n    print('prime')\n",
+   "how": "# Plan: the else belongs to the for loop (same indent as for), not to the if;\n# break right after printing the first divisor, so the else is skipped.\n        break\nelse:\n    print('prime')\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "7"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "12"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "35"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "49"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input()\nfor i in range(len(w)):\n    if w[i] in 'aeiou':\n        print(i, w[i])\n        break\nelse:\n    print('no vowel')\n",
+   "how": "# Plan: for i in range(len(w)); if w[i] in 'aeiou': print(i, w[i]) and break.\n# The else lines up with for, so it runs only when no vowel stopped the loop.\nfor i in range(len(w)):\n    if w[i] in 'aeiou':\n        ...\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "rhythm"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "chyme"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "oak"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "grub"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "xyzzo"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ },
+ "cards": {
+  "challenge": "loose"
+ }
+}

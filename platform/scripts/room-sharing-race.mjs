@@ -21,8 +21,13 @@ const teacherA = '00000000-0000-4000-8000-000000000002';
 const teacherB = '00000000-0000-4000-8000-000000000003';
 const classA = 'ca8c0000-0000-4000-8000-000000000001';
 const classB = 'ca8c0000-0000-4000-8000-000000000002';
-const roomA = 'b18c0000-0000-4000-8000-000000000001';
-const roomB = 'b18c0000-0000-4000-8000-000000000002';
+// Catalog rooms are fixed (SY1-3, PK1-4, EK1-3, Z1-8), so the race borrows two
+// existing Online rooms and restores their capacity/sharing afterwards.
+const roomAName = 'Z7';
+const roomBName = 'Z8';
+let roomA = '';
+let roomB = '';
+let roomSnapshot = ''; // "id|capacity|allow_shared" rows captured before the run
 const sessionA = '5e8c0000-0000-4000-8000-000000000001';
 const sessionB = '5e8c0000-0000-4000-8000-000000000002';
 const applicationPrefix = 'algo-room-race-';
@@ -110,19 +115,19 @@ function cleanupFixtures() {
     do $$ begin
       if exists(select 1 from public.classes where id in ('${classA}','${classB}') and
         (org_id<>'${org}' or name<>case id when '${classA}' then 'Synthetic sharing race A' else 'Synthetic sharing race B' end or teacher_id is distinct from case id when '${classA}' then '${teacherA}'::uuid else '${teacherB}'::uuid end))
-        or exists(select 1 from public.rooms where id in ('${roomA}','${roomB}') and
-        (org_id<>'${org}' or name<>case id when '${roomA}' then 'Synthetic toggle-first room' else 'Synthetic book-first room' end))
       then raise exception 'Fixture identity mismatch; inspect before cleanup'; end if;
     end $$;
     delete from public.sessions where org_id='${org}' and class_id in ('${classA}','${classB}');
     delete from public.classes where org_id='${org}' and id in ('${classA}','${classB}');
-    delete from public.rooms where org_id='${org}' and id in ('${roomA}','${roomB}');
+    ${roomSnapshot.split(';').filter(Boolean).map(row => { const [id, capacity, shared] = row.split('|');
+      return `update public.rooms set capacity=${Number(capacity)},allow_shared=${shared === 'true'} where org_id='${org}' and id='${id}';`; }).join(' ')}
     commit;`, true);
   assert.equal(sql(`select
     (select count(*) from public.classes where id in ('${classA}','${classB}'))+
-    (select count(*) from public.rooms where id in ('${roomA}','${roomB}'))+
     (select count(*) from public.sessions where class_id in ('${classA}','${classB}'));`, true), '0', 'Race fixtures were not completely removed.');
-  console.log('PASS cleanup: only dedicated fixtures removed; audit history retained.');
+  if (roomSnapshot) assert.equal(sql(`select string_agg(id||'|'||capacity||'|'||allow_shared,';' order by name) from public.rooms where org_id='${org}' and name in ('${roomAName}','${roomBName}');`, true), roomSnapshot, 'Borrowed catalog rooms were not restored.');
+  else console.log(`NOTE cleanup-only: check ${roomAName}/${roomBName} capacity and sharing by hand; no snapshot from the interrupted run.`);
+  console.log('PASS cleanup: only dedicated fixtures removed, borrowed rooms restored; audit history retained.');
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -166,7 +171,8 @@ function schedule(room, offset) {
   return `select count(*) from public.schedule_sessions('${classB}','${room}','${teacherB}',date_trunc('day',now())+interval '100 years ${offset} hours',60,1);`;
 }
 function privateRoom(room, name) {
-  return `select (public.save_room('${room}','${name}','Samyan',8,false)).allow_shared;`;
+  const capacity = roomSnapshot.split(';').find(row => row.startsWith(`${room}|`)).split('|')[1];
+  return `select (public.save_room('${room}','${name}','Online',${Number(capacity)},false)).allow_shared;`;
 }
 async function race(suffix, holderStatement, waiterStatement) {
   const holder = connect(`${suffix}-holder`);
@@ -186,29 +192,30 @@ async function race(suffix, holderStatement, waiterStatement) {
 try {
  if (!cleanupOnly) {
   runStartedAt = sql('select clock_timestamp();');
-  // Refuse to claim/remove any fixture left by a different/incomplete run.
+  roomSnapshot = sql(`select string_agg(id||'|'||capacity||'|'||allow_shared,';' order by name) from public.rooms where org_id='${org}' and name in ('${roomAName}','${roomBName}') and active;`);
+  [roomA, roomB] = roomSnapshot.split(';').map(row => row.split('|')[0]);
+  assert.ok(roomA && roomB, `Active catalog rooms ${roomAName}/${roomBName} are missing.`);
+  // Refuse to claim/remove any fixture left by a different/incomplete run, or to
+  // borrow rooms that already carry other bookings (they would skew the race).
   assert.equal(sql(`select
     (select count(*) from public.classes where id in ('${classA}','${classB}'))+
-    (select count(*) from public.rooms where id in ('${roomA}','${roomB}'))+
-    (select count(*) from public.sessions where id in ('${sessionA}','${sessionB}'));`), '0', 'Race fixture IDs already exist; inspect them before rerunning.');
+    (select count(*) from public.sessions where id in ('${sessionA}','${sessionB}') or room_id in ('${roomA}','${roomB}'));`), '0', 'Race fixture IDs exist or the borrowed rooms have bookings; inspect them before rerunning.');
   created = true;
   sql(`begin;
     insert into public.classes(id,org_id,name,teacher_id) values
       ('${classA}','${org}','Synthetic sharing race A','${teacherA}'),
       ('${classB}','${org}','Synthetic sharing race B','${teacherB}');
-    insert into public.rooms(id,org_id,name,branch,capacity,allow_shared) values
-      ('${roomA}','${org}','Synthetic toggle-first room','Samyan',8,true),
-      ('${roomB}','${org}','Synthetic book-first room','Samyan',8,true);
+    update public.rooms set allow_shared=true where org_id='${org}' and id in ('${roomA}','${roomB}');
     insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at) values
       ('${sessionA}','${org}','${classA}','${roomA}','${teacherA}',date_trunc('day',now())+interval '100 years 2 hours',date_trunc('day',now())+interval '100 years 3 hours'),
       ('${sessionB}','${org}','${classA}','${roomB}','${teacherA}',date_trunc('day',now())+interval '100 years 4 hours',date_trunc('day',now())+interval '100 years 5 hours');
     commit;`);
 
-  await race('toggle-first', privateRoom(roomA, 'Synthetic toggle-first room'), schedule(roomA, 2));
+  await race('toggle-first', privateRoom(roomA, roomAName), schedule(roomA, 2));
   assert.equal(sql(`select allow_shared||'|'||(select count(*) from public.sessions where room_id='${roomA}')||'|'||(select count(*) from public.sessions where room_id='${roomA}' and room_shared) from public.rooms where id='${roomA}';`), 'false|1|0');
   console.log('PASS toggle-first: booking waited, then failed 23P01; private room and one private booking remain.');
 
-  await race('book-first', schedule(roomB, 4), privateRoom(roomB, 'Synthetic book-first room'));
+  await race('book-first', schedule(roomB, 4), privateRoom(roomB, roomBName));
   assert.equal(sql(`select allow_shared||'|'||(select count(*) from public.sessions where room_id='${roomB}')||'|'||(select count(*) from public.sessions where room_id='${roomB}' and room_shared) from public.rooms where id='${roomB}';`), 'true|2|2');
   assert.equal(sql(`select count(*) from public.audit_log where action='room.updated' and entity_id='${roomB}' and created_at>='${runStartedAt}'::timestamptz;`), '0', 'failed private toggle left a success audit');
   console.log('PASS book-first: private toggle waited, then failed 23P01; two approved shared bookings remain.');

@@ -54,4 +54,26 @@ describe('ThemeSync keeps the signed-in person’s theme through a load', () => 
     await show({ session: session('synthetic-a'), student: null, status: 'error' });
     expect(seen(), 'a failed reload after that').toEqual(light);
   });
+  it('Relief 08:53 P3 (GPT 09:10): on a dark device an adult follows it, a student keeps a saved light theme, signed out stays light', async () => {
+    vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }) });
+    await show({ session: session('synthetic-staff'), student: null, status: 'ready' });
+    expect(seen().theme, 'staff on a dark device').toBe('dark');
+    await show({ session: session('synthetic-a'), student: student('synthetic-a', 'light', '#663bc4'), status: 'ready' });
+    expect(seen().theme, 'a student who chose light').toBe('light');
+    await show({ session: null, student: null, status: 'ready' });
+    expect(seen().theme, 'signed out').toBe('light');
+  });
+  it('Relief 09:48 P3: a reload starts in the theme this device last showed the same person, so a dark adult sees no light flash', async () => {
+    const store: Record<string, string> = {};
+    vi.stubGlobal('localStorage', { getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } });
+    vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }) });
+    await show({ session: session('synthetic-staff'), student: null, status: 'ready' });
+    expect(seen().theme).toBe('dark');
+    // A fresh page: the account is still loading, nothing kept in memory, only the device's note.
+    await act(async () => { root!.unmount(); }); root = createRoot(new FakeDocument().createElement('div') as unknown as HTMLElement); page.dataset.theme = '';
+    await show({ session: session('synthetic-staff'), student: null, status: 'loading' });
+    expect(seen().theme, 'same person while loading').toBe('dark');
+    await show({ session: session('synthetic-other'), student: null, status: 'loading' });
+    expect(seen().theme, 'another person while loading').toBe('light');
+  });
 });

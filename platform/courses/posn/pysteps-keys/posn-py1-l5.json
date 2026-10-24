@@ -1,0 +1,60 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000105",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "sum": "a,c",
+  "tile": "paren",
+  "q32": "even",
+  "roots": {
+   "program": "roots"
+  },
+  "challenge": "p3"
+ },
+ "runs": {
+  "predict": {
+   "*": "half"
+  },
+  "tile": {
+   "plain": "tile-plain",
+   "two": "tile-two",
+   "paren": "tile-paren",
+   "floor": "tile-floor"
+  },
+  "q32": {
+   "odd": "q32-odd",
+   "zero": "q32-zero",
+   "negeven": "q32-negeven",
+   "even": "q32-even"
+  },
+  "challenge": {
+   "p1": "q48-d",
+   "p2": "q48-a",
+   "p3": "q48-c",
+   "p4": "q48-b"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "s = int(input())\npi = (6*s)**(1/2)\nprint(pi)\n",
+   "how": "# line 1 is fine: s is a whole number\n# line 2: brackets round 1/2 make the whole 1/2 the power\npi = (6*s)**(1/2)\n# line 3 is fine: print(pi)\n",
+   "cases": [
+    { "id": "case-1", "input": ["6"], "visible": true, "points": 1 },
+    { "id": "case-2", "input": ["24"], "points": 1 },
+    { "id": "case-3", "input": ["1"], "points": 1 },
+    { "id": "case-4", "input": ["150"], "points": 1 }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\nprint(n ** (1/2))\nprint(n / 2)\n",
+   "how": "# 1. read n with int(input())\n# 2. the square root: a power of one half, in brackets\nprint(n ** (1/2))\n# 3. half of n: divide by 2, printed on its own line\n",
+   "cases": [
+    { "id": "case-1", "input": ["16"], "visible": true, "points": 1 },
+    { "id": "case-2", "input": ["81"], "points": 1 },
+    { "id": "case-3", "input": ["2"], "points": 1 },
+    { "id": "case-4", "input": ["100"], "points": 1 },
+    { "id": "case-5", "input": ["49"], "points": 1 }
+   ]
+  }
+ }
+}

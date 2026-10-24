@@ -667,3 +667,19 @@ main {
     padding-bottom: 15px;
   }
 }
+
+/* Calm motion (lite mode or the device's reduced-motion setting; lib/devicePrefs.ts): animations end at once. */
+html[data-motion="calm"] *,
+html[data-motion="calm"] *::before,
+html[data-motion="calm"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-fill-mode: both !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+/* Lite mode also drops the costliest effects on slow machines. */
+html[data-lite] * {
+  backdrop-filter: none !important;
+}

@@ -1,5 +1,5 @@
 // Lesson players by lessons.kind. Each kind is its own lazy chunk, so a written-test (trace) lesson never
-// downloads the Luau runtime, three.js or CodeMirror. LessonPage keeps all persistence; players only
+// downloads the Luau runtime, three.js, CodeMirror or Pyodide. LessonPage keeps all persistence; players only
 // report evidence through these props.
 import type { ComponentType, ReactNode } from 'react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
@@ -29,6 +29,17 @@ export interface PlayerProps {
    * learner ends up: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it to the top of the
    * page, which its one-screen layout keeps in view (15:03 P3 #2). */
   finishSlot?: ReactNode;
+  /** A Python step lesson's server check (check_lesson_step): right or look again, its practice points, and the
+   * recorded run of the child's own pick. LessonPage supplies it; the step player alone uses it. */
+  /** "Show me how" (reveal_lesson_step): the step's right answer after 3 wrong tries, half its practice points. */
+  onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
+  onCheckStep?: (step: string, answer: string) => Promise<{ correct: boolean; awarded: number; tries: number; run?: { out: string; error: string | null } | null }>;
+  /** A code step's cases to run (CP-A: code_case_inputs takes the step): ids and input lines, hidden cases too, never an expected output. */
+  onCaseInputs?: (step: string) => Promise<readonly { id: string; input: readonly string[] }[]>;
+  /** A code step's server check (CP-A: check_code_cases takes the step): the program's output for every case of that step, judged on the server. */
+  onCheckCases?: (step: string, code: string, outputs: readonly { id: string; out: string; error: string | null; timedOut: boolean }[]) => Promise<{
+    correct: boolean; awarded: number; cases: readonly { id: string; passed: boolean; visible: boolean; rescue?: { line?: number; lines?: number } }[];
+  }>;
 }
 export interface PlayerModule {
   /** The shipped lesson for a slug (title for the page header, starter for a first draft). */
@@ -39,5 +50,7 @@ export interface PlayerModule {
 }
 export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   luau: () => import('./players/luau').then(module => module.player),
+  // POSN written tests and Python step lessons; a Python code step loads CodeMirror and Pyodide lazily from inside it (CP-B).
+  // No 'pycode' player: CP-C removed the old kind 'pycode' lessons (their tasks are code steps in the step lessons).
   trace: () => import('./players/trace').then(module => module.player),
 };

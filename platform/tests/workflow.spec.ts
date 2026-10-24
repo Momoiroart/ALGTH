@@ -1,4 +1,5 @@
-﻿import { test, expect, type Page } from '@playwright/test';
+import { openSignIn } from './support/sign-in';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { fixtureId, demoOrg, runLocalSql, seedPassword } from './support/local-db';
 
@@ -6,7 +7,7 @@ const teacher='00000000-0000-4000-8000-000000000002';
 const other='00000000-0000-4000-8000-000000000003';
 const student='00000000-0000-4000-8000-000000000004';
 async function login(page:Page,email:string,locale:'en'|'th'='en') {
-  await page.goto('/login'); await page.locator('.language-switch select').selectOption(locale);
+  await openSignIn(page); await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(email);await page.locator('#login-password').fill(seedPassword);
   await page.locator('form .auth-primary').click();await page.waitForURL(/\/(teach|admin|family)$/);
@@ -18,7 +19,9 @@ async function accessible(page:Page) {
 for(const locale of ['en','th'] as const)for(const role of ['teacher','admin'] as const) {
   test(`${locale} ${role} dashboard directs work and calendar fits`,async({page},info)=>{
     await login(page,`demo.${role}.a@example.test`,locale);
-    await expect(page.locator('.ops-task')).toHaveCount(4);await accessible(page);
+    // The admin home is the grouped AdminHub (1af791bb): planning, people and records; the teacher keeps 4 task cards.
+    if(role==='admin')await expect(page.locator('.admin-hub-groups > section')).toHaveCount(3);else await expect(page.locator('.ops-task')).toHaveCount(4);
+    await accessible(page);
     await page.screenshot({path:info.outputPath(`${locale}-${role}-home.png`),fullPage:true});
     await page.goto(role==='admin'?'/admin/calendar':'/teach/calendar');
     await expect(page.locator('.session-calendar')).toBeVisible();
@@ -45,7 +48,8 @@ test('calendar, past reports, approval, income and assignments use real local da
     await login(page,'demo.teacher.a@example.test');
     await page.goto(`/teach/calendar?class=${c}`);await page.locator('input[type=month]').fill('2026-03');
     await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
-    const session=page.locator('.dense-day-session:visible').filter({hasText:title}).first();await session.click();
+    // Day cards show the class code, never the class name (cd6b3eae): find them by session.
+    const session=page.locator(`.dense-day-session[data-session-id="${s}"]:visible`);await session.click();
     await expect(page.locator('.calendar-dialog')).toBeVisible();await expect(page.locator('.calendar-dialog')).toContainText('Demo Teacher A');
     await page.keyboard.press('Escape');await expect(page.locator('.calendar-dialog')).not.toBeVisible();
     await page.goto(`/teach/logs?class=${c}`);
@@ -72,10 +76,10 @@ test('calendar, past reports, approval, income and assignments use real local da
     await expect(page.locator('.ops-class-heading .ops-badge')).toHaveText('Paused');
     await page.goto(`/admin/calendar?class=${c}`);await page.locator('input[type=month]').fill('2026-03');
     await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
-    await page.locator('.dense-day-session:visible').filter({hasText:title}).first().click();await expect(page.locator('.calendar-dialog')).toContainText('Demo Teacher A');
+    await page.locator(`.dense-day-session[data-session-id="${s}"]:visible`).click();await expect(page.locator('.calendar-dialog')).toContainText('Demo Teacher A');
     await page.keyboard.press('Escape');await page.goto('/admin/calendar');await page.locator('input[type=month]').fill('2026-03');
     await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
-    await expect(page.locator('.dense-day-session:visible').filter({hasText:title})).toHaveCount(2);
+    await expect(page.locator(`.dense-day-session[data-session-id="${s}"]:visible, .dense-day-session[data-session-id="${s2}"]:visible`)).toHaveCount(2);
     await page.screenshot({path:info.outputPath('admin-concurrent-calendar.png'),fullPage:true});
     // A second original-teacher meeting remains reportable after the default
     // teacher changes; the old teacher does not regain management access.

@@ -1,0 +1,21 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import * as T from '../../../apps/web/node_modules/three/build/three.module.js';
+import {GLTFLoader} from '../../../apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
+const folder=new URL('../../../art/native-luau-r12/',import.meta.url),loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+function clay(b){const n=b.readUInt32LE(12),d=JSON.parse(b.subarray(20,20+n));delete d.images;delete d.textures;delete d.samplers;d.materials=[];for(const m of d.meshes)for(const p of m.primitives)delete p.material;d.extensionsRequired=d.extensionsRequired?.filter(x=>x!=='EXT_texture_webp');const j=Buffer.from(JSON.stringify(d)),pad=Math.ceil(j.length/4)*4,bin=b.subarray(28+n),out=Buffer.alloc(28+pad+bin.length,32);out.write('glTF');out.writeUInt32LE(2,4);out.writeUInt32LE(out.length,8);out.writeUInt32LE(pad,12);out.write('JSON',16);j.copy(out,20);out.writeUInt32LE(bin.length,20+pad);out.write('BIN\0',24+pad);bin.copy(out,28+pad);return out.buffer;}
+const explorerBytes=readFileSync(new URL('../../../packages/lantern-art/assets/models/explorer.glb',import.meta.url));
+const gltf=await loader.parseAsync(clay(explorerBytes),''),root=gltf.scene,box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),scale=2.95/size.y;
+root.scale.setScalar(scale);root.position.set(-(box.min.x+box.max.x)/2*scale,-box.min.y*scale,-(box.min.z+box.max.z)/2*scale);
+const pivot=new T.Group();pivot.add(root);pivot.position.y=.18;const scene=new T.Group();scene.add(pivot);
+const mixer=new T.AnimationMixer(root);mixer.clipAction(gltf.animations.find(a=>a.name==='idle')).play();mixer.update(0);
+const hatBytes=readFileSync(new URL('hardhat-packed.glb',folder)),hat=(await loader.parseAsync(hatBytes.buffer.slice(hatBytes.byteOffset,hatBytes.byteOffset+hatBytes.byteLength),'')).scene;
+if(!hat.getObjectByName('HardHat')||hatBytes.length>20000)throw Error('Invalid hardhat contract');
+scene.add(hat);hat.position.set(0,3.13-.21,0);scene.updateMatrixWorld(true);const head=root.getObjectByName('Head');head.attach(hat);const relative=hat.matrix.clone();
+function surfaces(object){const result=[];object.traverse(o=>{if(!o.isMesh)return;const vertices=[],p=o.geometry.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);if(o.isSkinnedMesh)o.applyBoneTransform(i,v);v.applyMatrix4(o.matrixWorld);vertices.push(v.toArray());}result.push({vertices,indices:Array.from(o.geometry.index?.array??Array.from({length:p.count},(_,i)=>i))});});return result;}
+const poses=[];for(const name of ['idle','walk','run']){mixer.stopAllAction();const clip=gltf.animations.find(a=>a.name===name);mixer.clipAction(clip).reset().play();for(const t of [0,.25,.5,.75]){mixer.setTime(clip.duration*t);scene.updateMatrixWorld(true);const actual=new T.Matrix4().copy(head.matrixWorld).invert().multiply(hat.matrixWorld);if(actual.elements.some((v,i)=>Math.abs(v-relative.elements[i])>1e-5))throw Error('Hat slid from head');const hb=new T.Box3().setFromObject(hat),front=root.getObjectByName('headfront').getWorldPosition(new T.Vector3());if(hb.min.y<front.y+.2)throw Error('Hat obscures face band');poses.push({name:name+'-'+t,explorer:surfaces(root).slice(0,-1),hat:surfaces(hat)});}}
+// Exclude hat descendants from explorer export explicitly; a renderer-only clay proof.
+for(const pose of poses)if(pose.explorer.length!==1)throw Error('Unexpected character surface count');
+writeFileSync(new URL('hat-poses.json',folder),JSON.stringify(poses));
+writeFileSync(new URL('hat-manifest.json',folder),JSON.stringify({bytes:hatBytes.length,sha256:createHash('sha256').update(hatBytes).digest('hex'),explorerSha256:createHash('sha256').update(explorerBytes).digest('hex'),samples:poses.length,attachment:'Head bone, preserved initial world transform at y2.92; inherits head rotation and pivot turns',limits:'12 actual packed sampled poses; not continuous collision proof. Clay renders inspect fit; browser still required.'},null,2)+'\n');console.log('12 actual packed head/hat poses qualified');

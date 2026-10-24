@@ -1,0 +1,113 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Pause, Play, Hand, Orbit } from 'lucide-react';
+import { Link as MapLink, useNavigate } from 'react-router';
+import type { StudentCopy } from '../../../i18n/student.en';
+import { useDevicePrefs } from '../../../lib/devicePrefs';
+import { countLessons, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
+import { CourseDestinations } from './CourseDestinations';
+import { spreadSigns, type ChartUnit, type ChartView } from './model';
+import { getCompanionProgress } from './companionProgress';
+import type { ChartAnchor, ChartScene } from './scene';
+import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
+import { SeaMapOverlay } from './SeaMapOverlay';
+import { pageLook } from '@algorithmics/stage3d';
+import { courseLook } from './islandLooks';
+import './chart.css';
+
+type Theme = 'luau' | 'posn' | 'other';
+const themeOf = (slug: string): Theme => (slug === 'luau' || slug === 'posn' ? slug : 'other');
+/** Each course as an archipelago on the same 3D sea as its modules: POSN's three friends' islands, Luau's harbour and beacon. */
+export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[]): ChartUnit[] {
+  const current = nextLesson(lessons)?.courseId;
+  return courses.map(course => {
+    const courseLessons = lessons.filter(lesson => lesson.courseId === course.id);
+    const count = countLessons(courseLessons); const theme = themeOf(course.slug);
+    const earned = [...new Set(courseLessons.map(lesson => lesson.moduleId))].flatMap(moduleId => {
+      const progress = getCompanionProgress({ moduleId, lessons: courseLessons });
+      return progress.form === 'evolved' ? progress.companions : [];
+    });
+    return { id: course.id, earned, total: count.total, done: count.completed, current: course.id === current,
+      scene: theme === 'posn' ? 'garden' : theme === 'luau' ? 'bridge' : 'unknown',
+      // Its exam family's archipelago, or a look of its own for any new course (islandLooks.ts).
+      ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(courseLook(course.slug, course.id)),
+      state: count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open' };
+  });
+}
+
+/**
+ * The course chart (the Owner 13 Oct: "i want the course more fit along with the module and lesson select ... it feel not
+ * belong"): the courses as archipelagos in the module chart's own 3D world, chosen the same way (sail closer, meet the
+ * course, then explore its modules). The links are still the one real route through the authorized course map. Lite,
+ * reduced motion and a failed scene keep the quest board.
+ */
+export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
+  courses: CourseMap['courses']; modules: MapModule[]; lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy;
+}) {
+  const prefs = useDevicePrefs();
+  const [selected, setSelected] = useState(''), [arrived, setArrived] = useState('');
+  const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
+  const [anchors, setAnchors] = useState<ChartAnchor[]>([]);
+  // The sea map: the first tap circles an island on the chart, Set sail (or a second tap) sails there.
+  const [marked, setMarked] = useState(''); const seaMap = pageLook() === 'cel';
+  const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
+  const [heading, setHeading] = useState(0);
+  const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>('pan');
+  const drag = useVoyageDrag(runtime, cameraMode);
+  const units = useMemo(() => courseUnits(courses, lessons), [courses, lessons]);
+  const view = useMemo<ChartView>(() => ({ units, selected, path: [] }), [units, selected]);
+  const earnedKey = units.map(unit => `${unit.id}:${unit.earned?.join(',') ?? ''}`).join('|');
+  const currentView = useRef(view); currentView.current = view;
+  const fallback = prefs.lite || prefs.reducedMotion || failed;
+  useEffect(() => {
+    if (fallback || !host.current || typeof window.requestAnimationFrame !== 'function') return;
+    let cancelled = false; setReady(false);
+    void import('./scene').then(({ mountChart }) => {
+      if (cancelled || !host.current) return;
+      runtime.current = mountChart(host.current, 'wun', currentView.current, () => { if (!cancelled) setReady(true); },
+        () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) setAnchors(points); },
+        id => { if (!cancelled) setArrived(id); }, { freeNavigation: true, onHeading: setHeading });
+    }).catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
+  }, [fallback, earnedKey]);
+  useEffect(() => { runtime.current?.update(view); }, [view]);
+  useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
+  // Arrival opens the course's own sea of modules at once, no story card between (Owner 20 Oct 21:46: fewer taps).
+  const navigate = useNavigate();
+  useEffect(() => { if (selected && arrived === selected) navigate(mapLink(classId, '', selected)); }, [arrived, selected, classId, navigate]);
+  if (fallback) return <CourseDestinations courses={courses} modules={modules} lessons={lessons} classId={classId} locale={locale} t={t}/>;
+  const titleOf = (id: string) => { const course = courses.find(each => each.id === id); return course ? course.title[locale] ?? course.title.en : ''; };
+  const chosen = courses.find(course => course.id === selected);
+  const choose = (id: string) => { setArrived(''); setSelected(id); if (id) setMarked(id); };
+  // One tap sails (Owner 20 Oct e1: too many taps from the sea map to a lesson); the circle-then-Set-sail step is gone.
+  const tap = choose;
+  return <section className="island-chart course-chart" aria-labelledby="course-chart-title">
+    <header><div><h2 id="course-chart-title">{t.chooseCourse}</h2><p>{t.chooseCourseGuide}</p></div></header>
+    <div className="module-voyage" data-mode="3d" data-selected={!!chosen}>
+      <div className="module-voyage-world" data-sea-map={seaMap && !chosen}>
+        <div className="module-voyage-toolbar">
+          {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
+          <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>
+        </div>
+        <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>
+        {!chosen && ready && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)).map(point => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>)}</div>}
+        {seaMap && !chosen && ready && <SeaMapOverlay heading={heading} anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass}/>}
+        {ready && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{t.seaMapHint} {cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
+          <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
+          <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
+        </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div></div>}
+      </div>
+      {chosen && <section className="module-introduction" data-course-id={selected} data-arrived={arrived === selected} aria-live="polite">
+        <h3>{titleOf(selected)}</h3>
+        <p>{t.voyageArriving}</p>
+      </section>}
+    </div>
+    {/* Each course is also one direct link (class scope kept): a keyboard or screen reader user, or anyone who does not
+        want the voyage, reaches the course's modules without the 3D sea. */}
+    <nav aria-label={t.courseName} className="module-island-choices course-chart-choices">{units.map(unit => <div className="course-chart-choice" key={unit.id}>
+      <button className="module-island-choice" type="button" data-course-id={unit.id} aria-pressed={selected === unit.id} onClick={() => choose(unit.id)}>
+        <strong>{titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small>
+      </button>
+      <MapLink className="course-chart-direct" to={mapLink(classId, '', unit.id)}>{t.courseDestinationOpen}<ArrowRight size={16} aria-hidden="true"/></MapLink>
+    </div>)}</nav>
+  </section>;
+}

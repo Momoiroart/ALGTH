@@ -1,0 +1,86 @@
+.admin-v2-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-block: 16px 24px; }
+.admin-v2-switch p { flex: 1 1 28ch; max-width: 68ch; margin: 0; }
+.admin-v2-switch button { min-height: 44px; }
+.ops-page.admin-v2 { display: block; }
+/* The day controls are the schedule header. Retain its page heading for AT. */
+.ops-page.admin-v2 > .school-calendar-page-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; }
+.ops-page.admin-v2 .school-calendar-preview-note { margin-block:16px 0; }
+/* The opt-in shell owns its palette; legacy admin and other roles inherit no changes. */
+.admin-v2-frame {
+  --color-background: #f3f6f4;
+  --color-surface: #fff;
+  --color-ink: #193c37;
+  --color-muted: #526b65;
+  --color-border: #ccdad3;
+  --color-primary: #195b4e;
+  --color-primary-soft: #ddece5;
+  --color-on-primary: #fff;
+  --school-focus: #216f60;
+  --school-hover: #e8f0eb;
+  accent-color: var(--color-primary);
+  caret-color: var(--color-primary);
+  scrollbar-color: var(--color-muted) var(--color-background);
+  line-height: 1.6;
+}
+:root[data-theme=dark] .admin-v2-frame {
+  --color-background: #152421;
+  --color-surface: #1e302b;
+  --color-ink: #e6f1eb;
+  --color-muted: #b6c9bf;
+  --color-border: #4d665b;
+  --color-primary: #a3dcc0;
+  --color-primary-soft: #304c40;
+  --color-on-primary: #15392b;
+  --school-focus: #b9e8d0;
+  --school-hover: #2b4137;
+}
+.admin-v2-frame ::selection { background: var(--color-primary-soft); color: var(--color-ink); }
+.admin-v2-frame .ops-page button.primary,
+.admin-v2-frame .ops-tabs a[aria-current=page],
+.admin-v2-frame .ops-page .class-browser-branches button[aria-pressed=true],
+.admin-v2-frame .irregular-mix-bulk-action:not(:disabled) { color: var(--color-on-primary); }
+.admin-v2-frame .app-topbar { min-height: 76px; height: auto; }
+.admin-v2-frame .app-content { padding: 24px; }
+.admin-v2-frame .app-content h1 { font-size: 1.75rem; line-height: 1.35; letter-spacing: -.02em; }
+.admin-v2-frame .admin-v2-navigation { width: 192px; padding: 24px 12px; gap: 8px; }
+.admin-v2-school-title { margin: 0 12px 16px; font-size: 14px; line-height: 1.6; font-weight: 700; color: var(--color-ink); }
+.admin-v2-primary-links, .admin-v2-nav-links { display: flex; flex-direction: column; gap: 4px; }
+.admin-v2-nav-links[hidden] { display: none; }
+.admin-v2-frame .admin-v2-navigation a { font-size: 14px; line-height: 1.6; border-radius: 8px; font-weight: 600; padding: 10px 12px; gap: 10px; transition: background-color 160ms ease-out, color 160ms ease-out; }
+.admin-v2-frame .admin-v2-navigation a:hover { background: var(--school-hover); color: var(--color-ink); }
+.admin-v2-frame .admin-v2-navigation a.active { background: var(--color-primary-soft); color: var(--color-primary); }
+.admin-v2-menu-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: 16px; width: 100%; background: transparent; color: var(--color-muted); border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; text-align: start; }
+.admin-v2-menu-toggle:hover { background: var(--school-hover); color: var(--color-ink); }
+.admin-v2-menu-toggle svg { flex-shrink: 0; transition: transform 160ms ease-out; }
+.admin-v2-menu-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+@media (max-width: 1024px) {
+  .admin-v2-frame .app-body { display: block; }
+  .admin-v2-frame .admin-v2-navigation { position: static; width: auto; height: auto; padding: 12px 24px; border: 0; border-bottom: 1px solid var(--color-border); display: block; }
+  .admin-v2-school-title { margin: 0 0 8px; }
+  .admin-v2-primary-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .admin-v2-nav-links:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 8px; }
+  .admin-v2-menu-toggle { margin-top: 8px; width: auto; min-width: 180px; }
+  .admin-v2-frame .admin-v2-navigation a { flex-direction: row; justify-content: flex-start; min-height: 44px; }
+}
+@media (max-width: 639px) {
+  .admin-v2-frame .app-topbar { min-height: 66px; }
+  .admin-v2-frame .app-content { padding: 20px 16px 24px; }
+  .admin-v2-frame .admin-v2-navigation { padding: 12px 16px; }
+  .admin-v2-primary-links, .admin-v2-nav-links:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-v2-frame .admin-v2-navigation a { font-size: 14px; padding: 8px; }
+  .admin-v2-school-title { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-v2-frame .admin-v2-navigation a, .admin-v2-menu-toggle svg { transition: none; }
+}
+
+.ops-page.admin-v2 .admin-calendar-tools { margin-block: 8px; }
+.ops-page.admin-v2 .admin-calendar-tools > button { min-height: 44px; }
+.ops-page.admin-v2 .admin-calendar-tools > div:not([hidden]) { padding-block: 12px; }
+.ops-page.admin-v2 .calendar-day-controls { margin-block: 12px; }
+.admin-v2-frame .admin-calendar-skeleton { min-height: 400px; padding: 20px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.admin-v2-frame .admin-calendar-skeleton p { margin: 0 0 20px; color: var(--color-muted); }
+.admin-v2-frame .admin-calendar-skeleton > div { display: grid; gap: 12px; }
+.admin-v2-frame .admin-calendar-skeleton span { display: block; height: 28px; border-radius: 4px; background: var(--color-primary-soft); }
+.admin-v2-frame .admin-calendar-skeleton span:nth-child(3n + 1) { width: 76%; }
+.admin-v2-frame .admin-calendar-skeleton span:nth-child(3n + 2) { width: 90%; }

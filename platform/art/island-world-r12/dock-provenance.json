@@ -1,0 +1,43 @@
+{
+  "author": "Project-original harbor; native shoreline/landing refinement and deliberately composed original pier and leaf components",
+  "originalDock": {
+    "path": "D:\\prototype1\\review\\2026-10-12_props-r3\\authored-final\\dock\\dock-authored.blend",
+    "sha256": "b40c13da6742ed66d4b8c43454535f2607f0b8bcffd44c7b0623e3378ee157b3"
+  },
+  "leafAndReviewRigSource": {
+    "path": "meadow-authored.blend",
+    "sha256": "600e0e35f696660b20074e5879d56a69d33a9270ad97566bfe52154af07d1e6d"
+  },
+  "files": {
+    "dock-authored.blend": {
+      "sha256": "2c40b90eadc51b7193f9962d61f4973b6e08372a21062877da93795143d85155",
+      "bytes": 300538
+    },
+    "dock-delivery.blend": {
+      "sha256": "12ab183fb28d8d1c632edc46d18d22c947d8924fb29634e908394ed8c9712fb3",
+      "bytes": 308276
+    },
+    "dock-packed.glb": {
+      "sha256": "bd1e6ec0e91b0c338c21bf2c06fdee892d9bb5854e6d68bbcdc91fae13523052",
+      "bytes": 78860
+    },
+    "dock-manifest.json": {
+      "sha256": "0e30436232dde65f6ce582203eea6a8a9a2ae103e5f991f841d27503e5fda7c2",
+      "bytes": 693
+    },
+    "dock-pack-report.json": {
+      "sha256": "8d4dd7bb3407e4e2f779a5ff34f632d2df0dc37661a2ce902103787c8dbccb47",
+      "bytes": 393
+    },
+    "dock-berth-check.json": {
+      "sha256": "44f788658c1c420b2cf34a6d3a4256b721d868d3da62a7c81993f16deb2ec485",
+      "bytes": 551
+    }
+  },
+  "sourceScene": "Harbor Dock R12 Authoring",
+  "deliveryScene": "Dock-Delivery",
+  "paidCalls": 0,
+  "textures": 0,
+  "reproduction": "platform/scripts/art/island-world-r12/DOCK.md",
+  "limits": "Offline art and geometry proof; runtime guest/lobby/device/auth/hosted checks are separate."
+}

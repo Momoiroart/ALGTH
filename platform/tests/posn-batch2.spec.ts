@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -11,6 +12,7 @@ import { studentEn } from '../apps/web/src/i18n/student.en';
 import { studentTh } from '../apps/web/src/i18n/student.th';
 import { freshLearner, pinPosn, posnSeeded } from './support/learner';
 import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
+import { skipPageTour } from './support/lesson';
 
 // POSN batch 2 (29 Sep 2026): each new written-test lesson, for a fresh synthetic learner whose class has only that
 // lesson pinned (locked until the test opens it). The learner predicts "first try", hands in exactly what the
@@ -19,6 +21,7 @@ import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
 // E3 event rows, E5 printed line numbers, E8 body x++). Every fixture is removed after its test. Needs the local DB.
 let removeFixture: (() => void) | undefined;
 test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
+test.beforeEach(({ page }) => skipPageTour(page));
 
 const projects = ['desktop', 'tablet', 'phone'];
 const ids = ['posn-2560-q3', 'posn-2560-q9', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2567m-q7', 'posn-2564-q6'];
@@ -26,7 +29,7 @@ const batch = ids.map(id => traceLessons.find(lesson => lesson.id === id)!);
 const traceOf = (lesson: TraceLesson) => JSON.parse(readFileSync(new URL(`../courses/posn/src/traces/${lesson.id}.trace.json`, import.meta.url), 'utf8')) as CompiledTrace;
 
 async function signIn(page: Page, user: string, locale: 'en' | 'th') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);
@@ -201,13 +204,15 @@ test('phone: Shift+Tab never hides a working-space box under the sticky headers;
     return `${describe(box)} at y=${Math.round(rect.top)}..${Math.round(rect.bottom)} of ${innerHeight} is under ${describe(top)} (parent ${describe(top?.parentElement ?? null)}); strip bottom ${Math.round(strip?.getBoundingClientRect().bottom ?? -1)}, header bottom ${Math.round(headBottom)}, --trace-sticky ${section?.style.getPropertyValue('--trace-sticky')}, scroll-margin-top ${getComputedStyle(box).scrollMarginTop}, scrollY ${Math.round(scrollY)}`;
   });
   // Since the scratch paper (4 Oct) its calculation lines (.trace-calc) sit between the table and the answer: walk through them.
+  // The tools deck's tab bar (S8) sits between the working space and the answer too: walk past it into the working space.
   const walkUp = async () => {
     await page.locator(`#${q9}-answer`).focus();
-    let seen = 0;
+    let seen = 0, inside = false;
     for (let press = 0; press < 60; press++) {
       await page.keyboard.press('Shift+Tab');
       const where = await page.evaluate(() => (document.activeElement?.closest('.trace-table') ? 'box' : document.activeElement?.closest('.trace-scratch, .trace-calc') ? 'scratch' : 'out'));
-      if (where === 'out') break;
+      if (where === 'out') { if (inside) break; continue; }
+      inside = true;
       if (where === 'box') { seen++; await expect.poll(hidden).toBe(''); }
     }
     expect(seen).toBe(boxes);

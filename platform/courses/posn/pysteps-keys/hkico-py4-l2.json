@@ -1,0 +1,117 @@
+{
+ "lessonUuid": "f1500000-0000-4000-8000-000000000402",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "knobs": "a,d",
+  "two-values": "d",
+  "star-args": "a",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "def pay(price, discount=5):\n    return price - discount\n\nprice = int(input())\ncode = input()\nif code == 'VIP':\n    print(pay(price, discount=20))\nelse:\n    print(pay(price))\n",
+   "how": "# Plan: discount's default is the usual 5; the VIP call passes the price first and names the discount.\ndef pay(price, discount=5):\n    ...\n    print(pay(price, discount=20))\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "50",
+      "VIP"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "46",
+      "guest"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "8",
+      "x"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "120",
+      "VIP"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "33",
+      "vip"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "def stats(a, b, c):\n    return a + b + c, max(a, b, c)\n\na = int(input())\nb = int(input())\nc = int(input())\nt, big = stats(a, b, c)\nprint(t, big)\n",
+   "how": "# Plan: stats returns the two values; two names unpack them.\ndef stats(a, b, c):\n    return a + b + c, max(a, b, c)\n...\nt, big = stats(a, b, c)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4",
+      "9",
+      "2"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2",
+      "2",
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "-5",
+      "0",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "40",
+      "12",
+      "18"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "6",
+      "6",
+      "8"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

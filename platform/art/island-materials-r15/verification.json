@@ -1,0 +1,59 @@
+{
+  "meadow": {
+    "baselineRevision": "f41489ce",
+    "beforeBytes": 98976,
+    "bytes": 97812,
+    "triangles": 20163,
+    "draws": 2,
+    "textureCount": 1,
+    "previousTextureCount": 0,
+    "addedAtlas": {
+      "width": 24,
+      "height": 4,
+      "rgbaMipBytesConservative": 512
+    },
+    "lowFullSceneTriangles": 58829,
+    "contactSamples": 181,
+    "maxError": 0.00025044017297032317,
+    "sha256": "adfab64930056612cb1156a6daf37caa5a9b0af0a3504bfdc553911a2a26aa50",
+    "sourceSha256": "0e8267d285cdd098dd41b12e53baa5c0b92c64ebd20e82830e8e5a8cb88e290f"
+  },
+  "garden": {
+    "baselineRevision": "f41489ce",
+    "beforeBytes": 354632,
+    "bytes": 355876,
+    "triangles": 26908,
+    "draws": 21,
+    "textureCount": 2,
+    "previousTextureCount": 1,
+    "addedAtlas": {
+      "width": 24,
+      "height": 4,
+      "rgbaMipBytesConservative": 512
+    },
+    "lowFullSceneTriangles": null,
+    "contactSamples": 0,
+    "maxError": 0,
+    "sha256": "7627d88526776d30599a2fa776ba625fc76f9d8de6f6cced1f838e2f21aacd3c",
+    "sourceSha256": "43774250697ab49b90a5e4a31f64afa6bf33d1a056a200d197bfb8997baca96f"
+  },
+  "train": {
+    "baselineRevision": "f41489ce",
+    "beforeBytes": 71208,
+    "bytes": 71912,
+    "triangles": 6458,
+    "draws": 2,
+    "textureCount": 1,
+    "previousTextureCount": 0,
+    "addedAtlas": {
+      "width": 24,
+      "height": 4,
+      "rgbaMipBytesConservative": 512
+    },
+    "lowFullSceneTriangles": 59977,
+    "contactSamples": 49,
+    "maxError": 0.0024806893002918273,
+    "sha256": "1be548464719c6d5cc43bd20538a2ac311d2ef5ea31b0a69027ba56db5897db2",
+    "sourceSha256": "98732b20b9f9242ba69dbf7dd2834c0ce118f92a7597aabdcb23bd086b808b7f"
+  }
+}

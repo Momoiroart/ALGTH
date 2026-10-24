@@ -1,0 +1,140 @@
+{
+  "sha256": "1b98b5eb9f96d811aa2c8bef7e4fa494c828313d2524d8033c70c41d64e628aa",
+  "bytes": 16592,
+  "templates": {
+    "plot": {
+      "triangles": 144,
+      "primitives": 1,
+      "min": [
+        -0.609967003612,
+        0.002026196359999982,
+        -0.590012531128
+      ],
+      "max": [
+        0.600044175248,
+        0.10299617359999996,
+        0.6000217920199999
+      ]
+    },
+    "seed": {
+      "triangles": 40,
+      "primitives": 1,
+      "min": [
+        -0.09176302364800004,
+        0.14088705753199998,
+        -0.08190554888800006
+      ],
+      "max": [
+        0.09182862313999995,
+        0.250868333816,
+        0.08192638192399992
+      ]
+    },
+    "sprout": {
+      "triangles": 164,
+      "primitives": 1,
+      "min": [
+        -0.264606253504,
+        -0.0013394695480000163,
+        -0.12869916199600007
+      ],
+      "max": [
+        0.2645632831279999,
+        0.615554520428,
+        0.12871999503199993
+      ]
+    },
+    "look-stake": {
+      "triangles": 162,
+      "primitives": 1,
+      "min": [
+        -0.180030326332,
+        0.04501986408799999,
+        -0.02501493805600008
+      ],
+      "max": [
+        0.17998735595600002,
+        0.7639695299839999,
+        0.041972670499999976
+      ]
+    },
+    "bed-stake": {
+      "triangles": 44,
+      "primitives": 1,
+      "min": [
+        -0.024992554828000002,
+        0.007454689759999994,
+        -0.02501493805600008
+      ],
+      "max": [
+        0.024949584452000018,
+        0.832477116692,
+        0.025035771091999948
+      ]
+    },
+    "bed": {
+      "triangles": 192,
+      "primitives": 1,
+      "min": [
+        -0.896700025,
+        -0.011979316611999996,
+        -0.867299974
+      ],
+      "max": [
+        0.8820001224440001,
+        0.055008291944000004,
+        0.881977739216
+      ]
+    },
+    "link": {
+      "triangles": 44,
+      "primitives": 1,
+      "min": [
+        -0.7500221333320001,
+        -0.020013486844000006,
+        -0.500008110556
+      ],
+      "max": [
+        0.7499791629559999,
+        0.060002505871999984,
+        0.500028943592
+      ]
+    },
+    "step": {
+      "triangles": 70,
+      "primitives": 1,
+      "min": [
+        -0.23789806597600005,
+        -0.00003663113200000345,
+        -0.230103418708
+      ],
+      "max": [
+        0.2339465803519999,
+        0.055008291944000004,
+        0.23403276699199993
+      ]
+    },
+    "lantern": {
+      "triangles": 272,
+      "primitives": 1,
+      "min": [
+        -0.128785348636,
+        -0.163000003,
+        -0.10296810328000006
+      ],
+      "max": [
+        0.1288509481279999,
+        0.16705239571999997,
+        0.10298893631599992
+      ]
+    }
+  },
+  "textureCount": 0,
+  "sharedMaterials": 1,
+  "instanceEstimate16": 16728,
+  "instanceEstimate100": 104088,
+  "lowEnvironmentAndActors": 40196,
+  "low16IncludingKit": 56924,
+  "medium16IncludingBothCharacterOutlines": 96506,
+  "limits": "16 is the renderer visible window, not a learner-data clamp. The 100-instance estimate is an artificial stress comparison, not a reachable worksheet claim. Sprout and look states are mutually exclusive; bed/stake/link and finale counts intentionally overestimate simultaneously visible geometry. Excludes remaining sprites/FX; integration must verify renderer counters."
+}

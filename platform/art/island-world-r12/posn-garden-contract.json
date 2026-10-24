@@ -1,0 +1,92 @@
+{
+  "sha256": "9e4e1f525452ab6704da8a73a7c1a0926060e1e950018a286ad4bf65c396da01",
+  "groundBounds": {
+    "min": [
+      -9.882805540299998,
+      -1.46956599,
+      -29.35115684966
+    ],
+    "max": [
+      9.899895977,
+      0.4958859966,
+      10.120246307320002
+    ]
+  },
+  "surfaceSamples": 165,
+  "maximumAbsoluteSurfaceError": 0.0002502782400004566,
+  "lanterns": [
+    {
+      "name": "garden-lantern-00",
+      "position": [
+        -5.32999992,
+        0.970000029,
+        1
+      ],
+      "emissive": true
+    },
+    {
+      "name": "garden-lantern-01",
+      "position": [
+        5.53000021,
+        0.970000029,
+        -2.70000005
+      ],
+      "emissive": true
+    },
+    {
+      "name": "garden-lantern-02",
+      "position": [
+        -5.43000031,
+        0.970000029,
+        -6.30000019
+      ],
+      "emissive": true
+    },
+    {
+      "name": "garden-lantern-03",
+      "position": [
+        5.53000021,
+        0.970000029,
+        -9.80000019
+      ],
+      "emissive": true
+    },
+    {
+      "name": "garden-lantern-04",
+      "position": [
+        -5.23000002,
+        0.970000029,
+        -13.5
+      ],
+      "emissive": true
+    },
+    {
+      "name": "garden-lantern-05",
+      "position": [
+        5.43000031,
+        0.970000029,
+        -17
+      ],
+      "emissive": true
+    },
+    {
+      "name": "garden-lantern-06",
+      "position": [
+        -5.32999992,
+        0.970000029,
+        -20.7999992
+      ],
+      "emissive": true
+    },
+    {
+      "name": "garden-lantern-07",
+      "position": [
+        5.23000002,
+        0.970000029,
+        -24.2000008
+      ],
+      "emissive": true
+    }
+  ],
+  "limits": "Geometry-only local asset contract; no browser render, lesson logic, auth or database claims."
+}

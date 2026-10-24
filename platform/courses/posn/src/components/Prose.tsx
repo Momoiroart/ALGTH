@@ -101,7 +101,7 @@ const SEPARATOR = /([:,] +)/;
 const SET = /\{[^{}]*\}/g;
 // The compiler's name is a word, not code: "Microsoft C 19.51". A lone C is the language only after ภาษา or โปรแกรม
 // (thaiPieces); anywhere else ("str[3] เป็น C", "A, B, C") it is a letter, so it stays code.
-const PROSE_WORDS = /^(?:MSVC|Microsoft|Microsoft C|XP)$/;
+const PROSE_WORDS = /^(?:MSVC|Microsoft|Microsoft C|XP|HKICO|HKICO Python)$/;
 const LANGUAGE_BEFORE = /(?:ภาษา|โปรแกรม)\s*$/;
 const hasLetter = (text: string) => /[A-Za-z]/.test(text);
 /** An operator standing alone between spaces ('=' in 'Sum = 1050'), or glued to the operand after it ('-1' in 'sum -1'). */
@@ -131,7 +131,10 @@ function latinPart(part: string): Piece[] {
     else if (last + 4 < tokens.length && OPERATOR.test(tokens[last + 2]) && OPERAND.test(tokens[last + 4])) last += 4;
     else break;
   }
-  while (first >= 4 && OPERATOR.test(tokens[first - 2]) && ENDS_OPERAND.test(tokens[first - 4])) first -= 4;
+  const back = () => { while (first >= 4 && OPERATOR.test(tokens[first - 2]) && ENDS_OPERAND.test(tokens[first - 4])) first -= 4; };
+  back();
+  // Python's and/or join the comparison before it, so '3 > 2 and 2 == True' is one chip, not '3 > 2' + 'and 2 == True'.
+  while (first >= 2 && /^(?:and|or)$/.test(tokens[first]) && ENDS_OPERAND.test(tokens[first - 2])) { first -= 2; back(); }
   let before = tokens.slice(0, first).join(''); let core = tokens.slice(first, last + 1).join(''); let after = tokens.slice(last + 1).join('');
   if (core.startsWith('(') && !core.includes(')')) { before += '('; core = core.slice(1); }
   // Punctuation after the expression is prose, and so is a closing bracket it never opened ('x = 1):'); ';' ends a statement.
@@ -143,8 +146,25 @@ function latinPart(part: string): Piece[] {
   return [{ text: before, code: false }, { text: core, code: !PROSE_WORDS.test(core) }, { text: after, code: false }].filter(piece => piece.text);
 }
 
+// An HKICO paper's English question, kept as printed in a Thai prompt, is a sentence, not code (Relief 20 Oct P2): it reads as
+// one block of body text, and only the code it quotes (group 1 or 2) stays a chip.
+const EXAM_QUESTION = /What is the output of the following code\?|Which of the following will be printed after the execution of the following script\?|What does expression (.+?) evaluate to\?|What is the value of +(.+?) *\?/g;
+
 /** Splits Thai text into prose and code pieces. */
 export function thaiPieces(text: string): Piece[] {
+  const out: Piece[] = []; let at = 0;
+  for (const match of text.matchAll(EXAM_QUESTION)) {
+    const start = match.index ?? 0; const code = match[1] ?? match[2];
+    if (start > at) out.push(...thaiRuns(text.slice(at, start)));
+    if (code) { const cut = match[0].indexOf(code); out.push({ text: match[0].slice(0, cut), code: false }, { text: code, code: true }, { text: match[0].slice(cut + code.length), code: false }); }
+    else out.push({ text: match[0], code: false });
+    at = start + match[0].length;
+  }
+  if (at < text.length) out.push(...thaiRuns(text.slice(at)));
+  return out;
+}
+
+function thaiRuns(text: string): Piece[] {
   const out: Piece[] = []; let at = 0;
   for (const match of text.matchAll(LATIN_RUN)) {
     const start = match.index ?? 0;
@@ -180,10 +200,56 @@ export const cleanName = (name: string | null | undefined) => (name ?? '').repla
 /** A {learner} template without a name: the slot and the space it leaves are removed. */
 export const withoutLearner = (text: string) => text.split('{learner}').join('').replace(/ {2,}/g, ' ').replace(/ +([!?.,:;)])/g, '$1').trim();
 
-export function Prose({ text }: { text: string }): ReactNode {
+// Hint readability (the Owner, 9 Oct): an equation in prose ("3 × (0 + 3 + … + 18) = 3 × 63 = 189") never breaks
+// inside a side; a line may break only before an "=".
+const NUMBER = '[-−]?\\(*(?:\\d(?:[\\d,.]*\\d)?|…)\\)*';
+const EQUATION = new RegExp(`${NUMBER}(?:\\s*(?:[-+−×÷*/%=]|==|<=|>=|<|>)\\s*${NUMBER})+`, 'g');
+/** Prose text with each equation kept whole (`whole` on Prose); the rest as Boxed. */
+export function Equations({ text, locale }: { text: string; locale: Locale }): ReactNode {
+  const out: ReactNode[] = []; let at = 0;
+  for (const match of text.matchAll(EQUATION)) {
+    const start = match.index ?? 0;
+    if (start > at) out.push(<Boxed key={`t${start}`} text={text.slice(at, start)} locale={locale}/>);
+    const sides = match[0].split(/ (?==)/);
+    out.push(<Fragment key={`e${start}`}>{sides.map((side, k) => <Fragment key={k}>{k > 0 && ' '}<span className="trace-eq">{side}</span></Fragment>)}</Fragment>);
+    at = start + match[0].length;
+  }
+  if (at < text.length) out.push(<Boxed key={`t${at}`} text={text.slice(at)} locale={locale}/>);
+  return out;
+}
+
+const OPERATOR_ONLY = /^ *(?:==|!=|<=|>=|[-+*/%×÷−=<>]) *$/;
+const OPERATOR_NUMBER = new RegExp(`^ *(?:==|!=|<=|>=|[-+*/%×÷−=<>]) *${NUMBER}`);
+/**
+ * English marks only the lesson's code, so "x + y" is two chips and a "+", and "y = 0" a chip and " = 0": with `whole`,
+ * a chip, an operator and the chip or number after it stay on one line, as Thai's one chip does.
+ */
+export function joinOperands(pieces: Piece[]): Piece[][] {
+  const out: Piece[][] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    const piece = pieces[i];
+    const last = out.at(-1);
+    const joined = last?.at(-1)?.code;
+    if (!piece.code && joined && OPERATOR_ONLY.test(piece.text) && pieces[i + 1]?.code) { last!.push(piece, pieces[i + 1]); i++; continue; }
+    if (!piece.code && joined) {
+      const head = OPERATOR_NUMBER.exec(piece.text)?.[0];
+      if (head) { last!.push({ text: head, code: false }); if (piece.text.length > head.length) out.push([{ text: piece.text.slice(head.length), code: false }]); continue; }
+    }
+    out.push([piece]);
+  }
+  return out;
+}
+
+export function Prose({ text, whole = false }: { text: string; whole?: boolean }): ReactNode {
   const { locale, words, learner } = useContext(ProseContext);
-  const marked = (part: string) => (locale === 'th' ? thaiPieces(part) : englishPieces(part, words))
-    .map((piece, i) => (piece.code ? <code key={i} translate="no" lang="en" dir="ltr"><Boxed text={piece.text} locale={locale}/></code> : <Boxed key={i} text={piece.text} locale={locale}/>));
+  const one = (piece: Piece, i: number) => (piece.code ? <code key={i} translate="no" lang="en" dir="ltr"><Boxed text={piece.text} locale={locale}/></code>
+    : whole ? <Equations key={i} text={piece.text} locale={locale}/> : <Boxed key={i} text={piece.text} locale={locale}/>);
+  const marked = (part: string) => {
+    const pieces = locale === 'th' ? thaiPieces(part) : englishPieces(part, words);
+    if (!whole) return pieces.map(one);
+    return joinOperands(pieces).map((group, i) => (group.length === 1 ? one(group[0], i)
+      : <span key={i} className="trace-eq">{group.map((piece, k) => (piece.code ? one(piece, k) : <Boxed key={k} text={piece.text} locale={locale}/>))}</span>));
+  };
   if (!text.includes('{learner}')) return marked(text);
   if (!learner) return marked(withoutLearner(text));
   const parts = text.split('{learner}');

@@ -25,7 +25,8 @@ export default defineConfig(({ command, mode }) => {
     plugins: [react()],
     server: { host: "127.0.0.1", port: 5175, strictPort: true },
     preview: { host: "127.0.0.1", port: 4175, strictPort: true },
-    build: { target: "es2022" },
+    // Never inline 3D models: GLTFLoader fetches them, and the hosted CSP blocks fetching data: URLs (Moon Garden failed).
+    build: { target: "es2022", assetsInlineLimit: (file) => (file.endsWith(".glb") ? false : undefined) },
     // Course runtimes (Luau) are module workers that use top-level await.
     worker: { format: "es" },
     // Course players load lazily, so the dev server only discovers their libraries when the first lesson opens,

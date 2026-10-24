@@ -86,7 +86,7 @@ try {
  const weak=await service.auth.admin.updateUserById(teacherId,{password:'garden-99'});
  check(weak.error?.code==='weak_password','GoTrue itself refuses a 9-character admin update (minimum 10 after the W4 restart)');
  const staffOnly=await call((await signIn('demo.student.ready@students.algorithmics.invalid','LocalDemo!2026')).session.access_token,{current_password:'LocalDemo!2026',new_password:chosen});
- check(staffOnly.status===403&&staffOnly.data.error==='staff_required','a student is refused (403 staff_required)');
+ check(staffOnly.status===403&&staffOnly.data.error==='adult_required','a student is refused (403 adult_required)');
  // reset-staff-password: an admin gives the teacher a new card (forgotten password, lost card).
  const reset=(token,body)=>call(token,body,'reset-staff-password');
  const demo=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;

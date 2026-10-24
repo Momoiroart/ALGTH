@@ -65,7 +65,7 @@ it.each(locales)('submits one exact meeting, disables repeat clicks and refreshe
   expect(find(el => el.getAttribute('aria-busy') === 'true')).not.toBeNull();
   expect(props.onWithdrawn).not.toHaveBeenCalled();
   await act(async () => { resolve(reply({ id: 'meeting', status: 'cancelled' })); await settle(); });
-  expect(props.run).toHaveBeenCalledWith(expect.any(Function), copy.withdrawDone, { showFailureMessage: false });
+  expect(props.run).toHaveBeenCalledWith(expect.any(Function), copy.withdrawDone, { showFailureMessage: false, reloadOnFailure: true });
   expect(props.onWithdrawn).toHaveBeenCalledTimes(1); expect(props.onRefresh).toHaveBeenCalledTimes(1);
   expect(alert()).toBeNull();
 });

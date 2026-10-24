@@ -1,0 +1,282 @@
+import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { Anchor, ArrowDown, ChevronLeft, ChevronRight, Map, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
+import type { Friend } from '@algorithmics/lantern-art';
+import { RevisedFriendArt as FriendArt } from './RevisedFriendArt';
+import { setDevicePref, useDevicePrefs } from '../../../lib/devicePrefs';
+import { playCue, stopCues, unlockCues } from '../../../lib/sound';
+import { journeyEn, journeyTh } from './copy';
+import { FriendDemo } from './FriendDemo';
+import type { DemoFrame } from './demo';
+import { JourneyQuality, JourneyRail, STOPS, nearestStop, swipeDirection, wheelPixels } from './rail';
+import type { JourneyScene, JourneyView, StopLoading } from './scene';
+import './journey.css';
+import { overlapsCaption } from './overlayBounds';
+import gardenStill from './assets/island-world-r12/garden.webp?url';
+import meadowStill from './assets/island-world-r12/meadow.webp?url';
+import beaconStill from './assets/island-world-r12/beacon.webp?url';
+import fogStill from './assets/island-world-r12/fog.webp?url';
+
+import dockStill from './assets/island-world-r12/dock.webp?url';
+import trainStill from './assets/island-world-r12/train.webp?url';
+const stationStills = [dockStill, meadowStill, gardenStill, trainStill, fogStill, beaconStill];
+const signInPlates = import.meta.glob('./assets/signin-islands/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const pickSignInFriend = () => 1 + Math.floor(Math.random() * 4);
+const friends: (Friend | undefined)[] = [undefined, 'wun', 'tumtum', 'tao', 'mok'];
+/** Approved plates and stills of the revised runtime friends need no renderer or decoder. */
+function StationStill({ index, fade = false, showFriend = true }: { index: number; fade?: boolean; showFriend?: boolean }) {
+  return <div className="journey-still-picture" data-fade={fade || undefined} aria-hidden="true">
+    <img src={stationStills[index]} width="768" height="768" alt=""/>
+    {showFriend && friends[index] && <FriendArt friend={friends[index]!} className="journey-still-friend"/>}
+  </div>;
+}
+
+/** Plain DOM shell paints before the optional renderer is even imported. Form remains mounted on failure. */
+export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = false, children }: { locale: string; kind: 'student' | 'adult'; onAdult: () => void; onStudent: () => void; showSignIn?: boolean; children: ReactNode }) {
+  const t = locale === 'th' ? journeyTh : journeyEn, prefs = useDevicePrefs();
+  const rail = useRef(new JourneyRail()), scene = useRef<JourneyScene | null>(null);
+  const quality = useRef(new JourneyQuality());
+  const root = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), sheet = useRef<HTMLElement>(null), signIn = useRef<HTMLButtonElement>(null);
+  const mapButtons = useRef<(HTMLButtonElement | null)[]>([]), opener = useRef<HTMLElement | null>(null);
+  const [station, setStation] = useState(0), [boarded, setBoarded] = useState(false), [paused, setPaused] = useState(false);
+  const [panel, setPanel] = useState<'login' | 'friend' | null>(showSignIn || kind === 'adult' ? 'login' : null), [focus, setFocus] = useState<number | null>(null);
+  const [signInFriend, setSignInFriend] = useState(pickSignInFriend);
+  const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
+  const [stopLoading, setStopLoading] = useState<StopLoading>({index: 0, status: 'loading', arrived: true});
+  const [held, setHeld] = useState(false), [fogClear, setFogClear] = useState(false), [coarse, setCoarse] = useState(false);
+  const [sound, setSound] = useState(false), [met, setMet] = useState<number[]>([]);
+  const lastArrivalCue = useRef(-1);
+  const demo = useRef<DemoFrame | null>(null), taps = useRef([0, 0, 0, 0, 0, 0]);
+  const target = useRef<HTMLButtonElement>(null), gesture = useRef<{ x: number; y: number; id: number; panel?: HTMLElement | null } | null>(null);
+  const suppressClickUntil = useRef(0);
+  const captionMeet = useRef<HTMLButtonElement>(null);
+  const still = useRef<HTMLDivElement>(null);
+  const returnFromHiddenMeet = useRef(false);
+  const adult = kind === 'adult', lite = prefs.lite || failed, calm = prefs.reducedMotion || lite;
+  const suppress3d = adult || prefs.reducedMotion;
+  const liveSignIn = panel === 'login' && !adult && !lite && !prefs.reducedMotion;
+  const view = useRef<JourneyView>({ calm, paused, sheet: !!panel, focus, held: held || fogClear });
+  view.current = { calm, paused: paused || (!boarded && panel !== 'login'), sheet: !!panel || adult, signIn: liveSignIn, focus, held: held || fogClear, demo: demo.current, taps: taps.current, met };
+  const arrive = (index: number) => {
+    if (!t.friends[index] && typeof document !== 'undefined' && document.activeElement && (document.activeElement === target.current || document.activeElement === captionMeet.current)) returnFromHiddenMeet.current = true;
+    setStation(index);
+  };
+  // Returning from the adult form starts at the dock, without a replay preference or other storage.
+  useEffect(() => { if (adult) { if (panel !== 'login') setSignInFriend(pickSignInFriend()); rail.current.cancel(); setPanel('login'); setHeld(false); } }, [adult]);
+  useEffect(() => { if (showSignIn) { if (panel !== 'login') setSignInFriend(pickSignInFriend()); rail.current.go(station, true); setPanel('login'); setHeld(false); setFocus(null); demo.current = null; } }, [showSignIn]);
+  useEffect(() => {
+    // Place the entry point before its first control, so one Tab reaches Sign in now.
+    if (typeof document !== 'undefined' && document.activeElement === document.body) root.current?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(pointer: coarse)'), update = () => setCoarse(media.matches);
+    update(); media.addEventListener?.('change', update); return () => media.removeEventListener?.('change', update);
+  }, []);
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const body = document.body, root = document.documentElement;
+    if (!body?.style || !root?.style) return;
+    const before = [body.style.overflow, root.style.overflow, body.style.overscrollBehaviorY, root.style.overscrollBehaviorY];
+    body.style.overflow = 'hidden'; root.style.overflow = 'hidden';
+    body.style.overscrollBehaviorY = 'none'; root.style.overscrollBehaviorY = 'none';
+    return () => { body.style.overflow = before[0]!; root.style.overflow = before[1]!; body.style.overscrollBehaviorY = before[2]!; root.style.overscrollBehaviorY = before[3]!; };
+  }, []);
+  useEffect(() => {
+    if (suppress3d || lite || !host.current || typeof window.requestAnimationFrame !== 'function') return;
+    let canceled = false, first = 0, second = 0; setReady(false); setStopLoading({index: rail.current.destination, status: 'loading', arrived: !rail.current.moving});
+    // Two rAF boundaries guarantee a painted, usable DOM shell; skip/adult can cancel before any import.
+    first = window.requestAnimationFrame(() => { second = window.requestAnimationFrame(() => {
+      if (canceled) return;
+      void import('./scene').then(({ mountJourney }) => {
+        if (canceled || !host.current) return;
+        scene.current = mountJourney(host.current, rail.current, {
+          read: () => view.current, station: arrive, ready: () => { if (!canceled) setReady(true); }, failed: () => { if (!canceled) setFailed(true); },
+          loading: state => { if (!canceled) setStopLoading(state); },
+          layout: point => {
+            const button = target.current; if (!button) return;
+            button.style.left = `${point.x}px`; button.style.top = `${point.y}px`;
+            const caption = captionMeet.current?.closest('.journey-caption')?.getBoundingClientRect();
+            const visible = point.visible && !overlapsCaption(button.getBoundingClientRect(), caption);
+            button.dataset.onscreen = String(visible);
+            if (!visible && document.activeElement === button) (captionMeet.current ?? signIn.current)?.focus({ preventScroll: true });
+          },
+        }, quality.current);
+      }).catch(() => { if (!canceled) setFailed(true); });
+    }); });
+    return () => { canceled = true; window.cancelAnimationFrame(first); window.cancelAnimationFrame(second); scene.current?.dispose(); scene.current = null; };
+  }, [suppress3d, lite, attempt]);
+  useEffect(() => { if (adult || panel === 'login' || !sound || !prefs.sound || paused) stopCues(); }, [adult, panel, sound, prefs.sound, paused]);
+  useEffect(() => () => stopCues(), []);
+  useEffect(() => {
+    const arrived = lite || prefs.reducedMotion || stopLoading.index === station && stopLoading.status === 'ready' && stopLoading.arrived;
+    if (!arrived) { lastArrivalCue.current = -1; return; }
+    if (lastArrivalCue.current === station) return;
+    lastArrivalCue.current = station;
+    if (boarded && sound && prefs.sound && !adult && !panel && !paused) playCue(station === 3 ? 'clack' : 'step');
+  }, [station, stopLoading, lite, prefs.reducedMotion, boarded, sound, prefs.sound, adult, panel, paused]);
+  useEffect(() => { scene.current?.wake(); }, [calm, paused, panel, focus, held, fogClear, boarded, ready, station]);
+  useEffect(() => {
+    const panel = still.current; if (!panel?.style) return;
+    // Short stills are swipe surfaces; overflowing panels keep native vertical panning and pinch zoom.
+    const update = () => { panel.style.touchAction = panel.scrollHeight > panel.clientHeight + 1 ? 'pan-y pinch-zoom' : 'pinch-zoom'; };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update); observer.observe(panel);
+    for (const child of Array.from(panel.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [lite, ready, station, suppress3d]);
+  useEffect(() => {
+    if (station !== 4 || panel || !boarded || paused) return;
+    setFogClear(false); const timer = setTimeout(() => setFogClear(true), 3000); return () => clearTimeout(timer);
+  }, [station, panel, boarded, paused]);
+  useEffect(() => {
+    if (returnFromHiddenMeet.current) { returnFromHiddenMeet.current = false; signIn.current?.focus({ preventScroll: true }); }
+  }, [station, t]);
+  // A genuine modal: focus enters it, is contained, and returns to the control that opened it.
+  useEffect(() => {
+    if (!panel) { const previous = opener.current; opener.current = null; if (previous && previous.isConnected !== false) previous.focus({ preventScroll: true }); else if (previous || showSignIn || returnFromHiddenMeet.current) signIn.current?.focus({ preventScroll: true }); return; }
+    const element = sheet.current;
+    const field = element?.querySelector?.<HTMLElement>(panel === 'login' ? '#login-identifier' : 'button');
+    field?.focus();
+  }, [panel, kind]);
+  const wake = () => { setBoarded(true); scene.current?.wake(); };
+  const chooseSound = (on: boolean, event: Pick<Event, 'isTrusted' | 'stopPropagation'>) => {
+    event.stopPropagation();
+    // Commit scope before unlocking, still inside the explicit user gesture.
+    flushSync(() => { setSound(on); setDevicePref('sound', on); });
+    if (on) { unlockCues(event); playCue('step'); } else stopCues();
+  };
+  const go = (index: number, touch = false) => {
+    wake(); rail.current.go(index, calm || paused || !scene.current, touch);
+    if (calm || paused || !scene.current) arrive(nearestStop(rail.current.target));
+  };
+  const step = (direction: -1 | 1, touch = false) => {
+    wake(); rail.current.step(direction, calm || paused || !scene.current, touch); if (calm || paused || !scene.current) arrive(rail.current.destination);
+  };
+  const open = (which: 'login' | 'friend', source?: HTMLElement, at = station) => {
+    opener.current = source ?? (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null);
+    rail.current.go(at, true); setHeld(false);
+    if (which === 'login') { setFocus(null); demo.current = null; }
+    if (which === 'friend') { taps.current[at] = (taps.current[at] ?? 0) + 1; setFocus(at); setMet(previous => previous.includes(at) ? previous : [...previous, at]); }
+    if (which === 'login' && panel !== 'login') setSignInFriend(pickSignInFriend());
+    setPanel(which);
+  };
+  const close = () => { if (adult) onStudent(); setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
+  const scrollPanel = (node: EventTarget | null | undefined) => (node as HTMLElement | undefined)?.closest?.<HTMLElement>('.journey-still, .journey-map, .journey-sheet');
+  const canScroll = (panel: HTMLElement | null | undefined, delta: number) => !!panel && (delta > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0);
+  const swipeBlocked = (node: EventTarget) => adult || !!view.current.sheet || !!(node as HTMLElement).closest?.('input, textarea, select, a, [contenteditable="true"], .journey-map, .journey-sheet, .journey-top, .journey-bottom');
+  useEffect(() => {
+    const element = root.current; if (!element || adult) return;
+    const wheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey || view.current.sheet) return;
+      const panel = scrollPanel(event.target);
+      if (canScroll(panel, event.deltaY)) return;
+      event.preventDefault(); setBoarded(true);
+      rail.current.wheel(wheelPixels(event.deltaY, event.deltaMode, element.clientHeight), calm || paused || !scene.current);
+      if (calm || paused || !scene.current) arrive(rail.current.destination); scene.current?.wake();
+    };
+    element.addEventListener('wheel', wheel, { passive: false }); return () => element.removeEventListener('wheel', wheel);
+  }, [adult, calm, paused]);
+  const keys = (event: KeyboardEvent<HTMLElement>) => {
+    if (panel) {
+      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      if (event.key === 'Tab') {
+        const nodes = Array.from(sheet.current?.querySelectorAll<HTMLElement>('button:not([disabled]), summary, input, a[href], [tabindex="0"]') ?? []);
+        const first = nodes[0], last = nodes.at(-1), active = document.activeElement;
+        if (event.shiftKey && active === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && active === last) { event.preventDefault(); first?.focus(); }
+      }
+      return;
+    }
+    const node = event.target as HTMLElement;
+    if (node.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.key === 'Escape') { setHeld(false); rail.current.cancel(); scene.current?.wake(); return; }
+    if (event.key === ' ' && station === 4 && node === target.current) return; // Native hold control below.
+    if (['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp', 'Home', 'End'].includes(event.key) || event.key === ' ' && node.tagName !== 'BUTTON') {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (event.key === 'Home') go(0); else if (event.key === 'End') { go(5); open('login', signIn.current ?? undefined); }
+      else step(event.key === 'ArrowUp' || event.key === 'PageUp' ? -1 : 1);
+    }
+  };
+  const signInArt = (compact = false) => !adult ? <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={station}>
+    <StationStill index={station}/>
+    <figcaption><strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</figcaption>
+  </figure> : <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={signInFriend}>
+    <img src={signInPlates[`./assets/signin-islands/${friends[signInFriend]}.webp`]} width={1800} height={1600} alt=""/>
+    <figcaption><small>{t.signInVisit}</small><strong>{t.friends[signInFriend]}</strong><span>{t.stations[signInFriend]}</span></figcaption>
+  </figure>;
+  const character = t.friends[station], stageText = `${t.stations[station]} · ${t.concepts[station]}`;
+  const stopUnavailable = !lite && !prefs.reducedMotion && (stopLoading.index !== station || stopLoading.status !== 'ready');
+  const showStopStill = stopUnavailable && (stopLoading.arrived || !ready);
+  const loadingText = stopLoading.status === 'failed' ? t.islandUnavailable : t.islandLoading.replace('{island}', t.stations[stopLoading.index]!);
+  return <section ref={root} tabIndex={-1} aria-label={t.name} className="boat-journey" data-learner-sound={boarded && sound && prefs.sound && !adult && panel !== 'login' && !paused ? '' : undefined} data-login-kind={kind} data-live-login={liveSignIn ? '' : undefined} data-calm={calm || paused} data-station={station} data-panel={panel ?? 'none'} onKeyDown={keys}
+    onClickCapture={event => { if (event.detail !== 0 && Date.now() < suppressClickUntil.current) { event.preventDefault(); event.stopPropagation(); } }}
+    onClick={event => { event.stopPropagation(); if (sound && prefs.sound && !adult && panel !== 'login') playCue('tap'); }}
+    onPointerDown={event => { suppressClickUntil.current = 0; if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; } }}
+    onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) { suppressClickUntil.current = Date.now() + 800; event.preventDefault?.(); setHeld(false); step(direction, true); } }}
+    onPointerCancel={() => { gesture.current = null; }}>
+    <div className="journey-backdrop" aria-hidden="true">{(adult || panel === 'login' && !liveSignIn) && signInArt()}</div>
+    {!adult && <div ref={host} className="journey-canvas" aria-hidden="true"/>}
+    {liveSignIn && <div className="journey-login-visual" aria-hidden="true">
+      {(!ready || stopUnavailable) && <StationStill index={station}/>}
+      <div className="journey-login-place"><strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</div>
+    </div>}
+    <header className="journey-top" inert={panel ? true : undefined}>
+      <div><Anchor aria-hidden="true" size={22}/><strong>{t.name}</strong><small>{t.graybox}</small></div>
+      <button ref={signIn} data-journey-sign-in type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>
+      <button type="button" onClick={() => { onAdult(); open('login'); }}>{t.adult}</button>
+    </header>
+    <div className="journey-world-ui" inert={panel ? true : undefined} hidden={adult || panel === 'login'}>
+      <nav className="journey-map" aria-label={t.map}>
+        <span><Map size={18} aria-hidden="true"/>{t.map}</span>
+        {STOPS.map((_, i) => <button ref={el => { mapButtons.current[i] = el; }} type="button" key={i} aria-current={station === i ? 'step' : undefined}
+          onFocus={() => { setFocus(i); if (rail.current.destination !== i) go(i); }} onBlur={() => setFocus(null)} onClick={() => go(i)}>
+          <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{t.stations[i]}</span>
+        </button>)}
+      </nav>
+      {(lite || prefs.reducedMotion || !ready || showStopStill) && <div ref={still} className="journey-still" data-lite={lite || undefined} data-loading={!lite && !prefs.reducedMotion || undefined} aria-busy={stopUnavailable && stopLoading.status === 'loading'}>
+        {/* A transparent still over the live sea looks like a floating island. Keep
+            the sailing view and loading notice until its full cast is ready. */}
+        {(lite || prefs.reducedMotion || !ready) && <StationStill key={station} index={station} fade={prefs.reducedMotion && !lite}/>}
+        {(lite || !prefs.reducedMotion || !boarded) && <p role="status">{lite ? t.lite : prefs.reducedMotion ? t.calm : loadingText}</p>}
+        {stopUnavailable && stopLoading.status === 'failed' && <button type="button" onClick={() => scene.current?.retryStop()}>{t.retryIsland}</button>}
+        {lite && <div className="journey-lite-cards">{STOPS.map((_, i) => <article key={i}><button type="button" aria-current={station === i ? 'step' : undefined} onClick={() => go(i)}><StationStill index={i}/><b>{t.stations[i]}</b><small>{t.descriptions[i]}</small></button>{t.friends[i] && <button type="button" onClick={event => { go(i); open('friend', event.currentTarget, i); }}>{t.meet} {t.friends[i]}</button>}</article>)}</div>}
+        {lite && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
+        {failed && <><p role="status">{t.unavailable}</p><button type="button" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t.retry}</button></>}
+      </div>}
+      {!boarded && !lite && <div className="journey-board"><h1>{t.name}</h1><p>{coarse ? t.touchHint : t.hint}</p><div className="journey-board-actions"><button type="button" className="journey-primary" onClick={() => { setSound(false); go(0); }}>{t.board}<ArrowDown size={18} aria-hidden="true"/></button><button type="button" onClick={event => { go(0); chooseSound(true, event); }}><Volume2 size={18} aria-hidden="true"/>{t.boardSound}</button></div></div>}
+      {boarded && <section className="journey-caption" aria-labelledby="journey-chapter"><small>{String(station + 1).padStart(2, '0')} / 06 · {t.concepts[station]}</small><h1 id="journey-chapter">{t.stations[station]}</h1><p role={station === 4 ? 'status' : undefined} data-fog-clear={station === 4 && (held || fogClear) || undefined}>{station === 4 && (held || fogClear) ? t.fogClear : calm ? t.calm : t.descriptions[station]}</p>
+        <button ref={captionMeet} type="button" hidden={!character} onClick={event => open('friend', event.currentTarget)}>{t.meet} {character}</button>
+        {station === 5 && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
+        {station === 5 && <p className="journey-met">{t.met}: {met.length} / 4</p>}
+      </section>}
+      {ready && !stopUnavailable && !lite && !prefs.reducedMotion && <button ref={target} hidden={!character} type="button" className="journey-character" data-onscreen="false" aria-label={station === 4 ? t.hold : `${t.meet} ${character}`}
+        onFocus={() => setFocus(station)} onBlur={() => { setFocus(null); setHeld(false); }}
+        onClick={event => { if (station !== 4) { if (coarse && focus !== station) setFocus(station); else open('friend', event.currentTarget); } }}
+        onPointerDown={event => { if (station === 4) { event.currentTarget.setPointerCapture?.(event.pointerId); setHeld(true); } }} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)}
+        onKeyDown={event => { if (station === 4 && event.key === ' ') { event.preventDefault(); setHeld(true); } }} onKeyUp={event => { if (event.key === ' ') setHeld(false); }}>
+        {station === 4 ? t.hold : `${t.meet} ${character}`}
+      </button>}
+      <footer className="journey-bottom"><button type="button" disabled={station === 0} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true"/>{t.previous}</button>
+        <p role="status" aria-live="polite" className="auth-sr-only">{stageText}</p>
+        <button type="button" onClick={() => { rail.current.cancel(); setPaused(v => !v); }}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.resume : t.pause}</button>
+        <button type="button" disabled={station === 5} onClick={() => step(1)}>{t.next}<ChevronRight size={18} aria-hidden="true"/></button>
+        {boarded && <button type="button" className="journey-sound" aria-label={sound && prefs.sound ? t.soundOn : t.soundOff} aria-pressed={sound && prefs.sound} onClick={event => chooseSound(!(sound && prefs.sound), event)}>{sound && prefs.sound ? <Volume2 size={18} aria-hidden="true"/> : <VolumeX size={18} aria-hidden="true"/>}<span>{sound && prefs.sound ? t.soundOn : t.soundOff}</span></button>}
+        <button type="button" className="journey-skip" onClick={event => open('login', event.currentTarget)}>{t.skip}</button>
+      </footer>
+    </div>
+    {/* Keep credentials and native form available from first paint, independent of the lazy scene. */}
+    <aside ref={sheet} className="journey-sheet" role="dialog" aria-modal="true" aria-label={panel === 'friend' ? character : t.signIn} hidden={!panel}>
+      <button type="button" className="journey-close" onClick={close}><X size={18} aria-hidden="true"/>{t.back}</button>
+      {liveSignIn && <button type="button" className="journey-login-pause" onClick={() => setPaused(value => !value)}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.resume : t.pause}</button>}
+      {panel === 'login' && !liveSignIn && signInArt(true)}
+      {liveSignIn && stopLoading.status === 'failed' && <div className="journey-stop-notice"><p role="status">{t.islandUnavailable}</p><button type="button" onClick={() => scene.current?.retryStop()}>{t.retryIsland}</button></div>}
+      {panel === 'friend' ? <>
+        {stopUnavailable && <div className="journey-stop-notice"><p role="status">{loadingText}</p>{stopLoading.status === 'failed' && <button type="button" onClick={() => scene.current?.retryStop()}>{t.retryIsland}</button>}</div>}
+        <FriendDemo key={station} station={station} t={t} locale={locale} calm={prefs.reducedMotion} unavailable={stopUnavailable} paused={paused} onPause={() => setPaused(v => !v)} onFrame={frame => { demo.current = frame; view.current.demo = frame; scene.current?.wake(); if (frame?.running && frame.completed && sound && prefs.sound && !paused) playCue(station === 2 ? 'seed' : station === 3 ? 'clack' : 'step'); }}/>
+      </> : children}
+    </aside>
+  </section>;
+}

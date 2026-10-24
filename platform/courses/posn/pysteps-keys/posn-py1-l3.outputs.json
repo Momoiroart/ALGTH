@@ -1,0 +1,144 @@
+{
+ "python": "3.14.6",
+ "order": {
+  "hash": "b0d0265b7ccad7fec1d522be781710bea28f2a894b61b6741e88ac1c0d91947c",
+  "out": "14\n",
+  "error": null
+ },
+ "steps": {
+  "hash": "1f46e6058cb87f1a1c03f764485e24484a95e45386517e64a21844de490dd10e",
+  "out": "23.0\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 2,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "9"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "9",
+     "b": "18"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "9",
+     "b": "18",
+     "c": "23.0"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "9",
+     "b": "18",
+     "c": "23.0"
+    },
+    "out": "23.0\n"
+   }
+  ]
+ },
+ "power": {
+  "hash": "35f4b4c00289860435f48ac3476718cf60c7e4d7d83d5dd2ee604570ba6d61d2",
+  "out": "512\n",
+  "error": null
+ },
+ "tile-paren": {
+  "hash": "4f219fcc19e6ae9829cc4c9a3909543a5ac1c4d963f035e7e081b522ea71d9c4",
+  "out": "20\n",
+  "error": null
+ },
+ "tile-plain": {
+  "hash": "b0d0265b7ccad7fec1d522be781710bea28f2a894b61b6741e88ac1c0d91947c",
+  "out": "14\n",
+  "error": null
+ },
+ "tile-pow": {
+  "hash": "86986ae9830aaadf948d1f34a92f61ef5f31adc2bd517f44a99e09adc9678cb1",
+  "out": "11\n",
+  "error": null
+ },
+ "brk-paren": {
+  "hash": "74704497719f0892e2dbbe2247c804928673213b5c6b068ccf00b56d54e1ac98",
+  "out": "35\n",
+  "error": null
+ },
+ "brk-plain": {
+  "hash": "8869eb92846b78b24e08591fc09c4ca652ebeaed74c5f13ba3ab0943a07fe23f",
+  "out": "31\n",
+  "error": null
+ },
+ "brk-only": {
+  "hash": "8e2d7b9ae93f6bba17959d56cfdc225d5f8908628ee3902c681c1bc2f50b37c0",
+  "out": "7\n",
+  "error": null
+ },
+ "brk-zero": {
+  "hash": "262f6f4d4a042ecae2e3625d90024e3561a42cecd7c3956dd9826dc07f513e2a",
+  "out": "0\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "ed133a43174b00250d318a88daa9209208fa775a281906ddafff362608ee8e9b",
+  "out": "59.0\n57.0\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "35\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "18\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "10\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "3\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "147\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "27\n54\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1\n6\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "1000\n600\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "0\n0\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "1728\n864\n",
+    "error": null
+   }
+  }
+ }
+}

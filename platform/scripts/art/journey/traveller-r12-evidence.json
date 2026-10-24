@@ -1,0 +1,48 @@
+{
+  "scope": "Traveller texture defect repair; no mesh remodel, role/API acceptance or deployment",
+  "source": "review/2026-10-12_overnight-art/derived/player-animated-atlas.glb",
+  "sourceSha256": "3804aaf0a6e174b791f0e054406952ebc029e299bfcfc73b21eaab32152d995d",
+  "baselineSha256": "5fa01f76e099c4a54582146334aadeb8f54268e8a0ca373bc88f0754d0757480",
+  "selectedSha256": "14c26fbab4c2e687a81d8b69409050825767383cc2fba169490c5b471e75cf4a",
+  "selectedEncoding": "WebP 1024px gltfpack quality 8",
+  "selectedBytes": 228132,
+  "baselineBytes": 158268,
+  "verifiedCause": "The 384px ETC1S derivative amplified colored atlas boundaries across the face, shirt and limbs. Fixed-camera comparisons of the same geometry isolate both atlas resolution and encoding as contributors. WebP alone at 384px does not remove the defect; WebP 1024/q8 preserves cleaner boundaries within the global transfer cap.",
+  "limitations": [
+    "Original mesh faceting and fine hair/pants edges remain in the source and derivative.",
+    "No browser role, authentication, persistence or complete login-scene acceptance is claimed.",
+    "The transfer estimate has only 10070 bytes remaining and must be rerun for subsequent asset changes."
+  ],
+  "geometryAndAnimations": {
+    "triangles": 7786,
+    "clips": ["idle", "wave"],
+    "compressedNonTextureBytes": 109816,
+    "sha256": "7bb4b2c0f1880d47667fb51b92d9827e6ace69e784911219120b289cbbdb8a0e",
+    "baselineByteIdentical": true
+  },
+  "comparisons": {
+    "directory": "review/2026-10-12_traveller-r12/comparison",
+    "views": ["front", "front-outline", "quarter", "ui-scale"],
+    "variants": ["baseline", "source", "webp-384", "webp-512", "webp-1024", "webp-1024-q3", "webp-1024-q4", "etc1s-1024", "webp-1024-q8", "webp-1024-q9"],
+    "runner": "platform/tests/review/traveller-surface-r12.mjs",
+    "url": "http://127.0.0.1:5232/traveller-surface-r12",
+    "traffic": "Blank synthetic page with original Three/GLTF loader; all account API endpoints blocked; no login needed",
+    "evidence": "verification.json pins every inspected asset hash and records the captured views"
+  },
+  "budget": {
+    "individualCapBytes": 358400,
+    "globalTransferEstimateBytes": 3659946,
+    "globalTransferCapBytes": 3670016,
+    "gpuTextureCapBytes": 25165824,
+    "conservativeGpuBytesByStop": {"dock": 5595136, "meadow": 12585643, "garden": 11187541, "train": 13983744, "fog": 11187541, "beacon": 5595136},
+    "rejectedQ10Bytes": 337864,
+    "rejectedQ10GlobalEstimateBytes": 3769678
+  },
+  "checks": {
+    "command": "pnpm exec vitest run scripts/art/characters-r2/assets.test.mjs apps/web/src/features/auth/journey/models.test.ts",
+    "passed": 19,
+    "failed": 0,
+    "coverage": "Actual compressed payload hash, image codec/dimensions, unchanged skin/clip bytes, animated feet and boat fit, load/dispose behavior, global transfer and per-stop GPU caps"
+  },
+  "mirrors": "Only models.ts imports traveller/traveller.glb. platform/art/overnight/player-animated.glb is a distinct full-animation asset, not an exact mirror, and was not changed."
+}

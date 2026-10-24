@@ -1,5 +1,6 @@
+import { presentClassTeacher } from './classTeacherAccess';
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
@@ -19,7 +20,19 @@ const tables = [
 ] as const;
 // Admin-only extras: legacy pupil refs, school switches, and pay-period locks.
 // Only the first two support older backends; lock visibility must fail closed.
+// Signed-in users cannot read sessions.cancel_reason (Relief 8 Oct 23:33 T), so meetings are read by named columns;
+// staff read reasons through session_cancel_reasons or the staff calendar.
+export const SESSION_COLUMNS = 'id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,kind,pay_kind,course_levels,status,created_at,room_shared,'
+  + 'unscheduled,created_by,course_pay_source_id,course_pay_source_revision,round_number,round_meeting_number,room_share_requested,mixed_group_id,mixed_pay_mode,teacher_overlap_ok';
 export type OpsData = Record<(typeof tables)[number], Row[]> & OperationalLabels & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
+
+/** A write or uncertain reply must not leave a closed date range clickable. */
+export function invalidateCalendarQueries(client: QueryClient, refetchType: 'active' | 'none' = 'active') {
+  for (const key of ['calendar', 'calendar-metadata']) {
+    client.removeQueries({ queryKey: [key], type: 'inactive' });
+    void client.invalidateQueries({ queryKey: [key], refetchType });
+  }
+}
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
@@ -51,8 +64,9 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
     attendance: uuidKeys('log_id', 'student_id'),
   };
   const results = await Promise.all(tables.map(async t => {
-    if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
-    return readAllRows<Row>(() => client.from(t).select('*'), composite[t] ?? uuidKeys('id'));
+    // RLS shows audit rows to admins only; skipping the read spares other roles a per-row has_role scan.
+    if(t==='audit_log') {if(!roles.includes('admin'))return [];const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
+    return readAllRows<Row>(() => client.from(t).select(t === 'sessions' ? SESSION_COLUMNS : '*'), composite[t] ?? uuidKeys('id'));
   }));
   const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as unknown as OpsData;
   if (roles.includes('admin')) {
@@ -73,7 +87,7 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
     ]);
   }
   // Historical reporting metadata is read-only. Current class management
-  // still checks teacher_id and is enforced by the unchanged core RLS.
+  // follows the effective teacher handover and is enforced by core RLS.
   if (roles.includes('teacher')) {
     const context = await client.rpc('get_teaching_context');
     if (context.error) throw new Error('load');
@@ -85,6 +99,7 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
       }
     }
   }
+  data.classes = data.classes.map(row => presentClassTeacher(row));
   return data;
 }
 
@@ -143,6 +158,10 @@ export function useOpsAction(refetch: () => unknown) {
       // and the existing move/withdraw report gate after a successful write.
       void client.invalidateQueries({ queryKey: ['meeting-reports'] });
       void client.invalidateQueries({ queryKey: ['calendar-session-report'] });
+      // A write may affect any cached range/view, not only the active month.
+      // Evict closed ranges so reopening one cannot render an old, clickable
+      // meeting while its replacement fetch is in flight. Keep active observers.
+      invalidateCalendarQueries(client, 'none');
       return refetch();
     }, copy }, success, options);
   return { busy, message, run };
@@ -151,6 +170,8 @@ export function useOpsAction(refetch: () => unknown) {
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
 export function friendlyError(error: unknown, copy: OpsCopy): string {
   const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
+  if (code === '55000' && message === 'Review all mixed class reports before locking pay period') return copy.mixedPeriodPending;
+  if (code === '55000' && message === 'Mixed meetings must be cancelled and rebooked together') return copy.mixedMove;
   if (message === 'Teacher not eligible for course') return copy.courseTeacherIneligible;
   if (message === 'IL meeting must be 60 minutes') return copy.reasons['il-duration'];
   if (code === 'P0001' && message === 'Session has not ended') return copy.errors.sessionNotEnded;

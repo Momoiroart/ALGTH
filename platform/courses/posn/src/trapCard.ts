@@ -28,6 +28,7 @@ export const TRAP_RULES: Readonly<Record<string, number | 'note'>> = {
   'posn-2562-q8': 3, 'posn-2563-q2': 2, 'posn-2564-q4': 1, 'posn-2565-q1': 3, 'posn-2566m-q2': 1, 'posn-2566m-q5': 3,
   'posn-2567m-q5': 1, 'posn-2567m-q7': 2, 'posn-2567m-q9': 0, 'posn-2560-q4': 2, 'posn-2563-q3': 3, 'posn-2565-q2': 1,
   'posn-2565-q3': 2, 'posn-2567m-q8': 1, 'posn-2564-q2': 2,
+  'posn-py2568-q33': 1,
 };
 
 /**

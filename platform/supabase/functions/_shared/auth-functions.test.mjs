@@ -15,7 +15,7 @@ function fixture({roles=['student'],status='active',authError=false,updateError=
  const client={auth:{getUser:async()=>authError?{error:{}}:{data:{user:{id,email:'parent@example.test',email_confirmed_at:'2026-01-01'}}},admin:{
  updateUserById:async(...args)=>{calls.push(['auth-update',...args]);if(weakPassword)return{data:null,error:{name:'AuthWeakPasswordError',code:'weak_password',message:'private_provider_message',reasons:['pwned','private_reason','pwned']}};return updateError?{error:{message:'private_provider_message'}}:{data:{user:{id,...(args[1]?.ban_duration==='876000h'&&!ignoreUpdateBan?{banned_until:banUntil}:{})}}}},
  createUser:async(value)=>{calls.push(['create',value]);const user={id:createdUserIds?createdUserIds[made++]:createdUserId,...(value.ban_duration==='876000h'&&!ignoreCreateBan?{banned_until:banUntil}:{})};return createError?{error:{message:'private_duplicate_provider_message'},data:{user}}:{data:{user}}},deleteUser:async(user)=>{calls.push(['delete',user]);if(cleanupThrows)throw new Error('private_cleanup_provider_message');return cleanupError||deleteErrors.includes(user)?{error:{message:'private_cleanup_provider_message'}}:{data:{}}}}},
- rpc:async(name,args)=>{calls.push(['rpc',name,args]);if(rpcError)return{error:{}};const reply=rpcResults[name];return typeof reply==='function'?reply(args):reply??{data:null}},
+ rpc:async(name,args)=>{if(name==='class_teacher_access'){const reply=rpcResults[name];return typeof reply==='function'?reply(args):reply??{data:!rpcError&&roles.includes('teacher')&&classRecord.org_id===id&&classRecord.teacher_id===id&&!classRecord.needs_admin_review&&['active','paused'].includes(classRecord.status)}};calls.push(['rpc',name,args]);if(rpcError)return{error:{}};const reply=rpcResults[name];return typeof reply==='function'?reply(args):reply??{data:null}},
  from:table=>{let operation='select',selection='*',change;const filters=new Map();const query={select(columns='*'){selection=columns;return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';change=value;selection=null;calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},maybeSingle(){return Promise.resolve(queryResult(true)).then(result=>result.error?{data:null}:result)},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
  function queryResult(single){
   const one=key=>filters.get(key)?.[0];
@@ -676,4 +676,17 @@ test('an admin cannot pause or resume another admin: 403 admin_target, and nothi
  // A teacher target is still paused as before.
  const f=fixture({roles:['admin'],targetRoles:['teacher']});
  assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:pauseStudent,frozen:true}))).status,200);
+});
+
+
+test('teacher account actions use server effective-date authority for the linked class',async()=>{
+ for(const allowed of [true,false]) {
+  let checks=0;
+  const f=fixture({roles:['teacher'],classTeacher:newTeacherId,rpcResults:{class_teacher_access:args=>{
+   checks++;assert.equal(args.p_actor,id);assert.equal(args.p_class,id);return {data:allowed};
+  }}});
+  const response=await createHandler('reset-student-password',f.client,settings)(request({student_id:pauseStudent}));
+  assert.equal(response.status,allowed?200:403);assert.equal(checks,1);
+  if(!allowed)assert.deepEqual(f.calls,[]);
+ }
 });

@@ -20,9 +20,18 @@ describe('calendar labels and minimal payload',()=>{
     const ics=exportICS(input.sessions.map(s=>({...s,name:safeClassCode(input.classes[0]),room:safeRoom(input.rooms[0]).name})));
     expect(ics).toContain('py-sat.1');expect(ics).toContain('Workshop 1');expect(ics).not.toContain('CHILD_CANARY');
   });
-  it('falls back from code to permitted name, then a short ID only as last resort',()=>{
-    expect(safeClassCode({id:uuid(1),code:'',name:'Weekend Python'})).toBe('Weekend Python');
+  it('uses stored codes, then a short ID without exposing a raw class name',()=>{
+    expect(safeClassCode({id:uuid(1),code:' AA10 ',class_code:'BB20',name:'NAME_CANARY'})).toBe('AA10');
+    expect(safeClassCode({id:uuid(1),code:' ',class_code:' BB20 ',name:'NAME_CANARY'})).toBe('BB20');
+    expect(safeClassCode({id:uuid(1),code:'',name:'NAME_CANARY'})).toBe('C-00000001');
     expect(safeClassCode({id:uuid(1)})).toBe('C-00000001');
+    expect(safeClassCode({id:'invalid',name:'NAME_CANARY'})).toBe('');
+    const input=fixture();
+    Object.assign(input.classes[0],{code:'',name:'NAME_CANARY'});
+    const rows=buildSafeDay(input);
+    expect(rows[0].classCode).toBe('C-00000101');
+    expect(JSON.stringify(rows)).not.toContain('NAME_CANARY');
+    expect(filterDenseDay(rows,{query:'NAME_CANARY'})).toHaveLength(0);
   });
   it('keeps distinct room IDs without parsing multi-room or custom stored names',()=>{
     const input=fixture([meeting(1),{...meeting(2),room_id:uuid(301)},{...meeting(3),room_id:''}]);
@@ -32,7 +41,7 @@ describe('calendar labels and minimal payload',()=>{
   });
   it('uses demo room spelling and explicit branch; does not invent a missing branch',()=>{
     expect(safeRoom({id:uuid(1),name:'PK.1',branch:''})).toEqual({name:'PK.1',branch:''});
-    expect(safeRoom({id:uuid(1),name:'EK.2',branch:'Ekkamai'})).toEqual({name:'EK.2',branch:'Eakamai'});
+    expect(safeRoom({id:uuid(1),name:'EK.2',branch:'Ekkamai'})).toEqual({name:'EK.2',branch:'Ekkamai'});
     const rows=buildSafeDay(fixture([{...meeting(1),room_id:''}]));
     expect(rows[0].roomName).toBe('Room unassigned');
     expect(buildSafeDay(fixture([{...meeting(1),room_id:uuid(999)}]))[0].roomName).toBe('Room unavailable');
@@ -45,8 +54,28 @@ describe('calendar labels and minimal payload',()=>{
     expect(filterDenseDay(rows,{query:'ONLINE Room unassigned'})).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain('PRIVATE_CANARY');
   });
+  it('finds roomless Online meetings using the displayed Thai branch name',()=>{
+    const input=fixture([{...meeting(1),room_id:''}]);
+    Object.assign(input.classes[0],{branch:'Online',note:'PRIVATE_CANARY'});
+    const rows=buildSafeDay({...input,locale:'th'});
+    expect(filterDenseDay(rows,{query:'ออนไลน์'})).toHaveLength(1);
+    expect(filterDenseDay(rows,{query:'Online'})).toHaveLength(1);
+    expect(JSON.stringify(rows)).not.toContain('PRIVATE_CANARY');
+  });
 });
 describe('resource conflicts use actual unfiltered intervals',()=>{
+  it('accepts one explicitly shared meeting without changing its neighbour',()=>{
+    const rows=buildSafeDay(fixture([{ ...meeting(1),room_shared:false },{ ...meeting(2),room_shared:true }]));
+    expect(dayConflicts(rows).get(uuid(1))).toEqual({teacher:false,room:false,shared:true});
+  });
+  it('accepts an approved mixed teacher group but still flags another unrelated overlap',()=>{
+    const source=[{...meeting(1),mixed_group_id:uuid(90),mixed_pay_mode:'highest'},
+      {...meeting(2),teacher_id:meeting(1).teacher_id,mixed_group_id:uuid(90),mixed_pay_mode:'highest'}];
+    const rows=buildSafeDay(fixture(source));
+    expect([...dayConflicts(rows).values()].every(c=>!c.teacher)).toBe(true);
+    const all=buildSafeDay(fixture([...source,{...meeting(3),teacher_id:meeting(1).teacher_id}]));
+    expect(dayConflicts(all).get(uuid(1))?.teacher).toBe(true);
+  });
   it('flags a teacher at another branch even when that branch is filtered away',()=>{
     const input=fixture([meeting(1),{ ...meeting(2),teacher_id:meeting(1).teacher_id,room_id:uuid(301) }]);
     const rows=buildSafeDay(input),flags=dayConflicts(rows),visible=filterDenseDay(rows,{ branchKey:'branch:samyan' });
@@ -68,6 +97,17 @@ describe('resource conflicts use actual unfiltered intervals',()=>{
   });
 });
 describe('readable timeline partitioning',()=>{
+  it('does not zoom the whole day for a one-minute clipped overnight tail, while keeping its target clear of the next card',()=>{
+    const rows=buildSafeDay(fixture([
+      {...meeting(1),starts_at:'2026-10-04T23:00:00+07:00',ends_at:at(0,1)},
+      {...meeting(2),starts_at:at(0,1),ends_at:at(1,31)},
+    ]));
+    const layout=buildDayLanes(rows,day,'rooms',2),cards=layout.lanes[0].cards;
+    expect(layout.pixelsPerMinute).toBe(2); expect(layout.width).toBeLessThanOrEqual(2880);
+    expect(cards[0].start).toBe(0); expect(cards[0].end).toBe(1); expect(cards[0].width).toBeGreaterThanOrEqual(44);
+    expect(cards[0].track).not.toBe(cards[1].track);
+    expect([...dayConflicts(rows).values()].every(c=>!c.room&&!c.teacher)).toBe(true);
+  });
   it.each(['rooms','teachers'] as const)('keeps all 70 meetings and no visual rectangles overlap in %s mode',mode=>{
     const rows=buildSafeDay(fixture(Array.from({ length:70 },(_,n)=>({ ...meeting(n+1,8+n%12,9+n%12),teacher_id:uuid(200+n%4) }))));
     for(const scale of [2,4]) {
