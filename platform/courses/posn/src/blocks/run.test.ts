@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockCode, blockText, runBlocks } from './run.ts';
+import { blockCode, blockText, runBlocks, traceBlocks } from './run.ts';
 import { chain, get, num, print, program, samples, set, text } from './samples.ts';
 
 
@@ -51,5 +51,24 @@ describe('blockText', () => {
     const lines = blockText(program(['x'], set('x', num(5)), ifElse));
     expect(lines).toEqual(['set x to 5', 'if x > 3 do', '  print "big"', 'else', '  print "small"']);
     expect(blockCode(program(['x'], set('x', num(5)), ifElse))).toContain('if (x > 3)');
+  });
+});
+
+describe('traceBlocks', () => {
+  it('records the state before each block on its blockText line, then the end', () => {
+    const ifElse = {
+      type: 'controls_if', extraState: { hasElse: true },
+      inputs: { IF0: { block: { type: 'logic_compare', fields: { OP: 'GT' }, inputs: { A: get('x'), B: num(3) } } }, DO0: { block: print(text('big')) }, ELSE: { block: print(text('small')) } },
+    };
+    const sample = program(['x', 'w'], set('x', num(5)), set('w', text('hi')), ifElse);
+    expect(blockText(sample)).toEqual(['set x to 5', 'set w to "hi"', 'if x > 3 do', '  print "big"', 'else', '  print "small"']);
+    expect(traceBlocks(sample)).toEqual([
+      { line: 1, vars: {}, out: '' },
+      { line: 2, vars: { x: '5' }, out: '' },
+      { line: 3, vars: { x: '5', w: '"hi"' }, out: '' },
+      { line: 4, vars: { x: '5', w: '"hi"' }, out: '' },
+      { line: 0, vars: { x: '5', w: '"hi"' }, out: 'big\n' },
+    ]);
+    expect(runBlocks(sample).code).not.toContain('window.step');
   });
 });

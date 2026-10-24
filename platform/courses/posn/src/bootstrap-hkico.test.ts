@@ -11,7 +11,7 @@ const p3 = read('bootstrap/posn-p3-lessons.sql').split('\n');
 const seed = read('seed/20_learning.sql').split('\n');
 const ORG = "'11111111-1111-4111-8111-111111111111'";
 const COURSE = HKICO_PYTHON_COURSE_ID;
-const hkico = pyStepLessons.filter(lesson => lesson.id.startsWith('hkico-'));
+const hkico = pyStepLessons.filter(lesson => lesson.id.startsWith('hkico-py'));
 const slugOf = (line: string) => /,'(hkico-py[^']+)','\{/.exec(line)?.[1];
 
 describe('hkico-python-course.sql', () => {

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { answerHash, cardMatches, codeStepProblems, keyRows, normalize, rightAnswer, stepLessonProblems, type CodeOutputs, type Keys, type Recording } from '../scripts/py-steps-build.ts';
 import type { Runner } from '../scripts/pycode-build.ts';
+import { blockText, runBlocks, type BlockProgram } from './blocks/run.ts';
 import { pyStepLessons } from './pysteps/lessons.ts';
 import type { PyStepsLesson } from './pysteps/types.ts';
 
@@ -13,11 +14,12 @@ const seed = readFileSync(new URL('../../../supabase/seed/20_learning.sql', impo
 describe('Python step lessons', () => {
   for (const lesson of pyStepLessons) describe(lesson.id, () => {
     const programs = read(`./pysteps/${lesson.id}.programs.json`);
-    const outputs = read(`../pysteps-keys/${lesson.id}.outputs.json`) as Record<string, Recording> & { python: string };
+    const outputs = read(`../pysteps-keys/${lesson.id}.outputs.json`) as Record<string, Recording> & { python?: string; blockly?: string };
     const code = (outputs as unknown as { code?: CodeOutputs }).code ?? {};
     const keys = read(`../pysteps-keys/${lesson.id}.json`) as Keys;
-    it('is recorded with CPython 3 and passes every build check', () => {
-      expect(outputs.python).toMatch(/^3\.\d+\.\d+$/);
+    it('is recorded with CPython 3 (a Blockly lesson: Blockly 13) and passes every build check', () => {
+      if (lesson.language === 'blockly') expect(outputs.blockly).toMatch(/^13\.\d+\.\d+$/);
+      else expect(outputs.python).toMatch(/^3\.\d+\.\d+$/);
       expect(stepLessonProblems(lesson, programs, outputs, keys)).toEqual([]);
     });
     it('its code steps pass the code checks (the recorded CPython runs stand in; the build re-runs them for real)', () => {
@@ -60,10 +62,18 @@ describe('Python step lessons', () => {
       for (const step of lesson.steps) if (step.ask.kind === 'choice' && step.ask.mode === 'output') {
         expect(step.ask.options, step.id).toHaveLength(5);
         // A paper question that asks for an expression's value is recorded with print around it (<program>-print).
-        const run = outputs[`${step.program}-print`] ?? outputs[step.program!]!;
+        // A Blockly change step asks about its program after the one-block change (<program>-changed).
+        const run = outputs[`${step.program}-changed`] ?? outputs[`${step.program}-print`] ?? outputs[step.program!]!;
         // Exactly one card matches, and it is the keyed one (Relief 04:48 P2: a mis-keyed letter must fail here).
         const matching = step.ask.options.filter(option => cardMatches(option.text!.en, run, keys.cards?.[step.id])).map(option => option.id);
         expect(matching, `${step.id}: ${run.out}${run.error ?? ''}`).toEqual([keys.answers[step.id]]);
+      }
+    });
+    if (lesson.language === 'blockly') it('Blockly: each program’s code is its block text, and its blocks still print what was recorded', () => {
+      for (const [id, program] of Object.entries(programs) as [string, { code: string; blocks: BlockProgram }][]) {
+        expect(program.code, id).toBe(`${blockText(program.blocks).join('\n')}\n`);
+        const run = runBlocks(program.blocks);
+        expect({ out: run.output.length ? `${run.output.join('\n')}\n` : '', error: run.error ?? null }, id).toEqual({ out: outputs[id]!.out, error: outputs[id]!.error });
       }
     });
     it('the bundle shapes carry no answer (Relief 07:57 #13)', () => {
@@ -72,7 +82,7 @@ describe('Python step lessons', () => {
       // Options are id, text, code and note only: nothing marks the right one.
       for (const step of lesson.steps) if (step.ask.kind === 'choice') for (const option of step.ask.options) expect(Object.keys(option).every(key => ['id', 'text', 'code', 'note'].includes(key)), `${step.id}/${option.id}`).toBe(true);
       // Programs are code and input only (no outputs); runner traces exist only for runner programs.
-      for (const program of Object.values(programs) as Record<string, unknown>[]) expect(Object.keys(program).every(key => ['code', 'input', 'trace', 'show'].includes(key))).toBe(true);
+      for (const program of Object.values(programs) as Record<string, unknown>[]) expect(Object.keys(program).every(key => ['code', 'input', 'trace', 'show', 'blocks'].includes(key))).toBe(true);
       expect(Object.keys(JSON.parse(runnerText)).sort()).toEqual([...new Set(lesson.steps.flatMap(step => (step.runner ? [step.runner] : [])))].sort());
       // A practice console answer appears nowhere in the bundle in any multi-line form (raw, escaped, or joined).
       const bundle = [readFileSync(new URL(`./pysteps/${lesson.id}.ts`, import.meta.url), 'utf8'), programText, runnerText];

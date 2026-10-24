@@ -1,0 +1,1 @@
+{"letters":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"word":"\"ROBOT\""},"out":""},{"line":3,"vars":{"word":"\"ROBOT\""},"out":"5\n"},{"line":4,"vars":{"word":"\"ROBOT\""},"out":"5\nR\n"},{"line":0,"vars":{"word":"\"ROBOT\""},"out":"5\nR\nT\n"}]}

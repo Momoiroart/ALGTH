@@ -1,0 +1,1737 @@
+{
+ "predict": {
+  "code": "print 7 > 3\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "text_print",
+      "inputs": {
+       "TEXT": {
+        "block": {
+         "type": "logic_compare",
+         "fields": {
+          "OP": "GT"
+         },
+         "inputs": {
+          "A": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 7
+            }
+           }
+          },
+          "B": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 3
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "age": {
+  "code": "set age to 11\nif age ≥ 12 do\n  print \"teen\"\nelse\n  print \"kid\"\nprint \"done\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "age"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 11
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "GTE"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "age"
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 12
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "teen"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "kid"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "text_print",
+          "inputs": {
+           "TEXT": {
+            "block": {
+             "type": "text",
+             "fields": {
+              "TEXT": "done"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "age",
+     "id": "age"
+    }
+   ]
+  },
+  "trace": true
+ },
+ "andor": {
+  "code": "set a to 5\nprint (a > 3) and (a < 5)\nprint (a > 3) or (a < 5)\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "a"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 5
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "text_print",
+        "inputs": {
+         "TEXT": {
+          "block": {
+           "type": "logic_operation",
+           "fields": {
+            "OP": "AND"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "GT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "a"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 3
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "LT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "a"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 5
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "text_print",
+          "inputs": {
+           "TEXT": {
+            "block": {
+             "type": "logic_operation",
+             "fields": {
+              "OP": "OR"
+             },
+             "inputs": {
+              "A": {
+               "block": {
+                "type": "logic_compare",
+                "fields": {
+                 "OP": "GT"
+                },
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "a"
+                    }
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 3
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "B": {
+               "block": {
+                "type": "logic_compare",
+                "fields": {
+                 "OP": "LT"
+                },
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "a"
+                    }
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 5
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "a",
+     "id": "a"
+    }
+   ]
+  }
+ },
+ "elseif": {
+  "code": "set score to 75\nif score ≥ 80 do\n  print \"A\"\nelse if score ≥ 70 do\n  print \"B\"\nelse if score ≥ 50 do\n  print \"C\"\nelse\n  print \"D\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "score"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 75
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "elseIfCount": 2,
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "GTE"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "score"
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 80
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "A"
+              }
+             }
+            }
+           }
+          }
+         },
+         "IF1": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "GTE"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "score"
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 70
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO1": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "B"
+              }
+             }
+            }
+           }
+          }
+         },
+         "IF2": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "GTE"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "score"
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 50
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO2": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "C"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "D"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "score",
+     "id": "score"
+    }
+   ]
+  }
+ },
+ "change": {
+  "code": "set x to 4\nif not (x = 4) do\n  print \"yes\"\nelse\n  print \"no\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "x"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 4
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_negate",
+           "inputs": {
+            "BOOL": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "EQ"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "x"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 4
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "yes"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "no"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "x",
+     "id": "x"
+    }
+   ]
+  }
+ },
+ "change-changed": {
+  "code": "set x to 4\nif x = 4 do\n  print \"yes\"\nelse\n  print \"no\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "x"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 4
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "EQ"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "variables_get",
+              "fields": {
+               "VAR": {
+                "id": "x"
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 4
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "yes"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "no"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "x",
+     "id": "x"
+    }
+   ]
+  }
+ },
+ "fix": {
+  "code": "set n to 6\nif (remainder of n ÷ 2) = 1 do\n  print \"even\"\nelse\n  print \"odd\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 6
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "EQ"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "math_modulo",
+              "inputs": {
+               "DIVIDEND": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "n"
+                  }
+                 }
+                }
+               },
+               "DIVISOR": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 2
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "even"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "odd"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    }
+   ]
+  }
+ },
+ "fix-a": {
+  "code": "set n to 6\nif (remainder of n ÷ 3) = 1 do\n  print \"even\"\nelse\n  print \"odd\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 6
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "EQ"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "math_modulo",
+              "inputs": {
+               "DIVIDEND": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "n"
+                  }
+                 }
+                }
+               },
+               "DIVISOR": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 3
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "even"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "odd"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    }
+   ]
+  }
+ },
+ "fix-b": {
+  "code": "set n to 6\nif (remainder of n ÷ 2) > 1 do\n  print \"even\"\nelse\n  print \"odd\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 6
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "GT"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "math_modulo",
+              "inputs": {
+               "DIVIDEND": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "n"
+                  }
+                 }
+                }
+               },
+               "DIVISOR": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 2
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "even"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "odd"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    }
+   ]
+  }
+ },
+ "fix-c": {
+  "code": "set n to 8\nif (remainder of n ÷ 2) = 1 do\n  print \"even\"\nelse\n  print \"odd\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 8
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "EQ"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "math_modulo",
+              "inputs": {
+               "DIVIDEND": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "n"
+                  }
+                 }
+                }
+               },
+               "DIVISOR": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 2
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "even"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "odd"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    }
+   ]
+  }
+ },
+ "fix-d": {
+  "code": "set n to 6\nif (remainder of n ÷ 2) = 0 do\n  print \"even\"\nelse\n  print \"odd\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 6
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "EQ"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "math_modulo",
+              "inputs": {
+               "DIVIDEND": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "n"
+                  }
+                 }
+                }
+               },
+               "DIVISOR": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 2
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "even"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "odd"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    }
+   ]
+  }
+ },
+ "fix-e": {
+  "code": "set n to 6\nif (n ÷ 2) = 1 do\n  print \"even\"\nelse\n  print \"odd\"\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 6
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_compare",
+           "fields": {
+            "OP": "EQ"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "math_arithmetic",
+              "fields": {
+               "OP": "DIVIDE"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "n"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 2
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "even"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "odd"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    }
+   ]
+  }
+ },
+ "challenge": {
+  "code": "set t to 15\nif (t > 20) and (t < 30) do\n  print \"warm\"\nelse if (t > 10) or (t < 0) do\n  print \"cool\"\nelse\n  print \"cold\"\nprint not (t = 15)\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "t"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 15
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "controls_if",
+        "extraState": {
+         "elseIfCount": 1,
+         "hasElse": true
+        },
+        "inputs": {
+         "IF0": {
+          "block": {
+           "type": "logic_operation",
+           "fields": {
+            "OP": "AND"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "GT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "t"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 20
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "LT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "t"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 30
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO0": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "warm"
+              }
+             }
+            }
+           }
+          }
+         },
+         "IF1": {
+          "block": {
+           "type": "logic_operation",
+           "fields": {
+            "OP": "OR"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "GT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "t"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 10
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "LT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "t"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 0
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "DO1": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "cool"
+              }
+             }
+            }
+           }
+          }
+         },
+         "ELSE": {
+          "block": {
+           "type": "text_print",
+           "inputs": {
+            "TEXT": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "cold"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "text_print",
+          "inputs": {
+           "TEXT": {
+            "block": {
+             "type": "logic_negate",
+             "inputs": {
+              "BOOL": {
+               "block": {
+                "type": "logic_compare",
+                "fields": {
+                 "OP": "EQ"
+                },
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "t"
+                    }
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 15
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "t",
+     "id": "t"
+    }
+   ]
+  }
+ }
+}

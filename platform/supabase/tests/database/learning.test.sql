@@ -34,6 +34,7 @@ select is((select count(*) from jsonb_array_elements(public.get_my_course_map())
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='trace' and x->>'course_slug'='posn'),37::bigint,'map lists the 37 POSN C written-test lessons');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='posn-python'),23::bigint,'map lists the 23 POSN Python lessons (L1 to L5 and the final in module 1, PY2 L1 to L4 and the final in decisions, PY3 L1 to L5, Q33 and the final in while loops, PY4 L1 to L4 and the final in loop patterns)');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='hkico-python'),29::bigint,'map lists the 29 HKICO Python lessons (module 1: L1 to L5 and the final; module 2: L1 to L4 and the final; module 3: L1 to L5 and the final; module 4: L1 to L5 and the final; module 5: L1 to L5 and the final)');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='hkico-blockly'),4::bigint,'map lists the 4 HKICO Blockly lessons (module 1: L1 to L4)');
 select ok(not exists(select 1 from jsonb_array_elements(public.get_my_course_map()) x where x ? 'code' or x ? 'answer'),'map does not expose solutions');
 select is((select draft_code from public.lesson_progress),'print(1)','saved exact draft');
 select is((select attempts from public.lesson_progress),0,'draft does not invent attempt');

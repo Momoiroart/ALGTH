@@ -2,20 +2,25 @@
 // program as plain text lines. runBlocks is the answer oracle for block lessons, as CPython is for HKICO Python.
 // The print block's window.alert is the output and window.prompt reads the case input: the same calls the paper's
 // JavaScript shows. Blocks always use Blockly's English words, like the paper (Owner decision 4, 19 Oct).
-import * as Blockly from 'blockly/core';
+import * as BlocklyCore from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import { javascriptGenerator } from 'blockly/javascript';
 
+// Node (the lesson build script) loads Blockly's CommonJS build, which keeps everything on default.
+const Blockly = (BlocklyCore as unknown as { default?: typeof BlocklyCore }).default ?? BlocklyCore;
 Blockly.setLocale(En as unknown as Record<string, string>);
 
 /** Blockly's JSON save (serialization.workspaces.save). */
-export type BlockProgram = Parameters<typeof Blockly.serialization.workspaces.load>[0];
+export type BlockProgram = Parameters<typeof BlocklyCore.serialization.workspaces.load>[0];
 export interface BlockRun { code: string; output: string[]; error?: string }
+/** The state before each block runs (as the Python line runner's PyRunnerStep): the blockText line, the variables that have a
+ * value (text in double quotes) and everything printed so far; the last step (line 0) is the end. */
+export interface BlockStep { line: number; vars: Record<string, string>; out: string }
 
 const LOOP_LIMIT = 10_000;
 
-function withWorkspace<T>(program: BlockProgram, use: (workspace: Blockly.Workspace) => T): T {
+function withWorkspace<T>(program: BlockProgram, use: (workspace: BlocklyCore.Workspace) => T): T {
   const workspace = new Blockly.Workspace();
   try {
     Blockly.serialization.workspaces.load(program, workspace);
@@ -25,13 +30,18 @@ function withWorkspace<T>(program: BlockProgram, use: (workspace: Blockly.Worksp
   }
 }
 
-function generate(program: BlockProgram, trap: string) {
-  const before = javascriptGenerator.INFINITE_LOOP_TRAP;
+/** `at` collects each statement block's blockText line, from the same workspace (loaded blocks get fresh ids). */
+function generate(program: BlockProgram, trap: string, prefix = '', at?: Map<string, number>) {
+  const before = [javascriptGenerator.INFINITE_LOOP_TRAP, javascriptGenerator.STATEMENT_PREFIX] as const;
   javascriptGenerator.INFINITE_LOOP_TRAP = trap;
+  javascriptGenerator.STATEMENT_PREFIX = prefix || null;
   try {
-    return withWorkspace(program, workspace => javascriptGenerator.workspaceToCode(workspace));
+    return withWorkspace(program, workspace => {
+      if (at) workspaceLines(workspace, at);
+      return javascriptGenerator.workspaceToCode(workspace);
+    });
   } finally {
-    javascriptGenerator.INFINITE_LOOP_TRAP = before;
+    [javascriptGenerator.INFINITE_LOOP_TRAP, javascriptGenerator.STATEMENT_PREFIX] = before;
   }
 }
 
@@ -41,8 +51,12 @@ export const blockCode = (program: BlockProgram) => generate(program, '');
 /** Runs the program with `input` as the answers to its prompts, in order. `extra` adds what other blocks call on
  * `window` (the sprite stage's `window.sprite`). */
 export function runBlocks(program: BlockProgram, input: readonly string[] = [], extra: Record<string, unknown> = {}): BlockRun {
-  const code = blockCode(program);
-  const output: string[] = [];
+  return { code: blockCode(program), ...execute(generate(program, TRAP), input, extra) };
+}
+
+const TRAP = `if (--window.loopLeft < 0) throw new Error('The loop ran more than ${LOOP_LIMIT} times.');\n`;
+
+function execute(js: string, input: readonly string[], extra: Record<string, unknown>, output: string[] = []) {
   const answers = [...input];
   const window = {
     ...extra,
@@ -54,19 +68,40 @@ export function runBlocks(program: BlockProgram, input: readonly string[] = [], 
     },
   };
   try {
-    new Function('window', generate(program, `if (--window.loopLeft < 0) throw new Error('The loop ran more than ${LOOP_LIMIT} times.');\n`))(window);
-    return { code, output };
+    new Function('window', js)(window);
+    return { output };
   } catch (error) {
-    return { code, output, error: error instanceof Error ? error.message : String(error) };
+    return { output, error: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/** Runs the program a block at a time for the block runner: the state before each block, then the end (line 0). */
+export function traceBlocks(program: BlockProgram, input: readonly string[] = []): BlockStep[] {
+  const at = new Map<string, number>();
+  const js = generate(program, TRAP, 'window.step(%1, __vars__);\n', at);
+  const names = /^var ([\w$, ]+);/m.exec(js)?.[1]!.split(', ') ?? [];
+  const steps: BlockStep[] = [];
+  const printed: string[] = [];
+  const show = (value: unknown) => (typeof value === 'string' ? JSON.stringify(value) : String(value));
+  const state = (line: number, values: Record<string, unknown>) => ({
+    line,
+    vars: Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined).map(([name, value]) => [name, show(value)])),
+    out: printed.map(each => `${each}\n`).join(''),
+  });
+  let last: () => Record<string, unknown> = () => ({});
+  const step = (id: string, values: () => Record<string, unknown>) => { last = values; steps.push(state(at.get(id)!, values())); };
+  execute(js.replaceAll('__vars__', `() => ({${names.join(', ')}})`), input, { step }, printed);
+  steps.push(state(0, last()));
+  return steps;
 }
 
 // Blockly's own text marks a comparison with a right-to-left mark and a text block as “ word ”.
 const clean = (line: string) => line.replace(/[\u200e\u200f]/g, '').replace(/“ (.*?) ”/g, '"$1"');
 
-function stackLines(first: Blockly.Block | null, depth: number, lines: string[]) {
+function stackLines(first: BlocklyCore.Block | null, depth: number, lines: string[], at?: Map<string, number>) {
   const pad = '  '.repeat(depth);
   for (let block = first; block; block = block.getNextBlock()) {
+    at?.set(block.id, lines.length + 1);
     let words: string[] = [];
     for (const input of block.inputList) {
       for (const field of input.fieldRow) if (field.getText().trim()) words.push(field.getText().trim());
@@ -74,7 +109,7 @@ function stackLines(first: Blockly.Block | null, depth: number, lines: string[])
       if (input.connection?.type === Blockly.ConnectionType.NEXT_STATEMENT) {
         lines.push(clean(pad + words.join(' ')));
         words = [];
-        stackLines(inner, depth + 1, lines);
+        stackLines(inner, depth + 1, lines, at);
       } else if (inner) words.push(inner.toString());
     }
     if (words.length) lines.push(clean(pad + words.join(' ')));
@@ -82,8 +117,10 @@ function stackLines(first: Blockly.Block | null, depth: number, lines: string[])
 }
 
 /** The program as indented text lines, for screen readers and the plan documents. */
-export const blockText = (program: BlockProgram) => withWorkspace(program, workspace => {
+export const blockText = (program: BlockProgram) => withWorkspace(program, workspace => workspaceLines(workspace));
+
+function workspaceLines(workspace: BlocklyCore.Workspace, at?: Map<string, number>) {
   const lines: string[] = [];
-  for (const top of workspace.getTopBlocks(true)) stackLines(top, 0, lines);
+  for (const top of workspace.getTopBlocks(true)) stackLines(top, 0, lines, at);
   return lines;
-});
+}

@@ -64,6 +64,8 @@ export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';
 const NO_NOTES: ReadonlySet<string> = new Set();
 // The editor and Pyodide: their own lazy chunk (scripts/check-lesson-chunks.mjs proves the trace chunk never reaches them).
 const CodeTask = lazy(() => import('./pycode/CodeTask.tsx').then(module => ({ default: module.CodeTask })));
+// A Blockly lesson's blocks as a picture: Blockly is its own lazy chunk, so Python lessons never load it.
+const BlockView = lazy(() => import('./blocks/BlockView.tsx').then(module => ({ default: module.BlockView })));
 /** A chunk that fails to load (offline) says so instead of blanking the lesson. */
 class TaskBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -457,11 +459,20 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [holdOver, setHoldOver] = useState(false);
   useEffect(() => { setHoldOver(false); if (!isCode) return; const timer = setTimeout(() => setHoldOver(true), HOLD_RUN_MS); return () => clearTimeout(timer); }, [isCode, step?.id]);
   const seenNow = seenRun && seenRun.id === step?.id ? seenRun : null;
+  // The blocks drawn for a Blockly step: the runner's, the changed program once a change step's run is seen, else the step's.
+  const shownBlocks = runnerSteps && runnerProgram ? runnerProgram.blocks : (seenNow && programs[`${step?.program}-changed`]?.blocks) || program?.blocks;
   const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || past);
   const seeItRun = async () => {
     if (!program || !step || seeing) return;
     setSeeing(true);
     try {
+      if (program.blocks) {
+        // A Blockly step runs its blocks in the browser: a change step runs its program after the change (<program>-changed).
+        const run = programs[`${step.program}-changed`] ?? program;
+        const { traceBlocks } = await import('./blocks/run.ts');
+        setSeenAt(0); setSeenRun({ id: step.id, code: run.code, steps: traceBlocks(run.blocks!), input: [], error: false });
+        return;
+      }
       const { runPython } = await import('./pycode/runtime/client.ts');
       // A paper question about an expression's value runs its recorded print form, so the result shows (Relief 07:48 P1 2).
       const run = programs[`${step.program}-print`] ?? program;
@@ -583,8 +594,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             </div>
             {(runnerSteps && runnerProgram) || program ? (
               <div className="py-program">
-                {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }} runAll/>{order && <OrderLines code={runnerProgram.code} t={t}/>}</>
-                  : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped}/> : <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
+                {/* Blockly: the blocks are the program; the lines below them play a run (and stand in while Blockly loads). */}
+                {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} label={t.code}/></Suspense>}
+                {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
+                  : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
               </div>
             ) : null}
             <div className="py-task" ref={taskRef} tabIndex={-1}>

@@ -12,6 +12,8 @@ export const POSN_COURSE_ID = 'd1000000-0000-4000-8000-000000000003';
 export const POSN_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000004';
 /** HKICO Python (the Owner 19 Oct): its own course, built in this package so the py-steps player, keys and recorder are reused. */
 export const HKICO_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000005';
+/** HKICO Blockly (the Owner 24 Oct 11:40): its own course on the same py-steps player, with the blocks drawn by Blockly. */
+export const HKICO_BLOCKLY_COURSE_ID = 'd1000000-0000-4000-8000-000000000006';
 
 export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy;
   /** A module of the POSN Python course (POSN_PYTHON_COURSE_ID; the Owner 16 Oct): ids e1400000-…-N and sort_order
@@ -50,6 +52,11 @@ export const hkicoModules: readonly { id: string; slug: string; sortOrder: numbe
   { id: 'e1500000-0000-4000-8000-000000000003', slug: 'hkico-py-loops', sortOrder: 330, title: { en: 'HKICO Python · Loops', th: 'HKICO Python · ลูป' } },
   { id: 'e1500000-0000-4000-8000-000000000004', slug: 'hkico-py-functions', sortOrder: 340, title: { en: 'HKICO Python · Functions', th: 'HKICO Python · ฟังก์ชัน' } },
   { id: 'e1500000-0000-4000-8000-000000000005', slug: 'hkico-py-classes', sortOrder: 350, title: { en: 'HKICO Python · Classes and objects', th: 'HKICO Python · คลาสและออบเจกต์' } },
+];
+
+/** The HKICO Blockly course's modules: module N has id e1600000-…-N and sort_order 400 + 10 × N, lessons 100 × N + their place. */
+export const hkicoBlocklyModules: readonly { id: string; slug: string; sortOrder: number; title: Copy }[] = [
+  { id: 'e1600000-0000-4000-8000-000000000001', slug: 'hkico-bl-values', sortOrder: 410, title: { en: 'HKICO Blockly · Values, text and logic', th: 'HKICO Blockly · ค่า ข้อความ และตรรกะ' } },
 ];
 
 /**
