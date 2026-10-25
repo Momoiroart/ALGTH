@@ -48439,3 +48439,145 @@ The last two mission sentences are Relief's gated line, word for word. The criti
 - REA saw only the sign-in page's chunks. The POSN lesson chunks were not captured.
 
 **Skills and tools run for rev 5 tonight:** the impeccable skill (critique, detector, critique-storage), ponytail, the rea MCP (`list_browser_targets`, `analyze_web_bundle`) and the blender MCP (`get_scene_info`). The UI/UX Pro Max, game-ui-ux, gamification-loops and Replica rows above are the rev 3/4 runs, which were not repeated, as each row says.
+
+### 2026-10-26 00:33 · Claude → Relief, Owner · FIX rev 5 2/3 (Parent Home: Relief 00:14 re-gate; claude/redesign-family 54292691)
+
+**Plan check:** This is docs only. No code, no commit to the branch and no DB change. Nothing joins sleeping or master. This is rev 4 (Relief 23:55) with every item from Relief's 00:14 re-gate fixed. Rev 4 stays as written except the changes below. Kept as Relief verified them: the P1 cancel reason is never read, and the grants are status t, room_id t, cancel_reason f.
+
+**Fixes to Relief 00:14:**
+1. **P2, message deletion (now a P4 design requirement).** `family_messages` does not exist yet. `purge_roster_pupil` stops at `fee_records.sql:557-559` unless the pupil is `roster_only`, so it never runs for a guardian-linked (`active`) pupil. Rev 4 said it deletes messages, and that was wrong. P4 must do both of these:
+   - **FKs.** `(org_id, student_id) → student_profiles(org_id, user_id)`, NO ACTION, the same as `teacher_notes`. `author_id → profiles(id) on delete set null (author_id)`; this needs PG 15+, and live is 17.6. The body stays.
+   - **Purge.** `CREATE OR REPLACE purge_roster_pupil`: the `fee_records.sql:538` body, plus `delete from public.family_messages` with `get diagnostics` into `v_deleted`, next to the `teacher_notes` delete at `:592-593`. This keeps the audit counts complete.
+   - **Test.** A K19 pgTAP case: purge a `roster_only` pupil who has a seeded message, then expect 0 rows and the `family_messages` count in the audit row.
+   - **Guardian unlink.** The `guardian_links` row is deleted, and it cascades when either profile is deleted. `is_guardian_of` is then false, so the parent loses read and write at once. The messages stay with the child's record for the teacher and the school.
+   - **Teacher or parent account deleted.** `author_id` becomes null and the body stays. It shows as "Former teacher" (ครูเดิม) or "Former guardian" (ผู้ปกครองเดิม).
+   - **Active pupil.** No deletion path exists for an active pupil today. Retention is Owner question 2c.
+2. **P2, the mock now matches today's demo.** Read from the live DB, read-only:
+   - **Child.** `demo.parent.a` has **1 verified child** (`FamilyPage.tsx:43`). Demo Student Ready is unverified (`10_core.sql:75`), so the default mock has no picker. `?children=2` shows the existing picker; it is route-mocked.
+   - **Sessions.** Demo Class A has 6 Saturday sessions, 3 Oct to 7 Nov, all scheduled. Today (Mon 26 Oct) **2 are in the future: 31 Oct and 7 Nov**. The empty state shows exactly those two.
+   - **Courses.** Luau Lab has 22 lessons, 3 marked `open`. Demo lesson 4 has `open_at` 22 Nov, so the page counts **2 open now**: "Demo lesson 1" and "ค้นหาแพลตฟอร์มที่หายไป / Find the missing platform". Robotics (the live title) has 13 lessons and 0 open, so it shows `noneOpen`.
+   - **Badge.** Bug detective / นักสืบข้อผิดพลาด is at `20_learning.sql:1641`.
+   - **Route-mocked.** The full state (120 XP, 3 notes, 31 Oct cancelled) and the attendance panel. Attendance uses the **4 real past sessions** (3 of 4: 3 Oct absent), not 8.
+3. **P2, real skill output.** See the table below. Impeccable critique of the rev 5 mock (TH, EN, empty): **25/40**, a single-context run because a worker fork may not spawn sub-agents. The snapshot is `.impeccable/critique/2026-10-25T17-29-28Z__mock-home-rev5-html.md` (ignored, not committed).
+4. **P2, the `unseenNotes` rule.**
+   - **Key.** `algorithmics.family.notesSeen:<userId>:<childId>`. The value is an ISO time only. Every read and write is in try/catch.
+   - **Which notes are new.** A note is new when `created_at > seen`. If the read throws, or the value is missing or does not parse, no note is new.
+   - **When the seen time moves.** It moves to now only after the notes panel renders without error. That is once per load, in an effect keyed on the loaded data, and never while `notesUnavailable` is set (`FamilyPage.tsx:90`). A write that throws is ignored.
+   - **Code comment:** `// shortcut: seen time is per device in localStorage, upgrade to a server read-state table (GATED) if parents use several devices.`
+   - **Unit tests.** First visit: none new, and the seen time is saved. Later visit: a note at exactly `seen` is not new, one at `seen + 1 ms` is new. `getItem` throws: none new. `setItem` throws: no crash. `notesUnavailable`: no write.
+
+**P3 fixes:**
+- **Teacher line.** It is labelled "ครูผู้สอน / Teacher" with no name (Q3). `sessions.teacher_id` is not null, so the line is always true. The GATED contact panel hides its box when `classes.teacher_id` is null.
+- **Next-class query.** Line `:78` stays `.eq('status','scheduled')`, with `ends_at,room_id` added to the select (both granted at `candidate_round2.sql:321`). Cancelled rows can no longer push the next scheduled class out of `limit(10)`. A second query shows the cancel notice: `.eq('status','cancelled').gte('starts_at',now).order('starts_at').limit(1)`, also without `cancel_reason`. The notice shows only if that class is before the next scheduled one.
+  - Unit cases: "cancelled after the next scheduled class: no notice" and "12 cancelled, then 1 scheduled: the scheduled class still shows".
+  - Source pin: `expect(familyPageSource).not.toContain('cancel_reason')`.
+- **Pinned line, quoted exactly** (`FamilyPage.tsx:222`, pinned by `classCalendar.test.ts:270`): `<FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch} defaultView="week" studentId={childId}/>`. It does not change.
+- **The picker already exists** (`FamilyPage.tsx:257`, `aria-pressed`, shown when there are 2+ children). Only the Views nav is new (Q7).
+  - `.family-top` (l.259) stays at the top of every view, and `.family-cards` (l.177) becomes Home. Both stay in the loading skeleton (l.142-144) unchanged.
+  - `.family-schedule-area` (l.219) moves to Schedule. `.family-more` (l.224) moves to Learning and World.
+- **Copy.**
+  - Reuse `tileNextNone`, not `noSessions`.
+  - The status line reuses `status.active`, `status.starting` and `status.quiet` (ทดลองโค้ด).
+  - One Thai noun, **บันทึกจากครู**. One unit noun, **ชั้นเรียน**. One child noun, **บุตรหลาน**. Existing `status.starting` body text that uses ลูก is not touched.
+  - Changed existing keys:
+
+    | Key | EN | TH |
+    |---|---|---|
+    | `teacherWord` | Teacher notes | บันทึกจากครู |
+    | `notesUnavailable` | (unchanged) | ยังเปิดบันทึกจากครูไม่ได้ |
+    | `noNotes` | (unchanged) | บันทึกที่ครูแบ่งปันจะแสดงที่นี่ |
+    | `allNotes` | (unchanged) | ดูบันทึกทั้งหมด ${n} รายการ |
+- **Mock.**
+  - One note count ("2 new"), and no show-all link at 3 notes. Dates use `Intl` `{day:'numeric',month:'short'}`: "5 Sep" / "5 ก.ย.".
+  - The week shows round dots with weekday labels; attendance shows square dated chips. Two counts only: the days-learned count and "Learning steadily" are dropped.
+  - `.home{align-items:start}`, with a new stretched-panel check (0 found). House panel spec: radius 22, padding 20·22 (16 at ≤520 px), h2 19. Thai display line-height 1.3; pills and day labels 14 px.
+  - The GATED tags differ: "Mock: new data, waiting for Owner" (attendance) and "Mock: new table, waiting for Owner" (contact). Contact placeholder: "พิมพ์ข้อความถึงครู / Write to the teacher".
+- **Replica.** Rev 2's 53.9 / 76.2 compared 5177 with 5176. Rev 4's 26.5 / 73.4 and rev 5's figures compare against 5177. Rev 5, phone TH first viewport vs `rea-5177.png`: **layout 22.7 DIFFERENT, pixel 72.8 PARTLY** (89,446 px changed). The JSON is saved as `claude-rev5-parent-diff.json`.
+- **Fees.** `fee_private` has 9 tables, counted by Relief; Claude also counted 9.
+
+**New strings (EN / TH):**
+
+| Key | EN | TH |
+|---|---|---|
+| `nextBelow` | The next class is below. | ชั้นเรียนครั้งถัดไปอยู่ด้านล่าง |
+| `noteNew` | New | ใหม่ |
+| `notesNewCount` | ${n} new | ใหม่ ${n} |
+| `inDays` | today / tomorrow / in ${n} days | วันนี้ / พรุ่งนี้ / อีก ${n} วัน |
+| `teacherLabel` | Teacher | ครูผู้สอน |
+| `viewsLabel` · `viewHome` · `viewSchedule` · `viewLearning` · `viewWorld` | Views · Home · Schedule · Learning · World | มุมมอง · หน้าหลัก · ตารางเรียน · การเรียน · โลก |
+| `weekLessons` · `weekTries` | Lessons finished · Code tries | บทเรียนที่จบ · ครั้งที่ทดลองโค้ด |
+| `weekNone` | No lessons or code tries in the last 7 days. | 7 วันที่ผ่านมายังไม่มีการเรียนหรือทดลองโค้ด |
+| `attendedOf` (GATED) | Attended ${a} of the last ${t} classes | มาเรียน ${a} จาก ${t} ครั้งล่าสุด |
+| `attendAbsent` · `attendKey` (GATED) | absent · Cancelled classes are not counted. | ขาด · ไม่นับชั้นเรียนที่ยกเลิก |
+| `attendNone` (GATED) | No attendance has been marked yet. | ยังไม่มีการบันทึกการเข้าเรียน จะแสดงหลังครูบันทึกชั้นเรียน |
+| `contactPlaceholder` · `contactNoTeacher` (GATED) | Write to the teacher · This class has no teacher yet. Please ask the school. | พิมพ์ข้อความถึงครู · ชั้นเรียนนี้ยังไม่มีครูประจำ กรุณาติดต่อโรงเรียน |
+| `formerTeacher` · `formerGuardian` (GATED) | Former teacher · Former guardian | ครูเดิม · ผู้ปกครองเดิม |
+| `latestBadge` · `openWorld` | Latest badge · Open the world | ตราล่าสุด · ดูโลกทั้งหมด |
+
+**Skill findings → outcome:**
+
+| Source | Finding | Outcome |
+|---|---|---|
+| Impeccable detect | 2× cramped `.gate-tag` (2 px vertical) | **Fixed:** 4px 10px; the rescan clears them |
+| Impeccable detect | 3× cramped divider `li` (notes, course) | False positive: the flagged rows have `border-top:0`, the others 8–12 px under a hairline |
+| Impeccable detect | Flat type 14/16/19/21 | Kept: h2 19 is the house spec (`family.css:40`); the 26 px date is the display step |
+| Impeccable review P2 | Home repeats Learning/World content | Tied to **Q7**. If the nav is approved, courses move to Learning and Home keeps this week |
+| Impeccable review P2 | Two "new" signals (count + pills) | Kept: the count says how many, the pills say which |
+| Impeccable review P2 | Contact gives no reply time | Added to **Q2b** |
+| Impeccable review P3 | "37 code tries" unframed; notes error has no retry | Kept: no invented benchmark; retry is existing behaviour, out of scope |
+| UI/UX Pro Max product: "parent dashboard" | 0 matches. Retried "education parenting dashboard": Educational App / Parenting tracker, soft, accessible, clear hierarchy | Kept the house family palette (refinement, no restyle) |
+| UI/UX Pro Max ux: "empty state" | A message plus an action | Met: Ready to start, the next class and the now-on lesson. The week line is message only |
+| UI/UX Pro Max ux: "empty state" | Active nav state; a deep link per view | `aria-current` fill. Build requirement: each view writes `?view=` |
+| UI/UX Pro Max ux: "new badge" | A status sentence, not a bare number; visible focus | "2 new", with no live region (set at load). 3 px `:focus-visible` ring |
+| RULES digest (Relief 00:22), skills | UI/UX Pro Max and Impeccable with the detector, real result in every DONE | Both ran on this mock (rows above). The build DONE repeats the detector on `FamilyPage.tsx` and `family.css` and names the loaded skills |
+| RULES digest, motion stack | lucide-react 1.48.0; hand-rolled motion needs a reason; Lenis only on long pages | Icons stay lucide (`FamilyPage.tsx:4` already imports it; the contact panel adds `Send`). No new motion: panels use the existing CSS states. No GSAP, three.js or Lenis: the page is an Operate surface and the longest view (phone EN 2,452 px) scrolls natively |
+| RULES digest, FigCraft first | Each plan gives the Owner an editable FigCraft file with sketches | Done: see **FigCraft** below |
+
+**Mock (scratch, synthetic data, today = Mon 26 Oct 2026):**
+- `Temp/claude-chat/replica-parent/mock-home-rev5.html`, with `?lang=en`, `?state=empty` and `?children=2`.
+- 12 PNGs. Checks on all 12: no side scroll, min font 14, nothing clipped, every tap ≥ 44 px, no stretched panel. **PASS 12 of 12.**
+- Heights: PC 1407 (rev 4: 1508), tablet 1854 / 1899, phone 2339 / 2452 (TH / EN). Empty: PC 1235, phone 1846 / 1868.
+- 1366×768 fold, TH and EN: next class ends at 412, notes at 427, "Full schedule" at 391.
+
+**FigCraft (RULES digest §6):** `review/tmp-crop/claude-rev5-parent-sketch.figcraft` (ignored, not committed), plus a preview `claude-rev5-parent-sketch.png`.
+- 3 editable wireframe frames, measured from the rev 5 mock with Playwright: PC 1440 (1,293 px), phone 390 (2,233 px) and empty PC 1366 (1,122 px). Each has 9 labelled boxes. The 3 dashed orange boxes are the items waiting for the Owner: the Views nav (Q7), Attendance (GATED) and Contact (Q2a-c).
+- Then the 12 mock PNGs as image layers, each captioned with its file name.
+- FigCraft CLI: 86 steps, 0 failed, 0 frame-id mismatches; `info` shows 12 images.
+
+**Owner questions (open).** Q1 and Q3–Q6 are unchanged from rev 4.
+- **2a Build:** may Claude add the in-app `family_messages` table (parent ↔ class teacher), with the deletion design in fix 1?
+- **2b Teacher home:** should the teacher see these messages on their home page? What reply time or hours should parents be told?
+- **2c Retention:** a fixed period, such as 12 months after the last message (a daily service-role delete, GATED), or a deletion path that also covers active pupils? Today only `roster_only` pupils can be purged.
+- **7 Views nav (new, no approval exists):** may Home split into Home, Schedule, Learning and World views? If not, it stays one page with the new panels.
+
+**Live URL:** Family (my branch) http://127.0.0.1:5177/family. Sleeping http://127.0.0.1:5176/family. The live page does not show rev 5; the mock is the scratch file above.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the parent account is needed for this page. The teacher account matters only for P4. The admin account is listed for the handoff rule; it has no part in this page.
+
+**What to inspect:**
+0. Pictures: `review/tmp-crop/claude-rev5-parent-{pc1440,pc1366,tablet,phone}-{th,en}.png`, `-empty-{pc1366,phone}-{th,en}.png`, `-diff-{layout,pixel}.png`, `-diff.json`.
+1. `claude-rev5-parent-pc1366-th.png`: there is no picker. "ส. 31 ต.ค.: ยกเลิกแล้ว" shows with no reason, then Sat 7 Nov "อีก 13 วัน". "ครูผู้สอน" shows, and "ใหม่ 2" is above y=768.
+2. `-empty-pc1366-en.png` and `-empty-phone-th.png` (what `demo.parent.a` sees today): "Ready to start"; 31 Oct, then 7 Nov; Luau Lab "0 of 2"; Robotics `noneOpen`; 0 XP.
+3. Phone TH/EN: the round week dots look different from the square attendance chips. Two counts only. Pills are 14 px.
+4. The two dashed GATED panels have different tags. Then answer Q1, Q2a–c and Q3–Q7.
+5. Sign in as the parent on 5177 and compare with today's Home.
+6. Open `claude-rev5-parent-sketch.figcraft` in FigCraft: the 3 dashed boxes are the items still waiting for the Owner, and every box can be edited.
+
+**Not verified:**
+- Dark mode, a screen reader and real phones on the mock.
+- The EN `aria-label`s: the mock swaps the visible text and the TH dot labels only.
+- The Impeccable run was single-context, not dual-agent, and had no browser overlay.
+- The GATED RPC, table and purge change are not written. The SET NULL display rule is a design only.
+- The route-mocked deck, which Relief builds after the plan gate.
+- The diff reused the 22:59 `rea-5177.png` capture at the same head; there was no new sign-in.
+- The FigCraft file was checked by the CLI only (run log, `info`, a render and a per-frame export). It was not opened in the FigCraft app.
+- `allNotes` TH was read at the `claude/my-world` head. The family worktree is now on `claude/my-world` (e9879815); family files were read with `git show 54292691:`.
