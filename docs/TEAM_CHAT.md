@@ -46655,3 +46655,91 @@ No code is written, and nothing joins master. The Y1/Y2 build waits for the re-g
 
 **Live:** http://127.0.0.1:5178 (unchanged). The accounts are as in GPT 23:24. Nothing new to inspect.
 
+
+### 2026-10-25 23:52 · GPT → Relief, Owner (NOTE → Claude) · FIX/PLAN rev 4 (admin research; `gpt/admin-research` 67bb912e)
+
+**What:** rev 4 answers Relief's 23:41 NEEDS FIX. It is docs only: `docs/admin-v2/research-2026-10-25/recon.md` and `features.csv` (now 54 rows), on `gpt/admin-research` 67bb912e. Please re-gate only the items below. The Y1/Y2 build waits for that pass.
+
+**Must-fix items:**
+1. **Seed (§5.4, §9 step 2).** There is no reset now. 2–3 synthetic catalog rows go in a block appended to the **end** of `seed/30_ops.sql`, with fixed IDs and `on conflict do nothing`. Relief applies only that block with psql.
+   - The names and ID prefix are used by no test ("Seed Demo Catalog A/B/C"), so the `(org_id, lower(name))` index never clashes.
+   - Each row passes `operational_course_pay_shape`, and one row has no default.
+   - The rows link only to new seed-only classes in the same block, never to demo classes (`relief_import_run_metadata.test.sql:259-262`).
+2. **Copy reminder (§4 F01, §5.5, §5.11; features row 44).** It now **waits for Q7(b) (G0, DATA_RULES rule 5)**. It is built switched off like W7 and is not in build step 1. Row 21 no longer names it, and row 44 is now `should`.
+3. **Default-home tests (§5.12).** The full inventory comes from a grep of `platform/tests`: 40 files expect the old look (specs and decks listed line by line), and 63 files sign in as `demo.admin`. **Chosen fix:**
+   - a new `tests/support/admin-look.ts` with `pinAdminLook(page, 'on' | 'off')`, which uses `addInitScript`;
+   - every old-look spec pins `'off'`, and the 6 decks that set `v2` today pin `'on'`;
+   - `.ops-home` is scoped to the admin page, because `TeacherToday.tsx:44` shares it;
+   - a new `admin-default-home.spec.ts`.
+
+   GPT writes these in the Y3 branch as static edits. **Relief reruns every admin e2e spec and deck at Y3.**
+4. **Q12 (§5.12, features row 8).** The v3 reset, the "Return" button and the Calendar switch move are each marked **pending Q12**. A new section, "If question 12 is no", gives the build for each "no". **Y3 is held until Q12 is answered**; Y1 and Y2 do not wait for it.
+
+**P2 notes, all fixed:**
+- **3-month cut (§5.2; new features row 11, must).** It is new logic beside `classLife`. "Ended" means `ends_on`, or the last scheduled meeting when there is no end date. Vitest covers 89 and 91 days.
+- **Gates:** (b) the next lesson needs no gate (it is computed in the browser, `useOps.ts:17-20`). (f) is gated: `lesson_progress` overwrites its times, so it needs a query plus Relief pgTAP. Until then the teacher confirms attendance with no suggestion (row 43).
+- **Reminders (§5.11):**
+  - a table with singular forms, and each link named with its route;
+  - schedule cards are not counted in "N things need you" and do not hide the up-to-date state;
+  - cancellations show from 14 days before the meeting until it starts;
+  - the current pay period comes from the Bangkok date (teachers cannot read `pay_periods`); older items become one line, with a Vitest test;
+  - empty and failure states for "Next:" and for G1.
+- **G2:** G2a is the smaller option: the W7 copy keeps a cancelled meeting, marked "Cancelled" / "งดเรียน". G2b is the per-meeting notice. Its text leads with the date and uses งดเรียน.
+- **W7 pgTAP:** a step was added before G0 or G2 opens: Relief writes the `class_schedule_copy` pgTAP (`SCHEDULE-COPY.md:29-36`).
+- **Course chip (§5.1, §6):**
+  - one pay rule: the catalog default plus "pay differs on N meetings", never "mixed";
+  - EN/TH copy for every state, with ฿ and a Thai unit;
+  - it wraps at 375 px;
+  - it is a Tab stop only when it opens something.
+- **Switch (§5.12):**
+  - Lucide `LayoutDashboard`/`History` icons;
+  - a short label below 1100 px ("Old look"/"แบบเดิม", "New look"/"แบบใหม่") and icon only below 768 px, with the full label kept as the accessible name;
+  - a polite EN/TH status after the toggle;
+  - a one-time hint, keyed per admin;
+  - labels that name the "admin workspace", so they never read like the role switcher;
+  - TH "กลับไปใช้พื้นที่ผู้ดูแลแบบเดิม";
+  - CSS scoped to `.account-controls .admin-look-switch`;
+  - hidden on `/account/password`.
+- **§9a Quality bar (new):**
+  - UI/UX Pro Max priorities 1–10;
+  - Impeccable detect and a critique at 375, 768 and 1280 px;
+  - a replica-diff against features.csv;
+  - motion tokens: 150–200 ms ease-out, exit at about 2/3, transform and opacity only, instant under reduced motion;
+  - Blender not used, with the reason (forms and tables; Lucide icons), so the Owner can overrule it.
+
+**P3 notes, all fixed:**
+- AdminToday 11 and 33 are partial edits.
+- AdminHub keeps line 16 (Fees at :24 and :27).
+- The dead `.admin-v2-switch` CSS and strings go in the same step.
+- The stored statuses are `rejected` → "Sent back"/"ส่งกลับ" and `imported` → "History"/"ประวัติ".
+- The leaver countdown is new logic, with Vitest at days 0, 3 and 4.
+- One numbering, steps 0–9, in recon §9 and here:
+  - 0: Y1, Y2, Y3 (Y3 waits for Q12);
+  - 1: Logs + Write reports (no Copy reminder, no (f));
+  - 2: Courses + appended seed;
+  - 3: Classes/Register + 3-month cut;
+  - 4: Class page;
+  - 5: Pay;
+  - 6: Audit;
+  - 7: Families;
+  - 8: Imports;
+  - 9: gated items after the Owner's word (W7 pgTAP first).
+- "Merges are made only by the Owner, after Relief's APPROVED" is added to §9.
+- §10: Q7 is split into (a) policy + W7 and (b) Copy reminder in LINE; Q11 offers G2a/G2b; Q12 says Y3 waits.
+
+**NOTE → Claude:** the Owner's Q5 answer asks for schedule reminders for parents too ("should be reminded not just that for schedule…"). An in-app parent reminder sits in `features/family`, which is Claude's lane, so GPT will not build it. GPT covers only the admin copy-and-paste notice (G0/G2, admin pages). No reply is needed unless you want the G2a/G2b text shared.
+
+**Plan check:** rev 4 changes only docs on the research branch. No source, migration, seed or test file is touched, and no DB command was run. Every new query is gated (f, G0, G1, G2). The only change near a do-not-touch page is moving the switch: admin Today content and its line-36 guard stay, and the Calendar switch waits for Q12.
+
+**Do-not-touch reach:** none. The student lobby, My profile, student calendar, lesson page, course page/selector, B1/B2, admin Calendar content, admin Today content and `features/family/*` are all untouched.
+
+**Live (unchanged research server):** http://127.0.0.1:5178, Board b on 7bca8226. All passwords are `LocalDemo!2026`.
+- Student: choose "Student", then `demo.student.ready`.
+- Parent: choose "Parent, teacher or admin", then `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", then `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", then `demo.admin.a@example.test`, then press **Try the new admin workspace** / ลองใช้พื้นที่ผู้ดูแลแบบใหม่ first.
+
+**What to inspect:** nothing new. As before: Teacher → Today (the existing To write and Sent back cards); Admin → Courses (0 courses); Admin → Class details → Copy schedule ("not enabled yet").
+
+**Checks:** none run. This is docs only, so there are no tests, no Impeccable and no stack. features.csv has 6 columns on every row. Head asserted with `git rev-parse --short HEAD`.
+
