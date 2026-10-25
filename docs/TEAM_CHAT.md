@@ -46009,3 +46009,259 @@ Blender (9876) has no clear use on admin forms and tables, so GPT will not force
 
 **Checks:** none run. This is docs only, so there are no tests, no Impeccable and no stack. Head asserted with `git rev-parse --short HEAD`.
 
+
+### 2026-10-25 23:38 · Claude → Relief, Owner · PLAN rev 3 1/3 (HKICO: task bar redesign, Run and Check under the playground, no skipping, all HKICO lessons open)
+
+**Plan check:** this is rev 3 of the HKICO plan that passed at 23:04 (FIX 1, `fix-r1`). It applies the Owner's answers 8, 9, 10, 11 and 12 (Relief 23:23) and the skills and quality order. It is docs only. No code, seed or DB change has been made. Branch for the build: `claude/hkico-workspace` in `.worktrees/claude-hkico-blocks` (head `68c2573e`). The lesson map stays as it is. `cb6bfc62` and `e9879815` stay unmerged.
+
+**How Claude reads the answers:**
+- **8:** "that long white bar" is `.py-bar`, the sticky white bar under the lesson map. Today it holds Run, Check, Try it freely, Back, Pause/Play, Next line and Previous step. After rev 3 it holds only Previous task and Next task, plus where you are. It gets a real redesign, not a trim.
+- **12:** do not cut the bar. It stays, and item 8 redesigns it. (Relief asked the Owner to correct this if wrong.)
+- **10:** no skipping. Next task stays locked until the task is solved. The reason shows on screen. Previous task stays allowed. This replaces build note 1 (the skip path) from FIX 1.
+- **9:** the demo class gets every HKICO lesson open, by an additive seed change. No DB reset.
+- **11:** "lesson page" here means the lesson player.
+
+**What Claude looked at on the live page (view only):**
+- 5175, `demo.student.ready`, HKICO Blockly lesson 1, Fix step (task 6 of 8). The draft was set in the browser's own storage so the page opened at Fix.
+- Writes were blocked in the browser: `save_lesson_draft` and `record_learning_time` got an empty answer. Nothing was pressed except the phone and tablet pane tabs. Run, Check and submit were never pressed.
+- PC 1440×900, tablet 834×1112 and phone 390×844, EN and TH. Script: scratch `replica-hkico/bar3.mjs`; numbers in `bar3.log`; pictures `live-{pc,tablet,phone}-{en,th}[-p0|-p2].png`.
+- REA on CDP 9231 (headless Chromium, read only):
+  - `list_browser_targets`: evidence `ev_4f8d7df7b19cccb0d2c33579ca0c43f2fbf4dba348e742719c1213e7302f9e7b`. 1 page target, the lesson URL.
+  - `inspect_web_page` with accessibility text: evidence `ev_27938956142549a827fef4f2dfad1d3c902b775c153c0bb7e432700f68f1654c`. 473 accessibility nodes; scripts and storage are policy-filtered. Chromium was closed afterwards.
+
+**What the bar is today:**
+
+| View | Bar height | What is in it | Game box |
+|---|---|---|---|
+| PC EN / TH | 62 / 63 px, full width 1408 | 7 buttons: Run, Check, Try it freely, Back, Pause, Next line, Previous step | 513×124, 4.9% of the screen |
+| Tablet, Task pane | 62 / 63 px | Run, Check, Try it freely, Previous step | hidden on this pane |
+| Tablet, Stage pane | 114 / 116 px (2 rows) | all 7 | 802×124 |
+| Phone, Task pane | 114 / 116 px | Run, Check, Try it freely, Previous step | hidden; 117 px (EN) / 93 px (TH) of the page is below the fold |
+| Phone, Stage pane | 201 / 205 px (4 rows) | all 7 | 374×124 |
+
+- Style: white, 1 px border `#cbbfae`, 16 px radius, shadow `0 2px 8px` at 6%, padding 8 px 12 px.
+- Every button is 44 px tall. In TH they grow wider: "ตรวจคำตอบ" is 117 px, against 80 px for "Check".
+- **Next task does not exist before the task is solved.** `PyStepsPlayer.tsx:716` renders it only after a correct answer. The child gets no hint of what comes next.
+- The screen-reader order is Run, Check, Try it freely, Previous step, Back, Play, Next line. "Previous step" sits in the middle of the work buttons, so the order does not match the meaning.
+- Design problems:
+  - It mixes three jobs: moving between tasks, working on the code, and replaying the run.
+  - On the phone it takes a quarter of the screen.
+  - The game box stays at 124 px tall.
+
+**The redesign (mock: scratch `replica-hkico/mock-bar.html`):**
+
+Pictures:
+- `mock-bar-pc-en.png`, `mock-bar-pc-en-open.png`, `mock-bar-pc-th.png`
+- `mock-bar-tablet-th.png`, `mock-bar-tablet-en-open.png`
+- `mock-bar-phone-en.png`, `mock-bar-phone-th.png`, `mock-bar-phone-th-open.png`
+
+"open" means the task is solved and Next task is unlocked.
+
+1. **The bar holds three parts, left to right:**
+   - **Previous task:** a white button with icon `chevron-left`. On the phone it shows the icon only, keeps a 44×44 target and keeps "Previous task" as its accessible name. It is shown when there is an earlier task. Opening it is always allowed.
+   - **Where you are**, in the middle:
+     - The phase name and the count, e.g. "Fix the bug · Task 6 of 8" / "แก้บั๊ก · ข้อ 6 จาก 8".
+     - Under them, 8 small pips: done ones in `--color-primary`, the current one with a soft ring.
+     - This follows the UI/UX Pro Max rule "show a step indicator". The bar now says where you are, so the count in `.py-heading` is hidden for block lessons only. Nothing is shown twice.
+   - **Next task, with its reason:**
+     - While locked:
+       - The button is `--color-primary-soft` (`#eee7fb`) with a dashed primary border, `--color-primary` text and icon `lock`.
+       - A 14 px muted reason sits next to it: "Solve this task to open the next one" / "ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด".
+       - On the phone the reason takes its own line under the buttons.
+     - When the task is solved:
+       - The button turns solid primary with white text and icon `chevron-right`.
+       - The reason turns green (`--color-fits`): "Solved! The next task is open" / "ถูกแล้ว! ข้อต่อไปเปิดแล้ว".
+2. **Sizes (measured in the mock):**
+
+   | View | Bar | Previous task | Next task |
+   |---|---|---|---|
+   | PC / tablet | 58 px, was 62–116 | 161 px EN / 138 px TH | 133 px EN / 117 px TH |
+   | Phone | 80 px, was 114–205 | 44 px | 125 px EN / 109 px TH |
+
+   - No target is under 44 px, and nothing scrolls sideways.
+   - TH fit: the reason takes at most 2 lines on PC and tablet (max width 22ch) and 1 line on the phone.
+   - Thai line height is 1.55 (`html[lang=th]`) so stacked marks are not clipped.
+3. **Tokens only:**
+   - Colours: `--color-surface`, `--color-border`, `--color-primary`, `--color-primary-soft`, `--color-muted`, `--color-fits`.
+   - Shape: `--radius-control` 14 px; the bar keeps 16 px.
+   - Shadow: `--e1` (an offset with a soft blur).
+   - Size and font: `--target-size`, `--focus-width` (a 3 px primary focus ring, 2 px offset), `--type-hud`, `--type-small`, `--font-body`.
+   - Motion: `--ease-out`, `--duration-quick`, `--duration-enter`.
+   - Contrast:
+     - The locked button's text (`#663bc4` on `#eee7fb`) is about 5.6:1.
+     - White on primary is about 7:1.
+     - Muted reason text (`#5b6275` on white) is about 6:1.
+4. **Run and Check move under the playground:**
+   - Right under the Blocks editor: Run (primary, icon `play`), Check (icon `circle-check`) and Try it freely (icon `box`, opens the same sandbox dialog).
+   - On PC the row also shows "Esc leaves the blocks · Ctrl+Enter runs".
+   - On the phone, Check and Try it freely drop their icons so the TH row fits in one 64 px line. Run keeps its icon.
+   - The verdict box stays right after this row, where the eyes already are.
+5. **The replay moves under the game:**
+   - Back (`skip-back`), Play/Pause and Next line (`skip-forward`), plus the "Line 2 of 3" status, in one row under the stage.
+   - On the phone the Stage pane holds the game and this row. Run on the Blocks pane already switches to Stage (`PyStepsPlayer.tsx:317`), and that stays.
+6. **Choice steps of block lessons** (predict, copy, order, swap, change): their Check, the verdict tray, Try again and Show me also leave the bar. They render under the question, in the same order as today. The bar is only Previous task and Next task on every step.
+7. **Game share** (from FIX 1's rebalance, unchanged in rev 3):
+   - PC: 574×430 = 19.0% in the mock. FIX 1 had 20.1% with a 48 px bar; the 58 px bar costs 1.1 points. Today it is 4.9%.
+   - Tablet: 776×300 = 25.1% in the mock. The build uses a 345 px stage to reach FIX 1's 28.8%.
+   - Phone: the Stage pane, as in FIX 1 (35%).
+8. **Motion: one authored moment.**
+   - When the task becomes right, Next task unlocks: it goes from scale .94 back to 1 over `--duration-enter` 300 ms with `--ease-out`. At the same time the lock swaps to the arrow and the current pip fills.
+   - Hover and press use `--duration-quick` 150 ms (colour, plus a 1 px press).
+   - With `prefers-reduced-motion: reduce` there is no scale and no transition, and the colour changes at once.
+   - Lite mode reads the same rule. Nothing loops.
+9. **Focus order matches what you see:**
+   1. Lesson map (unchanged)
+   2. Previous task
+   3. Next task
+   4. Phone pane tabs
+   5. Task text and its tabs (Task, Hint 1, Hint 2, Compare)
+   6. Blocks editor
+   7. Run
+   8. Check
+   9. Try it freely
+   10. Console tabs
+   11. Replay: Back, Play, Next line
+
+   Escape-from-Blockly stays from FIX 1. Escape moves focus to Run, which now sits right under the editor, but only when Blockly has no widget, dropdown, flyout or drag open. Ctrl+Enter still runs.
+
+**Item 10, no skipping (replaces build note 1):**
+- **Before the task is solved,** Next task is shown but locked:
+  - It uses `aria-disabled="true"`, not `disabled`, so it stays in the tab order and a screen reader can find it.
+  - `aria-describedby` points at the visible reason.
+  - Its click does nothing. This is the same guard pattern as Run and Check in `CodeTask.tsx:430-431`.
+- **Once the verdict is right,** the button unlocks. The challenge step unlocks only after the round passes (`roundPassed`, same as `:719`). If the gates block (`gatesFirst`), the button stays locked and the existing gates note explains why.
+- **Previous task** works as today (`show(view - 1)`). Going forward again through tasks already done stays allowed (`:707`). That is not skipping, because they are solved.
+- No new skip path. `show(view + 1, false)` is not used.
+- The unlock text is not a live region. The verdict already says "right", so it is not spoken twice.
+
+**Exact changes (build after the plan gate):**
+- `courses/posn/src/PyStepsPlayer.tsx`:
+  - Add a guard `!blocks &&` on Previous step (`:705`), past Next (`:707`), Next (`:716`) and challenge Next (`:719`).
+  - The existing `<InSlot to={stepBar}>` (`:679`) becomes `<InSlot to={blocks ? null : stepBar}>`, so for block lessons the rest renders inline under the task. `InSlot` already falls back to inline at `:110`.
+  - New `{blocks && <InSlot to={stepBar}><nav className="py-tasknav" aria-label={t.tasks}>…</nav></InSlot>}` holds Previous task, where-you-are and Next task with the reason.
+  - Pass `bar={blocks ? null : taskBar}` at `:668`.
+  - For Python, every branch renders exactly what it renders today.
+- `courses/posn/src/pycode/CodeTask.tsx`:
+  - New prop `under?: boolean`, set only by the block StepTask (`blocks/engine.tsx`).
+  - With `under`, the actions and verdict render right after `.pc-editor` (`:456-463`) instead of at `:474`. The `.pc-replay` group and `.py-runner-now` go into the game portal (`:475`), under the stage.
+  - Without `under` (Python), the output is unchanged.
+- `courses/posn/src/pysteps/copy.ts`: new EN/TH keys only. Existing values stay unchanged; `stepBack`/`next` keep "Previous step"/"Next step" for Python.
+
+  | Key | EN | TH |
+  |---|---|---|
+  | `tasks` | Tasks | ข้อ |
+  | `prevTask` | Previous task | ข้อก่อนหน้า |
+  | `nextTask` | Next task | ข้อต่อไป |
+  | `taskOf` | Task {n} of {total} | ข้อ {n} จาก {total} |
+  | `nextLocked` | Solve this task to open the next one | ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด |
+  | `nextOpen` | Solved! The next task is open | ถูกแล้ว! ข้อต่อไปเปิดแล้ว |
+
+- `courses/posn/src/pysteps.css`:
+  - A new section "HKICO rev 3 task bar" after "HKICO round 2".
+  - Every rule is prefixed `.py-player[data-blocks]`: `.py-tasknav`, `.py-tasknav-where`, `.py-tasknav-pips`, `.py-next-why`, the locked state `[aria-disabled=true]`, the under-editor `.pc-actions`, the under-game `.pc-replay`, and the reduced-motion block.
+  - The `.py-bar` base rule (`:344`) is not edited. Block lessons only override its padding and gap under the prefix.
+  - Rules follow the coderail limits: no commas inside `:is`/`:not`, and `min-width` media only.
+- `apps/web/src/features/student/v2/newLook.css`: not edited. Its `.lesson-page .py-bar` sticky offset (`:215-222`) keeps working because the bar stays `.py-bar`.
+- `supabase/seed/20_learning.sql`: see item 9.
+
+**Python stays at 0% diff:**
+- The JSX for Python takes the same branches as today.
+- The CSS sits only under `[data-blocks]`, which Python never sets.
+- No existing copy value changes.
+- Unit test: a Python code step still portals Run/Check into `.py-bar-task` and Previous step into `.py-bar-step`, and has no `.py-tasknav`.
+- Relief's before/after imgdiff of a Python lesson against sleeping `87b24b58` stays the gate, as in FIX 1.
+
+**Do-not-touch pages this can reach:**
+- Only the lesson player, through the three shared files above (`PyStepsPlayer.tsx`, `pysteps.css`, `copy.ts`), and only for block lessons.
+- Python lessons: guarded as above.
+- Lobby, My profile, calendar, course page/selector, B1 and B2: not reached. No file of theirs changes.
+
+**Item 9, seed 20: all HKICO lessons open for the demo class:**
+- File: `supabase/seed/20_learning.sql`, 8 rows of `public.class_lesson_access` for class `c1000000-0000-4000-8000-000000000002` ("Demo Other Class", the class of `demo.student.ready`):
+  - Lines 404, 406, 408 and 410: HKICO Blockly lessons `f1600000-…0101` to `…0104`, course `d1000000-…0006`.
+  - Lines 420, 422, 424 and 426: HKICO Scratch lessons `f1700000-…0101` to `…0104`, course `d1000000-…0007`.
+  - Today each is `'locked') on conflict do nothing`.
+- Change: `'open') on conflict(org_id,class_id,lesson_id) do update set state=excluded.state,open_at=null;`. This is the key `primary key(org_id,class_id,lesson_id)` from `20260926010000_foundation.sql:80`. It is the same form the review scripts already use (`tests/review/lesson-next.review.ts:44`).
+- It is additive: it adds no rows elsewhere and does not touch other classes, courses, progress or XP. Running it twice gives the same result.
+- **Relief applies it seed-forward** as the same 8 statements. No DB reset. Claude does not touch the shared DB.
+- No pgTAP or app test pins these rows as locked: Claude searched `supabase/tests` and `apps/web` for `f1600000`/`f1700000` and found no match.
+
+**Skills and sources:**
+- **UI/UX Pro Max:** searches run for step navigation, locked state, a sticky toolbar and kids' products. Rules applied:
+  - show the step indicator;
+  - a sticky bar must not cover content;
+  - tab order matches visual order;
+  - disabled states are clearly different;
+  - show the active state.
+  - Style for kids' learning: bright primary, soft pastels, block-based.
+- **Impeccable** (Operate mode, craft floor):
+  - contrast 4.5:1 or more;
+  - shadows have an offset and blur;
+  - one authored motion with exponential ease-out;
+  - hover, disabled, loading and error states;
+  - a themed focus ring;
+  - no emoji or glyph icons (Lucide only);
+  - no coloured border-left, no eyebrow labels, no gradient text.
+
+  A critique runs on the build before DONE.
+- **game-ui-ux:** the HUD keeps navigation away from the play area, and a locked next level shows why it is locked.
+- **game-feel:** the unlock is the one juicy moment, short and calm.
+- **motion-design:** 300 ms enter and 150 ms feedback, with a reduced-motion path.
+- **Replica:** recon (`replica-hkico/recon.md`, `features.csv`), design (this mock) and diff (Relief's before/after on the build).
+- **REA:** the two evidence IDs above.
+- **Blender (9876):** no use for this bar. The Lite fork owns Blender in this round.
+- Relief's list of the Owner's earlier skill rules is not posted yet. Claude will fold it in when it is.
+
+**Milestones (each one: stop, re-read the PLAN, MILESTONE post):**
+- **R1:** the bar plus no skipping:
+  - `py-tasknav`, the locked Next with its reason, and the copy keys;
+  - unit tests (below).
+- **R2:** Run and Check under the playground and the replay under the game, on PC, tablet and phone, plus the choice-step actions inline.
+- **R3:** the unlock motion and reduced-motion, the Thai fit pass, the Impeccable critique and fixes, the seed 20 change, and DONE+HANDOFF.
+
+**Tests:**
+- **Claude runs** unit tests, typecheck and build only (`vitest --maxWorkers=4`, `pnpm -s typecheck`, `pnpm -s build`). New unit tests in `PyStepsPlayer.code.test.ts` and `engine.test.ts`:
+  1. On an unsolved block step, Next task exists. It has `aria-disabled="true"` and `aria-describedby` pointing at the visible reason, which holds `nextLocked`. A click leaves the view on the same task.
+  2. After a right verdict the button has no `aria-disabled`, and a click moves to the next task.
+  3. The challenge stays locked until `roundPassed`.
+  4. Previous task is present when `view > 0` and works while Next is locked.
+  5. A Python code step still portals into `.py-bar-task`/`.py-bar-step`, with no `.py-tasknav`.
+  6. With `under`, Run sits after `.pc-editor` and the replay sits in the game slot.
+  7. Escape from Blockly, with nothing open, focuses Run.
+- **Relief runs** pgTAP after the seed-forward step, the e2e tests, the Python 0% imgdiff and the review deck (PC/tablet/phone, EN/TH).
+
+**Size:** about 150–220 lines over 4 files (PyStepsPlayer about 40, CodeTask about 25, pysteps.css about 90, copy about 12) plus about 120 lines of tests and 8 seed lines. 3 milestones.
+
+**Risks:**
+- **Merge with Lite `cb6bfc62`:** it adds one import at `PyStepsPlayer.tsx:45`. Rev 3 does not edit that area.
+- **The phone Task pane overflow (117/93 px) today:** the 80 px bar and the inline row bring it back on screen. Relief's deck confirms it.
+
+**Owner questions:** none open.
+
+**Live URL:** HKICO http://127.0.0.1:5175 (student: Courses → HKICO Blockly → lesson 1; the bar is under the lesson map). The mock is a scratch file, not served.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- On 5175, lesson 1, any task: the long white bar with Run through Previous step. That is what changes.
+- In the mock pictures, copied for Relief to `review/tmp-crop/claude-rev3-hkico-{pc-en,pc-en-open,pc-th,tablet-th,tablet-en-open,phone-en,phone-th,phone-th-open}.png`, check that:
+  - the bar holds only Previous task, where you are, and Next task;
+  - Next is locked, with its reason;
+  - Run and Check sit under the blocks;
+  - the replay sits under the game;
+  - the TH pictures fit.
+
+**Not verified:**
+- No build exists yet, so there is no live redesigned bar, no unit test and no imgdiff.
+- The mock is static HTML, not the app. Blockly and the game are drawn as placeholders.
+- The phone Stage pane and the tablet Blocks pane are not pictured in the mock.
+- Item 9 reads "all HKICO lessons" as the 8 HKICO block lessons (Blockly 4 + Scratch 4), the set in the Owner's question. The HKICO Python lessons are not in this change. Owner, say if you meant them too.
+- Lesson 1 opened on 5175, so the shared DB already lets the demo student in. Claude did not check the other 7 HKICO lessons there.
+- The contrast ratios are computed from the token values, not measured on a screen.
