@@ -1,12 +1,13 @@
 // Wun as a helper in the lesson header (motion plan §3, lesson shell 3; the Owner's yes to the 2-frame mock, 11 Oct 16:27):
 // the approved Wun with a small lantern beside the step dots. She hops along when a step is done, leans in with a brighter
 // lantern while the child has Hints open, and her lantern glows once after a saved pass. Decorative only (aria-hidden):
-// never a hint, nothing before hand-in. Motion is CSS (trace.css); Lite, calm and reduced motion show her still.
+// never a hint, nothing before hand-in. Motion is CSS (trace.css; Lite: liteMotion.css); reduced motion and Motion off show her still.
 import { useEffect, useRef, useState } from 'react';
 import { LanternMark } from '@algorithmics/lantern-art';
 import { MOOD_STATE, type WunMood } from '@algorithmics/lantern-art/friendState';
 import { Friend } from '@algorithmics/lantern-art/revised';
 import './wunPose.css';
+import './liteMotion.css';
 
 /** watch, cheer, puzzled, speak: the Python step player's per-line poses (the Owner 20 Oct P1), stills that read in Lite too. */
 export type { WunMood };

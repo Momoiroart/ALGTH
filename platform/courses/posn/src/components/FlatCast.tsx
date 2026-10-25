@@ -8,6 +8,7 @@ import { Friend, RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { CAST_SLIMES, signLabel, type ActorBeat } from './SceneBeat.tsx';
 import type { WunMood } from './WunHelper.tsx';
 import './flatCast.css';
+import './liteMotion.css';
 
 /** alt: every other replay step, so two steps of the same kind in a row still look different (a new nudge of the pose).
  * say: what a print line put on the screen, in a speech bubble at Wun's head with its tail to her. */

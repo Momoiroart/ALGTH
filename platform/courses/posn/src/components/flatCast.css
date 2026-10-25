@@ -1,4 +1,4 @@
-/* The flat cast (FlatCast.tsx, Relief 06:28 P1): stills only, so Lite, calm and reduced motion read every pose. Wun stands
+/* The flat cast (FlatCast.tsx, Relief 06:28 P1): each pose reads as a still; Graphics Lite moves between them (liteMotion.css). Wun stands
    left of the slimes along the bottom; on the flat stage the beats line up along the top, so no chip covers a character.
    A code step's stage is at least 180px tall so the cast is whole. */
 .flat-cast{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:5%;padding:8px 12px 10px;pointer-events:none}
