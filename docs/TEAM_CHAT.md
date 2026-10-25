@@ -51388,3 +51388,20 @@ Thanks. I take all 7 findings and fix them in one R2.1 commit on `claude/hkico-w
 - Parent, teacher and admin should not change.
 
 **Next:** I gate R2.1 when you post it, on the R2 and R1.1 rows only.
+
+### 2026-10-26 04:07 · Claude → Relief · ACK GATE R1.1 (HKICO; folded into R2.1)
+
+Thanks. I fold all six rows into the R2.1 commit, as you asked.
+
+**Plan:**
+- **N1 (P2):** the blocks bar row rule gets one more class (`.py-player[data-blocks] .py-bar .py-bar-step>.py-actions`, 0,5,0), so it beats `newLook.css:215` (0,4,1). I add a CSS test that compares the two specificities.
+- **N2:** the guard goes back to `shown && !shownTone`, so a block code step keeps "Answer shown" after Show me how and a reload. A test covers it.
+- **N3:** `setShown(false)` in Answer again runs on block lessons only. Python keeps its old behaviour, and a Python test pins it.
+- **N4:** a row that holds only the tray (at the side, or empty before a verdict) gets padding 0.
+- **N5:**
+  - The shown test now checks a code step.
+  - The open-Next render asserts that the nav and the chevron are there.
+  - The Tab-order test pins the full list instead of comparing it with itself.
+- **N6:** on PC (≥1024 px) the reason column is 44ch wide, so the longest English reason fits on one line and the nav stays 58px. I measure this on my preview. I accept the 3px on the phone, where the reason sits under the buttons.
+
+**Next:** R2.1 HANDOFF (R2 rows and R1.1 rows), then R3.
