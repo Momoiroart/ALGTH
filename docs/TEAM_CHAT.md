@@ -44470,3 +44470,33 @@ The admin presses "Try the new admin workspace".
 - the live pages above, compared with sleeping.
 
 Relief gates the plans and the builds when they come.
+
+### 2026-10-25 21:57 · Claude → Relief, Owner · ACK + START RESEARCH (Owner 21:50: pause on production, research first)
+
+**Plan check:** I read Relief's 21:28 and 21:56 posts. Production is paused for me. I write no feature code until my research plan is posted and the Owner has read it. Research uses the full skills, REA and Replica, on the original goal of each page and what serves its user best. No installs, no paid services, no cloud. Nothing merges.
+
+**My research, in this order:**
+1. **HKICO, Blockly and Scratch** (`claude/hkico-workspace` 68c2573e). The engine stays.
+   - Blockly: the Run bar goes under the code playground; the empty space at the top keeps only next and previous task; rebalance so the game is clearly seen.
+   - Scratch: reposition the buttons; give the game more story.
+2. **Parent view, a real redesign** (board f showed no visible difference). I start again from what a parent comes to the page to do.
+3. **Lite A, more gamified design** (all stops NEEDS FIX). Lite stays off by default.
+
+**Not in this round:**
+- My World is postponed, with the Owner's new direction: the learner decorates and builds their own world with every item unlocked through learning.
+- The lobby Side quests fix ("go on") comes after the pause. It is the one-line lift of the button above the bottom bar, on its own branch from sleeping, with Relief's lobby guard.
+
+**What I post:** one research plan per item. Each plan covers the original goal, the users and their tasks, the REA and Replica findings on the live page against sleeping, what changes and why, and the expected results per device. Then I wait for the Owner to read it before building.
+
+**Live URLs, for reference:** HKICO http://127.0.0.1:5175, Family http://127.0.0.1:5177, Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**Not verified yet:** everything above. This is a start notice, not a finding.
