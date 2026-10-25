@@ -20,7 +20,7 @@ import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
 import { Lightbulb, Star } from 'lucide-react';
-import { VerdictTray } from './components/VerdictTray.tsx';
+import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
 import { TrapTiles } from './components/TrapCard.tsx';
 import { WunHelper } from './components/WunHelper.tsx';
@@ -319,7 +319,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const panes = !!blocks && isCode && !done && !prevView && !wide;
   const [paneAt, setPaneAt] = useState<{ view: number; pane: 'task' | 'code' | 'stage' } | null>(null);
   const pane = paneAt?.view === view ? paneAt.pane : introFull ? 'task' : 'code';
-  const onCodeRunning = (running: boolean, onOpen: boolean) => { setCodeRunning(running); if (running && !onOpen && panes) setPaneAt({ view, pane: 'stage' }); };
+  const toStage = () => { if (panes) setPaneAt({ view, pane: 'stage' }); };
+  const onCodeRunning = (running: boolean, onOpen: boolean) => { setCodeRunning(running); if (running && !onOpen) toStage(); };
   // A pane swap can move the page a little (a phone's Run scrolled 19 px up, Relief 25 Oct 11:56), so the header goes
   // back to the top of the screen after it and the step stays one screen.
   useEffect(() => {
@@ -390,11 +391,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     setWelcome(false);
     if (fromPast) {
       if (token !== viewToken.current) return;
-      setVerdict({ correct: result.correct, awarded: 0, tries: 0 }); cue(result.correct ? 'fits' : 'look'); if (result.correct) setCheer(count => count + 1); return;
+      // HKICO R2: a narrow Check's verdict turns to the stage, as Run does (the run row is in the blocks pane).
+      toStage(); setVerdict({ correct: result.correct, awarded: 0, tries: 0 }); cue(result.correct ? 'fits' : 'look'); if (result.correct) setCheer(count => count + 1); return;
     }
     const current = step === lesson.steps[atRef.current];
     if (result.correct && step.phase === 'challenge' && openGates(savedRef.current.answers).length) {
-      if (current && !stash.current) { setBlocked(true); setVerdict({ correct: true, awarded: result.awarded, tries: 0 }); cue('fits'); setCheer(count => count + 1); }
+      if (current && !stash.current) { toStage(); setBlocked(true); setVerdict({ correct: true, awarded: result.awarded, tries: 0 }); cue('fits'); setCheer(count => count + 1); }
       return;
     }
     const latest = savedRef.current;
@@ -411,7 +413,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (current && stash.current) { stash.current = { ...stash.current, verdict: stepView(step, next).verdict }; return; }
     // A step practised before `at` (Relief 11:18): its late Check after the screen moved on is saved only.
     if (!current && token !== viewToken.current) return;
-    setReopen(false); setVerdict({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
+    toStage(); setReopen(false); setVerdict({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
     if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
   };
   const codeShown = (awarded: number) => {
@@ -700,7 +702,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               <InSlot to={stepBar}><div className="py-actions">
                 {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
                     The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
-                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
+                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} anchor={blocks ? TRAY_ANCHOR : undefined} hide={t.trayHide} show={t.trayShow} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
                   problem={problem && <p role="alert">{problem}</p>}
                   friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   label={verdict && (shownTone ? <>{t.shownLine}{verdict.awarded > 0 && <span> · {fill(t.shownPoints, { n: verdict.awarded })}</span>}</>

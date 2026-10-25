@@ -21,7 +21,7 @@ import { Prose } from '../components/Prose.tsx';
 import { ToolPanels, ToolsBar, type Tool, type ToolKey } from '../components/ToolsTray.tsx';
 import { WunHelper, type WunMood } from '../components/WunHelper.tsx';
 import { HintBody } from '../components/HintBody.tsx';
-import { VerdictTray } from '../components/VerdictTray.tsx';
+import { TRAY_ANCHOR, VerdictTray } from '../components/VerdictTray.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk, PyRunnerStep } from '../pysteps/types.ts';
 import type { Copy, Hint, Locale } from '../types.ts';
@@ -90,7 +90,7 @@ export interface CodeTaskProps {
   /** H1: the player's game slot beside Wun: the boxes go there (absent: they stay first in the task). */
   game?: HTMLElement | null;
   /** The player's action bar over the scene (the Owner 22 Oct): Run, Check, the replay and the verdict go there (absent:
-   * they stay under the console). */
+   * they stay under the console). Block lessons keep them in the step (HKICO R2). */
   bar?: HTMLElement | null;
   /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
   beat?: HTMLElement | null;
@@ -144,6 +144,7 @@ export function CodeTask(props: CodeTaskProps) {
   const { id, stepId, ask, locale, learner, code, wrong, passed, engine = python } = props;
   const t = useMemo(() => (engine.copy ? { ...props.t, ...engine.copy[locale] } : props.t), [engine, props.t, locale]);
   const { Editor, Program = CodeBlock } = engine;
+  const blocks = engine !== python;
   const textOf = engine.lines ?? ((program: string) => program);
   const [running, setRunning] = useState(false); const [loadedOnce, setLoadedOnce] = useState(false);
   // run.code: the program as it was at Run (the replay is a snapshot); id starts the replay again for each Run
@@ -313,6 +314,7 @@ export function CodeTask(props: CodeTaskProps) {
       tone={verdict ? (verdict.correct ? 'right' : 'look') : undefined}
       verdictKey={verdict}
       statusRef={verdictRef}
+      anchor={blocks ? TRAY_ANCHOR : undefined}
       hide={t.trayHide}
       show={t.trayShow}
       tab={verdict ? (verdict.correct ? t.rightPlain : t.notYet) : undefined}
@@ -424,29 +426,34 @@ export function CodeTask(props: CodeTaskProps) {
     </section>
   );
 
-  // Run, Check and the replay's Back / Play / Next in one row; the arrow keys step the replay here and in the console
+  // The replay's Back / Play / Next and the line that runs next; the arrow keys step it here and in the console (HKICO R2:
+  // no longer from Run, Check or Try it freely).
+  const replay = steps && now && !running && <>
+    <span className="pc-replay" role="group" aria-label={t.replayTitle} onKeyDown={runner.onKeyDown}>
+      {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
+      <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
+      {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
+      <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
+    </span>
+    <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
+  </>;
+  // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
+  // its replay under the stage.
   const actions = (
-    <div className="py-actions pc-actions" onKeyDown={steps ? runner.onKeyDown : undefined}>
+    <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       <button type="button" className={run || passed ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
       {!passed && <button type="button" className={run ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
-      {steps && now && !running && <>
-        <span className="pc-replay" role="group" aria-label={t.replayTitle}>
-          {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
-          <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
-          {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
-          <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
-        </span>
-        <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
-      </>}
+      {!blocks && replay}
     </div>
   );
+  const stage = <>{game}{blocks && replay}</>;
 
   const bar = props.bar ?? null;
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
-      {!props.game && game}
+      {!props.game && stage}
       {!railTask && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
       {firstExpected && <p className="pc-goal" aria-label={t.goalLabel} data-match={runEv ? runEv.first === null : undefined}>
         {firstInput.length > 0 && <span>{t.goalEnter} {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</span>}
@@ -461,18 +468,20 @@ export function CodeTask(props: CodeTaskProps) {
           onRun={() => void doRun()}/>
         <p id={`${id}-help`} className="trace-help pc-editor-help">{t.editorHelp}</p>
       </div>
+      {blocks && <>{actions}{verdictBox}</>}
       {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}
-      <section className="pc-console trace-tools" aria-label={t.console} onKeyDown={steps ? runner.onKeyDown : undefined}>
+      {/* HKICO R2: a block lesson has no console (the stage shows the run, the sentence below and the editor's mark the error). */}
+      {!blocks && <section className="pc-console trace-tools" aria-label={t.console} onKeyDown={steps ? runner.onKeyDown : undefined}>
         <ToolsBar id={`${id}-con`} title={t.console} open={conOpen} onOpen={key => { if (key) setConTab(key as ConsoleKey); }} tools={consoleTools}/>
         <ToolPanels id={`${id}-con`} open={conOpen} tools={consoleTools}/>
-      </section>
+      </section>}
       {/* The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: */}
       {/* the sentence is spoken from a status that stays on the page; one inserted already holding its text is often not read. */}
       {/* H1 review: it is about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. */}
       {runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!atEnd || undefined}>{runEv.sentence}</p>}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
-      {bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>}
-      {props.game && createPortal(game, props.game)}
+      {!blocks && (bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>)}
+      {props.game && createPortal(stage, props.game)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>

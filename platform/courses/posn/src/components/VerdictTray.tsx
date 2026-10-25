@@ -7,7 +7,10 @@
 import { useEffect, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, X } from 'lucide-react';
 
-export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show }: {
+/** HKICO R2: a block lesson's tray hangs under the lowest of these on screen (the task nav, the pane tabs, the replay). */
+export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay';
+
+export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor }: {
   /** The detail box's id (aria-controls). */
   id: string;
   /** Undefined while there is no verdict (the live region stays on the page, empty). */
@@ -25,6 +28,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   detail?: ReactNode;
   hide: string;
   show: string;
+  /** HKICO R2 (block lessons, TRAY_ANCHOR): the side panel is placed under these, wherever the tray sits in the player. */
+  anchor?: string;
 }) {
   const [folded, setFolded] = useState<{ key: unknown } | null>(null);
   const open = folded?.key !== verdictKey;
@@ -32,16 +37,27 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // The panel's top: 16px under the bar while the bar is on screen, 12px from the top once it scrolls away.
   const [top, setTop] = useState<number | null>(null);
   useEffect(() => {
-    const bar = tone ? box?.closest?.('.py-bar') : null;
-    if (!bar) { setTop(null); return; }
-    const place = () => setTop(Math.max(12, Math.round(bar.getBoundingClientRect().bottom + 16)));
+    const host = tone ? box?.closest?.(anchor ? '.py-player' : '.py-bar') : null;
+    if (!box || !host) { setTop(null); return; }
+    const panel = box.firstChild as HTMLElement;
+    const place = () => {
+      if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
+      // With an anchor: 16px under the lowest anchor on screen; a tall panel rises to end 16px above the screen's foot,
+      // but never over the task nav. Its full border-box height (a folded tray: the tab's).
+      const shown = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0).map(rect => rect.bottom);
+      const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor));
+      const tall = box.hasAttribute('data-folded') ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
+      setTop(Math.max(12, Math.round(Math.max(nav + 16, Math.min(lowest + 16, window.innerHeight - tall - 16)))));
+    };
     place();
     window.addEventListener('scroll', place, { capture: true, passive: true });
     window.addEventListener('resize', place);
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-    watch?.observe(bar);
+    watch?.observe(host);
+    // A pane switch or a new verdict body changes what the panel must clear.
+    if (anchor) { watch?.observe(panel); watch?.observe(box); }
     return () => { window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); };
-  }, [box, tone]);
+  }, [box, tone, anchor]);
   const side = top !== null;
   const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
   return (

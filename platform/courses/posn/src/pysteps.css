@@ -286,10 +286,10 @@
 .py-player[data-kind=code][data-pane] .pc-task-body>*{flex:none}
 /* The editor's drag and Ctrl+Enter help stays for screen readers; on a narrow screen the blocks need its room. */
 .py-player[data-kind=code][data-pane] .pc-editor-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* Each view keeps its own parts (and the spoken status lines). */
-.py-player[data-kind=code][data-pane=task] .pc-task-body>:not(.pc-task):not(.pc-tabs):not(.py-sr){display:none}
-.py-player[data-kind=code][data-pane=code] .pc-task-body>:not(.pc-goal):not(.pc-editor):not(.py-sr){display:none}
-.py-player[data-kind=code][data-pane=stage] .pc-task-body>:not(.pc-console):not(.pc-ev-line):not(.py-sr){display:none}
+/* Each view keeps its own parts (and the spoken status lines); the verdict tray (fixed at the side) stays over every view. */
+.py-player[data-kind=code][data-pane=task] .pc-task-body>:not(.pc-task):not(.pc-tabs):not(.py-sr):not(.py-tray){display:none}
+.py-player[data-kind=code][data-pane=code] .pc-task-body>:not(.pc-goal):not(.pc-editor):not(.pc-run-row):not(.py-sr):not(.py-tray){display:none}
+.py-player[data-kind=code][data-pane=stage] .pc-task-body>:not(.pc-ev-line):not(.py-sr):not(.py-tray){display:none}
 .py-player[data-kind=code][data-pane=code] .py-step{overflow:hidden}
 .py-player[data-kind=code][data-pane=code] .py-task,.py-player[data-kind=code][data-pane=code] .pc-task-body,.py-player[data-kind=code][data-pane=code] .pc-editor{flex:1 1 0;min-height:0}
 .py-player[data-kind=code][data-pane=code] .pc-editor{display:flex;flex-direction:column}
@@ -356,6 +356,11 @@
 .py-tasknav-count{color:var(--color-muted);font-weight:600}
 .py-tasknav-why{margin:0;flex:1 1 12rem;min-width:0;color:var(--color-muted)}
 .py-tasknav>.trace-btn.primary{margin-inline-start:auto}
+/* HKICO R2: a block lesson's code step keeps Run, Check and Try it freely under the blocks (.pc-run-row) and the replay
+   under the stage; its tray sits outside the bar, so it carries the bar tray's side panel itself. */
+.py-player[data-blocks] .pc-game-slot .pc-replay{margin-top:8px;padding-inline-start:0;border-inline-start:0}
+.py-player[data-blocks] .pc-game-slot .py-runner-now{margin-top:4px}
+.py-player[data-blocks] .py-tray[data-side]:not([data-folded])>.py-verdict{grid-template-columns:auto minmax(0,1fr);padding:18px 18px 20px;border-width:2px 0 2px 2px;border-radius:20px 0 0 20px;box-shadow:-12px 12px 32px rgb(27 36 64 / .22);max-height:calc(100dvh - var(--tray-top) - 16px);overflow-y:auto}
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){
   .py-bar{grid-column:1/-1;grid-row:2}

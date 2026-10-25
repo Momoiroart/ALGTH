@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, createElement, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -488,8 +489,8 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     await press(rows[1]!);
     expect(status().textContent).toBe('Line 2 runs next');
     expect(editor().debug?.line).toBe(2);
-    // ArrowRight on the action row steps the replay; one a tab list used is not stepped again
-    await act(async () => { reactProps(dom.all().find(each => (each.attributes.class ?? '').split(' ').includes('pc-actions'))!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
+    // ArrowRight on the replay controls steps it (HKICO R2: no longer the whole action row); one a tab list used is not stepped again
+    await act(async () => { reactProps(dom.all().find(each => each.attributes.class === 'pc-replay')!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
     expect(status().textContent).toBe('Line 3 runs next');
     await act(async () => { reactProps(dom.all().find(each => (each.attributes.class ?? '').startsWith('pc-console'))!).onKeyDown?.({ key: 'ArrowLeft', defaultPrevented: true, preventDefault() {} }); });
     expect(status().textContent).toBe('Line 3 runs next');
@@ -927,6 +928,111 @@ describe('M3: an engine\'s free workspace sits in the action row (the block less
     expect(page()).not.toContain('class="free"');
     expect(given).toEqual([{ code: ask.starter, locale: 'en' }]);
     expect(html.indexOf('class="free"')).toBeGreaterThan(html.indexOf(`>${t.check}</button>`));
-    expect(html.indexOf('class="free"')).toBeLessThan(html.indexOf('</div>', html.indexOf('class="py-actions pc-actions"')));
+    expect(html.indexOf('class="free"')).toBeLessThan(html.indexOf('</div>', html.indexOf('class="py-actions pc-actions pc-run-row"')));
+  });
+});
+
+// HKICO R2: a block step keeps Run, Check, Try it freely and the verdict under its blocks, has no console, and replays under the stage.
+describe('HKICO R2: the block step\'s run row, replay and panes', () => {
+  const engine = async () => {
+    const { PythonEditor: Editor } = await import('./PythonEditor.tsx');
+    return { Editor, run: async (code: string, input: string) => runReply(code, input), runCases: async (code: string, inputs: readonly string[]) => inputs.map(input => runReply(code, input)) };
+  };
+  const steps: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { a: '1' }, out: '' }];
+  const calm = () => vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) });
+  const at = (name: string) => dom.all().findIndex(each => (each.attributes.class ?? '').split(' ').includes(name));
+  const now = () => dom.all().find(each => each.attributes.role === 'status' && each.attributes.class === 'py-runner-now')!.textContent;
+
+  it('no console; the run row follows the editor and the tray follows the run row; Python keeps its console and plain action row', async () => {
+    const html = page({ engine: await engine() });
+    expect(html).not.toContain('pc-console');
+    const editorAt = html.indexOf('class="pc-editor"'), row = html.indexOf('class="py-actions pc-actions pc-run-row"'), tray = html.indexOf('class="py-tray"');
+    expect(editorAt).toBeGreaterThan(0);
+    expect(row).toBeGreaterThan(editorAt);
+    expect(tray).toBeGreaterThan(row);
+    const python = page();
+    expect(python).toContain('class="pc-console');
+    expect(python).not.toContain('pc-run-row');
+  });
+  it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; Python\'s replay stays in its action row', async () => {
+    calm();
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
+    await mount({ initialCode: 'a = 1', engine: await engine() });
+    await press(button(t.runCode));
+    expect(at('pc-replay')).toBeGreaterThan(-1);
+    expect(at('pc-replay')).toBeLessThan(at('pc-editor'));
+    expect(reactProps(dom.all()[at('pc-run-row')]!).onKeyDown).toBeUndefined();
+    expect(now()).toBe('Line 1 runs next');
+    await act(async () => { reactProps(dom.all()[at('pc-replay')]!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
+    expect(now()).toBe('Line 2 runs next');
+    await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    await mount({ initialCode: 'a = 1' });
+    await press(button(t.runCode));
+    expect(dom.all()[at('pc-replay')]!.parentNode!.attributes.class).toBe('py-actions pc-actions');
+    await act(async () => { reactProps(dom.all()[at('pc-replay')]!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
+    expect(now()).toBe('Line 2 runs next');
+  });
+  it('a block program that stops with an error still says so in the line under the stage (no console)', async () => {
+    calm();
+    runReply = () => ({ kind: 'error', out: '', error: 'TypeError: x', line: 2, timedOut: false, truncated: false, steps });
+    await mount({ initialCode: 'a = 1', engine: await engine() });
+    await press(button(t.runCode));
+    expect(at('pc-console')).toBe(-1);
+    expect(dom.all()[at('pc-ev-line')]?.textContent).toBeTruthy();
+  });
+  it('each narrow pane keeps its own parts, and the side tray stays over every pane', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
+    const keep = (pane: string) => css.match(new RegExp(`\\.py-player\\[data-kind=code\\]\\[data-pane=${pane}\\] \\.pc-task-body>([^{]+)\\{display:none\\}`))?.[1];
+    expect(keep('task')).toBe(':not(.pc-task):not(.pc-tabs):not(.py-sr):not(.py-tray)');
+    expect(keep('code')).toBe(':not(.pc-goal):not(.pc-editor):not(.pc-run-row):not(.py-sr):not(.py-tray)');
+    expect(keep('stage')).toBe(':not(.pc-ev-line):not(.py-sr):not(.py-tray)');
+  });
+});
+
+const { TRAY_ANCHOR, VerdictTray } = await import('../components/VerdictTray.tsx');
+describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs or replay', () => {
+  type Seen = { bottom: number; width?: number };
+  let shown: Record<string, Seen[]> = {}; let tall = 0; let asked: string[] = []; let watched: unknown[] = []; let resize = () => {};
+  const proto = Node.prototype as unknown as Record<string, unknown>;
+  const host = {
+    getBoundingClientRect: () => ({ bottom: 80 }),
+    querySelectorAll: (selector: string) => (shown[selector] ?? []).map(each => ({ getBoundingClientRect: () => ({ bottom: each.bottom, width: each.width ?? 100, height: 40 }) })),
+  };
+  beforeEach(() => {
+    asked = []; watched = [];
+    proto.closest = (selector: string) => { asked.push(selector); return host; };
+    proto.hasAttribute = function (this: Node, name: string) { return name in this.attributes; };
+    Object.defineProperty(Node.prototype, 'scrollHeight', { configurable: true, get: () => tall });
+    Object.defineProperty(Node.prototype, 'clientHeight', { configurable: true, get: () => 0 });
+    vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resize = callback; } observe(node: unknown) { watched.push(node); } disconnect() {} });
+  });
+  afterEach(() => { proto.closest = () => null; delete proto.hasAttribute; delete proto.scrollHeight; delete proto.clientHeight; });
+  const tray = async (anchor?: string) => {
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor })); });
+    return () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string> | undefined)?.['--tray-top'];
+  };
+
+  it('a short panel sits 16px under the lowest anchor on screen (a hidden one does not count)', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 80 }, { bottom: 140 }, { bottom: 600, width: 0 }] }; tall = 100;
+    const top = await tray(TRAY_ANCHOR);
+    expect(asked).toEqual(['.py-player']);
+    expect(top()).toBe('156px');
+  });
+  it('a tall panel rises to end 16px above the screen\'s foot, but never over the task nav; it is placed again on a resize', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 200;
+    const top = await tray(TRAY_ANCHOR);
+    expect(top()).toBe('584px');
+    expect(watched).toHaveLength(3); // the player, the panel and the tray
+    tall = 750; await act(async () => { resize(); });
+    expect(top()).toBe('96px');
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
+    expect(top()).toBe('316px');
+  });
+  it('Python (no anchor) keeps the tray 16px under its bar', async () => {
+    shown = {}; tall = 750;
+    const top = await tray();
+    expect(asked).toEqual(['.py-bar']);
+    expect(top()).toBe('96px');
+    expect(watched).toHaveLength(1);
   });
 });

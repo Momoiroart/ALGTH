@@ -184,4 +184,21 @@ describe('the question nav, used', () => {
     expect(find(element => element.getAttribute('data-done') === 'true')).not.toBeNull();
     expect(next()).toBeNull();
   });
+  it('R2 narrow: a code Check opens the stage pane, on the current question and on one looked back at', async () => {
+    const pane = () => find(element => !!element.getAttribute('data-pane'))?.getAttribute('data-pane');
+    await mount({ initialCode: draft(['guess', 'learn1']) });
+    expect(text()).toContain('task fix-sum');
+    await click(t.paneBlocks);
+    expect(pane()).toBe('code');
+    await click('right');
+    expect(pane()).toBe('stage');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum']) });
+    await click(t.prevTask);
+    expect(text()).toContain('task fix-sum');
+    await click(t.paneBlocks);
+    expect(pane()).toBe('code');
+    await click('right');
+    expect(pane()).toBe('stage');
+  });
 });

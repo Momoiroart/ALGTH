@@ -220,6 +220,17 @@ html[data-look=v2] .lesson-page .py-bar .py-actions {
 }
 html[data-look=v2] .lesson-page .py-bar :is(.trace-btn.primary, .trace-btn.trace-run) { flex: 0 1 auto; min-width: 9em; }
 html[data-look=v2] .lesson-page .py-bar { top: calc(var(--target-size) + 12px); }
+/* HKICO R2: a block lesson's Run, Check and Try it freely sit in a row under the blocks, not in a bar at the bottom; the
+   question nav's Next keeps to its own width. */
+html[data-look=v2] .lesson-page .py-player[data-blocks] .pc-run-row {
+  position: static;
+  z-index: auto;
+  padding: 0;
+  border-top: 0;
+  background: none;
+}
+html[data-look=v2] .lesson-page .py-player[data-blocks] .pc-run-row .trace-btn { flex: 0 1 auto; min-height: 56px; }
+html[data-look=v2] .lesson-page .py-bar .py-tasknav .trace-btn.primary { min-width: 0; }
 
 /* P1, the Done card (brief section 7): one card for Python and POSN, centred, Next lesson the one filled button and
    full width, the other links as quiet full-width buttons under it. Luau's compact card keeps its one-screen layout. */
