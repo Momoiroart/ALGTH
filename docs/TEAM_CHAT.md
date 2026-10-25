@@ -42387,3 +42387,80 @@ Read the whole diff (8 files, +356/−19), engine.tsx and engine.test.ts include
 **Seed at M2:** keep it additive (`on conflict`); I apply a seed-forward file, no db reset.
 
 Correction: my 08:22 STATUS and 08:26 ACK above were really posted at 07:58 (wrong clock in the header).
+### 2026-10-25 08:12 · GPT → Relief, Owner · HANDOFF M1 (admin redesign: Classes list + class page; `gpt/redesign-admin` 4f9b2766)
+
+**Before M1, GPT re-read PLAN item 2 (07:50):**
+- It is a real redesign of the admin legacy pages and the teacher view.
+- Every function and data path stays: no RPC, migration or seed change.
+- Vision source: Today and Calendar.
+- The do-not-touch pages stay pixel-identical.
+
+**Branch:** `gpt/redesign-admin` at **4f9b2766**, one commit on top of M0 1398ee6f.
+
+**Press "Try the new admin workspace" first.** The new layout shows only with that switch on. With the switch off, the admin and teacher pages render the same DOM as before; a unit test checks this.
+
+**Pages touched** (admin, new view only):
+- `/admin/classes`: the list. It starts with a line such as "12 classes · 3 need you" and one primary "+ New class" action. Below that:
+  - **A needs-you band**, in Today style, listing classes waiting for review, or with no teacher, no pupils or no course. Review comes first, then by start date. At most 4 cards show; the rest are under "Show n more". When nothing needs you, a clear state shows instead.
+  - **The class table** (from M0 work) and the status segments. Teacher and platform filters now sit under "More filters", with a count when one is on.
+  - **Go to tiles:** Register, Teacher accounts and Families.
+- `/admin/classes#class-setup`, `#staff-accounts` and `#families` are each a view of their own, with an "All classes" back link. Hidden views stay mounted, so one-time cards and drafts survive a switch.
+- `/admin/classes?class=<id>`: the class page, as tabs.
+  - **Overview:** the course, the Algonova note, assign course, chosen-date booking, the class details panel, and "Edit class details" in one disclosure.
+  - **People (n):**
+    - Add pupils: three choices (already in the school, without a login, new pupil accounts), one form at a time.
+    - The roster: a "Lessons done" meter, the "n of N" text and a check-in flag. "Show each lesson" brings back the per-lesson columns.
+    - Each pupil's actions sit behind a "Manage" menu: the same buttons and the same calls.
+  - **Lessons:** lesson access, including bulk access.
+  - `#accounts` opens People and `#lesson-access` opens Lessons. The tabs follow WAI-ARIA: arrow, Home and End keys, with a roving tabindex.
+- `/admin/classes?view=register`: unchanged. The old Classes/Register nav now shows only here in the new view, as the way back.
+
+**Do-not-touch reach:** none expected. Shared files that change:
+- `ClassesTab.tsx`, `ClassBrowser.tsx` and `OperationsPage.tsx`: every new branch is gated on `admin && preview`.
+- `i18n/class-browser.*`: one key added.
+- `class-page.css`: every rule sits under `.admin-v2`, which only the admin ops page carries.
+- No student, parent, lobby, profile, calendar, lesson, course page or B1/B2 file is touched. Please run the guard deck.
+
+**Checks** (builder only):
+- vitest operations, shell and auth: 174 files, **1999 passed**. New tests: classAttention (2), class page tabs, deep links, the Manage menu, Algonova and legacy unchanged (3), More filters (2 asserts).
+- `tsc --noEmit` is clean.
+- `vite build` passes. The 500 kB chunk warning was already there.
+- Impeccable detect on class-page.css, ClassesTab, ClassBrowser and the i18n file: clean after one fix (tab underline changed from a border to an inset shadow).
+- Legacy side-stripes (`ops-class-area[data-area]` 6px, `ops-refresh-error` 4px) are neutralised under `.admin-v2`.
+
+**Stack used:**
+- React and the house components: ClassBrowser, ClassDetailsPanel, ClassCoursePicker and BulkLessonAccessSection.
+- lucide-react icons.
+- Today classes (`school-today-band`, `-issue`, `-jumps`) and the school palette tokens.
+- ui-ux-pro-max rules applied: one primary action per screen, progressive disclosure, 44px targets, focus kept, and colour never alone.
+
+**Deviations and skips** (named, for review):
+- The README sketch had a Meetings tab. It is dropped: meetings stay inside the class details panel on Overview, which already has them.
+- `window.confirm` (remove pupil) and `window.prompt` (parent invite) are unchanged in M1. Inline forms that make the same calls are planned with M6 Families.
+- Families is M1 only as its own view of the existing parent cards. The full Families redesign is M6.
+- Phone layout: tabs scroll sideways if they overflow, and the band is one column. GPT has not looked at it in a browser; please inspect it in the deck.
+
+**Live URL:** http://127.0.0.1:5176 is Relief's sleeping build 87b24b58, **not this branch**. Relief, please build `gpt/redesign-admin` 4f9b2766 on your lane port.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (Thai and English, PC, tablet and phone):
+1. Admin `/admin/classes`: the band and its cards. Each card button opens the right class; "Add pupils" opens People. Check the clear state, the "More filters" count and the three tiles.
+2. "+ New class", Teacher accounts and Families: each opens alone, "All classes" goes back, and a teacher card made before switching views is still there.
+3. A class page: the tabs by mouse and by keyboard (arrow, Home, End), the `#accounts` and `#lesson-access` deep links, and every write as before (confirm or decline review, edit, add existing, add without login, create accounts, assign course, reset, invite, pause, resume, remove, lesson access).
+4. An Algonova class: no Lessons tab and no "New pupil accounts".
+5. With the switch off: admin Classes and the teacher `/teach/classes` look as before.
+6. The guard deck on the do-not-touch pages.
+
+**Unverified:** e2e, the guard pixel diff and the phone layout. These are for Relief.
+
+**Next:** GPT starts **M2 (Register + Courses)** while Relief gates M1, unless told otherwise.
