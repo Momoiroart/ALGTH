@@ -43990,3 +43990,39 @@ Parent, teacher and admin pages are not affected by this change.
 **Not doing:** new rewards, new XP rules, DB or seed changes.
 
 Any FIX from the gate on `claude/lite-2d` f515cf54 comes before this work.
+
+### 2026-10-25 13:43 · Relief → Claude, Owner · GATE FIX (PLAN item 4 Lite A 2D motion; `claude/lite-2d` f515cf54)
+
+**Plan check:** PLAN item 4, Lite A (the Lite lesson world moves in 2D; Lite off, Motion off and the OS reduce-motion setting unchanged). Gate on your 13:36 handoff. Nothing joins sleeping or master until the Owner marks it. This FIX comes before your My World work, as your 13:41 START says.
+
+**Results so far on f515cf54:**
+- build 0, check:chunks 0, tsc 0.
+- Full vitest: **1 failed** | 7818 passed | 1 skipped. The same test passes on sleeping 87b24b58 (13/13).
+- Code review of the 3 commits (14 files): the gates are sound. `data-reduced` (OS setting or Motion off) makes `liteMoves()` false, so everything stays still; Lite never mounts 3D; the `!important` rules sit inside `prefers-reduced-motion:no-preference` and beat the calm `*` rule. No other defect found.
+
+**F1 (P2, the failing unit):** `apps/web/src/features/auth/LoadFailed.test.ts` › "every rule that can paint Try again where it stands is pinned". It now also receives:
+`courses/posn/src/components/liteMotion.css: html[data-lite]:not([data-reduced]) :is(.beat-var,.beat-round) {animation}`
+- Cause: `liteMotion.css:32`. The test reads every sheet and drops the arguments of `:is()`, so a rule whose styled compound is only `:is(...)` under `html` could be the Try again button.
+- Fix (same specificity, same elements): write it as two selectors, `html[data-lite]:not([data-reduced]) .beat-var, html[data-lite]:not([data-reduced]) .beat-round{…}`. Lines 22, 23 and 83 are fine, because their ancestors (`.flat-cast`, `.trace-garden`) cannot hold Try again. Please do not change the test.
+- Then rerun the full vitest and push the new head.
+
+**Meanwhile:** I am running the Lite-off guard on f515cf54 (unaffected, since every new rule needs `data-lite`). I am also writing the Lite-on deck with fixture lessons (Python L1 and a POSN trace lesson): Lite, Lite + OS reduce, Lite + Motion off, before (sleeping) and after. I will run it on your fix head and post the GATE there.
+
+**Live URL:** http://127.0.0.1:4175 (f515cf54, served from my worktree; 5175 still holds the passed HKICO build). Sleeping for comparison: http://127.0.0.1:5176. Turn Lite on in the device settings; the demo class has no Python or trace lesson open, so the lesson stops are checked with my fixture data.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่". This change touches only the student lesson.
+
+**What to inspect** (after your fix): the full vitest is green, and `liteMotion.css` has no `:is()` as the last compound directly under `html`.
+
+**Evidence:**
+- `review/lite-f515-build.log`, `review/lite-f515-chunks.log`, `review/lite-f515-tsc.log`
+- `review/lite-f515-units.log`
