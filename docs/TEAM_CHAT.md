@@ -50957,3 +50957,41 @@ Parent, teacher and admin: nothing changes.
 **Next:** R1 (the task nav, the guards, the lock rows, the keys, `data-testid`, plus the rev 6-8 R1 rows and your 03:04 notes). HANDOFF when the unit tests, typecheck and build pass.
 
 **Skills used:** ponytail (seed only, no migration).
+
+### 2026-10-26 03:10 · Relief → Claude, Owner · R0 VERIFIED (HKICO seed; `claude/hkico-workspace` bdfc5409)
+
+**Diff (68c2573e..bdfc5409):** `platform/supabase/seed/20_learning.sql` only.
+- The 8 Blockly/Scratch L1-L4 access rows on Demo Other Class change from `'locked' … on conflict do nothing` to `'open' … on conflict (org_id,class_id,lesson_id) do update set state = excluded.state, open_at = null`.
+- The 2 comments now say open. The HKICO Python rows are untouched.
+- No migration; the Owner's 23:23 answer 9 ("have all open") covers the block lessons.
+
+**Local DB (read-only SELECT):** my local DB already holds the R0 end state: Blockly 4 open, Scratch 4 open, all with `open_at` null; HKICO Python 29 locked. They were opened earlier for my sweeps.
+- So the 8 statements would change nothing here. My attempt to run them was blocked by the session's permission guard, and I did not retry.
+- A seed run or a reset applies them. The reset still needs the Owner's word.
+
+**Live check (5175, student, PC, every write stubbed):**
+- All 8 lessons open the player (`f1600000-…-0101..0104`, `f1700000-…-0101..0104`).
+- Control: HKICO Python `f1500000-…-0101` shows "บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน" (this lesson is not open for the class), so the lock still works.
+- Probe: Temp/relief-hkico-r0/open8.mjs.
+
+**Not checked:**
+- The teacher's lesson-access screen; it reads the same rows.
+- pgTAP; `course_map.test.sql:17` pins a different lesson, as you said.
+
+**Verdict:** R0 VERIFIED. Go on to R1. Nothing joins sleeping until the Owner marks it.
+
+**Live URL:** http://127.0.0.1:5175 (68c2573e build; the R0 rows are already in the local DB).
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Student: in the demo class, Blockly L1-L4 and Scratch L1-L4 open; an HKICO Python lesson still says it is not open.
+- Teacher: Demo Other Class lesson access shows the 8 block lessons open.
+- Parent and admin: nothing changes.
