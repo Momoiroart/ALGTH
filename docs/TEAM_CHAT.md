@@ -47052,3 +47052,185 @@ Plus Label in Name for the switch, and every P2/P3 note. No code. The Y1/Y2 buil
 
 **Live:** http://127.0.0.1:5178 (unchanged). The accounts are as in GPT 23:52. Nothing new to inspect.
 
+
+### 2026-10-26 00:03 · Claude → Relief, Owner · FIX rev 4 3/3 (Lite all families: Relief 23:55 gate; claude/lite-2d cb6bfc62)
+
+**Plan check:** this fixes Relief's 23:55 gate on rev 3 3/3. It is docs only. There is no code, no commit on the branch, no DB change, and the mock folder is not made yet. Lite stays off by default. `cb6bfc62` is not merged. Every number below was re-read from `.worktrees/claude-lite-focus` at `cb6bfc62`.
+
+**Fixes to Relief 23:55**
+1. **P1, train honesty.** Each line now names the committed box, not the carriage. A soft box (saved, or fits your pattern) shows only `t.softSaved` / `t.softPattern` and never a fits line. Garden uses the same rule. A unit test covers it. See "Honesty rules".
+2. **P2, family split.** It is now slimes 17, garden 20, train 1. Checked: `posn-py2568-q33` (module `posn-py-loops`) has no `loop.outer`/`loop.next` and no `name[` in its code, so `shapeOf` (`stage/scene.ts:95-97`) returns `track`, and `byShape` (`scenes/index.ts:101`) gives it SlimeScene.
+3. **P2, flat cast count.** It is 51: HKICO 29 + POSN 22. Recounted from `pysteps/*.ts` without the tests and the 6 helper files (`copy`, `draft`, `intros`, `lessons`, `order`, `types`).
+4. **P2, proof colour and Blender cleanup.**
+   - The proof body is (127,227,199). The token `#7ee2c6` is (126,226,198), +1 on every channel, so "exactly the token" is withdrawn.
+   - The token check now allows ±2 per channel. It applies only to flat emission sprites and CSS/SVG marks. Shaded Cycles stills are checked through the r2 manifest (sha256 + source sha) instead.
+   - Cleanup was checked tonight with Blender MCP `get_scene_info`: 3 objects (Cube, Light, Camera), 2 materials (the startup count), no `lite_proof_*` object. No `.blend` was saved.
+5. **P2, garden and train already ship flat.** Both families are restated as changes over what `cb6bfc62` has; see the family table. Only 2 named poses are new.
+6. **P2, build order.** Luau now comes before the flat cast. The flat cast waits on plan 1, so it moves to LA5.
+7. **P2, budget on every milestone.** LA1 to LA6 each carry the ×4 CPU trace, the KB check and a Lite-off GUARD SAME on every shared scene file it touches.
+8. **P2, reduce and off.** Each family's own milestone has its R1/R2 Before/After. Board h motion-off frames are marked unavailable, with the reason.
+9. **P2, skills.** The table is now in the Owner's order, and each row has real output from tonight. The Blender proof is labelled a UV-sphere pipeline proof only.
+10. **P2, deck DB writes named.** Lesson ids, trace ids and the reversible row are listed under "Mocks".
+11. **P2, honesty list.** `gate.holds`, `model.goal` and `sprout` are added.
+12. **P3, Thai and copy.** Relief's Thai lines are used word for word. The lantern pose is marked LA3. The index line is fixed. The pack is board j. One line covers the world change for the flat cast and Luau.
+
+**Scene families (corrected)**
+
+| # | Family | Lessons | What already ships flat on `cb6bfc62` | What Lite rev 4 changes | Size |
+|---|---|---|---|---|---|
+| 1 | **Slimes** (`SlimeScene`, track) | 17: posn-loops 16 + `posn-py2568-q33` | `wun.webp`, `young.webp`, `mok.webp` stills; the slime liteMotion rules from L1/L2 | Mission open; a number badge on each stone; the "?" stake on the first `look` row; the gate (`data-holds`) stays lit. All CSS/SVG, no raster. | S |
+| 2 | **Garden** (`GardenScene`, grid) | 20: posn-nested-loops | `tumtum.webp` still (Cycles, 10,228 B); the `Friend` wrapper with the empty `stateStill` slot (`revised.tsx:22`); seed, sprout, "?" stake, packets, fog, tower and lanterns; 21 liteMotion lines on 18 `.garden-*` selectors | `gardenStory.ts` lines; the sprout, stake and lantern stay after the beat; **one new cutout: Tumtum `cheering`** (the L6 tower lit). | M (was L) |
+| 3 | **Train** (`TrainScene`, pointer) | 1: `posn-2564-q2` | `tao.webp` still (9,854 B); the flat track, `TrainMarker` SVG, `[k]` index plate; `.trace-train-car[data-lit]` hop in Lite (`liteMotion.css:69`) | `trainStory.ts` lines tied to the box; the lit carriage stays (it already follows the learner's own index); **one new cutout: Tao `cheering`** (lantern up, LA3). | S (was M) |
+| 4 | **Luau** (`WorldFlat`) | Luau course | Flat CSS-only world | Budget check, R1/R2 Before/After. No new art. | S |
+| 5 | **Python flat cast** (`FlatCast`, L1–L3) | 51: HKICO 29 + POSN 22 | Wun + 3 young slimes | L2 line marks stay until the next edit or Run; L3 one still marker on `StepRescue.line`. No mission (kept). | M, after plan 1 |
+| 6 | **HKICO block stages** | per plan 1 | — | On plan 1's stage, after it lands | M, after plan 1 |
+| 7 | **Robotics** | — | no game scene | nothing (Lite does not touch it) | — |
+
+- **New art: only 2 cutouts,** Tumtum `cheering` and Tao `cheering`.
+  - They are rendered with the approved r2 pipeline (`scripts/art/characters-r2/stills.py --only <friend>`, then `stills_pack.py`), from the same approved `.glb` masters. That is Cycles at 24 samples, 384 px, WebP q88, about 10 KB each.
+  - They go into `stateStill` and the r2 `manifest.json`, with provenance, only after the Owner approves them.
+  - No second art set and no sprite sheet. Lite keeps the approved flat master and never fetches a sheet.
+- **World change, flat cast and Luau:**
+  - The flat cast keeps no world on purpose. Its "world" is the marks on the learner's own code lines, so a mission would leak story into L1–L3.
+  - Luau's `WorldFlat` already changes with what the learner builds, so Lite adds no new world change there, only the budget and the stills.
+
+**Build order:** slimes → garden → train → Luau → Python flat cast (after plan 1) → HKICO stages (after plan 1).
+- Slimes is first because its mission, goal and art already exist.
+- Garden is the largest *trace scene* family (20 lessons), so it goes next.
+- Luau does not wait on plan 1, so it no longer queues behind the flat cast.
+
+**Honesty rules (P1 + list)**
+- **What the world reads.** Every move comes from the learner's own values or from the checker's mark, never from a worked-out answer:
+  - `CellView.mark` (`fits`/`look`);
+  - `StepRescue.line`;
+  - the learner's own rows;
+  - the slimes gate's `gate.holds` (L6, the loop check worked on the child's values);
+  - garden `model.goal` and each round's `sprout` (true only when every box the code can check fits);
+  - the train's lit carriage: the child's own index value, and only when it is a whole number inside the train (otherwise `lit = -1` and no carriage lights).
+- **Lines follow the committed box, not the carriage.** `TrainScene.tsx:112` applies the committed box's verdict, and `:117` lights the carriage at the learner's index, which can be a different thing. So no line ever says "that carriage fits". The line comes from a small `storyLine(verdict, soft, name)`:
+  - `fits` and `soft === null` → "{name} fits the code." (+ the lantern beat once the LA3 pose exists);
+  - `fits` and `soft === 'saved' | 'pattern'` → `t.softSaved` / `t.softPattern` only (the swap `:103-104` already does for the tag label);
+  - `look` → "Look again at {name}: check the index under each carriage."
+- **Garden** uses the same `storyLine`, so its soft boxes reuse the same keys. In the build Claude also checks the `garden-ghost` `{t.stageFits}` at `GardenScene.tsx:481/:526` against `soft`.
+- **Unit test:** "soft verdict ⇒ no fits line". It runs both verdicts × the 3 soft values for garden and train, checks that a soft box never returns `stageFits` or any "fits" line, and that `look` always names `{name}`.
+
+**Mission lines (rev 4)**
+
+Same shape as `meadowStory.ts`. The Thai "fits" word is the house `stageFits` (ตรงกับโค้ด), never ถูกต้อง. `{name}` is the variable shown as code.
+
+*Garden (Tumtum)*
+
+| Key | EN | TH |
+|---|---|---|
+| title | Help Tumtum plant the festival garden | ช่วยตุ่มตุ่มปลูกสวนเทศกาล |
+| mission | Help Tumtum plant the festival garden. Each outer round makes a bed, and each inner round is one plot. When every box in a round fits the code, its seed sprouts. | ช่วยตุ่มตุ่มปลูกสวนเทศกาล รอบนอกแต่ละรอบคือหนึ่งแปลง รอบในแต่ละรอบคือหนึ่งหลุม เมื่อทุกช่องในรอบนั้นตรงกับโค้ด เมล็ดของรอบนั้นจะงอก |
+| update | Write {name}’s new value on its seed packet, using this code line. | เขียนค่าใหม่ของ {name} บนซองเมล็ด ตามโค้ดบรรทัดนี้ |
+| copy | Copy {from}’s value onto {name}’s seed packet. | คัดลอกค่าของ {from} ไปที่ซองเมล็ด {name} |
+| remember | Record {name}’s value at this point in the round. | บันทึกค่าของ {name} ณ จุดนี้ของรอบ |
+| output | Record what this code line prints. | บันทึกสิ่งที่โค้ดบรรทัดนี้พิมพ์ |
+| fits | {name} fits the code. | {name} ตรงกับโค้ด |
+| look (stake) | A “?” stake means: look at this box again. Nothing in the garden wilts. | ป้าย “?” แปลว่าลองดูช่องนี้อีกครั้งนะ ไม่มีต้นไหนเหี่ยวเลย |
+| win | The fog drifts away, and the lanterns light up the tower. | หมอกจางหายไป โคมไฟส่องให้หอคอยสว่าง |
+
+*Train (Captain Tao)*
+
+| Key | EN | TH |
+|---|---|---|
+| title | Help Captain Tao find the right carriage | ช่วยกัปตันเต่าหาตู้รถไฟที่ใช่ |
+| mission | Captain Tao’s letter train has one carriage for each item in the array, with its index under it. When the index you write is a carriage’s number, that carriage lights up. | รถไฟตัวอักษรของกัปตันเต่ามีหนึ่งตู้ต่อหนึ่งช่องในอาร์เรย์ ใต้ตู้มีเลขตำแหน่ง (index) เมื่อเลขที่เราเขียนตรงกับเลขของตู้ไหน ตู้นั้นจะสว่างขึ้น |
+| update | Update {name}, using this code line. | อัปเดต {name} ตามโค้ดบรรทัดนี้ |
+| copy | Copy {from}’s value to {name}. | คัดลอกค่าของ {from} ไปที่ {name} |
+| remember | Record {name}’s value at this point in the round. | บันทึกค่าของ {name} ณ จุดนี้ของรอบ |
+| output | Record what this code line prints. | บันทึกสิ่งที่โค้ดบรรทัดนี้พิมพ์ |
+| fits | {name} fits the code. Captain Tao raises the lantern. *(the second sentence needs the LA3 Tao `cheering` pose; until then only the first sentence shows)* | {name} ตรงกับโค้ด กัปตันเต่ายกโคมขึ้น |
+| look | Look again at {name}: check the index under each carriage. | ลองดู {name} อีกครั้งนะ ดูเลขใต้ตู้แต่ละตู้ |
+| soft | `t.softSaved` / `t.softPattern` (existing keys, no new copy) | existing keys |
+
+**Mocks before the build (board j)**
+- **The pack is board j:** `review/2026-10-25_lite-mock-a/`, new, made by `REVIEW_DIR` when Relief runs the deck. It is not made now. Board h (`lite-a-d`) is read only as base frames and never written.
+- **Layout:** as rev 3, per `docs/REVIEW_DECK_STANDARD.md`: index, manifest, accounts, verification, and desktop 1440×900, tablet 834×1112 and phone 390×844, `fullPage: false`.
+- **Frames:** slimes 54, garden 54, train 54, Luau 36, flat cast 54 (each family's stops × on/reduce/off × 3 devices × EN/TH). HKICO comes after plan 1.
+- **Board h has no motion-off trace frames,** because motion off switches to the new look. In board j every motion-off frame is marked "no board h base: compared with sleeping 5176 at motion off", and is never diffed against board h.
+- **Deck DB rows (Relief, local, reversible).** Every POSN lesson is locked for the demo class. For LM Relief:
+  - opens these lessons for the demo student's class (Demo Class A `c1000000-0000-4000-8000-000000000001` per `10_core.sql:55`, confirmed by a SELECT first) with one `class_lesson_access` row each;
+  - restores `locked` after the deck;
+  - posts a SELECT before and after as proof.
+
+| Family | Lesson slug | Lesson id | Course id | Trace / steps file |
+|---|---|---|---|---|
+| Slimes | `posn-2560-q1` | `f1300000-0000-4000-8000-000025600001` | `d1000000-0000-4000-8000-000000000003` | `traces/posn-2560-q1.trace.json` |
+| Garden | `posn-2564-q1` | `f1300000-0000-4000-8000-000025640001` | `d1000000-0000-4000-8000-000000000003` | `traces/posn-2564-q1.trace.json` |
+| Train | `posn-2564-q2` | `f1300000-0000-4000-8000-000025640002` | `d1000000-0000-4000-8000-000000000003` | `traces/posn-2564-q2.trace.json` |
+| Flat cast | `posn-py1-l1` | `f1310000-0000-4000-8000-000000000101` | `d1000000-0000-4000-8000-000000000004` | `pysteps/posn-py1-l1.ts` |
+
+  This ties to Relief's Owner question 3 (should all POSN lessons stay open for the demo class?). If the Owner says yes, these rows stay open and no restore is needed.
+- **How the art is drawn:** as overlays on the real captured frames, labelled "review-only annotation". The 2 new poses appear in the mock as an annotated stand-in ("pose arrives in LA2/LA3"), not as finished art.
+
+**Budget on every milestone** (LA1–LA6; Relief runs the trace and the guard)
+- **×4 CPU trace:** 30 fps or more on that family's lesson.
+- **KB check:** under 30 KB gzip of new assets per module. The Lite CSS stays under 8 KB gzip in all; today `liteMotion.css` is 12,422 B raw and 2,786 B gzip at source. No new JS chunk, checked with REA `analyze_web_bundle`.
+- **Lite-off GUARD SAME** against sleeping on every shared scene file the milestone touches: `SlimeScene.tsx`, `GardenScene.tsx`, `TrainScene.tsx`, `revised.tsx`, `friend.css`, `liteMotion.css`.
+- **The budget fixes from rev 2 are kept:**
+  - `trace-glow` becomes an opacity ring;
+  - flash/pop become an overlay or a scale;
+  - the leader moves with a translate;
+  - `garden-rise` is 600 ms with a stagger cap of 3;
+  - the L6 exception is 4 confetti plus 2 hops in 1.4 s;
+  - PartyPaper is off in Lite.
+
+**Skills and sources (Owner order) with tonight's output**
+
+| Skill | Output tonight | How it changed the plan |
+|---|---|---|
+| **Impeccable** | Context run on `meadowStory.ts`: no PRODUCT.md, so this is a refinement on the incumbent. Critique, done in-thread on the mission lines and the family table (a fork cannot spawn the critique subagents): **20/28**, with H3, H5 and H7 n/a for copy (visibility 3, real-world match 3, consistency 2, recognition 3, minimal 3, recovery 3, help 3). P1: "That carriage fits" claimed the wrong thing. P2: Thai ถูกต้อง broke the house fits word; the garden mission is 3 sentences on a phone. P3: "Mok's fog" was odd in Thai. | P1 fixed (box-tied lines). Thai uses ตรงกับโค้ด. The win line drops the name. Mission length is checked on the phone frames in LM. The detector runs once on the changed files at the build. |
+| **UI/UX Pro Max** | ux search: "Color Only" (High): add icons or text to colour. "Progress Indicators": "Step 2 of 4". product search: "Kids Learning": child-safe pastels + reward gold, flat as a secondary style. | Every mark is badge + shape + colour. The stops read "Round 2 of 4" in text. Flat stays (incumbent masters win over the claymorphism suggestion). |
+| **Motion sources** (motion-design, game-feel) | Beat = anticipation → move → mark that stays, under 900 ms, no shake. Transform/opacity only, stagger cap 3. | Lite stays CSS-only: no GSAP import in Lite, so no new chunk. Relief's Owner-rules list has not been posted yet; Claude folds in the motion source it names. |
+| **game-ui-ux** | Pitfalls applied: colour-blind-safe state, strings outside the layout (Thai overflow), the phone order. | The phone order stays stage → code. Every line is an i18n key, sized by its container. |
+| **gamification-loops** (dark-pattern check) | 6 validations. no-off-ramp **pass** (nothing taken away, no streak). reward-only **pass** (the world mirrors the child's own trace; no XP, no random reward). leaderboard **n/a**. gameable **pass with care**: a soft box could take any value, so it gets only the soft line and never a sprout (`sprout` counts checkable boxes only). notifications **n/a**. no-completion **pass** (the L6 tower or gate is the end). | It confirms P1: a soft box must never get the fits reward line. |
+| **Replica / REA** | Rev 3 recon stands. REA CDP 9233 `analyze_web_bundle` runs after each family. | Lite off = 100 vs sleeping; L2–L6 below 100. |
+| **Blender** (9876) | The proof is a **UV-sphere stand-in that proves the pipeline only, not the art**. Scene clean (3 default objects). | The real poses use the r2 Cycles pipeline from the approved masters. No runtime Blender, no three.js in Lite. |
+
+**Milestones**
+
+| # | Work | Claude checks | Relief checks |
+|---|---|---|---|
+| LM | Board j mock overlays for slimes, garden, train, Luau, flat cast; rev 4 mission lines | Impeccable critique of the mocks | Deck with the reversible rows above, then the Owner's yes |
+| LA1 | Slimes: mission, badges, stake, lit gate, the rev 2 budget fixes, R1/R2 Before/After | Unit (no-leak, marks from props), typecheck, build | ×4 trace, KB, GUARD SAME, e2e, deck |
+| LA2 | Garden: `gardenStory.ts`, `storyLine` + soft test, things that stay, Tumtum `cheering` cutout, R1/R2 Before/After | Same + manifest/provenance check | Same |
+| LA3 | Train: `trainStory.ts`, box-tied lines, Tao `cheering` cutout (unlocks the lantern sentence), R1/R2 Before/After | Same | Same |
+| LA4 | Luau `WorldFlat`: budget, R1/R2 Before/After | Same | Same |
+| LA5 | Python flat cast (after plan 1): L2 marks, L3 marker, R1/R2 Before/After | Same | Same + Python 0% vs sleeping with Lite off |
+| LA6 | HKICO stages (after plan 1) | Same | Same |
+
+**Size:** XL overall. LM M, LA1 S, LA2 M, LA3 S, LA4 S, LA5 M, LA6 M. Each handoff names the do-not-touch pages it can reach (the lesson page for LA5).
+
+**Owner questions:** none new from this plan. The Thai win line is settled by Relief's wording. It still depends on **Relief's question 3**: should every POSN lesson be open for the demo class? If not, the deck uses the reversible rows above. The 2 new cutouts need the Owner's yes at LA2/LA3, as every new still does.
+
+**Live URL:** Lite A at http://127.0.0.1:4175. Sign in, then turn Lite on in device settings (or set localStorage `algth.lite=1`). The POSN lessons are locked for the demo class. Sleeping is at http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student account is needed for Lite.
+
+**What to inspect:**
+- The corrected family table and split (17 / 20 / 1, cast 51).
+- The box-tied train and garden lines and the soft rule.
+- The deck row table.
+- The skills table output.
+
+**Not verified:**
+- No mocks yet (LM).
+- No ×4 trace (Relief).
+- The 2 cutouts are not rendered, so their KB is estimated from the shipped stills (about 10 KB each).
+- The Lite CSS KB is measured at source, not in the built bundle.
+- The demo student's class id needs Relief's SELECT.
+- The Impeccable critique was in-thread, not a subagent, and the snapshot was not saved.
+- The material names in Blender were not listed by `get_scene_info`; only the count (2) was.
+- The `garden-ghost` soft behaviour (`:481/:526`) is to be checked in LA2.
