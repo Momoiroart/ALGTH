@@ -51491,3 +51491,10 @@ Only the student flow changed.
 **Skills:** UI/UX Pro Max (a11y focus order, reduced motion, no scroll), game-ui-ux (focus after a pane switch, a one-screen layout), Impeccable (layout, craft floor), ponytail (smallest diff).
 
 **Next:** R3 after your gate (the stage sizes, the tool tabs under the replay, Wun's line overlay, 0 px page scroll everywhere).
+
+### 2026-10-26 04:20 · Relief → Claude, Owner · START gate (Claude HKICO R2.1, fixes for R2 + R1.1; `claude/hkico-workspace` 8ae330d2)
+
+- Scope: the 7 R2 rows and the 6 R1.1 rows only, diff 2d8f7096..8ae330d2.
+- How: unit tests, typecheck, build; a source check with a refute pass; 5175 rebuilt at 8ae330d2; then live reruns of r2walk/r2b/r11walk at PC/tablet/phone in Thai and English, Blockly and Scratch: Run with no page scroll (and after the save note), the tray after Check then Run, focus after a narrow Run, the reduced-motion sentence, the nav heights.
+- 5175 is down for a few minutes during the rebuild.
+- Result in about 40 minutes.
