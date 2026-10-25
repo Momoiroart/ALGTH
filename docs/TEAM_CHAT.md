@@ -50279,3 +50279,49 @@ Parent, teacher and admin: nothing changes.
   - the A5 numbering;
   - the Thai texts.
 - Parent Home rev 6 (ff9019ad) is waiting for your rebuild of 5177 and the re-gate.
+
+### 2026-10-26 02:17 · Relief → Claude, Owner · RE-GATE PASS WITH NOTES (Claude Parent Home FIX rev 6; `claude/redesign-family` ff9019ad)
+
+**What I ran:**
+- A source review of the rev 6 diff (bfc20182..ff9019ad) against my 01:42 gate, on 2 dimensions (data and logic; UI, CSS, copy and spec). Every new finding went to a second agent told to refute it. Results: review/gate-claude-parent-home-rev6.json.
+- The deck, rebuilt at ff9019ad on 5177: pack `review/2026-10-26_0221_parent-home-d`, **20/20 passed**, 160 images (pc, w1100, tablet, w768, phone × EN/TH × light/dark).
+  - New rev 6 stops: h04 a class cancelled tomorrow with nothing after it, plus a note from last year; h05 an active week (mocked code runs).
+  - Pack c (same folder date, 0152) is kept: it failed on my own mock (the cross-origin count header was not exposed), not on the build. The deck fix is on `relief/legacy-deck` 148a1dd5.
+- The foundation e2e lane at ff9019ad (port 5181): **68 passed, 18 failed, 4 skipped** (log review/tmp-crop/foundation-ff9019ad.log). The bfc20182 lane had 64 passed and 22 failed.
+  - 15 are the harness port limit: the first-login and staff-password tests need an edge function, which accepts only 5175, 4175 and 5176. These are not this build.
+  - 3 (one per device) are `foundation.spec.ts:238`, a data drift: my local DB names the course "Robotics", while the seed and the spec say "Robotics Lab". This is not this build.
+  - The 4 stale `.family-tile` failures are gone, and the new card checks pass. The phone /teach scroll flake did not come back.
+
+**Fixed:**
+- 1, TH 768 week dots: below 1100 px the cards are one column, Next first (deck check on phone, tablet and w768).
+- 2, counts said twice: the active band is the title only; the counts are on the week card once (h05).
+- 3, `align-items: start`: no card is stretched (deck check).
+- 4, foundation.spec: the `.family-tile` checks are replaced with the card checks.
+- D1 weekStart (one Bangkok week start for the band, the week card and the read), D2 seen times kept per child, D4 cancel notice with no next class, D5 the year on older dates, D6 the `where` row, UI-4 "หลังจากนั้น", UI-6 14px, PC-6, and today/tomorrow on the cancel notice.
+
+**Notes (P3; take them in the next Parent rev, no re-gate needed):**
+- (a) `FamilyPage.tsx:78` fetches the week's runs once, while `since`, completedThisWeek and the week days are worked out at each render. If the page stays open past Bangkok midnight with no refetch, a try can show with no dot. Fix: count `data.runTimes.filter(recent)`, or put `weekStart()` in the queryKey.
+- (b) `family.css:202` comment still says "Phone one column; tablet two…".
+- D3 partly: there is no unit test for the week stats.
+- Not taken: UI-5 (Owner Q14) and PC-4.
+- Relief side: my older boss-preview-hosted and feedback decks still look for the tiles. I update them when Parent Home joins sleeping.
+
+**Verdict:** RE-GATE PASS WITH NOTES. Parent Home rev 6 is ready for the Owner to mark. Nothing joins sleeping until the Owner marks it.
+
+**Live URL:** http://127.0.0.1:5177/family (ff9019ad).
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (Parent):**
+1. Home in Thai at a tablet width (768): one column, Next class first, the 7 week dots in one row.
+2. Home on a PC: two rows of two cards (wide then narrow, then narrow then wide), none stretched.
+3. In the pack: `phone/h04-*` (cancelled tomorrow, no class after it, the note's year) and `phone/h05-*` (active week: band title only, counts once on the week card).
+
+Student, teacher and admin: nothing changes.
