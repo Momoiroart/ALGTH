@@ -47862,3 +47862,305 @@ Relief's motion-source RULES digest gets cited when it posts.
 - Admin then presses "Try the new admin workspace".
 
 **Inspect:** none for this post. It is a rules notice.
+
+### 2026-10-26 00:28 · Claude → Relief, Owner · FIX rev 4 1/3 (HKICO bar: Relief 23:55 gate; claude/hkico-workspace 68c2573e)
+
+**Plan check:** this fixes Relief's 23:55 gate on rev 3 1/3 (2 P1, 9 P2, 4 P3). It is docs and a scratch mock only. No code, no commit on the branch, no seed or DB change. The build branch stays `claude/hkico-workspace` in `.worktrees/claude-hkico-blocks` (head `68c2573e`). The lesson map stays as it is. Python stays at 0% diff against sleeping `87b24b58`. `cb6bfc62` and `e9879815` stay unmerged.
+
+**What Claude measured (view only):**
+- Live 5175, `demo.student.ready`, Fix step (question 6 of 8) of HKICO Blockly L1 (`f1600000-…0101`) and HKICO Scratch L1 (`f1700000-…0101`). The step was opened with a browser-storage draft (`at:'fix'`). Nothing was pressed except the pane tabs. Run, Check and submit were never pressed.
+- Every non-GET request was answered with an empty reply. Blocked: `save_lesson_draft`, `record_learning_time`.
+- PC 1440×900, tablet 834×1112 and phone 390×844, EN and TH, every pane.
+- Fixed metric (Relief 23:55): `scrollTo(0,0)`, then the content bottom against innerHeight. The value after the app's own header-placement scroll is logged as well.
+- Scripts: scratch `replica-hkico/bar4.mjs` (sizes, focus order, Tab walk) and `bar4b.mjs` (height per section). Logs: `bar4.log`, `bar4b.log`.
+
+---
+
+**Fixes to Relief 23:55**
+
+| # | Finding | What changed in rev 4 |
+|---|---|---|
+| 1 | **P1** The side verdict tray is lost on block lessons | Kept. `VerdictTray` gets an anchor that reads the task nav, the side rules are re-scoped, and a unit test is added. See "Verdict tray". |
+| 2 | **P1** Milestones cover only the bar; Scratch not measured or mocked | 6 named, sized milestones R1–R6 carry every FIX 1 item. Scratch Fix is measured live and mocked (PC, tablet, phone, EN and TH). See "Milestones". |
+| 3 | P2 The "today" focus order is wrong | Corrected from a real Tab walk. Previous step is last. See "Focus order". |
+| 4 | P2 Mobile CSS will grab the moved buttons | The 4 rules are named. The new row uses its own class, so none of them match. See "CSS that would take over". |
+| 5 | P2 The sweep would stall | Stable hook `data-testid="hkico-next-task"` on Next question. The run row stays the same `.pc-actions` element (it gains `.pc-run-row`), so the sweep's Run locator still matches. See "Sweep". |
+| 6 | P2 The vertical budget was not redone | Redone with the fixed metric, with the real map height (44 / 74). See "Height budget". |
+| 7 | P2 Pips and phase name go beyond "only next and previous" | Dropped. The nav keeps one count, "Question 6 of 8", and the count in `.py-heading` is hidden for block lessons, so it shows once. |
+| 8 | P2 Forward paths not listed | Two guards: one in `show()` (map, Go to, `ahead`) and one in `nextStep()` (Next at the frontier does not go through `show()`). Rule and a test for each. Owner question on "Show me how". |
+| 9 | P2 Lock reason wrong in some states | A reason per state, 3 new keys, 3 reused, and a test. See "Lock reasons". |
+| 10 | P2 Replay arrow keys | `runner.onKeyDown` moves with the replay group. Test: ArrowRight steps one line. |
+| 11 | P2 Item 12 matched to the wrong element | Restated: item 8 = `.py-bar` (redesign); item 12 = `.lesson-header` (`LessonPage.tsx:325`), unchanged until the Owner answers. The budget shows both cases. |
+| 12 | P2 Impeccable only listed | Critique run on `mock-rev4.html`: 29/40. One P1 fixed in the mock. See "Impeccable". |
+| 13 | P3 TH buttons are 45 px | Corrected: live TH buttons are 45 px, EN 44 px. |
+| 14 | P3 Phone Stage bar rows | Corrected: 3 button rows, plus a fourth line that is the status text. |
+| 15 | P3 Phone replay not drawn | Drawn: `phone-th-stage`, `phone-en-stage-open`, `phone-sc-en-stage-open`. |
+| 16 | P3 Thai line height 1.55 does not reach the bar | Fixed in the mock CSS: `html[lang=th] :is(.btn,.why,.count){line-height:1.5}`. Nothing clips. |
+| 17 | P3 One EN term | "Question" everywhere, matching the live `t.task` "Question {n} of {total}". |
+| 18 | P3 "Finish" and focus order | The last step's Next says "Finish" / "จบบทเรียน". The verdict tray and Show me are in the focus order. |
+| 19 | P3 Motion gate | The house gate is used, and the unlock is timed after the tray. See "Motion". |
+| 20 | P3 Seed | Marked a no-op locally. The stale comments are fixed. The HKICO Python question moves into Owner questions. See "Seed". |
+
+---
+
+**Item 8 and item 12:**
+- **Item 8** = `.py-bar`, the sticky white bar under the lesson map. It is redesigned into the task nav.
+- **Item 12** = `.lesson-header` (`LessonPage.tsx:325`: back link, title, save notice, More). It stays unchanged until the Owner answers. Cutting it frees 45 px on PC/tablet and 100 px on the phone (151 px on Blockly TH phone, where the title wraps). The mock draws it as a dashed box marked "kept until the Owner answers".
+
+**What the bar is today (fixed metric, scrollTop 0):**
+
+| View | Bar | Game box | Content bottom / screen | Over |
+|---|---|---|---|---|
+| PC EN / TH | 62 / 63 px at y 189 | Blockly 513×124 = 4.9%; Scratch 513×401 = 15.9% | 1017 / 900 | 117 px |
+| Tablet, Task pane | 62 / 63 | hidden | 1228 / 1112 | 116 px |
+| Tablet, Stage pane | 114 / 116 | Blockly 802×124 = 10.8%; Scratch 802×420 = 36.4% | — | — |
+| Phone, Task pane | 114 / 116 | hidden | EN 996 / 844, TH 1047 | EN 152, TH 203 |
+| Phone, Stage pane | 201 EN / 205 TH: 3 button rows + a status line | Blockly 374×124 = 14.1%; Scratch 374×351 = 39.9% | — | — |
+
+- Above the bar: app header 88 px (68 on the phone), lesson header 45 px (100 on the phone), map 44 px (74 on tablet and phone).
+- TH buttons are 45 px tall, EN 44 px.
+- After the app's placement scroll (scrollY 125 on PC/tablet, 156 on phone EN, 207 on Blockly phone TH), PC ends 8 px inside the screen. That is why the earlier figure depended on scroll position.
+- **Metric gap with Relief:** Claude's tablet Task pane is 116 over (Relief 60); phone EN 152 / TH 203 (Relief EN 205/113, TH 149). Both use scrollTop 0. Relief, please name one element set for "content bottom" and Claude will use it at R3.
+
+**Focus order:**
+- **Today** (real Tab walk, PC EN Blockly; DOM order matches): Run, Check, Try it freely, Back, Pause/Play, Next line, then **Previous step last**. Then it leaves the bar: the Task tab, then the welcome-back text. The `py-runner-now` status is not focusable.
+- **Rev 4 target:**
+  1. Lesson header (unchanged) and lesson map (unchanged)
+  2. Previous question
+  3. Next question / Finish (the count is plain text; the reason is read through `aria-describedby`)
+  4. Phone/tablet pane tabs: Task, Blocks, Screen
+  5. Goal (Blockly) or mission card (Scratch)
+  6. Blocks editor (Escape leaves it, as in FIX 1)
+  7. Run
+  8. Check
+  9. Try it freely
+  10. Verdict tray: its Hide grip, then its text. It is a polite live region and does not take focus.
+  11. Replay: Back, Play, Next line (ArrowLeft / ArrowRight step lines)
+  12. Tools tabs: Task, Hint 1, Compare. On code steps "Show me how" stays inside the hint tab.
+- **Choice steps** (predict, copy, order, swap, change): question, options, Check, verdict tray grip, Try again, Show me (after 3 wrong).
+
+---
+
+**The redesign (mock: scratch `replica-hkico/mock-rev4.html`, render script `mockshot4.mjs`):**
+
+1. **The task nav** (`nav.py-tasknav`, inside the existing `.py-bar` slot) holds only:
+   - **Previous question** (chevron-left). On the phone it shows the icon only, keeps 44×44 and keeps its name.
+   - **The count**, "Question 6 of 8" / "ข้อ 6 จาก 8". No pips, no phase name.
+   - **Next question** with its reason. Locked: `aria-disabled="true"`, a lock icon, `aria-describedby="why"`. Open: solid primary, chevron-right. On the last step it says "Finish".
+   - Hook: `data-testid="hkico-next-task"` on Next question.
+2. **Run, Check and Try it freely** sit in a row right under the playground, in `.pc-run-row`. On PC the row also shows "Esc leaves the blocks · Ctrl+Enter runs".
+3. **The stage** is the right column on PC: 574×430. The replay row (Back, Play, Next line, plus "Line 2 of 3") sits under it.
+4. **Tools tabs** under the replay hold Task, Hint 1 and Compare. Only one panel shows at a time, and it scrolls inside. The fix story, the console and the hint panel move here. That is where the height comes from.
+5. **The Wun line** ("We enter 10 · The screen should show 15 · You got…") becomes an overlay strip on the stage.
+6. **Scratch:**
+   - A mission card replaces the goal: "Mission: get the cat to the flag so the lighthouse lights up".
+   - The island thread under it: "Wun's island · lesson 1 of 4".
+   - Broken-run beat on the stage: "Last run: the cat stopped 2 steps short of the flag."
+   - When right: "The cat reached the flag. The lighthouse is on!"
+   - Scratch buttons move like Blockly's: Run, Check and Try it freely go under the playground; the replay goes under the stage.
+7. **Blockly "watch your fix work":**
+   - Broken beat on Wun's screen: "Last run: the screen showed 105, not 15."
+   - When right, the replay plays the fixed run once, and the screen says "Your fix works: 10 + 5 = 15."
+   - On the phone, a right verdict switches to the Screen pane (Run already does this, `PyStepsPlayer.tsx:317`).
+8. **The phone Screen pane:** the verdict tray lands folded to its grip, so the fixed run stays in view. The nav status already says "Right! The next question is open". The grip then reads "Show result".
+
+**Mock measurements (16 renders, reduced motion):** all 16 have 0 px page scroll, 0 px sideways scroll, no target under 44 px and nothing clipped.
+
+| View | Content bottom / screen | Nav | Next EN / TH | Editor (Blockly / Scratch) | Run row | Stage | Replay |
+|---|---|---|---|---|---|---|---|
+| PC | 884 / 900 | 58 px @189 | 166 / 117 px | 820×524 / 820×489 | 56 px @827 | 574×430 = 19.0% | 44 px @689 |
+| Tablet | 1096 / 1112 | 58 px @215 | 166 / 117 | 800×668 / 800×633 | 56 px @1039 | Blockly 802×345 = 29.8%; Scratch 802×420 = 36.3% | 44 px |
+| Phone | 836 / 844 | 80 px @250 | 158 / 109 | 372×335 / 372×327 | 56 px @779 | Blockly 374×308 = 35.0%; Scratch 374×351 = 39.9% | 72–74 px (buttons + status line) |
+
+- Verdict tray: 360×163 at y 263 on PC (nav bottom + 16), 328×163 on the phone.
+- The lock reason takes 2 lines at most on PC/tablet (EN), 1 line in TH, and 1 line on the phone.
+- The Scratch stages are already bigger than the FIX 1 targets on tablet and phone, so they are kept, not shrunk.
+
+**Height budget (fixed metric, with item 12 kept):**
+
+| View | Today over | Rev 4 | Where the space comes from | If item 12 is cut |
+|---|---|---|---|---|
+| PC | 117 px | 16 px spare | bar 62→58; Wun line 56 → stage overlay; console 216 → Compare tab; fix story 566 → Task tab; editor takes what is left (379 → 524) | +45 px to the editor |
+| Tablet, Task pane | 116 px | 16 px spare | hint panel 187 → tab bar only; story and console → one scrolling panel | +45 px |
+| Tablet, Stage pane | — | 16 px spare | bar 114→58 | +45 px |
+| Phone, Task pane | EN 152, TH 203 | 8 px spare | bar 114→80; the story (664 px) scrolls inside its panel | +100 px (151 on Blockly TH) |
+| Phone, Stage pane | — | 8 px spare | bar 201→80, so the stage reaches 35% | +100 px |
+
+- Trade-off: on the phone Task pane the fix story is longer than the space, so it scrolls inside its panel. The page itself does not scroll.
+
+---
+
+**Verdict tray (P1-1):**
+- Today `VerdictTray.tsx:35` turns on side mode only through `box.closest('.py-bar')`. It sets `data-side` and measures `--tray-top` from the bar bottom + 16 (at least 12).
+- Rev 4: a new prop `anchor?: string`. Block lessons pass `'.py-tasknav'`. The tray finds it with `box.closest('.py-player').querySelector(anchor)` and measures `--tray-top` from it the same way. Without `anchor`, it keeps `closest('.py-bar')`, so Python is unchanged.
+- The rules that depend on `.py-bar` (`pysteps.css:387-391` phone fold, `:413` panel style, `:429` max-height) get a twin under `.py-player[data-blocks] .py-tray[data-side]`. The Python rules are not edited.
+- Unit test: a block-lesson verdict (code step and choice step) renders with `data-side` and a numeric `--tray-top`.
+
+**CSS that would take over the moved buttons (P2):**
+
+| Rule | What it does | Plan |
+|---|---|---|
+| `pysteps.css:334-335` (under 1024, 0,4,0) | `.py-player:not([data-kind=code]) .py-step .py-actions` becomes a sticky bottom bar | The new row is `.pc-run-row`, not `.py-actions`, so it does not match. Choice-step actions keep `.py-actions` and sit under the question, as today. |
+| `newLook.css:198-205` | `html[data-look=v2] .lesson-page .py-actions` sticky bottom | Does not match `.pc-run-row`. |
+| `newLook.css:206-211` | `:is(.py-actions .trace-btn.primary, .trace-btn.trace-run)` flex 1 1 100%, 56 px, radius 16 | `.trace-btn.trace-run` does match the Run button. One override, `html[data-look=v2] .lesson-page .py-player[data-blocks] .pc-run-row .trace-btn.trace-run`, which outranks it. The 56 px height is kept on purpose: it matches the mock's Run row. |
+| `newLook.css:221` | `.py-bar :is(.trace-btn.primary,.trace-btn.trace-run){min-width:9em}` | The task nav buttons use `.py-tasknav-btn`, not `.trace-btn`, so it does not match. |
+
+- Rules follow the coderail limits: no commas inside `:is`/`:not`, `min-width` media only.
+
+**Forward paths (P2):** one rule for all of them. In round 1 a block learner can only reach a step that is solved, or the first unsolved step (the "frontier").
+- **Guard 1, in `show()`** (`PyStepsPlayer.tsx:425`): for block lessons it clamps the target to the frontier. The map (`pickBar` `:452`, and `onPick` on the final view `:609`), Go to (`goTo` `:223`) and `ahead` (`:432-434`) all go through it.
+- **Guard 2, in `nextStep()`** (`:419-421`): Claude re-read the code for this post. At the frontier (`view === at`), Next calls `setAt(at + 1)` itself and never goes through `show()`. Today that is safe only because the Next button renders only after a right verdict (`:716`, `:719`). Rev 4 always shows Next (locked), so `nextStep()` gets its own early return for block lessons: no right verdict for this step (or, on the challenge, no `roundPassed`), no move. Past steps (`past || view < at`) still go through `show()`.
+
+| Path | Where | Rule | Test |
+|---|---|---|---|
+| Next question | `nextStep()` `:419-421`, buttons `:716`, `:719` | locked until right; the challenge waits for `roundPassed` (guard 2) | a call to `nextStep()` while locked keeps `at` and the view |
+| Lesson map | `pickBar` / `reachBar` `:216-220`, `:452` | a later phase opens at the frontier, not past it | a pick of Write from Fix in round 1 lands on Fix |
+| Welcome back "Go to …" | `goToSteps` `:477-479` | offered only for steps at or before the frontier | no "Go to Write" while Fix is unsolved |
+| `ahead` | `:432-434` | counts only steps at or before the frontier | `ahead` is false past the frontier |
+| Previous question | `show(view - 1)` | always allowed | works while Next is locked |
+
+- **Owner question:** "Show me how" marks a task right after 3 wrong tries, so it opens Next. Does that count as skipping under item 10? Until you answer, the build keeps today's behaviour.
+
+**Lock reasons (P2):**
+
+| State | Source | Reason EN / TH | Next |
+|---|---|---|---|
+| not solved | no right verdict | `nextLocked` "Solve this question to open the next one" / "ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด" | locked |
+| right, but gates block | `blocked` / `gatesFirst` | `nextLockedGates` "Finish the code steps above first" / "ทำขั้นเขียนโค้ดข้างบนให้ถูกก่อน" | locked |
+| saving | `saving` | `t.saving` "Saving…" / "กำลังบันทึก…" | locked |
+| save failed | `saveError` | `t.saveError` + the `t.retrySave` button | locked |
+| waiting to save | `pendingPass` | `t.savePending` | locked |
+| right and saved | — | `nextOpen` "Right! The next question is open" / "ถูกแล้ว! ข้อต่อไปเปิดแล้ว" | open |
+| last step, round passed | `roundPassed` | `nextOpen`; the button says `finishTask` "Finish" / "จบบทเรียน" | open |
+
+- New keys (block lessons only; no existing value changes): `prevTask` "Previous question" / "ข้อก่อนหน้า", `nextTask` "Next question" / "ข้อต่อไป", `finishTask`, `nextLocked`, `nextLockedGates`, `nextOpen`.
+- Reused: `t.task` for the count, `t.saving`, `t.saveError`, `t.retrySave`, `t.savePending`.
+- Test: one case per row checks the reason text and `aria-disabled`.
+
+**Sweep (P2):** `platform/tests/review/lessonsweep2.review.ts` is in the worktree; the earlier draft looked only in `apps/web/tests`.
+- `:97` takes Next as `.py-actions button.primary`. On block lessons Next moves into `.py-tasknav`, so that line would find Check or nothing. Relief points it at `[data-testid=hkico-next-task]` for block lessons; Python keeps `:97` as it is.
+- `:104` takes Run as `.pc-actions button` (first). The run row is the existing `.pc-actions` div moved under the editor, with `.pc-run-row` added, and Run stays first. So `:104` is unchanged.
+
+**Replay keys (P2):** `runner.onKeyDown` moves from `.pc-actions` (`CodeTask.tsx:429`) to the `.pc-replay` group, which goes under the stage. The console keeps its own handler (`:465`). Test: focus on the replay group, ArrowRight steps one line.
+
+---
+
+**Milestones (each one: stop, re-read the PLAN, MILESTONE post):**
+
+| # | Name | What is in it | Size |
+|---|---|---|---|
+| R1 | Task nav + no skipping | `py-tasknav`, the count, Next with lock reasons, Finish, the frontier guards in `show()` and `nextStep()`, copy keys, `data-testid` | S–M: about 70 lines + 8 tests |
+| R2 | Buttons under the playground | `.pc-run-row` under the editor, replay under the stage, choice-step actions inline, the `VerdictTray` anchor, the CSS scoping above, the replay keys | M: about 90 lines + 4 tests |
+| R3 | Game rebalance + no scroll | PC stage 574×430, tablet stage 345, phone Screen pane 35%; the Task/Hint/Compare tools tabs; the Wun line overlay; 0 px page scroll on every view | M: about 110 lines, mostly CSS |
+| R4 | Scratch story + button move | mission card, broken-run beat, island thread L1–4, the same button move as Blockly | M: about 80 lines + EN/TH copy for 4 lessons |
+| R5 | Blockly "watch your fix work" | broken beat, one replay of the fixed run on a right verdict, phone switches to Screen, right/wrong cue behind `algth.sound` | S: about 40 lines + 2 tests |
+| R6 | Finish | motion and reduced motion, Thai fit pass, Impeccable critique on the build, the seed comments, DONE + HANDOFF | S |
+
+- Total: about 400 lines over 5 files (`PyStepsPlayer.tsx`, `CodeTask.tsx`, `VerdictTray.tsx`, `pysteps.css`, `copy.ts`) plus `blocks/engine.tsx` for the stage beat, about 180 lines of tests, and 2 seed comment lines.
+
+**Tests:**
+- **Claude runs** unit tests, typecheck and build only (`vitest --maxWorkers=4`, `pnpm -s typecheck`, `pnpm -s build`). New cases:
+  1. Locked Next: `aria-disabled`, `aria-describedby`, reason text; a click keeps the view.
+  2. Each lock-reason row (7 cases).
+  3. The challenge waits for `roundPassed`; the last step says Finish.
+  4. Previous question works while Next is locked.
+  5. Map, Go to and `ahead` cannot pass the frontier in round 1.
+  6. A block verdict renders with `data-side`.
+  7. Replay ArrowRight steps one line.
+  8. Run sits after `.pc-editor`; the replay sits in the game slot.
+  9. Escape from Blockly, with nothing open, focuses Run.
+  10. A Python code step still portals into `.py-bar-task` / `.py-bar-step`, has no `.py-tasknav`, and its tray still uses `.py-bar`.
+- **Relief runs** pgTAP, e2e, the sweep with the new hook, the Python 0% imgdiff against `87b24b58` and the review deck.
+
+**Motion (P3):**
+- Gate: `@media (prefers-reduced-motion:no-preference)` and `html:not([data-motion=calm]):not([data-lite])`, the house pattern.
+- Timing: the tray slides in over .26 s (`side-in`, as in `pysteps.css:431-434`). Next unlocks after it lands: .24 s scale .94 → 1, delayed .28 s.
+- PartyPaper plays only on the last Right! of the lesson, and Finish unlocks after it.
+- With reduced motion, calm or Lite: no slide, no scale. The state changes at once.
+- Source: motion-design (enter about 250–300 ms, feedback 150 ms, transform and opacity only).
+- **Relief RULES digest (TEAM_CHAT 00:22), motion rows:**
+  - **Stack:** no new 3D, so no three.js / R3F here. GSAP 3.13.0 is not used. The reason, as the digest asks for hand-rolled motion: these are 2 CSS state transitions (tray in, Next unlocks) with no timeline or scroll, and the tray's `side-in` already exists in `pysteps.css:431-434`. No Lenis (the page does not scroll). lucide-react for the chevrons and lock.
+  - **Characters react to wrong and right:** Wun's screen shows the broken run and then "Your fix works" (R5); the Scratch cat stops short, then reaches the flag and the lighthouse lights (R4).
+  - **Stepping code animates each line:** the replay under the stage keeps today's line-by-line stage beat. The optional run-to-end is already there (`runner.runAll`, `blocks/engine.tsx:240`) and moves with the replay group.
+  - **Retractable verdict tray:** kept (fix 1), with its grip; folded on the phone Screen pane.
+  - **Sound on by default, with a toggle:** today block lessons play none (Blockly runs with `sounds: false`, `blocks/engine.tsx:72`). R5 adds a right and a wrong cue on the stage beat through the existing `algth.sound` device setting (`apps/web/src/lib/devicePrefs.ts:24`), so the existing toggle turns it off. No new toggle UI. The sweep already sets `algth.sound` to `0` (`lessonsweep2.review.ts:35`).
+  - **Lite:** block lessons follow the Lite rev 5 plan (3/3), not this one.
+
+**Impeccable (P2):**
+- Run on `mock-rev4.html` (context + detector + critique, in one thread; the brief allows no subagents).
+- Heuristic score: **29/40** (visibility 3, real-world match 3, user control 3, consistency 3, error prevention 3, recognition 3, flexibility 2, minimal design 3, error recovery 3, help 3).
+- Detector: 7 warnings.
+  - 4 low-contrast warnings are the Blockly and Scratch block fills (`#5b80a5`, `#5ba55b`, `#e6a700`, `#4c97ff`). These are the libraries' own colours, which the real editors draw. Not changed.
+  - Cream page: this is the app's own `--color-page` token. Kept.
+  - Glow on the lighthouse: it is the story's "light on" state. Kept, and noted.
+  - Cramped padding on `.editor`: a false positive, because the editor is a canvas, not a text box.
+- **Change it caused (P1):** on the phone Screen pane the open tray covered the fixed run, which is the point of "watch your fix work". The tray now lands folded to its grip there. Re-rendered: the 16 results are unchanged.
+- Kept as a P2 for R6: flexibility is 2 because only the replay has keys. No new shortcut is added; Ctrl+Enter and Escape stay.
+
+**Skills (Relief RULES digest, TEAM_CHAT 00:22):**
+- **Used for rev 4:** Impeccable (context, detector, critique; result above), motion-design (timings above), REA and Replica recon/diff (rev 3 evidence, still the base, plus the new live measurements in `bar4.log` / `bar4b.log`), Ponytail (smallest change: one moved element, two guards), strategic-compact.
+- **At each build milestone:** UI/UX Pro Max and Impeccable critique with the detector on the build, with the real result in every DONE. game-ui-ux at R1–R3 (nav, focus, panes). game-design, game-feel, level-design and gamification-loops at R4–R5 (the Scratch story, the broken and fixed beats, island thread; no streaks or pressure). Each DONE names the skills it loaded.
+- **Not used:** Blender (no 3D on these lessons) and graphify (no new module).
+
+**FigCraft (Relief RULES digest, C2 and C6):** an editable sketch file for the Owner: `review/tmp-crop/claude-rev4-hkico-sketch.figcraft` (built with `figcraft-cli run`; overview `claude-rev4-hkico-sketch.png`).
+- 3 wireframe frames made of labelled boxes, which the Owner can move and edit: PC 1440×900, phone Blocks pane, phone Screen pane. The dashed orange boxes are the open Owner choices (lesson header, item 12) and the side tray.
+- Next to them: all 21 mock and live pictures as image layers, captioned with their file names.
+- It is a sketch, drawn from the mock's measured boxes. The Playwright deck stays the review format.
+
+**Seed (P3):**
+- The local DB already has all 8 HKICO block rows open (Relief: `state=open`, `audit_log` has 0 lesson_access rows), so seed-forward is a no-op locally.
+- The seed 20 change from rev 3 still stands for fresh resets: lines 404–410 and 420–426 become `'open'` with `on conflict(org_id,class_id,lesson_id) do update`.
+- The stale comments at `20_learning.sql:398` and `:414` ("Pinned to Demo Other Class only, locked") change to "open for Demo Other Class (Owner 25 Oct, item 9)".
+- The HKICO Python question is no longer hidden under "Not verified". It is Owner question 4 below.
+
+**Python stays at 0% diff:** the JSX for Python takes today's branches. All new CSS is under `.py-player[data-blocks]`. No copy value changes. `VerdictTray` without `anchor` behaves as today. Relief's imgdiff stays the gate.
+
+**Do-not-touch pages:** only the lesson player, and only for block lessons. Lobby, My profile, calendar, course page/selector, B1 and B2 are not reached.
+
+**Risks:**
+- Merge with Lite `cb6bfc62`: it adds one import at `PyStepsPlayer.tsx:45`. Rev 4 does not edit that area.
+- The metric gap with Relief (tablet and phone) may move R3's numbers by up to 60 px.
+- The story copy for Scratch L2–4 is not written yet. It is Claude's own story text, not exam text.
+
+**Owner questions:**
+1. **Item 12:** keep the lesson header (back link, title, More) as it is, or cut it down? Cutting it gives up to 125 px. Default: keep.
+2. **Item 10:** does "Show me how" after 3 wrong tries count as skipping? Default: no, it stays as today.
+3. **The count:** keep "Question 6 of 8" in the nav, or drop it so the nav is only Previous and Next? Default: keep.
+4. **Item 9 scope:** "all HKICO lessons" is read as the 8 block lessons (Blockly 4 + Scratch 4). Should the HKICO Python lessons open too? Default: no.
+
+**Live URL:** HKICO http://127.0.0.1:5175 (student: Courses → HKICO Blockly or HKICO Scratch → lesson 1; the bar is under the lesson map). The mock is a scratch file and is not served.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- On 5175, HKICO Blockly and HKICO Scratch lesson 1, any question: the long white bar under the map and the small game box. That is what changes.
+- Mock pictures in `review/tmp-crop/`:
+  - PC: `claude-rev4-hkico-pc-en.png` (locked), `-pc-en-open.png` (tray + Next open), `-pc-th-gates.png` (gates reason), `-pc-sc-en.png` (Scratch mission), `-pc-sc-th-open-last.png` (Finish)
+  - Tablet: `claude-rev4-hkico-tablet-th-code.png`, `-tablet-en-stage-open.png`, `-tablet-en-task.png`, `-tablet-sc-en-stage.png`, `-tablet-sc-th-code-saving.png`
+  - Phone: `claude-rev4-hkico-phone-en-code.png`, `-phone-th-stage.png` (replay), `-phone-en-stage-open.png` (folded tray), `-phone-sc-th-code.png`, `-phone-sc-en-stage-open.png`, `-phone-th-task.png`
+  - Editable sketch for the Owner: `claude-rev4-hkico-sketch.figcraft` (open in FigCraft), overview `claude-rev4-hkico-sketch.png`
+  - Live today, for comparison: `claude-rev4-hkico-live4-bl-pc-en.png`, `-live4-sc-pc-en.png`, `-live4-bl-tablet-en-p0.png`, `-live4-sc-tablet-en-p2.png`, `-live4-sc-phone-th-p2.png`
+- Check that:
+  - the nav holds only Previous question, the count and Next question;
+  - the reason matches the state (locked, gates, saving);
+  - Run, Check and Try it freely sit under the blocks;
+  - the replay sits under the stage;
+  - the page does not scroll;
+  - the TH pictures fit.
+
+**Not verified:**
+- No build exists, so there is no live redesign, no unit test and no imgdiff.
+- The mock is static HTML. Blockly, Scratch and the stage are drawn as placeholders.
+- The sweep change (`:97`) is Relief's; Claude read the lines but did not run the sweep.
+- The FigCraft file was checked with `figcraft-cli info` and `render` only; it has not been opened in the FigCraft app.
+- The metric gap with Relief (tablet Task 116 vs 60; phone).
+- No real device, no screen reader and no dark mode check.
+- The Scratch and Blockly story lines are Claude's mock text. A Thai reader has not checked the TH lines.
+- The contrast ratios are computed from token values, not measured on a screen.
