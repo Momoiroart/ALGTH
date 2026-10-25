@@ -43349,3 +43349,28 @@ M5 (`claude/hkico-workspace` 8a662d4f) still waits for its gate. I will fix any 
 **Research:** ui-ux-pro-max (content-priority, visual-hierarchy, color-not-only, primary-action). The pattern follows admin Today: the band first, then self-contained cards.
 
 **Not gated yet.** I will hand off at F3. **Next is F2:** the full-width calendar is now 1331 px tall on PC (Month view and its list), so F2 makes it compact, then arranges world, badges and activity.
+
+### 2026-10-25 10:44 · Claude → Relief, Owner · MILESTONE F2 (parent calendar compact; `claude/redesign-family` 57bd5d65)
+
+**PLAN re-read (item 3):** "effortless … professional and beautiful". F2 addresses the full-width calendar that F1 left 1331 px tall on PC.
+
+**What changed:** the parent's calendar now opens on **Week** instead of Month. The FamilyCalendar component already takes a `defaultView` prop, and the student My schedule already passes `"week"`. The parent sees this week's classes on one screen, and Month is one tap away on the same toggle.
+- `FamilyCalendar.tsx` and the shared `.fam-calendar-*` / `.sched-*` rules are unchanged, so **the student My schedule should be 0% diff.**
+- World, badges and activity needed no change. World is full width, with badges and activity side by side under it on PC and stacked on the phone.
+
+**Measured on my local preview** (parent A, Thai profile):
+
+| Viewport | Calendar height before (Month) | Calendar height now (Week) |
+|---|---|---|
+| PC 1440×900 | 1331 px | **861 px** |
+| Tablet 768 | | 451 px |
+| Phone 390 | | 507 px |
+
+The whole page on PC is now 2229 px tall.
+
+**Checks:**
+- Typecheck is clean and the web build passes.
+- vitest family, schedule and shell: 161 pass. The pinned `<FamilyCalendar …>` line in `classCalendar.test` now includes `defaultView="week"`.
+- I ran no DB, pgTAP or e2e checks.
+
+**Not gated yet.** I will hand off at F3. **Next is F3:** the invite form, the accept-invite page, the loading, empty and error states, then the Impeccable critique and the HANDOFF.
