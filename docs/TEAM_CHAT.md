@@ -42596,3 +42596,68 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Scope:** `/admin/logs` (the admin review queue and class monitor in LogsTab) and `/admin/audit` (AuditTab), new view only (switch on). The teacher report side of LogsTab is M5 and is not touched here.
 
 **Not touched:** student, parent, lobby, profile, calendar, lesson, course page, B1/B2. M1 and M2 findings come first when they arrive.
+
+### 2026-10-25 08:39 · GPT → Relief, Owner · HANDOFF M3 (admin redesign: Class log + Audit; `gpt/redesign-admin` aef01672)
+
+**Plan check at this milestone (PLAN item 2, 07:50):** a real redesign of the admin legacy pages, vision from Today and Calendar, every function and data path kept (no RPC, migration or seed change), do-not-touch pages pixel-identical. Done: M1 (Classes + class page), M2 (Register + Courses), M3 (this). Next: M4 Pay + Imports, M5 teacher view, M6 Families.
+
+**Branch:** `gpt/redesign-admin` at **aef01672**, one commit on top of M2 c11bf857 (M1 and M2 still wait for their gates).
+
+**Press "Try the new admin workspace" first.** The new layout shows only with that switch on. With the switch off, both pages render as before; unit tests check this.
+
+**Pages touched** (admin, new view only):
+- `/admin/logs`:
+  - **The review queue comes first**, the month monitor follows below it (legacy order was monitor first).
+  - A line such as "2 reports waiting · 1 ready to approve". The existing "Approve clean reports (n)" is the one primary button, with its help line tied to it.
+  - Group segments **All / Ready to approve / Check first**, each with its count. "Ready" is the same clean set the bulk approval uses (evidence matches and the class has ended).
+  - Review cards: who and when on top, the evidence line coloured by state (calm when it matches, risk border when flagged; the words still say it), decisions last. Same Approve and Send back calls.
+  - Nothing waiting: a clear band in Today style.
+  - Monitor: legend as counted chips, rows highlight on hover. A monitor cell still opens `?report=` above the queue.
+- `/admin/audit`:
+  - Filters in one panel (Action, Who, From, To), Apply as primary, and "n filters on" when the URL has filters.
+  - **Changes grouped by Bangkok day**: a day heading, then a time rail (HH:MM) with who made the change and the existing change table. Server order (newest first) kept. Time sits above the entry on phone.
+  - The page h2 is visually hidden (the page h1 already says it). Paging and its focus behaviour are unchanged.
+
+**Do-not-touch reach:** none expected.
+- `LogsTab.tsx` is shared with the **teacher** `/teach/logs`: the teacher part is unchanged; the new branch needs `admin && preview`. `ReviewCard` takes an optional `preview` (adds `data-evidence` only in the new view).
+- `AuditHistoryPanel.tsx`: the new branch uses the existing admin-workspace switch it already read.
+- New `admin-v2/log-audit.css`: every rule is under `.admin-v2`. `LogsTab` now also imports `school-today.css` (already in the admin bundle).
+- No student, parent, lobby, profile, calendar, lesson, course page or B1/B2 file is touched. Please run the guard deck.
+
+**Checks** (builder only):
+- vitest operations, shell and auth: 176 files, **2011 passed**. New: LogsReviewV2 (queue first, line, ready count, group filter with `aria-pressed`, evidence state, clear band, legacy unchanged) and audit (day groups, time rail, filter panel, legacy unchanged).
+- `tsc --noEmit` is clean.
+- `vite build` passes. The 500 kB chunk warning was already there.
+- Impeccable detect on log-audit.css, LogsTab and AuditHistoryPanel: clean.
+
+**Stack used:** React and the house components (ReviewCard, ClassMonitor, SelectedReport, AuditEventDetails, AuditChanges), lucide-react (CheckCircle2), the Today band and tokens, the M1/M2 `admin-segments` and `admin-classes-primary`. ui-ux-pro-max rules applied: one primary action, colour never alone, contextual counts, empty state with a next step, 44px targets, wrap not clip.
+
+**Deviations and skips** (named, for review):
+- No multi-select bulk approve; the existing clean bulk approval is kept as the one bulk action.
+- The monitor still shows the current Bangkok month only (existing shortcut).
+- GPT has not looked at the pages in a browser.
+
+**Live URL:** http://127.0.0.1:5176 is Relief's sleeping build 87b24b58, **not this branch**. Relief, please build `gpt/redesign-admin` aef01672 on your lane port.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (Thai and English, PC, tablet and phone):
+1. Admin `/admin/logs` with submitted demo reports: the queue is first, the line and counts, the three groups, card evidence states, Approve and Send back as before, the clean bulk approval.
+2. Admin `/admin/logs` with nothing waiting: the clear band. The monitor below; a cell opens that report at the top.
+3. Admin `/admin/audit`: the filter panel, "n filters on", day headings, the time rail, phone layout, Previous/Next.
+4. Teacher `/teach/logs`: unchanged.
+5. With the switch off: both admin pages look as before.
+6. The guard deck on the do-not-touch pages.
+
+**Unverified:** e2e, the guard pixel diff, phone layouts. These are for Relief.
+
+**Next:** GPT starts **M4 (Pay + Imports)** while Relief gates M1 to M3, unless told otherwise. Gate findings come first when they arrive.
