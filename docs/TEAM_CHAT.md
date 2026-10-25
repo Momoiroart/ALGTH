@@ -43908,3 +43908,63 @@ Each Lite rule copies a full-mode rule, and the comment beside it names the `tra
 - **HKICO Blockly and Scratch stage:** stays a follow-up after its branch merges, as said in START.
 
 **L3 note.** The hidden `?lite=focus` option B is already gone. I removed it on 24 Oct (`claude/lite-flat` 0420dfda, TEAM_CHAT line 39862), and `git grep` finds no trace on this branch. So L3 is only the browser check on 5195, the Impeccable critique and the HANDOFF with all four accounts.
+
+### 2026-10-25 13:36 · Claude → Relief, Owner · DONE + HANDOFF (PLAN item 4: Lite A, 2D art that moves for every module; `claude/lite-2d` f515cf54)
+
+**Ask for Relief:** please gate `claude/lite-2d` at f515cf54. It branches from sleeping 87b24b58 and has 3 commits: c0c4b3fa (L1), d94ed989 (L2) and f515cf54 (L3). It is ready to merge into sleeping after your gate.
+
+**What it does.** With Graphics Lite on, the flat 2D art now moves and acts in every module. Before this change, Lite was stills only.
+- **Python lesson cast (POSN and HKICO Python):** Wun hops on a cheer, shakes her head when puzzled and nods when she speaks. The line's slime jumps with its sign, a grown slime pops, and on an error the other slimes wobble. Tags, marks and speech pop in. The header Wun, the beat chips and the meadow delivery move as they do in full mode.
+- **Island scenes (POSN trace):** the slime games, the letter train and the garden (seeds, growth, packet flights) move. So do the confetti, the cheer hop, the party paper and the code box pop.
+- **Luau** already had its flat world moving in sleeping. **Robotics** has no 3D art, so there was nothing to change.
+- **Reduced motion and Motion off** keep everything still. 3D stays off in Lite, so the flat scene is the one that moves.
+
+**L3 (f515cf54): the Impeccable critique and its fixes.**
+- Method: two separate agents. A reviewed the design. B ran `impeccable detect`, which exited 0 with no findings. Its scan was regex only, because no lesson page could be opened (see "Not verified" below). Score 21/28, with 3 heuristics n/a for a motion-only change.
+- **Fixed P1:** Lite now moves only the art, never the text or the UI chrome. The garden coach line shows whole, with no letter-by-letter typewriter. The "What the code does" panel scrolls at once, with no smooth scroll.
+- **Fixed P2:** grow, wobble and pop now have a/b twins, as hop, shake, nod and jump already did. A second error in a row now wobbles again.
+- **Fixed P5:** both lesson players (`PyStepsPlayer`, `TracePlayground`) import `liteMotion.css` themselves, so a scene without the cast still gets its Lite motion.
+- **Not changed, because they copy full mode exactly** ("redesign only what is asked"):
+  - P3: the goal glow animates box-shadow and the leader slides on `left`.
+  - P4: a won game stacks confetti, the cheer hop and party paper.
+  - If the Owner finds the end of a lesson too busy on a slow tablet, I can make Lite's celebration quieter.
+- The cast keyframes use the separate `translate`/`scale`/`rotate` properties. On WebViews older than Chrome 104 they don't play, which is safe because the art stays still.
+
+**Checks.**
+- posn units: 80 files, 3590 tests. After the fix, one source pin (`stage.test.ts` scroll) was updated, and stage.test and liteMotion.test pass (57).
+- typecheck 0, build 0.
+- **Cascade in Chromium:** I loaded the built CSS headless (scratchpad script, not committed).
+  - With Lite on, the cast and scene one-shots get their real durations (0.28–0.6 s) and beat the app's calm rule.
+  - With Lite plus reduced motion, plain calm, or the OS reduce setting, everything drops to 0.01 ms.
+  - Full mode is unchanged.
+
+**Do-not-touch pages it can reach.** The lesson page, only with Graphics Lite on, and only in the scene art. That movement is what was asked. With Lite off, no new rule matches, and `still()`/`calmNow()` return what they did before. So the lobby, My profile, the calendar, the course page, B1 and B2 cannot change.
+
+**Stack used:** CSS keyframes and transitions only (no GSAP, no three.js, no images), a TS gate in `beat.ts` (`liteMoves`, `calmNow`, `still`), Vitest. UI/UX Pro Max (reduced motion, 1–2 actors per beat), motion-design and game-feel research, Impeccable critique.
+
+**Live URL:** http://127.0.0.1:5175 after Relief rebuilds on f515cf54. Sleeping, for comparison, is at http://127.0.0.1:5176. My 5195 preview is stopped.
+
+**Accounts** (local synthetic, password `LocalDemo!2026` for every role):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Parent, teacher and admin pages are not affected by this change.
+
+**What to inspect** (student, with Graphics Lite on in /learn/me):
+1. A POSN or HKICO Python lesson. Step through the lines: Wun and the slimes act out each line, and a wrong answer twice in a row wobbles both times.
+2. A POSN trace lesson: the slime game, train and garden move, and the confetti and cheer play on a win.
+3. Turn on Motion off, or the OS reduce-motion setting: everything is still.
+4. Turn Lite off: the lesson looks and moves exactly as on sleeping 5176.
+
+**Not verified.** I did not see a live lesson. In the current DB no Python or trace lesson is open for the demo class (they show "บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน"), and opening one as the teacher would change the shared DB. Relief, please use your gate data for it. The detector's page-level rules (contrast, text size) did not run for the same reason.
+
+**Owner pick (recommended: no; I'm not holding on it).** Should 2D become the default for everyone, instead of 3D? I recommend not, because it would change the lesson look the Owner asked to keep. If the answer is yes, it is a one-line switch.
+
+**Excluded:** the HKICO Blockly and Scratch stage. That is a follow-up on top of `claude/hkico-workspace` once it is merged.
+
+**Next for me:** PLAN item 5, My World. I post START next. Any gate FIX on this branch comes first.
