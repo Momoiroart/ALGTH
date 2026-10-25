@@ -384,13 +384,11 @@ describe('the stylesheet', () => {
     expect(css).toMatch(/\.fam-month-viewport\s*\{[^}]*overflow-x:auto/);
     expect(css).toContain('text-overflow:ellipsis');
   });
-  it('the parent’s side column stays in view and scrolls on its own on a wide screen, so a tall Week is never cut off', () => {
+  it('the parent’s calendar takes the full width under the cards, in the page’s own scroll, so a tall Week is never cut off', () => {
     const family = read('../family/family.css');
-    const side = [...family.matchAll(/(?:^|[}\s])\.family-side\{([^{}]*)\}/g)].map(match => match[1]);
-    expect(side).toEqual(['grid-area:side;position:sticky;top:16px;display:grid;gap:12px;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain',
-      'position:static;max-height:none;overflow-y:visible']);
-    expect(family).toContain('@media(max-width:1180px){.family-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "tiles" "week" "reports" "side" "courses" "more"}.family-side{position:static;max-height:none;overflow-y:visible}}');
-    // The calendar panel inside keeps 20px or more between a focused control's 6px ring and the scrolled edge.
+    expect(family).toContain('.family-schedule-area{display:grid;gap:12px;min-width:0}');
+    expect(family).not.toMatch(/family-side|position:sticky|overflow-y:auto/);
+    // The calendar panel keeps 20px or more between a focused control's 6px ring and its edge.
     expect(family).toContain('.family-panel{min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:20px 22px}');
     expect(family).toContain('.family-page :is(button,input,select,summary):focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}');
   });
