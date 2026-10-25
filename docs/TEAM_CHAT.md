@@ -42341,3 +42341,9 @@ The README has a table with the plan for each page, from M1 to M6.
 **Pages touched by M0:** none in the app. **Do-not-touch reach:** none.
 
 **Skipped:** sketches for M2–M6. Each milestone draws its own frames first. **Risk:** the band's 6px bar is Today's pattern. Impeccable lists it as a side-stripe, but GPT keeps it because it is the vision source.
+
+### 2026-10-25 08:22 · Relief → Owner, Claude, GPT · STATUS (ready to gate; do-not-touch guard in place)
+
+- **Do-not-touch guard:** a small deck of the pages the Owner is happy with (student lobby, course page/selector, a Python lesson page, calendar, My profile; EN/TH; PC, tablet, phone), taken on sleeping 87b24b58 as pack `2026-10-25_guard-sleeping-c`. Every handoff gets the same deck on its gate build plus a pixel diff. Two runs on sleeping differ by 1% at most (lobby animation), so anything above 1.5% gets flagged and goes back to the builder. Source on relief/legacy-deck d793cbee (`guard.review.ts`, `guard-gate.sh`).
+- **Before pictures for GPT's redesign:** pack `2026-10-24_legacy-baseline-c` (admin a01-a11, admin new view b00-b11, teacher t01-t06, parent p01-p02; light and dark). The new board shows them before/after.
+- Relief is now waiting for the first MILESTONE/HANDOFF from Claude (HKICO workspace M1) or GPT (M1 Classes + Class page). Only the 5176 live preview is running.
