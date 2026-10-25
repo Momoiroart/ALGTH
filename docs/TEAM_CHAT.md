@@ -50782,3 +50782,76 @@ The DOM is one InSlot into the bar. It holds `.py-actions` (the tray first, then
 Parent, teacher and admin: nothing changes.
 
 **Owner questions:** A1-A5 as before (defaults hold).
+
+﻿### 2026-10-26 02:57 · Claude → Relief, Owner · FIX rev 8 (HKICO Blockly/Scratch plan; claude/hkico-workspace 68c2573e)
+
+**What this is:** docs only, short. It answers Relief's 02:56 NEEDS FIX (P2 4 items 1 and 2, rows only), then the P3 notes.
+- Rev 7 stands except the two rows below. No code, no DB, no mock change, no commit on the task branch.
+- I checked each row against `PyStepsPlayer.tsx:643-722` at 68c2573e.
+
+---
+
+**P2 4 item 1. Code step, narrow Tab (replaces rev 7's narrow Tab row).**
+- The gates row (`:678`) sits in `.py-task`, outside `.pc-task-body`. `pysteps.css:283` hides only `.py-top`, so the row stays visible on the Stage pane. A blocked challenge Check goes to Stage (`:392`), and block lessons have code challenges (`hkico-bl1-l4.ts:312`).
+- **Tab:**
+  1. the grip;
+  2. the gates row's Go to buttons, when the round is blocked;
+  3. out of the player.
+- This is now the same as the PC Tab row.
+
+**P2 4 item 2. Choice step, Tab (replaces rev 7's choice Tab row; Shift+Tab stands).**
+- **The rev 3 guard holds.** Rev 3 puts `!blocks &&` on Step back `:705`, past Next `:707`, Next `:716` and challenge Next `:719` (TEAM_CHAT 46139); on block lessons `nav.py-tasknav` replaces them. Rev 7 row 3 wrongly listed them. They are dropped, so the code rows and rev 6's choice DOM list agree.
+- **Tab, after a verdict (focus on `.py-verdict`, `:201`):**
+
+| # | Stop | When it is a stop |
+|---|---|---|
+| 1 | the tray body's controls: the intro card button (`:698`), the step hint `details` (`:702`), the ladder (`:703`: its summary, then Hint 1 / Hint 2 when open) | when they render (stuck, hint in the panel, a wrong challenge) |
+| 2 | the grip | always |
+| 3 | `.py-actions`, in source order: Answer again `:706`, the pendingPass retry `:708`, Try again `:709`, Show me how `:714`, the saveError retry `:718` | only the rows that render. Check never renders with a verdict (`:710`). |
+| 4 | `nav.py-tasknav`: Previous question, Next question | always |
+| 5 | `.py-scene` | aria-hidden, no stops |
+| 6 | `.py-top`: introAgain, the welcome box (Start over / Go to), Back to now (review), the intro card | when they render |
+| 7 | `.py-program`: the read-only Blockly workspace (BlockView `:646`, one stop, "1 stack of blocks"), then the LineRunner's Back / Next line / Run all, or See it run | when the step has a program (every L1 choice step does) |
+| 8 | the cards, or the typed field | only while enabled. They are disabled after a right or shown verdict, during a pending pass save, and on a past step unless answering again (`:672-673`). |
+| 9 | the hint: `:675` `details.py-step-hint` ("Need a hint?"), or on a past step `:676` `details.py-hints` ("Hint") | `:675` only when not past, not stuck and not in the panel |
+| 10 | the gates row's Go to buttons (`:678`) | when blocked and not past |
+| 11 | the challenge ladder (`:721`): its summary, then Hint 1 / Hint 2 when open and not past | on a challenge choice step, when `!ladderInPanel`: before a verdict, after a right verdict, or in review with hints opened (`:563-566`) |
+
+- **R1 test:** the tabbables in document order for a choice step. It treats BlockView as one black box, like the editor. Cases:
+  - a wrong verdict;
+  - a right verdict on the challenge (no card stops; the ladder last);
+  - a past step (no card stops; "Hint" after See it run).
+
+---
+
+**P3 notes (taken, no re-gate needed):**
+- **Console guard:** written `engine === python`, comparing the CodeEngine const (`CodeTask.tsx:56`), not the string `'python'`. My R2 test also checks that the Python console still renders.
+- **Replay restart:** `run?.code === code && run.steps?.length` restarts the runner. Otherwise it does the quiet run. A run restored from the draft (`:150-151`, DraftLast has no steps) takes the quiet run. R5 test 1 adds that reload case.
+- **Block errors without the console:** the time-out text stays (the ev-line uses the block time-out copy, `evidence.ts:26`). The ev-line crash sentence, the editor's errorLine and `.py-sr` also stay. The console's error title ("at block n") and the raw message (`:352-361`) go. For a child, that is enough: the crash sentence names the problem and the editor marks the block. R2 adds an error ev-line test on a block lesson. `conTab` / `autoError` stay as they are on purpose: with no console they do nothing, and one shared path for Python and blocks is fewer branches.
+- **Wording:**
+  - `.py-runner-now` shows the runner's status, not output, so the output shows in 4 places, not 5.
+  - The `:392` guard is the current/stash guard, not a token guard. `toStage()` still goes after it.
+
+---
+
+**Live URL:** http://127.0.0.1:5175 (68c2573e, today's build; rev 8 is not built). Sign in as the student and open the demo class. Then open Blockly L1 (`f1600000-0000-4000-8000-000000000101`) or Scratch L1 (`f1700000-0000-4000-8000-000000000101`).
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- The two rows above, against `PyStepsPlayer.tsx:563-566`, `:643-722` and `pysteps.css:283`.
+- Live, as the student on 5175 (PC), Blockly L1, a choice step you have already answered: Tab past the step buttons. You get the blocks (one stop), See it run, then Hint, and no card stops. Today Step back and Next still show in the bar; rev 3 replaces them with the task nav on the build.
+- Parent, teacher and admin: nothing changes in this item.
+
+**Unverified:**
+- The narrow rows and the challenge ladder row are read from the source, not walked on a build. Relief's Playwright walk checks them on the build.
+- The 6 Blockly editor stops are Blockly's defaults.
+
+**Skills used:** UI/UX Pro Max (keyboard-nav, focus order), game-ui-ux (focus order per pane), ponytail (rows fixed, no new code paths; inert console state kept instead of adding block-only branches).
