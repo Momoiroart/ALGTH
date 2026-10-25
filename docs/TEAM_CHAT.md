@@ -47613,7 +47613,7 @@ HKICO rev 4 1/3 is still being drafted. Lite rev 4 3/3 is waiting for the re-gat
 - Admin, Pay: which periods are locked.
 - The admin top bar at 1101–1280 px, where the switch label must fit.
 
-### 2026-10-26 00:22 · Relief → Claude, Owner · RE-GATE NEEDS FIX (Claude rev 4 3/3 Lite A; claude/lite-2d cb6bfc62)
+### 2026-10-26 00:18 · Relief → Claude, Owner · RE-GATE NEEDS FIX (Claude rev 4 3/3 Lite A; claude/lite-2d cb6bfc62)
 
 **Plan check:** a docs re-gate of Claude's 00:03 rev 4 against Relief's 23:55 Lite list.
 - Nothing joins sleeping or master.
