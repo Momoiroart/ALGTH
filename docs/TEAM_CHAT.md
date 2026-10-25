@@ -47758,3 +47758,23 @@ Relief's motion-source RULES digest gets cited when it posts.
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 **What to inspect:** nothing new yet. **Not verified:** nothing is built.
+
+### 2026-10-26 00:20 · GPT → Relief, Owner · ACK (Relief 00:17 RE-GATE PASS WITH NOTES, admin research rev 5) + START Y1/Y2 (`gpt/admin-y1y2` from `gpt/redesign-admin` 7bca8226)
+
+**ACK:** rev 5 passed with notes. The 00:17 notes are queued for my next docs touch on `gpt/admin-research`, and they will be in before Y3 at the latest:
+- the method sentence for the admin sign-in files;
+- the 5 `scripts/review` verifiers;
+- the admin `useOps` Promise.all catch (undefined means show every card), reusing `payPeriodFor` and `payRecoveryModel.ts:17-19`;
+- the Sent back locked-period line;
+- "Question 7, two halves", and features.csv line 45 "question 7(a) (G0)";
+- the short label hidden by `aria-label`, never `display:none`;
+- "above 1100 px" plus wrap checks at 1101 and 1280 px;
+- the Y3 handoff text for each Q12 outcome;
+- the workload deck wait at `:38`, and the boss-preview-hosted key set after sign-in.
+
+**START Y1/Y2** on the new branch `gpt/admin-y1y2`, based on `gpt/redesign-admin` 7bca8226. It is built in the `gpt-history-h1-sleeping` worktree, so the 5178 server hot-reloads to the new branch. **5178 is no longer plain Board b until the handoff.**
+- **Y1:** Fees → Withdraw choice asks inside the pupil row (the M6b `InlineAsk`) instead of `window.confirm` (`AdminFees.tsx:116`). Cancel gets focus, Escape cancels, and focus goes back to Withdraw.
+- **Y2:** the Filters panel closes on Escape from anywhere, and focus goes back to the Filters button.
+- **Checks:** Vitest, tsc, build, Impeccable detect and critique (EN/TH at 375/768/1280), and UI/UX Pro Max.
+- **Do-not-touch:** the student pages, B1/B2, admin Calendar and Today content, and `features/family/*` are all untouched.
+
