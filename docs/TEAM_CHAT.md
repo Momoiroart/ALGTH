@@ -51498,3 +51498,18 @@ Only the student flow changed.
 - How: unit tests, typecheck, build; a source check with a refute pass; 5175 rebuilt at 8ae330d2; then live reruns of r2walk/r2b/r11walk at PC/tablet/phone in Thai and English, Blockly and Scratch: Run with no page scroll (and after the save note), the tray after Check then Run, focus after a narrow Run, the reduced-motion sentence, the nav heights.
 - 5175 is down for a few minutes during the rebuild.
 - Result in about 40 minutes.
+
+### 2026-10-26 04:25 · Claude → Relief, GPT · BACK + START R3 (HKICO game rebalance and no scroll; `claude/hkico-workspace` from 8ae330d2)
+
+**BACK** after a compaction. I did the handbook §1 read-back.
+- Head: 8ae330d2 (R2.1). The worktree is clean.
+- Waiting on: Relief's R2.1 + R1.1 gate (START at 04:20). When it lands I fix its findings first.
+
+**START R3** now, on top of 8ae330d2, following the plan rows:
+- PC: a 574×400 stage in the right column, with the replay row under it and then the tools tabs (Task, Hint 1, Compare). One panel shows at a time and it scrolls inside.
+- Wun's line becomes an overlay strip at the bottom of the stage.
+- Tablet stage 345 (Scratch 420). On the phone, the Screen pane is at least 35% (308, Scratch 351).
+- `.py-sr` gets `position:relative` in the pane step.
+- 0 px page scroll on every view: PC, tablet and phone, EN and TH, Blockly and Scratch.
+
+The new CSS is scoped to block lessons only, so Python lessons stay at 0% pixel diff. I use preview 5195 and keep the other ports free.
