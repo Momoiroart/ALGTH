@@ -68,6 +68,8 @@ export const pyCopy = {
     // H1: a code step's console tabs under the editor and its side tabs beside the game (short labels: tabs share one row).
     console: 'Console', tabScreen: 'Screen', tabError: 'Error', tabSteps: 'Steps', railTabs: 'Task, hints and compare',
     tabTask: 'Task', tabHint1: 'Hint 1', tabHint2: 'Hint 2', tabCompare: 'Compare', hintsFree: 'Free: hints never change the points.',
+    // HKICO M5: under 1024 px a block code step shows one view at a time (Task, the blocks, the stage), so it fits one screen.
+    panes: 'What to show', paneBlocks: 'Blocks', paneStage: 'Stage',
     compareWait: 'Press Run to compare the screen with the example.', boxesWait: 'Press Run: the boxes fill as each line runs.',
     skeletonHow: 'Replace each ___ with your own code. The plan does not run until every ___ is filled.',
     // E2: going back to a step done, answering it again (practice only) and the last round.
@@ -145,6 +147,7 @@ export const pyCopy = {
     replayTitle: 'โปรแกรมทีละบรรทัด',
     console: 'คอนโซล', tabScreen: 'จอ', tabError: 'ข้อผิดพลาด', tabSteps: 'ทีละบรรทัด', railTabs: 'โจทย์ คำใบ้ และการเทียบผล',
     tabTask: 'โจทย์', tabHint1: 'คำใบ้ 1', tabHint2: 'คำใบ้ 2', tabCompare: 'เทียบผล', hintsFree: 'ใช้คำใบ้ได้ฟรี ไม่ลดคะแนน',
+    panes: 'เลือกสิ่งที่จะดู', paneBlocks: 'บล็อก', paneStage: 'เวที',
     compareWait: 'กดรันเพื่อเทียบจอกับตัวอย่าง', boxesWait: 'กดรัน แล้วกล่องจะมีค่าตามแต่ละบรรทัดที่ทำงาน',
     skeletonHow: 'แทนที่ ___ แต่ละช่องด้วยโค้ดที่เขียนเอง แผนนี้จะรันได้เมื่อเติม ___ ครบทุกช่อง',
     stepBack: 'ข้อก่อนหน้า', lookingBack: 'กำลังดูย้อนหลัง: ข้อนี้ทำเสร็จแล้ว', backToNow: 'กลับไปข้อที่ทำอยู่',

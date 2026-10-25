@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { blockCode, blockText } from './run.ts';
 import { runSprite, traceSprite } from './sprite.ts';
 import { SpriteStage, stageText } from './SpriteStage.tsx';
+import { spriteEnd, spriteGoal } from './program.ts';
 import { chain, get, num, program, set, spriteSamples, text } from './samples.ts';
 
 const block = (type: string, inputs: Record<string, unknown> = {}) => ({ type, inputs });
@@ -70,4 +71,14 @@ it('traceSprite shows x position, y position and direction before each block, an
   expect(steps.map(step => step.line)).toEqual([1, 2, 3, 0]);
   expect(steps[1]!.vars).toEqual({ 'x position': '10', 'y position': '0', direction: '90' });
   expect(steps.at(-1)).toEqual({ line: 0, vars: { 'x position': '10', 'y position': '0', direction: '180' }, out: '180\n' });
+});
+
+it('the goal is the expected end line read back, drawn faintly and told in the caption; cheer marks the figure', () => {
+  expect(spriteGoal(['hi', spriteEnd({ x: -60, y: 20.5, direction: 180 })])).toEqual({ x: -60, y: 20.5, direction: 180 });
+  expect(spriteGoal(['hi'])).toBeUndefined();
+  expect(spriteGoal(undefined)).toBeUndefined();
+  const html = renderToStaticMarkup(<SpriteStage run={runSprite(spriteSamples[0]!.program)} label="Square" goal={{ x: -60, y: 20, direction: 180 }} cheer/>);
+  expect(html).toContain('class="sprite-stage-goal" transform="translate(-60 -20)"');
+  expect(html).toContain('; goal x -60, y 20, direction 180');
+  expect(html).toContain('data-cheer="true"');
 });

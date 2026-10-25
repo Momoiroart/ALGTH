@@ -10,6 +10,16 @@
 .sprite-stage-nose{fill:#1f5fbf}
 .sprite-stage-bubble rect{fill:#fff;stroke:#5c6475;stroke-width:1.5}
 .sprite-stage-bubble text{font:600 18px system-ui,sans-serif;fill:#1d2230}
+/* HKICO M5: the goal is a faint dashed sprite under a flag; a passed Check hops the sprite once inside a ring. */
+.sprite-stage-goal{fill:none;stroke:#1f5fbf;stroke-width:2;stroke-dasharray:4 3;opacity:.55}
+.sprite-stage-goal .sprite-stage-flag{fill:#ffbf00;stroke:#a86a00;stroke-dasharray:none}
+.sprite-stage-ring{fill:none;stroke:#ffbf00;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]) .sprite-stage[data-cheer] .sprite-stage-me{transform-box:fill-box;transform-origin:center;animation:sprite-hop .6s cubic-bezier(.3,1.6,.5,1) 2}
+  html:not([data-motion=calm]) .sprite-stage[data-cheer] .sprite-stage-ring{animation:sprite-ring .8s ease-out}
+}
+@keyframes sprite-hop{50%{transform:scale(1.35)}}
+@keyframes sprite-ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
 /* The block workspace in a code step (blocks/engine.tsx): the palette on the left, the canvas the rest; the same height as the
    Python editor on a wide screen, so the action row, the console and the comparison still fit one screen. */
 .block-editor{position:relative;min-width:0;border:1px solid var(--color-border,#d6dae3);border-radius:12px;overflow:hidden;background:#fff}

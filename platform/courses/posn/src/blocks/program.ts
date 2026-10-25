@@ -28,6 +28,11 @@ const LOOP = 'The loop ran more than';
 const outOf = (lines: readonly string[]) => lines.map(line => `${line}\n`).join('');
 /** Where a Scratch-look run stopped, as the last line of its output (a case checks it like a printed line). */
 export const spriteEnd = (sprite: Pick<Sprite, 'x' | 'y' | 'direction'>) => `x: ${sprite.x}, y: ${sprite.y}, direction: ${sprite.direction}`;
+/** spriteEnd read back from a case's expected lines (the stage's goal); undefined when the last line is not one. */
+export const spriteGoal = (lines?: readonly string[]): Pick<Sprite, 'x' | 'y' | 'direction'> | undefined => {
+  const end = lines?.[lines.length - 1]?.match(/^x: (-?[\d.]+), y: (-?[\d.]+), direction: (-?[\d.]+)$/);
+  return end ? { x: Number(end[1]), y: Number(end[2]), direction: Number(end[3]) } : undefined;
+};
 
 /** Runs a block program on the case input (`input` as Run and Check give it: one answer per line). trace: the replay's
  * steps (and a Scratch look's stage frames), as runPython's traced run. A loop past the limit is a timeout, as Python's. */

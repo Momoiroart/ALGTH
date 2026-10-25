@@ -40,14 +40,15 @@ export type CodeAsk = Extract<PyAsk, { kind: 'code' }>;
 
 /** What edits and runs a code step's program (PLAN item 1, 25 Oct): Python by default; the HKICO block lessons pass the
  * block workspace (blocks/engine.tsx). run is a traced Run; lines is the program as text lines for the replay's log and
- * the cast; Program shows a model or a plan; Stage is drawn in the game above the boxes, as the replay step left it. */
+ * the cast; Program shows a model or a plan; Stage is drawn in the game above the boxes, as the replay step left it,
+ * with goal (the first visible case's expected lines) and cheer (a passed Check). */
 export interface CodeEngine {
   Editor: ComponentType<PythonEditorProps & RefAttributes<PythonEditorHandle>>;
   run: (code: string, input: string) => Promise<RunResult>;
   runCases: (code: string, inputs: readonly string[]) => Promise<RunResult[]>;
   lines?: (code: string) => string;
   Program?: ComponentType<{ code: string; label: string }>;
-  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string }>;
+  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean }>;
   /** A free workspace beside Run and Check (the block lessons' Try it freely): nothing in it is marked. */
   Sandbox?: ComponentType<{ code: string; locale: Locale }>;
   copy?: Record<Locale, Partial<PyCopy>>;
@@ -99,8 +100,8 @@ export interface CodeTaskProps {
   holdAutoRun?: boolean;
   /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */
   onReplayStep?: (replay: { code: string; steps: readonly PyRunnerStep[]; at: number; error: boolean } | null) => void;
-  /** Whether a Run is going (the player's new-look Wun watches it start). */
-  onRunning?: (running: boolean) => void;
+  /** Whether a Run is going (the player's new-look Wun watches it start); onOpen: the fix step's own run when it opens. */
+  onRunning?: (running: boolean, onOpen: boolean) => void;
   /** A Hint tab opened (the player's friend encourages). */
   onHintOpen?: () => void;
   /** The player's Wun pose for the verdict under the new look (the old look keeps glow / lean). */
@@ -181,9 +182,10 @@ export function CodeTask(props: CodeTaskProps) {
   // The open-time run's result while the 3D scene is still being waited for: its replay starts once the wait is over.
   const pendingRun = useRef<{ result: RunResult; program: string } | null>(null);
   const holding = useRef(props.holdAutoRun); holding.current = props.holdAutoRun;
+  const opening = useRef(false);
   const doRun = async (program = code, onOpen = false) => {
     if (busy) return;
-    pendingRun.current = null;
+    pendingRun.current = null; opening.current = onOpen;
     setRunning(true); setProblem('');
     try {
       const result = await engine.run(program, stdin(firstInput)); setLoadedOnce(true);
@@ -243,7 +245,7 @@ export function CodeTask(props: CodeTaskProps) {
   useEffect(() => { onReplayStep.current?.(running || !run ? null : steps ? { code: shownCode, steps, at: runner.at, error: failed } : errorOnly ? { code: shownCode, steps: errorOnly, at: 0, error: true } : null); }, [steps, run, shownCode, running, runner.at, failed, errorOnly]);
   useEffect(() => () => onReplayStep.current?.(null), []);
   const onRunning = useRef(props.onRunning); onRunning.current = props.onRunning;
-  useEffect(() => { onRunning.current?.(running); return () => onRunning.current?.(false); }, [running]);
+  useEffect(() => { onRunning.current?.(running, opening.current); return () => onRunning.current?.(false, false); }, [running]);
   useEffect(() => { if (run && failed && (crashShown || waiting) && autoError.current !== run.id) { autoError.current = run.id; setConTab('error'); } }, [run, failed, crashShown, waiting]);
 
   const check = async () => {
@@ -368,7 +370,7 @@ export function CodeTask(props: CodeTaskProps) {
   const names = now ? Object.entries(now.vars) : [];
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
-      {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage}/>}
+      {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage} goal={firstExpected} cheer={!!verdict?.correct}/>}
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
         <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{shownValue(value)}</span></li>

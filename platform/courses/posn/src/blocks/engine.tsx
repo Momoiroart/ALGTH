@@ -7,7 +7,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import { createPortal } from 'react-dom';
 import * as Blockly from 'blockly/core';
 import { workspaceLines } from './run.ts';
-import { programLines, readProgram, runProgram, type BlockRunResult } from './program.ts';
+import { programLines, readProgram, runProgram, spriteGoal, type BlockRunResult } from './program.ts';
 import { BlockView, type BlockLook } from './BlockView.tsx';
 import { SpriteStage } from './SpriteStage.tsx';
 import type { PythonEditorHandle, PythonEditorProps } from '../pycode/PythonEditor.tsx';
@@ -56,7 +56,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
   const host = useRef<HTMLDivElement>(null);
   const space = useRef<Blockly.WorkspaceSvg | null>(null);
   // The JSON the workspace holds now, so a value we sent out is not loaded back in (that would drop the drag in hand).
-  const held = useRef('');
+  const held = useRef(''); const uncentred = useRef(false);
   const change = useRef(onChange); change.current = onChange;
   const [lines, setLines] = useState<string[]>([]);
   const lineIds = useRef(new Map<number, string>());
@@ -81,7 +81,8 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
       held.current = saved; remap(workspace); change.current(saved);
     };
     workspace.addChangeListener(listen);
-    const watch = new ResizeObserver(() => Blockly.svgResize(workspace));
+    // A workspace loaded while hidden (a narrow screen's Task or Stage view) is centred once it shows.
+    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth) { uncentred.current = false; workspace.scrollCenter(); } });
     watch.observe(box);
     return () => { watch.disconnect(); workspace.dispose(); space.current = null; held.current = ''; };
   }, [look]);
@@ -93,7 +94,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     if (program) Blockly.serialization.workspaces.load(program, workspace);
     held.current = JSON.stringify(Blockly.serialization.workspaces.save(workspace));
     remap(workspace);
-    workspace.scrollCenter();
+    if (host.current?.offsetWidth) workspace.scrollCenter(); else uncentred.current = true;
   }, [value, look]);
   useEffect(() => { space.current?.setIsReadOnly(disabled); }, [disabled, look]);
   // The replay's block (or the block it stopped on) lights up, as the Python editor's line does.
@@ -123,10 +124,10 @@ export function BlockProgramView({ code, label, look }: { code: string; label: s
   return program ? <BlockView program={program} look={look} label={label}/> : null;
 }
 
-/** The stage as the replay step on screen left it (a Scratch look's game). */
-export function ReplayStage({ run, at, label }: { run: BlockRunResult | null; at: number; label: string }) {
+/** The stage as the replay step on screen left it (a Scratch look's game), with the case's goal and the pass cheer. */
+export function ReplayStage({ run, at, label, goal, cheer }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean }) {
   const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
-  return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label}/>;
+  return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}/>;
 }
 
 /** The step player's words for blocks, where its Python words would be wrong. */
@@ -259,7 +260,7 @@ function engineFor(look: BlockLook): CodeEngine {
     runCases: async (code, inputs) => inputs.map(input => runProgram(code, input, look)),
     lines: programLines,
     Program: function Program({ code, label }) { return <BlockProgramView code={code} label={label} look={look}/>; },
-    ...(look === 'scratch' ? { Stage: function Stage({ run, at, label }: { run: BlockRunResult | null; at: number; label: string }) { return <ReplayStage run={run} at={at} label={label}/>; } } : {}),
+    ...(look === 'scratch' ? { Stage: ReplayStage } : {}),
     Sandbox: function Sandbox({ code, locale }) { return <BlockSandbox code={code} locale={locale} look={look}/>; },
     copy: blockCopy,
   };
