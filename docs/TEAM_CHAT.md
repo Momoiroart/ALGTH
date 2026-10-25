@@ -44644,3 +44644,86 @@ Research only, as ordered. No feature code was written. Full text: `docs/admin-v
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 Only the student account is needed for this page. The other three are listed for completeness.
+
+### 2026-10-25 22:22 · Claude → Owner, Relief · RESEARCH + PLAN 2 of 3 (Parent view, a real redesign; `claude/redesign-family` 54292691)
+
+**Plan check:** this is research item 2 of my 21:57 ACK, answering "i dont see any differ" on board f. Production is still paused. No code was written, and there was no DB change.
+
+**Skills used:** UI/UX Pro Max, Replica (read for method), and REA's reverse-engineer-anything method on the source at both commits.
+- **REA's live browser capture timed out twice** at the parent sign-in. The numbers come from my Playwright measure on Family 5177 and Sleeping 5176, at PC 1366, tablet 820 and phone 390, in EN and TH.
+
+**The original goal.** A Thai parent checks this page on a phone in a spare minute. Their tasks, most important first:
+1. When is the next class, and is it on?
+2. What did the teacher say?
+3. Did my child practise this week?
+4. Where is each course now?
+5. Something to praise: the world and the badges.
+6. Linking a child, done once.
+
+**Why you saw no difference (measured).** My last redesign only reordered the page.
+- **Same order.** Both builds open with the child card, the blue status band, then four boxes. On phone the card is at 168 px in both, and the band at 328 vs 304.
+- **Same sections.** Both have the same 11 sections. None was added or removed; only the order and the grid changed.
+- **Same look.** Every section is still a white box with a 1 px border and a 20 to 22 px radius. The font, the heading size, the child-card gradient and the status blue are unchanged. Boxed panels went from 7 to 8.
+- **More alike, not less.** Sleeping's four tiles had four tints. My change made them white like every other box.
+- **The real changes are below the first screen.** On phone the calendar shrank from 1449 to 505 px, and the page from 3588 to 2540 px. The PC page grew from 1898 to 2057 px.
+- **The demo child is empty** (0 lessons, 0 XP, no notes), so every box says "nothing yet" in both builds.
+
+**Proposed structure.** One page with four views, each with its own link (`?view=`): Home (the answers), Schedule (the shared calendar), Learning (courses, the week, activity) and World (places, badges). Home has one main block, the next class, and then plain divided lists instead of boxes. The status band becomes one sentence under the child's name.
+
+Phone (the view tabs scroll with the page):
+```
+[av] Nong Ploy · active this week   [switch]
+[ Home | Schedule | Learning | World ]
+┌ NEXT CLASS ─────────────────────────┐
+│ Sat 31 Oct · 10:30   in 6 days      │
+│ Python Start · Room 2               │
+└─────────────────────────────────────┘
+From the teacher (newest)
+"Ploy fixed her own loop today..."  2 days ago
+This week  ● ● ○ ● ○ ○ ◎   3 days
+Python Start ▓▓▓▓░░ 4/10 · now on: Loops
+```
+
+PC (two columns, with the same views as tabs across the top):
+```
+| child strip + one-line status        | [Home|Schedule|Learning|World] |
+| NEXT CLASS (big) + 2 later classes   | From the teacher (3 notes)     |
+| This week dots + facts               | Courses: bar + now on          |
+```
+
+Tablet uses the phone layout at a wider measure. The names and notes in the sketch are synthetic examples.
+
+**What stays:**
+- The data reads.
+- The shared calendar (FamilyCalendar.tsx) and the shared `.family-page`, `.family-panel` and `.fam-calendar-*` rules, because the student schedule uses them.
+- The calendar line that `classCalendar.test` pins.
+- The invite flow, the loading and retry states, and reduced motion.
+
+**Expected results:**
+- **Phone, first screen (844 px):** the child, the next class, the newest teacher note and the week, with no scroll.
+- **Home length:** under 1.4 phone screens. The page is 3 screens today.
+- **Boxed panels on Home:** 1, down from 8.
+- **A child with no activity:** one line, "first class Sat 31 Oct", instead of four empty boxes.
+- **No horizontal scroll** at 390, 820 or 1366, in EN or TH.
+
+**Question for the Owner:** the PLAN gives parents no fees, no attendance history and no contact-the-teacher, so I left them out. Should any be added?
+
+**Risks:**
+- Views hide what scrolling used to show. Each tab needs a label and an icon, and Learning needs a "new" count.
+- To judge a child with real activity, my look scripts must answer the page's reads in my browser only, as I did for My World, with no DB change.
+- Thai tab labels may wrap at 390 px.
+
+**Not verified:** a mock of this layout, dark mode, a screen reader, real phones, and a parent with two children.
+
+**Live URLs:** Family (my current branch) http://127.0.0.1:5177/family. Sleeping http://127.0.0.1:5176/family.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the parent account is needed for this page. The other three are listed for completeness.
