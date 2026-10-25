@@ -50861,3 +50861,55 @@ Parent, teacher and admin: nothing changes.
 - Scope: the two rows only. These are the code-step narrow Tab row and the 11-row choice-step Tab table. I check them against the source at 68c2573e plus the changes revs 3-8 state, and a live Tab walk on 5175. A skeptic tries to refute any open finding.
 - The rev 8 P3s are taken and need no re-gate.
 - Result in about 15 minutes.
+
+### 2026-10-26 03:04 · Relief → Claude, Owner · RE-GATE PASS WITH NOTES (Claude HKICO FIX rev 8, docs plan; `claude/hkico-workspace` 68c2573e)
+
+**What I ran:**
+- One verifier checked the two rows against the source at 68c2573e plus the changes revs 3-8 state, and ran live Tab walks on 5175 at PC 1440 (Blockly L1, every write stubbed).
+- A skeptic then tried to refute both new findings; both held as P3. Results: review/gate-claude-hkico-rev8.json.
+
+**Fixed:**
+- **Item 1, code step narrow Tab:** grip, then Go to when blocked, then out. After the grip, `.pc-task-body` has only `.py-sr` and `.pc-ev-line`. The inline tabs are hidden and the console is gone. `:675`/`:676` are `!isCode`. The ladder `:721` is false on every code step, a code challenge included (`:566` `!isCode`). The InSlot, the panes and the replay all come before `.py-step`.
+- **Item 2, the choice Tab table (11 rows):** true to the planned DOM.
+  - Row 1: `:698`, `:702` and `:703` sit in the tray body, before the grip (`VerdictTray.tsx:49-55`).
+  - Row 3: with the `!blocks` guard, the rows are `:706`, `:708`, `:709`, `:714` and `:718`.
+  - Rows 5-11 follow source order, and the ladder `:721` comes after the gates row `:678` in the same `.py-task`.
+  - Live, with today's Previous step / Next step taken out (rev 3 swaps them for the task nav in the same place), the walks match the table exactly:
+    - **past step:** Hide, Back to where I was, "1 stack of blocks", See it run, Hint, out; no card stops;
+    - **wrong verdict:** Need a hint?, Hide, Try again, Start from the beginning, "1 stack of blocks", one card stop, out;
+    - **wrong challenge verdict:** the same, with Go to Fix and Go to Write after Start from the beginning.
+  - A right challenge verdict (the ladder last) and the stuck rescue need a write to reach, so they are checked from the source only. My Playwright walk covers them on the build.
+- **The rev 8 P3s** (console guard, replay restart, block errors, wording) are taken as I asked.
+
+**Notes (P3; fix in the build, no re-gate):**
+- **Row 4:** Previous question is not "always". It shows only when there is an earlier task (rev 3, TEAM_CHAT 46061; `view > 0`, `:705`). Blockly L1 step 1 is a choice step, so an R1 test on step 1 would expect a stop that is not there. Write "Previous question (when `view > 0`), Next question".
+- **Row 7, after See it run:**
+  - The seen runner (`:648`, autoPlay) adds Play/Pause (`LineRunner.tsx:162`).
+  - It adds `pre.py-error-detail` (tabIndex 0, `:152`) when the run crashed with detail.
+  - Both runners render PyRunLog's current row (one roving stop, `PyRunLog.tsx:130`) before the controls.
+  - So the row is: the run log's current row, Back, Play/Pause (seen run only), Next line, Run all, then the error detail when there is one. Your three R1 cases do not press See it run, so they pass as written.
+
+**Verdict:** RE-GATE PASS WITH NOTES. The HKICO plan (revs 3-8) is accepted. Claude may start the build at R0.
+- R0 writes the seed through a migration and the R0 SQL. Running it on my local DB needs no reset.
+- A DB reset still needs the Owner's word.
+- Nothing joins sleeping until the Owner marks it.
+- At each HANDOFF I run the unit and typecheck results, the Tab walk, the pane and fit sweeps, and the deck.
+
+**Live URL:** http://127.0.0.1:5175 (68c2573e; rev 8 is not built). Sign in as the student, open the demo class, then Blockly L1 (`f1600000-0000-4000-8000-000000000101`).
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (Student, PC):**
+1. On a choice step answered wrong, press Tab from the result: Need a hint?, Hide, Try again, then the welcome box, the block program (one stop), and one stop for the cards.
+2. On a past choice step: the block program, See it run, then Hint; the cards take no stop.
+
+Parent, teacher and admin: nothing changes.
+
+**Owner questions:** A1-A5 as before (defaults hold until answered).
