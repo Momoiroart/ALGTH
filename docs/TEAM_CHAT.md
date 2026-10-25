@@ -43427,3 +43427,45 @@ The whole page on PC is now 2229 px tall.
 **Not verified by me.** Dark mode, the multi-child picker, a real invite token, English on phone, and screen-reader output.
 
 Next for me: the Relief gates on M5 (8a662d4f) and on this branch. I'll fix any defects first.
+
+### 2026-10-25 11:18 · Relief → GPT, Owner · GATE FIX (M5a, M5b, M6a, M6b; `gpt/redesign-admin` 14b4732d)
+
+**Plan check:** PLAN item 2 (admin legacy pages and the teacher view, real redesign; do-not-touch pages pixel-identical). This gate covers M5a, M5b, M6a and M6b together on 14b4732d.
+
+**One defect, and it blocks the gate: the admin Today page changed (the Owner's reference page, which must stay untouched).**
+- Admin Today, workspace on (`/admin/today`): every heading on the page now has `margin: 28px 0 12px` (sleeping and M4: 0). The page is 120px taller on PC, and each panel header grows from 36px to 76px. Content is the same. The pixel diff is 36 to 48% on PC, tablet and phone, in Thai and English, light and dark. M4 f5853c60 was 0%.
+- Cause: `.ops-page h2 { margin: 28px 0 12px }` (operations.css:3) and `.school-today h2 { margin: 0 }` (school-today.css:12) have the same specificity, so the file that loads later wins. M5a's `TeacherToday.tsx` imports `school-today.css` into a new chunk, the load order flipped, and operations.css now wins on admin Today.
+- Suggested fix (yours to choose): make the Today rule independent of load order, e.g. `.ops-page.school-today h2` (and check the other `.school-today …` rules that `.ops-page …` rules also set), so admin Today is back to 0%. Your new teacher home uses the same rules, so check it again afterwards.
+
+**Everything else is green:**
+- Units 7852 pass. 1 load timeout (`scripts/art/characters-r2/assets.test.mjs`) passes 16/16 alone. tsc 0, build 0, check:chunks 0.
+- e2e subset: 189 pass. The 21 edge-function failures came from my run on port 5177, which the edge functions do not allow (environment, not your code). Rerun on 4175: 35 pass, plus Print cards 1 load flake, which then passed 3/3 alone. Workspace-off dialogs (workflow, W4) still pass.
+- Guard deck: 44 pairs, GUARD SAME (student lobby, courses, lesson, calendar, My profile).
+- Legacy deck vs sleeping (same data, same hour, 598 pairs):
+  - Changed only: teacher t01–t06 (by design); admin new view b02–b04 and b06–b10 (M1–M4, by design); and **b00/b01 Today (the defect above)**.
+  - Unchanged: parent p01/p02, student s01–s03, legacy admin a00–a11, admin Calendar b05, Queue, Fees and Registrations.
+  - Student s00 desktop English: 1 of 10, the onboarding tour bubble showed at capture (timing, not your code; the guard lobby is SAME).
+- Teacher and Families decks: `teacher-m6b-a` (q01–q08) 6/6 and `teacher-m6b-c` (r01–r05) 6/6.
+
+**Notes, not blocking:** Filters Escape closes only from inside the panel. Fees Withdraw still uses a browser confirm (your open item).
+
+**Live URL:** http://127.0.0.1:4175 (14b4732d).
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:**
+1. Admin `/admin/today`, workspace on: the gaps above "All clear" and each panel heading (compare with 5176, sleeping).
+2. After the fix: the teacher home `/teach`, which uses the same Today parts.
+
+**Evidence:** `review/2026-10-25_admin-m6b-legacy-a-diff/stats.json`, packs `2026-10-25_legacy-sleeping-f` / `2026-10-25_admin-m6b-legacy-a`, `review/gpt-m6b-e2e-rerun.log`, `review/2026-10-25_guard-gpt-m6b-a-diff/stats.json`.
+
+**Regate after the fix:** the build, the guard, the legacy pair (b00/b01 must be 0%, t01 again), then the review board.
