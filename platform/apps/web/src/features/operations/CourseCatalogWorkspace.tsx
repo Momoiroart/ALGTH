@@ -11,6 +11,12 @@ import './operational-courses.css';
 import { CoursePayEditor, CourseRateSummary, CoursePayLabel, useCoursePayCopy } from './CoursePayEditor';
 import { coursePayDraft, hasCoursePay } from './coursePayDefaults';
 import { bangkokDay } from './calendarModel';
+import { CheckCircle2, Plus } from 'lucide-react';
+import { coursePageEn, coursePageTh } from './admin-v2/catalog-pages.i18n';
+import { courseAttention } from './admin-v2/courseAttention';
+import './admin-v2/school-today.css';
+import './admin-v2/class-page.css';
+import './admin-v2/catalog-pages.css';
 
 export const useCourseCopy = () => useAuth().locale === 'en' ? operationalCoursesEn : operationalCoursesTh;
 export function courseError(error: unknown, copy: OperationalCourseCopy): string {
@@ -39,8 +45,10 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
   return { courses: labels.operational_courses ?? [], links, teachers, rates };
 }
 
-export function CourseCatalogWorkspace() {
+/** `preview` = the admin's new workspace: attention band, status segments and a course table. */
+export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean }) {
   const auth = useAuth(), copy = useCourseCopy(), payCopy = useCoursePayCopy(), client = useQueryClient();
+  const cp = auth.locale === 'en' ? coursePageEn : coursePageTh;
   const key = ['operational-course-catalog', auth.session?.user.id, auth.profile?.org_id];
   const query = useQuery({ queryKey: key, enabled: !!auth.profile && auth.roles.includes('admin'),
     queryFn: async () => loadCourseCatalog(await getSupabaseClient()) });
@@ -51,7 +59,7 @@ export function CourseCatalogWorkspace() {
   const [focusId, setFocusId] = useState('');
   const [recoverAfterRefresh, setRecoverAfterRefresh] = useState(false);
   const closing = useRef(false), conflictPending = useRef(false);
-  const list = useRef<HTMLUListElement>(null), add = useRef<HTMLButtonElement>(null), retry = useRef<HTMLButtonElement>(null), pageStatus = useRef<HTMLSpanElement>(null);
+  const list = useRef<HTMLElement>(null), add = useRef<HTMLButtonElement>(null), retry = useRef<HTMLButtonElement>(null), pageStatus = useRef<HTMLSpanElement>(null);
   const id = useId();
   const restoreFocus = (onlyIfLost = false) => requestAnimationFrame(() => {
     if (onlyIfLost && document.activeElement !== document.body) return;
@@ -80,27 +88,55 @@ export function CourseCatalogWorkspace() {
   const found = courses.filter(c => (!status || c.status === status) && c.name.toLocaleLowerCase(auth.locale).includes(search.trim().toLocaleLowerCase(auth.locale)))
     .sort((a, b) => a.name.localeCompare(b.name, auth.locale) || a.id.localeCompare(b.id));
   const pages = Math.max(1, Math.ceil(found.length / 25)), current = Math.min(page, pages);
-  return <section className="ops-course-catalog" aria-labelledby={`${id}-title`}>
-    <header className="course-catalog-header"><div><h2 id={`${id}-title`}>{copy.title}</h2><p>{copy.help}</p></div>
-      <button ref={add} type="button" className="primary" disabled={!query.data?.courses || query.isError} onClick={() => {
+  const editCourse = (course: OperationalCourse) => { setFocusId(course.id); setSaved(false); setPaySaved(null); setDraft(courseDraft(course, query.data!.links, course.id)); };
+  const editPay = (course: OperationalCourse) => { setFocusId(`pay:${course.id}`); setSaved(false); setPaySaved(null); setPayDraft(course); };
+  const day = bangkokDay(Date.now());
+  const teachersText = (course: OperationalCourse) => course.restrict_teachers ? copy.teacherCount(query.data!.links.filter(link => link.course_id === course.id).length) : copy.everyone;
+  const rateSummary = (course: OperationalCourse) => hasCoursePay(course) && <CourseRateSummary draft={coursePayDraft(course)} rates={query.data?.rates ?? []} day={day} />;
+  const actions = (course: OperationalCourse) => <div className="course-catalog-actions"><button type="button" data-course-id={course.id} aria-label={copy.editNamed(course.name)} disabled={query.isError} onClick={() => editCourse(course)}>{copy.edit}</button>
+    {hasCoursePay(course) && <button type="button" data-course-id={`pay:${course.id}`} aria-label={payCopy.editNamed(course.name)} disabled={query.isError} onClick={() => editPay(course)}>{payCopy.edit}</button>}
+  </div>;
+  const shown = found.slice((current - 1) * 25, current * 25);
+  const attention = preview && query.data ? courseAttention(courses, query.data.links, query.data.rates ?? [], day) : [];
+  const issue = ({ course, problems }: (typeof attention)[number]) => <li key={course.id} className="school-today-issue" data-kind={problems[0]}>
+    <strong>{course.name}</strong><span>{problems.map(p => cp.problems[p]).join(' · ')}</span>
+    <button type="button" aria-label={cp.fixNamed(cp.fix[problems[0]], course.name)} disabled={query.isError} onClick={() => problems[0] === 'pay' ? editPay(course) : editCourse(course)}>{cp.fix[problems[0]]}</button>
+  </li>;
+  const statusCount = (value: string) => courses.filter(c => !value || c.status === value).length;
+  return <section ref={list} className={preview ? 'ops-course-catalog admin-courses' : 'ops-course-catalog'} aria-labelledby={`${id}-title`}>
+    <header className="course-catalog-header"><div><h2 id={`${id}-title`} className={preview ? 'school-today-sr-only' : undefined}>{copy.title}</h2><p>{preview && query.data?.courses ? cp.listLine(courses.length, attention.length) : copy.help}</p></div>
+      <button ref={add} type="button" className={preview ? 'primary admin-classes-primary' : 'primary'} disabled={!query.data?.courses || query.isError} onClick={() => {
         setFocusId(''); setSaved(false); setPaySaved(null); setDraft(courseDraft(undefined, [], crypto.randomUUID()));
-      }}>{copy.add}</button></header>
+      }}>{preview && <Plus size={18} aria-hidden="true" />}{copy.add}</button></header>
     {(saved || paySaved) && <p role="status" className="ops-message">{paySaved ? <>{payCopy.saved} <strong>{paySaved.name}: <CoursePayLabel draft={coursePayDraft(paySaved)} /></strong></> : copy.saved}</p>}
     {query.isError && <div role="alert" className="ops-refresh-error"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={() => void query.refetch().then(r => { if (!r.isError) requestAnimationFrame(() => add.current?.focus()); })}>{copy.retry}</button></div>}
     {query.data?.courses === null ? <p role="status">{copy.unavailable}</p> : query.data && <>
+      {preview && <div className="school-today">{attention.length ? <section className="school-today-band" data-state="issues" aria-labelledby={`${id}-band`}>
+        <h2 id={`${id}-band`}>{cp.needYou(attention.length)}</h2><p>{cp.needHint}</p>
+        <ul className="school-today-issues">{attention.slice(0, 4).map(issue)}</ul>
+        {attention.length > 4 && <details><summary>{cp.more(attention.length - 4)}</summary><ul className="school-today-issues">{attention.slice(4).map(issue)}</ul></details>}
+      </section> : <section className="school-today-band" data-state="clear" aria-labelledby={`${id}-band`}>
+        <h2 id={`${id}-band`}><CheckCircle2 size={22} aria-hidden="true" />{cp.allClear}</h2><p>{cp.allClearHint}</p>
+      </section>}</div>}
       <div className="course-catalog-filters"><label className="ops-field">{copy.search}<input type="search" value={search} maxLength={120} onChange={e => { setSearch(e.target.value); setPage(1); }} /></label>
-        <label className="ops-field">{copy.status}<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">{copy.all}</option><option value="active">{copy.active}</option><option value="archived">{copy.archived}</option></select></label></div>
+        {preview ? <div className="admin-segments" role="group" aria-label={copy.status}>{(['active', 'archived', ''] as const).map(value => <button key={value || 'all'} type="button" aria-pressed={status === value}
+          onClick={() => { setStatus(value); setPage(1); }}>{value === 'active' ? copy.active : value === 'archived' ? copy.archived : copy.all}<span>{statusCount(value)}</span></button>)}</div>
+          : <label className="ops-field">{copy.status}<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">{copy.all}</option><option value="active">{copy.active}</option><option value="archived">{copy.archived}</option></select></label>}</div>
       <p role="status">{copy.count(found.length)}</p>
-      <ul ref={list} className="course-catalog-list">{found.slice((current - 1) * 25, current * 25).map(course => <li key={course.id}>
+      {preview ? !!found.length && <table className="admin-course-table">
+        <thead><tr><th scope="col">{cp.columns.course}</th><th scope="col">{cp.columns.teachers}</th><th scope="col">{cp.columns.pay}</th><th scope="col"><span className="school-today-sr-only">{cp.columns.actions}</span></th></tr></thead>
+        <tbody>{shown.map(course => <tr key={course.id} data-status={course.status}>
+          <th scope="row"><strong>{course.name}</strong><small>{copy.kinds[course.kind]}{course.status === 'archived' && ` · ${copy.archived}`}</small></th>
+          <td data-label={cp.columns.teachers}>{teachersText(course)}</td>
+          <td data-label={cp.columns.pay}>{rateSummary(course) || <span className="ops-muted">{cp.noPay}</span>}</td>
+          <td>{actions(course)}</td>
+        </tr>)}</tbody>
+      </table> : <ul className="course-catalog-list">{shown.map(course => <li key={course.id}>
         <div><strong>{course.name}</strong><span>{copy.kinds[course.kind]} · {course.status === 'active' ? copy.active : copy.archived}</span>
-          {hasCoursePay(course) && <CourseRateSummary draft={coursePayDraft(course)} rates={query.data?.rates ?? []} day={bangkokDay(Date.now())} />}</div>
-        <span>{course.restrict_teachers ? copy.teacherCount(query.data!.links.filter(link => link.course_id === course.id).length) : copy.everyone}</span>
-        <div className="course-catalog-actions"><button type="button" data-course-id={course.id} aria-label={copy.editNamed(course.name)} disabled={query.isError} onClick={() => {
-          setFocusId(course.id); setSaved(false); setPaySaved(null); setDraft(courseDraft(course, query.data!.links, course.id));
-        }}>{copy.edit}</button>
-          {hasCoursePay(course) && <button type="button" data-course-id={`pay:${course.id}`} aria-label={payCopy.editNamed(course.name)} disabled={query.isError} onClick={() => { setFocusId(`pay:${course.id}`); setSaved(false); setPaySaved(null); setPayDraft(course); }}>{payCopy.edit}</button>}
-        </div>
-      </li>)}</ul>
+          {rateSummary(course)}</div>
+        <span>{teachersText(course)}</span>
+        {actions(course)}
+      </li>)}</ul>}
       {!found.length && query.data && <p>{copy.empty}</p>}
       {pages > 1 && <nav className="ops-toolbar" aria-label={copy.pagination}><button type="button" disabled={current === 1} onClick={() => { setPage(current - 1); if (current === 2) pageStatus.current?.focus(); }}>{copy.previous}</button><span ref={pageStatus} className="course-catalog-page-status" role="status" tabIndex={-1}>{copy.page(current, pages)}</span><button type="button" disabled={current === pages} onClick={() => { setPage(current + 1); if (current === pages - 1) pageStatus.current?.focus(); }}>{copy.next}</button></nav>}
       <p className="ops-muted">{copy.noLessons}</p>

@@ -111,7 +111,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
           </NavLink>
         ))}
       </nav>}
-      {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
+      {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} preview={workspace.enabled} /> : tab === 'imports'
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
         : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields preview={workspace.enabled} tab={tab} admin={admin && auth.roles.includes('admin')} />}
       {workspace.enabled && tab === 'calendar' && <div className="admin-v2-switch school-calendar-preview-note">
@@ -172,7 +172,7 @@ function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; 
         {tab === 'pay' && <PayTab {...props} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}
       </fieldset>
-      {registerView && <ClassRegisterWorkspace />}
+      {registerView && <ClassRegisterWorkspace preview={preview} />}
     </>;
 }
 
