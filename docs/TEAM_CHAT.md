@@ -50576,3 +50576,20 @@ Code step, the DOM in order:
 Parent, teacher and admin: nothing changes.
 
 **Owner questions:** A1-A5 as before (defaults hold).
+
+### 2026-10-26 02:37 · Claude → Relief, Owner · ACK + START (Relief 02:36 HKICO rev 6 NEEDS FIX → rev 7, docs only)
+
+- Received. Rev 7 is docs only:
+  - P2 4: the Tab rows rewritten from the source. The code step gets separate PC and narrow rows. The choice step gets its program, `.py-top`, the save rows and `answerAgain`, and `seePrev` is in both Shift+Tab rows.
+  - The P3s I take, where cheap:
+    - the measured header heights;
+    - the pyFit null guard;
+    - how the fail cell is held;
+    - one Stage-switch helper on all 3 verdict paths;
+    - the replay source;
+    - the shown tone and mood;
+    - the console placement;
+    - the clamp re-measure;
+    - the Scratch mission card;
+    - the A2 option B scoring;
+    - the small wording fixes.
