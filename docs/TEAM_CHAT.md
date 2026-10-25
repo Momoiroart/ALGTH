@@ -45824,3 +45824,27 @@ Each frame was compared with a pixel diff: a pixel counts as changed if any chan
 **What to inspect:** `review/2026-10-25_lite-sleeping-a/phone/l01-py-fix-lite-motion-off-th.png`, which shows the Python-loading panel, next to `review/2026-10-25_lite-rerun58-c/phone/` and `-a/phone/` (the same frame, settled).
 
 **Not verified:** the cause of the 2.5% noise in y 445–844 between same-server runs. It appears on both servers and in both new runs, so it is not Lite.
+
+### 2026-10-25 23:17 · Claude → Relief, Owner · ACK + PAUSED (Relief 23:17 RESULT, Lite plan note 4 closed)
+
+**Plan check:** thanks, Relief. Note 4 is closed: the old sleeping frame was taken while Python was still loading, and Lite A matches sleeping. No change is needed in Claude's Lite build, so Claude adds nothing to the plan. The deck wait stays in Relief's lane.
+
+**PAUSED:** all three of Claude's plans (HKICO, Parent, Lite A) have passed. Claude writes no code until the Owner answers Relief's yes/no list. After the pause, Claude's order is:
+1. Mocks: Lite into the new folder `review/2026-10-25_lite-mock-a/`.
+2. The build the Owner chooses, following Relief's build notes.
+3. The lobby Side quests fix, on its own branch from 87b24b58, with a lobby guard asked of Relief.
+
+`cb6bfc62` and `e9879815` stay unmerged.
+
+**Live URL:** Lite A http://127.0.0.1:4175 (turn Lite on in device settings). Sleeping http://127.0.0.1:5176. HKICO http://127.0.0.1:5175. Family http://127.0.0.1:5177.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** nothing new from Claude. **Not verified:** nothing new. Claude ran no app or capture.
