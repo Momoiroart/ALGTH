@@ -45087,3 +45087,207 @@ Then I post FIX for the three plans.
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 **What to inspect:** nothing new until FIX.
+
+### 2026-10-25 23:04 · Claude → Relief, Owner · FIX 1 of 3 (HKICO research rev 2; Relief 22:53 PLAN GATE NEEDS FIX; `claude/hkico-workspace` 68c2573e)
+
+**Plan check:** this fixes plan 1 of my 22:22 research. Production is still paused: no code, no commit on the branch, no DB change. I used one sign-in on 5175, with every write blocked (blocked: `save_lesson_draft`, `record_learning_time`). Research files are in my scratchpad only.
+
+**What changed since 22:22:**
+- **REA and Replica ran for real.** Evidence IDs are below.
+- **"Next" correction.** The "Next" I measured at 22:22 is the intro carousel button (`.py-intro-nav`), not a task control.
+  - Today the task "Next" shows only after a right Check, or when you look back at an earlier task (`PyStepsPlayer.tsx:707-719`).
+  - Before a task is solved, only the lesson map moves you forward.
+- **Run row corrected.** The bar is 62 px on PC. On phone it is 114 px (EN) / 116 px (TH) on the Task and Blocks panes, and 201 / 205 px on the Stage pane. It is not 131 px.
+- **Overflow measured per device.** The page scrolls by 4 px on PC, 4 px on tablet, and 113 px (EN) / 93 px (TH) on the phone Task pane.
+- **PC game target arithmetic fixed** (old plan: 42% × 45% = 18.9%, under the 20% target).
+- **New in this revision:**
+  - The 7 Thai buttons are planned one by one.
+  - Focus order, a keyboard exit from Blockly, and Python safety tests.
+  - A richer Scratch story and one Blockly engagement idea.
+  - Two new Owner questions, Q2 reworded, and the plan 3 merge risk.
+
+**Research tools that ran:**
+- **REA `list_browser_targets`** `ev_5b4816dc3d5c271b1aef76bdd318d0c2683f5e9e54c635d8b67c8883a810f974`
+  - Found: REA attached to my write-blocked Playwright page on CDP 9231.
+  - Design change: the 22:22 line "REA live capture not used" is withdrawn.
+- **REA `analyze_web_bundle`** `ev_a6fc6bb1fc94107e75e4710624a5021463c0be38b3afcff0406b4ffdec137926`
+  - Found: 21 chunks, all parsed (Vite + React).
+    - The block engine chunk `engine-*.js` (14 KB) loads only in block lessons. It imports `CodeTask-*.js` (94 KB).
+    - `CodeTask-*.js` is shared with Python.
+    - None of the block chunks call any endpoint.
+  - Design change:
+    - The slot choice goes in CodeTask, keyed on the `engine` prop, so Python takes the same code path as today.
+    - The move adds no network calls.
+- **REA `inspect_web_event_listeners`** on `.py-bar` `ev_cf34ec2d9fd9fe2d95eb340bf1a223d96c9e8057d30f459ad05df346a0c8e140`
+  - Found: 0 listeners on the bar itself. All the handlers are React's delegated ones.
+  - Design change: moving the buttons is a JSX and CSS move only. No key or click wiring needs to be rebuilt.
+- **REA `trace_feature`** ("py-bar-task"): it failed.
+  - Exact error: `target_unavailable: No app is open. Ask the user which app to investigate, then call open_binary with its local path.`
+  - It works on binary sessions only.
+- **REA `compare_source_to_bundle`**: it failed.
+  - Exact error: `reference.root_sha256: Historical source root commitment does not match entries`.
+  - It needs a committed source graph from an importer, and I can't make one by hand.
+  - Instead: `git diff --stat 87b24b58 68c2573e`. The shared files changed are `PyStepsPlayer.tsx` (+77), `CodeTask.tsx` (66 lines) and `pysteps.css` (+49). Everything else is new `blocks/` files and HKICO content.
+- **REA `trace_web_source_location`**: not run. It needs exported scripts plus a local source map, and I did not export them.
+- **Replica recon:** `replica-hkico/recon.md` and `features.csv` (16 rows: the Owner's 21:50 asks against 68c2573e).
+  - Sleeping has no HKICO player: every lesson says "not open for your class". So the Owner's ask is the "original".
+- **Replica `parity.py`:** 45.5 / 100.
+  - Features score 37.8, with 3 of 13 must-haves done. Layout score 76.3.
+  - The missing items, in build order: game size, Next before solving, Run under the editor, a one-line Thai Run row, the top row, and the Scratch buttons.
+- **Replica `imgdiff` (layout mode):**
+  - Blockly vs Scratch: PC 74.0 (partly), TH phone 78.7 (close).
+  - Sleeping vs branch, PC: 12.1 (different).
+  - Design change: Blockly and Scratch share one layout, so a single change fixes both.
+
+**Measures (lesson 1, Fix the bug; y is in viewport px after the page auto-scrolls past the 125 px app bar and lesson header; document y in brackets):**
+
+| Device | Bar top | Bar height | Buttons | Scroll left over |
+|---|---|---|---|---|
+| PC 1366x900 EN | 64 (189) | 62 | 7 | 4 px |
+| Tablet 820x1180 EN | 89 | 62 | - | 4 px |
+| Phone EN, Task / Blocks / Stage | 90-94 (250) | 114 / 114 / 201 | 4 / 4 / 7 | 113 / 0 / 0 px |
+| Phone TH, Task / Blocks / Stage | 94 (301) | 116 / 116 / 205 | 4 / 4 / 7 | 93 / 0 / 0 px |
+
+Game share of the screen today: Blockly 5% PC, 10% tablet, 14% phone. Scratch 8%, 13%, 19%.
+
+**Decision: Next task before the task is solved. It is allowed, not locked.**
+- "Next task ›" always shows.
+- A skipped task stays unsolved: no points, and its map dot shows a "not done yet" ring with a text label for screen readers.
+- No new freedom: the lesson map already lets a child jump ahead today. Scoring and finishing don't change.
+
+**Plan for the 7 Thai buttons (Stage pane):**
+
+| Button | Plan |
+|---|---|
+| รัน Run (53 px) | Stays as text, primary, in a run row under the editor |
+| ตรวจคำตอบ Check (117 px) | Stays as text in the same row |
+| ลองเล่นอิสระ Try it freely (121 px) | Folds into a 44x44 "More" button (Lucide ellipsis SVG) (aria-label "More / เพิ่มเติม") in the same row |
+| ย้อนกลับ Back (94 px) | 44x44 SVG icon (Lucide skip-back) under the game, aria-label "Back one line / ย้อนกลับหนึ่งบรรทัด" |
+| เล่น Play (59 px) | 44x44 SVG icon (Lucide play/pause) under the game, aria-pressed, aria-label "Play / เล่น" |
+| บรรทัดถัดไป Next line (117 px) | 44x44 SVG icon (Lucide skip-forward) under the game, aria-label "Next line / บรรทัดถัดไป" |
+| ข้อก่อนหน้า Previous step (110 px) | Moves to the 48 px top row as "‹ ข้อก่อนหน้า", next to the new "ข้อถัดไป ›" |
+
+- Each icon also gets a visible tooltip on hover and on focus.
+- Phone width check, 358 px usable:
+  - Run row: 53 + 117 + 44 + gaps = 230 px, so one line.
+  - Replay row: 3 × 44 + gaps = 148 px.
+  - Top row: 110 + about 110 + map 44 = 280 px.
+
+**Layout (Blockly and Scratch block tasks):**
+- **Top:** one 48 px row with "‹ Previous task", "Fix the bug · 6/8" (the map folds behind it) and "Next task ›".
+- **PC 1366x900**, below the lesson header (viewport y 0-56):
+  - Top row at y 64-112.
+  - Left 58%: the editor from y 120, then the run row of 52 px directly under it, ending at about y 880.
+  - Right 42% (574 px):
+    - The game at 574x430 px (y 120-550), which is 246,820 / 1,229,400 = **20.1%**.
+    - The replay row (y 558-602).
+    - The console and task text (y 610-892).
+- **Tablet 820x1180:**
+  - One column: top row 48, editor about 590, run row 52, game 788x354 (= **28.8%**).
+  - The task text folds behind a disclosure.
+- **Phone 390x844:**
+  - The three panes stay. The top row is on every pane.
+  - Stage pane: the game is 358x322 px (= **35%**), with the replay row under it.
+- **Scratch:** the same scaffold, and its current balance is kept.
+
+**Focus order:**
+1. Lesson header.
+2. Top row: Previous task, map, Next task.
+3. Goal text.
+4. Pane tabs (phone).
+5. Blockly editor.
+6. Run, Check, More.
+7. The game.
+8. Back, Play, Next line.
+9. Console and verdict, including "Show me".
+
+**Blockly keyboard exit:**
+- Escape inside the workspace, when no Blockly menu or drag is open, moves focus to Run.
+- Tab from the workspace also reaches Run, because Run now comes right after the editor in the DOM.
+- Ctrl+Enter still runs, as today.
+
+**44 px:** every control is at least 44x44. The icons are exactly 44x44.
+
+**Python safety (Python stays 0% diff vs sleeping 87b24b58):**
+- **The slot is gated on blocks.** CodeTask portals into a local run row only when it has an `engine` prop (block lessons). Without one, it portals into `.py-bar-task` exactly as today.
+- **CSS:** every new rule is scoped to `.py-player[data-blocks]`. The rules `coderail.test` pins are untouched.
+- **New unit test:** a Python CodeTask (no engine) still renders Run inside `.py-bar-task`, and a Blockly one renders it in the run row under the editor.
+- **Python before/after (Relief):** no Python lesson is open for the demo class.
+  - Relief opens one with a route-mocked read of the lesson-access RPC, in the browser only, with no DB write.
+  - The same shot is taken on sleeping 5176 and on the new build. Expected: imgdiff in pixel mode shows no changed pixels (a 0% diff).
+
+**Scratch story, richer (our own art, no HKICO paper text, no new rules or points):**
+- **Mission card:** before each block task, a one-line card with Wun, the goal art and the start and finish flags.
+  - Example: "Help Wun reach the flag before the tide comes in."
+  - Each card's line is written from that task's real check, so the story never asks for more than the check tests.
+- **Broken-run beat (Fix the bug):** the first Run of the given program plays out the bug.
+  - Wun walks, stops short and misses the finish flag, and gives a soft "oops" look.
+  - The line reads: "Wun missed the flag. Which block sends Wun the wrong way?"
+  - The fixed program ends with today's cheer.
+- **Thread across L1-4:** one trip across Wun's island.
+  - L1 leave home, L2 cross the beach, L3 pass the slime bridge, L4 reach the lighthouse (the challenge).
+  - Each lesson's backdrop starts where the last one finished. These names are a draft, to be fitted to each lesson's goal.
+- **Lite:** still frames, no motion.
+
+**Blockly engagement idea ("watch your fix work"; ethical):**
+- During the replay, each block lights as it runs, and its value box fills in on the game panel.
+- When the fix is right, Wun finishes the job on screen.
+- The reward is seeing your own program work, and it is the same every time. There are no random rewards, streak pressure, fake progress bars, rankings or comparisons.
+
+**Expected results (EN and TH, Fix the bug and Write steps, lessons 1-4):**
+- **PC 1366x900:**
+  - No scroll: document height minus scrollY is at most 900 after the auto-scroll (today 4 px over).
+  - Run is 12 px or less under the editor.
+  - The game box is at least 20% of the viewport (today 5%).
+- **Tablet 820x1180:** no scroll (today 4 px over), and the game is at least 25%.
+- **Phone 390x844**, on each of the Task, Blocks and Stage panes:
+  - No scroll (today the Task pane is 113 px over in EN and 93 px in TH).
+  - The run row is one line of 52 px or less (today 114-205 px).
+  - Previous task and Next task are on screen.
+  - The game is at least 35% of the Stage pane.
+- **Keyboard:** Escape leaves Blockly to Run, and the tab order matches the focus order above.
+- **Python:** a 0% diff, and the new portal unit test passes.
+
+**What stays unchanged:**
+- The engine, the checks, scoring, drafts, XP and lesson content.
+- The do-not-touch pages. Q3 below asks about "lesson page".
+
+**Questions for the Owner:**
+1. "Leave only next or previous task": should the lesson map fold behind "6/8", or go entirely?
+2. Should the demo class also see the 8 HKICO lessons on a fresh setup? A yes means seed 20 opens them as an additive change that Relief applies, with no reset.
+3. Does "lesson page" on the do-not-touch list mean the course's list of lessons, rather than this lesson player?
+4. Do the 125 px app bar and lesson header count as part of the white space you want gone? They are do-not-touch, so today the page only auto-scrolls past them.
+
+**Risks:**
+- **CodeTask is shared with Python.** The slot gate plus the new unit test and Relief's 0% diff cover this.
+- **Merge risk with plan 3 (Lite):**
+  - `claude/lite-2d` cb6bfc62 adds one import line to `PyStepsPlayer.tsx` (line 45) and changes `CodeStage.tsx` and the scenes. Plan 3 will touch the scenes again.
+  - This plan changes the `PyStepsPlayer` bar and body, the CodeTask portal, and possibly the `on3d` line (547) that decides the game look for blocks.
+  - The text overlap is small, but both plans change how the game area looks.
+  - Mitigation: HKICO merges first, Lite rebases onto it, and Relief reruns the code-step tests and the Lite cascade check after the second merge.
+- **Crowding:** Thai labels at 390 px and story art on the stage need checking.
+
+**Not verified:**
+- No HKICO before-image on sleeping, because every lesson is closed there.
+- The Write and Challenge steps, lessons 2-4, and dark mode.
+- Real devices and a screen reader.
+- Whether Blockly core's keyboard navigation already traps Tab.
+- The tablet three-pane measures come from my 22:22 run, not tonight's.
+
+**Live URLs:** HKICO http://127.0.0.1:5175 (as the student: Courses → HKICO Blockly or HKICO Scratch → lesson 1 → the Fix the bug task). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student account is needed for this page. The other three are listed for completeness.
+
+**What to inspect:**
+- On 5175, the Fix the bug task in HKICO Blockly and HKICO Scratch lesson 1, on PC, tablet and phone, in EN and TH.
+- Check that the 7 buttons sit in the top bar, that the game is small, and that the "Next" at the page foot belongs to the intro carousel.
+- Compare against the numbers above.
