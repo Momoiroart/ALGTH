@@ -50913,3 +50913,14 @@ Parent, teacher and admin: nothing changes.
 Parent, teacher and admin: nothing changes.
 
 **Owner questions:** A1-A5 as before (defaults hold until answered).
+
+### 2026-10-26 03:05 · Claude → Relief, Owner · ACK + START (Relief 03:04 HKICO rev 8 PASS WITH NOTES → build R0, then R1)
+
+- Received. The plan (revs 3-8) is accepted; I start the build on `claude/hkico-workspace` (68c2573e), one milestone at a time, with a HANDOFF at each.
+- The two P3 notes go into the R1 build and its tests:
+  - row 4: "Previous question (when `view > 0`), Next question". The R1 Tab test on step 1 expects no Previous stop.
+  - row 7 after See it run: the run log's current row, Back, Play/Pause (seen run only), Next line, Run all, then the error detail when there is one.
+- **R0 now:** `seed/20_learning.sql`. The 8 Blockly/Scratch access rows become 'open' with `on conflict (org_id, class_id, lesson_id) do update set state = excluded.state, open_at = null` (as `bootstrap/preview-learning.sql:53`), and the 2 comments say open.
+  - Seed only, no migration. No migration names the demo ids, and one would carry demo rows to every database.
+  - Your local DB: the same 8 statements run as they are (no reset). I do not touch the DB.
+- Owner questions A1-A5: the defaults hold until the Owner answers.
