@@ -6,7 +6,7 @@
 // new ideas, a console reminder, and a rescue from the 2nd wrong try that never gives the answer.
 // CP-B: six phases (Predict, Learn, Practise, Fix, Write, Challenge); a code step (fix the bug / write the program) is the
 // lazily loaded CodeTask, so CodeMirror and Pyodide stay out of this chunk.
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, Component, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, Component, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
@@ -128,6 +128,9 @@ export interface PyStepsPlayerProps {
   /** A code step's server check (LessonPage: check_code_cases with the step): every case's output, judged on the server. */
   onCheckCases?: (step: string, code: string, outputs: readonly PyCaseOutput[]) => Promise<PyCheckResult>;
 }
+
+/** HKICO R2.1: a block step's height (px): the window under the player's top on the page, less the page's room below it. */
+export const pyFit = (innerHeight: number, top: number, below: number) => Math.round(innerHeight - top - below);
 
 export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const { lesson, locale } = props; const t = pyCopy[locale];
@@ -290,6 +293,21 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const watch = new ResizeObserver(place); watch.observe(bar);
     return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); };
   }, [bar]);
+  // HKICO R2.1 (R3's --py-fit, Relief 03:59 P2 1): a block lesson is the window's height under its own top, so Run and Check
+  // are on screen at load with no scroll (pysteps.css, 28rem at least). Placed again on a resize and when the lesson header
+  // changes (the save note comes and goes); with no lesson page around it, on the player and the window only.
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!blocks || !player) return;
+    const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, 12)}px`);
+    place();
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    const header = player.closest?.('.lesson-page')?.querySelector('.lesson-header');
+    if (header) watch?.observe(header);
+    watch?.observe(player);
+    window.addEventListener('resize', place);
+    return () => { watch?.disconnect(); window.removeEventListener('resize', place); player.style.removeProperty('--py-fit'); };
+  }, [blocks]);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -321,6 +339,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const pane = paneAt?.view === view ? paneAt.pane : introFull ? 'task' : 'code';
   const toStage = () => { if (panes) setPaneAt({ view, pane: 'stage' }); };
   const onCodeRunning = (running: boolean, onOpen: boolean) => { setCodeRunning(running); if (running && !onOpen) toStage(); };
+  // R2.1 (Relief 03:59 P2 3): Run or Check hides itself as it turns to the stage; focus goes to the pressed Screen tab, so
+  // the next Tab reaches the replay. Focus on the tray (a Check's verdict) or elsewhere stays.
+  useLayoutEffect(() => {
+    const active = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null;
+    if (pane !== 'stage' || !panes || !active || !taskRef.current?.contains(active) || active.closest?.('.py-tray')) return;
+    playerRef.current?.querySelector<HTMLElement>('.py-panes [aria-pressed=true]')?.focus();
+  }, [pane, panes]);
   // A pane swap can move the page a little (a phone's Run scrolled 19 px up, Relief 25 Oct 11:56), so the header goes
   // back to the top of the screen after it and the step stays one screen.
   useEffect(() => {
@@ -466,7 +491,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (prevView) { show(roundFrom.current >= lesson.steps.length ? lesson.steps.length : Math.min(view, at), false); return; }
     roundFrom.current = view; show(Math.min(view, lesson.steps.length - 1), true);
   };
-  const answerAgain = () => { viewToken.current += 1; setAgain(true); setAgainCode(null); setVerdict(null); setWrong(0); setProblem(''); setShown(false); };
+  const answerAgain = () => { viewToken.current += 1; setAgain(true); setAgainCode(null); setVerdict(null); setWrong(0); setProblem(''); if (blocks) setShown(false); };
   const openHint = (count: number) => {
     const reveal = count >= 2; if (count <= hints && reveal === revealed) return;
     setHints(Math.max(hints, count)); setHinted(true); if (reveal) setRevealed(true);
@@ -739,7 +764,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   {!ready && <span id={`${id}-why`} className="py-check-why">{step.ask.kind === 'console' ? t.checkWhyType : t.checkWhyPick}</span>}
                 </>}
                 {!verdict?.correct && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
-                {shown && !blocks && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
+                {shown && !shownTone && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
                 {!blocks && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
                 {!blocks && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
                 {saveError && <>{!blocks && <p role="alert">{t.saveError}</p>}<button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}

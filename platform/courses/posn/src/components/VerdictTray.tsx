@@ -7,8 +7,9 @@
 import { useEffect, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, X } from 'lucide-react';
 
-/** HKICO R2: a block lesson's tray hangs under the lowest of these on screen (the task nav, the pane tabs, the replay). */
-export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay';
+/** HKICO R2: a block lesson's tray hangs under the lowest of these on screen (the task nav, the pane tabs, the replay and,
+ *  R2.1, the sentence under it). */
+export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line';
 
 export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor }: {
   /** The detail box's id (aria-controls). */
@@ -54,8 +55,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     window.addEventListener('resize', place);
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
     watch?.observe(host);
-    // A pane switch or a new verdict body changes what the panel must clear.
-    if (anchor) { watch?.observe(panel); watch?.observe(box); }
+    // A pane switch or a new verdict body changes what the panel must clear; so does a Run that adds the replay, or a pane
+    // switch that shows or hides the stage, in the game slot (R2.1, Relief 03:59 P2 2: the host's own size stays the same).
+    if (anchor) { watch?.observe(panel); watch?.observe(box); host.querySelectorAll('.pc-game-slot').forEach(slot => watch?.observe(slot)); }
     return () => { window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); };
   }, [box, tone, anchor]);
   const side = top !== null;

@@ -22,7 +22,7 @@ vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
   return { ...(await importOriginal<object>()), Meadow3DView: () => react.createElement('i') };
 });
 
-const { PyStepsPlayer } = await import('./PyStepsPlayer.tsx');
+const { PyStepsPlayer, pyFit } = await import('./PyStepsPlayer.tsx');
 const { pyCopy } = await import('./pysteps/copy.ts');
 const { pyCodeIntros } = await import('./pycode/intros.ts');
 const { posnPy1L1 } = await import('./pysteps/posn-py1-l1.ts');
@@ -71,6 +71,10 @@ describe('the question nav, rendered', () => {
       expect(html).toContain(copy.nextShown);
       expect(html).not.toContain('class="py-shown"');
     }
+    // R2.1 (Relief 04:06 N2, N5): a block code step keeps its "Answer shown" line after Show me how and a reload.
+    const code = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: yes, 'fix-sum': { ...yes, awarded: 1, shown: true } }, at: 'fix-sum' }) }));
+    expect(code).toContain('data-phase="fix"');
+    expect(code).toContain(`class="py-shown">${t.shownLine}`);
   });
   it('R1.1: the count shows once (in the nav), a locked Next has a lock, an open one a chevron, Previous a chevron and its name', () => {
     const count = (html: string) => html.split(fill(t.task, 2)).length - 1;
@@ -90,7 +94,9 @@ describe('the question nav, rendered', () => {
     expect(python).toContain(`<p class="py-count">${fill(t.task, 2)}</p>`);
     // Looking back with the next question reached: Next is open, with the chevron and no lock.
     const open = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: yes }, at: 'learn1' }) }));
+    expect(open).toContain('<nav class="py-tasknav"');
     expect(nav(open)).not.toContain('lucide-lock');
+    expect(nav(open)).toContain('lucide-chevron-right');
   });
   it('R1.1 CSS: a 58px nav (80px on the phone), a dashed full-strength locked Next, an icon-only Previous on the phone, no empty action row, the map line for a screen reader only', () => {
     const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -102,6 +108,27 @@ describe('the question nav, rendered', () => {
     expect(phone).toMatch(/^@media \(max-width:599px\)\{\n {2}\.py-tasknav\{[^}]*grid-template-areas:"prev count next" "why why why";[^}]*min-height:80px;/);
     expect(phone).toMatch(/\.py-tasknav-prev\{width:var\(--target-size\);padding:0\}/);
     expect(phone).toMatch(/\.py-tasknav-prev>span\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
+  });
+  it('R2.1 CSS: the player fits the window under its top; the bar row beats the new look; a tray-only row has no padding; a 44ch reason on a PC', () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const fit = 'height:max(28rem,var(--py-fit,calc(100dvh - 16px)))';
+    const pc = css.slice(css.lastIndexOf('@media (min-width:1024px)', css.indexOf('.py-player[data-kind=code][data-blocks]{height:')));
+    expect(pc.slice(0, pc.indexOf('\n}'))).toContain(`.py-player[data-kind=code][data-blocks]{${fit};`);
+    expect(css).toMatch(new RegExp(`\\.py-player\\[data-kind=code\\]\\[data-pane\\]\\{[^}]*${fit.replace(/[()]/g, '\\$&')}\\}`));
+    // Relief 04:06 N1: the block bar row's padding must outrank html[data-look=v2] … .py-bar .py-actions{padding:0}.
+    const look = readFileSync(new URL('../../../apps/web/src/features/student/v2/newLook.css', import.meta.url), 'utf8');
+    const theirs = 'html[data-look=v2] .lesson-page .py-bar .py-actions'; const ours = '.py-player[data-blocks] .py-bar .py-bar-step>.py-actions';
+    expect(look).toMatch(/html\[data-look=v2\] \.lesson-page \.py-bar \.py-actions \{[^}]*padding: 0;/);
+    expect(css).toContain(`${ours}{padding:6px 12px 0}`);
+    const weight = (selector: string) => [(selector.match(/\.[\w-]+|\[[^\]]*\]/g) ?? []).length, (selector.match(/(^|[\s>+~])[a-z][\w-]*/gi) ?? []).length];
+    expect(weight(ours)).toEqual([5, 0]); expect(weight(theirs)).toEqual([4, 1]);
+    // Relief 04:06 N4 and N6.
+    expect(css).toContain(`${ours}:not(:has(>:not(.py-tray))){padding:0}`);
+    expect(css).toContain('@media (min-width:1024px){.py-tasknav-why{max-width:44ch}}');
+  });
+  it('R2.1 pyFit: the window under the player\'s top, less the gap below', () => {
+    expect(pyFit(900, 303, 12)).toBe(585);
+    expect(pyFit(900, 359.4, 12)).toBe(529);
   });
 });
 
@@ -293,8 +320,7 @@ describe('the question nav, used', () => {
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }) });
     await pick('alpha'); await click(t.check);
-    expect(tabStops()).toEqual([t.trayHide, t.prevTask, t.finishTask, t.needHint, ...tabStops().slice(4)]);
-    expect(tabStops()).not.toContain('radio');
+    expect(tabStops()).toEqual([t.trayHide, t.prevTask, t.finishTask, t.needHint, t.hint1, t.hint2]);
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1']) });
     await click(t.prevTask);
@@ -318,5 +344,57 @@ describe('the question nav, used', () => {
     expect(pane()).toBe('code');
     await click('right');
     expect(pane()).toBe('stage');
+  });
+  const pane = () => find(element => !!element.getAttribute('data-pane'))?.getAttribute('data-pane');
+  const player = () => find(element => element.hasAttribute('data-blocks'))!;
+  it('R2.1 (Relief 03:59 P3 6): a right challenge Check while Fix or Write is still open turns to the stage too', async () => {
+    const steps = [...lesson.steps.slice(0, 4), code('final', 'challenge', 'write')];
+    const all = Object.fromEntries(steps.map(each => [each.id, yes]));
+    await mount({ lesson: { ...lesson, steps }, initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: yes }, at: 'final', prev: { finishedAt: 1, answers: all, code: {} } }) });
+    expect(text()).toContain('task final');
+    await click(t.paneBlocks);
+    expect(pane()).toBe('code');
+    await click('right');
+    expect(pane()).toBe('stage');
+  });
+  it('R2.1 (Relief 03:59 P2 3): a Check that turns to the stage moves focus to the pressed Screen tab; focus elsewhere stays', async () => {
+    await mount({ initialCode: draft(['guess', 'learn1']) });
+    // The fake page cannot match selectors: the player answers the one it asks.
+    player().querySelector = ((selector: string) => selector === '.py-panes [aria-pressed=true]'
+      ? find(element => element.tagName === 'BUTTON' && element.getAttribute('aria-pressed') === 'true' && (element.parentNode as PageElement | null)?.getAttribute('class')?.includes('py-panes') === true) : null) as never;
+    await click(t.paneBlocks);
+    page.activeElement = button('right');
+    await click('right');
+    expect(pane()).toBe('stage');
+    expect(page.activeElement?.textContent).toBe(t.tabScreen);
+    await click(t.paneBlocks);
+    page.activeElement = page.body;
+    await click('right');
+    expect(pane()).toBe('stage');
+    expect(page.activeElement).toBe(page.body);
+  });
+  it('R2.1 (Relief 03:59 P2 1): a block lesson sets --py-fit from its top, again on a resize, and clears it on leaving', async () => {
+    const seen: { fire: () => void; nodes: unknown[] }[] = []; const set: Record<string, string | null> = {};
+    vi.stubGlobal('ResizeObserver', class { nodes: unknown[] = []; constructor(readonly fire: () => void) { seen.push(this); } observe(node: unknown) { this.nodes.push(node); } disconnect() {} });
+    const view = window as unknown as { innerHeight: number; scrollY?: number }; const kept = view.innerHeight;
+    try {
+      await mount({ initialCode: draft(['guess', 'learn1']) });
+      const box = player();
+      Object.assign(box.style, { setProperty: (name: string, value: string) => { set[name] = value; }, removeProperty: (name: string) => { set[name] = null; } });
+      box.getBoundingClientRect = () => ({ top: 303, bottom: 900, left: 0, right: 390, width: 390, height: 597 });
+      view.innerHeight = 900; view.scrollY = 0;
+      await act(async () => { seen.filter(each => each.nodes.includes(box)).forEach(each => each.fire()); });
+      expect(set['--py-fit']).toBe('585px');
+      await act(async () => root?.unmount()); root = null;
+      expect(set['--py-fit']).toBeNull();
+    } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
+  });
+  it('R2.1 (Relief 04:06 N3): Python keeps "Answer shown" on a shown question after Answer again', async () => {
+    const steps = [choice('guess', 'predict'), choice('learn1', 'learn'), choice('learn2', 'learn')];
+    await mount({ lesson: { ...lesson, language: 'python', steps }, initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }) });
+    await click(t.stepBack);
+    expect(find(element => element.getAttribute('class') === 'py-shown')).not.toBeNull();
+    await click(t.answerAgain);
+    expect(find(element => element.getAttribute('class') === 'py-shown')).not.toBeNull();
   });
 });

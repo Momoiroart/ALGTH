@@ -259,7 +259,7 @@
 .py-player[data-kind=code][data-blocks] .pc-game .sprite-stage{max-width:none}
 .py-player[data-kind=code][data-blocks] .pc-game .sprite-stage svg{width:auto;max-width:100%;margin-inline:auto}
 @media (min-width:1024px){
-  .py-player[data-kind=code][data-blocks]{height:calc(100dvh - 16px);grid-template-rows:auto auto auto auto minmax(0,1fr);row-gap:12px}
+  .py-player[data-kind=code][data-blocks]{height:max(28rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto auto auto minmax(0,1fr);row-gap:12px}
   .py-player[data-kind=code][data-blocks] .py-story{display:none}
   .py-player[data-kind=code][data-blocks] .py-scene,.py-player[data-kind=code][data-blocks] .py-scene[data-want3d]{height:56px;min-height:0}
   .py-player[data-kind=code][data-blocks] .py-scene-flat .trace-wun{transform:scale(1.25)}
@@ -272,8 +272,8 @@
   .py-player[data-kind=code][data-blocks] .pc-editor .block-editor{grid-row:2;grid-column:1/-1;align-self:stretch;min-height:0}
   .py-player[data-kind=code][data-blocks] .pc-editor .block-editor-space{height:100%;min-height:200px}
 }
-/* data-pane is set under 1024 only (PyStepsPlayer). */
-.py-player[data-kind=code][data-pane]{display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 16px)}
+/* data-pane is set under 1024 only (PyStepsPlayer). R2.1: --py-fit is the window under the player's top (PyStepsPlayer). */
+.py-player[data-kind=code][data-pane]{display:flex;flex-direction:column;gap:8px;height:max(28rem,var(--py-fit,calc(100dvh - 16px)))}
 .py-player[data-kind=code][data-pane]>*{flex:none}
 .py-player[data-kind=code][data-pane] .py-story,.py-player[data-kind=code][data-pane] .py-scene{display:none}
 .py-player[data-kind=code][data-pane]:not([data-pane=stage]) .pc-game-slot,.py-player[data-kind=code][data-pane]:not([data-pane=stage]) .py-bar .pc-replay,.py-player[data-kind=code][data-pane]:not([data-pane=stage]) .py-bar .py-runner-now{display:none}
@@ -355,7 +355,10 @@
    the rev 4 mock): one 58px row (80px on the phone, the reason under the buttons), a locked Next that is dashed and
    full strength (its focus ring too), and on the phone an icon-only Previous that keeps its name. */
 .py-player[data-blocks] .py-bar{padding:0}
-.py-player[data-blocks] .py-bar-step>.py-actions{padding:6px 12px 0}
+/* R2.1 (Relief 04:06 N1, N4): one class more than the new look's bar row (newLook.css, padding 0); a row that holds only the
+   tray (at the side, or empty before a verdict) takes no room. */
+.py-player[data-blocks] .py-bar .py-bar-step>.py-actions{padding:6px 12px 0}
+.py-player[data-blocks] .py-bar .py-bar-step>.py-actions:not(:has(>:not(.py-tray))){padding:0}
 .py-bar-step>.py-actions:empty{display:none}
 .py-tasknav{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto) auto;grid-template-areas:"prev count why next";align-items:center;gap:12px;flex:1 1 100%;min-width:0;min-height:58px;padding:6px 12px;box-sizing:border-box}
 .py-tasknav-prev{grid-area:prev}
@@ -365,6 +368,8 @@
 .py-player .py-tasknav>.trace-btn[aria-disabled=true]{opacity:1;background:var(--color-primary-soft);color:var(--color-primary);border:1px dashed var(--color-primary)}
 .py-player[data-blocks] .py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line-height:1.5}
+/* R2.1 (Relief 04:06 N6): on a PC an English reason up to 60 characters fits one line, so the nav stays 58px. */
+@media (min-width:1024px){.py-tasknav-why{max-width:44ch}}
 @media (max-width:599px){
   .py-tasknav{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"prev count next" "why why why";row-gap:2px;min-height:80px;padding:4px 6px 6px}
   .py-tasknav-prev{width:var(--target-size);padding:0}
@@ -376,6 +381,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    under the stage; its tray sits outside the bar, so it carries the bar tray's side panel itself. */
 .py-player[data-blocks] .pc-game-slot .pc-replay{margin-top:8px;padding-inline-start:0;border-inline-start:0}
 .py-player[data-blocks] .pc-game-slot .py-runner-now{margin-top:4px}
+.py-player[data-blocks] .pc-game-slot .pc-ev-line{margin-top:8px}
 .py-player[data-blocks] .py-tray[data-side]:not([data-folded])>.py-verdict{grid-template-columns:auto minmax(0,1fr);padding:18px 18px 20px;border-width:2px 0 2px 2px;border-radius:20px 0 0 20px;box-shadow:-12px 12px 32px rgb(27 36 64 / .22);max-height:calc(100dvh - var(--tray-top) - 16px);overflow-y:auto}
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){

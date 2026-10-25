@@ -980,6 +980,24 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(at('pc-console')).toBe(-1);
     expect(dom.all()[at('pc-ev-line')]?.textContent).toBeTruthy();
   });
+  it('R2.1 (Relief 03:59 P2 4, P3 5): with reduced motion a block Run shows and says its sentence at once, under the replay; Python\'s waits for the end', async () => {
+    calm();
+    runReply = () => ({ kind: 'error', out: '', error: 'TypeError: x', line: 2, timedOut: false, truncated: false, steps });
+    const line = () => dom.all()[at('pc-ev-line')]!;
+    const said = () => dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-say')!.textContent;
+    await mount({ initialCode: 'a = 1', engine: await engine() });
+    await press(button(t.runCode));
+    expect(line().attributes['data-wait']).toBeUndefined();
+    expect(said()).toBe(line().textContent);
+    expect(at('pc-ev-line')).toBeGreaterThan(at('pc-replay'));
+    expect(at('pc-ev-line')).toBeLessThan(at('pc-editor'));
+    await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    await mount({ initialCode: 'a = 1' });
+    await press(button(t.runCode));
+    expect(line().attributes['data-wait']).toBe('true');
+    expect(said()).toBe('');
+    expect(at('pc-ev-line')).toBeGreaterThan(at('pc-console'));
+  });
   it('each narrow pane keeps its own parts, and the side tray stays over every pane', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
     const keep = (pane: string) => css.match(new RegExp(`\\.py-player\\[data-kind=code\\]\\[data-pane=${pane}\\] \\.pc-task-body>([^{]+)\\{display:none\\}`))?.[1];
@@ -1019,10 +1037,10 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('156px');
   });
   it('a tall panel rises to end 16px above the screen\'s foot, but never over the task nav; it is placed again on a resize', async () => {
-    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 200;
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
     expect(top()).toBe('584px');
-    expect(watched).toHaveLength(3); // the player, the panel and the tray
+    expect(watched).toHaveLength(4); // the player, the panel, the tray and (R2.1) the game slot
     tall = 750; await act(async () => { resize(); });
     expect(top()).toBe('96px');
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
@@ -1034,5 +1052,63 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(asked).toEqual(['.py-bar']);
     expect(top()).toBe('96px');
     expect(watched).toHaveLength(1);
+  });
+});
+
+// R2.1 (Relief 03:59 P2 2, P3 7): the real block step in a player with a task nav and a game slot. The page is measured by
+// class (each class in `bottoms` is on screen, 40px tall, with that bottom); a ResizeObserver fires only when a test says so.
+describe('HKICO R2.1: a block step\'s side tray is placed again as its stage changes', () => {
+  const proto = Node.prototype as unknown as Record<string, unknown>;
+  const kept = { closest: proto.closest, rect: proto.getBoundingClientRect };
+  const names = (node: Node) => (node.attributes?.class ?? '').split(' ');
+  let bottoms: Record<string, number> = {}; let observers: { fire: () => void; nodes: Node[] }[] = []; let scrolls: (() => void)[] = []; let slot: Node;
+  beforeEach(() => {
+    bottoms = { 'py-tasknav': 80 }; observers = []; scrolls = [];
+    const doc = dom.ownerDocument!; const player = doc.createElement('div'); player.setAttribute('class', 'py-player');
+    player.appendChild(doc.createElement('nav')).setAttribute('class', 'py-tasknav');
+    slot = player.appendChild(doc.createElement('div')); slot.setAttribute('class', 'pc-game-slot');
+    player.appendChild(dom);
+    proto.closest = function (this: Node, selector: string) { for (let at: Node | null = this; at; at = at.parentNode) if (names(at).includes(selector.slice(1))) return at; return null; };
+    proto.querySelectorAll = function (this: Node, selector: string) { const wanted = selector.split(',').map(each => each.trim().slice(1)); return this.all().filter(each => wanted.some(name => names(each).includes(name))); };
+    proto.getBoundingClientRect = function (this: Node) { const bottom = bottoms[names(this).find(each => each in bottoms) ?? ''] ?? 0; return { top: bottom - 40, bottom, left: 0, right: 100, width: bottom ? 100 : 0, height: bottom ? 40 : 0 }; };
+    proto.hasAttribute = function (this: Node, name: string) { return name in this.attributes; };
+    Object.defineProperty(Node.prototype, 'scrollHeight', { configurable: true, get: () => 100 });
+    Object.defineProperty(Node.prototype, 'clientHeight', { configurable: true, get: () => 0 });
+    vi.stubGlobal('ResizeObserver', class { nodes: Node[] = []; constructor(readonly fire: () => void) { observers.push(this); } observe(node: Node) { this.nodes.push(node); } disconnect() {} });
+    vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, removeEventListener: () => {},
+      addEventListener: (name: string, listener: () => void) => { if (name === 'scroll') scrolls.push(listener); }, matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) });
+  });
+  afterEach(() => { proto.closest = kept.closest; proto.getBoundingClientRect = kept.rect; delete proto.querySelectorAll; delete proto.hasAttribute; delete proto.scrollHeight; delete proto.clientHeight; });
+  const steps: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { a: '1' }, out: '' }];
+  const tray = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+  const top = () => (reactProps(tray()).style as unknown as Record<string, string> | undefined)?.['--tray-top'];
+  const resized = async (node: Node) => { await act(async () => { observers.filter(each => each.nodes.includes(node)).forEach(each => each.fire()); }); };
+
+  it('Run adds the replay and its sentence in the game slot; a pane that hides them, a fold and a scroll place it again', async () => {
+    const { PythonEditor: Editor } = await import('./PythonEditor.tsx');
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
+    await mount({ initialCode: 'a = 1', game: slot as unknown as HTMLElement, engine: { Editor, run: async (code: string, input: string) => runReply(code, input), runCases: async (code: string, inputs: readonly string[]) => inputs.map(input => runReply(code, input)) },
+      onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }) });
+    await press(button(t.check));
+    await press(button(t.runCode));
+    expect(slot.all().some(each => names(each).includes('pc-replay'))).toBe(true);
+    expect(slot.all().some(each => names(each).includes('pc-ev-line'))).toBe(true);
+    expect(top()).toBe('96px'); // nothing measured in the slot yet: 16px under the nav
+    // The replay and the sentence take their place: the slot grows, the tray goes under the sentence.
+    bottoms = { ...bottoms, 'pc-replay': 400, 'pc-ev-line': 440 }; await resized(slot);
+    expect(top()).toBe('456px');
+    // The blocks pane hides the stage (zero size): back under the nav.
+    bottoms = { 'py-tasknav': 80 }; await resized(slot);
+    expect(top()).toBe('96px');
+    // A sentence low on the screen: the open panel (100px) rises to end 16px above the foot; folded (no height here) it does not.
+    bottoms = { ...bottoms, 'pc-ev-line': 760 }; await resized(slot);
+    expect(top()).toBe('684px');
+    await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
+    expect(tray().attributes['data-folded']).toBe('true');
+    await resized(tray());
+    expect(top()).toBe('776px');
+    // A scroll moves the sentence up.
+    bottoms = { ...bottoms, 'pc-ev-line': 300 }; await act(async () => { scrolls.forEach(each => each()); });
+    expect(top()).toBe('316px');
   });
 });

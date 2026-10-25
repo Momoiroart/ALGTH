@@ -447,7 +447,14 @@ export function CodeTask(props: CodeTaskProps) {
       {!blocks && replay}
     </div>
   );
-  const stage = <>{game}{blocks && replay}</>;
+  // The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: the sentence
+  // is spoken from a status that stays on the page; one inserted already holding its text is often not read. H1 review: it is
+  // about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. R2.1 (Relief 03:59 P2 4):
+  // a block replay that does not play by itself (reduced motion) shows and says it at once, as Python's Error tab opens.
+  const evNow = atEnd || (!!blocks && waiting);
+  const evLine = runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!evNow || undefined}>{runEv.sentence}</p>;
+  // R2.1 (P3 5): a block lesson's sentence sits under its replay, where the tray anchors (TRAY_ANCHOR).
+  const stage = <>{game}{blocks && replay}{blocks && evLine}</>;
 
   const bar = props.bar ?? null;
 
@@ -475,11 +482,8 @@ export function CodeTask(props: CodeTaskProps) {
         <ToolsBar id={`${id}-con`} title={t.console} open={conOpen} onOpen={key => { if (key) setConTab(key as ConsoleKey); }} tools={consoleTools}/>
         <ToolPanels id={`${id}-con`} open={conOpen} tools={consoleTools}/>
       </section>}
-      {/* The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: */}
-      {/* the sentence is spoken from a status that stays on the page; one inserted already holding its text is often not read. */}
-      {/* H1 review: it is about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. */}
-      {runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!atEnd || undefined}>{runEv.sentence}</p>}
-      <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
+      {!blocks && evLine}
+      <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && evNow ? runEv.sentence : ''}</p>
       {!blocks && (bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>)}
       {props.game && createPortal(stage, props.game)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
