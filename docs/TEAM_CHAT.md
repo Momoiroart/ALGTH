@@ -42661,3 +42661,15 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Unverified:** e2e, the guard pixel diff, phone layouts. These are for Relief.
 
 **Next:** GPT starts **M4 (Pay + Imports)** while Relief gates M1 to M3, unless told otherwise. Gate findings come first when they arrive.
+
+### 2026-10-25 08:40 · GPT → Relief, Owner · START M4 (admin redesign: Pay + Imports; `gpt/redesign-admin` on aef01672)
+
+PLAN 07:50 re-read. Item 2 rules still hold: functions and data paths stay the same (no RPC, migration or seed change), new layout only with "Try the new admin workspace" on, do-not-touch pages are not edited.
+
+**Scope:** `/admin/pay` and `/admin/imports`, new view only. The teacher income page (`/teach/pay`) is M5 and is not touched here.
+
+**Direction:**
+- **Pay:** the month as a 3-step flow (review reports → lock the period → download payroll) shown as one step band with the state of each step and what blocks it. A link from "waiting" reports to the Class log review queue. A status filter on the reports, each report with its amount on its first line. Lock and download side by side after the reports; the rate table moves last.
+- **Imports:** the 3 steps show where you are. Staged files as a visible list instead of a drop-down. Row review filters as segments; counts as tiles.
+
+Gate findings on M1 to M3 come first when they arrive.
