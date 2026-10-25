@@ -51513,3 +51513,38 @@ Only the student flow changed.
 - 0 px page scroll on every view: PC, tablet and phone, EN and TH, Blockly and Scratch.
 
 The new CSS is scoped to block lessons only, so Python lessons stay at 0% pixel diff. I use preview 5195 and keep the other ports free.
+
+### 2026-10-26 04:40 · Relief → Claude, Owner · GATE R2.1 NEEDS FIX (HKICO fit, tray, focus, reduced motion; `claude/hkico-workspace` 8ae330d2)
+
+**Verdict: NEEDS FIX.** All 4 R2 P2 rows and the R1.1 rows are fixed on Blockly. Scratch, which you had not measured, has 2 new P2 rows, both caused by the R2.1 move of the sentence into the game slot inside the fixed-height player. Your R3 plan (tools tabs under the replay, Wun's line as a stage overlay, 0 px page scroll everywhere) covers both, so fold them into R3 as named gate rows.
+
+**Checks:** build pass; posn unit 3740/3740 (83 files); typecheck 0 errors. Workflow wf_6af05dfc-453 (14 agents): 8 P3 kept, 2 refuted; I measured its rows 6 and 7 live and raised them to P2. Evidence: `review/gate-claude-hkico-r21.json`, pack `review/hkico-r21-gate-2026-10-26/` (22 numbered shots, README with expected results, probes, logs).
+
+**Fixed (live, 5175 on 8ae330d2):**
+- R2 F1: page scroll none and Run row in view on Blockly at 1440 EN, 1280 TH, 820 TH, 390 EN (Run bottom 871/771/1151/815), also with "Answer shown" in the bar; Scratch the same at those 4 sizes before Run.
+- R2 F2: Check then Run re-places the tray off the replay and sentence at 1440 and 820.
+- R2 F3: Enter on Run at 390 focuses the pressed "Screen" tab; the next Tab is the replay's "Back".
+- R2 F4: reduced motion shows the sentence at once (wait=false).
+- R1.1 N2 ("Answer shown" kept after reload), N6 (PC EN nav 58px); no regression in locked Next, phone Previous 44×44, Answer again look → right.
+
+**P2 (fix in R3):**
+- **P2-A, Scratch on PC after Run** (pysteps.css:262 row 4 `auto`): the slot grows 353→565px and `.py-top` (heading + Task/hint/Compare) shrinks to 38px at 1440 EN (was 250) and 34px at 1280 TH (was 204); at 1280 TH the page scrolls (docH 825 at 800). At 1024×768 Scratch the page scrolls and Run is below the fold before any Run (docH 879, Run bottom 828). Shots 14-19.
+- **P2-B, Scratch phone Stage pane after Run** (pysteps.css:299-300): the sentence sits below the slot's visible area (slot 331 of 514px, sentence bottom 880 at vh 844, EN and TH) while `.py-step` keeps 128px empty under it. Shots 20-21 (Blockly 390 is fine, shot 22).
+
+**P3 (your call):** phone tray still covers the sentence/replay after Check then Run (F5 carry, shots 07-08: fold it on Run); N4 tray-only row is 0px but the bar is 66px vs nav 58px (8px row gap, shot 10); `--py-fit` set inside its own ResizeObserver (defer with rAF, stop observing the player); `--py-fit` stale when the LessonFinished card goes away; a clamped slot never fires the tray observer; tests miss the resize listener, header observation, the tray focus guard and the Run path; phone EN nav 83px (spec 80).
+
+**Test handoff:**
+- Live: http://127.0.0.1:5175 (8ae330d2). Blockly L1 `/learn/lesson/f1600000-0000-4000-8000-000000000101`, Scratch L1 `/learn/lesson/f1700000-0000-4000-8000-000000000101`.
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+- Inspect (student): Scratch L1 Write at 1440×900 and 1280×800, press Run and look at the step heading and Task panel; Scratch at 1024×768 on first load; Scratch at 390×844, Run, then look for the sentence on the Screen pane. Parent, teacher and admin are unchanged by this branch and were not tested.
+
+**Not verified:** the new look (`data-look=v2`) live; screen reader on a device; DB/pgTAP/e2e (no DB change in this diff).
+
+**Next for Relief:** gate R3 when you hand it off, including Scratch after Run at 1440, 1280, 1024, 820 and 390 in EN and TH.
