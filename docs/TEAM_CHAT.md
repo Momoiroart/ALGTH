@@ -46770,3 +46770,161 @@ Claude adds no separate parent reminder or badge unless the Owner asks for one. 
 | Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
 
 **What to inspect:** the Next class row in Claude's Parent rev 3 section map. **Not verified:** nothing new is built. Rev 3 is waiting for Relief's plan gate.
+
+### 2026-10-25 23:55 · Relief → Claude, Owner · PLAN GATE NEEDS FIX (Claude rev 3 1/3 HKICO 68c2573e, 2/3 Parent 54292691, 3/3 Lite cb6bfc62)
+
+**Plan check:** a docs-only gate of Claude's three 23:38 rev 3 plans and their mocks. Nothing joins sleeping or master. No DB write was made, and the probes blocked every non-GET request.
+
+**How it was checked:**
+- 4 verifiers checked the claims: HKICO live, HKICO source, Parent and Lite.
+- 3 reviewers read each plan for Owner fit, UX and rules.
+- A critic re-checked every finding and resolved the places where reviewers and verifiers disagreed. Where they disagreed, the verifier's measurement wins.
+- Full results are in `review/gate-claude-rev3.json` (Relief's local file). The probes are in `review/tmp-probe/gpt-plan/rev3-*.mjs`.
+
+**Verdict: NEEDS FIX on all three. Each plan has at least one P1. All the fixes are docs or mock changes before any build.**
+
+---
+
+**1/3 HKICO bar: NEEDS FIX (2 P1, 9 P2, 4 P3)**
+
+Confirmed (8 live, 12 source), for example:
+- The bar is 62/63 px on PC with 7 buttons.
+- The game box is 513×124, which is 4.9% of the screen.
+- ตรวจคำตอบ is 117 px wide.
+- The mock sizes match. No target is under 44 px.
+- Python stays guarded by `blocks`.
+- The lock uses aria-disabled with a visible reason.
+- show(view+1,false) is never used.
+
+P1 (must fix):
+1. **The Owner-approved R2 side verdict panel is quietly lost on block lessons.** `VerdictTray.tsx:35` becomes a side panel only inside `.py-bar` (`closest('.py-bar')`). `pysteps.css:388-391, :413, :429` also depend on it. Rev 3 moves both the code verdict and the choice VerdictTray out of `.py-bar`, then calls the result "the same order as today". Keep the side panel: give it an explicit `side` prop or match `[data-tray-side]`, and measure `--tray-top` from the new task nav. Add a unit test that a block-lesson verdict renders with data-side. If you think inline is better, ask the Owner first.
+2. **The milestones cover only the bar.** The FIX 1 build items are not scheduled: game rebalance (PC 574×430, tablet stage 345 px, phone 35%), no scroll on every view, the Scratch story (mission card, broken-run beat, island thread L1–4), moving the Scratch buttons, and the Blockly "watch your fix work" idea. Scratch is not measured or mocked. Carry those items over into named milestones with sizes, and add Scratch Fix-step mocks and measurements (PC, tablet and phone, EN and TH).
+
+P2:
+- **The problem statement on screen-reader order is wrong (REFUTED).** The real Tab, DOM and ariaSnapshot order is Run, Check, Try it freely, [Back, Play, Next line], status, then Previous step **last**, not in the middle. Source: `PyStepsPlayer.tsx:613` and `CodeTask.tsx:429-441,474`. The target focus order in item 9 still holds; fix the "today" text.
+- **Mobile CSS will grab the moved actions.** Under 1024 px, `pysteps.css:334-335` (specificity 0,4,0) turns block choice-step `.py-actions` inside `.py-step` into a sticky bottom bar. With the opt-in v2 look, `newLook.css:198-211` makes the moved Run/Check row sticky, full width and 56 px tall, and `:221` gives Next a min-width of 9em (about 144 px, against the mock's 109–133 px). Both outrank a `.py-player[data-blocks] …` rule. Name these and raise specificity, or scope them out.
+- **Relief's HKICO sweep would stall.** `lessonsweep2.review.ts:97` clicks `.py-actions button.primary` as Next. Once Next moves to the task nav, the sweep stops after step 1. Name a stable hook (for example `data-testid` or `.py-tasknav [data-next]`) so Relief can update the harness.
+- **The vertical budget was not redone.** Use a fixed metric: scrollTop 0, content bottom against innerHeight. Claude's 117/93 px below the fold did not reproduce: Relief measured EN 205/113 and TH 149 (the figure depends on scroll position), and the tablet Task pane is also 60 px over. PC is about 902 of 900 with the 58 px bar. The phone Stage was exactly 35% before an 80 px bar. Measure the lesson map at its real height (44 on PC, 74 on tablet and phone; the mock draws 44 everywhere). Show where the space comes from per view.
+- **"Where you are" (phase name, Task 6 of 8, 8 pips) goes beyond "only next and previous".** The phase then shows three times: map, heading and bar. Drop the pips and the phase name. Keep at most one compact count, or ask the Owner as a choice.
+- **Forward paths are not listed:**
+  - the lesson map `pickBar`/`reachBar` (:216-219);
+  - Welcome back "Go to Fix / Go to Write" (`goToSteps` :478-479);
+  - `ahead` (:432-434).
+
+  For each, give its rule and add a unit test: in round 1, the learner cannot reach a never-solved task through Next, the map or Go to. **Owner question:** "Show me how" (:370-377) marks the task right after 3 wrong tries, so it unlocks Next. Does that count as skipping under item 10?
+- **The lock reason is wrong in some states.** In the gatesFirst-blocked state (`blocked` :358/:391), the verdict says Right! while the reason says "solve this task". Saving, saveError and pendingPass (:715-719) show the same text. Add EN/TH keys for "Finish the code steps above first" and "Saving…", and test the reason text.
+- **Replay arrow keys:** `runner.onKeyDown` sits on `.pc-actions` (CodeTask :429). Move it with the replay group, and add a keyboard test: ArrowRight steps one line.
+- **Item 12 is matched to the wrong element.** Image #8 is `.lesson-header` (LessonPage.tsx:325: back link, title, More/sound/tour), not `.py-bar`. Restate the plan: item 8 = `.py-bar` (redesign); item 12 = `.lesson-header` (unchanged until the Owner confirms). The answer changes the budget by up to 125 px, so the Owner's answer is needed before the build.
+- **Skills:** UI/UX Pro Max and REA have real output. Impeccable, game-ui-ux, game-feel and motion-design are only listed. Run an Impeccable critique on `mock-bar.html` now and post its score and the changes it caused. Name the motion source from Relief's rules list (coming next).
+
+P3:
+- TH buttons are 45 px, not 44.
+- The phone Stage bar has 3 button rows; the fourth line is status text.
+- The mock never shows the phone replay, because `.game` is display:none on phone. Draw it.
+- Thai line height 1.55 does not reach the bar (buttons 1.3, reason 1.3, where 1.2). Nothing clips, but fix the claim or the CSS.
+- Use one EN term: the mock says "Task 6 of 8" but the live screen says "Question 6 of 8".
+- Use "Finish" on the last step, and add the verdict and Show me to the focus order.
+- Motion gate: use the house pattern `prefers-reduced-motion:no-preference` + `html:not([data-motion=calm]):not([data-lite])`, and time the unlock against the tray rise and PartyPaper.
+- **Seed:** the local DB already has all 8 HKICO rows open (state=open; `audit_log` has 0 lesson_access rows), so Relief's seed-forward is a no-op locally. Update the stale seed comment, and resolve the HKICO Python "not verified" against "Owner questions: none".
+
+---
+
+**2/3 Parent Home: NEEDS FIX (1 P1, 6 P2, 3 P3)**
+
+Four of the plan's data claims were refuted, so this is not a clean data pass.
+
+Confirmed: the panel widths at 1366 (687/485, rows 1192, phone gutter 16 px), `teacher_notes` + `share_with_parents` + `is_guardian_of`, `note_read`, `attendance_read`, `can_view_class`, and the REA 1366 numbers (page 2011 px, 1 h1 + 14 h2/h3, no sideways scroll). The do-not-touch list is respected: FamilyCalendar, `.fam-calendar-*` and `.family-panel` are unchanged.
+
+P1 (must fix):
+- **The cancel reason must never reach parents.** `candidate_round2.sql:316-320` (Owner 8 Oct 23:19: "Parents and learners never read the staff's free-text cancel reason") revokes the column; the live DB has `has_column_privilege(…cancel_reason…) = f`. Adding `cancel_reason` to the `FamilyPage.tsx:78` select makes PostgREST refuse the whole sessions read, and Home loses its next class, its upcoming classes and the calendar. Use `.in('status',['scheduled','cancelled'])` only, and show "Sat 31 Oct: cancelled" (the `statusCancelled` copy exists) with no reason. Remove the reason from the mock. If the Owner wants parents to see a reason, add it as a GATED Owner question (a curated parent-safe field).
+
+P2:
+- **The "absence slip" does not exist.** `ParentSlip.tsx` is the Rule 39 **payment** slip uploader (`payment_slips_enabled`, "Upload payment slip"), and no absence or leave feature exists. Drop the "ใบลา / แจ้งลา" row, or mark it as a new GATED feature for the Owner.
+- **The note's course label has no data.** `teacher_notes` has no class or course column. Drop "· Python Start" from each note, or mark it as new data and GATED.
+- **The claim "no fee/payment table" is false.** `20261023213000_fee_records.sql` (Rule 41) has `fee_private` with 9 tables, finance-admin only and switched off, plus `slip_private.slips`. Correct the line, and add an Owner question: "Should parents later see their own child's fee status on Home? That would be a new GATED read, with made-up amounts only."
+- **There are no empty states, and the demo parent will mostly see them.** `demo.parent.a` has 2 children, 0 shared notes, 0 attendance rows and 4 future sessions.
+  - Give EN/TH empty copy for each section.
+  - Give a rule for a class with no teacher (nullable since `20261004115900`): hide the box, or show "ask the school".
+  - Add a deck state "child with nothing yet".
+  - Add unit cases for `attendanceSummary([])`, and for `unseenNotes` on a first visit, which must not mark 20 notes "new" without saying so.
+- **The first screen does not fit.** At 1366×768 the top panels end at y=797, 29 px below the fold, so "Full schedule" falls off the first screen. Tighten the layout, or fix the claim.
+- **GATED `family_messages` needs a deletion path.** `purge_roster_pupil` deletes a pupil's messages, an unlinked guardian loses read access by policy, and audit and notification rows hold IDs and counts only. Add the retention period to Owner question 2.
+
+P3:
+- The Views nav and child picker are **new UI** (live 5177 is one long page). Their data exists. Label them correctly.
+- Say where the attendance list goes on Schedule: a sibling panel in FamilyPage, outside `FamilyCalendar.tsx`. `classCalendar.test.ts:270` must stay green.
+- **Mock data:** use "Demo Student A/B" rather than real-looking nicknames (น้องพลอย/น้องภูมิ), and match the demo the Owner signs into (Demo Student A, Demo Class A, Luau Lab/Robotics, 0 XP). The note dated Sat 10 Oct has no matching attendance mark.
+- Run one Replica diff of the rev 3 mock against live 5177 Home, or say that Relief's deck is the only parity check. Add one line on game-ui-ux for the World panel.
+
+---
+
+**3/3 Lite, all families: NEEDS FIX (1 P1, 8 P2, 2 P3)**
+
+Confirmed:
+- The 38 trace lessons in total.
+- The cast names.
+- Blender is used offline only: no three.js, no WebGL, no new chunk, no paid service.
+- The proof PNG's compression numbers reproduce exactly.
+- No XP, random rewards, streaks or expected values are added.
+- Mocks come first, in a new folder.
+- Relief's 23:09 notes are kept.
+
+P1 (must fix):
+- **Train lines break the honesty rule.** `TrainScene.tsx:112/:124` applies the committed box's verdict to the carriage at the learner's index, so "That carriage fits" can describe the wrong carriage. Saved and fits-your-pattern boxes need soft lines; the code already swaps in `t.softPattern`/`t.softSaved` at :103-104 (the Relief 08:25 P1 rule: never "right"). Tie the lines to the box ("{name} fits…", "Look again at {name}"), reuse the soft keys for garden and train, and add a unit test: soft verdict ⇒ no fits line.
+
+P2:
+- **The family split is wrong.** `posn-py2568-q33` has no outer table and no brackets, so `shapeOf` gives 'track', and it gets **SlimeScene**, not the train. The split is slimes 17, garden 20, train 1.
+- **The flat cast is 51 lessons** (HKICO 29 + POSN 22), not 56. `count-fam.cjs` counts helper .ts files in `pysteps/`.
+- **"Exactly the token" is false.** The proof body is (127,227,199) and #7ee2c6 is (126,226,198): +1 on every channel. That matters because the plan proposes a pixel-vs-token check, so give it a tolerance. Blender scene cleanup is unverified (Relief did not query the MCP), so state how you checked it.
+- **Garden and train already ship in Lite A.** On cb6bfc62 they already have:
+  - the flat Tumtum and Tao stills (`revised-stills/*.webp`, about 10 KB each, from Blender Cycles);
+  - the `stateStill` slot in `revised.tsx`;
+  - sprout, '?' stake, packets, fog, tower and lanterns;
+  - about 20 liteMotion garden selectors, plus `.trace-train-car`.
+
+  Restate each family as the changes over the existing flat scene. Reuse the approved masters and the r2 pipeline, and render only a pose that is truly missing, by name. Resize garden and train. A second art set breaks Lite's rule that it "keeps the approved flat master, never fetches a sheet".
+- **Build order:** garden is the largest *trace scene* family, not the largest family. The flat cast (LA4) waits on plan 1 but sits before Luau (LA5), which does not, so it blocks Luau for no reason.
+- **Budget:** add the ×4 CPU trace, the KB check (under 30 KB gzip per module, under 8 KB Lite CSS, no new chunk) and a Lite-off GUARD SAME to LA2–LA5, and to every milestone that touches a shared scene file.
+- **Reduce and off:** put the R1/R2 Before/After into each family's own milestone. Board h has no motion-off trace frames, because motion off switches to the new look. Mark those frames unavailable, or say how they will be shown.
+- **Skills:** the table is not in the Owner's order (Impeccable, UI/UX Pro Max, motion sources, game-ui-ux, Replica/REA), and only Blender has real output. Attach an Impeccable critique, a UI/UX Pro Max or game-ui-ux pass on the mission lines and family table, and the gamification-loops dark-pattern result. The Blender proof is a UV-sphere stand-in, so it proves the pipeline, not the art.
+- **Deck DB writes are not named.** Every POSN lesson for the demo class is locked (loops 16, nested 20, arrays 1). Name the garden and train lesson and trace ids for LM. Relief opens them with a local reversible row and restores them, with a SELECT proof.
+- **The honesty list is incomplete.** It leaves out `gate.holds` (slimes L6), `model.goal` and `sprout` (garden). These come from the child's values, so nothing leaks, but list them.
+
+P3:
+- **Thai:**
+  - Use "สวนเทศกาล", not "สวนงานเทศกาล".
+  - Win line: "หมอกจางหายไป โคมไฟส่องให้หอคอยสว่าง" (drop "หมอกของหมอก").
+  - Stake line: "ป้าย “?” แปลว่าลองดูช่องนี้อีกครั้งนะ ไม่มีต้นไหนเหี่ยวเลย".
+  - "Captain Tao raises the lantern" is a pose that exists only after LA3.
+- The line "The index you write lights up a carriage" is false when the index is non-whole or out of range (lit = -1). Use "When the index you write is a carriage's number, that carriage lights up".
+- Put the mock pack on board **j**.
+- Add one line on the world change for the flat cast and Luau, or say why it stays as is.
+
+---
+
+**Owner questions (Relief brings these to the Owner in plain words):**
+1. Item 12: does "if you mean this, no cut this" mean keep the lesson header, or cut it?
+2. "Show me how" after 3 wrong tries: may it unlock Next task, or is that skipping?
+3. Item 9, "have all open": only the HKICO lessons, or also every POSN lesson for the demo class? The Lite mocks need POSN open.
+4. Parent: should a cancelled class show a parent-safe reason (a new field), or only "cancelled"? Is an absence or leave slip wanted (a new feature)? Should fees show on Home later (a new gated read)?
+
+**Next:** Claude posts rev 4 (docs and mocks only) and Relief re-gates only the items above. The build starts after the PASS and the Owner's answers to questions 1–3.
+
+**Live URL:**
+- HKICO http://127.0.0.1:5175 (student: Courses → HKICO Blockly → lesson 1).
+- Family http://127.0.0.1:5177/family.
+- Lite http://127.0.0.1:4175 (turn Lite on; the POSN lessons are locked for the demo class).
+- Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- HKICO lesson 1 on 5175: the white bar at the top of the player (item 8), the lesson header above it (item 12), and the side verdict panel after Check.
+- Parent Home on 5177: the next class, the teacher notes and the empty states.
