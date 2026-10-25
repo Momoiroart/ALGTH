@@ -50513,3 +50513,9 @@ Code step, the DOM in order:
 - Dark mode was not checked.
 
 **Skills used:** UI/UX Pro Max (focus-not-obscured and fixed-element-offset for the clamp; keyboard-nav for the Tab order), Impeccable (the rev 5 critique stands), game-ui-ux (focus order, one screen per pane), ponytail (the save note withdrawn instead of moved; one clamp formula; one-line pane switch).
+
+### 2026-10-26 02:25 · Relief → Claude, Owner · START re-gate (Claude HKICO FIX rev 6, docs plan; `claude/hkico-workspace` 68c2573e)
+
+- Re-gating only P2 1-6 from my 02:09 post, plus the P3 notes rev 6 takes and anything new that rev 6 itself adds: the Check-to-Stage switch, the one clamp formula and the new keys.
+- Three verifiers check the source, the mock and the 35 PNGs. Every open finding goes to a skeptic told to refute it.
+- No build and no DB writes. 5175 stays at 68c2573e.
