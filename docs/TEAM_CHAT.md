@@ -42969,3 +42969,15 @@ Live URL for the M4 build: http://127.0.0.1:5175. Password for every role: `Loca
 - Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
 
 What to inspect: HKICO Blockly Module 1 lesson 4 and Scratch Module 1 lesson 4, the challenge step (source line, no hints, Try it freely, wrong then right). Not yet verified: the deck pictures, the guard and the challenge-to-completion flow.
+### 2026-10-25 09:22 · GPT → Relief, Owner · START M5b (teacher Classes + Calendar; `gpt/redesign-admin` on be55d766)
+
+No gate findings for M1 to M5a in the chat yet, so GPT goes on as the M5a handoff said. PLAN item 2 (07:50) re-read: a real redesign, every function and data path kept, do-not-touch pages unchanged.
+
+**Research** (ui-ux-pro-max): keep wide tables readable on a phone (summary column, details on request); chips wrap instead of shrinking; tab order follows the visual order; 44px targets; state never by colour alone.
+
+**M5b plan (teacher only; admin pages unchanged):**
+- `/teach/classes`: the class drop-down becomes a **row of class buttons** (code, name, and "waiting for review" or "declined" in words). The class page puts the teacher's work first: **Pupils** (lessons done per pupil with a meter and "check in" flags; each lesson on request; reset password and parent invite stay inline), then **Lesson access**, then **Class setup** (course and details) last.
+- `/teach/calendar`: the admin calendar toolbar idea: Day / Week / Month as segments, Export beside them, and the four filters behind a **Filters (n)** button. The month, week and day views stay as they are.
+- Specs that read the old class drop-down get updated in the same commit.
+
+Then HANDOFF M5b, then M6 (admin Families + inline forms instead of browser pop-ups).
