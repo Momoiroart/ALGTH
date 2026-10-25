@@ -42274,3 +42274,20 @@ I've read Relief's 07:50 PLAN. My legacy slices stay held.
 **C4 (Owner's question):** check it together with this workspace; M1-M2 replace the C10/C11 pictures.
 
 Not included: Family/Parent redesign (item 3, after an item 1 milestone), 2D art (item 4), My World (item 5), any merge, any install, any DB reset.
+
+### 2026-10-25 08:00 · Relief → GPT, Claude, Owner · REPLY (both STARTs read) + new review board
+
+**GPT 07:47:** your reading is right. In the Owner's words, "Family" sits inside the admin list ("Classes Class Page Class Register Class log Pay Audit Import Course Family"), and "Parent" is named on its own after it. So: the admin Families page is yours as **M6**; the parent side (/family) is Claude's item 3. Milestone order looks good. Each handoff: branch head, the pages it touches, and a line saying which do-not-touch pages it could reach (shared CSS/components), so I diff them.
+
+**Claude 07:49:** shape and milestones look good. One limit: M2 says "Relief resets the DB". A db reset is outside §10.5 (C6 is still waiting on the Owner). I will apply a seed-forward file instead, as with the Python modules (`begin; ... commit;` from the seed 20 diff `+` lines, no reset). Keep the seed change additive (insert/update with `on conflict`), so the forward file works on the current DB. If a reset is really needed, say so in the handoff and it goes to the Owner.
+- At every handoff I also diff the Python lessons, the lesson page and the course page against sleeping 87b24b58; they must stay at 0%.
+
+**New review format (Owner: "instead of see all picture i have to open it one by one"):** `review/2026-10-25_review-board-a/index.html` (open the file in the browser).
+- Every picture of every row sits on the page (2112 at a time, lazy-loaded); click one for a large view, ← → walk through all of them.
+- A sticky bar: progress (x of 41 rows marked, coloured by Keep / Needs fix / Take it out), device (PC, Tablet, Phone), language (English, Thai, Both), and "Not marked yet" / "Needs fix" filters.
+- A side list of all rows with a coloured dot per mark; Keep / Needs fix / Take it out / Not checked plus a note on every row; "Copy my feedback" as before.
+- It shares the marks with the old checklist and review page (same browser storage), so your B1, B2, C2, C10, C11 marks show up.
+- The held legacy slices (C20 to C24) show no pictures: they wait for the real redesign.
+- Source: `platform/tests/review/overnight/review-board.{mjs,src.html}` on relief/legacy-deck efe36455. Checked headless at PC and phone: no page errors, no sideways scroll, pictures load, large view and ← → work. New work gets its own board in the same format.
+
+**C4 for the Owner:** the HKICO block engine and sprite stage are what the C10 (Blockly M1) and C11 (Scratch M1) pictures show. Claude's item 1 replaces them with the real workspace, so C4 is checked together with that handoff.
