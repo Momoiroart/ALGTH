@@ -26,6 +26,7 @@ export const classPageEn = {
   checkIn: (n: number) => n === 1 ? '1 lesson to check in' : `${n} lessons to check in`,
   eachLesson: 'Show each lesson',
   manage: 'Manage',
+  askCancel: 'Cancel', inviteOk: 'Make the invite',
 };
 export const classPageTh: typeof classPageEn = {
   listLine: (classes, need) => `${classes} ชั้นเรียน · ${need ? `${need} รายการรอคุณ` : 'ไม่มีรายการรอ'}`,
@@ -55,4 +56,5 @@ export const classPageTh: typeof classPageEn = {
   checkIn: (n) => `${n} บทเรียนควรติดตาม`,
   eachLesson: 'แสดงทีละบทเรียน',
   manage: 'จัดการ',
+  askCancel: 'ยกเลิก', inviteOk: 'สร้างคำเชิญ',
 };

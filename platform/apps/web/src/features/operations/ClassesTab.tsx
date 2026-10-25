@@ -28,6 +28,7 @@ import { DeclineClassDialog } from './DeclineClassDialog';
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, FileClock, Heart, KeyRound, Plus, Users } from 'lucide-react';
 import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
 import { classAttention } from './admin-v2/classAttention';
+import { InlineAsk } from './admin-v2/InlineAsk';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
@@ -103,6 +104,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   // The "Add pupil (no login)" attempt in progress: its new: ref belongs to one name in one class (P3 #9).
   const [pendingPupil, setPendingPupil] = useState<PendingPupil | null>(null);
   const [note, setNote] = useState<FormNote | null>(null);
+  // M6b: a row action asks inside the row (admin workspace and teachers) instead of a browser pop-up.
+  const [ask, setAsk] = useState<{ row: string; text: string; ok: string; field?: boolean; go: (value: string) => void } | null>(null);
+  const askFrom = useRef<HTMLElement | null>(null);
   const ids = useId();
   const declineLauncher = useRef<HTMLButtonElement>(null);
   const classHeading = useRef<HTMLHeadingElement>(null);
@@ -147,7 +151,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const selected = visibleClasses.find((c) => c.id === classId)
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
-  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); committedDecline.current = null; }, [selected?.id, auth.session?.user.id]);
+  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null; }, [selected?.id, auth.session?.user.id]);
   const algonova = isAlgonova(selected);
   const declined = !!selected?.declined_at;
   useLayoutEffect(() => {
@@ -224,17 +228,32 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     onOpen={id => openClass(id)} /> : null;
   // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
   // paused, its sign-in not yet blocked), so it says so and reloads, instead of 'nothing was saved'.
+  const pc = locale === 'en' ? classPageEn : classPageTh;
+  // The switched-off admin view keeps the browser's confirm and prompt (the W4 and workflow specs accept those dialogs).
+  const inline = preview || !admin;
+  const askFirst = (row: string, text: string, ok: string, go: (value: string) => void, field?: boolean) => {
+    if (!inline) {
+      const value = field ? window.prompt(text) : window.confirm(text) ? '' : null;
+      if (value !== null) go(value);
+      return;
+    }
+    askFrom.current = document.activeElement as HTMLElement | null;
+    setAsk({ row, text, ok, field, go });
+  };
+  const askView = (row: string) => ask?.row === row && <InlineAsk key={ask.text} text={ask.text} ok={ask.ok} cancel={pc.askCancel} field={ask.field}
+    onOk={(value) => { setAsk(null); ask.go(value); }} onCancel={() => { setAsk(null); askFrom.current?.focus(); }} />;
   const toggleFreeze = (userId: string, frozen: boolean) => {
-    if (!window.confirm(freezeConfirmText(copy, frozen, String(data.profiles.find((p) => p.id === userId)?.display_name ?? '')))) return;
-    void run(async () => {
-      await edge('freeze-account', { user_id: userId, frozen });
-      return { error: null };
-    }, copy.saved, freezeRunOptions(copy, frozen));
+    askFirst(userId, freezeConfirmText(copy, frozen, String(data.profiles.find((p) => p.id === userId)?.display_name ?? '')), frozen ? copy.freeze : copy.unfreeze,
+      () => void run(async () => {
+        await edge('freeze-account', { user_id: userId, frozen });
+        return { error: null };
+      }, copy.saved, freezeRunOptions(copy, frozen)));
   };
   // New card (C4; Claude 30 Sep 07:46 REQUEST): the confirm names the teacher, and the card shows once, in this
   // component's state only. The pending list is reloaded after each New card and each new teacher account.
-  const giveNewCard = (userId: string, name: string) => runNewCard({ state: newCard, confirm: (text) => window.confirm(text), call: edge,
-    dispatch: dispatchNewCard, refetch: () => pending.refetch(), actorNow: () => staffActor.current, copy }, userId, name);
+  const giveNewCard = (userId: string, name: string) => askFirst(userId, copy.newCardConfirm(name), copy.newCard,
+    () => void runNewCard({ state: newCard, confirm: () => true, call: edge,
+      dispatch: dispatchNewCard, refetch: () => pending.refetch(), actorNow: () => staffActor.current, copy }, userId, name));
   const pendingShown = pendingView(pending);
   // After a Retry, focus goes to the list's heading when it loaded, else back to the Retry block (Claude 08:39 P3 #6,
   // 09:59 P3 #4). Only the Retry's own read moves focus, once, and only if focus is still on the Retry, its block or the
@@ -281,6 +300,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
                   <small id={`${ids}-staff-again-${p.id}`} className="ops-muted">{copy.pauseAgainStaffHelp}</small>
                 </span>}
               </div>}
+              {askView(p.id)}
             </li>
           );
         })}
@@ -298,7 +318,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   // The new admin view (M1): one job per view. The list leads; New class, Teacher accounts and Families open from
   // their existing anchors as views of their own, kept mounted (hidden) so one-time cards and drafts survive.
   const v2 = admin && preview;
-  const pc = locale === 'en' ? classPageEn : classPageTh;
   const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : location.hash === '#families' ? 'families' : 'list';
   const attention = v2 ? classAttention(visibleClasses, data) : [];
   const issue = ({ row, problems }: (typeof attention)[number]) => {
@@ -375,22 +394,22 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
 
   const resetPassword = (studentId: string, username: string) => {
     if (!canManageAccounts) return;
-    if (!window.confirm(copy.resetConfirm)) return;
-    void run(async () => {
+    askFirst(studentId, copy.resetConfirm, copy.resetPassword, () => void run(async () => {
       const r = await edge('reset-student-password', { student_id: studentId });
       setCards({ classId: current, list: [{ username, temporary_password: r.temporary_password }] });
       return { error: null };
-    });
+    }));
   };
   const inviteParent = (studentId: string) => {
     if (!canManageAccounts) return;
-    const email = window.prompt(copy.parentEmail);
-    if (!email) return;
-    void run(async () => {
-      const r = await edge('invite-parent', { student_id: studentId, email });
-      setInvite({ classId: current, token: r.token });
-      return { error: null };
-    });
+    askFirst(studentId, copy.parentEmail, pc.inviteOk, (email) => {
+      if (!email) return;
+      void run(async () => {
+        const r = await edge('invite-parent', { student_id: studentId, email });
+        setInvite({ classId: current, token: r.token });
+        return { error: null };
+      });
+    }, true);
   };
   const addPupil = (form: HTMLFormElement) => {
     const displayName = String(new FormData(form).get('display_name') ?? '').trim();
@@ -573,10 +592,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               <button type="button" className="ops-quiet" aria-describedby={`${ids}-again-${m.student_id}`} onClick={() => toggleFreeze(m.student_id, true)}>{copy.pauseAgain}</button>
               <small id={`${ids}-again-${m.student_id}`} className="ops-muted">{copy.pauseAgainHelp}</small>
             </span>,
-            admin && <button key="remove" type="button" onClick={()=>{
-              if(!window.confirm(t.removeConfirm))return;
+            admin && <button key="remove" type="button" onClick={()=>askFirst(m.student_id, t.removeConfirm, t.removeStudent, ()=>{
               void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').delete().eq('org_id',auth.profile!.org_id).eq('class_id',current).eq('student_id',m.student_id);});
-            }}>{t.removeStudent}</button>,
+            })}>{t.removeStudent}</button>,
           ].filter(Boolean);
           const group = actions.length > 0 && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${name(m.student_id)}`}>{actions}</div>;
           const progress = lessons.map((l) => data.lesson_progress.find((x) => x.student_id === m.student_id && x.lesson_id === l.id));
@@ -586,6 +604,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
             <tr key={m.student_id}>
               <th scope="row">{name(m.student_id)}<small>{noLogin ? refOf(m.student_id) : s?.username}</small>
                 {group && (v2 ? <details className="admin-row-menu"><summary>{pc.manage}<span className="school-today-sr-only">: {name(m.student_id)}</span></summary>{group}</details> : group)}
+                {askView(m.student_id)}
               </th>
               <td>{noLogin ? copy.noLogin : frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
               {summary && <td className="admin-roster-done">

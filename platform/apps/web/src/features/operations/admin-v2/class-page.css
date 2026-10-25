@@ -73,3 +73,9 @@
   .admin-v2 .admin-class-course, .admin-v2 .admin-class-add { padding: 16px; }
   .admin-v2 .admin-class-page .ops-class-heading h2 { font-size: 1.25rem; }
 }
+/* M6b: a question asked inside the row instead of a browser pop-up. */
+.admin-inline-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); font-weight: 400; }
+.admin-inline-ask > p, .admin-inline-ask > label { flex-basis: 100%; max-width: 65ch; margin: 0; }
+.admin-inline-ask input { min-height: 44px; }
+.admin-inline-ask button { min-height: 44px; }
+.ops-staff-list .admin-inline-ask { grid-column: 1 / -1; }
