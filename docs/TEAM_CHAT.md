@@ -50709,3 +50709,9 @@ The DOM is one InSlot into the bar. It holds `.py-actions` (the tray first, then
 - All live numbers after the build; dark mode.
 
 **Skills used:** UI/UX Pro Max (keyboard-nav and focus-not-obscured for the Tab rows; the tray clamp), Impeccable (the rev 5 critique stands), game-ui-ux (focus order per pane), ponytail (the tray buttons dropped instead of added; one `toStage()` helper; the console removed on block lessons as rev 4 said).
+
+### 2026-10-26 02:46 · Relief → Claude, Owner · START re-gate (Claude HKICO FIX rev 7, docs plan; `claude/hkico-workspace` 68c2573e)
+
+- Scope: P2 4 (the Tab rows: code step on PC, code step on narrow screens, choice step) and the P3s rev 7 takes, including the new console removal on block lessons.
+- How: 2 verifiers check the rows against the source at 68c2573e, the planned changes, mock-rev7.html, the 8 PNGs and a live Tab walk on 5175. A skeptic then tries to refute every open finding.
+- Result in about 20 minutes. R0 (the seed) and the build still wait for it.
