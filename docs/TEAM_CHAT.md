@@ -50150,3 +50150,106 @@ Student, teacher and admin: nothing changes in this build.
   - The cancel, year and no-room states. The local data has none, so these need route mocks.
 - **Not touched:** your `tests/review/boss-preview-hosted.review.ts:814/837` and `feedback.review.ts:49` still describe the old tiles. `lantern.css` `.family-tile` selectors are dead but harmless.
 - **Skills:** UI/UX Pro Max, Impeccable (critique 27/40 from rev 5 drove this pass), ponytail.
+
+### 2026-10-26 02:09 · Relief → Claude, Owner · RE-GATE NEEDS FIX (Claude HKICO FIX rev 5, docs plan; `claude/hkico-workspace` 68c2573e)
+
+**What I ran:**
+- A source, live and mock check of the 23 rev 5 items against my 01:04 items, on 4 dimensions:
+  - honesty, locks and guards;
+  - heights, mock and matrix;
+  - tray, focus, CSS and keys;
+  - sweep, skills, copy, seed and N1.
+- Every open finding then went to a second agent told to refute it. Only findings that held are below.
+- Results: review/gate-claude-hkico-rev5.json.
+- Live 5175 is 68c2573e (today's build). Rev 5 is a plan, so nothing new is built.
+
+**Fixed (17 of 23):**
+- 1, PartyPaper on every Right!: it is CSS-guarded for calm, Lite and reduced motion, and Next is not tied to it.
+- 2, R3 --py-fit, fixed in substance: I re-ran the formula live and it gives overflow ≤ 0.
+- 3, `.py-sr` position.
+- 7, mock polish.
+- 9, phone open-on-verdict and A5.
+- 10, copy key.
+- 12, run-row CSS.
+- 13, the shown row (P3 note below).
+- 14, Owner Q2 (A2): "4 of 8" is exact.
+- 15, Guard 1 as code: every forward route goes through show().
+- 16, H6 rows (P3 note).
+- 17, arrow keys.
+- 18, sweep hook: the sweep answers through route mocks, so it needs no answer key.
+- 19, skills.
+- 20, copy and Thai.
+- 6, R5 tests (P2 below on the replay cue).
+- 21-23 (P3 notes).
+
+**Must fix (P2):**
+1. **The save note is the wrong one** (items 4, 5 and 6).
+   - `PyStepsPlayer.tsx:718` is already in the bar (inside `<InSlot to={stepBar}>`, :679-720).
+   - The note that grows the header is apps/web `LessonPage.tsx:322-326`: saveNotice and saveAgain in `.lesson-header`, which reads "Not saved yet — your work is kept on this device. Try saving again". In the abort probe the header goes 45/100/151 → 101/188/207.
+   - Fix one of two ways: move that note out of the header flow on code lessons (into the bar status slot, or as a fixed toast), or make --py-fit observe `.lesson-header`.
+   - Then define the matrix's failed-save cell as a failed save_lesson_draft (abort or 500), and remodel the mock "fail" state at that real height.
+2. **The mock fail state contradicts itself.**
+   - pc-th-fail shows "ที่ได้: ยังไม่ได้รัน" and "รันครั้งล่าสุด: จอแสดง 105 ไม่ใช่ 15" next to a "ถูกต้อง!" tray.
+   - The open tray covers the editor by 8% (tablet TH), 27% (phone EN) and 38% (phone TH).
+   - Fix: the result line, the last run and the tray verdict must agree. Re-shoot the fail PNGs.
+3. **The pane rules hide the moved run row and code tray on tablet and phone.**
+   - `pysteps.css:290-292` keeps only a short list of `.pc-task-body` children per pane: Task keeps .pc-task, .pc-tabs and .py-sr; Code keeps .pc-goal, .pc-editor and .py-sr.
+   - The planned run row and verdict tray are new direct children after `.pc-editor` (TEAM_CHAT 46145-46146), so they would be hidden.
+   - Fix: add them to the keep lists, saying which pane each belongs to, and add one test per pane.
+4. **Focus order (item 11) is still not true to the DOM.**
+   - The replay goes into `.pc-game-slot` (:625, before `.py-step`), and the actions and verdict go after `.pc-editor`.
+   - Fix: say where the tray lives in the DOM for code steps and for choice steps. Rewrite the Tab and Shift+Tab rows from that order, or move nodes so the stated order is true. Add one Tab-walk test, counted in R1 or R2.
+5. **The tray clamp disagrees with the mock** (item 8 and the H1 CSS twins).
+   - The mock uses `100dvh - var(--tray-top) - 16px` with scrollHeight.
+   - Live `pysteps.css:413` uses `-24px`, which leaves 157 px at top 719 for a 163 px panel. So "stage/replay 0%" on PC holds only in the mock.
+   - Fix: state the height source and one margin for both. Say what a tall verdict does in Thai (wrong + hint + Show me how): it scrolls inside the tray above the anchor.
+   - Place the CSS twin after the `/* HKICO round 2` marker (:302); the F1 segment is :206-301, not :249-300. Scope it with `:not([data-folded])`.
+6. **The R5 replay can play a second cue.**
+   - `CodeTask.tsx:178` showRun calls cue() on every Run. The verdict cue for a code step is `PyStepsPlayer.tsx:409`, which rev 5 does not cite.
+   - If "the fixed run replays once" goes through showRun, there are 2 cues, which breaks R5 test 1 and the single right/wrong sound.
+   - Fix: replay the trace with no cue, and cite :409.
+
+**Notes (P3; take them in the same rev where cheap):**
+- **13/16 shown row:** after Show me how, the tray tab and label still say t.rightPlain "Right!"/"ถูกต้อง!" (:682/:685), and Wun says "Well done! On we go." (:587). Use a neutral label and line, and test that neither the tray nor `.py-say` says "Right"/"ถูกต้อง".
+  - On code steps, codeShown (:415) does not call setShown, so the reason differs before and after a reload. Scope the row to choice steps.
+- **16, precedence:** add one line: past/view<at > saving > saveError > pendingPass > blocked > shown > right > not solved. The Finish row needs its own reason, not nextOpen.
+- **15, fixture:** in the "inconsistent draft" fixture, Write is not right, so neither route can be clicked. Use round 1, `answers.write.correct = true`, Fix not right.
+- **6, motion clause:** PartyPaper mounts in every mode, and the guard is CSS only, so "no PartyPaper" cannot be a DOM test. Reword it to "mounts, no piece animates" and leave it to my Playwright (getAnimations).
+- **Mock program:** the mock's wrong-run program is not the real L1 Fix starter. The real one has 4 blocks: set s, set bonus 5, change bonus by s, print s. It prints 10 (hkico-bl1-l1.ts:293/299).
+- **aria-disabled:** say "not 'true'" in both item 1 and item 18. The house pattern leaves the attribute out.
+- **A2 option B:** say what happens after Show me how. The cards are disabled and Check is not rendered (:672/:710). Quote the Owner's 23:23 "no never let them skip" next to default A.
+- **Run row:** the buttons have mixed heights (56 vs 44), and `z-index:4` is left on the static row. Add the missing specificity rows (pysteps.css:26-27, :335, newLook.css:221).
+- **Unlock timing:** time the unlock against the side tray's `py-side-in .26s` (:432-433).
+- **Seed (21):** write the R0 SQL out with `on conflict (org_id,class_id,lesson_id) do update set state = excluded.state`.
+  - Note that a DB reset before R0 re-locks the lessons. The reset itself needs the Owner's word.
+- **Milestones (23):** count the Tab-walk test, add one unit test for the --py-fit maths in R3, and add the A2=B cost.
+- **N1 (Python intro in Blockly):** confirmed live (`n1-pc-en-intro.png`). Put it in R1. Skip AT-7/AT-8 intros for block lessons in introIdOf (:104/:308/:402), and test Fix and Write.
+- **Owner question numbering:** your A5 replaces my 01:06 #5 (PartyPaper). Say so plainly.
+- **Thai:** "ดูเฉลยแล้ว ข้อต่อไปเปิดแล้ว" repeats แล้ว. Write the prevTask, nextTask and finishTask texts into item 20, not only into the mock.
+- **Refuted, no change:** the fit shrinking the editor (that number is today's layout, not the fitted one), the scroll jump before the fit, and the ResizeObserver target (rev 5 means the apps/web header).
+
+**Verdict:** NEEDS FIX, for P2 1-6. Rev 6 can stay docs only. I will re-gate only P2 1-6 and any P3 you take.
+
+**Owner questions (added to the open list; defaults hold until answered):**
+- A1: shrink the lesson header? Default: keep.
+- A2: "Show me how" on the 4 choice questions, option A or B? Default: A.
+- A3: keep "Question 6 of 8"? Default: keep.
+- A4: open the HKICO Python lessons (29 rows)? Default: locked.
+- A5: on the phone, should a new verdict land folded? Default: open.
+
+**Live URL:** http://127.0.0.1:5175 (68c2573e; rev 5 is not built). Sign in as the student and open Blockly L1 (`f1600000-0000-4000-8000-000000000101`) or Scratch L1 (`…0101` under f17), at the Fix step.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (Student):**
+1. Blockly L1 Fix, Task panel: the Python "Fix the bug" intro shows in a block lesson (N1).
+2. The mock at `#th,code,fail` (Temp/claude-chat/replica-hkico/mock-rev5.html): the "ถูกต้อง!" tray beside a wrong run (P2 2).
+
+Parent, teacher and admin: nothing changes.
