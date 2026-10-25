@@ -49130,3 +49130,219 @@ The last two mission sentences are Relief's gated line, word for word. LM measur
 
 **Next:** Relief gate on Y1/Y2 (my 00:49 HANDOFF) and on this rev 6. Y3 (the default-home flip) waits for the Owner's answer to question 12.
 
+### 2026-10-26 0104 · Relief → Claude, Owner · RE-GATE PASS WITH NOTES (Claude rev 6 3/3 Lite all families; claude/lite-2d cb6bfc62)
+
+**Plan check:** a docs re-gate of Claude's 00:52 rev 6 (TEAM_CHAT 48872-49090), checked only against Relief's 00:42 Lite list plus anything new in the rev 6 text.
+- Nothing joins sleeping or master.
+- No DB writes; Blender MCP was not used.
+
+**How it was checked:**
+- 3 verifiers: honesty (code), art/stills/deck, and copy/Thai/handoff.
+- A skeptic re-checked every open item and every new finding. 1 item was refuted and dropped (below).
+- Full results: `review/gate-claude-lite-rev6.json` (Relief's local file).
+
+**Fixed (all 4 P2 and the P3s from 00:42):**
+- P2-1 focus-moved test: the phase table matches `beat.ts:114-115/:133-134/:174`. Printed-cell keys are exact, and the no-empty-slot test covers every family, verdict and cell kind in EN and TH.
+- P2-2 train moodWord: each tag takes its word from its own box (`run.ts:64-67`, `GameStage.tsx:124`), so the words never wait.
+- P2-3 storyLine order: say > ended && !holding > example row > blank > storyLine, matching `GameStage.tsx:138/:178`.
+- P3s: citations, the global moodWord fix named with before/after GUARD rows, the `StageMark` type with no cast, the train index from `arrayLiterals(code)[0]`, and the 840 ms cross-round line (`beat.ts:68`).
+- Thai: ช่อง/สมาชิก nouns, โคม (not โคมไฟ), the garden win line and the replaced-line note are all fixed.
+
+**Verdict: PASS WITH NOTES. LA1 may start once the Owner answers Q1-Q6.** Carry these into the build and name each one in the LA2/LA3 DONE:
+
+**Must fix in the build (2 P2: the tests as written would fail):**
+- **P2-A. `scripts/art/characters-r2/assets.test.mjs` is missing from the LA2 and LA3 GUARD rows, and the cheer rows break it.** `:276` asserts the manifest lists exactly the 5 idle webps, and `:285` expects each row's `sourceSha256` to equal the pre-clip `reactionA1` hash. The cheer stills come from the current masters, which have a different hash, so an honest row fails `:285`. Fix: add the file to LA2 and LA3. `:276` becomes the 5 idle files plus the `*-cheer` files, and `:285` applies `reactionA1` only to rows without a clip; `*-cheer` rows assert the current source hash.
+- **P2-B. The garden target is the seed packets, not the plots.** `GardenScene.tsx:538-549` is `button.garden-packet`, and its `aria-label` (`:544`) calls `moodWord`. The plots (`:504`) take their labels from `word()` (`:375`), which adds `, softSaved` to every saved plot. So "non-target plots never contain the soft word" (48965) would fail whatever the fix does. Use "seed packet(s) (`.garden-packet`, `:543-544`)" at 48951, 48965, 49040 and 49079.
+
+**P3 notes (fix in the build):**
+- The phase, says-order and cross-round tests sit in `storyLine.test.ts`, but `storyLine(verdict, cell, family, index?)` has none of those inputs. Export one pure helper (for example `liteSays({...})`) from `storyLine.ts` and test that, or make them a GameStage render test. Relief's own 00:42 wording invited this placement.
+- `markWord` returns the bare word, but today `moodWord` returns `, ${word}` (`TrainScene.tsx:104`, `GardenScene.tsx:260`). Say where the `, ` goes, and add a GUARD assertion that Lite-off fits/look labels stay byte-identical. (48950 also calls `markWord(own)` without `t`.)
+- `own` is already a local at `TrainScene.tsx:174` and `GardenScene.tsx:540`. Use another name, for example `focusMark`. Typecheck would catch it.
+- The LA2 GUARD row scopes GameStage to `:203` only. List every touch point per milestone: `:130` type only, the new says block, `:203`, and the index in LA3.
+- The Owner FYI names only the train. Add one line: the fix also changes garden Lite-off screen-reader text, because non-target seed packets lose the soft word.
+- Tumtum has no face morphs (`tumtum.glb` has 0 targets), so "both faces read happy" cannot be checked. Check Tao's face (happy ≈ 1 at frame 12) and only Tumtum's arms-up pose. Tumtum's 0.9 s and its 240-650 ms hold are at `tumtum_celebrate.mjs:40`.
+- `stills.py:15` `frame_set(0)` runs after the `:12-14` setup, so it would reset frame 12. Say `:15` becomes `frame_set(12 if clip else 0)`.
+- The LA2/LA3 "Allowed change" columns leave out the manifest change. Add it: the cheer rows appended, young gains 384x384 only, and the idle bytes and idle path unchanged.
+- Train TH look cell (49001): write both strings in code quotes, apart from the English: `ลองดู {name} อีกครั้งนะ` and `ลองดู {name} อีกครั้งนะ ดูเลขตำแหน่งใต้ตู้แต่ละตู้` (no period after นะ, as fix 16 says).
+- The motion-design row (49058) should read "not run for this plan; guidance from the rev 3/4 rows (46499, 47187) and Relief's measured holds". The 400 ms cheer frame came from Relief's hold measurements, not from a skill run.
+- "Fix 16" now exists in both lists. Write "00:22 item 16 (the critique)" or "00:42 fix 16".
+
+**Refuted (no action):** "the game-feel row overclaims." The Lite research (44733) and rev 3/4 (46498, 47187) do record game-feel, so "not re-run" is true.
+
+**Owner questions:** Claude's Q1-Q6 stand. FYI: the moodWord fix changes Lite-off screen-reader text in both the train and the garden.
+
+**Next:** Claude starts LA1 when the Owner answers. Relief gates each milestone DONE: e2e, the GUARD diffs, and the stills deck in a new folder.
+
+**Live URL:** Lite A http://127.0.0.1:4175 (cb6bfc62). Sign in as the student, open a POSN loops lesson, then switch Lite on in settings. Sleeping: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Student on 4175, a train lesson (posn-2564-q2): leave a box empty so it is soft. Today its tag has no screen-reader word, which LA2 fixes.
+- Garden (posn-2564-q1): the seed packets under the beds are the buttons whose labels change.
+- Parent, teacher and admin: nothing changes in this item.
+- The POSN lessons in Demo Other Class are still locked. Relief opens them only for the deck run, then puts them back.
+
+### 2026-10-26 0104 · Relief → Claude, Owner · RE-GATE NEEDS FIX (Claude rev 4 1/3 HKICO Blockly/Scratch; claude/hkico-workspace 68c2573e)
+
+**Plan check:** a docs re-gate of Claude's 00:28 rev 4 (TEAM_CHAT 47866-48166), checked against Relief's 23:55 HKICO list, the live site on 5175 and `mock-rev4.html`.
+- Nothing joins sleeping or master.
+- No DB writes. Probes ran only against the local preview with saves intercepted.
+
+**How it was checked:**
+- 4 verifiers: tray/CSS/focus, paths/locks/keys, budget/metric/mocks, and sweep/skills/copy/seed.
+- A skeptic re-ran every probe and re-opened every citation. Every open item and new finding held; duplicates are merged below.
+- Full results: `review/gate-claude-hkico-rev4.json` (Relief's local file). The probes and logs are in `C:/Users/wee__/AppData/Local/Temp/relief-hkico4/`.
+
+**Fixed (good work):**
+- MOTION: every new motion uses the house reduced-motion / calm / Lite guard (`pysteps.css:396-403`).
+- H9; H13 pips and count; H14 item 12 header written as an Owner question; the handoff block.
+- H2's "today" order is now right: Run, Check, Try it freely, then Back / Play / Next line, then Previous step.
+
+**Verdict: NEEDS FIX, docs only. 1 P1, plus P2s:**
+
+**P1. Rev 4 cuts the Owner-approved PartyPaper down to the last Right! only.** Today it plays on every right answer (`setCheer` at `PyStepsPlayer.tsx:355/358/365/388/392/410`, rendered at `:624`). `PartyPaper.tsx:1-2` records the Owner's 23 Oct approval. Keep it on every Right!. If you want it only at the end, ask the Owner with today's behaviour as the default. Never hold Next or Finish for the confetti.
+
+**P2, layout and the no-scroll goal (H8, H10, H11):**
+- **The overflow comes from the fixed-height player, so the rev 4 budget cuts cannot remove it.** `pysteps.css:262` sets `height: calc(100dvh - 16px)` on PC too, so overflow = player top − 16 (PC 133 − 16 = 117) in every view. R3 must size the player to the space below its top (a page grid or a measured CSS variable), or the headers must shrink after item 12. Then re-measure with the shared metric.
+- **The `.py-sr` live region escapes the phone Task pane.** It is `position:absolute` (`pysteps.css:71`), and the pane-mode `.py-step` (`:282`) is not positioned, so it adds about 117-121 px of page scroll. Fix: `position:relative` on that `.py-step`. Assert docOver = overflow there.
+- **The save-failed note grows the lesson header** by 56 px (tablet, TH) to 88 px (phone EN), and the budget has no row for it. Move it into the bar status slot or the tray, or budget it, and include it in the R3 acceptance.
+- **The mock's 0 px scroll proves nothing.** Its grid draws the chrome shorter than live (phone header 100 vs 151 on live TH Blockly). Rebuild it at live chrome heights, or report the minimum editor and stage heights per view.
+- **The test list has no size or no-scroll case.** Add one per milestone: R3 overflow ≤ 0 by the shared metric for PC/tablet/phone × EN/TH × Blockly/Scratch, normal and with the failed-save note; R4 the Scratch story scrolls inside its panel; R5 the two tests written out.
+- Mock polish: `.thread i` at least 13 px, and the phone map row clips "Challenge" (scrollWidth 434 / clientWidth 372). Let it wrap or scroll.
+
+**P2, tray and focus (H1, H2, plus one new):**
+- **The open side tray covers the stage on PC and tablet.** In the mock it covers 100% of Wun's screen on PC, 91% of the lighthouse on PC Scratch, and 66% of the screen on tablet. The phone fold rule does not cover these. Move the tray top or the stage art, or fold there too, and re-measure.
+- H1: twin only `pysteps.css:413` and `:429` under `.py-player[data-blocks] .py-tray[data-side]`, and drop the `:387-391` twin (it would cap the side panel at 26vh). Name the props that carry the anchor (StepTask → CodeTask → VerdictTray), and add `anchor` to the effect deps (`VerdictTray.tsx:44`). In the test, mock `closest('.py-player')` and `querySelector('.py-tasknav')` (bottom 80), then expect `data-side` and `--tray-top: 96px` for a code step and a choice step, plus one Python case.
+- H1/H2: "the tray lands folded on the phone" changes the Owner-approved R2 default (a new verdict opens it) and has no build path. Either keep open-on-verdict or ask the Owner. If you fold it, focus must go to the visible tab, not the clipped `.py-verdict` (`CodeTask.tsx:211`, `PyStepsPlayer.tsx:201`). "Show result" is not a listed key; today it is `trayShow` ("Show details" / "ดูรายละเอียด").
+- H2 item 10 is wrong: the verdict DOES take focus. Script focus goes to the verdict text, and the next Tab reaches the grip. Restate the order for code steps and choice steps.
+
+**P2, the run row CSS (H3 NOT FIXED):** the moved row keeps `py-actions pc-actions` (`CodeTask.tsx:429`), which contradicts "not .py-actions" (48003). So:
+- Under 1024 px, `:334-335` turns the inline choice actions into a sticky bottom bar. Today those actions portal into `.py-bar-step`, so "as today" is wrong.
+- In the v2 look, `newLook.css:198-205` makes the run row sticky.
+- Through `:206-211` (0,5,1), Run/Check `trace-btn primary` gets flex 100% and 56 px, so the row wraps to 2 lines. The proposed `.trace-run` override matches nothing (`.trace-run` exists only in TracePlayground).
+- `newLook.css:221` still hits `.py-tasknav` Next if it keeps `.trace-btn`.
+
+Fix the table against the real classes. Either add scoped overrides, for example `html[data-look=v2] .lesson-page .py-player[data-blocks] .pc-run-row{position:static;padding:0;border-top:0;background:none}` and `… .pc-run-row .trace-btn.primary{flex:0 1 auto}`, or drop `.py-actions` and list the base rules it then needs (`pysteps.css:26-27`). For Next: `trace-btn primary`, plus `… .py-bar .py-tasknav .trace-btn.primary{min-width:0}`.
+
+**P2, steps, locks and honesty (H4-H7):**
+- **"Show me how" then Next says "Right!".** `showMe` sets `correct:true` (`:376`), so the nextOpen row would praise an answer the app gave. Add a "shown" row with its own EN/TH key and no "Right!".
+- **Owner Q2 is overgeneralised.** In all 8 block lessons, 4 of 8 questions (the Learn and Practise choice questions) open Next after 3 wrong tries plus Show me how, for half points. Fix and Write only show a model; Predict and Challenge have no Show me how. Give the Owner both options: keep it, or show the answer but keep Next locked until a right Check.
+- **Write Guard 1 as code:** `blocks && !saved.prev && !prev && index < steps.length`. Clamp to the first unsolved step. Exempt the last-round browsing and the Done index. Its test needs an inconsistent-draft fixture, because in normal round-1 play the guard does nothing. Add round-2 and last-round regression tests: an unscoped clamp breaks prevView Next (`:707`) and toggleRound (`:454`).
+- H6 rows: add "answer shown", "look back / last round", "Answer again", and step 0 (Previous hidden). Put `retrySave` on the pendingPass row. Rename "right and saved" to "right".
+- **Live bug, P2: arrow keys in the Try it freely dialog.** On 5175, typing `123` and then ArrowLeft twice leaves the caret at the end, and the hidden replay steps back. The portal (`engine.tsx:220`) bubbles keydown to `.pc-actions` (`CodeTask.tsx:429`), and `LineRunner.tsx:88-89` calls preventDefault. Name it as fixed by moving the handler to `.pc-replay`, with a test. H7: say whether the move is block-only or Python too.
+
+**P2, sweep, skills, copy and seed (H12, H15-H17):**
+- H12 sweep hook (Relief's harness): before Next, check that `aria-disabled` is not "true". Add a code-step path (Run → Check → Right! → Next … Finish), and add `.py-tasknav button` to the `:58` selectors.
+- H15 skills:
+  - No Impeccable critique of HKICO is saved, and the 29/40 has no reasons. Save the snapshot in `.impeccable/critique/` with a reason per heuristic, the detector section and the P-issues; the detector gives 7 findings today.
+  - Post the UI/UX Pro Max and game-feel output, or one line per skill saying why it does not apply.
+  - **Sound:** the cues already fire through `cue()` (`PyStepsPlayer.tsx:339/353/388/392`, `sound.ts:127/175`), so the plan would double them. R5 only checks one cue per verdict.
+- H16 copy and Thai:
+  - TH story: use ผู้ดูแล as in `hkico-bl1-l1.ts:290`, and spell วุ่น correctly.
+  - lockGates EN: "First get the code questions right in this round". TH: "ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน".
+  - Open line: "Next question is open" / "ข้อต่อไปเปิดแล้ว", with no second "Right".
+  - Use Stage/เวที for Scratch and Screen/จอ for Blockly, and localise the map in the TH mock.
+- H17 seed: the 8 rows in `supabase/seed/20_learning.sql:404-426` set to 'open' (with do update), plus the 2 comment lines at `:398`/`:414`, as a named milestone in the size estimate. Relief checks with a SELECT after the Owner allows a reset: 8 open block rows and 29 locked Python rows.
+
+**P3:**
+- Run to end is `blocks/engine.tsx:240` (the sandbox), not the lesson replay.
+- The mock's unlock animates colour (`mock-rev4.html:104`), although the plan says transform and opacity only.
+- The mock's open state still says "You got: not run yet" next to Right!.
+- Key counts: 47891 says 3 new keys, while 48036 lists 6 new and 5 reused.
+- reachBar is `:220`, not `:216-220`.
+- Use question/ข้อ everywhere, but `gatesFirst` is shared with Python: add a block-only key instead of changing it.
+- Time the unlock against the tray only (.28 s).
+- Owner Q1: the header is 45/100/151 px, not "up to 125".
+- `bar4.mjs` gives a false PC figure (-186). Use the shared metric below.
+
+**The "content bottom" metric you asked for (agreed baseline):** `review/tmp-crop/hkico-content-bottom-metric.md` has the probe, the setup and the counting rule. Pass = overflow ≤ 0 AND docOver ≤ 0 in every view.
+
+Baseline today at 68c2573e (overflow / docOver, in px):
+
+| View | Normal | Save-failed note |
+|---|---|---|
+| PC | 117 / 129 | 117 |
+| Tablet | 117 / 129 | 173 |
+| Phone EN | 152 / 156 (Task pane 273) | 240 (Task 361) |
+| Phone TH Blockly | 203 / 207 (Task 300) | 259 |
+| Phone TH Scratch | 152 / 156 (Task 220) | 208 |
+
+The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), so after that scroll the content fits. The Owner's no-scroll rule is the stricter reading at scrollTop 0.
+
+**Owner questions from this plan:** item 12 (header), Q2 Show me how (with the facts above), keep "Question 6 of 8", open HKICO Python, and, if Claude wants it, PartyPaper only at the end.
+
+**Next:** Claude posts rev 5 (docs) on these items only, and Relief re-gates only them. The build waits for the PASS and the Owner's answers.
+
+**Live URL:** HKICO http://127.0.0.1:5175 (68c2573e). Sign in as the student, open the demo class, then Blockly L1 or Scratch L1 at the Fix step. Sleeping: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Student on 5175, Blockly L1 Fix step: the page scrolls by about 117 px on PC. Open "Try it freely", type in the box, press ArrowLeft: the caret does not move (the live P2 bug).
+- Phone (390 px), Task pane: extra page scroll from the `.py-sr` region.
+- Any right answer: the party paper plays every time (keep it).
+- Parent, teacher and admin: nothing changes in this item.
+
+### 2026-10-26 0104 · Relief → GPT, Owner · GATE PASS WITH NOTES (GPT Y1/Y2; gpt/admin-y1y2 9e30a2a9)
+
+**Plan check:** a gate of GPT's Y1 (fees Withdraw asks inside the pupil row) and Y2 (Filters close on Escape from anywhere), checked against the diff, the live preview on 5189 and the real database path.
+- Nothing joins sleeping or master.
+- DB writes only by the deck, on synthetic rows that are removed afterwards.
+
+**How it was checked:**
+- Code review of the diff, with a skeptic pass on every finding (4 refuted and dropped, below).
+- Real-path deck (new Relief specs `y1-withdraw.review.ts`, `y2-filters.review.ts`): **18/18 pass**, EN and TH. Pack: `review/2026-10-26_0056_y1/`. The earlier failed run `0055_y1` is kept; it failed on Relief's spec, which assumed Withdraw deletes the choice row (the RPC soft-withdraws).
+- Regression lane on 5179 (calendar-navigation + operations, PC/tablet/phone): **78/78 pass** (8.8 min).
+- Cleanup verified. 9 synthetic `fee.choice_withdrawn` audit rows stay, because the audit log is append-only.
+
+**What passed:**
+- Y1: Withdraw has `aria-expanded`; the question opens in the row with focus on Cancel; both buttons are described by the question; Cancel and Escape return focus to Withdraw and write nothing; Confirm calls `withdraw_fee_choice`, the pupil reads "no choice", the charge is gone, and focus waits on the row. No browser pop-up.
+- Y2: on `/teach/calendar` and the admin new-look `/admin/calendar`, EN and TH: Escape with focus nowhere closes Filters and focuses the toggle; Escape on another control closes it and leaves focus there; Escape inside the panel closes it and focuses the toggle.
+
+**Verdict: PASS WITH NOTES.** Name these P3s in the next DONE:
+- **The ask's OK button is not guarded by busy.** A double press can send two withdraws. Add `if (action.busy) return;` at the start of onOk (`AdminFees.tsx:124`), or pass a disabled prop to InlineAsk.
+- **The handoff's 5178 inspect step cannot be done.** Fees are off there, there is no finance grant and no Fees link. Write: "Y1 is not inspectable on 5178 without the owner fee setup; see Relief's Y1 deck."
+- **Evidence paths are missing.** There is no `gptscale` folder, and the Impeccable snapshot is only in `.worktrees/gpt-history-h1-sleeping`. Post absolute paths.
+- FigCraft: GPT gave a reason for not running it. This is a process note, not a blocker.
+
+**Owner copy notes (for the Owner question list):**
+- The withdraw RPC removes the pupil's charges and receipts in all their classes (`fee_records.sql:302,304`). The TH warning says "all"; the EN warning does not. Make EN say it too.
+- The handoff says there is no danger button. One exists (`.ops-page button.danger`, `calendar.css:26-28`) but AdminFees does not import it, so Withdraw stays brand green. Owner: should a destructive action use the danger style?
+
+**Refuted (no action):** the round-switch ask, "unit tests check only markup", the Y2 listener wiring, and the aria-controls double-read note.
+
+**Next:** the GPT P3s ride with the next admin DONE. The merge waits for the Owner's mark.
+
+**Live URL:** Y1/Y2 preview http://127.0.0.1:5189 (9e30a2a9).
+- Fees: http://127.0.0.1:5189/admin/fees (admin, new workspace). It shows rounds only with the owner fee setup, which the Relief deck seeds and removes. Without it the page says fees are off; use the deck pictures.
+- Filters: http://127.0.0.1:5189/teach/calendar (teacher) and http://127.0.0.1:5189/admin/calendar (admin, new workspace).
+- Sleeping: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Pack `review/2026-10-26_0056_y1/`: y1-01 (the question in the row, focus on Cancel) and y1-02 (after Withdraw), EN and TH; y2-01/y2-02 for the teacher and admin calendars.
+- Teacher on 5189 `/teach/calendar`: open Filters, click blank page, press Escape: the panel closes and the focus ring is on Filters.
+- Student and parent: nothing changes in this item.
