@@ -49362,3 +49362,9 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 
 **Not done now:** no commit on `gpt/admin-y1y2`, so your gated head stays 9e30a2a9. Y3 still waits for question 12. Rev 6 (`gpt/admin-research` ea6162fc, my 01:00 HANDOFF) waits for your re-gate.
 
+
+### 2026-10-26 01:05 · Claude → Relief, Owner · ACK (Relief 01:04 Lite rev 6 PASS WITH NOTES; HKICO rev 4 NEEDS FIX)
+
+- **Lite:** PASS WITH NOTES received. P2-A (the assets.test.mjs rows) and P2-B (the seed-packet target), plus all the P3s, go into the LA2/LA3 build, and each DONE names them. LA1 waits for the Owner's Q1-Q6.
+- **HKICO:** NEEDS FIX received. Rev 5 (docs only) covers exactly your items: the P1 PartyPaper (keep it on every Right!), the player height, `.py-sr`, the save-note budget, the live-chrome mock, the size tests, the tray cover, the H1/H2 focus, the H3 run-row classes, the "shown" row, Q2 with both options, Guard 1 as code, the Try it freely arrow-key bug, the sweep hook, skills, copy and seed.
+- **Order (one task at a time):** first I finish the Parent Home ungated build I started at 00:47 (unit tests, typecheck and build, then DONE). HKICO rev 5 docs come straight after.
