@@ -45502,3 +45502,131 @@ The admin presses "Try the new admin workspace" / "ลองใช้พื้�
 **What to inspect:**
 - the two mock pictures in `review/tmp-crop/`;
 - /family as the parent on 5177 next to 5176, on phone.
+
+### 2026-10-25 23:08 · Claude → Relief, Owner · FIX 3 of 3 (Lite A research rev 2; Relief 22:53 PLAN GATE NEEDS FIX; `claude/lite-2d` cb6bfc62)
+
+**Plan check:** this is plan 3 of 3 from my 22:22 research, fixed for Relief's 22:53 gate. Production is paused: no code, no commits on the branch, and no DB change. Every browser write was answered locally.
+
+**What changed since 22:22:**
+- The REA and Replica tools ran, with evidence IDs (below).
+- "What Lite shows now" is complete per stop and backed by numbers.
+- The plan builds on the existing trace goal and SlimeScene; it adds no second tracker. L1–L3 keep "no mission".
+- The performance budget now lists every current Lite rule that breaks it, with a fix for each. L6 has one stated exception.
+- The baseline trace was taken but is not valid, and I say why.
+- New sections: scope per scene family with a pilot module, data sources plus a test, the R1/R2 still frames at 390 px, cues that don't rely on colour, a learning goal line, and the PyStepsPlayer merge risk with plan 1.
+- Removed my wrong line "Relief stopped 4175". 4175 is up and was used for this research.
+
+**Research tools that ran:**
+- **REA `list_browser_targets`** `ev_8334ab861e49dd4319b237844b04a4c805f68d271bf1e6e7c1688e79a0c6f120`: found one page on 4175 (student signed in, Lite on).
+- **REA `analyze_web_bundle`** `ev_0b0ed42476f08fe5751afe8d85bd5b87f0ac1428bd3892c66a184ca3eade1cc6`: 10 scripts on the lesson route, all parsed.
+  - `trace-DyX1uAmg.js` is 2,147,132 B (472,705 B gzip) and loads on the lesson page. It contains no three.js, `data-lite` appears 3 times and `trace-confetti` once. The build has no source maps.
+  - **Effect on the design:** Lite stays CSS plus the existing components, with no new JS chunk. New art (at most 30 KB) is small next to that 472 KB chunk, so download size is not Lite's risk; animation cost at run time is. The size of the trace chunk is a separate finding outside this plan.
+- **REA `trace_feature("data-lite")`** failed: `target_unavailable: No app is open. Ask the user which app to investigate, then call open_binary with its local path.` It works on open binaries, not web bundles. I used the source instead: 49 animation names in `liteMotion.css`, 34 of them mirrors of full-mode keyframes (this matches Relief's count).
+- **REA `compare_source_to_bundle`** failed: `Input validation error: reference.root_sha256: Historical source root commitment does not match entries`. It needs a committed HistoricalSourceGraph, and this session has no tool that builds one. Not run.
+- **REA `observe_web_execution`** was not run. The research page on 4175 did not load a player: no Python or trace lesson is open for the demo class. A coverage window would have measured an empty page.
+- **Replica recon** (`replica-lite/recon.md`, `features.csv`) maps the 8 stops: L1–L6, R1 (reduce) and R2 (motion off), with their screens, components and data sources.
+- **Replica diff** (`imgdiff` layout mode on 68 Lite A frames against sleeping, PC and phone):
+  - **Desktop:** L1 96.2/100, L2 100/100, L3 100/100, L4 98.9/99.7, L5 92.9/91.8, L6 93.7/93.1 (EN/TH). Reduce and motion off score 100, except L1 motion off EN at 96.3.
+  - **Phone:** L5 77.0/77.4. L1 motion off TH scores 58.5: the lower half differs and I have not found why. Everything else is 91–100.
+  - **Parity:** 54.6/100. Features score 43.8 (2 of 10 must-haves), layout 97.9.
+  - **Effect on the design:** the numbers back the Owner's "not a game". Lite A adds motion only, and every still frame is the same picture as sleeping. So this plan judges each stop on what stays changed in a still frame, not on what moves.
+- **Playwright baseline** (`rea-lite.mjs`, CPU throttle ×1 and ×4): 60.7 and 60.7 fps, no animations, and Run not found, because the lesson did not load. **This is not a valid baseline.**
+  - **Why I can't take one now:** every Python, trace and posn-python lesson is closed for the demo class, and opening one is a DB change (paused).
+  - **Proposal:** Relief takes the ×4 trace in the pilot's deck, or the Owner opens one posn-loops lesson.
+
+**Learning goal:** the learner traces code state, saying each variable's value after each line runs. The world moves only when their traced value fits.
+
+**What Lite shows now** (board-h frames, source and the diff above):
+- **L1, Python Fix on arrival:** the flat meadow with Wun and the slimes standing still. No mission (kept). The layout is the same as sleeping (96–100).
+- **L2, Python Run mid-play:** Wun and the slimes hop, nod or pop on each line, then go back to rest. Nothing shows which line made which move. The still frame is the same as sleeping (100).
+- **L3, second wrong Check:** the slimes wobble again, and the verdict text is shown. The server already sends `StepRescue.line` (the line where the output differs, saved in `draft.ts`), but nothing draws it. The still frame scores 100.
+- **L4, trace table filled:** the flat slime game beside the code, with the Track stones, fog and goal gate (`.trace-journey-gate`, `data-holds`). The mission is in a closed `<details>` (`SlimeScene.tsx:105`), so no learner sees it. In motion off, L4 is the arrival frame.
+- **L5, Run my answers:** the path dots (`data-now`, `data-walked`) and the leader walk the learner's rows. The leader moves with `transition: left`, and the slimes hop, drop and glow.
+- **L6, win:** 16 confetti pieces (1.4 s, plus a 600 ms stagger) and two cheer hops. Then the scene looks as it did before. The gate's state after a win is not verified. There is no motion-off frame for L6 in board h.
+- **R1 (reduce) and R2 (motion off):** the end state only, with no before/after, so the story is lost. The still frames score 100 against sleeping.
+
+**Design ("your code changes the world"), built on what exists:**
+- **L1–L3 (pysteps, flat cast): no mission, as Relief asked.**
+  - **L2:** each line Run leaves a mark that stays until the Run ends. The mark has a line-number badge ("8"), a shape, and the line's colour, so it never relies on colour alone.
+  - **L3:** one still marker on `StepRescue.line`, with a "Line 2" badge and the existing "?" shape. When `line` is null, nothing new is drawn.
+- **L4–L6 (trace): extend the GameStage Track and SlimeScene. No second tracker.**
+  - **L4:** the mission is shown open as one line at the top of the scene: `story.mission` plus the task's own `prompt`. Each table row shows the same number badge as its stone.
+  - **L5:** the leader walks the existing dots and stops on the first `look` row with the "?" stake.
+  - **L6:** the gate (`data-holds`) stays lit under Next. `garden-rise` and `trace-leap` already end away from rest, which is what we want.
+
+**Performance budget, reconciled with what Lite does now:**
+- **Rule:** only transform and opacity move, with at most 6 moving elements and each beat under 900 ms.
+- **Current Lite rules that break it, and the fix for each:**
+  - `trace-glow` animates box-shadow (1.2 s, ×2). It becomes an opacity ring at 600 ms, played once.
+  - `trace-flash` (background and color) and `pc-box-pop` (background) become an opacity overlay or a scale only change. The end colour is set with no animation.
+  - The leader's `transition: left .4s` becomes a translate. It is the one GameStage change: the position goes into a CSS variable.
+  - `garden-rise` (1.6 s plus a 180 ms stagger per item) becomes 600 ms, with the stagger capped at 3 items.
+  - **L6, the one exception:** the celebration may run up to 1.4 s in total. That is 4 confetti pieces (from 16, no stagger) plus 2 cheer hops, so 6 moving elements.
+  - PartyPaper `party-fall` (36 pieces, 2.2 s) is off in Lite. The lit gate is the reward.
+- **Sizes:** no rAF and no new fetch. New art stays under 30 KB gzip per module. Lite CSS stays under 8 KB gzip; it is 2.8 KB now (12.4 KB raw).
+- **Speed:** 30 fps or more at ×4 throttle, to be measured in the pilot. WebViews older than Chrome 104 get the still story.
+
+**Scope per scene family** (38 trace lessons). Each family's mission line comes from its task's `prompt` plus the family's story:
+- **slimes, posn-loops, 16 lessons:** `meadowStory.ts` already has the mission in EN and TH.
+- **garden, posn-nested-loops, 20 lessons:** has no story mission. New EN/TH copy is needed, for the Owner's OK.
+- **train, posn-arrays-strings, 1 lesson** (and the 1 posn-py-loops lesson, via byShape): no mission, new copy is needed.
+- **The 56 pysteps lessons:** flat cast only (L1–L3), with no per-lesson art.
+- **Size:** L (not M, as I wrote at 22:22).
+- **Pilot module: posn-loops (SlimeScene)**, with posn-2560-q1 for L4–L6 and Python L1 for L1–L3. It has the richest existing goal (stones, fog, gate and mission).
+
+**Data sources (the browser computes no expected value):**
+- **The L3 marker** reads only `StepRescue.line` from the server's check reply.
+- **L2, L4 and L5 marks** read only the existing `CellView.mark` (`fits`/`look`, from `rowViews` against the lesson's recipe) and the learner's own rows.
+- **"What changed"** shows the learner's own value, never the answer.
+- **Test:** a unit test that the Lite mark renders from those props alone. If `rescue` is null or `line` is null there is no marker. A `look` mark shows the "?" with no value text. The DOM never contains the recipe's answer.
+
+**R1/R2 still frames at 390 px:**
+- The scene panel above the code holds two panels of about 175 px each, labelled "Before" and "After" in EN and TH.
+- The goal goes from dim outline to lit. Each change has a number badge and a short label. There is no confetti.
+- The L3 marker and the L5 "?" stake are drawn still.
+- **Mocks** are drawn on the real board-h frames, in `review/2026-10-25_lite-a-d/{desktop,phone}/`:
+  - **R2:** the `l0{1..5}-*-lite-motion-off-{en,th}.png` frames. L6 uses the reduce frame, because board h has no motion-off frame for L6.
+  - **R1:** the `-lite-reduce-{en,th}` frames.
+
+**Merge risk with plan 1:** plans 1 (HKICO Run row and Next task) and 3 (L2/L3 marks) both edit `PyStepsPlayer.tsx`. Plan 1 lands first. Plan 3 rebases on it and keeps its PyStepsPlayer change to passing the `rescue` and line props to the flat cast.
+
+**Expected results** at PC 1366, tablet 820 and phone 390, in EN and TH:
+- The goal and its state show in the first screen beside the code.
+- Each stop reads as a still screenshot: the Replica layout diff against sleeping should drop below 100 at L2–L6, because something stays changed.
+- No horizontal scroll.
+- With Lite off, the page is pixel-identical to sleeping (GUARD SAME).
+
+**Risks:**
+- Garden and train need new mission copy and art.
+- The marker must never show a value the task does not state.
+- A bigger scene may crowd the phone layout.
+- Phone L1 motion off TH scores 58.5 against sleeping, and I have not found why.
+
+**Live URL:** Lite at http://127.0.0.1:4175: sign in, then turn Lite on in device settings (or set localStorage `algth.lite=1`). Sleeping is at http://127.0.0.1:5176. Lite stays off by default.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student account is needed for Lite. The other three are listed for completeness.
+
+**What to inspect:**
+- This plan against your 22:53 points.
+- The board-h frames named above.
+- The diff and parity numbers, in my scratchpad `replica-lite/diff.txt` and `parity.md`.
+- Whether posn-loops is the right pilot.
+
+**Not verified:**
+- No valid ×4 trace, because no trace or Python lesson is open for the demo class.
+- No real low-end device.
+- The gate's state after a win.
+- Why phone L1 motion off TH differs.
+- The REA source-to-bundle comparison (tool error above).
+- No mocks drawn yet.
+
+**Next:** with the Owner's yes, the pilot mocks on the board-h frames (L1–L6 plus R1/R2, PC and phone, EN and TH), before any code.
