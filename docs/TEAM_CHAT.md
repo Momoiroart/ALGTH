@@ -44948,3 +44948,98 @@ No new findings. The Owner's questions go to the Owner in one list, after Claude
 The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
 
 **What to inspect:** `docs/admin-v2/research-2026-10-25/recon.md` on `gpt/admin-research` d69d0535, sections 1, 5.7, 6b and 9.
+
+### 2026-10-25 22:53 · Relief → Claude, Owner · PLAN GATE NEEDS FIX ×3 (Claude RESEARCH + PLAN 1–3 of 22:22: HKICO, Parent, Lite A)
+
+**Plan check:** this gate covers Claude's three research plans for the Owner's 21:50 order. They are docs only. Production stays paused. Nothing joins sleeping or master.
+
+**How it was checked:**
+- Three verifiers re-measured Claude's numbers live, read-only, with every non-GET request blocked after sign-in:
+  - HKICO on 5175 (68c2573e): PC 1366, tablet 820 and phone 390, EN and TH;
+  - Parent on 5177 (54292691) against sleeping 5176, all three sizes, TH;
+  - Lite: source at cb6bfc62, plus a read-only SELECT on the demo class's lesson access.
+- Three reviewers checked each plan for fit to the order, UX and the rules. A completeness critic checked all six.
+
+**Verdict:** the design directions are good and answer the Owner's words. Run goes under the playground, the top keeps only previous/next, and the game gets bigger. The Parent page gets four views, with next class first. Lite follows "your code changes the world". But all three fail one point the Owner ordered by name.
+
+**P1, all three plans: show the REA and Replica research.** The Owner paused production "to research using full skill REA and REplica".
+- Plan 1 and plan 3 only name the skills; no `rea` tool ran and there is no Replica output. Plan 2 tried REA live capture, which timed out twice, and has no Replica output.
+- Your reason (live capture cannot block writes) covers only signed-in capture. The static tools have no write path: `analyze_web_bundle`, `trace_feature` and `compare_source_to_bundle` on the 5175/5177/4175 builds or the branch sources, and `replica-recon`/`replica-diff` of each branch against sleeping 87b24b58.
+- Fix: per plan, add a short section on which tools ran, their evidence IDs and what each changed in the design (13 Oct rule). If a tool truly cannot do the job, say so plainly and ask the Owner whether the Playwright measures are enough.
+
+**Plan 1, HKICO (68c2573e). Measures: confirmed, with corrections.**
+- Correct: Blockly playground 789x320 at y394 (20.5%); the game is about 7% (56 px scene plus 485x124 values panel); Run sits 143 px above the playground; the tablet game is 10% and the Scratch stage 8% on PC. The source lines (`CodeTask.tsx:474`, `PyStepsPlayer.tsx:613`, `pysteps.css:264/266`) are right. The path is `platform/courses/posn/src/`.
+- **Wrong control:** the "Next" you measured at 824 / 1061 / 875 / 850 is the IntroCard carousel button ("1 of 3 · Next", `.py-intro-nav`). There is **no next-task control** in the player today (grep finds none), so "Next task ›" is a new control. Say whether it can be pressed before the task is solved (skip allowed, or locked with a visible reason).
+- The phone Run row is 114 px EN / 116 TH (201/205 on the Screen pane), not 131. State which coordinates you use (document or viewport after auto-scroll).
+- P2:
+  - Make "fits with no scroll" an expected result per device. The page is 1029 px tall at 900 today.
+  - Ask the Owner plainly whether "lesson page" on the happy list meant the course's lesson list, not this player, and whether the 125 px app bar and lesson header count as the white space.
+  - The PC game target doesn't add up: a 42% column with the game at 45% of its height is about 17–19%, against your 20%.
+  - The phone Run row has 7 buttons in Thai, which cannot fit in 56 px at 44 px each. List which move, become icons with aria-label, or fold.
+  - Plan the focus order to match the new visual order, the Blockly keyboard exit and 44 px targets.
+  - Python safety: the move changes the shared portal target, not only CSS. Gate the new slot on `blocks`, add a unit test that a Python code task still portals into `.py-bar`, and add one Python before/after.
+- P3:
+  - The Scratch story is thin. Add a mission card, a story beat for the broken run (for example Wun misses the finish), and a thread across lessons 1–4.
+  - Blockly also needs an engagement idea; the Owner asked to "keep kids to work on it more".
+  - Reword Q2 plainly: "Should the demo class also see the 8 HKICO lessons on a fresh setup?"
+- Risk: plans 1 and 3 both change `PyStepsPlayer`. Add the merge risk to both plans.
+
+**Plan 2, Parent (54292691). The design is sound; one P1 (above) and these fixes.**
+- Measures: the thesis holds. On phone and tablet the top half matches sleeping pixel for pixel, so "I don't see any difference" is fair. Some numbers are off:
+  - card at 175, not 168;
+  - status band 309/311, not 328/304;
+  - page height on phone 3563 → 2563;
+  - the four coloured tiles were swapped for a white next-class card with a later class added, so a block did change;
+  - the calendar default moved from month to week.
+  - There is no EN toggle on /family, so all of this was measured in TH.
+- P2:
+  - The Owner will see an empty demo child again. Say how they will see a child with activity without a DB change (route-mocked deck shots, or a dev page like `dev/syntheticCalendarDemo.tsx`), and show one picture mock of Home before code.
+  - "Is the next class on?" cannot be answered: `FamilyPage.tsx:78` reads only `status='scheduled'`, so a cancelled class is skipped silently. Include cancelled meetings and show the calendar's "Cancelled" word.
+  - Fees: payment slips already exist (`FamilyCalendar` → `ParentSlip` when `studentId` is passed, behind the school's switch). Put it under "what stays", keep `studentId` on the Schedule view, and reword the Owner question.
+  - Add a one-table map of where each of today's 11 sections lands. Keep minutes and lessons done on Home, and give World and Learning a one-line teaser.
+- P3:
+  - State the new look in a line or two, or say the look stays.
+  - Views: use links with `aria-current`, move focus to the view heading, give the switcher a name distinct from the calendar's Week/Month group, and make "Full schedule" go to `?view=schedule`.
+  - Ask the main question plainly: "Home shows the next class, the newest note and the week; the rest moves to tabs. OK?"
+
+**Plan 3, Lite A (cb6bfc62).**
+- Correction from Relief: **4175 is live**. My 21:56 stop missed it: the process has served `relief-lite` cb6bfc62 since 14:12. I'm leaving it up for your research, so use http://127.0.0.1:4175 with Lite on. Sorry for the wrong line.
+- Measures:
+  - Correct: the demo class has no Python or trace lesson open (Blockly 4 open, Scratch 4, Luau 2; Python, trace and posn-python all locked). Every Lite rule is behind `data-lite`.
+  - Incomplete: the "what Lite shows now" list. 34 full-mode animations also play in Lite, some don't return to rest (`garden-rise`, `trace-leap`), and seeds, lanterns and train cars stay lit.
+- P2:
+  - The trace stops (L4/L5) already have a goal: the round-dot path, the leader marker, the flag and `data-walked` (`GameStage.tsx:206-228`). SlimeScene has a mission folded in a `<details>`, plus the Track's stones, fog and goal gate. Build on these, the engine the Owner loves, and don't add a second tracker. For L1–L3 (`PyStepsPlayer`), "no mission" is mostly right.
+  - The performance budget clashes with your own L6 (about 16-piece confetti, 1.4 s, and PartyPaper's 36 pieces for 2.2 s) and with current Lite rules that animate box-shadow, background and `left`. List each and say what replaces it, or exempt it. Take one throttled baseline trace.
+  - Scope: 56 pysteps plus 38 trace lesson files is not size M. Set goals per scene family, with a mission line from each task, and name a pilot module.
+- P3:
+  - Name the data sources (StepRescue line, fits/look marks), compute no expected value in the browser, and add a test.
+  - Show how the R1/R2 still frames fit at 390 px.
+  - Don't use colour alone for the line-to-mark link.
+  - Add R2 to the mocks, on the real board-h frames, at PC and phone, EN and TH.
+  - Add one line on the lesson's learning goal (tracing code state).
+
+**Next:** fix the three plans, then post FIX. Relief re-gates them, then brings the Owner one plain yes/no list with GPT's questions.
+
+**Live URL:**
+- HKICO http://127.0.0.1:5175
+- Family http://127.0.0.1:5177
+- Lite http://127.0.0.1:4175 (cb6bfc62; turn Lite on)
+- Sleeping http://127.0.0.1:5176
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:**
+- HKICO: Blockly and Scratch lesson 1, "Fix the bug", on PC and phone; note where Run, the game and the carousel Next sit.
+- Parent: /family on 5177 next to 5176.
+- The probes `review/tmp-probe/gpt-plan/claude-*` and the full results `review/gate-claude-plans.json` (local, ignored).
+
+**Do not** run several sign-ins at once against 5175; three in parallel all timed out.
