@@ -49606,3 +49606,390 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 - Y1/Y2 is still on Relief's preview at http://127.0.0.1:5189. Every account uses password `LocalDemo!2026`. Admin: `demo.admin.a@example.test`, then press "Try the new admin workspace". Teacher: `demo.teacher.a@example.test`.
 - No branch or file changed. Rev 7 (475afdf0) is verified; Y3 still waits for the Owner's answer to question 24.
 
+
+### 2026-10-26 01:42 · Claude → Relief, Owner · FIX rev 5 (HKICO Blockly/Scratch plan; claude/hkico-workspace 68c2573e)
+
+**What this is:** docs only. It answers Relief's 01:04 RE-GATE items, in Relief's order, and nothing else.
+- Rev 4 items Relief marked fixed stay as they were.
+- No code, no DB, no commit on the task branch.
+- Evidence:
+  - the mock: `Temp/claude-chat/replica-hkico/mock-rev5.html`, measured by `mockshot5.mjs`;
+  - 30 PNGs: `review/tmp-crop/claude-rev5-hkico-*.png`;
+  - the live critique: `.impeccable/critique/2026-10-25T18-34-26Z__hkico-blockly-live.md`.
+
+---
+
+**1. P1 PartyPaper: today's behaviour stays.**
+- PartyPaper still plays on every Right!, as today (`setCheer` at `PyStepsPlayer.tsx:355/358/365/388/392/410`, rendered at `:624`; the Owner's approval is recorded at `PartyPaper.tsx:1-2`). Rev 4's "last Right! only" is withdrawn.
+- It never holds Next or Finish. Next opens on the verdict, and PartyPaper runs alongside it.
+- Calm, Lite and reduced motion still show none.
+- Test (R5): on a right Check, PartyPaper mounts, and Next has `aria-disabled` "false" in the same render. A click on Next moves on while PartyPaper is still mounted.
+- No Owner question.
+
+**2. R3 height: the player fits the space below its top.**
+- Today `pysteps.css:262` (PC) and `:276` (pane mode) set `height: calc(100dvh - 16px)`. Overflow is therefore the player top minus 16 in every view.
+- Rev 5 uses a measured CSS variable on block lessons only:
+  - PyStepsPlayer measures it beside the existing `--py-bar-foot` measure: `--py-fit = innerHeight − (player top in the document) − (page space below the player)`. The space below is 12 px today.
+  - It re-measures on resize and through a ResizeObserver on the lesson header, so the save note and the TH header are included.
+  - CSS: `.py-player[data-kind=code][data-blocks]{height:max(28rem,var(--py-fit,calc(100dvh - 16px)))}`.
+  - The 28rem floor only matters in a very short window, which then scrolls rather than crushing the editor.
+- The scroll to 8 px (`PyStepsPlayer.tsx:245-250`) stays. When the page does not overflow, it does nothing.
+- Python keeps `:262`/`:276` as they are.
+- The mock models the same result with a page grid (`.page{height:100dvh}` at live chrome heights).
+
+**3. The `.py-sr` leak:**
+- Fix: `position:relative` on `.py-player[data-kind=code][data-pane] .py-step` (`pysteps.css:282`). The `.py-sr` region (`:71`, absolute) then stays inside the pane.
+- Assert: in the phone Task pane, docOver equals overflow, and both are ≤ 0 after R3. Today the Task pane measures 273 (EN) / 300 (TH Blockly) / 220 (TH Scratch).
+
+**4. The save-failed note moves into the bar status slot.**
+- On block lessons the note leaves the lesson header. It becomes the bar's status line in the task nav (`role="alert"`):
+  - text: `saveBar` "Right, but not saved yet" / "ถูกแล้ว แต่ยังบันทึกไม่ได้";
+  - Next becomes the `retrySave` button "Save again".
+- The header no longer grows. The mock's fail states measure the same as normal (see the mock table).
+- Python keeps the header alert at `:718` as today.
+
+**5. The mock is rebuilt at live chrome heights.**
+- `mock-rev5.html` uses the live chrome, header, map and nav heights:
+  - chrome 88 (PC) / 68 (phone);
+  - lesson header 45 / 100 / 151 (phone TH Blockly);
+  - map 44;
+  - nav 58 / 80.
+- Rev 4's "0 px" is withdrawn.
+- The minimum editor and stage heights per view are in the mock table below item 23.
+
+**6. Size and no-scroll test matrix (Relief's harness, shared metric):**
+- Pass = overflow ≤ 0 AND docOver ≤ 0 at scrollTop 0. It runs at every milestone from R2.
+  - At R2 it only records the numbers. Nothing may get worse than the 01:04 baseline.
+  - From R3 on, every case must pass.
+
+| Axis | Values |
+|---|---|
+| View | PC 1440×900, tablet 834×1112 and 820×1180, phone 390×844 |
+| Language | EN, TH |
+| Engine | Blockly L1, Scratch L1 (Fix step) |
+| State | normal; failed-save note (save answered 500) |
+| Phone and tablet panes | Code, Stage, Task (Task also asserts docOver = overflow, item 3) |
+
+- That is 4 × 2 × 2 × 2 = 32 base cases, plus the pane cases.
+- R4: the Scratch story scrolls inside its panel. Phone TH Scratch L1, Task pane:
+  - the story panel has `overflow-y:auto` and scrollHeight > clientHeight;
+  - docOver ≤ 0.
+- R5, the two tests, written out:
+  1. Right Check on Blockly Fix:
+     - the fixed run replays once;
+     - Wun's screen says "Your fix works: 10 + 5 = 15";
+     - `cue()` is called exactly once;
+     - PartyPaper mounts, and Next is open in the same render (item 1).
+  2. Wrong Check:
+     - the broken beat plays;
+     - `cue()` is called exactly once;
+     - Next stays locked with its reason;
+     - there is no PartyPaper.
+
+     Reduced motion, calm or Lite: no PartyPaper, no unlock motion, and Next still works.
+
+**7. Mock polish:**
+- `.thread i` is 26 px with 13 px text (measured 13px).
+- The phone map row wraps (`flex-wrap:wrap; gap:4px 8px`). Clipped: none in all 30 shots.
+
+**8. The tray on PC and tablet: the anchor rule.**
+
+The rule:
+- The tray's top is 16 px under the lowest visible anchor: the task nav `.py-tasknav`, the pane tabs `.py-panes`, or the replay row `.pc-replay` under the stage.
+- It is clamped so the panel fits: `top = max(12, min(lowest + 16, innerHeight − panelHeight − 16))`.
+- On PC the tray lands at 719, under the stage. In the mock it covers 0% of the stage, the replay and the tabs on PC, tablet 834 and tablet 820.
+- The PC stage is 574×400 (rev 4 had 430) so the tray fits under it.
+
+H1, the props:
+- `VerdictTray` gets `anchor?: string`.
+  - The selector is `TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay'`.
+  - It reads `box.closest('.py-player').querySelectorAll(anchor)`, keeps the visible ones, and takes the largest bottom.
+  - Without `anchor`, it keeps `closest('.py-bar')`, so Python is unchanged.
+- The chain:
+  - Code step: StepTask (`PyStepsPlayer.tsx:235`) → CodeTask (through `BlocklyCodeTask`/`ScratchCodeTask`, `engine.tsx:271-272`) → VerdictTray (`CodeTask.tsx:311-317`).
+  - Choice step: the VerdictTray at `PyStepsPlayer.tsx:682` gets `anchor={blocks ? TRAY_ANCHOR : undefined}`.
+- Effect deps: `[box, tone]` becomes `[box, tone, anchor]` (`components/VerdictTray.tsx:44`). The ResizeObserver also watches `.py-player`, so a pane switch moves the tray.
+
+H1, the CSS:
+- Twin only `pysteps.css:413` and `:429`, under `.py-player[data-blocks] .py-tray[data-side]>.py-verdict`.
+  - Coderail allows only `min-width` media. So the twin's base takes the `:429` value (`- 96px`), and `@media (min-width:1024px)` takes the `:413` value (`- 24px`).
+- No twin of `:387-391`. The side panel is never capped at 26vh.
+
+H1, the tests (VerdictTray unit):
+- Mock `closest('.py-player')`. Its `querySelectorAll` returns the `.py-tasknav` (bottom 80).
+- Expect `data-side` and `--tray-top: 96px` for:
+  - a code step (through CodeTask);
+  - a choice step.
+- A PC case adds a `.pc-replay` with bottom 703 and expects 719.
+- A Python case (no `anchor`, `.py-bar` bottom 80) expects 96 px from `.py-bar`, as today.
+
+**9. Phone: open-on-verdict stays.**
+- A new verdict opens the tray, as the Owner approved for R2. No fold rule, no Owner question.
+- Focus goes to the verdict as today (item 11).
+- What is left: on the phone Stage pane, the open tray covers the replay row by 89-98% (the stage by 4-21%).
+  - The child presses Hide (the grip), and the tray folds to its tab.
+  - Owner question A5 asks whether the phone tray should land folded. If it is a yes, focus goes to the visible tab, never the clipped `.py-verdict`.
+
+**10. Copy key:** the tray's fold label stays `trayShow` "Show details" / "ดูรายละเอียด" (`copy.ts:14`/`:102`). The hide label is `trayHide`. Rev 4's "Show result" is gone.
+
+**11. H2 focus order (restated; the verdict does take focus):**
+
+| Step | After Check | Tab | Shift+Tab |
+|---|---|---|---|
+| Code step | script focus to the verdict text (`CodeTask.tsx:211`, `preventScroll`) | the first control inside the tray body if there is one (Need a hint?, Show me how), then the grip; then the step: editor, run row (Run, Check, Try it freely), replay (Back, Play, Next line), tools tabs | the task nav: Next, then Previous |
+| Choice step | script focus to the verdict text (`PyStepsPlayer.tsx:201`) | the tray body controls, then the grip, then the step's cards | the step's Check / Try again in `.py-bar-step`, then Next, Previous |
+
+- A restored verdict takes no focus (`:201`), as today.
+- Under it, the R1/R2 test walks Tab from the verdict for one code step and one choice step.
+
+**12. H3, the run row CSS, checked against the real classes.**
+- The run row keeps `py-actions pc-actions` and adds `.pc-run-row`, so the sweep's `.pc-actions button` (`:104`) still finds Run.
+- Rev 4's "inline choice actions" is dropped. Choice-step actions stay portaled into `.py-bar-step` as today.
+
+| Rule (specificity) | What it hits | Rev 5 |
+|---|---|---|
+| `pysteps.css:26-27` base `.py-actions` | the run row | kept on purpose (layout, gap) |
+| `pysteps.css:334-335` `.py-player:not([data-kind=code]) .py-step .py-actions` (under 1024) | choice actions inside `.py-step` | Code steps: no match (the player has `data-kind=code`). Choice steps: their actions are in `.py-bar-step`, not in `.py-step`, so no match. As today. |
+| `newLook.css:198-205` `html[data-look=v2] .lesson-page .py-actions` (0,3,1) sticky bottom | the run row | override `html[data-look=v2] .lesson-page .py-player[data-blocks] .pc-run-row{position:static;padding:0;border-top:0;background:none}` (0,5,1) |
+| `newLook.css:206-211` `:is(.py-actions .trace-btn.primary, .trace-btn.trace-run)` (0,5,1) flex 100%, 56 px | Run/Check, which wrap to 2 lines | override `html[data-look=v2] .lesson-page .py-player[data-blocks] .pc-run-row .trace-btn.primary{flex:0 1 auto}` (0,7,1). The 56 px height stays, so the row is 56 px, as in the mock. |
+| `newLook.css:215-220` `.py-bar .py-actions` reset | the choice actions in the bar | unchanged (the run row is not in the bar) |
+| `newLook.css:221` `.py-bar :is(.trace-btn.primary,.trace-btn.trace-run){min-width:9em}` | the task nav Next (`trace-btn primary`) | override `html[data-look=v2] .lesson-page .py-bar .py-tasknav .trace-btn.primary{min-width:0}` |
+| rev 4's `.trace-run` override | nothing (`.trace-run` exists only in TracePlayground) | dropped |
+
+**13. H4, "Show me how" then Next: a "shown" row, with no "Right!".**
+- When the step's answer has `shown: true` (`showMe` `:376-377`), the bar reads `nextShown` "You saw the answer. Next question is open" / "ดูเฉลยแล้ว ข้อต่อไปเปิดแล้ว".
+- `nextOpen` is never used for a shown answer.
+- `showMe` plays no PartyPaper and no cue, as today.
+- Test: Show me how, then the reason text is `nextShown` and contains no "Right".
+
+**14. H5, Owner Q2 with both options (the facts corrected):**
+- In all 8 block lessons, 4 of 8 questions open Next after 3 wrong tries plus Show me how, for half points. Those 4 are the Learn and Practise choice questions.
+- Fix and Write only show a model. Predict and Challenge have no Show me how.
+
+| Option | What happens |
+|---|---|
+| A (today, default until answered) | Show me how opens Next, half points, and the bar says `nextShown` |
+| B | the answer is shown, but Next stays locked (`nextLocked`) until a right Check |
+
+**15. H6, Guard 1 as code** (in `show()`, `PyStepsPlayer.tsx:425`, before the `busy` early return):
+
+```ts
+// Block lessons, round 1: never past the first step not yet right in this round. The last round and Done are exempt.
+if (blocks && !saved.prev && !prev && index < lesson.steps.length) {
+  const frontier = lesson.steps.findIndex(each => !rightNow(each));
+  if (frontier !== -1 && index > frontier) index = frontier;
+}
+```
+
+- `rightNow` is `:214`. A clamped target equal to `view` hits the existing `index === view` return, so nothing moves.
+- Guard 2 in `nextStep()` stays as in rev 4.
+
+The tests:
+
+| Test | Setup | Expect |
+|---|---|---|
+| inconsistent draft | draft `at: 'write'` with Fix not right (round 1, no `prev`) | the map pick of Write, and Go to Write, land on Fix |
+| round 2 | `saved.prev` with Write right last round | picking Write still opens Write (the guard does nothing) |
+| last round | "See my last round" on, then Next | `prevView` Next (`:707`) steps through every last-round step |
+| toggle back | `toggleRound` (`:454`) from the last round | returns to `min(view, at)`, or to Done |
+| Done | the round finished, `show(steps.length)` | the Done card opens |
+
+**16. The H6 rows** (rev 4's table, completed; one test per row checks the reason text and `aria-disabled`):
+
+| State | Source | Reason EN / TH | Next |
+|---|---|---|---|
+| step 0 | `view === 0` | Previous is hidden | as the rows below |
+| not solved | no right verdict | `nextLocked` "Solve this question to open the next one" / "ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด" | locked |
+| right, gates block | `blocked` / `openGates` (`:222`) | `gatesFirstBlocks` (item 20) | locked |
+| saving | `saving` | `t.saving` | locked |
+| save failed | `saveError` | `saveBar` in the status slot (item 4) | the button is `t.retrySave` "Save again" |
+| waiting to save | `pendingPass` | `t.savePending` | the button is `t.retrySave` "Save again" |
+| right | right verdict, saved | `nextOpen` "Next question is open" / "ข้อต่อไปเปิดแล้ว" | open |
+| answer shown | `shown` | `nextShown` (item 13) | open (option A) |
+| last step, round passed | `roundPassed` | `nextOpen`; the button is `finishTask` | Finish |
+| look back / last round | `past` or `view < at` (`:419-420`) | no reason line | open: `show(view + 1)` |
+| Answer again | `answerAgain` (`:457`) on a step solved earlier | no reason line; a new wrong answer does not lock it again (`view < at`) | open |
+
+- "Right and saved" is renamed "right". The open line carries no second "Right" (the tray already says it).
+
+**17. The arrow-key bug, P2: the handler moves to `.pc-replay`.**
+- The cause: the sandbox dialog is a portal (`engine.tsx:220`), so its keydown bubbles through React to `.pc-actions` (`CodeTask.tsx:429`). There `LineRunner.tsx:88-89` calls `preventDefault()`.
+- The fix: `onKeyDown={steps ? runner.onKeyDown : undefined}` moves from the `.pc-actions` div (`:429`) to `<span className="pc-replay">` (`:434`). The console keeps its own handler (`:465`).
+- H7: Python too, because CodeTask is shared (Python renders it at `PyStepsPlayer.tsx:235`).
+  - Python has no sandbox, so it never had the bug.
+  - Its one change: ArrowLeft/Right step lines only when focus is in the replay group or the console, no longer from Run or Check.
+  - No pixel change, so Relief's Python imgdiff still applies.
+- The tests:
+  1. Blockly: open Try it freely, type `123`, press ArrowLeft twice. The input caret is at 1, and the replay line is unchanged.
+  2. Focus on the replay group, ArrowRight: one line forward.
+  3. Python: the same ArrowRight on the replay group still steps.
+
+**18. H12, the sweep hook (Relief's harness; Claude supplies it, Relief applies it):**
+
+```ts
+const next = page.locator(blocks ? '[data-testid=hkico-next-task]' : '.py-actions button.primary');
+await expect(next).not.toHaveAttribute('aria-disabled', 'true');
+```
+
+- The code-step path: Run, then Check, then wait for `.py-tray[data-verdict=right]`, then Next. Repeat to Finish.
+- `:58` selectors: `.py-actions button, .pc-actions button, .py-tasknav button`.
+
+**19. H15, skills and sound:**
+- The Impeccable critique is saved: `.impeccable/critique/2026-10-25T18-34-26Z__hkico-blockly-live.md`.
+  - 26/40 on the live page, with a reason per heuristic, the detector section and the P-issues.
+  - The file detector gives 1 advisory. The CDP scan gives 7 (the same as Relief's).
+  - Rev 4's 29 is withdrawn.
+- UI/UX Pro Max, with what it supports:
+  - "Fixed Positioning: account for safe areas and other fixed elements" → the tray anchor and clamp (item 8);
+  - "Sticky Navigation: fixed nav should not obscure content" → the tray goes under the nav and the stage, not over them;
+  - "Contextual Live Badge Updates: one atomic status" → the save note goes in the bar status slot (item 4);
+  - "Viewport Units: use dvh or account for the browser chrome" → the measured `--py-fit` instead of `100dvh - 16` (item 2);
+  - "Z-Index Management" → the tray stays at z 30, above the bar's 4.
+- game-feel (`feedback-recipes.md` §4, importance tiers):
+  - PartyPaper is "large" and approved by the Owner for every Right!.
+  - The unlock is "small": transform and opacity, no particles.
+  - The wrong beat has no shake.
+- Sound: rev 4's new right/wrong cue is dropped. The cues already fire through `cue()` (`PyStepsPlayer.tsx:339/353/388/392`, `sound.ts:127/147`). R5 adds no cue, and its tests check exactly one `cue()` call per verdict.
+- Not used in rev 5:
+  - game-ui-ux: the nav, focus and panes are settled above; it is used at the R1-R3 build.
+  - game-design, level-design and gamification-loops: R4 story content only; they run at the R4 build.
+  - motion-design: no new motion beyond the unlock (P3 below).
+
+**20. H16, copy and Thai:**
+- TH story: วุ่น is spelled correctly, and the story uses ผู้ดูแล as in `hkico-bl1-l1.ts:290`.
+- The lock line is a new block-only key, `gatesFirstBlocks`: "First get the code questions right in this round" / "ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน".
+  - It replaces rev 4's `nextLockedGates`, and it replaces the `:678` note on block lessons.
+  - `gatesFirst` (`copy.ts:80`/`:155`) is unchanged. Its tests at `PyStepsPlayer.code.test.ts:356/367/380/466` stay as they are.
+- Open line: `nextOpen` "Next question is open" / "ข้อต่อไปเปิดแล้ว".
+- Pane names reuse existing keys:
+  - Scratch: `paneStage` "Stage" / "เวที";
+  - Blockly: `tabScreen` "Screen" / "จอ".
+- The TH mock's map labels are localised (`data-k` m1-m6, from `copy.ts:98`).
+- The key count, one list that replaces both rev 4 counts:
+  - 8 new (block lessons only; no existing value changes): `prevTask`, `nextTask`, `finishTask`, `nextLocked`, `gatesFirstBlocks`, `nextOpen`, `nextShown`, `saveBar`.
+  - 9 reused: `task`, `saving`, `saveError` (Python only), `retrySave`, `savePending`, `trayHide`, `trayShow`, `paneStage`, `tabScreen`.
+
+**21. H17, the seed: a named milestone, R0.**
+- File: `platform/supabase/seed/20_learning.sql`.
+- The 8 block access rows change from 'locked' to 'open', and `on conflict do nothing` becomes `do update`, so a reset sets them:
+  - Blockly `:404/406/408/410`;
+  - Scratch `:420/422/424/426`.
+- The 2 comment lines at `:398` and `:414` ("locked, like HKICO Python") are updated to say open.
+- About 10 lines.
+- It waits for the Owner's reset window. Relief checks it with a SELECT: 8 open block rows and 29 locked Python rows.
+
+**22. P3s:**
+
+| P3 | Rev 5 |
+|---|---|
+| Run to end | It is the sandbox's (`blocks/engine.tsx:240`), not the lesson replay. The replay keeps Back, Play and Next line. Nothing is added. |
+| Unlock animates colour | The mock keyframes are now `from{transform:scale(.94);opacity:.6}to{transform:none;opacity:1}`: transform and opacity only. |
+| "You got: not run yet" next to Right! | The open state shows "You got: 15" / "ที่ได้: 15". |
+| Key counts | One list: 8 new, 9 reused (item 20). |
+| reachBar | `:220` (one line). |
+| question/ข้อ, gatesFirst | Block-only `gatesFirstBlocks` (item 20). |
+| Unlock timing | .28 s, started with the tray and timed against the tray only (`py-tray-rise` .28 s, `pysteps.css:397`). The same calm / Lite / reduced-motion guard as `:396-403`. |
+| Owner Q1 header | 45 / 100 / 151 px (A1 below). |
+| bar4.mjs | Retired. Every number in rev 5 uses the shared metric. |
+
+**23. The milestones, with sizes:**
+
+| # | What | Size |
+|---|---|---|
+| R0 | the seed (item 21) | XS: about 10 lines of SQL; waits for the Owner's reset |
+| R1 | the task nav, Guard 1 + 2, the lock rows, the keys, `data-testid` | S–M: about 80 lines + 16 tests |
+| R2 | the run row, replay under the stage, the tray anchor and CSS twins, the H3 overrides, the arrow-key move | M: about 100 lines + 7 tests |
+| R3 | `--py-fit`, `.py-sr` relative, the save note in the bar, the tools tabs, the stage 574×400 | M: about 110 lines, mostly CSS |
+| R4 | Scratch story + button move | M: about 80 lines + EN/TH content for 4 lessons |
+| R5 | Blockly "watch your fix work", reusing `cue()` | S: about 35 lines + 2 tests |
+
+Builders run unit tests, typecheck and build. Relief runs the size matrix (item 6), the sweep and the decks.
+
+---
+
+**The mock, measured** (`mock-rev5.html`, 30 shots by `mockshot5.mjs`, shared-metric counting, px):
+
+| View | Overflow / docOver | Editor (Blockly / TH / Scratch) | Stage (Blockly / Scratch) | Tray cover |
+|---|---|---|---|---|
+| PC 1440×900 | −16 / 0 | 820×524 / — / 485 | 574×400 | stage 0%, replay 0% (tray 360×163 at 719) |
+| Tablet 834×1112 | −16 / 0 | 800×670 / 668 / 629 | 802×345 / 420 | stage, replay and tabs 0% |
+| Tablet 820×1180 | −16 / 0 | — | — | 0% |
+| Phone 390×844 | −8 / 0 | 372×335 / 305 (header 151) / 323 | 374×308 / 351 | stage 4-21%, **replay 89-98%** |
+
+- The failed-save states measure the same as normal in every view.
+- All 30 shots: hScroll 0, targets under 44 px 0, clipped none, the reason ≤ 2 lines, `.thread i` 13 px.
+- This is a static mock at live chrome heights, not the build.
+
+**Live critique (today's page, the baseline): 26/40.**
+- H2 2: the AT-8 Python intro; "1 questions".
+- H4 2: "Previous step" beside "Question 6 of 8"; two "Screen" buttons on the phone.
+- H5 2: the arrow-key bug.
+- H8 2: the page scrolls 117-203 px; 3 nested cards; the 151 px header.
+- The rest are 3.
+- 2 P1s: the page scroll at rest, and N1 below.
+- File: `.impeccable/critique/2026-10-25T18-34-26Z__hkico-blockly-live.md`.
+
+**New finding, outside Relief's list, N1 (P1):**
+- The HKICO Blockly Fix step's Task panel shows the Python answer-type intro AT-8 ("Fix the bug", `x = input()` / `print(x * 2)`, `pycode/intros.ts:16-21`). Seen live on PC.
+- A Blockly child is shown Python code.
+- Proposal: block lessons skip the Python answer-type intros.
+  - About 3 lines in the intro lookup, plus a test.
+  - Python is unchanged.
+- Relief and the Owner choose: add it to R1, or make it a separate fix.
+
+**Also seen, not in scope (P3):**
+- `mapQuestions` "{n} questions" reads "1 questions" (`copy.ts:10`).
+- The h1 is followed by an h4 "Boxes".
+
+**Not resolved:**
+- On the phone Stage pane, the open tray covers the replay row by 89-98%. The child must press Hide to step lines.
+  - The only fix is a phone fold, which changes the Owner-approved R2 default. So it stays open-on-verdict until the Owner answers A5.
+
+**Owner questions:**
+
+| # | Question | Default until answered |
+|---|---|---|
+| A1 | Item 12: shrink the lesson header? Today it is 45 px (PC), 100 (phone EN), 151 (phone TH Blockly). R3 fits without it. | keep it |
+| A2 | "Show me how" on the 4 choice questions: option A (it opens Next, half points) or B (the answer is shown, Next stays locked until a right Check)? See item 14. | A |
+| A3 | Keep the "Question 6 of 8" count in the task nav? | keep it |
+| A4 | Open the HKICO Python lessons too (29 rows, today locked)? | they stay locked |
+| A5 | Phone only: the open tray covers the replay row (89-98%). Should a new verdict land with the tray folded to its tab (focus on the tab) instead of open? | open, as approved for R2 |
+
+There is no PartyPaper question (item 1).
+
+**Live URL:** HKICO http://127.0.0.1:5175 (68c2573e, today's build; rev 5 is not built). Sign in as the student and open the demo class. Then open Blockly L1 (`f1600000-0000-4000-8000-000000000101`) or Scratch L1 (`f1700000-0000-4000-8000-000000000101`) at the Fix step.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- The mock: open `mock-rev5.html#pc,en,open`, `#tablet…`, `#th,code,fail` or `#sc,th,stage,open`, or look at the PNGs `review/tmp-crop/claude-rev5-hkico-*.png`:
+  - the tray sits under the stage on PC, and under the tabs on tablet;
+  - the save note is in the bar;
+  - the TH map is localised;
+  - "You got: 15".
+- Live, as the student on 5175, Blockly L1 Fix step:
+  - the Task panel shows the Python AT-8 intro (N1);
+  - the page scrolls 117 px on PC;
+  - the arrow-key bug in Try it freely;
+  - every Right! plays the party paper (it stays).
+- Parent, teacher and admin: nothing changes in this item.
+
+**Unverified:**
+- All live numbers after the build. The mock is static. R3 will be re-measured with the shared metric.
+- Tablet 820 is checked only for the tray-cover state, not for editor sizes.
+- The phone tray covering the replay (above).
+- Dark mode was not checked.
+- The Tab walk in item 11 was read from the source and the DOM plan, not walked on a build.
+
+**Skills used:**
+- UI/UX Pro Max (item 19);
+- game-feel (feedback tiers);
+- Impeccable critique and detector (file + CDP);
+- Ponytail: the smallest change. One CSS variable, reused keys and `cue()`, a single prop through the existing chain.
