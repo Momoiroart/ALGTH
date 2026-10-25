@@ -1,7 +1,7 @@
 export const familyEn = {
   eyebrow: 'Family space', title: 'Your child at a glance',
   linkChild: 'Link another child with an invitation', linkFirst: 'Link your child with an invitation',
-  inviteHelp: 'Use the invitation from your teacher while signed in with the confirmed email it was sent to.',
+  inviteHelp: 'Use the invitation from your teacher while signed in with the confirmed email it was sent to. The code is 48 letters and numbers; paste it as it is.',
   inviteCode: 'Invitation code', linking: 'Linking…', linkButton: 'Link child',
   linked: 'Child linked. Their learning is now available above.',
   inviteFailed: 'We could not accept this invitation. Check the code and confirmed email, or ask your teacher for a new invitation.',
@@ -10,7 +10,7 @@ export const familyEn = {
   emptyBody: 'Ask your teacher for an invitation, then enter its code below. Only verified child links are shown.',
   chooseChild: 'Choose a child', childExplorer: 'Child’s explorer',
   loadingDetails: 'Loading discoveries…', detailsFailed: 'Learning details could not be loaded.',
-  levelXp: (level: number, xp: number) => `Level ${level} · ${xp} XP`, totalMinutes: (minutes: number) => `${minutes} min learning in total`,
+  totalMinutes: (minutes: number) => `${minutes} min learning in total`,
   status: {
     active: { title: 'Learning this week', body: (lessons: number, runs: number) => `${lessons} ${lessons === 1 ? 'lesson' : 'lessons'} finished and ${runs} code ${runs === 1 ? 'try' : 'tries'} in the last 7 days.` },
     starting: { title: 'Ready to start', body: () => 'The first lessons are open. A great moment to ask what they will build!' },
@@ -45,12 +45,12 @@ export const familyEn = {
   completedLesson: 'Completed a lesson', triedCode: 'Tried their code', activity: 'Learning activity', discoveryFallback: 'A learning discovery',
   // The weekly summary and world snapshot (plan phase 5). No weekly minutes: lesson time is a total with no date.
   weekTitle: 'The last 7 days', weekDays: 'Days with learning', dayLearned: (day: string) => `${day}: learned`, dayRest: (day: string) => `${day}: no learning`,
-  weekLearnedDays: (n: number) => `Learned on ${n} of 7 days`, weekXp: (n: number) => `+${n} XP this week`,
+  weekLearnedDays: (n: number) => `Learned on ${n} of 7 days`,
   weekNoHint: (n: number, of: number) => `${n} of ${of} ${of === 1 ? 'lesson' : 'lessons'} finished without a hint`,
   worldTitle: (name: string) => `${name}’s world`, worldXp: (xp: number) => `${xp} XP so far`,
   placeOpen: 'Open', placeToGo: (xp: number) => `${xp} XP to go`, placeAt: (xp: number) => `Opens at ${xp} XP`,
   acceptTitle: 'Join your child’s learning journey',
-  acceptIntro: 'Use the invitation code from your teacher. Your confirmed account email must match the invitation.',
+  acceptIntro: 'Use the invitation code from your teacher. Your confirmed account email must match the invitation. The code is 48 letters and numbers; paste it as it is.',
   checkingAccount: 'Checking your account…', signInFirst: 'Sign in with the adult account named in your invitation first.',
   signIn: 'Sign in', acceptLinked: 'Your child is linked.', openFamily: 'Open family space', acceptButton: 'Accept invitation',
   staffAccount: 'This is a teacher or admin account. Staff accounts cannot also be parent accounts. To follow your child, sign out and sign in with a separate parent account (a different email), then use the invitation there.',

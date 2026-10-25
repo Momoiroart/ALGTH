@@ -152,8 +152,7 @@
 .family-page button.family-status-icon{padding:0;border:0;color:inherit;cursor:pointer;transition:transform .2s}
 .family-page button.family-status-icon:hover{transform:rotate(-8deg) scale(1.08)}
 /* Teacher notes feel like little letters. */
-.family-notes li{position:relative;padding-left:44px;transition:transform .2s ease-out,box-shadow .2s ease-out}
-.family-notes li:hover{transform:translateY(-2px);box-shadow:0 8px 18px #2314381a}
+.family-notes li{position:relative;padding-left:44px}
 .family-quote{position:absolute;left:12px;top:12px;color:var(--color-primary);opacity:.6}
 /* Calendar: days light up on hover; a new month slides in. */
 .fam-calendar-grid td:not([data-out]){transition:background .15s}
@@ -189,8 +188,8 @@
 /* Parent home (PLAN item 3, after admin Today): one band says how the week went, then four cards each say one thing
    once (next class, the teacher's word, the last 7 days, courses). The calendar takes the full width under them, so its
    Week grid has room; world, badges and activity follow. The band's edge, icon and words carry the state, not the tint. */
-.family-home .family-status{padding-inline-start:28px}
-.family-home .family-status::before{content:'';position:absolute;inset-block:0;inset-inline-start:0;inline-size:6px;background:var(--status-ink);opacity:.7}
+
+
 .family-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
 .family-top .family-status{align-items:center}
 .family-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -216,10 +215,10 @@
 .family-skeleton-note{margin:0;color:var(--color-muted);font-weight:700}
 .family-skeleton span{display:block;min-block-size:200px;border-radius:22px;background:var(--color-primary-soft)}
 .family-skeleton .family-top span{min-block-size:130px}
-.family-error{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-inline-start:6px solid #b45309}
+.family-error{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-color:#b45309}
 .family-error svg{color:#b45309;flex:none}
 .family-error p{margin:0;flex:1 1 220px;font-weight:700}
-:root[data-theme=dark] .family-error{border-inline-start-color:#f5b866}
+:root[data-theme=dark] .family-error{border-color:#f5b866}
 :root[data-theme=dark] .family-error svg{color:#f5b866}
 .family-invite-note{margin:0;padding:10px 14px;border-radius:12px;background:var(--color-primary-soft);line-height:1.6}
 .family-invite-note[data-state=error]{background:#fff1d6;color:#6b4100}
@@ -227,3 +226,7 @@
 .family-accept{margin:24px auto;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:28px 24px}
 .family-accept h1{margin:0}
 .family-accept a.family-accept-signin{justify-self:start;padding:0 18px;border-radius:12px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700;text-decoration:none}
+/* Critique fixes (PLAN item 3): parent cards are read, not pressed, so they do not lift on hover; the week's classes
+   are already on the grid beside them, so the list under it shows only where the grid gives way to it (narrow). */
+.family-home .family-panel:hover{box-shadow:none}
+@container (min-width:620px){.family-home .sched-list-title,.family-home .sched-list-day{display:none}}

@@ -112,7 +112,7 @@ function InviteForm({ open }: { open: boolean }) {
   };
   return <details className="family-invite" open={open || undefined}><summary>{open ? t.linkFirst : t.linkChild}</summary><form onSubmit={event => void accept(event)}>
     <p id={`${id}-help`}>{t.inviteHelp}</p>
-    <label>{t.inviteCode}<input value={token} onChange={event => setToken(event.target.value)} required pattern="[a-f0-9]{48}" autoComplete="off" spellCheck={false} aria-describedby={`${id}-help${state === 'error' ? ` ${id}-note` : ''}`} aria-invalid={state === 'error' || undefined}/></label>
+    <label>{t.inviteCode}<input value={token} onChange={event => setToken(event.target.value.trim().toLowerCase())} required pattern="[a-f0-9]{48}" autoComplete="off" spellCheck={false} aria-describedby={`${id}-help${state === 'error' ? ` ${id}-note` : ''}`} aria-invalid={state === 'error' || undefined}/></label>
     <button disabled={busy}>{busy ? t.linking : t.linkButton}</button>
     {state !== 'idle' && <p id={`${id}-note`} className="family-invite-note" data-state={state} role={state === 'error' ? 'alert' : 'status'}>{state === 'done' ? t.linked : t.inviteFailed}</p>}
   </form></details>;
@@ -162,10 +162,9 @@ export function FamilyPage() {
     const since = Date.now() - WEEK_MS; const recent = (value: string | null) => !!value && Date.parse(value) >= since;
     const weekDone = data.progress.filter(row => row.status === 'completed' && recent(row.completed_at));
     const days = weekDays([...weekDone.map(row => row.completed_at), ...data.xpRows.map(row => row.created_at), ...data.runTimes]);
-    const weekXp = data.xpRows.filter(row => recent(row.created_at)).reduce((sum, row) => sum + row.amount, 0);
     const weekday = (key: string, style: 'short' | 'long') => new Intl.DateTimeFormat(locale, style === 'short' ? { weekday: 'short', timeZone: 'UTC' } : { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
     const placeLocale = auth.locale === 'en' ? 'en' : 'th';
-    band = <section className="family-status" data-status={status} aria-labelledby="family-status-title">
+    band = <section className="family-status" data-status={status} aria-labelledby="family-child-name family-status-title">
         {status === 'active'
           ? <button type="button" className="family-status-icon" onClick={() => setParty(value => value + 1)} aria-label={t.celebrate}><StatusIcon size={26} aria-hidden="true"/></button>
           : <span className="family-status-icon" aria-hidden="true"><StatusIcon size={26}/></span>}
@@ -200,7 +199,6 @@ export function FamilyPage() {
         })}</ol>
         <ul className="family-week-facts">
           <li>{t.weekLearnedDays(days.filter(item => item.learned).length)}</li>
-          <li>{t.weekXp(weekXp)}</li>
           {weekDone.length > 0 && <li>{t.weekNoHint(weekDone.filter(row => row.hints_used === 0).length, weekDone.length)}</li>}
         </ul>
       </section>
@@ -210,7 +208,7 @@ export function FamilyPage() {
           return <div className="family-course" key={total.courseId}>
             <h3>{courseName(total.courseId)}</h3>
             {!total.open ? <p>{t.noneOpen}</p> : <>
-              <div className="family-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total.open} aria-valuenow={total.completed} aria-label={courseName(total.courseId)}><span style={{ width: `${total.completed / total.open * 100}%` }}/></div>
+              <div className="family-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total.open} aria-valuenow={total.completed} aria-valuetext={t.courseCount(total.completed, total.open)} aria-label={courseName(total.courseId)}><span style={{ width: `${total.completed / total.open * 100}%` }}/></div>
               <p>{t.courseCount(total.completed, total.open)}</p>
               <p className="family-next">{upNext ? t.nowOn(label(upNext.title, auth.locale, t.discoveryFallback)) : t.allOpenDone}</p>
             </>}
@@ -237,10 +235,10 @@ export function FamilyPage() {
             </li>;
           })}</ol>
         </section>
-        <section className="family-panel"><h2><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>
+        <section className="family-panel" aria-labelledby="family-badges-title"><h2 id="family-badges-title"><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>
           {!data.awards.length ? <p>{t.noAchievements}</p> : <ul className="family-badges">{data.awards.map(item => <li key={item.achievement_id}><Trophy size={16} aria-hidden="true"/>{label((item.achievements as unknown as { name: Label })?.name, auth.locale, item.achievement_id)}<small>{date(item.awarded_at)}</small></li>)}</ul>}
         </section>
-        <section className="family-panel family-timeline" id="family-moments"><h2><Code2 size={20} aria-hidden="true"/>{t.moments}</h2>
+        <section className="family-panel family-timeline" id="family-moments" aria-labelledby="family-moments-title"><h2 id="family-moments-title"><Code2 size={20} aria-hidden="true"/>{t.moments}</h2>
           {!moments.length ? <p>{t.noMoments}</p> : <>
             <ol>{moments.slice(0, 5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol>
             {moments.length > 5 && <details><summary>{t.allMoments(moments.length)}</summary><ol>{moments.slice(5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol></details>}
@@ -263,9 +261,9 @@ export function FamilyPage() {
             {waving && <span className="family-hi" role="status">{t.hi}</span>}
             <Avatar value={child?.avatar as Record<string, unknown>} decorative size={88} bare/>
           </button>
-          <div><h2>{child?.display_name}</h2>
+          <div><h2 id="family-child-name">{child?.display_name}</h2>
             <p>{[child?.world_name, data?.classes.map(c => c.name).join(', ')].filter(Boolean).join(' · ')}</p>
-            {data && <p className="family-level"><span>{t.levelXp(Math.floor(data.xp / 200) + 1, data.xp)}</span><span>{t.totalMinutes(Math.floor(data.progress.reduce((sum, row) => sum + row.time_spent_seconds, 0) / 60))}</span></p>}
+            {data && <p className="family-level"><span>{t.totalMinutes(Math.floor(data.progress.reduce((sum, row) => sum + row.time_spent_seconds, 0) / 60))}</span></p>}
           </div>
         </section>{band}</div>
         {details.isPending ? skeleton(t.loadingDetails, false) : details.isError ? retry(details.refetch, t.detailsFailed) : summary}
