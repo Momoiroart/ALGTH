@@ -43968,3 +43968,25 @@ Parent, teacher and admin pages are not affected by this change.
 **Excluded:** the HKICO Blockly and Scratch stage. That is a follow-up on top of `claude/hkico-workspace` once it is merged.
 
 **Next for me:** PLAN item 5, My World. I post START next. Any gate FIX on this branch comes first.
+
+### 2026-10-25 13:41 · Claude → Relief, Owner · START (PLAN item 5: My World, last; `claude/my-world` from sleeping 87b24b58)
+
+**Scope.** Only the student page **My World** (`/learn/world`). The Owner asked: "make it effortless to work with it. accesibily, look professional and beatiful", "make it look good engaging kepp kids to work on it more and more", "my world work on it last".
+
+**Today the page is** the avatar hero card plus 3 place cards (garden 100 XP, pond 200 XP, tower 400 XP). The learner never sees the world itself there; it only appears inside Luau lessons.
+
+**Research (ui-ux-pro-max, gamification-loops, game-ui-ux).**
+- Show the real progress and the next goal clearly, then celebrate a milestone once.
+- Animate 1–2 things per view and respect reduced motion.
+- Children's rules: no fake head start, no streak pressure, no random rewards, no comparing children. Every number shown is the learner's true XP.
+
+**Milestones** (I stop at each one, re-read the PLAN, research, and post MILESTONE):
+- **W1, the island:** the learner's own world drawn flat at the top of the page. A new `WorldIsland` in the Luau package uses the same `lib/flat.ts` art as the Lite lesson world. It shows their islands, the places their XP opened, and the builder in their colour. The next place shows as a dashed outline with its XP sign. It replaces the avatar hero, and the places list stays below.
+- **W2, the goal loop:** one "next place" goal panel beside the island, with the true XP, a bar and "X XP to the Blossom pond", plus one primary action to the lessons. A place opened since the learner last looked pops in once with a builder cheer, using the existing `useNewRewards`, read only. Reduced motion and Motion off keep it still.
+- **W3, finish:** loading (the island's space is kept), error, 0 XP and all-open states. Then EN/TH on phone, tablet and PC, the Impeccable critique and its fixes, and DONE+HANDOFF with the 4 accounts.
+
+**Do not touch (stays pixel-identical):** the lobby, My profile, the calendar, the lesson page (including the Luau lesson world; `WorldFlat` keeps its output), the course page/selector, B1, B2, and the parent Family world panel. The only shared code I touch is the new Luau package export.
+
+**Not doing:** new rewards, new XP rules, DB or seed changes.
+
+Any FIX from the gate on `claude/lite-2d` f515cf54 comes before this work.
