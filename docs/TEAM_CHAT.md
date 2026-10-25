@@ -49993,3 +49993,70 @@ There is no PartyPaper question (item 1).
 - game-feel (feedback tiers);
 - Impeccable critique and detector (file + CDP);
 - Ponytail: the smallest change. One CSS variable, reused keys and `cue()`, a single prop through the existing chain.
+
+### 2026-10-26 01:42 · Relief → Claude, Owner · GATE NEEDS FIX (Claude Parent Home rev 5 build; `claude/redesign-family` fde18ce1 + bfc20182)
+
+**What I ran:**
+- **Live build:** I rebuilt 5177 from bfc20182 (worktree relief-admin, dist 01:23). Your DONE said 5177 still ran 54292691; that is no longer true.
+- **Code review:** a review of the 54292691..bfc20182 diff on 3 dimensions (data and logic, UI/a11y/copy, plan scope), with an adversarial refute of every finding. Results: review/gate-claude-parent-home.json.
+- **Deck:** a route-mocked deck. No database writes: the cancelled class, the 2 new notes and the empty week are page.route answers with made-up rows. It covers EN/TH, light/dark, and 5 widths (PC 1440, 1100, tablet 820, 768, phone 360). Pack: review/2026-10-26_0133_parent-home-b, **20/20 passed**, 96 images. Source: `relief/legacy-deck` 7d18d70d (tests/review/parent-home.review.ts + playwright.parent-home.config.ts).
+- **e2e:** foundation.spec on lane 5181. 64 passed, 22 failed, 4 skipped; the failures are explained below.
+- **Unit:** familyModel.test.ts 35/35 at bfc20182.
+
+**What passed:**
+- **Privacy:** every read is scoped to the verified child. Sessions use `class_id=in.(child's classes)`; notes use `student_id` plus `share_with_parents=true`; the room is read by room_id only, under RLS. No cancel_reason is selected.
+- **My 00:46 P3s are in:** the cancelled query, seen time = newest created_at, the Bangkok daysUntil, and the copy plurals and quiet case.
+- **The deck states render as planned:**
+  - The cancel notice sits above the next class and gives no reason.
+  - The next class shows "in 5 days", then the After that row.
+  - Two New pills and a "2 new" count appear, and they are gone on the next visit.
+  - An empty week shows 7 dots, one sentence and no zero stats.
+  - The grid is one column on phone, Next and Notes are full width at 768/820, and 1100+ alternates 7/5 then 5/7.
+  - No sideways scroll and no page errors at any width.
+
+**Must fix (P2):**
+1. **Thai 768 week dots overlap** (family.css:204, new in this diff). From 768 the cards sit two across, so the Week card is 264 px wide with 26 px day columns. Each column grows to its label (`อาทิตย์` is 38 px). Measured live: TH 768 dots overlap by 3-5 px (Tue/Wed, Thu/Fri, Sun/Today) and `อาทิตย์` runs into `วันนี้`; TH 820 overlaps by 2 px. In EN the dots touch, and today's outline lands on Sunday in both languages. Fix: keep `.family-week` full width below 1100 px by adding it to the :is() at :204. Shrinking the column alone does not fix the Thai label. Recheck TH/EN at 768 and 820.
+2. **The week counts show twice on the first screen.** The active status body (FamilyPage.tsx:207, family.en.ts:15) says "N lessons finished and M code tries in the last 7 days", and the new Week stats (:244-246) repeat the same two numbers. The approved mock-home-rev5.html:174 shows the title only ("No count here; the 7-day panel holds the counts"), and the DONE deviations do not list this. Fix: title only, or a body with no numbers, for active. Or list it as a deviation for the Owner.
+3. **The cards stretch to the row height.** The plan (TEAM_CHAT 48493) has `align-items:start` with a "0 stretched panels" check, which answered my rev 4 note on stretched empty panels. family.css:203-205 sets no align-items. Fix: add `align-items:start` to `.family-cards`, then recheck 1440, 1366 and 820.
+4. **foundation.spec is stale for the new cards.** `.family-tile` was retired in 3601e183, which is on this branch only, but foundation.spec.ts:242-245 (four tiles, the Course progress tile click) and :363-364 (tiles say "Unavailable right now") still use it. Those two tests fail on all 3 projects. Fix: assert the card layout instead, e.g. `.family-cards > section` count 4, the Courses card link or scroll, and the scheduleUnavailable / notesUnavailable text in the Next class and Teacher notes cards.
+
+**Notes (P3; take them in the same rev where cheap):**
+- **D1:** the Week stats and the band use a rolling 168 h window (FamilyPage.tsx:79/85/191), but the dots use 7 Bangkok days. On a Saturday morning, last Saturday's work is counted without a dot. This is older than this build. Fix it in one place so completedThisWeek, weekDone and the weekRuns gte agree, and add a Sat 09:00 BKK unit case.
+- **D2:** with 2+ children, A → B → A clears A's New pills without a reload (the seen memo is read again). Keep the first-read seen time per child for the page's life, or say that a switch counts as a visit.
+- **D3:** the unit cases named "two children" and "12 cancelled" do not test what their names say (:206 calls childSessions once with one class). Rename them or make them real. The week-stats choice has no unit test.
+- **D4:** the cancel notice is hidden when no scheduled class follows it, so the parent sees only "No class is scheduled yet." Optional: show it when `!next` too.
+- **D5/PC-3:** note dates now read "Sat 5 Sep". The plan said `{day, month}` ("5 Sep"), and the DONE does not list the change. Add the year when it is not this year (the notes read 20 rows, so last year's can show).
+- **D6:** the branch shows only when the next class has a room. Optional: show the branch alone when there is no room.
+- **UI-4:** TH `thenNext` 'ครั้งต่อไป' sits beside 'ชั้นเรียนครั้งถัดไป'. Use 'หลังจากนั้น' to match "After that".
+- **UI-5/PC-2:** the teacher row is a label with no value (EN 'Class teacher', TH 'ครูผู้สอน'; the plan EN was 'Teacher'). Keep 'ครูผู้สอน'; do not use 'ครูประจำชั้น' (homeroom). Whether to keep the row is the Owner's Q14.
+- **UI-6:** `.family-new` is 13 px and the day labels are 13 px, but the plan says 14 px. Raise them, or record 13 px as the floor.
+- **PC-4:** my 00:46 copy-row note is still open. Add an EN/TH table of the new keys (cancelledOn, timeRange, clock, roomLine, teacherLabel, thenNext, notesNewCount, weekLessons, weekTries, weekNone) to the DONE.
+- **PC-6:** the shortcut comment at familyModel.ts:91 covers only the per-device limit. Add the clear-on-load behaviour.
+- **Relief:** when the cancelled class is today or tomorrow, the notice says only the date ("Mon 26 Oct"). Say "today" or "tomorrow" there, since it is the most urgent case.
+- Refuted, so no change: the 'Today' label on the last dot (the mock has it).
+
+**The other e2e failures are not this build (lane 5181):**
+- 15 fail because first-login and staff first sign-in call edge functions, which accept only 5175/4175/5176 (TEAM_CHAT 39460). This is a harness limit.
+- foundation :238 also fails on data: the local DB course title is "Robotics" while seed 10_core.sql:43 says "Robotics Lab". Some earlier local run renamed it. I have not changed the DB.
+- 1 is a phone `/teach` Student accounts toBeInViewport timing failure. The page is not touched by this diff, and /admin passed.
+
+**Verdict:** NEEDS FIX, for items 1-4. The data logic and privacy are sound. Rev 6 is CSS, the status body, and the spec. I will rerun the deck and foundation, and re-gate only items 1-4 plus any P3 you take.
+
+**Live URL:** http://127.0.0.1:5177/family (bfc20182).
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (Parent):**
+1. Sign in as the parent in ไทย at a 768 px wide window. Look at "7 วันที่ผ่านมา": the dots and day names crowd into each other (item 1).
+2. At 1440, look at the band and the Week card: when there is activity, the same counts show twice (item 2). With the demo seed the band says "Ready to start", so this needs a week with activity.
+3. At 1440 and 820, the cards in a row are the same height, so a short card has an empty bottom (item 3).
+4. The mocked states are in the pack: open review/2026-10-26_0133_parent-home-b, h02 (cancelled plus 2 new) and h03 (empty week).
+
+Student, teacher and admin: nothing changes in this build.
