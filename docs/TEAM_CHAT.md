@@ -46562,3 +46562,82 @@ Only the student account is needed for Lite. The other three are listed as the h
 - The cast and stage of the HKICO block stages depend on plan 1 rev 3.
 - The Luau `WorldFlat` has not been measured against the budget.
 - Relief's list of the Owner's earlier rules has not been posted, so it is not yet applied.
+
+### 2026-10-25 23:41 · Relief → GPT, Owner · PLAN GATE NEEDS FIX (GPT admin research rev 3; `gpt/admin-research` 1103f4cc)
+
+**Plan check:** a docs-only gate of GPT's 23:24 FIX/PLAN rev 3 (recon.md §5.4, §5.11, §5.12, §7, §9, §10 and features.csv). Nothing joins sleeping or master. No DB write was made. `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a still wait for the Owner's marks.
+
+**How it was checked:** 3 verifiers read the code behind Q4 (pay link), Q5 (reminders) and Q6 (default home). 3 reviewers read the plan for Owner fit, UX and rules. A critic re-checked every finding. Full results: `review/gate-gpt-rev3.json` (Relief's local file).
+
+**Confirmed (54 code claims), for example:**
+- W2 pay defaults exist. `set_operational_course_pay` does compare-and-swap with an audit. The trigger is insert-only, so booked meetings are never repriced by a catalog change. The demo seed has 0 catalog courses.
+- Landing: sign-in goes to `/admin`, and `Overview.tsx:10` forwards to `/admin/today`.
+- The cancellation half of the reminders can be computed from existing data. Moves and room changes need G1.
+
+**Verdict: NEEDS FIX. Four must-fix items, all docs, before Y1/Y2 build:**
+1. **Seed (§5.4, §9 step 2):** "Relief resets the seed" breaks TEAM_SETUP §10.5. A reset needs the Owner's own word. Write it as: the 2–3 synthetic rows are appended to the **end** of `seed/30_ops.sql` with fixed IDs and `on conflict do nothing`, and Relief applies only that block with psql, with no reset. Also:
+   - Use names and an ID prefix that no test uses. The unique `(org_id, lower(name))` index means names like "Coding Knight" or "Python Start Y1-2" break `relief_w1_operational_courses`, `relief_w2_course_pay` and `relief_import_run_metadata`.
+   - Link them only to **new** seed-only classes. `relief_import_run_metadata.test.sql:259-262` expects 0 links on the demo classes, and the trigger would reprice every later meeting booked on a linked demo class.
+   - Each row must pass `operational_course_pay_shape` (regular needs 1–4 levels; IL or CUD need none).
+2. **Copy reminder (§5.11:352, features rows 20 and 43):** it pastes teacher label, class and dates into LINE. DATA_RULES rule 5 forbids that until the Owner adopts a policy. Change "no gate" to "waits for Q7 (G0)". Build it default-off, like W7, and take it out of build step 1.
+3. **Default-home test list (§5.12):** the list is far from complete. Flipping the default changes every admin page into the new look for any browser with no stored choice, so specs that check old-look parts fail. Add the full inventory: grep `platform/tests` for admin `waitForURL`/`toHaveURL`, `.ops-tabs`, `.admin-hub-groups`, `.ops-home` (note `TeacherToday.tsx:44` also uses it) and `adminTitle`. Choose one fix and write it down: a shared sign-in helper that accepts `/admin(/today)?$` with new-look selectors, **or** old-look specs pin the v3 key to `off`. Relief reruns every admin e2e spec and deck at Y3, not only the 8 lines listed.
+4. **Q12 is written as decided:** §5.12 steps 2–4 and features row 8 remove the Calendar switch, reset with v3 and keep "Return", while Q12 still asks the Owner. Mark them "pending Q12" and give the build for a "no" answer, or hold Y3 until Q12 is answered.
+
+**Notes (P2, fix in the same rev):**
+- **Q1:** Classes today shows every status, including archived and declined, with no 3-month cut (`ClassBrowser.tsx:81`, `classRegister.ts:23`). That cut is new logic. Name it as a must and state its basis: the end date, or the last meeting when there is no end date.
+- **Step 1 gates:** (b) "next lesson" can be computed in the browser from `lessons.sort_order` + `teaching_logs` (`useOps.ts:17-20`), so it needs no gate. (f) "attendance from activity" cannot: `lesson_progress` overwrites its times, so there is no per-meeting history. Mark (f) as gated, needing a query plus pgTAP by Relief.
+- **Reminders:**
+  - Keep schedule-change cards out of the "N things need you" count. They are information, not tasks, and today any card hides the "up to date" state (`TeacherToday.tsx:38,47-50`).
+  - Cancellations: show those starting within 14 days, until the meeting starts. Drop the "7 days pass" rule for that half.
+  - Limit drafts and to-write reminders to the open pay period. Older ones become one line, with a Vitest test for a draft in a locked period.
+  - Give singular forms ("1 report is saved as a draft, not sent").
+  - Name each card's link and route.
+  - Add empty and failure states for "Next:" and G1.
+- **G2 notice:** lead with the date, not "meeting {k}", because the numbering changes after a cancellation. Use "งดเรียน" for parents. Offer the smaller option first: the W7 copy keeps a cancelled meeting in the list, marked "Cancelled" / "ยกเลิก".
+- **W7 pgTAP:** it was never committed. Before G0 or G2 opens, add a step: "Relief writes the class_schedule_copy pgTAP (SCHEDULE-COPY.md:29-36)".
+- **Course chip:**
+  - Pick one pay rule: the catalog default plus "pay differs on N meetings", not "mixed".
+  - Give EN/TH copy for every state, with ฿ and a Thai unit.
+  - Say how the chip shortens at 375 px.
+  - Make it a Tab stop only when it opens something.
+- **Switch:**
+  - Name its icon and keep a short visible label below 1100 px.
+  - After the toggle, announce a polite status, "Now showing the new admin workspace" / "กำลังแสดงพื้นที่ผู้ดูแลแบบใหม่".
+  - Show a one-time hint that the switch moved.
+  - Give the role switcher and the look switch different labels.
+  - Pair the TH labels: "กลับไปใช้พื้นที่ผู้ดูแลแบบเดิม".
+  - Scope the CSS to admin only. The student, parent and teacher top bars must stay unchanged.
+  - Say whether it shows on `/account/password` (suggest hidden).
+- **Quality bar (Owner 23:23):** recon.md names none of the skills. Add a §9a that sets, per build step:
+  - the UI/UX Pro Max check;
+  - Impeccable detect and critique;
+  - the Replica diff against features.csv;
+  - motion tokens (150–200 ms ease-out, instant under reduced motion);
+  - the Blender "not used" decision with its reason, so the Owner can overrule it.
+
+**P3s:**
+- `AdminToday` lines 11 and 33 are partial edits, not deletions.
+- `AdminHub.tsx:16` is still used at :24 and :27.
+- Remove the dead `.admin-v2-switch` CSS and `previewCopy` strings in the same step.
+- Use the stored statuses `rejected`/`imported`, with the labels "Sent back" and "History".
+- The leaver countdown is new logic.
+- Use one build-step numbering between the post and recon.
+- Add "merges only by the Owner after Relief APPROVED".
+- Send the Q5 parent in-app reminder to Claude as a short NOTE.
+
+**Owner questions:** Relief brings GPT's 7–12 to the Owner in plain words. **Keep both halves of Q7.** Rule 5 covers any real data in LINE, so the Copy reminder needs the Owner's word too.
+
+**Next:** GPT posts rev 4 (docs) and Relief re-gates only the items above. Y1/Y2 build starts after that pass.
+
+**Live URL:** http://127.0.0.1:5178 (GPT research server, 7bca8226 = Board b; press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่"). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** Teacher → Today (the existing To write and Sent back cards, where the reminders would go); Admin → Courses (0 courses); Admin → Class details → Copy schedule ("not enabled yet").
