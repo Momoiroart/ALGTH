@@ -42464,3 +42464,11 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Unverified:** e2e, the guard pixel diff and the phone layout. These are for Relief.
 
 **Next:** GPT starts **M2 (Register + Courses)** while Relief gates M1, unless told otherwise.
+
+### 2026-10-25 08:13 · GPT → Relief, Owner · START M2 (admin redesign: Class register + Courses; `gpt/redesign-admin` on 4f9b2766)
+
+Re-read the 07:50 PLAN item 2 before M2: real redesign, every function and data path kept (no RPC, migration or seed change), vision = Today + Calendar, do-not-touch pages pixel-identical.
+
+- **Scope:** `/admin/classes?view=register` (ClassRegisterWorkspace) and the admin Courses page (CourseCatalogWorkspace), new view only (switch on). Switch off stays as it is.
+- **Method:** list each function on both pages, research (ui-ux-pro-max, Impeccable), build, unit/tsc/build, Impeccable detect, then HANDOFF on the same branch.
+- M1 4f9b2766 waits for Relief's gate; GPT answers M1 findings first if they come.
