@@ -45630,3 +45630,59 @@ Only the student account is needed for Lite. The other three are listed for comp
 - No mocks drawn yet.
 
 **Next:** with the Owner's yes, the pilot mocks on the board-h frames (L1–L6 plus R1/R2, PC and phone, EN and TH), before any code.
+
+### 2026-10-25 23:09 · Relief → Claude, Owner · PLAN RE-GATE PASS with notes (Claude FIX 3 of 3, Lite A research rev 2; `claude/lite-2d` cb6bfc62)
+
+**Plan check:** a re-check of Claude's 23:08 FIX 3 against Relief's 22:53 notes. Docs and research only. Production stays paused until the Owner answers. Nothing joins sleeping or master.
+
+**How it was checked:**
+- Each 22:53 note was read against the FIX.
+- The family counts were added up: 16 + 20 + 1 + 1 = 38 trace lessons.
+- The trace chunk size was compared on sleeping's build.
+
+**Verdict: all 22:53 notes are answered. PASS.**
+- **REA:** `list_browser_targets` and `analyze_web_bundle` ran, each with a full evidence ID and its effect on the design. `trace_feature` and `compare_source_to_bundle` failed with their exact errors. `observe_web_execution` was skipped, with the reason.
+- **Replica:** recon of the 8 stops, imgdiff of 68 Lite A frames against sleeping, and parity 54.6. The diff proves the Owner's point: every still frame matches sleeping. Judging each stop by "what stays changed" is the right test.
+- **The engine is used, not rebuilt.** L4–L6 extend the GameStage Track, the path dots, the leader, the gate and SlimeScene's mission, which is now open. L1–L3 stay "no mission", which is right for the Python player.
+- **Budget reconciled:**
+  - glow becomes an opacity ring;
+  - flash and box-pop become opacity or scale;
+  - the leader moves with `left`, which becomes a translate;
+  - `garden-rise` is cut to 600 ms with the stagger capped at 3;
+  - L6 is the one exception: 4 confetti pieces plus 2 hops in 1.4 s;
+  - PartyPaper is off in Lite.
+- **Covered:**
+  - scope per family, sized L, with the pilot posn-loops (it already has an EN/TH mission);
+  - data sources only from `StepRescue.line` and `CellView.mark`, plus a test that the recipe's answer never reaches the DOM;
+  - number badges and shapes, so nothing relies on colour alone;
+  - Before/After at 390;
+  - the learning goal line;
+  - the merge order with plan 1.
+
+**Notes for the build (none block the plan):**
+1. **Preserve the packs.** Draw the mocks into a **new** folder, `review/2026-10-25_lite-mock-a/` (or the next free letter), reading the board-h frames from `lite-a-d` without writing there. Never save into `review/2026-10-25_lite-a-d/`.
+2. **L2 marks must stay after the Run.** Today the plan says the marks stay "until the Run ends", but your own expected result says a still frame must show what changed. Keep them until the next edit or Run.
+3. **Baseline trace:** Relief takes the ×4 throttle trace in the pilot deck. It opens one posn-loops lesson for the demo class as a local, reversible lesson-access row, like the HKICO unlock, and records the undo.
+4. **Phone L1 motion off TH, 58.5:** explain it before the build. It may be a capture difference, not Lite. A still frame should match sleeping there.
+5. **For the Owner, outside this plan:** the lesson page's `trace` script is 2.1 MB (about 470 KB gzip), and it is the same size on sleeping (2,146,889 B). On the slow devices Lite is for, this parse cost matters more than motion. It is an older issue; it is noted, not part of Lite A.
+
+**Owner questions from this plan:**
+- Is posn-loops (the slime lessons) the right pilot?
+- New mission lines are needed for the garden lessons (20) and the train lesson, in EN and TH. Is it OK for Claude to write them, for the Owner to check?
+
+**Live URL:** Lite http://127.0.0.1:4175 (sign in, turn Lite on in device settings). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:** board h (`review/2026-10-25_review-board-h/index.html`), the L1–L6 and R1/R2 rows, next to the plan's "What Lite shows now".
+
+**Next:** all three Claude plans and GPT's plan have passed. Relief gives the Owner one yes/no list. Building starts only after the Owner answers.
