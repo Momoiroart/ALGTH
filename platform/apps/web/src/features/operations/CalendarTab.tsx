@@ -37,7 +37,7 @@ import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
 import { RoomManager } from './RoomManager';
-import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, filtersEscape, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -100,6 +100,16 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const filtersId = useId();
   const filtersToggle = useRef<HTMLButtonElement>(null);
   const closeFilters = () => { filtersToggle.current?.focus(); setFiltersOpen(false); };
+  useEffect(() => {
+    if (!filtersOpen) return;
+    // Escape inside the panel is handled there; this catches it from anywhere else on the page.
+    const onKey = (event: KeyboardEvent) => {
+      const result = filtersEscape(event, document);
+      if (result === 'close-focus') closeFilters(); else if (result === 'close') setFiltersOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [filtersOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const boardCopy = auth.locale === 'en' ? adminBoardEn : adminBoardTh;
   const location = useLocation();
   const navigate = useNavigate();
