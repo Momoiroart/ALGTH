@@ -65,39 +65,31 @@
   "out": "1\n",
   "error": null
  },
- "fix": {
-  "hash": "11a9b7ae675e3cc7878c57df0644b6fbf6ddb16cc79e18cae0bfe1e63b955743",
-  "out": "HIHIHI\n",
-  "error": null
- },
- "fix-a": {
-  "hash": "afa2828942e2a8cdef1a57c394f7a3c00d90f9534144953dd8c9121717682b1b",
-  "out": "HI HI HI \n",
-  "error": null
- },
- "fix-b": {
-  "hash": "89031d73f5fbd021ecaf8e89ab5d8b7d64fb104666041b99a4893ecd499e6c1f",
-  "out": "6\n",
-  "error": null
- },
- "fix-c": {
-  "hash": "c74f5a6dc82efbd603a178328e678c14f22c8bd34b70a7bb4a65e1926160a526",
-  "out": "HI HI HI\n",
-  "error": null
- },
- "fix-d": {
-  "hash": "8c0a192d29d415f6299544671a55d6fa1de45704baf6efad792e07bf9f1356d2",
-  "out": "HI\nHI\nHI\n",
-  "error": null
- },
- "fix-e": {
-  "hash": "84dd01a7e18602d250f15ed83fbe05f520aa9fa74834dbed8a2a8e4dc2992b84",
-  "out": "HIHI HI\n",
-  "error": null
- },
  "challenge": {
   "hash": "40840cfc12ea7c41fad526eaff188e44e0c3f5b34cbc01c42d77cbd5a27c924a",
   "out": "LAN6\nA\n",
   "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "HI HI HI\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "go go go\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "P\n6\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "B\n6\n",
+    "error": null
+   }
+  }
  }
 }

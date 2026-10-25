@@ -1,7 +1,8 @@
 // HKICO SC1 L1: x and y on the stage (HKICO Scratch module 1, motion and the stage; the Owner 24 Oct 11:40 order,
-// shaped like HKICO Blockly module 1: all-choice, 15 points, 5 cards A-E). The question is "What does the sprite say?":
-// each 'say' block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one
-// block changes, and the fix step picks the one change that says the goal. The challenge is our own stand-in in the
+// shaped like HKICO Blockly module 1: 15 points, 5 cards A-E). The question is "What does the sprite say?": each 'say'
+// block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one block
+// changes. The fix and write steps are real blocks in the block workspace (the Owner 25 Oct), checked on the server's case:
+// what the sprite says, then where it stops. The challenge is our own stand-in in the
 // paper's style, not a paper question (the Scratch papers wait for the Owner, lesson 5). Recorded with Blockly 13.3.0
 // and our sprite stage (src/blocks/sprite.ts); the right answers are in pysteps-keys/hkico-sc1-l1.json, not here.
 import type { PyStepsLesson } from './types.ts';
@@ -128,7 +129,7 @@ export const hkicoSc1L1: PyStepsLesson = {
       id: 'both',
       phase: 'practise',
       program: 'both',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What does the sprite say? Pick 1, then press \'Check\'.',
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -185,7 +186,7 @@ export const hkicoSc1L1: PyStepsLesson = {
       id: 'down',
       phase: 'practise',
       program: 'down',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What does the sprite say? Pick 1, then press \'Check\'.',
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -292,61 +293,41 @@ export const hkicoSc1L1: PyStepsLesson = {
     {
       id: 'fix',
       phase: 'fix',
-      program: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should say 50, but they say 70. Which ONE change makes them say 50? Pick 1, then press \'Check\'.',
-        th: 'บล็อกชุดนี้ควรพูดว่า 50 แต่พูดว่า 70 เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พูดว่า 50 {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'These blocks should make the sprite say 50, but it says 70. Press \'Run\' to watch the stage, fix the blocks, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'บล็อกชุดนี้ควรทำให้ตัวละครพูดว่า 50 แต่พูดว่า 70 {learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
       },
       hint: {
-        en: 'Run each change in your head and see what x is at the say.',
-        th: 'ลองทำแต่ละแบบในใจ แล้วดูว่า x เป็นเท่าไรตอน say',
+        en: 'The sprite starts at x = 100. How much must x change to reach 50? Going left is a minus number.',
+        th: 'ตัวละครเริ่มที่ x = 100 ต้องเปลี่ยน x เท่าไรจึงจะถึง 50 ไปทางซ้ายคือเลขลบ',
       },
       ask: {
-        kind: 'choice',
-        mode: 'program',
-        options: [
-          {
-            id: 'a',
-            text: {
-              en: 'Change \'change x by -30\' into \'change x by 50\'.',
-              th: 'เปลี่ยน \'change x by -30\' เป็น \'change x by 50\'',
-            },
-            note: { en: 'x becomes 100 + 50 = 150.', th: 'x กลายเป็น 100 + 50 = 150' },
-          },
-          {
-            id: 'b',
-            text: {
-              en: 'Change \'go to x: 100 y: 0\' into \'go to x: 100 y: 50\'.',
-              th: 'เปลี่ยน \'go to x: 100 y: 0\' เป็น \'go to x: 100 y: 50\'',
-            },
-            note: { en: 'That moves y. x is still 100 - 30 = 70.', th: 'แบบนี้ย้ายแค่ y ส่วน x ยังเป็น 100 - 30 = 70' },
-          },
-          {
-            id: 'c',
-            text: {
-              en: 'Change \'change x by -30\' into \'change x by -50\'.',
-              th: 'เปลี่ยน \'change x by -30\' เป็น \'change x by -50\'',
-            },
-            note: { en: '100 - 50 = 50.', th: '100 - 50 = 50' },
-          },
-          {
-            id: 'd',
-            text: {
-              en: 'Move \'say x position\' above \'change x by -30\'.',
-              th: 'ย้าย \'say x position\' ไปไว้เหนือ \'change x by -30\'',
-            },
-            note: { en: 'The sprite says x while it is still 100.', th: 'ตัวละครพูดค่า x ตอนที่ยังเป็น 100' },
-          },
-          {
-            id: 'e',
-            text: {
-              en: 'Change \'go to x: 100 y: 0\' into \'go to x: 50 y: 0\'.',
-              th: 'เปลี่ยน \'go to x: 100 y: 0\' เป็น \'go to x: 50 y: 0\'',
-            },
-            note: { en: '50 - 30 = 20.', th: '50 - 30 = 20' },
-          },
-        ],
+        kind: 'code',
+        mode: 'fix',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_go_to","inputs":{"X":{"block":{"type":"math_number","fields":{"NUM":100}}},"Y":{"block":{"type":"math_number","fields":{"NUM":0}}}},"next":{"block":{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"math_number","fields":{"NUM":-30}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}}}}}},"x":0,"y":0}]},"variables":[]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['50', 'x: 50, y: 0, direction: 90'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_go_to","inputs":{"X":{"block":{"type":"math_number","fields":{"NUM":100}}},"Y":{"block":{"type":"math_number","fields":{"NUM":0}}}},"next":{"block":{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}}}}}},"x":0,"y":0}]},"variables":[]}',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 2,
+      prompt: {
+        en: 'Move the sprite 30 to the right and 40 up, then make it say its x position and then its y position. Build it with blocks, press \'Run\' to try it, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'ให้ตัวละครเลื่อนไปทางขวา 30 และขึ้นบน 40 แล้วพูด x position ตามด้วย y position {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+      },
+      hint: {
+        en: '\'change x by 30\' goes right and \'change y by 40\' goes up. Then two \'say\' blocks: x position, then y position.',
+        th: '\'change x by 30\' ไปทางขวา และ \'change y by 40\' ขึ้นบน แล้วใช้บล็อก \'say\' 2 บล็อก: x position แล้ว y position',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"math_number","fields":{"NUM":10}}}},"x":0,"y":0}]},"variables":[]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['30', '40', 'x: 30, y: 40, direction: 90'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_change_y","inputs":{"DY":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}}}},"x":0,"y":0}]},"variables":[]}',
       },
     },
     {

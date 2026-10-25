@@ -1,7 +1,8 @@
 // HKICO SC1 L4: Variables and the sprite (HKICO Scratch module 1, motion and the stage; the Owner 24 Oct 11:40 order,
-// shaped like HKICO Blockly module 1: all-choice, 15 points, 5 cards A-E). The question is "What does the sprite say?":
-// each 'say' block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one
-// block changes, and the fix step picks the one change that says the goal. The challenge is our own stand-in in the
+// shaped like HKICO Blockly module 1: 15 points, 5 cards A-E). The question is "What does the sprite say?": each 'say'
+// block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one block
+// changes. The fix and write steps are real blocks in the block workspace (the Owner 25 Oct), checked on the server's case:
+// what the sprite says, then where it stops. The challenge is our own stand-in in the
 // paper's style, not a paper question (the Scratch papers wait for the Owner, lesson 5). Recorded with Blockly 13.3.0
 // and our sprite stage (src/blocks/sprite.ts); the right answers are in pysteps-keys/hkico-sc1-l4.json, not here.
 import type { PyStepsLesson } from './types.ts';
@@ -125,7 +126,7 @@ export const hkicoSc1L4: PyStepsLesson = {
       id: 'join',
       phase: 'practise',
       program: 'join',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What does the sprite say? Pick 1, then press \'Check\'.',
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -179,7 +180,7 @@ export const hkicoSc1L4: PyStepsLesson = {
       id: 'remember',
       phase: 'practise',
       program: 'remember',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What does the sprite say? Pick 1, then press \'Check\'.',
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -283,64 +284,38 @@ export const hkicoSc1L4: PyStepsLesson = {
     {
       id: 'fix',
       phase: 'fix',
-      program: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should say 50, but they say 0. Which ONE change makes them say 50? Pick 1, then press \'Check\'.',
-        th: 'บล็อกชุดนี้ควรพูดว่า 50 แต่พูดว่า 0 เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พูดว่า 50 {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'The sprite should walk up 50, so it says 50, but it says 0. Press \'Run\' to watch the stage, fix the blocks, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'ตัวละครควรเดินขึ้นบน 50 จึงพูดว่า 50 แต่พูดว่า 0 {learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+      },
+      hint: { en: 'Which direction points up? Set d to that number.', th: 'direction ใดหันขึ้นบน ตั้งค่า d เป็นตัวเลขนั้น' },
+      ask: {
+        kind: 'code',
+        mode: 'fix',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"d"}},"inputs":{"VALUE":{"block":{"type":"math_number","fields":{"NUM":90}}}},"next":{"block":{"type":"sprite_point","inputs":{"DIRECTION":{"block":{"type":"variables_get","fields":{"VAR":{"id":"d"}}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":50}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"d","id":"d"}]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['50', 'x: 0, y: 50, direction: 0'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"d"}},"inputs":{"VALUE":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_point","inputs":{"DIRECTION":{"block":{"type":"variables_get","fields":{"VAR":{"id":"d"}}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":50}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"d","id":"d"}]}',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 2,
+      prompt: {
+        en: 'Set k to 15. Change x by k and change y by k × 2. Then make the sprite say its x position and then its y position. Build it with blocks, press \'Run\' to try it, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'ตั้งค่า k เป็น 15 เปลี่ยน x เพิ่ม k และเปลี่ยน y เพิ่ม k × 2 จากนั้นให้ตัวละครพูด x position ตามด้วย y position {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
       },
       hint: {
-        en: 'd is the direction. Which direction walks the sprite up?',
-        th: 'd คือทิศทาง ทิศไหนที่ทำให้ตัวละครเดินขึ้น',
+        en: 'Drop the variable k into \'change x by\', and a \'×\' block (k × 2) into \'change y by\'.',
+        th: 'วางตัวแปร k ลงใน \'change x by\' และวางบล็อก \'×\' (k × 2) ลงใน \'change y by\'',
       },
       ask: {
-        kind: 'choice',
-        mode: 'program',
-        options: [
-          {
-            id: 'a',
-            text: {
-              en: 'Change \'set d to 90\' into \'set d to 180\'.',
-              th: 'เปลี่ยน \'set d to 90\' เป็น \'set d to 180\'',
-            },
-            note: { en: '180 points down: y goes to -50.', th: '180 คือหันลง: y ไปที่ -50' },
-          },
-          {
-            id: 'b',
-            text: {
-              en: 'Change \'move 50 steps\' into \'move 100 steps\'.',
-              th: 'เปลี่ยน \'move 50 steps\' เป็น \'move 100 steps\'',
-            },
-            note: {
-              en: 'Pointing right, the sprite walks along x: y stays 0.',
-              th: 'ตอนหันขวา ตัวละครเดินตามแนว x: y ยังเป็น 0',
-            },
-          },
-          {
-            id: 'c',
-            text: {
-              en: 'Change \'set d to 90\' into \'set d to -90\'.',
-              th: 'เปลี่ยน \'set d to 90\' เป็น \'set d to -90\'',
-            },
-            note: {
-              en: '-90 points left: the sprite walks along x, so y stays 0.',
-              th: '-90 คือหันซ้าย: ตัวละครเดินตามแนว x y จึงยังเป็น 0',
-            },
-          },
-          {
-            id: 'd',
-            text: {
-              en: 'Move \'say y position\' above \'move 50 steps\'.',
-              th: 'ย้าย \'say y position\' ไปไว้เหนือ \'move 50 steps\'',
-            },
-            note: { en: 'The sprite says y before it moves.', th: 'ตัวละครพูดค่า y ก่อนเดิน' },
-          },
-          {
-            id: 'e',
-            text: { en: 'Change \'set d to 90\' into \'set d to 0\'.', th: 'เปลี่ยน \'set d to 90\' เป็น \'set d to 0\'' },
-            note: { en: '0 points up, so 50 steps take y to 50.', th: '0 คือหันขึ้น เดิน 50 ก้าวจึงพา y ไปที่ 50' },
-          },
-        ],
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"k"}},"inputs":{"VALUE":{"block":{"type":"math_number","fields":{"NUM":15}}}},"x":0,"y":0}]},"variables":[{"name":"k","id":"k"}]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['15', '30', 'x: 15, y: 30, direction: 90'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"k"}},"inputs":{"VALUE":{"block":{"type":"math_number","fields":{"NUM":15}}}},"next":{"block":{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_change_y","inputs":{"DY":{"block":{"type":"math_arithmetic","fields":{"OP":"MULTIPLY"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"k"}}}},"B":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"k","id":"k"}]}',
       },
     },
     {

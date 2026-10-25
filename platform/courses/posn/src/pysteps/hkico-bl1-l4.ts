@@ -1,6 +1,7 @@
-// HKICO BL1 L4: Compare, logic and if (HKICO Blockly module 1, values and blocks; the Owner 24 Oct 11:40: all-choice,
-// 15 points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
-// asks about the program after one block changes, and the fix step picks the one change that prints the goal.
+// HKICO BL1 L4: Compare, logic and if (HKICO Blockly module 1, values and blocks; the Owner 24 Oct 11:40: 15
+// points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
+// asks about the program after one block changes. The fix and write steps are real blocks in the block workspace (the
+// Owner 25 Oct): the child's program runs on the server's cases, the first one shown with its expected screen.
 // The challenge is our own stand-in in the paper's style, not a paper question: the real paper questions wait for a person to
 // read the crops (lesson 5). Recorded with Blockly 13.3.0's JavaScript generator (src/blocks/run.ts); the right answers are
 // in pysteps-keys/hkico-bl1-l4.json, not here.
@@ -109,7 +110,7 @@ export const hkicoBl1L4: PyStepsLesson = {
       id: 'andor',
       phase: 'practise',
       program: 'andor',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
         th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -163,7 +164,7 @@ export const hkicoBl1L4: PyStepsLesson = {
       id: 'elseif',
       phase: 'practise',
       program: 'elseif',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
         th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -254,46 +255,41 @@ export const hkicoBl1L4: PyStepsLesson = {
     {
       id: 'fix',
       phase: 'fix',
-      program: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should print even, but they print odd. Which ONE change makes them print even? Pick 1, then press \'Check\'.',
-        th: 'บล็อกชุดนี้ควรพิมพ์ even แต่พิมพ์ odd เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พิมพ์ even {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read a whole number n. Print even if n is even, otherwise print odd. In the example we enter 6, so the screen should show even. Press \'Run\' first, fix the blocks, then press \'Check\'.',
+        th: 'รับค่าจำนวนเต็ม n ถ้า n เป็นเลขคู่ให้พิมพ์ even ถ้าไม่ใช่ให้พิมพ์ odd ในตัวอย่าง ป้อน 6 จอจึงควรขึ้น even {learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
-      hint: { en: 'What is the remainder of an even number ÷ 2?', th: 'เลขคู่หารด้วย 2 เหลือเศษเท่าไร' },
+      hint: {
+        en: 'Press \'Run\' with 6: the screen shows odd. What is the remainder of an even number ÷ 2?',
+        th: 'กด \'รัน\' ด้วย 6 จอขึ้น odd เลขคู่หารด้วย 2 เหลือเศษเท่าไร',
+      },
       ask: {
-        kind: 'choice',
-        mode: 'program',
-        options: [
-          {
-            id: 'a',
-            text: { en: 'Change \'÷ 2\' into \'÷ 3\'.', th: 'เปลี่ยน \'÷ 2\' เป็น \'÷ 3\'' },
-            note: { en: '6 ÷ 3 leaves 0, and 0 = 1 is false: odd.', th: '6 ÷ 3 เหลือเศษ 0 และ 0 = 1 เป็นเท็จ: odd' },
-          },
-          {
-            id: 'b',
-            text: { en: 'Change \'=\' into \'>\'.', th: 'เปลี่ยน \'=\' เป็น \'>\'' },
-            note: { en: '0 > 1 is false: odd.', th: '0 > 1 เป็นเท็จ: odd' },
-          },
-          {
-            id: 'c',
-            text: { en: 'Change \'set n to 6\' into \'set n to 8\'.', th: 'เปลี่ยน \'set n to 6\' เป็น \'set n to 8\'' },
-            note: { en: '8 is even too: the remainder is still 0, so odd.', th: '8 ก็เป็นเลขคู่ เศษยังเป็น 0 จึงได้ odd' },
-          },
-          {
-            id: 'd',
-            text: { en: 'Change the 1 in the test into 0.', th: 'เปลี่ยนเลข 1 ในเงื่อนไขเป็น 0' },
-            note: { en: '6 ÷ 2 leaves 0, and 0 = 0 is true: even.', th: '6 ÷ 2 เหลือเศษ 0 และ 0 = 0 เป็นจริง: even' },
-          },
-          {
-            id: 'e',
-            text: {
-              en: 'Change \'remainder of n ÷ 2\' into \'n ÷ 2\'.',
-              th: 'เปลี่ยน \'remainder of n ÷ 2\' เป็น \'n ÷ 2\'',
-            },
-            note: { en: '6 ÷ 2 = 3, and 3 = 1 is false: odd.', th: '6 ÷ 2 = 3 และ 3 = 1 เป็นเท็จ: odd' },
-          },
-        ],
+        kind: 'code',
+        mode: 'fix',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"n"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"n?"}}}}}}},"next":{"block":{"type":"controls_if","extraState":{"hasElse":true},"inputs":{"IF0":{"block":{"type":"logic_compare","fields":{"OP":"EQ"},"inputs":{"A":{"block":{"type":"math_modulo","inputs":{"DIVIDEND":{"block":{"type":"variables_get","fields":{"VAR":{"id":"n"}}}},"DIVISOR":{"block":{"type":"math_number","fields":{"NUM":2}}}}}},"B":{"block":{"type":"math_number","fields":{"NUM":1}}}}}},"DO0":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"even"}}}}}},"ELSE":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"odd"}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"n","id":"n"}]}',
+        visibleCases: [{ id: 'case-1', input: ['6'], expected: ['even'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"n"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"n?"}}}}}}},"next":{"block":{"type":"controls_if","extraState":{"hasElse":true},"inputs":{"IF0":{"block":{"type":"logic_compare","fields":{"OP":"EQ"},"inputs":{"A":{"block":{"type":"math_modulo","inputs":{"DIVIDEND":{"block":{"type":"variables_get","fields":{"VAR":{"id":"n"}}}},"DIVISOR":{"block":{"type":"math_number","fields":{"NUM":2}}}}}},"B":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"DO0":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"ELSE":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"n","id":"n"}]}',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 2,
+      prompt: {
+        en: 'Read an age a. Print junior if a is from 8 to 12 (8 and 12 count too), otherwise print other. In the example we enter 10, so the screen should show junior. Build it with blocks, press \'Run\' to try it, then press \'Check\'.',
+        th: 'รับค่าอายุ a ถ้า a อยู่ระหว่าง 8 ถึง 12 (นับ 8 และ 12 ด้วย) ให้พิมพ์ junior ถ้าไม่ใช่ให้พิมพ์ other ในตัวอย่าง ป้อน 10 จอจึงควรขึ้น junior {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Use \'if … else\' with \'and\': a ≥ 8 and a ≤ 12.',
+        th: 'ใช้ \'if … else\' กับ \'and\': a ≥ 8 and a ≤ 12',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"a"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"age?"}}}}}}},"x":0,"y":0}]},"variables":[{"name":"a","id":"a"}]}',
+        visibleCases: [{ id: 'case-1', input: ['10'], expected: ['junior'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"a"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"age?"}}}}}}},"next":{"block":{"type":"controls_if","extraState":{"hasElse":true},"inputs":{"IF0":{"block":{"type":"logic_operation","fields":{"OP":"AND"},"inputs":{"A":{"block":{"type":"logic_compare","fields":{"OP":"GTE"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"a"}}}},"B":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"B":{"block":{"type":"logic_compare","fields":{"OP":"LTE"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"a"}}}},"B":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}},"DO0":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"junior"}}}}}},"ELSE":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"a","id":"a"}]}',
       },
     },
     {

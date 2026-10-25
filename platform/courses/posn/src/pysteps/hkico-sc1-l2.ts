@@ -1,7 +1,8 @@
 // HKICO SC1 L2: Direction, move and turn (HKICO Scratch module 1, motion and the stage; the Owner 24 Oct 11:40 order,
-// shaped like HKICO Blockly module 1: all-choice, 15 points, 5 cards A-E). The question is "What does the sprite say?":
-// each 'say' block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one
-// block changes, and the fix step picks the one change that says the goal. The challenge is our own stand-in in the
+// shaped like HKICO Blockly module 1: 15 points, 5 cards A-E). The question is "What does the sprite say?": each 'say'
+// block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one block
+// changes. The fix and write steps are real blocks in the block workspace (the Owner 25 Oct), checked on the server's case:
+// what the sprite says, then where it stops. The challenge is our own stand-in in the
 // paper's style, not a paper question (the Scratch papers wait for the Owner, lesson 5). Recorded with Blockly 13.3.0
 // and our sprite stage (src/blocks/sprite.ts); the right answers are in pysteps-keys/hkico-sc1-l2.json, not here.
 import type { PyStepsLesson } from './types.ts';
@@ -131,7 +132,7 @@ export const hkicoSc1L2: PyStepsLesson = {
       id: 'wrap',
       phase: 'practise',
       program: 'wrap',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What does the sprite say? Pick 1, then press \'Check\'.',
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -188,7 +189,7 @@ export const hkicoSc1L2: PyStepsLesson = {
       id: 'corner',
       phase: 'practise',
       program: 'corner',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What does the sprite say? Pick 1, then press \'Check\'.',
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -295,64 +296,41 @@ export const hkicoSc1L2: PyStepsLesson = {
     {
       id: 'fix',
       phase: 'fix',
-      program: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should say 0, but they say -50. Which ONE change makes them say 0? Pick 1, then press \'Check\'.',
-        th: 'บล็อกชุดนี้ควรพูดว่า 0 แต่พูดว่า -50 เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พูดว่า 0 {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'The sprite should walk down 50 and come back up, so it says 0, but it says -50. Press \'Run\' to watch the stage, fix the blocks, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'ตัวละครควรเดินลง 50 แล้วเดินกลับขึ้นมา จึงพูดว่า 0 แต่พูดว่า -50 {learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
       },
       hint: {
-        en: 'Follow the direction after each turn, then see where y ends.',
-        th: 'ติดตามทิศทางหลังการหมุนแต่ละครั้ง แล้วดูว่า y จบที่ไหน',
+        en: 'After walking down (direction 180), which turn makes it face up (direction 0)?',
+        th: 'หลังเดินลง (direction 180) ต้องหมุนเท่าไรจึงจะหันขึ้นบน (direction 0)',
       },
       ask: {
-        kind: 'choice',
-        mode: 'program',
-        options: [
-          {
-            id: 'a',
-            text: {
-              en: 'Change \'point in direction 180\' into \'point in direction 0\'.',
-              th: 'เปลี่ยน \'point in direction 180\' เป็น \'point in direction 0\'',
-            },
-            note: { en: 'The sprite walks up to y 50, then right.', th: 'ตัวละครเดินขึ้นไปที่ y 50 แล้วเดินไปทางขวา' },
-          },
-          {
-            id: 'b',
-            text: {
-              en: 'Change the last \'move 50 steps\' into \'move 100 steps\'.',
-              th: 'เปลี่ยน \'move 50 steps\' อันสุดท้ายเป็น \'move 100 steps\'',
-            },
-            note: { en: 'The last move goes left, so y stays at -50.', th: 'การเดินครั้งสุดท้ายไปทางซ้าย y จึงยังเป็น -50' },
-          },
-          {
-            id: 'c',
-            text: {
-              en: 'Change \'turn right 90 degrees\' into \'turn right 180 degrees\'.',
-              th: 'เปลี่ยน \'turn right 90 degrees\' เป็น \'turn right 180 degrees\'',
-            },
-            note: {
-              en: 'The sprite turns round to point up and walks back to y 0.',
-              th: 'ตัวละครหมุนกลับให้หันขึ้น แล้วเดินกลับไปที่ y 0',
-            },
-          },
-          {
-            id: 'd',
-            text: {
-              en: 'Change \'turn right 90 degrees\' into \'turn left 90 degrees\'.',
-              th: 'เปลี่ยน \'turn right 90 degrees\' เป็น \'turn left 90 degrees\'',
-            },
-            note: { en: 'It now walks right, so y stays at -50.', th: 'ตอนนี้เดินไปทางขวา y จึงยังเป็น -50' },
-          },
-          {
-            id: 'e',
-            text: {
-              en: 'Change \'say y position\' into \'say x position\'.',
-              th: 'เปลี่ยน \'say y position\' เป็น \'say x position\'',
-            },
-            note: { en: 'x position is -50 too.', th: 'x position ก็เป็น -50 เหมือนกัน' },
-          },
-        ],
+        kind: 'code',
+        mode: 'fix',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_point","inputs":{"DIRECTION":{"block":{"type":"math_number","fields":{"NUM":180}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":50}}}},"next":{"block":{"type":"sprite_turn_right","inputs":{"DEGREES":{"block":{"type":"math_number","fields":{"NUM":90}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":50}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}}}}}},"x":0,"y":0}]},"variables":[]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['0', 'x: 0, y: 0, direction: 0'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_point","inputs":{"DIRECTION":{"block":{"type":"math_number","fields":{"NUM":180}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":50}}}},"next":{"block":{"type":"sprite_turn_right","inputs":{"DEGREES":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":50}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}}}}}},"x":0,"y":0}]},"variables":[]}',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 2,
+      prompt: {
+        en: 'Point the sprite up, move 60, turn right 90 degrees and move 40. Then make it say its x position and then its y position. Build it with blocks, press \'Run\' to try it, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'ให้ตัวละครหันขึ้นบน เดิน 60 หมุนขวา 90 องศา แล้วเดิน 40 จากนั้นพูด x position ตามด้วย y position {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+      },
+      hint: {
+        en: '\'point in direction 0\' faces up. After \'turn right 90\' it faces right, so the next move changes x.',
+        th: '\'point in direction 0\' หันขึ้นบน หลัง \'turn right 90\' จะหันไปทางขวา การเดินครั้งถัดไปจึงเปลี่ยน x',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_point","inputs":{"DIRECTION":{"block":{"type":"math_number","fields":{"NUM":0}}}},"x":0,"y":0}]},"variables":[]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['40', '60', 'x: 40, y: 60, direction: 90'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_point","inputs":{"DIRECTION":{"block":{"type":"math_number","fields":{"NUM":0}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_turn_right","inputs":{"DEGREES":{"block":{"type":"math_number","fields":{"NUM":90}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}}}}}}}},"x":0,"y":0}]},"variables":[]}',
       },
     },
     {

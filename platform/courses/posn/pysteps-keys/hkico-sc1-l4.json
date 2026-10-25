@@ -7,19 +7,37 @@
   "join": "c",
   "remember": "e",
   "change": "d",
-  "fix": "e",
   "challenge": "a"
  },
  "runs": {
   "predict": {
    "*": "predict"
-  },
+  }
+ },
+ "code": {
   "fix": {
-   "a": "fix-a",
-   "b": "fix-b",
-   "c": "fix-c",
-   "d": "fix-d",
-   "e": "fix-e"
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"d\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":0}}}},\"next\":{\"block\":{\"type\":\"sprite_point\",\"inputs\":{\"DIRECTION\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"d\"}}}}},\"next\":{\"block\":{\"type\":\"sprite_move\",\"inputs\":{\"STEPS\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":50}}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_y\"}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"d\",\"id\":\"d\"}]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"d\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":0}}}},\"next\":{\"block\":{\"type\":\"sprite_point\",\"inputs\":{\"DIRECTION\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"d\"}}}}},\"next\":{\"block\":{\"type\":\"sprite_move\",\"inputs\":{\"STEPS\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":50}}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_y\"}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"d\",\"id\":\"d\"}]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [],
+     "visible": true,
+     "points": 2
+    }
+   ]
+  },
+  "write": {
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"k\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":15}}}},\"next\":{\"block\":{\"type\":\"sprite_change_x\",\"inputs\":{\"DX\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"k\"}}}}},\"next\":{\"block\":{\"type\":\"sprite_change_y\",\"inputs\":{\"DY\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"MULTIPLY\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"k\"}}}},\"B\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":2}}}}}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_x\"}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_y\"}}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"k\",\"id\":\"k\"}]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"k\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":15}}}},\"next\":{\"block\":{\"type\":\"sprite_change_x\",\"inputs\":{\"DX\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"k\"}}}}},\"next\":{\"block\":{\"type\":\"sprite_change_y\",\"inputs\":{\"DY\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"MULTIPLY\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"k\"}}}},\"B\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":2}}}}}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_x\"}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_y\"}}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"k\",\"id\":\"k\"}]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [],
+     "visible": true,
+     "points": 2
+    }
+   ]
   }
  }
 }

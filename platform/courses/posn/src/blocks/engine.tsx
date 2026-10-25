@@ -5,14 +5,12 @@
 // every case the server hands over. A Scratch-look program's output is what the sprite says, then where it stopped.
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import * as Blockly from 'blockly/core';
-import { blockText, runBlocks, traceBlocks, workspaceLines, type BlockProgram, type BlockStep } from './run.ts';
-import { runSprite, stage, type Sprite, type Point } from './sprite.ts';
+import { workspaceLines } from './run.ts';
+import { programLines, readProgram, runProgram, type BlockRunResult } from './program.ts';
 import { BlockView, type BlockLook } from './BlockView.tsx';
 import { SpriteStage } from './SpriteStage.tsx';
 import type { PythonEditorHandle, PythonEditorProps } from '../pycode/PythonEditor.tsx';
 import { CodeTask, type CodeEngine, type CodeTaskProps } from '../pycode/CodeTask.tsx';
-import type { RunResult } from '../pycode/runtime/client.ts';
-import { TRACE_MAX_STEPS } from '../pycode/runtime/execute.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { Locale } from '../types.ts';
 import './blocks.css';
@@ -49,71 +47,6 @@ export const toolboxes: Record<BlockLook, Blockly.utils.toolbox.ToolboxInfo> = {
     variables,
   ] },
 };
-
-/** The program in the text a child saves (Blockly's JSON save); null when it is not a program. */
-export function readProgram(code: string): BlockProgram | null {
-  try {
-    const value = JSON.parse(code) as unknown;
-    return value && typeof value === 'object' && !Array.isArray(value) ? value as BlockProgram : null;
-  } catch { return null; }
-}
-/** The program as text lines (blockText), one per statement block: the replay log and the cast read these. */
-export const programLines = (code: string) => {
-  const program = readProgram(code);
-  if (!program) return '';
-  try { return blockText(program).join('\n'); } catch { return ''; }
-};
-
-/** A stage frame: the sprite and its pen strokes as one block is about to run (the last frame is the end). */
-export interface StageFrame { sprite: Sprite; strokes: Point[][] }
-export type BlockRunResult = RunResult & { frames?: StageFrame[] };
-
-const LOOP = 'The loop ran more than';
-const outOf = (lines: readonly string[]) => lines.map(line => `${line}\n`).join('');
-/** Where a Scratch-look run stopped, as the last line of its output (a case checks it like a printed line). */
-export const spriteEnd = (sprite: Pick<Sprite, 'x' | 'y' | 'direction'>) => `x: ${sprite.x}, y: ${sprite.y}, direction: ${sprite.direction}`;
-
-/** Runs a block program on the case input (`input` as Run and Check give it: one answer per line). trace: the replay's
- * steps (and a Scratch look's stage frames), as runPython's traced run. A loop past the limit is a timeout, as Python's. */
-export function runProgram(code: string, input: string, look: BlockLook, trace = false): BlockRunResult {
-  const answers = input === '' ? [] : input.split('\n');
-  const base = { out: '', error: null, line: null, timedOut: false, truncated: false };
-  const program = readProgram(code);
-  if (!program) return { ...base, kind: 'error', error: 'The blocks could not be read.' };
-  try {
-    let steps: BlockStep[] | undefined; let frames: StageFrame[] | undefined; let output: string[]; let error: string | undefined;
-    if (look === 'scratch') {
-      const run = runSprite(program, answers);
-      output = [...run.said, spriteEnd(run.sprite)]; error = run.error;
-      if (trace) {
-        // the replay: a stage frame with each step (watch runs once per step, the end included)
-        const { api, sprite, said, strokes } = stage();
-        const shots: StageFrame[] = [];
-        steps = traceBlocks(program, answers, { extra: { sprite: api }, printed: said, watch: () => {
-          shots.push({ sprite: { ...sprite, x: api.x(), y: api.y() }, strokes: strokes.map(stroke => [...stroke]) });
-          return { 'x position': api.x(), 'y position': api.y(), direction: api.direction() };
-        } });
-        frames = shots;
-        // the replay's last screen is the whole output, where it stopped included
-        steps[steps.length - 1] = { ...steps.at(-1)!, out: outOf(output) };
-      }
-    } else {
-      const run = runBlocks(program, answers);
-      output = run.output; error = run.error;
-      if (trace) steps = traceBlocks(program, answers);
-    }
-    const timedOut = !!error?.startsWith(LOOP);
-    // the block that was running when it stopped: the last step before the end
-    const line = error && steps && steps.length > 1 ? steps.at(-2)!.line || null : null;
-    const cut = !!steps && steps.length > TRACE_MAX_STEPS;
-    return {
-      ...base, kind: timedOut ? 'timeout' : error ? 'error' : 'ok', out: outOf(output), timedOut, error: timedOut ? null : error ?? null, line,
-      ...(steps ? { steps: cut ? steps.slice(0, TRACE_MAX_STEPS) : steps, traceCut: cut, frames: cut ? frames?.slice(0, TRACE_MAX_STEPS) : frames } : {}),
-    };
-  } catch (caught) {
-    return { ...base, kind: 'error', error: caught instanceof Error ? caught.message : String(caught) };
-  }
-}
 
 /** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */
 export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { look: BlockLook }>(function BlockEditor(

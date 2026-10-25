@@ -1,6 +1,7 @@
-// HKICO BL1 L2: Math blocks (HKICO Blockly module 1, values and blocks; the Owner 24 Oct 11:40: all-choice,
-// 15 points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
-// asks about the program after one block changes, and the fix step picks the one change that prints the goal.
+// HKICO BL1 L2: Math blocks (HKICO Blockly module 1, values and blocks; the Owner 24 Oct 11:40: 15
+// points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
+// asks about the program after one block changes. The fix and write steps are real blocks in the block workspace (the
+// Owner 25 Oct): the child's program runs on the server's cases, the first one shown with its expected screen.
 // The challenge is our own stand-in in the paper's style, not a paper question: the real paper questions wait for a person to
 // read the crops (lesson 5). Recorded with Blockly 13.3.0's JavaScript generator (src/blocks/run.ts); the right answers are
 // in pysteps-keys/hkico-bl1-l2.json, not here.
@@ -113,7 +114,7 @@ export const hkicoBl1L2: PyStepsLesson = {
       id: 'nest',
       phase: 'practise',
       program: 'nest',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
         th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -167,7 +168,7 @@ export const hkicoBl1L2: PyStepsLesson = {
       id: 'round',
       phase: 'practise',
       program: 'round',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
         th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -255,46 +256,41 @@ export const hkicoBl1L2: PyStepsLesson = {
     {
       id: 'fix',
       phase: 'fix',
-      program: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should print 7 (the average of 4, 8 and 9), but they print 15. Which ONE change makes them print 7 (the average of 4, 8 and 9)? Pick 1, then press \'Check\'.',
-        th: 'บล็อกชุดนี้ควรพิมพ์ 7 (the average of 4, 8 and 9) แต่พิมพ์ 15 เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พิมพ์ 7 (the average of 4, 8 and 9) {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read three numbers and print their average. In the example we enter 4, 8 and 9, so the screen should show 7. Press \'Run\' first, fix the blocks, then press \'Check\'.',
+        th: 'รับค่าตัวเลข 3 ตัว แล้วพิมพ์ค่าเฉลี่ย ในตัวอย่าง ป้อน 4, 8 และ 9 จอจึงควรขึ้น 7 {learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
-      hint: { en: 'An average adds everything first, then divides.', th: 'ค่าเฉลี่ยต้องบวกทั้งหมดก่อน แล้วจึงหาร' },
+      hint: {
+        en: 'Press \'Run\': the screen shows 15, because only c was divided by 3. An average adds everything first, then divides.',
+        th: 'กด \'รัน\' จอขึ้น 15 เพราะมีแค่ c ที่ถูกหารด้วย 3 ค่าเฉลี่ยต้องบวกทั้งหมดก่อน แล้วจึงหาร',
+      },
       ask: {
-        kind: 'choice',
-        mode: 'program',
-        options: [
-          {
-            id: 'a',
-            text: { en: 'Change \'÷ 3\' into \'÷ 2\'.', th: 'เปลี่ยน \'÷ 3\' เป็น \'÷ 2\'' },
-            note: { en: '4 + 8 + 4.5 = 16.5.', th: '4 + 8 + 4.5 = 16.5' },
-          },
-          {
-            id: 'b',
-            text: {
-              en: 'Put the whole sum 4 + 8 + 9 into the left slot of \'÷ 3\'.',
-              th: 'ใส่ผลบวกทั้งหมด 4 + 8 + 9 ลงในช่องซ้ายของ \'÷ 3\'',
-            },
-            note: { en: '21 ÷ 3 = 7.', th: '21 ÷ 3 = 7' },
-          },
-          {
-            id: 'c',
-            text: { en: 'Change 9 into 21.', th: 'เปลี่ยน 9 เป็น 21' },
-            note: { en: '4 + 8 + 7 = 19.', th: '4 + 8 + 7 = 19' },
-          },
-          {
-            id: 'd',
-            text: { en: 'Put a round block around the whole sum.', th: 'ครอบผลบวกทั้งหมดด้วยบล็อก round' },
-            note: { en: '15 is already whole: still 15.', th: '15 เป็นจำนวนเต็มอยู่แล้ว ยังได้ 15' },
-          },
-          {
-            id: 'e',
-            text: { en: 'Change the outer \'+\' into \'×\'.', th: 'เปลี่ยน \'+\' ตัวนอกสุดเป็น \'×\'' },
-            note: { en: '4 × (8 + 3) = 44.', th: '4 × (8 + 3) = 44' },
-          },
-        ],
+        kind: 'code',
+        mode: 'fix',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"a"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"a?"}}}}}}},"next":{"block":{"type":"variables_set","fields":{"VAR":{"id":"b"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"b?"}}}}}}},"next":{"block":{"type":"variables_set","fields":{"VAR":{"id":"c"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"c?"}}}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"math_arithmetic","fields":{"OP":"ADD"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"a"}}}},"B":{"block":{"type":"math_arithmetic","fields":{"OP":"ADD"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"b"}}}},"B":{"block":{"type":"math_arithmetic","fields":{"OP":"DIVIDE"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"c"}}}},"B":{"block":{"type":"math_number","fields":{"NUM":3}}}}}}}}}}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"a","id":"a"},{"name":"b","id":"b"},{"name":"c","id":"c"}]}',
+        visibleCases: [{ id: 'case-1', input: ['4', '8', '9'], expected: ['7'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"a"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"a?"}}}}}}},"next":{"block":{"type":"variables_set","fields":{"VAR":{"id":"b"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"b?"}}}}}}},"next":{"block":{"type":"variables_set","fields":{"VAR":{"id":"c"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"c?"}}}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"math_arithmetic","fields":{"OP":"DIVIDE"},"inputs":{"A":{"block":{"type":"text","fields":{"TEXT":"___"}}},"B":{"block":{"type":"math_number","fields":{"NUM":3}}}}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"a","id":"a"},{"name":"b","id":"b"},{"name":"c","id":"c"}]}',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 2,
+      prompt: {
+        en: 'Read a number of minutes m (a whole number, 0 or more). Print the whole hours, then the minutes left over. In the example we enter 135, so the screen should show 2, then 15. Build it with blocks, press \'Run\' to try it, then press \'Check\'.',
+        th: 'รับค่าจำนวนนาที m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) พิมพ์จำนวนชั่วโมงเต็ม แล้วพิมพ์นาทีที่เหลือ ในตัวอย่าง ป้อน 135 จอจึงควรขึ้น 2 แล้ว 15 {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Whole hours: \'round down\' of m ÷ 60. Minutes left over: \'remainder of\' m ÷ 60.',
+        th: 'ชั่วโมงเต็ม: \'round down\' ของ m ÷ 60 นาทีที่เหลือ: \'remainder of\' m ÷ 60',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"m"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"m?"}}}}}}},"x":0,"y":0}]},"variables":[{"name":"m","id":"m"}]}',
+        visibleCases: [{ id: 'case-1', input: ['135'], expected: ['2', '15'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"m"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"m?"}}}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"math_round","fields":{"OP":"ROUNDDOWN"},"inputs":{"NUM":{"block":{"type":"math_arithmetic","fields":{"OP":"DIVIDE"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"m"}}}},"B":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"math_modulo","inputs":{"DIVIDEND":{"block":{"type":"variables_get","fields":{"VAR":{"id":"m"}}}},"DIVISOR":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"m","id":"m"}]}',
       },
     },
     {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { programLines, runProgram } from './engine.tsx';
+import { programLines, runProgram } from './program.ts';
 import { chain, num, print, program, text } from './samples.ts';
 
 const save = (value: unknown) => JSON.stringify(value);

@@ -95,39 +95,23 @@
   "out": "-100\n",
   "error": null
  },
- "fix": {
-  "hash": "fcc3b37b03a151a87250332da813e545aa380012b41126a2cd767af15925b01f",
-  "out": "-50\n",
-  "error": null
- },
- "fix-a": {
-  "hash": "997621bcc4a4fc902eabe8b9b5ebe3f98c304cb43b4990ea95f8d94ed69f9fb1",
-  "out": "50\n",
-  "error": null
- },
- "fix-b": {
-  "hash": "01c4c5da1875bc13421a67e859cfe025b7866f19e2e3effcf97cc051c6b2bd6a",
-  "out": "-50\n",
-  "error": null
- },
- "fix-c": {
-  "hash": "11620f6a64b64aaf8586ee8b4da99106e8cd78d9cd9df59cf81b8e1c786e5234",
-  "out": "0\n",
-  "error": null
- },
- "fix-d": {
-  "hash": "58985cc1fe37bf0c221e246954b611c1620912cebf3f0ba8ee31238e26a6a322",
-  "out": "-50\n",
-  "error": null
- },
- "fix-e": {
-  "hash": "2e71e4b73d6cfbf60c72b494e680274c9a4a8650d34cfc9a816f10f86688abb2",
-  "out": "-50\n",
-  "error": null
- },
  "challenge": {
   "hash": "f5121b8d7d39d8f0fc4d9a8556018ffc069279f5b36e6e9e22d01b93a3dec15f",
   "out": "180\n-70\n",
   "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "0\nx: 0, y: 0, direction: 0\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "40\n60\nx: 40, y: 60, direction: 90\n",
+    "error": null
+   }
+  }
  }
 }

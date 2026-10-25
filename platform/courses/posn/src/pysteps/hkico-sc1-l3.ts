@@ -1,7 +1,8 @@
 // HKICO SC1 L3: Repeat (HKICO Scratch module 1, motion and the stage; the Owner 24 Oct 11:40 order,
-// shaped like HKICO Blockly module 1: all-choice, 15 points, 5 cards A-E). The question is "What does the sprite say?":
-// each 'say' block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one
-// block changes, and the fix step picks the one change that says the goal. The challenge is our own stand-in in the
+// shaped like HKICO Blockly module 1: 15 points, 5 cards A-E). The question is "What does the sprite say?": each 'say'
+// block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one block
+// changes. The fix and write steps are real blocks in the block workspace (the Owner 25 Oct), checked on the server's case:
+// what the sprite says, then where it stops. The challenge is our own stand-in in the
 // paper's style, not a paper question (the Scratch papers wait for the Owner, lesson 5). Recorded with Blockly 13.3.0
 // and our sprite stage (src/blocks/sprite.ts); the right answers are in pysteps-keys/hkico-sc1-l3.json, not here.
 import type { PyStepsLesson } from './types.ts';
@@ -128,7 +129,7 @@ export const hkicoSc1L3: PyStepsLesson = {
       id: 'square',
       phase: 'practise',
       program: 'square',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What does the sprite say? Pick 1, then press \'Check\'.',
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -182,7 +183,7 @@ export const hkicoSc1L3: PyStepsLesson = {
       id: 'nested',
       phase: 'practise',
       program: 'nested',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What does the sprite say? Pick 1, then press \'Check\'.',
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -286,61 +287,41 @@ export const hkicoSc1L3: PyStepsLesson = {
     {
       id: 'fix',
       phase: 'fix',
-      program: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should say 0, but they say -20. Which ONE change makes them say 0? Pick 1, then press \'Check\'.',
-        th: 'บล็อกชุดนี้ควรพูดว่า 0 แต่พูดว่า -20 เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พูดว่า 0 {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'The sprite should walk a whole square and come back, so it says 0, but it says -20. Press \'Run\' to watch the stage, fix the blocks, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'ตัวละครควรเดินครบสี่เหลี่ยมจัตุรัสแล้วกลับมาที่เดิม จึงพูดว่า 0 แต่พูดว่า -20 {learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
       },
-      hint: { en: 'Draw the path for each change and see where y ends.', th: 'วาดเส้นทางของแต่ละแบบ แล้วดูว่า y จบที่ไหน' },
+      hint: {
+        en: 'A square has 4 sides. How many times must the loop run?',
+        th: 'สี่เหลี่ยมจัตุรัสมี 4 ด้าน ลูปต้องทำงานกี่รอบ',
+      },
       ask: {
-        kind: 'choice',
-        mode: 'program',
-        options: [
-          {
-            id: 'a',
-            text: {
-              en: 'Change \'move 20 steps\' into \'move 40 steps\'.',
-              th: 'เปลี่ยน \'move 20 steps\' เป็น \'move 40 steps\'',
-            },
-            note: { en: 'Every side is longer, so y goes down to -40.', th: 'ทุกด้านยาวขึ้น y จึงลงไปถึง -40' },
-          },
-          {
-            id: 'b',
-            text: {
-              en: 'Change \'turn right 90 degrees\' into \'turn left 90 degrees\'.',
-              th: 'เปลี่ยน \'turn right 90 degrees\' เป็น \'turn left 90 degrees\'',
-            },
-            note: {
-              en: 'Turning left walks the square upwards: y ends at 20.',
-              th: 'หมุนซ้ายทำให้เดินสี่เหลี่ยมขึ้นด้านบน: y จบที่ 20',
-            },
-          },
-          {
-            id: 'c',
-            text: {
-              en: 'Change \'repeat 3 times\' into \'repeat 2 times\'.',
-              th: 'เปลี่ยน \'repeat 3 times\' เป็น \'repeat 2 times\'',
-            },
-            note: { en: 'After 2 sides y is still -20.', th: 'หลังเดิน 2 ด้าน y ยังเป็น -20' },
-          },
-          {
-            id: 'd',
-            text: {
-              en: 'Change \'repeat 3 times\' into \'repeat 4 times\'.',
-              th: 'เปลี่ยน \'repeat 3 times\' เป็น \'repeat 4 times\'',
-            },
-            note: { en: 'The fourth side brings the sprite back to (0, 0).', th: 'ด้านที่ 4 พาตัวละครกลับมาที่ (0, 0)' },
-          },
-          {
-            id: 'e',
-            text: {
-              en: 'Change \'move 20 steps\' into \'move 10 steps\'.',
-              th: 'เปลี่ยน \'move 20 steps\' เป็น \'move 10 steps\'',
-            },
-            note: { en: 'Shorter sides: y ends at -10.', th: 'ด้านสั้นลง: y จบที่ -10' },
-          },
-        ],
+        kind: 'code',
+        mode: 'fix',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"controls_repeat_ext","inputs":{"TIMES":{"block":{"type":"math_number","fields":{"NUM":3}}},"DO":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":20}}}},"next":{"block":{"type":"sprite_turn_right","inputs":{"DEGREES":{"block":{"type":"math_number","fields":{"NUM":90}}}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}},"x":0,"y":0}]},"variables":[]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['0', 'x: 0, y: 0, direction: 90'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"controls_repeat_ext","inputs":{"TIMES":{"block":{"type":"text","fields":{"TEXT":"___"}}},"DO":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":20}}}},"next":{"block":{"type":"sprite_turn_right","inputs":{"DEGREES":{"block":{"type":"math_number","fields":{"NUM":90}}}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"x":0,"y":0}]},"variables":[]}',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 2,
+      prompt: {
+        en: 'Make a staircase: repeat 3 times, move 20 and change y by 10. Then make the sprite say its x position and then its y position. Build it with blocks, press \'Run\' to try it, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'สร้างบันได: ทำซ้ำ 3 รอบ เดิน 20 แล้วเปลี่ยน y เพิ่ม 10 จากนั้นให้ตัวละครพูด x position ตามด้วย y position {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+      },
+      hint: {
+        en: 'Put \'move 20\' and \'change y by 10\' inside \'repeat 3\'. The \'say\' blocks go after the loop.',
+        th: 'ใส่ \'move 20\' และ \'change y by 10\' ไว้ใน \'repeat 3\' บล็อก \'say\' อยู่หลังลูป',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":20}}}},"x":0,"y":0}]},"variables":[]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['60', '30', 'x: 60, y: 30, direction: 90'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"controls_repeat_ext","inputs":{"TIMES":{"block":{"type":"math_number","fields":{"NUM":3}}},"DO":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_change_y","inputs":{"DY":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}},"x":0,"y":0}]},"variables":[]}',
       },
     },
     {

@@ -1,6 +1,7 @@
-// HKICO BL1 L1: Variables: set, change and print (HKICO Blockly module 1, values and blocks; the Owner 24 Oct 11:40: all-choice,
-// 15 points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
-// asks about the program after one block changes, and the fix step picks the one change that prints the goal.
+// HKICO BL1 L1: Variables: set, change and print (HKICO Blockly module 1, values and blocks; the Owner 24 Oct 11:40: 15
+// points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
+// asks about the program after one block changes. The fix and write steps are real blocks in the block workspace (the
+// Owner 25 Oct): the child's program runs on the server's cases, the first one shown with its expected screen.
 // The challenge is our own stand-in in the paper's style, not a paper question: the real paper questions wait for a person to
 // read the crops (lesson 5). Recorded with Blockly 13.3.0's JavaScript generator (src/blocks/run.ts); the right answers are
 // in pysteps-keys/hkico-bl1-l1.json, not here.
@@ -125,7 +126,7 @@ export const hkicoBl1L1: PyStepsLesson = {
       id: 'order',
       phase: 'practise',
       program: 'order',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
         th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -176,7 +177,7 @@ export const hkicoBl1L1: PyStepsLesson = {
       id: 'swap',
       phase: 'practise',
       program: 'swap',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
         th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -283,52 +284,41 @@ export const hkicoBl1L1: PyStepsLesson = {
     {
       id: 'fix',
       phase: 'fix',
-      program: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should print 20, but they print 12. Which ONE change makes them print 20? Pick 1, then press \'Check\'.',
-        th: 'บล็อกชุดนี้ควรพิมพ์ 20 แต่พิมพ์ 12 เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พิมพ์ 20 {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'The keeper\'s score s gets 5 bonus points. Read s (a whole number) and print the new score. In the example we enter 10, so the screen should show 15. Press \'Run\' first, fix the blocks, then press \'Check\'.',
+        th: 'คะแนน s ของผู้ดูแลได้โบนัสเพิ่ม 5 คะแนน รับค่า s (จำนวนเต็ม) แล้วพิมพ์คะแนนใหม่ ในตัวอย่าง ป้อน 10 จอจึงควรขึ้น 15 {learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Run each change in your head and see what a is at the print.',
-        th: 'ลองทำแต่ละแบบในใจ แล้วดูว่า a เป็นเท่าไรตอน print',
+        en: 'Press \'Run\' with 10: the screen shows 10. Which variable does \'change … by\' add to?',
+        th: 'กด \'รัน\' ด้วย 10 จอขึ้น 10 บล็อก \'change … by\' บวกเพิ่มให้ตัวแปรไหน',
       },
       ask: {
-        kind: 'choice',
-        mode: 'program',
-        options: [
-          {
-            id: 'a',
-            text: { en: 'Change \'set b to 4\' into \'set b to 20\'.', th: 'เปลี่ยน \'set b to 4\' เป็น \'set b to 20\'' },
-            note: { en: 'a becomes 8 + 20 = 28.', th: 'a กลายเป็น 8 + 20 = 28' },
-          },
-          {
-            id: 'b',
-            text: {
-              en: 'Change \'change a by b\' into \'change a by 12\'.',
-              th: 'เปลี่ยน \'change a by b\' เป็น \'change a by 12\'',
-            },
-            note: { en: '8 + 12 = 20.', th: '8 + 12 = 20' },
-          },
-          {
-            id: 'c',
-            text: { en: 'Move \'print a\' above \'change a by b\'.', th: 'ย้าย \'print a\' ไปไว้เหนือ \'change a by b\'' },
-            note: { en: 'a is printed while it is still 8.', th: 'a ถูกพิมพ์ตอนที่ยังเป็น 8' },
-          },
-          {
-            id: 'd',
-            text: {
-              en: 'Change \'change a by b\' into \'set a to b\'.',
-              th: 'เปลี่ยน \'change a by b\' เป็น \'set a to b\'',
-            },
-            note: { en: 'a is replaced by 4.', th: 'a ถูกแทนที่ด้วย 4' },
-          },
-          {
-            id: 'e',
-            text: { en: 'Change \'set a to 8\' into \'set a to 12\'.', th: 'เปลี่ยน \'set a to 8\' เป็น \'set a to 12\'' },
-            note: { en: '12 + 4 = 16.', th: '12 + 4 = 16' },
-          },
-        ],
+        kind: 'code',
+        mode: 'fix',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"s"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"s?"}}}}}}},"next":{"block":{"type":"variables_set","fields":{"VAR":{"id":"bonus"}},"inputs":{"VALUE":{"block":{"type":"math_number","fields":{"NUM":5}}}},"next":{"block":{"type":"math_change","fields":{"VAR":{"id":"bonus"}},"inputs":{"DELTA":{"block":{"type":"variables_get","fields":{"VAR":{"id":"s"}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"variables_get","fields":{"VAR":{"id":"s"}}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"s","id":"s"},{"name":"bonus","id":"bonus"}]}',
+        visibleCases: [{ id: 'case-1', input: ['10'], expected: ['15'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"s"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"s?"}}}}}}},"next":{"block":{"type":"variables_set","fields":{"VAR":{"id":"bonus"}},"inputs":{"VALUE":{"block":{"type":"math_number","fields":{"NUM":5}}}},"next":{"block":{"type":"math_change","fields":{"VAR":{"id":"s"}},"inputs":{"DELTA":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"variables_get","fields":{"VAR":{"id":"s"}}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"s","id":"s"},{"name":"bonus","id":"bonus"}]}',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 2,
+      prompt: {
+        en: 'Read a number n. Print n, then change n by 5 and print n again. In the example we enter 8, so the screen should show 8, then 13. Build it with blocks, press \'Run\' to try it, then press \'Check\'.',
+        th: 'รับค่าตัวเลข n พิมพ์ n แล้วเปลี่ยน n เพิ่มขึ้น 5 (change n by 5) แล้วพิมพ์ n อีกครั้ง ในตัวอย่าง ป้อน 8 จอจึงควรขึ้น 8 แล้ว 13 {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '\'change n by 5\' adds 5 to n. Print n once before it and once after it.',
+        th: '\'change n by 5\' บวก 5 เข้า n พิมพ์ n หนึ่งครั้งก่อนบล็อกนี้ และอีกครั้งหลังบล็อกนี้',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"n"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"n?"}}}}}}},"x":0,"y":0}]},"variables":[{"name":"n","id":"n"}]}',
+        visibleCases: [{ id: 'case-1', input: ['8'], expected: ['8', '13'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"n"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"NUMBER"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"n?"}}}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"math_change","fields":{"VAR":{"id":"n"}},"inputs":{"DELTA":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"n","id":"n"}]}',
       },
     },
     {

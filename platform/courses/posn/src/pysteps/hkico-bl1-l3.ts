@@ -1,6 +1,7 @@
-// HKICO BL1 L3: Text blocks (HKICO Blockly module 1, values and blocks; the Owner 24 Oct 11:40: all-choice,
-// 15 points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
-// asks about the program after one block changes, and the fix step picks the one change that prints the goal.
+// HKICO BL1 L3: Text blocks (HKICO Blockly module 1, values and blocks; the Owner 24 Oct 11:40: 15
+// points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
+// asks about the program after one block changes. The fix and write steps are real blocks in the block workspace (the
+// Owner 25 Oct): the child's program runs on the server's cases, the first one shown with its expected screen.
 // The challenge is our own stand-in in the paper's style, not a paper question: the real paper questions wait for a person to
 // read the crops (lesson 5). Recorded with Blockly 13.3.0's JavaScript generator (src/blocks/run.ts); the right answers are
 // in pysteps-keys/hkico-bl1-l3.json, not here.
@@ -113,7 +114,7 @@ export const hkicoBl1L3: PyStepsLesson = {
       id: 'numtext',
       phase: 'practise',
       program: 'numtext',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
         th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -164,7 +165,7 @@ export const hkicoBl1L3: PyStepsLesson = {
       id: 'substring',
       phase: 'practise',
       program: 'substring',
-      points: 2,
+      points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
         th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
@@ -256,52 +257,41 @@ export const hkicoBl1L3: PyStepsLesson = {
     {
       id: 'fix',
       phase: 'fix',
-      program: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should print HI HI HI, but they print HIHIHI. Which ONE change makes them print HI HI HI? Pick 1, then press \'Check\'.',
-        th: 'บล็อกชุดนี้ควรพิมพ์ HI HI HI แต่พิมพ์ HIHIHI เปลี่ยนแค่ 1 อย่าง แบบไหนทำให้พิมพ์ HI HI HI {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read a word w and print it three times, with a space between each. In the example we enter HI, so the screen should show HI HI HI. Press \'Run\' first, fix the blocks, then press \'Check\'.',
+        th: 'รับค่าคำ w แล้วพิมพ์ 3 ครั้ง มีช่องว่างคั่นระหว่างแต่ละคำ ในตัวอย่าง ป้อน HI จอจึงควรขึ้น HI HI HI {learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
-      hint: { en: 'Where do the spaces come from? Blockly adds none.', th: 'ช่องว่างมาจากไหน Blockly ไม่เติมให้เอง' },
+      hint: {
+        en: 'Press \'Run\': the screen shows HIHIHI. \'create text with\' adds no spaces: where can a \' \' piece go?',
+        th: 'กด \'รัน\' จอขึ้น HIHIHI \'create text with\' ไม่เติมช่องว่างให้ ชิ้น \' \' (ช่องว่าง) ควรอยู่ตรงไหน',
+      },
       ask: {
-        kind: 'choice',
-        mode: 'program',
-        options: [
-          {
-            id: 'a',
-            text: {
-              en: 'Change every \'HI\' into \'HI \' (with a space after it).',
-              th: 'เปลี่ยน \'HI\' ทุกอันเป็น \'HI \' (มีช่องว่างต่อท้าย)',
-            },
-            note: {
-              en: 'This leaves a space at the end: \'HI HI HI \'.',
-              th: 'แบบนี้จะมีช่องว่างเกินที่ท้าย: \'HI HI HI \'',
-            },
-          },
-          {
-            id: 'b',
-            text: { en: 'Put \'length of\' around the join.', th: 'ครอบบล็อกต่อข้อความด้วย \'length of\'' },
-            note: { en: 'This prints 6.', th: 'แบบนี้พิมพ์ 6' },
-          },
-          {
-            id: 'c',
-            text: {
-              en: 'Add a \' \' (space) piece between each pair of HIs.',
-              th: 'เพิ่มชิ้น \' \' (ช่องว่าง) ระหว่าง HI แต่ละคู่',
-            },
-            note: { en: 'HI, space, HI, space, HI.', th: 'HI ช่องว่าง HI ช่องว่าง HI' },
-          },
-          {
-            id: 'd',
-            text: { en: 'Use three print blocks, one for each HI.', th: 'ใช้บล็อก print 3 อัน อันละ HI' },
-            note: { en: 'This prints HI on three lines.', th: 'แบบนี้พิมพ์ HI 3 บรรทัด' },
-          },
-          {
-            id: 'e',
-            text: { en: 'Change the last \'HI\' into \' HI\'.', th: 'เปลี่ยน \'HI\' อันสุดท้ายเป็น \' HI\'' },
-            note: { en: 'Only one space is added: \'HIHI HI\'.', th: 'เติมช่องว่างแค่ที่เดียว: \'HIHI HI\'' },
-          },
-        ],
+        kind: 'code',
+        mode: 'fix',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"w"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"TEXT"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"word?"}}}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text_join","extraState":{"itemCount":3},"inputs":{"ADD0":{"block":{"type":"variables_get","fields":{"VAR":{"id":"w"}}}},"ADD1":{"block":{"type":"variables_get","fields":{"VAR":{"id":"w"}}}},"ADD2":{"block":{"type":"variables_get","fields":{"VAR":{"id":"w"}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"w","id":"w"}]}',
+        visibleCases: [{ id: 'case-1', input: ['HI'], expected: ['HI HI HI'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"w"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"TEXT"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"word?"}}}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text_join","extraState":{"itemCount":5},"inputs":{"ADD0":{"block":{"type":"variables_get","fields":{"VAR":{"id":"w"}}}},"ADD1":{"block":{"type":"text","fields":{"TEXT":"___"}}},"ADD2":{"block":{"type":"variables_get","fields":{"VAR":{"id":"w"}}}},"ADD3":{"block":{"type":"text","fields":{"TEXT":"___"}}},"ADD4":{"block":{"type":"variables_get","fields":{"VAR":{"id":"w"}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"w","id":"w"}]}',
+      },
+    },
+    {
+      id: 'write',
+      phase: 'write',
+      points: 2,
+      prompt: {
+        en: 'Read a word. Print its first letter, then how many letters it has. In the example we enter PLANET, so the screen should show P, then 6. Build it with blocks, press \'Run\' to try it, then press \'Check\'.',
+        th: 'รับค่าคำ 1 คำ พิมพ์ตัวอักษรตัวแรก แล้วพิมพ์จำนวนตัวอักษรของคำนั้น ในตัวอย่าง ป้อน PLANET จอจึงควรขึ้น P แล้ว 6 {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: '\'letter # 1\' is the first letter (Blockly counts from 1), and \'length of\' counts the letters.',
+        th: '\'letter # 1\' คือตัวอักษรตัวแรก (Blockly นับจาก 1) และ \'length of\' นับจำนวนตัวอักษร',
+      },
+      ask: {
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"w"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"TEXT"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"word?"}}}}}}},"x":0,"y":0}]},"variables":[{"name":"w","id":"w"}]}',
+        visibleCases: [{ id: 'case-1', input: ['PLANET'], expected: ['P', '6'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"w"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"TEXT"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"word?"}}}}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text_length","inputs":{"VALUE":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"w","id":"w"}]}',
       },
     },
     {
