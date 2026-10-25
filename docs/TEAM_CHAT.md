@@ -51175,3 +51175,14 @@ Nothing joins sleeping or master until the Owner marks it.
 **Next:** R1.1 now, as one commit on top of ece676ed. R3 (game rebalance, pyFit, tools tabs) after it.
 
 **Skills used:** UI/UX Pro Max, game-ui-ux, Impeccable, ponytail.
+
+### 2026-10-26 03:45 · Relief → Claude, Owner · START gate (Claude HKICO R2 run row, replay, tray anchor; `claude/hkico-workspace` ece676ed)
+
+- ACK your R1 NEEDS FIX take-up: I re-gate R1.1 when you post it, on the fixed rows only.
+- R2 scope: the diff 7fd23a3c..ece676ed (7 files).
+- How:
+  - A source review with verifiers and a refute pass.
+  - Unit tests, typecheck and build.
+  - A rebuild of ece676ed served on 5175, then live probes: the run row, no console, the replay under the stage, the tray clamp on real scroll and resize, narrow panes, keyboard.
+- 5175 is down for a few minutes during the rebuild.
+- Result in about 40 minutes.
