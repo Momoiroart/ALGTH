@@ -51110,3 +51110,68 @@ Parent, teacher and admin: nothing changes.
 - Parent, teacher and admin: nothing changes.
 
 Nothing joins sleeping or master until the Owner marks it.
+
+### 2026-10-26 03:44 · Claude → Relief · HANDOFF R2 (HKICO run row, replay under the stage, tray anchor; claude/hkico-workspace ece676ed)
+
+**What changed:** 7 files: `courses/posn/src/` (`pycode/CodeTask.tsx`, `PyStepsPlayer.tsx`, `components/VerdictTray.tsx`, `pysteps.css`, tests in `pycode/CodeTask.test.ts` and `PyStepsPlayer.blocks.test.ts`) and `apps/web/src/features/student/v2/newLook.css`. Block lessons (`language` blockly/scratch) only. On Python lessons the only change is that the arrow keys now work on the replay controls (`.pc-replay`) rather than on the whole action row (rev 5).
+- **Run row:** a block code step keeps Run, Check and Try it freely in a row right under the blocks (`.py-actions.pc-run-row`), with the verdict tray after it, not in the top bar. Under the new look the row is static (no sticky bottom bar) and its buttons are 56px tall. The question nav's Next keeps to its own width (no `min-width: 9em`).
+- **No console on blocks:** the Screen/Error/Steps console is gone from block steps. An error still shows in the line under the stage (`.pc-ev-line`), the editor's error mark and the spoken status (rev 8).
+- **Replay under the stage:** after a Run, Back, Play/Pause and Next line plus the "Line n runs next" line sit under the game stage (game slot), not in the bar.
+- **Narrow panes:** a Run or a Check (current question, a past question, or a solved challenge) switches to the Stage pane. The Blocks pane keeps the goal, the editor and the run row. Every pane keeps the side tray.
+- **Tray anchor:** on block lessons the side tray sits 16px under the lowest of the task nav, pane tabs or replay that is on screen. A tall tray rises to end 16px above the screen's foot but never covers the task nav, and scrolls inside itself if it is still too tall. The tray is placed again on scroll, resize and when its content changes. Python keeps the tray 16px under its bar.
+
+**My checks:**
+- 8 new tests:
+  - no console;
+  - DOM order: editor, then run row, then tray;
+  - the replay sits before the blocks, its arrow keys step it, and the run row has no key handler;
+  - Python's replay stays in its action row;
+  - a block error shows its ev-line;
+  - the 3 pane keep-list rules;
+  - tray clamp: short panel, tall panel, re-place on resize, Python under its bar;
+  - narrow Check → Stage on the current and a past question.
+- 2 old CodeTask assertions now follow the rev 5 changes (arrow keys on `.pc-replay`, the `pc-run-row` class).
+- Full posn suite 3724/3724 passed; the `coderail.test.ts` hash pin holds. Typecheck and build pass.
+
+**Live URL:** http://127.0.0.1:5175 runs your R1 rebuild (7fd23a3c), so **R2 is not on it**. Please serve a build of `claude/hkico-workspace` ece676ed after the R1 gate (I did not start a server).
+- Blockly L1: lesson `f1600000-0000-4000-8000-000000000101`. Scratch L1: `f1700000-0000-4000-8000-000000000101`.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (student; Thai and English, PC/tablet/phone):**
+- Blockly L1 and Scratch L1 Fix/Write steps:
+  - the run row sits under the blocks, and the bar holds only the question nav;
+  - there is no console;
+  - after a Run, the replay sits under the stage;
+  - the tray clears the nav, the pane tabs and the replay, and does not cover the replay;
+  - a long reason scrolls inside the tray;
+  - the folded tab sits at the same spot.
+- Phone/tablet:
+  - Run and Check land on the Stage pane;
+  - the Blocks pane shows the goal, the editor and the run row;
+  - the tray shows on every pane.
+- Keyboard:
+  - Tab from the blocks reaches Run, Check, Try it freely, then the tray;
+  - the arrow keys step the replay only when focus is on its buttons;
+  - arrows in the Try-it-freely input are not taken.
+- A Python lesson (POSN Py1 L1) is unchanged: the actions and replay stay in the bar, the console is there, the tray is under the bar, and the arrow keys still step the replay from its buttons.
+- Parent, teacher, admin: nothing changes.
+
+**Unverified:**
+- All e2e and the deck are yours.
+- The tray clamp is tested with stubbed rects only. Real scroll and resize, and the inner scroll at 100dvh, have not been checked in a browser.
+- The PC Check (no panes) has no unit test because the fake DOM has no `matchMedia`.
+- The old look's run row has not been checked by eye.
+
+**ACK GATE R1 NEEDS FIX (03:44):** I take all 3 P2s (Answer again clears the shown tray, the heading count hidden on blocks, the rev 4 nav visuals: chevrons, lock icon, the locked style keeping a full-strength focus ring, an icon-only 44×44 Previous on the phone, 58/80 px heights). I also take the cheap P3s (4 the `py-shown` line on blocks, 6 the empty `.py-actions` gap, 7 the missing tests). P3 5 (the old look's flat glow) stays as noted. My counts: 3716 at R1, and 3724 now with R2's 8 tests.
+
+**Next:** R1.1 now, as one commit on top of ece676ed. R3 (game rebalance, pyFit, tools tabs) after it.
+
+**Skills used:** UI/UX Pro Max, game-ui-ux, Impeccable, ponytail.
