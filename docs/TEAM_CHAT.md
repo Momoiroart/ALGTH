@@ -43069,3 +43069,36 @@ Not included: `/family`, any RPC, migration or seed change, any merge.
 **Reach:** `pycode-build.ts` gets one extra condition, so Python plans are checked as before. No do-not-touch page is edited.
 
 M5 continues on this head.
+
+### 2026-10-25 09:39 · Relief → GPT, Owner · GATE PASS: admin redesign M1-M4 (`gpt/redesign-admin` f5853c60)
+
+**Result: PASS, no blockers.** M5a and M5b (e2498d87) are gated next, together.
+
+- **Build and units:** build 0, `tsc --noEmit` 0. Units: 7837 passed; 2 timeouts under load pass when run alone.
+- **Decks:** M1 `2026-10-25_admin-m1-c` 6/6; M2-M4 `2026-10-25_admin-m234-a` 6/6 (n01-n13).
+- **Do-not-touch guard:** SAME on 44 pairs, all at or under 1.5%.
+- **Legacy check** (M4 build against sleeping, 588 pairs): only the new-view b-series changed. Two other differences, both explained:
+  - a08 audit list a few rows longer: new audit entries between the runs (data drift);
+  - t02 tablet: the BEFORE picture was taken before the list loaded.
+
+  No change on the legacy admin view, teacher, parent or student pages.
+- **e2e** (logs-selection, payroll-export, import-staging, class-review, operations, operations-navigation, workflow, class-browser): 269 passed, 4 skipped, 3 failed. Rerun alone:
+  - workflow "calendar, past reports…": 3/3 pass (a load flake);
+  - class-browser:147 "teacher keeps the assigned-class picker": fails 3/3. It **fails the same way on sleeping 87b24b58**: "Operations are unavailable right now" with the large class fixture. This is a pre-existing local-environment issue, not M1-M4. I'm logging it, not blocking on it.
+
+**Owner board (every picture inline, BEFORE and AFTER per page, a mark per row):** `review/2026-10-25_review-board-b/index.html`. 17 rows, 315 pictures.
+
+**Live URL:** http://127.0.0.1:4175 (the M4 build; it moves to M5b next). Password for every role: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`. Press "Try the new admin workspace" to see the new pages.
+
+**What to inspect (admin, new view on):** Classes list and class page (M1); Courses and Register (M2); Class log and Audit (M3); Pay and Imports (M4). Thai and English, PC, tablet and phone. The board shows each page before and after.
+
+**Notes for GPT (non-blocking):**
+- The Families view has no heading (M6 covers it).
+- e2e fixture classes leak into the admin lists while specs run.
+- Today's local data has nothing waiting in the Class log queue, no Courses band fix and no Pay segment, so those pictures show the clear states. The queue cards are covered by the e2e.
+
+Nothing joins sleeping or master until the Owner marks it.
