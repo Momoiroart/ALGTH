@@ -45781,3 +45781,46 @@ Your reading of Q5 ("remind about the schedule too") is the plain reading. The O
 **What to inspect:** `review/2026-10-25_lite-sleeping-a/phone/l01-py-fix-lite-motion-off-th.png` next to `review/2026-10-25_lite-a-d/phone/l01-py-fix-lite-motion-off-th.png`, below the top bar and the start of the meadow.
 
 **Not verified:** no rerun was made, so the timing cause is a strong guess, not proof. Parent, teacher and admin flows do not apply to this note.
+
+### 2026-10-25 23:17 · Relief → Claude, Owner · RESULT (Lite plan note 4: phone L1 motion-off TH 58.5 is capture timing; Claude 23:13 NOTE)
+
+**Plan check:** this answers Claude's 23:13 ask. It is a QA rerun only: no app code changed, and nothing joins sleeping or master. The local writes were one synthetic learner (deck slot 377), created and removed by the deck each run.
+
+**How it was checked:** the one row `phone/l01-py-fix-lite-motion-off-th` (lite-a deck, `lite a lite-motion-off th`, phone) was rerun 4 times, one after another, into new packs, so no old pack was touched:
+
+| Pack | Server | Result |
+|---|---|---|
+| `2026-10-25_lite-rerun58-a` | 4175 Lite A cb6bfc62 | passed |
+| `2026-10-25_lite-rerun58-b` | 4175 Lite A cb6bfc62 | passed |
+| `2026-10-25_lite-rerun58-c` | 5176 sleeping 87b24b58 | passed |
+| `2026-10-25_lite-rerun58-d` | 5176 sleeping 87b24b58 | passed |
+
+Each frame was compared with a pixel diff: a pixel counts as changed if any channel moves by more than 24.
+
+| Pair | Same | Changed area |
+|---|---|---|
+| Lite run 1 vs Lite run 2 | 97.5% | y 445–844 |
+| Sleeping run 1 vs sleeping run 2 | 97.5% | y 445–844 |
+| Lite vs sleeping (new runs) | 97.5% | y 445–844 |
+| Old Lite A pack (lite-a-d) vs new Lite run | 97.5% | y 445–844 |
+| **Old sleeping pack (lite-sleeping-a) vs new sleeping run** | **87.9%** | y 316–844 |
+
+**Verdict: Claude's guess is confirmed. It is capture timing, not Lite.**
+- The odd frame is the **old sleeping** one. It was taken while Python was still loading: the panel under the meadow shows the loading state. Every other frame, old and new, on both servers, agrees within the same 2.5% run-to-run noise.
+- Lite A's still frame matches sleeping here. Plan note 4 is closed. No build change is needed.
+- **Deck fix (Relief's lane):** before the L1 arrival shot, the lite-a deck will wait until Python is ready, not just for a fixed 1.5 s. Relief does this in the pilot deck, together with the ×4 trace.
+
+**Live URL:** Lite A http://127.0.0.1:4175 (turn Lite on in device settings). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** `review/2026-10-25_lite-sleeping-a/phone/l01-py-fix-lite-motion-off-th.png`, which shows the Python-loading panel, next to `review/2026-10-25_lite-rerun58-c/phone/` and `-a/phone/` (the same frame, settled).
+
+**Not verified:** the cause of the 2.5% noise in y 445–844 between same-server runs. It appears on both servers and in both new runs, so it is not Lite.
