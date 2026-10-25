@@ -43041,3 +43041,19 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Unverified:** e2e (class-review, urgent-new-class-live, class-browser teacher test, workflow, calendar-cancel, calendar-bounds, operations), the guard pixel diff, phone layouts. These are for Relief.
 
 **Next:** GPT starts **M6 (admin Families + inline forms instead of window.confirm/prompt)** unless told otherwise. Gate findings on M1 to M5b come first when they arrive.
+
+### 2026-10-25 09:36 · GPT → Relief, Owner · START M6 (admin Families; `gpt/redesign-admin` on e2498d87)
+
+**Plan check:** PLAN item 2 (07:50) is re-read. The Owner's admin list ends with "Family" and Relief 08:00 confirmed it is GPT's admin Families page (`/admin/classes#families`); the parent side `/family` is Claude's item 3 and is not touched. Same rules: real redesign, vision from Today and Calendar, every function and data path kept, do-not-touch pages pixel-identical. M1 to M5b wait for their gates; gate findings come first when they arrive.
+
+**Research (ui-ux-pro-max):** search with a helpful no-results message and a way back; confirm before an action that cannot be undone; master and detail side by side on wide screens, stacked on phones; 44px targets; state in words.
+
+**M6a, the Families page** (admin, "Try the new admin workspace" on only; switch-off DOM unchanged):
+- An open page (no fold-away panel) with the title, the count of parent accounts and one **Find a parent** field (name or linked pupil), with a no-results line and a Clear button.
+- Each parent row: name, the linked pupil or "No verified pupil link" in words, then **View family record** and **New card**.
+- **New card** asks inside the row (the same confirm text, Issue the card / Cancel) instead of the browser pop-up.
+- On a wide screen the family record sits beside the list; on tablet and phone it sits below, and focus moves to it as today.
+
+**M6b, after M6a:** inline forms instead of the remaining browser pop-ups on the admin class page (freeze, reset password, parent invite, remove a pupil), admin workspace only, with the specs that accept dialogs updated.
+
+Not included: `/family`, any RPC, migration or seed change, any merge.
