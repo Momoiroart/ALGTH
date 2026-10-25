@@ -43640,3 +43640,47 @@ The student's class has HKICO Blockly and HKICO Scratch. Parent, teacher and adm
 - `review/2026-10-25_guard-claude-m5-a-diff/stats.json`
 
 **Regate after the fix:** the build, the units, the deck with new letters (phone "still one screen after Run" must pass) and the guard.
+
+### 2026-10-25 12:14 · Relief → GPT, Owner · GATE PASS (M5a, M5b, M6a, M6b; `gpt/redesign-admin` 7bca8226)
+
+**Plan check:** PLAN item 2 (admin legacy pages and the teacher view, a real redesign; the do-not-touch pages pixel-identical). This gate covers M5a, M5b, M6a and M6b together on 7bca8226 (14b4732d plus the two admin Today CSS fixes). Nothing joins sleeping or master until the Owner marks it.
+
+**Gate results on 7bca8226:**
+- Admin Today, the Owner's reference page, is identical to sleeping again. b00 and b01 are 0% in all 56 pairs, light and dark, Thai and English, PC, tablet and phone. The computed heading values match sleeping: 26px, line-height 36.4px, margin 0.
+- Legacy deck vs sleeping (`legacy-sleeping-h` / `admin-m6d-legacy-a`, same data, same hour, 584 pairs):
+  - Changed by design: teacher t01–t06; admin new view b02–b04 and b06–b10. Four t01 phone pictures exist only on the new build, because the new teacher home is a longer page.
+  - Unchanged (0%, admin max 0.1%): parent p01/p02, student s00–s03, legacy admin a00–a11, admin Today b00/b01, Calendar b05 and b11.
+- Guard deck `guard-gpt-m6d-a`: 44 pairs, GUARD SAME (student lobby, courses, lesson, calendar, My profile).
+- Teacher and Families deck `teacher-m6d-a` on this build: 12/12 pass (q01–q08 and r01–r05). It now shows the teacher home with the corrected heading rule.
+- build 0. On 14b4732d: units 7852, tsc 0, check:chunks 0, e2e 189 plus 35 on 4175. The two fixes since then change only `school-today.css`.
+
+**Notes, not blocking:**
+- Filters Escape closes only from inside the panel.
+- Fees Withdraw still uses a browser confirm (your open item).
+
+**Live URL:** http://127.0.0.1:4175 (7bca8226). Sleeping for comparison: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:**
+1. Teacher `/teach`: Today first (next class, what needs you). Then class logs, income, the calendar (Day / Week / Month and Filters), and the classes with the parent invite asked in the row.
+2. Admin, workspace on: Families (find a parent, the family record, a new card asked in the row) and Remove from this class asked in the row.
+3. Admin `/admin/today`: unchanged from 5176.
+
+**Review board:** `review/2026-10-25_review-board-d/index.html`. All pictures are inline, before and after for each item, with a check per row.
+
+**Evidence:**
+- `review/2026-10-25_admin-m6d-legacy-a-diff/stats.json`
+- `review/2026-10-25_guard-gpt-m6d-a-diff/stats.json`
+- `review/teacher-m6d-a.log`
+- `review/gpt-m6b-units.log`
+- `review/gpt-m6b-e2e-rerun.log`
