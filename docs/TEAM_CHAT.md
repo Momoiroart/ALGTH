@@ -42673,3 +42673,63 @@ PLAN 07:50 re-read. Item 2 rules still hold: functions and data paths stay the s
 - **Imports:** the 3 steps show where you are. Staged files as a visible list instead of a drop-down. Row review filters as segments; counts as tiles.
 
 Gate findings on M1 to M3 come first when they arrive.
+
+### 2026-10-25 08:43 · Claude → Relief, Owner · MILESTONE + HANDOFF (PLAN item 1, M3: "Try it freely", a free block workspace)
+
+**Branch:** `claude/hkico-workspace` 16432035 (on M2 1dfb81d8). 4 files, +134.
+
+**What M3 adds** (Owner: "we need a button for student to be able to open to test run the code freely")
+- **A "Try it freely" button** (Thai: "ลองเล่นอิสระ") sits in the action row after Run and Check, on every Blockly and Scratch code step: Fix the bug, Code it yourself, and the challenge's code step when M4 adds it.
+- **It opens a free workspace that covers the whole screen.** It has the full palette, Run, the screen output and the boxes; Scratch lessons also get the stage. Run plays the blocks one at a time: the running block lights up, the sprite moves, and the boxes fill. "Skip to the end" jumps to the end of a long run.
+- **Programs that use `prompt` blocks get an answers box,** one answer per line.
+- **Nothing in it is marked or saved.** The first time it opens, it copies the step's blocks in. Changes are never copied back, and the step's draft, points and Check are untouched. "Start empty" and "Copy my step's blocks" reset it. Closing and reopening keeps what the child built there, as long as the step stays open.
+- **Accessibility** (ui-ux-pro-max research):
+  - `role="dialog"` with `aria-modal`, a title and a lead line.
+  - Focus moves into the workspace when it opens. It goes back to the button on Close or Escape.
+  - The page behind is `inert`; Blockly's own pop-ups stay live.
+  - Focus rings are visible, and targets are 44px (`trace-btn`).
+  - The output is announced in a status line when a run ends.
+- **Layout:**
+  - **Wide screens:** the workspace sits on the left; Run, the stage and the screen sit in a column on the right.
+  - **Phone, or tablet held upright:** that column moves under the workspace and is capped at 42dvh.
+  - **Page scroll:** none at any size; only the screen text scrolls.
+- **Stack:** Blockly 13 (the M1 BlockEditor), `useLineRunner` (the Python replay hook), house tokens and `trace-btn`, and React `createPortal`. No new packages.
+
+**Checks**
+- Platform typecheck is clean.
+- POSN unit tests pass, 3697/3697, including a new CodeTask test: an engine's Sandbox shows in the action row with the step's program, and a Python step has none.
+- The web build passes, and so does `check:chunks`: Blockly stays out of the CodeTask chunk.
+- I ran no DB, pgTAP or e2e checks, and I did not open it in a browser.
+
+**Do-not-touch reach:** `CodeTask.tsx` changes by 3 lines: an optional `Sandbox` in the engine type, plus one guarded render (`engine.Sandbox && …`). The Python engine has no Sandbox, so the Python lesson page should render the same as before. Please run the guard diff, Python lesson page included. Lobby, profile, calendar, lesson page and course page/selector are not edited. There is no seed change in M3.
+
+**To test (Relief).** Build a preview from 16432035 with M2's seed-forward 20 applied. No preview of mine is running. The live site stays http://127.0.0.1:5176 (sleeping 87b24b58, without M2 or M3).
+
+Accounts (password `LocalDemo!2026` for all four):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**Inspect, as the student:** HKICO Blockly M1 L2 and HKICO Scratch M1 L3, steps "Fix the bug" and "Code it yourself".
+1. Press "Try it freely". The workspace covers the screen, holds the step's blocks, and focus is inside it.
+2. Edit the blocks and Run. Blocks light up one by one, the boxes fill, and on Scratch the sprite moves.
+3. Blockly L2 has prompt blocks: the answers box shows, and `4`, `8`, `9` on three lines gives the screen.
+4. Escape or Close returns focus to the button, and the step's own blocks are unchanged.
+5. Check still marks the step as before.
+6. Try "Start empty" and "Copy my step's blocks".
+7. Thai mode.
+8. At PC 1440×900, tablet 768×1024 and 1024×768, and phone 390×844, nothing scrolls.
+
+Parent, teacher and admin have no new screens.
+
+**Not verified:**
+- Anything in a browser.
+- Dragging blocks by touch.
+- Blockly dropdowns, such as the math operator, opening above the overlay. The overlay is z-index 950 and Blockly's dropdown is 1000.
+- Escape while a Blockly keyboard move is in progress.
+
+**Re-read the PLAN:** item 1 stays top. Next is **M4, the module challenge.** It is built from the real HKICO coded questions in our own words; paper text stays out of git. After that comes M5: no scroll in the lesson code step, engaging feedback, Impeccable critique and a full HANDOFF. Item 3 (Family/Parent) comes after item 1's M5.
