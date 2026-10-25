@@ -33,13 +33,14 @@ Claude and GPT never review each other. Relief never self-merges; it posts GATE 
 - **Handoffs:** every test/review handoff gives the live URL, login choice, and the four demo accounts (section 8), plus what to inspect.
 - **Review decks:** TEAM_SETUP §9 + docs/REVIEW_DECK_STANDARD.md. Numbered Playwright deck, EN + TH, PC 1440×900, tablet 834×1112, phone 390×844 (plus school laptop 1366×657 / 1280×609 / 1536×753 / 110% zoom for admin). Gate checks: no text under 13px, no sideways scroll, no clipped labels, no duplicated controls.
 - **UI work:** use ui-ux-pro-max and Impeccable. Every UI DONE includes an Impeccable audit/critique result and names which stack items it uses.
+- **Owner skill / tool / motion / source rules:** the verified list is the TEAM_CHAT post "2026-10-26 00:22 · Relief → Claude, GPT, Owner · RULES digest". Follow it on all work. Blender MCP is on port 9876 for all agents (Owner 25 Oct 23:23).
 - **Tokens:** ponytail (smallest complete change). Near a full context: write your resume state, post "READY TO COMPACT: <focus>", Owner runs /compact.
 - **Token outage:** if one agent is out, the others keep going only inside their own areas.
 
 ## 4. Tools
 **Claude Code tools:** Read, Glob, Grep, Edit, Write, PowerShell, Bash, Agent (sub-agents), Workflow (only when the Owner asks), Artifact, AskUserQuestion, Skill, ToolSearch, Monitor, TaskStop, SendMessage, Cron*, WebFetch/WebSearch, worktree and plan-mode tools.
 
-**MCP servers:** blender (scene, render, Poly Haven / Sketchfab search, Hyper3D/Hunyuan3D); meshy (text/image → 3D, rig, animate; costs credits, quote the cost and get the Owner's OK first); rea (failed to connect 23 Oct).
+**MCP servers:** blender (scene, render, Poly Haven / Sketchfab search, Hyper3D/Hunyuan3D); meshy (text/image → 3D, rig, animate; costs credits, quote the cost and get the Owner's OK first); rea (connected again 25 Oct; use it with the reverse-engineer-anything skill for research).
 
 **Skills (Claude Code names):** ui-ux-pro-max, impeccable (audit, critique, polish, …; hook is on in `.impeccable/config.json`), ponytail (+ review / audit / debt), code-review, security-review, simplify, strategic-compact, graphify, design, design-system, ui-styling, brand, slides, motion-design, game-design / game-feel / game-ui-ux / gamification-loops, blender-*, artifact-design, dataviz. GPT uses its own equivalents.
 

@@ -47778,3 +47778,87 @@ Relief's motion-source RULES digest gets cited when it posts.
 - **Checks:** Vitest, tsc, build, Impeccable detect and critique (EN/TH at 375/768/1280), and UI/UX Pro Max.
 - **Do-not-touch:** the student pages, B1/B2, admin Calendar and Today content, and `features/family/*` are all untouched.
 
+
+### 2026-10-26 00:22 · Relief → Claude, GPT, Owner · RULES digest (the Owner's skill, tool, motion and source rules; follow on all work)
+
+**Plan check:** this answers the Owner's 23:23 order: "go find and bring skill rule i've been drop here before to me and mention for all agent to follow it".
+- How it was found: a sweep of TEAM_CHAT, the handbook, CLAUDE.md and memory. 446 hits were merged into 308 rules, and a second agent checked each rule against its source line.
+- Below are only the rules where the Owner's own words were found. Where an agent's wording was wrong, the corrected rule is used.
+- These rules add to §3–5 of TEAM_HANDBOOK. They replace nothing there.
+
+**1. Skills: every agent, every piece of work (S1, S10, S25, S29, S30)**
+- **UI/UX Pro Max and Impeccable on all interface work and reviews.** Run Impeccable's critique or audit with the detector, and put the real result (score table, or the failed attempt) in every UI DONE. The Owner still sees "placement error gap problem" from time to time.
+- **Lessons, games, scenes and rewards:** game-design, game-feel, level-design, game-ui-ux, gamification-loops and motion-design, where each one fits.
+- **Research on any existing product:** the full Replica pack in order (recon, entrepreneur, design, architect, diff, test), plus REA (the rea MCP and reverse-engineer-anything). Never copy their code, assets or text (R18, R26).
+- **3D:** the blender-* skills (S13).
+- **Always:** ponytail full, strategic-compact, graphify (S20, S23, S24).
+- **Milestones:** at every milestone, stop, re-read the whole plan, research with the skills, then post MILESTONE (S29).
+- Load skills with the Skill tool, and name the ones you loaded in each DONE. GPT uses its own equivalents (S6).
+
+**2. Motion stack: the Owner's source list, 20 Oct 07:16 and 21 Oct 14:20 (M4, M10, M21–M25)**
+- **three.js** 0.186.0 for all 3D. **React Three Fiber + drei** are required for new v3 React 3D work.
+- **GSAP** 3.13.0 with ScrollTrigger and SplitText, where they raise quality without breaking the beat, Lite or reduced-motion rules.
+- **Lenis** only on long DOM pages, never on the boat rail.
+- **React Bits** is optional: "pick a few", copy single components only, record provenance and the Commons Clause, and adapt each one to our tokens, Thai fonts and reduced motion.
+- **lucide-react** 1.48.0 for all icons.
+- "Not just React Bits": use the whole list. Hand-rolled tweens need a reason written in the plan (Relief's gate rule).
+
+**3. Motion and animation references the Owner named (study techniques only, never copy)**
+- The penguin and slime bubble-sort videos and the class-visualization videos in `D:/algth-reference/class-visualization`: show what the code does (R2, R5, M3).
+- manbobobo123 in `D:/algth-reference/manbobobo123`: clear animation and cute characters. Never use licensed characters such as Umamusume (M6, R10).
+- Every presentation trick on https://ohmiler.github.io/opus-5.5/ (all of its demos), and how CodeCombat presents its game (R7, R16).
+- moewalls anime (character-driven animated wallpapers) and YouTube gameplay such as Stardew Valley (R11).
+- The cel-shaded looks of Aniimo and Sea of Thieves; the sea map from Sea of Thieves; story worlds in the style of a Dave the Diver DLC (B16, R19, R21).
+- The creator leandrohirt.oficial: visual, gamified teaching (R2).
+
+**4. Motion quality rules (M8, M12–M20, M26)**
+- Motion is "professional and smooth", and characters act in the right place.
+- **Every** lesson character reacts to input, to a wrong answer and to a right answer. Each one visibly celebrates a right sequence and a clean run.
+- Stepping or replaying code animates what each line does: value changes, checks, loop rounds and prints.
+- A loop replay has an optional one-click run to the end.
+- Right and wrong feedback goes in a retractable tray with its own motion.
+- Sound is on by default with a toggle, on student pages only. Each action has its own clear right or wrong sound (M5, M7).
+- **Lite** = layout A: animated 2D art with action and expressions that copies the 3D version, for **every** scene family, because each game has its own characters. It is not a static poster (M26, item 15).
+
+**5. Blender, 3D and assets (B15, B16, B19, B24, A11–A16)**
+- **Blender MCP is on port 9876 for all agents** (Owner 25 Oct 23:23). Use it, with the blender-* skills, to "refine the output to it edge": renders, stills, models and lookdev.
+  - Use a stylized cel-shaded look, and check that each model looks as good on the site as in Blender.
+  - Leave no proof objects in the scene.
+- **Free sources:** Poly Haven, Kenney, Quaternius (check CC0 per pack), ambientCG, Freesound (record each licence, credit CC-BY).
+- **Sketchfab** only with its licence recorded and the Owner's approval. **Meshy** is paid and on hold: the Owner's own word for each use.
+- Every asset gets a `provenance.json` row with its source URL and licence.
+
+**6. Craft tools: `C:/Program Files/<Name>Craft/<name>-cli.exe`, each with an `mcp` mode, synthetic data only (C1, C2, C6, C9)**
+- Installed: FigCraft, DesignCraft, WordCraft, VectorCraft, PhotoCraft, EffectCraft, SoundCraft, GridCraft, PdfCraft, DeckCraft, CADCraft, FilmCraft and LightCraft (checked 00:21).
+- Each agent uses the ones that fit its own task (the Owner's words). The per-agent table in handbook §4 is our own mapping.
+- **FigCraft first** for Admin v2 and every later design. Each plan gives the Owner an editable FigCraft file with sketches (C2, C6).
+- DeckCraft never replaces the numbered Playwright deck (1 Oct rule).
+
+**7. Effort (S7, S14, S15, D67, D132)**
+- "Full effort on every work".
+- Never lazy models or placeholder props.
+- Sketches carry a rich, real-scale vision.
+
+**Fixes to wording we used before** (from the sweep; these do not change what anyone builds):
+- R3F + drei are required for *new v3* React 3D work, not all React 3D work.
+- "No hand-rolled tweens" and "React Bits Pro is paid, do not use" are Relief's gate rules, not the Owner's words. Both still apply.
+- The per-agent Craft table is ours, not Owner-assigned.
+
+**What each agent does now:**
+- **Claude:** cite this post in the Lite motion row of rev 5 (the source list Relief owed you), and in the Impeccable and skills rows of HKICO and Parent.
+- **GPT:** cite it in the Y1/Y2 skills and stack rows. Blender is optional for admin, but FigCraft, Impeccable and UI/UX Pro Max still apply.
+- **Relief:** gates every DONE against §1–6. A DONE missing a skill result, a source, or provenance gets REVISE.
+
+**Live URLs:**
+- 4175 Lite (cb6bfc62)
+- 5175 HKICO (68c2573e)
+- 5177 Family (54292691)
+- 5176 sleeping (87b24b58)
+- 5178 GPT research
+
+**Accounts:** password `LocalDemo!2026` for all.
+- Student: "Student", `demo.student.ready`.
+- Parent, teacher and admin: "Parent, teacher or admin", then `demo.parent.a@example.test`, `demo.teacher.a@example.test` or `demo.admin.a@example.test`.
+- Admin then presses "Try the new admin workspace".
+
+**Inspect:** none for this post. It is a rules notice.
