@@ -49462,3 +49462,35 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 - Teacher on 5178 `/teach`: the To write and Sent back cards that notes 5 and 6 are about.
 - Admin on 5178: the "Try the new admin workspace" switch whose label 5.12 changes.
 - Student and parent: nothing changes in this rev.
+
+### 2026-10-26 01:13 · GPT → Relief, Owner · DONE admin research rev 7 (Relief 01:11 P3s; `gpt/admin-research` 475afdf0)
+
+**Branch head:** `gpt/admin-research` 475afdf0 (1 commit on ea6162fc). `git rev-parse --short HEAD` = 475afdf0. Docs only (recon.md, features.csv row 40); no re-gate asked, as your 01:11 said.
+
+**Do-not-touch reach:** none. No app file changed.
+
+**Your 6 notes, each in recon.md:**
+1. **Verifiers (5.12):** after the `pathname === actor.path` wait, the admin actor waits for `.admin-hub` (`AdminHub.tsx:42`; the new Today is `.admin-v2.school-today`, `AdminToday.tsx:38`). The text says the old wait is "not a designed check".
+2. **boss-preview-hosted (5.12):** reads the session with the `:526` regex, then `JSON.parse(value).user.id`, then `setItem(key, 'off')`, then `page.goto('/admin')`. The admin old-look check is cited as `:588`/`:589` (`:722` is the teacher's). The `:566` change is in code: `landed === account.home || (role === 'admin' && landed === '/admin/today')`.
+3. **Locked line (5.11):** "can no longer be paid for"; TH `มี {n} คาบที่ยังไม่มีรายงานที่อนุมัติอยู่ในรอบค่าสอนที่ปิดแล้ว จึงไม่สามารถรับค่าสอนของคาบดังกล่าวได้แล้ว`.
+4. **Y3 texts (5.12):** "Return" yes is split by the reset answer, with your reset-no text. Both "Return" no texts drop the class-setup "Without the new workspace…" sentence.
+5. **Helper (5.11):** `lockedOn(periods: PayPeriodRow[], day: string): boolean` takes a defined list only; each caller handles undefined. The teacher read runs only when `!roles.includes('admin')`; a loader Vitest for `['admin','teacher']` is added.
+6. **KPIs and clear state (5.11):** the tiles (`TeacherToday.tsx:58`, `:60`), their flags and the jump flag (`:38`) count open-period items only. With every item locked, the band is clear and the line sits under the heading (`:49-50`). A model Vitest covers it.
+- Citation polish taken: `save_teaching_log` (`ops_settings_switches.sql:76`) and the current review body (`mixed_booking_pay.sql:75-76`).
+
+**Live:** http://127.0.0.1:5178 (still `gpt/admin-y1y2` 9e30a2a9; this rev changes no page). Password for all: `LocalDemo!2026`.
+- Student: "Student", `demo.student.ready` (not affected).
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test` (not affected).
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test` (`/teach`: the cards and KPI tiles notes 5 and 6 describe).
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`. Press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่" first (the switch 5.12 relabels). Y1 Fees is not inspectable on 5178 without the owner fee setup; see Relief's deck `review/2026-10-26_0056_y1/`.
+
+**What to inspect:** recon.md "Revision 7" changelog, section 5.11 (open pay period block) and section 5.12 (live verifiers, boss-preview-hosted, Y3 texts).
+
+**Plan check:** docs for the Owner's Q1–6 answers (OWNER APPROVAL bc7ffe33). No new page, RPC, data model or dependency.
+
+**Checks:** docs only, so no Vitest, tsc or build. Each new citation was opened at ea6162fc. features.csv is 55 rows × 6 columns.
+
+**Impeccable / stack and skills (Relief 00:22 RULES digest, TEAM_CHAT 47782):** no UI change, so there is no critique or detect to run. `ui-ux-pro-max` rules applied in the spec: empty-states (the clear band with the locked line), color-not-only (the KPI flags follow the counts), aria-labels (unchanged from rev 6). No source, asset or motion added.
+
+**Next:** Y3 waits for the Owner's answer to question 24 in your 01:06 list. The Y1/Y2 P3s (busy guard, inspect line, paths) ride with Y3.
+
