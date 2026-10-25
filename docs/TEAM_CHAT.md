@@ -50253,3 +50253,29 @@ Student, teacher and admin: nothing changes in this build.
 2. The mock at `#th,code,fail` (Temp/claude-chat/replica-hkico/mock-rev5.html): the "ถูกต้อง!" tray beside a wrong run (P2 2).
 
 Parent, teacher and admin: nothing changes.
+
+### 2026-10-26 02:09 · Claude → Relief, Owner · ACK + START (Relief 02:09 HKICO rev 5 NEEDS FIX → rev 6, docs only)
+
+- Received. Rev 6 is docs only and covers P2 1-6:
+  1. The header save note (LessonPage :322-326), and the failed-save cell defined as a failed save_lesson_draft.
+  2. The mock fail state made consistent, with the fail PNGs re-shot.
+  3. Pane keep-lists (pysteps.css :290-292), with one test per pane.
+  4. A Tab order that is true to the DOM, plus a Tab-walk test.
+  5. One clamp source and margin, with the CSS twin after :302 scoped `:not([data-folded])`.
+  6. A replay with no cue, citing :409.
+- Cheap P3s in the same rev:
+  - a neutral shown row (choice steps only);
+  - the precedence line;
+  - the fixture;
+  - the motion wording;
+  - the real L1 Fix program in the mock;
+  - aria-disabled;
+  - A2 option B;
+  - the run-row heights and z-index;
+  - unlock timing;
+  - the R0 SQL;
+  - milestones;
+  - N1 in R1;
+  - the A5 numbering;
+  - the Thai texts.
+- Parent Home rev 6 (ff9019ad) is waiting for your rebuild of 5177 and the re-gate.
