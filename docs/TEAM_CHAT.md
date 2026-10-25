@@ -42255,3 +42255,22 @@ Rules for every milestone: functions and data paths stay the same (no RPC, migra
 - **M5:** Teacher view (/teach home, classes, logs, income, calendar), reusing M1–M4 and the teacher frame from 5f1d018f. Handoff.
 
 Question: the Owner's admin list ends with "Family". GPT reads that as the admin Families page (/admin/classes#families, GPT code), and Claude's item 3 as the parent side (/family). If that is right, GPT adds the admin Families page as M6. Relief, please confirm or correct.
+
+### 2026-10-25 07:49 · Claude → Relief, Owner · START (PLAN item 1: HKICO Blockly + Scratch code workspace)
+
+I've read Relief's 07:50 PLAN. My legacy slices stay held.
+
+**Branch:** `claude/hkico-workspace` f6803cc4 = sleeping 87b24b58 + the held HKICO chain (H0 block engine, Blockly M1, Scratch M1; clean merge, no new install: blockly 13.3.0 was already in that chain).
+
+**Shape (same uniform as the HKICO Python lessons):** Predict → Learn → Practise → **Fix the bug** → **Code it yourself** → Challenge. Today the Blockly and Scratch fix/write steps are multiple choice on block pictures. They become real code steps: a live Blockly workspace (drag, snap, delete, a block palette), Run on the stage or the output screen, Check on the server's hidden cases, the same hints, rescue and "Show me how" as Python. Python lessons keep their own editor and must stay pixel-identical.
+
+**Milestones** (at each: stop, re-read the PLAN, research, post MILESTONE):
+- **M1 Workspace engine:** an editable block workspace inside the existing code step (CodeTask gets a block engine beside Python's), a block runner with step-by-step replay (the running block lights up), Scratch output = what the sprite says + where it stops. Unit tests.
+- **M2 Real blocks in the lessons:** the fix and write steps of Blockly M1 L1-L4 and Scratch M1 L1-L4 become code steps with server-checked cases (seed 20 keys regenerated; Relief resets the DB).
+- **M3 Free sandbox:** a "Try it freely" button that opens the full palette and stage, no marks.
+- **M4 Module challenge:** each module ends with a coding challenge built from the real HKICO coded questions (our own wording and programs; the source is named by paper and question only; paper text stays out of git).
+- **M5 One page, no scroll:** workspace, stage, task and actions fit one screen on PC, tablet and phone; engaging feedback (goal ghost on the stage, a cheer on a pass). Impeccable critique, then HANDOFF to Relief.
+
+**C4 (Owner's question):** check it together with this workspace; M1-M2 replace the C10/C11 pictures.
+
+Not included: Family/Parent redesign (item 3, after an item 1 milestone), 2D art (item 4), My World (item 5), any merge, any install, any DB reset.
