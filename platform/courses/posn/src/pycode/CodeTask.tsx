@@ -370,6 +370,13 @@ export function CodeTask(props: CodeTaskProps) {
   // without prefers-reduced-motion), its value remounted so the pop plays again.
   const before = steps && runner.at > 0 ? steps[runner.at - 1]!.vars : null;
   const names = now ? Object.entries(now.vars) : [];
+  // The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: the sentence
+  // is spoken from a status that stays on the page; one inserted already holding its text is often not read. H1 review: it is
+  // about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. R2.1 (Relief 03:59 P2 4):
+  // a block replay that does not play by itself (reduced motion) shows and says it at once, as Python's Error tab opens.
+  const evNow = atEnd || (!!blocks && waiting);
+  const evLine = runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!evNow || undefined}>{runEv.sentence}</p>;
+  // HKICO R3: a block lesson's sentence is Wun's line, a strip over the foot of the stage (last in the game, a tray anchor).
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
       {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage} goal={firstExpected} cheer={!!verdict?.correct}/>}
@@ -377,6 +384,7 @@ export function CodeTask(props: CodeTaskProps) {
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
         <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
+      {blocks && evLine}
     </section>
   );
 
@@ -447,14 +455,7 @@ export function CodeTask(props: CodeTaskProps) {
       {!blocks && replay}
     </div>
   );
-  // The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: the sentence
-  // is spoken from a status that stays on the page; one inserted already holding its text is often not read. H1 review: it is
-  // about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. R2.1 (Relief 03:59 P2 4):
-  // a block replay that does not play by itself (reduced motion) shows and says it at once, as Python's Error tab opens.
-  const evNow = atEnd || (!!blocks && waiting);
-  const evLine = runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!evNow || undefined}>{runEv.sentence}</p>;
-  // R2.1 (P3 5): a block lesson's sentence sits under its replay, where the tray anchors (TRAY_ANCHOR).
-  const stage = <>{game}{blocks && replay}{blocks && evLine}</>;
+  const stage = <>{game}{blocks && replay}</>;
 
   const bar = props.bar ?? null;
 

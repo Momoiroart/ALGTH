@@ -383,6 +383,47 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-blocks] .pc-game-slot .py-runner-now{margin-top:4px}
 .py-player[data-blocks] .pc-game-slot .pc-ev-line{margin-top:8px}
 .py-player[data-blocks] .py-tray[data-side]:not([data-folded])>.py-verdict{grid-template-columns:auto minmax(0,1fr);padding:18px 18px 20px;border-width:2px 0 2px 2px;border-radius:20px 0 0 20px;box-shadow:-12px 12px 32px rgb(27 36 64 / .22);max-height:calc(100dvh - var(--tray-top) - 16px);overflow-y:auto}
+/* HKICO R3 (plan rev 7 mock): the game is a stage of --stage-h. Blockly: flat Wun over the boxes; Scratch: the sprite stage
+   over the boxes. Wun's line (the Run's sentence, CodeTask puts it last in the game) is a strip over the stage's foot, and
+   the replay row sits under the stage. From 1024 the right column is the stage, the replay row and the tools card (Task,
+   the hints, Compare: one panel, scrolling inside), so the page never scrolls; under 1024 the Screen pane holds the stage. */
+.py-player[data-kind=code][data-blocks]{--stage-h:345px}
+.py-player[data-kind=code][data-blocks=scratch]{--stage-h:420px}
+@media (max-width:599px){
+  .py-player[data-kind=code][data-blocks]{--stage-h:308px}
+  .py-player[data-kind=code][data-blocks=scratch]{--stage-h:351px}
+}
+.py-player[data-kind=code][data-blocks] .pc-game-slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{flex:1 1 100%;position:relative;box-sizing:border-box}
+.py-player[data-kind=code][data-blocks] .pc-game-slot .pc-replay,.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{margin:0}
+.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{flex:1 1 auto;text-align:end}
+.py-player[data-kind=code][data-blocks] .pc-game>.pc-ev-line{z-index:2;margin:0;border-radius:14px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{position:absolute;inset-inline:12px;bottom:calc(100% + 8px)}
+.py-player[data-kind=code][data-blocks=blockly] .py-scene{height:calc(var(--stage-h) - 120px)}
+/* Wun stands above the strip; on a short PC stage (under 300 px) Wun keeps its size and the strip covers its feet. */
+.py-player[data-kind=code][data-blocks=blockly] .py-scene-flat .flat-cast{padding-bottom:clamp(10px,var(--stage-h) - 240px,62px)}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game{height:var(--stage-h);grid-template-rows:minmax(0,1fr) auto auto}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1;grid-column:1;min-height:0}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game .sprite-stage svg{height:100%;max-height:none}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{position:relative;grid-row:1;grid-column:1;align-self:end;margin:0 12px 12px}
+/* Under 1024: the Screen pane shows Blockly's Wun again; the strip may hang over it, so the slot does not clip. The spoken
+   status lines (.py-sr) stay inside the step. */
+.py-player[data-kind=code][data-pane] .py-step{position:relative}
+.py-player[data-kind=code][data-blocks=blockly][data-pane=stage] .py-scene{display:block}
+.py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{overflow:visible}
+.py-player[data-kind=code][data-blocks][data-pane=stage] .py-step{min-height:0}
+@media (max-width:599px){.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{flex-basis:100%;text-align:start}}
+@media (min-width:1024px){
+  .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{--stage-h:clamp(240px,100dvh - 500px,400px);grid-template-columns:minmax(0,1fr) clamp(340px,40vw,574px)}
+  .py-player[data-kind=code][data-blocks=blockly] .py-scene,.py-player[data-kind=code][data-blocks=blockly] .py-scene[data-want3d]{height:calc(var(--stage-h) - 120px)}
+  .py-player[data-kind=code][data-blocks] .py-top{display:flex;flex-direction:column;gap:8px;padding:0;overflow:hidden}
+  .py-player[data-kind=code][data-blocks] .py-heading{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-player[data-kind=code][data-blocks] .py-top>.py-past{margin:8px 12px 0}
+  .py-player[data-kind=code][data-blocks] .pc-rail{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  .py-player[data-kind=code][data-blocks] .pc-tabs{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:0}
+  .py-player[data-kind=code][data-blocks] .pc-tabs>.trace-tools-bar{margin:6px}
+  .py-player[data-kind=code][data-blocks] .pc-tabs .trace-tool-panel:not([hidden]){min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 14px 12px;border-top:1px solid var(--color-border)}
+}
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){
   .py-bar{grid-column:1/-1;grid-row:2}

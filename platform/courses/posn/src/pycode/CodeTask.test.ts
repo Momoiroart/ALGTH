@@ -980,7 +980,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(at('pc-console')).toBe(-1);
     expect(dom.all()[at('pc-ev-line')]?.textContent).toBeTruthy();
   });
-  it('R2.1 (Relief 03:59 P2 4, P3 5): with reduced motion a block Run shows and says its sentence at once, under the replay; Python\'s waits for the end', async () => {
+  it('R2.1 (Relief 03:59 P2 4) + R3: with reduced motion a block Run shows and says its sentence at once, as the stage\'s last line (before the replay); Python\'s waits for the end', async () => {
     calm();
     runReply = () => ({ kind: 'error', out: '', error: 'TypeError: x', line: 2, timedOut: false, truncated: false, steps });
     const line = () => dom.all()[at('pc-ev-line')]!;
@@ -989,7 +989,9 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     await press(button(t.runCode));
     expect(line().attributes['data-wait']).toBeUndefined();
     expect(said()).toBe(line().textContent);
-    expect(at('pc-ev-line')).toBeGreaterThan(at('pc-replay'));
+    // In document order the game's own parts come between it and the replay that follows it.
+    expect(at('pc-ev-line')).toBeGreaterThan(at('pc-game'));
+    expect(at('pc-ev-line')).toBeLessThan(at('pc-replay'));
     expect(at('pc-ev-line')).toBeLessThan(at('pc-editor'));
     await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
     await mount({ initialCode: 'a = 1' });
@@ -1004,6 +1006,22 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(keep('task')).toBe(':not(.pc-task):not(.pc-tabs):not(.py-sr):not(.py-tray)');
     expect(keep('code')).toBe(':not(.pc-goal):not(.pc-editor):not(.pc-run-row):not(.py-sr):not(.py-tray)');
     expect(keep('stage')).toBe(':not(.pc-ev-line):not(.py-sr):not(.py-tray)');
+  });
+  it('R3: the stage sizes, Wun\'s strip, the scrolling tools panel and the spoken lines\' box are block-only rules', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
+    const r3 = css.slice(css.indexOf('/* HKICO R3'));
+    for (const rule of [
+      '.py-player[data-kind=code][data-blocks]{--stage-h:345px}',
+      '.py-player[data-kind=code][data-blocks=scratch]{--stage-h:420px}',
+      '.py-player[data-kind=code][data-blocks]{--stage-h:308px}',
+      '.py-player[data-kind=code][data-blocks=scratch]{--stage-h:351px}',
+      '.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{position:absolute;inset-inline:12px;bottom:calc(100% + 8px)}',
+      '.py-player[data-kind=code][data-pane] .py-step{position:relative}',
+      '.py-player[data-kind=code][data-blocks] .pc-tabs .trace-tool-panel:not([hidden]){min-height:0;overflow-y:auto;',
+    ]) expect(r3).toContain(rule);
+    // Python lessons keep their look: every R3 rule names a block lesson or a pane (set on block lessons only).
+    const selectors = r3.slice(0, r3.indexOf('@media (max-width:479px){.py-bar')).replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}@]+(?=\{)/g)!.filter(each => each.includes('.py-player'));
+    for (const each of selectors) for (const one of each.split(',')) expect(one).toMatch(/\[data-(blocks|pane)/);
   });
 });
 
