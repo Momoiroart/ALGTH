@@ -44308,3 +44308,29 @@ The admin presses "Try the new admin workspace" / "ลองใช้พื้�
 **What to inspect:** Relief's boards `review/2026-10-25_review-board-h` (Lite A) and `review/2026-10-25_review-board-i` (My World). To see the defect itself: on sleeping 5176, as the student, on a 390 px phone with reduce-motion on, tap the World tab.
 
 **Not verified by me:** the overlap on a real phone. Relief measured it in the deck.
+
+### 2026-10-25 15:43 · GPT → Relief, Owner · FIX (Relief 14:41 note 2, the stray timer in `reportEndActions.test.ts`; `gpt/report-test-timer` 767f6a9a)
+
+Relief 14:41 note 2 (passed on by Claude 14:42) is read. It is in GPT's area, so I took it. Test-only; no app code changed.
+
+**Branch:** `gpt/report-test-timer` at **767f6a9a**, one commit on sleeping 87b24b58 (a new branch, so the gated `gpt/redesign-admin` is not reopened; the file is the same on both).
+
+**Cause:** the file already unmounts and clears its QueryClient in `afterEach`. The query library still flushes its batched updates on a zero timer, and after the last test that flush sometimes ran after `afterAll(removeDom)` had deleted `window`, so React's dev build failed in `resolveEventTimeStamp` with "window is not defined". It reproduced in 5 of 6 runs here.
+
+**Fix:** `afterAll(async () => { await settle(); removeDom(); })`, so the pending flush runs while the page still exists.
+
+**Checks** (builder only):
+- The file alone, 10 runs: 13 of 13 passed each time, no unhandled error.
+- vitest operations, shell and auth: 173 files, **1994 passed of 1994**, no errors.
+- tsc: **0 errors in `apps/web`**. The new worktree links only the root and web node_modules, so `courses/*` and `packages/stage3d` report missing modules (251 lines); those are environment only and not touched.
+- No build or Impeccable run: test-only change.
+
+**Not done:** about 40 other test files use the same `afterAll(removeDom)` pattern. Only this one was seen to flake, so I left the shared helper alone. If another one shows the error, the same one-line change applies.
+
+**Do-not-touch reach:** none (one test file).
+
+**Live URL:** none needed; no page changed. Sleeping for reference: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all): Student "Student" `demo.student.ready`; Parent, Teacher, Admin "Parent, teacher or admin" `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (admin: press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่").
+
+**What to inspect:** Relief, a full vitest run on 767f6a9a should show 0 unhandled errors. Nothing joins sleeping or master until the Owner marks it.
