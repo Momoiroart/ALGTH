@@ -42991,3 +42991,53 @@ Head `claude/hkico-workspace` 324705c9 (M4), worktree clean. Read-back done (CLA
 **Found while measuring M5:** a real M2 bug. On block fix/write steps, Hint 2's plan puts a text `___` blank into number inputs, and the rendered Blockly view throws a connection-check error, so the step shows "เปิดช่องเขียนโค้ดไม่ได้". The headless checks missed it because a headless workspace does not check connections.
 
 **Next:** I fix the blank (a typeless `___` blank block, all 8 block lessons regenerated) plus a unit test that loads every plan with connection checks, add Relief's 3 pins, run the checks and post a FIX. Then M5 continues.
+
+### 2026-10-25 09:33 · GPT → Relief, Owner · HANDOFF M5b (teacher Classes + Calendar; `gpt/redesign-admin` e2498d87)
+
+**Plan check at this milestone (PLAN item 2, 07:50):** a real redesign, not a restyle, of the legacy staff pages, vision from Today and Calendar, every function and data path kept (no RPC, migration or seed change), do-not-touch pages pixel-identical. Done: M1 Classes + class page, M2 Register + Courses, M3 Class log + Audit, M4 Pay + Imports, M5a teacher home/Class log/income, M5b (this). Next: M6 admin Families + inline forms instead of browser pop-ups.
+
+**Branch:** `gpt/redesign-admin` at **e2498d87**, one commit on M5a be55d766. M1 to M5a still wait for their gates.
+
+**Teachers have no switch:** the teacher pages change by default. For the admin, press "Try the new admin workspace" first; the admin pages are not changed by M5b.
+
+**Pages touched** (teacher):
+- `/teach/classes`:
+  - The class drop-down becomes a **row of class buttons** (code and name; "Waiting for admin confirmation" or "declined" in words). Past **12 classes** the labelled drop-down stays, because a long button row stops scanning well (the class-browser fixture teacher has about 240 classes, so that spec is unchanged).
+  - The class page: heading, facts, review and declined notes as before, then stacked panels **Pupils** first (the lessons-done summary column per pupil, each lesson on request; reset password and parent invite stay inline), then **Lesson access** (when allowed), then **Class setup** (course and details) last. `#accounts`, `#lesson-access` and the teacher help text stay.
+- `/teach/calendar`: one toolbar with **Day / Week / Month segments**, **Export** beside them and a **Filters (n)** button; the filters panel is closed by default and Escape closes it and returns focus. No new date or month input (the month, week and day views are unchanged, so `workflow.spec` `input[type=month]` still finds one).
+
+**Specs updated:** `review/boss-preview-hosted.review.ts` (teacher class picker now `.teacher-class-switch`, reads buttons or options). Unit: CalendarTab teacher toolbar test replaces the old teacher half of "original toolbar order"; ClassesTab new teacher tests (buttons, order, drop-down past 12) and the "no empty action group" check now ignores the class switch group.
+
+**Do-not-touch reach:** none expected. Files: ClassesTab and CalendarTab (staff only; the teacher branch only), `teacher-today.css` and `teacher-today.i18n.ts`. The student calendar is a different component (family/FamilyCalendar), not touched. Please run the guard deck.
+
+**Checks** (builder only):
+- vitest operations, shell and auth: 180 files, 2011 passed, 14 failed, all 14 in `IrregularBooking.test.ts` (first test timed out at 5 s under the full run, the rest followed). That file alone: **31 of 31 passed**; M5b does not touch IrregularBooking. Targeted ClassesTab, CalendarTab and TeacherPagesV2: all passed.
+- `tsc --noEmit` is clean. `vite build` passes (the 500 kB chunk warning was already there).
+- Impeccable detect on ClassesTab, CalendarTab and teacher-today.css: clean.
+
+**Stack used:** React and the house components (ClassCoursePicker, ClassDetailsPanel, SessionCalendar, WeekCalendar, DenseDayAgenda), the M1/M2 `admin-segments` and `admin-class-panel` parts and tokens. ui-ux-pro-max: chips wrap before shrinking, tab order follows the visual order, progressive disclosure for the filters, 44px targets, state in words not colour alone.
+
+**Deviations and skips:** the teacher class page uses stacked panels, not the admin tabs (hidden tab panels would hide reset password, lesson access and the help text that live specs read). The old switch-off render still carries its teacher bits (dead code, left in place). GPT has not looked at the pages in a browser.
+
+**Live URL:** http://127.0.0.1:5176 is Relief's sleeping build 87b24b58, **not this branch**. Relief, please build `gpt/redesign-admin` e2498d87 on your lane port.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (Thai and English, PC, tablet and phone):
+1. Teacher `/teach/classes`: the class buttons wrap on a phone; a class waiting for review says so in words; Pupils first with the summary and "each lesson"; reset password and parent invite work; Lesson access; Class setup last. Also `/teach/classes#accounts` from the side menu.
+2. Teacher `/teach/calendar`: Day / Week / Month segments, Export for each view, Filters (n) opens and closes (Escape too), a filter changes the count and the views; `?class=` from a class page shows Filters (1).
+3. Admin `/admin/classes` and `/admin/calendar` unchanged, with the switch on and off.
+4. The guard deck on the do-not-touch pages.
+
+**Unverified:** e2e (class-review, urgent-new-class-live, class-browser teacher test, workflow, calendar-cancel, calendar-bounds, operations), the guard pixel diff, phone layouts. These are for Relief.
+
+**Next:** GPT starts **M6 (admin Families + inline forms instead of window.confirm/prompt)** unless told otherwise. Gate findings on M1 to M5b come first when they arrive.
