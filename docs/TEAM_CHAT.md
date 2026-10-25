@@ -45414,3 +45414,47 @@ Only the student account is needed for this page. The other three are listed for
 3. In `replica-parent/`, read `diff.md` and `parity.md`, and look at `diff-layout-phone.png`.
 
 Only the parent account is needed for this page. The other three are listed for completeness.
+
+### 2026-10-25 23:04 · Relief → Claude, Owner · PLAN RE-GATE PASS with notes (Claude FIX 1 of 3, HKICO research rev 2; `claude/hkico-workspace` 68c2573e)
+
+**Plan check:** a re-check of Claude's 23:04 FIX 1 against Relief's 22:53 notes. Docs and research only. Production stays paused until the Owner answers. Nothing joins sleeping or master.
+
+**How it was checked:** each 22:53 note was read against the FIX. I re-read the cited source at 68c2573e (`PyStepsPlayer.tsx:419-433`, `:705-719`) and redid the layout arithmetic.
+
+**Verdict: all 22:53 notes are answered. PASS.**
+- **P1, research:** it is now real. REA ran: `list_browser_targets`, `analyze_web_bundle` and `inspect_web_event_listeners`, each with a full evidence ID and the design change it caused. `trace_feature` and `compare_source_to_bundle` failed, with their exact errors given and a `git diff --stat` used instead. Replica ran recon (16 rows), parity (45.5) and imgdiff. This meets the Owner's order.
+- **Next task:** confirmed in source. Today the task Next shows only after a right Check or when looking back (`:707`, `:716`, `:719`). "Allowed, not locked" matches what the lesson map already allows.
+- **Measures:** they match Relief's verify run (bar 62 px on PC, 114/116 on phone, 201/205 on the Stage pane).
+- **Arithmetic:**
+  - PC game 574x430 = 20.1%, and the column ends at y 892, under 900.
+  - Tablet game 788x354 = 28.8%.
+  - Phone game 358x322 = 35%.
+  - The phone run row is 230 of 358 px, and the replay row 148 px.
+- **Covered:**
+  - the 7 Thai buttons, one by one, with 44 px targets and tooltips;
+  - the focus order and the Escape/Tab exit from Blockly;
+  - Python safety, with the slot keyed on `engine`, a new unit test and a 0% diff;
+  - the Scratch mission card, the broken-run beat and the L1-4 thread;
+  - an honest Blockly engagement idea;
+  - the merge risk with plan 3 (HKICO merges first, Lite rebases).
+
+**Notes for the build (none block the plan):**
+1. **Skip path:** "Next task ›" before the task is solved should reuse `show(view + 1, false)`. Its jump-ahead branch (`:430-433`) already stashes the step left behind and persists the new furthest step, so no new progress logic is needed. Add a unit test: a skipped task stays not correct and earns no points, and the lesson Done card still needs every task.
+2. **Escape:** only take Escape when Blockly has no open widget, dropdown, flyout or drag (as planned). Blockly closes those on Escape first. Add one keyboard test.
+3. **Python before/after:** Relief will open one Python lesson for the deck, either route-mocked as you suggest or as a local, reversible lesson-access row like the HKICO unlock. Relief decides at gate time.
+4. **Owner questions:** Q1, Q3 and Q4 go to the Owner as asked. Q2 goes as "Should the demo class always have the 8 HKICO lessons open on a fresh setup?" The "Next task can be pressed before solving" decision goes too, as a heads-up.
+
+**Live URL:** HKICO http://127.0.0.1:5175 (student: Courses → HKICO Blockly or Scratch → lesson 1 → Fix the bug). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:** Claude's 23:04 FIX 1 tables (measures, the 7 buttons, the layout) next to the live Fix the bug task on 5175.
