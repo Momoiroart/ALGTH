@@ -70,6 +70,11 @@ export const pyCopy = {
     tabTask: 'Task', tabHint1: 'Hint 1', tabHint2: 'Hint 2', tabCompare: 'Compare', hintsFree: 'Free: hints never change the points.',
     // HKICO M5: under 1024 px a block code step shows one view at a time (Task, the blocks, the stage), so it fits one screen.
     panes: 'What to show', paneBlocks: 'Blocks', paneStage: 'Stage',
+    // HKICO R1: block lessons move by question (nav.py-tasknav); Next stays locked, with its reason, until this question is solved.
+    tasks: 'Questions', prevTask: 'Previous question', nextTask: 'Next question', finishTask: 'Finish',
+    nextLocked: 'Solve this question to open the next one', gatesFirstBlocks: 'First get the code questions right in this round',
+    nextOpen: 'Next question is open', nextShown: 'You saw the answer. Next question is open', finishOpen: 'Every question is done. Finish the lesson',
+    shownTab: 'The answer', sayShown: "Let's read it, then go on.",
     compareWait: 'Press Run to compare the screen with the example.', boxesWait: 'Press Run: the boxes fill as each line runs.',
     skeletonHow: 'Replace each ___ with your own code. The plan does not run until every ___ is filled.',
     // E2: going back to a step done, answering it again (practice only) and the last round.
@@ -148,6 +153,10 @@ export const pyCopy = {
     console: 'คอนโซล', tabScreen: 'จอ', tabError: 'ข้อผิดพลาด', tabSteps: 'ทีละบรรทัด', railTabs: 'โจทย์ คำใบ้ และการเทียบผล',
     tabTask: 'โจทย์', tabHint1: 'คำใบ้ 1', tabHint2: 'คำใบ้ 2', tabCompare: 'เทียบผล', hintsFree: 'ใช้คำใบ้ได้ฟรี ไม่ลดคะแนน',
     panes: 'เลือกสิ่งที่จะดู', paneBlocks: 'บล็อก', paneStage: 'เวที',
+    tasks: 'ข้อ', prevTask: 'ข้อก่อนหน้า', nextTask: 'ข้อต่อไป', finishTask: 'จบบทเรียน',
+    nextLocked: 'ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด', gatesFirstBlocks: 'ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน',
+    nextOpen: 'ข้อต่อไปเปิดแล้ว', nextShown: 'ดูเฉลยแล้ว ไปข้อต่อไปได้เลย', finishOpen: 'ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย',
+    shownTab: 'เฉลย', sayShown: 'อ่านเฉลยแล้วไปต่อกันนะ',
     compareWait: 'กดรันเพื่อเทียบจอกับตัวอย่าง', boxesWait: 'กดรัน แล้วกล่องจะมีค่าตามแต่ละบรรทัดที่ทำงาน',
     skeletonHow: 'แทนที่ ___ แต่ละช่องด้วยโค้ดที่เขียนเอง แผนนี้จะรันได้เมื่อเติม ___ ครบทุกช่อง',
     stepBack: 'ข้อก่อนหน้า', lookingBack: 'กำลังดูย้อนหลัง: ข้อนี้ทำเสร็จแล้ว', backToNow: 'กลับไปข้อที่ทำอยู่',

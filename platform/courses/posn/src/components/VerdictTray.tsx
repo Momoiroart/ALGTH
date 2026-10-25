@@ -5,13 +5,13 @@
 // bar, with a Hide grip on its edge; pulled back it is a slim tab (mark and word) that opens it again. Back, Next and Try
 // again stay in the bar. Outside a bar (no `.py-bar` above it) it stays the inline tray.
 import { useEffect, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, X } from 'lucide-react';
 
 export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show }: {
   /** The detail box's id (aria-controls). */
   id: string;
   /** Undefined while there is no verdict (the live region stays on the page, empty). */
-  tone?: 'right' | 'look';
+  tone?: 'right' | 'look' | 'shown';
   /** The verdict itself: a new one opens a folded tray. */
   verdictKey: unknown;
   statusRef?: Ref<HTMLDivElement>;
@@ -43,7 +43,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     return () => { window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); };
   }, [box, tone]);
   const side = top !== null;
-  const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
+  const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
   return (
     <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} style={side ? { ['--tray-top' as string]: `${top}px` } as CSSProperties : undefined}>
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">

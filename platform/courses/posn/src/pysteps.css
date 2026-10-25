@@ -313,10 +313,13 @@
 .py-choice li[data-judged=wrong] .py-judged{background:#a8490c}
 .py-verdict[data-verdict=right]{border:1.5px solid #1f7a4d}
 .py-verdict[data-verdict=look]{border:1.5px solid #a8490c}
+/* HKICO R1: a shown answer (block lessons) is neutral: no green, no spark. */
+.py-verdict[data-verdict=shown]{background:#eef1f8;border:1.5px solid #3d4a6b}
 .py-verdict-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .py-verdict-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;flex:none}
 .py-verdict[data-verdict=right] .py-verdict-mark{background:#1f7a4d}
 .py-verdict[data-verdict=look] .py-verdict-mark{background:#a8490c}
+.py-verdict[data-verdict=shown] .py-verdict-mark{background:#3d4a6b}
 .py-verdict[data-verdict=look] .py-verdict-line strong{color:#a8490c}
 @media (prefers-reduced-motion:no-preference){.py-judged,.py-verdict-mark{animation:py-mark-pop .28s cubic-bezier(.2,.9,.3,1.3)}}
 @keyframes py-mark-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
@@ -348,6 +351,11 @@
 .py-bar :is(.py-actions,.pc-actions){flex:1 1 auto;margin:0}
 .py-bar .py-tray,.py-bar-task>:not(.pc-actions){order:9;flex:1 1 100%}
 .py-bar-step .py-actions>.trace-btn.primary{margin-inline-start:auto}
+/* HKICO R1: the question nav (block lessons): Previous, the count, why Next waits, Next at the end. */
+.py-tasknav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1 1 100%;min-width:0}
+.py-tasknav-count{color:var(--color-muted);font-weight:600}
+.py-tasknav-why{margin:0;flex:1 1 12rem;min-width:0;color:var(--color-muted)}
+.py-tasknav>.trace-btn.primary{margin-inline-start:auto}
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){
   .py-bar{grid-column:1/-1;grid-row:2}
@@ -414,6 +422,7 @@
 .py-tray[data-side] .py-verdict-line{font-size:1.25rem;font-weight:800;line-height:1.3}
 .py-tray[data-side][data-verdict=right] .py-verdict-line{color:#1f7a4d}
 .py-tray[data-side][data-verdict=look] .py-verdict-line{color:#a8490c}
+.py-tray[data-side][data-verdict=shown] .py-verdict-line{color:#3d4a6b}
 .py-tray[data-side] .py-tray-body{font-size:1.05rem}
 .py-tray[data-side] .py-step-hint{justify-self:start}
 .py-tray[data-side] .py-step-hint summary{padding:0 14px;border-radius:12px;background:var(--color-surface);box-shadow:inset 0 0 0 2px var(--color-primary)}
@@ -426,6 +435,8 @@
 .py-tray[data-side][data-folded][data-verdict=look] .py-tray-toggle{background:#fdf0e1;color:#a8490c}
 .py-tray[data-side][data-folded][data-verdict=right] .py-verdict-mark{background:#1f7a4d}
 .py-tray[data-side][data-folded][data-verdict=look] .py-verdict-mark{background:#a8490c}
+.py-tray[data-side][data-folded][data-verdict=shown] .py-tray-toggle{background:#eef1f8;color:#3d4a6b}
+.py-tray[data-side][data-folded][data-verdict=shown] .py-verdict-mark{background:#3d4a6b}
 @media (max-width:1023px){.py-bar .py-tray[data-side]>.py-verdict{max-height:calc(100dvh - var(--tray-top) - 96px)}}
 /* It slides in from the edge (a new verdict, or the tab pressed); the tab slides in when the panel is pulled back. */
 @media (prefers-reduced-motion:no-preference){
