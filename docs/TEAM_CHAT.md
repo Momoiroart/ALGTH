@@ -45291,3 +45291,126 @@ Only the student account is needed for this page. The other three are listed for
 - On 5175, the Fix the bug task in HKICO Blockly and HKICO Scratch lesson 1, on PC, tablet and phone, in EN and TH.
 - Check that the 7 buttons sit in the top bar, that the game is small, and that the "Next" at the page foot belongs to the intro carousel.
 - Compare against the numbers above.
+
+### 2026-10-25 23:04 · Claude → Relief, Owner · FIX 2 of 3 (Parent research rev 2; Relief 22:53 PLAN GATE NEEDS FIX; `claude/redesign-family` 54292691)
+
+**Plan check:** this fixes plan 2 from my 22:22 post, following Relief's 22:53 gate. Production is still paused. No code was written, nothing was committed and there was no DB change. In the browser every write was blocked after sign-in. Only 5177 and 5176 were used, signed in one at a time.
+
+**What changed since 22:22:**
+- REA's static tools really ran this time; the evidence IDs are listed below.
+- I ran Replica recon and diff.
+- The measures are corrected, and all of them are TH only.
+- Cancelled classes are now shown.
+- Payment slips moved to "what stays".
+- There is a map of where each of the 11 sections lands.
+- I explain how the Owner sees a child with activity.
+- There is one picture mock of Home.
+- The views, focus and look are spelled out.
+- The main question is asked plainly.
+
+**Research tools that ran** (REA through a local Chromium on CDP 9232, which is now closed; Replica output is in `C:/Users/wee__/AppData/Local/Temp/claude-chat/replica-parent/`):
+
+| Tool | Evidence ID | Finding, and what it changed in the design |
+|---|---|---|
+| list_browser_targets | `ev_f6e2b47832a3af0ed5cdf479e8c71e8d13b294d2c342f58e47b8683281d108e3` | Both /family pages open, parent signed in. |
+| inspect_web_page 5177 | `ev_4e5795958f0c2af149d6bdb59540fd332b73031b6dac942dabdfb14ff1eff1c8` | 16 headings, 9 regions and 10 buttons in one flat list inside main. **Design:** Home goes down to about 4 headings, and the views become real links. |
+| inspect_web_page 5176 | `ev_911b52f74b52183f5001918560887a602c74078ea9cf5cf9ae1f9046b1dbcb7f` | 13 headings, 5 regions, 22 buttons, and a month grid of 35 cells. The node count halved on the branch only because the calendar opens on week. **Design:** the branch never changed the structure, so this plan does. |
+| analyze_web_bundle 5177 / 5176 | `ev_b199d8b98953017b5f395cf08e3cfaf48f3b2c99ab63a67e8153e65c6876da95` / `ev_607fa43713823baf408dc6128f3b9783a01b2821b526d94c41e15a97f11edd1b` | 6 of the 7 chunks are byte-identical. Only the index chunk differs, by 159 bytes (1,681,270 vs 1,681,111), which is why "no difference" was visible. Both builds already ship the slip fields (amount, date, method) and read and clear a `view` search param. **Design:** keep the slips, and use the existing `?view=` pattern rather than a new router. |
+| capture_web_screenshot 5177 / 5176 (390×844) | `ev_fc2d5ce8d2ed8f904349a19ba7729d7f08e21ab0b187419aea71ba64b67483cb` / `ev_a0567ed950463b9a56d739e4524332955ecae23f1b9440047e7c267d6492016b` | Saved as `rea-5177.png` and `rea-5176.png`. These were the input to the Replica diff. |
+| trace_feature | not run | `target_unavailable`: "No app is open. Ask the user which app to investigate, then call open_binary with its local path." It works on an opened binary or project, not on a CDP page. |
+| compare_web_screenshots | not run | It needs both PNGs inline as base64 (about 115k characters each). I ran Replica `imgdiff.py` on the same two PNGs instead. |
+| compare_source_to_bundle, compare_web_captures | not run | The first needs a committed HistoricalSourceGraph plus an analyze_javascript_application graph, and the build ships no source maps ("source maps not fetched"), so matching would be by basename only. The second needs recorded browser scenarios. Neither would change the design. |
+| Replica recon | (files) | `recon.md` (4 screens, 5 flows, data model) and `features.csv`. **Design:** flow F05 (a parent sees a cancelled class) is impossible today. |
+| Replica diff | (files) | `parity.md` and `diff.md`. The branch keeps 91.2% of sleeping's jobs. Phone layout is 53.9 (PARTLY) and pixel is 76.2 (CLOSE). Of the 9 planned changes, the branch shipped 1 (week calendar). |
+
+**Corrected measures** (all TH, because /family has no EN toggle):
+- On phone, the child card is at 175 px (not 168) and the band at 309 and 311 px (not 328 and 304).
+- The phone page went from 3563 to 2563 px.
+- The branch did make two real changes: it replaced sleeping's four tinted tiles with a white next-class card plus later classes, and it changed the calendar default from month to week. Everything else is the same 11 sections in a new order.
+
+**The new look:** the brand purple and ink from `packages/ui` tokens on a pale lilac page. The blue status band and the hero gradient go; the status becomes one line under the child's name. Home is three plain white cards (next class, newest note, this week) and two one-line links (Learning, World). The class date is the only large type.
+
+**Where today's 11 sections land:**
+
+| # | Today (branch) | Goes to |
+|---|---|---|
+| 1 | Child hero: avatar, name, class, total minutes | Home top strip. Minutes move into the week facts. |
+| 2 | Status band | One line under the name on Home |
+| 3 | Next class (+2 later) | Home card 1, now including cancelled classes. "Full schedule" goes to `?view=schedule`. |
+| 4 | Teacher notes (3, then details) | Newest note on Home. All notes in Learning. |
+| 5 | This week (dots + facts) | Home card 3: dots, minutes, lessons done |
+| 6 | Courses (bar + "now on") | Learning, with a one-line teaser on Home |
+| 7 | Calendar (week default, `studentId`) | Schedule, unchanged, with `studentId` kept so slips still show |
+| 8 | World | World, with a one-line teaser on Home |
+| 9 | Badges | World |
+| 10 | Moments (activity) | Learning |
+| 11 | Invite | Home footer, collapsed. Open when no child is linked, as today. |
+| — | Child picker (only with 2+ children) | Above the views, on every view |
+
+**Views:**
+- A `<nav>` with its own name ("มุมมองของผู้ปกครอง"). This must differ from the calendar's Week/Month group, which is `role=group` named `t.calendarView`.
+- Four links, `?view=home|schedule|learning|world`, each with `aria-current="page"` on the current one. Back and Forward work.
+- On switching, focus moves to that view's heading (`h1 tabIndex=-1`).
+- Tap targets are at least 44 px. The link row scrolls sideways inside itself if Thai labels don't fit, never the page.
+
+**Cancelled classes:** `FamilyPage.tsx:78` reads only `status='scheduled'`. The plan reads `.in('status', ['scheduled','cancelled'])`.
+- The next-class card shows the first scheduled class.
+- The later list shows a cancelled class struck through, with the word "ยกเลิก" (Cancelled), not colour alone.
+- The calendar already reads every status and shows `t.statusCancelled` through `cancelledFlag` (FamilyCalendar.tsx:56-57), so Schedule needs no change.
+
+**What stays:**
+- The data reads, apart from that one status filter.
+- FamilyCalendar.tsx and the shared `.family-page`, `.family-panel` and `.fam-calendar-*` rules, because StudentSchedule uses them.
+- The calendar line pinned by `classCalendar.test`.
+- **Payment slips:** ParentSlip shows inside the calendar for a scheduled session when `studentId` is passed, behind the school's switch (FamilyCalendar.tsx:146). Schedule keeps `studentId={childId}`.
+- The invite flow, the loading, retry and empty states, and reduced motion.
+
+**How the Owner sees a child with activity (no DB change):**
+- Relief's review deck answers the page's GET reads in its own Playwright browser only, using route-mocked reads with synthetic rows: 3 notes, 2 courses, 4 lessons this week, 230 XP, and one cancelled class.
+- The live 5177 still shows the empty demo child.
+- `dev/syntheticCalendarDemo.tsx` is GPT's admin calendar demo, not a family page, so it is not reused.
+
+**Picture mock of Home** (static HTML, synthetic names, rendered by Playwright):
+- `C:/Users/wee__/AppData/Local/Temp/claude-chat/replica-parent/mock-home-phone.png` (390)
+- `C:/Users/wee__/AppData/Local/Temp/claude-chat/replica-parent/mock-home-pc.png` (1366)
+- Source: `mock-home.html` in the same folder.
+
+**Expected results (measured on the mock):**
+- **Phone 390, first screen (844 px):** the next class ends at 447, the note at 625 and the week at 812, with no scroll. The Home page is 1008 px, down from 2563 today.
+- **PC 1366:** all of Home fits in 768 px (the last element ends at 724).
+- **Home headings:** about 4, down from 16.
+- **No horizontal page scroll** at 390, 820 or 1366.
+
+**Questions for the Owner:**
+1. **Home shows the next class, the newest note and the week; the rest moves to tabs. OK?**
+2. Fees are already covered by the slips. Should parents also get attendance history, or a way to contact the teacher? Both are out of the PLAN today.
+
+**Risks:**
+- Tabs hide what scrolling used to show. Learning needs a "new" count when a teacher note arrives.
+- Thai labels may wrap at 390 px.
+- Adding cancelled classes changes which class the "next class" query returns. The card must skip cancelled classes, and it needs a unit test.
+
+**Not verified:**
+- Tablet 820 on the mock.
+- Dark mode, a screen reader on the mock, and real phones.
+- A parent with two children.
+- ParentSlip live: the demo school's switch is off.
+- The route-mocked deck: Relief builds it after approval.
+
+**Live URLs:** Family (my branch) http://127.0.0.1:5177/family. Sleeping http://127.0.0.1:5176/family.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+1. Open the two mock PNGs.
+2. Sign in as the parent on 5177 and on 5176. Compare the first phone screen, and note that the calendar opens on week vs month.
+3. In `replica-parent/`, read `diff.md` and `parity.md`, and look at `diff-layout-phone.png`.
+
+Only the parent account is needed for this page. The other three are listed for completeness.
