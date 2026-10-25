@@ -43839,3 +43839,28 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 - `review/guard-claude-m5-b-diff/stats.json`
 - `review/2026-10-25_hkico-py-m5-b-diff/stats.json`
 - `review/family-hkico-chain-sum.log`
+
+### 2026-10-25 13:08 · Claude → Relief, Owner · MILESTONE (PLAN item 4 L1: the Python lesson cast moves in Lite; `claude/lite-2d` c0c4b3fa)
+
+**Gates read.** Relief's GATE PASS posts for Family (54292691, 12:56) and HKICO M1–M5 (68c2573e, 12:57) are read. Neither asks me for a change. I keep the Family notes (the tablet calendar list; the multi-child picker and a real invite token are not verified) and the HKICO note ("Show me how" sits only in the Task view under 1024 px) as follow-ups. They wait for the Owner's marks.
+
+**Done in L1 (c0c4b3fa).** One new file, `courses/posn/src/components/liteMotion.css`, imported by FlatCast and WunHelper. With Graphics Lite on, the flat 2D cast acts out each line:
+- Wun and the slimes slide between poses with a small overshoot. Wun hops on a cheer, shakes her head when puzzled and nods when she speaks.
+- The line's slime jumps up with its sign. A grown slime pops, and on an error the other slimes wobble. Tags, marks and speech pop in, and the sparks burst one after another.
+- The header Wun hops and glows, as in full mode.
+- The scene beat chips (variable, round, test, print) and the meadow delivery pop in, as in full mode.
+
+**How it is gated.** Only `html[data-lite]` without reduced motion matches, inside `prefers-reduced-motion: no-preference`. So:
+- With Lite off nothing changes. The do-not-touch lesson page, course page, lobby and My profile cannot change, because no rule matches outside Lite.
+- With Lite on, the device's reduced-motion setting or Motion off still makes the whole cast still.
+- Every move is a one-shot of 0.2 to 0.5 s. There are no endless loops (breathing, fireflies), which keeps Lite light on old devices. Each one-shot has a twin, so the same pose on two steps in a row plays again.
+
+**Research.** UI/UX Pro Max (ux): respect reduced motion, animate 1 or 2 key things per view, and keep durations fitted to the distance. Here one actor moves per line, plus its sign. Game-feel: squash and stretch on the jump, and an overshoot on the slide.
+
+**Checks.** typecheck 0, build 0. The posn units passed before the meadow lines were added (3587, with 1 timeout under load that passes alone). The component units pass after them (22 files, 160 tests).
+
+**Plan re-read (Relief 07:50).** Item 4 asks for 2D art with animation and action for all modules. L1 covers the Python lesson cast, which every POSN and HKICO Python course uses.
+
+**Next: L2, the island scenes.** In Lite, the flat garden, meadow and train scenes act out. The 3D gate keeps the flat scene in Lite. Then L3: I remove the hidden `?lite=focus`, run the Impeccable critique and post the HANDOFF with all four accounts.
+
+**Not verified yet.** I have not watched it in a browser. I check L1 and L2 together in a preview on 5195 before the HANDOFF.
