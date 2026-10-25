@@ -84,6 +84,12 @@ describe('Python step lessons', () => {
         expect({ out: run.output.length ? `${run.output.join('\n')}\n` : '', error: run.error ?? null }, id).toEqual({ out: outputs[id]!.out, error: outputs[id]!.error });
       }
     });
+    // A text "___" in a number input threw in the rendered plan, so the step showed "can't open the code space".
+    if (lesson.language !== 'python') it('Blockly and Scratch: each code step\'s starter and plan load with every connection check', () => {
+      for (const step of lesson.steps) if (step.ask.kind === 'code') for (const program of [step.ask.starter, step.ask.skeleton]) {
+        if (program) expect(() => blockText(JSON.parse(program)), step.id).not.toThrow();
+      }
+    });
     it('the bundle shapes carry no answer (Relief 07:57 #13)', () => {
       const programText = readFileSync(new URL(`./pysteps/${lesson.id}.programs.json`, import.meta.url), 'utf8');
       const runnerText = readFileSync(new URL(`./pysteps/${lesson.id}.runner.json`, import.meta.url), 'utf8');
@@ -125,10 +131,11 @@ describe('Python step lessons', () => {
     const none: Runner = () => ({ out: '', error: 'not run' });
     const problems = (changed: Partial<typeof ask>) => codeStepProblems({ ...lesson, steps: lesson.steps.map(each => (each === step ? { ...step, ask: { ...ask, ...changed } } : each)) }, keys, code, none, '');
     expect(ask.visibleCases.every(each => each.expected?.length)).toBe(true);
-    expect(ask.skeleton).toContain('___');
+    // A block plan's gap is a blank block, which shows ___.
+    expect(ask.skeleton).toMatch(lesson.language === 'python' ? /___/ : /"type":"blank"/);
     expect(problems({ visibleCases: ask.visibleCases.map(each => ({ id: each.id, input: each.input })) })).toContain(`${step.id}: case-1: a visible case needs its expected lines`);
     expect(problems({ visibleCases: ask.visibleCases.map(each => ({ ...each, expected: [...each.expected!, 'x'] })) }).some(problem => problem.startsWith(`${step.id}: case-1: expected must be the reference's output lines`))).toBe(true);
-    expect(problems({ skeleton: ask.skeleton.replace(/_{3,}/g, 'x') })).toContain(`${step.id}: the skeleton needs at least one ___ blank`);
+    expect(problems({ skeleton: ask.skeleton.replace(/_{3,}/g, 'x').replace(/"type":"blank"/g, '"type":"text"') })).toContain(`${step.id}: the skeleton needs at least one ___ blank`);
     expect(problems({ skeleton: keys.code![step.id]!.how })).toContain(`${step.id}: the skeleton must not be the model program or the reference`);
     // A block step's plan has no comments to translate and its program is no Python lines: the rest is Python's.
     if (lesson.language !== 'python') return;

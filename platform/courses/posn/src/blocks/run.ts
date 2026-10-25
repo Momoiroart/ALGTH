@@ -5,11 +5,16 @@
 import * as BlocklyCore from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
-import { javascriptGenerator } from 'blockly/javascript';
+import { javascriptGenerator, Order } from 'blockly/javascript';
 
 // Node (the lesson build script) loads Blockly's CommonJS build, which keeps everything on default.
 const Blockly = (BlocklyCore as unknown as { default?: typeof BlocklyCore }).default ?? BlocklyCore;
 Blockly.setLocale(En as unknown as Record<string, string>);
+
+// A plan's gap for the child to fill. It has no type, so it fits a number input too (a text "___" breaks a rendered
+// workspace's connection check), and a program that still has one stops with this message.
+Blockly.common.defineBlocksWithJsonArray([{ type: 'blank', message0: '___', output: null, colour: '#9e9e9e' }]);
+javascriptGenerator.forBlock.blank = () => ["(() => { throw new Error('Fill in every ___ first.'); })()", Order.FUNCTION_CALL];
 
 /** Blockly's JSON save (serialization.workspaces.save). */
 export type BlockProgram = Parameters<typeof BlocklyCore.serialization.workspaces.load>[0];

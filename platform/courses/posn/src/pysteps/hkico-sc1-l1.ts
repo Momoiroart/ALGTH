@@ -307,7 +307,7 @@ export const hkicoSc1L1: PyStepsLesson = {
         mode: 'fix',
         starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_go_to","inputs":{"X":{"block":{"type":"math_number","fields":{"NUM":100}}},"Y":{"block":{"type":"math_number","fields":{"NUM":0}}}},"next":{"block":{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"math_number","fields":{"NUM":-30}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}}}}}},"x":0,"y":0}]},"variables":[]}',
         visibleCases: [{ id: 'case-1', input: [], expected: ['50', 'x: 50, y: 0, direction: 90'] }],
-        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_go_to","inputs":{"X":{"block":{"type":"math_number","fields":{"NUM":100}}},"Y":{"block":{"type":"math_number","fields":{"NUM":0}}}},"next":{"block":{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}}}}}},"x":0,"y":0}]},"variables":[]}',
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_go_to","inputs":{"X":{"block":{"type":"math_number","fields":{"NUM":100}}},"Y":{"block":{"type":"math_number","fields":{"NUM":0}}}},"next":{"block":{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"blank"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}}}}}},"x":0,"y":0}]},"variables":[]}',
       },
     },
     {
@@ -327,7 +327,7 @@ export const hkicoSc1L1: PyStepsLesson = {
         mode: 'write',
         starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"math_number","fields":{"NUM":10}}}},"x":0,"y":0}]},"variables":[]}',
         visibleCases: [{ id: 'case-1', input: [], expected: ['30', '40', 'x: 30, y: 40, direction: 90'] }],
-        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_change_y","inputs":{"DY":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}}}},"x":0,"y":0}]},"variables":[]}',
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_change_x","inputs":{"DX":{"block":{"type":"blank"}}},"next":{"block":{"type":"sprite_change_y","inputs":{"DY":{"block":{"type":"blank"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}}}},"x":0,"y":0}]},"variables":[]}',
       },
     },
     {

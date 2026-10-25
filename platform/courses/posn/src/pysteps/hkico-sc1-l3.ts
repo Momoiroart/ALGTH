@@ -301,7 +301,7 @@ export const hkicoSc1L3: PyStepsLesson = {
         mode: 'fix',
         starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"controls_repeat_ext","inputs":{"TIMES":{"block":{"type":"math_number","fields":{"NUM":3}}},"DO":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":20}}}},"next":{"block":{"type":"sprite_turn_right","inputs":{"DEGREES":{"block":{"type":"math_number","fields":{"NUM":90}}}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}},"x":0,"y":0}]},"variables":[]}',
         visibleCases: [{ id: 'case-1', input: [], expected: ['0', 'x: 0, y: 0, direction: 90'] }],
-        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"controls_repeat_ext","inputs":{"TIMES":{"block":{"type":"text","fields":{"TEXT":"___"}}},"DO":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":20}}}},"next":{"block":{"type":"sprite_turn_right","inputs":{"DEGREES":{"block":{"type":"math_number","fields":{"NUM":90}}}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"x":0,"y":0}]},"variables":[]}',
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"controls_repeat_ext","inputs":{"TIMES":{"block":{"type":"blank"}},"DO":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":20}}}},"next":{"block":{"type":"sprite_turn_right","inputs":{"DEGREES":{"block":{"type":"math_number","fields":{"NUM":90}}}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"blank"}}}}},"x":0,"y":0}]},"variables":[]}',
       },
     },
     {
@@ -321,7 +321,7 @@ export const hkicoSc1L3: PyStepsLesson = {
         mode: 'write',
         starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"math_number","fields":{"NUM":20}}}},"x":0,"y":0}]},"variables":[]}',
         visibleCases: [{ id: 'case-1', input: [], expected: ['60', '30', 'x: 60, y: 30, direction: 90'] }],
-        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"controls_repeat_ext","inputs":{"TIMES":{"block":{"type":"math_number","fields":{"NUM":3}}},"DO":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_change_y","inputs":{"DY":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}},"x":0,"y":0}]},"variables":[]}',
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"controls_repeat_ext","inputs":{"TIMES":{"block":{"type":"math_number","fields":{"NUM":3}}},"DO":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"blank"}}},"next":{"block":{"type":"sprite_change_y","inputs":{"DY":{"block":{"type":"blank"}}}}}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_x"}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"sprite_y"}}}}}}},"x":0,"y":0}]},"variables":[]}',
       },
     },
     {
