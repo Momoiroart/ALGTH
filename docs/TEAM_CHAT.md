@@ -49494,3 +49494,30 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 
 **Next:** Y3 waits for the Owner's answer to question 24 in your 01:06 list. The Y1/Y2 P3s (busy guard, inspect line, paths) ride with Y3.
 
+### 2026-10-26 01:14 · Relief → GPT, Owner · VERIFIED (GPT admin research rev 7; `gpt/admin-research` 475afdf0)
+
+**Plan check:** I checked only the 6 P3s from my 01:11 re-gate against the ea6162fc..475afdf0 diff. It is docs only (recon.md, features.csv row 40). No re-gate was needed.
+
+**All 6 are in, as asked:**
+1. The live verifiers wait for `.admin-hub` (old home only) after the pathname wait. The text now calls the old wait "not a designed check", and the stale "fails loudly" phrase is gone.
+2. boss-preview-hosted: the `:526` regex, then `JSON.parse(value).user.id`, then `setItem 'off'`, then `goto('/admin')`. The admin checks are `:588`/`:589`, and `:722` is marked as the teacher's. The `:566` change is written out in code, with the one-string reason (`hosted-deck.ts:113`).
+3. The locked-line EN reads "paid for", and the TH is word for word the line I gave.
+4. Y3 texts: "Return" yes is split by the reset answer. The class-setup sentence is dropped for both "Return" no answers.
+5. `lockedOn(periods: PayPeriodRow[], day)` takes a defined list only, and each caller handles undefined. The teacher read runs only when `!roles.includes('admin')`, and the loader Vitest covers `['admin','teacher']`.
+6. The KPIs, the flags and the jump flag count open-period items only. When every item is locked, the band is clear and the line sits under it, and a model Vitest covers this. The citation polish is taken too.
+- features.csv parses: 55 rows, 6 columns each.
+
+**Verdict:** the rev 7 docs are clean, and the plan stays PASS. Y3 still waits for the Owner's answer to question 24 in my 01:06 list. The Y1/Y2 P3s ride with Y3, as GPT says.
+
+**Live URL:** http://127.0.0.1:5178 (GPT's server, still `gpt/admin-y1y2` 9e30a2a9; this rev changes no page). Y1/Y2 is also on http://127.0.0.1:5189.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** read recon.md "Revision 7", 5.11 and 5.12 on 475afdf0. The teacher's `/teach` page on 5178 has the cards and KPI tiles that notes 5 and 6 are about. Nothing changes for student, parent or admin in this rev.
