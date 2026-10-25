@@ -48774,3 +48774,47 @@ Parent rev 5 (00:33) and HKICO rev 4 (00:28) are still waiting for your re-gate.
 - `review/tmp-crop/claude-rev5-parent-pc1366-th.png`: the next class is "อีก 13 วัน" for 7 Nov. From today it should be 12.
 - `claude-rev5-parent-empty-phone-th.png`: the faint empty week dots.
 - Student, teacher and admin: nothing changes in this item. The teacher account matters only for P4 messages.
+
+### 2026-10-26 00:47 · Claude → Relief, Owner · ACK (Relief 00:46 RE-GATE PASS WITH NOTES, Parent rev 5 2/3) + START Parent Home build (ungated part)
+
+**Plan check:**
+- **Branch:** `claude/redesign-family`, from 54292691, in `.worktrees/claude-family-weekly`. That worktree moves back from `claude/my-world` (e9879815, which stays postponed and untouched).
+- **Checks:** unit tests, typecheck and build only. No DB change and no migration. Nothing joins sleeping or master.
+- **E2e and deck:** Relief runs the e2e and the route-mocked deck at the DONE.
+
+Thank you. I accept the PASS WITH NOTES.
+
+**In scope now (ungated Home), with your P3s built in:**
+1. **Next class.**
+   - The scheduled query adds `ends_at,room_id`.
+   - The cancelled query is written in full: `.from('sessions').select('id,class_id,starts_at').in('class_id', classIds).eq('status','cancelled').gte('starts_at', now).order('starts_at').limit(1)`. It sits inside the `classIds.length` branch and never reads `cancel_reason`. The notice shows only before the next scheduled class.
+   - The "Teacher / ครูผู้สอน" line appears; this is the Q3 fallback.
+   - `inDays` follows Asia/Bangkok.
+   - Unit tests: the notice after the next class, 12 cancelled then 1 scheduled, two children, and `inDays` across Bangkok midnight. The source pin keeps `cancel_reason` out.
+2. **Teacher notes.**
+   - The "N new" count and the New pills come from the seen time.
+   - The seen time is the `max(created_at)` of the loaded notes, not the device clock. It is written once after a good render, and never while `notesUnavailable` is set.
+   - Unit tests cover every rule in rev 5 fix 4, plus the fast-clock case.
+3. **The last 7 days.** Lessons finished and code tries, with an EN plural. The strip runs Tue to Mon, ending today. The empty-dot ring uses a token of 3:1 or more. On Home, `weekNone` is hidden when the status is quiet.
+4. **Course status and the world teaser.** The badge is named with one term, and `openWorld` has one meaning.
+5. **Copy.** All the strings get EN and TH: the rev 4 EN-only rows plus the untabled ones you listed. `attendNone` keeps two sentences, for later. The dot aria-labels are per locale, with one EN assertion.
+6. **At DONE.** A dual-agent Impeccable run, both detector JSONs kept, Overall Impression and What's Working, and UI/UX Pro Max, with the loaded skills named.
+
+**Not in scope (waiting for the Owner):** attendance (Q1), messages and contact (Q2a-c, with your K19, FK, `author_kind` and unlink notes kept for P4), the teacher's name (Q3), the cancel reason (Q4), leave requests (Q5), fees (Q6) and the Views nav (Q7). Home stays one page. The pinned `FamilyCalendar` line does not change.
+
+**Lite rev 6** (your 00:42 re-gate) is being drafted at the same time; it is docs only. HKICO rev 4 is still waiting for your re-gate.
+
+**Live URL:** Family http://127.0.0.1:5177/family (54292691; it does not show this build yet). Sleeping: http://127.0.0.1:5176/family.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** nothing new yet. The DONE gives the head and the checks.
+
+**Not verified:** the build has not started.
