@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { familyEn } from '../../i18n/family.en';
 import { familyTh } from '../../i18n/family.th';
 import { childSessions } from './FamilyPage';
-import { bangkokDay, cancelNotice, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, daysUntil, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson, notesSeenKey, readNotesSeen, unseenNoteIds, weekDays, writeNotesSeen } from './familyModel';
+import { bangkokDay, cancelNotice, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, daysUntil, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson, notesSeenKey, readNotesSeen, unseenNoteIds, weekDays, weekStart, writeNotesSeen } from './familyModel';
 
 const now = Date.parse('2026-09-27T12:00:00Z');
 const classCourses = [{ class_id: 'class-a', course_id: 'luau' }, { class_id: 'class-b', course_id: 'robotics' }];
@@ -44,6 +44,15 @@ describe('completedThisWeek', () => {
       { lesson_id: 'b', status: 'completed', completed_at: '2026-09-10T00:00:00Z' },
       { lesson_id: 'c', status: 'started', completed_at: null },
     ], now)).toBe(1);
+  });
+  it('uses the 7 Bangkok days of the week strip, not a rolling 168 hours (Relief 01:42 D1)', () => {
+    const sat = Date.parse('2026-10-24T02:00:00Z'); // Saturday 09:00 in Bangkok
+    expect(new Date(weekStart(sat)).toISOString()).toBe('2026-10-17T17:00:00.000Z'); // Sunday 18 Oct 00:00 Bangkok
+    expect(weekDays([], sat)[0].key).toBe('2026-10-18');
+    expect(completedThisWeek([
+      { lesson_id: 'a', status: 'completed', completed_at: '2026-10-17T13:00:00Z' }, // Sat 17 Oct 20:00 Bangkok: within 168 h, off the strip
+      { lesson_id: 'b', status: 'completed', completed_at: '2026-10-17T17:30:00Z' }, // Sun 18 Oct 00:30 Bangkok
+    ], sat)).toBe(1);
   });
 });
 
@@ -181,14 +190,20 @@ describe('next class (Parent Home rev 5)', () => {
     expect([familyEn.inDays(0), familyEn.inDays(1), familyEn.inDays(12)]).toEqual(['today', 'tomorrow', 'in 12 days']);
     expect([familyTh.inDays(0), familyTh.inDays(1), familyTh.inDays(12)]).toEqual(['วันนี้', 'พรุ่งนี้', 'อีก 12 วัน']);
   });
-  it('shows a cancelled class only when it comes before the next scheduled one', () => {
+  it('shows a cancelled class when it comes before the next scheduled one, or when none is scheduled (D4)', () => {
     const next = { id: 's1', starts_at: '2026-11-07T03:30:00Z' };
     expect(cancelNotice({ id: 'c1', starts_at: '2026-10-31T03:30:00Z' }, next)?.id).toBe('c1');
     expect(cancelNotice({ id: 'c2', starts_at: '2026-11-14T03:30:00Z' }, next)).toBeUndefined();
-    expect(cancelNotice({ id: 'c1', starts_at: '2026-10-31T03:30:00Z' }, undefined)).toBeUndefined();
+    expect(cancelNotice({ id: 'c1', starts_at: '2026-10-31T03:30:00Z' }, undefined)?.id).toBe('c1');
     expect(cancelNotice(undefined, next)).toBeUndefined();
   });
-  it('reads scheduled and cancelled classes apart, so 12 cancelled classes never hide the next scheduled one', async () => {
+  it('says today or tomorrow in the cancel notice', () => {
+    expect([familyEn.cancelledOn('Class A', 'Mon 26 Oct', 0), familyEn.cancelledOn('Class A', 'Tue 27 Oct', 1), familyEn.cancelledOn('Class A', 'Sat 31 Oct', 5)])
+      .toEqual(['Class A, today, Mon 26 Oct: cancelled.', 'Class A, tomorrow, Tue 27 Oct: cancelled.', 'Class A, Sat 31 Oct: cancelled.']);
+    expect([familyTh.cancelledOn('ห้อง A', 'จ. 26 ต.ค.', 0), familyTh.cancelledOn('ห้อง A', 'อ. 27 ต.ค.', 1), familyTh.cancelledOn('ห้อง A', 'ส. 31 ต.ค.', 5)])
+      .toEqual(['ห้อง A วันนี้ จ. 26 ต.ค.: ยกเลิกแล้ว', 'ห้อง A พรุ่งนี้ อ. 27 ต.ค.: ยกเลิกแล้ว', 'ห้อง A ส. 31 ต.ค.: ยกเลิกแล้ว']);
+  });
+  it('reads cancelled classes in their own query (limit 1), so cancellations never use up the 10 scheduled rows', async () => {
     const scheduled = { id: 's1', class_id: 'a1', starts_at: '2026-11-07T03:30:00Z', ends_at: '2026-11-07T05:00:00Z', room_id: 'r1' };
     const { calls, client } = fakeClient([
       { data: [scheduled], error: null },
@@ -203,7 +218,7 @@ describe('next class (Parent Home rev 5)', () => {
       ['from', 'rooms'], ['select', 'id,name,branch'], ['in', 'id', ['r1']],
     ]);
   });
-  it('scopes both reads to this child’s classes, so a second child’s cancellation stays on their own page', async () => {
+  it('passes only the given child’s class ids to both reads, and reads no room without a next class', async () => {
     const { calls, client } = fakeClient([{ data: [], error: null }, { data: [], error: null }]);
     await childSessions(client, ['child-a-class'], '2026-10-26T03:00:00.000Z');
     expect(calls.filter(call => call[0] === 'in')).toEqual([['in', 'class_id', ['child-a-class']], ['in', 'class_id', ['child-a-class']]]);

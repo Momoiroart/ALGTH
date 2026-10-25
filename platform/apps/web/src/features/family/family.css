@@ -47,7 +47,7 @@
 .family-notes li+li{margin-top:8px}
 .family-notes p{margin:0}
 .family-notes .family-note-meta{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:var(--color-muted);font-size:13px;font-weight:700}
-.family-new{padding:1px 8px;border-radius:99px;background:var(--color-primary);color:var(--color-on-primary);font-size:13px;line-height:1.5;white-space:nowrap}
+.family-new{padding:1px 8px;border-radius:99px;background:var(--color-primary);color:var(--color-on-primary);font-size:14px;line-height:1.5;white-space:nowrap}
 .family-count-pill{white-space:nowrap;padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px;font-weight:800}
 .family-badges small{display:block;color:var(--color-muted);font-size:13px;margin-top:4px}
 .family-schedule li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-border)}
@@ -168,7 +168,7 @@
 /* The last 7 days (plan phase 5): one dot per Bangkok day, ticked when the child learned; today is ringed. The tick
    and the per-day label carry the meaning, the green is extra. */
 .family-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
-.family-week-days li{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--color-muted)}
+.family-week-days li{display:grid;justify-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--color-muted)}
 .family-week-dot{display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1;border-radius:50%;border:2px solid var(--color-muted);color:var(--color-on-primary)}
 .family-week-days li[data-learned] .family-week-dot{border-color:var(--color-primary);background:var(--color-primary)}
 .family-week-days li[data-today]{color:var(--color-ink)}
@@ -200,8 +200,8 @@
 .family-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
 .family-top .family-status{align-items:center}
 /* Phone one column; tablet two, with Next class and Teacher notes full width; wide 7/5 over 5/7. */
-.family-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@media(min-width:768px){.family-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.family-cards>:is(.family-next-class,.family-reports){grid-column:1/-1}}
+/* One column below 1100: at half width the week dots overlap in Thai (Relief 01:42), and Courses alone would leave a gap. */
+.family-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media(min-width:1100px){.family-cards{grid-template-columns:repeat(12,minmax(0,1fr))}.family-cards>:is(.family-next-class,.family-courses){grid-column:span 7}.family-cards>:is(.family-reports,.family-week),.family-skeleton .family-cards>span{grid-column:span 5}.family-skeleton .family-cards>span:nth-child(3n+1){grid-column:span 7}}
 .family-card>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
 .family-card>header h2{margin:0}

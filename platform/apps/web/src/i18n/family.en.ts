@@ -12,7 +12,8 @@ export const familyEn = {
   loadingDetails: 'Loading discoveries…', detailsFailed: 'Learning details could not be loaded.',
   totalMinutes: (minutes: number) => `${minutes} min learning in total`,
   status: {
-    active: { title: 'Learning this week', body: (lessons: number, runs: number) => `${lessons} ${lessons === 1 ? 'lesson' : 'lessons'} finished and ${runs} code ${runs === 1 ? 'try' : 'tries'} in the last 7 days.` },
+    // No body: the counts are said once, on the week card (Relief 01:42).
+    active: { title: 'Learning this week' },
     starting: { title: 'Ready to start', body: () => 'The first lessons are open. A great moment to ask what they will build!' },
     quiet: { title: 'A quiet week', body: () => 'No lessons or code tries in the last 7 days. The next class is a good time to pick it up again.' },
     waiting: { title: 'Waiting for the first lesson', body: () => 'The teacher will open lessons for the class soon.' },
@@ -20,7 +21,7 @@ export const familyEn = {
   },
   celebrate: 'Celebrate again', sayHi: (name: string) => `Say hi to ${name}’s explorer`, hi: 'Hi!',
   tileNext: 'Next class', tileNextNone: 'No class is scheduled yet.', thenNext: 'After that', fullSchedule: 'Full schedule',
-  cancelledOn: (name: string, day: string) => `${name}, ${day}: cancelled.`, nextBelow: 'The next class is below.',
+  cancelledOn: (name: string, day: string, n: number) => `${name}, ${n <= 0 ? 'today, ' : n === 1 ? 'tomorrow, ' : ''}${day}: cancelled.`, nextBelow: 'The next class is below.',
   inDays: (n: number) => n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`,
   timeRange: (from: string, to: string) => `${from}–${to}`, clock: (time: string) => time,
   roomLine: (name: string) => `Room ${name}`, teacherLabel: 'Class teacher',

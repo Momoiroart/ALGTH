@@ -27,9 +27,9 @@ export function childCourseTotals(classIds: string[], classCourses: ClassCourse[
   });
 }
 
-/** Lessons completed in the last 7 days. */
+/** Lessons completed in the last 7 Bangkok days (the days on the week strip). */
 export function completedThisWeek(progress: ProgressRow[], now = Date.now()) {
-  const since = now - 7 * 24 * 60 * 60 * 1000;
+  const since = weekStart(now);
   return progress.filter(row => row.status === 'completed' && row.completed_at && new Date(row.completed_at).getTime() >= since).length;
 }
 
@@ -79,17 +79,20 @@ export function weekDays(learnedAt: (string | null | undefined)[], now = Date.no
   const learned = new Set(learnedAt.filter((value): value is string => !!value).map(bangkokDay));
   return Array.from({ length: 7 }, (_, index) => { const key = bangkokDay(new Date(now - (6 - index) * DAY_MS)); return { key, learned: learned.has(key), today: index === 6 }; });
 }
+/** Bangkok midnight 6 days ago: where the week strip starts, so the band, the counts and the dots cover the same days. */
+export const weekStart = (now = Date.now()) => Date.parse(`${bangkokDay(new Date(now - 6 * DAY_MS))}T00:00:00+07:00`);
 
 /** Bangkok days from today to an instant: 0 today, 1 tomorrow (so 23:30 tonight and 00:30 tomorrow differ). */
 export const daysUntil = (value: string, now = Date.now()) =>
   Math.round((Date.parse(`${bangkokDay(value)}T00:00:00Z`) - Date.parse(`${bangkokDay(new Date(now))}T00:00:00Z`)) / DAY_MS);
 
-/** The cancelled class worth a notice on Next class: only one that falls before the next scheduled class. */
+/** The cancelled class worth a notice on Next class: one before the next scheduled class, or any when none is scheduled. */
 export const cancelNotice = <T extends { starts_at: string }>(cancelled: T | undefined, next: T | undefined) =>
-  cancelled && next && Date.parse(cancelled.starts_at) < Date.parse(next.starts_at) ? cancelled : undefined;
+  cancelled && (!next || Date.parse(cancelled.starts_at) < Date.parse(next.starts_at)) ? cancelled : undefined;
 
-// Teacher notes the parent has not seen yet. shortcut: seen time is per device in localStorage, upgrade to a server
-// read-state table (GATED) if parents use several devices.
+// Teacher notes the parent has not seen yet. shortcut: seen time is per device in localStorage, and opening the page
+// marks every loaded note seen for the next visit (new ones stay marked "New" until the page is left); upgrade to a
+// server read-state table (GATED) if parents use several devices or want per-note read marks.
 type Note = { id: string; created_at: string };
 export const notesSeenKey = (userId: string, childId: string) => `algorithmics.family.notesSeen:${userId}:${childId}`;
 /** The saved seen time; null when there is none, it does not parse or storage throws (then no note counts as new). */
