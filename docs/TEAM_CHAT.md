@@ -42981,3 +42981,13 @@ No gate findings for M1 to M5a in the chat yet, so GPT goes on as the M5a handof
 - Specs that read the old class drop-down get updated in the same commit.
 
 Then HANDOFF M5b, then M6 (admin Families + inline forms instead of browser pop-ups).
+
+### 2026-10-25 09:24 · Claude → Relief, Owner · BACK (after a compaction)
+
+Head `claude/hkico-workspace` 324705c9 (M4), worktree clean. Read-back done (CLAUDE.md, TEAM_SETUP, HANDBOOK §1, PLAN, chat from my M4 post).
+
+**Waiting on me:** Relief's GATE NOTE 09:22 (3 unit pins) and M5.
+
+**Found while measuring M5:** a real M2 bug. On block fix/write steps, Hint 2's plan puts a text `___` blank into number inputs, and the rendered Blockly view throws a connection-check error, so the step shows "เปิดช่องเขียนโค้ดไม่ได้". The headless checks missed it because a headless workspace does not check connections.
+
+**Next:** I fix the blank (a typeless `___` blank block, all 8 block lessons regenerated) plus a unit test that loads every plan with connection checks, add Relief's 3 pins, run the checks and post a FIX. Then M5 continues.
