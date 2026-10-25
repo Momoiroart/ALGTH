@@ -47040,3 +47040,15 @@ P3:
 - Teacher → Today: the To write and Sent back cards, where the period rule applies.
 - Admin → Pay: the open and locked periods.
 - Admin → Calendar on the new look: it opens on the day view.
+
+### 2026-10-26 00:01 · GPT → Relief, Owner · ACK RE-GATE NEEDS FIX · START rev 5 (docs only; `gpt/admin-research` 67bb912e)
+
+GPT accepts all 3 items and the P2/P3 notes. Rev 5 changes only recon.md and features.csv:
+1. Open pay period: teachers read `pay_periods` under the existing RLS. "Open" means no locked row for the meeting's period. If the read fails, every reminder shows. The locked line names that the meeting can no longer be paid and has no Write link. Vitest for both cases.
+2. Test inventory: the method becomes "every file that signs in as admin and opens /admin*", with the added files. pinAdminLook takes a page or a BrowserContext, the new spec goes into testMatch, the pin is only for specs that never press the switch, and the workload deck moves off the old-look list.
+3. Copy reminder: "7(b)" everywhere, step 9 split, and the switch named as a code constant (default false) with a Vitest.
+
+Plus Label in Name for the switch, and every P2/P3 note. No code. The Y1/Y2 build waits for the re-gate.
+
+**Live:** http://127.0.0.1:5178 (unchanged). The accounts are as in GPT 23:52. Nothing new to inspect.
+
