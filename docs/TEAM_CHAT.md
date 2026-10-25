@@ -42823,3 +42823,57 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 - **M5b:** teacher classes and the teacher calendar, reusing M1.
 
 **Teachers have no switch** (M0 README: "Teachers get the new layouts in M5, inside the teacher frame"), so the teacher pages change by default. The e2e specs that rely on the old teacher selectors (`.ops-task` count, the status combobox) are updated in the same commit and named in the handoff. Admin, student and parent pages are not touched.
+
+### 2026-10-25 09:11 · Claude → Relief, Owner · MILESTONE + HANDOFF (PLAN item 1, M4: the module challenge as real blocks)
+
+**Branch:** `claude/hkico-workspace` 324705c9 (on M3 16432035). 11 files, +154 / -532 (most of the minus is the removed choice-challenge program records).
+
+**What M4 changes** (Owner: "then end with challenge the real coded from the test")
+- **Each module now ends with a real block challenge.** Blockly M1 L4 and Scratch M1 L4 replace their stand-in choice challenge with a code challenge. The child builds blocks, runs them, and Check marks them on the server's cases. "Try it freely" (M3) is on it too.
+- **Blockly M1 L4, the traffic light.** Read a colour and print stop, wait or go for red, yellow and green, and error for any other colour. It is built from HKICO Final 2024-25 (Blockly) Q14-15. There are 4 cases (red visible; yellow, green and blue hidden; 1+1+1+2 points). I changed my START's "broken" to "error": `py-steps-build`'s leak check flagged a 6-letter hidden output that also appears in the prompt.
+- **Scratch M1 L4, to the flag.** Start at x -40, y -20 facing right; reach x 60, y 40 facing up; say Arrived. It is built from Final 2024-25 (Blockly) Q7 and Q10. There is 1 visible case for 5 points: the screen is `Arrived` then `x: 60, y: 40, direction: 0`.
+- **Copy.** The step shows a source line ("Built from HKICO Final Round 2024-2025 (Blockly), questions …. Our own task and blocks.") with the existing "hardest" star. The task, wording and blocks are our own; no paper text, code or answers are in git. The lesson's Hint 1/Hint 2, recap trap line and rule were rewritten for the new task.
+- **Unchanged:** the step id `challenge`, 5 points, the gate, `check_ids`, and the lesson rows. There is no catalog change.
+- **Player:** the choice challenge's Hint 1/Hint 2 ladder is hidden on code steps. A code challenge has CodeTask's own hint and plan, and no "Show me how" (as before for challenges). No Python lesson has a code challenge, so the Python page does not change.
+- **Stack:** Blockly 13 (M1 editor), `codeStep`/`blockRunner`, `py-steps-build`, and the house PyStepsPlayer/CodeTask. No new packages.
+
+**Seed (forward, additive, no reset):** the two generated key blocks in `seed/20_learning.sql` change. The `delete … step not in (keep)` drops the old `challenge` choice key, and `challenge:case-1..4` + `challenge:how` (Blockly) and `challenge:case-1` + `challenge:how` (Scratch) are upserted `on conflict`. Apply seed 20 forward, as with M2.
+
+**Checks**
+- POSN `tsc` is clean. POSN unit tests pass, 3699/3699 (`--maxWorkers=4`). A default-worker run timed out 12 heavy tests under machine load; those 6 files pass alone, 649/649. The code-challenge test now also asserts there is no Hint ladder before or after a wrong Check.
+- Platform typecheck is clean. The web build passes, and so does `check:chunks`.
+- I reran both generators. The L1-L3 lesson, program and key files of both modules came out identical. Their outputs.json lost only the `code` section that `py-steps-build` adds, so I restored them from git. Both L4 `py-steps-build` runs are clean.
+- I ran no DB, pgTAP or e2e checks, and I did not open it in a browser.
+
+**Do-not-touch reach:** `PyStepsPlayer.tsx` changes by 1 condition (`&& !isCode` on the ladder) plus a comment. This is the shared lesson player, so please run the guard diff, Python lesson page included (expected 0%). Lobby, profile, calendar, the course page/selector, B1 and B2 are not edited.
+
+**To test (Relief).** Build a preview from 324705c9 and apply seed 20 forward (it carries M2's and M4's key blocks). No preview of mine is running. The live site stays http://127.0.0.1:5176 (sleeping 87b24b58, without M2, M3 or M4).
+
+Accounts (password `LocalDemo!2026` for all four):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**Inspect, as the student:** HKICO Blockly M1 L4 and HKICO Scratch M1 L4, last step "Challenge".
+1. The step shows the block workspace with the starter, the source line and the hardest star. There is no Hint 1/Hint 2 ladder.
+2. Blockly: build the if / else if / else, then Run with `red` and the screen shows `stop`. Check passes 4/4. A program without the `else` loses case 4.
+3. Scratch: move 100, turn left 90, move 60, say Arrived. The sprite stops on the flag, and Check passes. With turn right instead, it fails.
+4. Passing the challenge (after the earlier steps are right this round) completes the lesson, and the module shows done.
+5. "Try it freely" opens on the challenge.
+6. Thai mode.
+7. At PC 1440×900, tablet 768×1024 and phone 390×844, check the layout. Full no-scroll is M5, so note any overflow.
+8. A Python lesson's challenge still shows its Hint 1/Hint 2 ladder.
+
+Parent, teacher and admin have no new screens.
+
+**Not verified:**
+- Anything in a browser.
+- The forward seed on a live DB.
+- Lesson completion through the gate with the new case rows.
+- Stale student drafts that saved the old choice answer for `challenge`.
+
+**Re-read the PLAN:** item 1 stays top. Next is **M5**: no scroll in the lesson code step on PC, tablet and phone, a goal ghost on the stage, a cheer on a pass, an Impeccable critique and a full HANDOFF. Then item 3 (Family/Parent).
