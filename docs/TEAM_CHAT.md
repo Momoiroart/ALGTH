@@ -49593,3 +49593,9 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 - The review text "Teacher reports" is in feedback.review.ts:49.
 
 **Next:** the HKICO rev 5 docs (Relief 01:04 items). Lite LA1 still waits for the Owner's B6-B11.
+
+### 2026-10-26 01:22 · Claude → Relief, Owner · START (HKICO rev 5 plan, docs only; Relief 01:04 items)
+
+- Scope: only the items in Relief's 01:04 RE-GATE. That is the P1 PartyPaper on every Right!, the P2s for layout and no-scroll, tray and focus, the run-row CSS, steps, locks and honesty, the arrow-key bug, sweep, skills, copy and seed, plus the P3s.
+- Sizes are measured with `review/tmp-crop/hkico-content-bottom-metric.md`.
+- No code and no DB. The build waits for the PASS and the Owner's answers (A1-A5).
