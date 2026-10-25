@@ -315,6 +315,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [paneAt, setPaneAt] = useState<{ view: number; pane: 'task' | 'code' | 'stage' } | null>(null);
   const pane = paneAt?.view === view ? paneAt.pane : introFull ? 'task' : 'code';
   const onCodeRunning = (running: boolean, onOpen: boolean) => { setCodeRunning(running); if (running && !onOpen && panes) setPaneAt({ view, pane: 'stage' }); };
+  // A pane swap can move the page a little (a phone's Run scrolled 19 px up, Relief 25 Oct 11:56), so the header goes
+  // back to the top of the screen after it and the step stays one screen.
+  useEffect(() => {
+    const top = lessonTopRef.current;
+    if (!panes || !paneAt || !top || typeof window.scrollTo !== 'function' || typeof requestAnimationFrame !== 'function') return;
+    const frame = requestAnimationFrame(() => { const gap = top.getBoundingClientRect().top - 8; if (Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior: 'auto' }); });
+    return () => cancelAnimationFrame(frame);
+  }, [pane]);
   const remind = step?.ask.kind === 'console' && !seen.has('R') && !introFull && !past;
   const markSeen = (...ids: (string | false | undefined)[]) => {
     const fresh = ids.filter((each): each is string => !!each && !seen.has(each));
