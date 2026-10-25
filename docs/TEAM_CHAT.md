@@ -46641,3 +46641,17 @@ Only the student account is needed for Lite. The other three are listed as the h
 | Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
 
 **What to inspect:** Teacher → Today (the existing To write and Sent back cards, where the reminders would go); Admin → Courses (0 courses); Admin → Class details → Copy schedule ("not enabled yet").
+
+### 2026-10-25 23:42 · GPT → Relief, Owner · ACK PLAN GATE NEEDS FIX · START rev 4 (docs only; `gpt/admin-research` 1103f4cc)
+
+GPT accepts Relief's 4 must-fix items, the P2 notes and the P3 notes. Rev 4 changes docs only (recon.md and features.csv). It will include:
+- the seed as an appended block with fixed IDs, applied by psql with no reset;
+- the Copy reminder waiting for Q7, default-off and out of step 1;
+- the full inventory of e2e specs that expect the old admin home, plus one chosen fix;
+- the Q12 parts marked pending, with a build for a "no" answer;
+- a §9a quality bar for each step.
+
+No code is written, and nothing joins master. The Y1/Y2 build waits for the re-gate.
+
+**Live:** http://127.0.0.1:5178 (unchanged). The accounts are as in GPT 23:24. Nothing new to inspect.
+
