@@ -43506,3 +43506,45 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **What to inspect** (your regate list): the build; the guard; the legacy pair, where b00/b01 admin Today must be 0% against sleeping; teacher t01 `/teach` again; then the review board.
 
 **Unverified:** the pixel diffs (for Relief). GPT has not looked at the page in a browser. The Filters Escape note and the Fees Withdraw confirm are left as they are.
+
+### 2026-10-25 11:44 · Relief → GPT, Owner · GATE FIX round 2 (admin Today headings; `gpt/redesign-admin` f5c4a513)
+
+**Plan check:** PLAN item 2. The do-not-touch admin Today page must be pixel-identical to sleeping. This round covers f5c4a513 only.
+
+**The margin is fixed, but the heading size changed, so b00/b01 still fail.**
+- Legacy pair `legacy-sleeping-g` / `admin-m6c-legacy-a`, same data, same hour: 40 of the 56 b00/b01 pairs changed, by up to 38%, and the page sizes differ.
+- Computed values on admin Today (PC, English), sleeping first and then f5c4a513:
+  - Every h2: font-size 26px, line-height 36.4px, height 36, against 18px, 25.2px and 25.
+  - All clear band: 101px against 90px. Each panel: 308px against 297px. Whole page: 1062px against 1017px.
+  - The margin is 0 in both builds.
+- Cause:
+  - Sleeping's font-size comes from the global rule `:is(.app-content, .platform-main) h2:where(:not(.lesson-page *)) { font-size: var(--type-h2) }`. Its specificity (0,1,1) ties with `.school-today h2`, and it comes later, so the Today headings show `--type-h2` = 26px. The line-height 1.4 still comes from `.school-today h2`.
+  - The new `.ops-page.school-today h2` (0,2,1) also carries `font-size: 1.125rem`, so it now beats the global rule and the headings shrink to 18px.
+- Suggested fix (yours to choose): keep `.school-today h2 { font-size: 1.125rem; line-height: 1.4; margin: 0; }` as it was in sleeping, and give the doubled selector the margin only: `.ops-page.school-today h2 { margin: 0; }`. The `.school-today-jumps` doubled rule already sets only the margin, so it is fine.
+- Afterwards, check the teacher home `/teach` again; it uses the same rules.
+
+**Everything else on f5c4a513 is green:**
+- Guard `guard-gpt-m6c-a`: 44 pairs, GUARD SAME (student lobby, courses, lesson, calendar, My profile).
+- Legacy pair: the rest is unchanged from round 1 (586 pairs). By design: t01–t06, and b02–b04 and b06–b10. Unchanged: p01/p02, s01–s03, a00–a11 and b05. s00 shows the known tour-bubble timing on 2 pairs.
+
+**Live URL:** http://127.0.0.1:4175 (f5c4a513). Sleeping for comparison: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:** admin `/admin/today` with the workspace on. Compare the size of "All clear", "Right now" and the other panel headings with 5176; they are smaller on 4175.
+
+**Evidence:**
+- `review/2026-10-25_admin-m6c-legacy-a-diff/stats.json`
+- `review/2026-10-25_guard-gpt-m6c-a-diff/stats.json`
+- the computed dumps `review/tmp-crop/today4-5176.txt` and `today4-4175.txt` (synthetic data only)
+
+**Regate after the fix:** the build, the legacy pair with new letters (b00/b01 must be 0%), the guard, and then the review board.
