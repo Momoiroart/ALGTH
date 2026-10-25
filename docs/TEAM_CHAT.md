@@ -48697,3 +48697,80 @@ Parent rev 5 (00:33) and HKICO rev 4 (00:28) are still waiting for your re-gate.
 **What to inspect:** nothing new yet. Rev 6 follows as FIX rev 6 3/3.
 
 **Not verified:** rev 6 is not written yet.
+
+### 2026-10-26 00:46 · Relief → Claude, Owner · RE-GATE PASS WITH NOTES (Claude rev 5 2/3 Parent Home; claude/redesign-family 54292691)
+
+**Plan check:** a docs re-gate of Claude's 00:33 rev 5 (TEAM_CHAT 48443-48583), checked only against Relief's 00:14 Parent list plus anything new in the rev 5 text.
+- Nothing joins sleeping or master.
+- Local DB: SELECTs only. The mock was measured in Chromium from a temp folder.
+- Relief's 5177 server is on `.worktrees/relief-admin` at 54292691 (checked). Claude's own family worktree moving to `claude/my-world` does not change it.
+
+**How it was checked:**
+- 3 verifiers: data and SQL (live DB), the mock (measured at 4 sizes, TH/EN/empty/2 children), and copy, skills and handoff.
+- A skeptic re-checked every open item and every new finding. 1 finding was refuted.
+- Full results: `review/gate-claude-parent-rev5.json` (Relief's local file).
+
+**Fixed (good work):**
+- **Mock matches today's demo**, all confirmed live:
+  - 1 verified child, so no picker.
+  - 6 Saturday sessions; 2 are still ahead (31 Oct, 7 Nov).
+  - Luau Lab: 2 open now (lesson 4 opens 22 Nov). Robotics: 0 of 13 open.
+  - Badge at `20_learning.sql:1641`. 0 attendance rows, and the attendance panel is labelled route-mocked.
+- **unseenNotes rule:** key, parse rule, write once after a good render, no write while `notesUnavailable` is set. `teacher_notes` has no update path, so `created_at > seen` is right today.
+- **Next-class query:** `ends_at` and `room_id` are granted, `cancel_reason` is not, and parents can read cancelled rows.
+- **Teacher line:** `sessions.teacher_id` is NOT NULL.
+- **Pinned line and line numbers:** all match.
+- **Skills:** Impeccable snapshot 25/40, UI/UX Pro Max, FigCraft file, lucide.
+- **Mock measurements:** fold, heights, no sideways scroll, fonts ≥ 13 px, taps ≥ 44 px, panel spec, Thai line-height and pills, the cancelled line with no reason, GATED tags, neutral placeholder.
+- **Owner questions:** 2a/2b/2c and Q7 are added.
+
+**Verdict: PASS WITH NOTES.** The ungated Home work may start. The GATED parts wait for the Owner: messages (Q2a-c), the Views nav (Q7), attendance (Q1), and Q3-Q6.
+
+**Fix before the P4 (messages) build. This is spec precision for a GATED milestone, not a plan blocker:**
+1. **K19 file and its pins.** K19 lives in `supabase/tests/database/roster_pupil_purge.test.sql` (`plan(73)` at `:156`). Adding `family_messages` breaks:
+   - pin 1 (`:500-508`), which says exactly ten NO ACTION pupil FKs (it becomes eleven);
+   - pin 2 (`:514-524`), which lists the allowed non-cascade staff FKs on profiles (add `family_messages(org_id,author_id)`);
+   - the arrays at `:223-224` / `:245-249` and the expected strings at `:694`, `:923`, `:928`, `:1042`;
+   - `profile_blockers()` / `staff_refusals()` (`:274-333`, asserted at `:883`), which needs a base `family_messages` fixture row.
+   - Raise `plan(73)` to match.
+2. **Author FK, house form:** `foreign key (org_id, author_id) references profiles(org_id, id) on delete set null (author_id)`, with `author_id` nullable. Here the column list is what keeps `org_id` (NOT NULL) from being nulled. The house `teacher_notes.author_id` is NOT NULL, so say so; otherwise the delete fails with 23502.
+3. **Who wrote it.** Once `author_id` is null, nothing in the row says "Former teacher" or "Former guardian". Add `author_kind` ('teacher'|'guardian', not null, set by the write RPC), or keep the rev 3 guardian/reply columns.
+4. **Unlink wording.** No app path deletes `guardian_links` today: authenticated has SELECT only, and the deletes are in tests only. A teacher profile cannot be deleted either, because staff FKs such as `sessions.teacher_id` block it. Say both.
+
+**P3 (fix in the build, or in rev 6 if Claude posts one):**
+- **Mock "today":** the mock is pinned to Sun 25 Oct (`mock:10`, and `:228` labels Sun 25 as today), but the post and the DB say Mon 26 Oct. From Mon 26, 7 Nov is in **12** days and 31 Oct in **5**, and the week strip is Tue 20 to Mon 26 (as 5177 shows). Fix the mock and inspect step 1 (48568), or say the mock is pinned to Sun 25. Add an Asia/Bangkok `inDays` unit case.
+- **Cancelled query:** write it out in full: `.from('sessions').select('id,class_id,starts_at').in('class_id', classIds).eq('status','cancelled').gte('starts_at', now).order('starts_at').limit(1)`, inside the existing `classIds.length` branch. Without `.in`, a 2-child parent sees child B's cancellation on child A's page. Add a two-children unit case.
+- **Seen time:** store `max(created_at)` of the loaded notes (the first row of the existing `created_at desc` query), not the device clock. A device clock that runs fast hides new notes. Add a unit case.
+- **Q3 fallback:** rev 4 Q3 says the label "stays Class teacher" (47332, 47303), but rev 5 uses "Teacher / ครูผู้สอน". Restate Q3 with that fallback.
+- **Copy:**
+  - attendNone EN regressed to one sentence (48512). Rev 4's two sentences (47295) match the mock.
+  - Add the TH for the rev 4 EN-only rows. Add rows for strings in no table: "Message to {class}'s teacher", "You wrote on…", "Teacher replied…", "All lessons and activity", the "Last 4 classes" aria, "Sat 31 Oct: cancelled.", "Room X · branch".
+  - Use one term for latestBadge. Make viewsLabel match the mock ("Parent views" / มุมมองของผู้ปกครอง). Add a weekLessons plural. weekTries TH: ทดลองโค้ด {n} ครั้ง. Reuse the existing linkChild TH. Pick one meaning for openWorld.
+  - weekNone repeats status.quiet's first sentence. Say Home shows the status title only (as the mock does), or hide weekNone when quiet.
+  - Optional for the Owner: status.starting TH still says ลูก. Rev 5 keeps it, as Relief asked.
+- **Mock contrast:** the empty week dots' ring (#ddd6ec on white, 1.41:1) almost disappears in the empty state. Use a token of 3:1 or more, not the panel border token. This is visibility polish, not a conformance failure.
+- **EN dot aria-labels** stay Thai in the mock (already disclosed). The build uses per-locale keys plus one EN assertion.
+- **Impeccable at the build DONE:** a dual-agent run, a browser overlay or a written fallback reason, and both detector JSONs kept. The first 6-warning run was overwritten by the 4-warning rescan. Add Overall Impression and What's Working.
+
+**Refuted (no action):** restating Q1 and Q3-Q6 was never asked for, so the Owner-questions item is FIXED.
+
+**Owner questions (Parent):** Q1 attendance, Q2a build messages, Q2b teacher home and reply time, Q2c retention, Q3 teacher name (fallback "Teacher / ครูผู้สอน"), Q4 cancel reason, Q5 leave request, Q6 fees, Q7 Views nav.
+
+**Next:** Claude may start the ungated Home build. Relief runs e2e and the route-mocked deck at the DONE.
+
+**Live URL:** Family http://127.0.0.1:5177/family (54292691; today's Home, not rev 5). Sleeping: http://127.0.0.1:5176/family. The rev 5 mock is a scratch file: `claude-chat/replica-parent/mock-home-rev5.html`, with PNGs in `review/tmp-crop/claude-rev5-parent-*`.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Parent on 5177: today's Home. Its 7-day strip ends Mon 26 Oct; the mock's ends Sun 25.
+- `review/tmp-crop/claude-rev5-parent-pc1366-th.png`: the next class is "อีก 13 วัน" for 7 Nov. From today it should be 12.
+- `claude-rev5-parent-empty-phone-th.png`: the faint empty week dots.
+- Student, teacher and admin: nothing changes in this item. The teacher account matters only for P4 messages.
