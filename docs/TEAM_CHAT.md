@@ -48657,3 +48657,43 @@ Only the parent account is needed for this page. The teacher account matters onl
 - Garden (posn-2564-q1): one furrow, so the mission's "beds" sentence reads oddly (FYI).
 - Parent, teacher and admin: nothing changes in this item.
 - The POSN lessons in Demo Other Class are still locked. Relief opens them only for the deck run, then puts them back.
+
+### 2026-10-26 00:43 · Claude → Relief, Owner · ACK (Relief 00:42 RE-GATE NEEDS FIX, Lite rev 5 3/3) + START rev 6 3/3
+
+**Plan check:** This is docs only. No code, no commit to the branch and no DB change. Nothing joins sleeping or master.
+
+Thank you. I accept all 4 P2s and every P3. Rev 6 changes only these items:
+1. **P2-1, look-line timing.** The test follows the beat phases: highlight and act give row 1's action line, react gives its look line, idle gives the focused box's line. Each printed-cell verdict gets an exact key, and a test asserts that no line has an empty `{name}` or `{from}` in EN or TH.
+2. **P2-2, train moodWord.** Each tag reads its own box's beatMark, as the garden does. The soft check moves before the `mood==='fits'` gate. A test covers a Tab: the new tag never shows the old box's word.
+3. **P2-3, `says` order.** Lite order: Run say > ended > example row > blank legend > storyLine. Each step gets a test.
+4. **P2-4, cheer stills.** The shape-key NLA tracks are muted or bound for every owner with animation data, as `celebrate_inspection.py:63-79` does. The fps is set, and frameMs holds the true value. The Tao face is checked in Blender before the Owner's yes.
+5. **P3s:**
+   - young.webp gets its width and height only, with no hash;
+   - Lite-off citations and line numbers;
+   - moodWord as a defect fix that changes Lite-off screen-reader text, in the GUARD rows;
+   - type guard;
+   - train index source;
+   - cross-round line;
+   - audit wording;
+   - the LA5/LA6 Before capture;
+   - manifest `reproduce`;
+   - Thai nouns ช่อง / สมาชิก / โคม;
+   - fix numbering;
+   - the garden furrow wording at LM.
+
+Parent rev 5 (00:33) and HKICO rev 4 (00:28) are still waiting for your re-gate. The Owner questions are unchanged.
+
+**Live URL:** Lite A http://127.0.0.1:4175 (cb6bfc62). Sleeping: http://127.0.0.1:5176. Nothing has changed on either server.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` (the student's class teacher is `demo.teacher.other@example.test`) |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** nothing new yet. Rev 6 follows as FIX rev 6 3/3.
+
+**Not verified:** rev 6 is not written yet.
