@@ -1,6 +1,6 @@
 import { hasClassTeacherAccess } from './classTeacherAccess';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Plus, RotateCcw, X } from 'lucide-react';
+import { CheckCircle2, Plus, RotateCcw, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
@@ -26,6 +26,9 @@ import { useCoursePayCopy } from './CoursePayEditor';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 import { SelectedReport } from './SelectedReport';
+import { logPageEn, logPageTh } from './admin-v2/log-audit.i18n';
+import './admin-v2/school-today.css';
+import './admin-v2/log-audit.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
 
@@ -74,7 +77,7 @@ function useLogReviews(log: Row | undefined) {
   });
 }
 
-export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
+export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const copy = useOpsCopy();
@@ -162,6 +165,11 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     setBulkResult(reportCopy.approveCleanDone.replace('{ok}', String(ok)).replace('{skip}', String(skip)));
     setBulkBusy(false);
   }
+  const lp = auth.locale === 'en' ? logPageEn : logPageTh;
+  const [reviewGroup, setReviewGroup] = useState<keyof typeof lp.groups>('all');
+  const reviewId = useId();
+  const cleanIds = new Set(clean.map(l => l.id));
+  const reviewShown = queue.filter(l => l.id !== searchParams.get('report') && (reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id)));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
   const pickFromMonitor = (s: Row) => {
@@ -177,9 +185,34 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     else if (onDay.length > 1) setDayChoice(day);
   }
 
+  // New admin view: the review queue is the work, so it comes first; the month monitor follows.
+  const reviewV2 = <section className="admin-log-review school-today" aria-labelledby={reviewId}>
+    {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
+      review={log => <ReviewCard log={log} data={data} run={run} preview />} />}
+    <header className="admin-log-head">
+      <div><h2 id={reviewId} ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2><p>{lp.line(queue.length, clean.length)}</p></div>
+      {clean.length > 0 && <button type="button" className="primary admin-classes-primary" disabled={bulkBusy} aria-describedby={`${reviewId}-clean`}
+        onClick={() => void approveClean()}><CheckCircle2 size={18} aria-hidden="true" />{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>}
+    </header>
+    {clean.length > 0 && <p id={`${reviewId}-clean`} className="ops-muted admin-log-clean-help">{reportCopy.approveCleanHelp}</p>}
+    {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
+    {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
+      <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
+    {queue.length === 0 ? <section className="school-today-band" data-state="clear" aria-label={copy.noReview}>
+      <h3><CheckCircle2 size={22} aria-hidden="true" />{copy.noReview}</h3><p>{lp.clearHint}</p>
+    </section> : <>
+      <div className="admin-segments" role="group" aria-label={lp.filter}>
+        {(['all', 'clean', 'check'] as const).map(group => <button key={group} type="button" aria-pressed={reviewGroup === group} onClick={() => setReviewGroup(group)}>
+          {lp.groups[group]}<span>{group === 'all' ? queue.length : group === 'clean' ? clean.length : queue.length - clean.length}</span></button>)}
+      </div>
+      {reviewShown.length === 0 ? <p className="ops-muted">{lp.noneInGroup}</p>
+        : <div className="admin-log-cards">{reviewShown.map(l => <ReviewCard key={l.id} log={l} data={data} run={run} preview />)}</div>}
+    </>}
+  </section>;
+
   return (
     <>
-      {admin ? <ClassMonitor data={data} /> : teacher && <ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} />}
+      {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && <ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} />}
       {teacher && (
         <>
           <p className="ops-muted">{reportCopy.pastHelp}</p>
@@ -281,7 +314,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
           </ul>
         </>
       )}
-      {admin && (
+      {admin && !preview && (
         <>
           {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
             review={log => <ReviewCard log={log} data={data} run={run}/>} />}
@@ -396,7 +429,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   );
 }
 
-export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
+export function ReviewCard({ log, data, run, preview = false }: { log: Row; data: OpsData; run: Run; preview?: boolean }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const s = data.sessions.find((x) => x.id === log.session_id);
@@ -442,7 +475,7 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
         <summary>{copy.pupilCommentsReview} ({reportComments(log, data.attendance, data.profiles).length})</summary>
         <ul>{reportComments(log, data.attendance, data.profiles).map((row, i) => <li key={i}><strong>{row.name}</strong>: {row.comment}</li>)}</ul>
       </details>}
-      <div className="ops-evidence" role="status">
+      <div className="ops-evidence" role="status" data-evidence={preview && evidence.data ? evidence.data.matches ? 'ok' : 'flag' : undefined}>
         <b>{copy.evidence}:</b>{' '}
         {evidence.data ? (evidence.data.matches ? copy.evidenceOk : evidence.data.flags.map((f) => copy.flags[f] ?? f).join(' · ')) : evidence.isError ? reportCopy.reviewError : copy.loading}
         {evidence.isError && <button type="button" onClick={() => void evidence.refetch()}>{reportCopy.retryEvidence}</button>}

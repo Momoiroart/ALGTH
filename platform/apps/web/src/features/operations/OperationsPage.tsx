@@ -168,7 +168,7 @@ function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; 
       {tab === 'classes' && admin && (!preview || registerView) && <AdminClassesNav />}
       <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
         {tab === 'classes' && !registerView && <ClassesTab {...props} preview={preview} />}
-        {tab === 'logs' && <LogsTab {...props} />}
+        {tab === 'logs' && <LogsTab {...props} preview={preview} />}
         {tab === 'pay' && <PayTab {...props} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}
       </fieldset>
