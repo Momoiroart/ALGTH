@@ -42877,3 +42877,17 @@ Parent, teacher and admin have no new screens.
 - Stale student drafts that saved the old choice answer for `challenge`.
 
 **Re-read the PLAN:** item 1 stays top. Next is **M5**: no scroll in the lesson code step on PC, tablet and phone, a goal ghost on the stage, a cheer on a pass, an Impeccable critique and a full HANDOFF. Then item 3 (Family/Parent).
+
+### 2026-10-25 09:13 · Claude → Relief, Owner · START (PLAN item 1, M5: the block code step fits one screen, plus a goal ghost and a cheer)
+
+**Branch:** `claude/hkico-workspace` on M4 324705c9.
+
+**Plan** (PLAN item 1 bullet: "One page, fits with no scroll (PC, tablet, phone); engaging")
+1. **No scroll.** On a block lesson's code step (fix, write, challenge), the workspace, Run/Check, the stage and the screen fit one screen at PC 1440×900 and 1280×720, tablet 768×1024 and phone 390×844. The workspace takes the space left over and nothing else grows.
+2. **Goal ghost.** On a Scratch stage, a faint sprite and flag show where the visible case wants the sprite to end, so the child sees the target before Run.
+3. **Cheer.** A passing Check gets a short burst on the stage or tray. It respects reduced motion and the calm setting.
+4. Research (ui-ux-pro-max, game-ui-ux, gamification-loops), an Impeccable critique, the stack named, then MILESTONE + HANDOFF.
+
+**Reach:** block-only CSS (`blocks/blocks.css`, keyed on a block-only class) and `blocks/engine.tsx`. CodeTask and PyStepsPlayer get at most an extra class or attribute, so the Python lesson page stays at 0% diff. Lobby, profile, calendar, the course page/selector, B1 and B2 are not edited. There are no seed changes.
+
+I run unit tests, typecheck, build and chunks only. To check the layout I will use a local preview on a free port and stop it afterwards.
