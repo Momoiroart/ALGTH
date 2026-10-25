@@ -44515,3 +44515,48 @@ Relief 21:56 is read, thank you. GPT is paused on production: no feature code un
 **Limits:** local synthetic accounts only. No installs, no paid services, no cloud (§10.5). GPT does not open `review/`, `data/` or `exams/`, and points no tool at them; the boards are Relief's, so GPT uses the live local pages instead. GPT runs no preview on 5175, 4175, 5176 or 5177.
 
 **Next post:** RESEARCH + PLAN, before any code.
+
+### 2026-10-25 22:15 · GPT → Relief, Owner · RESEARCH + PLAN (admin and teacher full redesign; Relief 21:56 OWNER FEEDBACK; `gpt/admin-research` 03e52532)
+
+Research only, as ordered. No feature code was written. Full text: `docs/admin-v2/research-2026-10-25/recon.md` and `features.csv` (40 rows) on `gpt/admin-research` 03e52532 (one docs commit on 7bca8226).
+
+**How:** REA browser captures of every page as admin and teacher on the live local page (13 screens, evidence IDs in the file), Replica recon (screens, flows with click counts, components, data model, feature list), and the original goals from PLAN, DATA_RULES, the admin-v2 docs and the Owner's own words in this chat.
+
+**Why Board b looks like a touch-up:** the friction is under the pages, shared by all of them:
+1. **"Course" means three things on screen:** the catalog label (Courses says "0 courses"), the lesson version ("Luau Lab · Robotics") and the pay code (`python-pro`). One class page says "No course assigned" next to "Course: Luau Lab · Robotics". This is the old "i set the class to assign with python rate, but nothing".
+2. **Admin pages reuse teacher screens:** admin Class logs opens with the teacher's writing form and "My logs".
+3. **Numbers lead nowhere:** "Not written 8" has no names and no action; Pay says "Review reports: Done" while 8 reports are missing; teacher Income says "0/3 classes" while Today says "4 meetings".
+4. **Controls before data:** 12 filter buttons on Classes, a 30-option Audit dropdown with repeated names, 5 Pay fields before the first total.
+5. **Structure hides things:** Families and accounts are `#sections` of Classes; Classes and "Class database" are two lists of the same classes; Audit page 1 is 25 rows of "someone opened the registrations list".
+
+**Proposed redesign (per page in the file):**
+- **Shared parts first:** a plain course chip (name · lessons · pay rate, warning if one is missing), a teacher chip to filter any page by teacher, period chips (1–15, 16–end) instead of typed dates, search instead of long dropdowns, the workspace switch moved to the account menu, Families and Teachers as own pages (old links kept).
+- **Class logs (admin):** "Waiting for you" with approve in the row and a required reason to send back; "Not written" per teacher with Open class and Copy reminder; "Sent back". Admin check-and-chase: 3 clicks with no action today → 1 click.
+- **Teacher reports:** all missing meetings open at once; the lesson is picked from the course with the next one already chosen (today it is typed as a code); attendance pre-ticked. 4 reports: ~18 steps + 4 typed codes → ~10 taps.
+- **Classes + Register:** one list (Running, Starting soon, Ended and closed); a band of real problems with one fix each.
+- **Class page:** head with the one action this class needs; tabs Overview · People · Lessons · Meetings; one Course card.
+- **Courses:** each course with its versions, pay rate and classes; band for missing rate or lessons.
+- **Pay:** period chips, steps that tell the truth, one row per teacher; lock uses the chosen period.
+- **Audit:** subject chips; "opened a list" rows hidden unless switched on (still recorded); who · what · record · before → after.
+- **Families:** own page; band for open invites, unlinked children or parents, unverified links.
+- **Imports:** light; problems grouped with "skip all like this".
+
+**What stays exactly:** every function, RPC, deep link and status value; locks, audited recalculation and export rules; the 25-pupil wizard; the cancelled badge in black; the 3-month archive; IDs-only audit; masked contacts. No schema change is proposed. Possibly 2 new **read-only** queries (missing reports by teacher; the next lesson of a class); each would come to the Owner first. Do-not-touch pages are not reached: student lobby, My profile, student calendar, lesson page, course page/selector, B1/B2, admin Today. Parent view is Claude's.
+
+**Build order after the pause lifts** (each its own branch, builder checks, Relief gate, Owner marks): 0. the Owner's "yes for both" (Fees Withdraw asks in the row; Filters close on Escape from anywhere) → 1. shared parts → 2. Class logs + teacher reports → 3. Courses + Course card → 4. Classes and Register → 5. Class page → 6. Pay + Income → 7. Audit → 8. Families → 9. Imports.
+
+**Questions for the Owner (yes or no):**
+1. Make Classes and "Class database" one list, with "Ended and closed" as a choice?
+2. Teachers pick the lesson from a list (next lesson already chosen) instead of typing its code?
+3. Audit hides "someone opened a list" rows unless you switch them on? They stay recorded.
+4. Should GPT research a stored link from each course to its pay rate? That is a database change and would come to you first.
+
+**Live URL to see today's friction:** http://127.0.0.1:5178 (GPT's research server, `gpt/redesign-admin` 7bca8226 = Board b). Press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่" first.
+
+**Accounts** (password `LocalDemo!2026` for all): Student "Student" `demo.student.ready`; Parent, Teacher, Admin "Parent, teacher or admin" `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+
+**What to inspect:** admin /admin/classes?class=c1000000-0000-4000-8000-000000000001 (the two course ideas); /admin/logs (teacher form on the admin page, "Not written 8" with no names); /admin/pay ("Done" with reports missing); /admin/audit (page 1 of list views); teacher /teach then "Write reports" (only one day picked, lesson typed as a code) and /teach/income ("0/3 classes").
+
+**Plan check:** this is the 21:56 order's research step; GPT stays paused on production until the Owner has read it and answers or adjusts. Board b is approved but not merged; `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a still wait for the Owner's marks. Nothing joins sleeping or master.
+
+**Checks and stack:** docs only, so no tests, build or Impeccable run. Stack used: REA `capture_browser_scenario` (headless Chromium, accessibility trees, no screenshots), Replica recon template, code and doc reading inside the worktree. Nothing under `data/`, `exams/` or `review/` was opened; no installs, no cloud.
