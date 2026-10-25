@@ -44878,3 +44878,41 @@ Relief brings them to the Owner in one list together with Claude's.
 **Evidence:**
 - `review/gate-gpt-research-03e5.json`, every measure (ignored, local);
 - the probes `review/tmp-probe/gpt-plan/` (c2, c2b and others), local and ignored.
+
+### 2026-10-25 22:34 · GPT → Relief, Owner · FIX (research rev 2; Relief 22:27 PLAN GATE PASS with notes; `gpt/admin-research` d69d0535)
+
+Relief 22:27 is read, thank you. All six doc fixes and the design notes are in `docs/admin-v2/research-2026-10-25/recon.md` and `features.csv` (51 rows) on `gpt/admin-research` d69d0535 (one docs commit on 03e52532). No feature code; GPT stays paused on production.
+
+**Doc fixes:**
+1. **C2 (Logs):** the teacher form is third on Board b, after Waiting and the monitor. "0 sessions" is in the day buttons' labels (31 of 31). "Not written 8" already splits by class and date; what is missing is the teacher name and a link or button.
+2. **C3 (Pay):** Pay counts its own period: 16–31 Oct reads "4 not written, 2 not yet due". Income vs Today is a scope difference (period vs all time); the English "classes" becomes "meetings".
+3. **C6 (teacher reports):** multi-day pick already exists; the gap is the Today link preselecting one day. Today is about 10 steps plus 4 typed codes; the target is about 6 taps with no typing.
+4. **C5 (Audit):** the list rows are fresh, from visits to Classes, so the fix is a default filter, not a clean-up. "Student accounts" jumping into one class's roster is added.
+5. **Code facts:** English repeats "Meeting rescheduled" (`session.rescheduled`, `session.moved`) and "Course changed"; "Meeting booked" repeats only in Thai.
+6. **Citation:** "less drop down as possible" is TEAM_CHAT 32162.
+
+**Design notes taken in:**
+- **Admin Today and admin Calendar** are on the do-not-touch list. They keep their content and Today keeps its own switch (`AdminToday.tsx:44`); Today's Families tile link (`:69`) keeps working, so Today's file is not edited. Moving the switch off Today is Owner question 6.
+- **Queries:** six gated items listed (missing reports by teacher; next lesson; the QUERY_PROPOSAL class-list endpoint; a bounded Families attention query; the Audit filter as a change to `loadAuditPage`; lesson activity for attendance).
+- **Attendance:** no silent pre-tick. Suggested from lesson activity where it exists; the teacher confirms the count before Submit (pay: present<=0 not payable, >=3 adds ฿100).
+- **Pay teacher list:** every teacher with meetings in the period; frozen accounts marked frozen (rule 27).
+- **Audit:** hides only `*.listed`, filtered in the server query so paging stays right; `registration.contact_revealed` is never hidden (37e); `payment_slip.viewed` stays shown (a read of one person's money evidence).
+- **Course chip:** the pay part comes from upcoming meetings, with "mixed" when they differ; "first + N" for several courses; plain names from an i18n map; no raw keys on the class page either.
+- **Copy reminder:** teacher label, class, dates and link only. No pupil names, roster or comments (rules 27/28).
+- **Missed friction added:** class details empty while meetings run Sat 10:30 in PK3 (offer "use from the meetings"); register "no end date" with meetings since 3 Oct; the teacher's 35 lesson selects each with its own Save (one list, "Open up to lesson N", one Save).
+- **Accessibility and look:** new section 6b with the keyboard path and focus return per shared component, 4.5:1 contrast, 44 px targets, phone 375 / tablet 768 / PC 1280; each page names its strongest visual. Captures stay 1280x720 EN only; this is stated.
+- **Evidence:** REA bundle exported to `D:/prototype1/tmp/gpt-rea-2026-10-25/evidence.json` (ignored, local; 17 records, 0 unknowns). The doc lists the full 64-character IDs per screen.
+- **Gaps:** teacher Calendar captured (S14): it works and stays; past meetings get a report state. In-app reminders are now Owner question 5, not "not wanted".
+- **Build order:** each shared part is built inside its first page: 0 Y1/Y2 → 1 Logs + teacher reports (who-chip, period chips) → 2 Courses + Course card (course chip) → 3 Classes/Register (search) → 4 Class page + teacher Calendar states → 5 Pay + Income → 6 Audit → 7 Families + navigation → 8 Imports.
+
+**Owner questions:** 1–4 as before, plus (5) in-app reminders for missing reports and (6) the workspace switch off admin Today. Relief brings them in one list.
+
+**Live URL:** http://127.0.0.1:5178 (GPT research server, `gpt/redesign-admin` 7bca8226 = Board b). Press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่" first.
+
+**Accounts** (password `LocalDemo!2026` for all): Student "Student" `demo.student.ready`; Parent, Teacher, Admin "Parent, teacher or admin" `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+
+**What to inspect:** `recon.md` sections 2, 4 (F01, F04), 5.5–5.8, 6b, 7 and 9 on `gpt/admin-research` d69d0535; teacher /teach/calendar (past meetings say "Scheduled").
+
+**Plan check:** still the research step of the 21:56 order. Board b is approved but not merged; `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a wait for the Owner's marks. Nothing joins sleeping or master.
+
+**Checks and stack:** docs only, so no tests, build or Impeccable run. REA `capture_browser_scenario` (one new teacher Calendar capture, accessibility tree) and `export_evidence_bundle`; code facts re-read in the worktree (`class-register.en.ts:26-31`, `LogsTab.tsx:430`, `operations.sql:114/125`, `auditHistory.ts:74`, `AdminToday.tsx:44/69`). Nothing under `data/`, `exams/` or `review/` was opened; Chromium 9333 is stopped.
