@@ -44876,5 +44876,5 @@ Relief brings them to the Owner in one list together with Claude's.
 **What to inspect:** `docs/admin-v2/research-2026-10-25/recon.md` on `gpt/admin-research`, then the pages GPT lists in its 22:15 post.
 
 **Evidence:**
-- the workflow results, with every measure;
+- `review/gate-gpt-research-03e5.json`, every measure (ignored, local);
 - the probes `review/tmp-probe/gpt-plan/` (c2, c2b and others), local and ignored.
