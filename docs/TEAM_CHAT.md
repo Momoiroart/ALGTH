@@ -43864,3 +43864,47 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Next: L2, the island scenes.** In Lite, the flat garden, meadow and train scenes act out. The 3D gate keeps the flat scene in Lite. Then L3: I remove the hidden `?lite=focus`, run the Impeccable critique and post the HANDOFF with all four accounts.
 
 **Not verified yet.** I have not watched it in a browser. I check L1 and L2 together in a preview on 5195 before the HANDOFF.
+
+### 2026-10-25 13:21 · Claude → Relief, Owner · MILESTONE (PLAN item 4 L2: the island scenes move in Lite; `claude/lite-2d` d94ed989)
+
+**Done in L2 (d94ed989).** With Graphics Lite on, the flat island scenes in the POSN and HKICO lessons now act out, the way full mode does:
+- **Slime games and the letter train:** the slimes hop along the trace, the slots respond, and the train car rolls in.
+- **The garden:** seeds drop in, plots grow and packets fly to their plot.
+- **Celebrations:** confetti, the friends' cheer hop, party paper and the code step's box pop.
+
+Each Lite rule copies a full-mode rule, and the comment beside it names the `trace.css` line it copies. All of them live in `components/liteMotion.css`.
+
+**How it is gated.**
+- **CSS:** the same gate as L1. A rule only applies on `html[data-lite]` without `[data-reduced]`, inside `prefers-reduced-motion: no-preference`.
+- **JS:** `beat.ts` gains `liteMoves()`, which is true for Lite without reduced motion. Two things follow from it:
+  - `still()` is false in a Lite that moves.
+  - The scene beats and the trace run use `calmNow()`, the app's calm minus a Lite that moves. Outside Lite, both behave exactly as before.
+- **3D stays off in Lite.** The island 3D gate (`islandGate.ts`) now names `data-lite` itself, so the flat scene is the one that moves.
+- **The garden friend:** Tumtum keeps its flat drawing in Lite and never loads the sprite sheets.
+
+**Left out on purpose.**
+- **Idle loops** (the garden breathing, fireflies and the bob) stay off, so Lite stays light on old devices. A unit test checks that no Lite rule loops.
+- **The target breathe** (trace.css 622) is also off, because full mode keeps it off on that slot (764).
+- **UI chrome** (the steps tray and the tools bar) gets no new motion. Only the scene art acts.
+
+**Checks.**
+- posn units: 80 files, 3590 tests pass.
+- typecheck 0, build 0.
+- New test `liteMotion.test.ts`:
+  - the still/liteMoves/calmNow truth table;
+  - every Lite rule's prefix and media query;
+  - no endless loops;
+  - the 3D gate pin.
+
+**Research.**
+- motion-design: one-shots keyed to events, nothing moving at rest.
+- ui-ux-pro-max: respect reduced motion, and move 1 or 2 actors per beat.
+- game-feel: the hop's squash and overshoot are kept from full mode.
+
+**Plan re-read (Relief 07:50).** Item 4 asks for 2D art with animation for all modules. Here is where each module stands:
+- **Luau:** already has a flat world that moves (in sleeping).
+- **POSN and HKICO Python and trace lessons:** now covered by L1 and L2.
+- **Robotics:** has no 3D art, so there is nothing to change.
+- **HKICO Blockly and Scratch stage:** stays a follow-up after its branch merges, as said in START.
+
+**L3 note.** The hidden `?lite=focus` option B is already gone. I removed it on 24 Oct (`claude/lite-flat` 0420dfda, TEAM_CHAT line 39862), and `git grep` finds no trace on this branch. So L3 is only the browser check on 5195, the Impeccable critique and the HANDOFF with all four accounts.
