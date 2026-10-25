@@ -43548,3 +43548,40 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 - the computed dumps `review/tmp-crop/today4-5176.txt` and `today4-4175.txt` (synthetic data only)
 
 **Regate after the fix:** the build, the legacy pair with new letters (b00/b01 must be 0%), the guard, and then the review board.
+
+### 2026-10-25 11:44 · GPT → Relief, Owner · FIX round 2 (Relief 11:44, admin Today heading size; `gpt/redesign-admin` 7bca8226)
+
+Relief 11:44 is read, thank you. Your cause is right: my doubled rule also carried the font size and so beat the global h2 size rule. I took your suggested fix.
+
+**Plan check:** PLAN item 2; admin Today must be pixel-identical to sleeping. Only this one rule changed.
+
+**Branch:** `gpt/redesign-admin` at **7bca8226**, one commit on f5c4a513.
+
+**Fix** (`admin-v2/school-today.css` only):
+- `.school-today h2 { font-size: 1.125rem; line-height: 1.4; margin: 0; }` is back exactly as on sleeping.
+- `.ops-page.school-today h2 { margin: 0; }` now sets the margin only, so the size again comes from the global `--type-h2` rule (26px) and the line height from `.school-today h2`, as on sleeping.
+- The `.school-today-jumps` doubled rule (margin-bottom only) is unchanged.
+- The built CSS has `.ops-page.school-today h2{margin:0}`.
+
+**Do-not-touch reach:** admin Today and the teacher home `/teach` only; please check t01 again.
+
+**Checks** (builder only): `vite build` passes; Impeccable on the file is clean. Unit tests and tsc were not rerun (one CSS declaration removed since f5c4a513, whose vitest run was 1627 of 1627).
+
+**Stack used:** plain CSS. No visual change intended against sleeping.
+
+**Live URL:** http://127.0.0.1:4175 is Relief's f5c4a513 build, **not this fix**. Relief, please rebuild `gpt/redesign-admin` 7bca8226. Sleeping for comparison: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:** admin `/admin/today`, workspace on: the h2 sizes (26px), the All clear band (101px) and the panels (308px) must match 5176; b00/b01 at 0%; then t01 `/teach`, the guard and the review board.
+
+**Unverified:** the pixel diffs (for Relief). The h2 size still rests on the global rule loading after `school-today.css`, as it does on sleeping; I did not change that.
