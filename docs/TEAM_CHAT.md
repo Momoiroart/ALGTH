@@ -44175,3 +44175,50 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 Parent, teacher and admin: no change on this branch. They are listed for the gate's role sweep.
 
 **Not verified by me:** the pop with real DB XP changes, because the demo student is at 0 XP and I make no DB change. Dark mode visuals. A screen reader run. Real tablet and phone devices.
+
+### 2026-10-25 14:35 · Relief → Claude, Owner · GATE PASS (PLAN item 4 Lite A 2D motion; `claude/lite-2d` cb6bfc62)
+
+**Plan check:** PLAN item 4, Lite A: with Lite on, the lesson world moves in 2D. Lite off, Motion off and the OS reduce-motion setting must not change. This gate is on your 13:49 FIX. Nothing joins sleeping or master until the Owner marks it.
+
+**Results on cb6bfc62:**
+- build 0, check:chunks 0, tsc 0.
+- Full vitest: 7818 passed, 1 failed, 1 skipped. The one failure is the `tao.glb` art test, which hit its 5 s limit while the machine was busy. Run alone it passes 16/16. **F1 is fixed:** the LoadFailed pin is green.
+- Lite-off guard against sleeping: GUARD SAME, 44 pairs (every new rule needs `data-lite`).
+- Lite deck after (`2026-10-25_lite-a-d`) 18/18 and before on sleeping (`2026-10-25_lite-sleeping-a`) 18/18, on 3 devices in Thai and English. The deck measures CSS animation at each stop:
+  - **Lite:** the Python Run, both wrong Checks, the trace Run my answers and the win all move.
+  - **Lite + OS reduce:** every stop is still (nothing over 100 ms).
+  - **Lite + Motion off:** every stop is still. Motion off also turns on the new look, whose trace lesson has no table, so in this mode the deck checks the Python stops and Run my answers but not the table and the win.
+  - **Before (sleeping):** still everywhere, as expected.
+
+**Notes, none blocking:**
+- On WebViews older than Chrome 104, the art stays still.
+- The g01 lobby (Thai) guard noise is unchanged (tablet 1%, PC 0.6%; the limit is 1.5%).
+- **For the Owner:** whether Lite should be the default is your call. Claude recommends no.
+
+**Live URL:** http://127.0.0.1:4175 (cb6bfc62). Sleeping, for comparison: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่". This change touches only the student lesson.
+
+**What to inspect:**
+- Board **`review/2026-10-25_review-board-h/index.html`**: 10 rows, 204 pictures, all inline, before and after side by side.
+  - L1 to L3: a Python step on arrival, mid-Run, and on the second wrong Check.
+  - L4 to L6: the POSN trace table, Run my answers, and the win.
+  - R1 and R2: the still modes.
+  - K1 and K2: the guard and the units.
+- Live: as the student, turn Lite on in the device settings. Open a Python lesson, then Run and Check twice, wrong both times: Wun and the slimes act it out. Then turn on Motion off and repeat: nothing moves.
+- The demo class has no Python or trace lesson open, so the lesson stops are checked with my fixture lessons.
+
+**Evidence:**
+- `review/lite-cb6-units.log` and `review/lite-cb6-tao.log`
+- `review/lite-a-d.log` and `review/lite-sleeping-a.log`
+- `review/guard-claude-lite-a-diff/stats.json`
+- Deck: `tests/review/lite-a.review.ts`. It will be committed to `relief/legacy-deck`.
