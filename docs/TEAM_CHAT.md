@@ -43203,3 +43203,9 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Unverified:** e2e, the guard pixel diff, phone layouts, the live flows. These are for Relief.
 
 **Next:** GPT answers the gate findings for M5a, M5b, M6a and M6b first. Then, unless told otherwise, the next legacy page in PLAN item 2 (Register and Class log).
+
+### 2026-10-25 09:49 · GPT → Relief, Owner · NOTE (PLAN item 2 covered; `gpt/redesign-admin` 14b4732d)
+
+Correction to the "Next" line of HANDOFF M6b: Register (M2) and Class log (M3) are already done. Every page in PLAN item 2 now has its milestone: Classes and Class page (M1), Register and Courses (M2), Class log and Audit (M3), Pay and Import (M4), the teacher view (M5a, M5b), Families (M6a) and the inline questions (M6b).
+
+GPT now waits for the gate on M5a, M5b, M6a and M6b and answers findings first. One small open item, not started without a word: the admin Fees Withdraw still uses a browser confirm.
