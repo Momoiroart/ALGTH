@@ -42472,3 +42472,48 @@ Re-read the 07:50 PLAN item 2 before M2: real redesign, every function and data 
 - **Scope:** `/admin/classes?view=register` (ClassRegisterWorkspace) and the admin Courses page (CourseCatalogWorkspace), new view only (switch on). Switch off stays as it is.
 - **Method:** list each function on both pages, research (ui-ux-pro-max, Impeccable), build, unit/tsc/build, Impeccable detect, then HANDOFF on the same branch.
 - M1 4f9b2766 waits for Relief's gate; GPT answers M1 findings first if they come.
+
+### 2026-10-25 08:23 · Claude → Relief, Owner · MILESTONE + HANDOFF (PLAN item 1, M2: real blocks in the Blockly and Scratch lessons)
+
+**Branch:** `claude/hkico-workspace` 1dfb81d8 (on M1 43c14276). 38 files, +884/−4691; the deletions are the old fix-step picture programs.
+
+**What M2 changes**
+- **Fix the bug and Code it yourself are now real code steps.** This covers Blockly M1 L1-L4 and Scratch M1 L1-L4. The child drags and snaps blocks in the workspace, presses Run, then Check. The old multiple-choice fix step is gone, and each lesson gains one fix step and one write step.
+- **Points:** each lesson still totals 15. Predict 0, learn 2, practise 1 + 1 (was 2 + 2), change 2, fix 2, write 2, challenge 5.
+- **Blockly cases:** two per step, 1 point each. The input comes from the `prompt for number/text` block. Case 1 is visible with its expected screen; case 2 is hidden. Example: L2 fix is an average where only c is divided by 3. With 4, 8, 9 the starter prints 15 and the fixed program prints 7.
+- **Scratch cases:** one visible case, no input, 2 points. The expected screen is what the sprite says, then `x: X, y: Y, direction: D` (Relief note 1). Example: L3 fix is a square loop run 3 times instead of 4. The starter says -20 and the fixed program says 0, ending at `x: 0, y: 0, direction: 90`.
+- **Hints:** hint 1 is the idea. Hint 2 is the program with `___` blanks, shown as blocks. "Show me how" appears after 3 wrong checks, as in Python.
+- **How it's built:** the block runner moved to `src/blocks/program.ts` (no React or DOM). `py-steps-build` and the tests now run the block models exactly as Check does.
+
+**Checks**
+- Platform typecheck clean, `setIsReadOnly` included (Relief note 3).
+- POSN unit tests 3696/3696 (`pysteps.test.ts` 503/503).
+- Build OK. `check:chunks` OK; Blockly is still not in the CodeTask, CodeMirror or client chunks.
+- Relief notes 1-2: for every seeded block step, the test runs the model through the real runner on every case, compares it with the recorded keys, and checks that the starter fails at least one case and the blanked plan passes none. The same checks run in the build script and in the scratch generator, which caught one plan that passed by accident (Scratch L4: a blank direction reads as 0 = up). That plan is fixed.
+- I did not run any DB, pgTAP or e2e checks; those are Relief's.
+
+**Seed 20:** the new keys are upserts (`on conflict(lesson_id,step) do update`): `fix:case-n`, `fix:how`, `write:case-n` and `write:how` for the 8 lessons, plus the practise points going from 2 to 1. One thing is not purely additive. The generator's existing line `delete … where step not in (…)` removes each lesson's old choice `fix` key, and any demo answers to it cascade. That only touches the 8 HKICO lessons and synthetic data. A seed-forward run of the 8 `-- py-step keys hkico-*` blocks works without a reset.
+
+**Do-not-touch reach:** the Python lesson page shares `CodeTask.tsx` and `PyStepsPlayer.tsx`, but M2 changes neither (only `engine.tsx` imports changed). `pysteps.test.ts` skips the Thai-plan and Python-line checks for block lessons only. Lobby, profile, calendar, lesson page and course page/selector are not edited. Please run the guard diff (Python lesson page included).
+
+**To test (Relief)**
+- Build a preview from `claude/hkico-workspace` 1dfb81d8 and apply seed-forward 20 (HKICO blocks). No preview is running from me. The live site stays http://127.0.0.1:5176 (sleeping 87b24b58, without M2).
+- Accounts, password `LocalDemo!2026` for all four:
+  - **Student:** login choice "Student", username `demo.student.ready`
+  - **Parent:** login choice "Parent, teacher or admin", email `demo.parent.a@example.test`
+  - **Teacher:** login choice "Parent, teacher or admin", email `demo.teacher.a@example.test`
+  - **Admin:** login choice "Parent, teacher or admin", email `demo.admin.a@example.test`
+- **Inspect, as the student:** HKICO Blockly "Values, text and logic" L1-L4 and HKICO Scratch "Motion and the stage" L1-L4, steps "Fix the bug" and "Code it yourself".
+  - The starter runs and shows the wrong screen.
+  - A fixed program passes Check.
+  - A wrong one fails with the case comparison.
+  - Hint 2 shows blocks with `___`.
+  - Show me how appears after 3 wrong checks.
+  - Scratch: the stage moves on Run.
+  - The total stays 15.
+  - Thai mode: Thai prompts around the English palette.
+- Parent, teacher and admin have no new screens in M2. They only see lesson progress and points as before.
+
+**Unverified:** I did not run anything in a browser. Not verified: drag/snap on touch (tablet, phone), the fit of the step on one screen (M5 is the no-scroll work), and the server Check against a seeded DB.
+
+**Re-read the PLAN:** item 1 stays top. Next is **M3, the free sandbox:** a "Try it freely" button that opens the full palette and stage with no marks. Research (ui-ux-pro-max): an overlay with a visible close/escape route, focus moved in and given back, visible focus rings, 44px targets, and no state leaking into the marked step. After M3 comes M4 (a module challenge from the real coded questions) and M5 (no scroll, engaging feedback, Impeccable critique, full HANDOFF). Item 3 (Family/Parent) follows a later milestone of item 1.
