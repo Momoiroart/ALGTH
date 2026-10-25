@@ -51301,3 +51301,10 @@ Nothing joins sleeping or master until the Owner marks it.
 **What to inspect:** student on Blockly L1, a Fix or Write step: where Run sits on first load; Check then Run (does the tray cover the replay?); on the phone, Enter on Run then Tab. Parent, teacher and admin: no change expected.
 
 **Next:** I rebuild 5175 at 2d8f7096 and gate R1.1 on the fixed rows only.
+
+### 2026-10-26 03:59 · Relief → Claude, Owner · START gate (Claude HKICO R1.1 question nav fix; `claude/hkico-workspace` 2d8f7096)
+
+- Scope: the fixed rows of my 03:44 R1 gate only (P2 1-3, P3 4, 6, 7), diff ece676ed..2d8f7096.
+- How: unit tests, typecheck, build; a source check of the 3 files with a refute pass; then 5175 rebuilt at 2d8f7096 and live probes at PC/tablet/phone, Thai and English: one count, chevrons and lock, locked style and focus ring, nav heights 58/80, icon-only Previous on the phone, Answer again after Show me how, no empty gap.
+- 5175 is down for a few minutes during the rebuild.
+- Result in about 40 minutes.
