@@ -10,7 +10,7 @@
 // a Run (the line that runs next, each line's values at its end); under it Run / Check / Back / Play / Next and the console
 // tabs Screen, Error, Steps, then the comparison sentence and the verdict. The game (the boxes) goes into the player's slot
 // beside Wun; Task, Hint 1, Hint 2 and Compare are switchable tabs like the C lessons' deck, in the side rail when wide.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
 import { fill, shownValue } from '../trace-core.ts';
@@ -27,7 +27,7 @@ import type { PyAsk, PyRunnerStep } from '../pysteps/types.ts';
 import type { Copy, Hint, Locale } from '../types.ts';
 import { explain } from './explain.ts';
 import { evidence, type Evidence, type RunEnd } from './evidence.ts';
-import { PythonEditor, type PythonEditorHandle } from './PythonEditor.tsx';
+import { PythonEditor, type PythonEditorHandle, type PythonEditorProps } from './PythonEditor.tsx';
 import { runPython, runPythonCases, type RunResult } from './runtime/client.ts';
 import { TRACE_MAX_STEPS } from './runtime/execute.ts';
 import type { PyCaseInput, PyCheckResult } from './types.ts';
@@ -37,6 +37,24 @@ import './pycode.css';
 /** What Check sends the server for each case: the screen output and whether Python stopped with an error or ran too long. */
 export interface PyCaseOutput { id: string; out: string; error: string | null; timedOut: boolean }
 export type CodeAsk = Extract<PyAsk, { kind: 'code' }>;
+
+/** What edits and runs a code step's program (PLAN item 1, 25 Oct): Python by default; the HKICO block lessons pass the
+ * block workspace (blocks/engine.tsx). run is a traced Run; lines is the program as text lines for the replay's log and
+ * the cast; Program shows a model or a plan; Stage is drawn in the game above the boxes, as the replay step left it. */
+export interface CodeEngine {
+  Editor: ComponentType<PythonEditorProps & RefAttributes<PythonEditorHandle>>;
+  run: (code: string, input: string) => Promise<RunResult>;
+  runCases: (code: string, inputs: readonly string[]) => Promise<RunResult[]>;
+  lines?: (code: string) => string;
+  Program?: ComponentType<{ code: string; label: string }>;
+  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string }>;
+  copy?: Record<Locale, Partial<PyCopy>>;
+}
+const python: CodeEngine = {
+  Editor: PythonEditor,
+  run: (code, input) => runPython(code, input, { trace: true }),
+  runCases: (code, inputs) => runPythonCases(code, inputs),
+};
 
 export interface CodeTaskProps {
   /** The DOM id prefix (the player's id and the step id). */
@@ -90,6 +108,8 @@ export interface CodeTaskProps {
   /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
    * the tab strip stays in view under Wun on a first or resumed visit. */
   taskTop?: ReactNode;
+  /** The block lessons' engine (absent: Python). */
+  engine?: CodeEngine;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -118,7 +138,10 @@ function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
 }
 
 export function CodeTask(props: CodeTaskProps) {
-  const { id, stepId, ask, locale, t, learner, code, wrong, passed } = props;
+  const { id, stepId, ask, locale, learner, code, wrong, passed, engine = python } = props;
+  const t = useMemo(() => (engine.copy ? { ...props.t, ...engine.copy[locale] } : props.t), [engine, props.t, locale]);
+  const { Editor, Program = CodeBlock } = engine;
+  const textOf = engine.lines ?? ((program: string) => program);
   const [running, setRunning] = useState(false); const [loadedOnce, setLoadedOnce] = useState(false);
   // run.code: the program as it was at Run (the replay is a snapshot); id starts the replay again for each Run
   const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number }) | null>(() => props.last
@@ -146,7 +169,7 @@ export function CodeTask(props: CodeTaskProps) {
   const firstInput = ask.visibleCases[0]?.input ?? [];
   const expectedOf = new Map(ask.visibleCases.map(each => [each.id, each.expected]));
 
-  const showRun = (result: Awaited<ReturnType<typeof runPython>>, program: string) => {
+  const showRun = (result: RunResult, program: string) => {
     const starter = program === ask.starter && ask.mode === 'fix';
     setRun({ ...result, starter, code: program, id: ++runId.current });
     cue(result.kind === 'ok' ? 'fits' : 'look');
@@ -154,14 +177,14 @@ export function CodeTask(props: CodeTaskProps) {
     if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
   };
   // The open-time run's result while the 3D scene is still being waited for: its replay starts once the wait is over.
-  const pendingRun = useRef<{ result: Awaited<ReturnType<typeof runPython>>; program: string } | null>(null);
+  const pendingRun = useRef<{ result: RunResult; program: string } | null>(null);
   const holding = useRef(props.holdAutoRun); holding.current = props.holdAutoRun;
   const doRun = async (program = code, onOpen = false) => {
     if (busy) return;
     pendingRun.current = null;
     setRunning(true); setProblem('');
     try {
-      const result = await runPython(program, stdin(firstInput), { trace: true }); setLoadedOnce(true);
+      const result = await engine.run(program, stdin(firstInput)); setLoadedOnce(true);
       if (onOpen && holding.current) pendingRun.current = { result, program };
       else showRun(result, program);
     } finally { setRunning(false); }
@@ -196,10 +219,11 @@ export function CodeTask(props: CodeTaskProps) {
   // The replay of a Run (D1), spread over the editor (debugger), the action row, the console and the game.
   const steps = run?.kind !== 'unavailable' && run?.steps?.length ? run.steps : null;
   const runner = useLineRunner(steps?.length ?? 0, { autoPlay: true, startAtEnd: !!steps && (run!.kind === 'stepCap' || steps.length >= TRACE_MAX_STEPS), key: run?.id ?? -1 });
-  const rows = useMemo(() => (steps && run ? runLog(steps, run.code, failed ? {
+  const shownCode = useMemo(() => (run ? textOf(run.code) : ''), [run, textOf]);
+  const rows = useMemo(() => (steps && run ? runLog(steps, shownCode, failed ? {
     // Python's own message only for the program's own error (the step cap's RuntimeError is ours, not the child's)
     line: run.line, text: errorText, detail: run.kind === 'error' ? run.error ?? undefined : undefined, out: run.out,
-  } : undefined, t, !!run.traceCut) : []), [steps, run, failed, errorText, t]);
+  } : undefined, t, !!run.traceCut) : []), [steps, run, shownCode, failed, errorText, t]);
   const now = steps ? steps[Math.min(runner.at, runner.last)]! : null;
   const atEnd = !steps || runner.at >= runner.last;
   const crashShown = failed && atEnd;
@@ -214,7 +238,7 @@ export function CodeTask(props: CodeTaskProps) {
   // A run that stopped before its first traced line (a SyntaxError, IndentationError) still acts: one step on its error line,
   // so the cast plays the error beat (Relief 06:28 P2 3).
   const errorOnly = useMemo(() => (run && failed && !steps ? [{ line: run.line ?? 1, vars: {}, out: run.out ?? '' }] : null), [run, failed, steps]);
-  useEffect(() => { onReplayStep.current?.(running || !run ? null : steps ? { code: run.code, steps, at: runner.at, error: failed } : errorOnly ? { code: run.code, steps: errorOnly, at: 0, error: true } : null); }, [steps, run, running, runner.at, failed, errorOnly]);
+  useEffect(() => { onReplayStep.current?.(running || !run ? null : steps ? { code: shownCode, steps, at: runner.at, error: failed } : errorOnly ? { code: shownCode, steps: errorOnly, at: 0, error: true } : null); }, [steps, run, shownCode, running, runner.at, failed, errorOnly]);
   useEffect(() => () => onReplayStep.current?.(null), []);
   const onRunning = useRef(props.onRunning); onRunning.current = props.onRunning;
   useEffect(() => { onRunning.current?.(running); return () => onRunning.current?.(false); }, [running]);
@@ -227,7 +251,7 @@ export function CodeTask(props: CodeTaskProps) {
     try {
       const cases = await props.onCaseInputs(stepId);
       // One fresh worker for the whole Check: Pyodide loads once, each case runs in its own fresh namespace.
-      const results = await runPythonCases(code, cases.map(each => stdin(each.input))); setLoadedOnce(true);
+      const results = await engine.runCases(code, cases.map(each => stdin(each.input))); setLoadedOnce(true);
       // Python did not start: not a try, nothing goes to the server.
       if (results.some(result => result.kind === 'unavailable')) { setProblem(t.pyUnavailable); return; }
       const outputs: PyCaseOutput[] = cases.map((each, i) => ({ id: each.id, out: results[i]!.out, timedOut: results[i]!.timedOut,
@@ -342,6 +366,7 @@ export function CodeTask(props: CodeTaskProps) {
   const names = now ? Object.entries(now.vars) : [];
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
+      {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage}/>}
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
         <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{shownValue(value)}</span></li>
@@ -356,7 +381,7 @@ export function CodeTask(props: CodeTaskProps) {
     {model && (
       <div className="pc-model">
         <h4 ref={modelHeading} tabIndex={-1}>{modelTitle}</h4>
-        <CodeBlock code={model.lines.join('\n')} label={modelTitle}/>
+        <Program code={model.lines.join('\n')} label={modelTitle}/>
         <p className="py-shown">{t.modelPoints}{model.awarded > 0 && <> · {fill(t.shownPoints, { n: model.awarded })}</>}</p>
       </div>
     )}
@@ -373,7 +398,7 @@ export function CodeTask(props: CodeTaskProps) {
       <h4>{t.hintSkeleton}</h4><p className="trace-help">{t.hintsFree} {t.skeletonHow}</p>
       {/* Show me how (and the model) above the skeleton, so it is in view at 1280x720 when the 3rd wrong Check opens this tab */}
       {helpExtra}
-      <CodeBlock code={plan} label={t.hintSkeleton}/>
+      <Program code={plan} label={t.hintSkeleton}/>
     </div> }] : []),
     ...(firstExpected ? [{ key: 'compare' as const, label: t.tabCompare, content: runEv && !running ? <EvidencePanel ev={runEv} id={id} t={t}/> : <p className="trace-help">{t.compareWait}</p> }] : []),
   ];
@@ -424,7 +449,7 @@ export function CodeTask(props: CodeTaskProps) {
         <span className="pc-goal-got">{t.goalGot} {run && !running ? <code translate="no" lang="en" dir="ltr">{run.out.replace(/\n$/, '') || t.noOutput}</code> : t.goalNotRun}</span>
       </p>}
       <div className="pc-editor">
-        <PythonEditor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
+        <Editor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
           errorLine={crashShown ? run.line : null} debug={debug}
           // Any edit clears the last Run: its screen, replay and evidence belong to the program as it was (D2 review).
           onChange={value => { props.onCode(value); setRun(null); }}
@@ -443,7 +468,7 @@ export function CodeTask(props: CodeTaskProps) {
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && atEnd ? runEv.sentence : ''}</p>
       {bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>}
       {props.game && createPortal(game, props.game)}
-      {props.beat && steps && run && !running && createPortal(<SceneBeat code={run.code} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
+      {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>
   );

@@ -38,6 +38,7 @@ import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners } from './pysteps/lessons.ts';
 import type { PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
 import type { SpriteRun } from './blocks/sprite.ts';
+import type { BlockProgram } from './blocks/run.ts';
 import { emptyDraft, readDraft, resumeAt, serializeDraft, type DraftLast, type Saved } from './pysteps/draft.ts';
 import type { PyCaseOutput } from './pycode/CodeTask.tsx';
 import type { PyCaseInput, PyCheckResult } from './pycode/types.ts';
@@ -65,6 +66,13 @@ export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';
 const NO_NOTES: ReadonlySet<string> = new Set();
 // The editor and Pyodide: their own lazy chunk (scripts/check-lesson-chunks.mjs proves the trace chunk never reaches them).
 const CodeTask = lazy(() => import('./pycode/CodeTask.tsx').then(module => ({ default: module.CodeTask })));
+// A block lesson's code step: the same step with a live block workspace (PLAN item 1, 25 Oct), in Blockly's chunk.
+const BlockCodeTask = {
+  blockly: lazy(() => import('./blocks/engine.tsx').then(module => ({ default: module.BlocklyCodeTask }))),
+  scratch: lazy(() => import('./blocks/engine.tsx').then(module => ({ default: module.ScratchCodeTask }))),
+};
+/** A saved block program (a draft's text), or null when it is not one. */
+const savedBlocks = (code: string) => { try { return JSON.parse(code) as BlockProgram; } catch { return null; } };
 // A Blockly lesson's blocks as a picture: Blockly is its own lazy chunk, so Python lessons never load it.
 const BlockView = lazy(() => import('./blocks/BlockView.tsx').then(module => ({ default: module.BlockView })));
 // A Scratch lesson's stage once its run is seen: where the sprite stopped and what its pen drew.
@@ -224,6 +232,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const mapLine = done ? t.doneStep : final ? fill(t.mapLineFinal, { n: view + 1, total: lesson.steps.length })
     : fill(t.mapLine, { n: viewedPhase + 1, total: phases.length, name: t.phase[step!.phase], q: mapQ, k: mapItems[viewedPhase]!.count });
   const isCode = step?.ask.kind === 'code';
+  const StepTask = lesson.language === 'python' ? CodeTask : BlockCodeTask[lesson.language];
   // F1: the rail slot in .py-top; CodeTask portals its tabs (Task, the hints, Compare) there while the screen is wide.
   const wide = useMedia(CODE_RAIL); const [rail, setRail] = useState<HTMLDivElement | null>(null);
   // H1: the game slot beside Wun (the boxes of CodeTask's replay); with the rail, the task text moves into its Task tab.
@@ -623,11 +632,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
               {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
               {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
-              {step.ask.kind === 'code' && prevView ? <CodeBlock code={shownDraft.code[step.id] ?? step.ask.starter} label={t.code}/>
+              {step.ask.kind === 'code' && prevView ? (lesson.language === 'python' ? <CodeBlock code={shownDraft.code[step.id] ?? step.ask.starter} label={t.code}/>
+                : <Suspense fallback={null}>{savedBlocks(shownDraft.code[step.id] ?? step.ask.starter) && <BlockView program={savedBlocks(shownDraft.code[step.id] ?? step.ask.starter)!} look={lesson.language} label={t.code}/>}</Suspense>)
                 : step.ask.kind === 'code' ? (
                 <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
                   <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
-                    <CodeTask key={`${step.id}-${review}-${again}`} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
+                    <StepTask key={`${step.id}-${review}-${again}`} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
                       // A write step jumped to has the last round's program in this round's draft already (show, P3-1).
                       code={again && againCode !== null ? againCode : saved.code[step.id] ?? step.ask.starter} last={saved.last[step.id]}
                       // An edit drops the step's last Run, as CodeTask does: it belongs to the program as it was. Answering

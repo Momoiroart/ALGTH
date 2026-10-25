@@ -75,7 +75,8 @@ export function traceSprite(program: BlockProgram, input: readonly string[] = []
   return traceBlocks(program, input, { extra: { sprite: api }, printed: said, watch: () => ({ 'x position': api.x(), 'y position': api.y(), direction: api.direction() }) });
 }
 
-function stage() {
+/** A fresh stage: the sprite at (0, 0) pointing right, what it said, its pen strokes, and the api its blocks call. */
+export function stage() {
   const sprite: Sprite = { x: 0, y: 0, direction: 90, saying: '' };
   const said: string[] = []; const strokes: Point[][] = []; let pen = false;
   const moveTo = (x: number, y: number) => { sprite.x = x; sprite.y = y; if (pen) strokes.at(-1)!.push([x, y]); };

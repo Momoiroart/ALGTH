@@ -97,7 +97,7 @@ describe('a code step in the step player (CP-B; B4 P2: the Meadow covered the fe
     const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
     const task = player.indexOf('<div className="py-task"');
     expect(task).toBeGreaterThan(0);
-    expect(player.indexOf('<CodeTask ', task)).toBeGreaterThan(task);
+    expect(player.indexOf('<StepTask ', task)).toBeGreaterThan(task);
     expect(readFileSync(new URL('./pycode/pycode.css', import.meta.url), 'utf8')).not.toContain('.pc-player');
   });
 });

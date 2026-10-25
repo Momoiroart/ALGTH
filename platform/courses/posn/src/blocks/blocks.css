@@ -10,3 +10,12 @@
 .sprite-stage-nose{fill:#1f5fbf}
 .sprite-stage-bubble rect{fill:#fff;stroke:#5c6475;stroke-width:1.5}
 .sprite-stage-bubble text{font:600 18px system-ui,sans-serif;fill:#1d2230}
+/* The block workspace in a code step (blocks/engine.tsx): the palette on the left, the canvas the rest; the same height as the
+   Python editor on a wide screen, so the action row, the console and the comparison still fit one screen. */
+.block-editor{position:relative;min-width:0;border:1px solid var(--color-border,#d6dae3);border-radius:12px;overflow:hidden;background:#fff}
+.block-editor-space{height:clamp(320px,55dvh,640px)}
+.block-editor .blocklyMainBackground{stroke:none}
+@media (min-width:1024px){
+  .py-player[data-kind=code] .pc-editor .block-editor{grid-column:1/-1}
+  .py-player[data-kind=code] .pc-editor .block-editor-space{min-height:260px;height:clamp(260px,calc(100dvh - var(--pc-rest) - var(--pc-con)),900px)}
+}

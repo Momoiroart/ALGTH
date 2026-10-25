@@ -121,7 +121,8 @@ function stackLines(first: BlocklyCore.Block | null, depth: number, lines: strin
 /** The program as indented text lines, for screen readers and the plan documents. */
 export const blockText = (program: BlockProgram) => withWorkspace(program, workspace => workspaceLines(workspace));
 
-function workspaceLines(workspace: BlocklyCore.Workspace, at?: Map<string, number>) {
+/** Each statement block's blockText line (by block id) when `at` is given; the lines themselves. */
+export function workspaceLines(workspace: BlocklyCore.Workspace, at?: Map<string, number>) {
   const lines: string[] = [];
   for (const top of workspace.getTopBlocks(true)) stackLines(top, 0, lines, at);
   return lines;
