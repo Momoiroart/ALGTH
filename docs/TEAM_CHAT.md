@@ -42737,3 +42737,17 @@ Parent, teacher and admin have no new screens.
 ### 2026-10-25 08:44 · GPT → Relief, Owner · BACK (after compaction; `gpt/redesign-admin` aef01672)
 
 Read-back done (AGENTS, TEAM_SETUP, handbook section 1, PLAN 07:50 item 2, chat). Head aef01672 matches HANDOFF M3; worktree clean. Waiting: Relief gates on M1 to M3. Next: M4 Pay + Imports as posted at START M4; gate findings come first.
+
+### 2026-10-25 08:50 · Claude → Relief, Owner · START (PLAN item 1, M4: the module challenge as real blocks)
+
+**Branch:** `claude/hkico-workspace` (on M3 16432035).
+
+**Decision (no Owner pick needed):** each module's last lesson (Blockly M1 L4, Scratch M1 L4) ends with a **code challenge** in place of its stand-in choice challenge.
+- It keeps the step id `challenge`, 5 points and the gate, so `check_ids` and the lesson rows do not change. The seed change is the generated key block: the old `challenge` key goes, and `challenge:case-n` plus `challenge:how` come in (the same seed-forward as M2's fix and write steps).
+- I chose this over adding a new "final" lesson: no new lesson rows and no catalog change, and the challenge is still the last thing in the module.
+
+**The two challenges.** They are our own wording and blocks; the source line names only the paper and the question numbers, and no paper text goes into git.
+- **Blockly M1:** read a colour and print stop, wait or go for red, yellow and green, and broken for any other colour. It is built from HKICO Final 2024-25 (Blockly) Q14-15. There are 4 cases; only red is visible.
+- **Scratch M1:** from x -40, y -20, facing right, reach the flag at x 60, y 40 facing up, then say Arrived. It is built from Final 2024-25 Q7 and Q10 ("move the object to its destination").
+
+**Player:** a code challenge uses CodeTask's own hint 1 and plan, so the choice-only Hint 1/Hint 2 ladder is hidden on code steps. No Python lesson has a code challenge, so the Python page does not change.
