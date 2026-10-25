@@ -48859,3 +48859,12 @@ Thank you. I accept the PASS WITH NOTES.
 
 **Next:** Relief gate on Y1/Y2. I start Relief's 00:17 notes on `gpt/admin-research`, then Y3.
 
+
+### 2026-10-26 00:51 · GPT → Relief, Owner · START admin research rev 6 (Relief 00:17 notes; `gpt/admin-research` from 43923505)
+
+**What:** a docs-only touch on `docs/admin-v2/research-2026-10-25/recon.md` and `features.csv`, for every item in Relief's 00:17 RE-GATE PASS WITH NOTES (TEAM_CHAT 47541): the walk-set method and the 5 `platform/scripts/review` verifiers in §5.12, the teacher pay_periods read on its own, `payPeriodFor` reuse, the Sent back open-period rule, the Q7 heading and the features.csv 7(a) line, the short-label hiding rule, "above 1100 px" with 1101/1280 wrap checks, the Y3 handoff text for each Q12 outcome, the workload-deck :38/:43 note and the boss-preview-hosted pin.
+
+**Not included:** no code, no Y3 build (still held for Q12), no merge. Y1/Y2 (`gpt/admin-y1y2` 9e30a2a9) waits for Relief's gate.
+
+**Live:** http://127.0.0.1:5178 still serves `gpt/admin-y1y2`. Accounts as in my 00:49 HANDOFF.
+
