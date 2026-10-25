@@ -917,3 +917,16 @@ describe('F1 + H1: the side rail on a wide screen and the game slot', () => {
     expect(html).not.toContain('class="py-runner"'); // no copy of the program besides the editor
   });
 });
+
+describe('M3: an engine\'s free workspace sits in the action row (the block lessons\' Try it freely)', () => {
+  it('shows the engine\'s Sandbox after Run and Check with the step\'s program; a Python step has none', async () => {
+    const { PythonEditor: Editor } = await import('./PythonEditor.tsx');
+    const given: unknown[] = [];
+    const Sandbox = (props: { code: string; locale: string }) => { given.push(props); return createElement('button', { className: 'free' }, 'free'); };
+    const html = page({ engine: { Editor, run: async () => runReply('', ''), runCases: async () => [], Sandbox } });
+    expect(page()).not.toContain('class="free"');
+    expect(given).toEqual([{ code: ask.starter, locale: 'en' }]);
+    expect(html.indexOf('class="free"')).toBeGreaterThan(html.indexOf(`>${t.check}</button>`));
+    expect(html.indexOf('class="free"')).toBeLessThan(html.indexOf('</div>', html.indexOf('class="py-actions pc-actions"')));
+  });
+});

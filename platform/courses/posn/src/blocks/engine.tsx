@@ -4,12 +4,14 @@
 // palette; Run plays it a block at a time like the Python debugger (the running block lights up) and Check runs it on
 // every case the server hands over. A Scratch-look program's output is what the sprite says, then where it stopped.
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as Blockly from 'blockly/core';
 import { workspaceLines } from './run.ts';
 import { programLines, readProgram, runProgram, type BlockRunResult } from './program.ts';
 import { BlockView, type BlockLook } from './BlockView.tsx';
 import { SpriteStage } from './SpriteStage.tsx';
 import type { PythonEditorHandle, PythonEditorProps } from '../pycode/PythonEditor.tsx';
+import { useLineRunner } from '../components/LineRunner.tsx';
 import { CodeTask, type CodeEngine, type CodeTaskProps } from '../pycode/CodeTask.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { Locale } from '../types.ts';
@@ -159,6 +161,96 @@ export const blockCopy: Record<Locale, Partial<PyCopy>> = {
   },
 };
 
+type SandboxWords = Record<'open' | 'title' | 'lead' | 'close' | 'empty' | 'mine' | 'run' | 'fast' | 'input' | 'screen' | 'boxes' | 'stage' | 'wait' | 'nothing' | 'error', string>;
+const sandboxCopy: Record<Locale, SandboxWords> = {
+  en: {
+    open: 'Try it freely', title: 'Free workspace', lead: 'Nothing here is marked or saved. Build anything, then press Run.',
+    close: 'Close', empty: 'Start empty', mine: 'Copy my step’s blocks', run: 'Run', fast: 'Skip to the end',
+    input: "Answers for the 'prompt' blocks, one per line", screen: 'Screen', boxes: 'Boxes', stage: 'The stage',
+    wait: 'Press Run to watch your blocks work.', nothing: '(nothing on the screen)', error: 'The blocks stopped with an error',
+  },
+  th: {
+    open: 'ลองเล่นอิสระ', title: 'พื้นที่ลองเล่นอิสระ', lead: 'ที่นี่ไม่มีการให้คะแนนและไม่บันทึก ต่อบล็อกอะไรก็ได้ แล้วกดรัน',
+    close: 'ปิด', empty: 'เริ่มจากว่าง', mine: 'คัดลอกบล็อกจากข้อนี้', run: 'รัน', fast: 'ข้ามไปตอนจบ',
+    input: "คำตอบสำหรับบล็อก 'prompt' บรรทัดละหนึ่งคำตอบ", screen: 'หน้าจอ', boxes: 'กล่อง', stage: 'เวที',
+    wait: 'กดรันเพื่อดูบล็อกทำงาน', nothing: '(ไม่มีอะไรขึ้นบนจอ)', error: 'บล็อกหยุดเพราะเกิดข้อผิดพลาด',
+  },
+};
+const EMPTY = '{}';
+const NO_NOTES = new Map<number, string>();
+
+/** M3 (Owner 25 Oct: "we need a button for student to be able to open to test run the code freely"): a free workspace over
+ * the code step, the whole screen. Nothing in it is marked or saved: the step's blocks are copied in, never back. Run plays
+ * the blocks one by one (the stage moves, the boxes fill); the page behind is inert until Close or Escape. */
+export function BlockSandbox({ code, locale, look }: { code: string; locale: Locale; look: BlockLook }) {
+  const c = sandboxCopy[locale];
+  const [open, setOpen] = useState(false);
+  // null until the first open, which copies the step's blocks; a later open keeps what the child built here
+  const [program, setProgram] = useState<string | null>(null);
+  const [answers, setAnswers] = useState('');
+  const [run, setRun] = useState<{ id: number; result: BlockRunResult } | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const steps = run?.result.steps;
+  const runner = useLineRunner(steps?.length ?? 0, { autoPlay: true, key: run?.id ?? -1 });
+  useEffect(() => {
+    const root = box.current;
+    if (!open || !root) return;
+    // Blockly's pop-ups (dropdowns, tooltips) are the body's own children and must stay live
+    const behind = [...document.body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el !== root && !el.inert && !/^blockly/.test(el.className));
+    behind.forEach(el => { el.inert = true; });
+    const page = document.documentElement; const overflow = page.style.overflow;
+    page.style.overflow = 'hidden';
+    root.focus();
+    const back = opener.current;
+    return () => { behind.forEach(el => { el.inert = false; }); page.style.overflow = overflow; back?.focus(); };
+  }, [open]);
+  const start = () => { if (program === null) setProgram(code); setOpen(true); };
+  const load = (value: string) => { setProgram(value); setRun(null); };
+  const doRun = () => setRun(was => ({ id: (was?.id ?? 0) + 1, result: runProgram(program ?? EMPTY, answers.replace(/\r/g, '').replace(/\n+$/, ''), look, true) }));
+  const result = run?.result ?? null;
+  const ended = !steps || runner.ended;
+  const now = steps?.[ended ? steps.length - 1 : runner.at];
+  const failed = !!result && ended && (result.kind === 'error' || result.kind === 'timeout');
+  const screen = result ? (ended ? result.out : now?.out ?? '') : '';
+  const vars = now ? Object.entries(now.vars) : [];
+  return <>
+    <button ref={opener} type="button" className="trace-btn" aria-haspopup="dialog" onClick={start}>{c.open}</button>
+    {open && createPortal(
+      <div ref={box} className="block-sandbox" data-look={look} role="dialog" aria-modal="true" aria-labelledby="block-sandbox-title" aria-describedby="block-sandbox-lead" tabIndex={-1} lang={locale}
+        onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setOpen(false); } }}>
+        <header className="block-sandbox-head">
+          <h2 id="block-sandbox-title">{c.title}</h2>
+          <p id="block-sandbox-lead">{c.lead}</p>
+          <button type="button" className="trace-btn" onClick={() => load(EMPTY)}>{c.empty}</button>
+          <button type="button" className="trace-btn" onClick={() => load(code)}>{c.mine}</button>
+          <button type="button" className="trace-btn" onClick={() => setOpen(false)}>{c.close}</button>
+        </header>
+        <div className="block-sandbox-body">
+          <BlockEditor value={program ?? EMPTY} locale={locale} look={look} onRun={doRun}
+            onChange={value => { setProgram(value); setRun(null); }}
+            debug={result && !ended && now ? { line: now.line, notes: NO_NOTES } : null} errorLine={failed ? result.line : null}/>
+          <section className="block-sandbox-side" aria-label={c.screen}>
+            {look === 'blockly' && (program ?? '').includes('text_prompt') && <label className="block-sandbox-input">{c.input}
+              <textarea value={answers} rows={2} translate="no" lang="en" dir="ltr" onChange={event => { setAnswers(event.target.value); setRun(null); }}/>
+            </label>}
+            <div className="block-sandbox-run">
+              <button type="button" className="trace-btn" data-primary="" onClick={doRun}>{c.run}</button>
+              {result && !ended && <button type="button" className="trace-btn" onClick={runner.runAll}>{c.fast}</button>}
+            </div>
+            {look === 'scratch' && <ReplayStage run={result} at={ended ? Infinity : runner.at} label={c.stage}/>}
+            <pre className="block-sandbox-screen" translate="no" lang="en" dir="ltr" aria-label={c.screen}>{result ? screen || c.nothing : c.wait}</pre>
+            {failed && <p className="block-sandbox-error" role="alert">{result.kind === 'timeout' ? blockCopy[locale].timeout : `${c.error}: ${result.error}`}</p>}
+            {vars.length > 0 && <ul className="block-sandbox-boxes" aria-label={c.boxes} translate="no" lang="en" dir="ltr">
+              {vars.map(([name, value]) => <li key={name} className="trace-chip">{name} = {value}</li>)}
+            </ul>}
+            <p className="trace-sr" role="status">{result && ended ? `${c.screen}: ${result.out || c.nothing}` : ''}</p>
+          </section>
+        </div>
+      </div>, document.body)}
+  </>;
+}
+
 function engineFor(look: BlockLook): CodeEngine {
   const Editor = forwardRef<PythonEditorHandle, PythonEditorProps>(function LookEditor(props, ref) { return <BlockEditor ref={ref} {...props} look={look}/>; });
   return {
@@ -168,6 +260,7 @@ function engineFor(look: BlockLook): CodeEngine {
     lines: programLines,
     Program: function Program({ code, label }) { return <BlockProgramView code={code} label={label} look={look}/>; },
     ...(look === 'scratch' ? { Stage: function Stage({ run, at, label }: { run: BlockRunResult | null; at: number; label: string }) { return <ReplayStage run={run} at={at} label={label}/>; } } : {}),
+    Sandbox: function Sandbox({ code, locale }) { return <BlockSandbox code={code} locale={locale} look={look}/>; },
     copy: blockCopy,
   };
 }

@@ -48,6 +48,8 @@ export interface CodeEngine {
   lines?: (code: string) => string;
   Program?: ComponentType<{ code: string; label: string }>;
   Stage?: ComponentType<{ run: RunResult | null; at: number; label: string }>;
+  /** A free workspace beside Run and Check (the block lessons' Try it freely): nothing in it is marked. */
+  Sandbox?: ComponentType<{ code: string; locale: Locale }>;
   copy?: Record<Locale, Partial<PyCopy>>;
 }
 const python: CodeEngine = {
@@ -425,6 +427,7 @@ export function CodeTask(props: CodeTaskProps) {
     <div className="py-actions pc-actions" onKeyDown={steps ? runner.onKeyDown : undefined}>
       <button type="button" className={run || passed ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
       {!passed && <button type="button" className={run ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+      {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
       {steps && now && !running && <>
         <span className="pc-replay" role="group" aria-label={t.replayTitle}>
           {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}

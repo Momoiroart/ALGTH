@@ -19,3 +19,28 @@
   .py-player[data-kind=code] .pc-editor .block-editor{grid-column:1/-1}
   .py-player[data-kind=code] .pc-editor .block-editor-space{min-height:260px;height:clamp(260px,calc(100dvh - var(--pc-rest) - var(--pc-con)),900px)}
 }
+/* M3: the free workspace (engine.tsx BlockSandbox) covers the screen: the workspace fills it, with Run, the stage and the
+   screen beside it (wide) or under it (narrow or tall). The page never scrolls; only the screen's text does. */
+.block-sandbox{--trace-on-primary:var(--color-on-primary,var(--color-surface));position:fixed;inset:0;z-index:950;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--color-background,#f6f7fb);color:var(--color-ink);font-size:16px}
+.block-sandbox:focus{outline:none}
+.block-sandbox :where(button,textarea):focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.block-sandbox-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.block-sandbox-head h2{margin:0;font-size:1.25rem}
+.block-sandbox-head p{flex:1 1 14em;margin:0;color:var(--color-muted)}
+.block-sandbox-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,28vw,380px);gap:12px;min-height:0}
+.block-sandbox .block-editor{min-height:0}
+.block-sandbox .block-editor-space{height:100%}
+.block-sandbox-side{display:flex;flex-direction:column;gap:8px;min-height:0}
+.block-sandbox-input{display:grid;gap:4px;font-weight:700}
+.block-sandbox-input textarea{font:inherit;font-family:var(--font-code);font-weight:400;padding:6px 8px;border:1px solid var(--color-input-border,var(--color-border));border-radius:8px;resize:none}
+.block-sandbox-run{display:flex;flex-wrap:wrap;gap:8px}
+.block-sandbox-run .trace-btn{flex:1 1 auto}
+.block-sandbox-side .sprite-stage{max-width:none;flex:none}
+.block-sandbox-screen{flex:1 1 auto;min-height:3em;margin:0;padding:8px 12px;overflow:auto;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);font-family:var(--font-code);white-space:pre-wrap}
+.block-sandbox-error{margin:0;font-weight:700}
+.block-sandbox-boxes{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+@media (max-width:767px),(orientation:portrait) and (max-width:1023px){
+  .block-sandbox-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .block-sandbox-side{max-height:42dvh}
+  .block-sandbox-side .sprite-stage svg{width:auto;max-width:100%;max-height:20dvh;margin:0 auto}
+}
