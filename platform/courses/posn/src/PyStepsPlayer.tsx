@@ -19,7 +19,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Lightbulb, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lightbulb, Lock, Star } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
 import { TrapTiles } from './components/TrapCard.tsx';
@@ -466,7 +466,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (prevView) { show(roundFrom.current >= lesson.steps.length ? lesson.steps.length : Math.min(view, at), false); return; }
     roundFrom.current = view; show(Math.min(view, lesson.steps.length - 1), true);
   };
-  const answerAgain = () => { viewToken.current += 1; setAgain(true); setAgainCode(null); setVerdict(null); setWrong(0); setProblem(''); };
+  const answerAgain = () => { viewToken.current += 1; setAgain(true); setAgainCode(null); setVerdict(null); setWrong(0); setProblem(''); setShown(false); };
   const openHint = (count: number) => {
     const reveal = count >= 2; if (count <= hints && reveal === revealed) return;
     setHints(Math.max(hints, count)); setHinted(true); if (reveal) setRevealed(true);
@@ -652,7 +652,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             <div className="py-top">
               <div className="py-heading">
                 <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{t.phase[step.phase]}</h2>
-                <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}{step.phase === 'predict' && <> · {t.noPoints}</>}</p>
+                {/* HKICO R1.1: a block lesson's count is the question nav's alone; only the no-points note stays here. */}
+                {blocks ? step.phase === 'predict' && <p className="py-count">{t.noPoints}</p>
+                  : <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}{step.phase === 'predict' && <> · {t.noPoints}</>}</p>}
                 {!railTask && introAgain}
               </div>
               {!railTask && welcomeBox}
@@ -737,17 +739,17 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   {!ready && <span id={`${id}-why`} className="py-check-why">{step.ask.kind === 'console' ? t.checkWhyType : t.checkWhyPick}</span>}
                 </>}
                 {!verdict?.correct && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
-                {shown && !shownTone && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
+                {shown && !blocks && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
                 {!blocks && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
                 {!blocks && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
                 {saveError && <>{!blocks && <p role="alert">{t.saveError}</p>}<button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
                 {!blocks && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
               </div>
               {blocks && <nav className="py-tasknav" aria-label={t.tasks}>
-                {view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.prevTask}</button>}
+                {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{t.prevTask}</span></button>}
                 <span className="py-tasknav-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</span>
                 {navWhy && <p id={`${id}-next-why`} className="py-tasknav-why" role={saveError ? 'alert' : saving ? 'status' : undefined}>{navWhy}</p>}
-                {navNext && <button type="button" className="trace-btn primary" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{lastStep ? t.finishTask : t.nextTask}</button>}
+                {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} aria-hidden="true"/>}<span>{lastStep ? t.finishTask : t.nextTask}</span>{navOpen && <ChevronRight size={20} aria-hidden="true"/>}</button>}
               </nav>}
               </InSlot>
               {!ladderInPanel && ladder}

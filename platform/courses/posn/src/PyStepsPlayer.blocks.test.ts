@@ -3,6 +3,7 @@
 // The fake DOM must load before React DOM (scratch-dom.test-helper.ts); the block editor is a stub (blocks/engine.test.ts).
 import { document as page, find, reactProps, removeDom, resetDom, settle, type PageElement } from './scratch-dom.test-helper.ts';
 import { act, createElement } from 'react';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
@@ -70,6 +71,37 @@ describe('the question nav, rendered', () => {
       expect(html).toContain(copy.nextShown);
       expect(html).not.toContain('class="py-shown"');
     }
+  });
+  it('R1.1: the count shows once (in the nav), a locked Next has a lock, an open one a chevron, Previous a chevron and its name', () => {
+    const count = (html: string) => html.split(fill(t.task, 2)).length - 1;
+    const fill = (line: string, n: number) => line.replace('{n}', String(n)).replace('{total}', String(lesson.steps.length));
+    const nav = (html: string) => html.slice(html.indexOf('<nav class="py-tasknav"'), html.indexOf('</nav>', html.indexOf('<nav class="py-tasknav"')));
+    const locked = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: draft(['guess']) }));
+    expect(count(locked)).toBe(1);
+    expect(locked).not.toContain('class="py-count"');
+    expect(nav(locked)).toContain('lucide-chevron-left');
+    expect(nav(locked)).toContain(`<span>${t.prevTask}</span>`);
+    expect(nav(locked)).toMatch(/aria-disabled="true"[^>]*>\s*<svg[^>]*lucide-lock/);
+    expect(nav(locked)).not.toContain('lucide-chevron-right');
+    // Predict keeps its no-points note with no count beside it; Python keeps the heading count.
+    const predict = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify({ v: 1, answers: {} }) }));
+    expect(predict).toContain(`<p class="py-count">${t.noPoints}</p>`);
+    const python = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: { ...lesson, language: 'python' }, locale: 'en', initialCode: draft(['guess']) }));
+    expect(python).toContain(`<p class="py-count">${fill(t.task, 2)}</p>`);
+    // Looking back with the next question reached: Next is open, with the chevron and no lock.
+    const open = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: yes }, at: 'learn1' }) }));
+    expect(nav(open)).not.toContain('lucide-lock');
+  });
+  it('R1.1 CSS: a 58px nav (80px on the phone), a dashed full-strength locked Next, an icon-only Previous on the phone, no empty action row, the map line for a screen reader only', () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(css).toMatch(/\n\.py-tasknav\{display:grid;[^}]*grid-template-areas:"prev count why next";[^}]*min-height:58px;/);
+    expect(css).toMatch(/\.py-player \.py-tasknav>\.trace-btn\[aria-disabled=true\]\{opacity:1;[^}]*border:1px dashed var\(--color-primary\)\}/);
+    expect(css).toContain('.py-bar-step>.py-actions:empty{display:none}');
+    expect(css).toMatch(/\.py-player\[data-blocks\] \.py-map-line\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
+    const phone = css.slice(css.indexOf('@media (max-width:599px){\n  .py-tasknav{'));
+    expect(phone).toMatch(/^@media \(max-width:599px\)\{\n {2}\.py-tasknav\{[^}]*grid-template-areas:"prev count next" "why why why";[^}]*min-height:80px;/);
+    expect(phone).toMatch(/\.py-tasknav-prev\{width:var\(--target-size\);padding:0\}/);
+    expect(phone).toMatch(/\.py-tasknav-prev>span\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
   });
 });
 
@@ -183,6 +215,92 @@ describe('the question nav, used', () => {
     await click(t.finishTask);
     expect(find(element => element.getAttribute('data-done') === 'true')).not.toBeNull();
     expect(next()).toBeNull();
+  });
+  const tray = () => find(element => element.getAttribute('class') === 'py-tray')?.getAttribute('data-verdict');
+  it('R1.1 step 1: the nav is there with its count and a locked Next, and no Previous', async () => {
+    await mount({ initialCode: JSON.stringify({ v: 1, answers: {} }) });
+    expect(find(element => element.getAttribute('class') === 'py-tasknav')).not.toBeNull();
+    expect(find(element => element.getAttribute('class') === 'py-tasknav-count')?.textContent).toBe(question(1));
+    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(button(t.prevTask)).toBeNull();
+  });
+  it('R1.1 P2 1: Answer again on a shown question clears the shown tray, so a new verdict is Not yet, then Right', async () => {
+    const replies = [{ correct: false, awarded: 0, tries: 1 }, { correct: true, awarded: 0, tries: 2 }];
+    await mount({ initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }), onCheckStep: async () => replies.shift()! });
+    await click(t.prevTask);
+    expect(tray()).toBe('shown');
+    await click(t.answerAgain);
+    await pick('beta'); await click(t.check);
+    expect(tray()).toBe('look');
+    await click(t.tryAgain); await pick('alpha'); await click(t.check);
+    expect(tray()).toBe('right');
+  });
+  it('R1.1 Show me how: three wrong tries, then the shown answer is neutral and Next opens with its own reason', async () => {
+    await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }), onRevealStep: async () => ({ awarded: 1, answer: ['alpha'] }) });
+    for (let round = 0; round < 3; round++) { if (round) await click(t.tryAgain); await pick('beta'); await click(t.check); }
+    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    await click(t.showMe);
+    expect(tray()).toBe('shown');
+    expect(find(element => element.getAttribute('class') === 'py-shown')).toBeNull();
+    expect(why()).toBe(t.nextShown);
+    expect(next()?.hasAttribute('aria-disabled')).toBe(false);
+  });
+  it('R1.1 the challenge lock: a right challenge whose save did not finish waits on its save, then Finish opens', async () => {
+    await mount({ initialCode: draft(lesson.steps.map(each => each.id), { at: 'final' }), onComplete: async () => ({ cleanRetry: false }) });
+    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(next()?.textContent).toBe(t.finishTask);
+    expect(why()).toBe(t.savePending);
+    await click(t.retrySave);
+    expect(why()).toBe(t.finishOpen);
+    expect(next()?.hasAttribute('aria-disabled')).toBe(false);
+  });
+  it('R1.1 the saving row: while the challenge saves, Next waits and says so', async () => {
+    let done = (): void => undefined;
+    await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }),
+      onComplete: () => new Promise(resolve => { done = () => resolve({ cleanRetry: false }); }) });
+    await pick('alpha');
+    const check = button(t.check)!;
+    await act(async () => { void reactProps(check).onClick?.({ preventDefault() {} }); await settle(); });
+    expect(why()).toBe(t.saving);
+    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    await act(async () => { done(); await settle(); });
+    expect(why()).toBe(t.finishOpen);
+  });
+  // Every Tab stop under .py-bar, then under .py-step, in document order: no disabled control (a disabled fieldset's too),
+  // nothing hidden or aria-hidden, and one stop per radio group.
+  const tabStops = () => {
+    const stops: string[] = [];
+    const off = (each: PageElement) => !!reactProps(each).disabled || each.hasAttribute('disabled');
+    const walk = (node: PageElement) => {
+      for (const child of node.childNodes) {
+        if (!('tagName' in child)) continue;
+        const each = child as PageElement;
+        if (each.hasAttribute('hidden') || each.getAttribute('aria-hidden') === 'true' || (each.tagName === 'FIELDSET' && off(each))) continue;
+        const tab = each.getAttribute('tabindex');
+        const focusable = tab !== null ? Number(tab) >= 0 : ['BUTTON', 'INPUT', 'SUMMARY', 'TEXTAREA', 'A'].includes(each.tagName);
+        const name = each.tagName === 'INPUT' ? `${reactProps(each).type ?? 'input'}:${reactProps(each).name}` : each.getAttribute('aria-label') || each.textContent.trim();
+        if (focusable && !off(each) && !(name.startsWith('radio:') && stops.includes('radio'))) stops.push(name.startsWith('radio:') ? 'radio' : name);
+        walk(each);
+      }
+    };
+    for (const name of ['py-bar', 'py-step']) { const area = find(element => (element.getAttribute('class') ?? '').split(' ').includes(name)); if (area) walk(area); }
+    return stops;
+  };
+  it('R1.1 Tab order (rev 8): the tray, the action row, Previous, Next, then the question; a solved or past card has no stops', async () => {
+    await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
+    await pick('beta'); await click(t.check);
+    expect(tabStops()).toEqual([t.trayHide, t.tryAgain, t.prevTask, t.nextTask, 'radio']);
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }) });
+    await pick('alpha'); await click(t.check);
+    expect(tabStops()).toEqual([t.trayHide, t.prevTask, t.finishTask, t.needHint, ...tabStops().slice(4)]);
+    expect(tabStops()).not.toContain('radio');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: draft(['guess', 'learn1']) });
+    await click(t.prevTask);
+    const past = tabStops();
+    expect(past.slice(0, 4)).toEqual([t.trayHide, t.answerAgain, t.prevTask, t.nextTask]);
+    expect(past).not.toContain('radio');
   });
   it('R2 narrow: a code Check opens the stage pane, on the current question and on one looked back at', async () => {
     const pane = () => find(element => !!element.getAttribute('data-pane'))?.getAttribute('data-pane');
