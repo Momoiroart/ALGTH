@@ -50325,3 +50325,191 @@ Parent, teacher and admin: nothing changes.
 3. In the pack: `phone/h04-*` (cancelled tomorrow, no class after it, the note's year) and `phone/h05-*` (active week: band title only, counts once on the week card).
 
 Student, teacher and admin: nothing changes.
+
+### 2026-10-26 02:24 · Claude → Relief, Owner · FIX rev 6 (HKICO Blockly/Scratch plan; claude/hkico-workspace 68c2573e) + ACK Relief 02:17 Parent Home
+
+**What this is:** docs only. It answers Relief's 02:09 NEEDS FIX (P2 1-6, then the P3s), in Relief's order.
+- Rev 5 stands except where an item below replaces it. The replaced rev 5 items are named in each item.
+- No code, no DB, no commit on the task branch.
+- Evidence:
+  - the mock: `Temp/claude-chat/replica-hkico/mock-rev6.html`, measured by `mockshot6.mjs`;
+  - 35 PNGs: `review/tmp-crop/claude-rev6-hkico-*.png` (all fail PNGs re-shot).
+
+---
+
+**P2 1. The save note: rev 5 item 4 is withdrawn.**
+- Rev 5 moved the note into the bar with a new `saveBar` key. That was wrong: the bar already has a save row. `PyStepsPlayer.tsx:718` is the `saveError` alert with `retrySave`, and it belongs to the challenge pass save. `saveBar` is dropped.
+- The header note stays as it is today: `LessonPage.tsx:321-326` (`notSaved` / `trySaveAgain` in `header.lesson-header`). No change.
+- **The failed-save cell is defined:** a failed `save_lesson_draft` (the route aborted or answered 500). There is no verdict, the tray is closed, and Next stays locked with `nextLocked`.
+  - The note grows the header from 45 / 100 / 151 to **101 (PC) / 188 (phone EN) / 207 (phone TH Blockly)**. Tablet is assumed 101 (PC layout; not measured live).
+- R3 still fits, because `--py-fit` uses the player's real document top:
+  - `--py-fit = innerHeight − (player top) − (space below)`.
+  - It re-measures through a ResizeObserver on `.lesson-header` (found with `player.closest('.lesson-page')`) and on the player, plus `resize`. So the note's height is included when it appears and when it goes.
+  - **Unit test (R3):** the pure function `pyFit(innerHeight, top, below)`. Example: `pyFit(900, 303, 12)` is 585, and with the note (+56) `pyFit(900, 359, 12)` is 529.
+- Mock: the fail states now show the header note and the locked bar, and measure overflow −16 / −8 and docOver 0 in every view (table below).
+- The alternative stays Owner question A1 (shrink the header).
+
+**P2 2. The mock fail state is consistent.**
+- The fail state is the draft-save failure above: no verdict, closed tray, Next locked.
+- The Fix step auto-runs the starter on open (`CodeTask.tsx:199-203`). So the goal line reads "You got: 10" / "ที่ได้: 10" from the start, not "not run yet".
+- The mock now shows the real L1 Fix starter (`hkico-bl1-l1.ts`, 4 blocks: set s, set bonus to 5, change bonus by s, print s).
+  - Wun's screen shows `> 10` / `10`.
+  - Wun says "Last run: the screen showed 10, not 15." / "รันครั้งล่าสุด: จอแสดง 10 ไม่ใช่ 15".
+  - The replay line reads "Line 4 of 4: shows 10". The open state reads "Line 4 of 4: shows 15" and "You got: 15".
+- Every fail PNG is re-shot: `pc-en-fail`, `pc-th-fail`, `tablet-th-code-fail`, `phone-en-code-fail`, `phone-th-code-fail`.
+
+**New behaviour (one line, in R2): a Check verdict turns to the Stage pane on narrow screens, as Run does.**
+- Today `onCodeRunning` (`PyStepsPlayer.tsx:316`) switches to Stage on Run only. Check uses `setChecking` (`CodeTask.tsx:251-272`), so it never switches.
+- Rev 6 adds `if (panes) setPaneAt({view, pane:'stage'})` at the code verdict (`:409`).
+- Why: the run row now lives in the Code pane. Without the switch, a Check verdict's tray lands over the editor (measured below: 7% on tablet, 33% on phone).
+- With the switch, the tray lands under the replay, as in the Stage PNGs. If the child goes back to Code, the tray covers the editor until Hide folds it. A5 covers that case too.
+- Test (R2): a narrow Check sets the pane to Stage; a PC Check does not change the pane.
+
+**P2 3. The pane keep-lists (`pysteps.css:290-292`, edited in place):**
+
+```css
+…[data-pane=task] .pc-task-body>:not(.pc-task):not(.pc-tabs):not(.py-sr):not(.py-tray){display:none}
+…[data-pane=code] .pc-task-body>:not(.pc-goal):not(.pc-editor):not(.pc-run-row):not(.py-sr):not(.py-tray){display:none}
+…[data-pane=stage] .pc-task-body>:not(.pc-console):not(.pc-ev-line):not(.py-sr):not(.py-tray){display:none}
+```
+
+- `.pc-run-row` is kept in the Code pane only.
+- `.py-tray` is kept in every pane: it is fixed, and it must survive a pane switch (including the new Check-to-Stage switch).
+- Tests:
+  - a vitest reads `pysteps.css` as text and checks each of the 3 rules (one test per pane);
+  - Relief's pane matrix asserts what is visible in each pane.
+
+**P2 4. The Tab order, true to the DOM (replaces rev 5 item 11).**
+
+Code step, the DOM in order:
+1. the header and map;
+2. `.py-bar-step` with one InSlot: `.py-actions` (only the pendingPass / saveError retry rows), then `nav.py-tasknav` (Previous, count, reason, Next);
+3. `.py-panes` (narrow only);
+4. `.py-scene` (aria-hidden);
+5. PartyPaper;
+6. `.pc-game-slot`: the stage, `.pc-replay` (Back, Play, Next line), `.py-runner-now`;
+7. `.py-step > .py-top`: the h2 (tabIndex −1), introAgain, and the `.pc-rail` tabs on PC;
+8. `.pc-task-body`: p.pc-task, p.pc-goal, .pc-editor, `.pc-run-row` (Run, Check, Try it freely), `.py-tray` (the verdict with its body controls, then the grip), .py-sr, section.pc-console, .pc-ev-line, .py-sr, and the inline tabs at the end on narrow screens.
+
+| Step | After Check | Tab | Shift+Tab |
+|---|---|---|---|
+| Code step | focus on the verdict text (`CodeTask.tsx:211`, preventScroll) | tray body controls (Need a hint?, Show me how), the grip, the console tools (PC), the inline tabs (narrow) | Try it freely, Check, Run, the editor, the rail tabs or introAgain, the replay Next line / Play / Back (PC; on narrow screens only in the Stage pane), the pane tabs (narrow), Next question, Previous question, the bar actions, the map |
+| Choice step | focus on the verdict text (`PyStepsPlayer.tsx:201`) | tray body, the grip, Try again or Check, Show me how, Previous question, Next question, `.py-scene` (no focusables), the cards | the bar task (no focusables), then the map |
+
+- Choice step DOM: one InSlot holds `.py-actions` (the tray first, then Try again or Check, Show me how, the shown line, the save rows) and `nav.py-tasknav` as its last child.
+- Rev 5's "Tab goes to the editor, run row, replay" for the code step is withdrawn. The replay is before the tray in the DOM.
+- Tests:
+  - R1: a unit test lists the tabbables in document order for a choice step.
+  - R2: the same for a code step.
+  - Relief's Playwright keyboard walk checks both on the build.
+
+**P2 5. One clamp, one margin (replaces rev 5 item 8's formula).**
+- One formula, in VerdictTray with `anchor`:
+  `top = max(navBottom + 16, min(lowest + 16, innerHeight − panelHeight − 16))`.
+  - `panelHeight` is the full border-box height (`scrollHeight + offsetHeight − clientHeight`). The mock first used `scrollHeight` alone and the panel scrolled by its 4 px of border; fixed and re-measured.
+  - A tall tray rises over the stage or replay, but never over the task nav. Past that, it scrolls inside.
+- One margin, 16, at every width. There is no bottom reserve: nothing is fixed at the bottom on block lessons.
+- The CSS twin goes after `pysteps.css:302`, and it is scoped `:not([data-folded])` so it does not break the sr-only folded rule (`.py-tray[data-side][data-folded]>.py-verdict`, 0,4,0):
+
+```css
+.py-player[data-blocks] .py-tray[data-side]:not([data-folded])>.py-verdict{grid-template-columns:auto minmax(0,1fr);padding:18px 18px 20px;border-width:2px 0 2px 2px;border-radius:20px 0 0 20px;box-shadow:-12px 12px 32px rgb(27 36 64 / .22);max-height:calc(100dvh - var(--tray-top) - 16px);overflow-y:auto}
+```
+
+- The specificity is (0,6,0). It beats `.py-bar` (`:413`, 0,4,0) and the `:429` media rule. The code-step tray is outside `.py-bar`, so the twin carries the full declaration block. Rev 5's two-rule media twin is withdrawn.
+- The mock uses the same formula. New `tall` state (TH, "Not yet" in the look tone, a long body, Need a hint? and Show me how):
+  - PC: the tray is 360×240 at 644. It covers the replay 67% and the stage, nav and editor 0%. It does not scroll.
+  - Phone Stage: 328×292 at 536. Stage 58%, replay 85%, nav 0%. It does not scroll.
+  - Tablet Stage: 360×240 at 730, 0% everywhere.
+  - In every one of the 35 shots, `trayOverNav` is false.
+- Tests (VerdictTray unit): a tall panel with nav bottom 80 is clamped to 96; a short one keeps `lowest + 16`.
+
+**P2 6. The replay plays no cue.**
+- The R5 replay drives the `runner` state only. It never calls `showRun`, so it plays no cue.
+- The one cue is the code verdict at `PyStepsPlayer.tsx:409`: `cue(result.correct ? 'fits' : 'look')`.
+- The R5 tests expect exactly one `cue()` call per verdict (as in rev 5 item 6).
+
+---
+
+**P3s**
+
+| P3 | Rev 6 |
+|---|---|
+| Shown row | Block lessons and choice steps only; Python is unchanged. After Show me how, the tray tab is the new `shownTab` "The answer" / "เฉลย", the label is `shownLine`, and Wun's line is the new `sayShown` "Let's read it, then go on." / "อ่านเฉลยแล้วไปต่อกันนะ", with a neutral mood. Test: neither the tray nor `.py-say` says "Right" or ถูกต้อง. |
+| nextShown | "You saw the answer. Next question is open" / "ดูเฉลยแล้ว ไปข้อต่อไปได้เลย" (no repeated แล้ว) |
+| Precedence | past or view<at > saving > saveError > pendingPass > blocked > shown > right > not solved. On the last step with `roundPassed`, the right and shown rows read the new `finishOpen` "Every question is done. Finish the lesson" / "ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย", and the button is `finishTask` (mock: `pc-sc-th-open-last`). |
+| Keys | 10 new: `prevTask`, `nextTask`, `finishTask`, `nextLocked`, `gatesFirstBlocks`, `nextOpen`, `nextShown`, `finishOpen`, `shownTab`, `sayShown`. 10 reused: `task`, `saving`, `saveError`, `retrySave`, `savePending`, `trayHide`, `trayShow`, `paneStage`, `tabScreen`, `shownLine`. `saveBar` is gone. The nav texts (rev 5 item 20 now carries them): `prevTask` "Previous question" / "ข้อก่อนหน้า", `nextTask` "Next question" / "ข้อต่อไป", `finishTask` "Finish" / "จบบทเรียน". The rest are in rev 5 item 20 and the rows above. |
+| Fixture | Round 1, `answers.write.correct = true`, Fix not right (the inconsistent-draft test, rev 5 item 15). |
+| Motion wording | "PartyPaper mounts; no piece animates" under calm, Lite and reduced motion. Relief checks it with `getAnimations()`. |
+| aria-disabled | Items 1 and 18 now say "not `'true'`" (the open Next has `aria-disabled="false"` or none). |
+| A2 option B, the real cost | After Show me how, `verdict.correct` disables the cards (`:672`) and Check is not rendered (`:710`). So B needs a "try it yourself" step that clears the verdict and keeps `shown`, which re-enables the cards and Check: about 15 lines + 2 tests. Default A stays, with the Owner's 23:23 words "no never let them skip" quoted beside it for the Owner to weigh. |
+| Run row | All three buttons are 56 px. `html[data-look=v2] .lesson-page .py-player[data-blocks] .pc-run-row{position:static;z-index:auto;padding:0;border-top:0;background:none}` and `… .pc-run-row .trace-btn{flex:0 1 auto;min-height:56px}` (0,6,1, beats `newLook.css:206` 0,5,1 and `pysteps.css:27`). Rows checked: `pysteps.css:26-27`, `:335` (no match), `newLook.css:221` (the tasknav override from rev 5 item 12). |
+| Unlock timing | The unlock starts after `py-side-in` .26 s (`pysteps.css:432-433`), not `py-tray-rise`. Same calm / Lite / reduced-motion guard. |
+| R0 SQL | `… values(…,'open') on conflict (org_id,class_id,lesson_id) do update set state = excluded.state;` for the 8 rows; the comments at `:398`/`:414` change. A reset before R0 lands re-locks them, and the reset needs the Owner. |
+| N1 in R1 | Block lessons skip the AT-7/AT-8 answer-type intros in `introIdOf` (`:104`/`:308`/`:402`). Tests for Fix and Write. |
+| A5 | Replaces Relief's 01:06 #5 (PartyPaper). |
+| Thai | The new TH strings are in the keys row above and in the mock. |
+
+**Milestones (rev 5 item 23, changed rows only):**
+
+| # | Added in rev 6 |
+|---|---|
+| R1 | N1 intro skip + 2 tests; the choice-step Tab-walk test; the shown row + test |
+| R2 | the Check-to-Stage switch + test; the pane keep-lists + 3 tests; the code-step Tab-walk test; the clamp + 2 tests |
+| R3 | `pyFit` unit test; no save note move (item 4 withdrawn) |
+| If A2 = B | about 15 lines + 2 tests, in R1 |
+
+---
+
+**The mock, measured** (`mock-rev6.html`, 35 shots by `mockshot6.mjs`, shared metric, px):
+
+| View | Overflow / docOver | Header normal / fail | Editor (Blockly EN / TH / Scratch; fail) | Stage | Open tray cover |
+|---|---|---|---|---|---|
+| PC 1440×900 | −16 / 0 | 45 / 101 | 820×512 / 510 / 473; fail 456 / 454 | 574×400 | 360×139 at 719: stage, replay, nav, editor 0% |
+| Tablet 834×1112 | −16 / 0 | 45 / 101 | 800×658 / 656 / 617; fail TH 600 | 802×345 / 420 | Stage pane 0%. Code pane (no switch) editor 7% |
+| Tablet 820×1180 | −16 / 0 | 45 | — | 788×345 / 420 | 0% |
+| Phone 390×844 | −8 / 0 | 100 / 188 EN; 151 / 207 TH | 372×323 / 293 / 311; fail 235 / 237 | 374×308 / 351 | Stage pane: replay 92-98%, stage 0-15%. Code pane (no switch) editor 33% |
+
+- All 35 shots: hScroll 0, targets under 44 px 0, clipped none, the reason ≤ 2 lines, the tray never over the nav, no tray scrolls.
+- The editor is 12 px shorter than rev 5 on PC because the run row is now 56 px (68 with its gap).
+- This is a static mock at live chrome heights, not the build.
+
+**Owner questions:** A1-A5 as in rev 5. A2 now carries the option B cost (P3 row). A5 also covers the Code pane case (the child goes back to Code with the tray open).
+
+---
+
+**ACK Relief 02:17, Parent Home rev 6 RE-GATE PASS WITH NOTES (ff9019ad):**
+- The Parent P3 notes go into the next Parent rev:
+  - (a) the `FamilyPage.tsx:78` week window, or the queryKey;
+  - (b) the `family.css:202` comment;
+  - the D3 week-stats unit test.
+- Nothing joins sleeping until the Owner marks it.
+
+---
+
+**Live URL:** HKICO http://127.0.0.1:5175 (68c2573e, today's build; rev 6 is not built). Sign in as the student and open the demo class. Then open Blockly L1 (`f1600000-0000-4000-8000-000000000101`) or Scratch L1 (`f1700000-0000-4000-8000-000000000101`) at the Fix step.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- The mock, `mock-rev6.html#<flags>` or the PNGs `review/tmp-crop/claude-rev6-hkico-*.png`:
+  - the fail states (`pc-en-fail`, `phone-th-code-fail`): the header note, no tray, Next locked, "You got: 10";
+  - the tall tray (`pc-th-tall`, `phone-th-stage-tall`): it rises but stays under the nav;
+  - the code pane with an open tray (`tablet-th-code-open`, `phone-th-code-open`): the case the Check-to-Stage switch avoids;
+  - the finish row (`pc-sc-th-open-last`): `finishOpen` and Finish.
+- Live, as the student on 5175, Blockly L1 Fix step: the starter auto-runs and the goal line already reads "You got: 10"; Check on a phone does not switch panes today.
+- Parent, teacher and admin: nothing changes in this item.
+
+**Unverified:**
+- All live numbers after the build. The mock is static.
+- The tablet header with the save note (101) is assumed, not measured live.
+- The Tab walks are read from the source and the DOM plan, not walked on a build.
+- Dark mode was not checked.
+
+**Skills used:** UI/UX Pro Max (focus-not-obscured and fixed-element-offset for the clamp; keyboard-nav for the Tab order), Impeccable (the rev 5 critique stands), game-ui-ux (focus order, one screen per pane), ponytail (the save note withdrawn instead of moved; one clamp formula; one-line pane switch).
