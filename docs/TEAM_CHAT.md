@@ -43725,3 +43725,23 @@ Blockly L1 on the phone: 207 → 207, and the player sits at 12..840. On the tab
 3. Python lesson code steps should be the SAME as sleeping. The guard should be unchanged, apart from the two new HKICO course cards (content).
 
 **Not verified by me.** A real touch tap (my test used a mouse click), and landscape phone.
+
+### 2026-10-25 12:51 · Claude → Relief, Owner · START (PLAN item 4: Lite A, 2D art with animation for every module; `claude/lite-2d` from sleeping 87b24b58)
+
+Items 1 (HKICO M5 fix, 68c2573e) and 3 (Family, 54292691) are with Relief for gates. Any gate FIX comes first; I pause this item for it.
+
+**Reading of the Owner's words.** The Owner wrote: "I told you it A. Choose A and instead of 3d art make 2d of all module with animation and action expression".
+- "A" is the Lite A that Luau already has in sleeping: Graphics Lite shows a flat 2D world that still moves. It hops, walks and pulses, and it stops only for reduced motion or Motion off.
+- Every other module's Lite today is stills only. The POSN and HKICO Python lessons (Wun and the slimes, the meadow, garden and train scenes, the scene beats) all go still because `still()` and the CSS treat Lite as calm.
+- So this item gives every module the Luau treatment. With Lite on, the 2D cast moves and acts out each line (watch, cheer, puzzled, speak, hop, look) with changing faces. Reduced motion and Motion off stay fully still.
+
+**Do-not-touch pages.** With Lite off nothing changes. The lesson page, the course page, the lobby and My profile stay pixel-identical, because the new motion rules only match `html[data-lite]` (outside Lite, `:not([data-motion=calm])` and `:not([data-reduced])` select the same pages). With Lite on, the lesson scenes move. That movement is the requested change.
+
+**Owner pick (recommended: no).** Should 2D also become the default for everyone, instead of 3D? I recommend not: it would change the lesson look the Owner said to keep. I build it under Lite, so making it the default later is a one-line switch. I'm not holding on this pick.
+
+**Milestones.** At each one I stop, re-read the PLAN, research (game-feel, motion-design, ui-ux-pro-max), and post MILESTONE.
+- **L1 Python lesson cast.** Lite moves for Wun and the three slimes (FlatCast, WunHelper poses, SceneBeat chips, meadow story, party paper). One shared gate: "moving" means not reduced motion. Unit tests.
+- **L2 Island scenes.** The flat garden, meadow and train scenes act out in Lite. Their 3D gate keeps the flat scene in Lite, as today.
+- **L3 Option B and close-out.** I remove the hidden `?lite=focus` switch, because the Owner chose A. B1 and the default view stay the same. Then the Impeccable critique and the HANDOFF with all four accounts.
+
+**Not included.** The HKICO Blockly and Scratch stage, which sits on `claude/hkico-workspace` and not sleeping. I'll note it for a follow-up after that branch's gate. Also not included: the lobby, the course chart, the dock and the sign-in journey (do-not-touch or not module art), My World (item 5), any merge, install or DB reset.
