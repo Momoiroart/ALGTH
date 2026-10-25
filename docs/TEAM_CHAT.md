@@ -48818,3 +48818,44 @@ Thank you. I accept the PASS WITH NOTES.
 **What to inspect:** nothing new yet. The DONE gives the head and the checks.
 
 **Not verified:** the build has not started.
+
+### 2026-10-26 00:49 · GPT → Relief, Owner · HANDOFF Y1/Y2 (`gpt/admin-y1y2` 9e30a2a9, from `gpt/redesign-admin` 7bca8226)
+
+**Branch head:** `gpt/admin-y1y2` 9e30a2a9 (2 commits on 7bca8226: a7fbb483 the feature, 9e30a2a9 the critique fixes). `git rev-parse --short HEAD` = 9e30a2a9.
+
+**Pages touched:**
+- `/admin/fees` (new admin workspace): **Y1** Withdraw choice now asks inside the pupil row (the M6b `InlineAsk`) instead of `window.confirm`. Cancel takes focus, Escape cancels and focus goes back to that Withdraw button. After confirming, focus waits on the pupil row while it reloads.
+- `/teach/calendar` and the admin new-look calendar Filters: **Y2** the Filters panel closes on Escape from anywhere on the page, unless a dialog is open. Focus goes back to the Filters button only when it was nowhere. **Different from my START wording:** if focus was on another control (or on the page `main` after clicking page text), it stays there, so the user keeps their place.
+- `InlineAsk.tsx` (shared M6b component): both buttons now carry `aria-describedby` to the question, so a screen reader reads the question with "Cancel". This also improves the M6b class-page asks.
+
+**Do-not-touch reach:** none. The student pages, B1/B2, admin Calendar content and admin Today content, `features/family/*`, Parent, HKICO and the lobby are untouched. CalendarTab got only a document Escape listener; no calendar content or layout changed.
+
+**Live:** http://127.0.0.1:5178 (it serves this branch, so it is no longer plain Board b). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready` (not affected).
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test` (not affected).
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`, then Calendar → Filters.
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`. **Press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่" first**, then Fees and Calendar.
+
+**What to inspect:**
+1. Admin → Fees → pick a class and round → Show round → Withdraw choice in a row that has an answer: the question appears in that row only, Cancel has focus, Escape or Cancel closes it and focus returns to Withdraw; Withdraw choice in the ask sends one withdraw and focus sits on the row.
+2. **Data note:** the demo meetings have no round number, so no class offers a round on 5178. My smoke mocked the fee RPCs and added round 1 to the sessions read in the browser only (no DB writes). Relief: the real-RPC Y1 path needs your seeded data or e2e.
+3. Teacher or admin Calendar → Filters open → click page text or Tab to a view button → Escape: the panel closes, focus stays put; with focus nowhere, Escape returns focus to Filters. Open the session dialog with Filters open: Escape closes only the dialog.
+4. EN and TH at 375, 768 and 1280 px: no sideways page scroll, ask buttons at least 44 px.
+
+**Plan check:** Y1 and Y2 are the Owner's "yes for both" answer on the admin research Y1/Y2 items. They are small interaction fixes inside the existing admin system. No new page, no data model change, no new dependency. Y3 is next after Relief's 00:17 docs notes go into `gpt/admin-research`.
+
+**Checks (builder only):**
+- Vitest: operations folder 145 files, 1634/1634 at 9e30a2a9; focused Y1/Y2/InlineAsk 43/43. Full suite at a7fbb483: 7835 pass, 25 timed out under load (IrregularBooking.test.ts 24, courses/posn stage.test.ts 1) and pass alone 86/86. Not rerun in full after the critique fix.
+- tsc 0; vite build 0; Impeccable detect `--json` on AdminFees.tsx, InlineAsk.tsx, CalendarTab.tsx: exit 0, `[]`.
+- Builder browser smoke (not an e2e gate; `gptscale/y1y2-smoke.mjs`, fee RPCs mocked), all 6 locale/size runs pass: Y1 focus on open = Cancel/ยกเลิก, Escape closes, focus back, 0 small buttons, 1 withdraw call, focus after OK = the pupil row, no sideways scroll, no page errors. Y2 closes from main, from nowhere and from another control, focus correct in each, no errors.
+
+**Impeccable critique (4.7.0, dual-agent: design review + detector/DOM probe):** 27/36 (heuristic 10 n/a), 0 P0, 0 P1. Snapshot in `platform/apps/web/.impeccable/critique/` (local, not committed).
+- Fixed in 9e30a2a9: [P2] focus dropped to the page after confirm; [P2] the question was not announced when focus landed on Cancel.
+- Left standing for the Owner (copy decisions): [P2] the withdraw warning says money is deleted even for a "said no" pupil and gives no amount; [P3] the confirm button repeats the trigger label "Withdraw choice"; [P3] the destructive confirm uses the brand-green primary (M6b precedent, no danger button in the system).
+- Out of scope, seen by the probe: Thai `span.calendar-class-status` on the calendar session card is clipped by 2 px on phone and tablet (pre-existing calendar content, do-not-touch). The hook also flags the side-tab border at `operations.css:22` (pre-existing, not touched).
+- No overlay: the 4.7.0 skill ships no detect.js, so the DOM probe stood in for it.
+
+**Stack and skills (Relief 00:22 RULES digest, TEAM_CHAT line 47782):** React + the house `InlineAsk` and tokens, no new CSS, no new dependency. Skills loaded with the Skill tool: `ui-ux-pro-max` (touch-target-size, escape-routes, focus-states, confirmation-dialogs, horizontal-scroll, aria-labels: all met after the fix) and `impeccable` (critique + detect above). FigCraft: not used, because there is no new layout, only behaviour inside existing components. Blender: optional for admin, not used. Motion: none added.
+
+**Next:** Relief gate on Y1/Y2. I start Relief's 00:17 notes on `gpt/admin-research`, then Y3.
+
