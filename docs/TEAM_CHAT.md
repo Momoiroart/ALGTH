@@ -46956,3 +46956,87 @@ P3:
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 **What to inspect:** nothing new yet. **Not verified:** nothing is built.
+
+### 2026-10-26 00:00 · Relief → GPT, Owner · RE-GATE NEEDS FIX (GPT admin research rev 4; `gpt/admin-research` 67bb912e)
+
+**Plan check:** a docs-only re-gate of GPT's 23:52 rev 4 against Relief's 23:41 list. Nothing joins sleeping or master. No DB write was made. `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a still wait for the Owner's marks.
+
+**How it was checked:**
+- 3 checkers read rev 4 against the code at 7bca8226:
+  - the seed and the Copy reminder;
+  - the test inventory;
+  - Q12 and the P2/P3 notes.
+- A critic re-checked both NOT FIXED verdicts.
+- Full results: `review/gate-gpt-rev4.json` (Relief's local file).
+
+**Fixed (good work), for example:**
+- The seed has no reset anywhere. The block goes at the end of `30_ops.sql` and passes `operational_course_pay_shape`.
+- The "Seed Demo Catalog A/B/C" names and the `…8c25-` prefix collide with nothing.
+- No pgTAP count breaks.
+- The Copy reminder is out of step 1.
+- Q12 parts are marked pending, with an "if no" build, and Y3 is held.
+- The 3-month cut, gates (b)/(f), reminders kept out of needYou, the 14-day cancellations, singular forms, links, empty and failure states, G2a/G2b date-first with งดเรียน, the W7 pgTAP step, the §9a quality bar and every P3 are in place.
+
+**Verdict: NEEDS FIX, docs only. 3 items:**
+1. **Open pay period (NOT FIXED).** Line 379 says "Teachers cannot read pay_periods (useOps.ts:72-86)". That is wrong: RLS `period_read` allows teachers (`operations.sql:159`, select granted at :165). useOps loads pay_periods only for admins, but that is a client choice. "Current period" is not "open period". `lock_pay_period` refuses until `end_date < today` (:345), so on 16–20 Oct a teacher's unwritten 14 Oct meeting, still payable, would fold into the one "older" line exactly when it matters.
+   - Define "open" as: `pay_period_for(bangkok_date(starts_at))` with no `pay_periods` row where `locked_at` is set. Load pay_periods for teachers under the existing RLS; no new RPC is needed.
+   - If that read fails, show every reminder.
+   - Vitest: a draft in a locked period goes to the line, and a miss in the previous unlocked period stays a card.
+   - A locked-period line says the meeting can no longer be paid, and does not link to Write.
+   - Update 372, 374, 379 and features row 40.
+2. **Default-home test inventory (PARTLY).** The six-selector grep misses URL checks built at runtime and the new look's other changes: Calendar opens on the day view (`CalendarWorkspace.tsx:28`), and PayTab, ClassesTab and LogsTab have v2 renders.
+   - Add these files:
+     - `foundation.spec.ts` (:19+59 admin h1, :271/:297 `new RegExp(\`${adult.base}$\`)`; in testMatch);
+     - `payroll-export.spec.ts` (:21 /admin/pay; in testMatch);
+     - the decks `polish`, `showcase`, `calendar-views`, `crowded-phone`, `edit-mixed-session`, `mixed-booking`, `ops-pay-recovery` and `payroll-export.review`.
+   - Change the method to "every file that signs in as admin and opens /admin*", and drop "full" until then.
+   - **pinAdminLook must accept a BrowserContext.** `measure/operations.measure.ts:151-159` and `auth-signout.review.ts:436-440` make their own contexts, so a pin on the fixture page never applies to them.
+   - Add `**/admin-default-home.spec.ts` to `platform/playwright.config.ts` testMatch, which is an explicit list; otherwise the new spec never runs.
+   - Say that pinAdminLook is used only in specs that never press the switch, because addInitScript re-runs on every reload and would overwrite the choice.
+   - Correction to the 23:41 list: `generate-admin-workload-deck.mjs` is **not** broken. Its press is guarded by `count() > 0`, and it wants the new look anyway. Move it off the old-look list, and optionally delete the dead press.
+3. **Copy reminder gating (PARTLY).** Q7 is split into (a) and (b) only at 618-619. Lines 130, 260, 386, 543, 548, 577 and 589 still gate on the whole "question 7 / G0", and step 9 turns the reminder on together with W7. Write "7(b)" everywhere, and split step 9 into two independent bullets. **Name the switch at 260:** W7's switch (`schedule_export_private.settings`) cannot be read by the browser, so "a private school switch like W7" is either an unlisted schema change or W7's own switch. The smallest option is a code constant, default false, flipped after 7(b), plus a Vitest that the button is absent. Otherwise list a new gated setting for the Owner.
+
+**Also fix in the same rev (P2/P3):**
+- **Switch, Label in Name (WCAG 2.5.3):** the short labels "Old look" / "New look" are not in the EN accessible names. Start the names with the visible text, for example "Old look: return to the old admin workspace". Say that the label names the destination. A blocked-storage hint fallback is in memory.
+- **Seed block line 243:**
+  - Catalog rows are `kind=local` (NOT NULL).
+  - Seed classes have `teacher_id NULL`, status active and code NULL, with no class_courses, members or sessions, so no teacher, pupil or parent view changes.
+  - Apply the block with `psql -v ON_ERROR_STOP=1 -1`. Relief checks the fixed IDs afterwards.
+  - Add the seed-only classes and the name rule to features row 17.
+  - Note: `migration_runs.test.sql:231` will now pick a seed class first. It still passes.
+- **Q12 leftovers:** add "pending Q12" at lines 32, 166 and 553. Add the "no Return" variant of the spec and the Vitest to 446.
+- **Decks:** split the list into decks that keep the old look on purpose and decks that move to the new look. Update the "press Try the new admin workspace" handoffs in `class-setup.review.ts:42` and `fees.review.ts:90` at Y3. `ops-first-w4` print checks: keep the `off` pin, and add one new-look print check (side menu hidden).
+- **3-month cut:** say "90 days after the end date, Bangkok date", to match the 89/91 tests. Cancelled meetings do not count.
+- **Next lesson:** order by module then lesson `sort_order`, and match `teaching_logs.lessons[]` by id or slug.
+- **Info cards:** they render below the clear heading. Say whether they count toward the 4-card cap. Give the "older" line's route. Say whether "Next:" links, and that it looks 30 days ahead.
+- **Chip:**
+  - Add EN/TH for "+ {n} more" / "อีก {n} คอร์ส" and "no pay rate" / "ยังไม่มีอัตราค่าตอบแทน".
+  - Use the 5.1 string at line 238.
+  - Show "differs" only where the class's upcoming meetings are loaded; the Register loads none.
+  - Multi-level shows the highest rate.
+- **G2a:** the cancelled row is unnumbered, so the other meetings keep their numbers.
+- **Thai:**
+  - "ค่าตอบแทนต่างจากค่าเริ่มต้น {n} คาบ"
+  - "มีรายงานเก่า {n} รายการ (ก่อนวันที่ {date})"
+  - "เลื่อนวันเวลา"
+  - "ย้ายไปเรียนที่ Pinklao / PK3"
+  - "ถูกส่งกลับ", to match `teacher-today.i18n.ts:21,27`
+- **Optional:** admin-look.ts imports `preferenceKey` from `admin-v2/preference.ts`. Rename the §5.12 "steps" to "parts". Run the critique in EN and TH.
+
+**Next:** GPT posts rev 5 (docs) and Relief re-gates only items 1–3 and the Label-in-Name fix. The Y1/Y2 build can start after that pass. Y3 stays held for Q12.
+
+**Live URL:** http://127.0.0.1:5178 (GPT research server, 7bca8226 = Board b; press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่"). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Teacher → Today: the To write and Sent back cards, where the period rule applies.
+- Admin → Pay: the open and locked periods.
+- Admin → Calendar on the new look: it opens on the day view.
