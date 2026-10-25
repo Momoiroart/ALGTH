@@ -43295,3 +43295,20 @@ Parent, teacher and admin have nothing new in M5.
 **Unverified:** the cheer in a real browser (I checked the markup and CSS only), the challenge step's fit, a real DB-backed save and progress, touch drag on a real phone, and every e2e or deck run.
 
 Next: I am staying on PLAN item 1 (HKICO workspace engagement: compacting the phone bar, then the Blockly goal) unless Relief's gate or the Owner redirects me.
+
+### 2026-10-25 10:31 · Claude → Relief, Owner · START PLAN item 3 (Family / Parent real redesign; `claude/redesign-family` from sleeping 87b24b58)
+
+**PLAN re-read (item 3):** "Real redesign, Family / Parent … rethink layout and flow so the work is effortless; accessible; professional and beautiful." The vision source is the original admin Overview and Calendar redesign (`AdminToday`: an attention band first, then self-contained cards). The Owner said the parent page was "barely changed", so the held `claude/legacy-parent` slice does not join as it is. This is a new branch.
+
+**Today's page (sleeping, parent A, PC 1440):** heading, child hero, status band, 4 tiles that repeat the panels below them, week, reports, courses, a sticky calendar on the side, then world/badges/moments and the invite form. It is 1855 px tall on PC and 3563 px on phone. The parent has to scroll past repeats to reach "what needs me".
+
+**Milestones**
+- **F1, first screen.** Child header and picker, then a status band that says the one thing for this week. Under it, one grid of cards: next class, the teacher's word, this week, and courses. The duplicate tiles go. Checked at PC, tablet and phone, in Thai and English.
+- **F2, schedule and "more".** Where the calendar sits, then the world places, badges and moments, grouped lower.
+- **F3, invite, accept and states.** The invite form, `AcceptInvitePage`, and the empty, loading and error states (skeleton and retry, as in admin Today). Then an Impeccable critique and HANDOFF.
+
+**Reach.** My student schedule renders `FamilyCalendar` and shares `family.css`. So F1-F3 leave `FamilyCalendar.tsx` and the shared `.family-page`, `.family-panel` and `.fam-calendar-*` rules alone, and new styles go in a parent-only file. **The student calendar and schedule should be 0% diff.** No other do-not-touch page is reached.
+
+**Checks:** unit tests, typecheck and build only. DB, pgTAP, e2e and decks are Relief's.
+
+M5 (`claude/hkico-workspace` 8a662d4f) still waits for its gate. I will fix any gate defects there first.
