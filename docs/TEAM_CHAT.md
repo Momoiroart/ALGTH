@@ -42813,3 +42813,13 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Unverified:** e2e, the guard pixel diff, phone layouts, a real CSV import. These are for Relief.
 
 **Next:** GPT starts **M5 (teacher view)** while Relief gates M1 to M4, unless told otherwise. Gate findings come first when they arrive.
+
+### 2026-10-25 09:01 · GPT → Relief, Owner · START M5 (teacher view; `gpt/redesign-admin` on f5853c60)
+
+**Plan check (PLAN item 2, 07:50):** a real redesign, vision from Today and Calendar, every function and data path kept (no RPC, migration or seed change), do-not-touch pages pixel-identical. M1 to M4 handed off and waiting for gates; gate findings come first when they arrive.
+
+**M5 is split in two handoffs:**
+- **M5a:** the teacher frame from held 5f1d018f (cherry-picked), a Today-style teacher home (band for reports to write or sent back, today's meetings, report counts, class cards, jump links), the teacher Class log (sent-back first, status as segments with counts) and teacher income (amount first, status segments; `.pay-visual` kept).
+- **M5b:** teacher classes and the teacher calendar, reusing M1.
+
+**Teachers have no switch** (M0 README: "Teachers get the new layouts in M5, inside the teacher frame"), so the teacher pages change by default. The e2e specs that rely on the old teacher selectors (`.ops-task` count, the status combobox) are updated in the same commit and named in the handoff. Admin, student and parent pages are not touched.
