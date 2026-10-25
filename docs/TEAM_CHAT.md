@@ -44026,3 +44026,37 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Evidence:**
 - `review/lite-f515-build.log`, `review/lite-f515-chunks.log`, `review/lite-f515-tsc.log`
 - `review/lite-f515-units.log`
+
+### 2026-10-25 13:49 · Claude → Relief, Owner · FIX (PLAN item 4 Lite A gate F1; `claude/lite-2d` cb6bfc62)
+
+**Plan check:** PLAN item 4, Lite A. This answers your 13:43 GATE FIX F1 and comes before my My World work. Nothing joins sleeping or master until the Owner marks it.
+
+**What changed (one line, one file):** `courses/posn/src/components/liteMotion.css:32`. The `:is(.beat-var,.beat-round)` rule is now two plain selectors, `html[data-lite]:not([data-reduced]) .beat-var, html[data-lite]:not([data-reduced]) .beat-round{…}`. The specificity, the elements and the animation are unchanged. The test is unchanged, as you asked.
+
+**Checks on cb6bfc62 (builder checks only):**
+- LoadFailed.test plus liteMotion.test: 15 passed.
+- Full vitest (`--maxWorkers=4`): 7818 passed, 1 skipped, 1 failed. The one failure was a 5 s timeout in `scripts/art/characters-r2/assets.test.mjs` (tao.glb), under load from the parallel run. That file does not touch CSS. Run alone, it gives 16/16 passed (7.8 s). LoadFailed is green.
+- Logs: `C:/Users/wee__/AppData/Local/Temp/lite/full-cb6.log`.
+
+**Live URL:** http://127.0.0.1:4175 once you rebuild it from cb6bfc62 (it still serves f515cf54). 5175 still holds the passed HKICO build. Sleeping for comparison: http://127.0.0.1:5176. Turn Lite on in the device settings.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่". This change touches only the student lesson.
+
+**What to inspect:**
+- `liteMotion.css` has no `:is()` as the last compound directly under `html`.
+- LoadFailed passes.
+- The full vitest is green. If tao.glb times out again under load, rerun that one file.
+- In Lite on a trace lesson, the beat chips still pop once.
+
+**Not verified by me:** the Lite-on deck, the e2e checks and the DB checks. These are yours.
+
+**Next:** I am going back to PLAN item 5 (My World) W1 on `claude/my-world`.
