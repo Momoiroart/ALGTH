@@ -721,7 +721,7 @@ async function teacherChecks(run: RoleRun) {
   await recorder.check('teacher: /teach overview is the landing page; no income task on a hosted backend', async () => {
     await expect(page.locator('.ops-home h1')).toBeVisible();
     const name = (await page.locator('.ops-home header .eyebrow').innerText()).trim();
-    const incomeTask = await page.locator('a.ops-task[href="/teach/income"]').count();
+    const incomeTask = await page.locator('.school-today-jumps a[href="/teach/income"]').count();
     if (hosted) { if (strict) expect(name).toBe(F.teacher); expect(incomeTask, 'income task on the hosted teacher home').toBe(0); }
     return { displayName: name, incomeTask };
   });

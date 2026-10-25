@@ -82,9 +82,11 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
   const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
   const groups = groupReports(visibleLogs, data.sessions, data.classes);
   const statusCounts: Record<string, number> = {};
-  if (v2) for (const log of visibleLogs) statusCounts[displayStatus(log)] = (statusCounts[displayStatus(log)] ?? 0) + 1;
+  // Teachers (M5) share the new admin view's counted status segments and amount-first report cards.
+  const counted = v2 || !admin;
+  if (counted) for (const log of visibleLogs) statusCounts[displayStatus(log)] = (statusCounts[displayStatus(log)] ?? 0) + 1;
   // A status that left the scope falls back to all, so the list never empties behind a hidden segment.
-  const activeStatus = v2 && !statusCounts[statusFilter] ? '' : statusFilter;
+  const activeStatus = counted && !statusCounts[statusFilter] ? '' : statusFilter;
   const filteredGroups = groupReports(admin && !v2 ? visibleLogs : visibleLogs.filter(l => (!activeStatus || displayStatus(l) === activeStatus) && (!classFilter || data.sessions.find(s => s.id === l.session_id)?.class_id === classFilter)), data.sessions, data.classes);
   const money = bahtFormatter(auth.locale);
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
@@ -158,9 +160,8 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
       <p className="ops-muted">{admin ? adminCopy.scopedReports : reportCopy.payScope}</p>
       {!admin && <div className="report-tools">
         <label>{copy.classLabel}<select value={classFilter} onChange={e => setClassFilter(e.target.value)}><option value="">{reportCopy.allClasses}</option>{groups.filter(g => g.id).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
-        <label>{reportCopy.reportStatus}<select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
       </div>}
-      {v2 && visibleLogs.length > 0 && <div className="admin-segments" role="group" aria-label={reportCopy.reportStatus}>
+      {counted && visibleLogs.length > 0 &&<div className="admin-segments" role="group" aria-label={reportCopy.reportStatus}>
         {['', ...Object.keys(statusLabels).filter(key => statusCounts[key])].map(key => <button type="button" key={key || 'all'} aria-pressed={activeStatus === key} onClick={() => setStatusFilter(key)}>
           {key ? statusLabels[key] : reportCopy.allStatuses}<span>{key ? statusCounts[key] : visibleLogs.length}</span></button>)}
       </div>}
@@ -169,7 +170,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
         {filteredGroups.map(group => <details key={group.id} className="report-group" open={group.reports.some(({ log }) => log.id === focusedReport) || undefined}>
           <summary>{group.name || reportCopy.historyClass}<span>{group.reports.length} {reportCopy.reportsCount}</span></summary>
           {group.reports.map(({ log, session }) => <article className="report-item" id={payReportId(log.id)} tabIndex={-1} key={log.id}>
-            <header><strong>{session ? formatBangkok(session.starts_at, auth.locale) : reportCopy.historyClass}</strong>{v2 && <span className="admin-pay-amount"><span className="school-today-sr-only">{reportCopy.recordedAmount}: </span>{amountText(log, session)}</span>}<span className="ops-badge" data-status={reportDisplayStatus(log, session)}>{statusLabels[reportDisplayStatus(log, session)]}</span></header>
+            <header><strong>{session ? formatBangkok(session.starts_at, auth.locale) : reportCopy.historyClass}</strong>{counted && <span className="admin-pay-amount"><span className="school-today-sr-only">{reportCopy.recordedAmount}: </span>{amountText(log, session)}</span>}<span className="ops-badge" data-status={reportDisplayStatus(log, session)}>{statusLabels[reportDisplayStatus(log, session)]}</span></header>
             <dl className="report-detail">
               {admin && <div><dt>{reportCopy.author}</dt><dd>{name(log.author_id)}</dd></div>}
               <div><dt>{copy.present}</dt><dd>{log.present}/{log.total} {log.guests > 0 && `(${log.guests === 1 ? reportCopy.includesOneGuest : reportCopy.includesGuests.replace('{count}', String(log.guests))})`}</dd></div>
@@ -180,7 +181,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
               {session?.mixed_group_id && <div><dt>{copy.mixedPay}</dt><dd>{session.mixed_pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate}</dd></div>}
               {log.submitted_at && <div><dt>{reportCopy.submittedAt}</dt><dd>{formatBangkok(log.submitted_at, auth.locale)}</dd></div>}
               {log.status === 'approved' && log.reviewed_at && <div><dt>{correctionCopy.approvedAt}</dt><dd>{formatBangkok(log.reviewed_at, auth.locale)}</dd></div>}
-              {!v2 && <div><dt>{reportCopy.recordedAmount}</dt><dd>{amountText(log, session)}</dd></div>}
+              {!counted && <div><dt>{reportCopy.recordedAmount}</dt><dd>{amountText(log, session)}</dd></div>}
             </dl>
             {(log.english || log.is_ta) && <p>{[log.english && copy.english, log.is_ta && copy.ta].filter(Boolean).join(' / ')}</p>}
             <p className="ops-muted">{copy.note}: {log.note || reportCopy.noNote}</p>
@@ -286,7 +287,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
 
       {adminControls}
       {workflow}
-      {reports}
+      {admin ? reports : <div className="admin-v2">{reports}</div>}
       {rates}
 
       {admin && (

@@ -1,0 +1,13 @@
+/* Teacher home (M5): the Today page parts, sized for one teacher's day. */
+.teacher-today > .school-today-panel { margin-bottom: 16px; }
+.teacher-today .school-today-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.teacher-today .school-today-kpis > [data-issue] dd { color: var(--today-risk); }
+.teacher-today .school-today-jumps ul { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.teacher-today-classes { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.teacher-today-classes a { display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 8px; color: var(--color-ink); text-decoration: none; }
+.teacher-today-classes a:hover { background: var(--color-primary-soft); }
+.teacher-today-classes span { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
+.teacher-today-classes small { color: var(--color-muted); font-size: 13px; }
+
+/* Teacher Class log: sent-back reports lead, then the counted status segments above My reports. */
+.admin-v2 .teacher-log-status { margin: 0 0 16px; }

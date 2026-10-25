@@ -20,7 +20,7 @@ for(const locale of ['en','th'] as const)for(const role of ['teacher','admin'] a
   test(`${locale} ${role} dashboard directs work and calendar fits`,async({page},info)=>{
     await login(page,`demo.${role}.a@example.test`,locale);
     // The admin home is the grouped AdminHub (1af791bb): planning, people and records; the teacher keeps 4 task cards.
-    if(role==='admin')await expect(page.locator('.admin-hub-groups > section')).toHaveCount(3);else await expect(page.locator('.ops-task')).toHaveCount(4);
+    if(role==='admin')await expect(page.locator('.admin-hub-groups > section')).toHaveCount(3);else await expect(page.locator('.school-today-jumps a')).toHaveCount(4);
     await accessible(page);
     await page.screenshot({path:info.outputPath(`${locale}-${role}-home.png`),fullPage:true});
     await page.goto(role==='admin'?'/admin/calendar':'/teach/calendar');

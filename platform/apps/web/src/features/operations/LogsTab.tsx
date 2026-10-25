@@ -1,6 +1,6 @@
 import { hasClassTeacherAccess } from './classTeacherAccess';
 import { useEffect, useId, useRef, useState } from 'react';
-import { CheckCircle2, Plus, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Plus, RotateCcw, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
@@ -29,6 +29,10 @@ import { SelectedReport } from './SelectedReport';
 import { logPageEn, logPageTh } from './admin-v2/log-audit.i18n';
 import './admin-v2/school-today.css';
 import './admin-v2/log-audit.css';
+import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
+import './admin-v2/catalog-pages.css';
+import './admin-v2/class-page.css';
+import './admin-v2/teacher-today.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
 
@@ -177,6 +181,13 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
     addPicked([s.id]); const day = bangkokDay(s.starts_at); setSelectedDate(day); showMonthForDay(day);
     requestAnimationFrame(() => openReport(s.id));
   };
+  // Teacher school look: sent-back reports lead, and status filters become counted segments.
+  const tt = auth.locale === 'en' ? teacherTodayEn : teacherTodayTh;
+  const shownStatus = (l: Row) => reportDisplayStatus(l, sessionOf(l.session_id));
+  const sentBack = myLogs.filter(l => !!l.review_reason && (shownStatus(l) === 'rejected' || shownStatus(l) === 'draft'));
+  const statusCounts: Record<string, number> = {};
+  for (const l of myLogs) statusCounts[shownStatus(l)] = (statusCounts[shownStatus(l)] ?? 0) + 1;
+  const activeStatus = !admin && !statusCounts[status] ? '' : status;
 
   function chooseDay(day: string) {
     setSelectedDate(day);
@@ -212,7 +223,19 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
 
   return (
     <>
-      {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && <ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} />}
+      {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && sentBack.length > 0 && <div className="admin-v2 school-today">
+        <section className="school-today-band" data-state="issues" aria-labelledby={`${reviewId}-back`}>
+          <h2 id={`${reviewId}-back`}>{tt.sentBack(sentBack.length)}</h2>
+          <ul className="school-today-issues">{sentBack.map(l => {
+            const s = sessionOf(l.session_id);
+            return <li key={l.id} className="school-today-issue" data-kind="sent-back">
+              <strong><AlertTriangle size={18} aria-hidden="true" />{s ? title(s) : ''}</strong>
+              <span>{tt.reason(String(l.review_reason))}</span>
+              {s && toLog.some(x => x.id === s.id) && <button type="button" aria-label={`${tt.fixReports}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.fixReports}</button>}
+            </li>;
+          })}</ul>
+        </section>
+      </div>}
       {teacher && (
         <>
           <p className="ops-muted">{reportCopy.pastHelp}</p>
@@ -292,10 +315,14 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
               setCreatedSessionId(session.id);
             }} />
           <h2>{copy.myLogs}</h2>
-          <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+          {admin ? <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+            : myLogs.length > 0 && <div className="admin-v2"><div className="admin-segments teacher-log-status" role="group" aria-label={reportCopy.reportStatus}>
+              {['', ...Object.keys(statusLabels).filter(key => statusCounts[key])].map(key => <button type="button" key={key || 'all'} aria-pressed={activeStatus === key} onClick={() => setStatus(key)}>
+                {key ? statusLabels[key] : reportCopy.allStatuses}<span>{key ? statusCounts[key] : myLogs.length}</span></button>)}
+            </div></div>}
           {myLogs.length === 0 && <p className="ops-muted">{reportCopy.noReports}</p>}
           <ul className="ops-sessions">
-            {myLogs.filter(l => !status || reportDisplayStatus(l, sessionOf(l.session_id)) === status).map((l) => {
+            {myLogs.filter(l => !activeStatus || shownStatus(l) === activeStatus).map((l) => {
               const s = sessionOf(l.session_id);
               return (
                 <li key={l.id} data-status={reportDisplayStatus(l, s)}>
@@ -314,6 +341,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
           </ul>
         </>
       )}
+      {!admin && teacher && <div className="admin-v2"><ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} /></div>}
       {admin && !preview && (
         <>
           {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
