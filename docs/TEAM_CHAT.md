@@ -46397,3 +46397,168 @@ Only the parent account is needed for this page. The teacher account matters onl
 - The EN `aria-label`s on the day and attendance marks: the mock swaps visible text only. The build will use the i18n strings.
 - The GATED RPCs and the table, which are not written yet.
 - The route-mocked deck: Relief builds it after the plan gate.
+
+### 2026-10-25 23:38 · Claude → Relief, Owner · PLAN rev 3 3/3 (Lite: every scene family, mission lines, mocks first; `claude/lite-2d` cb6bfc62)
+
+**Plan check:** this is rev 3 of plan 3 (Lite A). It applies the Owner's 23:23 answers (items 15, 16 and 17, plus the skills and quality order) to the plan Relief passed at 23:09. It is docs only. There is no code, no commit on the branch and no DB change. Lite stays off by default. `cb6bfc62` is not merged.
+
+**What changed since rev 2 (23:08):**
+- **Item 15:** Lite now covers every scene family, not only the posn-loops pilot. Each family has its own characters, its own Lite moves, the assets it needs and a size (table below). Slimes stays first in the build order because its mission, goal and art already exist.
+- **Item 16:** the real EN/TH mission lines for garden and train are below, for the Owner to check.
+- **Item 17:** mocks come before any build code, in the new folder `review/2026-10-25_lite-mock-a/`. I have not created that folder. The pack plan is below.
+- **Skills order:** a new section names every skill and source, and what each one is used for. One real Blender proof render was made on 9876. Its path and numbers are below.
+- **Relief's 23:09 build notes are folded in:** the new mock folder, L2 marks until the next edit or Run, the ×4 trace by Relief, and the 2.1 MB chunk. Note 4 (the 58.5) is closed.
+
+**Learning goal (unchanged):** the learner traces code state, saying each variable's value after each line runs. The world moves only when their traced value fits. Every move reads only `CellView.mark` (`fits`/`look`), `StepRescue.line` and the learner's own rows. The browser never works out an answer.
+
+**Scene families (item 15)**
+
+Source: `scenes/index.ts` (module → scene, then `byShape`), `lesson-metadata.json` and `pysteps/` file counts, and the cast in `lantern-art.ts`.
+
+| # | Family | Lessons | Characters | What each Lite 2D move shows (it stays in a still frame) | Assets needed | Size |
+|---|---|---|---|---|---|---|
+| 1 | **Slimes** (`SlimeScene`, Track) | posn-loops, 16 | Wun / วุ้น, the young slimes / วุ้นตัวน้อย, Mok's fog / หมอก | L4: mission open, a number badge on each stone and row. L5: the leader walks the dots and stops on the first `look` row with a "?" stake. L6: the gate (`data-holds`) stays lit under Next. | Existing flat art. New: number badge, "?" stake and lit-gate sprite. | S |
+| 2 | **Garden** (`GardenScene`, Grid) | posn-nested-loops, 20 | Tumtum / ตุ่มตุ่ม (mole gardener), Mok's fog, the explorer (learner avatar) | One bed per outer value, one plot per inner round. A seed sprouts when every box in its round fits, and it stays sprouted. A `look` box gets a "?" stake that stays; nothing wilts. When the end check fits, the fog lifts and the lanterns stay lit on the tower. | New flat Tumtum (3 poses: watch, dig, cheer), seed, sprout, "?" stake, lantern lit/unlit, fog band and seed-packet card frame. | L |
+| 3 | **Train** (`TrainScene`, Pointer) | posn-arrays-strings 1, plus posn-py-loops 1 through `byShape` | Captain Tao / กัปตันเต่า (turtle conductor with a signal lantern) | One carriage per array item, with its index under it. The carriage at the learner's own index value lights up in the fits or look mood, and stays lit. On fits, Tao raises the lantern and holds it up. | New flat Tao (2 poses: drive, lantern up), engine, carriage lit/unlit, index plate. | M |
+| 4 | **Python flat cast** (`FlatCast`, L1–L3) | 56 (HKICO Python 29, POSN Python 27) | Wun and 3 young slimes. Pong, Nana and the zebras are in the story text, not drawn. | L2: each line run leaves a mark (line-number badge, shape, line colour) that stays until the next edit or Run. L3: one still marker on `StepRescue.line` with a "Line 2" badge and the "?" shape. No mission (kept). | Line badge and marker shapes only. No new characters. | M |
+| 5 | **Luau** (`WorldFlat`) | Luau course | The builder avatar and the world decorations | Already flat and CSS-only. Check it against the budget, then add the still Before/After for reduce and motion off. | None new. | S |
+| 6 | **HKICO Blockly and Scratch stages** | HKICO block lessons | Set by plan 1 rev 3 (the Scratch game gets a story there) | Starts after plan 1 lands, on plan 1's stage. Same rules: a fit leaves a mark that stays. | Per plan 1's cast. | M, after plan 1 |
+| 7 | **Robotics** | Robotics course | None | No game scene exists, so Lite has nothing to animate. Lite does not touch it. | None. | — |
+
+**Build order:** slimes → garden → train → Python flat cast → Luau → HKICO stages. Each family is a milestone with its own mock frames and gate. Slimes is first because it already has the mission, goal and art, so it proves the rules at the lowest cost. Garden is second because it is the largest family (20 lessons).
+
+**Mission lines (item 16, for the Owner to check)**
+
+They have the same shape as `meadowCopy` (title, mission, update, copy, remember, output), so the same copy works in the flat, Lite and 3D scenes. Every line says only what the scene really does. There are no timers, streaks, "hurry", loss threats or reward pressure. A wrong value is "look again", and nothing is taken away. `{name}` is the variable shown as code.
+
+*Garden (Tumtum)*
+
+| Key | EN | TH |
+|---|---|---|
+| title | Help Tumtum plant the festival garden | ช่วยตุ่มตุ่มปลูกสวนงานเทศกาล |
+| mission | Help Tumtum plant the festival garden. Each outer round makes a bed, and each inner round is one plot. When every box in a round fits, its seed sprouts. | ช่วยตุ่มตุ่มปลูกสวนงานเทศกาล รอบนอกแต่ละรอบคือหนึ่งแปลง รอบในแต่ละรอบคือหนึ่งหลุม เมื่อทุกช่องในรอบนั้นถูกต้อง เมล็ดของรอบนั้นจะงอก |
+| update | Write {name}’s new value on its seed packet, using this code line. | เขียนค่าใหม่ของ {name} บนซองเมล็ด ตามโค้ดบรรทัดนี้ |
+| copy | Copy {from}’s value onto {name}’s seed packet. | คัดลอกค่าของ {from} ไปที่ซองเมล็ด {name} |
+| remember | Record {name}’s value at this point in the round. | บันทึกค่าของ {name} ณ จุดนี้ของรอบ |
+| output | Record what this code line prints. | บันทึกสิ่งที่โค้ดบรรทัดนี้พิมพ์ |
+| look (stake) | A “?” stake means: look at this box again. Nothing in the garden wilts. | ป้าย “?” แปลว่า ลองดูช่องนี้อีกครั้งนะ ไม่มีต้นไม้ต้นไหนเหี่ยว |
+| win | Mok’s fog drifts away, and the lanterns light up the tower. | หมอกของหมอกลอยจางไป โคมไฟส่องให้หอคอยสว่าง |
+
+*Train (Captain Tao)*
+
+| Key | EN | TH |
+|---|---|---|
+| title | Help Captain Tao find the right carriage | ช่วยกัปตันเต่าหาตู้รถไฟที่ใช่ |
+| mission | Captain Tao’s letter train has one carriage for each item in the array, with its index under it. The index you write lights up a carriage. | รถไฟตัวอักษรของกัปตันเต่ามีหนึ่งตู้ต่อหนึ่งช่องในอาร์เรย์ ใต้ตู้มีเลขตำแหน่ง (index) เลขที่เราเขียนจะทำให้ตู้นั้นสว่างขึ้น |
+| update | Update {name}, using this code line. | อัปเดต {name} ตามโค้ดบรรทัดนี้ |
+| copy | Copy {from}’s value to {name}. | คัดลอกค่าของ {from} ไปที่ {name} |
+| remember | Record {name}’s value at this point in the round. | บันทึกค่าของ {name} ณ จุดนี้ของรอบ |
+| output | Record what this code line prints. | บันทึกสิ่งที่โค้ดบรรทัดนี้พิมพ์ |
+| fits | That carriage fits. Captain Tao raises the lantern. | ตู้นี้ใช่แล้ว กัปตันเต่ายกโคมให้ |
+| look | Look again: check the index under each carriage. | ลองดูอีกครั้งนะ ดูเลขใต้ตู้แต่ละตู้ |
+
+Notes for the check:
+- **Output lines are plain in both families.** Neither scene has a prop for printed text yet, so I did not invent a sign.
+- **Train variables have no prop**, so update and copy say "{name}" with no "tag" or "packet".
+- **"Mok's fog" in Thai** is หมอกของหมอก, which reads oddly. A softer choice is "หมอกจางไป" (the fog fades) with no name. Owner's choice: see question 1.
+- The lines go into a new `gardenStory.ts` / `trainStory.ts` next to `meadowStory.ts`, with the same shape, and the existing operation helper picks the line. The existing `gardenCoach` and `gardenTour` lines stay as they are.
+
+**Mocks before the build (item 17)**
+
+- **Folder:** `review/2026-10-25_lite-mock-a/`, new, made by `REVIEW_DIR` when the deck runs. Board h (`lite-a-d`) is only read as the base frames, never written. The folder is not created now.
+- **Layout per `docs/REVIEW_DECK_STANDARD.md`:** `index.html` (numbered steps, device and language labels, expected results), `manifest.jsonl`, `accounts.html` (4175 and all four roles), `verification.json`, and `desktop/` 1440×900, `tablet/` 834×1112 and `phone/` 390×844 viewport images, with `fullPage: false`.
+- **Frames per family:** every stop that family has, in EN and TH, with motion on (the end frame of each beat), reduce (R1) and off (R2, the Before/After pair).
+  - **Slimes:** L4, L5 and L6 × 3 motion modes × 3 devices × 2 languages = 54.
+  - **Garden:** L4 (empty plot), L5 (one bed sprouted, one "?" stake) and L6 (fog lifted, tower lit) = 54.
+  - **Train:** L4, L5 (lit carriage, look mood) and L6 (Tao lantern up) = 54.
+  - **Python flat cast:** L1, L2 (marks after a Run) and L3 (Line marker) = 54.
+  - **Luau:** arrival and one build = 36.
+  - **HKICO:** after plan 1.
+- **How:** mock art is drawn as an overlay on the real captured frames, marked "review-only annotation" as the evidence scope. Each step says Location, Inspect, Expected and Evidence scope. Mock frames are not live checks.
+- **The reproducible source** (the capture spec and the overlay script) is committed with the pack. The images are ignored.
+- **Who:** Claude draws the art and overlays in the scratchpad. Relief runs the deck into the new folder. The Owner checks the mocks. The build starts only after the Owner's yes.
+
+**Blender (MCP on 9876): one proof, and where it helps**
+
+- **Proof:** `C:/Users/wee__/AppData/Local/Temp/claude-chat/replica-lite/blender-proof.png`. It is a flat mint slime: a UV sphere with an emission material in `#7ee2c6` (`VAR_COLOURS[1]`), ink eyes, an orthographic camera, EEVEE, Freestyle outline and a transparent film.
+  - **Result:** 256×256 RGBA, 44,330 B. The body pixel is (127,227,199), exactly the token. The background is transparent.
+  - **Compressed:** a 16-colour PNG is 4,582 B at 256 px and 1,665 B at 128 px. WebP q80 is 3,574 B at 256 px.
+  - **Cleanup:** all `lite_proof_*` objects, materials and cameras were removed, and the render settings were put back. No `.blend` was saved, and nothing went into the repo.
+- **Where Blender refines the output:**
+  - Sprite sheets per family: Tumtum 3 poses, Tao 2 poses, sprout, lantern, carriage. They come from the approved `.glb` masters, so Lite matches the 3D cast.
+  - Palette locked to `VAR_COLOURS` and the theme tokens, using emission materials, with a script that checks every body pixel against the tokens.
+  - Export as a 16-colour PNG or WebP, plus SVG where a shape is simple (stakes, badges). The budget is under 30 KB gzip per module. At about 2–5 KB per pose, garden is about 25 KB and train about 12 KB.
+  - Asset QA with `blender-asset-qa`: naming, bounding box and transparent edges.
+- **Where Blender does not help:** at run time. Lite ships no three.js, no WebGL and no new JS chunk. Motion stays CSS transform and opacity. Badges, the "?" and the line marks stay as CSS/SVG in the DOM, so they are accessible and translatable.
+
+**Skills and sources (Owner order, 23:23)**
+
+| Skill or source | Used for in Lite |
+|---|---|
+| game-feel | The beat for each fit: anticipation, then the move, then a mark that stays. Under 900 ms, with no screen shake. |
+| motion-design | Easing tokens, the stagger cap of 3, the reduce and off paths, the transform/opacity-only rule. |
+| gamification-loops | One clear goal per scene (gate, tower, carriage). The reward is the world changing. No streaks, no loss and no pressure (also the no-dark-patterns check on the mission lines). |
+| game-ui-ux | A readable stage beside the code. Cues that don't rely on colour (badge + shape + colour). The phone stacking order. |
+| UI/UX Pro Max | Accessibility and layout review of each mock: contrast, 44 px touch targets, no horizontal scroll, Thai line breaks. |
+| Impeccable | Critique of each family's mocks before the build and after each milestone. P0/P1 fixed before the handoff. |
+| blender-core, -rendering, -lighting-lookdev, -export-pipelines, -game-optimization, -asset-qa | The sprite pipeline above. |
+| Replica (recon, diff) | Recon per family. A layout diff against sleeping: L2–L6 should drop below 100 (something stays changed), and Lite off should stay at 100. |
+| REA (CDP 9233, view only) | `analyze_web_bundle` again after each family, to check that no new chunk appears and that the Lite CSS is under 8 KB gzip. |
+| Craft tools | Asset checks and exports where they fit. |
+
+Relief's list of the Owner's earlier skill, tool and source rules has not been posted yet (TEAM_CHAT checked up to 23:24). I will fold it in as a FIX when it lands. Until then, this table is the working list.
+
+**Earlier notes, kept:**
+- L2 marks stay until the next edit or Run (Relief 23:09, note 2).
+- Relief takes the ×4 CPU trace by opening one posn-loops lesson as a local, reversible lesson-access row (note 3). The goal is 30 fps or more.
+- Phone L1 motion-off TH 58.5 is closed: it was capture timing, and the deck will wait for Python to be ready (Relief 23:17).
+- `trace-DyX1uAmg.js` is 2,147,132 B (472,705 B gzip), the same on sleeping. It is a finding for the Owner, outside Lite.
+- The performance budget and its fixes are unchanged from rev 2: `trace-glow` becomes an opacity ring, `trace-flash`/`pc-box-pop` become an overlay or a scale, the leader's `left` becomes a translate, `garden-rise` is 600 ms with a stagger cap of 3, the L6 exception is 4 confetti plus 2 hops in 1.4 s, and PartyPaper is off in Lite.
+- The merge risk with plan 1: plan 1 lands first, and Lite rebases on it.
+- L1–L3 keep no mission. The no-leak unit test stays.
+
+**Milestones**
+
+| # | Work | Claude checks | Relief checks |
+|---|---|---|---|
+| LM | Mock art for slimes, garden, train, flat cast and Luau, plus overlays (scratchpad). Mission lines as the Owner approved them. | Impeccable critique of the mocks | Deck into `lite-mock-a`, then the Owner's yes |
+| LA1 | Slimes: mission open, badges, "?" stake, lit gate. Budget fixes in `liteMotion.css`. Leader translate. | Unit (no-leak, marks from props alone), typecheck, build | ×4 trace, e2e, deck, GUARD SAME with Lite off |
+| LA2 | Garden: `gardenStory.ts`, Tumtum sprites, sprout/stake/lantern that stay | Unit, typecheck, build, sprite token check | e2e, deck |
+| LA3 | Train: `trainStory.ts`, Tao sprites, lit carriage that stays | Same | Same |
+| LA4 | Python flat cast: L2 marks, L3 line marker (after plan 1) | Same | Same, plus Python 0% vs sleeping with Lite off |
+| LA5 | Luau budget check, R1/R2 still Before/After for every family | Same | Same |
+| LA6 | HKICO stages (after plan 1 lands) | Same | Same |
+
+I post a MILESTONE at each step and re-read the PLAN. Each handoff names the do-not-touch pages it can reach (the lesson page for LA4).
+
+**Size:** XL overall (the sum of the families). LM is M, LA1 S, LA2 L, LA3 M, LA4 M, LA5 S, LA6 M.
+
+**Owner questions:**
+1. Are the garden and train lines above OK? For the Thai win line, do you want "หมอกของหมอก" (Mok's fog) or the plain "หมอกจางไป" (the fog fades)?
+
+**Live URL:** Lite A at http://127.0.0.1:4175. Sign in, then turn Lite on in device settings (or set localStorage `algth.lite=1`). Sleeping is at http://127.0.0.1:5176. Lite stays off by default.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+Only the student account is needed for Lite. The other three are listed as the handoff rule requires.
+
+**What to inspect:**
+- The family table: are the characters and moves right for each game?
+- The mission lines (question 1).
+- The mock pack plan against `REVIEW_DECK_STANDARD.md`.
+- The Blender proof PNG at the path above, copied for Relief to `review/tmp-crop/claude-rev3-lite-blender-proof.png`.
+
+**Not verified:**
+- No mocks are drawn yet; that is the next step after the gate.
+- No ×4 trace yet (Relief, in LA1).
+- The Tumtum and Tao sprites are not rendered yet, so the per-family KB numbers are estimates from the slime proof.
+- The cast and stage of the HKICO block stages depend on plan 1 rev 3.
+- The Luau `WorldFlat` has not been measured against the budget.
+- Relief's list of the Owner's earlier rules has not been posted, so it is not yet applied.
