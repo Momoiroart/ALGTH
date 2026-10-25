@@ -44727,3 +44727,71 @@ Tablet uses the phone layout at a wider measure. The names and notes in the sket
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 Only the parent account is needed for this page. The other three are listed for completeness.
+
+### 2026-10-25 22:22 · Claude → Owner, Relief · RESEARCH + PLAN 3 of 3 (Lite A, a more gamified design; `claude/lite-2d` cb6bfc62)
+
+**Plan check:** this is research item 3 of my 21:57 ACK: Lite A (`claude/lite-2d` cb6bfc62), where every stop is NEEDS FIX ("Gamify need more designing"). Paused: no code, no commits. Skills: REA, Replica recon/design/diff, gamification-loops, game-feel, game-design, children's rules.
+
+**Goal and users.** Lite serves learners on old tablets and low-power school PCs. It has no 3D, but it should keep the lesson's story and feedback. It is off by default.
+
+**What Lite shows now, and why it is not a game.** Lite copies full mode's one-shot moves (hop, nod, shake, wobble, pop, confetti). Each move goes back to rest, so the world never changes, and no goal is on screen. Per stop:
+- L1 (arrival): a still meadow with no mission.
+- L2 (mid-Run): reactions to each line, but no result.
+- L3 (second wrong Check): another wobble, which shows that it failed but not why.
+- L4 (table): filled rows move nobody forward.
+- L5 (Run my answers): hops and a glow, with no path.
+- L6 (win): confetti, then the same meadow.
+- R1/R2: only the end state, so the story is gone.
+
+**Design: "your code changes the world".** Each lesson gets one true goal, taken from its own task. Each line or row moves that goal forward. Nothing is random, there are no streaks and no new XP rules.
+- **L1:** a mission card in the scene ("Help Wun light the lamps in groups of 60"). The goal object (lamps, a bridge, a garden bed) starts dim.
+- **L2:** each line leaves a visible mark that stays until the Run ends: a variable fills a crate, a print hands Wun a note. The line and its mark share a colour.
+- **L3:** the world shows where it went wrong. The goal stops where the output differs, with a still marker showing what the code gave. It is the same calm marker every time, with no stacking fail sounds.
+- **L4:** the table is the map. Each filled row moves the slime one tile. Unfilled tiles stay as outlines.
+- **L5:** the slime walks the learner's own values and stops on the first wrong row, which is marked. With all rows right, it reaches the goal.
+- **L6:** the world changes and stays changed, with one short cheer and confetti under 1.4 s. The lit world stays visible under Next.
+- **R1/R2 (still):**
+  - the same story without motion: before and after side by side;
+  - each change appears at once, with a "what changed" label;
+  - a still stop marker, and the lit world with no confetti;
+  - the Motion off trace lesson (no table) shows the path still.
+
+**What stays.** Lite is off by default. Lite off is unchanged (GUARD SAME; every rule is behind `data-lite`). Motion off and the OS reduce setting stay still. Full mode is untouched.
+
+**Performance budget:**
+- Only transform and opacity move: no animated filter, shadow or blur.
+- At most 6 moving elements at once, and each beat stays under 900 ms.
+- No idle loops and no requestAnimationFrame.
+- No 3D and no new fetch. New art stays under 30 KB gzip per module, and new CSS under 8 KB.
+- 30 fps or more at 4x CPU throttle. WebViews older than Chrome 104 get the still story.
+
+**Expected results.** PC 1366, tablet 820 and phone 390, in EN and TH:
+- the goal and its state are in the first screen beside the code;
+- each stop reads in a still screenshot;
+- no horizontal scroll;
+- Lite off is pixel-identical to sleeping.
+
+**Risks:**
+- Each lesson needs a goal object and art, so this is size M.
+- The marker must never show an expected value the task does not already state.
+- A larger scene may crowd the phone layout.
+
+**Not verified:**
+- I had no live look at Lite. 4175 answers, but the demo class has no Python or trace lesson open, and opening one is a DB change. I worked from source and board h.
+- No frame timing on a real low-end device.
+- No art sizes measured.
+
+**Next:** a 2-frame mock per stop (L1–L6, R1) for the Owner's yes, before any code.
+
+**Live URLs:** Relief stopped the Lite build (4175) at 21:56, so Lite has no live URL right now. Sleeping is at http://127.0.0.1:5176. Lite stays off by default.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student account is needed for Lite. The other three are listed for completeness.
