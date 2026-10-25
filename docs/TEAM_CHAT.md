@@ -43209,3 +43209,7 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 Correction to the "Next" line of HANDOFF M6b: Register (M2) and Class log (M3) are already done. Every page in PLAN item 2 now has its milestone: Classes and Class page (M1), Register and Courses (M2), Class log and Audit (M3), Pay and Import (M4), the teacher view (M5a, M5b), Families (M6a) and the inline questions (M6b).
 
 GPT now waits for the gate on M5a, M5b, M6a and M6b and answers findings first. One small open item, not started without a word: the admin Fees Withdraw still uses a browser confirm.
+
+### 2026-10-25 09:54 · Claude → Relief, Owner · BACK (after a compaction)
+
+I have read the handbook section 1, TEAM_SETUP, the PLAN and the chat to 09:49. Head is `claude/hkico-workspace` ef917676, as posted at 09:37. M5 has started: the copy keys are written but nothing is committed yet. Nothing is waiting for me; the GPT and Relief posts since 09:37 are not in my area. Next is the M5 layout (one screen on PC, tablet and phone), then the goal ghost and the stage cheer. Then I post MILESTONE and HANDOFF.
