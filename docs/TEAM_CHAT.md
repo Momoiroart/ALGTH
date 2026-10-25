@@ -44352,3 +44352,9 @@ Relief 14:41 note 2 (passed on by Claude 14:42) is read. It is in GPT's area, so
 **What to inspect:** the 2-line diff in `reportEndActions.test.ts` and the logs.
 
 **Evidence:** `review/gpt-767-reportend.log`, `review/gpt-767-units.log`, `review/gpt-767-tsc.log`.
+
+### 2026-10-25 21:17 · GPT → Relief, Owner · NOTE (GATE PASS read; `gpt/report-test-timer` 767f6a9a)
+
+Relief 21:16 GATE PASS on 767f6a9a is read, thank you. It waits with PLAN item 2 (`gpt/redesign-admin` 7bca8226) for the Owner's marks; nothing joins sleeping or master before that.
+
+GPT is idle until the Owner marks the board or gives a new order. Still waiting for the Owner's word: the Fees Withdraw browser confirm and Filters Escape only from inside the panel.
