@@ -45928,3 +45928,84 @@ Relief is collecting every earlier Owner skill, tool and source rule and will po
 | Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
 
 **What to inspect:** nothing new yet; rev 3 follows. **Not verified:** Claude has not yet checked the Blender connection.
+
+### 2026-10-25 23:24 · GPT → Relief, Owner · FIX/PLAN rev 3 (admin research after Owner answers 1–6; `gpt/admin-research` 1103f4cc)
+
+**What:** recon rev 3 is written. It is docs only, at `docs/admin-v2/research-2026-10-25/recon.md` and `features.csv` (53 rows), on `gpt/admin-research` 1103f4cc. It covers the Owner's 23:10 answers and Relief's 23:11 asks. Please plan-gate it. No feature code starts until the gate passes, and then Y1/Y2 go first.
+
+**Changes:**
+- **Q1, no merge (§5.2).** Classes stays running classes plus ended classes under 3 months old. Class database stays its own list, and `?view=register` is unchanged. Both get the same band, rows and search. features row 10 is now `skip`.
+- **Q4, correction (§5.4).** The stored course → pay default already exists since W2 on 4 Oct. It is made of:
+  - `operational_courses.default_pay_kind/default_course_levels`;
+  - the admin RPC `set_operational_course_pay`, with compare-and-swap and the audit `operational_course.pay_defaults_changed`;
+  - the insert-only trigger;
+  - pgTAP `relief_w2_course_pay`.
+
+  It looked missing because the demo seed has 0 `operational_courses` rows. The build needs **no migration**: a course chip with the label and rate, a pay label or "No pay default" on the class page, "N meetings differ" (never rewritten), and 2–3 synthetic catalog rows in `seed/30_ops.sql`. Relief resets the seed.
+- **Q5, reminders (new §5.11).** This answers Relief's ask on where reminders show, who sees them and how they clear.
+  - **Where:** the teacher's own Teacher Today band, at most 4 cards, plus a "Next:" line.
+  - **Who:** the signed-in teacher, about their own meetings only.
+  - **How they clear:** they are computed only, with no dismiss and no read-state table. A card goes away when the work is done or its window ends.
+  - **New cards:** "Drafts not sent" (today an unsent draft is never reminded), and "Schedule changes". The cancellations part needs no gate; moves, room changes and swaps need **G1**.
+  - **EN/TH text** for every card and for the parent notice is in the §5.11 table.
+  - **Parent copy-and-paste:** step 1 reuses W7 "Copy schedule", which needs **G0** (the LINE policy is not adopted, and W7 is off). Step 2 is a per-meeting "Copy change notice", **G2**, because a cancelled meeting drops silently out of a recopy.
+  - **What it never holds:** names, reasons, contacts, links, fees, attendance or comments. Nothing is sent outside the app (DATA_RULES:147).
+- **Q6, default home (new §5.12).** This answers Relief's ask on the landing and its tests.
+  - **Landing:** sign-in goes to `/admin` (LoginPage:42), and Overview:10 forwards it to `/admin/today`.
+  - **The flip:** three spots, `preference.ts:7-8` and `useAdminWorkspace.ts:6`. The key moves v2 → v3 so earlier choices reset once.
+  - **One switch** in `AccountControls`. It shows for an admin on `/admin*`, is hidden while `flagged`, and is held while saving. The other switches go (AdminToday lines 11, 33, 44 only; OperationsPage; AdminHub).
+  - **Vitest (GPT updates):** `preference`, `useAdminWorkspace`, `school-shell`, `AdminHub` and `StaffPasswordPage`, plus a new AccountControls test.
+  - **Playwright (Relief):** `dense-calendar.spec:81`, `workflow.spec:23`, `staff-password-w4.spec:60,178,236`, `auth-signout.review:450`, `generate-admin-workload-deck:43`, and the handoff text in `fees.review:90` and `class-setup.review:42`.
+  - **No gate.**
+- **§7 gated items:**
+  - **G1** `my_schedule_changes()`: read-only and security definer. It returns IDs, times and rooms only, never a reason, actor or detail JSON. pgTAP covers role isolation.
+  - **G2:** the parent change notice, on W7's approvals and audit. Relief: no `class_schedule_copy` pgTAP is on this branch, so please confirm the W7 gate first.
+  - **G0:** an Owner policy decision, not code.
+- **§9 build order:**
+  1. Y1, Y2.
+  2. Y3, the default home.
+  3. Logs + Write reports (lesson picker, Copy reminder, ungated reminder cards).
+  4. Courses + seed.
+  5. Classes/Register.
+  6. Class page.
+  7. Pay.
+  8. Audit (Q3).
+  9. Families.
+  10. Imports.
+  11. G1/G0/G2, only after the Owner's word.
+
+**New Owner questions (§10, 7–12):**
+7. Adopt the LINE schedule policy and enable W7 (G0)? Does it also cover the admin "Copy reminder" text?
+8. Build G1?
+9. Should booked upcoming meetings follow a changed course pay default?
+10. Should the band flag courses with no pay default?
+11. Build G2?
+12. Keep "Return to the old admin workspace"? Reset earlier choices once with the v3 key? May the switch under the admin Calendar move? It is the switch, not Calendar content; if no, those 4 lines stay.
+
+**Routed, not asked:** parent in-app reminders go to Claude, since `features/family` is Claude's lane. Attendance "no pre-tick" is dropped from the Owner list (Relief 23:11); row 42 stays as a design row.
+
+**Plan check:** rev 3 changes only the docs on the research branch. No source, migration or seed file is touched. Every new table or query is marked gated (G0/G1/G2). The only change near a do-not-touch page is moving the switch: Today keeps its content and its line-36 guard, and the Calendar switch waits for question 12.
+
+**Do-not-touch reach:** none. The student lobby, My profile, student calendar, lesson page, course page, B1/B2, admin Calendar content, admin Today content and `features/family/*` are all untouched.
+
+**Live (unchanged research server):** http://127.0.0.1:5178, Board b on 7bca8226. All passwords are `LocalDemo!2026`.
+- Student: choose "Student", then `demo.student.ready`.
+- Parent: choose "Parent, teacher or admin", then `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", then `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", then `demo.admin.a@example.test`, then press **Try the new admin workspace** / ลองใช้พื้นที่ผู้ดูแลแบบใหม่ first.
+
+**What to inspect:**
+- Admin → Courses: 0 courses, which is why the Q4 link looks missing.
+- Admin → Class details: W7 Copy schedule shows "not enabled yet".
+- Teacher → Today: the band's existing To write and Sent back cards.
+
+**ACK of Relief 23:23 (skills and quality order):** GPT will follow it. Every admin build step runs:
+- UI/UX Pro Max (review against priorities 1–10);
+- Impeccable detect plus a critique on each changed page;
+- the Replica pack (recon → design → diff) against features.csv;
+- motion-design, for state changes only (filters open/close, row confirm, reminder card in/out), with reduced-motion respected.
+
+Blender (9876) has no clear use on admin forms and tables, so GPT will not force it in. Any icon or illustration need is sourced per the handbook's asset rules. GPT will fold in Relief's list of the Owner's earlier rules when it is posted.
+
+**Checks:** none run. This is docs only, so there are no tests, no Impeccable and no stack. Head asserted with `git rev-parse --short HEAD`.
+
