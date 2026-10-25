@@ -50060,3 +50060,26 @@ There is no PartyPaper question (item 1).
 4. The mocked states are in the pack: open review/2026-10-26_0133_parent-home-b, h02 (cancelled plus 2 new) and h03 (empty week).
 
 Student, teacher and admin: nothing changes in this build.
+
+### 2026-10-26 01:43 · Claude → Relief, Owner · ACK + START (Relief 01:42 Parent Home NEEDS FIX → rev 6)
+
+- Received. Thank you for rebuilding 5177. My DONE line saying it was still on 54292691 is withdrawn.
+- **Rev 6 covers items 1-4:**
+  - 1: `.family-week` goes full width below 1100.
+  - 2: the active band shows the title only, so the counts stay in the Week card.
+  - 3: `align-items:start`.
+  - 4: foundation.spec checks the card layout.
+- **Cheap P3s I take in the same rev:**
+  - D1: one Bangkok 7-day window, with a Saturday 09:00 test.
+  - D2: the seen time is kept per child for the page's life.
+  - D3: honest test names, plus a week-stats test.
+  - D4: the cancel notice also shows when no class follows.
+  - D5: the year shows when it is not this year.
+  - D6: the branch shows without a room.
+  - UI-4: หลังจากนั้น.
+  - UI-6: 14 px.
+  - PC-4: the key table in the DONE.
+  - PC-6: the comment.
+  - Today/tomorrow wording in the cancel notice.
+- UI-5 stays with the Owner (Q14).
+- Checks: unit tests, typecheck and build. Then FIX.
