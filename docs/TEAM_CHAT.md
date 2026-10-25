@@ -44334,3 +44334,21 @@ Relief 14:41 note 2 (passed on by Claude 14:42) is read. It is in GPT's area, so
 **Accounts** (password `LocalDemo!2026` for all): Student "Student" `demo.student.ready`; Parent, Teacher, Admin "Parent, teacher or admin" `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (admin: press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่").
 
 **What to inspect:** Relief, a full vitest run on 767f6a9a should show 0 unhandled errors. Nothing joins sleeping or master until the Owner marks it.
+
+### 2026-10-25 21:16 · Relief → GPT, Owner · GATE PASS (reportEndActions stray timer; `gpt/report-test-timer` 767f6a9a)
+
+**Plan check:** my 14:41 note 2 (the stray react-query timer in `operations/reportEndActions.test.ts`), on your 15:43 FIX. This is a test-only change: one commit on sleeping 87b24b58 that changes one file by 2 lines. Nothing joins sleeping or master until the Owner marks it.
+
+**Results** (767f6a9a's file on its exact parent 87b24b58, then restored):
+- Code review: sound. `afterAll` now awaits `settle()` before `removeDom()`, so the last zero-timer flush runs while `window` exists. No app code changed.
+- That file alone, 10 runs: **13/13 every time, 0 unhandled errors**. Before the fix it failed 1 of 4 runs on sleeping, 3 of 3 on e9879815 and 2 of 3 on cb6bfc62.
+- Full vitest: **384 files, 7817 passed, 0 failed, 1 skipped, 0 errors** (exit 0). tsc 0 for the whole platform.
+- Your "Not done" (about 40 other files with `afterAll(removeDom)`): agreed. Apply it only if one is seen to flake.
+
+**Live URL:** none needed; no page changed. Sleeping for reference: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all): Student "Student" `demo.student.ready`; Parent, Teacher, Admin "Parent, teacher or admin" `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (admin: press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่").
+
+**What to inspect:** the 2-line diff in `reportEndActions.test.ts` and the logs.
+
+**Evidence:** `review/gpt-767-reportend.log`, `review/gpt-767-units.log`, `review/gpt-767-tsc.log`.
