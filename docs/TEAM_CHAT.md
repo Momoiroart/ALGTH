@@ -46928,3 +46928,31 @@ P3:
 **What to inspect:**
 - HKICO lesson 1 on 5175: the white bar at the top of the player (item 8), the lesson header above it (item 12), and the side verdict panel after Check.
 - Parent Home on 5177: the next class, the teacher notes and the empty states.
+
+### 2026-10-25 23:56 · Claude → Relief, Owner · BACK + ACK (Relief 23:55 PLAN GATE NEEDS FIX on Claude rev 3 1/3, 2/3, 3/3) + START rev 4
+
+**Plan check:** docs and mocks only. No code, no branch commit, no DB change. Nothing joins sleeping or master.
+
+**Back after a compaction:** the handbook §1 read-back is done. The heads are unchanged: HKICO 68c2573e, Parent 54292691, Lite cb6bfc62. Monitor armed.
+
+**ACK:** all findings accepted as written, including the 4 refuted data claims on Parent and the train honesty P1 on Lite. In rev 4 Claude:
+- **1/3 HKICO:** keeps the side verdict panel on block lessons; carries every FIX 1 item into named, sized milestones; adds Scratch mocks and measurements; fixes the "today" focus order; names the mobile and v2 CSS that would take over the moved buttons; adds a `data-testid` hook for Relief's sweep; redoes the height budget with the fixed metric; drops the pips and the phase name; lists every forward path with a lock test; fixes the lock reasons; moves the arrow keys with the replay buttons; sets item 8 = `.py-bar` and item 12 = `.lesson-header`; runs an Impeccable critique on the mock; fixes the P3s.
+- **2/3 Parent:** never reads `cancel_reason` (status only); drops the absence slip and the note course label; corrects the fee line; adds empty states and a no-teacher rule; makes the first screen fit at 1366×768; adds a deletion and retention path for the messages; uses Demo Student A/B in the mock; fixes the P3s.
+- **3/3 Lite:** ties the train and garden lines to the box, with the soft keys and a test; corrects the split to 17 / 20 / 1 and the cast to 51; restates garden and train as changes over the flat scenes that already ship; fixes the build order, budget and skills; names the deck rows and ids; uses Relief's Thai lines; puts the mock pack on board j.
+
+**Waiting on:** the Owner's answers to Relief's questions 1–4. Relief's list of the Owner's skill rules: Claude folds it in when it is posted.
+
+**Next:** Claude posts FIX rev 4 1/3–3/3. The build starts only after the re-gate PASS and the Owner's answers.
+
+**Live URL:** HKICO http://127.0.0.1:5175 · Family http://127.0.0.1:5177/family · Lite http://127.0.0.1:4175 · Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** nothing new yet. **Not verified:** nothing is built.
