@@ -1,27 +1,28 @@
 feature,area,priority,original,clone,notes
 Fees Withdraw asks in the row (no browser pop-up),Fees,must,window.confirm at AdminFees.tsx:116,no,Owner yes (Y1); same pattern as M6b
 Filters panel closes on Escape from anywhere,Shared,must,Escape only inside the panel,no,Owner yes (Y2)
-Course chip joining catalog name + lesson version + pay rate,Shared,must,three separate ideas shown apart,no,no schema change; pay part reads the W2 catalog default first + "N meetings differ" (never rewrites); first + N; i18n label map; raw codes only in tooltip and export
+Course chip joining catalog name + lesson version + pay rate,Shared,must,three separate ideas shown apart,no,no schema change; one pay rule: W2 catalog default + "pay differs on N meetings" (never "mixed"; never rewrites); EN/TH state copy in recon 5.1; wraps at 375 px; Tab stop only when it opens a list
 Who-chip filter by teacher,Shared,must,teacher dropdowns per page,no,answers TEAM_CHAT 7817 all-teachers or one-teacher
 Period chips 1-15 / 16-end,Shared,must,typed date fields,no,Pay Income Logs Audit
 Search with suggestions instead of long dropdowns,Shared,should,dropdowns up to 30 options,no,Owner: less drop down as possible
-Workspace switch moved to account menu; new workspace is the admin default home,Shared,must,switch + paragraph on every page; old home by default,no,Owner question 6 yes; recon 5.12; preference.ts:7-8 + useAdminWorkspace.ts:6 + v3 key; hidden while flagged; Calendar switch per question 12
+Workspace switch moved to account menu; new workspace is the admin default home,Shared,must,switch + paragraph on every page; old home by default,no,Owner question 6 yes; recon 5.12; default new at preference.ts:7-8 + useAdminWorkspace.ts:6-7; v3 reset + Return button + Calendar switch removal pending question 12 (Y3 waits; build for "no" in 5.12); hidden while flagged and on /account/password; old-look specs pinAdminLook off
 Families and Teachers as own pages; old #links kept,Shared,should,#families #staff-accounts inside Classes,no,deep links must keep working
-One Classes list with Running / Starting soon / Ended and closed,Classes,skip,Classes + Class database with 6 and 7 statuses,no,Owner question 1 no: keep Classes (running + ended under 3 months) and Class database apart; same band rows and search on both
+One Classes list with Running / Starting soon / Ended and closed,Classes,skip,Classes + Class database with 6 and 7 statuses,no,Owner question 1 no: keep Classes and Class database apart; same band rows and search on both
+Classes 3-month cut: hide declined + archived + ended over 3 months ago,Classes,must,every status shown with no cut (ClassBrowser.tsx:81),no,new logic beside classLife; ended = ends_on else last scheduled meeting; neither = running; Vitest at 89 and 91 days; recon 5.2
 Classes band: no teacher / no times / no course or rate / no pupils with one fix each,Classes,must,calm line only,no,
 Class page head with one strongest action for its state,Class page,must,meta line + links,no,
 Class page Meetings tab (past 3 months + upcoming with report state),Class page,should,no Meetings tab,no,planned in figcraft README 40
 One Course card on the class with one Change button,Class page,must,two course dropdowns + conflicting labels,no,
 Details edited in place (room round colour),Class page,should,hidden edit group,no,
-Courses rows with versions + pay rate + classes using it,Courses,must,catalog labels only (0 courses in demo),no,reuse CoursePayLabel + CourseRateSummary; synthetic catalog rows in seed/30_ops.sql (Relief resets)
+Courses rows with versions + pay rate + classes using it,Courses,must,catalog labels only (0 courses in demo),no,reuse CoursePayLabel + CourseRateSummary; synthetic catalog block appended to end of seed/30_ops.sql (fixed IDs + on conflict do nothing; Relief applies by psql; no reset)
 Courses band: used but not in catalog / no pay rate / no lessons,Courses,must,calm line only,no,
 Stored course to pay-rate default link,Courses,must,exists since W2 (4 Oct) but unseen: 0 catalog rows in demo seed,no,Owner question 4 yes; no migration; class page shows pay label or "No pay default"; booked meetings follow only if question 9 yes
 Admin Logs: Waiting for you with in-row approve + required send-back reason,Class logs,must,teacher form first,no,bulk approve clean only
-Admin Logs: Not written per teacher with Open class + Copy reminder,Class logs,must,Not written 8 with no names,no,app sends nothing; may need read-only query (a)
+Admin Logs: Not written per teacher with Open class,Class logs,must,Not written 8 with no names,no,may need read-only query (a); Copy reminder is row 44
 Admin Logs: Sent back band with days left for leavers,Class logs,should,not shown,no,DATA_RULES 97
 Admin writing form behind Write a report myself,Class logs,should,writing form third on admin page,no,
 Teacher Write reports opens all missing meetings,Teacher,must,Today link preselects one day,no,multi-day pick already exists
-Teacher picks lesson from course list with next lesson preselected,Teacher,must,typed lesson slug or ID (ops.en.ts:175),no,may need read-only query (b); Owner question 2
+Teacher picks lesson from course list with next lesson preselected,Teacher,must,typed lesson slug or ID (ops.en.ts:175),no,Owner question 2; next lesson computed in browser from lessons.sort_order + teaching_logs (useOps.ts:17-20); no gate
 Teacher sent-back reports first with admin reason,Teacher,must,mixed in My logs,no,
 Teacher Income counted in meetings with Not yet written,Teacher,should,0/3 classes reported vs 4 meetings on Today,no,
 Teacher rates: own rates in plain names,Teacher,should,every course by code,no,
@@ -36,11 +37,11 @@ Audit row: who / did what / record link / before-after,Audit,must,raw keys,no,ID
 Families band: open invite / child no parent / parent no child / not verified,Families,must,search only,no,never show unverified as verified
 Families side panel with current and past links,Families,should,View family record,no,
 Imports problems grouped with skip all like this,Imports,could,ungrouped,no,production stays off (DATA_RULES 36)
-In-app teacher reminders: drafts not sent + schedule changes + Next line,Teacher,must,To write + Sent back cards only,no,Owner question 5 yes; computed only no read state; cancellations ungated; moves/room/swap need G1 (question 8); recon 5.11
+In-app teacher reminders: drafts not sent + schedule changes + Next line,Teacher,must,To write + Sent back cards only,no,Owner question 5 yes; computed only no read state; current pay period only (older = one line); schedule cards not counted as tasks; cancellations ungated until the meeting starts; moves/room/swap need G1 (question 8); recon 5.11
 Automatic teacher reassignment,Classes,skip,-,no,TEAM_CHAT 34855
 Parent view redesign,Parent,skip,-,no,Claude's scope
-Attendance suggested from activity then confirmed (no silent pre-tick),Teacher,must,whole roster pre-ticked (LogsTab.tsx:430),no,pay: present<=0 not payable; >=3 adds 100; may need query (f)
-Copy reminder text holds teacher label + class + dates + link only,Class logs,must,-,no,rules 27/28: no pupil names roster or comments
+Attendance confirmed by teacher (no silent pre-tick); suggestion from activity gated,Teacher,must,whole roster pre-ticked (LogsTab.tsx:430),no,pay: present<=0 not payable; >=3 adds 100; suggestion needs gated query (f) + Relief pgTAP (lesson_progress overwrites times)
+Copy reminder text holds teacher label + class + dates + link only,Class logs,should,-,no,waits for question 7b (G0; DATA_RULES rule 5); built switched off like W7; not in build step 1; rules 27/28: no pupil names roster or comments
 Parent copy-and-paste schedule notice (admin copies; app sends nothing),Classes,should,W7 Copy schedule built but off,no,Owner question 5 yes; needs G0 policy (question 7); per-meeting change notice is G2 (question 11); no names reasons contacts links fees
 Parent in-app schedule reminders,Family,could,cancelled shown in parent calendar,no,Claude lane (features/family); routed to Claude not built by GPT
 Teacher Calendar shows report state on past meetings,Teacher,should,past meetings say Scheduled,no,S14
