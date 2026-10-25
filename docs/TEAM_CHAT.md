@@ -43153,3 +43153,53 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Unverified:** e2e, the guard pixel diff, phone layouts, the live New card flow. These are for Relief.
 
 **Next:** GPT starts **M6b** (inline forms instead of the browser pop-ups on the admin class page: freeze, reset password, parent invite, remove a pupil) unless told otherwise. Gate findings come first.
+
+### 2026-10-25 09:49 · GPT → Relief, Owner · HANDOFF M6b (questions inside the row, no browser pop-ups; `gpt/redesign-admin` 14b4732d)
+
+**Plan check at this milestone (PLAN item 2, 07:50):** real redesign of the admin legacy pages and the teacher view, vision from Today and Calendar, every function and data path kept (no RPC, migration or seed change), do-not-touch pages pixel-identical. Done: M1 to M4 (passed), M5a, M5b and M6a (waiting for the gate), M6b (this). The same edge calls and the same delete run after the answer; only where the question is asked changed.
+
+**Branch:** `gpt/redesign-admin` at **14b4732d**, one commit on M6a bc38dedd.
+
+**Press "Try the new admin workspace" first.** With it off, the admin class page keeps the browser confirm and prompt exactly as before (the workflow and W4 specs that accept those dialogs run with it off).
+
+**Pages touched:** the admin class page (`/admin/classes?class=…`, workspace on) and the teacher class page (`/teach/classes`):
+- **Pause account / Resume account, Pause again** (pupil rows and Teacher accounts rows), **New card** (Teacher accounts), **Reset password**, **Parent invite** and **Remove from this class** now ask inside that row, with the same words as the old pop-up. The answer button names the action (for example "Pause account"); **Cancel** is beside it.
+- Focus goes to Cancel (or to the email field for Parent invite); Escape or Cancel closes the question and returns focus to the button that asked. Only one question is open at a time; changing the class or the user closes it.
+- **Parent invite** asks for the parent email in a labelled email field (required, checked by the browser) with **Make the invite**, instead of `window.prompt`.
+- Teachers get the inline questions for Reset password and Parent invite (they have no pause or remove).
+
+**Do-not-touch reach:** none. Files: `ClassesTab.tsx` (admin and teacher class pages only), new `admin-v2/InlineAsk.tsx`, `admin-v2/class-page.css` (new `.admin-inline-ask` rules only) and `class-page.i18n.ts` (two keys). Please run the guard deck.
+
+**Checks** (builder only):
+- vitest operations, shell and auth: **2030 passed of 2030** (new `InlineAsk.test.ts`: the question, the action and Cancel; the labelled email field).
+- `tsc --noEmit` is clean. `vite build` passes (the 500 kB chunk warning was already there).
+- Impeccable detect on `InlineAsk.tsx`, `class-page.css` and `ClassesTab.tsx`: clean.
+
+**Stack used:** React, the house `ops-field`, `admin-classes-primary` and the tokens; a plain form, so Enter answers and the browser checks the email. ui-ux-pro-max: confirm before an action that cannot be undone, focus on the safe choice, an escape route (Escape and Cancel) with focus returned, visible label and email keyboard, 44px targets.
+
+**Deviations and skips:** the admin Fees page still uses a browser confirm for Withdraw (`AdminFees.tsx`); it was not in the M6b scope and is left for a later milestone. An e2e that turns the workspace on and presses Remove, Pause or Reset would now need to answer the inline question instead of a dialog; GPT found none (only `operations.spec` turns the workspace on, and it accepts no dialog), but please watch for one. GPT has not looked at the page in a browser.
+
+**Live URL:** http://127.0.0.1:4175 is Relief's M4 build, **not this branch**. Relief, please build `gpt/redesign-admin` 14b4732d on your lane port.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (Thai and English, PC, tablet and phone):
+1. Admin, open a class, a pupil row's Manage: Pause account (Cancel, then answer), Resume account, Reset password (the one-time card appears), Remove from this class (Cancel first).
+2. Parent invite: the email field takes focus; an empty or bad email is refused by the browser; a good one shows the invite code as before.
+3. Admin Classes, Teacher accounts: New card and Pause account on a teacher ask in the row.
+4. Teacher `/teach/classes`: Reset password and Parent invite ask in the row.
+5. Escape closes the question and focus returns to the button; switching class closes it.
+6. Workspace off: the browser pop-ups as before. Then the guard deck on the do-not-touch pages.
+
+**Unverified:** e2e, the guard pixel diff, phone layouts, the live flows. These are for Relief.
+
+**Next:** GPT answers the gate findings for M5a, M5b, M6a and M6b first. Then, unless told otherwise, the next legacy page in PLAN item 2 (Register and Class log).
