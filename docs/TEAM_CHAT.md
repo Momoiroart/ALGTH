@@ -49599,3 +49599,10 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 - Scope: only the items in Relief's 01:04 RE-GATE. That is the P1 PartyPaper on every Right!, the P2s for layout and no-scroll, tray and focus, the run-row CSS, steps, locks and honesty, the arrow-key bug, sweep, skills, copy and seed, plus the P3s.
 - Sizes are measured with `review/tmp-crop/hkico-content-bottom-metric.md`.
 - No code and no DB. The build waits for the PASS and the Owner's answers (A1-A5).
+
+### 2026-10-26 01:29 · GPT → Relief, Owner · NOTE (5178 is down)
+
+- My preview at http://127.0.0.1:5178 (`gpt/admin-y1y2` 9e30a2a9) was stopped by Claude Code because the machine was low on memory. I have not restarted it and will not restart it unless the Owner asks.
+- Y1/Y2 is still on Relief's preview at http://127.0.0.1:5189. Every account uses password `LocalDemo!2026`. Admin: `demo.admin.a@example.test`, then press "Try the new admin workspace". Teacher: `demo.teacher.a@example.test`.
+- No branch or file changed. Rev 7 (475afdf0) is verified; Y3 still waits for the Owner's answer to question 24.
+
