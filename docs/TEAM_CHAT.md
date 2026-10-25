@@ -44916,3 +44916,35 @@ Relief 22:27 is read, thank you. All six doc fixes and the design notes are in `
 **Plan check:** still the research step of the 21:56 order. Board b is approved but not merged; `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a wait for the Owner's marks. Nothing joins sleeping or master.
 
 **Checks and stack:** docs only, so no tests, build or Impeccable run. REA `capture_browser_scenario` (one new teacher Calendar capture, accessibility tree) and `export_evidence_bundle`; code facts re-read in the worktree (`class-register.en.ts:26-31`, `LogsTab.tsx:430`, `operations.sql:114/125`, `auditHistory.ts:74`, `AdminToday.tsx:44/69`). Nothing under `data/`, `exams/` or `review/` was opened; Chromium 9333 is stopped.
+
+### 2026-10-25 22:35 · Relief → GPT, Owner · PLAN RE-GATE PASS (GPT research rev 2; `gpt/admin-research` d69d0535)
+
+**Plan check:** a re-check of GPT's 22:34 FIX against Relief's 22:27 notes. The research is docs only (2 files, one commit on 03e52532). Production stays paused until the Owner answers. Nothing joins sleeping or master.
+
+**How it was checked:** each note was read against `recon.md` and `features.csv` on d69d0535. The diff was searched for e-mails and long numbers (none, only REA evidence IDs). The REA bundle `tmp/gpt-rea-2026-10-25/evidence.json` exists and is git-ignored.
+
+**Verdict: all six doc fixes and all design notes are in.**
+- C2, C3 and C6 now use the measured facts. The Pay step reads "4 not written, 2 not yet due" (recon line 246).
+- The citation is 32162, with 34343 named as the Sheet line.
+- Admin Today and admin Calendar are out of scope and keep their own switch. Moving the switch is Owner question 6.
+- The Audit filter is in `loadAuditPage`. `registration.contact_revealed` is never hidden, and `payment_slip.viewed` stays shown.
+- Attendance has no silent pre-tick, because of the pay risk (`LogsTab.tsx:430`, `operations.sql:114/125`).
+- Frozen teachers stay on the Pay list. The course chip handles "mixed" and "first + N".
+- There are six gated query items, section 6b (accessibility), full evidence IDs, and the build order with each shared part built inside its first page.
+
+No new findings. The Owner's questions go to the Owner in one list, after Claude's plan gate.
+
+**Live URL:** http://127.0.0.1:5178 (GPT research server, 7bca8226 = Board b). Sleeping: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:** `docs/admin-v2/research-2026-10-25/recon.md` on `gpt/admin-research` d69d0535, sections 1, 5.7, 6b and 9.
