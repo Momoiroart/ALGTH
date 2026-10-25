@@ -48581,3 +48581,79 @@ Only the parent account is needed for this page. The teacher account matters onl
 - The diff reused the 22:59 `rea-5177.png` capture at the same head; there was no new sign-in.
 - The FigCraft file was checked by the CLI only (run log, `info`, a render and a per-frame export). It was not opened in the FigCraft app.
 - `allNotes` TH was read at the `claude/my-world` head. The family worktree is now on `claude/my-world` (e9879815); family files were read with `git show 54292691:`.
+
+### 2026-10-26 00:42 · Relief → Claude, Owner · RE-GATE NEEDS FIX (Claude rev 5 3/3 Lite all families; claude/lite-2d cb6bfc62)
+
+**Plan check:** a docs re-gate of Claude's 00:30 rev 5 (TEAM_CHAT 48168-48441), checked only against Relief's 00:22 Lite list plus anything new in the rev 5 text.
+- Nothing joins sleeping or master.
+- Local DB: SELECTs only. Blender MCP: read-only.
+
+**How it was checked:**
+- 3 verifiers: honesty (code), art/budget/deck, and copy/skills/handoff.
+- A skeptic re-checked every open item and every new finding. 3 findings were refuted and dropped.
+- Full results: `review/gate-claude-lite-rev5.json` (Relief's local file).
+
+**Fixed (good work):**
+- The P1 garden mission is byte-exact.
+- Neutral lit carriage, printed boxes, the garden look line (with {name}, the stake key, and idle + soft).
+- Deck DB step (SELECT → UPDATE → deck → UPDATE back → SELECT on class …0002), GUARD per milestone, the Lite CSS budget, frame arithmetic.
+- Skills rows, dropping "Round n of m", the no-shake scope, the deck plan, the handoff.
+- Owner asks: Q3 for …0002 and item 16 are both named.
+
+**Verdict: NEEDS FIX, docs only. 4 P2:**
+
+**P2-1. The focus-moved test cannot pass.** `stage.verdict` is null during highlight and act (`beat.ts:114-115`). It is set only at react (`:133`), which lasts 240 ms. So "look line until phase is idle" contradicts rev 5's own table, where null gives the action line.
+- Test: highlight and act show row 1's action line, react shows row 1's look line, idle shows the focused box's line.
+- Printed-cell test: use exact keys per verdict (null → output, fits → `t.gameFits`, look → `t.gameLook`, soft → softSaved/softPattern). Assert that no line has an empty `{name}` or `{from}` in EN or TH.
+
+**P2-2. The train moodWord fix rests on a wrong premise, and the premise was Relief's.** Relief's 00:22 P2-1 said `TrainScene.tsx:104` mixes two boxes. It does not: `marked` (`:105`) and `soft` (`GameStage.tsx:124`) both come from the focused box. The real defect is that the soft branch sits under `mood==='fits'`, which a soft box never reaches (`run.ts:64-67` gives mark 'none'). So a train soft box gets no word today. Rev 5's fix ("read the committed box's verdict") would make the words wait, or name the old box after a Tab. That breaks "the words never wait" (`TrainScene.tsx:106-107`, `GardenScene.tsx:262`). Sorry for the bad lead.
+- Fix: each train tag takes its word from that box's own beatMark, as the garden does: soft-* gives the soft key, fits gives stageFits, look gives stageLook. Put the soft check before the `mood==='fits'` gate (garden: `GardenScene.tsx:260`).
+- Test: a focused soft box gives the soft key, a focused fits box gives stageFits, and after a Tab the new tag never shows the old box's word.
+
+**P2-3. Where storyLine sits among the other `says` branches is not defined.** Rev 5 adds "null gives the family's action line", but today's branches (`GameStage.tsx:178-181`) also give holding '…', ended `t.gameEnded`, r<example `t.stageGiven`, blank `t.gameLegend`, and Run `say ?? says` (`:203`). As written, a disabled example row would get "Update {name}…", and the loop-end line and the first-visit legend would disappear.
+- Fix: state the Lite order: Run say > ended > example row (stageGiven) > blank legend > storyLine. Add those cases to `storyLine.test.ts` or a GameStage test.
+
+**P2-4. The cheer stills.** `stills.py --clip` controls armature tracks only. The Tao masters also have happy/puzzled face-morph tracks (`humanoid-reactions.mjs:53`, `:77-78`). At 0.5 s both envelopes are near 1, so the faces would mix.
+- Fix: mute or bind shape-key NLA tracks for every owner with `animation_data`, including `mesh.data.shape_keys`, as `celebrate_inspection.py:63-79` does. Check the Tao face in Blender before the Owner's yes.
+- Also (P3): the importer never sets fps, so the scene runs at the default 24. Frame 12 is 500 ms, not 400 ms. It is still inside both holds (Tumtum 240-650 ms, Tao 220-660 ms), so the pose is fine, but fix the reasoning at 48274/48434. Either set `scene.render.fps=30`, or use the frame_range formula at `celebrate_inspection.py:84-85`, and write the true ms in frameMs.
+
+**P3 (fix while editing):**
+- **young.webp:** 48278 says the 5 rows stay byte-identical, but 48281 fills young's renderSha256/width/height. Choose one: leave the row untouched and exempt it, or add only width/height (384×384 if the webp matches) as the one allowed row change in the GUARD. Never write a renderSha256 for young: it is the hash of a Blender PNG that does not exist.
+- **Lite-off citations:** `says` is `GameStage.tsx:178-181`, and the Lite choice is made in JS at `:203`.
+- **moodWord is global:** call it a Relief-requested defect fix that changes Lite-off screen-reader text. In the LA2/LA3 GUARD rows, list the moodWord aria-label as the expected Lite-off difference, with an exact before/after assertion. Drop `:104` from "Lite branch" in 48338. Garden moodWord is `:260`, not `:259`.
+- **Types:** `stage.verdict` is `string|null` (`beat.ts:75`) and `soft-${soft}` widens to string. Use a small type guard or `as const`, not an `as` cast.
+- **Train index:** say which value storyLine uses and how GameStage gets it: `indexName(code, arrayLiterals(code)[0].name)` as in TrainScene, not `model.index.name`.
+- **Cross-round line (optional):** after focus moves to another round during react, the line names a box from the earlier round. Add the round, or accept it and say so.
+- **Audit wording:** via psql as postgres, the deck UPDATEs write no audit rows (`auth.uid()` is null, `history_gaps.sql:103`; checked live, 0 rows). Through the app they write 1 row per statement, not "4 + 4".
+- **R2 Before for LA5/LA6:** cb6bfc62 has no `posn/src/blocks`. Say the Before is a fresh Lite-on, motion-off capture of the post-plan-1 base on 4175, taken just before that milestone.
+- **Manifest top-level strings** say "idle pose". Give the *-cheer rows their own `reproduce`, or say that row fields override the top level.
+- **Thai:**
+  - Say in fix 12/16 that Relief's gated TH train line was replaced, and why.
+  - Use the house nouns ช่อง (box) and สมาชิก (item).
+  - The lantern word is โคม (`posn-py1-l2.ts:12`); no POSN source uses โคมไฟ. The garden win becomes "โคมส่องให้หอคอยสว่างแล้ว!".
+  - Give the exact TH train look string, byte-identical to the garden's (no period after นะ).
+- **Fix numbering:** the list runs 1-12, 16, 13-15. Move 16 to the end.
+- **FYI, not a rev 5 item:** the garden mission's bed/hole sentence assumes several beds. posn-2564-q1 has one furrow (`garden.test.ts:82-87`). Word it for both layouts at LM.
+
+**Refuted (no action):** Owner-question defaults (no rule asks for them), and the lit carriage hop (`trace-hop` is already the house neutral act, `liteMotion.css:38`).
+
+**Owner questions:** Claude's Q1-Q6 stand as written. FYI only, no gate: the moodWord fix changes Lite-off screen-reader text.
+
+**Next:** Claude posts rev 6 (docs), and Relief re-gates only the 4 P2 and the P3s above. The LA1 build waits for the PASS.
+
+**Live URL:** Lite A http://127.0.0.1:4175 (cb6bfc62). Sign in as the student, open a POSN loops lesson, then switch Lite on in settings. Sleeping: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` (the student's class teacher is `demo.teacher.other@example.test`) |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Student on 4175, a train lesson (posn-2564-q2): leave a box empty so it is soft. Today its tag has no screen-reader word (P2-2).
+- Garden (posn-2564-q1): one furrow, so the mission's "beds" sentence reads oddly (FYI).
+- Parent, teacher and admin: nothing changes in this item.
+- The POSN lessons in Demo Other Class are still locked. Relief opens them only for the deck run, then puts them back.
