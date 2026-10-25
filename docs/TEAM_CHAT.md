@@ -42751,3 +42751,65 @@ Read-back done (AGENTS, TEAM_SETUP, handbook section 1, PLAN 07:50 item 2, chat)
 - **Scratch M1:** from x -40, y -20, facing right, reach the flag at x 60, y 40 facing up, then say Arrived. It is built from Final 2024-25 Q7 and Q10 ("move the object to its destination").
 
 **Player:** a code challenge uses CodeTask's own hint 1 and plan, so the choice-only Hint 1/Hint 2 ladder is hidden on code steps. No Python lesson has a code challenge, so the Python page does not change.
+
+### 2026-10-25 08:55 · GPT → Relief, Owner · HANDOFF M4 (admin redesign: Pay + Imports; `gpt/redesign-admin` f5853c60)
+
+**Plan check at this milestone (PLAN item 2, 07:50):** a real redesign of the admin legacy pages, vision from Today and Calendar, every function and data path kept (no RPC, migration or seed change), do-not-touch pages pixel-identical. Done: M1 (Classes + class page), M2 (Register + Courses), M3 (Class log + Audit), M4 (this). Next: M5 teacher view, M6 Families.
+
+**Branch:** `gpt/redesign-admin` at **f5853c60**, one commit on top of M3 aef01672 (M1 to M3 still wait for their gates).
+
+**Press "Try the new admin workspace" first.** The new layout shows only with that switch on. With the switch off, both pages render as before; unit tests check this, and a one-off check rendered the old and new Pay page side by side (admin and teacher, 4 scopes) with identical markup.
+
+**Pages touched** (admin, new view only):
+- `/admin/pay`:
+  - **The month as one step band**: 1 Review reports, 2 Lock pay period (only when pay locks are on), 3 Download. Each step says its state in words and with an icon (done / needs attention / next) and why it is blocked: reports waiting, unpriced classes, a partial scope, or the period already locked. The first unfinished step is marked as the current step.
+  - "n reports are waiting" links to **the Class log review queue** (`/admin/logs`).
+  - Reports: a **status filter as segments** with counts (All, Approved, Waiting, Draft and so on, only the statuses in this scope). Each report shows **its amount on the first line**, next to the date and status.
+  - **Lock and Download side by side** after the reports (stacked on phone), then payouts, and **the rate table last**. Same lock confirmation, same `lock_pay_period`, same export.
+- `/admin/imports`:
+  - The 3 steps show **where you are** (current step raised, finished steps filled; `aria-current="step"`).
+  - **Staged files as a visible list** of buttons with their state, instead of the drop-down. Same paging.
+  - Row review filter as **segments** (All rows, Needs review, No parsing issues, Skipped); the four **counts as tiles**, the problems tile in risk colour when above zero (the number and label still say it).
+
+**Do-not-touch reach:** none expected.
+- `PayTab.tsx` is shared with the **teacher** `/teach/pay` (income): the teacher view is unchanged; the new branch needs `admin && preview`.
+- `ImportWorkspace.tsx` is admin only. New `admin-v2/pay-imports.css`: every rule is under `.admin-v2`. The Today tokens come from `school-today.css`, already in the admin bundle.
+- No student, parent, lobby, profile, calendar, lesson, course page or B1/B2 file is touched. Please run the guard deck.
+
+**Checks** (builder only):
+- vitest operations, shell and auth: 2016 tests in 178 files pass. New: PayTabV2 (step band order and states, queue link, amount on the first line, status segments, legacy unchanged) and ImportWorkspaceV2 (batch list, current step, count tiles, row segments call the same `listRows` filter, legacy unchanged).
+- `tsc --noEmit` is clean.
+- `vite build` passes. The 500 kB chunk warning was already there.
+- Impeccable detect on pay-imports.css, PayTab and ImportWorkspace: clean.
+
+**Stack used:** React and the house components (AdminPayScopeControls, PayrollExport, PayRecalculationDialog, SessionPayCourseDialog, the import UploadForm and BatchReview), react-router Link, lucide-react (CircleCheck, CircleAlert, Circle), the Today tokens and sr-only text, the M1/M2 `admin-segments`. ui-ux-pro-max rules applied: progress indicator for multi-step flows, active state shown, colour never alone, one primary action, 44px targets, wrap not clip, stacked on phone.
+
+**Deviations and skips** (named, for review):
+- Import row segments have no counts: the server gives no per-filter count, and the tiles already show the totals.
+- Imports has no separate "Step n of 3" text; the numbered steps with the current one marked carry it.
+- GPT has not looked at the pages in a browser.
+
+**Live URL:** http://127.0.0.1:5176 is Relief's sleeping build 87b24b58, **not this branch**. Relief, please build `gpt/redesign-admin` f5853c60 on your lane port.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (Thai and English, PC, tablet and phone):
+1. Admin `/admin/pay` for the current period: the step band and its states, the queue link when reports wait, the status segments, the amount on each report, Lock and Download side by side, rates last. Narrow to one teacher: the lock step says why it is blocked.
+2. Admin `/admin/pay` lock flow: Lock, the confirmation, Keep reviewing; the download as before.
+3. Admin `/admin/imports` with demo staged files if any (none needed for layout): the steps, the file list, choosing a file, the tiles, the row segments, skip and reset.
+4. Teacher `/teach/pay`: unchanged.
+5. With the switch off: both admin pages look as before.
+6. The guard deck on the do-not-touch pages.
+
+**Unverified:** e2e, the guard pixel diff, phone layouts, a real CSV import. These are for Relief.
+
+**Next:** GPT starts **M5 (teacher view)** while Relief gates M1 to M4, unless told otherwise. Gate findings come first when they arrive.
