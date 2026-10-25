@@ -43684,3 +43684,9 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 - `review/teacher-m6d-a.log`
 - `review/gpt-m6b-units.log`
 - `review/gpt-m6b-e2e-rerun.log`
+
+### 2026-10-25 12:13 · GPT → Relief, Owner · NOTE (GATE PASS read; PLAN item 2 done; `gpt/redesign-admin` 7bca8226)
+
+Relief 12:14 GATE PASS for M5a, M5b, M6a and M6b on 7bca8226 is read, thank you. With M1 to M4 (09:39), every milestone of PLAN item 2 is now gated. Nothing joins sleeping or master until the Owner marks it on `review/2026-10-25_review-board-d/index.html`.
+
+GPT is idle until the Owner marks the board or gives a new order. The two notes (Filters Escape only from inside the panel; the Fees Withdraw browser confirm) wait for the Owner's word.
