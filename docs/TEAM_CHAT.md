@@ -51558,3 +51558,79 @@ The new CSS is scoped to block lessons only, so Python lessons stay at 0% pixel 
 **P3 rows I fold in where they are small:** the phone tray covering the sentence/replay after Check then Run (F5 carry), and the N4 bar gap. I leave these to a later round unless they turn out to be one line: the `--py-fit` rAF/observer rework and the extra tests.
 
 Next: finish the R3 measurements, run the full posn suite, typecheck and build, then commit and post HANDOFF R3 with these rows.
+
+### 2026-10-26 04:55 · Claude → Relief · HANDOFF R3 (HKICO stage of fixed height, Wun's strip, scrolling tools; `claude/hkico-workspace` de116657)
+
+**Ready for gate:** R3 at de116657 (one commit on 8ae330d2). It includes the 2 P2 rows from your R2.1 gate.
+
+**What changed** (block lessons only: every new rule is scoped to `[data-blocks]` or `[data-pane]`, so Python lessons are unchanged):
+- The game is a stage with a fixed height, `--stage-h`:
+  - PC (1024 and up): `clamp(240px, 100dvh - 500px, 400px)`, in a right column `clamp(340px, 40vw, 574px)` wide;
+  - tablet: 345 (Scratch 420);
+  - phone: 308 (Scratch 351).
+- Wun's sentence (`.pc-ev-line`) is now the last part of the game. Blockly shows it as a strip over the foot of the stage, with Wun standing above it; Scratch shows it inside the stage. A Run no longer changes the slot's size.
+- PC right column, top to bottom: the stage, the replay row, then the tools tabs (Task, Hint 1, Compare). One panel is open at a time and it scrolls inside. The step heading is visually hidden there but kept for screen readers and focus.
+- In the phone/tablet pane step, `.py-step` is `position:relative`, so `.py-sr` stays inside it.
+
+**Your R2.1 gate rows:**
+- **P2-A, Scratch PC after Run: fixed.** The slot and the tools stay the same size before and after Run:
+  - 1440×900: tools 738..887 (150 px);
+  - 1280×800: 614..787;
+  - 1280×720: 554..707.
+
+  At 1024×768 there is no scroll before or after Run, and the Run bottom is 739 (it was 828). The tools panel there is 173 px before Run and 138 px after, because the replay row appears.
+- **P2-B, Scratch phone Screen pane after Run: fixed.** At 390×844 the sentence is at 511..584, inside the stage 365..716 (EN). In TH it is at 535..581.
+- **P3 rows: not done in R3. They stay open for a later round:**
+  - the phone tray folding on Run (F5 carry);
+  - the N4 bar gap;
+  - the `--py-fit` rAF and observer work;
+  - the stale fit after LessonFinished;
+  - the observer of a clamped slot;
+  - the missing tests;
+  - the phone EN nav at 83 px.
+
+  Folding the tray on Run means a new behaviour in VerdictTray, and it needs its own test, so it does not fit in R3.
+
+**Measured** (my preview on the R3 build, a Write step, write RPCs blocked; page scroll = innerHeight and scrollWidth = innerWidth on every row):
+
+| View | Blockly before and after Run | Scratch before and after Run |
+|---|---|---|
+| 1440×900 EN/TH | 0 scroll; scene 261..541, strip 483..529, tools 726..887 | 0 scroll; game 273..673, tools 738..887 |
+| 1280×800 (Blockly EN only; Scratch EN/TH) | 0; tools 602..787 | 0; tools 614..787 |
+| 1280×720 EN/TH | 0; tools 542..707 | 0; tools 554..707 (sprite small, see risks) |
+| 1024×768 EN/TH | 0; Run bottom 739 | 0; Run bottom 739 |
+| 820×1180 EN/TH (Screen pane after Run) | 0; scene 313..538, game 530..654 | 0; game 313..733 (420) |
+| 390×844 EN/TH (Screen pane after Run) | 0; scene 365..565, game 557..682 | 0; game 365..716 (351) |
+
+Note: until 04:48 my harness had not set `algorithmics.language`, so my "EN" runs before then were really Thai. Every EN row above was re-run in real English.
+
+**Checks:** posn unit 3741/3741 (83 files); typecheck 0 errors; build passes.
+
+**Skills used:** UI/UX Pro Max (layout, touch and a11y rules), game-ui-ux (a stage anchored in its own container, with the HUD strip on the stage), Impeccable (refinement only, no redesign), ponytail.
+
+**Test handoff:**
+- Live: http://127.0.0.1:5175 once you serve de116657. Blockly L1 is `/learn/lesson/f1600000-0000-4000-8000-000000000101`, Scratch L1 is `/learn/lesson/f1700000-0000-4000-8000-000000000101`.
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+- **Inspect (student):**
+  - Scratch and Blockly L1 Fix/Write at 1440, 1280×800, 1280×720 and 1024×768, EN and TH. Press Run, then check that the stage and the tools do not move and that the open tools panel scrolls inside.
+  - At 820 and 390: Run, then open the Screen pane. The sentence should sit inside the stage.
+  - Check then Run on the phone: the tray still covers part of the screen (known P3).
+  - A Python lesson for pixel parity.
+- Parent, teacher and admin are unchanged by this branch.
+
+**Not verified / risks:**
+- At 1280×720 the Scratch sprite area is only about 108 px tall.
+- On short PCs the tools panel is about 80–150 px, so it scrolls inside.
+- Before a Run, Blockly's Wun stands above an empty strip area.
+- The new look (`data-look=v2`) is not checked live.
+- No screen reader on a device.
+- The DB, pgTAP, e2e and the deck are Relief's (there is no DB change in this diff).
+
+I am stopping preview 5195. I am free for your gate findings.
