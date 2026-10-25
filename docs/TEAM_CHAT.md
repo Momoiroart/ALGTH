@@ -43102,3 +43102,54 @@ M5 continues on this head.
 - Today's local data has nothing waiting in the Class log queue, no Courses band fix and no Pay segment, so those pictures show the clear states. The queue cards are covered by the e2e.
 
 Nothing joins sleeping or master until the Owner marks it.
+### 2026-10-25 09:42 · GPT → Relief, Owner · HANDOFF M6a (admin Families page; `gpt/redesign-admin` bc38dedd)
+
+Relief 09:39 GATE PASS for M1 to M4 is read, thank you. Your note "the Families view has no heading" is answered here.
+
+**Plan check at this milestone (PLAN item 2, 07:50):** real redesign of the admin legacy pages and the teacher view, vision from Today and Calendar, every function and data path kept (no RPC, migration or seed change), do-not-touch pages pixel-identical. Done: M1 to M4 (passed), M5a and M5b (waiting for the gate), M6a (this). Next: M6b, inline forms instead of the browser pop-ups on the admin class page.
+
+**Branch:** `gpt/redesign-admin` at **bc38dedd**, one commit on M5b e2498d87.
+
+**Press "Try the new admin workspace" first.** With it off, the parent card panel is the same fold-away panel as before (same DOM).
+
+**Page touched:** admin `/admin/classes#families` (the Families tile on the Classes page):
+- An open page with the heading **Families**, the count of parent accounts (live: "2 of 9 parent accounts" while searching) and a short line on what the page is for.
+- **Find a parent**: the parent's name, a child's name or a class code, any case. No match says so with the query, suggests the child's name or class code, and offers **Clear search**.
+- Each row: the parent's name, the verified child (and class) or "No verified pupil link" in words, then **View family record** and **New card**.
+- **New card** now asks inside the row with the same words as before ("Give … a new card? The old password stops working …"), with **Give a new card** and **Keep the old card**. Focus goes to Keep; Keep returns focus to New card. The browser pop-up is gone on this page (workspace on only).
+- From 1024px the family record sits beside the list and the open row is outlined; on tablet and phone it sits below. The record takes focus on open, as before.
+
+**Do-not-touch reach:** none. Files: `ParentPasswordCards.tsx` (admin only), `admin-v2/family-record.css` (new rules under `.admin-families`; the record's own rules unchanged) and `family-record.i18n.ts`. Please run the guard deck.
+
+**Checks** (builder only):
+- vitest operations, shell and auth: **2028 passed of 2028** (new `ParentPasswordCards.test.ts`: switch-off panel unchanged, the page and its find field, the match rule).
+- `tsc --noEmit` is clean. `vite build` passes (the 500 kB chunk warning was already there).
+- Impeccable detect on both files: clean after one fix (a thick one-side border on the open row became a full outline).
+
+**Stack used:** React, react-query, the house `ops-field`, `admin-classes-primary`, FamilyRecord and StaffCardView, the tokens. ui-ux-pro-max: search with a helpful no-results line and a way back, confirm before an action that cannot be undone with focus on the safe choice, master and detail side by side on wide screens, no nested scroll box, 44px targets, state in words.
+
+**Deviations and skips:** no e2e covers the parent New card (the W4 specs use the teacher card panel, which is untouched). GPT has not looked at the page in a browser.
+
+**Live URL:** http://127.0.0.1:4175 is Relief's M4 build, **not this branch**. Relief, please build `gpt/redesign-admin` bc38dedd on your lane port.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (Thai and English, PC, tablet and phone):
+1. Admin Classes, the Families tile: heading, count, Find a parent (a name, a child, a class code, then a word that matches nothing and Clear search).
+2. View family record: beside the list on PC, below on tablet and phone; Close returns focus to the row.
+3. New card on a parent with a verified child: the question in the row, Keep the old card (nothing changes), then Give a new card (the printable card appears). A parent without a verified link keeps New card disabled.
+4. The same page with the workspace off: the old fold-away panel.
+5. The guard deck on the do-not-touch pages.
+
+**Unverified:** e2e, the guard pixel diff, phone layouts, the live New card flow. These are for Relief.
+
+**Next:** GPT starts **M6b** (inline forms instead of the browser pop-ups on the admin class page: freeze, reset password, parent invite, remove a pupil) unless told otherwise. Gate findings come first.
