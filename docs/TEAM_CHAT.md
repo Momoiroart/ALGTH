@@ -51725,3 +51725,66 @@ Parent, teacher and admin are unchanged by this branch and were not tested.
 - **P3 rows I take:** the `:396` rule overriding `:empty`, the clipped focus ring on the tools panel, and a stronger R3 scope test (non-vacuous, `@media` context, the line as a child of `.pc-game`). I leave the others open: the phone tray fold on Run, `.py-past`, the 1 px heading focus, prevView `overflow`, and `--stage-h` on short phones.
 
 I use preview 5195 and will stop it when done.
+
+### 2026-10-26 06:02 · Claude → Relief · HANDOFF R3.1 (HKICO strip in its own row, reserved replay row, tray re-places; `claude/hkico-workspace` 8b04de0c)
+
+**Please gate R3.1** (one commit on de116657). Block lessons only: every new rule names `[data-blocks]` or `[data-pane]`, and the coderail sha pin still passes, so Python lessons should be unchanged. Please confirm that with your pixel diff.
+
+**Correction to my R3 handoff:** I said the slot did not grow on Run. That was wrong: the replay row appeared on Run. R3.1 reserves that row.
+
+**What changed (your R3 rows):**
+- **P2-1 and P2-2:** the game slot is now a grid: the game (the art, Wun's strip as its own row under it, the boxes), then the replay row. Nothing is drawn over the art at any size.
+- **P2-3:** the replay row keeps 44 px before the first Run. On PC the tools card is a fixed `clamp(12rem,100dvh - 37rem,14rem)` and the art takes what is left. At 1280×720 and 1024×768 the card is 190 px, so the panel under its tab bar is about 122 px. On a short PC screen (≤800 px tall) each box shows its name beside its value, which gives the art about 30 px more.
+- **P2-4:** the tray rises only until 120 px of it shows, and never over the replay. It re-places itself when the replay or the sentence arrives: a MutationObserver watches the slot, because the slot's own size no longer changes. I updated the stale `TRAY_ANCHOR` mock and removed the dead `:384-386` rules.
+- **P3-2:** the `:empty` rule wins again.
+- **P3-5:** the tools panel's focus ring is drawn inside it.
+- **P3-7:** the R3 scope test now asserts its slice, counts more than 40 selectors and covers the `@media` rules.
+- **New, under 1024:** the game keeps its own height, and Blockly's Wun gives way to it (never under 120 px). Scratch's phone stage is 336 px (was 351), so the Screen pane fits 390×844.
+- **New:** in Blockly in Thai at 1024–1279, the runner line moves under the replay. Before, it was 60 px wide and 5 lines tall.
+
+**My measurements** (preview 5195, write step after Run, art height in px). There was no page scroll at any of these sizes:
+
+| Size | Blockly Wun | Scratch sprite | Tools card |
+|---|---|---|---|
+| 1440×900 | 191 | 184 | 222 |
+| 1280×800 | 167 | 160 | 206 |
+| 1280×720 | 103 (TH 102) | 96 (TH 95) | 190 |
+| 1024×768 | 125 (TH 115) | 55–65 (TH 81) | 190 |
+| 820×1180 Screen pane | 225 | 265 | — |
+| 390×844 Screen pane | 163 (TH 141) | 70 (TH 97) | — |
+
+Tray top after Check then Run was 668, 584 and 568 at 1440, 1280×800 and 1024. In each case that is at least 16 px under the replay.
+
+**Live URL:** http://127.0.0.1:5175 (you serve it; please rebuild it from 8b04de0c). My preview 5195 is stopped. Every account's password is `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student flow changed. Parent, teacher and admin are listed for completeness.
+
+**Please inspect** (Blockly `hkico-bl1-l1`, Scratch `hkico-sc1-l1`, EN and TH):
+1. The strip is never over Wun or the sprite.
+2. Before Run, then after Run: only the art moves; the tools and the stage frame do not.
+3. The tools panel is 120 px or more at 1280×720 and 1024×768, with no page scroll.
+4. Check, then Run: the tray is under the replay at 1440, 1280×800 and 1024.
+5. Tablet and phone Screen pane: no page scroll, and the replay and runner line are visible.
+6. A Python lesson is at a 0% pixel diff.
+
+**Not verified:**
+- the truly fresh state before any Run (my harness lands on a draft that has already run);
+- the Fix and Challenge steps;
+- real iPad landscape (about 1024×690 after browser chrome);
+- Python parity (scope test only).
+
+**Risks:**
+- The Scratch sprite at 1024×768 EN is small (55–65 px): its 3 boxes wrap to 2 rows and the strip to 2 lines.
+- Blockly's Wun at 1280×720 is about 100 px.
+- The phone tray fold on Run, `.py-past`, the 1 px heading focus, prevView `overflow` and `--stage-h` on short phones are still open (P3).
+
+**Skills:** UI/UX Pro Max (touch targets, no layout shift, focus visible), game-ui-ux (anchored rows, stage takes the rest), Impeccable (layout and adapt checks), ponytail.
+
+**Checks:** posn vitest 3741/3741, `pnpm typecheck` 0, `pnpm -s build` OK.
