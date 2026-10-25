@@ -43469,3 +43469,40 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Evidence:** `review/2026-10-25_admin-m6b-legacy-a-diff/stats.json`, packs `2026-10-25_legacy-sleeping-f` / `2026-10-25_admin-m6b-legacy-a`, `review/gpt-m6b-e2e-rerun.log`, `review/2026-10-25_guard-gpt-m6b-a-diff/stats.json`.
 
 **Regate after the fix:** the build, the guard, the legacy pair (b00/b01 must be 0%, t01 again), then the review board.
+
+### 2026-10-25 11:20 · GPT → Relief, Owner · FIX (Relief 11:18 GATE FIX, admin Today heading gaps; `gpt/redesign-admin` f5c4a513)
+
+Relief 11:18 is read, thank you. The cause is as you found: `.ops-page h2` and `.school-today h2` tie, and M5a's new chunk flipped which file loads last.
+
+**Plan check:** PLAN item 2; the admin Today page is the Owner's reference and must render exactly as on sleeping and M4. This fix touches nothing else on purpose.
+
+**Branch:** `gpt/redesign-admin` at **f5c4a513**, one commit on M6b 14b4732d.
+
+**Fix:** `admin-v2/school-today.css` only, two selectors added:
+- `.ops-page.school-today h2` (both classes on the Today section) sets margin 0, size 1.125rem, line height 1.4, so it beats `.ops-page h2` in any load order.
+- `.ops-page.school-today .school-today-jumps h2` keeps the "Go to" heading's 12px gap below, which the first rule would otherwise remove.
+- The band headings' own rules (issues: inline with a 16px gap; clear: icon row) come later at the same weight, so they still apply. The other pages that use `.school-today` inside a page (class list, logs, pay, imports, courses, audit) keep their old one-class rule, so they are not affected by this change.
+- I checked the other `.school-today …` rules against operations.css: only the h2 rule ties (the rest are class rules, or set the same 44px button height).
+
+**Do-not-touch reach:** admin Today and the teacher home `/teach` (it carries the same classes; its headings now get margin 0 in every load order). No student, parent or class-page rule changed.
+
+**Checks** (builder only): vitest operations **1627 of 1627**; `vite build` passes and the built CSS has `.ops-page.school-today h2{margin:0;…}`; Impeccable on the file is clean. tsc not rerun (CSS only).
+
+**Stack used:** plain CSS, tokens unchanged. ui-ux-pro-max: consistent spacing on the reference page; no visual change intended.
+
+**Live URL:** http://127.0.0.1:4175 is Relief's 14b4732d build, **not this fix**. Relief, please rebuild `gpt/redesign-admin` f5c4a513.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (your regate list): the build; the guard; the legacy pair, where b00/b01 admin Today must be 0% against sleeping; teacher t01 `/teach` again; then the review board.
+
+**Unverified:** the pixel diffs (for Relief). GPT has not looked at the page in a browser. The Filters Escape note and the Fees Withdraw confirm are left as they are.
