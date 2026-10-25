@@ -80,6 +80,33 @@ export function weekDays(learnedAt: (string | null | undefined)[], now = Date.no
   return Array.from({ length: 7 }, (_, index) => { const key = bangkokDay(new Date(now - (6 - index) * DAY_MS)); return { key, learned: learned.has(key), today: index === 6 }; });
 }
 
+/** Bangkok days from today to an instant: 0 today, 1 tomorrow (so 23:30 tonight and 00:30 tomorrow differ). */
+export const daysUntil = (value: string, now = Date.now()) =>
+  Math.round((Date.parse(`${bangkokDay(value)}T00:00:00Z`) - Date.parse(`${bangkokDay(new Date(now))}T00:00:00Z`)) / DAY_MS);
+
+/** The cancelled class worth a notice on Next class: only one that falls before the next scheduled class. */
+export const cancelNotice = <T extends { starts_at: string }>(cancelled: T | undefined, next: T | undefined) =>
+  cancelled && next && Date.parse(cancelled.starts_at) < Date.parse(next.starts_at) ? cancelled : undefined;
+
+// Teacher notes the parent has not seen yet. shortcut: seen time is per device in localStorage, upgrade to a server
+// read-state table (GATED) if parents use several devices.
+type Note = { id: string; created_at: string };
+export const notesSeenKey = (userId: string, childId: string) => `algorithmics.family.notesSeen:${userId}:${childId}`;
+/** The saved seen time; null when there is none, it does not parse or storage throws (then no note counts as new). */
+export function readNotesSeen(storage: () => Pick<Storage, 'getItem'>, key: string) {
+  try { const time = Date.parse(storage().getItem(key) ?? ''); return Number.isNaN(time) ? null : time; } catch { return null; }
+}
+/** Notes newer than the seen time. A first visit has no seen time, so nothing is new. */
+export const unseenNoteIds = (notes: Note[], seen: number | null) =>
+  new Set(seen === null ? [] : notes.filter(note => Date.parse(note.created_at) > seen).map(note => note.id));
+/** After a good render, saves the newest loaded note's time (not the device clock, which may run fast). Never while the
+ * notes could not be read; a failed write is ignored. With no notes yet the time is 1970, so the first note is new. */
+export function writeNotesSeen(storage: () => Pick<Storage, 'setItem'>, key: string, { notes, notesUnavailable }: { notes: Note[]; notesUnavailable: boolean }) {
+  if (notesUnavailable) return;
+  const newest = Math.max(0, ...notes.map(note => Date.parse(note.created_at)));
+  try { storage().setItem(key, new Date(newest).toISOString()); } catch { /* private mode or blocked storage */ }
+}
+
 export type CalendarDay = { key: string; day: number; inMonth: boolean };
 /** Weeks (Monday first) covering a month; month is 0-11. Only weeks that touch the month are kept. */
 export function monthGrid(year: number, month: number): CalendarDay[][] {

@@ -41,10 +41,15 @@
 .family-next{font-weight:700;color:var(--color-primary)}
 .family-bar{height:10px;border-radius:99px;background:var(--color-border);overflow:hidden;margin:4px 0}
 .family-bar span{display:block;height:100%;background:var(--color-primary);border-radius:inherit}
-.family-notes li{padding:12px 14px;border-radius:14px;background:var(--color-primary-soft);overflow-wrap:anywhere}
+/* Teacher notes: a note the parent has not seen yet is tinted and says New in words; the rest are plain. */
+.family-notes li{padding:12px 14px;border-radius:14px;border:1px solid var(--color-border);overflow-wrap:anywhere}
+.family-notes li[data-unread]{background:var(--color-primary-soft);border-color:transparent}
 .family-notes li+li{margin-top:8px}
 .family-notes p{margin:0}
-.family-notes small,.family-badges small{display:block;color:var(--color-muted);font-size:13px;margin-top:4px}
+.family-notes .family-note-meta{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:var(--color-muted);font-size:13px;font-weight:700}
+.family-new{padding:1px 8px;border-radius:99px;background:var(--color-primary);color:var(--color-on-primary);font-size:12px;line-height:1.5}
+.family-count-pill{padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px;font-weight:800}
+.family-badges small{display:block;color:var(--color-muted);font-size:13px;margin-top:4px}
 .family-schedule li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-border)}
 .family-schedule li:last-child{border-bottom:0}
 .family-schedule time{font-weight:800}
@@ -151,9 +156,6 @@
 /* Celebrate again: the status icon is a button when the child learned this week. */
 .family-page button.family-status-icon{padding:0;border:0;color:inherit;cursor:pointer;transition:transform .2s}
 .family-page button.family-status-icon:hover{transform:rotate(-8deg) scale(1.08)}
-/* Teacher notes feel like little letters. */
-.family-notes li{position:relative;padding-left:44px}
-.family-quote{position:absolute;left:12px;top:12px;color:var(--color-primary);opacity:.6}
 /* Calendar: days light up on hover; a new month slides in. */
 .fam-calendar-grid td:not([data-out]){transition:background .15s}
 .fam-calendar-grid td:not([data-out]):hover{background:var(--color-primary-soft)}
@@ -167,12 +169,16 @@
    and the per-day label carry the meaning, the green is extra. */
 .family-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .family-week-days li{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--color-muted)}
-.family-week-dot{display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1;border-radius:50%;border:2px dashed var(--color-border);color:#fff}
-.family-week-days li[data-learned] .family-week-dot{border:none;background:#22804a}
+.family-week-dot{display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1;border-radius:50%;border:2px solid var(--color-muted);color:var(--color-on-primary)}
+.family-week-days li[data-learned] .family-week-dot{border-color:var(--color-primary);background:var(--color-primary)}
 .family-week-days li[data-today]{color:var(--color-ink)}
 .family-week-days li[data-today] .family-week-dot{outline:3px solid var(--color-primary);outline-offset:2px}
-.family-panel .family-week-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.family-week-facts li{padding:6px 12px;border-radius:99px;background:var(--color-primary-soft);font-weight:700;font-size:14px}
+/* The two counts, number first to the eye (the term stays first for screen readers). */
+.family-week-stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin:18px 0 0}
+.family-week-stats div{display:flex;flex-direction:column-reverse}
+.family-week-stats dd{margin:0;font-size:26px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.family-week-stats dt{color:var(--color-muted);font-size:14px;font-weight:700}
+.family-week .family-week-stats+p{margin:10px 0 0;color:var(--color-muted)}
 /* The child's world: the three places of My World, full width above badges and activity. */
 .family-world{grid-column:1/-1}
 .family-world-sub{color:var(--color-muted);margin:-6px 0 12px}
@@ -192,22 +198,34 @@
 
 .family-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
 .family-top .family-status{align-items:center}
-.family-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+/* Phone one column; tablet two, with Next class and Teacher notes full width; wide 7/5 over 5/7. */
+.family-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:768px){.family-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.family-cards>:is(.family-next-class,.family-reports){grid-column:1/-1}}
+@media(min-width:1100px){.family-cards{grid-template-columns:repeat(12,minmax(0,1fr))}.family-cards>:is(.family-next-class,.family-courses){grid-column:span 7}.family-cards>:is(.family-reports,.family-week),.family-skeleton .family-cards>span{grid-column:span 5}.family-skeleton .family-cards>span:nth-child(3n+1){grid-column:span 7}}
 .family-card>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
 .family-card>header h2{margin:0}
 .family-page button.family-card-link{display:inline-flex;align-items:center;gap:6px;padding:0 6px;border:0;background:none;color:var(--color-primary)}
 .family-page button.family-card-link:hover{text-decoration:underline}
-.family-next-when{display:grid;gap:2px;margin:0}
-.family-next-when strong{font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums}
-.family-next-when span{color:var(--color-muted);font-weight:700}
-.family-next-class h3{margin:16px 0 4px;font-size:14px;color:var(--color-muted)}
-.family-next-later li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--color-border)}
-.family-next-later time{font-weight:700;font-variant-numeric:tabular-nums}
-.family-next-later span{color:var(--color-muted);text-align:right}
+/* Next class: a cancelled class before it says so in words (the icon and tint are extra), then when, where and who. */
+.family-next-class{--fam-warn:#9a3412;--fam-warn-bg:#fff1e7;--fam-warn-line:#f6cfb4}
+:root[data-theme=dark] .family-next-class{--fam-warn:#fdba8c;--fam-warn-bg:#3a1d0e;--fam-warn-line:#7c3a1a}
+.family-next-class .family-next-notice{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--fam-warn-line);border-radius:12px;background:var(--fam-warn-bg);color:var(--fam-warn)}
+.family-next-notice svg{flex:none;margin-top:3px}
+.family-next-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0}
+.family-next-when strong{font-size:26px;line-height:1.3}
+.family-next-when span{color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
+.family-next-when .family-next-in{padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px}
+.family-panel .family-next-facts{display:grid;gap:6px;margin-top:12px}
+.family-next-facts li{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.family-next-facts svg{flex:none;color:var(--color-muted)}
+.family-next-class .family-next-later{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--color-border);color:var(--color-muted)}
+.family-next-later b{color:var(--color-ink);font-variant-numeric:tabular-nums}
+/* Courses sit two across once their card is wide enough. */
+.family-courses{container:fam-courses/inline-size}
+@container fam-courses (min-width:560px){.family-course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}.family-course-list .family-course+.family-course{border-top:0;margin-top:0;padding-top:0}}
 .family-schedule-area{display:grid;gap:12px;min-width:0}
 .family-more{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 @media(max-width:1100px){.family-top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.family-cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.family-more{grid-template-columns:1fr}}
 
 /* Loading, failure and linking (PLAN item 3, F3): the page's own shape while it loads; a failure says so and offers a retry. */

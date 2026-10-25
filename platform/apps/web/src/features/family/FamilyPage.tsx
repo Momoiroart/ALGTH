@@ -1,16 +1,20 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ArrowRight, BookOpen, TriangleAlert, CalendarCheck2, CalendarDays, Check, CheckCircle2, Code2, Globe2, Lock, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, TriangleAlert, CalendarCheck2, CalendarDays, Check, CheckCircle2, CircleSlash, Code2, Globe2, Lock, MapPin, MessageSquareText, Moon, Sparkles, Sprout, Trophy, User, Users, type LucideIcon } from 'lucide-react';
+import { denseCalendarEn } from '../../i18n/denseCalendar.en';
+import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
+import { denseBranchIdentity } from '../operations/denseDayModel';
+import type { ScheduleRoom } from '../schedule/scheduleModel';
 import { Avatar } from '../student/Avatar';
 import { AlgonovaLink } from '../student/LearnsElsewhere';
 import { placeIcon } from '../student/WorldPlaces';
 import { worldPlaces } from '../student/worldGrowth';
 import { useFamilyCopy } from './copy';
 import { FamilyCalendar } from './FamilyCalendar';
-import { childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, groupMoments, nextOpenLesson, openLessonIds, weekDays, type ChildStatus } from './familyModel';
+import { cancelNotice, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, daysUntil, groupMoments, nextOpenLesson, notesSeenKey, openLessonIds, readNotesSeen, unseenNoteIds, weekDays, writeNotesSeen, type ChildStatus } from './familyModel';
 import './family.css';
 
 // The family page is read in a spare minute: who, how is it going, what's next, what did the teacher
@@ -33,6 +37,21 @@ export async function childClasses(client: Pick<SupabaseClient, 'from'>, classId
   const result = await client.from('classes').select('id,name,status,learning_platform,branch').in('id', classIds);
   if (result.error?.code !== '42703') return result;
   return await client.from('classes').select('id,name,status').in('id', classIds);
+}
+
+type Session = { id: string; class_id: string; starts_at: string; ends_at?: string; room_id?: string | null };
+/** The child's next scheduled classes, plus the first cancelled one if it falls before them (read apart, so a run of
+ * cancelled classes never pushes the next real one out of the limit), and the next class's room. Only the time is read
+ * from a cancelled class, never why. Both reads are scoped to this child's classes. */
+export async function childSessions(client: Pick<SupabaseClient, 'from'>, classIds: string[], now = new Date().toISOString()) {
+  const [scheduled, cancelled] = await Promise.all([
+    client.from('sessions').select('id,class_id,starts_at,ends_at,room_id').in('class_id', classIds).eq('status', 'scheduled').gte('starts_at', now).order('starts_at').limit(10),
+    client.from('sessions').select('id,class_id,starts_at').in('class_id', classIds).eq('status', 'cancelled').gte('starts_at', now).order('starts_at').limit(1),
+  ]);
+  const sessions = (scheduled.data ?? []) as Session[]; const roomId = sessions[0]?.room_id;
+  const rooms = roomId ? await client.from('rooms').select('id,name,branch').in('id', [roomId]) : undefined;
+  return { sessions, sessionsUnavailable: !!scheduled.error, cancelled: cancelNotice((cancelled.data ?? [])[0] as Session | undefined, sessions[0]),
+    room: (rooms?.data ?? [])[0] as ScheduleRoom | undefined };
 }
 
 /** Verified children of the signed-in parent. */
@@ -75,8 +94,8 @@ function useChildDetails(childId: string | undefined) {
       client.from('class_courses').select('class_id,course_id').in('class_id', classIds),
       client.from('class_lesson_access').select('class_id,lesson_id,state,open_at').in('class_id', classIds),
       childClasses(client, classIds),
-      client.from('sessions').select('id,class_id,starts_at').in('class_id', classIds).eq('status', 'scheduled').gte('starts_at', new Date().toISOString()).order('starts_at').limit(10),
-    ]) : [none, none, none, none];
+      childSessions(client, classIds),
+    ]) : [none, none, none, { sessions: [], sessionsUnavailable: false, cancelled: undefined, room: undefined }];
     if (classCourses.error || access.error) throw new Error('courses');
     const courseIds = [...new Set(classCourses.data.map(row => row.course_id as string))];
     const [courses, lessons] = courseIds.length ? await Promise.all([
@@ -92,7 +111,7 @@ function useChildDetails(childId: string | undefined) {
       totals: childCourseTotals(classIds, classCourses.data, access.data, lessonRows, progress.data, courses.data.map(course => course.id)),
       open: openLessonIds(classIds, access.data),
       classIds, classes: (classes.data ?? []) as { id: string; name: string; learning_platform?: string | null; branch?: string | null }[], classesUnavailable: !!classes.error,
-      sessions: sessions.data ?? [], sessionsUnavailable: !!sessions.error,
+      ...sessions,
     };
   } });
 }
@@ -120,6 +139,7 @@ function InviteForm({ open }: { open: boolean }) {
 
 const statusIcon: Record<ChildStatus, LucideIcon> = { active: Sparkles, starting: Sprout, quiet: Moon, waiting: CalendarDays, elsewhere: Globe2 };
 
+const storage = () => window.localStorage;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Scroll to a section and let it glow briefly, so the parent sees where they landed. */
@@ -134,9 +154,18 @@ export function FamilyPage() {
   const childId = children.data?.some(child => child.id === chosen) ? chosen : children.data?.[0]?.id;
   const child = children.data?.find(item => item.id === childId);
   const details = useChildDetails(childId); const data = details.data;
+  // Read the seen time once per child, before this visit saves the new one, so a refetch does not clear "New".
+  const seenKey = auth.session && childId ? notesSeenKey(auth.session.user.id, childId) : '';
+  const seen = useMemo(() => seenKey ? readNotesSeen(storage, seenKey) : null, [seenKey]);
+  useEffect(() => { if (seenKey && data) writeNotesSeen(storage, seenKey, data); }, [seenKey, data]);
   const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   const date = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(value));
-  const day = (value: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(value));
+  const dayShort = (value: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(value));
+  const time = (value: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Bangkok' }).format(new Date(value));
+  const branchName = (branch: string | null | undefined) => {
+    const identity = denseBranchIdentity(branch);
+    return identity.name && ((auth.locale === 'en' ? denseCalendarEn : denseCalendarTh).branchNames[identity.key] ?? identity.name);
+  };
   const retry = (refetch: () => unknown, message: string) => <div role="alert" className="family-panel family-error"><TriangleAlert size={22} aria-hidden="true"/><p>{message}</p><button type="button" onClick={() => void refetch()}>{t.tryAgain}</button></div>;
   // The page's own shape while it loads (after admin Today), so nothing jumps when the data arrives.
   const skeleton = (message: string, top: boolean) => <div className="family-skeleton" aria-busy="true">
@@ -164,6 +193,12 @@ export function FamilyPage() {
     const days = weekDays([...weekDone.map(row => row.completed_at), ...data.xpRows.map(row => row.created_at), ...data.runTimes]);
     const weekday = (key: string, style: 'short' | 'long') => new Intl.DateTimeFormat(locale, style === 'short' ? { weekday: 'short', timeZone: 'UTC' } : { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
     const placeLocale = auth.locale === 'en' ? 'en' : 'th';
+    const unseen = unseenNoteIds(data.notes, seen);
+    const note = (item: { id: string; body: string; created_at: string }) => <li key={item.id} data-unread={unseen.has(item.id) || undefined}>
+      <p className="family-note-meta">{unseen.has(item.id) && <span className="family-new">{t.noteNew}</span>}<time dateTime={item.created_at}>{dayShort(item.created_at)}</time></p>
+      <p>{item.body}</p>
+    </li>;
+    const lessons = weekDone.length; const tries = data.weekRuns;
     band = <section className="family-status" data-status={status} aria-labelledby="family-child-name family-status-title">
         {status === 'active'
           ? <button type="button" className="family-status-icon" onClick={() => setParty(value => value + 1)} aria-label={t.celebrate}><StatusIcon size={26} aria-hidden="true"/></button>
@@ -179,31 +214,40 @@ export function FamilyPage() {
         <header><h2 id="family-next-title"><CalendarDays size={20} aria-hidden="true"/>{t.tileNext}</h2>
           <button type="button" className="family-card-link" onClick={() => goTo('family-calendar')}>{t.fullSchedule}<ArrowRight size={16} aria-hidden="true"/></button></header>
         {data.sessionsUnavailable ? <p role="status">{t.scheduleUnavailable}</p> : !next ? <p>{t.tileNextNone}</p> : <>
-          <p className="family-next-when"><strong>{day(next.starts_at)}</strong><span>{className(next.class_id)}</span></p>
-          {later.length > 0 && <><h3>{t.thenNext}</h3><ul className="family-next-later">{later.slice(0, 2).map(item => <li key={item.id}><time dateTime={item.starts_at}>{day(item.starts_at)}</time><span>{className(item.class_id)}</span></li>)}</ul></>}
+          {data.cancelled && <p className="family-next-notice" role="note"><CircleSlash size={18} aria-hidden="true"/><span><b>{t.cancelledOn(dayShort(data.cancelled.starts_at))}</b> {t.nextBelow}</span></p>}
+          <p className="family-next-when"><strong><time dateTime={next.starts_at}>{dayShort(next.starts_at)}</time></strong>
+            <span>{next.ends_at ? t.timeRange(time(next.starts_at), time(next.ends_at)) : t.clock(time(next.starts_at))}</span>
+            <span className="family-next-in">{t.inDays(daysUntil(next.starts_at))}</span></p>
+          <ul className="family-next-facts">
+            <li><Users size={18} aria-hidden="true"/>{className(next.class_id)}</li>
+            {data.room && <li><MapPin size={18} aria-hidden="true"/>{[t.roomLine(data.room.name), branchName(data.room.branch ?? classBranch(next.class_id))].filter(Boolean).join(' · ')}</li>}
+            <li><User size={18} aria-hidden="true"/>{t.teacherLabel}</li>
+          </ul>
+          {later[0] && <p className="family-next-later">{t.thenNext} <b><time dateTime={later[0].starts_at}>{`${dayShort(later[0].starts_at)} · ${t.clock(time(later[0].starts_at))}`}</time></b></p>}
         </>}
       </section>
-      <section className="family-panel family-card family-reports" id="family-reports" aria-labelledby="family-reports-title"><h2 id="family-reports-title"><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>
+      <section className="family-panel family-card family-reports" id="family-reports" aria-labelledby="family-reports-title">
+        <header><h2 id="family-reports-title"><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>{unseen.size > 0 && <span className="family-count-pill">{t.notesNewCount(unseen.size)}</span>}</header>
         {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? <p>{t.noNotes}</p> : <>
-          <ul className="family-notes">{data.notes.slice(0, 3).map(item => <li key={item.id}><Quote className="family-quote" size={22} aria-hidden="true"/><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul>
-          {data.notes.length > 3 && <details><summary>{t.allNotes(data.notes.length)}</summary><ul className="family-notes">{data.notes.slice(3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul></details>}
+          <ol className="family-notes">{data.notes.slice(0, 3).map(note)}</ol>
+          {data.notes.length > 3 && <details><summary>{t.allNotes(data.notes.length)}</summary><ol className="family-notes">{data.notes.slice(3).map(note)}</ol></details>}
         </>}
       </section>
       <section className="family-panel family-card family-week" id="family-week" aria-labelledby="family-week-title"><h2 id="family-week-title"><CalendarCheck2 size={20} aria-hidden="true"/>{t.weekTitle}</h2>
         <ol className="family-week-days" aria-label={t.weekDays}>{days.map(item => {
           const name = item.today ? `${weekday(item.key, 'long')}, ${t.today}` : weekday(item.key, 'long');
           return <li key={item.key} data-learned={item.learned || undefined} data-today={item.today || undefined}>
-            <span aria-hidden="true">{weekday(item.key, 'short')}</span>
             <span className="family-week-dot" role="img" aria-label={item.learned ? t.dayLearned(name) : t.dayRest(name)}>{item.learned && <Check size={18} aria-hidden="true"/>}</span>
+            <span aria-hidden="true">{item.today ? t.today : weekday(item.key, 'short')}</span>
           </li>;
         })}</ol>
-        <ul className="family-week-facts">
-          <li>{t.weekLearnedDays(days.filter(item => item.learned).length)}</li>
-          {weekDone.length > 0 && <li>{t.weekNoHint(weekDone.filter(row => row.hints_used === 0).length, weekDone.length)}</li>}
-        </ul>
+        <dl className="family-week-stats">
+          {[t.weekLessons(lessons), t.weekTries(tries)].map(stat => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
+        </dl>
+        {!lessons && !tries && status !== 'quiet' && <p>{t.weekNone}</p>}
       </section>
       <section className="family-panel family-card family-courses" id="family-courses" aria-labelledby="family-courses-title"><h2 id="family-courses-title"><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
-        {!courses.length ? elsewhere ? <><p>{t.elsewhereCourses}</p><AlgonovaLink label={t.elsewhereLink} newTab={t.newTab}/></> : <p>{t.noCourses}</p> : courses.map(total => {
+        {!courses.length ? elsewhere ? <><p>{t.elsewhereCourses}</p><AlgonovaLink label={t.elsewhereLink} newTab={t.newTab}/></> : <p>{t.noCourses}</p> : <div className="family-course-list">{courses.map(total => {
           const upNext = nextOpenLesson(total.courseId, data.lessons, data.open, completed);
           return <div className="family-course" key={total.courseId}>
             <h3>{courseName(total.courseId)}</h3>
@@ -213,7 +257,7 @@ export function FamilyPage() {
               <p className="family-next">{upNext ? t.nowOn(label(upNext.title, auth.locale, t.discoveryFallback)) : t.allOpenDone}</p>
             </>}
           </div>;
-        })}
+        })}</div>}
       </section>
       </div>
       <div className="family-schedule-area">

@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
 import { familyEn } from '../../i18n/family.en';
 import { familyTh } from '../../i18n/family.th';
-import { bangkokDay, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson, weekDays } from './familyModel';
+import { childSessions } from './FamilyPage';
+import { bangkokDay, cancelNotice, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, daysUntil, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson, notesSeenKey, readNotesSeen, unseenNoteIds, weekDays, writeNotesSeen } from './familyModel';
 
 const now = Date.parse('2026-09-27T12:00:00Z');
 const classCourses = [{ class_id: 'class-a', course_id: 'luau' }, { class_id: 'class-b', course_id: 'robotics' }];
@@ -146,5 +148,127 @@ describe('weekDays', () => {
     expect(days.map(day => day.key)).toEqual(['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27']);
     expect(days.filter(day => day.learned).map(day => day.key)).toEqual(['2026-09-22', '2026-09-27']);
     expect(days.map(day => day.today)).toEqual([false, false, false, false, false, false, true]);
+  });
+  it('runs Tue 20 to Mon 26 Oct on Mon 26 Oct (Relief 00:46)', () => {
+    const days = weekDays([], Date.parse('2026-10-26T03:00:00Z'));
+    expect([days[0].key, days[6].key]).toEqual(['2026-10-20', '2026-10-26']);
+  });
+});
+
+type Result = { data: unknown; error: { code: string } | null };
+// Records the PostgREST calls and answers each awaited query with the next queued result (as courseMap.test.ts does).
+function fakeClient(results: Result[]) {
+  const calls: unknown[][] = [];
+  const client = { from: (table: string) => {
+    calls.push(['from', table]);
+    const chain: Record<string, unknown> = {};
+    for (const name of ['select', 'eq', 'in', 'gte', 'order', 'limit']) chain[name] = (...args: unknown[]) => { calls.push([name, ...args]); return chain; };
+    chain.then = (resolve: (value: Result) => unknown, reject: (reason: unknown) => unknown) => Promise.resolve(results.shift() ?? { data: [], error: null }).then(resolve, reject);
+    return chain;
+  } };
+  return { calls, client: client as never };
+}
+
+describe('next class (Parent Home rev 5)', () => {
+  const mon26 = Date.parse('2026-10-26T03:00:00Z'); // 10:00 Monday in Bangkok
+  it('counts Bangkok days, across Bangkok midnight', () => {
+    expect(daysUntil('2026-11-07T03:30:00Z', mon26)).toBe(12);
+    expect(daysUntil('2026-10-31T03:30:00Z', mon26)).toBe(5);
+    expect(daysUntil('2026-10-26T12:00:00Z', mon26)).toBe(0);
+    expect(daysUntil('2026-10-26T16:59:00Z', mon26)).toBe(0); // 23:59 Bangkok
+    expect(daysUntil('2026-10-26T17:00:00Z', mon26)).toBe(1); // 00:00 Bangkok on Tuesday
+    expect(daysUntil('2026-10-27T03:00:00Z', Date.parse('2026-10-26T16:30:00Z'))).toBe(1); // 23:30 Bangkok, Monday
+    expect([familyEn.inDays(0), familyEn.inDays(1), familyEn.inDays(12)]).toEqual(['today', 'tomorrow', 'in 12 days']);
+    expect([familyTh.inDays(0), familyTh.inDays(1), familyTh.inDays(12)]).toEqual(['วันนี้', 'พรุ่งนี้', 'อีก 12 วัน']);
+  });
+  it('shows a cancelled class only when it comes before the next scheduled one', () => {
+    const next = { id: 's1', starts_at: '2026-11-07T03:30:00Z' };
+    expect(cancelNotice({ id: 'c1', starts_at: '2026-10-31T03:30:00Z' }, next)?.id).toBe('c1');
+    expect(cancelNotice({ id: 'c2', starts_at: '2026-11-14T03:30:00Z' }, next)).toBeUndefined();
+    expect(cancelNotice({ id: 'c1', starts_at: '2026-10-31T03:30:00Z' }, undefined)).toBeUndefined();
+    expect(cancelNotice(undefined, next)).toBeUndefined();
+  });
+  it('reads scheduled and cancelled classes apart, so 12 cancelled classes never hide the next scheduled one', async () => {
+    const scheduled = { id: 's1', class_id: 'a1', starts_at: '2026-11-07T03:30:00Z', ends_at: '2026-11-07T05:00:00Z', room_id: 'r1' };
+    const { calls, client } = fakeClient([
+      { data: [scheduled], error: null },
+      { data: [{ id: 'c1', class_id: 'a1', starts_at: '2026-10-31T03:30:00Z' }], error: null },
+      { data: [{ id: 'r1', name: 'PK3', branch: 'pinklao' }], error: null },
+    ]);
+    const result = await childSessions(client, ['a1'], '2026-10-26T03:00:00.000Z');
+    expect(result).toEqual({ sessions: [scheduled], sessionsUnavailable: false, cancelled: { id: 'c1', class_id: 'a1', starts_at: '2026-10-31T03:30:00Z' }, room: { id: 'r1', name: 'PK3', branch: 'pinklao' } });
+    expect(calls).toEqual([
+      ['from', 'sessions'], ['select', 'id,class_id,starts_at,ends_at,room_id'], ['in', 'class_id', ['a1']], ['eq', 'status', 'scheduled'], ['gte', 'starts_at', '2026-10-26T03:00:00.000Z'], ['order', 'starts_at'], ['limit', 10],
+      ['from', 'sessions'], ['select', 'id,class_id,starts_at'], ['in', 'class_id', ['a1']], ['eq', 'status', 'cancelled'], ['gte', 'starts_at', '2026-10-26T03:00:00.000Z'], ['order', 'starts_at'], ['limit', 1],
+      ['from', 'rooms'], ['select', 'id,name,branch'], ['in', 'id', ['r1']],
+    ]);
+  });
+  it('scopes both reads to this child’s classes, so a second child’s cancellation stays on their own page', async () => {
+    const { calls, client } = fakeClient([{ data: [], error: null }, { data: [], error: null }]);
+    await childSessions(client, ['child-a-class'], '2026-10-26T03:00:00.000Z');
+    expect(calls.filter(call => call[0] === 'in')).toEqual([['in', 'class_id', ['child-a-class']], ['in', 'class_id', ['child-a-class']]]);
+    expect(calls.some(call => call[0] === 'from' && call[1] === 'rooms')).toBe(false); // no next class, no room read
+  });
+  it('says the schedule is unavailable when the scheduled read fails, and never reads the cancel reason', async () => {
+    const { client } = fakeClient([{ data: null, error: { code: '42501' } }, { data: [], error: null }]);
+    expect(await childSessions(client, ['a1'])).toMatchObject({ sessions: [], sessionsUnavailable: true, cancelled: undefined });
+    expect(readFileSync(new URL('./FamilyPage.tsx', import.meta.url), 'utf8')).not.toContain('cancel_reason');
+  });
+});
+
+describe('teacher notes not seen yet (rev 5 fix 4)', () => {
+  const key = notesSeenKey('parent-1', 'child-1');
+  const notes = [{ id: 'n2', created_at: '2026-10-24T03:00:00Z' }, { id: 'n1', created_at: '2026-10-17T03:00:00Z' }];
+  const memory = (initial?: string) => { const items = new Map(initial ? [[key, initial]] : []); return { items, storage: () => ({ getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => void items.set(k, v) }) }; };
+  it('keys the seen time by parent and child', () => {
+    expect(key).toBe('algorithmics.family.notesSeen:parent-1:child-1');
+  });
+  it('shows nothing as new on a first visit, then saves the newest note’s time', () => {
+    const { items, storage } = memory();
+    expect(unseenNoteIds(notes, readNotesSeen(storage, key)).size).toBe(0);
+    writeNotesSeen(storage, key, { notes, notesUnavailable: false });
+    expect(items.get(key)).toBe('2026-10-24T03:00:00.000Z');
+  });
+  it('counts a note as new only after the seen time', () => {
+    expect([...unseenNoteIds(notes, Date.parse('2026-10-17T03:00:00Z'))]).toEqual(['n2']);
+    expect(unseenNoteIds(notes, Date.parse('2026-10-24T03:00:00Z')).size).toBe(0);
+    expect([...unseenNoteIds(notes, Date.parse('2026-10-24T03:00:00Z') - 1)]).toEqual(['n2']);
+  });
+  it('treats a missing, unparsable or unreadable seen time as nothing new', () => {
+    expect(readNotesSeen(memory().storage, key)).toBeNull();
+    expect(readNotesSeen(memory('not a date').storage, key)).toBeNull();
+    expect(readNotesSeen(() => ({ getItem: () => { throw new Error('blocked'); } }), key)).toBeNull();
+    expect(readNotesSeen(() => { throw new Error('no storage'); }, key)).toBeNull();
+  });
+  it('ignores a failed write and never writes while the notes are unavailable', () => {
+    expect(() => writeNotesSeen(() => ({ setItem: () => { throw new Error('quota'); } }), key, { notes, notesUnavailable: false })).not.toThrow();
+    const setItem = vi.fn();
+    writeNotesSeen(() => ({ setItem }), key, { notes: [], notesUnavailable: true });
+    expect(setItem).not.toHaveBeenCalled();
+  });
+  it('stores the newest note’s time, not the device clock, so a fast clock cannot hide a later note', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2027-01-01T00:00:00Z'));
+    try {
+      const { items, storage } = memory();
+      writeNotesSeen(storage, key, { notes, notesUnavailable: false });
+      expect(items.get(key)).toBe('2026-10-24T03:00:00.000Z');
+      expect([...unseenNoteIds([{ id: 'n3', created_at: '2026-10-31T03:00:00Z' }, ...notes], readNotesSeen(storage, key))]).toEqual(['n3']);
+    } finally { vi.useRealTimers(); }
+  });
+  it('makes the first note new for a parent who has already visited with none', () => {
+    const { storage } = memory();
+    writeNotesSeen(storage, key, { notes: [], notesUnavailable: false });
+    expect([...unseenNoteIds(notes.slice(1), readNotesSeen(storage, key))]).toEqual(['n1']);
+  });
+});
+
+describe('Parent Home copy (rev 5)', () => {
+  it('says the week counts with an English plural and the Thai unit after the number', () => {
+    expect([familyEn.weekLessons(1).label, familyEn.weekLessons(2).label, familyEn.weekTries(1).label, familyEn.weekTries(37).label]).toEqual(['lesson finished', 'lessons finished', 'code try', 'code tries']);
+    expect(`${familyTh.weekTries(37).label} ${familyTh.weekTries(37).value}`).toBe('ทดลองโค้ด 37 ครั้ง');
+  });
+  it('labels each day dot in the page’s language', () => {
+    expect(familyEn.dayLearned('Tuesday 20 October')).toBe('Tuesday 20 October: learned');
+    expect(familyTh.dayRest('จันทร์ 19 ต.ค.')).toBe('จันทร์ 19 ต.ค.: ไม่ได้เรียน');
   });
 });
