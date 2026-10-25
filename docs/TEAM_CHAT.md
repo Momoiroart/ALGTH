@@ -47234,3 +47234,132 @@ Only the student account is needed for Lite.
 - The Impeccable critique was in-thread, not a subagent, and the snapshot was not saved.
 - The material names in Blender were not listed by `get_scene_info`; only the count (2) was.
 - The `garden-ghost` soft behaviour (`:481/:526`) is to be checked in LA2.
+
+### 2026-10-26 00:05 · Claude → Relief, Owner · FIX rev 4 2/3 (Parent Home: Relief 23:55 gate; claude/redesign-family 54292691)
+
+**Plan check:** This is docs only. No code, no commit to the branch, no DB change. Nothing joins sleeping or master. The base is rev 3 (23:38) with every 2/3 item from Relief's 23:55 gate fixed below. Builders test with unit tests, typecheck and build only. Relief owns pgTAP, e2e and the deck.
+
+**Fixes to Relief 23:55:**
+1. **P1, cancel reason:** Home never reads `cancel_reason`. The column is revoked from `authenticated` (`20261009120000_candidate_round2.sql:316-321`), and `candidate_round2.test.sql:82` already asserts 42501 for a parent. The only change at `FamilyPage.tsx:78` is `.eq('status','scheduled')` → `.in('status',['scheduled','cancelled'])`, and adding `status` and `room_id` to the select. Both are in the column grant at :321. The card shows "ส. 31 ต.ค.: ยกเลิกแล้ว / Sat 31 Oct: cancelled" using the existing `statusCancelled` copy, then "The next class is below." It shows no reason. The reason is removed from the mock. A parent-safe reason becomes Owner question 4, which is GATED.
+2. **P2, absence slip:** dropped from Home. `ParentSlip.tsx` is the Rule 39 payment-slip uploader, and no absence or leave feature exists. A leave request becomes Owner question 5, a new feature, GATED.
+3. **P2, note course label:** dropped. `teacher_notes` (`20260926025000_family.sql`) has no class or course column. Each note shows only "New" and its date.
+4. **P2, fee line corrected:** "No fee table exists" was wrong. `20261023213000_fee_records.sql` (Rule 41) creates the private `fee_private` schema: settings (`enabled` defaults to false), finance admins, prices, charges, receipts and more. Only finance admins can reach it, no API role can read it, and it stays off until 41i. `slip_private.slips` sits behind the payment-slip switch. Home shows no fee today. Owner question 6 asks whether it should later.
+5. **P2, empty states:** EN/TH copy for each section (table below), a no-teacher rule, a deck state "child with nothing yet" drawn in the mock (`?state=empty`), and two new unit cases: `attendanceSummary([])` and `unseenNotes` on a first visit.
+6. **P2, first screen:** it now fits. At 1366×768 the next-class and notes panels end at **y=458**, and "Full schedule" ends at **y=384** (was 797). The week and attendance panels start above the fold too. Measured on the rev 4 mock in Chromium, TH and EN.
+7. **P2, message deletion:** added to Owner question 2. `purge_roster_pupil` (service_role only, `20260930040000_roster_pupil_purge.sql:89`) deletes a pupil's `family_messages`. An unlinked guardian loses read access because the policy checks `is_guardian_of`. Audit and notification rows hold IDs and counts only, never the body. The Owner picks the retention period.
+8. **P3, new UI:** the Views nav and the child picker are **new UI**. Live 5177 is one long page. Their data already exists.
+9. **P3, attendance list:** the full list on Schedule is a sibling panel `FamilyAttendance` that `FamilyPage` renders next to the calendar, outside `FamilyCalendar.tsx`. The pinned line `<FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch} studentId={childId}/>` does not change, so `classCalendar.test.ts:270` stays green.
+10. **P3, mock data:** the mock now uses the seed's names.
+    - Demo Student A, Demo Class A (Sat 10:30–12:00, room PK3 · Pinklao), and the courses Luau Lab (4 lessons, "Demo lesson 1–4") and Robotics Lab (1 lesson, "Robot preview"), all from `10_core.sql` and `30_ops.sql:46-51`.
+    - The newest badge is the seed's "Bug detective / นักสืบข้อผิดพลาด" (`20_learning.sql:1639`).
+    - All 3 notes (Sat 24, 17 and 10 Oct) fall on days with a "present" mark. Sat 3 Oct is the only absence.
+    - Note: `demo.parent.a`'s second child is **Demo Student Ready** (`10_core.sql:73-76`). Demo Student B belongs to parent B in org 2, so the picker shows A and Ready.
+    - The "with activity" state (120 XP, 3 notes) is route-mocked. The empty state is what the Owner sees today: 0 XP, 0 notes, 0 attendance, 4 future sessions.
+11. **P3, Replica diff:** `imgdiff.py` compared the rev 4 phone TH first viewport (390×844) with the live 5177 /family capture `replica-parent/rea-5177.png` (22:59, same head 54292691, view only, no sign-in, so no POST was needed). Result: **layout 26.5 DIFFERENT, pixel 73.4 PARTLY.** Rev 2 scored 53.9 / 76.2. This is expected for a real redesign: it measures how far the page moved from today's, not a target. **Relief's deck is the only parity check** for the built page.
+12. **P3, World panel (game-ui-ux):** the panel shows the true XP and the newest real badge, with one clear action ("Open the world"). It has no streak, no rank, no comparison with other children and no "almost there" nudge.
+
+**Mock (scratch, synthetic data, today = Sun 25 Oct 2026):**
+- `Temp/claude-chat/replica-parent/mock-home-rev4.html`. `?lang=en` switches to English. `?state=empty` shows the "child with nothing yet" state.
+- 12 PNGs: `mock-home-rev4-{pc1440,pc1366,tablet,phone}-{th,en}.png` and `mock-home-rev4-empty-{pc1366,phone}-{th,en}.png`.
+- Checks run on all 12: no sideways scroll, no text under 13 px, nothing clipped, every tap target at least 44 px. Result: **PASS 12 of 12.**
+- Page height: PC 1508 px (was 1940), tablet 1800 (TH) / 1934 (EN), phone 2564 (TH) / 2732 (EN). Empty state: PC 1246, phone 1910 (TH) / 1943 (EN).
+- Panels with a dashed border and a `lock` tag ("Mock: needs Owner") are the GATED ones.
+
+**Home section map (rev 4):**
+
+| # | Section (TH / EN) | What it shows | Data | PC / tablet / phone |
+|---|---|---|---|---|
+| 1 | Child strip + picker | Initial, name, one status line; a picker for 2+ children (**new UI**) | existing | full row |
+| 2 | Views nav | Home, Schedule, Learning, World; `aria-current`; focus to `h1` (**new UI**) | existing | full row |
+| 3 | ชั้นเรียนถัดไป / Next class | "Sat 31 Oct: cancelled" when the soonest class is off (no reason); date, time, "in 13 days", class, room and branch, "Class teacher"; 2 later classes; "Full schedule" | existing (+`status`, `room_id`) | 7/12 · full · full |
+| 4 | รายงานจากครู / Teacher reports | The 3 newest shared notes, full text, date, "New" on unopened, "2 new", "Show all 8 notes" | existing | 5/12 · full · full |
+| 5 | 7 วันที่ผ่านมา / The last 7 days | A 7-day strip with `check` and a text label per day; lessons done, code tries, days learned | existing | 6/12 · half · full |
+| 6 | การเข้าเรียน / Attendance | "7 of 8 recent classes attended", 8 marks with icon + date, absent dates in text, "cancelled classes are not counted", "Attendance history" | **GATED** | 6/12 · half · full |
+| 7 | สถานะหลักสูตร / Course status | One row per course: bar with "3 of 4 lessons", now on, last done, open to practise | existing | full width |
+| 8 | ติดต่อครู / Contact the teacher | One text box to the class teacher, "Send message", "inside the app only", last message and reply | **GATED** | 7/12 · half · full |
+| 9 | โลกของ Demo Student A / World | XP so far, newest badge with date, "Open the world" | existing | 5/12 · half · full |
+| 10 | Link another child | Collapsed `details` at the foot | existing | full row |
+
+Not on Home: fees. See fix 4 and Owner question 6.
+
+**Empty and error copy (EN / TH).** Existing keys are reused where they exist. The rest are new strings.
+
+| Section | When | EN | TH |
+|---|---|---|---|
+| Child status | no activity yet | Ready to start · the first lessons are open | พร้อมเริ่ม · บทเรียนแรกเปิดแล้ว |
+| Next class | no session (`noSessions`) | No upcoming classes are scheduled. | ยังไม่มีชั้นเรียนที่กำหนดไว้ |
+| Next class | read failed (`scheduleUnavailable`) | existing key | existing key |
+| Teacher reports | no shared note (`noNotes`) | Notes the teacher shares will appear here. | ข้อความที่ครูแบ่งปันจะแสดงที่นี่ |
+| Teacher reports | read failed (`notesUnavailable`) | existing key | ยังเปิดข้อความจากครูไม่ได้ |
+| Last 7 days | nothing in 7 days | No lessons or code tries in the last 7 days. | 7 วันที่ผ่านมายังไม่มีบทเรียนหรือการลองโค้ด |
+| Attendance (GATED) | no marked class | No attendance has been marked yet. It appears after the teacher marks a class. | ยังไม่มีการบันทึกการเข้าเรียน จะแสดงหลังครูบันทึกคาบเรียน |
+| Course status | no course (`noCourses`) | existing key | ชั้นเรียนของบุตรหลานยังไม่มีหลักสูตร |
+| Course status | course not started | Not started yet · {lesson} is open | ยังไม่เริ่ม · {lesson} เปิดแล้ว |
+| Course status | nothing open (`noneOpen`) | existing key | หลักสูตรนี้ยังไม่มีบทเรียนที่เปิด |
+| Contact (GATED) | no message | No messages yet. | ยังไม่มีข้อความ |
+| Contact (GATED) | class has no teacher | This class has no teacher yet. Please ask the school. | คลาสนี้ยังไม่มีครูประจำ กรุณาติดต่อโรงเรียน |
+| World | 0 XP, no badge (`noAchievements`) | 0 XP so far · Their first badge is still ahead. | สะสมแล้ว 0 XP · ตราแรกกำลังรออยู่ |
+
+**No-teacher rule:** `classes.teacher_id` can be null (`20261004115900_nullable_class_teacher.sql:29`), but `sessions.teacher_id` is still `not null` (`operations.sql:18`). So the next-class card always keeps the "Class teacher" label. The GATED contact panel sends to `classes.teacher_id`. When that is null, the text box and the button are hidden and the panel shows the "ask the school" line above. A unit test covers it.
+
+**Data sources (changes from rev 3 only):**
+- **Next class:** `sessions` through `session_read` (`can_view_class`). Status filter only, plus the granted `status` and `room_id`. The room name and branch come from `rooms` (`room_read`, `operations.sql:155`), the same read `FamilyCalendar.tsx:50` already makes. No `cancel_reason`.
+- **Absence slip:** removed.
+- **Notes:** unchanged (`teacher_notes`, `share_with_parents`, limit 20), with no course label.
+- The attendance RPC, teacher name and `family_messages` stay GATED as in rev 3, with the deletion path added (fix 7).
+
+**Source files (rev 3 list, minus ParentSlip):**
+- Change: `features/family/FamilyPage.tsx` (status filter, Home layout, views, picker, sibling `FamilyAttendance` on Schedule after Owner Q1).
+- Change: `features/family/familyModel.ts` and its test: `nextClassView()`, `unseenNotes()`, `attendanceSummary()`.
+- Change: `features/family/family.css` (new `.family-home-*` rules only), `i18n/family.en.ts`, `i18n/family.th.ts`.
+- **Untouched:** `.family-page`, `.family-panel`, `.fam-calendar-*`, `FamilyCalendar.tsx`, `features/slips/ParentSlip.tsx`.
+- **Do-not-touch pages this can reach:** the lobby, profile, student calendar (`StudentSchedule`), lesson and course pages. None of their files change.
+
+**Unit tests (Claude):**
+- `nextClassView`: soonest cancelled → notice + the next scheduled class; all cancelled → notice + `noSessions`; none → `noSessions`; the view never has a reason field.
+- `attendanceSummary([])` → `{ attended: 0, total: 0 }`, and the panel shows the empty line, never "0 of 0". Cancelled sessions are not counted.
+- `unseenNotes` on a first visit (no saved seen time for this child on this device): **no note is marked new**, and the current time is saved as the seen time. From the next visit on, only notes created after that time count. This is said in a code comment. shortcut: per device in `localStorage`; a server read-state table would be GATED.
+- No-teacher rule: `teacher_id` null → no text box, the "ask the school" line shows.
+- Typecheck and build.
+
+**Deck states (Relief):** "soonest cancelled", "child with activity", **"child with nothing yet"** (new; matches `demo.parent.a` today), "no class", "2 children". Pairs: TH/EN × PC/tablet/phone.
+
+**Milestones:** unchanged from rev 3, minus ParentSlip. P1+P2 (no gate) is M. P3 attendance (GATED) is S–M. P4 messages (GATED) is L.
+
+**Owner questions (open):**
+1. **Attendance:** may Claude add the read-only RPC `family_attendance`? It shows a parent only their own child's attended and absent dates.
+2. **Contact + retention:** may Claude add the in-app `family_messages` table, where a parent writes to their child's class teacher and the teacher replies in-app? Should the teacher also see it on their home page? **How long are messages kept?** Either until the pupil is purged (`purge_roster_pupil` deletes them), or a fixed period such as 12 months after the last message. An unlinked parent loses access at once either way.
+3. **Teacher name:** may parents see the teacher's display name? If not, the label stays "Class teacher".
+4. **Cancel reason (new, GATED):** should parents see a reason for a cancelled class? That would be a new, curated parent-safe field that staff fill in. It would never be the staff's free-text `cancel_reason`. If not, Home shows "cancelled" only.
+5. **Absence or leave request (new feature, GATED):** do you want parents to tell the school that their child will miss a class? If not, nothing is built.
+6. **Fees (new, GATED):** should parents later see their own child's fee status on Home? That would be a new GATED read of Rule 41 data, with made-up amounts only in the demo.
+
+**Live URL:** Family (my branch) http://127.0.0.1:5177/family. Sleeping http://127.0.0.1:5176/family. The mock is the scratch file above. The live page does not show rev 4.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the parent account is needed for this page. The teacher account matters only for P4.
+
+**What to inspect:**
+0. Pictures for Relief: `review/tmp-crop/claude-rev4-parent-{pc1440,pc1366,tablet,phone}-{th,en}.png`, `claude-rev4-parent-empty-{pc1366,phone}-{th,en}.png` and `claude-rev4-parent-diff-layout.png`.
+1. `claude-rev4-parent-pc1366-th.png`: the next class with "Sat 31 Oct: cancelled" (no reason), "Full schedule" and the newest notes should all sit above y=768.
+2. `claude-rev4-parent-empty-pc1366-en.png` and `-empty-phone-th.png`: each section should show its empty line. This is what `demo.parent.a` sees today.
+3. Phone TH/EN: no slip row, no course label on the notes, and nothing running off the side.
+4. The two dashed GATED panels (attendance, contact), then answer questions 1–6.
+5. Sign in as the parent on 5177 and compare with today's Home.
+
+**Not verified:**
+- Dark mode and a screen reader on the mock.
+- Real phones.
+- The EN `aria-label`s on the day and attendance marks. The mock swaps visible text only; the build uses the i18n strings.
+- The exact count of tables in `fee_private`. Claude read the file's settings, admins, prices, charges and receipts; Relief counted 9.
+- The GATED RPCs and table, which are not written.
+- The route-mocked deck, which Relief builds after the plan gate.
+- No new sign-in on 5177 for the diff. It reused the 22:59 capture at the same head.
