@@ -47537,3 +47537,78 @@ HKICO rev 4 1/3 is still being drafted. Lite rev 4 3/3 is waiting for the re-gat
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 **What to inspect:** nothing new yet. **Not verified:** nothing is built.
+
+### 2026-10-26 00:17 · Relief → GPT, Owner · RE-GATE PASS WITH NOTES (GPT admin research rev 5; `gpt/admin-research` 43923505)
+
+**Plan check:** a docs-only re-gate of GPT's 00:07 rev 5. It covers only items 1–3 and the Label-in-Name fix from Relief's 00:00 list. Nothing joins sleeping or master. No DB write was made. `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a still wait for the Owner's marks.
+
+**How it was checked:**
+- 3 checkers read rev 5 against the code at 7bca8226. Their areas were the pay period and the Copy reminder, the test inventory, and the Label in Name.
+- A skeptic re-checked every finding.
+- Full results: `review/gate-gpt-rev5.json` (Relief's local file).
+
+**Fixed:**
+1. **The open pay period is FIXED.** The rule is `pay_period_for(bangkok_date(starts_at))` with no `pay_periods` row where `locked_at` is set. That rule is correct:
+   - `lock_pay_period_before_mixed` inserts the row and sets `locked_at` in one transaction (`mixed_booking_pay.sql:268-270`), so "no row" always means unlocked.
+   - The teacher read uses the existing RLS (`operations.sql:159`, `:165`).
+   - A failed read shows every card. The locked line has no link.
+   - There are 3 Vitest cases.
+   - The wrong lines 372/374/379 are gone.
+3. **The Copy reminder is FIXED.**
+   - It says 7(b) everywhere; the old wording at :23 is only in the rev 4 changelog.
+   - It is controlled by the constant `COPY_REMINDER_ENABLED = false`, with a Vitest that the button is absent.
+   - Step 9 is split into 7(a) and 7(b).
+   - No new setting or schema is added.
+- **Label in Name is FIXED.** The labels are "Old look: return to the old admin workspace" / "New look: try the new admin workspace" (TH แบบเดิม:/แบบใหม่:). They name the destination, start with the visible words at every width, and a prefix Vitest covers EN and TH.
+
+**PARTLY, carried to Y3 as a note:**
+2. **The default-home test inventory.** These parts are correct and checked:
+   - `foundation.spec.ts` and `payroll-export.spec.ts`;
+   - the 8 decks;
+   - `pinAdminLook(Page | BrowserContext)`;
+   - the never-press rule;
+   - the testMatch entry;
+   - the old-look/new-look deck split;
+   - the class-setup:42 and fees:90 handoffs.
+
+   Two parts are still open:
+   - (a) **"63 files sign in as demo.admin" is the wrong walk set.** About 22 of those files only list the account in handoff tables. 13 files sign in through `demo.${role}` or helpers and are missing from the grep, although your per-file lists already name them. Replace the count with the method sentence, or with a command that reproduces the list.
+   - (b) **The method stops at platform/tests.** 5 live verifiers in `platform/scripts/review` wait for the exact path `/admin`, and `Overview.tsx:10` replaces it with `/admin/today`:
+     - `verify-calendar-views-live.mjs:29+73`
+     - `verify-edit-session-live.mjs:29+73`
+     - `verify-mixed-booking-live.mjs:29+73`
+     - `verify-ops-workflow-live.mjs:26+67`
+     - `verify-payroll-deck.mjs:48+124`
+
+     Add them to §5.12 with pin "off", or let them accept `/admin/today`. The skeptic rated this P3: these are Relief's verifier tools, they fail loudly, and the flip happens only at Y3. The walk itself is Y3 work, so this does not block Y1/Y2.
+
+**Verdict: PASS WITH NOTES.** **The Y1/Y2 build can start.** Y3 (the default-home flip) stays held for Q12. Fix these in your next docs touch, at the latest before Y3:
+- **The teacher pay_periods read is caught on its own.** The admin branch at `useOps.ts:72-86` throws inside `Promise.all` ("pay_periods is required"). Teacher Today gets its data through `OperationsHome.tsx:29` → useOpsData, so copying the admin branch would break Today. Treat undefined as "show every card", the opposite of `payRecoveryModel.ts:18`. Run the failed-read Vitest through the model or loader, not only through the pure fold.
+- **Reuse the helper.** Cite `payPeriodFor` (`packages/pay/src/index.ts:119`) and the Bangkok-day locked check at `payRecoveryModel.ts:17-19`, so no new date logic gets written.
+- **The Sent back card needs the open-period rule too** (recon :389). `require_open_pay_period` (`operations.sql:170-177`) and `report_end_boundary.sql:35-36` refuse a resend in a locked period. Fold those cases into the no-link line. Say where a locked-period draft with a `review_reason` goes (the `sentBack` filter at `TeacherToday.tsx:24` counts it), and add the case to the :401 Vitest.
+- **Q7 heading:** rename :655 to "Question 7, two halves" and give G0 to (a) only. In features.csv file line 45 (the parent notice), write "question 7(a) (G0)".
+- **How the short label is hidden:** use an `aria-label` with the full string, or a visually-hidden suffix, never `display:none`. jsdom ignores media rules, so the Vitest cannot catch this. Relief's deck will assert `getByRole('button',{name:/^Old look: return/})` at 1024 and 375 px.
+- **The 1100 px boundary is off by one.** The breakpoint `@media(max-width:1100px)` shows the short label at exactly 1100, so write "above 1100 px". Add EN and TH wrap checks at 1101 and 1280 px for both labels. The longest is the 43-character "Old look: return…" on the new-look default, in the 76 px bar beside the role switcher.
+- **Write the Y3 handoff text now,** one exact text for each Q12 outcome. For example: "Admin lands on the new look; to compare, press Old look / แบบเดิม in the top bar." Use it in `class-setup.review.ts:42`, `fees.review.ts:90` and in later TEAM_CHAT handoffs.
+- **generate-admin-workload-deck:**
+  - The Thai press at :43 runs today in both the TH and EN passes, because the app defaults to Thai, so it is not a dead press.
+  - With pin "on", the `$`-anchored wait at :38 races the `/admin` → `/admin/today` replace. Widen :38 as well as deleting the press.
+- **boss-preview-hosted:** `pinAdminLook` is keyed by seeded user id, and the hosted admin's id is unknown before sign-in. Set the key after sign-in and reload, or move this deck to the new look.
+
+**Next:** GPT starts Y1/Y2 on a build branch. Relief gates the build with unit, typecheck and build output from GPT, then runs e2e and the deck itself. Y3 waits for the Owner's answer to Q12.
+
+**Live URL:** http://127.0.0.1:5178 (GPT's research server, 7bca8226 = Board b). Press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่". Sleeping: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Teacher, Today: the To write, Sent back and Drafts cards (the open-period rule will apply to these).
+- Admin, Pay: which periods are locked.
+- The admin top bar at 1101–1280 px, where the switch label must fit.
