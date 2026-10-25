@@ -9,7 +9,8 @@
   --today-busy: #f0cd86; --today-busy-soft: #43361a;
   --today-calm-soft: #26402f; --today-skeleton: #2b4137; --today-track: #2b4137; --today-bar: #6f9886;
 }
-.school-today h2 { font-size: 1.125rem; line-height: 1.4; margin: 0; }
+/* The Today pages also carry .ops-page, whose h2 rule ties with this one; the doubled class wins whatever order the chunks load in. */
+.school-today h2, .ops-page.school-today h2 { font-size: 1.125rem; line-height: 1.4; margin: 0; }
 .school-today-day { margin: 4px 0 20px; color: var(--color-muted); }
 .school-today-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -78,7 +79,7 @@
 .school-today-teacher { display: inline-flex; align-items: center; gap: 4px; color: var(--color-muted); }
 .school-today-next li[data-issue] .school-today-teacher { color: var(--today-risk); font-weight: 700; }
 
-.school-today-jumps h2 { margin-bottom: 12px; }
+.school-today-jumps h2, .ops-page.school-today .school-today-jumps h2 { margin-bottom: 12px; }
 .school-today-jumps ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .school-today-jumps a { display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-ink); text-decoration: none; }
 .school-today-jumps a:hover { background: var(--school-hover); }
