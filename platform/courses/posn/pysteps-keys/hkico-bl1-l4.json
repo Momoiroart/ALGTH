@@ -6,8 +6,7 @@
   "age": "a,c",
   "andor": "b",
   "elseif": "b",
-  "change": "d",
-  "challenge": "d"
+  "change": "d"
  },
  "runs": {
   "predict": {
@@ -54,6 +53,41 @@
       "13"
      ],
      "points": 1
+    }
+   ]
+  },
+  "challenge": {
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"colour\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"TEXT\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"colour?\"}}}}}}},\"next\":{\"block\":{\"type\":\"controls_if\",\"extraState\":{\"elseIfCount\":2,\"hasElse\":true},\"inputs\":{\"IF0\":{\"block\":{\"type\":\"logic_compare\",\"fields\":{\"OP\":\"EQ\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"colour\"}}}},\"B\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"red\"}}}}}},\"DO0\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"stop\"}}}}}},\"IF1\":{\"block\":{\"type\":\"logic_compare\",\"fields\":{\"OP\":\"EQ\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"colour\"}}}},\"B\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"yellow\"}}}}}},\"DO1\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"wait\"}}}}}},\"IF2\":{\"block\":{\"type\":\"logic_compare\",\"fields\":{\"OP\":\"EQ\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"colour\"}}}},\"B\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"green\"}}}}}},\"DO2\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"go\"}}}}}},\"ELSE\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"error\"}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"colour\",\"id\":\"colour\"}]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"colour\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"TEXT\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"colour?\"}}}}}}},\"next\":{\"block\":{\"type\":\"controls_if\",\"extraState\":{\"elseIfCount\":2,\"hasElse\":true},\"inputs\":{\"IF0\":{\"block\":{\"type\":\"logic_compare\",\"fields\":{\"OP\":\"EQ\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"colour\"}}}},\"B\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"red\"}}}}}},\"DO0\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"stop\"}}}}}},\"IF1\":{\"block\":{\"type\":\"logic_compare\",\"fields\":{\"OP\":\"EQ\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"colour\"}}}},\"B\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"yellow\"}}}}}},\"DO1\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"wait\"}}}}}},\"IF2\":{\"block\":{\"type\":\"logic_compare\",\"fields\":{\"OP\":\"EQ\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"colour\"}}}},\"B\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"green\"}}}}}},\"DO2\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"go\"}}}}}},\"ELSE\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"error\"}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"colour\",\"id\":\"colour\"}]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "red"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "yellow"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "green"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "blue"
+     ],
+     "points": 2
     }
    ]
   }

@@ -543,8 +543,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const hintInPanel = !!verdict && !verdict.correct && !stuck && !past && !!step?.hint && step.ask.kind !== 'code';
   // The challenge's paid Hint 1 / Hint 2 ladder follows the same rule (Relief 23 Oct 12:51), also once stuck: it has no rescue copy.
   const ladderInPanel = !!verdict && !verdict.correct && !past && !isCode && step?.phase === 'challenge';
-  // Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points).
-  const ladder = step?.phase === 'challenge' && (!past || (review && hints > 0)) && (
+  // Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points). A code challenge (M4)
+  // has CodeTask's own hint and plan instead.
+  const ladder = step?.phase === 'challenge' && !isCode && (!past || (review && hints > 0)) && (
     <details className="py-hints py-step-hint">
       <summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary>
       {!past && <button type="button" className="trace-btn" onClick={() => openHint(1)}>{t.hint1}</button>}

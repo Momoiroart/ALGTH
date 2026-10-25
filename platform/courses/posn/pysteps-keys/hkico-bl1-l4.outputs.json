@@ -65,11 +65,6 @@
   "out": "yes\n",
   "error": null
  },
- "challenge": {
-  "hash": "1438405bec064a535830c1af14450f79fa54e01c45b84d3fb7f53c2de3db9ebc",
-  "out": "cool\nfalse\n",
-  "error": null
- },
  "code": {
   "fix": {
    "case-1": {
@@ -88,6 +83,24 @@
    },
    "case-2": {
     "out": "other\n",
+    "error": null
+   }
+  },
+  "challenge": {
+   "case-1": {
+    "out": "stop\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "wait\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "go\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "error\n",
     "error": null
    }
   }

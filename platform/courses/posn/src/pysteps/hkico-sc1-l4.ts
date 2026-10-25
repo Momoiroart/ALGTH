@@ -2,8 +2,8 @@
 // shaped like HKICO Blockly module 1: 15 points, 5 cards A-E). The question is "What does the sprite say?": each 'say'
 // block is one line of the card. Our own HKICO-style steps; the change step asks about the program after one block
 // changes. The fix and write steps are real blocks in the block workspace (the Owner 25 Oct), checked on the server's case:
-// what the sprite says, then where it stops. The challenge is our own stand-in in the
-// paper's style, not a paper question (the Scratch papers wait for the Owner, lesson 5). Recorded with Blockly 13.3.0
+// what the sprite says, then where it stops. The challenge is real blocks, built from a paper question (named in the
+// step's source line); our own task, wording and blocks, and no paper text. Recorded with Blockly 13.3.0
 // and our sprite stage (src/blocks/sprite.ts); the right answers are in pysteps-keys/hkico-sc1-l4.json, not here.
 import type { PyStepsLesson } from './types.ts';
 
@@ -321,73 +321,41 @@ export const hkicoSc1L4: PyStepsLesson = {
     {
       id: 'challenge',
       phase: 'challenge',
-      program: 'challenge',
       points: 5,
+      source: {
+        en: 'Built from HKICO Final Round 2024-2025 (Blockly), questions 7 and 10: move the object to its destination. Our own task and blocks.',
+        th: 'สร้างจากข้อสอบ HKICO รอบชิงชนะเลิศ 2024-2025 (Blockly) ข้อ 7 และ 10: พาวัตถุไปยังจุดหมาย โจทย์และบล็อกเป็นของเราเอง',
+      },
       prompt: {
-        en: 'Challenge, in the HKICO style! What does the sprite say? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายแบบ HKICO! ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Module challenge, built from a real HKICO question! The sprite starts at x: -40, y: -20, facing right. Move it to the flag at x: 60, y: 40 so that it ends facing up, then make it say Arrived. Build it with blocks, press \'Run\' to try it, then press \'Check\'. The last line of the screen shows where the sprite stops.',
+        th: 'โจทย์ท้าทายท้ายบท สร้างจากข้อสอบ HKICO จริง! ตัวละครเริ่มที่ x: -40, y: -20 หันไปทางขวา พาไปที่ธงที่ x: 60, y: 40 ให้จบโดยหันขึ้นบน แล้วให้พูดว่า Arrived {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+      },
+      hint: {
+        en: 'From x -40 to 60 is 100 to the right; from y -20 to 40 is 60 up. Facing right is direction 90: which turn makes it face up (0)?',
+        th: 'จาก x -40 ไป 60 คือไปทางขวา 100 จาก y -20 ไป 40 คือขึ้นบน 60 การหันไปทางขวาคือ direction 90 ต้องหมุนแบบไหนจึงหันขึ้นบน (0)',
       },
       ask: {
-        kind: 'choice',
-        mode: 'output',
-        options: [
-          {
-            id: 'a',
-            text: { en: '30\n20', th: '30\n20' },
-            note: {
-              en: 'x changes by 5, then 10, then 15: x = 30. k grows by 5 three times: k = 20.',
-              th: 'x เปลี่ยนไป 5 แล้ว 10 แล้ว 15: x = 30 ส่วน k โตขึ้นทีละ 5 สามครั้ง: k = 20',
-            },
-          },
-          {
-            id: 'b',
-            text: { en: '15\n20', th: '15\n20' },
-            note: {
-              en: '\'change x by k\' uses k as it is each time round, and k grows.',
-              th: '\'change x by k\' ใช้ค่า k ณ รอบนั้น และ k โตขึ้นทุกรอบ',
-            },
-          },
-          {
-            id: 'c',
-            text: { en: '30\n15', th: '30\n15' },
-            note: {
-              en: '\'change k by 5\' runs each time round: 3 times in all.',
-              th: '\'change k by 5\' ทำงานทุกรอบ: รวม 3 ครั้ง',
-            },
-          },
-          {
-            id: 'd',
-            text: { en: '45\n20', th: '45\n20' },
-            note: {
-              en: 'x changes by k before k grows each time round.',
-              th: 'ในแต่ละรอบ x เปลี่ยนตามค่า k ก่อนที่ k จะโตขึ้น',
-            },
-          },
-          {
-            id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
-            note: {
-              en: 'One of the cards does match. Write x, y and direction down after every block.',
-              th: 'มีตัวเลือกหนึ่งที่ตรง ลองจด x, y และ direction หลังแต่ละบล็อก',
-            },
-          },
-        ],
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_go_to","inputs":{"X":{"block":{"type":"math_number","fields":{"NUM":-40}}},"Y":{"block":{"type":"math_number","fields":{"NUM":-20}}}},"next":{"block":{"type":"sprite_point","inputs":{"DIRECTION":{"block":{"type":"math_number","fields":{"NUM":90}}}}}},"x":0,"y":0}]},"variables":[]}',
+        visibleCases: [{ id: 'case-1', input: [], expected: ['Arrived', 'x: 60, y: 40, direction: 0'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"sprite_go_to","inputs":{"X":{"block":{"type":"math_number","fields":{"NUM":-40}}},"Y":{"block":{"type":"math_number","fields":{"NUM":-20}}}},"next":{"block":{"type":"sprite_point","inputs":{"DIRECTION":{"block":{"type":"math_number","fields":{"NUM":90}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_turn_left","inputs":{"DEGREES":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_move","inputs":{"STEPS":{"block":{"type":"text","fields":{"TEXT":"___"}}}},"next":{"block":{"type":"sprite_say","inputs":{"MESSAGE":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}}}}}}},"x":0,"y":0}]},"variables":[]}',
       },
     },
   ],
   hints: [
     {
-      en: 'Write x and k down after every block, round by round. \'change x by k\' uses k as it is at that moment.',
-      th: 'จด x และ k หลังแต่ละบล็อก ทีละรอบ \'change x by k\' ใช้ค่า k ณ ตอนนั้น',
+      en: 'Work out how far right and how far up the flag is, then which way the sprite faces after each turn.',
+      th: 'หาว่าธงอยู่ไปทางขวาและขึ้นบนเท่าไร แล้วดูว่าตัวละครหันไปทางไหนหลังหมุนแต่ละครั้ง',
     },
     {
-      en: 'Round by round:',
-      th: 'ไล่ทีละรอบ:',
+      en: 'Block by block:',
+      th: 'ไล่ทีละบล็อก:',
       math: [
-        { en: 'round 1: x = 0 + 5 = 5, then k = 10', th: 'รอบ 1: x = 0 + 5 = 5 แล้ว k = 10' },
-        { en: 'round 2: x = 5 + 10 = 15, then k = 15', th: 'รอบ 2: x = 5 + 10 = 15 แล้ว k = 15' },
-        { en: 'round 3: x = 15 + 15 = 30, then k = 20', th: 'รอบ 3: x = 15 + 15 = 30 แล้ว k = 20' },
-        { en: 'It says 30, then 20. Answer: A', th: 'พูดว่า 30 แล้ว 20 ตอบข้อ A' },
+        { en: 'move 100: x = -40 + 100 = 60', th: 'move 100: x = -40 + 100 = 60' },
+        { en: 'turn left 90: direction 90 → 0 (up)', th: 'turn left 90: direction 90 → 0 (up)' },
+        { en: 'move 60: y = -20 + 60 = 40', th: 'move 60: y = -20 + 60 = 40' },
+        { en: 'say Arrived', th: 'say Arrived' },
       ],
     },
   ],
@@ -400,13 +368,13 @@ export const hkicoSc1L4: PyStepsLesson = {
     th: 'ติดตามค่าตัวแปรและตัวละครไปพร้อมกันได้อย่างไร',
   },
   trap: {
-    line: 3,
-    code: '  change x by k',
+    line: 4,
+    code: 'turn left 90 degrees',
     habit: null,
-    trap: { en: 'Adding 5 each time, as if k never grows.', th: 'บวก 5 ทุกรอบ เหมือนว่า k ไม่เปลี่ยน' },
-    rule: {
-      en: '\'change x by k\' uses k as it is when the block runs: 5, then 10, then 15.',
-      th: '\'change x by k\' ใช้ค่า k ณ ตอนที่บล็อกทำงาน: 5 แล้ว 10 แล้ว 15',
+    trap: {
+      en: 'Turning right 90 from facing right: the sprite then faces down (180) and walks away from the flag.',
+      th: 'หมุนขวา 90 ตอนหันไปทางขวา ตัวละครจะหันลง (180) แล้วเดินห่างจากธง',
     },
+    rule: { en: 'Facing right is 90; turn left 90 to face up (0).', th: 'หันขวาคือ 90 หมุนซ้าย 90 จึงหันขึ้นบน (0)' },
   },
 };

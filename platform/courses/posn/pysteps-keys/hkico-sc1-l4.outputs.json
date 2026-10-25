@@ -171,11 +171,6 @@
   "out": "-40\n",
   "error": null
  },
- "challenge": {
-  "hash": "1d487dd1d7ae1863cc1a7c78e177c8d775b1041e615c7cddf549f76673391bd0",
-  "out": "30\n20\n",
-  "error": null
- },
  "code": {
   "fix": {
    "case-1": {
@@ -186,6 +181,12 @@
   "write": {
    "case-1": {
     "out": "15\n30\nx: 15, y: 30, direction: 90\n",
+    "error": null
+   }
+  },
+  "challenge": {
+   "case-1": {
+    "out": "Arrived\nx: 60, y: 40, direction: 0\n",
     "error": null
    }
   }

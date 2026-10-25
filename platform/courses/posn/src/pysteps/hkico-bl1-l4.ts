@@ -2,8 +2,8 @@
 // points, the paper's stem "What is the expected output?"). Our own HKICO-style steps with 5 cards (A-E); the change step
 // asks about the program after one block changes. The fix and write steps are real blocks in the block workspace (the
 // Owner 25 Oct): the child's program runs on the server's cases, the first one shown with its expected screen.
-// The challenge is our own stand-in in the paper's style, not a paper question: the real paper questions wait for a person to
-// read the crops (lesson 5). Recorded with Blockly 13.3.0's JavaScript generator (src/blocks/run.ts); the right answers are
+// The challenge is real blocks, built from a paper question (named in the step's source line); our own task, wording and
+// blocks, and no paper text. Recorded with Blockly 13.3.0's JavaScript generator (src/blocks/run.ts); the right answers are
 // in pysteps-keys/hkico-bl1-l4.json, not here.
 import type { PyStepsLesson } from './types.ts';
 
@@ -295,73 +295,41 @@ export const hkicoBl1L4: PyStepsLesson = {
     {
       id: 'challenge',
       phase: 'challenge',
-      program: 'challenge',
       points: 5,
+      source: {
+        en: 'Built from HKICO Final Round 2024-2025 (Blockly), questions 14 and 15: a colour the user types decides what the program shows. Our own task and blocks.',
+        th: 'สร้างจากข้อสอบ HKICO รอบชิงชนะเลิศ 2024-2025 (Blockly) ข้อ 14 และ 15: สีที่ผู้ใช้พิมพ์เป็นตัวกำหนดว่าโปรแกรมแสดงอะไร โจทย์และบล็อกเป็นของเราเอง',
+      },
       prompt: {
-        en: 'Challenge, in the HKICO style! What is the expected output? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายแบบ HKICO! What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Module challenge, built from a real HKICO question! A traffic light reads a colour. Read the colour (text, in small letters) and print stop for red, wait for yellow, go for green, and error for any other colour. In the example we enter red, so the screen should show stop. Build it with blocks, press \'Run\' to try it, then press \'Check\'.',
+        th: 'โจทย์ท้าทายท้ายบท สร้างจากข้อสอบ HKICO จริง! สัญญาณไฟจราจรอ่านค่าสี รับค่าสี (ข้อความ ตัวพิมพ์เล็ก) แล้วพิมพ์ stop เมื่อเป็น red พิมพ์ wait เมื่อเป็น yellow พิมพ์ go เมื่อเป็น green และพิมพ์ error เมื่อเป็นสีอื่น ในตัวอย่าง ป้อน red จอจึงควรขึ้น stop {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+      },
+      hint: {
+        en: 'Use one \'if\' block: the gear adds \'else if\' arms and an \'else\'. Compare colour with \'=\' and a text block in each arm; \'else\' catches every other colour.',
+        th: 'ใช้บล็อก \'if\' บล็อกเดียว ปุ่มเฟืองเพิ่มทาง \'else if\' และ \'else\' ได้ ในแต่ละทางเปรียบเทียบ colour ด้วย \'=\' กับบล็อกข้อความ ส่วน \'else\' รับทุกสีที่เหลือ',
       },
       ask: {
-        kind: 'choice',
-        mode: 'output',
-        options: [
-          {
-            id: 'a',
-            text: { en: 'warm\nfalse', th: 'warm\nfalse' },
-            note: {
-              en: '\'and\' needs both tests true, and 15 > 20 is false.',
-              th: '\'and\' ต้องจริงทั้งสองเงื่อนไข และ 15 > 20 เป็นเท็จ',
-            },
-          },
-          {
-            id: 'b',
-            text: { en: 'cool\ntrue', th: 'cool\ntrue' },
-            note: { en: 't = 15 is true, so \'not\' makes it false.', th: 't = 15 เป็นจริง \'not\' จึงทำให้เป็น false' },
-          },
-          {
-            id: 'c',
-            text: { en: 'cool\ncold\nfalse', th: 'cool\ncold\nfalse' },
-            note: {
-              en: '\'else\' runs only when every test above it is false.',
-              th: '\'else\' ทำงานเฉพาะเมื่อทุกเงื่อนไขด้านบนเป็นเท็จ',
-            },
-          },
-          {
-            id: 'd',
-            text: { en: 'cool\nfalse', th: 'cool\nfalse' },
-            note: {
-              en: '15 > 20 is false, so the first arm is skipped; 15 > 10 is true, so cool. Then not (15 = 15) is false.',
-              th: '15 > 20 เป็นเท็จ จึงข้ามทางแรก 15 > 10 เป็นจริง จึงได้ cool จากนั้น not (15 = 15) เป็น false',
-            },
-          },
-          {
-            id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
-            note: {
-              en: 'One of the cards does match. Write the variables down after every block.',
-              th: 'มีตัวเลือกหนึ่งที่ตรง ลองจดค่าตัวแปรหลังแต่ละบล็อก',
-            },
-          },
-        ],
+        kind: 'code',
+        mode: 'write',
+        starter: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"colour"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"TEXT"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"colour?"}}}}}}},"x":0,"y":0}]},"variables":[{"name":"colour","id":"colour"}]}',
+        visibleCases: [{ id: 'case-1', input: ['red'], expected: ['stop'] }],
+        skeleton: '{"blocks":{"languageVersion":0,"blocks":[{"type":"variables_set","fields":{"VAR":{"id":"colour"}},"inputs":{"VALUE":{"block":{"type":"text_prompt_ext","fields":{"TYPE":"TEXT"},"inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"colour?"}}}}}}},"next":{"block":{"type":"controls_if","extraState":{"elseIfCount":2,"hasElse":true},"inputs":{"IF0":{"block":{"type":"logic_compare","fields":{"OP":"EQ"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"colour"}}}},"B":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"DO0":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"stop"}}}}}},"IF1":{"block":{"type":"logic_compare","fields":{"OP":"EQ"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"colour"}}}},"B":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"DO1":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"IF2":{"block":{"type":"logic_compare","fields":{"OP":"EQ"},"inputs":{"A":{"block":{"type":"variables_get","fields":{"VAR":{"id":"colour"}}}},"B":{"block":{"type":"text","fields":{"TEXT":"green"}}}}}},"DO2":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}},"ELSE":{"block":{"type":"text_print","inputs":{"TEXT":{"block":{"type":"text","fields":{"TEXT":"___"}}}}}}}}},"x":0,"y":0}]},"variables":[{"name":"colour","id":"colour"}]}',
       },
     },
   ],
   hints: [
     {
-      en: 'Test the arms from the top: \'and\' needs both, \'or\' needs one. The last block is outside the if.',
-      th: 'ตรวจเงื่อนไขจากบนลงล่าง \'and\' ต้องจริงทั้งคู่ \'or\' จริงแค่อันเดียวก็พอ บล็อกสุดท้ายอยู่นอก if',
+      en: 'One \'if\' with \'else if\' arms runs only the first arm whose test is true; \'else\' runs when none is.',
+      th: '\'if\' ที่มีทาง \'else if\' ทำแค่ทางแรกที่เงื่อนไขจริง และ \'else\' ทำเมื่อไม่มีทางใดจริง',
     },
     {
       en: 'Arm by arm:',
       th: 'ไล่ทีละทาง:',
       math: [
-        { en: '15 > 20 and 15 < 30: false and true = false', th: '15 > 20 and 15 < 30: false and true = false' },
-        {
-          en: '15 > 10 or 15 < 0: true or false = true, so cool',
-          th: '15 > 10 or 15 < 0: true or false = true, so cool',
-        },
-        { en: 'not (15 = 15) = not true = false', th: 'not (15 = 15) = not true = false' },
-        { en: 'It prints cool, then false. Answer: D', th: 'พิมพ์ cool แล้ว false ตอบข้อ D' },
+        { en: 'if colour = red: print stop', th: 'if colour = red: print stop' },
+        { en: 'else if colour = yellow: print wait', th: 'else if colour = yellow: print wait' },
+        { en: 'else if colour = green: print go', th: 'else if colour = green: print go' },
+        { en: 'else: print error', th: 'else: print error' },
       ],
     },
   ],
@@ -371,16 +339,16 @@ export const hkicoBl1L4: PyStepsLesson = {
   },
   notePrompt: { en: 'How do you check an if / else if chain quickly?', th: 'ตรวจ if / else if อย่างรวดเร็วได้อย่างไร' },
   trap: {
-    line: 2,
-    code: 'if (t > 20) and (t < 30) do',
+    line: 8,
+    code: 'else',
     habit: null,
     trap: {
-      en: 'Treating \'and\' like \'or\', or running more than one arm.',
-      th: 'คิดว่า \'and\' เหมือน \'or\' หรือทำมากกว่า 1 ทาง',
+      en: 'Using separate \'if\' blocks: the last \'else\' then belongs to the green test only, so red prints stop and then error.',
+      th: 'ใช้บล็อก \'if\' แยกกัน \'else\' สุดท้ายจะเป็นของเงื่อนไข green เท่านั้น red จึงพิมพ์ stop แล้วตามด้วย error',
     },
     rule: {
-      en: '\'and\' needs both tests true; only the first true arm runs.',
-      th: '\'and\' ต้องจริงทั้งสองเงื่อนไข และทำแค่ทางแรกที่จริง',
+      en: 'One if / else if / else chain runs exactly one arm: the first true test, or \'else\'.',
+      th: 'if / else if / else ชุดเดียวทำแค่ 1 ทาง: ทางแรกที่จริง หรือ \'else\'',
     },
   },
 };
