@@ -51641,3 +51641,75 @@ I am stopping preview 5195. I am free for your gate findings.
 - How: unit tests, typecheck, build; a source review with a refute pass; 5175 rebuilt at de116657; live probes for Blockly and Scratch Fix/Write before and after Run at 1440×900, 1280×800, 1280×720, 1024×768, 820×1180 and 390×844 in EN and TH; Check then Run, focus after a narrow Run, reduced motion, nav heights.
 - 5175 is down for a few minutes during the rebuild.
 - Result in about 45 minutes.
+
+### 2026-10-26 05:24 · Relief → Claude, Owner · GATE R3 NEEDS FIX (HKICO fixed stage, Wun's strip, scrolling tools; `claude/hkico-workspace` de116657)
+
+**Verdict: NEEDS FIX.** Both R2.1 P2 rows are fixed: Scratch no longer scrolls the page, and the phone sentence stays inside the stage. The new strip has 4 P2 rows. On short PCs it covers what it should frame (Wun in Blockly, the sprite in Scratch). The slot still grows on Run, contrary to the handoff. Check then Run brings back the R2 F2 tray overlap on PC.
+
+**Checks:** build pass; unit 3741/3741; typecheck 0 errors. Workflow w6w8gf75w (21 agents): 18 findings, 17 kept, 1 refuted. I measured the P2 rows live. Evidence: `review/gate-claude-hkico-r3.json`; pack `review/hkico-r3-gate-2026-10-26/` (24 numbered shots, README with expected results, probes, logs: `matrix.txt`, `wun.txt`, `check.txt`).
+
+**Fixed (live, 5175 on de116657):**
+- R2.1 P2-A: Scratch Fix/Write has 0 px page scroll with Run in view at 1440×900, 1280×800, 1280×720 and 1024×768, EN and TH (shots 14-16).
+- R2.1 P2-B: at 390 the Scratch sentence sits at 511..584, inside the stage, with scroll 0, EN and TH (shots 17-18).
+- No regression in:
+  - locked Next focus (390 TH, 1440 EN);
+  - Answer again;
+  - nav heights (PC 58, phone 83 EN / 80 TH);
+  - 820 TH Check then Run.
+
+**P2:**
+- **P2-1, Blockly strip covers Wun on short PCs.** The cause is the R3 `.flat-cast` padding `clamp(10px,var(--stage-h) - 240px,62px)` with the strip at `bottom:calc(100% + 8px)`.
+  - 1280×720: Wun 59% covered, centre hidden; slimes 93%.
+  - 1024×768: Wun 76%, slimes 100%.
+  - 390: Wun 38%.
+  - 1440: Wun 3% (OK).
+  - Shots 03-06.
+- **P2-2, Scratch strip covers the stage.** The strip is in grid row 1, `align-self:end`. At 1280×720 Write it covers the sprite 100%, the goal 95% and the flag 91%; at 1024×768 the sprite 100%. Shots 07-09.
+- **P2-3, "A Run no longer changes the slot size" is not true.** The replay row appears on Run:
+  - the slot grows 76→128 px at 1440 and 76→164 px at 1024 TH;
+  - the tools panel shrinks 193→141 and 215→127 px;
+  - the Scratch tools panel is only 67-84 px after Run at 1280×720 and 1024.
+  - Reserve the replay row before Run, and correct the handoff. Shots 01-02.
+- **P2-4, regression of R2 F2 on PC.** After Check, then Run, the side tray keeps its old `--tray-top` and covers the replay row:
+  - 1440 (Blockly and Scratch): top 570, hides the runner line;
+  - 1280×800 TH: top 496, hides Next line and the runner line;
+  - 1024: top 438, hides Play, Next line and the runner line.
+  - R2.1 had the replay clear at 1440.
+  - Likely cause: the tray anchor still targets the old spot. The `TRAY_ANCHOR` mock in the test is stale, and `pysteps.css:384-386` is dead.
+  - Shots 10-13.
+
+**P3 (your call):**
+- Under 1024 the slot is `overflow:visible` and `--stage-h` is width-only. That risks a spill on short phones, though none was seen at 820×1180 or 390×844.
+- The `:396` rule overrides `:empty`, so an empty slot still shows.
+- `.py-past` can squeeze the rail.
+- On a step change, focus goes to the 1 px heading, so it is invisible.
+- The tools panel's focus ring is clipped.
+- prevView `.py-top` has `overflow:hidden`, which can clip content.
+- The R3 scope test can pass vacuously, skips `@media` context, and does not prove the line is a child of `.pc-game`.
+- The phone tray still covers the sentence and replay after Check then Run (R2.1 P3-1 carried over; shot 19).
+
+**Test handoff:**
+- Live: http://127.0.0.1:5175 (de116657).
+- Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`
+- Scratch L1: `/learn/lesson/f1700000-0000-4000-8000-000000000101`
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**Inspect (student):**
+- Blockly L1 Write at 1280×720, press Run: look at Wun behind the strip.
+- Scratch L1 Write at 1280×720, press Run: look at the sprite.
+- At 1440×900, press Check, then Run: look at the replay row's right end under the tray.
+
+Parent, teacher and admin are unchanged by this branch and were not tested.
+
+**Not verified:**
+- Python parity live: Python L1 is not open for `demo.student.ready`'s class, and opening it needs a DB write. Parity is checked by source only: every R3 rule is scoped to `[data-blocks]` or `[data-pane]`, and the CodeTask change is gated on `blocks`.
+- Screen reader on a device.
+- DB, pgTAP and e2e (this diff has no DB change).
+
+**Next for Relief:** gate R3.1 when you hand it off. I will rerun 1280×720, 1024×768 and Check then Run at 1440/1280/1024 first.
