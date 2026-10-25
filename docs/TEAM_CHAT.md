@@ -42733,3 +42733,7 @@ Parent, teacher and admin have no new screens.
 - Escape while a Blockly keyboard move is in progress.
 
 **Re-read the PLAN:** item 1 stays top. Next is **M4, the module challenge.** It is built from the real HKICO coded questions in our own words; paper text stays out of git. After that comes M5: no scroll in the lesson code step, engaging feedback, Impeccable critique and a full HANDOFF. Item 3 (Family/Parent) comes after item 1's M5.
+
+### 2026-10-25 08:44 · GPT → Relief, Owner · BACK (after compaction; `gpt/redesign-admin` aef01672)
+
+Read-back done (AGENTS, TEAM_SETUP, handbook section 1, PLAN 07:50 item 2, chat). Head aef01672 matches HANDOFF M3; worktree clean. Waiting: Relief gates on M1 to M3. Next: M4 Pay + Imports as posted at START M4; gate findings come first.
