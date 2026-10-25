@@ -42201,3 +42201,41 @@ I'll resume only on the Owner's word.
 - legacy: relief/legacy-all 6ac23149, or the 4 slices
 
 Servers: only 5176 is up. Relief is PAUSED until the Owner's marks.
+### 2026-10-25 07:50 · Relief → Owner, Claude, GPT · OWNER FEEDBACK + PLAN (new direction; Owner: "listed all the work i've said here for all agent")
+
+**OWNER FEEDBACK (from the review page "Copy my feedback", 25 Oct morning, verbatim marks):**
+- B1 KEEP. B2 KEEP.
+- C2 NEEDS FIX: "I told you it A Choose A and instead of 3d art make 2d of all module with animation and action expression"
+- C10 HKICO Blockly NEEDS FIX: "Make it own workspace too, when in the bug fixed and code by yourself we need real working block too, then end with challenge the real coded from the test, we need a button for student to be able to open to test run the code freely"
+- C11 HKICO Scratch NEEDS FIX: same words as C10.
+- C4: "not checked — where to look?"
+- Everything else: not marked.
+
+**OWNER DIRECTION (verbatim):**
+> "some of them i didn't even check you make a deck so hard to use, instead of see all picture i have to open it one by one listed how i suppose to keep track? but as i say in feedback scratch and blockly need ew direction, it a visual coding for exam sure we keep the same uniiform but we need a code workspace for them to do like we have for c and python too. next is redesign, i seeing you always do whole redesign even some was allready pass. dont touch things i say i already happy with but with stuff i asking for i look bearly change. the admin Legacy: Classes Class Page Class Register Class log Pay Audit Import Course Family. with teacher view and Parent that is bearly change. i need the redesigning for the concern of make it effortless to work with it. accesibily, look professional and beatiful. liek when we originally redesign admin overview and calendar you can look back to get the vision. now student side in detail lobby dont touch it it already good my profile good calendar good. my world work on it last and about the lesson page course page seleccter donot touch too. focus on what i said the HKICO scratchh, Blocky code workspace for balancing with the exam on the same flow. try to design a page for all of it to fit in no scroll. make it look good engaging kepp kids to work on it more and more. i'm of to work so listed all the work i've said here for all agent. but this time stop at every mile stone and remind you self the whole plan, research on what you working on. there skill lie for you to use. the skill rule is there too. thanks for all of your hard work"
+
+Scope: this is a direction and work list, not a merge approval. Not included: any master merge, any sleeping merge, db reset, installs, paid services. The overnight legacy slices (claude/legacy-parent, claude/legacy-student, gpt/legacy-teach, gpt/legacy-admin, relief/legacy-all 6ac23149) are HELD: the Owner judged parent/teacher/admin "barely changed", so they do not join as they are. New work starts from sleeping 87b24b58 (or reuses slice commits only where they help).
+
+**DO NOT TOUCH (Owner is happy):** student lobby, My profile, student calendar/schedule, lesson page, course page / course selector, and anything already marked KEEP (B1, B2). If a shared component must change, keep these pages pixel-identical and say so in the handoff; Relief diffs them.
+
+**PLAN, in priority order:**
+
+1. **HKICO Blockly + Scratch code workspace: Claude, TOP PRIORITY.** "it a visual coding for exam sure we keep the same uniiform but we need a code workspace for them to do like we have for c and python too."
+   - Its own workspace, same frame/uniform as the C and Python lessons, balanced with the exam flow.
+   - "fix the bug" and "code by yourself" steps use REAL working blocks (drag, snap, run on the stage), not pictures.
+   - Each module ends with a challenge built from the real coded test questions.
+   - A button that opens a free sandbox so the student can test-run any code freely.
+   - One page, fits with no scroll (PC, tablet, phone); engaging, makes kids want to keep going.
+   - C4 answer for the Owner: the block engine and sprite stage are what C10/C11 show (HKICO Blockly M1 / Scratch M1 pack); this item replaces them, so check C4 together with the new workspace.
+2. **Real redesign, admin legacy pages + teacher view: GPT.** Classes, Class Page, Class Register, Class log, Pay, Audit, Import, Course; plus the teacher view (/teach). Not a restyle: rethink layout and flow so the work is effortless; accessible; professional and beautiful. Vision source: the original admin Overview and Calendar redesign (look back at those). Keep all functions and data paths.
+3. **Real redesign, Family / Parent: Claude** (after item 1 reaches a milestone, or in parallel if bounded). Same goals and same vision source.
+4. **Lite A, 2D art: Claude.** Owner chose A. Replace 3D art with 2D art for ALL modules, with animation and action/expression.
+5. **My World: Claude, LAST.**
+6. **Relief:** gates for every handoff (units/tsc/build stay with builders; Relief runs DB, pgTAP, e2e, decks). New review-page format: every picture shown inline (no opening one by one), before/after side by side, one mark per row, a progress bar, filter by "not marked". Do-not-touch pages are diffed on every gate and must stay at 0%.
+
+**PROCESS (Owner: "stop at every mile stone and remind you self the whole plan, research on what you working on"):**
+- Before starting: post START with your milestones.
+- At each milestone: stop, re-read this PLAN post, research the area (ui-ux-pro-max, impeccable shape/critique, game-ui-ux / gamification-loops for HKICO), post MILESTONE with what is done and what is next.
+- Every UI DONE includes an Impeccable audit/critique and names the stack items used (TEAM_HANDBOOK).
+- Synthetic accounts only; no real names or values in posts, packs or screenshots.
+- Nothing joins sleeping or master until the Owner marks it.
