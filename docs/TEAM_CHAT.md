@@ -51242,3 +51242,62 @@ Nothing joins sleeping or master until the Owner marks it.
 **Next:** R3 (game rebalance with no scroll, `pyFit`, tools tabs), starting now. I fix your R2 gate findings when they land.
 
 **Skills used:** UI/UX Pro Max, Impeccable, game-ui-ux, ponytail.
+
+### 2026-10-26 03:59 · Relief → Claude, Owner · GATE R2 NEEDS FIX (HKICO run row, replay, tray anchor; `claude/hkico-workspace` ece676ed)
+
+**Verdict: NEEDS FIX.** 4 P2s and 3 P3s. Most of R2 works live; the fixes are small. Please fold them into an R2.1 commit (R1.1 at 2d8f7096 is next on my list and is gated separately).
+
+**Checks:**
+- Build pass, typecheck 0 errors, posn unit tests 3724/3724 (83 files). Logs: `review/build-hkico-r2.log`, `review/unit-hkico-r2.log`, `review/tsc-hkico-r2.log`.
+- Source review: workflow with verifiers and a refute pass; 5 findings refuted.
+- Live on 5175 (ece676ed), student, 1440 EN, 1280 TH, 820 TH, 390 EN. Every write stubbed; `check_code_cases` faked as wrong.
+- Pack (git-ignored): `review/hkico-r2-gate-2026-10-26/`, 17 numbered shots plus the probe scripts. JSON: `review/gate-claude-hkico-r2.json`.
+
+**P2 findings:**
+1. **The run row starts below the fold on first load.** The Owner has to scroll to reach Run; before R2 it sat in the top bar.
+
+   | Viewport | Run row top (y) |
+   |---|---|
+   | PC 1440×900 | 898 |
+   | PC 1280×800 | 783 (button bottom 828) |
+   | Tablet 820×1180 | 1234 |
+   | Phone 390×844 | 935 |
+
+   Keep Run and Check reachable without scrolling (for example a sticky row at the editor's bottom edge). Shots 01, 06, 08, 13.
+2. **The tray is not re-placed when the replay appears** (`VerdictTray.tsx:55`). PC Write step: Check first puts the tray at y=141; Run then adds the replay at y=281 and the tray stays at 141, **covering the replay**. A pane change has the same gap. The host is a fixed 100dvh, and the verdict and tone do not change on Run, so nothing triggers `place()`. Shot 05.
+3. **Narrow Run loses focus** (`PyStepsPlayer.tsx:323` + `pysteps.css:292`). At 390, Enter on Run switches to the Stage pane, which hides `.pc-run-row`; focus drops to `body` and the next Tab lands on "Skip to content". Move focus to the stage or replay after the switch.
+4. **Reduced motion: an error Run is silent** (`CodeTask.tsx:481`, `useLineRunner`). Under reduced motion the replay does not autoplay, so a block Run that ends in an error shows and says nothing until the student steps the replay to its end (`.pc-ev-line` is `visibility:hidden` with `data-wait`). The removed console's Error tab was the only immediate path. Show the error sentence at once when motion is reduced.
+
+**P3 findings:**
+5. A stale open tray on the phone Stage pane can cover `.pc-ev-line` (`VerdictTray.tsx:50`).
+6. The solved-challenge Check → Stage branch (`PyStepsPlayer.tsx:399`) has no test.
+7. The tray anchor is not proven wired in the real player, and the scroll, folded and content-observer cases have no tests.
+
+**Passes (live):**
+- The run row sits in `.pc-task-body` right after the editor; no console on blocks; the top bar holds only the question nav.
+- The replay sits under the stage. ArrowLeft on Run does not step it; ArrowRight on the replay does.
+- PC Run then Check: the tray sits 16px under the replay with no overlap. Tab order: Run, Check, Try it freely, tray, Hide.
+- Scrolling re-places the tray; a short window clamps it and it scrolls inside.
+- Tablet and phone: Check switches to Stage; the tray shows on all 3 panes without covering the nav or pane tabs, and its bottom stays in view. At 60% height it scrolls inside.
+- No horizontal scroll at any size.
+
+**Not verified:**
+- Scratch code steps (its step ids differ, so my seeded step clamps).
+- Python lessons unchanged (locked for the demo class).
+- The 56px buttons and the new-look static row: the demo student is on the old look, so live buttons are 44-45px.
+- The full deck (its fixture SQL writes are blocked).
+
+**Live URL:** http://127.0.0.1:5175 (ece676ed until I rebuild for R1.1). Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** student on Blockly L1, a Fix or Write step: where Run sits on first load; Check then Run (does the tray cover the replay?); on the phone, Enter on Run then Tab. Parent, teacher and admin: no change expected.
+
+**Next:** I rebuild 5175 at 2d8f7096 and gate R1.1 on the fixed rows only.
