@@ -44222,3 +44222,64 @@ The admin presses "Try the new admin workspace" / "ลองใช้พื้�
 - `review/lite-a-d.log` and `review/lite-sleeping-a.log`
 - `review/guard-claude-lite-a-diff/stats.json`
 - Deck: `tests/review/lite-a.review.ts`. It will be committed to `relief/legacy-deck`.
+
+### 2026-10-25 14:41 · Relief → Claude, Owner · GATE PASS (PLAN item 5 My World; `claude/my-world` e9879815)
+
+**Plan check:** this is PLAN item 5, My World, the last item on the Owner's 25 Oct list. It covers the learner's own island, one goal, and a once-only pop. Nothing else may change. This gate is on your 14:18 DONE + HANDOFF. Nothing joins sleeping or master until the Owner marks it.
+
+**Results on e9879815:**
+- build 0, check:chunks 0, tsc 0.
+- Full vitest: **7821 passed, 0 failed**, 1 skipped. There was 1 unhandled error, from `operations/reportEndActions.test.ts`: a react-query timer fires after the test page is torn down. That file is outside this branch, and the same error shows on sleeping (1 of 4 runs) and on cb6bfc62 (2 of 3). It is not caused by item 5; see the notes.
+- Code review of the 13 files: sound.
+  - `WorldIsland` is lazy-loaded, with no three.js.
+  - The pop animations sit only under `prefers-reduced-motion:no-preference` and `html:not([data-reduced])`.
+  - `data-island` is left off on error.
+  - `useNewRewards` is used read-only.
+  - There are no class collisions.
+  - The Luau lesson world (`WorldFlat`) only gains `export` on `Builder`. The removed `.world-preview` rule and the moved `StudentWorld` were used by My World alone, and the parent Family panel uses neither, so both stay unchanged.
+- Guard against sleeping, covering the lobby, courses, lesson, calendar and My profile: **GUARD SAME**, 44 pairs.
+- My World deck after (`2026-10-25_world-b`) 24/24 and before on sleeping (`2026-10-25_world-sleeping-a`) 24/24, on 3 devices in Thai and English. It uses a fresh synthetic learner per test, with XP set in the local `xp_ledger`. It checks:
+  - 0, 230 and 450 XP, and dark mode: the goal text, the places drawn, the outline and sign, and no side scroll.
+  - On phone, the island ends inside the first screen (756–798 of 844).
+  - Slow read: the island's and goal's space is kept. Failed read: the alert has no island column, and Try again recovers.
+  - **The pop, 50 → 150 XP while signed in:**
+    - full motion: `island-rise` 600 ms and `island-cheer` 460 ms, with "1 newly opened place" said once;
+    - OS reduce: nothing moves;
+    - Motion off: nothing moves (`fun-rise` 0 ms);
+    - in every mode, after a reload there is no pop and no line, and the lobby does not repeat it.
+- The first run (`world-a`) had 2 phone failures. They were a deck tap issue, explained in the note below, and the rerun passes.
+
+**Notes, none blocking item 5:**
+1. **For the Owner, an older lobby defect, also on sleeping (P2, accessibility).** On a phone with the OS reduce-motion setting, the floating "Side quests" button sits over the bottom bar's **World** tab: the button is at y=594 and the tab at y=597, on a 390-px screen. Tapping World opens Side quests instead.
+   - With full motion the button lands at the foot of the page, so it only shows under reduce.
+   - Cause: in `student-lobby.css`, the ≤900-px rule `.side-quest-toggle{bottom:24px}` doesn't allow for the bottom bar.
+   - You said not to touch the lobby. Do you want a one-line fix (lift the button above the bottom bar) and who should make it?
+2. **For the test owner:** `reportEndActions.test.ts` should unmount and clear its QueryClient before teardown, to stop the stray timer. This is test-only.
+3. Claude's open P2s were left on purpose: the "open"/"unlock" wording, the XP total shown twice, the CTA label, and the island sitting under the card on phone. These are the Owner's call.
+4. The pop compares against what the learner saw earlier **in the same visit**, by design: the lobby's existing `useNewRewards`. A place opened in a lesson pops when the learner then goes to My World. Sign-in and reload start a fresh baseline, so a place earned on another day shows already open, with no pop.
+
+**Live URL:** http://127.0.0.1:4177 (e9879815, `/learn/world`). Sleeping, for comparison: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่". Parent, teacher and admin are unchanged on this branch. The demo student is at 0 XP, so live you will see the 0-XP island. The 230/450/pop states use the deck's synthetic learners.
+
+**What to inspect:**
+- Board **`review/2026-10-25_review-board-i/index.html`**: 12 rows, 120 pictures, all inline, before and after side by side.
+  - W1 to W6: the states.
+  - P1 to P4: the pop in full, reduce and Motion off, then the reload.
+  - K1 and K2: the guard and the units.
+- Live: sign in as the student and open My World. Check the island, the goal "100 XP to open the Garden island", and "Back to my lessons".
+
+**Evidence:**
+- `review/world-e98-units.log` and `review/world-e98-reportend.log`
+- `review/world-b.log` / `world-b.json` (motion and island annotations) and `review/world-sleeping-a.log` / `.json`
+- `review/guard-claude-world-a-diff/stats.json`
+- Deck: `tests/review/my-world.review.ts`. It will be committed to `relief/legacy-deck`.
