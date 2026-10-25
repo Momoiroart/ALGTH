@@ -379,43 +379,59 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 }
 /* HKICO R2: a block lesson's code step keeps Run, Check and Try it freely under the blocks (.pc-run-row) and the replay
    under the stage; its tray sits outside the bar, so it carries the bar tray's side panel itself. */
-.py-player[data-blocks] .pc-game-slot .pc-replay{margin-top:8px;padding-inline-start:0;border-inline-start:0}
-.py-player[data-blocks] .pc-game-slot .py-runner-now{margin-top:4px}
-.py-player[data-blocks] .pc-game-slot .pc-ev-line{margin-top:8px}
+.py-player[data-blocks] .pc-game-slot .pc-replay{padding-inline-start:0;border-inline-start:0}
 .py-player[data-blocks] .py-tray[data-side]:not([data-folded])>.py-verdict{grid-template-columns:auto minmax(0,1fr);padding:18px 18px 20px;border-width:2px 0 2px 2px;border-radius:20px 0 0 20px;box-shadow:-12px 12px 32px rgb(27 36 64 / .22);max-height:calc(100dvh - var(--tray-top) - 16px);overflow-y:auto}
-/* HKICO R3 (plan rev 7 mock): the game is a stage of --stage-h. Blockly: flat Wun over the boxes; Scratch: the sprite stage
-   over the boxes. Wun's line (the Run's sentence, CodeTask puts it last in the game) is a strip over the stage's foot, and
-   the replay row sits under the stage. From 1024 the right column is the stage, the replay row and the tools card (Task,
-   the hints, Compare: one panel, scrolling inside), so the page never scrolls; under 1024 the Screen pane holds the stage. */
+/* HKICO R3 (plan rev 7 mock) and R3.1 (Relief R3 gate): the stage is the art (Blockly's Wun scene, Scratch's sprite
+   stage), Wun's line (the Run's sentence, a strip in its own row of the game, so it never covers the art), the boxes, and
+   the replay row. The strip's and the replay's rows keep their height before the first Run, so a Run moves nothing but
+   the art. Under 1024 the Screen pane holds a stage of --stage-h; from 1024 the right column is the stage, then the tools
+   card (Task, the hints, Compare: one panel, scrolling inside) of a fixed height, and the art takes the rest, so the page
+   never scrolls. */
 .py-player[data-kind=code][data-blocks]{--stage-h:345px}
 .py-player[data-kind=code][data-blocks=scratch]{--stage-h:420px}
 @media (max-width:599px){
   .py-player[data-kind=code][data-blocks]{--stage-h:308px}
-  .py-player[data-kind=code][data-blocks=scratch]{--stage-h:351px}
+  .py-player[data-kind=code][data-blocks=scratch]{--stage-h:336px}
 }
-.py-player[data-kind=code][data-blocks] .pc-game-slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{flex:1 1 100%;position:relative;box-sizing:border-box}
-.py-player[data-kind=code][data-blocks] .pc-game-slot .pc-replay,.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{margin:0}
-.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{flex:1 1 auto;text-align:end}
-.py-player[data-kind=code][data-blocks] .pc-game>.pc-ev-line{z-index:2;margin:0;border-radius:14px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
-.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{position:absolute;inset-inline:12px;bottom:calc(100% + 8px)}
+.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(44px,auto);align-items:center;gap:8px}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game-slot{margin-top:-8px}
+.py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px}
+.py-player[data-kind=code][data-blocks] .pc-game-slot .pc-replay{grid-row:2;grid-column:1;margin:0}
+.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{grid-row:2;grid-column:2;margin:0;text-align:end}
+.py-player[data-kind=code][data-blocks] .pc-game>h4{grid-column:1}
+.py-player[data-kind=code][data-blocks] .pc-game>ul,.py-player[data-kind=code][data-blocks] .pc-game>.trace-help{grid-column:2}
+.py-player[data-kind=code][data-blocks] .pc-game>.pc-ev-line{grid-column:1/-1;margin:0;border-radius:14px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game{grid-template-rows:minmax(40px,auto) auto}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{grid-row:1}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game>h4,.py-player[data-kind=code][data-blocks=blockly] .pc-game>ul,.py-player[data-kind=code][data-blocks=blockly] .pc-game>.trace-help{grid-row:2}
 .py-player[data-kind=code][data-blocks=blockly] .py-scene{height:calc(var(--stage-h) - 120px)}
-/* Wun stands above the strip; on a short PC stage (under 300 px) Wun keeps its size and the strip covers its feet. */
-.py-player[data-kind=code][data-blocks=blockly] .py-scene-flat .flat-cast{padding-bottom:clamp(10px,var(--stage-h) - 240px,62px)}
-.py-player[data-kind=code][data-blocks=scratch] .pc-game{height:var(--stage-h);grid-template-rows:minmax(0,1fr) auto auto}
-.py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1;grid-column:1;min-height:0}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game{height:var(--stage-h);grid-template-rows:minmax(0,1fr) minmax(40px,auto) auto}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0}
 .py-player[data-kind=code][data-blocks=scratch] .pc-game .sprite-stage svg{height:100%;max-height:none}
-.py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{position:relative;grid-row:1;grid-column:1;align-self:end;margin:0 12px 12px}
-/* Under 1024: the Screen pane shows Blockly's Wun again; the strip may hang over it, so the slot does not clip. The spoken
-   status lines (.py-sr) stay inside the step. */
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{grid-row:2}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>h4,.py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:3}
+/* Under 1024: the Screen pane shows Blockly's Wun again. The spoken status lines (.py-sr) stay inside the step. */
 .py-player[data-kind=code][data-pane] .py-step{position:relative}
 .py-player[data-kind=code][data-blocks=blockly][data-pane=stage] .py-scene{display:block}
-.py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{overflow:visible}
 .py-player[data-kind=code][data-blocks][data-pane=stage] .py-step{min-height:0}
-@media (max-width:599px){.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{flex-basis:100%;text-align:start}}
+/* Under 1024 the game keeps its own height and Blockly's Wun gives way to it in the Screen pane (never under 120 px). */
+@media (max-width:1023px){
+  .py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){grid-template-rows:auto minmax(44px,auto)}
+  .py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{min-height:auto}
+  .py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{flex-shrink:0}
+  .py-player[data-kind=code][data-blocks=blockly][data-pane=stage] .py-scene{flex:0 1 auto;min-height:120px}
+}
+@media (max-width:599px){.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{grid-row:3;grid-column:1/-1;text-align:start}}
+/* Blockly's Thai replay buttons leave its line about 60 px beside them in a narrow PC column, so it goes under them. */
+@media (min-width:1024px) and (max-width:1279px){.py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot .py-runner-now{grid-row:3;grid-column:1/-1;text-align:start}}
 @media (min-width:1024px){
-  .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{--stage-h:clamp(240px,100dvh - 500px,400px);grid-template-columns:minmax(0,1fr) clamp(340px,40vw,574px)}
-  .py-player[data-kind=code][data-blocks=blockly] .py-scene,.py-player[data-kind=code][data-blocks=blockly] .py-scene[data-want3d]{height:calc(var(--stage-h) - 120px)}
+  .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,40vw,574px)}
+  /* The tools card is 12rem (a panel of at least 120 px under its tab bar) to 14rem from about 820 px tall; the art takes the rest. */
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(12rem,100dvh - 37rem,14rem)}
+  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(12rem,100dvh - 37rem,14rem)}
+  .py-player[data-kind=code][data-blocks=blockly] .py-scene,.py-player[data-kind=code][data-blocks=blockly] .py-scene[data-want3d]{height:auto;align-self:stretch}
+  .py-player[data-kind=code][data-blocks] .pc-game-slot{margin-top:-12px;min-height:0;align-self:stretch}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game{height:auto}
   .py-player[data-kind=code][data-blocks] .py-top{display:flex;flex-direction:column;gap:8px;padding:0;overflow:hidden}
   .py-player[data-kind=code][data-blocks] .py-heading{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .py-player[data-kind=code][data-blocks] .py-top>.py-past{margin:8px 12px 0}
@@ -423,6 +439,13 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-blocks] .pc-tabs{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:0}
   .py-player[data-kind=code][data-blocks] .pc-tabs>.trace-tools-bar{margin:6px}
   .py-player[data-kind=code][data-blocks] .pc-tabs .trace-tool-panel:not([hidden]){min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 14px 12px;border-top:1px solid var(--color-border)}
+  /* The panel scrolls (it clips what is outside it), so its focus ring is drawn inside. */
+  .py-player[data-kind=code][data-blocks] .pc-tabs .trace-tool-panel:focus-visible{outline-offset:-3px}
+}
+/* A short PC screen: each box shows its name beside its value, so the art keeps about 30 px more. */
+@media (min-width:1024px) and (max-height:800px){
+  .py-player[data-kind=code][data-blocks] .pc-game li{grid-auto-flow:column}
+  .py-player[data-kind=code][data-blocks] .pc-game li>span{display:grid;align-content:center}
 }
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){

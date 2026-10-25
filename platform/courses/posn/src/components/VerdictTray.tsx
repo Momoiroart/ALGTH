@@ -43,12 +43,13 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     const panel = box.firstChild as HTMLElement;
     const place = () => {
       if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
-      // With an anchor: 16px under the lowest anchor on screen; a tall panel rises to end 16px above the screen's foot,
-      // but never over the task nav. Its full border-box height (a folded tray: the tab's).
+      // With an anchor: 16px under the lowest anchor on screen; a tall panel rises until 120px of it (its full border-box
+      // height if less; a folded tray: the tab's) end 16px above the screen's foot, but never over the task nav. R3.1
+      // (Relief R3 P2-4): it no longer rises over the replay; the rest scrolls inside (pysteps.css, the side tray's max-height).
       const shown = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0).map(rect => rect.bottom);
       const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor));
       const tall = box.hasAttribute('data-folded') ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
-      setTop(Math.max(12, Math.round(Math.max(nav + 16, Math.min(lowest + 16, window.innerHeight - tall - 16)))));
+      setTop(Math.max(12, Math.round(Math.max(nav + 16, Math.min(lowest + 16, window.innerHeight - Math.min(tall, 120) - 16)))));
     };
     place();
     window.addEventListener('scroll', place, { capture: true, passive: true });
@@ -57,8 +58,10 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     watch?.observe(host);
     // A pane switch or a new verdict body changes what the panel must clear; so does a Run that adds the replay, or a pane
     // switch that shows or hides the stage, in the game slot (R2.1, Relief 03:59 P2 2: the host's own size stays the same).
-    if (anchor) { watch?.observe(panel); watch?.observe(box); host.querySelectorAll('.pc-game-slot').forEach(slot => watch?.observe(slot)); }
-    return () => { window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); };
+    // R3.1: the slot keeps the replay's and the sentence's rows before a Run, so their arrival is seen as added nodes.
+    const added = anchor && typeof MutationObserver !== 'undefined' ? new MutationObserver(place) : null;
+    if (anchor) { watch?.observe(panel); watch?.observe(box); host.querySelectorAll('.pc-game-slot').forEach(slot => { watch?.observe(slot); added?.observe(slot, { childList: true, subtree: true }); }); }
+    return () => { window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); added?.disconnect(); };
   }, [box, tone, anchor]);
   const side = top !== null;
   const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
