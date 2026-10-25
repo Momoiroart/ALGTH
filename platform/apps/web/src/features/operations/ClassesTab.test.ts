@@ -214,16 +214,43 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
     person_refs: [{ person_id: 'roster', source_ref: 'reg:0123456789abcdef' }, { person_id: 'waiting', source_ref: 'new:fedcba9876543210' }],
   } satisfies OpsData;
-  const render = (admin: boolean, url: string, locale: 'en' | 'th' = 'en') => {
+  const render = (admin: boolean, url: string, locale: 'en' | 'th' = 'en', preview = false) => {
     const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
       session: { user: { id: 'teacher' } }, locale, roles: [admin ? 'admin' : 'teacher'],
       profile: { id: 'teacher', org_id: org, display_name: 'Synthetic Teacher', locale, status: 'active' },
     } as ReturnType<typeof auth.useAuth>);
     try {
       return renderWithQuery(createElement(MemoryRouter, { initialEntries: [url], children:
-        createElement(ClassesTab, { data, admin, run: async () => true }) }));
+        createElement(ClassesTab, { data, admin, preview, run: async () => true }) }));
     } finally { identity.mockRestore(); }
   };
+  const selectedTab = (html: string) => html.match(/role="tab"[^>]*aria-selected="true"[^>]*>([^<]*)</)?.[1];
+
+  it('splits the new admin class page into Overview, People and Lessons, opening People from #accounts', () => {
+    const html = render(true, '/admin/classes?class=ours', 'en', true);
+    expect(html).toContain('role="tablist"');
+    expect(selectedTab(html)).toBe('Overview');
+    expect(html).toContain('>People (1)</button>');
+    expect(html).toContain('>Lessons</button>');
+    expect(html).not.toContain('class="ops-class-jump"');
+    expect(selectedTab(render(true, '/admin/classes?class=ours#accounts', 'en', true))).toBe('People (1)');
+    expect(selectedTab(render(true, '/admin/classes?class=ours#lesson-access', 'en', true))).toBe('Lessons');
+    for (const kept of [opsEn.assignCourse, opsEn.createHelp, opsEn.lessonAccess]) expect(html).toContain(kept);
+  });
+  it('keeps the same pupil actions behind a Manage menu, and no Lessons tab or new accounts for Algonova', () => {
+    const html = render(true, '/admin/classes?class=algo', 'en', true);
+    expect(html).not.toContain('>Lessons</button>');
+    expect(html).not.toContain('New pupil accounts');
+    const row = rowOf(html, 'Synthetic Paused');
+    expect(row).toContain('<details class="admin-row-menu"><summary>Manage<span class="school-today-sr-only">: Synthetic Paused</span></summary>');
+    expect(row).toContain(`>${opsEn.pauseAgain}</button>`);
+  });
+  it('leaves the class page unchanged when the new view is off', () => {
+    const html = render(true, '/admin/classes?class=ours');
+    expect(html).not.toContain('role="tablist"');
+    expect(html).toContain('class="ops-class-jump"');
+    expect(html).not.toContain('admin-row-menu');
+  });
   const rowOf = (html: string, name: string) => {
     const start = html.indexOf(`<th scope="row">${name}`);
     return html.slice(start, html.indexOf('</tr>', start));

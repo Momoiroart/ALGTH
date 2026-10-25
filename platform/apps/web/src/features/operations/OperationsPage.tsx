@@ -164,7 +164,8 @@ function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; 
   return <>
       {action.message && <p role="status" className="ops-message">{action.message}</p>}
       {query.isError && <div className="ops-refresh-error" role="alert"><p>{copy.refreshError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={retryRead}>{query.isFetching ? copy.loading : copy.retry}</button></div>}
-      {tab === 'classes' && admin && <AdminClassesNav />}
+      {/* The new view opens the register from a Go to tile; this nav stays only as its way back (M1). */}
+      {tab === 'classes' && admin && (!preview || registerView) && <AdminClassesNav />}
       <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
         {tab === 'classes' && !registerView && <ClassesTab {...props} preview={preview} />}
         {tab === 'logs' && <LogsTab {...props} />}

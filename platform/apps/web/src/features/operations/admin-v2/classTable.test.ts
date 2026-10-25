@@ -26,6 +26,7 @@ describe('admin class table opt-in', () => {
     expect(html).toContain('aria-label="Class results: Past classes: October 2025"');
     expect(html).not.toContain('Class results: ALG-1');
     expect(html.match(/<select/g)).toHaveLength(2);
+    expect(html).toContain('<details class="class-browser-more"><summary>More filters</summary>');
     expect(html).toContain('data-label="Status"');
   });
   it('retains the original list when preview is off', () => {
@@ -34,5 +35,6 @@ describe('admin class table opt-in', () => {
     expect(html).not.toContain('admin-class-statuses');
     expect(html).toContain('class-browser-list');
     expect(html.match(/<select/g)).toHaveLength(3);
+    expect(html).not.toContain('class-browser-more');
   });
 });

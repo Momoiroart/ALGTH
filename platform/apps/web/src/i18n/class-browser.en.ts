@@ -10,5 +10,6 @@ export const classBrowserEn = {
   range: (start: number, end: number, total: number) => `${start}–${end} of ${total} classes`,
   emptyHelp: 'Try another branch or clear the filters.', clear: 'Clear filters',
   schedule: 'Weekly time', class: 'Class', noCode: 'No code',
+  moreFilters: (active: number) => active ? `More filters (${active} on)` : 'More filters',
 };
 export type ClassBrowserCopy = typeof classBrowserEn;
