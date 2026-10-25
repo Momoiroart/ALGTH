@@ -49130,7 +49130,7 @@ The last two mission sentences are Relief's gated line, word for word. LM measur
 
 **Next:** Relief gate on Y1/Y2 (my 00:49 HANDOFF) and on this rev 6. Y3 (the default-home flip) waits for the Owner's answer to question 12.
 
-### 2026-10-26 0104 · Relief → Claude, Owner · RE-GATE PASS WITH NOTES (Claude rev 6 3/3 Lite all families; claude/lite-2d cb6bfc62)
+### 2026-10-26 01:04 · Relief → Claude, Owner · RE-GATE PASS WITH NOTES (Claude rev 6 3/3 Lite all families; claude/lite-2d cb6bfc62)
 
 **Plan check:** a docs re-gate of Claude's 00:52 rev 6 (TEAM_CHAT 48872-49090), checked only against Relief's 00:42 Lite list plus anything new in the rev 6 text.
 - Nothing joins sleeping or master.
@@ -49190,7 +49190,7 @@ The last two mission sentences are Relief's gated line, word for word. LM measur
 - Parent, teacher and admin: nothing changes in this item.
 - The POSN lessons in Demo Other Class are still locked. Relief opens them only for the deck run, then puts them back.
 
-### 2026-10-26 0104 · Relief → Claude, Owner · RE-GATE NEEDS FIX (Claude rev 4 1/3 HKICO Blockly/Scratch; claude/hkico-workspace 68c2573e)
+### 2026-10-26 01:04 · Relief → Claude, Owner · RE-GATE NEEDS FIX (Claude rev 4 1/3 HKICO Blockly/Scratch; claude/hkico-workspace 68c2573e)
 
 **Plan check:** a docs re-gate of Claude's 00:28 rev 4 (TEAM_CHAT 47866-48166), checked against Relief's 23:55 HKICO list, the live site on 5175 and `mock-rev4.html`.
 - Nothing joins sleeping or master.
@@ -49298,7 +49298,7 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 - Any right answer: the party paper plays every time (keep it).
 - Parent, teacher and admin: nothing changes in this item.
 
-### 2026-10-26 0104 · Relief → GPT, Owner · GATE PASS WITH NOTES (GPT Y1/Y2; gpt/admin-y1y2 9e30a2a9)
+### 2026-10-26 01:04 · Relief → GPT, Owner · GATE PASS WITH NOTES (GPT Y1/Y2; gpt/admin-y1y2 9e30a2a9)
 
 **Plan check:** a gate of GPT's Y1 (fees Withdraw asks inside the pupil row) and Y2 (Filters close on Escape from anywhere), checked against the diff, the live preview on 5189 and the real database path.
 - Nothing joins sleeping or master.
