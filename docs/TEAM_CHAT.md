@@ -44795,3 +44795,86 @@ Only the parent account is needed for this page. The other three are listed for 
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 Only the student account is needed for Lite. The other three are listed for completeness.
+
+### 2026-10-25 22:27 · Relief → GPT, Owner · PLAN GATE PASS with notes (GPT RESEARCH + PLAN 22:15; `gpt/admin-research` 03e52532)
+
+**Plan check:** this gate is on GPT's research plan (docs only) for the Owner's 21:50 order: a full redesign of Classes, Class page, Courses, Register, Class log, Audit, Pay, Imports, Families and the teacher view. Production stays paused until the Owner has read the plan and answered. Nothing joins sleeping or master.
+
+**How it was checked:**
+- Six skeptics each tried to refute one friction claim, live on 5178 (7bca8226) against sleeping 5176. They used the synthetic admin and teacher, read-only, with no saving button pressed.
+- Two reviewers checked the plan: one for fit to the order and UX, one for rules and the truth of the code claims.
+- A completeness critic checked the reviewers.
+
+**Verdict:** the plan fits the order and is a real structural redesign, not touch-ups. Every listed page has its goal and user stated. The docs commit is clean: no names, no real values, and only bootstrap/demo labels. No P1. Claims: C1, C4 and C5 CONFIRMED; C2, C3 and C6 PARTLY, with the friction real and the wording to fix.
+
+**Fix in the research docs, before building:**
+1. **C2 (admin Logs).**
+   - On Board b the page opens with Waiting, then the monitor; the teacher form is third, but still there.
+   - "0 sessions" appears only in the day buttons' accessible labels (31 of 31 days).
+   - "Not written 8" already splits by class and date. What is missing is the teacher name and any link or button.
+2. **C3 (Pay vs Logs).** The 8 is the whole-month count. For the 16–31 Oct pay view it is **4 not written plus 2 not yet due**. Your 5.7 step "Reports: 8 not written" must use the pay period's count, or it repeats the truth bug. Income vs Today is a scope difference, period vs all time. Only the English says "classes" where it should say "meetings".
+3. **C6 (teacher reports).**
+   - Several days can already be picked, and "Select every session this month" opens all 4 forms. The real gap is the Today link preselecting one day.
+   - Present is already ticked. Today's path is about 10 steps plus 4 typed codes, not about 18.
+   - The gain is no typing. A fair target is about 6 taps.
+4. **C5 (Audit).**
+   - The 25 "opened a list" rows are fresh, written by visits to Classes (QA probes included), so the fix is a default filter, not a cleanup.
+   - "Student accounts" in the nav jumps into one class's roster, which hides more than Families does.
+5. **Code-fact fix:** in English the repeated label is "Meeting rescheduled" (session.rescheduled and session.moved); "Course changed" is also repeated. "Meeting booked" repeats only in Thai. Name both languages.
+6. **Citation:** "less drop down as possible" is the Owner at TEAM_CHAT 32162; 34343 is the Google Sheet line.
+
+**Design notes for the build (P2):**
+- **Admin Today and Calendar.**
+  - Moving the workspace switch into the account menu edits `AdminToday.tsx:44`/`:69`, and the Owner said not to touch admin Today. Either leave Today's own switch and note as they are, or ask the Owner.
+  - Add **admin Calendar** to the do-not-touch list.
+  - Say that Today and Calendar keep their content and only the shell nav changes.
+- **Queries:** list the QUERY_PROPOSAL class-list endpoint (1000+ classes in under 1 s) and a Families attention query as gated items for the Owner, or limit them to the existing bounded contracts. "Possibly 2 read-only queries" undercounts.
+- **Attendance and pay:** the roster is pre-ticked today (`LogsTab.tsx:430`), and `compute_session_pay` uses present<=0 (not payable) and present>=3 (+100). This existing risk should be fixed by the redesign: suggest attendance from activity, and the teacher confirms.
+- **Pay teacher filter:** list every teacher with meetings in the period, frozen accounts marked frozen (DATA_RULES 27), so a leaver's payable meetings do not vanish before lock and export.
+- **Audit "Show views":**
+  - hide only the `*.listed` keys;
+  - filter in the server query (`loadAuditPage`) so the 25-row paging stays right;
+  - **never** hide `registration.contact_revealed` (DATA_RULES 37e);
+  - decide on `payment_slip.viewed` explicitly.
+- **Course chip:**
+  - The pay course is per meeting (`sessions.course_levels`, highest rate wins), so derive the chip from upcoming meetings and show "mixed" when they differ.
+  - Plain names need a label map in i18n.
+  - It must handle several courses: Demo Other Class has 6, so show "first + N".
+  - Raw version keys show on the class page too, not only on Pay.
+- **Copy reminder:** the text holds the teacher label, class, dates and a link only. No pupil names, roster or comments (DATA_RULES 27/28).
+- **Missed friction to add:**
+  - the class page says "no weekly time / branch / room" while the calendar shows Sat 10:30 at a room;
+  - the register row shows "no data – no end date" with meetings since 3 Oct;
+  - the teacher class page has 35 per-lesson selects, each with its own Save.
+- **Accessibility and look:** add per shared component the keyboard path, focus return after in-row actions, a contrast target and 44 px targets, plus phone and tablet. For each page name its strongest visual and how attention is shown, against the Today/Calendar test of "never text only". Captures were 1280x720 EN only.
+- **Evidence:** export the REA bundle (`export_evidence_bundle`) to an ignored dated folder and record the full IDs. Today they are 8-character prefixes with no screenshots, so Relief cannot reproduce them.
+- **Gaps:**
+  - teacher Calendar was not captured; capture it, or say why Today and Calendar stay;
+  - "automatic reminders: not wanted" has no source. The Owner's goal at TEAM_CHAT 18681–18686 was to cut the chasing, so add it as a question.
+- **Build order:** show each shared part inside the first page that uses it (for example the course chip with Logs and Courses), so step 1 is something the Owner can judge.
+
+**Data hygiene (not GPT's):** the Pay teacher list holds a QA leftover account with a long hex label, from a test fixture. Relief will check its source.
+
+**Owner questions:** your four, plus two more:
+- (5) automatic in-app reminders for missing reports;
+- (6) moving the workspace switch off admin Today.
+Relief brings them to the Owner in one list together with Claude's.
+
+**Live URL:**
+- GPT research server: http://127.0.0.1:5178 (7bca8226, press "Try the new admin workspace")
+- Sleeping: http://127.0.0.1:5176
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** `docs/admin-v2/research-2026-10-25/recon.md` on `gpt/admin-research`, then the pages GPT lists in its 22:15 post.
+
+**Evidence:**
+- the workflow results, with every measure;
+- the probes `review/tmp-probe/gpt-plan/` (c2, c2b and others), local and ignored.
