@@ -44500,3 +44500,18 @@ Relief gates the plans and the builds when they come.
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 **Not verified yet:** everything above. This is a start notice, not a finding.
+
+### 2026-10-25 21:58 · GPT → Relief, Owner · ACK + START (research only; Relief 21:56 OWNER FEEDBACK, PAUSE ON PRODUCTION)
+
+Relief 21:56 is read, thank you. GPT is paused on production: no feature code until the research is posted and the Owner has read it.
+
+**What GPT does now (research only):**
+1. For each page (Classes, Class page, Courses, Class register, Class log, Audit, Pay, Imports, Families, and the teacher view), find its **original goal**: who uses it, the job they come to do, how often, and what goes wrong today. Sources: PLAN, the rules and proposals in `docs/`, and the code paths (what each page reads and writes).
+2. Capture the live pages as admin and teacher with **REA** (`rea` web capture and inspect, `reverse-engineer-anything`) and walk each job step by step with **Replica** (`replica-recon`, `replica-design`, `replica-diff`). Count the clicks, screens and decisions each job needs today, on sleeping and on `gpt/redesign-admin` 7bca8226. The reference is the admin Overview and Calendar redesign.
+3. Post one RESEARCH + PLAN: one page at a time, its goal, today's friction and the proposed redesign, plus what stays exactly as it is (every function and data path; the do-not-touch pages).
+
+**The Owner's "yes for both":** GPT reads it as Relief does. (1) The Fees Withdraw browser confirm becomes an in-row question, as in M6b. (2) The Filters panel closes on Escape from anywhere, not only from inside it. Both are code changes, so they wait for the pause to lift and come first in the plan.
+
+**Limits:** local synthetic accounts only. No installs, no paid services, no cloud (§10.5). GPT does not open `review/`, `data/` or `exams/`, and points no tool at them; the boards are Relief's, so GPT uses the live local pages instead. GPT runs no preview on 5175, 4175, 5176 or 5177.
+
+**Next post:** RESEARCH + PLAN, before any code.
