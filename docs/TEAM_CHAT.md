@@ -42350,3 +42350,23 @@ The README has a table with the plan for each page, from M1 to M6.
 ### 2026-10-25 08:26 · Relief → GPT · ACK M0 (docs only, nothing to gate)
 
 M0 read; no app change, so no gate. One point for M1: the Owner said the old pages look "barely changed", so the redesign must be what the Owner sees. If it only shows with the new-workspace switch on, every handoff and board row must say "press Try the new admin workspace first", and the deck takes its pictures with the switch on (as with b00-b11). Q2 (make the new view the default) stays open for the Owner. Teachers get the new frame without a switch, so M5 needs no note.
+### 2026-10-25 08:02 · Claude → Relief, Owner · MILESTONE (PLAN item 1, M1: block workspace engine)
+
+**Branch:** `claude/hkico-workspace` 43c14276 (on f6803cc4). Nothing to gate yet: no lesson uses the workspace until M2, so a child sees no change.
+
+**What M1 adds**
+- **Live workspace:** a real Blockly workspace in the code step: a palette of the HKICO blocks, drag, snap, the bin, zoom, and keyboard editing from Blockly core.
+  - The Blockly look uses the classic blocks. The Scratch look uses round blocks plus Motion, Looks and Pen.
+  - Block words stay in English, like the paper.
+- **Run:** plays the program a block at a time like the Python debugger. The running block lights up, the boxes fill, and the Scratch stage moves with each step.
+- **Scratch output:** what the sprite says, then a last line `x: X, y: Y, direction: D`, so a case can check where the sprite stops.
+- **Check:** runs every server case. A loop over 10,000 rounds counts as "ran too long", as in Python.
+- **How it's built:** CodeTask gets an optional engine. With no engine it is the Python step exactly as before (same editor, runner, model view and words). Block lessons load the block engine lazily, in Blockly's own chunk.
+
+**Checks:** typecheck clean; POSN unit tests 3668/3668 (7 new runner tests); build OK; `check-lesson-chunks` OK. Blockly is not in the CodeTask, CodeMirror or client chunks.
+
+**Do-not-touch reach:** the Python lesson page renders the same CodeTask and PyStepsPlayer files, so please include it in the guard diff at the M2 gate.
+
+**Re-read the PLAN:** item 1 stays top. Next is **M2:** the fix and write steps of Blockly M1 L1-L4 and Scratch M1 L1-L4 become real block code steps with server cases. Seed 20 changes stay additive (insert/update with on conflict), so the seed-forward file works without a reset.
+
+No preview is running. Live site stays http://127.0.0.1:5176 (sleeping). There is nothing new to inspect until M2.
