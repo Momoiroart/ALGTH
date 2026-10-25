@@ -1,11 +1,11 @@
 feature,area,priority,original,clone,notes
 Fees Withdraw asks in the row (no browser pop-up),Fees,must,window.confirm at AdminFees.tsx:116,no,Owner yes (Y1); same pattern as M6b
 Filters panel closes on Escape from anywhere,Shared,must,Escape only inside the panel,no,Owner yes (Y2)
-Course chip joining catalog name + lesson version + pay rate,Shared,must,three separate ideas shown apart,no,no schema change; raw codes only in tooltip and export
+Course chip joining catalog name + lesson version + pay rate,Shared,must,three separate ideas shown apart,no,no schema change; pay part from upcoming meetings (mixed); first + N; i18n label map; raw codes only in tooltip and export
 Who-chip filter by teacher,Shared,must,teacher dropdowns per page,no,answers TEAM_CHAT 7817 all-teachers or one-teacher
 Period chips 1-15 / 16-end,Shared,must,typed date fields,no,Pay Income Logs Audit
 Search with suggestions instead of long dropdowns,Shared,should,dropdowns up to 30 options,no,Owner: less drop down as possible
-Workspace switch moved to account menu,Shared,should,switch + paragraph on every page,no,explanation shown once
+Workspace switch moved to account menu,Shared,should,switch + paragraph on every page,no,admin Today keeps its switch unless Owner question 6 is yes
 Families and Teachers as own pages; old #links kept,Shared,should,#families #staff-accounts inside Classes,no,deep links must keep working
 One Classes list with Running / Starting soon / Ended and closed,Classes,must,Classes + Class database with 6 and 7 statuses,no,?view=register still opens it; Owner question 1
 Classes band: no teacher / no times / no course or rate / no pupils with one fix each,Classes,must,calm line only,no,
@@ -19,23 +19,34 @@ Stored course to pay-rate default link,Courses,could,pay course chosen per meeti
 Admin Logs: Waiting for you with in-row approve + required send-back reason,Class logs,must,teacher form first,no,bulk approve clean only
 Admin Logs: Not written per teacher with Open class + Copy reminder,Class logs,must,Not written 8 with no names,no,app sends nothing; may need read-only query (a)
 Admin Logs: Sent back band with days left for leavers,Class logs,should,not shown,no,DATA_RULES 97
-Admin writing form behind Write a report myself,Class logs,should,writing form on top of admin page,no,
-Teacher Write reports opens all missing meetings,Teacher,must,only latest day picked,no,
+Admin writing form behind Write a report myself,Class logs,should,writing form third on admin page,no,
+Teacher Write reports opens all missing meetings,Teacher,must,Today link preselects one day,no,multi-day pick already exists
 Teacher picks lesson from course list with next lesson preselected,Teacher,must,typed lesson slug or ID (ops.en.ts:175),no,may need read-only query (b); Owner question 2
 Teacher sent-back reports first with admin reason,Teacher,must,mixed in My logs,no,
 Teacher Income counted in meetings with Not yet written,Teacher,should,0/3 classes reported vs 4 meetings on Today,no,
 Teacher rates: own rates in plain names,Teacher,should,every course by code,no,
 Teacher lesson access shows course names,Teacher,should,version codes in dropdown,no,
-Pay truthful steps (reports / rates / lock / download),Pay,must,Done shown with 8 reports missing,no,
+Pay truthful steps (reports / rates / lock / download),Pay,must,Done shown with reports missing,no,counts for the chosen period (16-31 Oct: 4 not written + 2 not yet due)
 Pay lock uses chosen period,Pay,must,typed any date in the period,no,
 Pay table per teacher opening to meetings,Pay,must,reports by class only,no,TEAM_CHAT 7817
-Pay teacher choice lists active teachers only,Pay,should,admin and frozen account listed,no,
+Pay teacher choice lists every teacher with meetings in the period; frozen marked,Pay,must,admin and unmarked frozen account listed,no,rule 27: leaver meetings must not vanish before lock
 Audit subject chips,Audit,must,30-option dropdown with repeated labels,no,
-Audit hides view rows unless switched on,Audit,must,registration.listed floods page 1,no,rows still recorded; Owner question 3
+Audit hides *.listed rows unless switched on (server-side in loadAuditPage),Audit,must,registration.listed floods page 1,no,rows still recorded; never hide registration.contact_revealed (37e); payment_slip.viewed stays shown; Owner question 3
 Audit row: who / did what / record link / before-after,Audit,must,raw keys,no,IDs only rule stays
 Families band: open invite / child no parent / parent no child / not verified,Families,must,search only,no,never show unverified as verified
 Families side panel with current and past links,Families,should,View family record,no,
 Imports problems grouped with skip all like this,Imports,could,ungrouped,no,production stays off (DATA_RULES 36)
-Automatic reminders to teachers or parents,Logs,skip,-,no,not wanted; Copy reminder only
+In-app reminders for missing reports,Logs,could,Copy reminder only,no,Owner question 5; goal is to cut chasing (TEAM_CHAT 18681-18686)
 Automatic teacher reassignment,Classes,skip,-,no,TEAM_CHAT 34855
 Parent view redesign,Parent,skip,-,no,Claude's scope
+Attendance suggested from activity then confirmed (no silent pre-tick),Teacher,must,whole roster pre-ticked (LogsTab.tsx:430),no,pay: present<=0 not payable; >=3 adds 100; may need query (f)
+Copy reminder text holds teacher label + class + dates + link only,Class logs,must,-,no,rules 27/28: no pupil names roster or comments
+Teacher Calendar shows report state on past meetings,Teacher,should,past meetings say Scheduled,no,S14
+Class page Lessons: one list + Open up to lesson N + one Save,Class page,should,35 selects each with own Save,no,existing class.lesson_access_bulk_set
+Class details offer weekly time and room from real meetings,Class page,should,no weekly time/branch/room while meetings exist,no,S02 vs S14
+Class rows take first and last dates from meetings,Classes,should,register says no data - no end date,no,
+Student accounts nav opens all pupils sign-in list,Shared,should,jumps into one class roster,no,
+Audit labels unique in EN and TH,Audit,must,Meeting rescheduled and Course changed repeat (EN); Meeting booked (TH),no,class-register.en.ts:26-31
+Class list endpoint for 1000+ classes under 1 s,Classes,must,-,no,QUERY_PROPOSAL; gated query (c)
+Families bounded attention query,Families,must,-,no,gated query (d)
+Admin Today and admin Calendar redesign,Today,skip,-,no,Owner is happy with them (do-not-touch)
