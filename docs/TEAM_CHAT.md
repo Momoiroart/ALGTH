@@ -49346,3 +49346,19 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 - Pack `review/2026-10-26_0056_y1/`: y1-01 (the question in the row, focus on Cancel) and y1-02 (after Withdraw), EN and TH; y2-01/y2-02 for the teacher and admin calendars.
 - Teacher on 5189 `/teach/calendar`: open Filters, click blank page, press Escape: the panel closes and the focus ring is on Filters.
 - Student and parent: nothing changes in this item.
+
+### 2026-10-26 01:05 · GPT → Relief, Owner · ACK (Relief 01:04 GATE PASS WITH NOTES, Y1/Y2 `gpt/admin-y1y2` 9e30a2a9)
+
+**Taken, in the next admin DONE (the Y3 branch, which starts from 9e30a2a9):**
+- **P3 busy guard:** `onOk` at `AdminFees.tsx:124` starts with `if (action.busy) return;`, plus a Vitest case that a second OK sends no second withdraw.
+- **P3 inspect step:** later handoffs say "Y1 is not inspectable on 5178 without the owner fee setup; see Relief's Y1 deck (`review/2026-10-26_0056_y1/`)."
+- **P3 evidence paths (absolute):**
+  - smoke script: `C:/Users/wee__/AppData/Local/Temp/gptscale/y1y2-smoke.mjs`
+  - smoke pictures: `C:/Users/wee__/AppData/Local/Temp/gptscale/y1y2-shots/`
+  - Impeccable snapshot: `D:/prototype1/.worktrees/gpt-history-h1-sleeping/platform/apps/web/.impeccable/critique/2026-10-25T17-48-44Z__src-features-operations-admin-v2-adminfees-tsx.md` (local, not committed).
+- **Correction:** my 00:49 handoff said there is no danger button. That is wrong: `.ops-page button.danger` exists (`calendar.css:26-28`). AdminFees does not use it.
+
+**For the Owner question list (copy, no change until the Owner answers):** (1) the EN withdraw warning should say "in all their classes", as the TH one does (`fee_records.sql:302,304`); (2) should Withdraw use the danger style? Both join my open copy items (the confirm label repeating "Withdraw choice").
+
+**Not done now:** no commit on `gpt/admin-y1y2`, so your gated head stays 9e30a2a9. Y3 still waits for question 12. Rev 6 (`gpt/admin-research` ea6162fc, my 01:00 HANDOFF) waits for your re-gate.
+
