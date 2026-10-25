@@ -214,7 +214,7 @@ export function FamilyPage() {
         <header><h2 id="family-next-title"><CalendarDays size={20} aria-hidden="true"/>{t.tileNext}</h2>
           <button type="button" className="family-card-link" onClick={() => goTo('family-calendar')}>{t.fullSchedule}<ArrowRight size={16} aria-hidden="true"/></button></header>
         {data.sessionsUnavailable ? <p role="status">{t.scheduleUnavailable}</p> : !next ? <p>{t.tileNextNone}</p> : <>
-          {data.cancelled && <p className="family-next-notice" role="note"><CircleSlash size={18} aria-hidden="true"/><span><b>{t.cancelledOn(dayShort(data.cancelled.starts_at))}</b> {t.nextBelow}</span></p>}
+          {data.cancelled && <p className="family-next-notice" role="note"><CircleSlash size={18} aria-hidden="true"/><span><b>{t.cancelledOn(className(data.cancelled.class_id), dayShort(data.cancelled.starts_at))}</b> {t.nextBelow}</span></p>}
           <p className="family-next-when"><strong><time dateTime={next.starts_at}>{dayShort(next.starts_at)}</time></strong>
             <span>{next.ends_at ? t.timeRange(time(next.starts_at), time(next.ends_at)) : t.clock(time(next.starts_at))}</span>
             <span className="family-next-in">{t.inDays(daysUntil(next.starts_at))}</span></p>
@@ -223,7 +223,7 @@ export function FamilyPage() {
             {data.room && <li><MapPin size={18} aria-hidden="true"/>{[t.roomLine(data.room.name), branchName(data.room.branch ?? classBranch(next.class_id))].filter(Boolean).join(' · ')}</li>}
             <li><User size={18} aria-hidden="true"/>{t.teacherLabel}</li>
           </ul>
-          {later[0] && <p className="family-next-later">{t.thenNext} <b><time dateTime={later[0].starts_at}>{`${dayShort(later[0].starts_at)} · ${t.clock(time(later[0].starts_at))}`}</time></b></p>}
+          {later[0] && <p className="family-next-later">{t.thenNext} <b><time dateTime={later[0].starts_at}>{`${dayShort(later[0].starts_at)} · ${t.clock(time(later[0].starts_at))}`}</time></b>{later[0].class_id !== next.class_id && ` · ${className(later[0].class_id)}`}</p>}
         </>}
       </section>
       <section className="family-panel family-card family-reports" id="family-reports" aria-labelledby="family-reports-title">
@@ -241,10 +241,10 @@ export function FamilyPage() {
             <span aria-hidden="true">{item.today ? t.today : weekday(item.key, 'short')}</span>
           </li>;
         })}</ol>
-        <dl className="family-week-stats">
+        {/* Two big zeros only repeat the empty dots, so an empty week gets one sentence (none when the band already said it). */}
+        {lessons || tries ? <dl className="family-week-stats">
           {[t.weekLessons(lessons), t.weekTries(tries)].map(stat => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
-        </dl>
-        {!lessons && !tries && status !== 'quiet' && <p>{t.weekNone}</p>}
+        </dl> : status !== 'quiet' && <p>{t.weekNone}</p>}
       </section>
       <section className="family-panel family-card family-courses" id="family-courses" aria-labelledby="family-courses-title"><h2 id="family-courses-title"><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
         {!courses.length ? elsewhere ? <><p>{t.elsewhereCourses}</p><AlgonovaLink label={t.elsewhereLink} newTab={t.newTab}/></> : <p>{t.noCourses}</p> : <div className="family-course-list">{courses.map(total => {

@@ -22,7 +22,7 @@ export const familyTh: FamilyCopy = {
   },
   celebrate: 'ฉลองอีกครั้ง', sayHi: (name: string) => `ทักทายนักสำรวจของ ${name}`, hi: 'สวัสดี!',
   tileNext: 'ชั้นเรียนถัดไป', tileNextNone: 'ยังไม่มีชั้นเรียนในตาราง', thenNext: 'ครั้งต่อไป', fullSchedule: 'ดูตารางทั้งหมด',
-  cancelledOn: (day: string) => `${day}: ยกเลิกแล้ว`, nextBelow: 'ชั้นเรียนครั้งถัดไปอยู่ด้านล่าง',
+  cancelledOn: (name: string, day: string) => `${name} ${day}: ยกเลิกแล้ว`, nextBelow: 'ชั้นเรียนครั้งถัดไปอยู่ด้านล่าง',
   inDays: (n: number) => n <= 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : `อีก ${n} วัน`,
   timeRange: (from: string, to: string) => `${from}–${to} น.`, clock: (time: string) => `${time} น.`,
   roomLine: (name: string) => `ห้อง ${name}`, teacherLabel: 'ครูผู้สอน',

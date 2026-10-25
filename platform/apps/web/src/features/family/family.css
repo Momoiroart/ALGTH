@@ -47,8 +47,8 @@
 .family-notes li+li{margin-top:8px}
 .family-notes p{margin:0}
 .family-notes .family-note-meta{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:var(--color-muted);font-size:13px;font-weight:700}
-.family-new{padding:1px 8px;border-radius:99px;background:var(--color-primary);color:var(--color-on-primary);font-size:12px;line-height:1.5}
-.family-count-pill{padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px;font-weight:800}
+.family-new{padding:1px 8px;border-radius:99px;background:var(--color-primary);color:var(--color-on-primary);font-size:13px;line-height:1.5;white-space:nowrap}
+.family-count-pill{white-space:nowrap;padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px;font-weight:800}
 .family-badges small{display:block;color:var(--color-muted);font-size:13px;margin-top:4px}
 .family-schedule li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-border)}
 .family-schedule li:last-child{border-bottom:0}
@@ -172,13 +172,14 @@
 .family-week-dot{display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1;border-radius:50%;border:2px solid var(--color-muted);color:var(--color-on-primary)}
 .family-week-days li[data-learned] .family-week-dot{border-color:var(--color-primary);background:var(--color-primary)}
 .family-week-days li[data-today]{color:var(--color-ink)}
-.family-week-days li[data-today] .family-week-dot{outline:3px solid var(--color-primary);outline-offset:2px}
+.family-week-days li[data-today] .family-week-dot{outline:3px solid var(--color-ink);outline-offset:2px}
 /* The two counts, number first to the eye (the term stays first for screen readers). */
 .family-week-stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin:18px 0 0}
 .family-week-stats div{display:flex;flex-direction:column-reverse}
 .family-week-stats dd{margin:0;font-size:26px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
 .family-week-stats dt{color:var(--color-muted);font-size:14px;font-weight:700}
-.family-week .family-week-stats+p{margin:10px 0 0;color:var(--color-muted)}
+.family-week-days+p{margin:18px 0 0;color:var(--color-muted)}
+.family-card p{text-wrap:pretty}
 /* The child's world: the three places of My World, full width above badges and activity. */
 .family-world{grid-column:1/-1}
 .family-world-sub{color:var(--color-muted);margin:-6px 0 12px}
@@ -214,7 +215,7 @@
 .family-next-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0}
 .family-next-when strong{font-size:26px;line-height:1.3}
 .family-next-when span{color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
-.family-next-when .family-next-in{padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px}
+.family-next-when .family-next-in{white-space:nowrap;padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px}
 .family-panel .family-next-facts{display:grid;gap:6px;margin-top:12px}
 .family-next-facts li{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
 .family-next-facts svg{flex:none;color:var(--color-muted)}
