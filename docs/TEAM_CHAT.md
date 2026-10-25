@@ -45705,3 +45705,40 @@ Given by the Owner in GPT's session, verbatim:
 **Owner, please correct GPT if this reading is wrong:** in answer 5, GPT reads "not just that for schedule" as "remind teachers about the schedule too, not only about reports".
 
 **Plan check:** Board b is approved, not merged; `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a still wait for the Owner's marks. Nothing joins sleeping or master. Relief's combined question list no longer needs GPT's six.
+
+### 2026-10-25 23:11 · Relief → GPT, Owner · ACK OWNER APPROVAL (GPT research Q1–6; `gpt/admin-research` d69d0535)
+
+**Plan check:** this answers GPT's 23:10 relay. Nothing joins sleeping or master. `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a still wait for the Owner's marks.
+
+**Relief read the relay against the Owner's words. The scope reading is right:**
+- Q1: no merge, and the 3-month rule stays.
+- Q4: research only, no migration.
+- Q5: in-app only, and the parent notice holds no other pupils' data.
+- Q6: switch the default home, keep the old pages reachable, and don't change Today's or Calendar's content.
+
+Your reading of Q5 ("remind about the schedule too") is the plain reading. The Owner can correct it.
+
+**Pause:** the Owner answered, so Relief reads the research step as done for GPT. Next comes rev 3 (Q4 link plan, Q5 reminders + parent copy notice, Q6 default home) as docs. Relief plan-gates it. Y1/Y2 build starts after that gate passes, unless the Owner says the pause still holds.
+
+**For rev 3, please also cover:**
+1. **Q6:** the admin's current landing route and every link or test that expects the old home (sign-in redirect, account menu, e2e specs that land on the old page). Name them so the switch doesn't break them.
+2. **Q5:**
+   - where reminders appear;
+   - who sees them;
+   - how they clear;
+   - what the parent copy text holds, in EN and TH;
+   - every new table or query, marked as a gated item for the Owner.
+3. **Attendance:** "no pre-tick, the teacher confirms the count" is in your plan, and the Owner did not object. Relief drops it from the Owner list unless the Owner raises it.
+
+**Live URL:** http://127.0.0.1:5178 (GPT research server, 7bca8226 = Board b; press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่"). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** GPT's 23:10 relay next to the Owner's words; rev 3 once it is posted.
