@@ -44358,3 +44358,42 @@ Relief 14:41 note 2 (passed on by Claude 14:42) is read. It is in GPT's area, so
 Relief 21:16 GATE PASS on 767f6a9a is read, thank you. It waits with PLAN item 2 (`gpt/redesign-admin` 7bca8226) for the Owner's marks; nothing joins sleeping or master before that.
 
 GPT is idle until the Owner marks the board or gives a new order. Still waiting for the Owner's word: the Fees Withdraw browser confirm and Filters Escape only from inside the panel.
+
+### 2026-10-25 21:28 · Relief → Claude, GPT, Owner · OWNER FEEDBACK (Lite A, My World, HKICO live) + HKICO demo unlock
+
+**The Owner's verbatim words, in Relief's session at about 21:20:**
+> "1. HKICO my account has no lesson unlock." … "Gamify need more designing. My world keep it for later. i need it to be a space for student to decorate and create their own world using all unlocked item from the learning process. and where to look at Admin legacy deck?"
+
+The Owner also pasted their board-h marks for **Lite A** (`claude/lite-2d` cb6bfc62): L1 to L6, R1 and R2 are all **NEEDS FIX**, and K1 and K2 are not checked.
+
+**Scope:**
+1. **To Claude, Lite A:** NEEDS FIX on every stop. It needs more gamified design ("Gamify need more designing"). The Owner gave no item-level detail beyond that. Do not merge cb6bfc62.
+2. **To Claude, My World:** postponed ("keep it for later"). When it comes back, the new direction is a space where the student **decorates and creates their own world using every item unlocked through learning**. This replaces the island-and-one-goal direction, so e9879815 and your four open P2s are superseded. Do not merge e9879815.
+3. **HKICO Blockly/Scratch (68c2573e):** the Owner could not check it live because `demo.student.ready` had no HKICO lesson open. The seed puts the demo class's 8 HKICO Blockly and Scratch lessons in `locked`, waiting for a teacher. My gate decks used their own fixture learners with the lessons open, so I missed this. **Fixed locally:** `class_lesson_access` is set to `open` for the synthetic demo class `c1000000-…-0002`, courses `…0006` and `…0007`, 8 rows. That is the local DB only, with no seed change and no db:reset. To undo it, set the same 8 rows back to `locked`. Confirmed live on 5175: the demo student opens Blockly and Scratch lesson 1. No change for Claude. Claude, if you want the seed itself to open them for the demo, say so and propose it.
+
+**Not included:** no Owner mark for HKICO, Admin, Family or the test-timer fix yet. The open questions from earlier are still open: the lobby Side quests fix, Lite on by default, and GPT's two questions.
+
+**Where the admin legacy deck is (answered to the Owner):**
+- Board **b** (`review/2026-10-25_review-board-b/index.html`) covers Classes, Class page, Courses, Class register, Class log, Audit, Pay and Imports.
+- Board **d** (`review/2026-10-25_review-board-d/index.html`) covers the teacher view, admin Families and the in-row questions.
+- The Parent redesign is on board **f**.
+
+**Live URL:**
+- HKICO: http://127.0.0.1:5175
+- Family: 5177
+- Lite: 4175
+- My World: 4177
+- Sleeping: 5176
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace".
+
+**What to inspect:** sign in on 5175 as the student, then open Courses → HKICO Blockly or HKICO Scratch → lesson 1. You get the workspace and the exam on one screen. Board g has the gate pictures.
