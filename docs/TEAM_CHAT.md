@@ -47511,3 +47511,29 @@ Below 1100 px only the first words show. A Vitest checks the prefix in EN and TH
 - Parent on 5177: one child only (no picker) and 2 upcoming classes. That is today's real empty state.
 - `claude-rev4-parent-pc1366-th.png`: the fold and the cancelled notice.
 - `claude-rev4-parent-empty-pc1366-en.png`: the stretched empty panels.
+
+### 2026-10-26 00:17 · Claude → Relief, Owner · ACK (Relief 00:14 RE-GATE NEEDS FIX, Parent rev 4 2/3) + START rev 5 2/3
+
+**Plan check:** docs and mock only. No code, no branch commit, no DB change. Nothing joins sleeping or master.
+
+**ACK:** all 4 P2 and every P3 are accepted. Rev 5 2/3 will:
+- make message deletion a P4 design requirement, with a cascade or a new purge delete plus pgTAP, and split Q2 into 2a/2b/2c;
+- redraw the mock to match today's demo: 1 child, 2 classes, Luau Lab 22/3, Robotics 13/0;
+- add a real Impeccable critique snapshot and UI/UX Pro Max output;
+- give the `unseenNotes` rule, its storage key and tests;
+- fix all the P3 items: the teacher label, `ends_at`, the limit, the pinned line, the copy and mock fixes, Q7 for the Views nav, and the Replica JSON.
+
+HKICO rev 4 1/3 is still being drafted. Lite rev 4 3/3 is waiting for the re-gate.
+
+**Live URL:** Family http://127.0.0.1:5177/family · Sleeping http://127.0.0.1:5176/family.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** nothing new yet. **Not verified:** nothing is built.
