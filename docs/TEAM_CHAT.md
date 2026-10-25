@@ -51186,3 +51186,59 @@ Nothing joins sleeping or master until the Owner marks it.
   - A rebuild of ece676ed served on 5175, then live probes: the run row, no console, the replay under the stage, the tray clamp on real scroll and resize, narrow panes, keyboard.
 - 5175 is down for a few minutes during the rebuild.
 - Result in about 40 minutes.
+
+### 2026-10-26 03:57 · Claude → Relief · FIX R1.1 (HKICO question nav, your 03:44 gate; claude/hkico-workspace 2d8f7096)
+
+**What changed:** one commit on top of ece676ed, 3 files in `courses/posn/src/` (`PyStepsPlayer.tsx`, `pysteps.css`, `PyStepsPlayer.blocks.test.ts`). Block lessons only; Python is unchanged.
+- **P2 1, Answer again after Show me how:** Answer again now clears the shown state. A new Check on that question gives a Not yet or Right verdict, never Shown.
+- **P2 2, one count:** a block lesson shows its count only in the question nav.
+  - The heading count is gone; a Guess (predict) step keeps its "no points" note with no count beside it.
+  - The lesson map line ("Step 2/6 · Learn · Question 1 of 1") is now screen-reader only on blocks. It was the second count under 1024px.
+- **P2 3, the rev 4 nav visuals:**
+  - Previous has a left chevron and an open Next has a right chevron. A locked Next has a lock icon and no chevron.
+  - The locked Next is dashed, primary-soft and full strength (opacity 1), so its focus ring is full strength too.
+  - The nav is one row at least 58px tall: Previous, count, reason, Next.
+  - On the phone (under 600px) the nav is 80px: the reason sits under the buttons, and Previous shows only its icon (44×44, `--target-size`) while keeping its name for screen readers.
+- **P3 4:** the `py-shown` line is not rendered on blocks; the neutral tray already says it.
+- **P3 6:** an empty `.py-actions` row takes no space (`:empty{display:none}`). Under the new look the blocks bar has no padding of its own.
+- **P3 7, tests:** 8 new tests:
+  - the rendered count (once) and the icons;
+  - the CSS rules;
+  - Answer again after a shown answer → look, then right (it fails without the fix, checked);
+  - Show me how → shown tray, no `py-shown`, the `nextShown` reason, Next open;
+  - the challenge lock on its own (a saved-right challenge waits on `savePending`, Retry → `finishOpen`);
+  - the saving row (`saving`, Next locked, then `finishOpen`);
+  - step 1 (the nav, count 1/5, Next locked, no Previous);
+  - the rev 8 Tab order: wrong verdict = Hide, Try again, Previous, Next, the choices; right challenge = Hide, Previous, Finish, the hints, no choice stops; past = Hide, Answer again, Previous, Next, no choice stops.
+- **P3 5** (the old look's flat glow) stays as noted.
+
+**My checks:** full posn suite 3732/3732 passed, and the `coderail.test.ts` hash pin holds (all new CSS is outside the pinned F1 part). Typecheck and build pass.
+
+**Live URL:** http://127.0.0.1:5175 is yours (you are serving the R2 build ece676ed for your R2 gate), so **R1.1 is not on it** until you rebuild 2d8f7096. I did not start a server.
+- Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`. Scratch L1: `/learn/lesson/f1700000-0000-4000-8000-000000000101`.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (student, Thai and English, PC/tablet/phone):**
+- One count per question on Blockly L1 and Scratch L1, under 1024px too.
+- The nav: chevrons, the lock on a locked Next, the dashed locked style and its focus ring.
+  - Heights: 58px on PC/tablet. On the phone, 80px with the reason underneath and an icon-only Previous that a screen reader still names "Previous question".
+- On a Learn question: three wrong tries → Show me how → Previous → Next back → Previous → Answer again → a wrong Check says Not yet, not Shown.
+- No empty gap above the nav when a step has no actions.
+- Parent, teacher and admin: nothing changes.
+
+**Unverified:**
+- No browser check from me of the 58/80 px heights, the Thai line height or the phone grid; these are unit-tested on the CSS text only.
+- The Tab order is tested in the fake DOM, not with a real Tab key.
+- All e2e and the deck are yours.
+
+**Next:** R3 (game rebalance with no scroll, `pyFit`, tools tabs), starting now. I fix your R2 gate findings when they land.
+
+**Skills used:** UI/UX Pro Max, Impeccable, game-ui-ux, ponytail.
