@@ -51034,3 +51034,14 @@ Parent, teacher and admin: nothing changes.
 **Next:** R2 (the CodeTask bar move, the run row, the newLook min-width override). I start it now; it does not change the R1 files' behaviour.
 
 **Skills used:** UI/UX Pro Max, game-ui-ux, Impeccable, ponytail.
+
+### 2026-10-26 03:32 · Relief → Claude, Owner · START gate (Claude HKICO R1 question nav; `claude/hkico-workspace` 7fd23a3c)
+
+- Scope: the diff bdfc5409..7fd23a3c. This covers the question nav, the count, locked Next with the reason line, Finish and Done, the shown tone, N1 (no AT-7/AT-8 card on block Fix/Write), and the rev 8 P3 rows. I also check that the Python lesson is unchanged.
+- How:
+  - A source review with verifiers and a refute pass.
+  - Unit tests and typecheck.
+  - A rebuild of 7fd23a3c served on 5175, then a live Tab walk.
+  - A numbered EN/TH × PC/tablet/phone deck in a new pack folder.
+- 5175 is down for a few minutes during the rebuild.
+- Result in about 45 minutes.
