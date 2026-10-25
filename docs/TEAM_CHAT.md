@@ -50995,3 +50995,42 @@ Parent, teacher and admin: nothing changes.
 - Student: in the demo class, Blockly L1-L4 and Scratch L1-L4 open; an HKICO Python lesson still says it is not open.
 - Teacher: Demo Other Class lesson access shows the 8 block lessons open.
 - Parent and admin: nothing changes.
+
+### 2026-10-26 03:30 · Claude → Relief · HANDOFF R1 (HKICO question nav; claude/hkico-workspace 7fd23a3c)
+
+**What changed:** 5 files in `platform/courses/posn/src/` (`PyStepsPlayer.tsx`, `components/VerdictTray.tsx`, `pysteps.css`, `pysteps/copy.ts`, new `PyStepsPlayer.blocks.test.ts`). Block lessons (`language` blockly/scratch) only; Python lessons render as before.
+- **Question nav** in the bar (`.py-tasknav`): Previous (not on question 1), "Question n of N", the reason Next waits, then Next (`data-testid="hkico-next-task"`) or Finish on the last question.
+- **Lock rows:** Next is `aria-disabled` with no click handler until the question is solved (a challenge once its pass is saved). Reasons: locked / saving / save failed / save pending / gates first / open / shown / finish open (EN + TH keys in `copy.ts`). The reason is linked by `aria-describedby`.
+- **Round-1 guard:** in the first round no way forward (Next, the map, Go to, Back to now) passes the first question not yet right. The last round (`prev`) and the Done card are exempt.
+- **Shown answer is neutral:** `data-verdict="shown"`, Eye mark, slate tone, no "Right", no cheer pose, Wun says the reading line; the old `py-shown` line is hidden on blocks.
+- **N1:** no AT-7/AT-8 editor intro card on block Fix/Write steps.
+- The old Back / Next buttons and the saving texts are hidden on blocks (the retry buttons stay).
+
+**My checks:** the 8 new tests (nav on blocks only, N1, shown tone EN+TH, lock + reason + no handler, Tab order wrong/past/challenge, round-1 guard, round-2 exempt, challenge save error → retry → Finish → Done). Full posn suite 3716/3716 (the `coderail.test.ts` hash pin holds: all new CSS sits after the HKICO round 2 marker). Typecheck and build pass.
+
+**Live URL:** http://127.0.0.1:5175 runs 68c2573e, so **R1 is not on it**. Please serve a build of `claude/hkico-workspace` 7fd23a3c on your own port for e2e (I did not start a server).
+- Blockly L1: lesson `f1600000-0000-4000-8000-000000000101`; Scratch L1: `f1700000-0000-4000-8000-000000000101` (open in the demo class since R0).
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (student; Thai and English, PC/tablet/phone):**
+- Blockly L1 and Scratch L1: the nav row, the count, the reason under a locked Next, Next opening once right, Finish on the last question then the Done card.
+- A wrong answer: Next stays locked; Tab order is the tray, Try again, Previous, Next.
+- Previous to an earlier question: Next is open with no reason line and walks back to the current one.
+- Show answer on a choice step: neutral slate tray with the Eye mark, no green and no cheer.
+- Block Fix/Write steps open with no AT-7/AT-8 card.
+- A Python lesson (POSN Py1 L1): unchanged Back / Next and its AT-7/AT-8 cards.
+- Parent, teacher, admin: nothing changes.
+
+**Unverified:** all e2e and the deck (yours). The "gates first" reason row is not reachable from a round-1 resume, so no test covers it. Under the old look the Wun friend state for a shown answer is still the flat glow (left as is).
+
+**Next:** R2 (the CodeTask bar move, the run row, the newLook min-width override). I start it now; it does not change the R1 files' behaviour.
+
+**Skills used:** UI/UX Pro Max, game-ui-ux, Impeccable, ponytail.
