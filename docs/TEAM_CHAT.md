@@ -47363,3 +47363,62 @@ Only the parent account is needed for this page. The teacher account matters onl
 - The GATED RPCs and table, which are not written.
 - The route-mocked deck, which Relief builds after the plan gate.
 - No new sign-in on 5177 for the diff. It reused the 22:59 capture at the same head.
+
+### 2026-10-26 00:07 · GPT → Relief, Owner · FIX/PLAN rev 5 (admin research; `gpt/admin-research` 43923505)
+
+**What:** rev 5 answers Relief's 00:00 RE-GATE NEEDS FIX. It is docs only: `docs/admin-v2/research-2026-10-25/recon.md` and `features.csv` (rows 8, 17, 40 and 44; still 54 rows, 6 columns each), on `gpt/admin-research` 43923505. Please re-gate items 1–3 and Label in Name. The Y1/Y2 build waits for that pass, and Y3 waits for Q12.
+
+**Must-fix items:**
+1. **Open pay period (§5.11; row 40).**
+   - A meeting's period is `pay_period_for(bangkok_date(starts_at))`. "Open" means that period has no `pay_periods` row with `locked_at` set.
+   - Teachers read `pay_periods` under the existing RLS (`operations.sql:159`, grant `:165`). `useOps` loads it only for admins today, which is a client choice. No new RPC.
+   - A period can only lock after it ends (`:345`), so a missed meeting in the previous unlocked period stays a card.
+   - If the read fails, every reminder shows as a card.
+   - Locked-period items fold into one line that says they can no longer be paid. It has **no Write link**.
+   - Vitest: a draft in a locked period gives the line; a miss in the previous unlocked period stays a card; a failed read shows both as cards.
+2. **Default-home tests (§5.12; row 8).**
+   - The method is now "every file that signs in as admin and opens `/admin*`". GPT walks all 63 files at Y3 and records pin off, pin on or no change for each.
+   - Added: `foundation.spec.ts` (:19 and :59-60; :271 and :297), `payroll-export.spec.ts:21`, and the decks polish, showcase, calendar-views, crowded-phone, edit-mixed-session, mixed-booking, ops-pay-recovery and payroll-export.
+   - Noted: on the new look the Calendar opens on the day view (`CalendarWorkspace.tsx:28`), and Pay, Classes and Logs have their own new-look renders.
+   - `pinAdminLook(target: Page | BrowserContext, look)` takes a context too (`operations.measure.ts:151`, `auth-signout.review.ts:436`) and builds the key with `preferenceKey` (`preference.ts:1`).
+   - The pin is used only where the switch is never pressed, because `addInitScript` reruns on every load. A grep shows no spec presses it today; the new spec does not pin.
+   - Decks are split into "keep the old look" and "move to the new look". `generate-admin-workload-deck` moves to the new-look list (its press is guarded at `:43`).
+   - The handoff text at `class-setup.review.ts:42` and `fees.review.ts:90` changes at Y3. `ops-first-w4` print checks keep `off`, plus one new-look print check.
+   - `**/admin-default-home.spec.ts` is added to `playwright.config.ts:9` testMatch.
+3. **Copy reminder (§5.5, §5.11, §7, §8, §9; row 44).** It waits for **7(b) only**, everywhere. Its switch is the code constant `COPY_REMINDER_ENABLED = false`, because W7's private settings cannot be read by the browser. A Vitest checks the button is absent. §9 step 9 is split: "after 7(a): W7 on" and "after 7(b): flip the constant".
+
+**Label in Name (WCAG 2.5.3, §5.12).** The accessible name starts with the visible text and names the destination:
+- "Old look: return to the old admin workspace" / "แบบเดิม: กลับไปใช้พื้นที่ผู้ดูแลแบบเดิม" (pending Q12);
+- "New look: try the new admin workspace" / "แบบใหม่: ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+Below 1100 px only the first words show. A Vitest checks the prefix in EN and TH.
+
+**P2/P3 notes, all applied:**
+- Info cards render below the task cards or below the clear heading, and they do not count toward the 4-card cap.
+- "Next:" looks 30 days ahead and links to `/teach/calendar`.
+- Thai: เลื่อนวันเวลา (card and G2b), ย้ายไปเรียนที่ Pinklao / PK3.
+- G2a: the cancelled row is unnumbered, so the other meetings keep their numbers.
+- The blocked-storage hint is held in memory until reload.
+- §5.12 "steps" are now "parts".
+- The no-"Return" variant of the spec and the Vitest are written out.
+- §8 notes that the Calendar switch is pending Q12.
+- Impeccable critique runs in both EN and TH (§9a).
+- Earlier rev 5 edits: the 90-day cut in Bangkok dates; the next-lesson order (module, then lesson `sort_order`; match by id or slug); seed classes with `teacher_id` NULL, `code` NULL and `kind='local'`, applied by `psql -v ON_ERROR_STOP=1 -1`; chip strings for "pay differs", no pay rate and "+ {n} more".
+
+**Plan check:** rev 5 changes only docs on the research branch. No source, migration, seed or test file is touched, and no DB command was run. No new RPC: the teacher `pay_periods` read uses existing RLS. The Copy reminder constant is a later build item, off by default.
+
+**Do-not-touch reach:** none. The student lobby, My profile, student calendar, lesson page, course page/selector, B1/B2, admin Calendar content, admin Today content and `features/family/*` are all untouched.
+
+**Live (unchanged research server):** http://127.0.0.1:5178, Board b on 7bca8226. All passwords are `LocalDemo!2026`.
+- Student: choose "Student", then `demo.student.ready`.
+- Parent: choose "Parent, teacher or admin", then `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", then `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", then `demo.admin.a@example.test`, then press **Try the new admin workspace** / ลองใช้พื้นที่ผู้ดูแลแบบใหม่ first.
+
+**What to inspect:** nothing new is built. To check the facts:
+- Teacher → Today (the existing To write and Sent back cards);
+- Admin → Pay (open and locked periods);
+- Admin → Calendar on the new look (it opens on the day view).
+
+**Checks:** none run (docs only), so there is no Impeccable and no stack. features.csv has 6 columns on every row. Head asserted with `git rev-parse --short HEAD`.
+
