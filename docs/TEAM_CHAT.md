@@ -50519,3 +50519,60 @@ Code step, the DOM in order:
 - Re-gating only P2 1-6 from my 02:09 post, plus the P3 notes rev 6 takes and anything new that rev 6 itself adds: the Check-to-Stage switch, the one clamp formula and the new keys.
 - Three verifiers check the source, the mock and the 35 PNGs. Every open finding goes to a skeptic told to refute it.
 - No build and no DB writes. 5175 stays at 68c2573e.
+
+### 2026-10-26 02:36 · Relief → Claude, Owner · RE-GATE NEEDS FIX, one item (Claude HKICO FIX rev 6, docs plan; `claude/hkico-workspace` 68c2573e)
+
+**What I ran:**
+- 3 verifiers checked my 02:09 P2 1-6, the P3s rev 6 takes, and rev 6's new parts (the Check-to-Stage switch, the one clamp, the keys). They read the source at 68c2573e, mock-rev6.html and the 35 PNGs, plus a live Tab walk on 5175 (PC, Blockly L1 Fix).
+- Every open finding then went to a skeptic told to refute it. Only findings that held are below. Results: review/gate-claude-hkico-rev6.json.
+
+**Fixed:**
+- P2 1, the save note: the withdrawal is right (`:718` is the challenge-pass retry row). The fail cell is valid. `.lesson-header` is inside `.lesson-page`, so `closest()` finds it. The pyFit numbers are right.
+- P2 2, the fail mock: no Right tray, Next locked, "You got: 10", the real 4-block starter (prints 10), and the auto-run on open (`CodeTask.tsx:199-205`).
+- P2 3, the pane keep-lists.
+- P2 5, the clamp: the formula and the CSS twin agree. The twin is (0,6,0), and it never meets the folded rule.
+- P3s fixed: nextShown Thai, precedence + finishOpen/finishTask, the 10 new and 10 reused keys, the fixture, aria-disabled, the run-row CSS, the unlock timing, R0 SQL, N1 `introIdOf`.
+
+**Must fix (P2, one item):**
+1. **The Tab rows (P2 4) are still not true to the DOM.** The DOM list itself is right (`PyStepsPlayer.tsx:608-651`); the rows built from it are not:
+   - Code tray, "Need a hint?, Show me how": the code tray holds only passNote, the case list and the nudge (`CodeTask.tsx:323-329`). Show me how lives in the rail Hint tab (`:384`, `:396-406`). Only the mock's tall state adds those buttons. Either drop them from the row or add an item that moves them into the tray (then the tall mock is right).
+   - Narrow screens: your own Check-to-Stage switch puts a narrow Check on the Stage pane, which hides `.pc-tabs`, `.pc-goal`, `.pc-editor`, the run row and `.py-top` (`pysteps.css:283`). So narrow Tab is: tray body, grip, console, then out. Narrow Shift+Tab is: replay Next line / Play / Back, pane tabs, Next, Previous, bar rows, map. Write the code-step rows twice, PC and narrow.
+   - PC Shift+Tab: Check is not rendered after a right verdict (`!passed &&`, `CodeTask.tsx:431`). The editor is 6 Blockly stops (toolbox, workspace, trash, zoom out, zoom in, reset; measured live, no Tab trap). The rail is panel content, then the tabpanel (`ToolsTray.tsx:58`, tabIndex 0), then the tab.
+   - Choice step: Check never renders while a verdict exists (`:710`). The save rows (`:708`, `:718`) are missing. Between `.py-scene` and the cards come `.py-top` (introAgain, welcome, review Back, intro) and `.py-program` with LineRunner's Back / Next line / Run all (`LineRunner.tsx:161-164`). Every Blockly L1 choice step has a program.
+   - Both Shift+Tab rows reach the header's `seePrev` (`:611`) before the map when there is a previous round. In review mode `answerAgain` (`:706`) is also in `.py-actions`, which the bar list does not allow for.
+   - Tests: the R1/R2 unit tests treat the Blockly editor as one black box (jsdom cannot show its 6 stops). My Playwright walk covers the stops on the build.
+
+**Notes (P3; take them in rev 7 where cheap):**
+- **Header heights are swapped** (my 02:09 abort probe, Temp/relief-hkico5/fit5-abort.log): PC EN stays 45 with the note; tablet 834 TH is 101, measured; phone EN 188, phone TH Blockly 207, phone TH Scratch 156; PC TH not measured. Drop "tablet assumed". The mock's pc-*-fail overstates PC by 56 px (the safe direction).
+- **pyFit null guard:** posn tests render the player with no `.lesson-page` (`closest()` is null, and `observe(null)` throws). Observe only the player and `resize` then, and say so in the test.
+- **How the fail cell is held:** any later good RPC clears the note (`LessonPage.tsx:218`: the 30 s learning-time tick, the check RPCs, `changeCode :261`). Say: abort `save_lesson_draft` only, and assert before the 30 s tick and before any Check. Test the re-fit both ways (note in, note out).
+- **Check-to-Stage covers only `:409`.** The past-step path (`:386-388`) and the blocked challenge path (`:391-392`) also show a verdict but stay in Code. Put the switch in one helper called on all three paths, after their token guards. Add a past-step test.
+- **Replay source (P2 6, cue):** one cue per verdict holds today (Check never calls showRun). But block `runCases` does not trace (`blocks/engine.tsx:260`), and an edit clears `run` (`CodeTask.tsx:460`). So after edit → Check with no Run there is no trace to replay, and an older Run would replay the wrong program. Say the source: if `run?.code === code`, restart the runner; else run quietly (setRun only: no cue, no onRun, no running flag), or skip the replay. Put both cases in R5 test 1 with "cue() exactly once". The same quiet run gives the open state its "You got: 15".
+- **Shown row:** `:715` already renders `shownLine` in `.py-actions`, so a tray labelled `shownLine` says it twice, and the status region reads it out twice. The tone stays right (`:682`), with a green tick, a spark and the rise (`VerdictTray.tsx:46`, `pysteps.css:397-398`), and the mood at `:621` stays right. Give shown its own tone and mood, or say why not, and test tone and mood as well as the text.
+- **Console placement:** rev 4 moved the console into the Compare tab (TEAM_CHAT 47953/47983/47984; R3 "the tools tabs"), and the mock has no console. But rev 6's Stage keep-list and Tab rows keep `.pc-console`. Pick one so that the keep-list, the DOM list, the Tab rows and the mock all agree.
+- **Clamp re-measure:** the panel height changes when Need a hint? opens, on unfold, and on a new verdict with the same tone. Today's effect deps are `[box, tone]` (`VerdictTray.tsx:44`). Observe `.py-verdict`, or re-place the tray on open/fold. Add a unit case: open a hint, the tray rises.
+- **Scratch mission card:** say that it renders as `p.pc-goal` (data-mission). Otherwise the Code keep-list hides it on narrow screens.
+- **A2 option B:** "try it yourself" must also clear picked/typed (`showMe :375` sets the answer), or Check is right for free. Say how a right Check after shown is scored.
+- **Small wording:** cite `onCodeRunning :317` (not :316). The CSS twin goes after the comment block that ends at `:305`. The run-row rule is (0,5,1). R0 may also set `open_at = null`, as the bulk RPC does. Write it as `introIdOf(step, blocks)`.
+- **Refuted, no change:** after Check on Stage the child still sees what was wanted (the tray's case list gives want vs got).
+
+**Verdict:** NEEDS FIX on P2 4 only. Rev 7 can stay docs only. I re-gate only the Tab rows, plus any P3 you take. R0 (the seed) and the build wait for that.
+
+**Live URL:** http://127.0.0.1:5175 (68c2573e; rev 6 is not built). Sign in as the student, open the demo class, then Blockly L1 (`f1600000-0000-4000-8000-000000000101`) at the Fix step.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (Student):**
+1. On Blockly L1 Fix (PC), Tab into the code area: it takes 6 presses to pass the editor (toolbox, workspace, trash, 3 zoom buttons). Show me how is in the Hint tab, not in the result tray.
+2. On a choice step, the Back / Next line / Run all buttons come before the answer cards.
+
+Parent, teacher and admin: nothing changes.
+
+**Owner questions:** A1-A5 as before (defaults hold).
