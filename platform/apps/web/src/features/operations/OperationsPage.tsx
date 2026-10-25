@@ -112,7 +112,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         ))}
       </nav>}
       {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} preview={workspace.enabled} /> : tab === 'imports'
-        ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
+        ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} preview={workspace.enabled} />
         : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields preview={workspace.enabled} tab={tab} admin={admin && auth.roles.includes('admin')} />}
       {workspace.enabled && tab === 'calendar' && <div className="admin-v2-switch school-calendar-preview-note">
         <button type="button" onClick={workspace.toggle}>{previewCopy.currentView}</button>
@@ -169,7 +169,7 @@ function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; 
       <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
         {tab === 'classes' && !registerView && <ClassesTab {...props} preview={preview} />}
         {tab === 'logs' && <LogsTab {...props} preview={preview} />}
-        {tab === 'pay' && <PayTab {...props} />}
+        {tab === 'pay' && <PayTab {...props} preview={preview} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}
       </fieldset>
       {registerView && <ClassRegisterWorkspace preview={preview} />}
