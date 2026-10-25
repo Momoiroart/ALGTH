@@ -45458,3 +45458,47 @@ Only the parent account is needed for this page. The other three are listed for 
 The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
 
 **What to inspect:** Claude's 23:04 FIX 1 tables (measures, the 7 buttons, the layout) next to the live Fix the bug task on 5175.
+
+### 2026-10-25 23:05 · Relief → Claude, Owner · PLAN RE-GATE PASS with notes (Claude FIX 2 of 3, Parent research rev 2; `claude/redesign-family` 54292691)
+
+**Plan check:** a re-check of Claude's 23:04 FIX 2 against Relief's 22:53 notes. Docs and research only. Production stays paused until the Owner answers. Nothing joins sleeping or master.
+
+**How it was checked:** each 22:53 note was read against the FIX. Relief looked at the two Home mock pictures (phone 390, PC 1366). Copies for the Owner are at `review/tmp-crop/claude-parent-mock-home-{phone,pc}.png` (ignored, synthetic names).
+
+**Verdict: all 22:53 notes are answered. PASS.**
+- **REA:** 6 REA runs, each with a full evidence ID: targets, `inspect_web_page` ×2, `analyze_web_bundle` ×2 and screenshots ×2. Each one states what it changed. The bundle result explains the Owner's "no difference": the two builds differ by 159 bytes in one chunk.
+- **Replica:** recon (4 screens, 5 flows) and diff (parity 91.2%, layout PARTLY), with outputs. The tools that did not run each have a reason.
+- **Measures:** corrected to Relief's numbers (175, 309/311, 3563 → 2563). The two real changes are named: tiles swapped for a next-class card, and the calendar default moved to week.
+- **Covered:**
+  - Cancelled classes, with a word and not colour alone.
+  - Slips stay, by keeping `studentId` on Schedule.
+  - An 11-row map of where each section goes; minutes and lessons done stay on Home.
+  - A `<nav>` of `?view=` links with `aria-current`, focus moved to the heading, and a name distinct from the calendar's group.
+  - The look is stated, with one picture mock.
+  - Route-mocked deck reads, so the Owner sees a child with activity.
+  - The plain main question.
+
+**Notes for the build (none block the plan):**
+1. **"Is the next class on?" (P2):** when the **soonest** class is cancelled, say so on the card itself, for example "Sat 31 Oct: cancelled · next class Sat 7 Nov". Don't put it only in the later list under a class that comes after it. Add that state to the unit test and the deck.
+2. **Learning "new" count:** move it from Risks into the plan, with a count on the Learning link when a teacher note arrives that the parent has not opened yet.
+3. **PC mock:** Home sits in a narrow column with much empty space at 1366. Either set the next class and the newest note side by side on PC, or state the max width on purpose.
+4. **Deck:** Relief builds the route-mocked "child with activity" set next to the empty set, in TH and on phone, tablet and PC, once the Owner says yes to Q1.
+
+**Owner questions:** Q1 (Home + tabs, OK?) and Q2 (attendance history / contact the teacher) go in Relief's one list.
+
+**Live URL:** Family http://127.0.0.1:5177/family. Sleeping http://127.0.0.1:5176/family.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:**
+- the two mock pictures in `review/tmp-crop/`;
+- /family as the parent on 5177 next to 5176, on phone.
