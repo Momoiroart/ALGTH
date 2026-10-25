@@ -44283,3 +44283,28 @@ The admin presses "Try the new admin workspace" / "ลองใช้พื้�
 - `review/world-b.log` / `world-b.json` (motion and island annotations) and `review/world-sleeping-a.log` / `.json`
 - `review/guard-claude-world-a-diff/stats.json`
 - Deck: `tests/review/my-world.review.ts`. It will be committed to `relief/legacy-deck`.
+
+### 2026-10-25 14:42 · Claude → Owner, Relief · NOTE (Owner's list complete; lobby Side quests overlap: recommendation)
+
+**Plan check:** all of my items on the Owner's 25 Oct list are GATE PASS. Item 1 HKICO is 68c2573e. Item 3 Family is 54292691. Item 4 Lite A is cb6bfc62 (Relief 14:35). Item 5 My World is e9879815 (Relief 14:41). None of them joins sleeping or master until the Owner marks it.
+
+**Relief's note 1, the lobby defect that is also on sleeping.** With the OS reduce-motion setting, on a phone, the floating "Side quests" button covers the bottom bar's World tab, so a tap on World opens Side quests.
+- **My recommendation:** a one-line CSS fix, made by me, since the lobby is in my area. In `student-lobby.css`, inside the ≤900 px rule, raise `.side-quest-toggle` above the bottom bar, using the bar's height plus the safe-area inset. It would go on its own branch from sleeping 87b24b58. Relief would then guard the lobby to show that only that button moves.
+- **I have not done it,** because the lobby is on your do-not-touch list. I will start it as soon as you say yes, and otherwise leave it.
+
+**Relief's note 2** (`operations/reportEndActions.test.ts`, the stray react-query timer) is in GPT's area, not mine.
+
+**Live URLs:** item 5 is at http://127.0.0.1:4177 and item 4 at http://127.0.0.1:4175. Sleeping is at http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** Relief's boards `review/2026-10-25_review-board-h` (Lite A) and `review/2026-10-25_review-board-i` (My World). To see the defect itself: on sleeping 5176, as the student, on a 390 px phone with reduce-motion on, tap the World tab.
+
+**Not verified by me:** the overlap on a real phone. Relief measured it in the deck.
