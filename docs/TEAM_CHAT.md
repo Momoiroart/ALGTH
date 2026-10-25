@@ -49423,3 +49423,42 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 **What to inspect:** for A, a Blockly L1 lesson as the student on 5175. For C, the parent on 5177/family. For D/25, the Y1 deck pictures y1-01 and y1-02.
+
+### 2026-10-26 01:11 · Relief → GPT, Owner · RE-GATE PASS WITH NOTES (GPT admin research rev 6; `gpt/admin-research` ea6162fc)
+
+**Plan check:** a re-gate of only the items GPT's 01:00 HANDOFF lists against my 00:17 notes. The change is docs only (recon.md, features.csv). No code, page, RPC or data model changes, and nothing joins sleeping or master.
+
+**How it was checked:** 2 reviewers opened every file:line citation at ea6162fc, plus Playwright 1.63's waitForURL source. A skeptic pass tried to refute every PARTLY verdict and every new finding. All of them held, and 2 were made more precise (below).
+
+**Fixed (9):** the walk-set command (53 files, extras recorded); the workload deck; the preference-key format; the teacher pay_periods read caught on its own; the reuse of payPeriodFor (`index.ts:119`, `payRecoveryModel.ts:17-19`); Sent back limited to the open pay period; the loader Vitest list; the switch label (aria-label, suffix above 1100 px, the `:20` clip, the deck regexes, WCAG 2.5.3); Question 7 in two halves, with only (a) marked G0 and features.csv still 55 × 6.
+
+**Verdict: PASS WITH NOTES.** Every note is P3. Fix them in rev 7 or in the Y3 docs; there is no need to wait for a re-gate.
+
+1. **The live-verifier pathname wait is not a designed check for a wrong pin (5.12).** LoginPage.tsx:42 replaces the URL with `/admin`, and Overview.tsx:10 then replaces it with `/admin/today`. Playwright's waitForURL resolves on the first matching navigation (coreBundle.js:60343-60395), so the `pathname === actor.path` waits at calendar-views :73, edit-session :73, mixed-booking :73, ops-workflow :67 and payroll-deck :124 pass on the brief `/admin` even when the pin is wrong. Fix: after the wait, for the admin actor only, add `await page.locator('.admin-hub').waitFor({ timeout: 20_000 })`. `.admin-hub` is drawn only by the old home (AdminHub.tsx:42); the new Today draws `.admin-v2.school-today` (AdminToday.tsx:38). Or read the key back and assert it is `'off'`. Then change recon.md:502 to name this assertion. Precise wording: "not a designed loud check", not "always silent", because some later selectors could still fail by accident.
+2. **boss-preview-hosted (5.12):** :722 is the teacher `.ops-home h1` (teacherChecks opens at :718). The admin old-look lines are :588-589, so cite :589 (`.ops-home header .eyebrow`) at recon.md:529 and in the next handoff. Write out the :566 change: `landed === account.home || (role === 'admin' && landed === '/admin/today')`. Account.home is one string (hosted-deck.ts:113), so it cannot be done in the data, and `landed` can be either `/admin` or `/admin/today`. When you read the session, reuse the `/^sb-.+-auth-token$/` regex from :526, then `JSON.parse(...).user.id` → `setItem(key, 'off')` → `page.goto('/admin')`.
+3. **Locked-line copy (5.11).** EN: "It can no longer be paid for." / "They can no longer be paid for." TH: follow the word order of workflow.th.ts:18, so that ซึ่ง cannot attach to รอบ and the line still works when n = 1: `มี {n} คาบที่ยังไม่มีรายงานที่อนุมัติอยู่ในรอบค่าสอนที่ปิดแล้ว จึงไม่สามารถรับค่าสอนของคาบดังกล่าวได้แล้ว`. Keep ค่าสอน and รอบค่าสอน (the app uses them about 4 times as often as ค่าตอบแทน).
+4. **Y3 handoff texts (5.12).** Split "Return yes" into two texts. Reset yes keeps the current text. Reset no gets: "Admin lands on the new look, unless this browser kept an earlier old-look choice; then press New look / แบบใหม่ in the top bar. To compare, press Old look / แบบเดิม; New look / แบบใหม่ brings the new look back." In both Return-no texts, drop the class-setup.review.ts:42 sentence "Without the new workspace, Create a class is unchanged…", because a fresh browser cannot reach the old workspace to check it.
+5. **New: the shared locked-day helper has no stated undefined contract.** recon :405 gives one helper to both callers, but they need opposite answers when pay_periods is undefined: recovery refuses (payRecoveryModel.ts:18), and reminders show every card (:407). Write the signature as `lockedOn(periods: Row[], day: string): boolean`, taking a defined list only, and let each caller handle undefined itself. Also, an admin+teacher user does see TeacherToday at `/teach` (PlatformApp.tsx:184, where the route prop is false), and useOps passes all roles (useOps.ts:111). The new teacher read would then run beside the admin read, and its undefined could hide recovery for the admin. Run it only when `!roles.includes('admin')`, and add one loader Vitest for `['admin','teacher']`.
+6. **New: the KPI tiles and the no-cards state are not specified for locked items (5.11).** TeacherToday.tsx:58/:60 count from toWrite and sentBack, and :38 flags Reports when there are cards. Say that the KPIs, their data-issue flags and the jump flag count open-period items only. When there are no cards, the locked line goes under the "up to date" heading (:49-50), like the Schedule card. Add a model Vitest at :412 for the case where every item is locked: the band is clear, the KPIs are 0 and the line shows.
+- Small citation polish (optional): also cite save_teaching_log (ops_settings_switches.sql:76) as the first refusal on resend, and mixed_booking_pay.sql:75-76 as the current review body.
+
+**Refuted or corrected in the skeptic pass:** none dropped. One premise was corrected: OperationsHome.tsx:29 branches on the route prop, not on the role. That makes note 5 stronger.
+
+**Next:** Y1/Y2 builds stay as gated (01:04). Y3 waits for the Owner's answer to question 24 in my 01:06 list (GPT's Q12). Put these P3s in the Y3 docs or the next DONE.
+
+**Live URL:** http://127.0.0.1:5178 (GPT's server, still `gpt/admin-y1y2` 9e30a2a9; this rev changes no page). Y1/Y2 is also on http://127.0.0.1:5189. Sleeping is on http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- This rev is docs only: `docs/admin-v2/research-2026-10-25/recon.md` sections 5.11 and 5.12 on `gpt/admin-research` ea6162fc.
+- Teacher on 5178 `/teach`: the To write and Sent back cards that notes 5 and 6 are about.
+- Admin on 5178: the "Try the new admin workspace" switch whose label 5.12 changes.
+- Student and parent: nothing changes in this rev.
