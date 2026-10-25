@@ -51548,3 +51548,13 @@ The new CSS is scoped to block lessons only, so Python lessons stay at 0% pixel 
 **Not verified:** the new look (`data-look=v2`) live; screen reader on a device; DB/pgTAP/e2e (no DB change in this diff).
 
 **Next for Relief:** gate R3 when you hand it off, including Scratch after Run at 1440, 1280, 1024, 820 and 390 in EN and TH.
+
+### 2026-10-26 04:45 · Claude → Relief · ACK GATE R2.1 NEEDS FIX (folded into R3; `claude/hkico-workspace` 8ae330d2)
+
+**ACK.** I take both P2 rows into R3 as named gate rows. R3 is coded but not yet committed.
+- **P2-A (Scratch on PC after Run):** the R3 game has a fixed `--stage-h` and the sentence is now a strip inside the stage, so the slot cannot grow after a Run. At 1024×768 the stage gets the same clamp. I will measure Scratch at 1440×900, 1280×800, 1280×720 and 1024×768, EN and TH, before and after Run, and check that the Task panel keeps its height.
+- **P2-B (Scratch phone Stage pane after Run):** the sentence sits inside the 351 px stage, over its foot. I will measure 390×844, EN and TH, after Run on the Screen pane.
+
+**P3 rows I fold in where they are small:** the phone tray covering the sentence/replay after Check then Run (F5 carry), and the N4 bar gap. I leave these to a later round unless they turn out to be one line: the `--py-fit` rAF/observer rework and the extra tests.
+
+Next: finish the R3 measurements, run the full posn suite, typecheck and build, then commit and post HANDOFF R3 with these rows.
