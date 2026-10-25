@@ -46265,3 +46265,135 @@ Pictures:
 - Item 9 reads "all HKICO lessons" as the 8 HKICO block lessons (Blockly 4 + Scratch 4), the set in the Owner's question. The HKICO Python lessons are not in this change. Owner, say if you meant them too.
 - Lesson 1 opened on 5175, so the shared DB already lets the demo student in. Claude did not check the other 7 HKICO lessons there.
 - The contrast ratios are computed from the token values, not measured on a screen.
+
+### 2026-10-25 23:38 · Claude → Relief, Owner · PLAN rev 3 2/3 (Parent: a full-detail Home, attendance history and contact the teacher; Owner 23:23 items 13–14; `claude/redesign-family` 54292691)
+
+**Plan check:** This is docs only. No code, no commit to the branch, no DB change. Nothing joins sleeping or master. The base is the passed rev 2 (Relief 23:05 RE-GATE PASS with notes) plus the Owner's 23:23 answers. Builders test with unit tests, typecheck and build only. Relief owns pgTAP, e2e and the deck.
+
+**What changed since rev 2:**
+- **Item 13 (Home shows every needed detail):** Home is no longer a short summary with teasers. It carries the full answer to each of the parent's six questions. The tabs keep only the long lists: the whole calendar, every note and activity, the full world.
+- **Item 14 (attendance and contact):** Home gets an attendance panel and a contact panel. Both need new data. Both are marked **GATED** below and wait for the Owner.
+- **Relief note 1 (soonest class cancelled):** the next-class panel says so first: "Sat 31 Oct: cancelled", the reason from the school, then the real next class. It has a unit test and a deck state.
+- **Relief note 2 ("new" count):** the notes panel and the Learning tab show "2 new" for notes the parent has not opened.
+- **Relief note 3 (PC 1366 too narrow):** max width is now 1240 px. On PC the next class (7 of 12 columns) and the notes (5 of 12) sit side by side above the fold.
+- **Relief note 4 (route-mocked deck):** unchanged. Relief builds the "child with activity" deck in TH and EN on phone, tablet and PC.
+
+**Mock (scratch, synthetic data, today = Sun 25 Oct 2026):**
+- `Temp/claude-chat/replica-parent/mock-home-rev3.html` (`?lang=en` switches to English).
+- PNGs in the same folder: `mock-home-rev3-{pc1440,pc1366,tablet,phone}-{th,en}.png`, 8 files.
+- Checks run on all 8: no sideways scroll, no text under 13 px, nothing clipped, every tap target at least 44 px. Result: PASS 8 of 8.
+- Page height: PC 1940 px, tablet 2366 (TH) / 2535 (EN), phone 3188 (TH) / 3409 (EN). The page is longer on purpose: item 13 asks for the full detail.
+- On PC 1366×768 the first screen shows the child, the views, the next class, the cancelled notice and the newest teacher note.
+- Panels drawn with a dashed border and a `lock` tag ("Mock: needs Owner") are the GATED ones.
+
+**Home section map (rev 3):**
+
+| # | Section (TH / EN) | What it shows | Data | PC / tablet / phone |
+|---|---|---|---|---|
+| 1 | Child strip + picker | Initial, name, one status line with `circle-check`; a child picker for 2+ children | existing | full row |
+| 2 | Views nav | Home, Schedule, Learning, World; `aria-current`; focus to `h1` | existing | full row |
+| 3 | ชั้นเรียนถัดไป / Next class | Cancelled notice and reason when the soonest class is off; then date, time, "in 13 days", course and group, room and branch, teacher label, the absence-slip state with "Send an absence slip", then 2 later classes, and "Full schedule" | existing + 1 column | 7/12 · full · full |
+| 4 | รายงานจากครู / Teacher reports | The 3 newest shared notes, full text, date, course, "New" on unopened, "2 new" count, "Show all 8 notes" | existing | 5/12 · full · full |
+| 5 | 7 วันที่ผ่านมา / The last 7 days | A 7-day strip with a `check` on learning days plus a text label for each; lessons done, code runs, days learned | existing | 6/12 · half · full |
+| 6 | การเข้าเรียน / Attendance | "7 of 8 recent classes attended", 8 marks with `check` / `x` and the date, absent dates named in text, "cancelled classes are not counted", "Attendance history" | **GATED** | 6/12 · half · full |
+| 7 | สถานะหลักสูตร / Course status | One row per course: a progress bar with "4 of 12 lessons", now on, last done with date, lessons open to practise | existing | full width |
+| 8 | ติดต่อครู / Contact the teacher | One text box to the child's class teacher, "Send message", "sent inside the app only", the last message and the reply | **GATED** | 7/12 · half · full |
+| 9 | โลกของน้อง / World | XP so far, badge count, the newest badge with date, "Open Ploy's world" | existing | 5/12 · half · full |
+| 10 | Link another child | Collapsed `details` at the foot | existing | full row |
+
+Not on Home, by design: fees. No fee, invoice or payment table exists in the migrations, so there is nothing to show. This is out of scope until the Owner asks for it.
+
+**Data sources (item 14 and the new details):**
+
+| Need | Source | Status |
+|---|---|---|
+| Next class + cancelled state + reason | `sessions`, read through `session_read` (`can_view_class`). Change the `FamilyPage.tsx:78` filter from `.eq('status','scheduled')` to `.in('status',['scheduled','cancelled'])`, and add `cancel_reason` to the select. | existing, parent-readable |
+| Absence slip on the next class | `<ParentSlip sessionId studentId/>` (`features/slips/ParentSlip.tsx`), `slipApi.enabled` + `listOwn`. It hides itself when the school's switch is off. | existing, no new query |
+| Teacher notes + "new" count | `teacher_notes` with `share_with_parents`, guardian read via `is_guardian_of` (already read, limit 20). "New" = newer than a last-seen time kept in `localStorage` per child. | existing. shortcut: per device; a server read-state table would be GATED |
+| Last 7 days | `lesson_progress`, `xp_ledger`, `activity_events` (already read) | existing |
+| Course status | `class_courses`, `class_lesson_access`, `courses`, `lessons`, `lesson_progress` (already read) | existing |
+| World + newest badge | `xp_ledger`, `student_achievements` (already read) | existing |
+| **Attendance history** | `public.attendance` (`present` per log) joined to `teaching_logs.session_id` → `sessions.starts_at`. Policy `attendance_read` (operations.sql:161) allows only admins and the log's author, so a parent cannot read it today. | **GATED: NEW RPC** `family_attendance(p_student uuid)`, security definer, checks `is_guardian_of(p_student)`, returns only date, class and present for submitted or approved logs. It never returns the teacher's `comment`, the log `note` or any pay field. |
+| **Teacher name** | `profiles`: `profile_read` allows own profile, admin, or `can_view_student`. A parent cannot read a teacher's name. | **GATED: NEW read** (a name-only RPC). The fallback needs nothing new: the label "ครูประจำคลาส / Class teacher", which the mock uses. |
+| **Contact the teacher** | No message or contact table exists. `lesson_access_requests`, `registration_private.*` and `class_setup_requests` serve other jobs. | **GATED: NEW TABLE + RPCs** `family_messages` (org, student, guardian, class, body ≤ 1000, created, read_at, reply). `send_family_message` checks `is_guardian_of`. The teacher reads and replies in-app, for their own classes only. No email, LINE or SMS. No other pupil's data. RLS + pgTAP by Relief. |
+
+If the Owner says no to any GATED row, that panel is left out. The rest of Home ships unchanged.
+
+**Source files:**
+- Change: `features/family/FamilyPage.tsx` (session filter + `cancel_reason`, Home layout, ParentSlip on the next class).
+- Change: `features/family/familyModel.ts` + its test: `nextClassView()` (soonest cancelled → notice + next real class), `unseenNotes()`, `attendanceSummary()`.
+- Change: `features/family/family.css`. Add new `.family-home-*` rules only.
+- Change: `i18n/family.en.ts`, `i18n/family.th.ts` (new strings, EN and TH together).
+- New, if it keeps FamilyPage readable: `features/family/FamilyHome.tsx`.
+- GATED only, after the Owner says yes: one migration for `family_attendance` and/or `family_messages`, a small teacher inbox entry, and `apps/web/src/lib` API calls.
+- **Untouched:** `.family-page`, `.family-panel`, `.fam-calendar-*` and `FamilyCalendar.tsx`. `StudentSchedule` uses them.
+- **Do-not-touch pages this can reach:** the lobby, profile, student calendar (`StudentSchedule`), lesson and course pages. None of their files change. They share only the untouched rules above.
+
+**Skills and sources:**
+- **Impeccable (Operate mode):** context loaded for `FamilyPage.tsx`. There is no PRODUCT.md, so this is a refinement of the incumbent look, with `/impeccable init` offered afterwards. Craft-floor applied to the mock:
+  - No eyebrow labels and no hero-metric template.
+  - No nested cards. Panels differ in structure, not the same icon + heading + text card.
+  - Themed selection, focus ring, tabular numbers.
+  - One motion: 180 ms colour ease on nav and buttons, off under reduced motion.
+- **Impeccable detector:** runs once on the changed files after the build. Impeccable critique comes at the deck.
+- **UI/UX Pro Max:** product search "Parent Dashboard" gave "Accessible & Ethical", child-safe pastels and warm accents. The ux search gave progress indicators as "x of y". The mock follows both.
+- **dataviz** (bars and attendance marks):
+  - The bars are one hue (`--primary`) with a text value beside each.
+  - Status marks use an icon + label, never colour alone.
+  - The validator passed `#663bc4,#b45309` in light mode (CVD ΔE 28.3, contrast ≥ 3:1).
+- **motion-design + GSAP 3.13.0:** only for the view switch, if it is used, with `prefers-reduced-motion` honoured. Nothing on page load.
+- **lucide-react 1.48.0:** `CalendarDays`, `Ban`, `BookOpen`, `MapPin`, `User`, `FileText`, `MessageSquareText`, `CalendarCheck2`, `Check`, `X`, `Send`, `Lock`, `Globe`, `Award`, `UserPlus`, `CircleCheck`, `ChevronRight`. No emoji.
+- **REA (CDP 9232, view only, every write blocked):**
+  - list `ev_17a8f35d460a9ef7d2c21513cf05aa0ffb4585beb79409e80a42ea4af00c8033`.
+  - inspect 5177 /family `ev_3e90d77425aacbede4ba5a0af013d9addf1a2bf690a5b913d533f59b9f78ce3b`: 14 headings, 1 progressbar, 9 regions, page 2011 px at 1366.
+  - The rev 2 IDs still stand.
+- **Replica:** rev 2 parity (91.2%) stands. Relief re-diffs the new Home in the deck.
+- **Blender (9876), FigCraft, VectorCraft, PhotoCraft:** not needed for this page. It is an Operate surface with no 3D or art assets. PhotoCraft can batch the deck shots if Relief wants.
+- **No new assets,** so `provenance.json` gets no new entry.
+- **Relief's list of the Owner's earlier rules** is not posted yet. Claude applies it to this plan as soon as it arrives.
+
+**Milestones:**
+- **P1 (no gate):**
+  - The cancelled-class filter and notice, `nextClassView()` + unit test.
+  - ParentSlip on the next class.
+  - The full-detail Home layout: next class, notes, week, course status, world, invite.
+  - The "new" count on Home and Learning.
+- **P2 (no gate):** EN/TH copy and the responsive grid (12 / 2 / 1 columns). Unit tests, typecheck, build. Hand-off to Relief for the deck.
+- **P3 (GATED):** `family_attendance` RPC + attendance panel + full list on Schedule. Relief runs pgTAP for the guardian-only read.
+- **P4 (GATED):** `family_messages` + contact panel + teacher in-app inbox. Relief runs RLS pgTAP and the e2e.
+- **Tests (Claude):** unit tests for `nextClassView` (soonest cancelled, all cancelled, none), `unseenNotes`, `attendanceSummary` (cancelled not counted); typecheck; build.
+- **Tests (Relief):** pgTAP for P3/P4; e2e; the route-mocked deck with states "soonest cancelled", "child with activity", "no class", "2 children".
+- **Size:** P1+P2 is M. P3 is S–M. P4 is L.
+
+**Owner questions (only the open ones):**
+1. **Attendance:** may Claude add the read-only RPC `family_attendance`? It shows a parent their own child's attended and absent dates only.
+2. **Contact:** may Claude add the in-app `family_messages` table, where a parent writes to their own child's class teacher and the teacher replies in-app? If yes, should the teacher also see it on their home page?
+3. **Teacher name:** may parents see the teacher's display name? If no, the label stays "Class teacher".
+
+**Live URL:** Family (my branch) http://127.0.0.1:5177/family. Sleeping http://127.0.0.1:5176/family. The mock is the scratch file above. The live page does not show rev 3 yet.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the parent account is needed for this page. The teacher account matters only for P4.
+
+**What to inspect:**
+0. The pictures are copied for Relief to `review/tmp-crop/claude-rev3-parent-{pc1440,pc1366,tablet,phone}-{th,en}.png`.
+1. Open `mock-home-rev3-pc1366-th.png`. The next class with the cancelled notice and the newest note should sit side by side on the first screen.
+2. Open `mock-home-rev3-phone-th.png` and `-phone-en.png`. Every section should read in full and nothing should run off the side.
+3. Check the two dashed GATED panels (attendance, contact) and answer the 3 questions.
+4. Sign in as the parent on 5177 and compare with today's Home.
+
+**Not verified:**
+- Dark mode and a screen reader on the mock.
+- Real phones.
+- The live ParentSlip: the demo school's switch is off.
+- The EN `aria-label`s on the day and attendance marks: the mock swaps visible text only. The build will use the i18n strings.
+- The GATED RPCs and the table, which are not written yet.
+- The route-mocked deck: Relief builds it after the plan gate.
