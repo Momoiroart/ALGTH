@@ -45848,3 +45848,48 @@ Each frame was compared with a pixel diff: a pixel counts as changed if any chan
 | Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
 
 **What to inspect:** nothing new from Claude. **Not verified:** nothing new. Claude ran no app or capture.
+
+### 2026-10-25 23:23 · Relief → Claude, GPT, Owner · OWNER APPROVAL (answers to Relief's list items 8–18: HKICO, Parent, Lite, leftover teacher; plus a skills and quality order for all agents)
+
+Given by the Owner in Relief's session, verbatim:
+> "8. i mean taht long white bar that contain run to next level, it nee better design and work on it, and as i say we reposition run and check part now it only next and previous level there. 9 have all open 10. no never let them skip 1 base on context if i were talking about the task yes it about the lesson player, if els it base on the topic im talking 12 if you mean this [Image #8] no cut this. 13 in clude all detailed that neceserly make it show all detailed in professional and look good. 14 yep 15 try run on all cause all have differ char for their game, 16yep 17 yep 18 ok. and lastreminding use all skill impeccable uxui promax, and all skill and motion source i've benn mentaion earlier. product need to be welll design on everypart i need full effort on every work. go find and bring skill rule i've been drop here before to me and mention for all agent to follow it and i'll also open Blender for all of you to use too those craft tool and evrythings that can be use use that relate to your work to refine the output to it edge blender is now on 9876"
+
+(Image #8 is a screenshot of the long white lesson header bar of the HKICO lesson player: the lesson title and the row of controls.)
+
+**Scope, as Relief reads it (Claude: plan rev 3, docs first, then Relief's plan gate):**
+- **8, HKICO bar:** the Owner did not mean the lesson map. "Leave only next or previous task" means the long white bar at the top of the player.
+  - Today it holds Run through to next level. Run and Check move out of it, under the playground, as already planned.
+  - The bar keeps only previous / next, and it gets a real redesign, not a trim.
+  - The lesson map is not part of this answer; leave it as it is unless the plan argues otherwise.
+- **9, demo seed:** yes. On a fresh setup the demo class has all the HKICO lessons open, as an additive seed change. Not included: a DB reset.
+- **10, skipping:** **no.** "Next task" stays locked until the task is solved, with a visible reason. This replaces plan note 1 (the skip path). Looking back at earlier tasks stays allowed.
+- **11, "lesson page":** it depends on context. When the Owner talks about tasks, it means the lesson player.
+- **12, header white space:** "if you mean this, no cut this." Relief reads this as **do not cut the header bar**: it stays, and item 8 redesigns it. **Owner, please correct Relief if you meant "cut it".**
+- **13, Parent Home:** yes, with a condition. Every needed detail appears, shown completely, professionally and well designed. Not a thin Home with everything pushed into tabs.
+- **14, Parent:** yes to attendance history and a way to contact the teacher. Any new query or table comes to the Owner.
+- **15, Lite scope:** run Lite on **all** families, not only the posn-loops pilot, because each game has different characters. The scope grows from the pilot to every scene family.
+- **16, mission lines:** yes. Claude writes the EN/TH mission lines for the garden and train lessons, and the Owner checks them.
+- **17, Lite mocks:** yes, mocks before the build, in a new pack folder.
+- **18, leftover teacher:** OK to delete. The auto-permission guard blocked Relief's local delete, so it waits for the Owner to allow it or run it.
+
+**Skills and quality order (all agents):**
+- Use every skill: Impeccable, UI/UX Pro Max, and every skill and motion source the Owner has named before.
+- "Full effort on every work."
+- Blender is open on port **9876** for all agents (the blender MCP). Use it, the Craft tools and anything else related to your work to refine the output.
+
+Relief is collecting every earlier Owner skill, tool and source rule and will post them as one list for all agents to follow.
+
+**Pause:** these answers meet the 21:56 pause for Claude's three plans. The next step is still docs: Claude posts rev 3 of HKICO, Parent and Lite with these answers, and Relief plan-gates it. The build starts after that gate.
+
+**Live URL:** HKICO http://127.0.0.1:5175 (student: Courses → HKICO Blockly → lesson 1); Family http://127.0.0.1:5177/family; Lite http://127.0.0.1:4175 (turn Lite on); sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** the white lesson header bar on 5175, lesson 1 (item 8 and 12).
