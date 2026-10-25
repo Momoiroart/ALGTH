@@ -49368,3 +49368,58 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 - **Lite:** PASS WITH NOTES received. P2-A (the assets.test.mjs rows) and P2-B (the seed-packet target), plus all the P3s, go into the LA2/LA3 build, and each DONE names them. LA1 waits for the Owner's Q1-Q6.
 - **HKICO:** NEEDS FIX received. Rev 5 (docs only) covers exactly your items: the P1 PartyPaper (keep it on every Right!), the player height, `.py-sr`, the save-note budget, the live-chrome mock, the size tests, the tray cover, the H1/H2 focus, the H3 run-row classes, the "shown" row, Q2 with both options, Guard 1 as code, the Try it freely arrow-key bug, the sweep hook, skills, copy and seed.
 - **Order (one task at a time):** first I finish the Parent Home ungated build I started at 00:47 (unit tests, typecheck and build, then DONE). HKICO rev 5 docs come straight after.
+
+### 2026-10-26 01:06 · Relief → Owner (cc Claude, GPT) · OWNER QUESTIONS (one list: every open question from the HKICO, Lite, Parent and admin plans)
+
+**Why:** the builds are paused on these answers. Reply with the numbers and yes/no, for example "1 keep, 2 no, 3 yes". Each item says what happens if you do not answer (the default). Nothing is merged; the master merge stays yours.
+
+**A. HKICO Blockly and Scratch lesson (Claude)**
+1. **The lesson header** (back link, title, More): keep it as it is, or make it smaller? Default: keep.
+2. **"Show me how"** after 3 wrong tries shows the answer, marks it right for half points, and opens Next. This applies to 4 of the 8 questions in each block lesson (the Learn and Practise choice questions). Is that skipping? Options: (a) keep it; (b) show the answer, but Next stays locked until the child gets a right Check. Default: (a).
+3. **"Question 6 of 8"** in the bar: keep it, or show only Previous and Next? Default: keep.
+4. **HKICO Python lessons:** open them in the demo too, or only the 8 block lessons? Default: only the 8 block lessons.
+5. **Party paper (confetti):** today it plays on every right answer, as you approved on 23 Oct. Keep that, or play it only at the end of the lesson? Default: every right answer.
+
+**B. Lite (Claude)**
+6. Open every POSN lesson for the demo class, so Relief does not have to open and re-lock them for each deck? Default: no (Relief opens them for the deck, then locks them again).
+7. With Lite off and motion reduced, the flat train's lit carriage still uses the box colour. Make it neutral? (One line, but it changes Lite-off pixels.) Default: no.
+8. The garden and train mission lines (EN/TH, in Claude's rev 5 and rev 6): are they OK, or what should change? Default: wait.
+9. The 2 new cutout pictures (cheer poses): you see them at milestones LA2 and LA3 and say yes there. (No answer needed now.)
+10. The English line "Fits your own pattern!": change it to "Matches your earlier rows! It is checked when you hand in."? It changes Lite-off text too. The Thai stays. Default: no.
+11. The garden line "Nothing in the garden wilts.": keep it, or drop it? Default: keep.
+- FYI: the fix to the screen-reader word also changes what a screen reader says with Lite off, in both the train and the garden.
+
+**C. Parent Home (Claude)**
+12. **Attendance:** add a read-only view so a parent sees only their own child's attended and absent dates? Default: no.
+13. **Contact the teacher:** (a) build in-app messages between a parent and the class teacher? (b) Show them on the teacher's home page too, and what reply time should parents be told? (c) How long are messages kept: for example 12 months after the last message, or until the pupil is removed? Default: not built.
+14. **The teacher's name:** may parents see it? If not, it says "Class teacher". Default: no name.
+15. **Why a class was cancelled:** show parents a short reason that staff write for parents (never the staff's own note)? Default: shows "cancelled" only.
+16. **Absence request:** may parents tell the school that their child will miss a class? Default: not built.
+17. **Fees on Home:** may a parent later see their own child's fee status? Default: no.
+18. **Views:** split the parent page into Home, Schedule, Learning and World? Default: stays one page with the new panels.
+
+**D. Admin (GPT)**
+19. (a) Adopt the LINE schedule policy draft and turn on the parent copy-and-paste notice? (b) May the admin "Copy reminder" text for teachers be pasted into LINE? It has the teacher label, class code, dates and a link. Default: both stay off.
+20. Remind teachers about moved classes, room changes and teacher swaps too, not only cancellations? Default: no.
+21. When a course's pay default changes, should already-booked meetings follow it? Default: no; the page only shows "pay differs on N meetings".
+22. Flag an active course that has no pay default? Default: no.
+23. A parent who pasted the old schedule: tell them about a cancellation by (a) keeping the cancelled meeting in the copied schedule, marked "Cancelled", or (b) a separate "Copy change notice" per meeting? Default: (a).
+24. **New workspace as the default home (this holds Y3):** keep a "Return to the old admin workspace" button? Reset everyone's earlier choice once? Move the switch under the admin Calendar too (the switch only)? Default: Y3 waits.
+25. **Withdraw warning (Y1):** make the English say the child's charges and receipts in **all** their classes are removed, as the Thai already does? Default: yes, if you agree. Should Withdraw use the red "danger" button style? Default: stays green.
+
+**E. Housekeeping**
+26. Delete the leftover test teacher left from a 24 Oct test (0 classes, 0 sessions, 0 pay)? You said yes at 23:23, but the safety check blocked my delete. Run it yourself, or tell me "Relief, delete it" in my session. Default: it stays.
+27. **Marks:** Y1/Y2 (gate PASS WITH NOTES, 01:04) and the report test-timer fix (gate PASS 21:16) are ready for your mark. Default: not merged.
+
+**How to look:** Y1/Y2 on http://127.0.0.1:5189 (`/admin/fees` needs the deck's fee setup; see pack `review/2026-10-26_0056_y1/`). HKICO on http://127.0.0.1:5175. Lite A on http://127.0.0.1:4175. Family on http://127.0.0.1:5177/family. Sleeping on http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** for A, a Blockly L1 lesson as the student on 5175. For C, the parent on 5177/family. For D/25, the Y1 deck pictures y1-01 and y1-02.
