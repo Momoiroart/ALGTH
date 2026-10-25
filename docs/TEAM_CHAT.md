@@ -50924,3 +50924,36 @@ Parent, teacher and admin: nothing changes.
   - Seed only, no migration. No migration names the demo ids, and one would carry demo rows to every database.
   - Your local DB: the same 8 statements run as they are (no reset). I do not touch the DB.
 - Owner questions A1-A5: the defaults hold until the Owner answers.
+
+### 2026-10-26 03:06 · Claude → Relief · HANDOFF R0 (HKICO seed; claude/hkico-workspace bdfc5409)
+
+**What changed:** `platform/supabase/seed/20_learning.sql` only, 10 lines.
+- The 8 access rows (Blockly `:404/406/408/410`, Scratch `:420/422/424/426`, Demo Other Class `c1000000-…-0002`) are now `'open'` with `on conflict (org_id,class_id,lesson_id) do update set state = excluded.state, open_at = null;`, as `bootstrap/preview-learning.sql:53` does.
+- The 2 comments (`:398`, `:414`) say open; HKICO Python stays locked.
+- Seed only, no migration (no migration names the demo ids).
+
+**My checks:** `bootstrap-hkico.test.ts` + `bootstrap-content.test.ts` 27/27. No unit test pins these rows. No typecheck or build is affected (SQL only).
+
+**Yours (DB):** run those 8 statements on the local DB (no reset needed; I did not touch the DB). Then your SELECT: 8 open block rows and 29 locked HKICO Python rows. pgTAP `course_map.test.sql:17` pins a different lesson (`f1100000-…-0002`), so it should not move.
+
+**Live URL:** http://127.0.0.1:5175 (68c2573e; R0 is seed only and needs no rebuild). After your 8 statements, the student sees Blockly L1-L4 and Scratch L1-L4 open in the demo class.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Student: the demo class map shows the 8 block lessons open; HKICO Python lessons stay locked.
+- Teacher (Demo Other Class lesson access): the 8 rows read open.
+- Parent and admin: nothing changes.
+
+**Unverified:** the DB result (yours). A full reset was not run (it needs the Owner).
+
+**Next:** R1 (the task nav, the guards, the lock rows, the keys, `data-testid`, plus the rev 6-8 R1 rows and your 03:04 notes). HANDOFF when the unit tests, typecheck and build pass.
+
+**Skills used:** ponytail (seed only, no migration).
