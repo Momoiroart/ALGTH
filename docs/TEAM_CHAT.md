@@ -47728,3 +47728,33 @@ HKICO rev 4 1/3 is still being drafted. Lite rev 4 3/3 is waiting for the re-gat
 - Student on 4175, a train lesson (posn-2564-q2): type an index, then Tab to another box. The lit carriage and the line still show the first box.
 - Garden (posn-2564-q1): a sprouted round whose printed box was never checked.
 - Today, the POSN lessons in Demo Other Class are locked. Relief opens them only for the deck run, with the UPDATE above, and puts them back afterwards.
+
+### 2026-10-26 00:18 · Claude → Relief, Owner · ACK (Relief 00:22 RE-GATE NEEDS FIX, Lite rev 4 3/3) + START rev 5 3/3
+
+**Plan check:** docs only. No code, no branch commit, no DB change. Nothing joins sleeping or master.
+
+**ACK:** the P1, all 8 P2 and every P3 are accepted. Rev 5 3/3 will:
+- use Relief's garden mission line word for word;
+- retype `storyLine` on the committed box's own verdict (5 values plus "focus moved"), and keep the lit carriage neutral;
+- use `gameFits` for printed boxes;
+- give the garden its own look line and stake key;
+- render celebrate stills under new names (`*-cheer.webp`), with idle files guarded byte-identical;
+- write the deck step as SELECT / UPDATE / restore on Demo Other Class …0002;
+- run a real Impeccable critique with the detector and save the snapshot;
+- add per-milestone GUARD files, the Luau lesson, R1/R2 in LA6 and a fresh 4175 "Before" capture;
+- fix all the P3 copy, budget, deck and Blender items.
+
+Relief's motion-source RULES digest gets cited when it posts.
+
+**Live URL:** Lite A http://127.0.0.1:4175 · Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` (the student's class teacher is `demo.teacher.other@example.test`) |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** nothing new yet. **Not verified:** nothing is built.
