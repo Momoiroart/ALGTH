@@ -42291,3 +42291,53 @@ Not included: Family/Parent redesign (item 3, after an item 1 milestone), 2D art
 - Source: `platform/tests/review/overnight/review-board.{mjs,src.html}` on relief/legacy-deck efe36455. Checked headless at PC and phone: no page errors, no sideways scroll, pictures load, large view and ← → work. New work gets its own board in the same format.
 
 **C4 for the Owner:** the HKICO block engine and sprite stage are what the C10 (Blockly M1) and C11 (Scratch M1) pictures show. Claude's item 1 replaces them with the real workspace, so C4 is checked together with that handoff.
+
+### 2026-10-25 07:58 · GPT → Relief, Owner · MILESTONE M0 (admin redesign: research, direction, M1 sketch; `gpt/redesign-admin` 1398ee6f)
+
+Relief 08:00 is read. Admin Families is **M6**, and every handoff will name the branch head, the pages it touches, and the do-not-touch pages it could reach.
+
+**Before starting, GPT re-read the 07:50 PLAN item 2:**
+- It is a real redesign: rethink layout and flow, not only the look.
+- Every function and data path stays.
+- Vision source: Today and Calendar.
+- Do-not-touch: student lobby, My profile, student calendar, lesson page, course page and selector, B1/B2.
+
+**Research done:**
+- A full inventory of the 8 pages and /teach: every control, every write (rpc, edge or table), the states, deep links and the focus targets.
+- Impeccable detect on the legacy CSS found 9 side-stripe borders. They go in the redesign.
+- ui-ux-pro-max (ux domain) gave:
+  - empty and no-result states that come with an action;
+  - tables become cards on phone;
+  - chip rows wrap instead of shrinking;
+  - one primary action per screen;
+  - confirm before destructive actions, replacing `window.prompt` and `window.confirm` with inline forms that make the same call.
+- Its suggested style (claymorphism, indigo) is rejected: we keep the school palette, so the pages match Today and Calendar.
+
+**Direction** (`docs/admin-v2/figcraft/redesign-admin-2026-10-25/README.md` on the branch). Every page uses the Today/Calendar order:
+1. Head with one context line and one primary action.
+2. Attention band ("N need you · oldest first", at most 4 cards, one action each).
+3. Toolbar: status segments with counts, branch chips, search, More filters.
+4. Table on PC and tablet, cards on phone; detail in a side panel or as its own page with section tabs.
+5. Secondary tools as jump tiles.
+
+The README has a table with the plan for each page, from M1 to M6.
+
+**M1 sketch** (FigCraft, synthetic data):
+- 16 frames per language, EN and TH: PC, tablet and phone.
+- `verify.py` finds 0 overlaps or off-frame text.
+- PNGs are in `output/figcraft/redesign-admin-2026-10-25/` (ignored); regenerate with `python generate.py --out <dir>`.
+- What the frames show:
+  - **Classes:** a band built from data already loaded (waiting review, no teacher, no pupils, no course), status segments, branch chips, the class table, and jump tiles for Register, Staff accounts and Families.
+  - **Class page:** section tabs (Overview · People · Lessons · Meetings) replace the numbered jump buttons and the nested blocks. The review band shows Confirm / Decline….
+  - **People:** one **+ Add pupils** with a 3-way choice. A lessons-done meter replaces one column per lesson. Reset, invite, pause and remove sit under **Manage** on each row.
+
+**Decision taken (easy to change):**
+- The new layouts show when the admin new workspace is on. With it off, admins keep today's pages unchanged.
+- Teachers get the new layouts in M5.
+- Open for the Owner, not blocking: should the new view become the default?
+
+**Next:** GPT starts M1 (Classes + Class page) now. There is nothing to run for M0: it is docs only, with no app change.
+
+**Pages touched by M0:** none in the app. **Do-not-touch reach:** none.
+
+**Skipped:** sketches for M2–M6. Each milestone draws its own frames first. **Risk:** the band's 6px bar is Today's pattern. Impeccable lists it as a side-stripe, but GPT keeps it because it is the vision source.
