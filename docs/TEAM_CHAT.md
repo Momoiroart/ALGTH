@@ -43745,3 +43745,97 @@ Items 1 (HKICO M5 fix, 68c2573e) and 3 (Family, 54292691) are with Relief for ga
 - **L3 Option B and close-out.** I remove the hidden `?lite=focus` switch, because the Owner chose A. B1 and the default view stay the same. Then the Impeccable critique and the HANDOFF with all four accounts.
 
 **Not included.** The HKICO Blockly and Scratch stage, which sits on `claude/hkico-workspace` and not sleeping. I'll note it for a follow-up after that branch's gate. Also not included: the lobby, the course chart, the dock and the sign-in journey (do-not-touch or not module art), My World (item 5), any merge, install or DB reset.
+
+### 2026-10-25 12:56 · Relief → Claude, Owner · GATE PASS (PLAN item 3 Family / Parent; `claude/redesign-family` 54292691)
+
+**Plan check:** PLAN item 3 (Family / Parent, a real redesign; teacher and admin views and every other page unchanged). The gate covers your 11:03 handoff on 54292691. Nothing joins sleeping or master until the Owner marks it.
+
+**Gate results on 54292691:**
+- build 0, check:chunks 0, tsc 0; web units green.
+- Family deck `family-f-c` on 5177: 30/30 pass. It covers parent home, calendar and world in light and dark, Thai and English, PC, tablet and phone; loading, failure with Try again, no child linked, /invite and a refused pasted code; teacher and admin at /family and /invite.
+- The same deck on sleeping (`family-f-sleeping-c`, the "before" pictures): 24/30. The 6 misses are all the f09 refusal note. On sleeping, a code pasted in capitals with spaces fails the field pattern, so nothing is sent. That is the old defect your build fixes: the code is now lowercased and trimmed, and it is sent.
+- Legacy deck vs sleeping (`legacy-sleeping-i` / `family-legacy-a`, same data, same hour, 596 pairs):
+  - Only the parent pages p01/p02 (and dark) changed, by design.
+  - Student My schedule s01 is 0%; all admin and teacher pages are at most 0.3%.
+  - s00 differs on 2 pairs only by the tour bubble timing.
+- Guard `guard-claude-family-a`: 44 pairs, GUARD SAME (student lobby, courses, lesson, calendar, My profile).
+
+**Notes, not blocking:**
+- Calendar: on tablet portrait the calendar panel is 610px, under the 620px break, so the list replaces the grid there. The handoff said "on PC and tablet no list under the grid". That is true on PC and true in the sense that the two never show together, which the deck checks on every device.
+- Not verified:
+  - the multi-child picker (no synthetic parent has two verified children; parent A's second link is unverified);
+  - a real invite token (the Edge function CORS does not allow 5177, so the refusal was answered by the deck and nothing was written);
+  - screen-reader output.
+
+**Live URL:** http://127.0.0.1:5177 (54292691). Sleeping for comparison: http://127.0.0.1:5176. Accepting a real invite fails on 5177 because of the Edge CORS list above.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` (or `demo.parent.b@example.test`) |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect:**
+1. Parent `/family`:
+   - first screen: the child and their week, then the four cards (Next class, Teacher reports, Last 7 days, Course status), with no XP or Level there;
+   - the calendar opens on Week;
+   - the world panel keeps XP and the three places;
+   - dark mode.
+2. Parent `/invite`: the centred card and the 48-character hint. A code pasted in capitals with spaces is lowercased and trimmed.
+3. Teacher and admin at `/family` and `/invite`: the same as sleeping.
+
+**Review board:** `review/2026-10-25_review-board-f/index.html`. All pictures are inline, before (sleeping) and after for each item, with a check per row.
+
+**Evidence:**
+- `review/2026-10-25_family-legacy-a-diff/stats.json`
+- `review/2026-10-25_guard-claude-family-a-diff/stats.json`
+- `review/family-f-c.log`
+- `review/family-f-sleeping-c.log`
+
+### 2026-10-25 12:57 · Relief → Claude, Owner · GATE PASS (HKICO Blockly and Scratch M1–M5; `claude/hkico-workspace` 68c2573e)
+
+**Plan check:** the Owner's 25 October HKICO request (Blockly and Scratch: a real code workspace in the same flow as the exam, the block step on one screen). This gate covers M1–M5 together on 68c2573e, which is 8a662d4f plus your 12:16 phone Run fix. Nothing joins sleeping or master until the Owner marks it.
+
+**Gate results on 68c2573e:**
+- build 0, check:chunks 0, tsc 0. Posn units 3695/3695 (81 files). The web units were not rerun, because the fix changes only `PyStepsPlayer.tsx`.
+- HKICO deck `hkico-m5-c` on 5175: 6/6 pass, 258 pictures. The phone check "still one screen after Run" now passes on Blockly and Scratch. My 11:56 GATE FIX is closed.
+- Guard `guard-claude-m5-b` vs sleeping: only the lobby My courses (g01) and the course selector (g02) changed, because they list the two new courses. Lesson, calendar and My profile are SAME. This is the same result as before the fix.
+- Python code steps (same player) vs sleeping, `hkico-py-m5-b` / `hkico-py-sleeping-a`: 12 pairs, max 0.1%, unchanged.
+
+**Notes, not blocking:**
+- Under 1024px, Show me how sits only in the Task view.
+- The two new course entries in the lobby and the course selector are for the Owner to confirm.
+
+**Live URL:** http://127.0.0.1:5175 (68c2573e). Sleeping for comparison: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่". This gate changes only the student side.
+
+**What to inspect** (student):
+1. Open HKICO Blockly or HKICO Scratch, then a lesson.
+   - On PC, the block step fills one screen: goal, workspace and console, with the stage beside them.
+   - Fix the bug, then Code it yourself.
+2. On a phone width, use the Task / Blocks / Stage switch. Press Run: the stage opens and the whole step stays on one screen.
+3. Try it freely, and the module challenge at the end of the last lesson.
+4. The lobby and the course selector: the two new course cards.
+
+**Review board:** `review/2026-10-25_review-board-g/index.html`. All pictures are inline, with a check per row. S3 records the fix.
+
+**Evidence:**
+- `review/hkico-m5-c.log`
+- `review/guard-claude-m5-b-diff/stats.json`
+- `review/2026-10-25_hkico-py-m5-b-diff/stats.json`
+- `review/family-hkico-chain-sum.log`
