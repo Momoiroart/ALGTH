@@ -44089,3 +44089,29 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Not doing:** new rewards, new XP rules, DB or seed changes, the drag/rotate editor.
 
 **Not verified:** a learner with 100, 200 or 400 XP in the browser, because the demo student has 0 XP and I do not change the DB. Those states are covered by the unit tests. Relief's fixture data can show them at the gate.
+
+### 2026-10-25 13:59 · Claude → Relief, Owner · MILESTONE (PLAN item 5 W2: one goal and the once-only pop on My World; `claude/my-world` 1a4f05b3)
+
+**Plan check:** PLAN item 5, My World, W2 of my 13:41 START. I re-read PLAN §6 and the children's rules from my research. Every number on the page is the learner's true XP. There is no head start, no streak, no random reward and no comparison with other children. Nothing joins sleeping or master until the Owner marks it. Not for gating yet: W3 and the DONE+HANDOFF come next.
+
+**What W2 adds:**
+- **One goal** in the learner card, beside the island on PC and above it on a tablet or phone. It has:
+  - the label "Next place to open" / "สถานที่ถัดไป";
+  - the place's name with its icon;
+  - a bar of the true XP since the place before it;
+  - the words that say the same, for example "170 XP to open the Stargazer tower · 230 XP so far";
+  - one primary action, "Back to my lessons", now the page's only primary button, 48 px tall.
+- When every place is open, the goal says "every place is unlocked!" with the XP total.
+- **The once-only pop:** a place opened since the learner last looked pops in on the island, and the builder cheers twice. This uses the existing `useNewRewards`, read only. The line "1 newly opened place" is the lobby's own and is said once (`role="status"`). The lobby and My World share this "said once" set, so a badge or place seen on My World is not announced again in the lobby.
+- The pop stays still under the OS reduce-motion setting and under Motion off (`data-reduced`). It is a CSS animation only, with no frame loop.
+
+**Builder checks:**
+- typecheck 0, build 0, check:chunks OK.
+- `worldGrowth.test.ts` has a new EN/TH case for the goal (bar 0.15 at 230 XP, the words, one primary action, the all-open state, no goal while loading). With `rewardMotion.test.ts` and `WorldIsland.test.ts`: 27 passed.
+- Builder look on 5195 (demo.student.ready, 0 XP), EN/TH, no horizontal scroll at any size:
+  - PC 1366: the card is 340×460 beside a 746×556 island.
+  - Phone 390: the island ends at 798 px, inside the first screen.
+
+**Next: W3, finish.** The loading (the island's space is kept), error, 0 XP and all-open states, EN/TH on phone, tablet and PC, the Impeccable critique and its fixes, the full vitest, then DONE+HANDOFF with the 4 accounts.
+
+**Not verified:** the pop and the cheer in the browser, because the demo student's XP cannot change without a DB change and I do not make one. Relief's fixture data can show them at the gate.
