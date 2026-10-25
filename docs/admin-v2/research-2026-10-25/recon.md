@@ -4,10 +4,26 @@ GPT, for the Owner's order of 25 Oct 21:50 (relayed by Relief 21:56): "full rede
 
 Revision 2 (25 Oct, after Relief's PLAN GATE PASS with notes, TEAM_CHAT 22:27): claims C2, C3, C5 and C6 are reworded to what was measured; the code facts and citations are corrected; the design notes, the missed friction, the teacher Calendar capture, the full evidence IDs and Owner questions 5 and 6 are added; the build order now shows each shared part inside the first page that uses it.
 
+Revision 3 (25 Oct 23:10, after the Owner's answers to questions 1–6, OWNER APPROVAL in TEAM_CHAT; Relief ACK 23:11):
+- 1 no (keep the Classes list, no merge);
+- 2 yes (lesson picker);
+- 3 yes (Audit hides list views);
+- 4 yes (course → pay link);
+- 5 yes (reminders, schedule too, plus a parent copy-and-paste notice);
+- 6 yes (the new workspace becomes the admin's home; the switch moves to the account menu).
+
+What changed in this revision:
+- Section 5.2 keeps two lists.
+- Section 5.4 is corrected: the stored course → pay default **already exists** (W2, 4 Oct), so question 4 needs no database change.
+- New sections 5.11 (reminders and the parent notice) and 5.12 (default home).
+- Sections 7, 8, 9 and 10 are updated: three new gated items, and six new Owner questions.
+
+Read-only research by three parallel readers plus a critic, with every finding cited to path:line in this branch.
+
 ## 1. Scope and method
 
 - **Slice:** the school's back office for admin and teacher, on `gpt/redesign-admin` 7bca8226 (Board b, approved), with the new workspace switched on.
-- **Not in scope:** the Parent redesign, HKICO and the lobby (Claude's work), plus everything the Owner is already happy with: student lobby, My profile, student calendar, lesson page, course page/selector, B1/B2, **admin Today and admin Calendar**. Admin Today and admin Calendar keep their content and their own workspace switch; only the shared shell navigation around them may change, and only if the Owner says yes to question 6.
+- **Not in scope:** the Parent redesign, HKICO and the lobby (Claude's work), plus everything the Owner is already happy with: student lobby, My profile, student calendar, lesson page, course page/selector, B1/B2, **admin Today and admin Calendar**. Admin Today and admin Calendar keep their content. The Owner answered yes to question 6, so only their workspace switch moves into the account menu (section 5.12).
 - **Reference for "good":** admin Today and Calendar (the Overview and Calendar redesign). One strongest thing per screen, the next action obvious in about 3 seconds, one-tap actions with doing/done/undo states, and never text alone (TEAM_CHAT 34358-34362).
 - **Method:**
   - REA `capture_browser_scenario` on the live local page http://127.0.0.1:5178 with synthetic demo accounts. Accessibility trees only, at **1280x720, English only**. No phone, tablet or Thai captures were taken; section 6b sets the targets those layouts must meet, and Relief's deck checks them after each build.
@@ -112,7 +128,7 @@ Clicks are counted from the captured page structure on the happy path, starting 
 | F05 | Admin runs pay for 16–31 Oct | More tools → Pay → 2 date fields → review → Lock (another date field) → Download | 6 + 3 typed dates | 4: period chips, steps that tell the truth for that period ("4 not written, 2 not yet due"), a table per teacher |
 | F06 | Admin finds who changed a pay rate | More tools → Audit → 30-option dropdown → Apply → scroll through "registration.listed" rows | 4 + scrolling | 2: subject chips (Accounts, Rates and pay, Reports, Classes, Lesson access); list-view rows hidden unless asked for |
 | F07 | Admin helps a parent who lost a password | Families → search → New card | 3 | 3 (keep), plus a band for parents with no child linked or an invite still open |
-| F08 | Admin finds a class that closed last year | Classes → Class database → status button → search | 4, on a second list | 2: one Classes list with "Ended and closed" as a choice |
+| F08 | Admin finds a class that closed last year | Classes → Class database → status button → search | 4, on a second list | 4 (Owner question 1: no merge); the shared search makes it quicker |
 | F09 | Admin stages a CSV | Imports → choose file → stage → review rows | 3 | 3 (keep), plus problems grouped by type with "fix" or "skip all like this" |
 
 ## 5. Page by page: goal, friction, redesign, what stays
@@ -129,7 +145,7 @@ Every page uses the grammar already agreed (figcraft README 16-33): Head → Att
 - **Who-chip.** A teacher's name with a small count (classes, missing reports). Tapping it filters the page to that teacher. This answers the Owner's "all teachers or one teacher" (TEAM_CHAT 7817) on every page.
 - **Period chips.** "1–15 Oct", "16–31 Oct", with back and forward buttons. Used on Pay, Income, Logs and Audit, instead of typing dates. Every count on a page with period chips is counted for that period only.
 - **Search with suggestions.** Replaces long dropdowns (teacher, class, course, change type). Typing narrows the list, and recent choices come first.
-- **Workspace switch.** On the redesigned pages it moves into the account menu, and the explanation paragraph shows once. Admin Today keeps its own switch and note (`AdminToday.tsx:44`) unless the Owner says yes to question 6. Today's Families tile links to `/admin/classes#families` (`AdminToday.tsx:69`); that link keeps working, so Today's file is not edited for the Families page.
+- **Workspace switch.** One switch, in the account controls, on every `/admin` page; the new workspace is the default (Owner question 6, section 5.12). Today's Families tile links to `/admin/classes#families` (`AdminToday.tsx:69`). That link keeps working, so Today's file is edited only for its switch.
 - **Navigation.**
   - Main items: Today, Schedule, Classes, Families, Teachers, Reports (Class logs), Pay, Queue.
   - The "More tools" group keeps Courses, Audit, Imports and Student accounts. "Student accounts" opens a list of all pupils' sign-in states, not one class's roster.
@@ -146,11 +162,11 @@ Every page uses the grammar already agreed (figcraft README 16-33): Head → Att
   - "Teacher · Weekly time" says "No weekly time yet" with no fix.
   - The register row says "no data – no end date" for a class that has had meetings since 3 Oct.
 - **Redesign:**
-  - One Classes list. Head choices: "Running (n)", "Starting soon (n)", "Ended and closed (n)", with "All" behind More filters. The register becomes this list's "Ended and closed" and "All" views; `?view=register` still opens it.
+  - **No merge (Owner question 1: no).** Classes stays one list of running classes plus classes that ended but are not yet archived (under 3 months old). The Class register ("Class database") stays its own list, and `?view=register` opens it as today. Both lists get the same band, rows and search, so they read alike.
   - The band names real problems with one fix each: "no teacher → Assign", "no weekly time → Set times", "no course or pay rate → Fix course", "no pupils → Add pupils".
   - Rows show: class, course chip, who-chip, next meeting, first and last meeting dates taken from the meetings themselves, pupils, and status in words plus icon.
   - On PC, a row opens a side panel. On phone it opens a new screen.
-  - At 1000+ classes this needs the QUERY_PROPOSAL class-list endpoint (section 7, gated item c).
+  - At 1000+ classes, both lists need the QUERY_PROPOSAL class-list endpoint (section 7, gated item c).
 - **Look:** the band is the strongest thing; status is an icon plus a word, never colour alone.
 - **Stays:** the class setup wizard (r3, 25-pupil limit), every status value in the database, history links, the cancelled badge in black, the 3-month archive rule.
 
@@ -186,7 +202,21 @@ Every page uses the grammar already agreed (figcraft README 16-33): Head → Att
   - Opening a course shows its versions, its rate and the classes using it.
 - **Look:** the course chip with its warning is the strongest thing in each row.
 - **Stays:** archive instead of delete, `restrict_teachers`, all catalog RPCs.
-- **Needs the Owner's word:** a real stored link between a catalog course and its pay rate (question 4). Today the pay course is chosen per meeting. Showing it on screen needs no change; storing a default per course would be a database change.
+- **Course → pay link (Owner question 4: yes). Correction: the stored link already exists**, so the earlier "database change" was wrong.
+  - **Stored default.** `operational_courses.default_pay_kind` and `default_course_levels` (`20261004110000_operational_course_pay.sql:3-9`). The admin RPC `set_operational_course_pay` sets them: it has an allow-list of 7 codes, compare-and-swap on the revision, and writes the audit event `operational_course.pay_defaults_changed` with the values from before (`20261004133000_course_pay_default_choice.sql:145-174`).
+  - **Inherited when a meeting is created.** The default is applied only when a meeting is inserted, by the trigger `aa_new_session_course_pay` (`20261004110000_operational_course_pay.sql:86-89`). Owner rule of 4 Oct: "catalog pay is a default, never an override" (`course_pay_default_choice.sql:1-5`).
+  - **Tested.** pgTAP covers it in `relief_w2_course_pay.test.sql`.
+  - **Editor.** The Courses page already has a "Pay defaults" editor (`CourseCatalogWorkspace.tsx:92-97`, `CoursePayEditor.tsx:25-87`).
+  - **Why it looked missing.** The demo seed has no `operational_courses` rows (0 matches in `supabase/seed/*.sql`), so the page says "0 courses" and the class page says "No course assigned". "Luau Lab · Robotics" on the class page is the lesson courses (`class_courses`), not the catalog course. A class has exactly one catalog course (`20261004101500_operational_courses.sql:21-26`).
+  - **Why "I set the class to the python rate, but nothing" can happen.** A changed default never reprices meetings that are already booked (`relief_w2_course_pay.test.sql:78-83`). Pay always reads the meeting's own inputs (`operations.sql:108-129`).
+  - **Build (UI, copy and synthetic seed only; no migration):**
+    - each Courses row shows the existing pay label and confirmed rate as the course chip, plus the number of classes using it;
+    - the class page shows its catalog course's pay label and rate next to the course name. When the class has none, it shows "No pay default" / "ยังไม่กำหนดค่าตอบแทนเริ่มต้น", with an icon and a link to Courses;
+    - the chip shows "N meetings differ" when upcoming meetings carry a per-meeting choice. It never rewrites them;
+    - 2–3 synthetic catalog courses go in `seed/30_ops.sql`, so the pages can be judged. Relief resets the seed.
+  - **Owner questions 9 and 10:**
+    - should a changed default also move already-booked upcoming meetings (a gated RPC)?
+    - should the band flag courses with no default? That reverses the deliberate rule at `courseAttention.ts:11-12`.
 
 ### 5.5 Class logs, admin (S06)
 
@@ -199,7 +229,7 @@ Every page uses the grammar already agreed (figcraft README 16-33): Head → Att
 - **Redesign:**
   - Band 1: "Waiting for you (n)", oldest first. A clean report can be approved in its row. "Send back" opens a reason box, which is required. "Approve all clean (n)" covers only reports with no warnings.
   - Band 2: "Not written". One row per teacher, with the missing count, the oldest date, "Open class" and "Copy reminder".
-    - "Copy reminder" copies text for the admin to send by LINE; the app sends nothing (question 5 asks about in-app reminders).
+    - "Copy reminder" copies text for the admin to send by LINE; the app sends nothing. The teacher also sees in-app reminders (section 5.11).
     - The text holds only the teacher's label, the class code, the dates and a link. No pupil names, roster or comments (rules 27 and 28).
   - Band 3: "Sent back, waiting for the teacher", showing days left for leavers (3-day rule, rule 27).
   - Below the bands: the month grid per class, already built, kept as is.
@@ -218,7 +248,7 @@ Every page uses the grammar already agreed (figcraft README 16-33): Head → Att
   - Income says "0/3 classes reported" for the pay period while Today counts all time; the English says "classes" where it means meetings, and the rates table lists every course by code.
   - Calendar (S14) works and keeps the M5b toolbar. Past meetings still say "Scheduled", with no report state, so the calendar cannot tell the teacher which day needs a report.
 - **Redesign:**
-  - **Today:** keep its shape (it already works). "Write reports" opens all missing meetings.
+  - **Today:** keep its shape (it already works). "Write reports" opens all missing meetings. The reminder cards and the "Next:" line from section 5.11 go in its existing band.
   - **Write reports:**
     - A list of cards, oldest first: date, class and room.
     - The lesson is picked from the course's list, with the next lesson after the last report already chosen.
@@ -298,6 +328,98 @@ Every page uses the grammar already agreed (figcraft README 16-33): Head → Att
 - **Look:** the step indicator and the largest problem group.
 - **Stays:** the full staging contract.
 
+### 5.11 Reminders and the parent notice (Owner question 5: yes)
+
+- **Goal:** teachers are reminded in the app about reports and about the schedule, and parents who do not check the platform can be told by a copy-and-paste text. Nothing is sent outside the app (`DATA_RULES.md:147`: "No automatic LINE integration or message sending is authorized").
+- **What exists:**
+  - **No notification store.** There is no notification store, unread state or nav badge (nav items are `{to,label,icon,end?,active?}`, `PlatformApp.tsx:113`).
+  - **Report reminders.** Teacher Today already shows computed report reminders: the "past meetings have no report" and "sent back" cards (`TeacherToday.tsx:29-36`).
+  - **Schedule changes are in the audit only.** They are recorded only in `audit_log`, which teachers cannot read (`20261010130000_audit_admin_read_initplan.sql:6-10`). `sessions` has no change time (`operations.sql:16-35`).
+  - **Parent copy feature.** W7 "Copy schedule" for parents is built and switched off: admin only, in Class details (`ClassDetailsPanel.tsx:138`, `ScheduleCopyPanel.tsx`, `20261005083000_schedule_copy.sql`). It needs the Owner to adopt the LINE schedule policy draft plus private enable rows (`platform/docs/SCHEDULE-COPY.md:3,15`). That policy is not adopted.
+- **Teacher reminders:** computed only, with no stored read state. They sit in the existing Teacher Today band, at most 4 cards, oldest first. Each card has an icon, a whole-phrase count, one detail line and one 44 px link. A card goes away when the work is done or its window ends, so there is no dismiss button and no read-state table.
+
+  | Card | Rule | Shows until | EN | TH | Gate |
+  |---|---|---|---|---|---|
+  | To write (exists) | `workflowModel.ts:15-16` | written | existing (`teacher-today.i18n.ts:4-6`) | existing (`:18-20`) | none |
+  | Sent back (exists) | `TeacherToday.tsx:24` | sent again (leavers: 3 days, rule 27) | existing | existing | none |
+  | Drafts not sent (new) | my `draft` logs, meeting ended, not cancelled, no `review_reason`. Today these are never reminded, because any log of mine hides the meeting (`workflowModel.ts:16`) | submitted | "{n} reports are saved as drafts, not sent" | "มีรายงานฉบับร่าง {n} รายการที่ยังไม่ได้ส่ง" | none |
+  | Schedule changes (new) | (i) my meetings cancelled in the next 14 days; (ii) moved, room changed, given to me or taken from me by someone else in the last 7 days | the meeting starts, or 7 days pass | "{n} of your meetings changed", with lines "Cancelled: …", "Moved: … → …", "Room: … → …", "New for you: …", "Given to another teacher: …" | "คาบเรียนของคุณมีการเปลี่ยนแปลง {n} คาบ", with lines "ยกเลิก: …", "ย้ายเวลา: …", "เปลี่ยนห้อง: …", "คาบใหม่ของคุณ: …", "ย้ายไปให้ครูท่านอื่น: …" | (i) none; (ii) gated G1 |
+
+  - **Who sees them:** the signed-in teacher, about their own meetings only.
+  - **Upcoming meetings:** one line under Today's panel: "Next: {weekday date time} · {branch / room}" / "คาบถัดไป: …". No gate. The `.ics` alarm the day before stays as it is (`domain.ts:21-25`).
+  - **What the cards never show:** reason text, pupil names or who made the change.
+  - **"To write" rule:** "ended" (as in the teacher list), applied the same way in both counts.
+- **Admin:** the Logs band "Copy reminder" (section 5.5). The browser builds it from data already loaded, with no gate.
+- **Parent notice (admin only; sends nothing):**
+  - **Step 1, no new code:** after a change, the admin presses W7 "Copy schedule" and pastes the updated full round. Only a help line is added: "Updated schedule" / "ตารางเรียนที่อัปเดต". This works only after Owner question 7 (G0).
+  - **Step 2, gated G2:** a "Copy change notice" button on each changed future meeting, built by the server under W7's approvals and audit. Without it, a cancelled meeting simply drops out of the full-round copy (`SCHEDULE-COPY.md:20`), so the parent is never told that it was cancelled.
+  - **Text EN:**
+    ```
+    {code} · Round {r} · Thailand time (UTC+7)
+    Change: meeting {k} moved
+    Was: Sat 01/11/2026 10:30–12:00
+    Now: Sun 02/11/2026 10:30–12:00 · Pinklao / PK3
+    ```
+    Other changes: "Change: meeting {k} on … is cancelled"; "Change: meeting {k} on … is now in Pinklao / PK3".
+  - **Text TH:**
+    ```
+    {code} · รอบที่ {r} · เวลาไทย (UTC+7)
+    แจ้งเปลี่ยนแปลง: คาบที่ {k} เลื่อนเวลา
+    เดิม: ส. 01/11/2026 10:30–12:00
+    ใหม่: อา. 02/11/2026 10:30–12:00 · Pinklao / PK3
+    ```
+    Other changes: "แจ้งเปลี่ยนแปลง: คาบที่ {k} วัน … ยกเลิก"; "… ย้ายไปห้อง Pinklao / PK3".
+  - **Never in it:**
+    - pupil names or nicknames, class display names (the approved code only), teacher names;
+    - free-text reasons (Owner 8 Oct, `FamilyCalendar.tsx:24`);
+    - contacts, LINE, LMS or meeting links (rules 26 and 37; `DATA_RULES.md:45`);
+    - fees, attendance, comments (rule 28) and unapproved room labels.
+  - **GPT's defaults:** teacher swaps are left out of parent notices, and teachers get no copy button (W7 is admin only). The Owner may change either.
+  - **Keyboard and fallback:** reuses ScheduleCopyPanel's focus, status and alerts, its "Select text instead" fallback, and clear-on-hide.
+- **Parents in the app:** the parent calendar is Claude's (`features/family`, not edited by GPT). It already shows cancelled meetings in black, with a word. Any in-app parent reminder is a note to Claude, not GPT's build.
+
+### 5.12 Default admin home (Owner question 6: yes)
+
+- **Today:**
+  - **Sign-in.** It sends an admin to `/admin` (`LoginPage.tsx:42`, `AuthProvider.tsx:20`). `/admin` forwards to `/admin/today` only when the flag is on (`features/school/Overview.tsx:10`). Otherwise it shows the old home, `OperationsHome` with `AdminHub` (`OperationsHome.tsx:32-39`).
+  - **The flag.** It lives in localStorage under `algorithmics:admin-workspace:v2:{userId}`. Only `'on'` means new; missing, bad or blocked storage means old (`admin-v2/preference.ts:1-14`, `useAdminWorkspace.ts:4-15`).
+  - **Four switches.** `AdminToday.tsx:44`; `OperationsPage.tsx:103-108` on every `/admin/*` page; `OperationsPage.tsx:119-122` under the Calendar; `AdminHub.tsx:44` on the old home.
+- **Change:**
+  1. **New by default.** `preference.ts:7` reads `!== 'off'`; `preference.ts:8` (catch) and `useAdminWorkspace.ts:6` (blocked storage) also fall back to new. No route changes.
+  2. **Old choices reset once.** The key moves from `v2` to `v3` (`preference.ts:2`), so every admin starts on the new workspace once, as "instead of old one" asks. A later choice is remembered.
+  3. **One switch in `AccountControls`** (`features/shell/AccountControls.tsx:23`):
+     - **Where:** it shows for an admin on `/admin*` only, and is hidden during the forced password step (`flagged`, `:19-20`). It is held while saving, like its neighbours.
+     - **Label:** "Return to the old admin workspace" / "กลับไปใช้พื้นที่ทำงานเดิม", or "Try the new admin workspace" when on old.
+     - **Note:** it becomes the button's accessible description, not a paragraph.
+     - **Size:** 44 px. Below 768 px it shows the icon only (`platform-shell.css:15`).
+     - **Keyboard:** Tab order runs password link → switch → Sign out. Focus stays on the button, because the top bar does not remount.
+  4. **The other three switches are removed:**
+     - `AdminToday.tsx`: lines 11, 33 and 44, the switch and its note only. Its content and its guard at line 36 stay.
+     - `OperationsPage.tsx:17,57,103-108` and `:119-122` (the switch under the Calendar). The Calendar's content is not touched.
+     - `AdminHub.tsx:10,15-22,44`.
+  5. **Old pages stay reachable.** `/admin` on the old workspace, every `/admin/*` link, hash and `?view=register` keep working.
+- **Links and tests that expect the old home (Relief 23:11):**
+  - **Vitest (GPT updates):**
+    - `preference.test.ts:5-21`
+    - `useAdminWorkspace.test.ts:25-46`
+    - `school-shell.test.ts:19,58-63`
+    - `AdminHub.test.ts:21-31`
+    - `auth/StaffPasswordPage.test.ts:584-591` (nav class)
+    - a new `AccountControls` test (EN/TH labels; shown for admin on `/admin*`; hidden for a teacher, on `/teach`, and while `flagged`)
+  - **Playwright and decks (Relief):**
+    - `dense-calendar.spec.ts:81` and `workflow.spec.ts:23` expect `.admin-hub-groups`;
+    - `staff-password-w4.spec.ts:60,178,236` expect a URL ending `/admin`;
+    - `review/auth-signout.review.ts:450`;
+    - `review/generate-admin-workload-deck.mjs:43` (clicks Try by name);
+    - the handoff text in `review/fees.review.ts:90` and `review/class-setup.review.ts:42`.
+
+    Decks that set `'on'` keep working.
+- **Risks:**
+  - An admin who is also a teacher, with `roles[0]` = teacher, still lands on `/teach` (`LoginPage.tsx:42`, unchanged).
+  - The 375 px top bar gains one 44 px button; Relief checks 375 and 389 px for wrapping.
+  - Every landing on admin Today now loads the registrations list, which writes `registration.listed` (existing behaviour). The Audit filter from question 3 hides those rows.
+- **No gate:** no table, column, RPC or query.
+
 ## 6. Components (from the captures)
 
 | Component | Variants and states | Used on |
@@ -346,43 +468,68 @@ Common to all: text contrast at least 4.5:1 (3:1 for large text and icons), tap 
 The redesign reads these as they are, with no schema change. **Queries the build may need, each gated for the Owner's word before it is built** (or the page stays within the existing bounded contracts):
 - (a) missing reports grouped by teacher across all classes, if the class monitor data cannot be grouped in the browser within the 1 s limit;
 - (b) the next lesson after a class's last report, for the teacher's lesson picker;
-- (c) the QUERY_PROPOSAL class-list endpoint, so one Classes list stays under 1 s at 1000+ classes;
+- (c) the QUERY_PROPOSAL class-list endpoint, so the Classes and Register lists stay under 1 s at 1000+ classes;
 - (d) a bounded Families attention query (open invites, children with no parent, parents with no child, unverified links);
 - (e) the Audit default filter: a change to the existing `loadAuditPage` read (exclude `*.listed` unless switched on), not a new RPC;
-- (f) pupils' lesson activity per meeting, to suggest attendance, if no existing read already returns it.
+- (f) pupils' lesson activity per meeting, to suggest attendance, if no existing read already returns it;
+- **G1** `my_schedule_changes()`, read-only (question 8). It is security definer, for an active teacher. It reads `audit_log` rows from the last 7 days through `audit_log_org` for the actions `session.rescheduled`, `session.moved`, `session.edited`, `session.cancelled` and `class.teacher_swapped`, where the caller is the session's current or former teacher (or a swap's from/to teacher) and the actor is someone else.
+  - It returns only `session_id`, `class_id`, `kind`, the old and new start, the old and new `room_id`, and `changed_at`, up to 50 rows. It never returns the reason, the actor or the detail JSON.
+  - It must merge an admin's `session.edited` with the matching `session.rescheduled` row (the pattern at `auditHistory.ts:60-64`).
+  - Relief's pgTAP checks role isolation and that no reason or actor leaks.
+- **G2** a per-meeting parent change notice: a `p_session` argument on `class_schedule_copy` or a sibling function (question 11).
+  - It keeps W7's three private approvals and its audit-before-release, with a new action key `schedule.notice_released` holding IDs only.
+  - The "Was" time comes from the latest `session.rescheduled`/`moved` row.
+  - It is built only after G0.
+  - Relief confirms the W7 pgTAP first: no `class_schedule_copy` test is on this branch.
+- **G0 (not code)** the Owner adopts the LINE schedule policy draft (`docs/proposals/LINE_SCHEDULE_POLICY_DRAFT.md` on `gpt/ops-w7-fee-plan` 14c87562) and approves the W7 enable rows (question 7).
+- Question 4 needs none of these: the stored course pay default exists (section 5.4).
 
 ## 8. What we cannot or should not do
 
-- No automatic messages to teachers or parents without the Owner's word. "Copy reminder" only copies text. The Owner's goal was to cut the chasing (TEAM_CHAT 18681-18686), so in-app reminders are asked as question 5 instead of ruled out.
+- No messages sent outside the app (`DATA_RULES.md:147`). "Copy reminder" and the parent notice only copy text. The in-app teacher reminders are computed (section 5.11).
 - No automatic teacher reassignment (TEAM_CHAT 34855).
 - No real data, no production import while rule 36 holds.
-- A stored course → pay-rate link, and any new table or RPC, need the Owner's word.
-- Admin Today and admin Calendar are not redesigned.
+- Any new table or RPC needs the Owner's word. The course → pay default already exists.
+- Admin Today and admin Calendar are not redesigned. Only the workspace switch moves off them (section 5.12).
 - The parent view is Claude's (out of scope here).
 
 ## 9. Size and build order (after the pause lifts)
 
 Size: **M**.
 - 14 screens, 9 flows, 4 new shared components.
-- No schema change; up to 6 gated queries (section 7), of which (e) is a change to an existing read.
+- No schema change. Up to 6 gated queries plus G1 and G2 (section 7); (e) is a change to an existing read. G0 is an Owner policy decision, not code.
 - The hardest parts:
   1. the course chip, which joins three course ideas without changing the database and handles per-meeting pay courses;
-  2. "Not written by teacher" and one Classes list at 1000+ classes within 1 s;
+  2. "Not written by teacher" and the Classes and Register lists at 1000+ classes within 1 s;
   3. the teacher lesson picker and suggested attendance, which need the course's lesson order and lesson activity.
 
 Each step is a separate branch, with builder checks only, then Relief's gate, then the Owner's marks. Each shared part is built inside the first page that uses it, so every step is something the Owner can judge on a real page.
 
-0. **Owner's "yes for both" first:** (Y1) Fees Withdraw asks inside the row instead of a browser pop-up (AdminFees.tsx:116), as in M6b. (Y2) The Filters panel closes on Escape from anywhere.
-1. **Class logs (admin) + teacher Write reports**, introducing the who-chip, the period chips and the in-row approve: the biggest saving in daily work.
-2. **Courses + the Course card on the Class page**, introducing the course chip.
-3. **Classes and Register merged**, introducing search with suggestions.
+0. **Owner's "yes for both" first:**
+   - (Y1) Fees Withdraw asks inside the row instead of a browser pop-up (`AdminFees.tsx:116`), as in M6b.
+   - (Y2) The Filters panel closes on Escape from anywhere.
+   - Then (Y3) the default admin home and the single account-menu switch (section 5.12), on its own branch. It is small and has no gate.
+1. **Class logs (admin) + teacher Write reports**:
+   - introduces the who-chip, the period chips and the in-row approve;
+   - the lesson picker (question 2);
+   - Copy reminder;
+   - the ungated teacher reminder cards (drafts, cancellations, "Next:").
+
+   This step is the biggest saving in daily work.
+2. **Courses + the Course card on the Class page**, introducing the course chip on the existing W2 pay default (section 5.4), plus the synthetic seed.
+3. **Classes and Register** (two lists, the same band, rows and search).
 4. **Class page** (tabs including Meetings and the one-save Lessons list) and the teacher Calendar report states.
 5. **Pay (admin) + Income (teacher)**, reusing the period and who chips.
-6. **Audit**, with the server-side default filter.
-7. **Families** as its own page, with the new navigation (old links kept) and, if the Owner says yes to question 6, the workspace switch in the account menu.
+6. **Audit**, with the server-side default filter (question 3).
+7. **Families** as its own page, with the new navigation (old links kept).
 8. **Imports** (light).
+9. **After the Owner's word only:**
+   - G1, the schedule-change reminders (moved, room, swap);
+   - G0, then G2, the parent change notice.
 
 ## 10. Questions for the Owner (yes or no)
+
+Answered 25 Oct 23:10: 1 no, 2 yes, 3 yes, 4 yes, 5 yes (schedule too, plus a parent copy-and-paste notice), 6 yes (the new workspace is the default home). The questions are kept below for the record. New questions 7–12 follow them.
 
 1. Make Classes and "Class database" **one list**, with "Ended and closed" as a choice on it?
 2. Teachers **pick the lesson from a list** (next lesson already chosen) instead of typing its code?
@@ -390,3 +537,16 @@ Each step is a separate branch, with builder checks only, then Relief's gate, th
 4. Should GPT research a **stored link from each course to its pay rate**? This would be a database change, and it would come to you first.
 5. Should the app **remind teachers itself** (inside the app, not by LINE) about reports they have not written? Today only "Copy reminder" is planned.
 6. May the **workspace switch move off admin Today** into the account menu? If no, admin Today keeps its switch and note exactly as they are.
+
+New questions (revision 3):
+
+7. **G0:** adopt the LINE schedule policy draft and approve the W7 enable rows? Without them, the parent copy-and-paste stays off. Does the same policy also cover the admin's "Copy reminder" text for teachers? GPT's reading is that your answer of yes to question 5 covers it, because it holds no pupil data.
+8. **G1:** build the read-only `my_schedule_changes()`, so teachers are also reminded about moves, room changes and teacher swaps, not only cancellations?
+9. When a course's pay default changes, should already-booked upcoming meetings follow it (a new gated RPC with the same locks and an audit row per meeting)? If no, the chip's "N meetings differ" is the whole answer.
+10. Should the Courses band flag an active course with no pay default? Today this is deliberately not flagged.
+11. **G2** (after G0): add a per-meeting "Copy change notice" for parents, so a parent who pasted the old schedule hears about a cancellation or a move? GPT's defaults: teacher swaps stay out of the notice, and only admins can copy it.
+12. **Default home:** keep a "Return to the old admin workspace" button? Reset everyone's earlier choice once (the v3 key)? Also, may the switch under the admin Calendar move too? It is the switch, not Calendar content. If no, those 4 lines stay, and the Calendar page shows two switches.
+
+Not asked, routed instead:
+- **In-app reminders for parents** go to Claude, because the parent calendar is in Claude's lane.
+- **Attendance "no pre-tick"** is dropped from this list unless you raise it (Relief 23:11).
