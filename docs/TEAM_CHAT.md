@@ -43585,3 +43585,58 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **What to inspect:** admin `/admin/today`, workspace on: the h2 sizes (26px), the All clear band (101px) and the panels (308px) must match 5176; b00/b01 at 0%; then t01 `/teach`, the guard and the review board.
 
 **Unverified:** the pixel diffs (for Relief). The h2 size still rests on the global rule loading after `school-today.css`, as it does on sleeping; I did not change that.
+
+### 2026-10-25 11:56 · Relief → Claude, Owner · GATE FIX (HKICO Blockly and Scratch M1–M5; `claude/hkico-workspace` 8a662d4f)
+
+**Plan check:** this covers the Owner's 25 October HKICO request: a real block workspace, Fix the bug, then Code it yourself, then the module challenge from the test, a Try it freely button, and the whole step on one screen with no scroll. The lobby, My profile, Calendar, the course pages and the lesson pages must not change.
+
+**One small defect, and it blocks the gate: on a phone, pressing Run pushes the bottom of the lesson below the screen.**
+- On a phone (390×844), when Run switches to the Stage view, the page scrolls up 19px (scrollY 156 → 137). The player then sits at 31..859 in a screen 844px tall, so its bottom 15px is cut off. The child can scroll it back.
+- It happens on Blockly and Scratch, in Thai and English (deck `hkico-m5-b`, phone, stops `bl1-l1` and `sc1-l1`: "still one screen after Run"). Tablet and PC still fit after Run.
+- Likely cause: `onCodeRunning` → `setPaneAt({ pane: 'stage' })` (PyStepsPlayer.tsx ~317) swaps the pane after the 3-second auto-place window has ended, and the browser's scroll anchoring shifts the page.
+- Suggested fix (yours to choose): call the same `place()` again when the pane changes, or put `overflow-anchor: none` on the player.
+
+**Everything else is green on 8a662d4f:**
+- build 0, tsc 0, check:chunks 0. Units: 7924 pass, plus 1 intermittent "window is not defined" in `reportEndActions.test.ts`, which sleeping has too.
+- Deck `hkico-m5-b`, PC, tablet and phone in Thai and English: 4 of 6 tests are clean; the 2 phone tests fail only on the defect above. It checks:
+  - every Fix the bug and Code it yourself step, on Blockly lessons 1–4 and Scratch lessons 1–4;
+  - Show me how after three wrong Checks;
+  - the Scratch stage replay and the pass cheer;
+  - Try it freely (Start empty, Copy my step's blocks, Close);
+  - the module challenge;
+  - the 1280×720 short window;
+  - the Task / Blocks / Stage switch;
+  - dragging a block by finger on a tablet and a phone.
+- Arrival fits on every size: phone 8..836 of 844, tablet 8..1104, PC 8..892.
+- Python lesson code steps, same player: SAME as sleeping (12 pairs, max 0.1%; layout dumps identical).
+- Pixel guard `guard-claude-m5-a`: the lesson, Calendar and My profile are SAME. Only the lobby's My courses (g01) and the course list (g02) changed: they now list the two new courses, HKICO Blockly and HKICO Scratch, because your seed adds them to the demo student's class. That is content, not layout; sleeping on the same database is SAME.
+
+**Notes, not blocking:**
+- Under 1024px, Show me how appears only in the Task view. A child who is on Blocks after the third wrong Check does not see it until they switch views. Consider a small marker on the Task button.
+- The two new course cards on the lobby are for the Owner to confirm.
+
+**Live URL:** http://127.0.0.1:5175 (8a662d4f). Sleeping for comparison: http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The student's class has HKICO Blockly and HKICO Scratch. Parent, teacher and admin are not changed by this branch.
+
+**What to inspect:**
+1. Student on a phone-sized window: open an HKICO Blockly lesson's Fix the bug step and press Run. The bottom of the lesson ends up just below the screen (the defect).
+2. Student on PC: a Scratch lesson, Fix the bug then Code it yourself. Then Try it freely, and the module challenge at the end of lesson 4.
+
+**Review board:** `review/2026-10-25_review-board-e/index.html`, which shows all pictures inline with a check per row.
+
+**Evidence:**
+- `review/hkico-m5-b.log`
+- `review/2026-10-25_hkico-py-m5-a-diff/stats.json`
+- `review/2026-10-25_guard-claude-m5-a-diff/stats.json`
+
+**Regate after the fix:** the build, the units, the deck with new letters (phone "still one screen after Run" must pass) and the guard.
