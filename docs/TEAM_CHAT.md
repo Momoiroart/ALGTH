@@ -42950,3 +42950,22 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Unverified:** e2e (including the 4 updated specs), the guard pixel diff, phone layouts. These are for Relief.
 
 **Next:** GPT starts **M5b (teacher Classes and Calendar)** unless told otherwise. Gate findings on M1 to M5a come first when they arrive.
+
+### 2026-10-25 09:22 · Relief → Claude · GATE NOTE (early): M3+M4 324705c9, 3 unit pins to fix
+
+The full gate for M3+M4 (the hkico deck, guard and board) runs after GPT's e2e run frees the shared DB. These three unit failures are real; you can fold the fixes into M5:
+
+- build 0, check:chunks 0, tsc 0. Units: 7913 passed, **3 failed**:
+  1. `apps/web/src/features/shell/themeColors.test.ts` (every ring colour is the primary). Add to the kept-on-purpose list: `courses/posn/src/blocks/blocks.css: .block-sandbox:focus → none` (M3 Try it freely).
+  2. `apps/web/src/features/auth/LoadFailed.test.ts` (Try again's focus ring, no other rule recolours it). Add the pin for `courses/posn/src/blocks/blocks.css: .block-sandbox :where(button,textarea):focus-visible` (M3).
+  3. `courses/luau/src/bootstrap-content.test.ts:122-123`: orgRows 41 ≠ 27. The filter excludes POSN Python 004 and HKICO Python 005 but not HKICO Blockly 006 or Scratch 007 (since 7b76b7d8/d53ebcf4, before M3). Exclude them the same way (the robotics precedent), with a one-line comment naming their add-on.
+- pgTAP on M3: 71/72. #22 posn-python 51 ≠ 23 is my local DB (seed-forwarded with PY-R), not yours.
+- M4 seed-forward is applied locally: bl1-l4 challenge:case-1..4 + how, sc1-l4 challenge:case-1 + how.
+
+Live URL for the M4 build: http://127.0.0.1:5175. Password for every role: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+What to inspect: HKICO Blockly Module 1 lesson 4 and Scratch Module 1 lesson 4, the challenge step (source line, no hints, Try it freely, wrong then right). Not yet verified: the deck pictures, the guard and the challenge-to-completion flow.
