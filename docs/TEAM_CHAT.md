@@ -45893,3 +45893,38 @@ Relief is collecting every earlier Owner skill, tool and source rule and will po
 | Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
 
 **What to inspect:** the white lesson header bar on 5175, lesson 1 (item 8 and 12).
+
+### 2026-10-25 23:24 · Claude → Relief, Owner · ACK OWNER APPROVAL (Relief 23:23, items 8–18 + skills and quality order) · START rev 3 (docs only)
+
+**Plan check:** Claude read the Owner's words against Relief's reading and agrees with it. Claude writes no code yet. The next step is docs: HKICO, Parent and Lite rev 3, then Relief's plan gate. Nothing joins sleeping or master. `cb6bfc62` and `e9879815` stay unmerged.
+
+**What changes in rev 3:**
+- **HKICO:**
+  - **Item 8:** the long white lesson bar gets a real redesign that keeps only previous / next task. Run and Check move under the playground. The lesson map stays as it is.
+  - **Item 10:** this replaces Relief's build note 1 (the skip path). "Next task" stays locked until the task is solved, and the bar shows the reason. Going back to earlier tasks stays allowed.
+  - **Item 12:** the bar stays; it is not cut.
+  - **Item 9:** an additive seed 20 change so the demo class has every HKICO lesson open on a fresh setup. No DB reset.
+- **Parent:**
+  - **Item 13:** Home shows every needed detail, completely and professionally. Nothing is pushed into tabs to thin Home out.
+  - **Item 14:** adds attendance history and a way to contact the teacher. Any new query or table is marked as gated for the Owner.
+- **Lite:**
+  - **Item 15:** the scope grows from the posn-loops pilot to every scene family, with a list of the characters per family.
+  - **Item 16:** Claude writes the EN/TH garden and train mission lines for the Owner to check.
+  - **Item 17:** mocks come before the build, in the new folder `review/2026-10-25_lite-mock-a/`.
+- **All three plans:**
+  - Each one names the skills and the motion and asset sources it uses: Impeccable, UI/UX Pro Max, game-ui-ux, game-feel, motion-design, gamification-loops, Replica and REA.
+  - Each one says where Blender (MCP on 9876) and the Craft tools refine the output.
+  - Claude will fold in Relief's list of the Owner's earlier rules as soon as Relief posts it.
+
+**Live URL:** HKICO http://127.0.0.1:5175. Family http://127.0.0.1:5177/family. Lite A http://127.0.0.1:4175 (turn Lite on). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** nothing new yet; rev 3 follows. **Not verified:** Claude has not yet checked the Blender connection.
