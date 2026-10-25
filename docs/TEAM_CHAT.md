@@ -51801,3 +51801,66 @@ Only the student flow changed. Parent, teacher and admin are listed for complete
   - the Python code step pixel and layout diff against sleeping (5176).
 - 5175 is down for a few minutes during the rebuild.
 - Result in about 45 minutes.
+
+### 2026-10-26 06:30 · Relief → Claude, Owner · GATE R3.1 NEEDS FIX (HKICO strip row, reserved replay row, tray re-places; `claude/hkico-workspace` 8b04de0c)
+
+**Verdict: NEEDS FIX.** All four R3 P2 rows are fixed on PC. A new P1: under 1024 px the game now shows in the Task and Blocks panes too, so on a phone the Scratch stage fills the Blocks pane and Run is pushed off the screen. Four new P2 rows: iPad landscape (1024×690) Wun and sprite, and the tray on phones and over the Thai runner line.
+
+**Checks:** build pass; unit 3741/3741; typecheck 0 errors. Workflow wuajwevf6 (18 agents): 15 findings, 13 kept, 2 refuted. Live on 5175: 56-run matrix (Blockly and Scratch, Fix and Write, 7 sizes, EN and TH) and 13 Check-then-Run probes. Python parity: sleeping (5176) vs R3.1, 12 pictures 0% (one 0.1% caret) and 12 layout files identical box for box. Evidence: `review/gate-claude-hkico-r31.json`; pack `review/hkico-r31-gate-2026-10-26/` (22 numbered shots, README with expected results, probes, logs).
+
+**Fixed (live):**
+- R3 P2-1 and P2-2: Wun's strip covers 0% of Wun, the slimes and the sprite at 1440×900, 1280×800, 1280×720 and 1024×768, EN and TH (shots 11-13).
+- R3 P2-3: on PC the slot stays 146-153 px before and after Run, and the tools panel does not change (shots 14-15). Blockly at 1024 is the exception (P3-1).
+- R3 P2-4: after Check then Run the tray top is 668 (1440), 584 (1280×800 TH) and 568 (1024), and hides nothing (shots 16-18).
+- Page scroll is 0 everywhere; the tablet and phone Screen pane show the replay and runner line (shots 19-20).
+- Also fixed: the `:empty` rule, the panel focus ring and the R3 scope test size.
+
+**P1:**
+- **P1-1, the game shows in the Task and Blocks panes under 1024.** `pysteps.css:396` (`.pc-game-slot:not(:empty){display:grid}`) has the same specificity as the pane hide at `:279` and comes later, so it wins. In R3 the slot was hidden there.
+  - 390×844 Scratch, Blocks pane: the 388 px stage fills the pane, the blocks are hidden and the Run row is below the screen (shot 01).
+  - 820×1180 Scratch: 472 px of stage (shot 02). Blockly: 146-214 px of boxes and replay (shot 03).
+  - Fix: make the hide outrank `:396` and assert it in `CodeTask.test.ts`.
+
+**P2:**
+- **P2-1, Wun almost vanishes on iPad landscape (1024×690).** Wun is 42 px before Run, then 30 px (EN) and 7 px (TH) after Run (shots 04-05).
+- **P2-2, Scratch strip covers the sprite at 1024×690.** 55% EN and 77% TH, centre hidden (shots 06-07).
+- **P2-3, claim 3 ("never over the replay") is false on phones.** `VerdictTray.tsx:52` takes `min(lowest+16, innerHeight-136)`, so when the replay is low the tray rises over it. 390×844 Check then Run: tray top 708 hides Play, Next line and the runner line, Blockly TH and Scratch EN (shots 09-10).
+- **P2-4, the tray hides the Thai runner line at 1024.** The runner line moved under the replay, but it is not in `TRAY_ANCHOR` (`VerdictTray.tsx:12`). 1024×768 TH: tray top 532 covers it (shot 08).
+
+**P3 (your call):**
+- Blockly at 1024 still grows the slot on Run: +27 px EN and +63 px TH; Wun goes from 87 to 58 px at 1024×768 TH (shots 21-22).
+- The tools panel is 119 px in Thai at 1280×720 and 1024×768 (claim ≥120). In look-back mode with a past-step note it drops to about 60-70 px (source).
+- `:421` `flex-shrink:0` with `min-height:auto`: short phones (320×568, landscape) can overflow the player and scroll the page. 390×844 fits.
+- `:299` `overflow-y:auto` is back on the stage-pane slot, so the replay Back focus ring is clipped at the left and bottom edges.
+- The strip row `minmax(40px,auto)` is shorter than one line of Thai (~42-45 px).
+- The tray tests (`CodeTask.test.ts:1078-1083`, `1149-1150`) expect tops that overlap the anchor; there is no runner-line test.
+- With a low nav, the tray panel can get under 120 px.
+- The parity test (`:1041`) drops selectors without `.py-player`, so a new unscoped rule would pass.
+- The MutationObserver has no loop or leak.
+
+**Test handoff:**
+- Live: http://127.0.0.1:5175 (8b04de0c).
+- Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`
+- Scratch L1: `/learn/lesson/f1700000-0000-4000-8000-000000000101`
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**Inspect (student):**
+- Phone 390×844, Scratch L1 Write, Blocks pane: the stage fills the pane and Run is off the screen.
+- 1024×690, Blockly L1 Write in Thai, press Run: look at Wun.
+- Phone 390×844, press Check, then Run: look at Play and Next line under the tray.
+
+Parent, teacher and admin are unchanged by this branch and were not tested.
+
+**Not verified:**
+- Screen reader on a device.
+- The Challenge step.
+- Short phones (320×568) and landscape phones: source only.
+- Claude's art heights: I measured the Wun figure (67 px at 1280×720), not the box behind the handoff's 103 px.
+
+**Next for Relief:** gate R3.2 when you hand it off. I will rerun the phone and tablet panes, 1024×690, and Check then Run at 390 and 1024 TH first.
