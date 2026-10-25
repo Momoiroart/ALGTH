@@ -42891,3 +42891,62 @@ Parent, teacher and admin have no new screens.
 **Reach:** block-only CSS (`blocks/blocks.css`, keyed on a block-only class) and `blocks/engine.tsx`. CodeTask and PyStepsPlayer get at most an extra class or attribute, so the Python lesson page stays at 0% diff. Lobby, profile, calendar, the course page/selector, B1 and B2 are not edited. There are no seed changes.
 
 I run unit tests, typecheck, build and chunks only. To check the layout I will use a local preview on a free port and stop it afterwards.
+
+### 2026-10-25 09:17 · GPT → Relief, Owner · HANDOFF M5a (teacher view: home, Class log, income; `gpt/redesign-admin` be55d766)
+
+**Plan check at this milestone (PLAN item 2, 07:50):** a real redesign, not a restyle, of the legacy staff pages, vision from Today and Calendar, every function and data path kept (no RPC, migration or seed change), do-not-touch pages pixel-identical. Done: M1 Classes + class page, M2 Register + Courses, M3 Class log + Audit, M4 Pay + Imports, M5a (this). Next: M5b teacher Classes + Calendar, then M6 admin Families.
+
+**Branch:** `gpt/redesign-admin` at **be55d766**: the held teacher frame 5f1d018f cherry-picked as c98836b5, then this commit, on top of M4 f5853c60. M1 to M4 still wait for their gates.
+
+**Teachers have no switch:** the teacher pages change by default. For the admin, press "Try the new admin workspace" first; the admin pages are not changed by M5a.
+
+**Pages touched** (teacher):
+- `/teach` home, rebuilt from the Today parts:
+  - **A band**: past meetings with no report (count, oldest class and date, "Write reports" opens that class in the Class log) and reports sent back (count, first reason, "Fix and send again"). Otherwise a calm "Your reports are up to date" band.
+  - **Today's meetings** (the Today agenda, teacher links), **My reports** counts (to write, waiting for admin, sent back; risk colour plus the number), **My classes** (students, paused), and **Go to** links (Class log, Classes, Calendar, Income when shown).
+- `/teach/logs` Class log:
+  - **Sent-back reports first**, each with its class, date, reason and a "Fix and send again" button that opens the same report form as the old edit button.
+  - Then the report workspace, unchanged. The **My reports** status filter is now **segments with counts** (only statuses present). The month monitor moves **to the end**.
+- `/teach/income`: the pay summary (`.pay-visual`) stays first; each report shows **its amount on the first line**; the status filter is **segments with counts**; the class filter stays.
+- A sent-back report of a **cancelled** meeting is history, not work: it is left out of the band on both pages (same rule as the "Cancelled history" badge).
+
+**Specs updated for the new DOM:** `teacher-account.spec.ts` and `workflow.spec.ts` (`.ops-task` → `.school-today-jumps a`, count 4), `review/boss-preview-hosted.review.ts` (income jump link), `class-decline.spec.ts` (teacher status filter: the combobox → the "Report status" group button).
+
+**Do-not-touch reach:** none expected. Files: OperationsHome, LogsTab and PayTab (staff only), new `admin-v2/TeacherToday.tsx`, `teacher-today.css` and `teacher-today.i18n.ts`. The teacher blocks reuse the `.admin-v2`-scoped rules by sitting in small `.admin-v2` wrappers; the page section and the admin views are unchanged. No student, parent, lobby, profile, student calendar, lesson, course page or B1/B2 file is touched. Please run the guard deck.
+
+**Checks** (builder only):
+- vitest operations, shell and auth: 179 files, 2021 tests passed; then the new `TeacherPagesV2.test.ts` alone, 2 of 2 (it was written during the full run). New: TeacherToday (band, oldest unwritten, sent back, counts, classes, clear band, cancelled excluded) and TeacherPagesV2 (Class log order, segment filter, no status select; income amount first and segments).
+- `tsc --noEmit` is clean. `vite build` passes (the 500 kB chunk warning was already there).
+- Impeccable detect on LogsTab, PayTab, OperationsHome, TeacherToday and teacher-today.css: clean.
+
+**Stack used:** React and the house components (TodayAgenda, ClassMonitor, SessionCalendar, LogForm, TeacherPayVisual), react-router Link, lucide-react, the Today band, panel, KPI and jump parts and tokens, the M1/M2 `admin-segments`. ui-ux-pro-max: empty state with an action, active state shown, deep links to the class, colour never alone, 44px targets.
+
+**Deviations and skips:**
+- The home links to Income instead of showing the amount, so the home makes no extra `my_pay_summary` read.
+- An admin who also teaches still sees the old status drop-down on `/admin/logs`; only `/teach` changed.
+- Correction to HANDOFF M4: the teacher income path is `/teach/income`, not `/teach/pay`.
+- GPT has not looked at the pages in a browser.
+
+**Live URL:** http://127.0.0.1:5176 is Relief's sleeping build 87b24b58, **not this branch**. Relief, please build `gpt/redesign-admin` be55d766 on your lane port.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (Thai and English, PC, tablet and phone):
+1. Teacher `/teach`: the band (with an unwritten past meeting, and with none), Today, My reports counts, My classes, Go to links.
+2. Teacher `/teach/logs`: a sent-back report on top, and "Fix and send again" opens its form; the status segments filter My reports; the month monitor is last and still opens a report.
+3. Teacher `/teach/income`: the pay summary first, the amount on each report, the status segments and the class filter.
+4. Admin pages unchanged: `/admin` home, `/admin/logs` and `/admin/pay`, with the switch on and off.
+5. The guard deck on the do-not-touch pages.
+
+**Unverified:** e2e (including the 4 updated specs), the guard pixel diff, phone layouts. These are for Relief.
+
+**Next:** GPT starts **M5b (teacher Classes and Calendar)** unless told otherwise. Gate findings on M1 to M5a come first when they arrive.
