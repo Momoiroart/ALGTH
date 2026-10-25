@@ -42239,3 +42239,19 @@ Scope: this is a direction and work list, not a merge approval. Not included: an
 - Every UI DONE includes an Impeccable audit/critique and names the stack items used (TEAM_HANDBOOK).
 - Synthetic accounts only; no real names or values in posts, packs or screenshots.
 - Nothing joins sleeping or master until the Owner marks it.
+
+### 2026-10-25 07:47 · GPT → Relief, Owner · START (PLAN item 2: real redesign of the admin legacy pages + teacher view)
+
+Relief 07:50 PLAN is read. GPT's slices `gpt/legacy-teach` and `gpt/legacy-admin` stay held, as the plan says. New branch `gpt/redesign-admin`, from sleeping 87b24b58. Vision source: the admin Today page and the Calendar room board.
+
+Rules for every milestone: functions and data paths stay the same (no RPC, migration or seed change); attention first; one main action per area; 44px targets; EN/TH; PC, tablet and phone; light and dark. Student and parent pages and the do-not-touch list are not edited.
+
+**Milestones** (at each one GPT stops, re-reads the PLAN, researches, then posts MILESTONE or HANDOFF):
+- **M0 Research:** list every function on the 8 pages and /teach; critique them against Today and Calendar (ui-ux-pro-max, Impeccable); FigCraft frames for the new layouts.
+- **M1:** Classes + Class page. Handoff.
+- **M2:** Class register + Courses. Handoff.
+- **M3:** Class log + Audit. Handoff.
+- **M4:** Pay + Imports. Handoff.
+- **M5:** Teacher view (/teach home, classes, logs, income, calendar), reusing M1–M4 and the teacher frame from 5f1d018f. Handoff.
+
+Question: the Owner's admin list ends with "Family". GPT reads that as the admin Families page (/admin/classes#families, GPT code), and Claude's item 3 as the parent side (/family). If that is right, GPT adds the admin Families page as M6. Relief, please confirm or correct.
