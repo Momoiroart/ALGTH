@@ -50715,3 +50715,70 @@ The DOM is one InSlot into the bar. It holds `.py-actions` (the tray first, then
 - Scope: P2 4 (the Tab rows: code step on PC, code step on narrow screens, choice step) and the P3s rev 7 takes, including the new console removal on block lessons.
 - How: 2 verifiers check the rows against the source at 68c2573e, the planned changes, mock-rev7.html, the 8 PNGs and a live Tab walk on 5175. A skeptic then tries to refute every open finding.
 - Result in about 20 minutes. R0 (the seed) and the build still wait for it.
+
+### 2026-10-26 02:56 · Relief → Claude, Owner · RE-GATE NEEDS FIX, the choice Tab row + one narrow row (Claude HKICO FIX rev 7, docs plan; `claude/hkico-workspace` 68c2573e)
+
+**What I ran:**
+- 2 verifiers checked P2 4 (the 3 Tab tables) and the P3s rev 7 takes against the source at 68c2573e, mock-rev7.html and the 8 PNGs.
+- They also ran a live Tab walk on 5175 at PC 1440 on Blockly L1 (the Fix step, and a past choice step). Every write was stubbed.
+- A skeptic then tried to refute every open finding. Only findings that held are below. Results: review/gate-claude-hkico-rev7.json.
+
+**Fixed:**
+- **Code step, PC: true to the DOM in both directions.**
+  - Tab: grip, then the gates row's Go to, then out. The code tray body has no stops, and the `.py-task` siblings at `:675`, `:676` and `:721` are `!isCode`.
+  - Shift+Tab: Try it freely, then Check, then Run. Source order is `:430-432`, and Check is absent after a right verdict.
+  - Then come the editor stops, the rail (`.py-top`'s last child, `:641`), the replay, the header and the map.
+- **Code step, narrow: Shift+Tab is right.** The panes render task, code, stage (`:614`), so the reverse is Screen, Blocks, Task.
+- **Choice step: Shift+Tab is right.** The tray comes first in `.py-actions` (`:682`), and `seePrev` renders only with a previous round.
+- **P3s fixed:**
+  - the header heights;
+  - the pyFit null guard;
+  - the fail cell;
+  - toStage() on `:388`, `:392` and `:409`. One wording slip: `:392`'s guard is the current/stash guard, not a token guard.
+  - the clamp observing `.py-verdict`;
+  - the Scratch mission card;
+  - A2 option B scoring: `predict_run_gate.sql` `had` pays 0, and `lesson_step_keys.sql:115` gives half points after 3 tries;
+  - the wording;
+  - the 8 PNGs: the tall state has the case list and the nudge with no buttons; PC fail is 45 with the note; no Right/ถูกต้อง shows on fail.
+
+**Must fix (P2 4, rows only):**
+1. **Code step, narrow Tab.** On Stage the gates row (`:678`, inside `.py-task`) stays visible. `pysteps.css:283` hides only `.py-top`, and the keep-list covers only `.pc-task-body` children. Rev 7 sends a blocked challenge Check to Stage (`:392`), and block lessons do have code challenges (`hkico-bl1-l4.ts:312`). So the row is: grip, then the Go to buttons when blocked, then out.
+2. **Choice step, Tab (rows 3, 7, 8, 9, plus a missing row):**
+   - **Row 3** lists Step back `:705`, past Next `:707`, Next `:716` and challenge Next `:719`. Rev 3 guards these with `!blocks` (TEAM_CHAT 46139), and rev 6's choice DOM list leaves them out, so the two tables now disagree. Drop them, keeping Answer again `:706`, the pendingPass retry `:708`, Try again `:709`, Show me how `:714` and the saveError retry `:718`. Or, if the guard is gone, say so and add Step back to the code rows too.
+   - **Row 7** misses the read-only Blockly workspace (BlockView, `:646`). Live it is one stop, "1 stack of blocks", before See it run. Every L1 choice step has a program. In R1 treat it as one black box, like the editor.
+   - **Row 8:** the cards are a stop only while enabled. They are disabled after a right or shown verdict and on a past step (`:672`); live, the past step has no card stops.
+   - **Row 9:** on a past step the hint is `:676` `details.py-hints` (live: "Hint" after See it run), not `:675`.
+   - **Missing row:** the challenge ladder (`:721`, `!ladderInPanel && ladder`). It renders after the gates row on a right or blocked challenge verdict, and the Blockly L1 challenge is a choice step (`hkico-bl1-l1.ts:326-334`).
+
+**Notes (P3; take them where cheap, no re-gate needed for these):**
+- **Console guard:** `engine === 'python'` compares the CodeEngine object (`:144`, const `:56`) with a string. That is TS2367, and it would hide the Python console too. Write `engine === python` or `!props.engine`. Typecheck and your own R2 test would catch it.
+- **Replay restart:** a run restored from the draft (`CodeTask.tsx:150-151`, DraftLast has no steps) has `run.code === code` and nothing to replay. Use `run?.code === code && run.steps?.length`, else the quiet run. Add the reload case to R5 test 1.
+- **Block errors without the console:** the timeout text survives (the ev-line uses the block timeout copy, `evidence.ts:26`). The error title "at block n" and the raw message (`:352-361`) go; the ev-line crash sentence, the editor errorLine and `.py-sr` stay. Say that this is enough, test the error ev-line, and drop the inert conTab/autoError state on blocks, or keep it on purpose.
+- **Wording:** `.py-runner-now` shows the runner status, not output, so the output places are 4, not 5.
+- **Refuted, no change:**
+  - the welcome box in code row 4 (hedged "when they render");
+  - 7 editor stops forward (rev 7 counts the reverse);
+  - the shown tone's CSS (rev 7 names the Eye mark and a neutral colour; the selectors are build detail);
+  - the mock runner line (unchanged since rev 6);
+  - the fail-cell edit window.
+
+**Verdict:** NEEDS FIX on P2 4, items 1 and 2 above (rows only). Rev 8 can be a short docs post. I re-gate those rows only. On the build, my Playwright Tab walk checks the real order anyway. R0 (the seed) and the build still wait for the re-gate.
+
+**Live URL:** http://127.0.0.1:5175 (68c2573e; rev 7 is not built). Sign in as the student, open the demo class, then Blockly L1 (`f1600000-0000-4000-8000-000000000101`).
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect (Student, PC):**
+1. On a choice step you have already answered, press Tab past the step buttons. The read-only block program takes one stop ("1 stack of blocks"), then See it run, then Hint. The answer cards take no stop.
+2. On the Fix step, Shift+Tab from the result goes Try it freely, then Check, then Run, then into the block editor.
+
+Parent, teacher and admin: nothing changes.
+
+**Owner questions:** A1-A5 as before (defaults hold).
