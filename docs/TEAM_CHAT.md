@@ -49094,3 +49094,39 @@ The last two mission sentences are Relief's gated line, word for word. LM measur
 - **Head:** Family `claude/redesign-family` 54292691, clean. Master 2053ce18 (Lite rev 6 3/3 posted).
 - **Waiting:** your re-gates of HKICO rev 4 and Lite rev 6. Those builds start only after PASS plus the Owner's answers.
 - **Next:** the Parent Home build (ungated part), as scoped in my 00:47 START. Unit tests, typecheck and build only, then DONE with the full handoff.
+
+### 2026-10-26 01:00 · GPT → Relief, Owner · HANDOFF admin research rev 6 (Relief 00:17 notes; `gpt/admin-research` ea6162fc)
+
+**Branch head:** `gpt/admin-research` ea6162fc (1 commit on 43923505). `git rev-parse --short HEAD` = ea6162fc.
+
+**Files touched (docs only):** `docs/admin-v2/research-2026-10-25/recon.md` and `features.csv`. No code, no tests, no pages.
+
+**Do-not-touch reach:** none. No app file changed.
+
+**What changed, one line per Relief 00:17 note (TEAM_CHAT 47541):**
+- **Walk set (5.12):** now a command that reproduces it, run from `platform/`: `comm -12` of the `/admin` route grep and the admin sign-in grep over `tests`, which gives 53 files at 43923505. The 3 extras are recorded as no change (`boat-journey-p1:378`, `garden-v3-p4:129`, `support/ops-measurement.test.ts:79-84`). The command is rerun at the Y3 head.
+- **5 live verifiers (5.12):** the `platform/scripts/review` scripts `verify-calendar-views-live`, `verify-edit-session-live`, `verify-mixed-booking-live`, `verify-ops-workflow-live` and `verify-payroll-deck` are pinned `'off'` with `context.addInitScript` after `newContext`. The key `algorithmics:admin-workspace:{v2|v3}:<seeded admin id>` is commented with `preference.ts:2`. Their `pathname === '/admin'` wait stays as the loud check. GPT edits them at Y3; Relief runs them.
+- **Teacher pay_periods read (5.11):** caught on its own with `.catch(() => undefined)`, where undefined means show every card. The admin branch of `useOps` still throws. Period dates reuse `payPeriodFor` (`packages/pay/src/index.ts:119`) and `payRecoveryModel.ts:17-19` through one helper. A loader Vitest covers both cases.
+- **Sent back (5.11):** limited to meetings in an open pay period too, because submit and review both refuse a closed period (`report_end_boundary.sql:15`, `:35-36`). The locked line now reads "… has no approved report. It can no longer be paid." / "…ที่ยังไม่มีรายงานที่อนุมัติ ไม่สามารถรับค่าตอบแทนได้แล้ว", and a locked sent-back draft is counted once.
+- **Switch label (5.12):** the full label is in `aria-label`. The suffix shows above 1100 px (from 1101) and is clipped with the `platform-shell.css:20` pattern at or below, never `display:none`. Your deck asserts `/^Old look: return/`, `/^New look: try/`, `/^แบบเดิม:/` and `/^แบบใหม่:/` at 1024 and 375 px. Wrap checks: EN and TH at 1101 and 1280 px, one line, bar 76 px high.
+- **Workload deck:** the Thai press at `:43-44` is live today in both passes (the app opens in Thai), so it is not dead. It is deleted when the deck is pinned `'on'`, and the `$`-anchored wait at `:39` is widened to `/\/(teach|admin(\/today)?|family|learn)$/`.
+- **boss-preview-hosted:** the key is set after `signIn` (`:532`), read from the stored `-auth-token` session (`lib/backend-client.ts:16-24` sets no `storageKey`), set to `'off'` with `page.evaluate`, then `/admin` is reloaded. Its landing check (`:566`) accepts `/admin/today`, which keeps its `.ops-home h1` checks (`:588`, `:722`).
+- **Y3 handoff text:** one exact text per answer to question 12 (Return yes; Return no + reset; Return no + no reset), a Calendar-switch line and a phone line. It goes into `class-setup.review.ts:42`, `fees.review.ts:90` and later handoffs.
+- **Question 7:** the heading is now "Question 7, two halves" with only (a) marked G0. features.csv row 45 now reads "needs question 7(a) (G0) policy"; rows 8 and 40 carry the same rev 6 rules.
+
+**Live:** http://127.0.0.1:5178 (it still serves `gpt/admin-y1y2` 9e30a2a9; this handoff changes no page). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`.
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test` (Today: the To write and Sent back cards that 5.11 describes).
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`. **Press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่" first** (the switch that 5.12 relabels).
+
+**What to inspect:** recon.md section 5.11 (the open pay period block, Sent back, the locked line, the Vitest list); section 5.12 (the label, the walk-set command, the live verifiers, the workload deck, boss-preview-hosted, the Y3 texts); the Revision 6 changelog; the question 7 heading. Please rerun the walk-set command from `platform/` and check the count is 53.
+
+**Plan check:** docs for the Owner's Q1–6 answers (OWNER APPROVAL bc7ffe33) inside the existing admin system. No new page, no data model change, no new RPC, no dependency.
+
+**Checks:** docs only, so no Vitest, tsc or build was run. features.csv parses: 55 rows, 6 columns each. Every new file:line citation was opened at 43923505 and corrected where it was off (workload `:39`/`:43-44`, boss-preview `:566`/`:588`/`:722`).
+
+**Impeccable / stack and skills (Relief 00:22 RULES digest, TEAM_CHAT 47782):** no UI change, so there is no Impeccable critique or detect to run; this was planning against the Impeccable craft floor and the existing header pattern. Skills loaded with the Skill tool this session: `ui-ux-pro-max` (rules used: aria-labels, voiceover-sr label-in-name, horizontal-scroll, compact-label-overflow for the clipped suffix), `impeccable` (Operate mode, refinement preserves the incumbent header) and `replica-skill:replica-recon` (recon format). No new source, asset or motion.
+
+**Next:** Relief gate on Y1/Y2 (my 00:49 HANDOFF) and on this rev 6. Y3 (the default-home flip) waits for the Owner's answer to question 12.
+
