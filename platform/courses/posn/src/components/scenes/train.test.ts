@@ -180,12 +180,15 @@ describe('the celebration when a round is right (A9, the fifth moment)', () => {
     // A remount never replays an old round's cheer.
     expect(scene).toContain('if (cheer > cheered.current) view.current?.cheer(); cheered.current = cheer;');
   });
-  it('the still scenes hold a mark for the cheer; the hop needs motion allowed and never plays in calm or Lite', () => {
+  it('the still scenes hold a mark for the cheer; the hop needs motion allowed: never in calm, and Lite plays it from liteMotion.css', () => {
     const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');
     expect(css).toContain('.trace-game[data-cheer]>.trace-game-scene:not([data-three])::before{content:"★ ★ ★"');
     expect(css).toContain('html:not([data-motion=calm]):not([data-lite]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]){animation:trace-cheer-hop');
-    // Lite stills (Student v2 P2): no confetti fall and no garden breathing on a slow machine either.
     expect(css).toContain('html:not([data-motion="calm"]):not([data-lite]) .trace-confetti i{animation');
+    // Lite A (PLAN item 4): Lite plays the cheer and the confetti one-shots, but still no garden breathing on a slow machine.
+    const lite = readFileSync(new URL('../liteMotion.css', import.meta.url), 'utf8');
+    expect(lite).toContain('html[data-lite]:not([data-reduced]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]){animation:trace-cheer-hop');
+    expect(lite).toContain('html[data-lite]:not([data-reduced]) .trace-confetti i{animation:trace-confetti');
     expect(css).not.toMatch(/html:not\(\[data-motion=calm\]\) [^{]*\.garden-breathe\{animation/);
   });
 });

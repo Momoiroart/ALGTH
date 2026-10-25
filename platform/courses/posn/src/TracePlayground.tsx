@@ -3,7 +3,7 @@
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ChartColumnIncreasing, Play, Square, Star } from 'lucide-react';
-import { cue, isCalm, type LearningEvidence } from '@algorithmics/course-sdk';
+import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { runLog, runPlan, type RunStep } from './stage/scene.ts';
 import { RunLog } from './components/RunLog.tsx';
 import { AnswerBox } from './components/AnswerBox.tsx';
@@ -30,6 +30,7 @@ import { StepBar } from './components/StepBar.tsx';
 import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
 import { WunHelper } from './components/WunHelper.tsx';
 import { newLook, traceFriendState } from './components/friendStates.ts';
+import { calmNow } from './components/scenes/beat.ts';
 import { colourMap } from './components/scenes/colours.ts';
 import { PHONE, useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
@@ -513,7 +514,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setTool('run'); setSheetOpen(true);
     const plan = runPlan({ recipe, family, rows: mine, example: table.example, chars: charNames, charTargets: charColumns });
     const last = plan.steps.at(-1);
-    if (!last || isCalm()) {
+    if (!last || calmNow()) {
       if (last) { setStageCell({ row: last.row, col: last.col }); runCue(last.mark); }
       setRun({ ...plan, at: Math.max(0, plan.steps.length - 1), done: true });
       return;

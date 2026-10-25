@@ -8,12 +8,20 @@ import { cue, isCalm, type Cue, type CueOptions } from '@algorithmics/course-sdk
 
 export type BeatPhase = 'idle' | 'highlight' | 'act' | 'react';
 
-/** Still or moving: Lite, calm devices and reduced motion get end states only, with no motion at all (brief 3.6; v2 plan 10.2). */
+/** Lite A (PLAN item 4, the Owner 25 Oct): Graphics Lite keeps its flat 2D scenes moving; reduced motion or Motion off (html[data-reduced]) stops them. */
+export function liteMoves(): boolean {
+  if (typeof document === 'undefined') return false;
+  const root = document.documentElement;
+  return root.hasAttribute('data-lite') && !root.hasAttribute('data-reduced');
+}
+/** The beats' calm: the app's calm (isCalm) minus a Lite that moves. */
+export const calmNow = (): boolean => isCalm() && !liteMoves();
+/** Still or moving: calm devices and reduced motion get end states only, with no motion at all (brief 3.6; v2 plan 10.2). A Lite that moves (liteMoves) is not still, and still never draws 3D (islandGate). */
 export function still(): boolean {
   // No window, or a page without media queries (a server render, a test's fake page): nothing can move there.
   if (typeof window === 'undefined' || typeof document === 'undefined' || typeof window.matchMedia !== 'function') return true;
   const root = document.documentElement;
-  return root.hasAttribute('data-lite') || root.getAttribute('data-motion') === 'calm' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (!liteMoves() && (root.hasAttribute('data-lite') || root.getAttribute('data-motion') === 'calm')) || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 /** Phase lengths in ms (highlight 120, act 360-500, react 240): 780 ms in all, under the 900 ms cap. */
 export const BEAT_MS = { highlight: 120, act: 420, react: 240 } as const;
@@ -27,7 +35,7 @@ export class BeatDriver {
   private timers: unknown[] = [];
   private last = -Infinity;
   constructor(private readonly show: (phase: BeatPhase) => void, private readonly sound: (name: Cue) => void,
-    private readonly calm: () => boolean = isCalm, private readonly clock: Clock = realClock) {}
+    private readonly calm: () => boolean = calmNow, private readonly clock: Clock = realClock) {}
 
   /** A committed mark: plays its beat and its sound, unless it is part of a burst. `silent` (the pinned copy) keeps the beat, drops the sound. */
   commit(name: Cue | null, silent = false): void {
@@ -86,7 +94,7 @@ export class Director {
   private act: string | null = null;
   private waiting: { mark: string; cue: Cue | null; silent: boolean } | null = null;
   constructor(private readonly show: (stage: DirectorStage) => void, private readonly sound: (name: Cue) => void,
-    private readonly calm: () => boolean = isCalm, private readonly clock: Clock = realClock) {}
+    private readonly calm: () => boolean = calmNow, private readonly clock: Clock = realClock) {}
 
   /** The child settled a cell: its act (chosen by the column, never the value) and its sound. `silent` drops the sound only. */
   commit(act: string, cue: Cue | null, silent = false): void {
