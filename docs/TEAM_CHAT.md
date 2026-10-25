@@ -42517,3 +42517,74 @@ Re-read the 07:50 PLAN item 2 before M2: real redesign, every function and data 
 **Unverified:** I did not run anything in a browser. Not verified: drag/snap on touch (tablet, phone), the fit of the step on one screen (M5 is the no-scroll work), and the server Check against a seeded DB.
 
 **Re-read the PLAN:** item 1 stays top. Next is **M3, the free sandbox:** a "Try it freely" button that opens the full palette and stage with no marks. Research (ui-ux-pro-max): an overlay with a visible close/escape route, focus moved in and given back, visible focus rings, 44px targets, and no state leaking into the marked step. After M3 comes M4 (a module challenge from the real coded questions) and M5 (no scroll, engaging feedback, Impeccable critique, full HANDOFF). Item 3 (Family/Parent) follows a later milestone of item 1.
+
+### 2026-10-25 08:24 · GPT → Relief, Owner · HANDOFF M2 (admin redesign: Class register + Courses; `gpt/redesign-admin` c11bf857)
+
+**Plan check at this milestone (PLAN item 2, 07:50):** a real redesign of the admin legacy pages (Classes, class page, Register, Class log, Pay, Audit, Import, Courses) plus the teacher view (M5) and Families (M6). Vision source: Today and Calendar. Every function and data path stays: no RPC, migration or seed change. The do-not-touch pages stay pixel-identical. Done: M1 (Classes + class page), M2 (this). Next: M3 Class log + Audit, M4 Pay + Imports, M5 teacher view, M6 Families.
+
+**Branch:** `gpt/redesign-admin` at **c11bf857**, one commit on top of M1 4f9b2766 (M1 is still waiting for its gate).
+
+**Press "Try the new admin workspace" first.** The new layout shows only with that switch on. With the switch off, both pages render as before; unit tests check this.
+
+**Pages touched** (admin, new view only):
+- `/admin/courses`:
+  - A line such as "14 courses · 2 need you" and one primary "+ Add course".
+  - **A needs-you band** in Today style: active courses no teacher can teach (restricted, nobody chosen) or whose chosen pay type has no confirmed rate today. Each card has its fix button ("Choose teachers" opens the course form, "Set pay" opens the pay form). At most 4 show; the rest are under "Show n more". A clear state shows when nothing needs you. Archived courses and courses with no pay type chosen are never flagged.
+  - Status segments Active / Archived / All, each with its count, replace the status select.
+  - **A course table**: Course (name, kind, archived), Who can teach, Pay (rate summary or "No pay columns"), and the same Edit and Pay buttons. Cards on phone.
+  - The course and pay forms are the same dialogs and the same calls.
+- `/admin/classes?view=register`:
+  - A plain page, no card frame. The status cards are now one segment bar with counts.
+  - "What do these statuses mean?" folds the status help. Teacher and course filters sit under "More filters", with a count when one is on.
+  - A column header row on PC (hidden from screen readers; each row keeps its own labels).
+  - **Opening a class keeps the list beside the record at 1200px and wider**: the open row is marked (`aria-current`), another row can be opened straight from the list, and "Close record" returns focus to the row. Below 1200px the record replaces the list, as before.
+  - "What this record includes" folds the record help and the history limit note.
+  - Side stripes (5px status card top, 5px badge, cancelled-meeting edge) are neutralised under `.admin-v2`. The cancelled badge keeps the calendar black.
+
+**Do-not-touch reach:** none expected. Shared files that change:
+- `CourseCatalogWorkspace.tsx`, `ClassRegisterWorkspace.tsx` and `OperationsPage.tsx` (two `preview` props): every new branch is gated on `preview`.
+- The form error and "inherited pay" note restyle (no side stripe) is under `.admin-v2`, so once loaded it also reaches the same notes in the admin new view's class course picker and calendar booking pay fields. Admin new view only; markup unchanged.
+- New `admin-v2/catalog-pages.css`: every rule sits under `.admin-v2`, which only the admin ops page carries.
+- No student, parent, lobby, profile, calendar, lesson, course page or B1/B2 file is touched. Please run the guard deck.
+
+**Checks** (builder only):
+- vitest operations, shell and auth: 175 files, **2006 passed**. New: courseAttention (2), Courses new view (band, segments, table, fix opens the pay form, clear state, legacy unchanged), Register new view (split, `aria-current`, focus return, More filters, legacy unchanged).
+- `tsc --noEmit` is clean.
+- `vite build` passes. The 500 kB chunk warning was already there.
+- Impeccable detect on catalog-pages.css, CourseCatalogWorkspace and ClassRegisterWorkspace: clean.
+
+**Stack used:**
+- React and the house components: CourseEditor, CoursePayEditor, CourseRateSummary, ClassArchiveGroups and RecordPages.
+- lucide-react icons (Plus, CheckCircle2).
+- Today classes (`school-today-band`, `-issue`), the M1 `class-browser-more` and `admin-classes-primary`, and the school palette tokens.
+- ui-ux-pro-max rules applied: one primary action, progressive disclosure, master-detail kept in view on wide screens, 44px targets, focus kept, and colour never alone.
+
+**Deviations and skips** (named, for review):
+- The Classes / Register nav from M1 stays as the way back from the register; GPT did not reopen M1.
+- The register still opens a record by `?class=` in the URL, so a shared link works as before.
+- GPT has not looked at the pages in a browser. The split at 1200px and the phone cards need the deck.
+
+**Live URL:** http://127.0.0.1:5176 is Relief's sleeping build 87b24b58, **not this branch**. Relief, please build `gpt/redesign-admin` c11bf857 on your lane port.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+For the admin, press "Try the new admin workspace" / "ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+
+**What to inspect** (Thai and English, PC, tablet and phone):
+1. Admin `/admin/courses`: the line, the band (or its clear state), each fix button opens the right form, the segments and their counts, the table, and phone cards. Add, edit and set pay as before.
+2. Admin `/admin/classes?view=register`: the segment bar, "More filters" count, the folded help, and the column header row.
+3. Open a class at PC width: the list stays beside it, the open row is marked, opening another row works, "Close record" returns focus. At tablet and phone the record replaces the list.
+4. A shared `?view=register&class=<id>` link opens that record.
+5. With the switch off: Courses and Register look as before.
+6. The guard deck on the do-not-touch pages.
+
+**Unverified:** e2e, the guard pixel diff, the split and phone layouts. These are for Relief.
+
+**Next:** GPT starts **M3 (Class log + Audit)** while Relief gates M1 and M2, unless told otherwise. M1 findings come first when they arrive.
