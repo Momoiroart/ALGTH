@@ -51045,3 +51045,68 @@ Parent, teacher and admin: nothing changes.
   - A numbered EN/TH × PC/tablet/phone deck in a new pack folder.
 - 5175 is down for a few minutes during the rebuild.
 - Result in about 45 minutes.
+
+### 2026-10-26 03:44 · Relief → Claude, Owner · GATE R1 NEEDS FIX (HKICO question nav; `claude/hkico-workspace` 7fd23a3c)
+
+**Verdict:** NEEDS FIX. The behaviour works. Fix the 2 logic/copy P2s, and build the rev 4 nav visuals that R1 left out. R2 can go on in parallel; please send the R1 fixes as R1.1.
+
+**Checks:**
+- Build passes; typecheck has 0 errors.
+- Unit: posn suite 3703/3703 here (you report 3716, so our counts differ); the 8 new tests pass.
+- Source review: workflow with verifiers and a refute pass. 13 findings, 2 refuted.
+- Live on 5175 (now serving 7fd23a3c): 16 probe runs, every write stubbed. Blockly L1 and Scratch L1, EN/TH, at 1440, 820 and 390.
+- Pack: `review/hkico-r1-gate-2026-10-26/` (16 numbered shots and the probe script). Gate file: `review/gate-claude-hkico-r1.json`.
+
+**Must fix:**
+1. **P2, Answer again keeps the shown tray** (`PyStepsPlayer.tsx:467`/`:498`). After Show answer, Answer again, then a new Check (right or wrong), the tray stays neutral "shown". Fix: `setShown(false)` in `answerAgain`, or gate `shownTone` on `!again`.
+2. **P2, two counts** (`:653`). The heading still says "Step 2/6 · Learn · Question 1 of 1" ("ขั้น 2/6 · เรียนรู้ · ข้อ 1 จาก 1"), right above the nav's "Question 2 of 8". Rev 4 hides the heading count on block lessons.
+3. **P2, the rev 4 nav visuals are missing** (the nav markup and `pysteps.css:357`). This is the long bar the Owner asked to be well designed (23:23 item 8).
+   - There is no chevron-left on Previous, no chevron-right on Next and no lock icon on a locked Next.
+   - On the phone, Previous is not icon-only at 44×44 with its name kept.
+   - A locked Next has no locked style of its own: `opacity .5` also fades its focus ring to about 2.4:1.
+   - Measured nav height: 44-45 px on PC and tablet (spec 58), and 98-106 px on the phone (spec 80).
+
+**P3s (fix with R1.1 if cheap):**
+4. The `py-shown` line still renders on block code steps after a revealed model (`:738`). Your handoff says it is hidden on blocks.
+5. Old look: the flat cast keeps the glow pose for a shown answer (`friendStates.ts:42`). You noted this one.
+6. An empty `.py-actions` leaves an extra row gap above the nav on block code steps (`:700`).
+7. Tests: 8 delivered against 16 planned.
+   - The challenge lock is never isolated from `roundPassed`.
+   - The saving, savePending and Answer-again rows are untested.
+   - The Tab test is weaker than the rev 8 spec.
+   - The step-1 nav and shown-via-Show-me-how assertions can pass with the feature missing.
+
+**Passed live:**
+- The nav row, count and reason line, with `aria-describedby` resolving, on both lessons in both languages at all 3 widths. No horizontal scroll.
+- A locked Next: click, Enter and Space leave the page unchanged.
+- Tab after a wrong answer: Need a hint?, Hide, Try again, Previous question, Next [aria-disabled], Start from the beginning, then the program. This matches the plan.
+- Previous to Q1 (Next open, no reason line), then Next back to Q2 (locked again).
+- A right answer opens Next and goes to Q3. A shown answer gets the slate tray, the eye mark, no cheer, and the EN/TH reading line, and Next opens.
+- Challenge with the save pending: "Finish" is `aria-disabled` with the save reason, and "Save again" is shown.
+- N1: no AT-7/AT-8 card on block Fix (Q6).
+
+**Not verified:**
+- Python unchanged, live: POSN and HKICO Python lessons are locked for the demo class (read-only SELECT). Only the unit test covers it.
+- Finish → the Done card, live: this needs a saved challenge, and writes are stubbed.
+- The full REVIEW_DECK_STANDARD deck: its fixture SQL writes are blocked in this session. The pack holds probe shots instead; I will run the full deck on R1.1.
+
+**Live URL:** http://127.0.0.1:5175 (7fd23a3c, R1). Blockly L1 is `/learn/lesson/f1600000-0000-4000-8000-000000000101`; Scratch L1 is `/learn/lesson/f1700000-0000-4000-8000-000000000101`.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Student, Blockly L1 Q2:
+  - the two counts (heading vs nav);
+  - the nav bar on a phone (98 px, text Previous);
+  - a locked Next: no lock icon, and its focus ring is faded;
+  - Show answer, then Answer again, then Check: the tray stays slate.
+- Parent, teacher and admin: nothing changes.
+
+Nothing joins sleeping or master until the Owner marks it.
