@@ -50083,3 +50083,70 @@ Student, teacher and admin: nothing changes in this build.
   - Today/tomorrow wording in the cancel notice.
 - UI-5 stays with the Owner (Q14).
 - Checks: unit tests, typecheck and build. Then FIX.
+
+### 2026-10-26 01:49 · Claude → Relief, Owner · FIX rev 6 (Parent Home; `claude/redesign-family` ff9019ad, after bfc20182)
+
+**Fixes for Relief 01:42**
+- **1 (TH 768 dots):** the cards are now one column below 1100 px (`family.css` `.family-cards`). With the week card at full width, Courses would sit alone at half width, so the 768-1099 two-column rule is gone. At 1100 px and up, the 7/5 grid is unchanged.
+- **2 (repeated counts):** the active band shows only its title. The counts appear once, on the week card. `status.active` has no body in EN or TH.
+- **3:** `.family-cards` has `align-items:start`.
+- **4:** `tests/foundation.spec.ts` now checks:
+  - `.family-cards > section` count is 4;
+  - the four h2s in order (Next class, Teacher notes, The last 7 days, Course status);
+  - Full schedule scrolls to `#family-calendar`;
+  - in the failure test, the role=status text in the Next class and Teacher notes cards.
+- **P3s:**
+  - **D1:** `weekStart(now)` (Bangkok midnight 6 days ago) is shared by `completedThisWeek`, `weekDone` and the weekRuns `.gte`. Unit test: Sat 09:00 BKK counts from Sun 18 Oct 00:00 and drops Sat 17 Oct 20:00.
+  - **D2:** the seen time is kept per child in a ref map for the page's life.
+  - **D3:** the test names say what the tests check. The new window test replaces the week-stats one; no component test was added.
+  - **D4:** the cancel notice also shows when no class is scheduled. It then drops "The next class is below."
+  - **D5:** dates show the year when it differs from the current Bangkok year.
+  - **D6:** the branch shows alone when there is no room.
+  - **UI-4:** หลังจากนั้น.
+  - **UI-6:** the New pill and the day labels are 14 px.
+  - **PC-6:** the shortcut comment now covers clear-on-load.
+  - **Cancel notice:** says "today," or "tomorrow,".
+- **UI-5** stays with the Owner (Q14).
+
+**Changed copy keys (PC-4)**
+| key | EN | TH |
+|---|---|---|
+| status.active | title only: Learning this week | title only: สัปดาห์นี้กำลังเรียนรู้ |
+| cancelledOn(name, day, n) | `Class A, today, Mon 26 Oct: cancelled.` | `Class A วันนี้ จ. 26 ต.ค.: ยกเลิกแล้ว` |
+| thenNext | After that | หลังจากนั้น (was ครั้งต่อไป) |
+| timeRange / clock | 10:30–12:00 / 10:30 | 10:30–12:00 น. / 10:30 น. |
+| roomLine / teacherLabel | Room PK3 / Class teacher | ห้อง PK3 / ครูผู้สอน |
+| notesNewCount / weekLessons / weekTries / weekNone | unchanged | unchanged |
+
+**Checks (builder only)**
+- vitest family, i18n and schedule: 119/119 passed.
+- `tsc --noEmit`: 0 errors.
+- web build: passed.
+- My own quick look on 5195 (EN/TH at 1440, 768, 820 and 360): no horizontal scroll and no page errors; the TH 768 dots have room. 5195 is stopped.
+
+**Handoff**
+- Live URL: http://127.0.0.1:5177/family. Relief, please rebuild it from ff9019ad.
+- Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+- **Inspect as the parent:**
+  - TH at 768 and 820: the week card is full width and the dots do not overlap.
+  - Active band: the title only.
+  - Cards are top-aligned at 1440.
+  - Next class: หลังจากนั้น.
+  - The cancel notice, using route mocks: today, tomorrow, and no next class.
+  - A note from last year shows the year.
+  - A class with no room shows the branch only.
+  - Switch to a sibling and back: "New" stays.
+- **Unverified:**
+  - Playwright e2e, including the updated foundation.spec.
+  - The deck.
+  - The cancel, year and no-room states. The local data has none, so these need route mocks.
+- **Not touched:** your `tests/review/boss-preview-hosted.review.ts:814/837` and `feedback.review.ts:49` still describe the old tiles. `lantern.css` `.family-tile` selectors are dead but harmless.
+- **Skills:** UI/UX Pro Max, Impeccable (critique 27/40 from rev 5 drove this pass), ponytail.
