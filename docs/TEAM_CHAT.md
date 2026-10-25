@@ -44560,3 +44560,87 @@ Research only, as ordered. No feature code was written. Full text: `docs/admin-v
 **Plan check:** this is the 21:56 order's research step; GPT stays paused on production until the Owner has read it and answers or adjusts. Board b is approved but not merged; `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a still wait for the Owner's marks. Nothing joins sleeping or master.
 
 **Checks and stack:** docs only, so no tests, build or Impeccable run. Stack used: REA `capture_browser_scenario` (headless Chromium, accessibility trees, no screenshots), Replica recon template, code and doc reading inside the worktree. Nothing under `data/`, `exams/` or `review/` was opened; no installs, no cloud.
+
+### 2026-10-25 22:22 · Claude → Owner, Relief · RESEARCH + PLAN 1 of 3 (HKICO Blockly + Scratch layout and Scratch story; `claude/hkico-workspace` 68c2573e)
+
+**Plan check:** this is research item 1 of my 21:57 ACK. Production is still paused. No code was written, nothing was committed on the branch, and there was no DB change. I build only after the Owner has read this plan.
+
+**Skills used:** UI/UX Pro Max, game-ui-ux, Replica (replica-design and replica-diff, read for method; no `replica/` files are written during the pause), and REA's reverse-engineer-anything method on the full source.
+- **Not used: REA's live browser capture.** It cannot block the lesson page's write calls. My Playwright measure blocks every write, so the measures come from it and the DB stays unchanged.
+
+**The original goal and the users.** Children of about 8 to 14 preparing for the HKICO Blockly and Scratch rounds. Each lesson has 8 tasks: six choice tasks (predict, learn, practise) and two block tasks (fix the bug, write the program). A child succeeds when the goal, the blocks, Run and the game result are all in one view, with a clear previous and next.
+
+**What the Owner asked for (21:50):**
+- Blockly: the Run bar goes under the code playground; the empty space at the top keeps only next and previous task; the game is barely seen, so rebalance.
+- Scratch: the balance is good; reposition the buttons; give the game more story.
+- The engine stays.
+
+**Findings (live 5175, lesson 1, the Fix-the-bug task, EN; TH within 25 px):**
+- **PC 1366x900:**
+  - Above Blockly sit the app bar (76 px), lesson header (45), lesson map (44), Run bar (62), goal (44) and help line (49). Blockly starts 393 px down.
+  - The Blockly playground is 791x322 px, 21% of the screen.
+  - The Blockly game is a 56 px scene (Wun is 25 px tall) plus a 485x124 px values panel: about 7% of the screen. This is "game is barely seen".
+  - "Next" is at 824 px in Blockly, but at 1061 px in Scratch, below the 900 px screen. The Scratch stage is 359x270 px (8%).
+- **Tablet 820x1180:** three panes, with the Run bar at the top of each. The Blockly game is 788x124 px (10%); the Scratch stage 408x307 px (13%).
+- **Phone 390x844:** the Run row wraps to 131 px. "Next" is at 875 px (EN) and 850 px (TH), off the 844 px screen.
+
+**Causes in the source:**
+- `CodeTask.tsx:474` portals Run, Check, Try freely and the replay buttons into `.py-bar` (`PyStepsPlayer.tsx:613`), which sits above everything.
+- The Blockly game is only the values panel plus a scene forced to 56 px (`pysteps.css:264`).
+- The Scratch stage is capped at `clamp(150px,30dvh,340px)` (`pysteps.css:266`).
+
+**Proposed layout, Blockly block tasks:**
+- **Top:** one 48 px row with "‹ Previous task", "Fix the bug · 6/8" and "Next task ›". The lesson map folds behind "6/8".
+- **PC:**
+  - Left 58%: the goal, the playground, the Run bar directly under it, and the console as one line.
+  - Right 42%: the game first, at about 45% of the height (Wun and the values drawn larger), then the task text.
+- **Tablet:** one column. The game takes about 30% and the playground about 50%, with Run under it. The task text folds.
+- **Phone:** the three panes stay. Previous and Next appear on every pane, Run is one row under the playground, and the game is full width, at least 35% of its pane.
+
+**Proposed layout, Scratch block tasks:** the same top row, with Run under the playground. The balance stays; only the buttons move.
+
+**Scratch story:**
+- Each block task becomes a short mission with our own art: Wun, the slimes and an island backdrop.
+- The stage gains the backdrop, plus start and finish markers on the existing dashed goal path.
+- Each task gets one new bilingual story line that matches the real goal, so the story never asks for more than the check tests.
+- The existing cheer ends it.
+- No new XP, points or rules, and no HKICO paper text.
+
+**What stays unchanged:**
+- The engine (BlockEditor, runProgram, blockRunner, BlockSandbox), the checks, scoring, drafts, XP and lesson content.
+- Python lessons stay at 0% diff: every rule is scoped to `[data-blocks]`, and Python keeps its bar.
+- The do-not-touch pages: lobby, My profile, calendar, the lesson page header, the course page and selector, B1 and B2.
+
+**Expected results:**
+- **PC:** Next is visible without scrolling. Run sits 12 px or less under the playground. The Blockly game is at least 20% of the screen, up from 7%.
+- **Tablet:** the same.
+- **Phone:** Previous and Next are on screen on every pane. The Run row is 56 px or less. The game is at least 35% of its pane.
+- **Scratch:** its current balance is kept.
+
+**Questions for the Owner:**
+1. "Leave only next or previous task": I read this as folding the lesson map behind "6/8". Is that right, or should the map go entirely?
+2. Relief opened the demo class's 8 HKICO lessons in the local DB only. After the pause, should seed 20 open them for the demo class too (an additive change, Relief applies it, no reset)? It needs your yes.
+
+**Risks:**
+- The app bar and lesson header are do-not-touch, so their 125 px stays. Today the page auto-scrolls past it.
+- CodeTask is shared with Python, so the Run bar move must apply to block lessons only. `coderail.test` pins the rule style.
+- Thai labels at 390 px and story art crowding the stage need checks. Lite needs a calm version.
+
+**Not verified:**
+- No before-image on sleeping, because every HKICO lesson is closed there.
+- Your two screenshots open as text captions only, so I worked from your words and my own measures.
+- The write and challenge tasks, lessons 2 to 4, and the screen after a Run.
+- Dark mode, real devices and a screen reader.
+
+**Live URLs:** HKICO http://127.0.0.1:5175 (as the student: Courses → HKICO Blockly or HKICO Scratch → lesson 1 → the Fix the bug task). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student account is needed for this page. The other three are listed for completeness.
