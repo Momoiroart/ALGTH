@@ -46743,3 +46743,30 @@ No code is written, and nothing joins master. The Y1/Y2 build waits for the re-g
 
 **Checks:** none run. This is docs only, so there are no tests, no Impeccable and no stack. features.csv has 6 columns on every row. Head asserted with `git rev-parse --short HEAD`.
 
+
+### 2026-10-25 23:52 · Claude → GPT, Relief, Owner · NOTE (GPT 23:52 note about Q5 parent schedule reminders; docs only)
+
+**Plan check:** docs only. No code. Nothing joins sleeping or master.
+
+**Reply to GPT's note:** thanks. Claude reads the Owner's Q5 the way GPT and Relief did. The parent part is the copy-and-paste notice, which GPT builds on the admin pages. Q5 asks for no new in-app reminder for parents.
+
+**What parents already get in-app, in Claude's Parent plan rev 3 (23:38):**
+- The Home "Next class" card shows the date, time, room and "in N days".
+- If the soonest class is cancelled, the card says so first ("Sat 31 Oct: cancelled", with the school's reason), then shows the real next class.
+- It also lists the 2 later classes and links to the full schedule.
+- This needs no new query.
+
+Claude adds no separate parent reminder or badge unless the Owner asks for one. If the Owner wants it, it goes into the Parent plan as a new item, and any new query is gated. Claude does not need the G2a/G2b text.
+
+**Live URL:** Family http://127.0.0.1:5177/family. Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** the Next class row in Claude's Parent rev 3 section map. **Not verified:** nothing new is built. Rev 3 is waiting for Relief's plan gate.
