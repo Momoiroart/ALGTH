@@ -33,16 +33,16 @@ export function AcceptInvitePage() {
       setToken(''); keepCode(''); await auth.refresh(); setState('success');
     } catch { setState('error'); } finally { setBusy(false); }
   };
-  return <section className="family-page family-accept"><h1>{t.acceptTitle}</h1><p>{t.acceptIntro}</p>
+  return <section className="family-page family-accept"><h1>{t.acceptTitle}</h1><p id="accept-intro">{t.acceptIntro}</p>
     {auth.status === 'loading' ? <p role="status">{t.checkingAccount}</p>
-      : !auth.session ? <><p>{t.signInFirst}</p><label>{t.inviteCode}<input pattern="[a-f0-9]{48}" value={token} onChange={event => { setToken(event.target.value); keepCode(event.target.value.trim()); }} autoComplete="off" spellCheck={false}/></label><Link to={signInReturningTo('/invite')}>{t.signIn}</Link></>
+      : !auth.session ? <><p>{t.signInFirst}</p><label>{t.inviteCode}<input pattern="[a-f0-9]{48}" value={token} onChange={event => { setToken(event.target.value); keepCode(event.target.value.trim()); }} autoComplete="off" spellCheck={false} aria-describedby="accept-intro"/></label><Link className="family-accept-signin" to={signInReturningTo('/invite')}>{t.signIn}</Link></>
       : staff ? <p className="family-staff-note">{t.staffAccount}</p>
       : state === 'success' ? <div role="status"><p>{t.acceptLinked}</p><Link to="/family">{t.openFamily}</Link></div>
       : <form onSubmit={event => void submit(event)}>
-        <label>{t.inviteCode}<input required pattern="[a-f0-9]{48}" value={token} onChange={event => { setToken(event.target.value); keepCode(event.target.value.trim()); }} autoComplete="off" spellCheck={false}/></label>
+        <label>{t.inviteCode}<input required pattern="[a-f0-9]{48}" value={token} onChange={event => { setToken(event.target.value); keepCode(event.target.value.trim()); }} autoComplete="off" spellCheck={false} aria-describedby={state === 'error' || state === 'staff' ? 'accept-intro accept-note' : 'accept-intro'} aria-invalid={state === 'error' || undefined}/></label>
         <button disabled={busy}>{busy ? t.linking : t.acceptButton}</button>
-        {state === 'error' && <p role="alert">{t.inviteFailed}</p>}
-        {state === 'staff' && <p role="alert">{t.staffAccount}</p>}
+        {state === 'error' && <p id="accept-note" className="family-invite-note" data-state="error" role="alert">{t.inviteFailed}</p>}
+        {state === 'staff' && <p id="accept-note" className="family-invite-note" data-state="error" role="alert">{t.staffAccount}</p>}
       </form>}
   </section>;
 }

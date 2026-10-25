@@ -210,3 +210,20 @@
 @media(max-width:1100px){.family-top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.family-cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.family-more{grid-template-columns:1fr}}
+
+/* Loading, failure and linking (PLAN item 3, F3): the page's own shape while it loads; a failure says so and offers a retry. */
+.family-skeleton,.family-skeleton>div{display:grid;gap:16px}
+.family-skeleton-note{margin:0;color:var(--color-muted);font-weight:700}
+.family-skeleton span{display:block;min-block-size:200px;border-radius:22px;background:var(--color-primary-soft)}
+.family-skeleton .family-top span{min-block-size:130px}
+.family-error{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-inline-start:6px solid #b45309}
+.family-error svg{color:#b45309;flex:none}
+.family-error p{margin:0;flex:1 1 220px;font-weight:700}
+:root[data-theme=dark] .family-error{border-inline-start-color:#f5b866}
+:root[data-theme=dark] .family-error svg{color:#f5b866}
+.family-invite-note{margin:0;padding:10px 14px;border-radius:12px;background:var(--color-primary-soft);line-height:1.6}
+.family-invite-note[data-state=error]{background:#fff1d6;color:#6b4100}
+:root[data-theme=dark] .family-invite-note[data-state=error]{background:#3d2c0c;color:#ffe4ad}
+.family-accept{margin:24px auto;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:28px 24px}
+.family-accept h1{margin:0}
+.family-accept a.family-accept-signin{justify-self:start;padding:0 18px;border-radius:12px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700;text-decoration:none}

@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ArrowRight, BookOpen, CalendarCheck2, CalendarDays, Check, CheckCircle2, Code2, Globe2, Lock, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, TriangleAlert, CalendarCheck2, CalendarDays, Check, CheckCircle2, Code2, Globe2, Lock, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { Avatar } from '../student/Avatar';
@@ -97,8 +97,8 @@ function useChildDetails(childId: string | undefined) {
   } });
 }
 
-function InviteForm() {
-  const auth = useAuth(); const t = useFamilyCopy(); const cache = useQueryClient();
+function InviteForm({ open }: { open: boolean }) {
+  const auth = useAuth(); const t = useFamilyCopy(); const cache = useQueryClient(); const id = useId();
   const [token, setToken] = useState(''); const [busy, setBusy] = useState(false); const [state, setState] = useState<'idle' | 'done' | 'error'>('idle');
   const accept = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setState('idle');
@@ -110,11 +110,11 @@ function InviteForm() {
       await cache.invalidateQueries({ queryKey: ['family-children', auth.session?.user.id] }); await auth.refresh();
     } catch { setState('error'); } finally { setBusy(false); }
   };
-  return <details className="family-invite"><summary>{t.linkChild}</summary><form onSubmit={event => void accept(event)}>
-    <p>{t.inviteHelp}</p>
-    <label>{t.inviteCode}<input value={token} onChange={event => setToken(event.target.value)} required pattern="[a-f0-9]{48}" autoComplete="off" spellCheck={false}/></label>
+  return <details className="family-invite" open={open || undefined}><summary>{open ? t.linkFirst : t.linkChild}</summary><form onSubmit={event => void accept(event)}>
+    <p id={`${id}-help`}>{t.inviteHelp}</p>
+    <label>{t.inviteCode}<input value={token} onChange={event => setToken(event.target.value)} required pattern="[a-f0-9]{48}" autoComplete="off" spellCheck={false} aria-describedby={`${id}-help${state === 'error' ? ` ${id}-note` : ''}`} aria-invalid={state === 'error' || undefined}/></label>
     <button disabled={busy}>{busy ? t.linking : t.linkButton}</button>
-    {state !== 'idle' && <p role={state === 'error' ? 'alert' : 'status'}>{state === 'done' ? t.linked : t.inviteFailed}</p>}
+    {state !== 'idle' && <p id={`${id}-note`} className="family-invite-note" data-state={state} role={state === 'error' ? 'alert' : 'status'}>{state === 'done' ? t.linked : t.inviteFailed}</p>}
   </form></details>;
 }
 
@@ -137,7 +137,12 @@ export function FamilyPage() {
   const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   const date = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(value));
   const day = (value: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(value));
-  const retry = (refetch: () => unknown, message: string) => <div role="alert"><p>{message}</p><button onClick={() => void refetch()}>{t.tryAgain}</button></div>;
+  const retry = (refetch: () => unknown, message: string) => <div role="alert" className="family-panel family-error"><TriangleAlert size={22} aria-hidden="true"/><p>{message}</p><button type="button" onClick={() => void refetch()}>{t.tryAgain}</button></div>;
+  // The page's own shape while it loads (after admin Today), so nothing jumps when the data arrives.
+  const skeleton = (message: string, top: boolean) => <div className="family-skeleton" aria-busy="true">
+    <p role="status" className="family-skeleton-note">{message}</p>
+    <div aria-hidden="true">{top && <div className="family-top"><span/><span/></div>}<div className="family-cards"><span/><span/><span/><span/></div></div>
+  </div>;
   const courseName = (id: string) => { const course = data?.courses.find(item => item.id === id); return label(course?.title, auth.locale, course?.slug); };
   const className = (id: string) => data?.classes.find(c => c.id === id)?.name || t.classFallback;
   const classBranch = (id: string) => data?.classes.find(c => c.id === id)?.branch;
@@ -247,9 +252,9 @@ export function FamilyPage() {
 
   return <div className="family-page family-home">
     <header className="family-heading"><span className="eyebrow"><Users size={18} aria-hidden="true"/>{t.eyebrow}</span><h1>{t.title}</h1></header>
-    {children.isPending ? <p role="status">{t.loadingFamily}</p>
+    {children.isPending ? skeleton(t.loadingFamily, true)
       : children.isError ? retry(children.refetch, t.familyFailed)
-      : !children.data.length ? <div className="family-empty"><Users size={36}/><h2>{t.emptyTitle}</h2><p>{t.emptyBody}</p></div>
+      : !children.data.length ? <div className="family-empty"><Users size={36} aria-hidden="true"/><h2>{t.emptyTitle}</h2><p>{t.emptyBody}</p></div>
       : <>
         {children.data.length > 1 && <div className="family-child-picker" role="group" aria-label={t.chooseChild}>{children.data.map(item => <button key={item.id} type="button" aria-pressed={item.id === childId} onClick={() => setChosen(item.id)}>{item.display_name}</button>)}</div>}
         {/* Who, and how their week went, side by side on a wide screen. */}
@@ -263,9 +268,10 @@ export function FamilyPage() {
             {data && <p className="family-level"><span>{t.levelXp(Math.floor(data.xp / 200) + 1, data.xp)}</span><span>{t.totalMinutes(Math.floor(data.progress.reduce((sum, row) => sum + row.time_spent_seconds, 0) / 60))}</span></p>}
           </div>
         </section>{band}</div>
-        {details.isPending ? <p role="status">{t.loadingDetails}</p> : details.isError ? retry(details.refetch, t.detailsFailed) : summary}
+        {details.isPending ? skeleton(t.loadingDetails, false) : details.isError ? retry(details.refetch, t.detailsFailed) : summary}
       </>}
-    <InviteForm/>
+    {/* With no child linked yet, the invitation is the one thing to do, so it starts open. */}
+    <InviteForm open={children.data?.length === 0}/>
   </div>;
 }
 
