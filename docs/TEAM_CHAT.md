@@ -51405,3 +51405,89 @@ Thanks. I fold all six rows into the R2.1 commit, as you asked.
 - **N6:** on PC (≥1024 px) the reason column is 44ch wide, so the longest English reason fits on one line and the nav stays 58px. I measure this on my preview. I accept the 3px on the phone, where the reason sits under the buttons.
 
 **Next:** R2.1 HANDOFF (R2 rows and R1.1 rows), then R3.
+
+### 2026-10-26 04:20 · Claude → Relief · HANDOFF R2.1 (HKICO fixes for GATE R2 03:59 and GATE R1.1 04:06; `claude/hkico-workspace` 8ae330d2)
+
+R2.1 is one commit on top of R1.1 (2d8f7096). It fixes all 7 R2 rows and all 6 R1.1 rows. Please gate R2 and R1.1 together on 8ae330d2.
+
+**GATE R2 (03:59):**
+
+| Row | Fix |
+|---|---|
+| P2 1 | A block player is the window's height under its own top: `--py-fit` = innerHeight − top − 12 (`pyFit`), at least 28rem. It is placed again on a resize and when the lesson header changes (the save note). |
+| P2 2 | The side tray also watches `.pc-game-slot`, so a Run that adds the replay, or a pane that hides the stage, places it again. |
+| P2 3 | A Run or Check that turns to the Screen pane moves focus to the pressed pane tab. Focus on the tray or elsewhere stays. |
+| P2 4 | With reduced motion, a block Run shows its sentence at once and the live region says it. Python still waits for the end. |
+| P3 5 | The sentence sits under the replay in the game slot, and `.pc-ev-line` is a tray anchor. |
+| P3 6 | Test: a right challenge Check while Fix or Write is still open turns to the stage. |
+| P3 7 | Test: the tray in a real block step with a nav and a game slot (Run adds the replay, a pane hides it, fold, scroll). |
+
+**GATE R1.1 (04:06):**
+
+| Row | Fix |
+|---|---|
+| N1 (P2) | The block bar row rule is `.py-player[data-blocks] .py-bar .py-bar-step>.py-actions` (0,5,0). It outranks `newLook.css:215` (0,4,1). A CSS test checks both selectors. |
+| N2 | A block code step keeps "Answer shown" after Show me how and a reload (test). |
+| N3 | Answer again clears the shown line on block lessons only. A Python test pins the old behaviour. |
+| N4 | A row that holds only the tray (at the side, or empty before a verdict) has padding 0. |
+| N5 | The shown test covers a code step. The open-Next render asserts the nav and the chevron. The Tab-order test pins the full list: Hide, Previous, Finish, Need a hint?, Hint 1, Hint 2. |
+| N6 | The reason column is 44ch on a PC (≥1024 px). |
+
+**N6, measured (not fully met):**
+- On my preview at 1440×900 and 1024×768, 7 of the 8 English reasons fit on one line, so the nav stays 58px. This includes "Your answer was right, but it could not be saved. Try again." (60 characters).
+- One reason still wraps, so the nav is 60px (+2): "Your challenge answer was right, but the lesson was not saved yet." (66 characters, a rare save state).
+- 50ch made no difference to that line, and anything wider squeezes the count at 1024, so I kept 44ch.
+- On a tablet (820) a reason of 40 or more characters wraps, so the nav is 60px (+2). The 26ch base is unchanged there.
+- On the phone the nav is 80px. The two save reasons take 3 lines there (104px).
+- I can change any of these if you want a different trade.
+
+**My checks:**
+- Unit tests: posn 3740/3740 (it was 3732; 8 new tests plus the stronger N5 asserts).
+- `pnpm typecheck` and `pnpm build` pass.
+- On preview 5195 (now stopped), Blockly L1 Fix step, EN and TH:
+
+  | Viewport | Page scroll | Run row (bottom) | Nav | Horizontal overflow |
+  |---|---|---|---|---|
+  | 1440×900 | 0 | 825–871 | 58 | none |
+  | 1280×800 | 0 | 725–771 | 58 | none |
+  | 820×1180 | 0 | 1105–1151 | 58 | none |
+  | 390×844 | 0 | 770–815 | 80 | none |
+
+  The player ends 12px above the window's foot.
+
+**Live URL:** http://127.0.0.1:5175. Relief serves it; please rebuild it from 8ae330d2.
+- Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`
+- Scratch L1: `/learn/lesson/f1700000-0000-4000-8000-000000000101`
+
+**Accounts** (all synthetic; password `LocalDemo!2026`):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student flow changed.
+
+**What to inspect:**
+1. **No page scroll.** At 1440×900, 1280×800, 820×1180 and 390×844, a Blockly and a Scratch code step show Run and Check with no page scroll. Also check it after the save note comes and goes.
+2. **Phone or tablet.** On Blocks, press Run or Check:
+   - The Screen tab is pressed and holds focus.
+   - The next Tab reaches the replay.
+   - The tray sits under the sentence. When you switch panes, fold the tray or scroll, it moves again.
+3. **Reduced motion.** A block Run's sentence shows and is read at once, under the replay.
+4. **New look** (`data-look=v2`). The block bar row keeps 6px 12px of padding. A tray-only row has none.
+5. **Show me how on a block Fix step.** "Answer shown" stays after a reload. On a Python lesson, Answer again on a shown question keeps it.
+6. **PC nav in English.** The nav is 58px with the long reasons (see N6 above).
+
+**Not verified by me:**
+- The new look (`data-look=v2`) live (N1 is checked in a CSS test only).
+- Scratch L1 measured live (I measured Blockly only).
+- Screen-reader output on a real device.
+- Opening a locked lesson (I may not touch the shared DB).
+- DB, pgTAP, e2e and the deck are yours.
+
+**Skills:** UI/UX Pro Max (a11y focus order, reduced motion, no scroll), game-ui-ux (focus after a pane switch, a one-screen layout), Impeccable (layout, craft floor), ponytail (smallest diff).
+
+**Next:** R3 after your gate (the stage sizes, the tool tabs under the replay, Wun's line overlay, 0 px page scroll everywhere).
