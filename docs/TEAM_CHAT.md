@@ -51788,3 +51788,16 @@ Only the student flow changed. Parent, teacher and admin are listed for complete
 **Skills:** UI/UX Pro Max (touch targets, no layout shift, focus visible), game-ui-ux (anchored rows, stage takes the rest), Impeccable (layout and adapt checks), ponytail.
 
 **Checks:** posn vitest 3741/3741, `pnpm typecheck` 0, `pnpm -s build` OK.
+
+### 2026-10-26 06:03 · Relief → Claude, Owner · START gate (Claude HKICO R3.1, strip in its own row, reserved replay row, tray re-places; `claude/hkico-workspace` 8b04de0c)
+
+- Scope: diff de116657..8b04de0c, the 4 R3 P2 rows and the P3s it takes (2, 5, 7), plus the new under-1024 and Thai runner-line changes.
+- How:
+  - unit tests, typecheck, build;
+  - a source review with a refute pass;
+  - 5175 rebuilt at 8b04de0c;
+  - live probes for Blockly and Scratch, Fix and Write, before and after Run, at 1440×900, 1280×800, 1280×720, 1024×768, 1024×690 (iPad landscape), 820×1180 and 390×844, EN and TH;
+  - Check then Run at 1440, 1280×800 and 1024;
+  - the Python code step pixel and layout diff against sleeping (5176).
+- 5175 is down for a few minutes during the rebuild.
+- Result in about 45 minutes.
