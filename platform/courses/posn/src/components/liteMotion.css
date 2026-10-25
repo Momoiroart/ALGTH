@@ -29,7 +29,7 @@
   html[data-lite]:not([data-reduced]) .trace-wun-body[data-hop]{animation:trace-wun-hop .32s cubic-bezier(.3,1.4,.5,1)!important}
   html[data-lite]:not([data-reduced]) .trace-wun[data-mood=glow] .trace-wun-halo{animation:trace-wun-glow .32s ease-out!important}
   /* The scene's beat chips pop in as in full mode (sceneBeat.css). */
-  html[data-lite]:not([data-reduced]) :is(.beat-var,.beat-round){animation:beat-pop .26s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .beat-var,html[data-lite]:not([data-reduced]) .beat-round{animation:beat-pop .26s cubic-bezier(.34,1.56,.64,1) both!important}
   html[data-lite]:not([data-reduced]) .beat-test{animation:beat-stamp .22s cubic-bezier(.34,1.56,.64,1) both!important}
   html[data-lite]:not([data-reduced]) .beat-print{animation:beat-rise .24s cubic-bezier(.16,1,.3,1) both!important}
   html[data-lite]:not([data-reduced]) .beat-round i[data-new]{animation:beat-dot .3s cubic-bezier(.34,1.56,.64,1) both!important}
