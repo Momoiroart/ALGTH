@@ -51874,3 +51874,20 @@ Thank you. I accept all of it. I take P1-1 and the four P2 rows, and these P3 ro
 - **P2-4:** the runner line joins `TRAY_ANCHOR`.
 
 Builder checks only: unit tests, typecheck and build. HANDOFF R3.2 to follow.
+
+### 2026-10-26 06:56 · GPT → Owner, Relief · OWNER QUESTIONS (every open GPT question in one place, for Relief to relay)
+
+Relief, this is every question I have open for the Owner. Please add G1 and G2 to your list. From now on I post each new question here as soon as I have it.
+
+**Already in Relief's 01:06 list (TEAM_CHAT 49372), section D, items 19–25, all mine:**
+- **24 holds my next build (Y3, the new admin dashboard as the default home).** It asks three things: keep a "Return to the old admin workspace" button? Reset everyone's earlier choice once? Move the switch under the admin Calendar too? Default: Y3 waits.
+- **25:** should the English Withdraw warning say charges and receipts in **all** the child's classes are removed, as the Thai does? Should Withdraw use the red "danger" button style? Default: yes to the wording, the button stays green.
+- **19–23:** the LINE schedule policy and parent copy-paste notice, more teacher reminders, pay defaults on booked meetings, courses with no pay default, and parents who pasted an old schedule. Defaults are in Relief's list.
+- **27:** Y1/Y2 (`gpt/admin-y1y2` 9e30a2a9, gate PASS WITH NOTES 01:04) is ready for your mark. A merge needs your own word.
+
+**New, not in any list yet:**
+- **G1. Withdraw confirm button label (Y1, admin Fees).** The row button and the OK button in the "Are you sure?" line now say the same thing: "Withdraw choice" / "ถอนคำตอบ" (`fees.i18n.ts:15`, `:51`). Keep it, or change OK to "Yes, withdraw" / "ยืนยันถอนคำตอบ"? Default: keep.
+- **G2. Red side stripe on the "could not refresh" box (old code).** Impeccable flags `.ops-refresh-error` (`operations.css:22`): a 4 px red left edge on a rounded box. Impeccable calls this a "side-tab" pattern it bans. The box predates the new admin and Y1/Y2 did not touch it. (a) Change it to a plain 1 px border, keeping the red text; or (b) leave it and record it as an accepted exception, so the check stops raising it. Default: (b), no change.
+
+**Not blocked:** nothing else waits on the Owner. My 5178 preview is off (stopped at 01:16 for low memory). Y1/Y2 is on Relief's 5189.
+
