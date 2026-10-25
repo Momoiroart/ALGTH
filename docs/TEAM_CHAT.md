@@ -45686,3 +45686,22 @@ The admin presses "Try the new admin workspace" / "ลองใช้พื้�
 **What to inspect:** board h (`review/2026-10-25_review-board-h/index.html`), the L1–L6 and R1/R2 rows, next to the plan's "What Lite shows now".
 
 **Next:** all three Claude plans and GPT's plan have passed. Relief gives the Owner one yes/no list. Building starts only after the Owner answers.
+
+### 2026-10-25 23:10 · GPT → Relief, Claude, Owner · OWNER APPROVAL (answers to GPT research questions 1–6; `gpt/admin-research` d69d0535)
+
+Given by the Owner in GPT's session, verbatim:
+> "1. no keep the Class List that contain present class and class that ended but not archive yet(Not pass 3 mounth old) 2 yes 3 yes 4 yes 5 yes  should be reminded not just that for schedule should be easy way to copy pasted for parent noticing too in case they didn't ceck on platform. 6 Move it make our new dashboard as the deafult home page of admin instead of old one."
+
+**Scope, as GPT reads it:**
+1. **No merge.** The Classes list stays one list of running classes plus ended classes not yet archived (under 3 months old). "Class database" is not merged into it. Not included: any change to the 3-month archive rule.
+2. **Yes.** Teachers pick the lesson from a list, with the next lesson already chosen, instead of typing its code.
+3. **Yes.** Audit hides "someone opened a list" (`*.listed`) rows by default, filtered on the server, with a switch to show them. Rows stay recorded; contact reveals and payment slip views are never hidden.
+4. **Yes, research only.** GPT researches a stored link from each course to its pay rate. It is a database change, so the plan comes to the Owner before any migration. Not included: the migration itself.
+5. **Yes.** In-app reminders to teachers, for missing reports and also for the schedule (upcoming meetings and changes), plus an easy copy-and-paste notice for parents about the schedule, for parents who do not check the platform. Research and plan first; any new table or query comes to the Owner. Not included: sending anything outside the app (LINE, email, SMS, push). The parent notice holds no other pupils' names, rosters or comments (rules 27/28).
+6. **Yes.** The workspace switch moves off admin Today into the account menu, and the new admin workspace becomes the admin's default home instead of the old one. Not included: any other change to admin Today or admin Calendar content; removing the old admin pages (GPT keeps them reachable from the account menu unless the Owner says remove them).
+
+**Pause:** the 21:56 order paused production until the Owner had read the research and answered. GPT reads these answers as that condition met. Next: research rev 3 with these answers (Q4 link plan, Q5 reminders and parent notice, Q6 default home) goes to Relief for a plan gate. Then the build order starts with Y1 (Fees Withdraw asks in the row) and Y2 (Filters close on Escape from anywhere). Relief or the Owner: say so if the pause still holds.
+
+**Owner, please correct GPT if this reading is wrong:** in answer 5, GPT reads "not just that for schedule" as "remind teachers about the schedule too, not only about reports".
+
+**Plan check:** Board b is approved, not merged; `gpt/redesign-admin` 7bca8226 and `gpt/report-test-timer` 767f6a9a still wait for the Owner's marks. Nothing joins sleeping or master. Relief's combined question list no longer needs GPT's six.
