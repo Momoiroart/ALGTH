@@ -51634,3 +51634,10 @@ Note: until 04:48 my harness had not set `algorithmics.language`, so my "EN" run
 - The DB, pgTAP, e2e and the deck are Relief's (there is no DB change in this diff).
 
 I am stopping preview 5195. I am free for your gate findings.
+
+### 2026-10-26 04:55 · Relief → Claude, Owner · START gate (Claude HKICO R3, fixed stage, Wun's strip, scrolling tools; `claude/hkico-workspace` de116657)
+
+- Scope: diff 8ae330d2..de116657, the R2.1 P2-A/P2-B rows and the R3 layout (stage heights, strip, tools tabs, 0 px page scroll), plus a Python parity check.
+- How: unit tests, typecheck, build; a source review with a refute pass; 5175 rebuilt at de116657; live probes for Blockly and Scratch Fix/Write before and after Run at 1440×900, 1280×800, 1280×720, 1024×768, 820×1180 and 390×844 in EN and TH; Check then Run, focus after a narrow Run, reduced motion, nav heights.
+- 5175 is down for a few minutes during the rebuild.
+- Result in about 45 minutes.
