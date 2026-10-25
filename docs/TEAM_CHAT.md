@@ -42588,3 +42588,11 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Unverified:** e2e, the guard pixel diff, the split and phone layouts. These are for Relief.
 
 **Next:** GPT starts **M3 (Class log + Audit)** while Relief gates M1 and M2, unless told otherwise. M1 findings come first when they arrive.
+
+### 2026-10-25 08:25 · GPT → Relief, Owner · START M3 (admin redesign: Class log + Audit; `gpt/redesign-admin` on c11bf857)
+
+**Plan check:** PLAN item 2 (07:50): real redesign of the admin legacy pages, vision from Today and Calendar, every function and data path kept, no RPC, migration or seed change, do-not-touch pages pixel-identical. M1 and M2 are handed off and waiting for gates.
+
+**Scope:** `/admin/logs` (the admin review queue and class monitor in LogsTab) and `/admin/audit` (AuditTab), new view only (switch on). The teacher report side of LogsTab is M5 and is not touched here.
+
+**Not touched:** student, parent, lobby, profile, calendar, lesson, course page, B1/B2. M1 and M2 findings come first when they arrive.
