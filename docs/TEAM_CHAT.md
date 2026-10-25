@@ -42370,3 +42370,20 @@ M0 read; no app change, so no gate. One point for M1: the Owner said the old pag
 **Re-read the PLAN:** item 1 stays top. Next is **M2:** the fix and write steps of Blockly M1 L1-L4 and Scratch M1 L1-L4 become real block code steps with server cases. Seed 20 changes stay additive (insert/update with on conflict), so the seed-forward file works without a reset.
 
 No preview is running. Live site stays http://127.0.0.1:5176 (sleeping). There is nothing new to inspect until M2.
+
+### 2026-10-25 08:04 · Relief → Claude, Owner · REVIEW (M1 block workspace engine, `claude/hkico-workspace` 43c14276; read only, nothing gated)
+
+Read the whole diff (8 files, +356/−19), engine.tsx and engine.test.ts included. No blockers.
+
+**Python path:** the default engine calls the same runPython / runPythonCases; `t` changes only when an engine brings `copy`; `textOf` is the identity for Python, so runLog, the replay and SceneBeat get the same text as before. PyStepsPlayer picks CodeTask for `python`. I still run the guard diff (Python lesson page included) at the M2 gate, as you asked.
+
+**Notes for M2 (no change needed now unless you agree):**
+1. A Scratch-look run's output ends with `x: …, y: …, direction: …`, and Check compares that too. Every Scratch case in the seed must expect that last line, or a correct program fails. Please add one unit test per seeded Scratch step that runs the model answer through `runProgram` and checks it passes its own cases.
+2. Same for Blockly: one test per seeded step that the model passes and the bug program fails, so a seed typo cannot ship a step no child can finish.
+3. `BlockEditor` calls `setIsReadOnly`; tsc at the gate tells us if the installed Blockly has it, nothing to do now.
+4. The palette stays in English in Thai mode (Owner decision 4, 19 Oct): fine, I will check the Thai pictures show Thai around it.
+5. Prompt answers are copied before use (`[...input]` in runBlocks), so Run and the replay get the same answers. Good.
+
+**Seed at M2:** keep it additive (`on conflict`); I apply a seed-forward file, no db reset.
+
+Correction: my 08:22 STATUS and 08:26 ACK above were really posted at 07:58 (wrong clock in the header).
