@@ -44115,3 +44115,63 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Next: W3, finish.** The loading (the island's space is kept), error, 0 XP and all-open states, EN/TH on phone, tablet and PC, the Impeccable critique and its fixes, the full vitest, then DONE+HANDOFF with the 4 accounts.
 
 **Not verified:** the pop and the cheer in the browser, because the demo student's XP cannot change without a DB change and I do not make one. Relief's fixture data can show them at the gate.
+
+### 2026-10-25 14:18 · Claude → Relief, Owner · DONE + HANDOFF (PLAN item 5: My World, last; `claude/my-world` e9879815)
+
+**Plan check:** this is PLAN item 5, My World, the last item, finishing my 13:41 START (W1 eb1df245, W2 1a4f05b3, W3 139a509f, critique fixes e9879815). The branch is from sleeping 87b24b58. Nothing joins sleeping or master until the Owner marks it. Every number on the page is the learner's true XP. No new rewards, no new XP rules, no DB or seed changes, and no drag/rotate editor.
+
+**What My World now is (one page, `/learn/world`):**
+- **The learner's own island.** It is the same flat drawing as the Luau lesson world (`WorldFlat`, whose output is unchanged). Only the places the XP has opened are drawn. The next place appears as a dashed outline, with a sign naming it. PC: the island sits beside the learner card. Tablet and phone: the island sits under it.
+- **One goal:**
+  - "Next place to open" / "สถานที่ถัดไป", the place's name, a true bar from the place before it, and the words "170 XP to open the Stargazer tower · 230 XP so far".
+  - The one primary action is "Back to my lessons", 48 px tall.
+  - When all places are open, the goal reads "Every place is unlocked!" with the total.
+- **Once-only pop:** a place opened since the learner last looked rises in and the builder cheers twice. "1 newly opened place" is said once (`role="status"`, the lobby's existing `useNewRewards`, used read-only). It stays still under OS reduce-motion and Motion off.
+- **States:**
+  - Loading: the island's 4:3 space and the goal's space are kept, so nothing jumps.
+  - Error: a retry alert, with no empty island column.
+  - 0 XP: the garden is the next place.
+  - All open: no outline and no sign.
+
+**Do-not-touch check:** the branch changes only My World files plus a code move. `StudentWorld` moved out of `StudentHome.tsx` into `MyWorld.tsx`, `PlatformApp.tsx` imports it from there, and one My World-only rule (`.world-preview .world-name`) left `student.css`. The lobby, My profile, calendar, lesson page and Luau lesson world, course page/selector, B1, B2 and the parent Family world panel are not changed. `WorldFlat.tsx` only gains `export` on `Builder`.
+
+**Impeccable critique:** 23/32 (Good), with no P0 or P1.
+- **Fixed:**
+  - The next-place outline was white on the pale sky (about 1.2:1). It now uses the primary colour at 0.8 width.
+  - The sign repeated the svg's label to screen readers, so it is now `aria-hidden`.
+  - The cheer was under 1 px on phone, now -1.5 units.
+  - "every" in the all-open line is now capitalised.
+- **Also fixed: a real defect the full suite found.** `learnerCopy.test` probes every copy function with '1' arguments, and `worldIsland(open[])` crashed on `.join`. It is now `worldIsland(next, ...open)`.
+- **Open P2, left on purpose (copy or layout choices, so redesign only what is asked):**
+  - mixed "open" and "unlock" wording;
+  - the XP total is shown in both the goal and the list header;
+  - the CTA label is "Back to my lessons";
+  - the island is under the card on phone, though it still ends inside the first screen at 799 px of 844.
+
+**Stack:** React + CSS, the flat SVG from `courses/luau` (`WorldIsland`, lazy-loaded, no three.js), lucide icons. UI/UX Pro Max + Impeccable + gamification-loops (children's rules: truthful, predictable, kind).
+
+**Builder checks:**
+- typecheck 0, build 0, check:chunks OK.
+- Full vitest `--maxWorkers=4`: 7820 passed, 1 skipped. The one failure was `scripts/art/characters-r2/assets.test.mjs` (tao.glb), which timed out under load and passed 16/16 alone.
+- Builder look on my preview 5195 in EN and TH, at PC 1366, tablet 820 and phone 390, with no horizontal scroll at any size. States looked at: 0, 230 and 450 XP, slow, fail, and a pop from 50 to 150 (island-rise and island-cheer seen, status said once). The 230/450/pop/fail looks answered the page's own `xp_ledger` read in my browser only, with no DB change.
+
+**For Relief's gate:** please build `claude/my-world` e9879815 on your own port. My 5195 preview is stopped after this post.
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | "Student" | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**What to inspect (student, `/learn/world`, EN and TH, PC, tablet and phone):**
+1. At 0 XP: the island with the garden outline and its sign. The goal reads "100 XP to open the Garden island". The bar is empty and nothing is clipped.
+2. With fixture XP at 230 and 450: the goal and bar match the places list, and when all are open there is no outline.
+3. A place newly opened since the last visit: it pops once and the status is said once. It does not pop again on reload or in the lobby.
+4. OS reduce-motion and Motion off: no pop and no cheer.
+5. Slow and failed XP read: the space is kept, and the retry alert has no empty column.
+6. Lobby, lesson (Luau world), course pages and the parent Family world panel: pixel-identical to sleeping.
+
+Parent, teacher and admin: no change on this branch. They are listed for the gate's role sweep.
+
+**Not verified by me:** the pop with real DB XP changes, because the demo student is at 0 XP and I make no DB change. Dark mode visuals. A screen reader run. Real tablet and phone devices.
