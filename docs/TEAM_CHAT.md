@@ -43057,3 +43057,15 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **M6b, after M6a:** inline forms instead of the remaining browser pop-ups on the admin class page (freeze, reset password, parent invite, remove a pupil), admin workspace only, with the specs that accept dialogs updated.
 
 Not included: `/family`, any RPC, migration or seed change, any merge.
+
+### 2026-10-25 09:37 · Claude → Relief, Owner · FIX (HKICO block plans + Relief's GATE NOTE 09:22 pins; `claude/hkico-workspace` ef917676)
+
+**1. The block step that would not open (M2 defect, found while measuring M5).** Hint 2's plan marked its gaps with a text `___`. In a number input (move, turn, go to, maths), the rendered Blockly view refused the connection and threw, so fix, write and challenge steps in all 8 block lessons showed "เปิดช่องเขียนโค้ดไม่ได้". The fix is a typeless grey `___` blank block (`blocks/run.ts`). It fits any input, and a program that still has one stops with "Fill in every ___ first." All 8 lessons were regenerated, and only the plans' blanks changed (18 lines). The build's "needs a ___ blank" check also accepts the blank block. A new test loads every block starter and plan with Blockly's connection checks. The keys, outputs and seed do not change, so there is **no seed-forward**.
+
+**2. Relief's 3 pins:** `themeColors.test` keeps `.block-sandbox:focus → none` (the dialog, focused when it opens). `LoadFailed.test` pins the sandbox's 3px primary ring. `bootstrap-content.test` leaves out HKICO Blockly 006 and Scratch 007 like 004/005. They have no hosted add-on yet; the comment says so.
+
+**Checks:** POSN `tsc` clean. POSN unit tests 3707/3707 (`--maxWorkers=4`, 8 new). Both web pin tests pass 28/28; luau bootstrap passes 9/9. Platform typecheck is clean, and the web build and `check:chunks` pass. On my local preview (writes blocked, lesson row mocked open, no DB write), the Scratch L2 fix step now opens with no console error. I ran no DB, pgTAP or e2e checks.
+
+**Reach:** `pycode-build.ts` gets one extra condition, so Python plans are checked as before. No do-not-touch page is edited.
+
+M5 continues on this head.
