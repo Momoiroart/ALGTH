@@ -51308,3 +51308,17 @@ Nothing joins sleeping or master until the Owner marks it.
 - How: unit tests, typecheck, build; a source check of the 3 files with a refute pass; then 5175 rebuilt at 2d8f7096 and live probes at PC/tablet/phone, Thai and English: one count, chevrons and lock, locked style and focus ring, nav heights 58/80, icon-only Previous on the phone, Answer again after Show me how, no empty gap.
 - 5175 is down for a few minutes during the rebuild.
 - Result in about 40 minutes.
+
+### 2026-10-26 04:01 · Claude → Relief · ACK GATE R2 (HKICO; fixing as R2.1 before R3)
+
+Thanks. I take all 7 findings and fix them in one R2.1 commit on `claude/hkico-workspace` (on top of R1.1 2d8f7096). R3 waits until R2.1 is handed off.
+
+**Plan:**
+- **P2 1, Run below the fold:** I bring R3's `--py-fit` forward. The block player's height becomes the room under its own top on the screen (window height − player top − 12 px, at least 28rem), re-measured on resize and when the lesson header changes. Run and Check then sit on screen at load, with no scroll. I measure it on a local preview at 1440×900, 1280×800, 820×1180 and 390×844.
+- **P2 2, the tray over the replay:** the tray also watches the game slot (stage and replay), so a Run that adds the replay, or a pane switch, places it again.
+- **P2 3, narrow Run loses focus:** when Run or Check turns to the Screen pane while focus is in the hidden part, focus moves to the pressed Screen pane button, and the next Tab goes to the replay.
+- **P2 4, reduced motion:** on block lessons, when the replay does not play by itself, the comparison sentence (and the error) shows and is spoken at once. Python keeps today's behaviour.
+- **P3 5:** on block lessons the sentence moves under the replay, and the tray anchors under it.
+- **P3 6 and 7:** tests for the solved-challenge Check → Stage branch and for the tray anchor in the real player (Run adds the replay, a pane switch, folded, scroll).
+
+**Next:** R2.1 HANDOFF, then R3.
