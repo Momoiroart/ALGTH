@@ -109,7 +109,7 @@ export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null 
   if (!rows.length) return <p className="ops-muted">{ctx.copy.noPupils}</p>;
   return <ul className="admin-fees-pupils">{rows.map(({ pupil, roundCharge, sessionCharges }) => {
     const { copy, action } = ctx;
-    return <li key={pupil.student_id}>
+    return <li key={pupil.student_id} tabIndex={-1}>
       <div className="admin-fees-head">
         <strong>{pupil.display_name}</strong>
         <span className="admin-fees-chip" data-choice={String(pupil.choice)}>{pupil.choice === true ? copy.choiceYes : pupil.choice === false ? copy.choiceNo : copy.choiceNone}</span>
@@ -120,7 +120,8 @@ export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null 
         }}>{copy.withdraw}</button>}
       {/* Withdrawing deletes the pupil's charges and money received (41h), so it asks first, inside the row. */}
       {pupil.choice !== null && asking === pupil.student_id && <InlineAsk text={copy.withdrawConfirm(pupil.display_name)} ok={copy.withdraw} cancel={copy.cancel}
-        onOk={() => { setAsking(null); void action.run(write('withdraw_fee_choice', { p_student: pupil.student_id }), copy.withdrawn, ctx.failure); }}
+        // The ask and then the Withdraw button go away, so focus waits on the row (it keeps its key) instead of dropping to the page.
+        onOk={() => { askFrom.current?.closest('li')?.focus(); setAsking(null); void action.run(write('withdraw_fee_choice', { p_student: pupil.student_id }), copy.withdrawn, ctx.failure); }}
         onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
       {pupil.choice === false && <p className="ops-muted">{copy.noAfterNo}</p>}
       {pupil.choice === true && (roundCharge ? <ChargeCard key={roundCharge.chain_id} chain={roundCharge} label={copy.roundCharge} ctx={ctx} />

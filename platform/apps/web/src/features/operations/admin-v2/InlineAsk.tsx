@@ -13,7 +13,8 @@ export function InlineAsk({ text, ok, cancel, field, onOk, onCancel }: {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); }
   }} onSubmit={event => { event.preventDefault(); onOk(field ? input.current!.value.trim() : ''); }}>
     {field ? <label id={id} className="ops-field">{text}<input ref={input} type="email" required maxLength={254} autoComplete="off" /></label> : <p id={id}>{text}</p>}
-    <button type="submit" className="admin-classes-primary">{ok}</button>
-    <button ref={safe} type="button" onClick={onCancel}>{cancel}</button>
+    {/* Focus lands on Cancel, so the buttons carry the question too; screen readers would otherwise read only "Cancel". */}
+    <button type="submit" className="admin-classes-primary" aria-describedby={field ? undefined : id}>{ok}</button>
+    <button ref={safe} type="button" aria-describedby={field ? undefined : id} onClick={onCancel}>{cancel}</button>
   </form>;
 }

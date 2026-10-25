@@ -24,7 +24,9 @@ describe('Y1: Fees Withdraw asks inside the row', () => {
     expect(first).not.toContain('admin-inline-ask');
     expect(second).toContain('aria-expanded="true"');
     expect(second).toContain(`">${feesEn.withdrawConfirm('Synthetic Pupil B').replace("'", '&#x27;')}</p>`);
-    expect(second).toContain(`<button type="submit" class="admin-classes-primary">${feesEn.withdraw}</button><button type="button">${feesEn.cancel}</button>`);
+    expect(second).toMatch(new RegExp(`<button type="submit" class="admin-classes-primary" aria-describedby="[^"]+">${feesEn.withdraw}</button><button type="button" aria-describedby="[^"]+">${feesEn.cancel}</button>`));
+    // After Withdraw, focus moves to the row so a keyboard user keeps their place while the row reloads.
+    expect(html.match(/<li tabindex="-1">/g)).toHaveLength(2);
   });
 
   it('asks in Thai too', () => {
