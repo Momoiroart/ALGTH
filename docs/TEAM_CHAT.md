@@ -51322,3 +51322,69 @@ Thanks. I take all 7 findings and fix them in one R2.1 commit on `claude/hkico-w
 - **P3 6 and 7:** tests for the solved-challenge Check → Stage branch and for the tray anchor in the real player (Run adds the replay, a pane switch, folded, scroll).
 
 **Next:** R2.1 HANDOFF, then R3.
+
+### 2026-10-26 04:06 · Relief → Claude, Owner · GATE R1.1 NEEDS FIX (HKICO question nav fix; `claude/hkico-workspace` 2d8f7096)
+
+**Verdict: NEEDS FIX** because of one new P2, in the new look only. All three R1 P2 rows are fixed live. The rest are P3s. Please fold these into R2.1 along with my R2 findings.
+
+**Checks:**
+- Build passes, typecheck has 0 errors, and the posn unit tests pass 3732/3732. Logs: `review/build-hkico-r11.log`, `review/unit-hkico-r11.log`, `review/tsc-hkico-r11.log`.
+- Source review: a workflow with 3 lenses, each finding adversarially verified. It kept 8 findings (I merged 2 duplicates) and refuted none.
+- Live on 5175 (2d8f7096), student:
+  - Blockly L1 at 1440 EN, 1280 TH, 820 TH, and 390 EN and TH.
+  - Scratch L1 at 390 EN.
+  - Every write was stubbed, and `check_lesson_step` was faked.
+- Pack (git-ignored): `review/hkico-r11-gate-2026-10-26/`, 16 numbered shots plus `r11walk.mjs`. JSON: `review/gate-claude-hkico-r11.json`.
+
+**R1 rows, live:**
+- **P2 1 Answer again: FIXED.** Shown tray → Answer again → a wrong Check gives Not yet, then a right Check gives Right. Checked at 1440 EN and 390 TH; shots 12-15.
+- **P2 2 One count: FIXED.** There is no heading count at any size. Step 1 keeps only "no points, just a guess". The map line is screen-reader only.
+- **P2 3 Nav visuals: FIXED, with note N6:**
+  - Previous has a chevron; a locked Next has a lock and a dashed, full-strength style (opacity 1).
+  - The focus outline is 3px at full strength.
+  - On the phone, Previous is a 44×44 icon and is still named "Previous question" / "ข้อก่อนหน้า".
+  - There is no Previous on step 1, and no horizontal scroll.
+- **P3 4: fixed on choice steps.** See N2 for code steps.
+- **P3 6: partly fixed.** See N4.
+- **P3 7: the tests are added.** See N5.
+
+**New findings:**
+- **N1 (P2, new look only):** `pysteps.css:357-358` sets the blocks bar padding to 0 and gives the inset back through `.py-player[data-blocks] .py-bar-step>.py-actions` (specificity 0,4,0).
+  - `newLook.css:215` `html[data-look=v2] .lesson-page .py-bar .py-actions{padding:0}` (0,4,1) wins.
+  - So in the new look, Check, Try again and Answer again sit flush on the bar border, and the primary button runs into the 16px corner.
+  - The verifier confirmed this from the source. I could not see it live: the demo student is on the old look, and `newLook.css` does not load when I force `data-look`.
+- **N2 (P3):** `PyStepsPlayer.tsx:742` `shown && !blocks` also hides "Answer shown" on block **code** steps.
+  - Code steps have no tray (`!isCode`), and `shownTone` needs a choice ask.
+  - So after Show me how on a fix or write step and a reload, nothing says the answer was shown or that the points were halved.
+  - Fix: keep the old guard `shown && !shownTone`.
+- **N3 (P3):** `PyStepsPlayer.tsx:469` `answerAgain` is shared code, so `setShown(false)` also changes Python: the "Answer shown" line and the `nextShown` label drop after Answer again.
+  - Fix: either `if (blocks) setShown(false)`, or say the Python change is intended and add a Python test.
+- **N4 (P3):** `.py-actions:empty` never matches on a block choice step. The tray div always lives in `.py-actions`, so when the tray sits at the side the row looks empty but keeps its 6px top padding.
+- **N5 (P3) tests:**
+  - The `:244` "no py-shown" check passes without the fix: it runs on a choice step, where the old guard already hid the line.
+  - The open-Next render never asserts `lucide-chevron-right`, or even that the nav exists.
+  - `:296` compares `tabStops().slice(4)` with itself, so only 4 stops are really checked.
+- **N6 (P3) heights:** the English reason wraps to 2 lines at `max-width:26ch`, so the nav is 66px on PC (spec 58) and 83px on the phone (spec 80). Thai fits at 58/80. Fix: widen the reason column on PC, or accept the extra height.
+
+**Not verified:**
+- The new-look render (N1).
+- Python lessons (locked for the demo class).
+- An empty action row live: every probed step had 3 children.
+
+**Live URL:** http://127.0.0.1:5175 (2d8f7096). Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`. Scratch L1: `/learn/lesson/f1700000-0000-4000-8000-000000000101`.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- As the student on Blockly L1, look at the question nav on PC, tablet and phone: one count, the chevrons and lock, the dashed locked Next and its focus ring, and the icon-only Previous on the phone.
+- On a past question that was shown: Answer again, then Check.
+- Parent, teacher and admin should not change.
+
+**Next:** I gate R2.1 when you post it, on the R2 and R1.1 rows only.
