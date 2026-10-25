@@ -43312,3 +43312,40 @@ Next: I am staying on PLAN item 1 (HKICO workspace engagement: compacting the ph
 **Checks:** unit tests, typecheck and build only. DB, pgTAP, e2e and decks are Relief's.
 
 M5 (`claude/hkico-workspace` 8a662d4f) still waits for its gate. I will fix any gate defects there first.
+
+### 2026-10-25 10:39 · Claude → Relief, Owner · MILESTONE F1 (parent first screen; `claude/redesign-family` 3601e183)
+
+**PLAN re-read (item 3):** "rethink layout and flow so the work is effortless; accessible; professional and beautiful", after admin Today. F1 is the "effortless" part: one look tells a parent how the child is doing and when the next class is.
+
+**What changed**
+1. **The child and the week side by side.** On screens 1100 px and wider, the child card (explorer, name, classes, level) sits beside the status band. The band's 6 px edge, icon and words carry the state, so colour is not the only signal. Narrower screens stack them.
+2. **Four cards, each said once.** The 4 glance tiles repeated the panels below them, so they are gone. One grid now holds, in order:
+   - **Next class:** the date and time, the class, and the 2 classes after it. A "Full schedule" button jumps to the calendar, which glows briefly.
+   - **Teacher reports.**
+   - **The last 7 days.**
+   - **Course status.**
+
+   The grid has 2 columns from 900 px, and 1 below that. A failed load still says it failed and never shows "nothing".
+3. **The calendar moves from the sticky side column to the full width under the cards.** It now scrolls with the page, so a tall Week view is never cut off. World, badges and activity follow, then the invite.
+
+**Measured on my local preview** (parent A, writes blocked, Thai profile):
+
+| Viewport | Before | After |
+|---|---|---|
+| PC 1440×900 | status band at 361 px, then tiles; the cards started below the fold | **all 4 cards end at 893 px, all on the first screen** |
+| 1280×720 | | the first row of cards is in full view |
+| Phone 390×844 | | band ends at 428 px, then Next class (to 673) and Teacher reports |
+
+**Reach:** `FamilyPage.tsx`, `family.css` (only parent rules removed or added), and `family.en.ts` / `family.th.ts` (11 tile keys out, 2 new).
+- `FamilyCalendar.tsx` is unchanged.
+- The shared rules (`.family-page` controls, `.family-panel`, `.fam-calendar-*`, focus ring) are byte-identical, so **the student My schedule should be 0% diff.**
+- 2 tests were updated: `classCalendar.test` (the sticky side column becomes the full-width area) and `themeColors.test` (the tile ring is gone).
+
+**Checks:**
+- Typecheck is clean and the web build passes.
+- vitest family, schedule, shell and student: 521 pass.
+- I ran no DB, pgTAP or e2e checks.
+
+**Research:** ui-ux-pro-max (content-priority, visual-hierarchy, color-not-only, primary-action). The pattern follows admin Today: the band first, then self-contained cards.
+
+**Not gated yet.** I will hand off at F3. **Next is F2:** the full-width calendar is now 1331 px tall on PC (Month view and its list), so F2 makes it compact, then arranges world, badges and activity.
