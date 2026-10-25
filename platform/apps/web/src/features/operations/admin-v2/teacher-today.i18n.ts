@@ -11,7 +11,7 @@ export const teacherTodayEn = {
   allClearHint: 'Nothing is waiting for you. Plan your next teaching day in the calendar.',
   reports: 'My reports', openReports: 'Open reports',
   toWriteKpi: 'To write', waitingKpi: 'Waiting for admin', sentBackKpi: 'Sent back',
-  myClasses: 'My classes', goTo: 'Go to',
+  myClasses: 'My classes', goTo: 'Go to', filters: 'Filters',
 };
 export const teacherTodayTh: typeof teacherTodayEn = {
   needYou: (n) => `มี ${n} เรื่องที่รอคุณ`,
@@ -25,5 +25,5 @@ export const teacherTodayTh: typeof teacherTodayEn = {
   allClearHint: 'ไม่มีงานที่รอคุณ วางแผนวันสอนถัดไปได้ในปฏิทิน',
   reports: 'รายงานของฉัน', openReports: 'เปิดรายงาน',
   toWriteKpi: 'ต้องเขียน', waitingKpi: 'รอผู้ดูแลตรวจ', sentBackKpi: 'ถูกส่งกลับ',
-  myClasses: 'ชั้นเรียนของฉัน', goTo: 'ไปที่',
+  myClasses: 'ชั้นเรียนของฉัน', goTo: 'ไปที่', filters: 'ตัวกรอง',
 };

@@ -727,11 +727,11 @@ async function teacherChecks(run: RoleRun) {
   });
 
   await openPage(page, '/teach/classes');
-  const picker = page.locator('.ops-workspace > label.ops-field select').first();
+  const picker = page.locator('.teacher-class-switch').first(); // M5b: class buttons, or the drop-down past 12 classes
   const roster = page.locator('#accounts table.ops-grid');
   await recorder.check('teacher: Classes shows the preview class and its pupil', async () => {
     await expect(page.locator('.ops-workspace')).toBeVisible();
-    const options = (await picker.count()) ? await picker.locator('option').allInnerTexts() : [];
+    const options = (await picker.count()) ? await picker.locator('option, button').allInnerTexts() : [];
     const incomeTab = await page.locator('.app-navigation a[href="/teach/income"]').count();
     const pupils = (await roster.count()) ? await roster.locator('tbody th[scope="row"]').evaluateAll(cells => cells.map(cell => cell.firstChild?.textContent?.trim() ?? '')) : [];
     if (hosted) {

@@ -1,5 +1,7 @@
 import { adminBoardEn, adminBoardTh } from '../../i18n/admin-v2';
 import { RoomBoard } from './admin-v2/RoomBoard';
+import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
+import './admin-v2/teacher-today.css';
 import { AdminPeriodBoard } from './admin-v2/AdminPeriodBoard';
 import { buildPeriodBoard } from './admin-v2/periodBoardModel';
 import { ClassCoverQueue } from './admin-v2/ClassCoverQueue';
@@ -336,7 +338,18 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           <div id={filtersId} hidden={!filtersOpen} onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
           }}>{exportToolbar}{filterFields}</div>
-      </> : <>{exportToolbar}{viewOptions}{filterFields}</>}
+      </> : admin ? <>{exportToolbar}{viewOptions}{filterFields}</>
+        // Teachers (M5b): the admin toolbar idea, with the filters behind one button.
+        : <div className="admin-v2 teacher-calendar-tools">
+          <div className="teacher-calendar-toolbar">{viewOptions}{exportToolbar}
+            <button ref={filtersToggle} type="button" aria-expanded={filtersOpen} aria-controls={filtersId}
+              onClick={() => filtersOpen ? closeFilters() : setFiltersOpen(true)}>
+              {(auth.locale === 'en' ? teacherTodayEn : teacherTodayTh).filters} ({Object.values(filters).filter(Boolean).length})
+            </button></div>
+          <div id={filtersId} hidden={!filtersOpen} onKeyDown={event => {
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
+          }}>{filterFields}</div>
+        </div>}
       {preview && admin && view !== 'day' ? <AdminPeriodBoard view={view} toolbar={calendarToolbar}
         input={periodInput} dataCurrent={dataCurrent} selectedDate={selectedDate}
         allSessions={data.sessions} catalogCourseTitles={catalogCourseTitles} courseForSession={resolveCourse}

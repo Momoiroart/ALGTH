@@ -33,6 +33,8 @@ import { classRegisterTh } from '../../i18n/class-register.th';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
 import './admin-v2/school-today.css';
 import './admin-v2/class-page.css';
+import './admin-v2/catalog-pages.css';
+import './admin-v2/teacher-today.css';
 import { ClassBrowser } from './ClassBrowser';
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { classBrowserTh } from '../../i18n/class-browser.th';
@@ -44,6 +46,7 @@ import {
 
 // D4 (Owner, 29 Sep): the four branches; classes and rooms share this canonical text (K3).
 const BRANCHES = ['Samyan', 'Pinklao', 'Ekkamai', 'Online'] as const;
+const TEACHER_CLASS_BUTTONS = 12;
 
 type AddMode = keyof typeof classPageEn.modes;
 type Card = { username: string; temporary_password: string };
@@ -538,15 +541,17 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       <button>{copy.assign}</button>
     </form>
   );
-  // The new view summarises lessons per pupil; the per-lesson columns open on request (M1).
-  const lessonColumns = !v2 || perLesson;
+  // The new view summarises lessons per pupil; the per-lesson columns open on request (M1; teachers since M5b).
+  const summary = (v2 || !admin) && lessons.length > 0;
+  const lessonColumns = !(v2 || !admin) || perLesson;
+  const eachLesson = lessons.length > 0 && <button type="button" aria-pressed={perLesson} onClick={() => setPerLesson((on) => !on)}>{pc.eachLesson}</button>;
   const rosterTable = <div id="accounts" className="ops-scroll" tabIndex={0} role="region" aria-label={algonova ? copy.pupilsRegion : copy.progressGrid}>
     <table className="ops-grid">
       <thead>
         <tr>
           <th scope="col">{copy.student}</th>
           <th scope="col">{copy.account}</th>
-          {v2 && lessons.length > 0 && <th scope="col">{pc.lessonsDone}</th>}
+          {summary && <th scope="col">{pc.lessonsDone}</th>}
           {lessonColumns && lessons.map((l) => <th scope="col" key={l.id}>{localized(l.title, locale)}</th>)}
         </tr>
       </thead>
@@ -583,7 +588,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
                 {group && (v2 ? <details className="admin-row-menu"><summary>{pc.manage}<span className="school-today-sr-only">: {name(m.student_id)}</span></summary>{group}</details> : group)}
               </th>
               <td>{noLogin ? copy.noLogin : frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
-              {v2 && lessons.length > 0 && <td className="admin-roster-done">
+              {summary && <td className="admin-roster-done">
                 <span className="admin-roster-meter" aria-hidden="true"><span style={{ inlineSize: `${Math.round(done / lessons.length * 100)}%` }} /></span>
                 <span>{pc.done(done, lessons.length)}</span>
                 {stuckCount > 0 && <small className="ops-flag">{pc.checkIn(stuckCount)}</small>}
@@ -734,7 +739,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               {!algonova && <div hidden={mode !== 'accounts'}>{createStudentsForm}</div>}
             </section>
             <div className="admin-roster-head"><p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>
-              {lessons.length > 0 && <button type="button" aria-pressed={perLesson} onClick={() => setPerLesson((on) => !on)}>{pc.eachLesson}</button>}</div>
+              {eachLesson}</div>
             {rosterTable}
             {cardsBlock}
             {inviteBlock}
@@ -745,6 +750,51 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           </div>}
         </section>
       </>
+    );
+  }
+
+  if (!admin) {
+    // Teacher class page (M5b): the classes as one row of buttons, then the teacher's work first (pupils, lesson
+    // access) and the class setup last. Same parts and writes as before; only order and look change.
+    return (
+      <div className="admin-v2 teacher-classes">
+        {/* A row of buttons stops scanning well past a dozen classes; then the labelled drop-down stays. */}
+        {shownClasses.length <= TEACHER_CLASS_BUTTONS
+          ? <div key="picker" className="admin-segments teacher-class-switch" role="group" aria-label={copy.classLabel}>
+            {shownClasses.map((c) => <button type="button" key={c.id} aria-pressed={c.id === current} onClick={() => setClassId(c.id)}>
+              {classLabel(c)}{(c.declined_at || c.needs_admin_review) && <span>{c.declined_at ? t.classDeclined : t.reviewPending}</span>}</button>)}
+          </div>
+          : <label key="picker" className="ops-field teacher-class-switch">
+            {copy.classLabel}
+            <select value={current} onChange={(e) => setClassId(e.target.value)}>
+              {shownClasses.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}{c.declined_at ? ` · ${t.classDeclined}` : c.needs_admin_review ? ` · ${t.reviewPending}` : ''}</option>)}
+            </select>
+          </label>}
+        <section key="manage" className="ops-class-manage admin-class-page" aria-label={selected.name}>
+          {heading}
+          {facts}
+          {reviewBlock}
+          {declinedBlock}
+          {!declined && <section className="admin-class-panel teacher-class-section" aria-labelledby={`${ids}-people`}>
+            <h3 id={`${ids}-people`}>{pc.tabs.people} ({roster.length})</h3>
+            <p className="ops-muted">{t.teacherRosterHelp}</p>
+            {(canManageAccounts || eachLesson) && <div className="admin-roster-head"><p className="ops-muted">{canManageAccounts && (algonova ? copy.rosterAlgonovaHelp : t.rosterHelp)}</p>{eachLesson}</div>}
+            {rosterTable}
+            {cardsBlock}
+            {inviteBlock}
+          </section>}
+          {canManageAccounts && !algonova && <section className="admin-class-panel teacher-class-section" aria-labelledby="lesson-access">
+            <h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
+            {lessonAccess}
+          </section>}
+          <section className="admin-class-panel teacher-class-section" aria-labelledby={`${ids}-setup`}>
+            <h3 id={`${ids}-setup`}>{t.groupSetup}</h3>
+            <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
+            {algonovaNote}
+            {detailsPanel}
+          </section>
+        </section>
+      </div>
     );
   }
 

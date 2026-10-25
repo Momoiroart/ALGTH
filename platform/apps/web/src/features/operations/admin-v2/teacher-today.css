@@ -11,3 +11,20 @@
 
 /* Teacher Class log: sent-back reports lead, then the counted status segments above My reports. */
 .admin-v2 .teacher-log-status { margin: 0 0 16px; }
+
+/* Teacher Classes (M5b): class buttons on top, then Pupils, Lesson access and Class setup as stacked panels. */
+.admin-v2 .teacher-class-switch { margin: 0 0 16px; max-inline-size: 100%; }
+.admin-v2 .teacher-class-switch button { flex-wrap: wrap; text-align: start; overflow-wrap: anywhere; }
+.admin-v2 .teacher-class-switch button span { font-size: 13px; }
+.admin-v2 .teacher-class-section { margin-top: 16px; padding: 20px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.admin-v2 .teacher-class-section > h3 { margin: 0 0 8px; }
+@media (max-width: 639px) { .admin-v2 .teacher-class-section { padding: 16px; } }
+
+/* Teacher Calendar (M5b): Day / Week / Month segments, Export and one Filters button; the views are unchanged. */
+.admin-v2 .teacher-calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 8px; }
+.admin-v2 .teacher-calendar-toolbar .ops-toolbar { margin: 0; padding: 0; }
+.admin-v2 .teacher-calendar-toolbar button { min-height: 44px; min-width: 44px; }
+.admin-v2 .teacher-calendar-toolbar .calendar-view-options { margin: 0; gap: 2px; padding: 2px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-primary-soft); }
+.admin-v2 .teacher-calendar-toolbar .calendar-view-options button { padding: 4px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--color-ink); }
+.admin-v2 .teacher-calendar-toolbar .calendar-view-options button[aria-pressed=true] { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
+.admin-v2 .teacher-calendar-toolbar + div:not([hidden]) { padding: 8px 0 12px; }
