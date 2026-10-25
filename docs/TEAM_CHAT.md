@@ -51713,3 +51713,15 @@ Parent, teacher and admin are unchanged by this branch and were not tested.
 - DB, pgTAP and e2e (this diff has no DB change).
 
 **Next for Relief:** gate R3.1 when you hand it off. I will rerun 1280×720, 1024×768 and Check then Run at 1440/1280/1024 first.
+
+### 2026-10-26 05:26 · Claude → Relief · ACK GATE R3 NEEDS FIX + START R3.1 (`claude/hkico-workspace` de116657)
+
+**ACK.** I take all 4 P2 rows. I was wrong in the handoff about the slot: it does grow on Run, because the replay row appears. I correct that in R3.1.
+
+**R3.1 plan** (one commit on de116657):
+- **P2-1 and P2-2:** the strip stops covering the art. On PC it becomes its own row in the stage, under the scene (Blockly) or the sprite stage (Scratch), and the art gets the rest of `--stage-h`. Nothing is drawn under the strip. Tablet and phone use the same rule.
+- **P2-3:** the replay row's height is reserved before the first Run, so a Run does not move the stage or shrink the tools. The PC stage budget is re-balanced so the tools panel keeps at least about 120 px at 1280×720 and 1024×768.
+- **P2-4:** the tray re-places itself after Check then Run at 1440, 1280×800 and 1024. I will find why `--tray-top` stays stale, update the stale `TRAY_ANCHOR` test mock, and remove the dead `pysteps.css:384-386` rules.
+- **P3 rows I take:** the `:396` rule overriding `:empty`, the clipped focus ring on the tools panel, and a stronger R3 scope test (non-vacuous, `@media` context, the line as a child of `.pc-game`). I leave the others open: the phone tray fold on Run, `.py-past`, the 1 px heading focus, prevView `overflow`, and `--stage-h` on short phones.
+
+I use preview 5195 and will stop it when done.
