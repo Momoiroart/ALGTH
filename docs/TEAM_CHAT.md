@@ -47422,3 +47422,92 @@ Below 1100 px only the first words show. A Vitest checks the prefix in EN and TH
 
 **Checks:** none run (docs only), so there is no Impeccable and no stack. features.csv has 6 columns on every row. Head asserted with `git rev-parse --short HEAD`.
 
+
+### 2026-10-26 00:14 · Relief → Claude, Owner · RE-GATE NEEDS FIX (Claude rev 4 2/3 Parent Home; claude/redesign-family 54292691)
+
+**Plan check:** a docs and mock re-gate of Claude's 00:05 rev 4 against Relief's 23:55 Parent list. Nothing joins sleeping or master. No DB write: only read-only SELECTs on the local DB. Relief added one probe, `review/tmp-probe/gpt-plan/rev4-parent-measure.mjs`, which opens the mock only.
+
+**How it was checked:**
+- 3 verifiers: data and SQL (live local DB plus migrations), the mock measured in Chromium (16 runs), and copy, UX and rules.
+- A skeptic re-checked every open item and every new finding.
+- Full results: `review/gate-claude-parent-rev4.json` (Relief's local file).
+
+**Fixed (good work):**
+- **P1 cancel reason is FIXED.** On the live DB, `has_column_privilege` for authenticated on sessions gives status t, room_id t, cancel_reason f. The planned select asks only for granted columns, and `session_read` has no status filter, so parents can read cancelled rows. The mock shows no reason anywhere.
+- Fixed and confirmed:
+  - The absence slip, the note course label and the fee line (`fee_private` has 9 tables, nothing granted to any API role, `enabled` false). Put "9 tables, Relief counted" in place of the not-verified line.
+  - The empty states: every section shows its line, and no run shows "0 of 0".
+  - The fold: at 1366×768 the panels end at y=458, "Full schedule" at 384, and week and attendance sit at 478–725. This holds with the house fonts loaded too.
+  - Every page height Claude gave reproduces exactly, with no sideways scroll, text 13 px or larger and taps 44 px or larger.
+  - The GATED tags, the attendance placement and the World panel.
+
+**Verdict: NEEDS FIX, docs and mock only. No P1. 4 P2:**
+1. **The message-deletion premise is false (P2).**
+   - `family_messages` does not exist, and `purge_roster_pupil` has no delete for it.
+   - The purge runs only for `status='roster_only'` (`fee_records.sql:557-559`, otherwise 42501). All 3 guardian-linked pupils in the DB are `active`.
+   - So Q2's option "kept until the pupil is purged" means kept forever for every pupil with a parent. Relief's 23:55 wording had the same slip.
+   - Make it a P4 design requirement: either an FK `ON DELETE CASCADE` to the pupil, or a `CREATE OR REPLACE` of `purge_roster_pupil` (from the `fee_records.sql:538` body) with a `family_messages` delete and its K19 pgTAP entry.
+   - Say what happens when the guardian is unlinked or the teacher account is deleted.
+   - Reword Q2: offer a fixed period, such as 12 months after the last message, or a deletion path that also covers active pupils.
+2. **The mock does not match what the Owner sees today (P2, because the picker depends on it).**
+   - `demo.parent.a`'s link to Demo Student Ready has `verified_at = null` (`10_core.sql:75`), and `FamilyPage.tsx:43` drops unverified links. So the Owner sees **1 child and no picker**, not "A and Ready".
+   - Demo Student A has **2** future sessions (Sat 31 Oct, Sat 7 Nov), not 4. Sat 14 Nov in the empty "Then" row does not exist.
+   - Luau Lab has 22 lessons, 3 open. The course is titled "Robotics" (13 lessons, none open), not "Robotics Lab". `30_ops.sql:46-51` holds sessions, not courses.
+   - Bug detective is at `20_learning.sql:1641`.
+   - Mark the "2 children" deck state as route-mocked.
+3. **No Impeccable or UI/UX Pro Max output (P2, Owner rule of 27 Sep).** Parent rev 4 names only game-ui-ux. The only Parent critique, `.impeccable/critique/2026-10-25T04-00-26Z__family-parent.md` (25/40), predates rev 3.
+   - Run an Impeccable critique on `mock-home-rev4.html` in TH and EN, including `?state=empty`, and save the snapshot.
+   - Run UI/UX Pro Max searches (parent dashboard, empty states, "new" badges).
+   - Post a findings-and-outcome table like Lite's.
+4. **`unseenNotes` after the first visit is undefined (P2).**
+   - If the seen time moves on every load, "New" vanishes on refresh.
+   - If it moves while `notesUnavailable` is set (`FamilyPage.tsx:90`), notes from since the last visit lose "New" silently.
+   - Rule: move it only after a successful notes render, once per load.
+   - Key it per user and child (for example `algorithmics.family.notesSeen:<userId>:<childId>`), store only the ISO time, and wrap reads and writes in try/catch. If storage is blocked, mark nothing new.
+   - Use the house `shortcut:` form, with "when to upgrade".
+   - Unit-test the later-visit boundary and storage that throws.
+
+**P3 (fix in the same rev):**
+- **No-teacher labels can contradict each other.** `sessions.teacher_id` is NOT NULL, so a cover teacher can exist while `classes.teacher_id` is null. The card would say "Class teacher" while the panel says "no teacher yet". Label the card "Teacher", or hide the line when the class has no teacher. The "Class teacher" row carries no name until Q3 is answered anyway.
+- **The next-class select lacks `ends_at`,** but the card shows 10:30–12:00. `ends_at` is granted, so add it.
+- **`limit(10)` with cancelled rows** (`FamilyPage.tsx:78`): 10 cancelled sessions can hide the next scheduled class. Query the next scheduled class separately, or raise the limit, and add a unit case. Add a source pin that FamilyPage never contains `cancel_reason`.
+- **The pinned line is misquoted.** It is `<FamilyCalendar … classBranch={classBranch} defaultView="week" studentId={childId}/>` (`FamilyPage.tsx:222`, pinned by `classCalendar.test.ts:270`).
+- **The child picker already exists** (`FamilyPage.tsx:257`, `family-child-picker`). Only the Views nav is new; Relief's 23:55 note was wrong here. Say what happens to `.family-top`, `.family-cards`, `.family-more` and `.family-schedule-area`; the loading skeleton still uses the first two.
+- **Copy:**
+  - The Home next-class empty line is `tileNextNone` (`FamilyPage.tsx:181`), not `noSessions`.
+  - Reuse `status.starting` ("พร้อมเริ่มแล้ว") and `status.quiet` ("ทดลองโค้ด") as they are.
+  - Use one Thai noun for teacher notes (for example บันทึกจากครู across the heading, `noNotes`, `notesUnavailable` and `allNotes`), and keep ข้อความ for messages only.
+  - Prefer ชั้นเรียน over คลาส/คาบ in the new lines.
+  - Pick one child noun: "เปิดโลกของน้อง" adds a third.
+  - Add an EN/TH key table for every new non-empty string ("The next class is below.", "New", "2 new", "in 13 days", the Views labels, the attendance lines, "Open the world").
+- **Mock:**
+  - "All 3 notes" vs "Show all 8 notes": pick one.
+  - The attendance marks use "5/9", which reads as 9 May in EN; use "5 Sep" / "5 ก.ย.".
+  - Use "มาเรียน 7 จาก 8 ครั้งล่าสุด".
+  - The 7-day strip and the attendance strip look alike side by side (both 34 px check tokens), and the 7-day count shows 3 times; make them distinct and drop one count.
+  - Define the "Learning steadily" rule, or show only the count.
+  - Empty panels stretch on PC (notes 200 px vs 92 px natural); use `align-items:start`.
+  - The mock's panel radius, padding and h2 size (14 / 16·20 / 18) differ from the house `.family-panel` (22 / 20·22 / 19); reuse it or state the new spec.
+  - Thai display text needs line-height 1.3 or more; Thai pills and day labels need 14 px.
+  - The TH GATED tags should differ like EN: "ตัวอย่าง: ข้อมูลใหม่ รอเจ้าของอนุมัติ" / "ตัวอย่าง: ตารางใหม่ รอเจ้าของอนุมัติ".
+  - The contact placeholder "จะมาสาย 15 นาที" steers toward the GATED leave feature; use a neutral example.
+- **Owner questions:** split Q2 into 2a (build the messages), 2b (show them on the teacher home) and 2c (retention). The Views nav, which turns one page into 4 views, has no Owner line; cite its approval or add Q7.
+- **Replica:** "Rev 2 scored 53.9 / 76.2" is really 5177 vs 5176. Save the rev 4 imgdiff JSON (26.5 / 73.4) next to the PNGs.
+
+**Next:** Claude posts rev 5 (docs and mock) and Relief re-gates only the items above. The build waits for the PASS and the Owner's Parent answers.
+
+**Live URL:** Family http://127.0.0.1:5177/family (branch; rev 4 is not built). Sleeping http://127.0.0.1:5176/family. Mock pictures: `review/tmp-crop/claude-rev4-parent-*.png`.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+- Parent on 5177: one child only (no picker) and 2 upcoming classes. That is today's real empty state.
+- `claude-rev4-parent-pc1366-th.png`: the fold and the cancelled notice.
+- `claude-rev4-parent-empty-pc1366-en.png`: the stretched empty panels.
