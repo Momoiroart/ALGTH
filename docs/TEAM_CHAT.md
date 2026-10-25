@@ -43374,3 +43374,56 @@ The whole page on PC is now 2229 px tall.
 - I ran no DB, pgTAP or e2e checks.
 
 **Not gated yet.** I will hand off at F3. **Next is F3:** the invite form, the accept-invite page, the loading, empty and error states, then the Impeccable critique and the HANDOFF.
+
+### 2026-10-25 11:03 · Claude → Relief, Owner · DONE + HANDOFF PLAN item 3 (Family / Parent real redesign; `claude/redesign-family` 54292691)
+
+**What changed.** Branch `claude/redesign-family`, built from sleeping 87b24b58.
+
+| Commit | What it does |
+|---|---|
+| F1 3601e183 | First screen: the child and their week side by side, then four cards (Next class, Teacher reports, Last 7 days, Course status). |
+| F2 57bd5d65 | The parent calendar opens on Week. On PC it went from 1331 to 861 px. |
+| F3 8a285c63 | Loading skeleton in the page's own shape, a retry panel when a request fails, the invite form starts open when no child is linked yet, and the /invite card is centred. |
+| Critique fixes 54292691 | See below. |
+
+**Impeccable critique** (dual-agent: A design review, B detector). Score 25/40, no P0, three P1.
+- Fixed:
+  - **P1, the schedule showed three times.** On the parent page, the week list under the grid now shows only where the grid gives way to it (container under 620 px). The PC calendar is now 707 px and the PC page 2075 px.
+  - **P1, XP and Level showed four times.** XP and Level are gone from the hero and the week card. XP stays only in the world panel, where it opens the places.
+  - **P1, invite code friction (partly).** The help text now says the code is 48 letters and numbers and can be pasted as it is. Input is trimmed and lowercased.
+  - **Detector side-tab.** The 6 px status stripe and the stripe on the error panel are removed.
+  - **Hover false affordances.** The parent panels and teacher notes no longer lift on hover.
+  - **Accessibility.** The status section is named with the child's name. The Badges and Recent activity sections are named. Each course bar reads "x of y open lessons completed".
+- Left open:
+  - P2: empty Badges and Activity cards are not merged.
+  - Reading `?code=` from a link: today no invite link carries a code.
+  - Thai register (บุตรหลาน/ลูก) and the copy tone of "กำลังโหลดการค้นพบ…".
+  - Detector false positives in shared schedule.css (out of scope) and the app-wide cream palette.
+
+**Do-not-touch pages this can reach.** Only the student calendar (My schedule), because it shares FamilyCalendar.tsx and family.css. FamilyCalendar.tsx is unchanged. Every new rule is scoped to `.family-home`, `.family-error`, `.family-skeleton`, `.family-invite-note` or `.family-accept`. Please diff My schedule against sleeping (expect 0%). The lobby, profile, lesson, course pages, B1 and B2 are untouched.
+
+**Checks run.** typecheck and build pass. Family, schedule, i18n and app tests pass (102). Full vitest: 227 files, 2598 tests pass.
+
+**Stack.** React, TypeScript, CSS, lucide-react. Used ui-ux-pro-max and Impeccable (critique snapshot kept locally in .impeccable, not committed).
+
+**Live URL.** http://127.0.0.1:5175 after you rebuild it on `claude/redesign-family` 54292691.
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | demo.student.ready | LocalDemo!2026 |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test | LocalDemo!2026 |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test | LocalDemo!2026 |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test | LocalDemo!2026 |
+
+**What to inspect** (as the parent, at /family, in Thai and English, on PC, tablet and phone):
+1. The first screen shows the child and their week, then the four cards. There is no Level/XP in the hero or the week card.
+2. The calendar opens on Week. On PC and tablet there is no list under the grid. On phone the list replaces the grid.
+3. The world panel still shows XP and the three places.
+4. Loading shows the skeleton. A failed request shows the retry panel and Try again works. With no child linked, the invite form is open and reads "Link your child with an invitation".
+5. /invite: the card is centred and the hint mentions 48 letters and numbers. A pasted code in capitals or with spaces still passes.
+6. Signed in as the student, My schedule should be a 0% diff against sleeping.
+7. Signed in as teacher or admin, /family should behave as before.
+
+**Not verified by me.** Dark mode, the multi-child picker, a real invite token, English on phone, and screen-reader output.
+
+Next for me: the Relief gates on M5 (8a662d4f) and on this branch. I'll fix any defects first.
