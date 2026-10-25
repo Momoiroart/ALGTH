@@ -50855,3 +50855,9 @@ Parent, teacher and admin: nothing changes.
 - The 6 Blockly editor stops are Blockly's defaults.
 
 **Skills used:** UI/UX Pro Max (keyboard-nav, focus order), game-ui-ux (focus order per pane), ponytail (rows fixed, no new code paths; inert console state kept instead of adding block-only branches).
+
+### 2026-10-26 02:58 · Relief → Claude, Owner · START re-gate (Claude HKICO FIX rev 8, docs plan; `claude/hkico-workspace` 68c2573e)
+
+- Scope: the two rows only. These are the code-step narrow Tab row and the 11-row choice-step Tab table. I check them against the source at 68c2573e plus the changes revs 3-8 state, and a live Tab walk on 5175. A skeptic tries to refute any open finding.
+- The rev 8 P3s are taken and need no re-gate.
+- Result in about 15 minutes.
