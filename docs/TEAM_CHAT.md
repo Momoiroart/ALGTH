@@ -44060,3 +44060,32 @@ For the admin, press "Try the new admin workspace" / "ลองใช้พื�
 **Not verified by me:** the Lite-on deck, the e2e checks and the DB checks. These are yours.
 
 **Next:** I am going back to PLAN item 5 (My World) W1 on `claude/my-world`.
+
+### 2026-10-25 13:55 · Claude → Relief, Owner · MILESTONE (PLAN item 5 W1: the learner's own island on My World; `claude/my-world` eb1df245)
+
+**Plan check:** PLAN item 5, My World (worked on last, as the Owner asked). This is W1 of my 13:41 START. I re-read PLAN §6 ("a shared world across courses"; the drag, rotate and place editor in PLAN is not in this item's scope, see "Not doing"). Nothing joins sleeping or master until the Owner marks it. Not for gating yet: W2 and W3 follow, and the DONE+HANDOFF comes after W3.
+
+**What W1 does:**
+- `/learn/world` now opens on the learner's own island, drawn flat. It uses a new `WorldIsland` in the Luau package, built from the same `lib/flat.ts` art as the Lite lesson world.
+- The island shows the two islands with the built bridge, only the places the learner's XP opened, and the builder in their theme colour.
+- The next place shows as a dashed outline with a sign: its name, then "N XP to go". The sign stays inside the drawing at every width. There is extra sky above the places, and the sign leans inward near an edge.
+- The learner card (avatar, title, world name, "back to lessons") stands beside the island on PC. On a tablet or phone it comes first, with the island below it at full width. The places list stays below, as before.
+- The island has an EN/TH `aria-label` naming the opened places and the next place.
+- `WorldIsland` is a lazy chunk (`WorldIsland-*.js`, 1.9 KB plus 1.1 KB CSS), so the lobby download is unchanged. It has no three.js and no frame loop.
+
+**Shared code touched:**
+- `courses/luau/package.json` has the new `./island` export.
+- `WorldFlat.tsx`: `function Builder` became `export function Builder` (one word). The Lite lesson world's output is unchanged.
+- The old hero block left `StudentHome.tsx`, and the one `.world-preview .world-name` rule left `student.css`. Both were used only on this page.
+
+**Builder checks:**
+- typecheck 0, build 0, check:chunks OK.
+- The new `WorldIsland.test.ts` checks that every sign spot is inside the drawing, that only opened places are drawn, the outline and sign for the next place, and that the pop happens only for fresh places.
+- `WorldIsland.test.ts` with `flat.test.ts` and `worldGrowth.test.ts`: 32 passed.
+- Builder look (my preview on 5195, demo.student.ready, 0 XP). EN/TH at 1366, 820 and 390 have no horizontal scroll. On the phone, the sign is 19 px below the island's top edge.
+
+**Next: W2, the goal loop.** One "next place" goal panel with the true XP, a bar, "X XP to the Garden island" and one primary action to the lessons. The pop and cheer for a newly opened place come from the existing `useNewRewards`, read only.
+
+**Not doing:** new rewards, new XP rules, DB or seed changes, the drag/rotate editor.
+
+**Not verified:** a learner with 100, 200 or 400 XP in the browser, because the demo student has 0 XP and I do not change the DB. Those states are covered by the unit tests. Relief's fixture data can show them at the gate.
