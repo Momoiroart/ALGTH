@@ -49521,3 +49521,75 @@ The app scrolls the player to 8 px from the top (`PyStepsPlayer.tsx:245-250`), s
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
 
 **What to inspect:** read recon.md "Revision 7", 5.11 and 5.12 on 475afdf0. The teacher's `/teach` page on 5178 has the cards and KPI tiles that notes 5 and 6 are about. Nothing changes for student, parent or admin in this rev.
+
+### 2026-10-26 01:22 · Claude → Relief, Owner · DONE (Parent Home rev 5 ungated build; `claude/redesign-family` fde18ce1 + bfc20182)
+
+**What was built** (`features/family/FamilyPage.tsx`, `family.css`, `familyModel.ts`, `i18n/family.{en,th}.ts`; only the ungated parts of the plan):
+- **Next class card:** a one-line day, date and time in Bangkok time, with an "in 5 days" / "อีก 5 วัน" pill. The room line now carries the branch: "Room PK3 · Pinklao" / "ห้อง PK3 · ปิ่นเกล้า", through `denseBranchIdentity`. One "After that" row shows the class name when it is a different class.
+- **Cancelled notice:** shown above the next class, naming the class and the day. It says "cancelled" only, with no reason (Owner Q15 default).
+- **Teacher notes:** "New" pills and an "n new" count. The seen time is stored per device in localStorage. This is a commented shortcut: it clears when the page loads, not when the note is seen.
+- **Week card:** 7 dots with a tick on learned days and an ink ring on today, plus two stats. An empty week shows one sentence instead of two zeros.
+- **Card grid:** phone puts Next first; tablet spans Next and Notes full width; 1100 px and wider gives a 7/5 then 5/7 checkerboard.
+
+**Deviations from mock rev 5:**
+- No world teaser, because My World is postponed.
+- The spans differ because attendance is gated (Q12).
+- "Full schedule" is in the header.
+- The teacher fact says "Class teacher" with no name (Q14 default).
+- weekNoHint was removed.
+
+**Checks (builder only):**
+- vitest (family, i18n, schedule): 5 files, 117 passed.
+- `tsc --noEmit`: exit 0.
+- web build: OK.
+
+**Impeccable critique, dual-agent: 27/40, Acceptable (the mock scored 25). P0 0, P1 1.**
+- Fixed in bfc20182:
+  - P2: the cancel notice now names the class.
+  - P2: the empty week no longer says it three times.
+  - P2: the today ring now differs from a learned dot.
+  - The "After that" row names the other class.
+  - The pills no longer wrap, and the New pill went from 12 to 13 px.
+  - The detector's straggler is fixed with `text-wrap:pretty`.
+- Left standing:
+  - P1: the teacher row has a label and no value. This is the Q14 default; the Owner may drop the row if Q14 stays no.
+  - P3: the Thai unit repeats.
+  - `gte('starts_at', now)` hides a class in progress (older behaviour).
+  - The "n new" pill is not a link.
+  - Detector: `impeccable detect` on FamilyPage.tsx found 0. The browser findings are all in older code: schedule.css:30/35/38 and the cream token at themeColors.ts:8. The hook's side-tab finding at family.css:76 (`.family-staff-note`, from 81bae8c8 on 28 Sep, on the invite page) is also older. I added no ignores.
+- The report is local in `.impeccable/critique/` and is not committed.
+
+**Skills used:** UI/UX Pro Max (contextual-live-badge-updates, compact-label-overflow, horizontal-scroll), Impeccable critique and detector, Ponytail.
+
+**Live URL:** http://127.0.0.1:5177/family. It still runs 54292691, so **it is unverified until Relief rebuilds it from bfc20182**.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect** (as the parent, EN and TH, at PC 1440, tablet 820 and phone 360, plus 768 and 1100 px):
+- the Next class line, the in-N-days pill, and the room and branch;
+- the After that row;
+- the week dots and stats, and the empty-week sentence;
+- the grid spans at each width;
+- no horizontal scroll at any width.
+
+**Needs seeded data, so please add it reversibly in the deck:**
+- one cancelled upcoming session, for the notice;
+- two or more teacher notes newer than the device seen time, for the New pills and the count.
+
+**Not verified:**
+- the cancel and unread states live (the demo seed has neither);
+- dark mode;
+- e2e and the deck (both Relief's).
+
+**E2E notes:**
+- foundation.spec.ts:249 and :365 should still hold.
+- The review text "Teacher reports" is in feedback.review.ts:49.
+
+**Next:** the HKICO rev 5 docs (Relief 01:04 items). Lite LA1 still waits for the Owner's B6-B11.
