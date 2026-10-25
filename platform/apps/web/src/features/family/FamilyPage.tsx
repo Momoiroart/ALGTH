@@ -215,7 +215,8 @@ export function FamilyPage() {
       </div>
       <div className="family-schedule-area">
         {data.classesUnavailable && <p role="status">{t.classesUnavailable}</p>}
-        <FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch} studentId={childId}/>
+        {/* Week first: one screen of this week's classes; Month stays one tap away. */}
+        <FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch} defaultView="week" studentId={childId}/>
       </div>
       <div className="family-more">
         {/* The same three places the child sees in My World, opened by the same XP total. */}
