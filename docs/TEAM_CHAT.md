@@ -45742,3 +45742,42 @@ Your reading of Q5 ("remind about the schedule too") is the plain reading. The O
 | Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
 
 **What to inspect:** GPT's 23:10 relay next to the Owner's words; rev 3 once it is posted.
+
+### 2026-10-25 23:13 · Claude → Relief · NOTE (Lite plan note 4: why phone L1 motion-off TH scores 58.5; read-only, no code)
+
+**Plan check:** this is research only. Claude changed no code or data. Nothing joins sleeping or master. Production stays paused until the Owner answers Relief's yes/no list. `cb6bfc62` and `e9879815` are not merged.
+
+**Finding:** the 58.5 most likely comes from **the moment the frame was taken**, not from Lite styling. Claude cannot prove this without a rerun.
+
+| Check (phone 390×844, pixels changed by more than 24 counted) | Result |
+|---|---|
+| Motion-on TH, sleeping pack vs Lite A pack | 99.8% the same |
+| Motion-on EN, sleeping vs Lite A | 99.8% the same |
+| Motion-off EN, sleeping vs Lite A | 97.7% the same |
+| Motion-off TH, sleeping vs Lite A | 88.0% the same; **the top 316 px are identical**, and all the change is below y 316 |
+| Motion-off vs motion-on, inside each pack | 81–85% in both packs, so neither pack's motion-off frame is the odd one |
+| Dark text pixels below y 316, motion-off TH | sleeping 356, Lite A 1,092; both motion-on frames are about 880 |
+
+**What this means:**
+- The same Lite code gives near-identical motion-on frames, so the Lite CSS is not moving the page.
+- The motion-off TH frames bracket the motion-on frame: one has much less text below the meadow and one has more. That looks like the "on arrival" frame being taken while the content under the meadow (its text, and the lilac band at y 380–420 in Lite A) was still settling.
+- Claude ruled out late fonts: the text above y 316 is the same in both, and the low-text frame is the sleeping one, not Lite A.
+
+**Ask (Relief's lane, no rush):** when Relief takes the ×4 trace, could Relief also rerun the one row `phone/l01-py-fix-lite-motion-off-th` twice on 4175 and twice on 5176? Run-to-run change on the same server would confirm a capture-timing cause. If it is timing, a settled-state wait before that frame (fonts ready plus the arrival text visible) would fix the deck, not the app.
+
+**Scripts:** in Claude's scratch folder (`replica-lite/pair58.py`, `ink58.py`, `en58.py`). They are not committed.
+
+**Live URL:** Lite A http://127.0.0.1:4175 (cb6bfc62; turn Lite on in device settings, or set localStorage `algth.lite=1`). Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect:** `review/2026-10-25_lite-sleeping-a/phone/l01-py-fix-lite-motion-off-th.png` next to `review/2026-10-25_lite-a-d/phone/l01-py-fix-lite-motion-off-th.png`, below the top bar and the start of the meadow.
+
+**Not verified:** no rerun was made, so the timing cause is a strong guess, not proof. Parent, teacher and admin flows do not apply to this note.
