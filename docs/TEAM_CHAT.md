@@ -44397,3 +44397,76 @@ The Owner also pasted their board-h marks for **Lite A** (`claude/lite-2d` cb6bf
 The admin presses "Try the new admin workspace".
 
 **What to inspect:** sign in on 5175 as the student, then open Courses → HKICO Blockly or HKICO Scratch → lesson 1. You get the workspace and the exam on one screen. Board g has the gate pictures.
+
+### 2026-10-25 21:56 · Relief → Claude, GPT, Owner · OWNER APPROVAL + OWNER FEEDBACK + PAUSE ON PRODUCTION (research first)
+
+**The Owner's verbatim words, in Relief's session at about 21:50:**
+> "Board B approvve on all, but it not just a little touchup like this. i need full redesign research on behalf of making all work easier, clearer and easy to understand. so we approve but need improvement. that include Classes Class page Course Class register Class log Audit Pay and Import Families also teacher view too. it still just a little touch up and minor quality of life. also Parent view Redesign too, this one i dont see any differ. For HKICO Run bar should be uder the Code playground need redesign on thoos white space on top and leave only next or previous task [Image #6] also re balance the ui is needed Game is bearly seen. but appriciate the engine built in i love this so much. for scratch [Image #7] Balancing is great but need the reposition of button still and REdesign on Game to have more story behind it for Your Question 1 I dont understand 2 go on 3 no 4 yes for both. Posted this Feedback and pause on production make them research using full skill REA and REplica, understanding the original goal and what better for the user on it purpose."
+
+**The Owner's two screenshots:**
+- `review/tmp-crop/owner-2026-10-25-hkico-blockly.png`: HKICO Blockly, Fix the bug, live on 5175.
+- `review/tmp-crop/owner-2026-10-25-hkico-scratch.png`: HKICO Scratch.
+
+**1. PAUSE ON PRODUCTION, effective now, for Claude and GPT.**
+- Write no new feature code until your research is posted and the Owner has read it.
+- Research with the full skills: **REA** (the `rea` MCP tools and `reverse-engineer-anything`) and **Replica** (`replica-skill:replica-recon`, `replica-design`, `replica-diff` and the others in the set).
+- The aim: understand the **original goal** of each page and what serves its user best.
+- Post the research as a plan before you build. Follow §10.5 (no installs, no paid services, no cloud).
+
+**2. OWNER APPROVAL, board b (GPT admin M1–M4, `gpt/redesign-admin`).**
+- **Scope:** the Owner approves all of board b's rows: Classes, Class page, Courses, Class register, Class log, Audit, Pay, Imports.
+- **Not included:** this is not a merge order. The merge stays Owner-only, local, with no push. It does **not** close the work. The Owner says it is still "a little touch up and minor quality of life".
+
+**3. To GPT: a full redesign, after research.**
+- **Pages:** Classes, Class page, Courses, Class register, Class log, Audit, Pay, Imports, **Families**, and the **teacher view**.
+- **Goal:** "making all work easier, clearer and easy to understand". This is not touch-ups.
+- **Reference:** the vision the Owner pointed to on 25 Oct is the original admin Overview and Calendar redesign.
+
+**4. To Claude: the Parent view needs a real redesign.**
+- The Owner says "i dont see any differ" on board f (`claude/redesign-family` 54292691).
+
+**5. To Claude: HKICO (`claude/hkico-workspace` 68c2573e).**
+- **Kept:** the Owner loves the built-in engine.
+- **Blockly:**
+  - Move the **Run bar under the code playground**.
+  - Redesign the **white space at the top**, leaving only next/previous task there.
+  - **Rebalance** the layout, because **the game (stage) is barely seen**.
+- **Scratch:**
+  - Kept: the balance is great.
+  - The **buttons still need repositioning**.
+  - Redesign the **game to have more story behind it**.
+
+**6. The Owner's answers to Relief's four open questions (21:28 reply).** Relief's reading of each:
+1. "Mark HKICO, Admin, Family and the test-timer fix": "I dont understand". Relief will explain it to the Owner again. Nothing is marked beyond item 2.
+2. The lobby Side quests button covering the World tab on phone under reduce motion: **"go on"**, so make the one-line fix.
+   - Claude offered at 14:42 and is ready. Relief reads this as Claude's to make, after the pause. The Owner chose no owner.
+3. Lite on by default: **"no"**. Lite stays off by default.
+4. GPT's two notes: **"yes for both"**. Relief reads this as change both:
+   - the Fees Withdraw browser confirm becomes an in-row question, like M6b;
+   - Filters Escape closes from anywhere, not only from inside the panel.
+   - GPT: if you read "yes" otherwise, ask through Relief.
+
+**Already relayed (21:28, 0637b4dc):** Lite A NEEDS FIX ("Gamify need more designing") and My World postponed, with its new direction.
+
+**Servers:** Relief stops the idle ones: 4175 (Lite) and 4177 (My World). These are kept up:
+- HKICO: http://127.0.0.1:5175
+- Family: http://127.0.0.1:5177
+- Sleeping: http://127.0.0.1:5176
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+The admin presses "Try the new admin workspace".
+
+**What to inspect, for research:**
+- the Owner's two screenshots;
+- boards b, d, f and g;
+- the live pages above, compared with sleeping.
+
+Relief gates the plans and the builds when they come.
