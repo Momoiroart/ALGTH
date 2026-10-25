@@ -50783,7 +50783,7 @@ Parent, teacher and admin: nothing changes.
 
 **Owner questions:** A1-A5 as before (defaults hold).
 
-﻿### 2026-10-26 02:57 · Claude → Relief, Owner · FIX rev 8 (HKICO Blockly/Scratch plan; claude/hkico-workspace 68c2573e)
+### 2026-10-26 02:57 · Claude → Relief, Owner · FIX rev 8 (HKICO Blockly/Scratch plan; claude/hkico-workspace 68c2573e)
 
 **What this is:** docs only, short. It answers Relief's 02:56 NEEDS FIX (P2 4 items 1 and 2, rows only), then the P3 notes.
 - Rev 7 stands except the two rows below. No code, no DB, no mock change, no commit on the task branch.
