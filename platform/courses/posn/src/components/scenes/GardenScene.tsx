@@ -213,7 +213,7 @@ function CoachLine({ text, unseen = false }: { text: string; unseen?: boolean })
   const [shown, setShown] = useState(text);
   const spoken = useLiveLine(text);
   useEffect(() => {
-    if (!text || still()) { setShown(text); return; }
+    if (!text || still() || liteMoves()) { setShown(text); return; }
     const parts = graphemes(text); let k = 0; setShown('');
     const timer = setInterval(() => { k += 1; setShown(parts.slice(0, k).join('')); if (k >= parts.length) clearInterval(timer); }, 28);
     return () => clearInterval(timer);

@@ -15,9 +15,12 @@
   html[data-lite]:not([data-reduced]) .flat-cast[data-pose=speak][data-alt] .flat-wun{animation:lite-nod-b .36s ease-out both!important}
   html[data-lite]:not([data-reduced]) .flat-cast:not([data-alt]) .flat-slime[data-lifted]{animation:lite-jump-a .42s cubic-bezier(.3,1.4,.5,1) both!important}
   html[data-lite]:not([data-reduced]) .flat-cast[data-alt] .flat-slime[data-lifted]{animation:lite-jump-b .42s cubic-bezier(.3,1.4,.5,1) both!important}
-  html[data-lite]:not([data-reduced]) .flat-cast .flat-slime[data-grown]{animation:lite-grow .4s cubic-bezier(.34,1.56,.64,1) both!important}
-  html[data-lite]:not([data-reduced]) .flat-cast[data-error] .flat-slime:not([data-lifted]){animation:lite-wobble .48s ease-in-out both!important}
-  html[data-lite]:not([data-reduced]) .flat-cast :is(.flat-tag,.flat-mark,.flat-say){animation:lite-pop .26s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast:not([data-alt]) .flat-slime[data-grown]{animation:lite-grow-a .4s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-alt] .flat-slime[data-grown]{animation:lite-grow-b .4s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-error]:not([data-alt]) .flat-slime:not([data-lifted]){animation:lite-wobble-a .48s ease-in-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-error][data-alt] .flat-slime:not([data-lifted]){animation:lite-wobble-b .48s ease-in-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast:not([data-alt]) :is(.flat-tag,.flat-mark,.flat-say){animation:lite-pop-a .26s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-alt] :is(.flat-tag,.flat-mark,.flat-say){animation:lite-pop-b .26s cubic-bezier(.34,1.56,.64,1) both!important}
   html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i{animation:lite-spark .44s ease-out both!important}
   html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i:nth-child(2){animation-delay:60ms!important}
   html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i:nth-child(3){animation-delay:120ms!important}
@@ -42,9 +45,12 @@
 @keyframes lite-nod-b{0%,100%{scale:1}35%{scale:1.05 .95}65%{scale:.98 1.03}}
 @keyframes lite-jump-a{0%{translate:0 30%;scale:1.1 .85}45%{translate:0 -12%;scale:.92 1.1}100%{translate:0 0;scale:1}}
 @keyframes lite-jump-b{0%{translate:0 30%;scale:1.1 .85}45%{translate:0 -12%;scale:.92 1.1}100%{translate:0 0;scale:1}}
-@keyframes lite-grow{0%{scale:.6}60%{scale:1.08}100%{scale:1}}
-@keyframes lite-wobble{0%,100%{translate:0 0}25%{translate:-5% 0}50%{translate:5% 0}75%{translate:-3% 0}}
-@keyframes lite-pop{from{opacity:0;scale:.6}}
+@keyframes lite-grow-a{0%{scale:.6}60%{scale:1.08}100%{scale:1}}
+@keyframes lite-grow-b{0%{scale:.6}60%{scale:1.08}100%{scale:1}}
+@keyframes lite-wobble-a{0%,100%{translate:0 0}25%{translate:-5% 0}50%{translate:5% 0}75%{translate:-3% 0}}
+@keyframes lite-wobble-b{0%,100%{translate:0 0}25%{translate:-5% 0}50%{translate:5% 0}75%{translate:-3% 0}}
+@keyframes lite-pop-a{from{opacity:0;scale:.6}}
+@keyframes lite-pop-b{from{opacity:0;scale:.6}}
 @keyframes lite-spark{0%{opacity:0;scale:.2}50%{opacity:1;scale:1.25}100%{opacity:1;scale:1}}
 /* The island scenes (PLAN item 4 L2), as full mode plays them: the slime games and the letter train, the garden and the
    celebrations. Each rule is full mode's own (the file:line it mirrors is the scene's source of truth); idle loops

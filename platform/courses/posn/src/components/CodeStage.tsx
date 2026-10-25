@@ -17,7 +17,7 @@ export { valueAt };
 import { softMark } from '../stage/jump.ts';
 import { sentMark } from '../stage/run.ts';
 import { GameStage } from './GameStage.tsx';
-import { still } from './scenes/beat.ts';
+import { liteMoves, still } from './scenes/beat.ts';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 
@@ -135,7 +135,7 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
     if (!box || !now || box.scrollHeight <= box.clientHeight) return;
     const view = box.getBoundingClientRect(); const line = now.getBoundingClientRect();
     const shift = line.top < view.top ? line.top - view.top - 8 : line.bottom > view.bottom ? line.bottom - view.bottom + 8 : 0;
-    if (shift) box.scrollTo({ top: box.scrollTop + shift, behavior: still() ? 'auto' : 'smooth' });
+    if (shift) box.scrollTo({ top: box.scrollTop + shift, behavior: still() || liteMoves() ? 'auto' : 'smooth' });
   }, [r, col]);
   const [landed, setLanded] = useState(0); const last = useRef(mine);
   useEffect(() => { if (last.current !== mine) { last.current = mine; if (mine) setLanded(n => n + 1); } }, [mine]);

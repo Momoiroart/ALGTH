@@ -47,6 +47,7 @@ import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet }
 import { stageFor } from './stage/py.ts';
 import { rowViews } from './stage/run.ts';
 import './trace.css';
+import './components/liteMotion.css';
 import { focusPlan, TraceFocus } from './components/TraceFocus.tsx';
 import { focusText } from './focus-copy.ts';
 

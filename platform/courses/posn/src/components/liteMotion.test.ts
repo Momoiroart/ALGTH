@@ -33,6 +33,10 @@ describe('Lite A (PLAN item 4): Graphics Lite moves its flat 2D scenes; reduced 
     for (const rule of rules) expect(rule).toMatch(/^\s+html\[data-lite\]:not\(\[data-reduced\]\) /);
     expect(css.match(/@media[^{]*\{/g)?.every(query => query.includes('prefers-reduced-motion:no-preference'))).toBe(true);
     expect(css).not.toMatch(/infinite|garden-breathe|garden-firefly|garden-bob/);
+    // Every cast one-shot has a data-alt twin, so a second error or a repeated pose plays again.
+    for (const name of ['hop', 'shake', 'nod', 'jump', 'grow', 'wobble', 'pop']) expect(css).toMatch(new RegExp(`lite-${name}-a[\\s\\S]*lite-${name}-b`));
+    // Both lesson players load the Lite rules themselves, not only through the cast.
+    for (const player of ['../PyStepsPlayer.tsx', '../TracePlayground.tsx']) expect(readFileSync(new URL(player, import.meta.url), 'utf8')).toContain("import './components/liteMotion.css';");
     // The island scenes' 3D stays off in Lite (the flat scene is the one that moves).
     expect(readFileSync(new URL('./scenes/islandGate.ts', import.meta.url), 'utf8')).toContain("still() || document.documentElement.hasAttribute('data-lite') || liteCeiling()");
   });
