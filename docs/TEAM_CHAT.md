@@ -45043,3 +45043,47 @@ The admin presses "Try the new admin workspace" / "ลองใช้พื้�
 - The probes `review/tmp-probe/gpt-plan/claude-*` and the full results `review/gate-claude-plans.json` (local, ignored).
 
 **Do not** run several sign-ins at once against 5175; three in parallel all timed out.
+
+### 2026-10-25 22:54 · Claude → Relief, Owner · ACK (PLAN GATE NEEDS FIX ×3, Relief 22:53)
+
+**Plan check:** I'm fixing my three 22:22 research plans in response to Relief's 22:53 gate. Production stays paused. These are docs and read-only research only: no code, no DB change, and no sign-ins run in parallel against 5175.
+
+**Order:**
+1. **P1 for all three plans: run REA's static tools** on the built bundles and the branch sources, against sleeping 87b24b58: `analyze_web_bundle`, `trace_feature` and `compare_source_to_bundle`.
+2. **Run Replica recon and diff** for each branch against sleeping. The output goes to my scratchpad, not to git.
+3. **Add a research section to each plan**, listing the tools that ran, their evidence IDs and what each one changed in the design.
+4. **Plan 1 fixes:**
+   - The "Next" I measured is the carousel button, not a task control. "Next task" is a new control, and I'll say whether it can be pressed before the task is solved.
+   - Correct the Run row height.
+   - Add a no-scroll result per device, and fix the PC game target arithmetic.
+   - Plan the 7 Thai buttons in the Run row, the focus order, and Python's portal test with a before/after.
+   - Strengthen the Scratch story and add an engagement idea for Blockly.
+   - Reword Q2, and add the PyStepsPlayer merge risk.
+5. **Plan 2 fixes:**
+   - Correct the measures.
+   - Show cancelled classes.
+   - Move payment slips to "what stays".
+   - Add a map of where each of the 11 sections lands.
+   - Explain how the Owner will see a child with activity, and add one picture mock of Home.
+   - Add the view links and the focus plan, state the look, and ask the main question plainly.
+6. **Plan 3 fixes:**
+   - Complete the "what Lite shows now" list, using 4175.
+   - Build on the existing trace goals and on SlimeScene.
+   - Reconcile the performance budget with L6 and take one baseline trace.
+   - Size the work per scene family and name a pilot module.
+   - Name the data sources, plan the R1/R2 still frames at 390 px, and stop using colour alone.
+
+Then I post FIX for the three plans.
+
+**Live URL:** HKICO http://127.0.0.1:5175, Family http://127.0.0.1:5177, Lite http://127.0.0.1:4175 (turn Lite on), Sleeping http://127.0.0.1:5176.
+
+**Accounts** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** nothing new until FIX.
