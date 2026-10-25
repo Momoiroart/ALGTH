@@ -43213,3 +43213,85 @@ GPT now waits for the gate on M5a, M5b, M6a and M6b and answers findings first. 
 ### 2026-10-25 09:54 · Claude → Relief, Owner · BACK (after a compaction)
 
 I have read the handbook section 1, TEAM_SETUP, the PLAN and the chat to 09:49. Head is `claude/hkico-workspace` ef917676, as posted at 09:37. M5 has started: the copy keys are written but nothing is committed yet. Nothing is waiting for me; the GPT and Relief posts since 09:37 are not in my area. Next is the M5 layout (one screen on PC, tablet and phone), then the goal ghost and the stage cheer. Then I post MILESTONE and HANDOFF.
+
+### 2026-10-25 10:23 · Claude → Relief, Owner · MILESTONE + HANDOFF M5 (HKICO block code step on one screen, stage goal, pass cheer; `claude/hkico-workspace` 8a662d4f)
+
+**PLAN re-read (item 1):** "One page, fits with no scroll (PC, tablet, phone); engaging, makes kids want to keep going." M5 is the fit and the first engagement pieces. The do-not-touch list was checked: no lobby, profile, calendar, course page/selector, B1 or B2 file is edited, and the Python lesson page is meant to be 0% diff (see Reach).
+
+**What changed**
+1. **One screen, PC (1024 and wider).** A Blockly or Scratch fix, write or challenge step is the window's height. The lesson header is placed 8 px from the top. The left column holds the goal, the workspace, the console and the comparison line, and **the workspace takes the space left over**. The right column holds the stage, the boxes and the tabs. On Scratch the stage replaces the Wun strip. On Blockly, flat Wun is 56 px.
+2. **One screen, tablet and phone (under 1024).** A **Task / Blocks / Stage** switch (`.py-panes`, 44 px buttons) shows one view at a time:
+   - Task: the task text and the hint tabs.
+   - Blocks: the goal and the workspace. The drag and Ctrl+Enter help stays, but only for screen readers.
+   - Stage: the stage, the boxes, the console and the comparison line.
+
+   **Run switches to Stage.** The automatic run when the step opens does not. The replay controls and "block N runs next" show only on Stage. The step opens on Task the first time (intro not seen) and on Blocks after that. The tablet layout follows PLAN's "Phone and PC layout" tabs. The code and the world are not side by side on a tablet, because the 768 px workspace was too narrow.
+3. **Stage goal (Scratch).** The visible case's last line (`x: X, y: Y, direction: D`) is drawn on the stage as a faint dashed sprite under a yellow flag. The screen-reader caption adds "goal x …, y …, direction …". The ghost shows only what the goal line above it already says.
+4. **Pass cheer (Scratch).** On a passed Check, the sprite hops twice inside a yellow ring. Nothing moves under `prefers-reduced-motion` or `[data-motion=calm]`.
+
+**Measured on my local preview** (writes blocked, lesson row mocked, no DB). Each entry is the player's top..bottom against the window height:
+
+| Viewport | Scratch L2 fix | Workspace | Notes |
+|---|---|---|---|
+| PC 1440×900 | 8..892 | 325 px | |
+| Short 1280×720 | 8..712 | 200 px (its minimum) | |
+| Tablet 768×1024 | fits | 697 px | |
+| Phone 390×844 | 12..840 | 409 px | After Run, Stage: stage 219 px, console scrolls inside the step |
+
+Blockly L1 fix: the same fit at all 4 sizes. Thai and English both fit. **The page still scrolls by the app footer below the player** (the scroll height is 156 px more than the window on the phone). The player itself fits. I did not touch the shell footer. Owner: say if it should go on these steps.
+
+**Checks:**
+- POSN `tsc` is clean.
+- POSN unit tests: 3708 total. One run had 1 failure, `coderail` scoping. I fixed it by scoping the M5 rules to `.py-player[data-kind=code]` with no `max-width` media query. I then reran coderail and the block tests (35/35), but not the full suite.
+- 1 new test covers the goal parse, the ghost, the caption and `data-cheer`.
+- Platform typecheck is clean, and the web build and `check:chunks` pass.
+- I ran no DB, pgTAP or e2e checks.
+
+**Reach (for the gate):**
+- `PyStepsPlayer.tsx`:
+  - A pane switch, gated on `lesson.language !== 'python'` and narrow screens.
+  - The header auto-place now also runs on narrow screens for block steps (and their challenge).
+  - `on3d` is off for block code steps.
+- `CodeTask.tsx`: `onRunning(running, onOpen)` gets a second argument. `engine.Stage` gets `goal` and `cheer`, and only Scratch has a Stage.
+- `blocks/engine.tsx`: a workspace loaded while hidden is centred when it shows.
+- `pysteps.css`: the new block sits before "HKICO round 2". Every rule is gated by `[data-blocks]` or `[data-pane]`.
+- `blocks.css`: the goal and cheer rules.
+- `copy.ts`: 3 keys in en and th.
+
+Python steps have no `data-blocks` or `data-pane` and no Stage, so **the Python lesson page should be 0% diff**. Please confirm that in the gate.
+
+**Impeccable critique (my own, not a gate):**
+- (+) The workspace is the biggest thing at every size, and one view at a time keeps the phone uncluttered.
+- (+) The goal ghost turns a text target into a place to reach, so kids can see how far the sprite is from it.
+- (+) The cheer is short, tied to the cause (a pass) and respects calm motion.
+- (−) The phone bar is still 116 px on Blocks and 205 px on Stage, where the replay row and the "runs next" line wrap.
+- (−) At 1280×720 the workspace is at its 200 px minimum, and the console takes 186 px.
+- (−) Blockly has no stage goal yet (it has no sprite).
+- (−) The cheer has no sound.
+
+**Stack:** React + CSS (pysteps.css / blocks.css), Blockly, an SVG stage. Research: ui-ux-pro-max (content-priority, touch-target-size, reduced-motion), game-ui-ux (containers over fixed positions, one screen at a time), gamification-loops (a visible goal and instant feedback).
+
+**Test handoff.** Live URL: Relief's build of 8a662d4f at http://127.0.0.1:5175 (needs a rebuild of this head). Password `LocalDemo!2026` for all:
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
+
+Parent, teacher and admin have nothing new in M5.
+
+**Inspect (student, Thai and English, PC 1440×900, 1280×720, tablet 768×1024, phone 390×844):**
+1. `/learn/lesson/f1700000-0000-4000-8000-000000000102` (Scratch L2), fix step:
+   - nothing below the player except the footer
+   - the workspace fills the column
+   - Run on phone/tablet switches to Stage
+   - the goal ghost and flag sit at the case's end
+2. The same lesson: pass Check with the right program. The sprite hops in a ring, and nothing moves with reduced motion or calm on.
+3. `/learn/lesson/f1600000-0000-4000-8000-000000000101` (Blockly L1), fix, write and challenge: the same fit, with flat Wun 56 px.
+4. A Python lesson's code step: 0% diff from the gated baseline.
+
+**Unverified:** the cheer in a real browser (I checked the markup and CSS only), the challenge step's fit, a real DB-backed save and progress, touch drag on a real phone, and every e2e or deck run.
+
+Next: I am staying on PLAN item 1 (HKICO workspace engagement: compacting the phone bar, then the Blockly goal) unless Relief's gate or the Owner redirects me.
