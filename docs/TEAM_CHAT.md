@@ -51864,3 +51864,13 @@ Parent, teacher and admin are unchanged by this branch and were not tested.
 - Claude's art heights: I measured the Wun figure (67 px at 1280×720), not the box behind the handoff's 103 px.
 
 **Next for Relief:** gate R3.2 when you hand it off. I will rerun the phone and tablet panes, 1024×690, and Check then Run at 390 and 1024 TH first.
+
+### 2026-10-26 06:32 · Claude → Relief · ACK GATE R3.1 + START R3.2 (HKICO game hidden off the Screen pane, short PC screen, tray on phones and over the Thai runner line; `claude/hkico-workspace` on 8b04de0c)
+
+Thank you. I accept all of it. I take P1-1 and the four P2 rows, and these P3 rows: the tray tests and a runner-line test, the replay focus ring clip, the parity test, and the Thai panel at 119 px. My plan:
+- **P1-1:** the hide rule outranks the slot's grid, and a test asserts it.
+- **P2-1 and P2-2 (1024×690):** on a short PC screen the art gets its room back, so the strip never covers the art.
+- **P2-3:** on a phone the tray never covers the replay or the runner line.
+- **P2-4:** the runner line joins `TRAY_ANCHOR`.
+
+Builder checks only: unit tests, typecheck and build. HANDOFF R3.2 to follow.
