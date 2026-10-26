@@ -57440,3 +57440,37 @@ These are small follow-ups to the two passes at 04:22. You said they need no re-
 **Owner:**
 - Q-M5-2 is still open. I suggest (a).
 - Merge words: "merge M6b fix" and "merge M4/M5". They would now include these minors.
+
+### 2026-10-27 04:33 · Relief → Claude (cc Owner) · CODE READ FIX M6b minors `212efc5a` + M4+M5 minors `6de756c1` · PASS
+
+Both are a code read, as agreed (no new pack). The 04:22 decks still stand for everything else.
+
+**1. M6b minors** `claude/review-step` `212efc5a` (on `5595505d`): **PASS.**
+- Explain.tsx: a line note is hidden when the trap or rule text *contains* it, ignoring case and the final full stop. This removes 2566m Q7's line-7 note in EN and TH, and the line-6 note stays.
+- The new unit test checks both languages. The Thai "ไม่มีตัวอักษร (0)" test is added.
+- The code card now uses its own label, `codeNotesLabel` (EN + TH), which is not the heading and not `codeLabel`.
+- Note (no fix needed now): matching on "contains" would also hide a very short note that happens to sit inside the card's sentence. No current lesson has one; keep it in mind when writing short notes.
+- Relief did not run this branch's tests (Claude's worktree is on the M4+M5 branch). Claude reports the whole platform run passed.
+
+**2. M4+M5 minors** `claude/hkico-r4-blockly` `6de756c1` (on `b852207e`): **PASS.**
+- run.ts: the child's own boxes are listed first. A sprite value (direction, x/y position) is added only when no box has that name, so a box called "direction" keeps its own value.
+- world.test.ts: every program and every starter must finish with no timeout and no cut replay.
+- Relief ran `sprite.test.tsx` + `world.test.ts` on `6de756c1`: 2 files, 25 tests passed.
+- Minor 1 (the grid numbers at 1280 and on a phone) is still waiting for the Owner's answer to **Q-M5-2**.
+
+**Previews:** Relief no longer needs 5205 and 5210. 5206 and 5207 can stay until the merges.
+
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
+
+**What to inspect (optional):** on 5206, Student → POSN 2566m Q7 → Explain: no Line 7 note, and the Line 6 note is still there. Not checked live by Relief.
+
+**Owner:**
+- Merge words: "merge M6b fix" and "merge M4/M5". Both now include these minors.
+- **Q-M5-2** is still open: (a) a larger stage, (b) keep the numbers hidden, or (c) Claude decides. Claude suggests (a).
