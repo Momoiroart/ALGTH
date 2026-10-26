@@ -1,6 +1,8 @@
-import { createElement } from 'react';
+import { dom, resetDom, removeDom, elementsIn, reactProps } from '../payDialogTestDom';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { RoundList } from './AdminFees';
 import { feesEn, feesTh } from './fees.i18n';
@@ -24,7 +26,7 @@ describe('Y1: Fees Withdraw asks inside the row', () => {
     expect(first).not.toContain('admin-inline-ask');
     expect(second).toContain('aria-expanded="true"');
     expect(second).toContain(`">${feesEn.withdrawConfirm('Synthetic Pupil B').replace("'", '&#x27;')}</p>`);
-    expect(second).toMatch(new RegExp(`<button type="submit" class="admin-classes-primary" aria-describedby="[^"]+">${feesEn.withdraw}</button><button type="button" aria-describedby="[^"]+">${feesEn.cancel}</button>`));
+    expect(second).toMatch(new RegExp(`<button type="submit" class="danger" aria-describedby="[^"]+">${feesEn.withdraw}</button><button type="button" aria-describedby="[^"]+">${feesEn.cancel}</button>`));
     // After Withdraw, focus moves to the row so a keyboard user keeps their place while the row reloads.
     expect(html.match(/<li tabindex="-1">/g)).toHaveLength(2);
   });
@@ -37,5 +39,24 @@ describe('Y1: Fees Withdraw asks inside the row', () => {
 
   it('no longer uses the browser confirm', () => {
     expect(readFileSync(new URL('./AdminFees.tsx', import.meta.url), 'utf8')).not.toContain('window.confirm');
+  });
+});
+
+describe('O32: Withdraw is a danger action', () => {
+  afterAll(removeDom);
+  it('is red and warns that it clears every class of the pupil', () => {
+    expect(render(null)).toMatch(/<button type="button" class="danger"[^>]*>Withdraw choice</);
+    expect(feesEn.withdrawConfirm('Synthetic Pupil B')).toContain('in all their classes');
+    expect(feesTh.withdrawConfirm('Synthetic Pupil B')).toContain('ทั้งหมดของนักเรียนคนนี้');
+  });
+  it('a second OK while a withdraw is on its way does nothing', async () => {
+    for (const busy of [true, false]) {
+      const run = vi.fn(async () => {}), root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+      await act(async () => { root.render(createElement(RoundList, { round, classId: 'c1', roundNumber: 1, initialAsk: 's2', ctx: { copy: feesEn, action: { busy, message: '', run } } as never })); });
+      const form = elementsIn(dom.document.body).find(element => element.tagName === 'FORM') ?? null;
+      await act(async () => { reactProps(form).onSubmit({ preventDefault() {} }); });
+      expect(run, String(busy)).toHaveBeenCalledTimes(busy ? 0 : 1);
+      await act(async () => root.unmount()); resetDom();
+    }
   });
 });

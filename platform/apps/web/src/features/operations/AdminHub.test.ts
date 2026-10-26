@@ -18,16 +18,11 @@ const inWorkspace = (finance: boolean | null) => {
 };
 
 describe('admin tool hub', () => {
-  it('offers returning to the current workspace when preview is already on', () => {
-    const html = inWorkspace(null);
-    expect(html).toContain('Return to the current workspace');
-    expect(html).not.toContain('Try the new admin workspace');
-  });
-  it('offers the preview only to an admin account', () => {
-    expect(render()).toContain('Try the new admin workspace');
-    auth.roles = ['teacher'];
-    expect(render()).not.toContain('Try the new admin workspace');
-    auth.roles = ['admin'];
+  it('has no workspace switch of its own: Y3 moved it to the top bar', () => {
+    for (const html of [render(), inWorkspace(null)]) {
+      expect(html).not.toMatch(/Try the new admin workspace|Return to the current workspace|Old look|New look/);
+      expect(html).not.toContain('admin-v2-switch');
+    }
   });
   it('exposes every existing admin workspace and specific nested tool', () => {
     const html = render();

@@ -8,7 +8,7 @@ import { bangkokToday } from '../domain';
 import { denseUnassignedBranch, type DenseDayEntry } from '../denseDayModel';
 import { registrationApi } from '../registrations/api';
 import { adminTodayEn, adminTodayTh } from '../../../i18n/admin-today';
-import { adminBoardEn, adminBoardTh, adminV2En, adminV2Th } from '../../../i18n/admin-v2';
+import { adminBoardEn, adminBoardTh } from '../../../i18n/admin-v2';
 import { denseCalendarEn } from '../../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../../i18n/denseCalendar.th';
 import { useSharedAdminWorkspace } from './useAdminWorkspace';
@@ -30,7 +30,7 @@ export function AdminToday() {
   const signups = useQuery({ queryKey: ['today-signups', auth.session?.user.id], enabled: admin && workspace.enabled, queryFn: () => registrationApi.list('new') });
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(timer); }, []);
-  const copy = auth.locale === 'en' ? adminTodayEn : adminTodayTh, previewCopy = auth.locale === 'en' ? adminV2En : adminV2Th;
+  const copy = auth.locale === 'en' ? adminTodayEn : adminTodayTh;
   const date = bangkokToday(new Date(now));
   const summary = useMemo(() => query.data && buildToday({ ...query.data, date, now, locale: auth.locale }), [query.data, date, now, auth.locale]);
   if (!admin || !workspace.enabled) return <Navigate to="/admin" replace />;
@@ -41,7 +41,6 @@ export function AdminToday() {
       parents={new Set(query.data!.user_roles.filter(r => r.role === 'parent').map(r => r.user_id)).size} now={now} copy={copy} locale={auth.locale} />
       : query.isError ? <div className="school-today-error" role="alert"><p>{copy.loadError}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></div>
       : <TodaySkeleton copy={copy} />}
-    <div className="admin-v2-switch"><button type="button" onClick={workspace.toggle}>{previewCopy.currentView}</button><p>{previewCopy.note}</p></div>
   </section>;
 }
 

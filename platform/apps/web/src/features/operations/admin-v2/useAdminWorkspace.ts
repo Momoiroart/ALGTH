@@ -3,7 +3,7 @@ import { readPreference, writePreference } from './preference';
 
 export function useAdminWorkspace(userId: string | undefined, allowed: boolean) {
   const [choice, setChoice] = useState<{ userId: string; enabled: boolean } | null>(null);
-  let stored = false;
+  let stored = true;
   try { stored = readPreference(window.localStorage, userId); } catch { /* Storage unavailable. */ }
   const enabled = allowed && !!userId && (choice?.userId === userId ? choice.enabled : stored);
   const setEnabled = (next: boolean) => {

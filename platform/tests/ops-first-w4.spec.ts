@@ -2,6 +2,9 @@ import { openSignIn } from './support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { demoOrg, fixtureId, readLocalSql, removeFixtureSql, runLocalSql, runner, seedPassword, studentAccountSql } from './support/local-db';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // W4/W7 gate (Relief; MIGRATION_PLAN 7.4 and 7.6): the interaction wiring the SSR tests cannot reach. Claude's 04:25
 // R9 P3 #5 and #8 ('zz' keeps focus, Clear refocuses), the 05:07 web P3s (the named pause confirm and a reload after a

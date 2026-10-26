@@ -14,10 +14,11 @@ import { useInboxCopy } from './registrations/copy';
 import { useOpsAction, useOpsCopy, useOpsData } from './useOps';
 import { teacherIncomeShown } from './classFacts';
 import './operations.css';
-import { adminV2En, adminV2Th } from '../../i18n/admin-v2';
 import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 import './admin-v2/workspace.css';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
+import { authEn } from '../../i18n/auth.en';
+import { authTh } from '../../i18n/auth.th';
 
 type Tab = 'classes' | 'class-database' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports' | 'courses' | 'registrations';
 const segments: Record<Tab, { teach: string; admin: string }> = {
@@ -54,7 +55,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const workspace = { ...sharedWorkspace, enabled: canPreview && sharedWorkspace.enabled };
   // Teachers always have the school look (the side menu holds these pages); admins once they turn the new view on.
   const schoolLook = workspace.enabled || !admin;
-  const previewCopy = auth.locale === 'en' ? adminV2En : adminV2Th;
+  const lookCopy = (auth.locale === 'en' ? authEn : authTh).adminLook;
   const location = useLocation();
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
@@ -100,12 +101,6 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         {!schoolLook && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
         <h1>{schoolLook ? previewTitle : copy.title}</h1>
       </header>
-      {canPreview && !(workspace.enabled && tab === 'calendar') && <div className="admin-v2-switch">
-        <button type="button" onClick={workspace.toggle}>
-          {workspace.enabled ? previewCopy.currentView : previewCopy.tryView}
-        </button>
-        {workspace.enabled && <p>{previewCopy.note}</p>}
-      </div>}
       {!schoolLook && <nav ref={tabsRef} className={`ops-tabs${admin ? ' ops-admin-tabs' : ''}`} aria-label={copy.pages}>
         {tabs.map((t) => (
           <NavLink key={t} to={`${base}/${segments[t][admin ? 'admin' : 'teach']}`} aria-current={tab === t ? 'page' : undefined}>
@@ -117,8 +112,8 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} preview={workspace.enabled} />
         : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields preview={workspace.enabled} tab={tab} admin={admin && auth.roles.includes('admin')} />}
       {workspace.enabled && tab === 'calendar' && <div className="admin-v2-switch school-calendar-preview-note">
-        <button type="button" onClick={workspace.toggle}>{previewCopy.currentView}</button>
-        <p>{previewCopy.note}</p>
+        <button type="button" onClick={workspace.toggle}>{lookCopy.toOld.short}{lookCopy.toOld.rest}</button>
+        <p>{lookCopy.note}</p>
       </div>}
     </section>
   );

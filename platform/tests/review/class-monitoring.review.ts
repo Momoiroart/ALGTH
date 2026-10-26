@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { openSignIn } from '../support/sign-in';
 import { demoOrg, fixtureId, readLocalSql, runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner review pack: rework row 4 (gpt/class-monitoring 348eb4e2). One synthetic class with one ended meeting yesterday:
 // the teacher submits, the admin sends it back with the inline form, the teacher replies and resends, the admin sees

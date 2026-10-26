@@ -13,6 +13,9 @@ import { dayLanesEn } from '../../apps/web/src/i18n/day-lanes.en';
 import { dayLanesTh } from '../../apps/web/src/i18n/day-lanes.th';
 import { calendarEn } from '../../apps/web/src/i18n/calendar.en';
 import { calendarTh } from '../../apps/web/src/i18n/calendar.th';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner review pack for GPT's Week calendar (dd72a6a3 + fixes a46f859c): Admin/Teacher → Calendar → Week.
 // Run only this pack, inside Relief's DB window: REVIEW_TOPIC=week-calendar pnpm review week-calendar.review.ts

@@ -3,6 +3,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { freshLearner } from '../support/learner';
 import { demoOrg, runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Review pack for the Owner's 27 Sep feedback: planet around the sun, fuller student home,
 // real parent page, and the teacher/admin menu going to real pages.

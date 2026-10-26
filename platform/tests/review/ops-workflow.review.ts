@@ -30,6 +30,9 @@ import { scheduleCopyEn } from '../../apps/web/src/i18n/schedule-copy.en';
 import { scheduleCopyTh } from '../../apps/web/src/i18n/schedule-copy.th';
 import { bookingClassTeacherEn } from '../../apps/web/src/i18n/booking-class-teacher.en';
 import { bookingClassTeacherTh } from '../../apps/web/src/i18n/booking-class-teacher.th';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner review pack for the teacher/admin workflow chain: W1-W6 (steps 01-16), then on relief/ops2 the W9 day lanes (17),
 // W8 report summaries (18), the class-teacher offer while booking (19), W7 schedule copy while switched off (20) and

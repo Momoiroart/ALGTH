@@ -9,6 +9,7 @@ import { th } from '../../apps/web/src/i18n/th';
 import { workflowEn } from '../../apps/web/src/i18n/workflow.en';
 import { workflowTh } from '../../apps/web/src/i18n/workflow.th';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
 
 // Owner review pack for the offline Sign out notice (d4b1c29, Relief 2 Oct 01:00 P3 #2). From platform/:
 //   PowerShell: $env:REVIEW_TOPIC = 'auth-signout-notice'; pnpm review auth-signout.review.ts
@@ -434,6 +435,7 @@ test('account card: the four public demo roles sign in on this server', async ({
   const use = info.project.use, app = origin(info);
   for (const actor of roles) {
     const context = await browser.newContext({ baseURL: app, viewport: use.viewport ?? null, isMobile: use.isMobile, hasTouch: use.hasTouch, reducedMotion: 'reduce' });
+    await pinAdminLook(context, 'off'); // the old admin look on purpose (Y3 made the new look the default)
     try {
       const email = actor.kind === 'student' ? `${actor.identifier}@students.algorithmics.invalid` : actor.identifier;
       const guard = await guardWrites(context, app, email, false);

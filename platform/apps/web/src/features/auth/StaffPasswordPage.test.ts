@@ -581,13 +581,13 @@ describe('the shell during a forced Save (Relief\'s 09:18 P3 #4; 11:23 P3 #6)', 
   it('shows the menu, held, during a voluntary change; and as usual once nothing is on its way', () => {
     mockAuth('en', { roles: ['admin', 'teacher'], flagged: false, passwordSaving: true });
     let html = shell();
-    let nav = html.match(/<nav class="app-navigation"[^>]*>.*?<\/nav>/)?.[0] ?? '';
+    let nav = html.match(/<nav class="app-navigation[^"]*"[^>]*>.*?<\/nav>/)?.[0] ?? '';
     expect(nav).not.toBe('');
     expect(nav.match(/<a /g)?.length).toBe(nav.match(/aria-disabled="true"/g)?.length);
     expect(brandOf(html)).toContain('href="/admin"');
     vi.restoreAllMocks(); mockAuth('en', { roles: ['admin', 'teacher'], flagged: false });
     html = shell({ pathname: '/account/password', state: { from: '/admin' } });
-    nav = html.match(/<nav class="app-navigation"[^>]*>.*?<\/nav>/)?.[0] ?? '';
+    nav = html.match(/<nav class="app-navigation[^"]*"[^>]*>.*?<\/nav>/)?.[0] ?? '';
     expect(nav).toContain('href="/admin/classes"');
     expect(nav).not.toContain('aria-disabled');
     vi.restoreAllMocks(); mockAuth('en', { roles: ['admin', 'teacher'], flagged: true });

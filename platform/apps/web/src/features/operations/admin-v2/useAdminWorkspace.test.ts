@@ -22,20 +22,23 @@ async function render(userId: string | undefined, allowed = true) {
 afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); });
 afterAll(removeDom);
 
-it('updates sibling navigation and content together when storage is blocked, including hub opt-in', async () => {
+it('updates sibling navigation and content together when storage is blocked', async () => {
   Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw Error('blocked'); } });
   await render('admin-a');
-  expect(dom.document.body.textContent).toBe('navigation:false;operations:false;');
-  await act(async () => workspace.setEnabled(true));
   expect(dom.document.body.textContent).toBe('navigation:true;operations:true;');
-  await act(async () => workspace.toggle());
+  await act(async () => workspace.setEnabled(false));
   expect(dom.document.body.textContent).toBe('navigation:false;operations:false;');
+  await act(async () => workspace.toggle());
+  expect(dom.document.body.textContent).toBe('navigation:true;operations:true;');
 });
 
-it('isolates accounts and disables the preview outside the admin workspace', async () => {
+it('isolates accounts and disables the new look outside the admin workspace', async () => {
   await render('admin-a');
   await act(async () => workspace.toggle());
+  expect(workspace.enabled).toBe(false);
   await render('admin-b');
+  expect(workspace.enabled).toBe(true);
+  await render('admin-a');
   expect(workspace.enabled).toBe(false);
   await render('admin-a', false);
   expect(workspace.enabled).toBe(false);

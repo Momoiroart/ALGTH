@@ -10,6 +10,7 @@ import { classChoices } from './queueModel';
 import { feesEn, feesTh } from './fees.i18n';
 import { InlineAsk } from './InlineAsk';
 import '../operations.css';
+import '../calendar.css';
 import './workspace.css';
 import './class-page.css';
 import './fees.css';
@@ -115,13 +116,14 @@ export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null 
         <span className="admin-fees-chip" data-choice={String(pupil.choice)}>{pupil.choice === true ? copy.choiceYes : pupil.choice === false ? copy.choiceNo : copy.choiceNone}</span>
       </div>
       {pupil.choice === null ? <ChoiceForm studentId={pupil.student_id} ctx={ctx} />
-        : <button type="button" className="admin-fees-quiet" disabled={action.busy} aria-expanded={asking === pupil.student_id} onClick={event => {
+        : <button type="button" className="danger" disabled={action.busy} aria-expanded={asking === pupil.student_id} onClick={event => {
           askFrom.current = event.currentTarget; setAsking(pupil.student_id);
         }}>{copy.withdraw}</button>}
       {/* Withdrawing deletes the pupil's charges and money received (41h), so it asks first, inside the row. */}
-      {pupil.choice !== null && asking === pupil.student_id && <InlineAsk text={copy.withdrawConfirm(pupil.display_name)} ok={copy.withdraw} cancel={copy.cancel}
+      {pupil.choice !== null && asking === pupil.student_id && <InlineAsk text={copy.withdrawConfirm(pupil.display_name)} ok={copy.withdraw} cancel={copy.cancel} danger
         // The ask and then the Withdraw button go away, so focus waits on the row (it keeps its key) instead of dropping to the page.
-        onOk={() => { askFrom.current?.closest('li')?.focus(); setAsking(null); void action.run(write('withdraw_fee_choice', { p_student: pupil.student_id }), copy.withdrawn, ctx.failure); }}
+        // A second press while a save is on its way does nothing (the Withdraw button is disabled then, the ask is not).
+        onOk={() => { if (action.busy) return; askFrom.current?.closest('li')?.focus(); setAsking(null); void action.run(write('withdraw_fee_choice', { p_student: pupil.student_id }), copy.withdrawn, ctx.failure); }}
         onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
       {pupil.choice === false && <p className="ops-muted">{copy.noAfterNo}</p>}
       {pupil.choice === true && (roundCharge ? <ChargeCard key={roundCharge.chain_id} chain={roundCharge} label={copy.roundCharge} ctx={ctx} />

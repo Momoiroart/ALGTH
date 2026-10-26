@@ -4,6 +4,9 @@ import { opsEn } from '../apps/web/src/i18n/ops.en';
 import { operationalCoursesEn } from '../apps/web/src/i18n/operational-courses.en';
 import { browserBranches, browserTeacherName, largeClassFixture } from './support/class-browser';
 import { seedPassword } from './support/local-db';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Each case creates and removes 120 classes per canonical branch plus one unassigned class.
 // Root runs this gate with --workers=1 inside the shared demo writer window.

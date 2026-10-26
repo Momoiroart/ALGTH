@@ -5,6 +5,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { familyEn } from '../apps/web/src/i18n/family.en';
 import { familyTh } from '../apps/web/src/i18n/family.th';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // This suite never sends an invitation mutation to the real backend. Auth and
 // ordinary SELECTs use the local synthetic accounts; expected Edge calls are

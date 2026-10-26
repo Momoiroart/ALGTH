@@ -3,6 +3,9 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from './support/local-db';
 import { customReportButton } from './support/report-buttons';
 import { reportsEn } from '../apps/web/src/i18n/reports.en';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Real local Supabase integration: no response fixtures or intercepted writes.
 // This suite is a DB writer and must run only inside the coordinated writer window.

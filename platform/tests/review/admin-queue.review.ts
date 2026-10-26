@@ -1,5 +1,6 @@
 import { test, expect, type Page, type TestInfo, type Locator } from '@playwright/test';
 import { openSignIn } from '../support/sign-in';
+import { pinAdminLook } from '../support/admin-look';
 import { capture } from './support';
 import { seedPassword } from '../support/local-db';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,6 @@ import { join } from 'node:path';
 type Locale = 'en' | 'th';
 
 const adminUser = 'demo.admin.a@example.test';
-const adminAId = '00000000-0000-4000-8000-000000000001';
 const lang = (l: Locale) => (l === 'en' ? 'English' : 'ไทย');
 
 async function signIn(page: Page, locale: Locale, user: string) {
@@ -104,9 +104,7 @@ for (const locale of ['en', 'th'] as const) {
     test.setTimeout(240_000);
     const base = info.project.use.baseURL || 'http://127.0.0.1:5176';
     if (process.env.REVIEW_DIR) writeReviewArtifacts(process.env.REVIEW_DIR, base);
-    await page.addInitScript(({ userId }) => {
-      localStorage.setItem(`algorithmics:admin-workspace:v2:${userId}`, 'on');
-    }, { userId: adminAId });
+    await pinAdminLook(page, 'on');
     const slipCalls = await addSyntheticRows(page);
 
     await signIn(page, locale, adminUser);

@@ -1,6 +1,9 @@
 import { openSignIn } from './support/sign-in';
 import { expect, test, type Page } from '@playwright/test';
 import { routeKeyset } from './support/keyset-mock';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';

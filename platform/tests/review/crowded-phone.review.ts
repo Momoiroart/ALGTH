@@ -13,6 +13,9 @@ import { sessionEditEn } from '../../apps/web/src/i18n/session-edit.en';
 import { sessionEditTh } from '../../apps/web/src/i18n/session-edit.th';
 import { buildDayLanes, buildSafeDay, dayPeak, dayRelations, overlapGroups, type DayLane } from '../../apps/web/src/features/operations/dayLanesModel';
 import { WEEK_CROWDED_COLUMNS } from '../../apps/web/src/features/operations/weekCalendarModel';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner review pack for the crowded day on phones (Owner, 9 Oct 05:54: "for view the class related and connection for
 // easy view on how class behave on the day"; CLAUDE's claude/crowded-day-phone 79d9b4e2, then 281cc1eb and 0b235472). Phone 390 x 844

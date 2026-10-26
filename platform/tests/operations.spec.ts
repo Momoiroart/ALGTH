@@ -3,6 +3,9 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { demoOrg, fixtureId, runLocalSql } from './support/local-db';
 import { reportsEn } from '../apps/web/src/i18n/reports.en';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Synthetic seed accounts only (supabase/seed.sql). Nothing here touches a hosted project.
 async function signIn(page: Page, user: string, locale: 'th' | 'en' = 'en') {

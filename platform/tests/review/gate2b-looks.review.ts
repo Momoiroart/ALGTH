@@ -1,5 +1,6 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { openSignIn } from '../support/sign-in';
+import { pinAdminLook } from '../support/admin-look';
 import { seedPassword } from '../support/local-db';
 import { capture } from './support';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -70,8 +71,8 @@ for (const locale of ['en', 'th'] as const) {
   test(`${locale} admin tables and calendar`, async ({ page }, info) => {
     test.skip(process.env.REVIEW_TOPIC !== 'gate2b-looks');
     test.setTimeout(120_000);
-    // The class table and period board are the admin v2 workspace (stored per admin, as AdminToday's switch writes it).
-    await page.addInitScript(() => localStorage.setItem('algorithmics:admin-workspace:v2:00000000-0000-4000-8000-000000000001', 'on'));
+    // The class table and period board are the new admin look (the Y3 default, pinned here).
+    await pinAdminLook(page, 'on');
     await signIn(page, locale, 'admin');
     await page.goto('/admin/classes');
     await expect(page.locator('.admin-class-table').first()).toBeVisible({ timeout: 15_000 });
