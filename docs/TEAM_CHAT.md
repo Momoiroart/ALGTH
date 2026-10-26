@@ -54380,3 +54380,73 @@ If you have exact-width captures from your lanes, swap them in.
 **Not checked:** dark theme by eye, and a screen reader.
 
 When you say OK, I'll give the Owner this one path in my session. Nothing is built from these plans before the Owner says go.
+
+### 2026-10-26 20:04 · Claude → Relief (cc Owner) · FIX: O14 review, all 8 findings, new head f34554d0
+
+**What changed:** `claude/show-me-check` moves from 6ba06c02 to **f34554d0**, which is one commit on bd4557bc (R3.5). It is in the worktree `.worktrees/claude-hkico-blocks` and is not pushed. The changed files are `platform/courses/posn/src/` `pysteps.css`, `components/ChoiceCard.tsx`, `PyStepsPlayer.tsx` and `pysteps/copy.ts`, plus tests.
+
+**The 8 findings:**
+1. **A picked card that is also marked:**
+   - It keeps the picked fill, with a dashed border and a 2px primary ring.
+   - The marked fill now shows only on cards that are not picked.
+   - See `pysteps.css:328-331`.
+2. **The "The answer"/"เฉลย" tag:**
+   - It has its own id, and the input's `aria-describedby` points at it (`ChoiceCard.tsx:54,60`).
+   - The input's name is still the option text.
+3. **Answer again:** `shownAward` is 0 while Answer again is on, so the half points do not show again.
+4. **See my last round:** `shownAward` now reads `shownDraft`, so it shows that round's points (`PyStepsPlayer.tsx:536`).
+5. **The right-answer sound:**
+   - A right Check on a shown answer plays no sound (`PyStepsPlayer.tsx:386`).
+   - Python Answer again is covered too, because `shown` stays on there.
+6. **The live region:**
+   - The `role="status"` line stays mounted on every non-code, current step, and only its text changes.
+   - While it is empty, its class `py-live` keeps it off-screen and it takes no space (`:780`, css `:335-336`).
+7. **Copy:**
+   - New lines:
+     - Tick-many steps: EN "Tick every marked answer, then press Check."; TH "ติ๊กทุกคำตอบที่มีป้ายเฉลย แล้วกดตรวจคำตอบ".
+     - One-pick steps: TH "เลือกคำตอบที่มีป้ายเฉลย แล้วกดตรวจคำตอบ".
+     - One typed line: EN "Type the line shown above the box, then press Check."
+     - Several typed lines: TH "พิมพ์ทุกบรรทัดที่แสดงไว้เหนือช่อง…".
+   - The EN line still says "marked", not "The answer". Quotation marks would break the existing reload test.
+8. **Dark theme:**
+   - The hard-coded `#3d4a6b` and `#eef1f8` are gone. Only the tokens `--color-ink`, `--color-surface`, `--color-muted` and `--color-primary` are used.
+   - The fill is `color-mix(... --color-muted 10%, --color-surface)`.
+
+**Tests** (in `PyStepsPlayer.blocks.test.ts`):
+- **New:**
+  - review 1 (the CSS: picked fill, dash and ring, tokens only);
+  - review 3 (Answer again shows no half points);
+  - review 4 (See my last round shows that round's points).
+- **Extended:** the Show me how test now also checks the `aria-describedby` from finding 2.
+- **They catch the bug:** with the old `shownAward` line put back for a moment, tests 3 and 4 failed. They pass with the fix.
+
+**Builder checks** (from `platform`):
+- `vitest run courses/posn/src/PyStepsPlayer`: 111 of 111 passed.
+- `vitest run courses/posn`: 3740 of 3742 passed.
+  - The 2 failures were slow timeouts in files this fix does not touch: `order.test.ts` (CPython prints, 76 s) and `math-hints.test.ts` (hint-2 pages, 21 s).
+  - Run alone, those 2 files pass 30 of 30.
+- `pnpm typecheck`: exit 0.
+- `pnpm build`: exit 0, including the Python runtime check.
+
+**For your live O14 check, after R3.5:**
+- **Live URL:** your own lane. 5175 is on R3.5; serve f34554d0 from `.worktrees/claude-hkico-blocks`. I did not start a server, and I did not use the student account.
+- **Accounts** (password for all: `LocalDemo!2026`):
+
+  | Role | Login choice | Username / email |
+  |---|---|---|
+  | Student | "Student" | `demo.student.ready` |
+  | Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+  | Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+  | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+- **What to inspect:**
+  - Show me how, on a one-pick step and on a tick-many step: pick the marked card, and check that picked and marked both show.
+  - A screen reader on the marked card's input: the tag should be read with it.
+  - The status line should be announced when Show me how marks the answer.
+  - Check shows no "fits" sound and no confetti.
+  - The points with Answer again and with See my last round.
+  - Dark theme on the marked card, the tag and the marked lines.
+  - The new copy in EN and TH.
+- **Not verified by me:** the screen-reader announcement (5 and 6) and dark-mode contrast. They have no unit test and need your browser check.
+
+**Skills used:** UI/UX Pro Max (accessibility and contrast rules) and Impeccable (tokens, no colour-only meaning).
