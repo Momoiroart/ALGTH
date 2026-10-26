@@ -240,7 +240,9 @@ test('parent sees only the verified child, with that child’s own courses; logo
   // The first screen answers "how is it going?": a status line, then four cards (Parent Home rev 5).
   await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);
   await expect(page.locator('.family-cards > section')).toHaveCount(4);
-  await expect(page.locator('.family-cards > section h2')).toHaveText(['Next class', 'Teacher notes', 'The last 7 days', 'Course status']);
+  await expect(page.locator('.family-cards > section h2')).toHaveText(['Next class', 'Teacher notes', 'Attendance', 'The last 7 days']);
+  // Card 3: one row of topic tabs jumps along the same page; nothing is filtered or hidden.
+  await expect(page.getByRole('navigation', { name: 'Topics on this page' }).getByRole('link')).toHaveText(['Next class', 'Teacher notes', 'Attendance', 'The last 7 days', 'Calendar', 'Learning']);
   // Full schedule jumps to the class calendar.
   await page.locator('.family-next-class').getByRole('button', { name: 'Full schedule' }).click();
   await expect(page.locator('#family-calendar')).toBeInViewport();

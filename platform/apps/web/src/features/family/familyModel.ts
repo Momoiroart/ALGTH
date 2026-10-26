@@ -82,6 +82,27 @@ export function weekDays(learnedAt: (string | null | undefined)[], now = Date.no
 /** Bangkok midnight 6 days ago: where the week strip starts, so the band, the counts and the dots cover the same days. */
 export const weekStart = (now = Date.now()) => Date.parse(`${bangkokDay(new Date(now - 6 * DAY_MS))}T00:00:00+07:00`);
 
+/** Days with learning on the week strip ("Learned on 3 of the last 7 days"). */
+export const daysLearned = (days: { learned: boolean }[]) => days.filter(day => day.learned).length;
+/** Instants on or after a start. The week's code tries are counted from the same run times and the same start as the
+ * dots at render time, so a page left open past Bangkok midnight never shows a try without its dot (rev 6 P3 a). */
+export const countSince = (times: string[], since: number) => times.filter(value => Date.parse(value) >= since).length;
+
+/** A held class and whether the child was there, from child_attendance (newest first, cancelled classes left out). */
+export type AttendanceRow = { session_id: string; class_id: string; starts_at: string; present: boolean };
+/** Classes attended out of those marked, and the class streak: present classes from the newest back to the first
+ * absence. A class reported twice counts once, present if any report says so. */
+export function attendanceSummary(rows: AttendanceRow[]) {
+  const bySession = new Map<string, AttendanceRow>();
+  for (const row of rows) { const seen = bySession.get(row.session_id); bySession.set(row.session_id, seen ? { ...seen, present: seen.present || row.present } : row); }
+  const classes = [...bySession.values()].sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
+  const firstAbsence = classes.findIndex(row => !row.present);
+  return { classes, attended: classes.filter(row => row.present).length, total: classes.length, streak: firstAbsence < 0 ? classes.length : firstAbsence };
+}
+/** A read-only function this backend does not have yet (PostgREST's PGRST202, or Postgres's 42883): the part that uses it
+ * is left out quietly instead of showing an error. */
+export const missingFunction = (error: { code?: string } | null | undefined) => error?.code === 'PGRST202' || error?.code === '42883';
+
 /** Bangkok days from today to an instant: 0 today, 1 tomorrow (so 23:30 tonight and 00:30 tomorrow differ). */
 export const daysUntil = (value: string, now = Date.now()) =>
   Math.round((Date.parse(`${bangkokDay(value)}T00:00:00Z`) - Date.parse(`${bangkokDay(new Date(now))}T00:00:00Z`)) / DAY_MS);
