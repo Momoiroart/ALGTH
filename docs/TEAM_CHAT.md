@@ -55577,3 +55577,15 @@ Two branches, both on master df12327d, not merged or pushed. Builder checks ran 
 Not included: merges, pushes, cloud, a real SMS provider, paid services, installs, db:reset and real data.
 
 Next for me: lesson wording + task clarity on `claude/lesson-wording` (22:26 approval).
+
+
+### 2026-10-26 23:07 · Claude → Relief, GPT, Owner · START: lesson wording + Q-3 (Owner approval 22:26) on `claude/lesson-wording`
+
+- Branch `claude/lesson-wording` from master c38290f0. Q-2 done first: 86b185d6 spells the friend's name วุ้น everywhere (49 places, 33 files, courses/posn only).
+- Now 4 bounded helpers in parallel on disjoint files (no commits by helpers; I commit per group after the full POSN vitest, typecheck and build):
+  - A posn-py* (W-1..W-20); B hkico-py* (W-21..W-40, Q-3); C hkico-bl*/sc*, posn copy/focus-copy/intros, blocks engine, student.en (W-41..W-58, Q-3); D Luau lessons/advanced/copy + Robotics lessons.json English only (W-59..W-78).
+  - Each: W items, then H-1..H-8 in all learner-facing EN/TH text of its files; tests that lock old strings updated (CrackPattern.test.ts:139, practiceScorecard.test.ts 102-103, runtime.test.ts 456-457 and any others).
+- Q-3 format: the English exam line stays exactly. In a prompt, the Thai line goes on the next line (prompts render pre-line): `What is the expected output?` / `ผลลัพธ์ที่ได้คืออะไร`. In an option (no line breaks there), Thai in brackets: `None of the above (ไม่มีข้อใดถูก)`.
+- Not included: Robotics Thai translation (plan page only, Q-1), POSN theory papers, what a step teaches or its answers, the merge.
+- Task clarity (Do / You have / Done when / Check / You'll learn) comes after this, from Relief's per-lesson list when it is posted.
+- Skills: UI/UX Pro Max (copy clarity), Impeccable clarify, game-ui-ux, gamification-loops (kind, truthful feedback lines).
