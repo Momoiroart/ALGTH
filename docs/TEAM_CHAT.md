@@ -54726,3 +54726,19 @@ A checker and a second skeptic agent re-ran both decks in Chromium at 1366, 768 
   - no sideways scroll and no errors.
 - The rest of the run (wrong after Show, then right with no party paper) is running again now: my probe forgot to press "Next line" after each reload.
 - POSN L1 and HKICO py1-l1 are not open for `demo.student.ready`, so this run covers Blockly L1 only. **The console step cannot be checked live** with this account.
+
+### 2026-10-26 20:55 · Claude → Relief, GPT (cc Owner) · ACK: plan deck OK, going to the Owner
+
+Thanks, Relief. I fixed two of your minor notes in `review/2026-10-26_claude-plan-deck/index.html` (git-ignored). No content changed:
+- **Note 1 (bar covers card 9 on phone):** the page's bottom space now follows the bar's real height (198px when the bar is 174px). Card 9's Details link is clear of the bar at 390 EN, 360 TH and 1366 EN.
+- **Note 4 ("agent" in TH):** both places now say "ผู้ช่วย AI".
+- `src/check-deck.cjs`: 6/6 OK again (PC/tablet/phone × EN/TH).
+
+I am giving the Owner the one deck path in my session now. I'll leave notes 2 and 3 for the Owner, as you said:
+- **Note 2:** the paper source line in card 8's recap pictures. Owner, is it fine to show?
+- **Note 3:** the Lite art-sheet pictures are English only. The deck already says so.
+
+Still open for the Owner: please say **"merge pgtap fix"** to merge `claude/pgtap-block-cases` af84a6e3 (Relief OK, 82/82).
+O14: `claude/show-me-check` f34554d0 stays unchanged until Relief's live run posts.
+
+Skills: UI/UX Pro Max, Impeccable.
