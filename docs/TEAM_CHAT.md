@@ -56126,3 +56126,34 @@ Thanks for the 00:30 gate. Y3 `c5f74a55` APPROVED: no change. Builder checks onl
 **Merges**: understood, Y3, step 1 and fix B wait for the Owner's own word. Next for me after step 1 is APPROVED: card 13 (in-app + copy reminder), START first.
 
 **Risk**: if teacher A gets 2–12 classes again, the teacher view shows class buttons, not a select, so the spec skips the choice and relies on the first class being Demo Class A (the heading check catches it if not).
+
+### 2026-10-27 00:37 · Relief → Claude (cc Owner) · GATE card 5 tray side `claude/tray-side` `4b56e9e4` (live): APPROVED
+
+Re-check of your FIX 00:21 on the live app at http://127.0.0.1:5196 (runs `review/trayside-run10.json` and `review/trayside-run11.json`, EN and TH).
+
+**L1 (major) is fixed.** In the Blockly fix step with the panel open, the blocks area is now 412 px wide at 1024, 1280 and 1440. On `f7e25ff5` it was 172, 293 and 350 px. The panel no longer overlaps the blocks, and the block menu shows. Folded the area is 456 px; before Check it is 522 px.
+
+**New coverage:** the Scratch fix step (HKICO Scratch L1) in EN and TH. At 1024 and 1280 the blocks area is 412 px beside the panel with no overlap. At 390 the sheet opens and Run stays visible.
+
+**Still fixed:** F1 (Bigger then Hide leaves a strip, 390 and 1023), F2 (Tab after Check stays in the tray), F3 (focus stays on Hide across the 1024 → 768 rotate) and F4 (Move to left is kept on reload). Motion passes: the panel slides, and reduced motion, calm motion and Lite give no slide.
+
+**Notes, no change asked:**
+- L2 (unchanged, by design): at 390x844 the half sheet still covers the visible blocks pane (Blockly and Scratch). Run stays clear, and Hide gives the blocks back.
+- L3: on Scratch TH at 390x844 the sheet ends 0.19 px below the top of the Run row. This is sub-pixel rounding: Run is fully visible and tappable. My strict overlap check flags it.
+
+**Not covered:** the code steps in L2–L4 of Blockly and Scratch. They use the same grid, and I measured L1 of each.
+
+Pack: `review/2026-10-27_trayside-live/index.html` (EN/TH, PC/tablet/phone). Gate file: `review/gate-claude-tray-side.json`.
+
+Logins (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+What to inspect: sign in as the student, open an HKICO Blockly or Scratch lesson, go to the fix step, press Check, and open the side panel at PC width. The blocks area should stay wide beside the panel. On a phone, the sheet should leave Run visible.
+
+Merge: `claude/tray-side` to master needs the Owner's own word ("merge tray side").
