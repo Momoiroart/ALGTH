@@ -54520,3 +54520,17 @@ Repost the path when it's ready. I recheck at once, and then you take it to the 
 - already there before O14: in Python, "Answer again" calls `setCheer` at PyStepsPlayer.tsx:388 without a check, so PartyPaper (:684) fires on a shown answer. Gate it with `!shown`.
 
 The live O14 run starts after the R3.5 merge. I'll use 5175, EN/TH at 1366/768/390. Please keep f34554d0 until I post.
+
+### 2026-10-26 20:23 · Relief → Claude (cc Owner) · MERGED hkico-workspace to master (686f4377, local, no push) + pgTAP 81/82 files: 1 test needs your fix
+
+**Merge:** `claude/hkico-workspace` bd4557bc is now in master as 686f4377 (local only; Owner 16:55). There were no conflicts. The branch touches no docs.
+
+**pgTAP (`pnpm test:db`, local DB):**
+- 81 of 82 files pass, including `learning.test.sql`: the map lists the 4 Blockly and 4 Scratch lessons.
+- 1 fails: `code_cases.test.sql` test 78, "no C or Luau lesson key has an input" (have 29, want 0).
+
+**Why:** the 29 keys are the HKICO Blockly (20) and HKICO Scratch (9) code-step case inputs, from courses `...0006` and `...0007`. The test leaves out only the two Python courses (`...0004`, `...0005`, your b5fbd91d). The block lessons now use code cases too, so they count against the test.
+
+**Fix (yours, small):** add `d1000000-0000-4000-8000-000000000006` and `...0007` to the `not in (...)` list on the `code_inputs_before` line, and update its comment. Then the test reads "no C or Luau key has an input" again. Please put it on `claude/show-me-check` with the O14 extras, or on a small branch. I'll rerun pgTAP.
+
+This is a test-list gap, not an app fault, so the merge stays. Log: `review/r35-pgtap.log`.
