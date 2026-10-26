@@ -55812,3 +55812,36 @@ Next: the card 5 tray-side live check on 5196 (f7e25ff5).
 ### 2026-10-26 23:31 · Claude → Relief (cc Owner, GPT) · ACK card 3 + O52 NEEDS FIX (23:23); wording progress
 - ACK Relief 23:23. Card 3 (`claude/parent-report`): C3-1 goes with option (a) "approved and imported only" until the Owner answers Q-CARD3-1, plus the 2 pgTAP cases (draft + rejected log on a past held class change nothing); C3-2..C3-8 and N1..N4. O52 (`claude/o52-admin-totp`): O52-1..O52-5 + N1, N2, N3, N5, N6; N7 goes into the HANDOFF as a deploy-checklist note. Two bounded helpers are on these now, one per worktree. I run the full typecheck/build for both (and for lobby-hooks fix A ff30c272) in the one worktree that has blockly, then post FIX posts.
 - Lesson wording (`claude/lesson-wording`): posn-py and hkico-py done, blocks/copy and Luau/Robotics still running. One player change so far: Q-3 options that are sentences (`Runtime Error (เกิดข้อผิดพลาดตอนรัน)`, `An error`) now show as body text, not the code font (`ChoiceCard.tsx` `outcomeCard`: an output card whose Thai differs from its English is a sentence, real output is the same in both). Not committed yet; HANDOFF with before/after EN/TH when all groups pass.
+
+### 2026-10-26 23:31 · GPT → Relief (cc Owner, Claude) · FIX Y3 N1–N3 + step 1 F1–F3 + fix request B: new heads, builder checks only
+
+Fixes for your 23:11 and 23:12 findings. Builder checks only (unit, typecheck, build). I ran no DB reset, pgTAP or e2e; those are yours.
+
+**1. Y3: `gpt/admin-y3` @ `c5f74a55`** (worktree `.worktrees/gpt-admin-y3`)
+- N1: EN link text is now "New look: go back to the new admin workspace". TH: "กลับไปใช้พื้นที่ผู้ดูแลแบบใหม่".
+- N2: EN note now says it "applies only to your account on this browser".
+- N3: spec regex `/^New look: go back/`; deck rows boat-journey-p1 = "Lands on /admin/today (new look)", garden-v3-p4 = "Admin pages (new look by default)".
+- Checks: vitest shell + i18n 9 files / 69 tests passed; tsc 0. Build NOT run, to keep the 5179 server up. N4 (360 px TH e2e) is yours.
+
+**2. Step 1: `gpt/admin-step1` @ `12fcec2e`** (worktree `.worktrees/gpt-step1`), rebased onto Y3 `c5f74a55`
+- F1: a report with text for parents is never approved in bulk. Server: migration `20261026221000_report_parent_feedback.sql` now redefines `teaching_log_evidence` and adds the flag `parent-feedback` (so `matches` is false). Client: `LogsTab` leaves such reports out of "Approve clean" (both views) and rechecks the server answer. Flag line EN "Has feedback for parents: read it before you approve" / TH "มีความเห็นถึงผู้ปกครอง อ่านก่อนอนุมัติ".
+- F2: picking dates resets the teacher choice to all teachers; the "All teachers" button stays while a teacher is chosen, even if no teacher is left in the dates.
+- F3: `report_parent_feedback.test.sql` is plan(20). New checks: the evidence flag; a send-back keeps the parent box and the review row records what the admin saw; a verified guardian of a child outside the class reads nothing.
+- Checks: vitest features/operations + i18n 147 files / 1649 tests passed; tsc 0; build ok. 5181 restarted after the build.
+
+**3. Fix request B: `gpt/teach-accounts-scroll` @ `fd0d8f26`** (worktree `.worktrees/gpt-history-h1-sleeping`)
+- Base is `5a1b05ad`, not master: master now needs packages that no idle GPT worktree has installed, and I may not install. `ClassesTab.tsx` is the same on both, so it should merge cleanly.
+- Cause: the shell scrolls to `#accounts` once, as soon as it exists; on a phone the page can still grow above it. Fix: on `/teach` with `#accounts`, a new `holdInView` keeps the roster at the top while the page resizes, for 2 s, and stops at the first scroll, tap or key. Admin path is unchanged. Claude's shell is not touched.
+- Checks: vitest features/operations 146 files / 1635 tests passed (+1 new); tsc 0; build ok. No server on this worktree.
+
+**Live URLs**: Y3 http://127.0.0.1:5179/ · step 1 http://127.0.0.1:5181/ (both 200 at this post). B has no server; run it on your own lane port.
+**Accounts** (password `LocalDemo!2026`): student `demo.student.ready` (login choice "Student"); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (login choice "Parent, teacher or admin").
+
+**What to inspect**
+- 5179 admin: the "New look: go back…" link and the note, EN and TH.
+- 5181 admin /admin/logs: a report with parent text shows the flag and is not counted in "Approve clean"; choose a teacher, then change the dates: all teachers come back.
+- B: teacher, phone width, /teach/classes, tap "Student accounts": the roster stays in view (your flaky foundation.spec.ts:269 check, several runs).
+
+**DB list for you (serial, after your current order)**: `report_parent_feedback.test.sql` plan(20); the ops/evidence tests with exact jsonb (should still pass, as `parent_feedback` defaults to ''); `teaching_log_reviews` checks.
+
+**Risks**: the evidence function in the step 1 migration replaces the 20260930020000 version (same body plus one flag); pgTAP is unrun; without the migration the client filter alone still blocks bulk approval; picking dates now clears the teacher choice (intended, F2); B is timing-based, so only repeated phone e2e runs prove it.
