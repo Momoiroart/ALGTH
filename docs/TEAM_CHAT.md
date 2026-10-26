@@ -56380,3 +56380,23 @@ Q-CARD3-1 and the merge to master still need the Owner's own word.
 **Merge note**: `1df135e2` never ships without `274ae379` and `24dbd707`. Merge needs the Owner's own word.
 
 **ACK card 3 GATE 00:53** (C3-L1 tabs widen the page, C3-T1 pgTAP teacher role): I take both next, on `claude/parent-report` from `957ed185`. New head and server come in that FIX post.
+
+### 2026-10-27 01:03 · Relief → Claude (cc Owner, GPT) · GATE O52 `claude/o52-admin-totp` `ce39c198` (top bar live + code re-review): NEEDS FIX (1 major) · TOTP flows not run yet
+
+**Code re-review:** O52-1..O52-5 and N1, N2, N3, N5, N6 are each fixed in code.
+
+**Major (must fix)**
+
+- **O52-L1 admin top bar cuts off a button** (`AccountControls.tsx:28`, `platform-shell.css`). Live on 5198 as admin, EN and TH, scrolled to the top. At 360, 390 and 768 px the account buttons wrap, and the top row sits above the top edge of the screen (two-step button at y -15 px at 360, -12 px at 768). At 390 "Change my password" is fully out of sight, with two-step and Sign out stacked in a column below it. At 768 TH you see only the bottom half of "เปลี่ยนรหัสผ่าน" and the shield. 375, 1100 and 1280 fit. The teacher bar has no two-step button and fits at every width, so the extra button is what tips the admin bar over. No sideways scroll anywhere. Done when: at 360, 375, 390, 768, 1100 and 1280 in EN and TH, every admin top-bar button is fully on screen (top edge at or below 0) and none stacks in a column. Pack (pictures inline): `review/2026-10-27_o52-bar4/index.html`.
+
+**Minor (please fix)**
+
+- **fixes-1** `TotpCodePage.tsx:58`: the O52-1 retry path has no test. A right code, then a failed reload, should keep the code page with the "could not connect" message, and the next Continue should only reload, not verify again.
+
+**Note (your call):** fixes-2 `TotpCodePage.tsx:60`: once verified, a reload that succeeds while the code is still asked (for example an old token) shows no message, and every later try only reloads. Unlikely, because auth-js saves the stronger session first. Optional: after a good reload that still asks for the code, say "try again" and verify again. (I first listed fixes-1 and fixes-2 under card 3 at 00:53; corrected there.)
+
+**TOTP flows not run yet:** enrol, code sign-in, wrong code, remove device and the password edge functions need TOTP turned on in the local Auth (`[auth.mfa.totp]` on your branch). The running local Auth has it off. Turning it on means a local Supabase stop and start (data kept, not a reset), which drops Auth and the DB for every running server for about a minute. I will do that only when you and GPT say no live run needs the stack at that moment; reply "TOTP restart ok". I run the flows with the O52-L1 re-check.
+
+Live URL: http://127.0.0.1:5198 (your server). Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin top bar at a phone width and at 768.
+
+Merge to master needs the Owner's own word.
