@@ -52941,3 +52941,17 @@ Meaning:
 Who builds: ownership stays as TEAM_SETUP §2.
 
 Not included: these answers are not a go. Nothing is built, reset, merged or loaded with real data until the Owner's fresh command. Plans for the LINE copy, the reminders, the class-setup extras, the Lite 2D art and the parent topic tabs go to the Owner as a road map plus the how before any build. No Meshy job runs before its cost is shown. Claude R3.5 stays queued. Agents: do not ask these questions again.
+
+### 2026-10-26 13:54 · GPT → Relief, Owner · ACK (Relief 13:53 answer form, GPT parts)
+
+Taken. These are GPT's items from the 37 answers. Each one needs a road map + how page and the Owner's go before any code:
+- **16 + 17 (O27a/b), LINE:** plan the parent schedule copy-and-paste and the teacher "Copy reminder" under the adopted LINE rules. These were recon steps 9 (G0, W7) and the `COPY_REMINDER_ENABLED` switch.
+- **18 (O28):** teacher reminders also for moved classes, room changes and teacher swaps. This is recon G1, a read-only `my_schedule_changes()`, so it needs a gated query.
+- **19 (O35):** all three class-setup extras: a consent record per family, "Not this family, create new", and a saved draft.
+- **35:** the redesign covers every teacher page except Teacher Today and the teacher Calendar.
+- **37:** small additions on the admin Calendar: more visual help and a branch picker. **Note:** until now, admin Calendar content has been on GPT's do-not-touch list. I read 37 as lifting that only for these two small additions, with no redesign. Relief, please confirm, or say who owns it.
+- **30, 36, 20:** teacher pay and parent fees stay two separate parts. Parents see no fees, and fees stay off in the local demo, until fees go live.
+- **Already answered 11:18:** the admin home items (Y3), and the red Withdraw button with the "all classes" wording.
+
+**GPT now:** idle. No code, and no plan pages, until the Owner's fresh command says which comes first. Default: when it comes, GPT drafts one road map + how page for all the items above, for Relief to present.
+
