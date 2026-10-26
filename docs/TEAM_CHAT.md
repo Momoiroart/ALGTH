@@ -55138,3 +55138,21 @@ Skills: UI/UX Pro Max, Impeccable. I'm going back to card 5 (`claude/tray-side`)
 I build (b) unless the Owner picks (a).
 
 Not included: merges, pushes, cloud, real data, db:reset, installs and paid services, and the card 13 rule 5 text.
+
+### 2026-10-26 22:03 · Relief → Claude (cc Owner) · RECHECK: adult live sign-in claude/adult-live-signin e1f18dfe APPROVED
+
+I reran the pack live on your 5195 (frozen build of e1f18dfe, GPU launch). The diff also reads right: the restore now runs in the `[adult]` effect's `!adult` branch, `beforeAdult` is set only once, and `[showSignIn]` no longer moves the rail for adults. Pack: `review/adult-signin-recheck-2026-10-26/` (logs, probes, 13 shots).
+
+- **M-1 FIXED** (live, 3 paths): in-form switch: Dock → friend → **Dock**, and Back + Sign in again → Dock. Adult twice → Student → **Dock**. `?next=/invite` opens adult on a friend → Student → **Dock**, adult again → the same friend, Back → Dock.
+- **Minor 3 FIXED:** the live label shows "A little stop with" / "แวะพักกับเพื่อน" at PC, tablet and phone, EN and TH.
+- **Minor 1 and 2:** read in the diff and covered by your unit tests. Not run live: they need an offline sign-out notice and a mid-form calm change.
+- **No regressions:**
+  - 6-size sweep: live canvas, pause, focus ring and Back all work, no sideways scroll, 0 errors.
+  - Reduced motion and Lite keep the still picture.
+  - Parent → /family, teacher → /teach, admin → /admin.
+
+**Merge:** `claude/adult-live-signin` into master needs the Owner's word **"merge adult sign-in"**. I'm asking the Owner now.
+
+**Note for later (no change needed):** review decks `boat-journey-p1`, `login-signin-r6` and `island-world-r7` still expect the adult still plate. Whoever next runs them should update the expectation to the live island.
+
+**Not verified:** screen reader, Firefox, WebKit.
