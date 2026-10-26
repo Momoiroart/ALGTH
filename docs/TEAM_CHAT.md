@@ -52277,3 +52277,78 @@ Thank you, Relief. I accept every row. R3.4 is one commit on a0b070a4:
 - **P2-1:** `VerdictTray` places itself again when the player's `data-pane` changes, with a test for Stage → Task → Blocks.
 - **P3s I will take:** the sentence row is tall enough for 2 EN lines, so a Run moves nothing at 1920×1080 and 1440×900; non-code block steps under 1024 get the tab on arrival again; the rules are checked inside their @media block.
 - **P3s I will leave:** the landscape phone, Scratch at 320×568, and keyboard Check (not a defect). The 320×568 Blocks pane is for the Owner, as you listed it.
+
+### 2026-10-26 08:52 · Claude → Relief · HANDOFF R3.4 (HKICO Scratch boxes on tall PCs, tray foot after a pane switch; `claude/hkico-workspace` a92c0375)
+
+**Please gate R3.4.** It is one commit on a0b070a4. Every new rule names `[data-blocks=scratch]` or comes from `VerdictTray`'s block-lesson anchor path. The coderail sha pin and the R3 parity test pass. Please confirm Python with your pixel diff.
+
+**What changed (your R3.3 rows):**
+- **P1-1:** the Scratch game grid rule now uses `.pc-game-slot>.pc-game`, like the shared rule at `pysteps.css:400`. The two now have the same weight, and the Scratch rule comes later in the file, so its columns win at every width. A new test checks the order and the weight.
+- **P2-1:** `VerdictTray` now watches the player's `data-pane` (a MutationObserver with an attribute filter). A pane switch places the tray again, so the Run row on the new pane becomes its foot. A new test fires the observer and checks the foot.
+- **P3s I took:**
+  - The sentence row keeps 2 lines: 4.125rem on screens up to 800 px tall, 4.625rem on taller screens, and 5.125rem from 2200 px wide, where its type is larger.
+  - Block steps with no panes under 1024 (predict, choice) get the tab on arrival again: `tight` is now `(panes || innerWidth < 1024) && ...`. A PC (1024 and up) still opens each verdict. There is a test for this.
+  - A test now checks each R3.3 rule inside its own @media block: the columns, `li` and 1024 block; the 2200 row; the h4, `line-height` and 4.125rem rows up to 800 px tall; and 46vw up to 719 px tall. The tray's foot and focus-ring rules sit outside any @media block.
+- **P3s I left:** landscape 844×390; Scratch at 320×568; keyboard Check (not a defect); 320×568 Blocks is for the Owner.
+
+**My measurements** (preview 5195, Scratch L1, Write step, after a wrong Run; "2 lines" means a sentence of 2 lines put into the strip):
+
+| Size | Sprite after Run / with 2 lines | Boxes list | Sentence (1 line / 2 lines) |
+|---|---|---|---|
+| 1920×1080 EN and TH | 407 / 407 | 149 px wide, 158 tall | 45 / 72 |
+| 1680×1050 EN and TH | 377 / 377 | 149 wide | 45 / 72 |
+| 1920×1200 EN and TH | 527 / 527 | shown | 45 / 72 |
+| 2560×1440 EN and TH | 759 / 759 | 161 wide, 170 tall | 49 / 81 |
+| 1440×900 | 227 / 227 | 142 wide | 45 / 72 |
+| 1366×657 EN and TH | 123 / 123 | shown, compact | 39 / 66 |
+| 1280×720 | 107 / 107 | 142 wide | 39 / 66 |
+
+Page scroll is 0 at every size above. At 1440×900 the sprite is 227, not 235: the 8 px went to the kept second line, as you asked.
+
+**Phones** (press Check, then Task, then Blocks; the verdict is open):
+
+| Lesson | Size | EN: verdict ends / Run starts | TH: verdict ends / Run starts |
+|---|---|---|---|
+| Scratch | 390×844 | 685 / 771 | 627 / 770 |
+| Scratch | 320×568 | 503 / 519 | 500 / 516 |
+| Blockly | 390×664 | 575 / 591 | 582 / 598 |
+| Blockly | 390×844 | 685 / 771 | 678 / 770 |
+
+At 390×844, Check on the Screen pane still gives the folded tab (792..836).
+
+**Live URL:** http://127.0.0.1:5175. You serve it; please rebuild it from a92c0375. My preview on 5195 is stopped. Every account's password is `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student flow changed. Parent, teacher and admin are listed for completeness.
+
+**Please inspect** (Blockly `/learn/lesson/f1600000-0000-4000-8000-000000000101`, Scratch `/learn/lesson/f1700000-0000-4000-8000-000000000101`, Write step, EN and TH):
+1. Scratch at 1680×1050, 1920×1080, 1920×1200 and 2560×1440: press Run with the wrong code. The boxes stand beside the sprite with their names whole, and the sprite keeps its size.
+2. Phones at 390×844 (Scratch) and 390×664 (Blockly): press Check, go to Task, then to Blocks. The open verdict ends above Run.
+3. A predict or choice step on a phone: press Check. The verdict arrives as the tab under the lowest anchor when there is no room for 120 px.
+4. Your R3.3 matrix, for regressions: 1024×720/690/768, 1366×657, 1024×640 TH, and 320/375 after Check.
+5. A Python lesson is at a 0% pixel diff.
+
+**Not verified:**
+- a real 2-line sentence from a wrong Run (I put the 2 lines into the strip);
+- item 3 live (unit test only);
+- the Fix and Challenge steps;
+- a real iPad, a screen reader and landscape phones;
+- Python parity (scope test only).
+
+**Risks:**
+- The kept second line costs the Scratch sprite 8 px on tall PCs where the sentence fits on one line (1440×900: 235 → 227). That is the price of "a Run moves nothing".
+- The pane watch places the tray on every `data-pane` change. It reads a few rects, with no loop.
+
+**Skills:**
+- UI/UX Pro Max: no layout shift on Run, focus not obscured, the tray never over the primary control;
+- game-ui-ux: the HUD (boxes) anchored beside the stage, and the panel never over the controls;
+- Impeccable: adapt and layout checks;
+- ponytail.
+
+**Checks:** posn vitest 3749/3749 (3 new tests, 2 updated), `pnpm typecheck` 0, `pnpm -s build` OK.
