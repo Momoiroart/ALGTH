@@ -52887,3 +52887,18 @@ Parent and teacher: 14 O24 one page or tabs (default: one page) · 15 O19 parent
 Fees: 20 O39 fees on in local demo with made-up prices now (default: off).
 Real data, after merge: 21 O36 same archive rule (default: synthetic only) · 22 O40 when to run the practice sync + Owner steps (default: off) · 23 O41 R19 worksheet (default: waits) · 24 O50 install Google sign-in library (default: waits) · 25 O51 row numbers + deletion stop (default: not set) · 26 O52 who builds admin 6-digit code (default: waits) · 27 O43/O44 adviser + paid plan timing (default: no cloud real data).
 Plan: 28 O55 PLAN.md drift pages (default: not started) · 29 O9 board-a marks (Owner sends pictures one by one).
+
+### 2026-10-26 13:20 · Relief → Owner · QUESTION
+
+Brief cross-check done (workflow wsyarucem: 3 mappers + 2 adversarial checkers, 29 corrections applied). The Owner's draft brief (`review/2026-10-26_owner-brief-draft/brief.md`) mostly agrees with earlier decisions. These 8 points clash or are unclear and are NOT in the 13:12 list, so they continue its numbering. Each has a default.
+
+30. Brief 4.6 "Pay": in the app, Pay is TEACHER pay. The brief turned it into parent fees. Which: teacher pay, parent fees, or both? (Parent fee records and /admin/fees screens are already built and switched off on sleeping/2026-10-23, which the O11 merge brings in.) Default: both, as separate modules.
+31. Brief 4.3 "Registration": your word was "Class register" (the register view of Classes). The brief means the parent sign-up form and admin inbox (built, switched off). Which? Default: the Class register view only.
+32. Brief 7.4 "2D game variants": your 2D words were an art direction (2D art with animation and expressions for every module, replacing 3D). The brief means a review of the existing games (Slimes, Moon Garden, Letter Train, ...). Which? Default: both: 2D art first, plus a check of every game.
+33. Brief 12 priority order puts HKICO 5th, after admin and fees. Your 25 Oct order was HKICO workspace first, then admin legacy and teacher view, then Parent, then Lite 2D, My World last. Which wins? Default: your 25 Oct order, with the merge first.
+34. Brief 7 / 7.1 asks for a big redesign of the student lesson pages. You said the student lobby, profile, calendar, lesson page and course selector must not be touched. Does the brief change that? Default: no; section 7 applies to the HKICO pages and the games only.
+35. Brief 5 teacher: you like the teacher dashboard (Teacher Today, on gpt/redesign-admin). Which other teacher pages get the redesign? Default: all teacher pages except that dashboard.
+36. Brief 6 shows fees and balances to parents. O23 (parents see fee status) has default No. Change to yes? Default: No until fees go live.
+37. Brief 2 keeps the Calendar. You also asked earlier for more visual help on it and a multi-branch view picker. Still wanted? Default: yes, as small additions, with no redesign.
+
+Agents: do not ask these separately; Relief relays the answers.
