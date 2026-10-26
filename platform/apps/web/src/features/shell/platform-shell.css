@@ -28,10 +28,16 @@
    6 px; review of 31f699e). At 360 px the brand still ends about 12 px before the select. */
 @media(max-width:639px){.topbar-right{gap:8px}}
 /* Y3 (Relief 17:57 P2 #1): on phones the account buttons stay on one row; the bar grows (min-height) instead of spilling
-   if anything still wraps. A sign-out error drops below the bar instead of wrapping the row. With the extra staff
-   buttons (the lock, the admin look switch) the brand word is kept for screen readers but not drawn below 480 px. */
+   if anything still wraps. A sign-out error drops below the bar instead of wrapping the row. With the admin look switch
+   the brand word is kept for screen readers but not drawn below 480 px. Teachers (card 15) keep it down to 390 px in a
+   tighter bar; below 390 px four 44 px buttons with 8 px gaps leave no room, so it is kept for screen readers there. */
 @media(max-width:639px){.app-topbar{position:relative}.app-topbar .account-controls{flex-wrap:nowrap}.app-topbar .account-controls>p{position:absolute;z-index:2;top:100%;right:14px;max-width:calc(100% - 28px);margin:0;padding:8px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface)}}
-@media(max-width:479px){.app-topbar:has(.account-password,.admin-look-switch) .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:479px){.app-topbar:has(.admin-look-switch) .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .app-topbar:has(.account-password):not(:has(.admin-look-switch)){padding:8px 12px;gap:8px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand{gap:6px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand-symbol{width:34px;height:34px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand b{font-size:15px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .language-switch select{min-width:74px;padding:8px 3px}}
+@media(max-width:389px){.app-topbar:has(.account-password) .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* Card 15: the staff bar at 768-900 px stays one row (the English teacher bar took three); the lock and the language
+   label go icon-only like the look switch, their names kept as the link title and the select's label. */
+@media(min-width:768px) and (max-width:900px){.app-topbar:has(.account-password) .account-password{padding:8px;font-size:0;gap:0;min-width:44px;justify-content:center}.app-topbar:has(.account-password) .account-password svg{width:20px;height:20px}.app-topbar:has(.account-password) .language-switch>span{display:none}}
 
 /* Short screens (1366x657, 1280x609): compact page shell so lesson content sits above the fold */
 @media(min-width:1024px) and (max-height:850px){
