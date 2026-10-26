@@ -10,7 +10,9 @@ const IF = /^\s*if\s/;
 const blockSays = (text: string) => text.trim().replace(/\s+do$/, '');
 const printed = (out: string) => out.split('\n').length - 1;
 const indent = (text: string) => text.length - text.trimStart().length;
-/** An if (line `n`, 1-based) with blocks inside: an empty one runs nothing either way, so the replay cannot say true or false. */
+/** An if (line `n`, 1-based) with blocks inside: an empty one runs nothing either way, so the replay cannot say true or false.
+ * An if with an empty do and blocks under else is not a gate either (accepted, Relief M5 note 6): no lesson has one, and the
+ * gate reads only whether the do blocks ran. */
 const gates = (lines: readonly string[], n: number) => {
   if (!IF.test(lines[n - 1] ?? '')) return false;
   const next = lines.slice(n).find(text => text.trim());

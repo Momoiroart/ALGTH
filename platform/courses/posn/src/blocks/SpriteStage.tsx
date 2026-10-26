@@ -1,5 +1,6 @@
 // The 480×360 sprite stage (H0 part 2) as one SVG that shrinks to fit a phone: the x and y axes, each pen stroke, the
 // sprite (our own arrow, pointing its way) and its speech bubble. Screen readers get the same facts as a caption.
+import { useEffect, useRef, useState } from 'react';
 import type { Point, Sprite, SpriteRun } from './sprite.ts';
 import { collected, FIREFLIES, ROCKS, SEA_Y, type World } from './world.ts';
 import type { Locale } from '../types.ts';
@@ -21,12 +22,16 @@ const copy = {
 } satisfies Record<Locale, unknown>;
 
 const TICKS = [-200, -150, -100, -50, 50, 100, 150, 200];
+/** The grid numbers' size in stage units for a stage drawn `width` px wide: about 13 px on screen at any width (Relief M5
+ *  minor 1: 6 px on a phone, 25 px on a tablet), at most 32 units so -200 stays inside; 0 hides them on a stage under 150 px. */
+export const tickSize = (width: number) => (width < 150 ? 0 : Math.min(32, Math.round(13 * 2 * W / width)));
 /** A lesson's small world (world.ts): the coast at dusk, the grid with its numbers, the sea, the rocks and the Beacon. */
-function Scenery() {
+function Scenery({ tick }: { tick: number }) {
+  const style = { fontSize: tick };
   return <g aria-hidden="true">
     <path className="sprite-stage-grid" d={TICKS.map(n => `M${n} ${-H}V${H}${Math.abs(n) < H ? `M${-W} ${n}H${W}` : ''}`).join('')}/>
-    {TICKS.filter(n => n % 100 === 0).map(n => <text key={n} className="sprite-stage-tick" x={n} y="28" textAnchor="middle">{n}</text>)}
-    {[-100, 100].map(n => <text key={n} className="sprite-stage-tick" x="-8" y={-n + 9} textAnchor="end">{n}</text>)}
+    {tick > 0 && TICKS.filter(n => n % 100 === 0).map(n => <text key={n} className="sprite-stage-tick" style={style} x={n} y={tick + 2} textAnchor="middle">{n}</text>)}
+    {tick > 0 && [-100, 100].map(n => <text key={n} className="sprite-stage-tick" style={style} x="-8" y={-n + tick / 3} textAnchor="end">{n}</text>)}
     <path className="sprite-stage-sea" d={`M${-W} ${-SEA_Y}q15 -6 30 0${'t30 0'.repeat(15)}V${H}H${-W}Z`}/>
     {ROCKS.map(([x, y, r]) => <ellipse key={`${x} ${y}`} className="sprite-stage-rock" cx={x} cy={-y} rx={r} ry={r * 0.7}/>)}
     <g className="sprite-stage-beacon">
@@ -47,6 +52,15 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
 }) {
   const { sprite, strokes, walks = [] } = run;
   const t = copy[locale];
+  const svg = useRef<SVGSVGElement>(null);
+  const [tick, setTick] = useState(26);
+  useEffect(() => {
+    const box = svg.current;
+    if (!world || !box || typeof ResizeObserver === 'undefined') return;
+    const fit = () => { const { width } = box.getBoundingClientRect(); if (width) setTick(tickSize(width)); };
+    const watch = new ResizeObserver(fit); watch.observe(box); fit();
+    return () => watch.disconnect();
+  }, [world]);
   const flies = world === 'fireflies' ? FIREFLIES[step ?? ''] ?? [] : [];
   const lit = collected(flies, walks);
   const got = lit.filter(Boolean).length;
@@ -59,9 +73,9 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
   const bx = Math.min(Math.max(sx + 14, -W + 4), W - width - 4), by = Math.min(Math.max(sy - 58, -H + 4), H - 42);
   return (
     <figure className="sprite-stage" translate="no" dir="ltr" data-cheer={cheer || undefined} data-world={world}>
-      <svg viewBox={`${-W} ${-H} ${2 * W} ${2 * H}`} aria-hidden="true" lang="en">
+      <svg ref={svg} viewBox={`${-W} ${-H} ${2 * W} ${2 * H}`} aria-hidden="true" lang="en">
         <rect className="sprite-stage-floor" x={-W} y={-H} width={2 * W} height={2 * H}/>
-        {world && <Scenery/>}
+        {world && <Scenery tick={tick}/>}
         <path className="sprite-stage-axis" d={`M${-W} 0H${W}M0 ${-H}V${H}`}/>
         {world === 'path' && walks.map((walk, index) => walk.length > 1 && <polyline key={index} className="sprite-stage-walk" points={line(walk)}/>)}
         {flies.map(([x, y], i) => <circle key={i} className="sprite-stage-fly" data-lit={lit[i] || undefined} cx={x} cy={-y} r="5"/>)}

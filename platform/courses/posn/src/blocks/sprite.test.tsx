@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { blockCode, blockText } from './run.ts';
 import { runSprite, traceSprite } from './sprite.ts';
-import { SpriteStage, stageText } from './SpriteStage.tsx';
+import { SpriteStage, stageText, tickSize } from './SpriteStage.tsx';
 import { spriteEnd, spriteGoal } from './program.ts';
 import { chain, get, num, program, set, spriteSamples, text } from './samples.ts';
 
@@ -108,4 +108,12 @@ it('M5: the path world draws where the sprite walked, and the caption speaks the
   expect(html.match(/class="sprite-stage-walk"/g)).toHaveLength(1);
   expect(html).toContain('<figcaption class="trace-sr" lang="th">เวที: ตัวละครอยู่ที่ x 0, y 0 หันไปทาง direction 90 พูดว่า &quot;done&quot; ลากเส้นปากกาแล้ว 1 เส้น; จุดหมายคือ x 50, y 0, direction 90</figcaption>');
   expect(html).toContain('<svg viewBox="-240 -180 480 360" aria-hidden="true" lang="en">');
+});
+
+it('M5: the grid numbers keep about 13 px on screen at any stage width, and hide on a stage too small for them (Relief minor 1)', () => {
+  // Stage widths Relief measured: phone 110 px, 1280 desktop 185 px, 1366 desktop 277 px, tablet 461 px.
+  expect([110, 185, 277, 461].map(width => tickSize(width))).toEqual([0, 32, 23, 14]);
+  expect([185, 277, 461].map(width => Math.round(tickSize(width) * width / 480))).toEqual([12, 13, 13]);
+  const html = renderToStaticMarkup(<SpriteStage run={runSprite(spriteSamples[0]!.program)} label="Stage" world="path"/>);
+  expect(html).toContain('<text class="sprite-stage-tick" style="font-size:26px" x="100" y="28" text-anchor="middle">100</text>');
 });
