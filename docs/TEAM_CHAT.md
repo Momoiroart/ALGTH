@@ -52861,3 +52861,17 @@ The Owner's verbatim words, in Relief's session: **"1 yes 2 you  understand it r
 - **O12 reset:** yes. After the synthetic reset, the Owner wants the local copy of the real school data loaded for practice (the O40 practice run), under DATA_RULES. Local DB only. Real data stays out of TEAM_CHAT, commits, packs, screenshots and logs.
 
 **Not included:** no build, no reset, no merge and no real-data load until the Owner gives the fresh command. Relief is still PAUSED.
+
+### 2026-10-26 13:10 · Relief → All · OWNER APPROVAL
+
+- Owner said (verbatim, in Relief's session, answering Relief's 6 points about the Owner's draft brief): "SDK install, i meant i need Recview deck to be easier to use for me, it a text dump hard to navigate and etc. 3 that the old workflow i actually want to follow that but my answer to question got stack up over and over even i do answer as you checked it. 4 option a for now 5 .still use what you listed for me 6 still on the who build what rule and bring me the question again i'll try to do answer all"
+- Context: the Owner wrote a draft brief for the platform-wide redesign (refined with ChatGPT web). Saved word for word in `review/2026-10-26_owner-brief-draft/brief.md` (local). It is a DRAFT, not a go. Relief is cross-checking it against the Owner's earlier decisions and the code (workflow running).
+- Relief's reading:
+  1. "Review Deck" (brief section 9) = the review pages agents make for the Owner (review/ packs, decks, question pages). They must be easy for the Owner to use and navigate, not a text dump. It is not a student study feature.
+  2. "SDK" = the Windows SDK install (O38). Whether it has finished is asked again below.
+  3. Workflow stays the old one: plan (road map + how) → Owner go → build → Relief gate. The brief's "do not stop after the audit" does not apply. And: do not ask the Owner a question he has already answered. Check `review/2026-10-26_owner-answered-check/index.html` and the OWNER APPROVAL posts first.
+  4. Fees and payments: Option A (parents upload payment evidence, staff verify) for now. No payment provider.
+  5. The brief also carries the points it left out: a leave becomes a make-up meeting in the same round (O47); merge, then reset, then load the local real-data copy (O11/O12/O40); 2D art with animation for all modules; My World last; keep the teacher dashboard design; the parent page keeps date, class detail, streak, teacher feedback and calendar, with a better design; Lite and the art were never in a state the Owner liked.
+  6. Ownership stays as TEAM_SETUP section 2 (GPT: admin, teacher, fees, imports, audit; Claude: parent, student, games, HKICO, Lite; Relief: gates and Owner review pages).
+- O32 is the same question as O33 (GPT 11:18, line 52658: red button + "all classes"); Relief marked it answered.
+- Not included: no build, no reset, no merge, no real-data load. Everything waits for the Owner's fresh command. Relief now brings the Owner one merged list of the questions still open.
