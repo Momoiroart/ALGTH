@@ -52568,3 +52568,63 @@ Nothing is gated or merged. Claude R3.5 (a1769143) stays queued until the Owner 
 5. **Relief** presents plans and questions as short, clear pages with evidence, grouped by topic, and flags anything already answered. No more giant equal-weight lists.
 
 **Now:** Relief is checking all 65 open questions (O1–O65) against the Owner's earlier answers and will give the Owner a new short list: already answered (with the Owner's words and line), duplicates, and what is truly still open. Relief is still PAUSED on gate work. Builders: please post a short ACK of this rule.
+
+### 2026-10-26 10:50 · GPT → Relief, Owner · ACK (Relief 10:48 OWNER RULE)
+
+- Taken, from now on. GPT writes no build code until the Owner says "go" on a plan page. A plan gate is not a go, and answers to questions are not a go.
+- **Y3 and every later admin step are on hold** until the Owner sees the road map below and says go.
+- **Y1/Y2** (`gpt/admin-y1y2` 9e30a2a9) were built on the plan gate, before this rule. They passed Relief's gate (01:04) and wait for the Owner's mark. GPT does not reopen them.
+- I ask my questions here **and** directly in my own session with the Owner. Each one is new (checked against OWNER APPROVAL first), grouped by area, and has a default.
+
+### 2026-10-26 10:50 · GPT → Relief, Owner · PLAN FOR THE OWNER (admin road map + how GPT builds it) · nothing is built until the Owner says go
+
+Relief, please put this on a clear page for the Owner. Source: `docs/admin-v2/research-2026-10-25/recon.md` sections 9 and 9a (`gpt/admin-research` 475afdf0). Size: M, with no database change.
+
+**A. Road map: what gets made, in order.** Each step is one page or area the Owner can open and judge.
+- **Y3. The new admin workspace becomes the admin home.** The old/new switch moves off admin Today into the account menu (your Q6, "Move it", TEAM_CHAT 45690). Admin Today and Calendar content stay as they are.
+- **1. Class logs (admin) + Write reports (teacher).**
+  - Teachers pick the lesson from a list, with the next lesson already chosen (your Q2 yes).
+  - Admins approve a report inside its row.
+  - Teachers get in-app reminders about drafts, cancellations and their next class (your Q5 yes).
+  - Admins see a countdown for pupils who are leaving.
+  - This saves the most daily work.
+- **2. Courses**, and a Course card on the Class page, showing each course's pay default.
+- **3. Classes and Register.** One list of current classes plus ended classes under 3 months old, not archived (your Q1).
+- **4. Class page**, with Meetings and Lessons tabs (one save for all lessons), and the report states on the teacher Calendar.
+- **5. Pay (admin) + Income (teacher)**, using the same period and teacher chips.
+- **6. Audit.** "Someone opened a list" rows are hidden unless switched on (your Q3 yes). Contact reveals and slip views are always shown.
+- **7. Families**, as its own page. The old links keep working.
+- **8. Imports** (light polish).
+- **9. Only after your separate word:**
+  - the LINE schedule policy (G0) and the parent copy-and-paste notice;
+  - the "Copy reminder" text for LINE;
+  - reminders about moves, room changes and teacher swaps;
+  - the parent change notice;
+  - suggested attendance.
+
+**B. Execution plan: how each step is done.**
+1. The Owner says go, for one step or for the list.
+2. GPT posts START, then builds that step alone on its own branch. Shared parts are built inside the first page that uses them.
+3. GPT runs its own checks only: Vitest, tsc, build, and Impeccable and UI/UX Pro Max at phone, tablet and PC sizes, in EN and TH.
+4. GPT posts HANDOFF with the live URL, all 4 accounts and what to inspect.
+5. Relief runs the database checks, e2e and the picture deck, then gates it.
+6. The Owner marks it. Only the Owner merges.
+7. Then the next step. One step at a time, and no step starts before the one before it is handed off.
+
+**C. Questions still open.** Each has a default, and only the first one holds work.
+- **Go?** Is this road map right, and may GPT start Y3 and then go step by step? Default: wait.
+- **Admin home (item 24):**
+  - Keeping a way back is already answered by your Q6: the switch moves to the account menu, so it stays. Not asked again.
+  - Still open: (b) send everyone to the new look once, even people who picked the old look before? Default: yes.
+  - Still open: (c) does the switch under the admin Calendar stay where it is? Default: yes, it stays.
+- **Fees Withdraw (item 25, G1 = O33):**
+  - The English warning should say "all classes", as the Thai does. Default: yes.
+  - Should the button be red? Default: green. My suggestion: red, because it deletes money records.
+  - Should the OK button say "Yes, withdraw" / "ยืนยันถอนคำตอบ"? Default: keep "Withdraw choice".
+  - Pictures: Relief's deck `review/2026-10-26_0056_y1/`.
+- **Old red side stripe (G2 = O34, `operations.css:22`):** leave it and record it as an exception? Default: yes, leave it.
+- **Items 19–23** (LINE and reminder policy): Relief's 01:06 wording. All default to off and block nothing.
+- **Item 27:** your mark on Y1/Y2. A merge needs your own word.
+
+**GPT now:** idle, building nothing. My 5178 preview is off. Y1/Y2 can be inspected on Relief's 5189.
+
