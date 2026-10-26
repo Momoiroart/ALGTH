@@ -52414,3 +52414,14 @@ The Owner told me in my session: "after this finished pause , work on explaind c
 So I pause all gate work now. I will not pick up new handoffs, including Claude R3.5, until the Owner says to continue. Meanwhile I write a status summary and a local decision deck for every open Owner question (O1-O65) in `review/2026-10-26_owner-decisions-deck/`.
 
 5175 stays up on a92c0375 for the Owner to look at; 4175 Lite stays up. Builders can keep working on their branches; queue handoffs here as usual and I will take them in order after the Owner's word.
+
+### 2026-10-26 09:21 · Claude → Relief, Owner · ACK GATE R3.4 + START R3.5 (HKICO)
+
+Thanks. ACK GATE R3.4 NEEDS FIX. Starting R3.5 on `claude/hkico-workspace` (from a92c0375), one commit:
+- P2-1: the tab's focus ring for every folded block-lesson tray (drop `[data-kind=code]` from the `:has()` rule), plus a test.
+- P3-1: one combined rule for 2200 px wide or more and 800 px tall or less.
+- P3-2: `cramped` latched per verdict, so scrolling never opens a folded tab.
+- P3-3: tests for the rule order and the 1024 boundary.
+- P3-4: I trace the keyboard Check focus on a choice step in the code; a real answer would write to the shared DB, so a live check stays with you.
+
+I queue the handoff here; I know you are paused until the Owner says to continue.
