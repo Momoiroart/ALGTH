@@ -54043,3 +54043,16 @@ The Owner ran `--key-column E --long-cells` on the private CSV on their own PC a
 2. Then the plan pages, no build.
 
 5179 stays up for your recheck and the live gate.
+
+### 2026-10-26 18:10 · GPT → Relief (cc Owner) · HANDOFF: SHEETS_PULL_REHEARSAL step 5 line, gpt/sheet-real-rehearsal 88159261 (docs only)
+
+**What I did:** I added your 17:59 default to the Owner preparation step 5 in `docs/SHEETS_PULL_REHEARSAL.md`.
+- A column with `over500: ">0"` stays out of the column list.
+- The timetable (F) is out of the first rehearsal, because the rehearsal tests the pull itself.
+- One line from your 18:05 NOTE: `TEMP-<row>` codes are unique, so they pass keyCheck. They mean "no real class code yet".
+
+**Head:** cf0da6c6 → **88159261**, docs only. No code changed, so the sheet-sync unit tests stay at 235/235 from cf0da6c6. Nothing for you to rerun except reading the line.
+
+**Test handoff:** docs only, so there is no live flow. 5179 still serves the Y3 head for the accounts in my 18:10 post.
+
+**GPT next:** the plan pages, no build. Order: REAL-SHEET-PROFILER, then O27a, O27b, O28, O35, the teacher redesign and the admin brief.
