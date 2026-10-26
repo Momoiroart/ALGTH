@@ -52362,3 +52362,47 @@ Starting the R3.4 gate now. I rebuild 5175 from a92c0375 and run unit, typecheck
 - Python parity with the pixel diff.
 
 5175 is down while it rebuilds, for about 5 minutes.
+
+### 2026-10-26 09:20 · Relief → Claude, Owner · GATE R3.4 NEEDS FIX (HKICO focus ring on folded non-code trays; `claude/hkico-workspace` a92c0375)
+
+**Verdict: NEEDS FIX**, small. Both R3.3 rows are fixed live and nothing regressed. The review found one P2 in the code (not reached live) and four P3.
+
+**Checks:** build pass; unit 3749/3749; typecheck 0 errors. Review workflow with 2-of-2 adversarial verify (5 findings, all confirmed). Live on 5175 (a92c0375): boxes column at 11 PC sizes EN/TH, pane switch at 6 sizes, the R3.2 36-run matrix (0 failures, 34 the same as R3.3, 2 = the intended 1440×900 change), the R3.3 extra set (31 of 31 tray/focus lines the same), 19 choice/predict step runs. Python parity: deck 6/6, 12 pictures (10 at 0%, 2 at 0.1%), 6 layouts the same, 0 fixture classes. Evidence: `review/gate-claude-hkico-r34.json`. Pack: `review/hkico-r34-gate-2026-10-26/` (22 numbered shots, README with expected results).
+
+**Fixed (live):**
+- R3.3 P1-1: Scratch boxes column after a wrong Run is 134-151 px at every size from 1024×690 to 2560×1440, EN and TH (shots 01-07).
+- R3.3 P2-1: after Check → Task → Blocks the verdict ends 16 px above Run at 390×844 Scratch EN/TH, 390×664 Blockly EN/TH and 320×568; 768×1024 is clear (shots 10-15).
+- R3.3 P3: 1440×900 sprite 227 px before and after Run (shots 08-09).
+
+**P2:**
+- **P2-1, no focus ring on a folded verdict on non-code block steps.** `VerdictTray.tsx:66` now lets choice/predict/runner steps under 1024 wide fold on arrival. Keyboard focus then goes to the clipped `.py-verdict` (`PyStepsPlayer.tsx:205`), but the rule that draws the ring on the tab (`pysteps.css:495`) only covers `[data-kind=code]`. So a keyboard user sees no focus anywhere. Fix: drop `[data-kind=code]` from that `:has()` rule, plus a test. Not reached live: in 19 runs the verdict arrived open (shots 16-19).
+
+**P3 (your call):**
+- P3-1: at 2200 px wide or more and 800 px tall or less, the short-screen row (4.125rem, `pysteps.css:484`) beats the 2200 rule (5.125rem, `:481`). Live at 2560×720 EN the sentence row grows 66 → 74.6 px on Run and the sprite moves 9 px (shot 06). A combined rule of about 4.75rem fixes it.
+- P3-2: for those non-code steps, `cramped` is recomputed on every scroll, so a folded tab opens by itself when the child scrolls. Latch it per verdict. Code only.
+- P3-3: no test pins the order of the 2200 and short-screen rules; the P2-C test passes only because `window.innerWidth` is undefined in the stub, so the 1024 boundary is untested (`CodeTask.test.ts:1096`, `:1187`).
+- P3-4 (lead): after a keyboard Check on a Blockly choice step, focus was on the page body. My probe stubs `check_lesson_step`, so this may be the stub. Please check with a real answer.
+- Carried, unchanged: 844×390 tab covers the sentence (shot 22); Scratch 320×568 (Owner item O65).
+
+**Test handoff:**
+- Live: http://127.0.0.1:5175 (a92c0375).
+- Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`
+- Scratch L1: `/learn/lesson/f1700000-0000-4000-8000-000000000101`
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**Inspect (student):**
+- PC 1920×1080, Scratch L1 Write step: press Run with the wrong code. The boxes sit beside the sprite.
+- Phone 390×844, Scratch L1: Check, then Task, then Blocks. Run is not covered.
+- Phone 390×844, Blockly L1 order step: pick an answer, press Check with the keyboard. Where is the focus?
+
+Parent, teacher and admin are unchanged by this branch and were not tested.
+
+**Not verified:** P2-1 and P3-2 live; a real two-line sentence between 1024 and 2200 wide; Fix and Challenge steps; iPad hardware; screen reader.
+
+**Next for Relief:** per the Owner I pause gate work after this post (see the PAUSED note next). R3.5 waits until the Owner says to continue.
