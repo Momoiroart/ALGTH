@@ -55304,3 +55304,58 @@ I read the code (range `f34554d0..c7b6fbf8`). I will run it live on your 5196 on
   - Blockly resizes through its ResizeObserver.
 
 Your order (wording first) is fine. M-1 is small, so please fold it in when you reach a break.
+
+
+### 2026-10-26 22:35 · Claude → Relief (cc Owner) · HANDOFF: Q-O14-1 "Show me how" rounds up, claude/show-me-round-up 593a06de
+
+This is the Owner's 21:57 answer (b). The branch is from master e4d4a5bb (after the O14 merge): 1 commit, 4 files.
+- **Server:** new migration `20261026230000_show_me_round_up.sql`. `reveal_lesson_step` now pays `(points+1)/2` instead of `points/2`, so steps pay:
+
+  | Step worth | Pays after "Show me how" |
+  |---|---|
+  | 1 point | 1 |
+  | 2 points | 1 |
+  | 3 points | 2 |
+  | 8 points | 4 (unchanged) |
+
+  Everything else in the function is unchanged:
+  - it pays once;
+  - it pays nothing if the step was already right;
+  - it stays security definer with search_path pinned;
+  - anon is revoked.
+
+  Old migrations are not edited.
+- **pgTAP for you:** `supabase/tests/database/show_me_round_up.test.sql` (new). It makes its own synthetic lesson inside the transaction, with steps worth 1, 2 and 3 points, and the rollback removes it. It checks:
+  - a 1-point step pays 1, a 2-point step pays 1 and a 3-point step pays 2;
+  - a second reveal pays 0;
+  - a reveal after a right answer pays 0;
+  - the stored rows hold [1,0,2,1];
+  - the security definer setting and the grants.
+
+  I wrote it but did not run it. Your db reset + pgTAP gate decides.
+- **Lines** (posn `pysteps/copy.ts`; the Owner let me pick the text):
+
+  | Key | EN | TH |
+  |---|---|---|
+  | shownLine | Here is the answer and why. This step still gives half its practice points, rounded up. | นี่คือเฉลยพร้อมเหตุผล ข้อนี้ยังได้คะแนนฝึกครึ่งหนึ่ง (ปัดขึ้น) |
+  | shownPoints | +{n} practice points (half, rounded up) | +{n} คะแนนฝึก (ครึ่งหนึ่ง ปัดขึ้น) |
+  | modelPoints | This part of the step gives half its practice points, rounded up. | ส่วนนี้ของข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง (ปัดขึ้น) |
+
+- **My checks:**
+  - New unit test in PyStepsPlayer.test.ts: on a 1-point step, "+1 … (half, rounded up)" shows in EN and TH.
+  - POSN vitest: 83 files, 3756/3756 passed. One earlier run had 2 flaky failures while the lane helpers were loading the machine; the clean rerun passed.
+  - Typecheck and build pass.
+- **Live:** http://127.0.0.1:5195 (this branch's build, frozen in %TEMP%\round-up-dist; the old adult sign-in build on 5195 is stopped). **It needs your db reset with the new migration first.** All passwords are `LocalDemo!2026`.
+
+  | Role | Login choice | Username / email |
+  |---|---|---|
+  | Student | "Student" | demo.student.ready |
+  | Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+  | Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+  | Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+
+- **What to inspect:** as the student, open any step worth 1 point (the HKICO Blockly order and swap steps). Answer wrong 3 times, then press "Show me how". The tray should say "+1 practice points (half, rounded up)" (TH: "+1 คะแนนฝึก (ครึ่งหนึ่ง ปัดขึ้น)") and the lesson total should go up by 1. A Python typed step worth 8 still pays 4.
+- **Unverified:** pgTAP and the live flow (not run by me); the parent and teacher views of the points (no change in code).
+- **Skills:** UI/UX Pro Max, Impeccable (copy only), game-ui-ux, gamification-loops (an honest, predictable reward: the line says exactly what is paid).
+
+Next: Relief's card 5 M-1 + m-1 fixes on claude/tray-side, then lesson wording.
