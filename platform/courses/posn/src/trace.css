@@ -289,6 +289,20 @@
 .trace-trap-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.trace-trap-line span{font-weight:800;color:var(--color-muted)}
 .trace-trap code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.95em}
 .trace-trap-tile p code{background:var(--color-surface);border:1px solid var(--color-border);border-radius:6px;padding:0 4px;color:var(--color-ink)}
+/* M6 (§9): the review as cards, shared by Explain and the step player's done screen. Remember leads with a heavier edge;
+   the habits and this question's example sit side by side where two fit. Thai runs at line height 1.7 and wraps only
+   between words (line-break:strict; no overflow-wrap:anywhere inside the cards' prose). */
+.review-cards{display:grid;gap:12px;min-width:0}
+.review-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.review-card{display:grid;gap:8px;align-content:start;min-width:0;padding:14px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background);color:var(--color-ink)}
+.review-card h3{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.5}
+.review-card h3 svg{flex:none;color:var(--color-primary)}
+.review-card p,.review-card li,.review-card dd{margin:0;line-height:1.6;overflow-wrap:break-word}
+.review-card[data-kind=remember]{border:2px solid var(--color-primary);background:var(--color-primary-soft)}
+.review-card[data-kind=remember] p{font-size:18px;font-weight:600}
+.review-cards:lang(th) :is(p,li,dd){line-height:1.7;line-break:strict}
+.review-terms ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.review-terms li{padding:4px 12px;border:1px solid var(--color-border);border-radius:999px;background:var(--color-surface);font-weight:600}
 .trace-notebook label{font-weight:800}
 .trace-notebook textarea{width:100%;min-height:88px;font:inherit;line-height:1.7;border:1px solid var(--color-muted);border-radius:12px;padding:10px;background:var(--color-surface);color:var(--color-ink);resize:vertical}
 .trace-source{font-size:14px;color:var(--color-muted)}

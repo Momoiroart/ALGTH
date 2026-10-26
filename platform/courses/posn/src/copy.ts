@@ -218,6 +218,9 @@ export const traceCopy = {
     // A loop longer than the sheet (2567m Q1: 102 rounds, room for 16) is compared on the rows the sheet holds.
     paperVsComputerPart: 'Your paper vs the computer’s first {rows} rounds: {same} of {rows} match. The loop ran {total} rounds in all.',
     recapTitle: 'Keep this idea', did: 'What you did', changed: 'What you found', bigIdea: 'Big idea', tryAtHome: 'Try at home',
+    // The review cards (M6): the example card, the "before a test" switch and the term chips (terms.ts).
+    exampleTitle: 'From this question', beforeTest: 'Before the test', beforeTestOn: 'Showing only the cards to remember. Press “Before the test” again to see everything.',
+    termsTitle: 'Words in this lesson',
     noteTitle: 'A thought worth keeping', practiseAgain: 'Practise again', confirmPractise: 'Clear your working space, scratch paper and answer to practise again? Your XP and progress stay.',
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
@@ -552,6 +555,8 @@ export const traceCopy = {
     trapTitle: 'การ์ดกับดัก', trapLabel: 'กับดัก', trapRuleLabel: 'กฎที่ต้องจำ', trapLine: 'บรรทัด {n}',
     paperVsComputerPart: 'กระดาษเทียบกับ {rows} รอบแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} รอบ ลูปวนทั้งหมด {total} รอบ',
     recapTitle: 'เก็บแนวคิดนี้ไว้', did: 'สิ่งที่ทำ', changed: 'สิ่งที่ค้นพบ', bigIdea: 'แนวคิดสำคัญ', tryAtHome: 'ลองทำที่บ้าน',
+    exampleTitle: 'จากข้อนี้', beforeTest: 'ทบทวนก่อนสอบ', beforeTestOn: 'ตอนนี้แสดงเฉพาะการ์ดที่ต้องจำ กด “ทบทวนก่อนสอบ” อีกครั้งเพื่อดูทั้งหมด',
+    termsTitle: 'คำศัพท์ในบทนี้',
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทด กระดาษทด และคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',
     mathSteps: 'คณิตศาสตร์ของคำใบ้ที่ {n} ทีละขั้น',

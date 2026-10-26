@@ -106,13 +106,17 @@ describe('restoring a saved lesson', () => {
     expect(html).toContain(traceCopy.en.changedSince);
     expect(tag(html, 'posn-2560-q1-r4-c2')).not.toContain('aria-invalid');
   });
-  it('a completed lesson shows Explain: 4 exam habits and the 4 parts of Keep this idea', () => {
+  it('a completed lesson shows Explain as review cards: Remember, exam habits, the example and Try at home', () => {
     const html = render({ initialCompleted: true, initialAttempts: 2 });
     expect(html).toMatch(/<h2[^>]*>Explain<\/h2>/);
+    expect(html).toMatch(new RegExp(`data-kind="remember"><h3>[\\s\\S]*?${traceCopy.en.recapTitle}</h3><p>[^<]`));
     expect(html.match(/<ul class="trace-habits">([\s\S]*?)<\/ul>/)?.[1].match(/<li>/g)?.length).toBe(4);
-    expect(html.match(/<dl class="trace-recap">([\s\S]*?)<\/dl>/)?.[1].match(/<dt>/g)?.length).toBe(4);
+    expect(html.match(/<dl class="trace-recap">([\s\S]*?)<\/dl>/)?.[1].match(/<dt>/g)?.length).toBe(2);
     expect(html).toContain('runs 11 rounds');
-    expect(html).toContain('change <code translate="no" lang="en" dir="ltr">x&lt;=10</code> to <code translate="no" lang="en" dir="ltr">x&lt;=4</code>');
+    const home = html.match(/data-kind="home">([\s\S]*?)<\/div>/)?.[1];
+    expect(home).toContain('change <code translate="no" lang="en" dir="ltr">x&lt;=10</code> to <code translate="no" lang="en" dir="ltr">x&lt;=4</code>');
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain(`>${traceCopy.en.termsTitle}</h3>`);
   });
   it('an old Luau draft (the superseded coin-run lesson) opens the starter sheet', () => {
     const html = render({ initialCode: 'local basket = 0\nfor stop = 0, 3 do\nend\nprint(basket)' });
