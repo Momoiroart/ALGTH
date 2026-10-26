@@ -12,6 +12,7 @@ export const pyCopy = {
     // The verdict tray's fold button (the Owner 21 Oct): it folds the reason and the help to a chip, and opens them again.
     // R2 (the Owner 23 Oct): Hide is the grip on the side panel's edge (one short word); Show details is read with the tab.
     trayHide: 'Hide', trayShow: 'Show details',
+    trayLeft: 'Move to left', trayRight: 'Move to right', trayBigger: 'Bigger', traySmaller: 'Smaller',
     noPoints: 'no points, just a guess', needHint: 'Need a hint?', mapQ: 'Q{n}', mapLineFinal: 'Question {n} of {total}',
     sayHard: 'This is the hardest one. Go one line at a time.',
     // The goal line pinned over the editor (round 2, Fix/Write): what goes in, what should show, what showed.
@@ -108,6 +109,7 @@ export const pyCopy = {
     mapLabel: 'แผนที่บทเรียน', mapQuestions: '{n} ข้อ', hardest: 'ยากสุด', mapLine: 'ขั้น {n}/{total} · {name} · ข้อ {q} จาก {k}',
     notYet: 'ยังไม่ใช่', tryAgain: 'ลองอีกครั้ง', judgedRight: 'ข้อนี้ถูก', judgedWrong: 'ไม่ใช่ข้อนี้',
     trayHide: 'ซ่อน', trayShow: 'ดูรายละเอียด',
+    trayLeft: 'ย้ายไปด้านซ้าย', trayRight: 'ย้ายไปด้านขวา', trayBigger: 'ขยาย', traySmaller: 'ย่อ',
     noPoints: 'ไม่คิดคะแนน ทายเล่น ๆ', needHint: 'ต้องการคำใบ้?', mapQ: 'ข้อ {n}', mapLineFinal: 'ข้อ {n} จาก {total}',
     sayHard: 'ข้อนี้ยากสุดแล้ว ไล่ทีละบรรทัดนะ',
     goalEnter: 'ป้อน', goalWant: 'ควรขึ้น', goalGot: 'ได้', goalNotRun: '(ยังไม่รัน)', goalLabel: 'เป้าหมายของตัวอย่างแรก',

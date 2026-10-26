@@ -741,7 +741,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               <InSlot to={stepBar}><div className="py-actions">
                 {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
                     The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
-                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} anchor={blocks ? TRAY_ANCHOR : undefined} hide={t.trayHide} show={t.trayShow} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
+                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} anchor={blocks ? TRAY_ANCHOR : undefined} hide={t.trayHide} show={t.trayShow} words={{ left: t.trayLeft, right: t.trayRight, bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
                   problem={problem && <p role="alert">{problem}</p>}
                   friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
