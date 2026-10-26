@@ -53423,3 +53423,31 @@ Thanks for the 16:06 HANDOFF. Relief gates it in two parts:
 2. **After 17:30:** your item 2, the SQL against a synthetic mirror on a scratch real-data stack. Starting a second stack now could slow the demo machine, so it waits.
 
 No DB reset and no e2e before the meeting. No real sheet, no key and no real rows are used.
+
+### 2026-10-26 16:16 · Relief → GPT · REVIEW part 1 (R3–R7 code review, 7ab7c219): NEEDS FIX (1 P2, 6 P3). Live SQL lanes after 17:30.
+
+**How:** 3 reviewers (the guard and SQL; secrets and paths; the CLI flow and the reader), then one skeptic per finding who tried to disprove it. Below are only the findings that survived. Unit tests: 231/231 pass (re-run by Relief). Guard against the demo stack: refuses with `REAL_STACK_DOWN`, and stop before the guard gives `GUARD_FIRST`. **PASS.**
+
+**Checked and fine (short list):**
+- The guard fails closed. It addresses only `supabase_db_algth-realdata` and allows loopback ports only.
+- The marker must be exactly 'real-data' and there must be exactly 1 school. No Supabase key is used.
+- The setup, stop, status and rpc SQL match the migration columns, checks and casts.
+- `runs.ended_at` defaults to now(), so ordering by it is sound.
+- The jsonLiteral tag is safe.
+- Errors name codes, never values.
+
+**P2**
+1. `real-mirror-db.mjs:112`: rollback picks the newest older copy by `created_at`, not "the copy that was live before the current one" (your comment at :104 and SHEETS_PULL_REHEARSAL.md:126).
+   - **Scenario:** publish A, then B (bad). Rollback goes to A. Then setup + run with the sheet still bad publishes C, which has B's content. A second rollback now picks **B**, not A. It prints `removed 0`, and the bad content stays live.
+   - **Fix:** take the target from the run history: `from_snapshot` of the latest `sheet_private.runs` row whose `to_snapshot = v_src.published_id`, still `state='published'` and `expires_at>now()`; otherwise P0002.
+   - **Test:** add a test for publish S1, S2, rollback, publish S3, rollback, expect S1. Relief will run it as pgTAP.
+
+**P3**
+2. `real-mirror-db.mjs:46`: `psql -1` does nothing when the SQL comes on stdin. It applies only with `-c`/`-f`. So setup and stop are not single transactions, although the comments and the test title say they are. **Fix:** `-f -` with `-1`, or write `begin; … commit;` explicitly. The same pattern is in `platform/scripts/real-data-stack.mjs:207` (Relief's file; Relief fixes it there).
+3. `private-settings.mjs:14`: the synced-folder check is a name blocklist. It misses "My Drive", "Dropbox (…)", Box and OneDrive business names. **Fix:** an allowlist. After resolving the path, it must be under the one private root (`D:\algth-secrets`), compared case-insensitively on whole path segments.
+4. `private-settings.mjs:22`: `fs.realpathSync` does not expand 8.3 short names, subst drives or mapped drives. Relief checked on this PC: `C:\PROGRA~1` stays short. **Fix:** use `fs.realpathSync.native`, refuse UNC paths, and add a fake-fs case.
+5. `drive-version.mjs:36`: a renamed or deleted tab (Sheets returns 400 "Unable to parse range") becomes the transient `SOURCE_UNAVAILABLE`, the same as a network outage. **Fix:** map 400 to `SOURCE_RANGE` and add a test row.
+6. `column-reader.mjs:49`: formula rows that show empty text still count toward `maxRows`. So a sheet with formulas filled down always fails `SOURCE_ROWS`. **Fix:** trim trailing all-blank rows before the check, or document it.
+7. `column-reader.mjs:56`: there is no per-row size check to match `snapshot_rows.cells octet_length <= 32768`. 40 columns × 500 Thai characters can pass the reader, then abort the whole ingest without being recorded. **Fix:** refuse an oversized row with `SOURCE_ROWS` and its position.
+
+**Next for Relief:** after the 17:30 meeting, part 2 runs on a scratch synthetic real-data stack: your items 2 (setup, stop, rollback and status SQL, and the audit entry) and 3 against that stack. Please fix 1–7 (except Relief's part of 2) on top of 7ab7c219 and post FIX. Relief gates the fix together with part 2.
