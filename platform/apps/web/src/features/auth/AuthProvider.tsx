@@ -78,7 +78,7 @@ export type OwnPasswordDone = OwnPasswordResult & { userId: string; forced: bool
 type State = { session: Session | null; profile: Profile | null; student: StudentProfile | null; roles: Role[]; status: 'loading' | 'ready' | 'error'; codeNeeded?: boolean };
 export type AuthState = State;
 type AuthContextValue = State & {
-  locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>;
+  locale: 'th' | 'en'; refresh: () => Promise<boolean>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>;
   changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, plan?: OwnPasswordPlan) => Promise<OwnPasswordResult>;
   passwordSaving: boolean; passwordSavingForced: boolean; passwordChangeAvailable: boolean; ownPasswordDone: OwnPasswordDone | null; ownPasswordDoneSeen: (done: OwnPasswordDone) => void;
   /** 'offline': the last Sign out ended this device's session, but its request to end the account's sessions failed (signOutOutcome). */
@@ -188,7 +188,8 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
       // O52: only admins are checked; a failed check fails closed (the error view), never into the admin space.
       let codeNeeded = false;
       if (roles.includes('admin')) {
-        const aal = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+        // With the token, auth-js asks the server for the factors instead of trusting the cached session (Relief's O52 N1).
+        const aal = await client.auth.mfa.getAuthenticatorAssuranceLevel(session.access_token);
         if (aal.error) throw new Error('aal');
         codeNeeded = adminCodeNeeded(roles, aal.data);
       }
@@ -199,7 +200,8 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
       setState(current => afterFailedLoad(current, session)); return false;
     }
   }, []);
-  const refresh = useCallback(async () => { const client = await getSupabaseClient(); const { data, error } = await client.auth.getSession(); if (error) throw error; await load(data.session); }, [load]);
+  // Says, like load, whether the reload worked (false: the screen was kept as it was); most callers ignore it.
+  const refresh = useCallback(async () => { const client = await getSupabaseClient(); const { data, error } = await client.auth.getSession(); if (error) throw error; return load(data.session); }, [load]);
   useEffect(() => {
     let cancelled = false; let unsubscribe: (() => void) | undefined;
     void getSupabaseClient().then(async client => {

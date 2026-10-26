@@ -70,7 +70,7 @@ export const authEn = {
   // O52: optional two-step sign-in for admins (authenticator app). Plain and kind; the Owner removes a lost device.
   twoStep: {
     title: 'Two-step sign-in', link: 'Two-step sign-in',
-    intro: 'After your password, you type a 6-digit code from an app on your phone. Someone who learns your password still cannot get in.',
+    intro: 'After your password, you type a 6-digit code from an app on your phone. This makes it much harder for someone else to use your account.',
     optional: 'This is optional. Without it, you sign in with your password as you do now.',
     status: 'Status', on: 'On', off: 'Off', turnOn: 'Turn on', addBackup: 'Add a backup device',
     devices: 'Your devices', phone: 'Phone', backup: 'Backup device', remove: 'Remove',
@@ -89,7 +89,7 @@ export const authEn = {
     locked: 'Too many tries. Wait a few minutes, then try again with a new code.',
     network: 'Could not connect yet. Please try again.',
     lost: 'Lost your phone?', lostBackup: 'Use your backup device if you added one.',
-    lostAsk: "No backup? Don't worry: another admin or the Owner can remove the lost device from your account. Then you sign in with your password and can add your new phone.",
+    lostAsk: "No backup? Don't worry: ask the Owner to remove the lost device from your account. Then you sign in with your password and can add your new phone.",
     lostTell: 'Please tell the school today, so your account stays safe.',
   },
 } as const;

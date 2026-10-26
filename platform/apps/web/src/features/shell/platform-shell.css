@@ -13,6 +13,10 @@
 /* C4: "Change my password" (staff) is icon-only below 768 px, like Sign out below 640 px; its text stays the link's
    name and its title. From 768 px icon and text: between 640 and 767 px the English label would wrap the top bar. */
 @media(max-width:767px){.account-password{padding:8px;font-size:0;gap:0;min-width:44px;justify-content:center}.account-password svg{width:20px;height:20px}}
+/* O52-5: the admins' "Two-step sign-in" is icon-only below 1100 px (the Thai label is long and does not wrap); its text
+   stays the link's name and title. Below 390 px its third icon button takes the brand name's room (kept for screen readers). */
+@media(max-width:1099px){.account-two-step{padding:8px;font-size:0;gap:0;min-width:44px;justify-content:center}.account-two-step svg{width:20px;height:20px}}
+@media(max-width:389px){.app-topbar:has(.account-two-step) .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 /* ...and on narrow phones (360 px Android) the bar gives the two account buttons room on one line: tighter spacing below
    390 px, with the 8 px gap between the two icon buttons kept (the room comes from the language select's padding;
    Relief's P3 #12); below 360 px the brand name is kept for screen readers but not drawn. */

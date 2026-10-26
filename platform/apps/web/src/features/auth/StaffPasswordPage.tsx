@@ -106,7 +106,7 @@ export function ownPasswordFocus(problem: OwnPasswordProblem): { field: OwnPassw
  * signed in now); any other outcome forgets it; a refusal that no Save changes also reloads the account (paused, no
  * longer staff, or an admin's new card on its way: the reload shows what the account may do now).
  */
-export async function ownPasswordSaveFailed(error: unknown, userId: string, typed: OwnPasswordForm, forced: boolean, refresh: () => Promise<void>): Promise<OwnPasswordProblem> {
+export async function ownPasswordSaveFailed(error: unknown, userId: string, typed: OwnPasswordForm, forced: boolean, refresh: () => Promise<unknown>): Promise<OwnPasswordProblem> {
   const refused = await ownPasswordFailure(error);
   const next = ownPasswordAfterFailure(refused, userId, error instanceof OwnPasswordChangeError ? error.form : typed,
     error instanceof OwnPasswordChangeError && error.unrecorded === true);

@@ -27,6 +27,12 @@ export function TwoStepPage() {
   const [asking, setAsking] = useState<string | null>(null); const [notice, setNotice] = useState(''); const [copied, setCopied] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null); const stepHeading = useRef<HTMLHeadingElement>(null);
   const codeInput = useRef<HTMLInputElement>(null); const working = useRef(false); const attempts = useRef(0);
+  // The remove ask takes the focus on "Yes, remove" (which reads the question), and Cancel gives it back to Remove (O52-4).
+  const yesButton = useRef<HTMLButtonElement>(null); const cancelledAsk = useRef<string | null>(null);
+  useEffect(() => {
+    if (asking) yesButton.current?.focus();
+    else if (cancelledAsk.current) { document.getElementById(`two-step-remove-${cancelledAsk.current}`)?.focus(); cancelledAsk.current = null; }
+  }, [asking]);
 
   const reload = useCallback(async () => {
     setLoadFailed(false);
@@ -111,8 +117,8 @@ export function TwoStepPage() {
         </div>
       </div> : setup?.step === 2 ? <form className="two-step-setup" noValidate onSubmit={(event: FormEvent) => { event.preventDefault(); void confirm(code); }}>
         <h2>{c.step2}</h2>
-        <p>{c.confirmBody}</p>
-        <CodeField id="two-step-code" label={c.codeLabel} value={code} input={codeInput} message={problem ? text(problem) : null} attempt={problem?.attempt}
+        <p id="two-step-code-hint">{c.confirmBody}</p>
+        <CodeField id="two-step-code" hint="two-step-code-hint" label={c.codeLabel} value={code} input={codeInput} message={problem ? text(problem) : null} attempt={problem?.attempt}
           onChange={value => { setCode(value); setProblem(null); }} onFull={digits => void confirm(digits)}/>
         <div className="staff-password-actions">
           <button className="auth-primary" aria-disabled={busy || undefined}>{busy ? c.checking : c.turnOn}</button>
@@ -126,10 +132,10 @@ export function TwoStepPage() {
           <ul className="two-step-devices">{devices.map(device => <li key={device.id}>
             <span>{deviceName(device)}</span>
             {asking === device.id ? <div className="two-step-ask" role="group" aria-label={`${c.remove}: ${deviceName(device)}`}>
-              <p>{c.removeAsk}{devices.length === 1 ? ` ${c.removeLast}` : ''}</p>
-              <button type="button" className="two-step-remove" aria-disabled={busy || undefined} onClick={() => void remove(device.id)}>{c.removeYes}</button>
-              <button type="button" onClick={() => setAsking(null)}>{t.cancel}</button>
-            </div> : <button type="button" aria-label={`${c.remove}: ${deviceName(device)}`} onClick={() => { setAsking(device.id); setProblem(null); }}>{c.remove}</button>}
+              <p id="two-step-ask-text">{c.removeAsk}{devices.length === 1 ? ` ${c.removeLast}` : ''}</p>
+              <button ref={yesButton} type="button" className="two-step-remove" aria-describedby="two-step-ask-text" aria-disabled={busy || undefined} onClick={() => void remove(device.id)}>{c.removeYes}</button>
+              <button type="button" onClick={() => { cancelledAsk.current = device.id; setAsking(null); }}>{t.cancel}</button>
+            </div> : <button id={`two-step-remove-${device.id}`} type="button" aria-label={`${c.remove}: ${deviceName(device)}`} onClick={() => { setAsking(device.id); setProblem(null); }}>{c.remove}</button>}
           </li>)}</ul>
         </>}
         {formMessage}

@@ -4,6 +4,7 @@ import { ShieldCheck } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { staffReturn, useAuth, useAuthCopy } from './AuthProvider';
 import { CODE_LENGTH, CodeError, cleanCode, verifyAdminCode, type CodeProblem } from './totp';
+import { returnPath } from './returnPath';
 import './auth.css';
 
 /**
@@ -12,14 +13,17 @@ import './auth.css';
  * (inputmode numeric) and its "code from messages/app" suggestion (autocomplete one-time-code). The message sits right
  * under the box (role="alert", aria-describedby) and the box keeps what was typed. `onFull` runs once 6 digits are in.
  */
-export function CodeField({ id, label, value, onChange, onFull, message, attempt, input }: {
+export function CodeField({ id, label, value, onChange, onFull, message, attempt, input, hint }: {
   id: string; label: string; value: string; onChange: (value: string) => void; onFull: (code: string) => void; message: string | null; attempt?: number; input: RefObject<HTMLInputElement | null>;
+  /** The id of the instruction above the box (Relief's O52 N2), read with the label. */
+  hint?: string;
 }) {
   const errorId = `${id}-error`;
+  const describedBy = [hint, message ? errorId : null].filter(Boolean).join(' ') || undefined;
   return <>
     <label htmlFor={id}>{label}</label>
     <input ref={input} id={id} name={id} className="auth-code" type="text" inputMode="numeric" autoComplete="one-time-code"
-      autoCapitalize="none" autoCorrect="off" spellCheck={false} value={value} aria-invalid={message ? true : undefined} aria-describedby={message ? errorId : undefined}
+      autoCapitalize="none" autoCorrect="off" spellCheck={false} value={value} aria-invalid={message ? true : undefined} aria-describedby={describedBy}
       onChange={event => { onChange(event.target.value); const digits = cleanCode(event.target.value); if (digits.length === CODE_LENGTH) onFull(digits); }}/>
     {/* A new alert for each failed try (keyed), so a screen reader reads the same message again. */}
     {message && <p key={attempt} id={errorId} role="alert" className="auth-error">{message}</p>}
@@ -38,17 +42,22 @@ export function TotpCodePage() {
   const [problem, setProblem] = useState<{ problem: CodeProblem; attempt: number } | null>(null);
   const [signOutFailed, setSignOutFailed] = useState(false);
   const input = useRef<HTMLInputElement>(null); const sending = useRef(false); const attempts = useRef(0);
+  // The code was accepted but the reload after it failed: the next try only reloads (the same code may not work twice).
+  const verified = useRef(false);
   // The box takes the focus, so the phone offers the code at once.
   useEffect(() => { input.current?.focus(); }, []);
-  if (!auth.codeNeeded) return <Navigate to={staffReturn(location.state, auth.roles)} replace/>;
+  // The parent invite (?next=/invite on the login page) is kept too, not only the staff spaces (Relief's O52 N5).
+  const from = (location.state as { from?: unknown } | null)?.from;
+  if (!auth.codeNeeded) return <Navigate to={returnPath(typeof from === 'string' ? from : null) ?? staffReturn(location.state, auth.roles)} replace/>;
 
   const check = async (typed: string) => {
     // The button stays focusable while checking (aria-disabled), so a second press, or a sixth digit typed meanwhile, does nothing.
     if (sending.current) return;
     sending.current = true; setBusy(true); setProblem(null);
     try {
-      await verifyAdminCode((await getSupabaseClient()).auth.mfa, typed);
-      await auth.refresh();
+      if (!verified.current) { await verifyAdminCode((await getSupabaseClient()).auth.mfa, typed); verified.current = true; }
+      // A failed reload keeps this page on screen: say so instead of nothing (Relief's O52-1).
+      if (!(await auth.refresh())) throw new CodeError('network');
     } catch (error) {
       attempts.current += 1;
       setProblem({ problem: error instanceof CodeError ? error.problem : 'network', attempt: attempts.current });
@@ -62,9 +71,9 @@ export function TotpCodePage() {
     <section className="auth-card staff-password-card" aria-labelledby="totp-title">
       <span className="auth-mark" aria-hidden="true"><ShieldCheck size={30}/></span>
       <h1 id="totp-title">{c.codeTitle}</h1>
-      <p>{c.codeBody}</p>
+      <p id="totp-hint">{c.codeBody}</p>
       <form noValidate onSubmit={submit}>
-        <CodeField id="totp-code" label={c.code} value={code} input={input} message={problem ? c[problem.problem] : null} attempt={problem?.attempt}
+        <CodeField id="totp-code" hint="totp-hint" label={c.code} value={code} input={input} message={problem ? c[problem.problem] : null} attempt={problem?.attempt}
           onChange={value => { setCode(value); setProblem(null); }} onFull={digits => void check(digits)}/>
         <button className="auth-primary" aria-disabled={busy || undefined}>{busy ? c.checking : c.continue}</button>
         <p className="staff-password-live" aria-live="polite">{busy ? c.checking : ''}</p>
