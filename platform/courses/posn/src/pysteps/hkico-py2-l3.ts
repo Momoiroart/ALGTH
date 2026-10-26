@@ -24,8 +24,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about tuples and sets.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องทูเพิลและเซตมากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -65,8 +65,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       runner: 'tally',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with tuples and sets one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องทูเพิลและเซตทีละบรรทัด',
       },
       hint: { en: 'Write the set down after each line. Does a set ever hold the same item twice? On another run a set can print its items in a different order: only the items count.', th: 'เขียนเซตใหม่หลังแต่ละบรรทัด เซตเก็บสมาชิกซ้ำกันได้ไหม ถ้ารันใหม่ เซตอาจพิมพ์สมาชิกเรียงต่างไปจากเดิม ให้ดูแค่ว่ามีสมาชิกอะไรบ้าง' },
       ask: {
@@ -104,8 +104,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       program: 'compare',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses tuples and sets.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ทูเพิลและเซต',
       },
       hint: {
         en: 'Tuples compare like words in a dictionary: first items first, and only on a tie the next items.',
@@ -154,8 +154,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       program: 'sealed',
       points: 2,
       prompt: {
-        en: 'The crate is sealed. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลังนี้ปิดผนึกไว้แล้ว\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. The crate is sealed.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses tuples and sets.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ลังนี้ปิดผนึกไว้แล้ว\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ทูเพิลและเซต',
       },
       hint: { en: 'Can a tuple be changed after it is made?', th: 'ทูเพิลเปลี่ยนได้ไหมหลังจากสร้างแล้ว' },
       ask: {
@@ -201,8 +201,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Dock counts kinds of crates. Read one line of crate names. Print how many different names there are, and whether oar is one of them (True or False).\nIn the example we enter oar net oar, so the screen should show 2 True.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ท่าเรือนับชนิดของลัง รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์จำนวนชื่อที่ไม่ซ้ำกัน และ oar เป็นหนึ่งในชื่อเหล่านั้นหรือไม่ (True หรือ False)\nในตัวอย่าง ป้อน oar net oar จอจึงควรขึ้น 2 True\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: The Dock counts kinds of crates. Read one line of crate names. Print how many different names there are, and whether oar is one of them (True or False).\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter oar net oar and the screen shows 2 True.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses tuples and sets.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ท่าเรือนับชนิดของลัง รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์จำนวนชื่อที่ไม่ซ้ำกัน และ oar เป็นหนึ่งในชื่อเหล่านั้นหรือไม่ (True หรือ False)\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน oar net oar แล้วจอขึ้น 2 True\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ทูเพิลและเซต',
       },
       hint: {
         en: 'Press \'Run\' with oar net oar and read the error: line 2 tries to put the whole list into a set as one item. Which count leaves out the repeats?',
@@ -223,8 +223,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read one line of crate names. Print the different names as a list in A-Z order, then how many names were repeats (the number of names typed minus the number of different names).\nIn the example we enter net oar net box, so the screen should show [\'box\', \'net\', \'oar\'] 1.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์ชื่อที่ไม่ซ้ำกันเป็นลิสต์เรียงตาม A-Z และจำนวนชื่อที่ซ้ำ (จำนวนชื่อที่ป้อนลบจำนวนชื่อที่ไม่ซ้ำ)\nในตัวอย่าง ป้อน net oar net box จอควรขึ้น [\'box\', \'net\', \'oar\'] 1\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read one line of crate names. Print the different names as a list in A-Z order, then how many names were repeats (the number of names typed minus the number of different names).\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter net oar net box and the screen shows [\'box\', \'net\', \'oar\'] 1.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses tuples and sets.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์ชื่อที่ไม่ซ้ำกันเป็นลิสต์เรียงตาม A-Z และจำนวนชื่อที่ซ้ำ (จำนวนชื่อที่ป้อนลบจำนวนชื่อที่ไม่ซ้ำ)\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน net oar net box แล้วจอขึ้น [\'box\', \'net\', \'oar\'] 1\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ทูเพิลและเซต',
       },
       hint: {
         en: 'set() drops the repeats, and sorted() turns the set into a list in order.',
@@ -250,8 +250,8 @@ export const hkicoPy2L3: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 2: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบถามผลลัพธ์ที่เป็นไปได้ เซตพิมพ์สมาชิกตามลำดับที่ Python เลือก',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! A set can print its items in any order. Which of the following is the possible output of the program below? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! เซตพิมพ์สมาชิกออกมาในลำดับใดก็ได้\nWhich of the following is the possible output of the program below?\nข้อใดเป็นผลลัพธ์ที่โปรแกรมนี้พิมพ์ออกมาได้\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. A set can print its items in any order.\nWhich of the following is the possible output of the program below?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on tuples and sets.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ เซตพิมพ์สมาชิกออกมาในลำดับใดก็ได้\nWhich of the following is the possible output of the program below?\nข้อใดเป็นผลลัพธ์ที่โปรแกรมนี้พิมพ์ออกมาได้\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องทูเพิลและเซต',
       },
       ask: {
         kind: 'choice',

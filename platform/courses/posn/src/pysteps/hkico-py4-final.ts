@@ -28,8 +28,8 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 14: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! Which of the following is the output of the program below? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhich of the following is the output of the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       hint: {
         en: 'listParam is a second name for mylist. For a list, does += change the same list or make a new one?',
@@ -75,8 +75,8 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'ข้อสอบตัวอย่าง HKICO Python ชุด 0.1 ข้อ 5: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! What is the output of the following displayPerson() function call Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nWhat is the output of the following displayPerson() function call\nเรียก displayPerson() แบบนี้แล้วได้ผลลัพธ์อะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhat is the output of the following displayPerson() function call\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the following displayPerson() function call\nเรียก displayPerson() แบบนี้แล้วได้ผลลัพธ์อะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       hint: {
         en: '*args only collects values sent without a name. This call sends name= and age=. Do those values have a name or not?',
@@ -129,8 +129,8 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 16: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! What is the value of (lambda a, b=3: a ** b)(3) ? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nWhat is the value of (lambda a, b=3: a ** b)(3) ?\n(lambda a, b=3: a ** b)(3) มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhat is the value of (lambda a, b=3: a ** b)(3) ?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the value of (lambda a, b=3: a ** b)(3) ?\n(lambda a, b=3: a ** b)(3) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       hint: {
         en: 'The lambda runs straight away, and one value goes in. Look at the names after lambda: which one gets the 3, and which one keeps its default?',
@@ -166,8 +166,8 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 17: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       hint: {
         en: 'Work from the inside out: b(c) first, then a of that. What does b do with its argument?',
@@ -199,8 +199,8 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบแรก 2019-2020 (Python) ข้อ 5: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบให้นิยามของฟังก์ชันและถามค่าของ recur(-14)',
       },
       prompt: {
-        en: 'From a real HKICO paper! Following is a definition of a recursive function, what is the value of recur(-14)? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nFollowing is a definition of a recursive function, what is the value of recur(-14)?\nข้างล่างคือฟังก์ชันที่เรียกตัวเอง recur(-14) มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nFollowing is a definition of a recursive function, what is the value of recur(-14)?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nFollowing is a definition of a recursive function, what is the value of recur(-14)?\nข้างล่างคือฟังก์ชันที่เรียกตัวเอง recur(-14) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       ask: {
         kind: 'choice',

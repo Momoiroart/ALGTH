@@ -24,8 +24,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about True, False and comparisons.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องค่าจริง เท็จ และการเปรียบเทียบมากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -66,8 +66,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       runner: 'checks',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with True, False and comparisons one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องค่าจริง เท็จ และการเปรียบเทียบทีละบรรทัด',
       },
       hint: {
         en: 'Work out a and b first, then use them.',
@@ -109,8 +109,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       program: 'empty',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses True, False and comparisons.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าจริง เท็จ และการเปรียบเทียบ',
       },
       hint: { en: '"Empty" values are False: zero, the empty text, None and empty lists.', th: 'ค่าที่ "ว่างเปล่า" เป็น False: ศูนย์ ข้อความว่าง None และลิสต์ว่าง [] (ลิสต์ หรือ list คือรายการที่เก็บได้หลายค่า)' },
       ask: {
@@ -151,8 +151,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       program: 'chain',
       points: 2,
       prompt: {
-        en: 'Two traps in one line. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'มีกับดัก 2 จุดในบรรทัดเดียว\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Two traps in one line.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses True, False and comparisons.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา มีกับดัก 2 จุดในบรรทัดเดียว\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าจริง เท็จ และการเปรียบเทียบ',
       },
       hint: {
         en: 'True counts as 1 in sums. Every chain of comparisons means "this and that".',
@@ -202,8 +202,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon lights for ships between two marks. Read lo, then hi, then x (whole numbers, lo <= hi). Print True if x is from lo to hi, both ends included, else False.\nIn the example we enter 13, 18 and 18, so the screen should show True.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ประภาคารส่องแสงให้เรือที่อยู่ระหว่างสองหลัก รับค่า lo แล้วตามด้วย hi และ x (จำนวนเต็ม lo <= hi) พิมพ์ True ถ้า x อยู่ตั้งแต่ lo ถึง hi โดยนับปลายทั้งสองข้างด้วย ถ้าไม่ใช่ให้พิมพ์ False\nในตัวอย่าง ป้อน 13, 18 และ 18 จอจึงควรขึ้น True\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: The Beacon lights for ships between two marks. Read lo, then hi, then x (whole numbers, lo <= hi). Print True if x is from lo to hi, both ends included, else False.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 13, 18 and 18, and the screen shows True.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses True, False and comparisons.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารส่องแสงให้เรือที่อยู่ระหว่างสองหลัก รับค่า lo แล้วตามด้วย hi และ x (จำนวนเต็ม lo <= hi) พิมพ์ True ถ้า x อยู่ตั้งแต่ lo ถึง hi โดยนับปลายทั้งสองข้างด้วย ถ้าไม่ใช่ให้พิมพ์ False\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 13, 18 และ 18 แล้วจอขึ้น True\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ค่าจริง เท็จ และการเปรียบเทียบ',
       },
       hint: {
         en: 'Press \'Run\': the program stops with a TypeError. What does input() give, and does < let the end number in?',
@@ -225,8 +225,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a year y. Print True if y is a leap year, else False. A leap year is divisible by 4 but not by 100, or it is divisible by 400.\nIn the example we enter 2024, so the screen should show True.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับค่าปี y แล้วพิมพ์ True ถ้า y เป็นปีอธิกสุรทิน ถ้าไม่ใช่ให้พิมพ์ False ปีอธิกสุรทินคือปีที่หาร 4 ลงตัวแต่หาร 100 ไม่ลงตัว หรือเป็นปีที่หาร 400 ลงตัว\nในตัวอย่าง ป้อน 2024 จอควรขึ้น True\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a year y. Print True if y is a leap year, else False. A leap year is divisible by 4 but not by 100, or it is divisible by 400.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 2024 and the screen shows True.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses True, False and comparisons.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับค่าปี y แล้วพิมพ์ True ถ้า y เป็นปีอธิกสุรทิน ถ้าไม่ใช่ให้พิมพ์ False ปีอธิกสุรทินคือปีที่หาร 4 ลงตัวแต่หาร 100 ไม่ลงตัว หรือเป็นปีที่หาร 400 ลงตัว\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 2024 แล้วจอขึ้น True\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ค่าจริง เท็จ และการเปรียบเทียบ',
       },
       hint: {
         en: 'Turn each part of the rule into a check with % and join them with and / or. Brackets make the order clear.',
@@ -253,8 +253,8 @@ export const hkicoPy1L2: PyStepsLesson = {
         th: 'ข้อสอบตัวอย่าง HKICO Python ชุด 0.1 ข้อ 18: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อ A และข้อ C พิมพ์เหมือนกันในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! Four values are turned into True or False. What is the output of the following code? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! Python แปลงค่าทั้ง 4 ค่าเป็น True หรือ False\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. Four values are turned into True or False.\nWhat is the output of the following code?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on True, False and comparisons.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ Python แปลงค่าทั้ง 4 ค่าเป็น True หรือ False\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องค่าจริง เท็จ และการเปรียบเทียบ',
       },
       ask: {
         kind: 'choice',

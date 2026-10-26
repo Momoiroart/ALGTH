@@ -28,8 +28,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 13: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! Which of the following is the output of the program below? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhich of the following is the output of the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       hint: { en: 'range(len(x)) gives the positions of x. Does print(i) show a position or a letter?', th: 'range(len(x)) ให้ตำแหน่งของ x แล้ว print(i) แสดงตำแหน่งหรือตัวอักษร' },
       ask: {
@@ -69,8 +69,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 8: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! The value of sum([a * 2 for a in range(10) if a % 2 == 0]) is? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nThe value of sum([a * 2 for a in range(10) if a % 2 == 0]) is?\nsum([a * 2 for a in range(10) if a % 2 == 0]) มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nThe value of sum([a * 2 for a in range(10) if a % 2 == 0]) is?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nThe value of sum([a * 2 for a in range(10) if a % 2 == 0]) is?\nsum([a * 2 for a in range(10) if a % 2 == 0]) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       hint: { en: 'Which a from range(10) pass a % 2 == 0? Double each one, then add.', th: 'a ตัวไหนจาก range(10) ที่ผ่าน a % 2 == 0 คูณแต่ละตัวด้วย 2 แล้วนำมาบวกกัน' },
       ask: {
@@ -114,8 +114,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'HKICO รอบแรก 2021-2022 (Python) ข้อ 9: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ไม่ได้ใส่เลขบรรทัดตามข้อสอบ และโจทย์ถามบรรทัดที่ 5 ที่พิมพ์ออกมา',
       },
       prompt: {
-        en: 'From a real HKICO paper! What is the 5th expected output? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nWhat is the 5th expected output?\nค่าที่พิมพ์ออกมาเป็นตัวที่ 5 คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhat is the 5th expected output?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the 5th expected output?\nค่าที่พิมพ์ออกมาเป็นตัวที่ 5 คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       hint: { en: 'The inner loop prints 3 lines for each x. Which x and which y make line 5?', th: 'ลูปในพิมพ์ 3 บรรทัดต่อ x แต่ละค่า x กับ y ค่าไหนที่ทำให้เกิดบรรทัดที่ 5' },
       ask: {
@@ -172,8 +172,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 12: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! Which of the following is the output of the program below? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhich of the following is the output of the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       hint: {
         en: 'Follow i round by round. When does break run, and what does break do to the while loop\'s else?',
@@ -223,8 +223,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 24: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ โค้ดแสดงตามที่พิมพ์ในข้อสอบ ข้อสอบถามว่าจะพิมพ์อะไรถ้าเปลี่ยน break เป็น continue',
       },
       prompt: {
-        en: 'From a real HKICO paper! Which of the following will be printed after the execution of the script if break is replaced by continue? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following will be printed after the execution of the script if break is replaced by continue?\nถ้าเปลี่ยน break เป็น continue แล้วรันสคริปต์นี้ จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhich of the following will be printed after the execution of the script if break is replaced by continue?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following will be printed after the execution of the script if break is replaced by continue?\nถ้าเปลี่ยน break เป็น continue แล้วรันสคริปต์นี้ จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       ask: {
         kind: 'choice',

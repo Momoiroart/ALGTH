@@ -24,8 +24,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about binary, hex and bit operators.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องเลขฐานสอง ฐานสิบหก และตัวดำเนินการบิตมากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -58,8 +58,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       runner: 'bits',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with binary, hex and bit operators one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องเลขฐานสอง ฐานสิบหก และตัวดำเนินการบิตทีละบรรทัด',
       },
       hint: {
         en: 'Write 12 and 10 in base 2 one above the other and compare the columns.',
@@ -101,8 +101,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       program: 'tilde',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses binary, hex and bit operators.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
       },
       hint: {
         en: '~ flips every bit. For whole numbers in Python that always gives -x - 1.',
@@ -135,8 +135,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       program: 'xor',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses binary, hex and bit operators.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
       },
       hint: { en: '5 is 101 and 3 is 011 in base 2. Keep the places that differ.', th: '5 คือ 101 และ 3 คือ 011 ในฐานสอง เก็บหลักที่ต่างกันไว้' },
       ask: {
@@ -176,8 +176,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Read a, then b (whole numbers, 0 or more). Print a XOR b, then a AND b, bit by bit.\nIn the example we enter 12 and 10, so the screen should show 6 8.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) พิมพ์ a XOR b แล้วตามด้วย a AND b แบบทีละบิต\nในตัวอย่าง ป้อน 12 และ 10 จอจึงควรขึ้น 6 8\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: Read a, then b (whole numbers, 0 or more). Print a XOR b, then a AND b, bit by bit.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 12 and 10, and the screen shows 6 8.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses binary, hex and bit operators.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) พิมพ์ a XOR b แล้วตามด้วย a AND b แบบทีละบิต\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 12 และ 10 แล้วจอขึ้น 6 8\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
       },
       hint: {
         en: 'Press \'Run\' with 12 and 10: the first number is huge. Which sign is XOR, and is the word and the same as the sign &?',
@@ -199,8 +199,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. The Beacon\'s lamps are the bits of a. Read a, then b (whole numbers, 0 or more): b says which lamps to flip. Print the new lamps with bin().\nIn the example we enter 10 and 6, so the screen should show 0b1100.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม ตะเกียงของประภาคารคือบิตของ a รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) b บอกว่าต้องสลับตะเกียงดวงไหน พิมพ์แถวตะเกียงใหม่ด้วย bin()\nในตัวอย่าง ป้อน 10 และ 6 จอควรขึ้น 0b1100\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. The Beacon\'s lamps are the bits of a. Read a, then b (whole numbers, 0 or more): b says which lamps to flip. Print the new lamps with bin().\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 10 and 6, and the screen shows 0b1100.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses binary, hex and bit operators.',
+        th: '{learner} ช่วยเขียนโปรแกรม ตะเกียงของประภาคารคือบิตของ a รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) b บอกว่าต้องสลับตะเกียงดวงไหน พิมพ์แถวตะเกียงใหม่ด้วย bin()\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 10 และ 6 แล้วจอขึ้น 0b1100\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
       },
       hint: {
         en: 'Flipping a lamp where b has a 1 is XOR. bin() writes the answer in base 2.',
@@ -227,8 +227,8 @@ export const hkicoPy1L3: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 4: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! Count the ~ signs. What does expression ~~~~~~~6 evaluate to? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! นับเครื่องหมาย ~ ให้ดี\nWhat does expression ~~~~~~~6 evaluate to?\n~~~~~~~6 มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. Count the ~ signs.\nWhat does expression ~~~~~~~6 evaluate to?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on binary, hex and bit operators.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ นับเครื่องหมาย ~ ให้ดี\nWhat does expression ~~~~~~~6 evaluate to?\n~~~~~~~6 มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องเลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
       },
       ask: {
         kind: 'choice',

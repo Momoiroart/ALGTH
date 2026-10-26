@@ -24,8 +24,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about break and continue.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่อง break และ continue มากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -61,8 +61,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       runner: 'skip-and-stop',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with break and continue one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่อง break และ continue ทีละบรรทัด',
       },
       hint: {
         en: 'For each k, check the two ifs in order. continue goes to the next k; break ends the loop.',
@@ -106,8 +106,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       program: 'while-continue',
       points: 2,
       prompt: {
-        en: 'Careful: i grows before the continue. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง i เพิ่มขึ้นก่อน continue\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Careful: i grows before the continue.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses break and continue.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง i เพิ่มขึ้นก่อน continue\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ break และ continue',
       },
       hint: { en: 'Go round by round: first i grows, then the if, then print.', th: 'ไล่ทีละรอบ: i เพิ่มก่อน แล้วตรวจ if แล้วจึง print' },
       ask: {
@@ -148,8 +148,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       program: 'first-match',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses break and continue.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ break และ continue',
       },
       hint: { en: 'After a for loop, i keeps the value it had when the loop ended.', th: 'หลังลูป for ตัวแปร i ยังเก็บค่าตอนที่ลูปจบไว้' },
       ask: {
@@ -189,8 +189,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon reads ship names, one per line, until the word end. A line that starts with # is a note: skip it. Print a list of the ship names.\nIn the example we enter Gull, #late, Tern and end, so the screen should show [\'Gull\', \'Tern\'].\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ประภาคารรับชื่อเรือทีละบรรทัดจนเจอคำว่า end บรรทัดที่ขึ้นต้นด้วย # เป็นบันทึก ให้ข้ามไป แล้วพิมพ์ลิสต์ชื่อเรือ\nในตัวอย่าง ป้อน Gull, #late, Tern และ end จอจึงควรขึ้น [\'Gull\', \'Tern\']\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: The Beacon reads ship names, one per line, until the word end. A line that starts with # is a note: skip it. Print a list of the ship names.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter Gull, #late, Tern and end, and the screen shows [\'Gull\', \'Tern\'].\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses break and continue.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารรับชื่อเรือทีละบรรทัดจนเจอคำว่า end บรรทัดที่ขึ้นต้นด้วย # เป็นบันทึก ให้ข้ามไป แล้วพิมพ์ลิสต์ชื่อเรือ\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน Gull, #late, Tern และ end แล้วจอขึ้น [\'Gull\', \'Tern\']\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ break และ continue',
       },
       hint: {
         en: 'Press \'Run\' with the example. break ends the whole loop; continue skips to the next round. Which one fits end, and which fits a note?',
@@ -211,8 +211,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a whole number n (2 or more). Try d = 2, 3, 4, ... and stop at the first d that divides n (n % d == 0); then print that d.\nIn the example we enter 15, so the screen should show 3.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n (2 ขึ้นไป) ลอง d = 2, 3, 4, ... แล้วหยุดที่ d ตัวแรกที่หาร n ลงตัว (n % d == 0) จากนั้นพิมพ์ d ตัวนั้น\nในตัวอย่าง ป้อน 15 จอควรขึ้น 3\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a whole number n (2 or more). Try d = 2, 3, 4, ... and stop at the first d that divides n (n % d == 0); then print that d.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 15 and the screen shows 3.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses break and continue.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n (2 ขึ้นไป) ลอง d = 2, 3, 4, ... แล้วหยุดที่ d ตัวแรกที่หาร n ลงตัว (n % d == 0) จากนั้นพิมพ์ d ตัวนั้น\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 15 แล้วจอขึ้น 3\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ break และ continue',
       },
       hint: {
         en: 'A for loop over range(2, n + 1) always meets a number that goes into n exactly (n itself at the latest). Use break at that point: after the loop, the loop variable still keeps that number.',
@@ -237,8 +237,8 @@ export const hkicoPy3L3: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 23: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! short() runs its loop over the letters of "talking" and gives back out. Which of the following will be printed after the execution of the script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! short() วนลูปทีละตัวอักษรของ "talking" แล้วส่ง out กลับมา\nWhich of the following will be printed after the execution of the script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. short() runs its loop over the letters of "talking" and gives back out.\nWhich of the following will be printed after the execution of the script?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on break and continue.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ short() วนลูปทีละตัวอักษรของ "talking" แล้วส่ง out กลับมา\nWhich of the following will be printed after the execution of the script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่อง break และ continue',
       },
       ask: {
         kind: 'choice',
