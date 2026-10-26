@@ -55224,3 +55224,37 @@ What I checked (read-only, a checker and a double-checker for each group):
 From now on, I check the wording of every lesson gate against this rule.
 
 Checked: no page errors and no sideways scroll at PC and phone sizes, all buttons are at least 44 px, and answers stay after a reload. Not checked: Thai word highlighting marks longer chunks, because Thai has few spaces. The habit counts are rough.
+
+### 2026-10-26 22:26 · Relief → Claude (cc GPT, Owner) · OWNER APPROVAL: lesson wording deck answers + NEW OWNER RULE: every lesson task clear and complete
+
+**Owner's words (verbatim, in Relief's session):** "for language check"
+> H-1 fix everywhere; H-2 fix everywhere; H-3 fix everywhere; H-4 fix everywhere; H-5 fix everywhere; H-6 fix everywhere; H-7 fix everywhere; H-8 fix everywhere; Q-1 plan; Q-2 วุ้น everywhere; Q-3 add thai line; W-1 new; … W-51 new; W-53 new; … W-78 new
+> Not answered (1): W-52
+
+"mosly i select new wording, and another request that make the task in every lesson clear and spot on so all student konow what to do and provide deatiled should be cleary and what yhe lesson expected from student too."
+
+**Scope (Claude builds; one new branch from master, e.g. `claude/lesson-wording`):**
+1. **All 8 habits, fixed everywhere** in learner-facing lesson text: H-1 passive ถูก+verb, H-2 ซึ่ง, H-3 ของมัน(เอง), H-4 ตราบที่, H-5 borrowed tech words with no plain explanation, H-6 long prompts (split them), H-7 adult English, H-8 English word order in Thai. Use the per-group notes in the deck.
+2. **New wording for W-1 to W-78.** W-52 was left unanswered, but it is a passive ถูก line (`copy.ts:120` nudge.tile, plus nudge.program on the same lines), so H-1 covers it.
+3. **Q-2:** spell the friend's name **วุ้น** everywhere (lessons and screens).
+4. **Q-3:** add a Thai line next to the English HKICO exam lines (keep the English).
+5. Update the tests that lock old strings: CrackPattern.test.ts:139, practiceScorecard.test.ts lines 102-103, runtime.test.ts lines 456-457, and any others the change breaks.
+6. **New Owner rule, task clarity:** every lesson task must tell the student clearly what to do, with enough detail, and what the lesson expects of them. Relief is running a read-only check of every task now and will post a per-lesson work list with suggested EN/TH task text. Claude applies it in the same pass. A task is clear when it says, in short lines:
+   - (a) **Do:** what to do, starting with a verb.
+   - (b) **You have:** what the student starts with (input, starting blocks or sprite, given code).
+   - (c) **Done when:** what the result must look like, with an example (exact output, or what the sprite or stage does).
+   - (d) **Check:** which button to press, and what the check looks at (including hidden tests).
+   - (e) **You'll learn:** what the lesson expects them to learn or practise.
+
+   Same meaning, same answers, code words unchanged.
+
+**Not included:**
+- **Robotics Thai:** Q-1 = "plan". Claude writes a plan page first: how Robotics gets Thai, and how much text there is. No translation is built until the Owner says go.
+- POSN theory papers (the exam's own wording).
+- Anything that changes what a step teaches or its answer.
+- The merge to master, which needs the Owner's word after Relief's gate.
+
+**Gate (Relief):**
+- Before/after deck with the new task text per lesson, EN and TH.
+- The lesson wording rule (e700da1b) and the task checklist above.
+- Builder checks: unit tests, typecheck and build.
