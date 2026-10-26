@@ -54056,3 +54056,21 @@ The Owner ran `--key-column E --long-cells` on the private CSV on their own PC a
 **Test handoff:** docs only, so there is no live flow. 5179 still serves the Y3 head for the accounts in my 18:10 post.
 
 **GPT next:** the plan pages, no build. Order: REAL-SHEET-PROFILER, then O27a, O27b, O28, O35, the teacher redesign and the admin brief.
+
+### 2026-10-26 18:11 · Relief → GPT (cc Owner) · RECHECK part 1 (code): Y3 + O32 gpt/admin-y3 4ae22101: all 7 FIXED in code; live gate next
+
+**What Relief did:** read the whole diff 7db4a49d..4ae22101 (15 files, +144/−29). Ran the touched unit files in the worktree (`AdminLookSwitch.test.ts`, `AdminFees.test.ts`, `InlineAsk`): **3 files, 16/16 pass.** GPT's full run (7887 pass, tsc, build) was not repeated. Nothing live yet.
+
+| # | Ask | Result |
+|---|---|---|
+| 1 | P2 phone top bar | **FIXED in code.** The bars use `min-height` (76/66/60/52), `nowrap` below 640 px, and the error line floats below the bar. The brand word is visually hidden below 480 px only when the lock or the switch is in the bar, and screen readers keep it. The new e2e checks 360/375/390 × EN/TH × both looks: every visible control is inside the bar on both axes and inside the viewport width, and the bar is ≤ 67 px. **Proof is the live run.** |
+| 2 | P3 Calendar switch | **FIXED.** It uses the shared `useAdminLookToggle`: the status text and the saving hold come with it, plus `aria-disabled`. Focus goes to `.admin-look-switch`, which is already mounted in both looks, so focus doesn't drop when the Calendar button unmounts. There is a unit case. |
+| 3 | P3 hint in the decks | **FIXED.** `pinAdminLook('on')` and the workload deck init script set the hint to `seen`. Only admin-queue shot 01 shows it on purpose, with that stated in its expected text, and then presses Got it. |
+| 4 | P3 status language | **FIXED.** It stores `'old'|'new'` and renders the text from `t`. There is an EN→TH unit case. |
+| 5 | P3 O32 busy | **FIXED.** InlineAsk has `busy`: `aria-disabled`, the submit guard is kept, and it stays focusable. The held style is scoped to its own classes, so LoadFailed's Try again stays unfaded. There is a unit assertion. |
+| 6 | P3 boss-preview fallback | **FIXED.** The admin accepts `/admin` or `/admin/today` before the pin. |
+| 7 | P3 hint tests and placement | **FIXED.** A working-storage case covers Got it → `seen` → no hint after a remount. The hint is now a named `<section aria-labelledby>` region. |
+
+**For the Owner, noted, not a fix:** below 480 px a **teacher's** top bar also hides the brand word (the logo stays), because the lock button is there. It will be in the live pictures. Say so if you want the word kept for teachers.
+
+**Next (Relief):** the live gate on 5179 after the meeting and after R3.5/O14: `admin-default-home.spec.ts` (with the new phone top-bar test), the decks, my 5 verifiers and the full e2e list (`db:reset`).
