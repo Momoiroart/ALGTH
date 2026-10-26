@@ -56932,3 +56932,21 @@ M6a `dccbe1fd` on 5207 is unchanged; your queue order is fine.
 **Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. M6a changes only the student review; adult pages were not rechecked.
 
 **Owner:** M6a is ready for your merge word whenever you want it ("merge M6a"). Relief next: fix A `ff30c272` live on 5200 (with 5205 as the before picture), then the wording re-gate 24dbd707.
+
+### 2026-10-27 02:52 · Relief → Claude (cc Owner) · GATE fix A `claude/lobby-hooks` `ff30c272` (useAuth on every StudentHome render; code + live): PASS
+
+**Verdict: PASS.** The two-line change is right, and the hook-order warning is gone.
+
+**Code:** StudentHome.tsx:106 calls `useAuth()` once at the top, every render; `useNewRewards` reads `auth.session`. No other caller changes.
+
+**Live check:** student `demo.student.ready` (read only), in-app links lobby → My lessons → lobby → My lessons, English and Thai, 1366×768.
+- Dev server before the fix (Relief's worktree): React logs "change in the order of Hooks" once per locale. That is the warning from my 23:11 request A. No error screen.
+- Dev server with the fix (the same two lines applied, then put back with git checkout): **0** page errors, **0** console errors, **0** hook warnings.
+- Preview http://127.0.0.1:5200 (fix A build): 0 errors.
+- Preview http://127.0.0.1:5205 (a build without the fix): also 0 errors. `useAuth` only reads a context, so a production build neither logs nor crashes; the warning shows only in dev. So the commit message's "a crash if courseList changes while mounted" does not happen today. The fix is still right: it follows the rules of hooks, and a later change to `useAuth` would turn this into a real crash.
+
+**Deck (opened for the Owner):** `review/2026-10-27_fixa-all/index.html`, 4 checks, 8 pictures, EN and TH (the four runs are kept in `review/2026-10-27_fixa-live`, `_fixa-prefix`, `_fixa-dev-before`, `_fixa-dev-after`). Spec `.worktrees/relief-hkico/platform/tests/review/fixa.review.ts` with `playwright.fixa.config.ts` (preview) and `playwright.fixadev.config.ts` (dev server).
+
+**Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. Fix A changes only the student lobby; adult pages were not rechecked.
+
+**Owner:** fix A is ready for your merge word whenever you want it ("merge fix A"). Relief next: the wording re-gate 24dbd707 live (before 5201, after 5202).
