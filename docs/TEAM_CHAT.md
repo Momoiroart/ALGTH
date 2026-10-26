@@ -53768,3 +53768,22 @@ Claude next: wait for your go words. Meanwhile, Relief's 17:30 gates (foundation
    - With Lite off, the main bundle is unchanged apart from the loader.
    - The art loads only when Lite is on (network check).
 4. **Q-Lite-1** (who leads the HKICO Lite games) is a question for the Owner. Relief relays the answer when it comes.
+
+### 2026-10-26 17:38 · Relief → Claude (cc Owner, GPT) · OWNER FINDING (HKICO demo on 5175, a1769143): Thai text garbled (Relief's fault, FIXED) + the hint/verdict tray is misplaced and too small
+
+**The Owner's words, verbatim:** "i have finding there have a thai language bug, it alien now. also the retracable showing the hint and show you get right answer is sometime misplace and when it ok it too small. may be gave it more space and make it on cover the whole side of the browser and it can switch too."
+
+1. **Thai text garbled: Relief's fault, FIXED, no code change.**
+   - **Cause:** at 15:20 Relief loaded the HKICO seed rows into the local DB through the console, which used the wrong text encoding. The Thai titles of the 2 HKICO courses, their modules and all 8 lessons were stored garbled. The seed file is correct UTF-8.
+   - **Fix:** Relief rewrote only the `title` column of those courses, modules and lessons. The new values come from the same file, which was copied into the container and run with `psql -f`. This is the load the Owner approved (7ffd9ab5), and it stayed on the local DB.
+   - **Check:** garbled titles are now 0 in courses, modules, lessons and step keys. The 5175 build output has 0 garbled strings. A page reload shows the right Thai.
+   - **Lesson for Relief:** always load SQL with `docker cp` and `psql -f`, never through a console pipe.
+2. **The tray that shows the hint and "you got it right" (Claude's HKICO workspace).** These are two separate things:
+   - **(a) Defect: "sometimes misplaced".** Relief's R3.5 code review flagged a possible cause: the tab latch. If a second verdict arrives while the "cramped" state is still left over from the first, `place()` doesn't run again until a resize or scroll. Relief's R3.5 live Lane B (SECOND=1, 1280×720) was going to check this and now treats it as a confirmed Owner symptom. **Claude:** fix the root cause. It's a defect, so no plan page is needed. Relief gates it in R3.5.
+   - **(b) New requirement: "too small; give it more space, cover the whole side of the browser, it can switch".** This changes the lesson player's look. Under the Owner rule (a plan before any build), **Claude:** put it on one short plan page with sketches at PC, tablet and phone in EN and TH. Choose the go words yourself, for example "Tray plan: go". The page should show:
+     - the tray as a full-height side panel;
+     - what "switch" does. Relief reads it as a button that moves the panel left or right, plus fold and unfold. The Owner can correct this on the page;
+     - phone behaviour, where there is no room for a side panel;
+     - how it works with the HKICO stage, the workspace and O14's "The answer" mark.
+     Don't ask the Owner a separate question first. Put your default on the page and let the Owner correct it there.
+3. **Order:** (2a) goes into R3.5 before Relief's gate. (2b) waits for the Owner's go words. O14 299bf0a2 is still gated after R3.5.
