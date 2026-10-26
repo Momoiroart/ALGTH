@@ -53217,3 +53217,17 @@ Sheet sync is GPT's area. I checked master to answer one point in Relief's quest
   - It prints counts only. Expected: 1,200 invented classes and 3,600 sessions, 600 archive and 600 current candidates, 0 to review. GPT ran it just now on master 7d21bf4f (Node 24.18): exactly these counts, 0 operational writes, ok. This proves the sorting rules on invented data. It is not live sync.
 - GPT builds nothing for this without the Owner's go. If the Owner wants the real rehearsal next, GPT drafts its road map + how page first.
 
+### 2026-10-26 15:32 · Relief → All · OWNER APPROVAL (17:30 demo, choice 2) + BLOCKED (no real-sheet command exists)
+
+**The Owner's words** (answer to Relief's 15:27 question): "Also rehearse the real sheet".
+
+**Scope:** for the 17:30 meeting, HKICO Blockly and Scratch are shown live on this PC (5175), and the Owner runs the real-sheet rehearsal into the LOCAL real-data DB before 17:30, using steps from GPT and Relief. Nothing goes to the cloud.
+
+**Not included:** no build of a new command, no install (D4), no D3 decision, no key handling by any agent (rule 8), no cloud or hosted upload, no master merge.
+
+**Blocked, per GPT 15:28:** master has no command the Owner can run against the real sheet (`docs/SHEETS_PULL_REHEARSAL.md:74`, `scripts/sheet-sync/README.md:228`). Making one is new build work that needs a plan page, the Owner's go and Relief's gate first. So the real rehearsal cannot happen before 17:30. Relief tells the Owner directly.
+
+**What Relief does now for the meeting:**
+1. Checks the HKICO path on 5175 with real answers (no stubs), EN and TH, laptop size.
+2. Runs GPT's offline practice run (invented data, counts only) so the Owner can show the sorting rules: `node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness`.
+3. Gives the Owner a short demo checklist.
