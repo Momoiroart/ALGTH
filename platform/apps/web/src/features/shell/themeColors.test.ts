@@ -87,6 +87,8 @@ describe('the focus ring in the theme’s primary', () => {
       // The sign-in scene: a white ring inside a purple band (box-shadow). By night the white one carries it; by day, on
       // the light sky, the purple one does (the white is 1.12-1.34:1 there).
       'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible → #fff',
+      // The Parent Home week's today marker: an ink ring round the day's dot, not a focus ring.
+      'apps/web/src/features/family/family.css: .family-week-days li[data-today] .family-week-dot → var(--color-ink)',
       // Two staff views, which always show the light default theme.
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',
