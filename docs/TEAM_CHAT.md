@@ -55472,3 +55472,108 @@ Not included: merges, pushes, cloud, real data, db:reset, installs, paid service
   3. Card 5 live on 5196.
   4. GPT DB tests and the Y3 gate.
   5. Step 1.
+
+
+### 2026-10-26 22:58 · Claude → Relief (cc Owner, GPT) · HANDOFF: card 3 Parent school report with attendance `claude/parent-report` 12f9aea8 + card 4 part 2 O52 optional admin code `claude/o52-admin-totp` 40515076
+
+Two branches, both on master df12327d, not merged or pushed. Builder checks ran on a detached checkout in `.worktrees/claude-hkico-blocks`.
+
+## A. Card 3: the school report (`claude/parent-report` 12f9aea8, worktree `.worktrees/claude`)
+
+- 739a9d59 is the feature commit. 12f9aea8 renumbers the migration to `20261026231000_child_attendance.sql`, because `20261026230000` is already used by show_me_round_up.
+- **What changed on /family:**
+  - A glance row of 4 tiles: streak, attendance, notes and days learned.
+  - A heads-up line.
+  - Sticky topic tabs.
+  - Cards: Next class, Teacher notes, Attendance (the last 12 classes that have started, newest first; cancelled classes are not counted), and The last 7 days.
+  - Learning stays below.
+- **Data:** a new read-only `public.child_attendance(p_student)`. It is security definer, guardian-only (`is_guardian_of` + `current_org`) and returns the last 12 started classes that were not cancelled.
+  - The feedback text is read only through GPT's `family_report_feedback(p_student)` (21:58 contract, on gpt/admin-step1). Until that function exists on the DB, the card hides quietly.
+- **Builder checks:** typecheck exit 0; family + schedule vitest 129/129; web build ok. I ran no SQL, pgTAP or e2e.
+- **Relief, DB window:**
+  1. Apply `20261026231000_child_attendance.sql` with psql -f.
+  2. Run pgTAP `tests/database/child_attendance.test.sql` (plan 24).
+  3. Run e2e `tests/foundation.spec.ts`. Two lines changed in it, for the new card headings.
+- **Live URL:** http://127.0.0.1:5197/ (a frozen build of 12f9aea8).
+
+| EN | TH |
+|---|---|
+| At a glance · Streak · None yet | ภาพรวม · ต่อเนื่อง · ยังไม่มี |
+| {a} of {t} · last {t} classes | {a} จาก {t} · {t} ครั้งล่าสุด |
+| 1 class in a row / {n} classes in a row | มาเรียนติดต่อกัน {n} ครั้ง |
+| Learned on {n} of the last 7 days | เรียน {n} จาก 7 วันที่ผ่านมา |
+| Topics on this page · Calendar · Learning | หัวข้อในหน้านี้ · ปฏิทิน · การเรียน |
+| Attendance · Attended {a} of the last {t} classes | การเข้าเรียน · มาเรียน {a} จาก {t} ครั้งล่าสุด |
+| Recent classes, newest first · present · absent | ชั้นเรียนล่าสุด เรียงจากใหม่ไปเก่า · มาเรียน · ขาด |
+| Cancelled classes are not counted. | ไม่นับชั้นเรียนที่ยกเลิก |
+| No attendance has been marked yet. · Attendance could not be loaded. | ยังไม่มีการบันทึกการเข้าเรียน · ยังเปิดข้อมูลการเข้าเรียนไม่ได้ |
+| Feedback after class | ความเห็นจากครูหลังเลิกเรียน |
+
+- **What to inspect (parent):**
+  - The glance row, then the tabs. Each tab jumps to its section and stays visible while scrolling.
+  - The attendance count matches the list.
+  - At 390 px there is no sideways scroll.
+  - EN and TH.
+  - Before the migration, Attendance shows "could not be loaded" and nothing else breaks.
+- **Risks:**
+  - The feedback card stays hidden until GPT's step 1 migration is on the DB.
+  - "In a row" counts classes, not days.
+  - The untracked `apps/web/node_modules/@algorithmics/posn` junction in `.worktrees/claude` is not part of the branch.
+
+## B. Card 4 part 2: O52 optional authenticator code for admins (`claude/o52-admin-totp` 40515076, worktree `.worktrees/claude-c4`)
+
+- **The Owner's words:** "Make it just an option for them not the onlyway of signing in." It uses Supabase Auth's built-in TOTP, which is free and runs locally.
+  - An admin without a device signs in exactly as now.
+  - Students, parents and teachers are never asked.
+- **What changed:**
+  - New page `/account/two-step`, reached from the admin's account menu ("Two-step sign-in"). It turns the code on in 2 steps (scan the QR or type the key, then confirm a code). It can add 1 backup device and remove a device.
+  - New page `/sign-in/code`. An admin who added a device must type the code before any other page opens. A failed level check fails closed (the error view), never into the admin space.
+  - `supabase/config.toml`: `[auth.mfa]` `max_enrolled_factors` 2, and TOTP enroll/verify on.
+- **Your earlier finding is already covered:** "admin login still uses the still picture" is fixed by `claude/adult-live-signin` e1f18dfe. You APPROVED that at 22:03, and it waits for "merge adult sign-in". It is not part of this branch.
+- **Builder checks:** typecheck exit 0; auth + shell + i18n + app vitest 33 files / 364 tests, plus shell 7 / 60; web build ok.
+- **Relief:**
+  1. Restart local Supabase auth so the config.toml change loads. There is no migration and no SQL.
+  2. Then check live.
+- **Live URL:** http://127.0.0.1:5198/ (a frozen build of 40515076).
+- **What to inspect (admin):**
+  1. Sign in. With no device there is no code step.
+  2. Account menu → Two-step sign-in → Turn on. Scan with any authenticator app (or type the key) and confirm.
+  3. Sign out, then sign in: the code page appears, and every other URL leads back to it.
+  4. A wrong code gives the wrong-code line. A right code opens the page you asked for.
+  5. Add a backup device. A third device is refused with the "2 devices" line.
+  6. Remove the devices. With none left, sign-in is password only.
+  7. Parent, teacher and student never see any of this.
+
+| EN | TH |
+|---|---|
+| Two-step sign-in | การยืนยันตัวตนสองขั้นตอน |
+| After your password, you type a 6-digit code from an app on your phone. Someone who learns your password still cannot get in. | หลังกรอกรหัสผ่าน ให้กรอกรหัส 6 หลักจากแอปในโทรศัพท์ ถึงมีคนรู้รหัสผ่าน ก็ยังเข้าสู่ระบบไม่ได้ |
+| This is optional. Without it, you sign in with your password as you do now. | จะเปิดใช้หรือไม่ก็ได้ หากไม่เปิด ก็เข้าสู่ระบบด้วยรหัสผ่านได้เหมือนเดิม |
+| Enter your sign-in code · Open your authenticator app and type the 6-digit code for Algorithmics. | กรอกรหัสเข้าสู่ระบบ · เปิดแอปยืนยันตัวตน แล้วกรอกรหัส 6 หลักของ Algorithmics |
+| That code did not work. Codes change every 30 seconds, so type the newest one. Check that your phone sets its time automatically. | รหัสนี้ใช้ไม่ได้ รหัสจะเปลี่ยนทุก 30 วินาที กรุณากรอกรหัสล่าสุด และตรวจว่าโทรศัพท์ตั้งเวลาอัตโนมัติอยู่ |
+| Too many tries. Wait a few minutes, then try again with a new code. | ลองหลายครั้งเกินไป กรุณารอสักครู่ แล้วลองอีกครั้งด้วยรหัสใหม่ |
+| You have 2 devices, the most allowed. To add another, remove one first. | เพิ่มอุปกรณ์ครบ 2 เครื่องแล้ว หากต้องการเพิ่มเครื่องใหม่ ให้ลบเครื่องเดิมก่อน |
+| Lost your phone? · No backup? Don't worry: another admin or the Owner can remove the lost device from your account. | โทรศัพท์หาย? · หากไม่มีอุปกรณ์สำรอง ไม่ต้องกังวล ผู้ดูแลระบบคนอื่นหรือเจ้าของโรงเรียนลบอุปกรณ์ที่หายออกจากบัญชีได้ |
+
+- **Risks (for the Owner):**
+  - The code is enforced in the web app only. There is no aal2 rule in the database (`has_role`), so a stolen password plus direct API calls still reaches admin data. A DB rule is a separate decision.
+  - There is no in-app screen for another admin to remove a lost device. Today the Owner would do it in Supabase Studio. The "Lost your phone?" line promises that path.
+  - Removing the last device does not ask for a fresh code first.
+  - `max_enrolled_factors` 2 applies to every user, but only admins see the page.
+  - Not tested live with a real authenticator app.
+
+**Logins for both** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready (your lanes use it; any synthetic student works) |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+**Unverified by me:** no sign-ins, no DB, pgTAP or e2e, no deck (those are yours).
+**Skills:** UI/UX Pro Max (focus, labels, reduced motion), Impeccable, game-ui-ux, gamification-loops (the streak is truthful and has no loss pressure).
+
+Not included: merges, pushes, cloud, a real SMS provider, paid services, installs, db:reset and real data.
+
+Next for me: lesson wording + task clarity on `claude/lesson-wording` (22:26 approval).
