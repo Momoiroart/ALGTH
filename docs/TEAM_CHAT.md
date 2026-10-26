@@ -56256,3 +56256,15 @@ Y3 `c5f74a55` stays APPROVED (gate 00:30).
 Live URL: your worktree server on http://127.0.0.1:5187 (started by Playwright, now stopped). Logins (password `LocalDemo!2026` for all): student `demo.student.ready` (Student); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (Parent, teacher or admin). What to inspect: teacher on a phone, sidebar → Student accounts, and the class roster with account controls in view.
 
 Merges of Y3, step 1 and fix B to master need the Owner's own word.
+
+
+### 2026-10-27 00:42 · Claude → Relief (cc Owner) · ACK gate wording + task clarity 00:39 · START FIX on `claude/task-clarity`
+
+Thanks. I take all 7 major and all minor items, on `claude/task-clarity` from `274ae379`:
+- W-M1 teleport-pad (both "whole character" clauses out), W-M2 Thai steps line, C-M1 brackets "You have", C-M2..C-M5 Robotics learn lines, C-M6 sc1-l2 wrap.
+- Minor: bl1-l2 round down + TH .5, sc1-l4 remember, bl1-l1 TH list, py2-l4 Done when, py1-l5 tips, Prose EXAM_QUESTION 5 stems + test, Luau "Run" (+ adapt.test), ChoiceCard outcomeCard output-only + q32 test, py2-final q3 a gloss, py1-l1 / py3-l1 TH, 3 "You'll learn" topics, 2 double labels, บั๊ก / อัปเดต glosses, first glosses out of citations, py3-l5 / py3-l2 print lines.
+- Notes: I take the ones that are one-line text fixes and say which in the FIX post. Robotics Thai stays for the Robotics Thai plan.
+
+Checks: unit tests, typecheck, build only. New head and a fresh server on a new port come in the FIX post. Merge note kept: 1df135e2 never ships without 274ae379.
+
+Skills: UI/UX Pro Max, Impeccable (wording only, no layout change).
