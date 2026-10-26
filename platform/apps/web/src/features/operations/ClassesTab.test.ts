@@ -8,6 +8,7 @@ import * as auth from '../auth/AuthProvider';
 import { ClassesTab } from './ClassesTab';
 import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
+import { workflowEn } from '../../i18n/workflow.en';
 import { opsTh } from '../../i18n/ops.th';
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { classBrowserTh } from '../../i18n/class-browser.th';
@@ -133,6 +134,50 @@ describe('reviewed teacher class controls', () => {
   }
 });
 
+describe('teacher class page (M5b)', () => {
+  const data = (count: number) => ({
+    classes: Array.from({ length: count }, (_, i) => ({ id: `class-${i}`, code: `SYN${String(i).padStart(3, '0')}`, teacher_id: 'teacher',
+      name: `Synthetic class ${i}`, status: 'active', needs_admin_review: i === 1 })),
+    profiles: [{ id: 'teacher', display_name: 'Synthetic Teacher', status: 'active' }, { id: 'pupil', display_name: 'Synthetic Pupil', status: 'active' }],
+    user_roles: [{ user_id: 'teacher', role: 'teacher' }],
+    class_members: [{ class_id: 'class-0', student_id: 'pupil' }],
+    student_profiles: [{ user_id: 'pupil', username: 'synthetic.pupil', must_change_password: false }],
+    courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
+    lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
+  }) as unknown as OpsData;
+  const render = (count: number) => {
+    const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
+      session: { user: { id: 'teacher' } }, locale: 'en', roles: ['teacher'],
+      profile: { id: 'teacher', org_id: 'synthetic-org', display_name: 'Synthetic Teacher', locale: 'en', status: 'active' },
+    } as ReturnType<typeof auth.useAuth>);
+    try { return renderWithQuery(createElement(MemoryRouter, { children: createElement(ClassesTab, { data: data(count), admin: false, run: async () => true }) })); }
+    finally { identity.mockRestore(); }
+  };
+
+  it('switches classes with buttons and puts pupils before the class setup', () => {
+    const html = render(2);
+    const group = html.match(/<div class="admin-segments teacher-class-switch" role="group" aria-label="Class">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect(group.match(/<button /g)).toHaveLength(2);
+    expect(group).toContain('aria-pressed="true">SYN000 · Synthetic class 0');
+    expect(group).toContain(`SYN001 · Synthetic class 1<span>${workflowEn.reviewPending}</span>`);
+    expect(html).not.toMatch(/<label class="ops-field teacher-class-switch">/);
+    const at = (pattern: RegExp) => html.search(pattern);
+    expect(at(/aria-labelledby="[^"]*-people"/)).toBeGreaterThan(-1);
+    expect(at(/aria-labelledby="[^"]*-people"/)).toBeLessThan(at(/aria-labelledby="[^"]*-setup"/));
+    if (html.includes('aria-labelledby="lesson-access"')) {
+      expect(at(/aria-labelledby="[^"]*-people"/)).toBeLessThan(at(/aria-labelledby="lesson-access"/));
+      expect(at(/aria-labelledby="lesson-access"/)).toBeLessThan(at(/aria-labelledby="[^"]*-setup"/));
+    }
+    expect(html).toContain('Synthetic Pupil');
+  });
+
+  it('keeps the labelled drop-down past twelve classes', () => {
+    const html = render(13);
+    expect(html).toContain('<label class="ops-field teacher-class-switch">Class<select>');
+    expect(html).not.toContain('role="group" aria-label="Class"');
+  });
+});
+
 describe('pending class discovery', () => {
   const data = {
     classes: [
@@ -184,7 +229,8 @@ describe('pending class discovery', () => {
     expect(html).toContain('data-status="pending-review">Waiting for admin confirmation</span>');
     expect(html).toContain('Synthetic Pupil');
     expect(html).not.toContain('class="ops-student-actions"');
-    expect(html).not.toContain('role="group"');
+    // The class switch is a group since M5b; no other (empty action) group may appear.
+    expect(html.replace('class="admin-segments teacher-class-switch" role="group"', '')).not.toContain('role="group"');
   });
 });
 
@@ -214,16 +260,43 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
     person_refs: [{ person_id: 'roster', source_ref: 'reg:0123456789abcdef' }, { person_id: 'waiting', source_ref: 'new:fedcba9876543210' }],
   } satisfies OpsData;
-  const render = (admin: boolean, url: string, locale: 'en' | 'th' = 'en') => {
+  const render = (admin: boolean, url: string, locale: 'en' | 'th' = 'en', preview = false) => {
     const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
       session: { user: { id: 'teacher' } }, locale, roles: [admin ? 'admin' : 'teacher'],
       profile: { id: 'teacher', org_id: org, display_name: 'Synthetic Teacher', locale, status: 'active' },
     } as ReturnType<typeof auth.useAuth>);
     try {
       return renderWithQuery(createElement(MemoryRouter, { initialEntries: [url], children:
-        createElement(ClassesTab, { data, admin, run: async () => true }) }));
+        createElement(ClassesTab, { data, admin, preview, run: async () => true }) }));
     } finally { identity.mockRestore(); }
   };
+  const selectedTab = (html: string) => html.match(/role="tab"[^>]*aria-selected="true"[^>]*>([^<]*)</)?.[1];
+
+  it('splits the new admin class page into Overview, People and Lessons, opening People from #accounts', () => {
+    const html = render(true, '/admin/classes?class=ours', 'en', true);
+    expect(html).toContain('role="tablist"');
+    expect(selectedTab(html)).toBe('Overview');
+    expect(html).toContain('>People (1)</button>');
+    expect(html).toContain('>Lessons</button>');
+    expect(html).not.toContain('class="ops-class-jump"');
+    expect(selectedTab(render(true, '/admin/classes?class=ours#accounts', 'en', true))).toBe('People (1)');
+    expect(selectedTab(render(true, '/admin/classes?class=ours#lesson-access', 'en', true))).toBe('Lessons');
+    for (const kept of [opsEn.assignCourse, opsEn.createHelp, opsEn.lessonAccess]) expect(html).toContain(kept);
+  });
+  it('keeps the same pupil actions behind a Manage menu, and no Lessons tab or new accounts for Algonova', () => {
+    const html = render(true, '/admin/classes?class=algo', 'en', true);
+    expect(html).not.toContain('>Lessons</button>');
+    expect(html).not.toContain('New pupil accounts');
+    const row = rowOf(html, 'Synthetic Paused');
+    expect(row).toContain('<details class="admin-row-menu"><summary>Manage<span class="school-today-sr-only">: Synthetic Paused</span></summary>');
+    expect(row).toContain(`>${opsEn.pauseAgain}</button>`);
+  });
+  it('leaves the class page unchanged when the new view is off', () => {
+    const html = render(true, '/admin/classes?class=ours');
+    expect(html).not.toContain('role="tablist"');
+    expect(html).toContain('class="ops-class-jump"');
+    expect(html).not.toContain('admin-row-menu');
+  });
   const rowOf = (html: string, name: string) => {
     const start = html.indexOf(`<th scope="row">${name}`);
     return html.slice(start, html.indexOf('</tr>', start));

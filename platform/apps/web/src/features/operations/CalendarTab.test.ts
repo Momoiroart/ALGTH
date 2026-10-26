@@ -36,11 +36,23 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).not.toContain('Other synthetic class');
   });
-  it.each([true, false])('keeps original toolbar DOM and order with preview off (admin=%s)', admin => {
-    const html = render(admin);
+  it('keeps original admin toolbar DOM and order with preview off', () => {
+    const html = render(true);
     expect(html).not.toContain('admin-calendar-tools');
+    expect(html).not.toContain('teacher-calendar-tools');
     expect(html.indexOf('class="ops-toolbar"')).toBeLessThan(html.indexOf('class="calendar-view-options"'));
     expect(html.indexOf('class="calendar-view-options"')).toBeLessThan(html.indexOf('class="calendar-filters"'));
+  });
+  it('gives teachers the view segments, then Export, then one closed Filters button (M5b)', () => {
+    const html = render(false);
+    expect(html).not.toContain('admin-calendar-tools');
+    const tools = html.indexOf('class="admin-v2 teacher-calendar-tools"');
+    expect(tools).toBeGreaterThan(-1);
+    expect(tools).toBeLessThan(html.indexOf('class="calendar-view-options"'));
+    expect(html.indexOf('class="calendar-view-options"')).toBeLessThan(html.indexOf('class="ops-toolbar"'));
+    expect(html).toMatch(/<button type="button" aria-expanded="false" aria-controls="([^"]+)">Filters[^<]*(<!-- -->)?[^<]*(<!-- -->)?0/);
+    const controls = html.match(/aria-controls="([^"]+)">Filters/)![1];
+    expect(html).toContain(`<div id="${controls}" hidden=""><div class="calendar-filters">`);
   });
   it.each(['week', 'month'] as const)('gates the %s period board to admin preview and retains navigation while unavailable', view => {
     const renderPeriod = (admin: boolean, preview: boolean) => renderToStaticMarkup(

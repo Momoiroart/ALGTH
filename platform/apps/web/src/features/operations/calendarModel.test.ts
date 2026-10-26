@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMineErrorText, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMineErrorText, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, filtersEscape, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -293,5 +293,21 @@ describe("R-T wiring (Claude 06:21 web #5, #6)", () => {
     expect(typeErrorText({ code: '22023', message: 'IL needs 60 minutes' }, copy, () => 'x')).toBe('d');
     expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, () => 'x')).toBe('a');
     expect(typeErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
+  });
+});
+
+describe('Y2: Filters close on Escape from anywhere', () => {
+  const body = {} as Element, other = {} as Element;
+  const doc = (activeElement: Element | null, modal = false) => ({ activeElement, body, querySelector: () => (modal ? other : null) }) as never;
+  const key = (k: string, defaultPrevented = false) => ({ key: k, defaultPrevented });
+  it('closes and returns focus to Filters when focus is nowhere', () => {
+    expect(filtersEscape(key('Escape'), doc(body))).toBe('close-focus');
+    expect(filtersEscape(key('Escape'), doc(null))).toBe('close-focus');
+  });
+  it('closes but keeps focus where the user is', () => expect(filtersEscape(key('Escape'), doc(other))).toBe('close'));
+  it('leaves Escape to an open dialog, a control that used it, and other keys', () => {
+    expect(filtersEscape(key('Escape'), doc(other, true))).toBe('keep');
+    expect(filtersEscape(key('Escape', true), doc(body))).toBe('keep');
+    expect(filtersEscape(key('Enter'), doc(body))).toBe('keep');
   });
 });

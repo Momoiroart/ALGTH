@@ -1,0 +1,40 @@
+/* New admin view (M4): pay month as three steps, lock and download side by side; imports stepper and batches. */
+.admin-v2 .admin-pay-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0 0 24px; }
+.admin-v2 .admin-pay-steps > li { display: flex; gap: 12px; align-items: flex-start; min-width: 0; padding: 14px 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.admin-v2 .admin-pay-steps > li > svg { flex: none; margin-block-start: 2px; color: var(--color-muted); }
+.admin-v2 .admin-pay-steps > li > div { min-width: 0; }
+.admin-v2 .admin-pay-steps a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-ink); }
+.admin-v2 .admin-pay-steps p { margin: 0; color: var(--color-muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-v2 .admin-pay-steps [data-state=done] { background: var(--today-calm-soft); }
+.admin-v2 .admin-pay-steps [data-state=done] > svg { color: var(--color-primary); }
+.admin-v2 .admin-pay-steps [data-state=blocked] { background: var(--today-risk-soft); border-color: var(--today-risk); }
+.admin-v2 .admin-pay-steps [data-state=blocked] > svg { color: var(--today-risk); }
+.admin-v2 .admin-pay-steps [aria-current=step] { box-shadow: inset 0 0 0 2px var(--color-primary); }
+.admin-v2 .admin-pay-steps li > div > a + p + a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+.admin-v2 .admin-segments[role=group] { margin: 0 0 16px; }
+.admin-v2 .report-item header .admin-pay-amount { margin-inline-start: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.admin-v2 .admin-pay-close { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; margin-block: 24px; }
+.admin-v2 .admin-pay-close > section { min-width: 0; margin: 0; }
+.admin-v2 .admin-pay-close h2 { margin-block-start: 0; }
+
+/* Imports: where you are in the steps, staged files as a list, counts as tiles. */
+.admin-v2 .import-steps li { color: var(--color-muted); }
+.admin-v2 .import-steps li[data-done] span { background: var(--color-primary); color: var(--color-on-primary); }
+.admin-v2 .import-steps li[aria-current=step] { color: var(--color-ink); }
+.admin-v2 .import-steps li[aria-current=step] span { background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.admin-v2 .import-batch-picker { display: grid; gap: 12px; align-items: stretch; }
+.admin-v2 .import-batch-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.admin-v2 .import-batch-list button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; inline-size: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-ink); font: inherit; text-align: start; cursor: pointer; }
+.admin-v2 .import-batch-list button > span:first-child { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.admin-v2 .import-batch-list button[aria-pressed=true] { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); background: var(--color-primary-soft); }
+.admin-v2 .import-batch-list button:disabled { cursor: not-allowed; opacity: 0.5; }
+.admin-v2 .import-counts > div { border: 1px solid var(--color-border); border-radius: 12px; padding: 12px 14px; background: var(--color-surface); }
+.admin-v2 .import-counts > div[data-issue] { background: var(--today-risk-soft); border-color: var(--today-risk); }
+.admin-v2 .import-counts > div[data-issue] dd { color: var(--today-risk); }
+.admin-v2 .import-counts dd { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 540px) {
+  .admin-v2 .admin-pay-close { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,5 +1,7 @@
 import { adminBoardEn, adminBoardTh } from '../../i18n/admin-v2';
 import { RoomBoard } from './admin-v2/RoomBoard';
+import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
+import './admin-v2/teacher-today.css';
 import { AdminPeriodBoard } from './admin-v2/AdminPeriodBoard';
 import { buildPeriodBoard } from './admin-v2/periodBoardModel';
 import { ClassCoverQueue } from './admin-v2/ClassCoverQueue';
@@ -35,7 +37,7 @@ import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
 import { RoomManager } from './RoomManager';
-import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, filtersEscape, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -98,6 +100,16 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const filtersId = useId();
   const filtersToggle = useRef<HTMLButtonElement>(null);
   const closeFilters = () => { filtersToggle.current?.focus(); setFiltersOpen(false); };
+  useEffect(() => {
+    if (!filtersOpen) return;
+    // Escape inside the panel is handled there; this catches it from anywhere else on the page.
+    const onKey = (event: KeyboardEvent) => {
+      const result = filtersEscape(event, document);
+      if (result === 'close-focus') closeFilters(); else if (result === 'close') setFiltersOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [filtersOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const boardCopy = auth.locale === 'en' ? adminBoardEn : adminBoardTh;
   const location = useLocation();
   const navigate = useNavigate();
@@ -336,7 +348,18 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           <div id={filtersId} hidden={!filtersOpen} onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
           }}>{exportToolbar}{filterFields}</div>
-      </> : <>{exportToolbar}{viewOptions}{filterFields}</>}
+      </> : admin ? <>{exportToolbar}{viewOptions}{filterFields}</>
+        // Teachers (M5b): the admin toolbar idea, with the filters behind one button.
+        : <div className="admin-v2 teacher-calendar-tools">
+          <div className="teacher-calendar-toolbar">{viewOptions}{exportToolbar}
+            <button ref={filtersToggle} type="button" aria-expanded={filtersOpen} aria-controls={filtersId}
+              onClick={() => filtersOpen ? closeFilters() : setFiltersOpen(true)}>
+              {(auth.locale === 'en' ? teacherTodayEn : teacherTodayTh).filters} ({Object.values(filters).filter(Boolean).length})
+            </button></div>
+          <div id={filtersId} hidden={!filtersOpen} onKeyDown={event => {
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
+          }}>{filterFields}</div>
+        </div>}
       {preview && admin && view !== 'day' ? <AdminPeriodBoard view={view} toolbar={calendarToolbar}
         input={periodInput} dataCurrent={dataCurrent} selectedDate={selectedDate}
         allSessions={data.sessions} catalogCourseTitles={catalogCourseTitles} courseForSession={resolveCourse}

@@ -1,6 +1,6 @@
 import { hasClassTeacherAccess } from './classTeacherAccess';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Plus, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Plus, RotateCcw, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
@@ -26,6 +26,13 @@ import { useCoursePayCopy } from './CoursePayEditor';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 import { SelectedReport } from './SelectedReport';
+import { logPageEn, logPageTh } from './admin-v2/log-audit.i18n';
+import './admin-v2/school-today.css';
+import './admin-v2/log-audit.css';
+import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
+import './admin-v2/catalog-pages.css';
+import './admin-v2/class-page.css';
+import './admin-v2/teacher-today.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
 
@@ -74,7 +81,7 @@ function useLogReviews(log: Row | undefined) {
   });
 }
 
-export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
+export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const copy = useOpsCopy();
@@ -162,6 +169,11 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     setBulkResult(reportCopy.approveCleanDone.replace('{ok}', String(ok)).replace('{skip}', String(skip)));
     setBulkBusy(false);
   }
+  const lp = auth.locale === 'en' ? logPageEn : logPageTh;
+  const [reviewGroup, setReviewGroup] = useState<keyof typeof lp.groups>('all');
+  const reviewId = useId();
+  const cleanIds = new Set(clean.map(l => l.id));
+  const reviewShown = queue.filter(l => l.id !== searchParams.get('report') && (reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id)));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
   const pickFromMonitor = (s: Row) => {
@@ -169,6 +181,13 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     addPicked([s.id]); const day = bangkokDay(s.starts_at); setSelectedDate(day); showMonthForDay(day);
     requestAnimationFrame(() => openReport(s.id));
   };
+  // Teacher school look: sent-back reports lead, and status filters become counted segments.
+  const tt = auth.locale === 'en' ? teacherTodayEn : teacherTodayTh;
+  const shownStatus = (l: Row) => reportDisplayStatus(l, sessionOf(l.session_id));
+  const sentBack = myLogs.filter(l => !!l.review_reason && (shownStatus(l) === 'rejected' || shownStatus(l) === 'draft'));
+  const statusCounts: Record<string, number> = {};
+  for (const l of myLogs) statusCounts[shownStatus(l)] = (statusCounts[shownStatus(l)] ?? 0) + 1;
+  const activeStatus = !admin && !statusCounts[status] ? '' : status;
 
   function chooseDay(day: string) {
     setSelectedDate(day);
@@ -177,9 +196,46 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     else if (onDay.length > 1) setDayChoice(day);
   }
 
+  // New admin view: the review queue is the work, so it comes first; the month monitor follows.
+  const reviewV2 = <section className="admin-log-review school-today" aria-labelledby={reviewId}>
+    {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
+      review={log => <ReviewCard log={log} data={data} run={run} preview />} />}
+    <header className="admin-log-head">
+      <div><h2 id={reviewId} ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2><p>{lp.line(queue.length, clean.length)}</p></div>
+      {clean.length > 0 && <button type="button" className="primary admin-classes-primary" disabled={bulkBusy} aria-describedby={`${reviewId}-clean`}
+        onClick={() => void approveClean()}><CheckCircle2 size={18} aria-hidden="true" />{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>}
+    </header>
+    {clean.length > 0 && <p id={`${reviewId}-clean`} className="ops-muted admin-log-clean-help">{reportCopy.approveCleanHelp}</p>}
+    {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
+    {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
+      <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
+    {queue.length === 0 ? <section className="school-today-band" data-state="clear" aria-label={copy.noReview}>
+      <h3><CheckCircle2 size={22} aria-hidden="true" />{copy.noReview}</h3><p>{lp.clearHint}</p>
+    </section> : <>
+      <div className="admin-segments" role="group" aria-label={lp.filter}>
+        {(['all', 'clean', 'check'] as const).map(group => <button key={group} type="button" aria-pressed={reviewGroup === group} onClick={() => setReviewGroup(group)}>
+          {lp.groups[group]}<span>{group === 'all' ? queue.length : group === 'clean' ? clean.length : queue.length - clean.length}</span></button>)}
+      </div>
+      {reviewShown.length === 0 ? <p className="ops-muted">{lp.noneInGroup}</p>
+        : <div className="admin-log-cards">{reviewShown.map(l => <ReviewCard key={l.id} log={l} data={data} run={run} preview />)}</div>}
+    </>}
+  </section>;
+
   return (
     <>
-      {admin ? <ClassMonitor data={data} /> : teacher && <ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} />}
+      {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && sentBack.length > 0 && <div className="admin-v2 school-today">
+        <section className="school-today-band" data-state="issues" aria-labelledby={`${reviewId}-back`}>
+          <h2 id={`${reviewId}-back`}>{tt.sentBack(sentBack.length)}</h2>
+          <ul className="school-today-issues">{sentBack.map(l => {
+            const s = sessionOf(l.session_id);
+            return <li key={l.id} className="school-today-issue" data-kind="sent-back">
+              <strong><AlertTriangle size={18} aria-hidden="true" />{s ? title(s) : ''}</strong>
+              <span>{tt.reason(String(l.review_reason))}</span>
+              {s && toLog.some(x => x.id === s.id) && <button type="button" aria-label={`${tt.fixReports}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.fixReports}</button>}
+            </li>;
+          })}</ul>
+        </section>
+      </div>}
       {teacher && (
         <>
           <p className="ops-muted">{reportCopy.pastHelp}</p>
@@ -259,10 +315,14 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               setCreatedSessionId(session.id);
             }} />
           <h2>{copy.myLogs}</h2>
-          <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+          {admin ? <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+            : myLogs.length > 0 && <div className="admin-v2"><div className="admin-segments teacher-log-status" role="group" aria-label={reportCopy.reportStatus}>
+              {['', ...Object.keys(statusLabels).filter(key => statusCounts[key])].map(key => <button type="button" key={key || 'all'} aria-pressed={activeStatus === key} onClick={() => setStatus(key)}>
+                {key ? statusLabels[key] : reportCopy.allStatuses}<span>{key ? statusCounts[key] : myLogs.length}</span></button>)}
+            </div></div>}
           {myLogs.length === 0 && <p className="ops-muted">{reportCopy.noReports}</p>}
           <ul className="ops-sessions">
-            {myLogs.filter(l => !status || reportDisplayStatus(l, sessionOf(l.session_id)) === status).map((l) => {
+            {myLogs.filter(l => !activeStatus || shownStatus(l) === activeStatus).map((l) => {
               const s = sessionOf(l.session_id);
               return (
                 <li key={l.id} data-status={reportDisplayStatus(l, s)}>
@@ -281,7 +341,8 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
           </ul>
         </>
       )}
-      {admin && (
+      {!admin && teacher && <div className="admin-v2"><ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} /></div>}
+      {admin && !preview && (
         <>
           {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
             review={log => <ReviewCard log={log} data={data} run={run}/>} />}
@@ -396,7 +457,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   );
 }
 
-export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
+export function ReviewCard({ log, data, run, preview = false }: { log: Row; data: OpsData; run: Run; preview?: boolean }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const s = data.sessions.find((x) => x.id === log.session_id);
@@ -442,7 +503,7 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
         <summary>{copy.pupilCommentsReview} ({reportComments(log, data.attendance, data.profiles).length})</summary>
         <ul>{reportComments(log, data.attendance, data.profiles).map((row, i) => <li key={i}><strong>{row.name}</strong>: {row.comment}</li>)}</ul>
       </details>}
-      <div className="ops-evidence" role="status">
+      <div className="ops-evidence" role="status" data-evidence={preview && evidence.data ? evidence.data.matches ? 'ok' : 'flag' : undefined}>
         <b>{copy.evidence}:</b>{' '}
         {evidence.data ? (evidence.data.matches ? copy.evidenceOk : evidence.data.flags.map((f) => copy.flags[f] ?? f).join(' · ')) : evidence.isError ? reportCopy.reviewError : copy.loading}
         {evidence.isError && <button type="button" onClick={() => void evidence.refetch()}>{reportCopy.retryEvidence}</button>}

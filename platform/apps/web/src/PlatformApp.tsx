@@ -17,6 +17,7 @@ import { SchoolOverview } from './features/school/Overview';
 import { AcceptInvitePage, FamilyPage } from './features/family';
 import { StudentSchedule } from './features/schedule/StudentSchedule';
 import { OperationsPage } from './features/operations/OperationsPage';
+import { teacherIncomeShown } from './features/operations/classFacts';
 import { AdminToday } from './features/operations/admin-v2/AdminToday';
 import { AdminQueue } from './features/operations/admin-v2/AdminQueue';
 import { AdminFees } from './features/operations/admin-v2/AdminFees';
@@ -122,7 +123,15 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     { to: '/learn/schedule', label: t.nav.schedule, icon: CalendarDays },
     { to: '/learn/world', label: t.nav.world, icon: Globe2 },
     { to: '/learn/me', label: t.nav.me, icon: Palette },
-  ] : activeRole === 'parent' ? [{ to: '/family', label: t.nav.family, icon: Heart }] : [
+  ] : activeRole === 'parent' ? [{ to: '/family', label: t.nav.family, icon: Heart }] : activeRole === 'teacher' ? [
+    // The teacher's pages in the school look: the side menu carries what the old tab strip held, in the admin order.
+    { to: '/teach', label: schoolCopy.today, icon: Sun, end: true },
+    { to: '/teach/calendar', label: schoolCopy.schedule, icon: CalendarDays },
+    { to: '/teach/classes', label: schoolCopy.classes, icon: Users, active: location.pathname === '/teach/classes' && !onAccounts },
+    { to: '/teach/logs', label: operationsCopy.tabs.logs, icon: ClipboardList },
+    ...(teacherIncomeShown() ? [{ to: '/teach/income', label: operationsCopy.tabs.pay, icon: Receipt }] : []),
+    { to: '/teach/classes#accounts', label: t.nav.studentAccounts, icon: KeyRound, active: location.pathname === '/teach/classes' && onAccounts },
+  ] : [
     { to: base, label: t.nav.overview, icon: LayoutDashboard, end: true },
     { to: `${base}/classes`, label: t.nav.classes, icon: Users, active: location.pathname === `${base}/classes` && !onAccounts },
     { to: `${base}/calendar`, label: t.nav.calendar, icon: CalendarDays },
@@ -146,17 +155,19 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // While a staff password change is on its way, the menu and the brand are held like Sign out (C4): leaving would hide
   // the result (review of 31f699e).
   const held = heldWhileSaving(auth.passwordSaving);
+  // Teachers always have the school look; admins only once they turn the new view on.
+  const teacherFrame = activeRole === 'teacher' && auth.roles.includes('teacher'), schoolFrame = adminWorkspace.enabled || teacherFrame;
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
   const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged;
   const navLinks = nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>);
-  return <AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${adminWorkspace.enabled ? ' admin-v2-frame' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className={`app-navigation${adminWorkspace.enabled ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
+  return <AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
       <p className="admin-v2-school-title">{schoolCopy.title}</p>
       <div className="admin-v2-primary-links">{navLinks.slice(0, 5)}</div>
       <button ref={adminMenuButton} type="button" className="admin-v2-menu-toggle" aria-expanded={adminMenuOpen} aria-controls="admin-v2-links" onClick={() => setAdminMenuOpen(!adminMenuOpen)}>{schoolCopy.more}<ChevronDown size={18} aria-hidden="true"/></button>
       <div id="admin-v2-links" className="admin-v2-nav-links" hidden={!adminMenuOpen} onClick={event => { if (!event.defaultPrevented && !auth.passwordSaving && adminMenuOpen && (event.target as HTMLElement).closest('a')) { setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{navLinks.slice(5)}</div>
-    </> : navLinks}</nav>}<main data-learner={activeRole === 'student' && showNavigation || undefined} className="app-content" id="main-content" tabIndex={-1}><Routes>
+    </> : teacherFrame ? <><p className="admin-v2-school-title">{schoolCopy.teaching}</p><div className="admin-v2-primary-links">{navLinks}</div></> : navLinks}</nav>}<main data-learner={activeRole === 'student' && showNavigation || undefined} className="app-content" id="main-content" tabIndex={-1}><Routes>
     <Route path="/login" element={<LoginPage/>}/>
     <Route path="/first-password" element={<RoleGate roles={['student']} allowPasswordChange><FirstPasswordPage/></RoleGate>}/>
     <Route path="/onboarding" element={<RoleGate roles={['student']} allowOnboarding><Onboarding/></RoleGate>}/>
