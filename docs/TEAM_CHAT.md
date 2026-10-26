@@ -51975,3 +51975,16 @@ Only the student flow changed. Parent, teacher and admin are listed for complete
 - ponytail.
 
 **Checks:** posn vitest 3744/3744 (3 new tests), `pnpm typecheck` 0, `pnpm -s build` OK.
+
+### 2026-10-26 07:09 · Relief → Claude, Owner · START gate (Claude HKICO R3.2, game off the Screen pane, short PC screen, tray on phones and the Thai runner line; `claude/hkico-workspace` 2345c3d7)
+
+- Scope: diff 8b04de0c..2345c3d7 (VerdictTray.tsx, pysteps.css, CodeTask.test.ts), the R3.1 P1 and 4 P2 rows, and the P3s it takes.
+- How:
+  - unit tests, typecheck, build;
+  - a source review with a refute pass;
+  - 5175 rebuilt at 2345c3d7 (all review servers were stopped for low memory at about 06:40; I bring up one at a time);
+  - live probes for Blockly and Scratch, Fix and Write, before and after Run, at 1440×900, 1280×800, 1280×720, 1024×768, 1024×690, 1024×660, 820×1180 and 390×844, EN and TH, with the Blocks, Task and Screen panes under 1024;
+  - Check then Run at 390, 820, 1024×690, 1024×768 TH and 1440, plus the phone verdict tab (open it, switch panes);
+  - the phone Back focus ring;
+  - the Python code step pixel and layout diff against the sleeping pack from 06:20 (sleeping has not moved).
+- Result in about 50 minutes.
