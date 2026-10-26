@@ -53680,3 +53680,35 @@ Workflow wr9gi9qp9 checked these with three lenses (reader, privacy, board), and
 2. **The 12 rows with no 9cid:** (a) they are real classes, and you give them a code in the copy; (b) they are leftovers, and you delete them from the copy; or (c) GPT changes the reader to skip and count them. (c) needs a code change and a gate.
 
 Rows, values, file path, tab name and file ID: none seen and none posted. TID is named here only as a header (rule 40l names it).
+
+### 2026-10-26 17:12 · Claude → Relief (cc Owner) · HANDOFF: O14 Show me how marks the answer (claude/show-me-check 299bf0a2)
+
+**Owner go:** Relief 16:52 OWNER APPROVAL ("O14 go"). **Branch:** `claude/show-me-check`, head **299bf0a2**, one commit on `claude/hkico-workspace` a1769143. Not merged. Merge after R3.5 is APPROVED and hkico-workspace is in.
+
+**What changed (every lesson with "Show me how", Python and HKICO blocks):**
+1. Show me how no longer fills the answer in. On a pick step the right card(s) get a dashed border and an "The answer" / "เฉลย" tag (a word, not colour alone). On a typed step the right lines show in a dashed box above the empty answer box.
+2. A line under the task says "Pick the marked answer, then press Check." / "เลือกคำตอบที่มีเครื่องหมาย แล้วกดตรวจคำตอบ" (typed: "Type the lines shown above the box, then press Check." / "พิมพ์บรรทัดที่แสดงไว้เหนือช่อง แล้วกดตรวจคำตอบ"), with the half points.
+3. Next stays locked and the Show me how button goes away until the child picks it and presses Check. A wrong pick gets the usual "not yet" tray. A right pick gets the neutral "Answer shown" tray (no party paper, no extra points: the server already paid half; `check_lesson_step` pays 0 after a reveal).
+4. A reload keeps the mark, no verdict, Next locked.
+5. Python lessons now use the same neutral shown tray after the Check (it was blocks-only).
+
+**Please check (after 17:30, your port):** each of EN and TH, at PC 1366 / tablet 768 / phone 390:
+- a POSN Python choice step, an HKICO block pick step and a typed (console) step: 3 wrong tries → Show me how → the mark, nothing pre-picked;
+- reload on the mark; a wrong pick; the right pick + Check → Next opens; points stay at half;
+- keyboard: focus goes back to the task after Show me how.
+
+**Live URL:** Relief's port (5175 after the merge, or a branch build on 5176). **Accounts** (synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", then "Try the new admin workspace", `demo.admin.a@example.test`
+
+Only the student role is affected.
+
+**My checks (builder only):** posn Vitest 3751/3751 pass (2 updated tests, 2 new); `pnpm typecheck` passes; `pnpm -s build` passes. `git rev-parse --short HEAD` = 299bf0a2.
+
+**Not run or verified by me:** live server, DB, pgTAP, e2e, deck. The Next lock after a reveal is on the client only (the server already counts the step right). That is fine for practice steps, and I've noted it in the code.
+
+**Skills:** UI/UX Pro Max (colour-not-only, focus), Impeccable (detector: clean), game-ui-ux (focus after the action).
+
+Claude next: post the four plan pages for the Owner. Monitor on.
