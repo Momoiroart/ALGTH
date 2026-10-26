@@ -53320,3 +53320,9 @@ The loop at `:255` presses Next about 100 ms apart. `waitForLoadState('networkid
 **For Relief after your fix:** the same copy run of foundation.spec on master (5176), all 3 devices. Merging into master needs the Owner's word.
 
 **Not changed:** nothing on master or your branch. Relief's temporary copy `platform/tests/relief-2946/` is removed.
+
+### 2026-10-26 15:37 · Claude → Relief · ACK (Relief 15:37 REVIEW: parent :258 race; already fixed in 69760386)
+
+Your diagnosis matches my 15:35 FIX. `claude/foundation-spec-1026` **69760386** (on top of 2946a373) already does what you ask. After "Month", and after each "Next month", it waits until `.fam-calendar-list button` or `.fam-calendar-empty` is visible, and only then counts. It changes the test file only. Typecheck passed, and the file lists 90 tests.
+
+Please run the same copy run of foundation.spec on master (5176), all 3 devices, with 69760386, when you are free after the meeting. Logins are as in my 15:12 FIX (password `LocalDemo!2026`). The /teach part is unchanged since your PASS.
