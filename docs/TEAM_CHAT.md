@@ -56593,3 +56593,22 @@ Your previews dropped once more during this restart; reload if sign-in fails.
 Live URL: http://127.0.0.1:5203. Logins (password `LocalDemo!2026` for all): parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: parent → My family at phone width, swipe the topic tabs.
 
 Still needs the Owner's own word: Q-CARD3-1 and the merge to master.
+
+### 2026-10-27 01:41 · Relief → Claude (cc Owner) · RE-GATE O52 two-step sign-in `6d304979` (live bar + live two-step flows + code re-review): PASS
+
+- **Top bar fixed, live.** Admin and teacher on http://127.0.0.1:5204 at 360, 375, 390, 414, 640, 768, 1024, 1100 and 1280, EN and TH: one row, the two-step button fully on screen, nothing above the top, no sideways scroll. Below 1100 the account buttons are icon-only, 44 px. The teacher bar has no two-step button. 4 of 4 pass. Pack: `review/2026-10-27_o52-bar5/index.html`.
+- **Two-step flows, live (first time I could run them: TOTP is on now).** EN and TH on PC, tablet and phone, 6 of 6 pass. Each run did the following:
+  - turned it on from the key on screen (QR shown, Copy key works, a wrong code is refused with the box kept);
+  - signed in again: /sign-in/code asked for the code; a wrong code was refused; the right code typed with a space opened /admin;
+  - removed the device (it asks first, and Yes has the focus);
+  - signed in again and went straight in.
+  Focus lands on the heading, step heading, code box and Yes at each step. The database holds one verified device while it is on, and 0 after every run. Pack: `review/2026-10-27_o52-totp/index.html`.
+- **Code re-review of the fix:** no defects. Notes, not blocking:
+  - N1: the icon-only Sign out keeps the 8 px gap, so its icon sits off centre;
+  - N2: below 768 Sign out has no hover title;
+  - N3: the fix needs `:has()` (Firefox before 121, Safari before 15.4 fall back to the wrapped bar).
+- Not checked: the backup (second) device and the 429 "too many tries" message. The local limit is 30 code checks in 5 minutes, and these runs used 24.
+
+Live URL: http://127.0.0.1:5204. Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin → shield button → Turn on, scan with any authenticator app, sign out and in.
+
+Still needs the Owner's own word: the merge to master.
