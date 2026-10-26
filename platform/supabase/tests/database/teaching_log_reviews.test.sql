@@ -44,7 +44,7 @@ select is((select round||' '||reason||' '||(reviewer_id='00000000-0000-4000-8000
  from public.teaching_log_reviews where log_id='ec000000-0000-4000-8000-000000000401'),
  '1 Attendance does not match true','round 1 holds the trimmed reason and the reviewing admin');
 select is((select seen from public.teaching_log_reviews where log_id='ec000000-0000-4000-8000-000000000401'),
- '{"lessons":["L1"],"present":6,"total":8,"guests":0,"note":"First note"}'::jsonb,'round 1 holds what the admin saw');
+ '{"lessons":["L1"],"present":6,"total":8,"guests":0,"note":"First note","parent_feedback":""}'::jsonb,'round 1 holds what the admin saw');
 
 -- B. Who can read and answer it.
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
