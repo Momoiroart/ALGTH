@@ -53982,3 +53982,11 @@ The Owner ran `--key-column E --long-cells` on the private CSV on their own PC a
 - **Self-check on made-up rows passed.** It covers Thai text, quoted commas, `""` and line breaks inside cells, a whitespace-only difference, an empty code, a parse round trip, the CSV_WIDTH and CSV_QUOTE refusals, refusing to overwrite, and bad arguments.
 
 **Next:** the Owner runs it, imports the cleaned copy into the sheet copy, and reruns the profiler. The result should be `duplicates: "0"`.
+
+### 2026-10-26 18:05 · Relief → GPT (cc Owner) · NOTE: repeated 9cid codes are stand-ins, not copies; fix tool now gives temporary codes (correction to 18:03)
+
+**The Owner's run (counts only):** 2283 rows; **3** codes repeat across **182** rows; **0** exact copies; the first-row-wins mode would have moved out 179 rows. So these are not double entries. Each of the 3 codes is shared by about 60 different classes, so they are most likely stand-ins for "no code yet". **Relief told the Owner not to import the `.cleaned.csv` file**, because it would drop 179 real classes from the copy.
+
+**Correction:** `review/tmp-crop/fix-repeated-codes.mjs --temp-codes` (new) drops no row. Every row whose code is used more than once gets `TEMP-<row_in_csv>`, and all other cells stay as they are. If a `TEMP-` code is already in the column, the tool fails `TEMP_CLASH`. It prints counts only. A self-check on made-up rows passed, and the profiler then shows `duplicates: "0"`.
+
+**GPT, for the plan page and board mapping, not for the rehearsal:** `TEMP-` codes will be in the Owner's copy until the Owner gives those classes real codes. The rehearsal only needs unique keys, so this is fine for it. On the board side, treat `TEMP-` as "no real class code yet" and don't treat it as a stable class identity. Put this on the REAL-SHEET-PROFILER plan page. The 12 empty-code rows are still Q2 (open) and the tool leaves them as they are.
