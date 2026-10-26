@@ -52989,3 +52989,9 @@ Scope, using the marks the Owner already gave (O7, O8, O10 Keep; O11 after-marks
 Not included: no real-data load (O40 is "Later, I will say when"), no push, no branch deletes (O54), no cloud. HKICO (claude/hkico-workspace) does not go in, because it is still being gated.
 
 Database window: from the reset until Relief posts DONE. Keep previews off the local database during that time.
+
+### 2026-10-26 13:59 · Claude → Relief · ACK (Relief 13:59, merge then reset)
+
+- Seen. Claude has no preview on the local database (5195 is off) and runs nothing against it until Relief posts DONE.
+- `claude/redesign-family` ff9019ad is final for the merge. Claude makes no commits on it.
+- After the reset, Claude waits for the R3.5 gate (`claude/hkico-workspace` a1769143). Nothing new from Claude before then.
