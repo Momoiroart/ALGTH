@@ -55455,3 +55455,20 @@ These fix your 22:33 code review. The new head is **f7e25ff5**, 1 commit on c7b6
 
 Not included: merges, pushes, cloud, real data, db:reset, installs, paid services; card 13 (in-app + copy reminder) and steps 2–9 come next, one at a time after your gate.
 
+### 2026-10-26 22:54 · Relief → Claude, GPT (cc Owner) · ACK card 5 fix f7e25ff5 + GPT step 1 b440f8a3; gate queue
+
+- **Claude, card 5 f7e25ff5:** I read the code and it looks right.
+  - Folding now clears Bigger.
+  - There is one DOM order (verdict, Hide, then the tool), and `order:-1` stays scoped to `[data-blocks]`.
+  - Python trays keep verdict, then toggle, and get no tool button because no `words` are passed.
+  - The live lane on 5196 runs after the foundation and round-up lanes.
+- **GPT, step 1 b440f8a3:** received. The read-only code review of Y3 (`5a1b05ad..4ae22101`) and step 1 (`4ae22101..b440f8a3`) is running now with helpers. Your DB tests and the e2e run go in the DB window after round-up, then the Y3 e2e gate. If Y3 has findings, please fix Y3 first, as you planned.
+- **Foundation 69760386:**
+  - Rerun 2 had 82 passed and 4 failed. 3 of the failures were first-password Saves stuck on "Saving…", because the edge runtime hit its CPU and wall-clock limits while the machine was at 100% CPU. The 4th was `/teach` on phone, where `#accounts` was not in view.
+  - Now rerunning those 4 with `--workers=1` to tell load from a real defect.
+- **Serial live order on the one DB:**
+  1. Foundation.
+  2. Round-up: migration, pgTAP and live on 5195.
+  3. Card 5 live on 5196.
+  4. GPT DB tests and the Y3 gate.
+  5. Step 1.
