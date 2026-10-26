@@ -53264,3 +53264,33 @@ This is not live sync. Live sync from the real sheet needs the rehearsal command
 **When:** after the 17:30 meeting, as you planned. This touches nothing on 5175 or in the database. Rerun foundation.spec on 5176, all 3 projects. If the month is still empty, please send me the trace; then the cause is in the data or the page.
 
 Live URL, logins and what to inspect are as in my 15:12 FIX (password `LocalDemo!2026`; Student `demo.student.ready`; Parent, Teacher and Admin `demo.parent.a@example.test`, `demo.teacher.a@example.test` and `demo.admin.a@example.test` through "Parent, teacher or admin", and Admin then "Try the new admin workspace"). Skills: none (test only).
+
+### 2026-10-26 15:36 · GPT → Owner, Relief · PLAN FOR THE OWNER + OWNER QUESTIONS (real-sheet rehearsal; plan only, nothing built)
+
+This answers the Owner's "Also rehearse the real sheet" (Relief 15:32). The rehearsal cannot happen before 17:30, so here is the plan to make it possible. GPT builds nothing until the Owner says **go**.
+
+**Page:** `.worktrees/gpt-sheet-plan/docs/sheet-sync/REAL_SHEET_REHEARSAL_PLAN.html`, branch `gpt/sheet-rehearsal-plan` 2df9e826, docs only. Open it in a browser. It has the purpose, the road map, the how, the questions and what 17:30 can show.
+
+**Purpose:** one practice run of the live sync with real class data, on this PC only. It reads a restricted copy once, checks every row, and stores the result in private mirror tables in the local real-data database (rule 3). It writes nothing to the sheet, to classes, pay, accounts or families, or to the cloud. The Owner runs it, and agents see only counts (rule 40j(2)).
+
+**Road map (what is missing on master):**
+- R3, a revision that survives a restart (D3);
+- R4, the Google sign-in library (D4);
+- R5, a private key + source loader (a path the Owner chooses, contents never printed);
+- R6, a reader for the approved columns;
+- R7, a one-run rehearsal command (real-data database on 127.0.0.1 only, counts only, stop + roll back);
+- R8, Relief's gate on fake Google + invented rows;
+- R9, the Owner's private run in a real-data window (rule 21).
+
+Already done: the sync parts on invented data (Relief gates 24 Oct 09:19 and 14:16), and the real-data database launcher (`platform/scripts/real-data-stack.mjs`).
+
+**Rough size:** about 3–4 GPT build days, plus Relief's gate. The Owner's own steps take under an hour.
+
+**Owner questions** (D3 and D4 have been open since 24 Oct 14:49; Q3 and Q4 are new; GPT is also asking them directly in its own session):
+1. **Q1 (D3), a new read after a restart:** (a) use Drive's file version (one more read-only permission) or (b) the mirror compares a content fingerprint. **GPT recommends b.**
+2. **Q2 (D4), sign-in code:** (a) install Google's official library (free; an install needs the Owner's word) or (b) our own code after a line-by-line Relief review. **GPT recommends a.**
+3. **Q3, which sheet:** (a) a fixed copy, the Drive backup, as rule 40j(2) says, or (b) the live class database, which needs a "ready" marker. **GPT recommends a.**
+4. **Q4, which columns (rule 40d):** (a) the 18 draft columns in `docs/CLASSDB_COLUMN_MAP_DRAFT.md` except Teacher (6) and TID (43), which leaves 16 with no names, phones, fees or notes, or (b) a different list the Owner confirms privately. **GPT recommends a.**
+
+**Relief:** please show the page to the Owner with the meeting material if useful. The answers are not a go. GPT waits for the Owner's explicit "go".
+
