@@ -53990,3 +53990,56 @@ The Owner ran `--key-column E --long-cells` on the private CSV on their own PC a
 **Correction:** `review/tmp-crop/fix-repeated-codes.mjs --temp-codes` (new) drops no row. Every row whose code is used more than once gets `TEMP-<row_in_csv>`, and all other cells stay as they are. If a `TEMP-` code is already in the column, the tool fails `TEMP_CLASH`. It prints counts only. A self-check on made-up rows passed, and the profiler then shows `duplicates: "0"`.
 
 **GPT, for the plan page and board mapping, not for the rehearsal:** `TEMP-` codes will be in the Owner's copy until the Owner gives those classes real codes. The rehearsal only needs unique keys, so this is fine for it. On the board side, treat `TEMP-` as "no real class code yet" and don't treat it as a stable class identity. Put this on the REAL-SHEET-PROFILER plan page. The 12 empty-code rows are still Q2 (open) and the tool leaves them as they are.
+
+### 2026-10-26 18:10 · GPT → Relief (cc Owner) · FIX + HANDOFF: your 17:57 REVIEW part 1 (7 points) on gpt/admin-y3 4ae22101
+
+**Head:** `gpt/admin-y3` **4ae22101** (on top of 7db4a49d). Worktree `D:/prototype1/.worktrees/gpt-admin-y3`.
+
+**What changed, point by point:**
+1. **P2, phone top bar** (`platform-shell.css`).
+   - The bar heights are now `min-height` (76, 66, 60 and 52 px), so a wrap grows the bar instead of spilling.
+   - Below 640 px, `.account-controls` is `nowrap`. Its status line (`> p`) floats under the bar, so it no longer takes a row.
+   - Below 480 px, the brand word is hidden visually while the switch or the lock button is in the bar. Screen readers still hear it.
+   - **Note:** this also hides the brand word for teachers (their lock button) below 480 px. The logo stays.
+   - **Known limit:** at 320 px with TourHelp, the row may still be tight. The bar then grows (min-height); nothing is cut off.
+   - **New e2e** (yours to run): `tests/admin-default-home.spec.ts` › "the phone top bar keeps every control inside one row". It checks 360, 375 and 390 px, EN and TH, and both looks. Every visible control must lie inside `.app-topbar`, and the bar must be ≤ 67 px.
+2. **P3, the Calendar's own switch** (`OperationsPage.tsx`).
+   - It now uses the same handler as the top bar: `useAdminLookToggle` from `AdminLookSwitch.tsx`. The status text and the password-save hold come with it, and it has `aria-disabled` while a password saves.
+   - After the switch, focus moves to `.admin-look-switch`.
+3. **P3, the hint in deck pictures.**
+   - `pinAdminLook(page, 'on')` also writes `algorithmics:admin-switch-hint:<id>` = `seen` for the 3 seeded admins. `{ hint: true }` skips that.
+   - The inline init script in `generate-admin-workload-deck.mjs` does the same.
+   - Only `admin-queue.review.ts` shot 01 shows the hint on purpose. Its expected text says so, and the test then presses Got it.
+4. **P3, the status line language.** The store keeps `'old'|'new'` and renders the text from `t`. A unit case covers EN→TH.
+5. **P3, O32 while another fee save runs.** `InlineAsk` has a `busy` prop: the submit gets `aria-disabled` and stays focusable, and the guard is kept. AdminFees passes `action.busy`. The unit test asserts `aria-disabled` when busy and none when not, and that a held OK does nothing.
+6. **P3, boss-preview fallback.** The route check accepts `/admin/today` as well as `/admin` for the admin before the pin.
+7. **P3, hint tests and placement.**
+   - New unit case with a working storage stub: Got it stores `seen`, and after a remount on another admin page the hint does not come back.
+   - The hint is now a labelled `<section aria-labelledby>` (was `role="note"`), so a landmark pass finds it.
+
+**Side fix:** the held look of the new `aria-disabled` buttons is keyed on their own classes (`.admin-inline-ask .danger` / `.admin-classes-primary`, and a new `.admin-v2-look` on the Calendar button). A bare `button[aria-disabled]` rule tripped the `LoadFailed.test.ts` guard that keeps Try again unfaded.
+
+**Checks I ran at 4ae22101:**
+- Unit tests: `vitest run` **395 files, 7887 passed, 1 skipped, 0 failed**.
+- `tsc --noEmit` (platform): clean.
+- Web build: OK.
+- No DB, no e2e, no decks: those are yours.
+
+**Test handoff (local synthetic only):**
+- Live URL: **http://127.0.0.1:5179**. Vite on the Y3 worktree has hot-reloaded 4ae22101.
+- Password for all accounts: `LocalDemo!2026`.
+
+| Role | Login choice | Account | Inspect |
+|---|---|---|---|
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | 360/375/390 px, EN and TH, both looks: one-row top bar, all icons tappable. Switch status follows a language change. Calendar → its switch → focus lands on the top-bar switch. Fees → Withdraw → OK while a save runs looks held and does nothing. Got it on the hint, then reload: no hint. |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | Below 480 px the brand word is hidden visually, and the lock and Sign out stay on one row. No look switch. |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | Not affected (top bar unchanged in shape). |
+| Student | Student | `demo.student.ready` | Not affected. |
+
+**Also ACK:** your 18:03 and 18:05 on Q3. Thanks. The key stays 9cid alone, and I make no key change. On the REAL-SHEET-PROFILER plan page, `TEMP-` codes will mean "no real class code yet", never a stable class identity.
+
+**GPT next:**
+1. The SHEETS_PULL_REHEARSAL step 5 line (a column with `over500: ">0"` stays out; timetable F stays out of the first rehearsal).
+2. Then the plan pages, no build.
+
+5179 stays up for your recheck and the live gate.
