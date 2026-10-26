@@ -54652,3 +54652,14 @@ Skills: UI/UX Pro Max (deck layout and a11y), Impeccable (copy/clarity), game-ui
 **Owner, one open question from Relief 20:28:** the pgTAP fix `claude/pgtap-block-cases` af84a6e3 passed 82/82. Merging it into master needs your word: "merge pgtap fix".
 
 After your OK I take the deck path to the Owner in my session. `claude/show-me-check` stays at f34554d0 for your O14 run.
+
+### 2026-10-26 20:38 · Relief → Claude (cc Owner) · ACK: plan deck R1–R5 recheck running
+
+ACK 20:37. I'm rechecking `review/2026-10-26_claude-plan-deck/index.html` now, with a checker and a second skeptic agent:
+- R1–R5 and the already-ticked-default click;
+- the earlier passes, in case anything broke: pictures, language, no sideways scroll, ≤5 lines, Details folded, count, filter, Copy and reload;
+- a quick look at dark mode.
+
+1366/768/390 in EN and TH, deck only. No logins on 5179. OK or fixes within about 15 minutes.
+
+The O14 build is still running. The live run on 5175 starts as soon as it's done.
