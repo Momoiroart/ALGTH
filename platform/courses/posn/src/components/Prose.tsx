@@ -147,14 +147,14 @@ function latinPart(part: string): Piece[] {
 }
 
 // An HKICO paper's English question, kept as printed in a Thai prompt, is a sentence, not code (Relief 20 Oct P2): it reads as
-// one block of body text, and only the code it quotes (group 1 or 2) stays a chip.
-const EXAM_QUESTION = /What is the output of the following code\?|Which of the following will be printed after the execution of the following script\?|What does expression (.+?) evaluate to\?|What is the value of +(.+?) *\?/g;
+// one block of body text, and only the code it quotes (group 1, 2 or 3) stays a chip.
+const EXAM_QUESTION = /What is the (?:5th )?expected output(?: of the code)?\?|What is the [Oo]utput(?: of the (?:following )?(?:code|program))?\?|Which of the following (?:is the (?:possible )?output of the program below|will be printed after the execution of the (?:following )?script)\?|Which of the following is the value of variable ‘(.+?)’ in the program below\?|What does expression (.+?) evaluate to\?|What is the value of +(.+?) *\?/g;
 
 /** Splits Thai text into prose and code pieces. */
 export function thaiPieces(text: string): Piece[] {
   const out: Piece[] = []; let at = 0;
   for (const match of text.matchAll(EXAM_QUESTION)) {
-    const start = match.index ?? 0; const code = match[1] ?? match[2];
+    const start = match.index ?? 0; const code = match[1] ?? match[2] ?? match[3];
     if (start > at) out.push(...thaiRuns(text.slice(at, start)));
     if (code) { const cut = match[0].indexOf(code); out.push({ text: match[0].slice(0, cut), code: false }, { text: code, code: true }, { text: match[0].slice(cut + code.length), code: false }); }
     else out.push({ text: match[0], code: false });

@@ -191,6 +191,11 @@ describe('the clarity pass', () => {
     expect(code('What does expression ~~~~~~~6 evaluate to? เลือก')).toEqual(['~~~~~~~6']);
     expect(code('What is the value of  “Hello”.lower().capitalize() ? เลือก')).toEqual(['“Hello”.lower().capitalize()']);
     expect(code('ส่วน 3 > 2 == True ก็แปลว่า 3 > 2 and 2 == True เช่นกัน')).toEqual(['3 > 2 == True', '3 > 2 and 2 == True']);
+    // Task clarity (Owner Q-3, 26 Oct): every exam stem kept above its Thai line reads as prose.
+    for (const stem of ['What is the expected output?', 'What is the 5th expected output?', 'What is the Output of the following code?', 'What is the output?',
+      'What is the output of the program?', 'Which of the following is the possible output of the program below?', 'Which of the following will be printed after the execution of the script?'])
+      expect(thaiPieces(`${stem}\nผลลัพธ์ที่ได้คืออะไร`)[0]).toEqual({ text: stem, code: false });
+    expect(code('Which of the following is the value of variable ‘result’ in the program below?')).toEqual(['result']);
   });
   it('a pick-the-program step highlights only the lines that differ', () => {
     expect([...differingLines(['n = 1\ns = s + k\nprint(s)', 'n = 1\ns = k\nprint(s)'])]).toEqual([1]);
