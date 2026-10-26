@@ -48,7 +48,7 @@ export interface CodeEngine {
   runCases: (code: string, inputs: readonly string[]) => Promise<RunResult[]>;
   lines?: (code: string) => string;
   Program?: ComponentType<{ code: string; label: string }>;
-  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; code?: string; locale?: Locale; lesson?: string }>;
+  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; code?: string; locale?: Locale; lesson?: string; step?: string }>;
   /** M4: after a Not yet, the block that showed the screen's first wrong line (or the if that stayed false), named. */
   notYet?: (code: string, steps: readonly PyRunnerStep[], first: number, locale: Locale) => { line: number; sentence: string } | null;
   /** A free workspace beside Run and Check (the block lessons' Try it freely): nothing in it is marked. */
@@ -408,7 +408,7 @@ export function CodeTask(props: CodeTaskProps) {
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
       {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage} goal={firstExpected} cheer={!!verdict?.correct} code={stageCode} locale={locale}
-        lesson={id.slice('py-'.length, -stepId.length - 1)}/>}
+        lesson={id.slice('py-'.length, -stepId.length - 1)} step={stepId} done={passed || !!verdict?.correct}/>}
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
         <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">

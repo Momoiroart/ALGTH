@@ -38,6 +38,7 @@ import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners } from './pysteps/lessons.ts';
 import type { PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
 import type { SpriteRun } from './blocks/sprite.ts';
+import { worldOf } from './blocks/world.ts';
 import type { BlockProgram } from './blocks/run.ts';
 import { emptyDraft, readDraft, resumeAt, serializeDraft, type DraftLast, type Saved } from './pysteps/draft.ts';
 import type { PyCaseOutput } from './pycode/CodeTask.tsx';
@@ -705,7 +706,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             {(runnerSteps && runnerProgram) || program ? (
               <div className="py-program">
                 {/* Blockly: the blocks are the program; the lines below them play a run (and stand in while Blockly loads). */}
-                {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage}/>}</Suspense>}
+                {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
                 {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
                   : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
               </div>

@@ -23,7 +23,8 @@
    also shows in words or a count, never by colour alone. */
 .sprite-stage[data-world] .sprite-stage-floor{fill:#fff6e6}
 .sprite-stage-grid{stroke:#efe1c6;stroke-width:1;fill:none}
-.sprite-stage-tick{font:600 13px system-ui,sans-serif;fill:#6b5b45}
+/* Stage units: the stage shows at about half size on a phone, so 26 stays readable (Relief M5 minor). */
+.sprite-stage-tick{font:700 26px system-ui,sans-serif;fill:#6b5b45;paint-order:stroke;stroke:#fff6e6;stroke-width:5px;stroke-linejoin:round}
 .sprite-stage-sea{fill:#8fcfe0;stroke:#3b8fa8;stroke-width:2}
 .sprite-stage-rock{fill:#8a8f99;stroke:#5c6475;stroke-width:2}
 .sprite-stage-beacon path{fill:#fff;stroke:#5c6475;stroke-width:2;stroke-linejoin:round}
@@ -33,9 +34,11 @@
 .sprite-stage-lantern rect{fill:#fff;stroke:#7a4a1f;stroke-width:2}
 .sprite-stage-lantern[data-lit] rect{fill:#ffbf00;filter:drop-shadow(0 0 8px #ffbf00)}
 .sprite-stage-dock{fill:#d9a46a;stroke:#7a4a1f;stroke-width:2;stroke-linejoin:round}
-.sprite-stage[data-world=path] .sprite-stage-pen{stroke:#d97706;stroke-width:5;filter:drop-shadow(0 0 4px #fbbf24)}
-.sprite-stage-fly{fill:#e8e2d4;stroke:#a89f8c;stroke-width:1.5}
-.sprite-stage-fly[data-lit]{fill:#ffd23f;stroke:#a86a00;filter:drop-shadow(0 0 5px #ffd23f)}
+/* The lit path: where the sprite walked (and its pen), dark enough for 3:1 on the sand. */
+.sprite-stage[data-world=path] .sprite-stage-pen,.sprite-stage-walk{fill:none;stroke:#b45309;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #fbbf24)}
+/* A firefly not yet lit is a hollow dashed ring; a lit one is solid and glows, so the two differ by shape too. */
+.sprite-stage-fly{fill:none;stroke:#6b5b45;stroke-width:1.5;stroke-dasharray:2 2}
+.sprite-stage-fly[data-lit]{fill:#ffd23f;stroke:#a86a00;stroke-dasharray:none;filter:drop-shadow(0 0 5px #ffd23f)}
 .sprite-stage-count text{font:700 20px system-ui,sans-serif;fill:#1d2230}
 @keyframes sprite-ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
 /* The block workspace in a code step (blocks/engine.tsx): the palette on the left, the canvas the rest; the same height as the
@@ -51,7 +54,7 @@
 .block-editor .block-notyet>.blocklyPath{stroke:#b45309;stroke-width:3px;filter:drop-shadow(0 0 6px #f59e0b)}
 /* The replay lights that block too: keep Blockly's emboss under the glow, so the step on screen still shows. */
 .block-editor .block-notyet.blocklyHighlighted>.blocklyPath{filter:var(--blocklyEmbossFilter) drop-shadow(0 0 6px #f59e0b)}
-.py-tray .pc-blame{margin:8px 0 0;padding:4px 0 4px 12px;border-inline-start:4px solid #d97706;font-weight:700}
+.py-tray .pc-blame{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#fff1d6;font-weight:700}
 /* The gate for the latest if: its words say open or shut too, so the colour is never the only sign. */
 .block-gate{display:flex;align-items:center;gap:8px;max-width:16em;margin:0;font-size:.9rem;line-height:1.3}
 .block-gate svg{flex:none}

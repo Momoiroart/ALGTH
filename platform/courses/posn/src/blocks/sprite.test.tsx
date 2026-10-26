@@ -60,7 +60,7 @@ it('sprite blocks read as English lines and show the JavaScript they run', () =>
 it('the stage picture is hidden from screen readers, which get the same facts as a caption', () => {
   const run = runSprite(spriteSamples[0]!.program);
   const html = renderToStaticMarkup(<SpriteStage run={run} label="Square"/>);
-  expect(html).toContain('<svg viewBox="-240 -180 480 360" aria-hidden="true">');
+  expect(html).toContain('<svg viewBox="-240 -180 480 360" aria-hidden="true" lang="en">');
   expect(html).toContain('points="0,0 100,0 100,100 0,100 0,0"');
   expect(stageText(run)).toBe('sprite at x 0, y 0, pointing in direction 90, saying "done", 1 pen stroke');
   expect(html).toContain('Square: sprite at x 0');
@@ -92,8 +92,20 @@ it('M5: a lesson\'s world draws its scenery; the lantern lights on a pass and th
   expect(lantern(false)).toContain('<g class="sprite-stage-lantern">');
   expect(lantern(false)).not.toContain('sprite-stage-flag');
   expect(lantern(true)).toContain('<g class="sprite-stage-lantern" data-lit="true">');
-  const flies = renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="fireflies" trail={[[0, 0], [30, 0]]}/>);
-  expect(flies.match(/class="sprite-stage-fly" data-lit="true"/g)).toHaveLength(2);
-  expect(flies).toContain('1 / 6');
-  expect(flies).toContain('; fireflies lit: 1 of 6');
+  expect(renderToStaticMarkup(<SpriteStage run={run} label="Stage" goal={{ x: -60, y: 20, direction: 90 }} done world="lantern"/>)).toContain('data-lit="true"');
+  const flies = (step: string, locale: 'en' | 'th' = 'en') => renderToStaticMarkup(<SpriteStage run={{ ...run, walks: [[[-40, -20], [60, -20]]] }} label="Stage" world="fireflies" step={step} locale={locale}/>);
+  expect(flies('challenge').match(/class="sprite-stage-fly" data-lit="true"/g)).toHaveLength(5);
+  expect(flies('challenge')).toContain('4 / 6');
+  expect(flies('challenge')).toContain('aria-live="polite">fireflies lit: 4 of 6');
+  expect(flies('challenge', 'th')).toContain('หิ่งห้อยสว่างแล้ว 4 จาก 6 ตัว');
+  expect(flies('fix')).not.toContain('sprite-stage-fly');
+  expect(flies('fix')).not.toContain('fireflies lit');
+});
+
+it('M5: the path world draws where the sprite walked, and the caption speaks the page\'s language', () => {
+  const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[0, 0], [50, 0]], [[10, 10]]] as [number, number][][] };
+  const html = renderToStaticMarkup(<SpriteStage run={run} label="เวที" world="path" locale="th" goal={{ x: 50, y: 0, direction: 90 }}/>);
+  expect(html.match(/class="sprite-stage-walk"/g)).toHaveLength(1);
+  expect(html).toContain('<figcaption class="trace-sr" lang="th">เวที: ตัวละครอยู่ที่ x 0, y 0 หันไปทาง direction 90 พูดว่า &quot;done&quot; ลากเส้นปากกาแล้ว 1 เส้น; จุดหมายคือ x 50, y 0, direction 90</figcaption>');
+  expect(html).toContain('<svg viewBox="-240 -180 480 360" aria-hidden="true" lang="en">');
 });
