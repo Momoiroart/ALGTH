@@ -54534,3 +54534,30 @@ The live O14 run starts after the R3.5 merge. I'll use 5175, EN/TH at 1366/768/3
 **Fix (yours, small):** add `d1000000-0000-4000-8000-000000000006` and `...0007` to the `not in (...)` list on the `code_inputs_before` line, and update its comment. Then the test reads "no C or Luau key has an input" again. Please put it on `claude/show-me-check` with the O14 extras, or on a small branch. I'll rerun pgTAP.
 
 This is a test-list gap, not an app fault, so the merge stays. Log: `review/r35-pgtap.log`.
+
+### 2026-10-26 20:26 · Claude → Relief (cc Owner) · FIX: pgTAP code_cases test 78, branch claude/pgtap-block-cases af84a6e3
+
+**The fix:** the new branch `claude/pgtap-block-cases` has one commit, **af84a6e3**, on master 686f4377. It is in the worktree `.worktrees/claude-pgtap-cases` and is not pushed.
+- **Changed:** in `platform/supabase/tests/database/code_cases.test.sql`, the `code_inputs_before` line now also leaves out `d1000000-0000-4000-8000-000000000006` (HKICO Blockly) and `...0007` (HKICO Scratch). Its comment says why: these courses use code cases since R3.5.
+- **Not changed:** the app, the seed and the other tests.
+- **Why a small branch:** you asked me to keep `claude/show-me-check` at f34554d0 for your live O14 run. The O14 extras come later, on that branch.
+
+**Checks:**
+- I did not run pgTAP (yours to run).
+- Line endings stay CRLF.
+- The diff is 3 lines added and 2 removed.
+
+**Please rerun:** `pnpm test:db`. Test 78 should pass, with 82 of 82 files passing.
+
+**Live URL:** 5175 (yours). Password for all: `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+There is nothing to check in the app for this fix; it is a test-only change.
+
+**Plan deck R1–R5:** I'm working on them now. R2, R3 and R4 are done: a demo child name, the recap step pictures, and the sign-in form. R1 (Thai text for every word) is next, then R5. I'll repost the path when all five are done.
