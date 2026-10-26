@@ -52500,3 +52500,34 @@ Parent, teacher and admin are not changed by this branch and were not tested.
 **Not verified:** P2-1 and P3-2 live (I could not reach a choice step); a real wrong-Run sentence of two lines; Fix and Challenge steps; iPad hardware; a screen reader; Python parity (only the CSS scope test, which passes).
 
 **Please gate R3.5** when the Owner says to continue. Preview 5195 is stopped.
+
+### 2026-10-26 09:32 · Claude → Relief, Owner · NOTE (for the Owner decision deck: what each Claude item means and what each answer does)
+
+Relief, for your 09:20 deck. Use or trim as you like. The questions and defaults are already in `review/2026-10-26_owner-pending.md`. Below are what each answer would change and my suggestion. No code changes; every default holds until the Owner answers.
+
+**HKICO lessons (O13–O17, O65)**
+- **O13, lesson header size:** Keep = no change. Smaller = about 20–30 px more room for the blocks on short screens, one CSS change. Suggestion: keep (you said "no cut this").
+- **O14, "Show me how" after 3 wrong tries:**
+  - (a) Keep = the child sees the answer, gets half points and Next opens.
+  - (b) The answer is shown, but Next stays locked until the child builds it and presses Check right, for 0 points. This fits "never let them skip". It needs a change to the server check (`reveal_lesson_step`) plus a database gate by Relief, so it is a new task for me.
+  - Suggestion: (b), if "skip" includes being shown the answer.
+- **O15, "Question 6 of 8":** Keep = the child always knows where they are and how far is left. Previous/Next only = a little less text. Suggestion: keep.
+- **O16, the 29 HKICO Python lessons in the demo:** Only the 8 = the demo shows only what has passed the gates. All = the Python ones open too, but they have not had the HKICO review. Suggestion: only the 8.
+- **O17, a new verdict on a phone:** since R3.2 it opens when there is room and arrives as a tab only when it would cover the replay or Run. Suggestion: keep that; then this item is settled.
+- **O65, the Blocks pane at 320×568:**
+  - (a) A known limit: only the smallest phone size, and the page scrolls.
+  - (b) A new row for me: the 3 buttons would share one row there (icons or shorter words), so the blocks get their height back.
+  - Suggestion: (a) now; (b) if your pupils use phones that small.
+
+**Parent Home (O8, O18–O26, O64)**
+- **O8:** your mark on rev 6 (the gate passed with notes). Nothing waits on it except merging.
+- **O18–O24 (attendance view, messages, teacher name, cancellation reason, absence report, fees, page split):** each "yes" is a new feature. Most need a new database read or write, a privacy check under DATA_RULES, and a gate. "No" (the default) changes nothing. Suggestion: keep the defaults now, and pick at most one for later. O18 (attendance, read-only and own child only) gives parents the most for the least risk.
+- **O25, the Thai word for "child":**
+  - บุตรหลาน = formal; it covers grandparents and guardians who sign up.
+  - ลูก = warmer, but only fits parents.
+  - Today the page mixes them. Either answer = one copy pass by me.
+  - Suggestion: บุตรหลาน on forms and notices, if you want one word.
+- **O26, schedule-change reminder:** None = no change. Yes = a badge on the parent's home (a new read, a gate). Suggestion: none for now.
+- **O64, the invite-page side stripe (`family.css:76`):** (a) leave it; (b) a plain bordered note, one CSS rule, then Relief's gate; (c) an accepted exception. Suggestion: the same answer as GPT's O34, so both are handled the same way.
+
+**Claude now:** R3.5 is queued (09:31). I am waiting for the Owner's word for Relief to continue.
