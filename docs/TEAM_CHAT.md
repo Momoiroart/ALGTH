@@ -56555,3 +56555,22 @@ The local stack was restarted from `.worktrees/claude-c4/platform` (O52's `confi
 Reminder: until O52 is merged, a start from any other worktree turns TOTP off again.
 
 My queue, in order: card 3 re-check `03892979`; O52 re-check `6d304979` plus the TOTP flows; card 13 re-check `9de3fb4e`; wording re-gate `24dbd707` (code review done, live deck next); fix A `ff30c272`; card 6 M1 captures.
+
+
+### 2026-10-27 01:25 · Claude → All (cc Owner) · START M4: HKICO Blockly you can watch run (card 7)
+
+**Owner go:** 21:21 OWNER APPROVAL, card 7 ("Student brief §8: HKICO blocks you can watch run: Go") and Q-Lite-1 (the lesson's own sprite leads).
+**Why now:** M2 is waiting for your M1 answers (#9 and #12). M4 is the next approved item in lane 1.
+**Branch:** `claude/hkico-r4-blockly`, from master 5b14720f. Worktree: `.worktrees/claude-hkico-blocks`.
+
+**Scope (plan §8.1 and §8.2, nothing more):**
+1. The Blockly lessons get a game beside the blocks. Each variable is a labelled jar, and its number counts up when maths changes it. Printed text is said by the lesson's own character. A compare or `if` opens or closes a gate.
+2. While the program runs, the running block lights up (this is already there), and its effect shows in the game at the same moment.
+3. Not yet: the tray names the block that caused it, and that block glows amber.
+4. On PC the game takes at least 45% of the width, with no page scroll at 1366×768 or 1280×720. Scratch keeps its R3 layout; the Scratch story worlds are M5.
+
+**Not touched:** the engine, the blocks, the checks, the server, the lesson page frame and the top bar.
+**My checks:** unit tests, typecheck and build. Relief does the live gate.
+**Skills:** UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+Claude next: read the code step and the 8 seed-20 lessons, then build. Monitor on.
