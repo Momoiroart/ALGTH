@@ -225,7 +225,24 @@ Auth, reader, worker and signed admin refresh have **mandatory injected fake tra
 node --test .\google-auth.test.mjs .\sheets-reader.test.mjs .\pull-worker.test.mjs .\admin-refresh.test.mjs .\pull-integration.test.mjs .\fetch-transport.test.mjs .\mirror-bridge.test.mjs
 ```
 
-`fetch-transport.mjs` is the HTTP adapter the rehearsal guide asks for: https to `sheets.googleapis.com` and `oauth2.googleapis.com` only, redirects always refused, a timeout (10 s by default), and the byte cap enforced while the body streams (1 MiB for the reader, 16 KiB for a token). `readerTransport` and `authTransport` fit it to the two existing call shapes. Its tests use a fake `fetch` only. `mirror-bridge.mjs` `recordRead` turns one read, or one failed read, into one `ingest_sheet_snapshot` call (migration `20261024150000_sheet_mirror.sql`) through an injected rpc, codes and positions only. No credential loader, scheduler or real source list exists. Open before rule 40j step 2: the reader's revision counter lives in memory, so after a restart its revision 1 sits below the mirror's high water and the database answers `SOURCE_ROLLBACK`; the revision needs a durable source.
+`fetch-transport.mjs` is the HTTP adapter the rehearsal guide asks for: https to `sheets.googleapis.com` and `oauth2.googleapis.com` only, redirects always refused, a timeout (10 s by default), and the byte cap enforced while the body streams (1 MiB for the reader, 16 KiB for a token). `readerTransport` and `authTransport` fit it to the two existing call shapes. Its tests use a fake `fetch` only. `mirror-bridge.mjs` `recordRead` turns one read, or one failed read, into one `ingest_sheet_snapshot` call (migration `20261024150000_sheet_mirror.sql`) through an injected rpc, codes and positions only. The synthetic reader's revision counter lives in memory; the real-sheet command below uses the Drive file version instead, which survives restarts.
+
+## Real-sheet rehearsal command (R3–R7, Owner go 26 Oct 15:44)
+
+`rehearse-real-sheet.mjs` is the Owner-run command for one read of the real sheet into the mirror of the private real-data stack. Agents never run `setup`, `run` or `rollback`, and never read its settings, key or output rows. The full Owner steps are in [the rehearsal guide](../../docs/SHEETS_PULL_REHEARSAL.md#real-sheet-rehearsal-command).
+
+- `drive-version.mjs` (R3): the Drive file `version` is the revision. It is read before and after the values; a difference stops the read with `SOURCE_CHANGED`. A non-Google-Sheets file (an uploaded .xlsx) is `SOURCE_NOT_SHEET`.
+- `official-auth.mjs` (R4): the token from google-auth-library's JWT client, scopes `spreadsheets.readonly` and `drive.metadata.readonly`, codes only.
+- `private-settings.mjs` (R5): the settings and key files must be absolute paths outside any git folder, Downloads and synced folders; errors name the place (`sources[0].fileId`), never the value.
+- `column-reader.mjs` (R6): one `values:batchGet` of the header row plus each approved column. Every header must match exactly, keys must be unique, and cells must be text up to 500 characters; a failure names the sheet row and column.
+- `real-mirror-db.mjs` (R7): psql as postgres inside `supabase_db_algth-realdata`, so no Supabase key is needed. Before anything it proves loopback-only ports, the `real-data` marker and one school. Rows go in on stdin only.
+
+```powershell
+pnpm install --frozen-lockfile   # once, in scripts/sheet-sync: google-auth-library 11.2.0 only
+node --test --test-isolation=none .\column-reader.test.mjs .\official-auth.test.mjs .\private-settings.test.mjs .\real-mirror-db.test.mjs .\rehearse-real-sheet.test.mjs .\fetch-transport.test.mjs
+```
+
+The tests use fakes for Google, Docker and the file system, plus one load check of the installed library. Not covered here: the real Google answer, the real database, and the SQL itself (Relief's pgTAP and real-stack gate). Shortcuts: a stop or timeout during a token request only stops waiting (the library call cannot be cancelled); a held copy cannot be accepted from this command; the guard refuses (fails closed) if any real-data container reports no port map.
 
 The worker has separate recovery instances for up to five sources. Both global and source switches default off. Scheduled and admin refresh calls share the same lock and rate limit. No real scheduler, authenticated application route, database storage, or deployed Edge Function is supplied. Persistent state, role/org gates, complete-read contract and real-data authorization remain separate requirements.
 

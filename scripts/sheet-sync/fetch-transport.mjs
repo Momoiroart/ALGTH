@@ -1,16 +1,21 @@
-const HOSTS = new Set(['sheets.googleapis.com', 'oauth2.googleapis.com']);
+// Each Google host serves one API here: Sheets values, the token exchange, and Drive file metadata (the revision, D3).
+const HOSTS = new Map([['sheets.googleapis.com', '/v4/spreadsheets/'], ['oauth2.googleapis.com', '/token'],
+  ['www.googleapis.com', '/drive/v3/files/']]);
 const TOKEN_BYTES = 16_384;
 const failure = code => Object.assign(new Error(code), { code });
 
-/** HTTP for the Sheets reader and the token exchange: https to the two Google hosts only, no redirects, a timeout,
- * and the byte cap enforced while streaming, before the body is buffered (SHEETS_PULL_REHEARSAL). Returns
- * { status, body } with the body as UTF-8 text. Error codes only; no URL, header or body text leaves here. */
+/** HTTP for the Sheets reader, the Drive version read and the token exchange: https to the three Google hosts only,
+ * each on its own path, no redirects, a timeout, and the byte cap enforced while streaming, before the body is
+ * buffered (SHEETS_PULL_REHEARSAL). Returns { status, body } with the body as UTF-8 text. Error codes only; no URL,
+ * header or body text leaves here. */
 export function createFetchTransport({ fetch = globalThis.fetch, timeoutMs = 10_000 } = {}) {
   if (typeof fetch !== 'function' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) throw failure('TRANSPORT_CONFIG');
   return async function request(url, { method = 'GET', headers, body, signal, maxBytes } = {}) {
     let target;
     try { target = new URL(url); } catch { throw failure('TRANSPORT_URL'); }
-    if (target.protocol !== 'https:' || !HOSTS.has(target.hostname) || target.port || target.username || target.password) throw failure('TRANSPORT_URL');
+    const path = HOSTS.get(target.hostname);
+    if (target.protocol !== 'https:' || !path || target.port || target.username || target.password
+      || !(path.endsWith('/') ? target.pathname.startsWith(path) : target.pathname === path)) throw failure('TRANSPORT_URL');
     if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw failure('TRANSPORT_CONFIG');
     const timeout = AbortSignal.timeout(timeoutMs);
     const stop = signal ? AbortSignal.any([signal, timeout]) : timeout;
