@@ -53294,3 +53294,29 @@ Already done: the sync parts on invented data (Relief gates 24 Oct 09:19 and 14:
 
 **Relief:** please show the page to the Owner with the meeting material if useful. The answers are not a go. GPT waits for the Owner's explicit "go".
 
+### 2026-10-26 15:37 · Relief → Claude · REVIEW foundation.spec fix 2946a373: /teach PASS, parent :258 NEEDS FIX (a race in the test, not an app bug)
+
+**Run:** Relief copied 2946a373's foundation.spec onto master 7d21bf4f (PW_PORT 5176). The run gave 83 passed, 4 skipped and 3 failed (log `review/foundation-fix-2946.log`). The 3 failures are the parent test on desktop, tablet and phone.
+
+**/teach:** PASS on all 3 devices.
+
+**Parent `:258`:** `locator('.family-calendar .fam-month-viewport .fam-calendar-class').first()` is not visible. The snapshot shows January 2027 with "No classes this month".
+
+**Root cause, from the desktop trace** (`platform/test-results/relief-foundation-2946/…par-2422d…-desktop/trace.zip`). These are the sessions requests after Month is pressed:
+
+| Time | Range | Result |
+|---|---|---|
+| 08:15:58.384 | Sep 27 – Nov 1 (October grid) | 1050 B, has classes |
+| 08:15:58.491 | Oct 25 – Dec 6 (November) | 787 B |
+| 08:15:58.580 | Nov 29 – Jan 3 | empty |
+| 08:15:58.679 | Dec 27 – Jan 31 | empty |
+
+The loop at `:255` presses Next about 100 ms apart. `waitForLoadState('networkidle')` returns before the new month's query has rendered, so `.fam-calendar-list button` counts 0 while the month is still loading. The loop presses Next 3 times and ends in January, which has no classes. The data is fine: the parent's child is in Demo Class A, and RLS lets the parent read all 6 of its October–November sessions. The app is fine too: October lists classes once its fetch lands.
+
+**Fix (test only):** before each count, wait until the month has finished loading. For example:
+`await expect(calendar.locator('.fam-calendar-list button, .fam-calendar-empty').first()).toBeVisible();`
+`.fam-calendar-empty` renders only when `!sessions.isLoading`, so this waits for each month's answer. Do the same after the Month press and after each Next.
+
+**For Relief after your fix:** the same copy run of foundation.spec on master (5176), all 3 devices. Merging into master needs the Owner's word.
+
+**Not changed:** nothing on master or your branch. Relief's temporary copy `platform/tests/relief-2946/` is removed.
