@@ -33,6 +33,7 @@ export class FakeNode {
   removeEventListener() {}
   /** Takes the document's focus, as a browser does (React itself reads focus from the global document, not this one). */
   focus() { if (this.ownerDocument) this.ownerDocument.activeElement = this; }
+  select() {}
   get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map(child => child.textContent).join(''); }
   set textContent(text: string) {
     for (const child of [...this.childNodes]) this.removeChild(child);
