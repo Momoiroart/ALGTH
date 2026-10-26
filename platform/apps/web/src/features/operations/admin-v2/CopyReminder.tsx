@@ -35,7 +35,7 @@ export function CopyReminder({ teacherId }: { teacherId: string }) {
     <button ref={trigger} type="button" aria-disabled={busy} aria-expanded={!!facts} aria-controls={facts ? `${id}-panel` : undefined}
       onClick={() => void copy()}>
       <Copy size={16} aria-hidden="true" />{facts ? lp.copyAgain : lp.copyReminder}</button>
-    {message && <p role={error ? 'alert' : 'status'}>{message}</p>}
+    {message && <p role={error ? 'alert' : 'status'} className={error ? 'ops-flag' : undefined}>{message}</p>}
     {facts && <div id={`${id}-panel`} className="report-reminder-panel" onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
       <p className="ops-muted">{lp.reminderHelp}</p>
       <div className="admin-segments" role="group" aria-label={lp.textIn}>

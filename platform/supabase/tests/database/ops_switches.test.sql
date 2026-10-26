@@ -14,7 +14,7 @@ insert into marks select 'settings',coalesce(max(id),0) from public.audit_log;
 select is((select jsonb_object_agg(column_name,data_type||'|'||is_nullable||'|'||coalesce(column_default,'')) from information_schema.columns
  where table_schema='public' and table_name='ops_settings'),
  '{"org_id":"uuid|NO|","cutover_at":"timestamp with time zone|YES|","imports_enabled":"boolean|NO|false","history_enabled":"boolean|NO|false","pay_locks_enabled":"boolean|NO|false","report_reminder_enabled":"boolean|NO|false","real_data_marker":"text|YES|","updated_by":"uuid|YES|","updated_at":"timestamp with time zone|NO|now()"}'::jsonb,
- 'ops_settings has the agreed columns, types and defaults (the three switches off by default)');
+ 'ops_settings has the agreed columns, types and defaults (the four switches off by default)');
 select col_is_pk('public','ops_settings','org_id','one row per school: org_id is the primary key');
 select fk_ok('public','ops_settings','org_id','public','orgs','id','org_id references orgs');
 select ok((select relrowsecurity from pg_class where oid='public.ops_settings'::regclass),'ops_settings has RLS enabled');

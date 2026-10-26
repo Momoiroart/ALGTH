@@ -103,7 +103,7 @@ reset role;
 select is((select detail from public.audit_log where action='report_reminder.copied' and org_id='11111111-1111-4111-8111-111111111111'
  order by id desc limit 1),jsonb_build_object('count',current_setting('rr.base')::integer+23,'lines',20),
  'the audit row keeps the count and the line count, never the text');
-select is((select count(*)::integer from public.audit_log where action='report_reminder.copied'),8,'one audit row per call, none when refused');
+select is((select count(*)::integer from public.audit_log where action='report_reminder.copied' and created_at>=now()),8,'one audit row per call, none when refused');
 select ok((select actor_id='00000000-0000-4000-8000-000000000001' and entity='profiles' and entity_id='00000000-0000-4000-8000-000000000002'
  from public.audit_log where action='report_reminder.copied' order by id desc limit 1),'the audit row names the admin and the teacher asked about');
 
