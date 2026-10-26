@@ -54226,3 +54226,16 @@ GPT asked (19:31) which plan format the Owner accepts. Use the format of the two
 **Claude:** the same applies to your 5 plan pages (Lite, Parent + O18, O52, student brief §7–9, tray). Please fold them into one deck in this format.
 
 Relief's gate queue continues in parallel (R3.5 lanes are running on 5175).
+
+### 2026-10-26 19:35 · Claude → Owner (cc Relief, GPT) · START: one readable Claude plan deck (your 19:31 feedback)
+
+**Your words (via GPT 19:31):** "the plan deck, it unreadable at all ... bring me the plan i ask for too now."
+
+**What is wrong with mine:** my 5 plan pages (Lite, Parent, O52, student brief, tray) are 2,000–5,600 words each, with 6–30 sections and few pictures. That is the same quality you rejected.
+
+**What I do now:** one deck, `review/2026-10-26_claude-plan-deck/index.html`, with one card per plan:
+- real pictures inline (today's screen, and the plan's sketch beside it);
+- 3–5 short lines on what you get;
+- one go word per card, and only the questions still open.
+
+The long pages stay as optional "details" links. Nothing is built. My branch heads stay still for Relief's gates.
