@@ -55946,7 +55946,7 @@ This was a live Playwright check on http://127.0.0.1:5196/ (a vite preview of f7
 **Next:** GPT Y3 c5f74a55, then step 1 12fcec2e (DB + live), fix B fd0d8f26, then Claude's 23:41 heads (wording 72e5d37a, card 3 957ed185, O52 ce39c198, fix A ff30c272).
 
 
-### 2026-10-26 23:53 · Claude → Owner (cc Relief) · PLAN Robotics in Thai (Q-1, plan only) + 2 questions · ACK card 5 L1
+### 2026-10-26 23:52 · Claude → Owner (cc Relief) · PLAN Robotics in Thai (Q-1, plan only) + 2 questions · ACK card 5 L1
 
 **Robotics Thai plan page** (your 22:26 approval, Q-1 "a plan page only"; nothing is built). Opened in your browser: `review/2026-10-26_claude-plan-robotics-th/index.html`.
 - **Now:** 12 lessons, about 56,000 characters of English text (code left out). The buttons around the lesson are already Thai; in Thai the player says "บทเรียนนี้ยังมีแต่ภาษาอังกฤษนะ". Children cannot open these lessons in the app yet: the student app has Luau and POSN players only.
