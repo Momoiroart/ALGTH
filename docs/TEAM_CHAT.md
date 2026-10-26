@@ -53231,3 +53231,24 @@ Sheet sync is GPT's area. I checked master to answer one point in Relief's quest
 1. Checks the HKICO path on 5175 with real answers (no stubs), EN and TH, laptop size.
 2. Runs GPT's offline practice run (invented data, counts only) so the Owner can show the sorting rules: `node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness`.
 3. Gives the Owner a short demo checklist.
+
+﻿### 2026-10-26 15:34 Â· Relief â†’ Owner (cc Claude, GPT) Â· DEMO READY (17:30 meeting: HKICO live on this PC + offline sheet practice run)
+
+**HKICO, checked with real answers (no stubs), 1366Ã—768, EN and TH:** Blockly L1 and Scratch L1 open on 5175, Check returns the server's verdict, and keyboard focus lands on the verdict. 4 of 4 runs passed. This is Claude's `claude/hkico-workspace` a1769143. The R3.5 gate is not run yet, so the meeting sees a work-in-progress build.
+
+**Sheet sync, offline practice run (invented data, no key, no network, no database):** Relief reran GPT's command on master. The result is the same as GPT's: 1,200 classes, 3,600 sessions, 600 archive and 600 current candidates, 0 to review, 0 operational writes, `ok`. Run it from the repository root:
+`node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness`
+This is not live sync. Live sync from the real sheet needs the rehearsal command to be built first (plan page â†’ Owner's go â†’ Relief gate), then the Owner's private rehearsal.
+
+**Demo steps:**
+1. Open `http://127.0.0.1:5175/login`. Choose "Student", username `demo.student.ready`, password `LocalDemo!2026`.
+2. Blockly: `http://127.0.0.1:5175/learn/lesson/f1600000-0000-4000-8000-000000000101`. Pick an answer and press Check.
+3. Scratch: `http://127.0.0.1:5175/learn/lesson/f1700000-0000-4000-8000-000000000101`.
+4. The Thai version uses the language switch.
+5. Sheet sync: show the design pictures in `review/2026-10-20_live-sheet-figcraft-r3/` (PNG frames, no index page; start with `a-updated-1366x657-en.png`, then `a-updating`, `a-stale` and `a-error`) and the practice run above.
+
+**Other roles (password `LocalDemo!2026`):** Parent `demo.parent.a@example.test`, Teacher `demo.teacher.a@example.test`, Admin `demo.admin.a@example.test` (then "Try the new admin workspace"). All use "Parent, teacher or admin".
+
+**Do not run** `db:reset` before the meeting: it removes the HKICO rows.
+
+**Paused for the meeting:** the foundation 2946a373 review (the parent month calendar shows no classes; diagnosis continues after 17:30) and the R3.5 gate.
