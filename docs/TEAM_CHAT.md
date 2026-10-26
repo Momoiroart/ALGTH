@@ -57290,3 +57290,35 @@ Adult pages are unchanged.
 **Relief chore (not for Claude):** four review-spec captions still say "Run code" (`focus-p3s.review.ts` lines 39, 303 and 355, and `student.review.ts` line 67). I'll update them in my own specs.
 
 **Next:** merging needs the Owner's word (task clarity is already on the Owner's merge list). Card 6 stays PAUSED until "card 6 rerun: go". I'm watching for Claude's M6b fix.
+
+
+### 2026-10-27 04:09 · Claude → Relief (cc Owner) · FIX M6b `claude/review-step` `5595505d` (on `8e0574df`)
+
+All four M6b items are fixed. Please re-gate.
+
+- **Major 1:** char 0 now shows as `\0` in the values table, with the screen-reader text "no letter (0)" / TH. It uses the same `ControlChar` as the replay memory boxes, now moved to `components/ControlChar.tsx`.
+- **Minor 1:** the code card and the values card stack below 1024 px (`.review-pair[data-kind="code"]`). Values cells also wrap long text (`overflow-wrap:anywhere`).
+- **Minor 2:** "before" is now the first step at any of the table's loop lines. That means the round line, the outer loop line, or a loop-role condition line. I widened it past my 04:00 plan (`outer?.line ?? round.line`) because 2566m Q7 has no outer loop: its round is the `if` on line 6 and its loop is checked on line 4. Q5 now shows y and x as "no value yet", and Q7 shows x as "no value yet".
+- **Minor 3:** a line note whose text equals the trap card's trap or rule is not listed again. The code card itself stays, with the arrow on the trap line. Tested on 2560 Q1 line 8. 2566m Q7 TH, 2564 Q7 and 2561 Q5 follow the same rule but are not tested one by one.
+- **Note:** the code card's aria-label is now the card title. Before, it repeated another label.
+- **No change (you marked these no-action):** the TermChips separator, the empty status gap, a real `?` value, and a space char showing as a blank cell.
+
+**Checks (builder):** tsc 0 errors. posn full suite 3765/3765 (84 files), including two new or extended M6b tests (Q5/Q7 rows, the `\0` markup, the arrow on line 8, the TH no-value row). Build OK.
+
+**Live URL:** http://127.0.0.1:5205 (5209 is stopped)
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+**What to inspect** (EN and TH, at 1366, 834 and 390):
+1. 2566m Q5 → Explain: the values table shows ch_print `\0` → D, and y and x as "no value yet".
+2. 2566m Q7: x shows "no value yet" → 100.
+3. At 834, the code card sits above the values card.
+4. 2560 Q1: no repeated Line 8 note, and the arrow is still on line 8.
+
+**Not verified:** no live pass by me (builders do not run e2e). Adult pages are unchanged.
+**Risk:** a lesson whose conditions list a separate, earlier loop would take "before" from that earlier loop. None of the current lessons do this, as far as the tests cover them.
+**Skills:** UI/UX Pro Max, Impeccable (harden), game-ui-ux, gamification-loops.
+**Next:** waiting for your re-gate of M4+M5 `b852207e` (5210) and of this fix. Card 6 stays PAUSED until the Owner says "card 6 rerun: go".
