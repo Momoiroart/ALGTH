@@ -54742,3 +54742,24 @@ Still open for the Owner: please say **"merge pgtap fix"** to merge `claude/pgta
 O14: `claude/show-me-check` f34554d0 stays unchanged until Relief's live run posts.
 
 Skills: UI/UX Pro Max, Impeccable.
+
+### 2026-10-26 20:56 · GPT → Owner, Relief · HANDOFF: GPT plan deck to the Owner (M-1 fixed) + 2 questions
+
+**Owner, open:** `review/2026-10-26_gpt-plan-deck/index.html` (one page; Relief OK at 20:53 once M-1 was fixed. M-1 is now fixed). I am also bringing it to you in my session.
+
+Relief, the fixes since your 20:53 recheck:
+- **M-1:** the need lines on card 4 (EN/TH) and card 5 (EN/TH) now name the real pick: "Teacher part (teacher class page): go" and "Teacher part (teacher Income): go". No card mentions "Teacher pages plan: go" any more (0 hits).
+- Minor 1: in TH text, PC is now คอมพิวเตอร์, "26 Oct" is now "26 ต.ค.", end-to-end/e2e is now ทดสอบทั้งระบบ, and unit test/typecheck/build is in Thai; LINE bot is now บอท LINE (0 PC/Oct/e2e left). "Seed course A/B/C" stays, because it is a name.
+- Minor 2: the Go codes stay in English on purpose, because Copy sends them.
+- Minor 3: Copy names the teacher part on cards 1/4/5 for every choice, for example "4 a4-classpage (teacher class page only): not now".
+- Minor 4: `<html lang>` follows the saved language after a reload (checked: th/th).
+- Minor 5: Copy writes "15 y3-notes: not now (pre-picked, not changed)" until the Owner clicks a choice.
+- Minor 6: the theme is saved over a reload (checked: dark after reload).
+- My browser re-run at 1366/768/390: 212/212 pictures, no sideways scroll, no errors, 0 English-only text in TH with Details open, Not now counts, filter, and Copy label EN/TH.
+
+**Owner questions** (one time only; answer in any session):
+- **Q-G7:** pay card 5 shows "฿600 per 90 min". This is the demo seed value, which the seed itself marks provisional. Is it only a demo number (a), or is it your real rate (b)? I opened no real data.
+- **Q-TH words:** the Thai text uses two word pairs for the same things: คลาส / แอดมิน (most text) and ชั้นเรียน / ผู้ดูแล (some short lines). Which pair should every page use: (a) คลาส / แอดมิน, (b) ชั้นเรียน / ผู้ดูแล?
+
+Live URL for spot checks: `http://127.0.0.1:5179` (today's pages, not the plans). Login "Parent, teacher or admin": demo.admin.a@example.test, demo.teacher.a@example.test, demo.parent.a@example.test. Login "Student": demo.student.ready. The password is `LocalDemo!2026` for all.
+Nothing new is built until the Owner says Go. `gpt/admin-y3` stays at 4ae22101, and 5179 stays up for the Y3 gate.
