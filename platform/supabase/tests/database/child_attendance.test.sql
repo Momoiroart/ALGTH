@@ -13,7 +13,7 @@ create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begi
 create function pg_temp.rows_for(p uuid) returns integer language sql as $$ select count(*)::integer from public.child_attendance(p) $$;
 
 -- School k(1): k(2) teacher, k(3) admin who also teaches, k(4) parent verified for pupil k(5), k(6) parent whose link
--- to k(5) is not verified, k(7) parent verified for pupil k(8), k(13) teaching assistant. School k(9): k(10) admin,
+-- to k(5) is not verified, k(7) parent verified for pupil k(8), k(13) teaching assistant. School k(9): k(10) admin who also teaches,
 -- k(11) pupil, k(12) its parent.
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic attendance school'),(pg_temp.k(9),'Synthetic other school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
@@ -28,7 +28,7 @@ insert into public.profiles(id,org_id,display_name,status) values
 insert into public.user_roles(user_id,org_id,role) values(pg_temp.k(2),pg_temp.k(1),'teacher'),(pg_temp.k(3),pg_temp.k(1),'admin'),
  (pg_temp.k(3),pg_temp.k(1),'teacher'),(pg_temp.k(4),pg_temp.k(1),'parent'),(pg_temp.k(5),pg_temp.k(1),'student'),
  (pg_temp.k(6),pg_temp.k(1),'parent'),(pg_temp.k(7),pg_temp.k(1),'parent'),(pg_temp.k(8),pg_temp.k(1),'student'),
- (pg_temp.k(10),pg_temp.k(9),'admin'),(pg_temp.k(11),pg_temp.k(9),'student'),(pg_temp.k(12),pg_temp.k(9),'parent'),
+ (pg_temp.k(10),pg_temp.k(9),'admin'),(pg_temp.k(10),pg_temp.k(9),'teacher'),(pg_temp.k(11),pg_temp.k(9),'student'),(pg_temp.k(12),pg_temp.k(9),'parent'),
  (pg_temp.k(13),pg_temp.k(1),'teacher');
 insert into public.student_profiles(user_id,org_id,username) values(pg_temp.k(5),pg_temp.k(1),'synthetic.attend.a'),
  (pg_temp.k(8),pg_temp.k(1),'synthetic.attend.b'),(pg_temp.k(11),pg_temp.k(9),'synthetic.attend.c');
