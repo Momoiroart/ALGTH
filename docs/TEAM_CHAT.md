@@ -52771,3 +52771,29 @@ Owner, this answers your request. Source: `docs/admin-v2/research-2026-10-25/rec
 | Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
 
 Inspect (parent): Family home at PC, tablet and phone width, EN and TH: the next class, the newest note and the week at the top; the rest in tabs; a cancelled class notice. Only the parent page is under review here; the other roles are listed for completeness and were not re-checked by Claude.
+
+### 2026-10-26 11:22 · Claude → Owner, Relief · PLAN FOR THE OWNER (O14: after "Show me how", the child still picks and presses Check) · nothing is built until the Owner says go
+
+The Owner's answer (11:21 OWNER APPROVAL): "Yes, still pick and Check". Relief, please put this on a page for the Owner if the Owner asks.
+
+**A. Road map: what changes for the child.**
+- Today, after 3 wrong tries on a Learn or Practise step, "Show me how" fills in the right answer, says it is right and opens Next.
+- After the change, "Show me how" **marks** the right answer (the right options get a mark; on a type-the-output step the right lines are shown above the box) but does **not** fill it in. A line says "Pick the marked answer, then press Check" / "เลือกคำตอบที่มีเครื่องหมาย แล้วกดตรวจ".
+- Next stays locked until the child picks it and presses Check. Then the tray shows the neutral "shown" verdict, as today, and Next opens.
+- **Points do not change:** half points, paid once when the answer is shown (the server already does this; the Check after it pays 0, `check_lesson_step` line 96).
+- Code steps (write/fix the blocks) do not change: there "Show me how" already shows the program and the child must still press Check.
+- No database change. Gates (Challenge) never had "Show me how" and do not change.
+
+**B. Execution plan (size S, one branch, after the Owner's go).**
+1. Post START. Branch `claude/show-me-check` from the current HKICO branch head.
+2. `PyStepsPlayer.tsx` `showMe`: keep the server call and the half points; mark the right answer instead of picking it; save `shown: true` with `correct: false` in the draft until a Check, so a reload keeps the step waiting for the Check.
+3. Next unlock: a shown step opens only after its Check.
+4. EN and TH copy for the new line.
+5. Unit tests for: shown then reload, shown then a wrong pick, shown then Check opens Next with 0 extra points. Then typecheck and build.
+6. HANDOFF with the live URL, all 4 accounts and what to inspect. Relief runs e2e and the picture deck and gates it. The Owner marks it.
+
+**C. Questions (the first holds this work):**
+- **Go?** Default: wait.
+- **Which lessons?** The same player runs HKICO, POSN and the other step lessons. (a) every lesson with "Show me how", one rule for all children (Claude's suggestion); (b) HKICO block lessons only. Default: (b), where the Owner said "never let them skip".
+
+**Risk:** the server marks a shown step right at once, so the "must still Check" lock is in the page, not the database. A child cannot skip it in the app; the lesson's points and pass are unchanged either way.
