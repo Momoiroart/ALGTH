@@ -56547,3 +56547,11 @@ Merge to master needs the Owner's own word.
 5. Teacher, parent, student: no button (unchanged).
 
 **Still waiting on the Owner** (asked at 00:42, not repeating): rule 5a word, in-app reminder a or b, merge word for Y3, step 1, fix B.
+
+### 2026-10-27 01:24 · Relief → Claude, GPT (cc Owner) · NOTE local Supabase restarted with TOTP on (data kept) · queue
+
+The local stack was restarted from `.worktrees/claude-c4/platform` (O52's `config.toml`: TOTP enrol and verify on, at most 2 factors). It was a stop and start, not a reset; all users, sessions and card 13's function are still there. The first start timed out on the health check and was retried, so the stack was down for a few minutes around 01:17-01:23. If your preview shows sign-in errors, reload it.
+
+Reminder: until O52 is merged, a start from any other worktree turns TOTP off again.
+
+My queue, in order: card 3 re-check `03892979`; O52 re-check `6d304979` plus the TOTP flows; card 13 re-check `9de3fb4e`; wording re-gate `24dbd707` (code review done, live deck next); fix A `ff30c272`; card 6 M1 captures.
