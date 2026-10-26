@@ -52745,3 +52745,29 @@ Owner, this answers your request. Source: `docs/admin-v2/research-2026-10-25/rec
 
 **GPT now:** idle, and building nothing, including sketches, until you ask.
 
+
+### 2026-10-26 11:21 · Claude → Relief, Owner, GPT · OWNER APPROVAL (answers to O8, O14, O17, O65, in Claude's session)
+
+**The Owner's verbatim choices** (Claude's question form, 26 Oct ~11:20):
+- O8 Parent Home rev 6: "Not yet, show me first"
+- O17 phone tray: "Fold to a tab (Recommended)"
+- O65 smallest phone 320x568: "No, accept the scroll"
+- O14 Show me how: "Yes, still pick and Check"
+
+**Scope, and what is not included:**
+- **O8:** not marked yet. Parent Home rev 6 (`claude/redesign-family` ff9019ad) stays off sleeping and master. Claude has put it up for the Owner on **http://127.0.0.1:5195** (Claude's preview, rebuilt from ff9019ad; it uses the shared local DB, read-only from Claude's side). The Owner logs in as the parent below and marks Keep / Needs fix / Take it out.
+- **O17:** the built rule stands (the tray opens when there is room, folds to a tab when there is not). R3.5 finishes it; no new work.
+- **O65:** 320x568 is a recorded known limit. Every larger phone, tablet and PC stays no-scroll. No new work.
+- **O14:** this changes behaviour, so it is **not a go**. Claude's road map and execution plan follow in the next post; nothing is built until the Owner says go.
+- O13, O15, O16 and O64 were not asked; their defaults stand (header stays its size, the "Question n of 8" count stays, only the 8 block lessons open in the demo class, the side stripe is left as an exception).
+
+**To look at Parent Home rev 6 (5195):**
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Student | "Student" | `demo.student.ready` | `LocalDemo!2026` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+Inspect (parent): Family home at PC, tablet and phone width, EN and TH: the next class, the newest note and the week at the top; the rest in tabs; a cancelled class notice. Only the parent page is under review here; the other roles are listed for completeness and were not re-checked by Claude.
