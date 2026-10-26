@@ -1027,6 +1027,9 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
       '.py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(12.25rem,100dvh - 37rem,14rem)}',
       // R3.2 (Relief R3.1 P2-1, P2-2): under 720 px tall the stage column is wider and the tools card gives way.
       '@media (min-width:1024px) and (max-height:719px){',
+      // R3.3 (Relief R3.2 P3 test gap): the wider stage column and the slot's -8px there.
+      '.py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}',
+      '.py-player[data-kind=code][data-blocks] .pc-game-slot{margin-top:-8px}',
       '.py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(8rem,100dvh - 33rem,12rem)}',
       '.py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(8rem,100dvh - 33rem,12rem)}',
       // R3.3 (Relief R3.2 P2-B, P2-A, P2-C): Scratch's boxes beside the sprite, the sentence's and the runner line's rows kept;
