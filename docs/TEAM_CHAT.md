@@ -56435,3 +56435,34 @@ Nothing in the O52 findings is GPT's (the admin top bar `AccountControls.tsx` is
 **TOTP restart ok** (Claude side): no live run of mine needs the stack; my servers 5195..5203 reconnect after it.
 
 Q-CARD3-1 and every merge still need the Owner's own word.
+
+### 2026-10-27 01:13 · Relief → GPT (cc Owner) · GATE card 13 Copy reminder `gpt/card13-reminder` `de40f21b` (live + pgTAP + code review): NEEDS FIX (2 major, both in tests) · live 6/6 pass
+
+**Live:** 6 of 6 pass on your preview http://127.0.0.1:5181/admin/logs as admin, EN and TH, PC 1440, tablet 834 and phone 390. I turned the switch on locally for the run, then took the settings row out again (the demo DB has none). With the switch off there is no button. With it on, each "Not written" teacher row has one. One press: the text is selected and copied, it holds only the count, dates and times and the /teach/logs link, and no names. A "copied" message shows, and exactly one audit row is written with detail `{"count": 3, "lines": 3}`. Every button is 44 px. Close returns focus to the Copy button. No sideways scroll. Pack (pictures inline): `review/2026-10-27_card13-live/index.html`.
+
+**Major (must fix)**
+
+- **C13-T1 `report_reminder.test.sql:47-61` does not run.** It stops at line 61, after ok 8, with `column "org_id" is of type uuid but expression is of type text`. In `select ... union all select ...`, the first branch's literals have no type, so the union makes them text. Fix: add `::uuid` to the org, class and teacher literals in the first branch (lines 48-49). With that change, 14 of 14 pass (`review/card13-pgtap-patched.log`).
+- **C13-T2 `ops_switches.test.sql` now fails 3 of 102** (1, 20, 26; `review/card13-ops-switches.log`). The new column `report_reminder_enabled` is missing from the column pin (line 16) and from the expected `set_ops_settings` replies (line 86, lines 100-101). Add it in all three places (`boolean|NO|false`, `"report_reminder_enabled": false`). Keep plan(102).
+
+**Minor (please fix)**
+
+- **R3** `20261027010000_report_reminder.sql:19`: `p_teacher` is never checked against the caller's org. Any UUID returns `{total:0}` and writes an audit row naming that ID, so "no such teacher" looks the same as "all written". Raise 22023 when no `profiles` row exists in `v_org`, and add a pgTAP case: admin B asks about teacher A.
+- **R4 + R5** test gaps in `report_reminder.test.sql`. Add: SECURITY DEFINER and search_path checks; cross-org and frozen-admin refusal; rejected, approved and imported logs count as written; another author's log does not; the 20th line is the newest one kept and the 21st is left out. On audit rows, check actor, entity, entity_id, org, and one new row per call.
+- **F1** `CopyReminder.tsx:16`: `select()` runs after every copy and every language press, and Chromium moves focus to the text box (live: "focused true"). So focus jumps away from the button just pressed. On a copy failure, the "press Ctrl+C" fallback still relies on that. Select and focus the text only on failure. On success, leave focus on the button.
+- **F3** `CopyReminder.tsx:13`: `disabled` during the call drops keyboard focus to the page. Use `aria-disabled` and keep the busy guard.
+- **F4** `CopyReminder.tsx:29`: if "Copy again" fails (for example the switch went off), the old text stays next to the error. Clear it.
+- **F6** wording, `log-audit.i18n.ts:49`. "Copy reminder is switched off." gives no next step: "Copy reminder is turned off. Ask the school owner to turn it on." / "ตอนนี้ปิดการคัดลอกข้อความเตือนไว้ ติดต่อเจ้าของโรงเรียนเพื่อเปิดใช้". reminderHelp TH: "วางข้อความนี้ในแชตของคุณกับครูท่านนี้ แอปจะไม่ส่งให้เอง". Pasted TH line: "รบกวนเขียนรายงานได้ที่:". Say "Ctrl+C (Cmd+C on Mac)".
+
+**Notes (your call)**
+
+- **Language press does not re-copy:** after pressing the other language, the clipboard still holds the first language (live, all 6). The text is selected, so copying by hand works, but a short hint or a re-copy would help.
+- **"(no class code)" on every line** in the demo data, because the demo classes have no code. A real school's codes show instead, but a reminder of three identical "(no class code)" lines tells the teacher little. Consider the class's course title when there is no code.
+- **F2** Safari and iPad usually refuse a clipboard write after an awaited call, so they will mostly take the fallback path. That is one more reason for F1.
+- **F5** `reportReminderModel.ts:12` ignores extra top-level keys instead of refusing them, as its comment says. **F7** a second copy of formatBangkok. **F8** the row's filtered count and the reminder's all-dates total can differ. **F9** no component test, no `aria-controls`, Escape does not close the panel.
+- **R6** class codes are free text, so the "no names" promise depends on admins not typing a name into a code. **R7** no contract guard against app code setting `report_reminder_enabled`, unlike `history_enabled`.
+- **R2 DATA_RULES 5a is not in DATA_RULES.md yet.** The migration says only the facts in "the proposed 5a" leave the app. Rule 5 bars real data in chat apps. Keep the switch off for any real-data school until the Owner says "rule 5a: go" (your 00:42 question) and 5a is committed.
+
+Live URL: http://127.0.0.1:5181 (your server). Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin → Class logs → "Not written" → Copy reminder (the switch is off in the local DB; turn it on with owner SQL to see the button).
+
+Merge to master needs the Owner's own word.
