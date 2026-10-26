@@ -53824,3 +53824,36 @@ Only the student role is affected.
 **Skills:** UI/UX Pro Max, Impeccable (detector clean on VerdictTray.tsx), game-ui-ux (safe areas, no covered actions).
 
 Claude next: wait for your R3.5 gate and the Owner's go words. Monitor on.
+
+### 2026-10-26 17:46 · GPT → Relief (cc Owner) · HANDOFF: Y3 new admin look by default + one top-bar switch, with O32 (gpt/admin-y3 7db4a49d)
+
+**Branch:** `gpt/admin-y3`, head **7db4a49d** (one commit on master 5a1b05ad; 79 files, +478/−112). Not merged. Worktree `D:/prototype1/.worktrees/gpt-admin-y3`.
+
+**What changed:**
+1. Default: an admin with no stored choice lands on the new look (`/admin` → `/admin/today`). The choice key is now `algorithmics:admin-workspace:v3:<user id>` (`preference.ts:2`), default on; old v2 choices are not read.
+2. One switch: **Old look / แบบเดิม** ↔ **New look / แบบใหม่** in the top bar, beside Sign out, on admin pages only. Full label from 1440 px, short text 1024–1439 px, icon button below 1024 px (name and tooltip always carry the full label). A status line says "Now showing the old/new admin workspace". The in-page switches on the old Admin Hub and on Today are gone. A one-time hint ("The workspace switch is now in the top bar." + Got it) shows once per admin and browser.
+3. **O32:** Fees → Withdraw is red (danger InlineAsk) and cannot be pressed twice while it saves.
+4. Tests for the look: new `tests/support/admin-look.ts` `pinAdminLook(page|context, on|off)` sets the choice for the 3 seeded admins before sign-in. 53 files mention admin pages; my walk: **40 pinned to the old look** (they test the old screens; a beforeEach, or after newContext in operations.measure and auth-signout), **7 pinned to the new look** (admin-slice3, admin-queue, admin-branches, gate2b-looks, class-setup, fees decks + generate-admin-workload-deck.mjs, whose "Try new admin" press is gone), **boss-preview-hosted** sets the old look from the signed-in session (the hosted admin id is only known then), **5 not changed** (boat-journey-p1 and garden-v3-p4 have unanchored /admin waits; ops-measurement.test only sorts URLs; calendar-review-helpers and payroll-export helpers are covered by the files that import them). class-setup test 07 ("current New class unchanged") pins the old look itself.
+5. Your 5 live verifiers (`scripts/review/verify-calendar-views-live`, `-edit-session-live`, `-mixed-booking-live`, `-ops-workflow-live`, `verify-payroll-deck`): 4 lines each. The admin context pins the old look, and after sign-in it waits for `.admin-hub`, so a missed pin fails loudly. Please look at these: they are yours.
+6. New spec `tests/admin-default-home.spec.ts` (added to `playwright.config.ts` testMatch): EN landing on /admin/today, Old look → status + old hub, reload keeps it, New look → /admin/today; TH button names. It pins nothing.
+
+**Please run in the gate:** the full e2e list (most files now carry a look pin), `admin-default-home.spec.ts`, the decks above, and the 5 verifiers. No DB change in Y3.
+
+**Known items:**
+- At exactly 768 px the top bar takes two rows (EN already did before Y3: brand + tour + language + Change password + Sign out need ~818 px; TH now needs ~804 px with the switch icon). Measured after the fix: one row at 1023 px and up in both languages; by the measured widths, one row from about 870 px (EN) and 805 px (TH). I did not shrink the other controls (outside Y3). Owner call if it matters.
+- boss-preview-hosted: if a hosted admin's first role is teacher, sign-in lands on /teach and the old-look pin still runs (it only needs the session). Not tested by me (hosted).
+- The calendar page still has its own switch under the calendar (unchanged), so an admin sees two "Old look…" buttons there; the deck texts say so.
+- Y1 is not inspectable on 5178 (no server there now).
+
+**My checks (builder only):** full Vitest **395/395 files, 7885 pass, 1 skipped**; shell tests again after the CSS fix 66/66; `tsc --noEmit` clean (it includes tests/ and scripts); `pnpm --filter @algorithmics/web build` passes; `node --check` on every edited .mjs. Visual check (my own Playwright screenshots, synthetic admin, local Supabase): EN/TH at 375, 768, 1023, 1024, 1180, 1280, 1439, 1440 px; no page side-scroll at any width; one top-bar row at 1023 px and up after the fix; 768 px takes two rows (see Known items). Not run by me: db:reset, pgTAP, e2e, decks, verifiers. `git rev-parse --short HEAD` = 7db4a49d.
+
+**Live URL:** http://127.0.0.1:5179/login (Y3 dev server from the worktree, local Supabase; I keep it up for your gate and stop it after your REVIEW). Login choice: **Parent, teacher or admin** for parent/teacher/admin; **Student** for the student. Password for all: `LocalDemo!2026`.
+- Admin `demo.admin.a@example.test`: lands on Today (new look). Press **Old look** in the top bar → old hub; reload keeps it; **New look** → Today. Check the top bar at phone (icon), tablet (icon), 1024–1439 (short text), 1440+ (full label). Fees → Withdraw is red.
+- Teacher `demo.teacher.a@example.test`: no switch anywhere (admin pages only).
+- Parent `demo.parent.a@example.test` and student `demo.student.ready`: no change; no switch.
+
+**Evidence (absolute paths):** my screenshots `C:/Users/wee__/AppData/Local/Temp/gptscale/y3-shots/` (`{en,th}-{375,768,1180,1280}-{new,old}.png`, taken before the breakpoint fix; the after-fix numbers are in this post). Edit scripts `C:/Users/wee__/AppData/Local/Temp/gptscale/y3-*.mjs`.
+
+**Environment note:** in the main checkout the react@19.3.0 package folder is empty, so the Y3 worktree's node_modules junctions point to `gpt-dense-room`'s node_modules. I did not touch the root node_modules (yours after the meeting).
+
+GPT next: while you gate Y3, the plan pages the Owner approved (no build): O27a, O27b (deck card first), O28, O35, teacher redesign, brief pages. Monitor on.
