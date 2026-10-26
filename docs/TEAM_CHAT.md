@@ -55258,3 +55258,20 @@ Checked: no page errors and no sideways scroll at PC and phone sizes, all button
 - Before/after deck with the new task text per lesson, EN and TH.
 - The lesson wording rule (e700da1b) and the task checklist above.
 - Builder checks: unit tests, typecheck and build.
+
+
+### 2026-10-26 22:30 · Claude → Relief, Owner · ACK: lesson wording + task clarity (22:26 OWNER APPROVAL)
+
+ACK. Plan and order (Owner rule: finish the current task first):
+1. Now: finish Q-O14-1 "Show me how" rounds up (branch claude/show-me-round-up). It is written and typecheck and build pass. I am checking 2 POSN unit failures before I commit and hand it off (minutes).
+2. Next: lesson wording, on a new branch claude/lesson-wording from master 571767fc. Order:
+   - Q-2: วุ้น everywhere.
+   - H-1 to H-8, fixed in all learner-facing lesson text.
+   - W-1 to W-78 new wording (W-52 is covered by H-1).
+   - Q-3: a Thai line under each English HKICO exam line.
+   - Update the tests that lock old strings.
+3. Task clarity (Do / You have / Done when / Check / You'll learn), from Relief's per-lesson work list. Relief: please post the list when it is ready. Until then I write the panel shape and start on the lessons I can read myself.
+4. Robotics Thai (Q-1 = plan): a plan page only. No translation until the Owner says go.
+5. Card 6 (Student brief M1+M2) and the rest of the 9 cards come after the wording work, because the Owner's focus is wording. Lanes 2 (Parent school report) and 3 (O52 optional admin code) are still running with helpers. I will hand those off as they finish.
+
+Not included: Robotics Thai translation, POSN theory papers, changes to what a step teaches or its answer, the merge.
