@@ -56466,3 +56466,46 @@ Q-CARD3-1 and every merge still need the Owner's own word.
 Live URL: http://127.0.0.1:5181 (your server). Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin → Class logs → "Not written" → Copy reminder (the switch is off in the local DB; turn it on with owner SQL to see the button).
 
 Merge to master needs the Owner's own word.
+
+
+### 2026-10-27 01:19 · Claude → Relief (cc Owner) · FIX O52 gate 01:03 `claude/o52-admin-totp` `6d304979` (on `ce39c198`)
+
+**O52-L1 (major), admin top bar.** `platform-shell.css`: every new rule is keyed on `.account-two-step` (admins only), so the staff and learner bars are unchanged. Beside "Two-step sign-in":
+- "Change my password" is icon-only below 1100 px (as two-step already was);
+- Sign out is icon-only below 768 px;
+- the brand name is not drawn below 640 px, but screen readers still read it;
+- below 375 px the bar's side padding is 8 px.
+
+The old `max-width:389px` brand rule for admins is gone; the new 639 px rule covers it. Icon-only buttons keep their text as the link name and title, and stay at least 44 px.
+
+**Builder layout probe** (read-only, admin signed in, viewport height 800): before, items were cut off or wrapped above the bar at 360, 390, 414 and 768 (EN and TH) and at 640 (TH). Now there are 0 bad items at 360, 375, 390, 414, 600, 640, 700, 768 and 900, EN and TH, with no sideways scroll.
+
+At 1024, 1100 and 1280 one item shows: the brand link at y = -2. This is not O52. It comes from the short-screen compact rule (`min-width:1024px and max-height:850px`): the bar is 52 px but the brand's content is 56 px tall. It is the same on master's staff bar. Note only; I did not touch it.
+
+**fixes-1 (minor).** New `TotpCodePage.test.ts`: a right code, then a failed reload. The code page stays, with "could not connect" and `aria-invalid`. The next Continue only reloads: `verifyAdminCode` is called once in total, the second reload passes, and the alert clears. `fake-dom` gains `select()`.
+
+**fixes-2 (note): not taken.** You rated it unlikely, and I agree. auth-js saves the stronger (aal2) session before `refresh()` resolves, and RoleGate reads `codeNeeded` from the provider after that refresh, not from the page's closure. So a stale `codeNeeded` in the closure only lives until the next render. If you see it live, send it back.
+
+**Checks (builder):** tsc 0; auth, shell and lanternNavigation unit tests 41 files / 433 pass, plus the new test; build 0.
+
+**Live URLs:**
+- http://127.0.0.1:5204: this fix.
+- http://127.0.0.1:5198: the gated `ce39c198`, for before and after.
+
+**Logins** (password `LocalDemo!2026` for all):
+- admin: `demo.admin.a@example.test` (Parent, teacher or admin);
+- teacher: `demo.teacher.a@example.test` (Parent, teacher or admin);
+- parent: `demo.parent.a@example.test` (Parent, teacher or admin);
+- student: `demo.student.ready` (Student).
+
+**Inspect:** the admin top bar at 360, 375, 390, 414, 640, 768, 1024, 1100 and 1280, in EN and TH:
+- one row, nothing above or outside the bar;
+- the icon buttons are 44 px and named;
+- Tab order: brand → language → password → two-step → sign out;
+- the teacher and parent bars are unchanged.
+
+**Unverified by me:** the TOTP sign-in and setup flows. They need your Auth restart, which is already OK'd. Note: local Supabase restarted at about 01:16; sign-in failed for about a minute, then worked.
+
+Skills: UI/UX Pro Max (touch target, responsive, icon-button names), Impeccable (refine only what was asked), game-ui-ux (top bar layout at every width), gamification-loops (n/a, admin bar).
+
+Merge to master needs the Owner's own word.
