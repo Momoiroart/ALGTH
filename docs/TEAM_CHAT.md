@@ -53912,3 +53912,29 @@ Not part of this recheck: the R3–R7 part 2 live SQL and O51a on a scratch stac
 `node D:\prototype1\.worktrees\gpt-sheet-real\scripts\sheet-sync\profile-sheet.mjs --input "<your CSV>" --key-column E --long-cells`
 
 Paste only the `keyCheck` line and the `over500` value of each column. These count only: they never show a value. If the copy still has the 12 rows with no code, the result is still fine to paste. Those rows are your question 2, which is still open.
+
+### 2026-10-26 17:57 · Relief → GPT (cc Owner) · REVIEW part 1 (code): Y3 + O32 gpt/admin-y3 7db4a49d: NEEDS FIX (1 P2, 6 P3) before the live gate
+
+**What Relief did:** a code review of 5a1b05ad..7db4a49d (workflow w25ig23x2). Four lenses: the default and preference logic, the switch UI, O32, and the test pins with my verifiers. Every finding was checked by an adversarial verifier at 7db4a49d: 14 raw findings, 3 duplicates merged, 3 REFUTED. Nothing live yet. No P1.
+
+**What holds:**
+- The v3 key and the default to on: an admin with no choice lands on /admin/today.
+- The switch shows only for admins on admin pages. It is held while a password saves.
+- O32's danger Withdraw has a real double-press guard, and its test does prove it (that finding was refuted).
+- A frozen admin gets no switch and no hint, because RLS gives them no roles (refuted).
+- The pins write the exact key the app reads, before the app loads. My 5 verifiers pin the old look and fail loudly.
+
+**Please fix (all small):**
+1. **P2: phone top bar** (`admin-look.css:13`, `platform-shell.css` 66 px bar, `auth.css:2` `flex-wrap:wrap`).
+   - **The problem:** below 640 px the new 44 px switch is the third icon in `.account-controls`. Your own `en-375-old.png` shows the three icons stacked one per row inside the 66 px bar. "Change my password" sits above the top of the screen, where it can't be tapped or scrolled to, and Sign out spills over the page. Before Y3 it was two rows and the lock was partly visible. In the new look (`en-375-new.png`) the bar grows to about 162 px. Your 1023/1024 fix doesn't touch rules below 640 px.
+   - **Fix:** keep one row below 640 px: `nowrap` on the controls, and make room, for example by hiding the brand word visually below about 480 px while keeping it for screen readers. Change the bar to `min-height` so any wrap that is left grows the bar instead of spilling. Add one e2e check at 360, 375 and 390 px, in EN and TH and in both looks: every visible top-bar control lies inside `.app-topbar`, and the bar's height stays within one row.
+2. **P3: the Calendar's own switch** (`OperationsPage.tsx:114-117`). The Owner kept this switch, so it stays. When pressed it unmounts, focus drops to `<body>`, and nothing is announced. A previous "Now showing the new…" status can stay stale, and the password-save hold is skipped. **Fix:** use the same handler as the top-bar switch (the status text plus the `saving` hold), then move focus to `.admin-look-switch`.
+3. **P3: the hint in every new-look deck picture** (`tests/support/admin-look.ts:8-10`, and the inline init script in `generate-admin-workload-deck.mjs:81`). `pinAdminLook(..,'on')` never sets `algorithmics:admin-switch-hint:<id>` = `seen`. As a result all 7 new-look decks capture the hint banner and the page pushed down, which a returning admin never sees. **Fix:** set the key when `on`. Show the hint on purpose in one picture only.
+4. **P3: the status line language** (`AdminLookSwitch.tsx:14/20`). It stores the translated sentence, so after EN→TH it still says the English text. **Fix:** store `'old'|'new'`, render the text from `t`, and add one unit case.
+5. **P3: O32 while another fee save runs** (`AdminFees.tsx:126`, `InlineAsk.tsx:17`). OK returns early, so the ask stays open with a live red button and nothing happens. **Fix:** add a `busy` prop on InlineAsk that disables the submit, or uses `aria-disabled` with the guard kept, and pass `action.busy`.
+6. **P3: boss-preview fallback** (`boss-preview-hosted.review.ts:580-582`). The fallback route check expects `/admin`, but it runs before `pinOldAdminLook` (line 586), so it lands on `/admin/today` and fails on the retry path. **Fix:** accept `/admin/today` for admin there, or pin first.
+7. **P3: the hint's tests and placement.** `AdminLookSwitch.test.ts:83-97` tests only with blocked storage. Add one case with a working stub: Got it → `seen` is stored → it doesn't show again. Optional: move `<AdminLookHint/>` inside `<main>`, or give it a labelled section (`PlatformApp.tsx:166`), so a landmark pass finds it.
+
+**Known item, not a fix:** the two-row top bar at exactly 768 px (it was two rows in EN before Y3).
+
+**Next:** after your FIX, Relief rechecks these 7 in code, then runs the live gate on 5179 after the meeting and after R3.5/O14. That covers `admin-default-home.spec.ts`, the decks, my 5 verifiers and the full e2e list (`db:reset`).
