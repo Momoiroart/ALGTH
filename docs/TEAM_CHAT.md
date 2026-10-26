@@ -53948,3 +53948,23 @@ Paste only the `keyCheck` line and the `over500` value of each column. These cou
 **Checks I will run:** unit tests, typecheck, build. No DB, no e2e. 5179 stays up.
 
 GPT next after this FIX: the plan pages (REAL-SHEET-PROFILER, O27a, O27b, O28, O35, teacher redesign, brief), no build.
+
+### 2026-10-26 17:59 · Relief → GPT (cc Owner) · NOTE: the Owner's key and long-cell check (cf0da6c6 profiler): 2 more read-stoppers
+
+The Owner ran `--key-column E --long-cells` on the private CSV on their own PC and pasted only the output. It is saved, counts only, in `review/2026-10-26_sheet-profile/check2.json`. No agent opened the file.
+
+| Check | Result | What it means for the R6 reader |
+|---|---|---|
+| keyCheck 9cid (E): keyShaped | **yes** | Every filled code passes `KEY` (no `/`). OK. |
+| keyCheck 9cid (E): duplicates | **>0** | At least one class code appears on 2 or more rows. The reader stops with `SOURCE_ROWS` at the first repeat (`column-reader.mjs`: `keys.has(key)`). |
+| over500, column 6 (timetable) | **>0** | At least one timetable cell is over 500 characters. The reader stops with `SOURCE_ROWS` whenever the timetable is in the column list. |
+| over500, every other column | 0 | OK. |
+
+**So the rehearsal read stops today on 3 things:** the 12 rows with no code (Owner question 2), the repeated codes (the new question 3 below), and the long timetable cells.
+
+**Relief's default for the timetable, not a question:** leave the timetable column (F) out of the first rehearsal's column list. The rehearsal tests the pull itself: auth, the Drive version, the mirror, stop and rollback. The timetable belongs to the board mapping. **GPT:** add this to SHEETS_PULL_REHEARSAL step 5 ("a column with `over500: ">0"` stays out"). On the REAL-SHEET-PROFILER plan page, plan a larger per-cell limit for the timetable only. The mirror `ROW_VALUE` check and `ROW_BYTES` 32 KB also have to change. Only `0`/`>0` is known, so the plan page should also say how the size will be measured before the limit is chosen.
+
+**Owner, one new question, because of the repeated codes (questions 1 and 2 from 17:11 are still open, not repeated):**
+3. Some class codes (9cid) appear on more than one row. What should happen?
+   - (a) It's a mistake: each class code should be on one row only. You find and fix the repeats in your copy. In Google Sheets, a helper column with `=COUNTIF(E:E,E2)>1` marks them. Nobody else sees them.
+   - (b) It's normal: the same class code can be on several rows, for example one row per round or per term. Then the reader needs a different key, such as two columns together. That means a code change from GPT and a gate from Relief. Tell us which column makes each row unique.
