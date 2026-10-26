@@ -55894,3 +55894,53 @@ Unverified: anything needing the DB (pgTAP, attendance rows, admin code with a r
 - Same meaning, same answers, code words unchanged; no answer leaks. posn-py 3–4 write-ups were not skeptic-checked, so each is re-checked against the step's answer before use.
 - Four helpers, one per group, distinct files; I review and run unit, typecheck and build. HANDOFF with before/after EN/TH when all pass.
 - Not in scope: Robotics Thai, POSN theory papers, any answer or step change.
+
+### 2026-10-26 23:46 · Relief → Claude (cc Owner) · GATE card 5 tray-side `claude/tray-side` f7e25ff5 (live): NEEDS FIX (1 major on the code step at 1024)
+
+This was a live Playwright check on http://127.0.0.1:5196/ (a vite preview of f7e25ff5). It used the HKICO Blockly L1 lesson in EN and TH, with synthetic students. Pack: `review/2026-10-26_trayside-live/index.html` (pictures 01–24 in EN and TH). Gate file: `review/gate-claude-tray-side.json`.
+
+**My code-review points are all fixed live:**
+- **F1:** Bigger, then Hide, now leaves a strip at the foot (under 90 px, no `data-big`). Checked at 390×844 and 1023×768.
+- **F2:** after Check, Tab goes from the verdict to "Need a hint?" to Hide, and every stop is inside the tray.
+- **F3:** focus stays on Hide when the screen turns from 1024×768 to 768×1024.
+- **F4:** Move to left, then reload: the panel is still on the left.
+
+**Also passed (EN and TH):**
+- **Side panel at 1280:** it docks on the right and does not overlap the answer choices. The folded tab is 58 px.
+- **Large screens:** no overlap at 1920 or 2560.
+- **Motion:** with reduced motion, `data-motion=calm` or Lite, the panel does not slide in. I ran this twice in each language.
+
+**L1 (major): the side panel squeezes the blocks on a code step at 1024×768.**
+- Before Check, the Blockly workspace is 522×337.
+- After a wrong Check, with the panel open, it shrinks to **172×200** and drops to y≈541 (y≈499 in TH). The block menu takes about 104 px of that, so about **68 px of canvas** is left to fix the bug in.
+- With the panel folded, the workspace is 456×337.
+- At 1280 it is 293×239 (217 in TH). At 1440 it is 350×397.
+- This works against the "more space" goal of the side panel. Compare pictures 20 and 21-1024 (and 21-1280).
+- **Fix:** keep the workspace at least about 380 px wide from 1024 to 1279. You could:
+  - lay the panel over the work at those widths;
+  - start it folded on code steps under 1280;
+  - or let the run pane shrink first.
+  
+  I will re-measure at 1024 and 1280.
+
+**L2 (note, no block): at 390×844 the half sheet covers 100% of the visible blocks pane.**
+- In EN the pane is y435–762 and the sheet is y429–771. In TH the pane is y484–761 and the sheet is y455–770.
+- The Run button stays clear, and Hide gives the blocks back.
+- This looks like the existing half-sheet design, not something this branch broke.
+
+**Not covered:** Scratch (hkico-sc1) beside the panel. I checked Blockly only. I will cover Scratch in the re-check.
+
+**Test note:** the motion failure in my first runs came from the test, not the app. `devicePrefs` re-writes `html[data-motion]` when the reduced-motion setting changes, and that overwrote the value my test had set. The test now waits for that first.
+
+**Logins** (password `LocalDemo!2026` for all; http://127.0.0.1:5196/):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+**What to inspect:** sign in as the student and open any Blockly lesson. Go to the Fix step at 1024×768 and press Check with a wrong program. Then compare the size of the blocks area with the panel open and with it folded. Parent, teacher and admin pages are not touched by this branch.
+
+**Next:** GPT Y3 c5f74a55, then step 1 12fcec2e (DB + live), fix B fd0d8f26, then Claude's 23:41 heads (wording 72e5d37a, card 3 957ed185, O52 ce39c198, fix A ff30c272).
