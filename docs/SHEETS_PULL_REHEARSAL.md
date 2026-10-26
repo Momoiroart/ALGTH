@@ -122,7 +122,7 @@ Rules: up to 5 sources and up to 40 columns each. Field names use letters, digit
 | 1 | `node rehearse-real-sheet.mjs check --settings D:/algth-secrets/sheet-settings.json` | Gets a token and reads each file's Drive version. It reads no values and writes nothing. |
 | 2 | `node rehearse-real-sheet.mjs setup --settings <file> --real-data` | Writes the field lists and limits, then turns the school and the sources on. |
 | 3 | `node rehearse-real-sheet.mjs run --settings <file> --real-data` | Reads each source once and records it. It prints rows, blank rows, version, state (`published`, `held` or `failed`), code and changed. |
-| 4 | `node rehearse-real-sheet.mjs status` | Shows each source's switch, last code and position, live rows, held copies and runs. |
+| 4 | `node rehearse-real-sheet.mjs status` | Shows each source's switch, last code and position, live rows, held copies and runs. A position is the sheet row (the header is row 1) and the column number, so you can find it in the sheet. |
 | 5 | `node rehearse-real-sheet.mjs rollback --settings <file> --source classdb --real-data` | Goes back to the copy that was live before the current one (from the run history, last 30 days), turns that source off and writes an audit entry. A second rollback straight after returns to the copy the first one left. |
 | 6 | `node rehearse-real-sheet.mjs stop` | The kill switch: turns everything off. It needs no settings file, so a broken file never blocks it. |
 

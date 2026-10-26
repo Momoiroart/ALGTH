@@ -68,6 +68,7 @@ test('the ingest call carries the rows on stdin only, and a refusal comes back a
   const call = calls.at(-1);
   assert.ok(call.input.includes(JSON.stringify(rows)));
   assert.ok(!call.args.some(arg => arg.includes('SYN-1')));
+  assert.ok(call.input.includes("jsonb_typeof(a->'p_row_numbers')='array'"), 'the sheet rows go as an integer list, or null (O51a)');
 
   const refused = fakeExec({ sql: [['ingest_sheet_snapshot', { code: 3, stdout: '', stderr: 'ERROR:  55000\n' }]] });
   const off = createRealMirrorDb({ exec: refused.exec });

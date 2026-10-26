@@ -1,22 +1,27 @@
 const CODE = /^[A-Z][A-Z0-9_]{1,59}$/;
 const position = value => Number.isSafeInteger(value) && value >= 1 ? value : null;
+// Absent (a reader without sheet rows) or one sheet row per row, going up; the database checks the same.
+const sheetRows = (numbers, count) => numbers === undefined || (Array.isArray(numbers) && numbers.length === count &&
+  numbers.every((n, i) => position(n) !== null && n <= 2_147_483_647 && (i === 0 || n > numbers[i - 1])));
 
-/** One read of one source becomes one ingest_sheet_snapshot call (migration 20261024150000_sheet_mirror.sql), through an
+/** One read of one source becomes one ingest_sheet_snapshot call (migrations 20261024150000_sheet_mirror.sql and
+ * 20261026170000_sheet_row_numbers.sql), through an
  * injected rpc(name, args) => { data, error } such as supabase-js with the service role. The database checks every row
  * again; this only maps shapes. A failed read is recorded with its code and position and no rows. Codes only: no
- * message, URL or cell text is returned or logged.
- * shortcut: a reader failure carries its sheet row (header = 1) while a database row code carries the position in the
- * sorted read; align them before the admin screen shows positions (40j step 2). */
+ * message, URL or cell text is returned or logged. Row positions are sheet rows (header = 1) on both sides: a reader
+ * failure carries its sheet row, and rowNumbers (one per row, going up) makes the database use sheet rows too (O51a). */
 export async function recordRead({ rpc, readSource, sourceId, kind, mappingVersion, now = () => new Date(), signal } = {}) {
   if (typeof rpc !== 'function' || typeof readSource !== 'function' || typeof sourceId !== 'string' ||
     (kind !== 'poll' && kind !== 'manual') || !Number.isSafeInteger(mappingVersion) || mappingVersion < 1) throw new Error('BRIDGE_CONFIG');
   const args = { p_source: sourceId, p_kind: kind, p_started_at: now().toISOString(), p_mapping_version: mappingVersion,
-    p_revision: null, p_input_count: 0, p_rows: [], p_code: null, p_row: null, p_column: null };
+    p_revision: null, p_input_count: 0, p_rows: [], p_code: null, p_row: null, p_column: null, p_row_numbers: null };
   try {
     const result = await readSource(sourceId, { signal });
     if (result?.requestedSourceId !== sourceId || result.complete !== true || !Number.isSafeInteger(result.revision) ||
-      !Array.isArray(result.rows)) throw Object.assign(new Error('SOURCE_PAIRING'), { code: 'SOURCE_PAIRING' });
-    Object.assign(args, { p_revision: result.revision, p_input_count: result.rows.length, p_rows: result.rows });
+      !Array.isArray(result.rows) || !sheetRows(result.rowNumbers, result.rows.length))
+      throw Object.assign(new Error('SOURCE_PAIRING'), { code: 'SOURCE_PAIRING' });
+    Object.assign(args, { p_revision: result.revision, p_input_count: result.rows.length, p_rows: result.rows,
+      p_row_numbers: result.rowNumbers ?? null });
   } catch (error) {
     let code = 'SOURCE_UNAVAILABLE', row = null, column = null;
     try {

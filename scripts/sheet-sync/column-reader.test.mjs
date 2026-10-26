@@ -23,8 +23,9 @@ test('column letters and the batch URL: the header row plus each approved column
 
 test('rows keep only the approved fields, in sheet order; blank rows are skipped and counted; missing cells are empty', () => {
   const result = rowsFromBatch(batch(['SYN-2', '', ' SYN-1 '], ['R2', '', '']), SOURCE);
-  assert.deepEqual(result, { rows: [{ classCode: 'SYN-2', roomCode: 'R2' }, { classCode: 'SYN-1', roomCode: '' }], counts: { rows: 2, blank: 1 } });
-  assert.deepEqual(rowsFromBatch({ valueRanges: [HEADER, { range: 'x' }, { range: 'x' }] }, SOURCE), { rows: [], counts: { rows: 0, blank: 0 } });
+  // rowNumbers are sheet rows (O51a): the blank sheet row 3 is skipped, so the second row is row 4, not 3.
+  assert.deepEqual(result, { rows: [{ classCode: 'SYN-2', roomCode: 'R2' }, { classCode: 'SYN-1', roomCode: '' }], rowNumbers: [2, 4], counts: { rows: 2, blank: 1 } });
+  assert.deepEqual(rowsFromBatch({ valueRanges: [HEADER, { range: 'x' }, { range: 'x' }] }, SOURCE), { rows: [], rowNumbers: [], counts: { rows: 0, blank: 0 } });
 });
 
 test('a moved, renamed or repeated header stops the read at the header cell', () => {
@@ -75,7 +76,7 @@ test('one read: Drive version, values, Drive version again; the version is the r
   const { seen, transport } = google();
   const result = await createColumnReader({ sources: [SOURCE], auth, transport }).readSource('synthetic-real');
   assert.deepEqual(result, { requestedSourceId: 'synthetic-real', fileId: FILE, revision: 41, complete: true,
-    rows: [{ classCode: 'SYN-1', roomCode: 'R1' }], counts: { rows: 1, blank: 0 } });
+    rows: [{ classCode: 'SYN-1', roomCode: 'R1' }], rowNumbers: [2], counts: { rows: 1, blank: 0 } });
   assert.equal(seen.length, 3);
   assert.equal(new URL(seen[0].url).searchParams.get('fields'), 'version,mimeType,trashed');
   assert.ok(seen.every(r => r.method === 'GET' && r.redirect === 'error' && r.headers.Authorization === 'Bearer synthetic-token'));

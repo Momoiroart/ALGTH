@@ -24,7 +24,8 @@ export function batchUrl({ fileId, tab, headerRow, columns, maxRows }) {
 }
 
 /** Checks one batchGet answer and turns it into rows keyed by the approved field names, in sheet order. A blank row
- * (every approved cell empty) is skipped and counted. Positions are sheet rows and columns. */
+ * (every approved cell empty) is skipped and counted. Positions are sheet rows and columns; rowNumbers gives the sheet
+ * row of each returned row, so the mirror names the same rows (O51a). */
 export function rowsFromBatch(data, { headerRow, columns, keyField, maxRows }) {
   const parts = data?.valueRanges;
   if (!Array.isArray(parts) || parts.length !== columns.length + 1) throw failure('SOURCE_RANGE');
@@ -51,7 +52,7 @@ export function rowsFromBatch(data, { headerRow, columns, keyField, maxRows }) {
   let length = all;
   while (length && values.every(cells => typeof (cells[length - 1] ?? '') === 'string' && (cells[length - 1] ?? '').trim() === '')) length--;
   if (length > maxRows) throw failure('SOURCE_ROWS', headerRow + maxRows + 1);
-  const rows = [], keys = new Set();
+  const rows = [], rowNumbers = [], keys = new Set();
   let blank = Math.min(all, maxRows) - length;
   for (let index = 0; index < length; index++) {
     const row = headerRow + 1 + index;
@@ -68,8 +69,9 @@ export function rowsFromBatch(data, { headerRow, columns, keyField, maxRows }) {
     // The mirror stores a row as jsonb text of at most ROW_BYTES; that text adds one space per ':' and per ','.
     if (Buffer.byteLength(JSON.stringify(record)) + 2 * columns.length > ROW_BYTES) throw failure('SOURCE_ROWS', row);
     rows.push(record);
+    rowNumbers.push(row);
   }
-  return { rows, counts: { rows: rows.length, blank } };
+  return { rows, rowNumbers, counts: { rows: rows.length, blank } };
 }
 
 /** readSource(sourceId) for recordRead (mirror-bridge.mjs): the Drive version before and after one values read, so an
@@ -92,8 +94,8 @@ export function createColumnReader({ sources, auth, transport } = {}) {
       const data = await getJson({ transport, auth, token, url: batchUrl(source), maxBytes: BODY_BYTES, signal });
       const after = await readDriveVersion({ transport, auth, token, fileId: source.fileId, signal });
       if (before !== after) throw failure('SOURCE_CHANGED');
-      const { rows, counts } = rowsFromBatch(data, source);
-      return { requestedSourceId: sourceId, fileId: source.fileId, revision: before, complete: true, rows, counts };
+      const { rows, rowNumbers, counts } = rowsFromBatch(data, source);
+      return { requestedSourceId: sourceId, fileId: source.fileId, revision: before, complete: true, rows, rowNumbers, counts };
     } catch (error) {
       throw asFailure(error);
     } finally { entry.busy = false; }

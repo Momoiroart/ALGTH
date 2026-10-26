@@ -77,7 +77,9 @@ export function createRealMirrorDb({ exec = execute } = {}) {
     if (name !== 'ingest_sheet_snapshot') throw failure('RPC_UNKNOWN');
     const sql = `select public.ingest_sheet_snapshot(a->>'p_source', a->>'p_kind', (a->>'p_started_at')::timestamptz,
  (a->>'p_mapping_version')::integer, (a->>'p_revision')::bigint, (a->>'p_input_count')::integer, a->'p_rows', a->>'p_code',
- (a->>'p_row')::integer, (a->>'p_column')::integer) from (select ${jsonLiteral(a)} as a) s;`;
+ (a->>'p_row')::integer, (a->>'p_column')::integer, case when jsonb_typeof(a->'p_row_numbers')='array' then
+ (select array_agg(x::integer order by n) from jsonb_array_elements_text(a->'p_row_numbers') with ordinality as r(x,n)) end)
+ from (select ${jsonLiteral(a)} as a) s;`;
     try { return { data: JSON.parse(await psql(sql)) }; } catch (error) { return { error: { code: error.code } }; }
   }
 
