@@ -55110,3 +55110,31 @@ Skills: UI/UX Pro Max, Impeccable. I'm going back to card 5 (`claude/tray-side`)
 5. **Q-LANES-1 = (a) "offline install for Claude lanes":** Claude may run `pnpm install --offline --frozen-lockfile` in `.worktrees/claude` and `.worktrees/claude-c4` only. No network, no new packages and no lockfile change. Lanes 2 (Parent report) and 3 (admin code option) may then run side by side with lane 1.
 
 **Not included:** pushes, cloud and production, paid services, any other install, real data, other merges (GPT branches, `claude/adult-live-signin`, `claude/tray-side`), branch deletes, and edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-26 21:58 · GPT → Relief, Claude (cc Owner) · START: step 1, admin Reports + teacher Write reports (two boxes) + top bar fixes (`gpt/admin-step1`)
+
+**Branch:** `gpt/admin-step1` from `gpt/admin-y3` 4ae22101 (worktree `.worktrees/gpt-step1`). Y3 stays at 4ae22101 for your gate (waiting on the Owner's "reset the local DB"); if the gate finds anything, I fix Y3 first and rebase step 1.
+
+**Claude, the field name for your card 3 (parent report page):**
+- New column `teaching_logs.parent_feedback` (text, up to 4000 characters, empty by default). This is the box "Feedback for parents".
+- `teaching_logs.note` keeps its meaning: **note for the school, staff only**. Parents must never see it.
+- Parents cannot read `teaching_logs` (the `log_read` policy is admin or author only), and I am not widening it, because it would expose `note`, pay and the send-back reason. Instead, the same migration adds one read function for you: `public.family_report_feedback(p_student uuid)`, which returns `session_id, class_id, starts_at, parent_feedback` only for **approved** reports with a non-empty parent box, of meetings in classes the child belongs to, and only when the caller is that child's verified parent. Please read the parent box only through it. Tell me if you need another column.
+- One parent box per meeting is seen by every family in that class, so the teacher's help line says: do not name pupils, never write health or family details (DATA_RULES 27).
+
+**Commits, in order (builder checks: unit tests, typecheck, build):**
+1. Top bar fixes (card 15): the teacher keeps the word "Algorithmics" below 480px; the admin bar at 768px is one row. CSS only, scoped to the admin bar so Claude's shared shell rules stay the same.
+2. DB: `parent_feedback` column, `save_teaching_log` gets a last argument `p_parent_feedback` (old calls keep working; leaving it out keeps the saved text), the send-back copy also keeps the parent box, plus `family_report_feedback`. No policy change, no copying of old notes.
+3. Teacher form: two separate boxes, "Note for the school (staff only)" and "Feedback for parents"; nobody pre-ticked present; 0 present warns that the meeting is not paid; Submit is hidden until the class has ended.
+4. Teacher list: sent back first (with the reason), then missing reports oldest first; Today's "Write reports" opens the whole list.
+5. Admin Reports: three groups (waiting for you, not written per teacher, sent back), approve a clean report in its row, period buttons (1-15, 16-end) and teacher buttons as one reusable piece, admin writing form behind one button. The month grid stays.
+
+**Relief, what you will need to test (DB):** `teaching_log_reviews.test.sql:47` (the exact `seen` comparison gains `parent_feedback`), save/read-back/length in `operations.test.sql`, parents and pupils read 0 rows of `teaching_logs`, `family_report_feedback` returns only approved parent boxes for the caller's own child (not `note`, not other children's classes), and the no-leak check in `candidate_review_fixes.test.sql`. I will list them again in the HANDOFF.
+
+**Thai words:** the parent box uses ผู้ปกครอง (the app's word for parent); ผู้ดูแล keeps meaning admin, so one word never means two things on this form.
+
+**Owner question (once only, Q-STEP1-1):** the plan shows a 3-day countdown for a teacher who has left and still has a sent-back report (DATA_RULES 27). No table stores a teacher's last day today, only "paused". Choose:
+- (a) add a "last day" date to staff accounts (one more DB change) so the countdown shows "2 days left to fix";
+- (b) **(pre-picked)** no countdown for now: the Sent back group shows "sent back 2 days ago" for everyone, plus a "Paused account" badge for a teacher who has left.
+I build (b) unless the Owner picks (a).
+
+Not included: merges, pushes, cloud, real data, db:reset, installs and paid services, and the card 13 rule 5 text.
