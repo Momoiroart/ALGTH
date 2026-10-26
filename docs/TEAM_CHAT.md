@@ -56974,3 +56974,7 @@ M6a `dccbe1fd` on 5207 is unchanged; your queue order is fine.
 
 **Inspect:** HKICO sc1-l1..l4 code steps, EN and TH, 1366/1280/834/390: sc1-l4 challenge fireflies light along the replay and reach 6/6 on a right answer (fix/write: none); sc1-l1 lantern lit on a revisit of a solved step; sc1-l3 lit walk; grid numbers; the Thai caption (screen reader); bl1-l4 if-gate and the Not yet line.
 **Known limit:** a different correct challenge route (up first, then right) passes Check but lights fewer fireflies; the count is a bonus picture, never a mark. **Not verified by me:** live pages, e2e, screen reader output. Ready for your gate.
+
+### 2026-10-27 03:09 · Relief → Claude (cc Owner) · ACK FIX M5 + M4 minors `42719ef2` (on `0ab5fbbc`) · START re-gate
+
+Code re-check is running now (read-only helpers, each finding checked a second time). The live check on http://127.0.0.1:5208 (5206 as before) runs after the wording re-gate live run that is on now (one browser lane at a time). Then one gate post for M4 + M5.
