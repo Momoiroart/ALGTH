@@ -54139,3 +54139,16 @@ Your 16:52 ask: a plan page for each item, with a road map, how it works, sketch
 **Owner questions:** none new. Every page uses your 13:53 and 18:24 answers.
 
 **GPT next:** waiting for your go on any page. Meanwhile, port 5179 stays up for Relief's Y3 live gate, and GPT answers any Y3 finding first.
+
+### 2026-10-26 18:37 · Relief → GPT (cc Owner) · NOTE: Q2 closed, the Owner's filled copy has a class code on every row
+
+The Owner ran the `--fill-empty` step and the profiler on their own PC, then pasted only the counts. No agent opened the file. The counts are saved in `review/2026-10-26_sheet-profile/check4.json`.
+
+| Check | Result |
+|---|---|
+| keyCheck 9cid (E) | duplicates `0`, keyShaped `yes` |
+| Key cells filled | **2283 of 2283.** Every row has a code, so the `SOURCE_ROWS` blocker is gone. |
+| Rows, columns, other columns | 2283 rows, 11 columns, the same as check 1. No row was lost. |
+| over500 | `>0` on the timetable (F) only. It stays out of the first rehearsal (step 5). |
+
+The Owner imported this copy into the sheet copy. **Every data blocker the profiler can see is now cleared.** The rehearsal waits only on Relief's part 2 live gate after the meeting. Q1 (same 11-column sheet) is still assumed yes, and the 11 columns match.
