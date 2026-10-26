@@ -394,6 +394,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-blocks=scratch]{--stage-h:336px}
 }
 .py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(44px,auto);align-items:center;gap:8px}
+/* R3.2 (Relief R3.1 P1-1): under 1024 the game shows in the Screen pane only; one class more than the grid above. */
+.py-player[data-kind=code][data-blocks][data-pane]:not([data-pane=stage]) .pc-game-slot{display:none}
 .py-player[data-kind=code][data-blocks=blockly] .pc-game-slot{margin-top:-8px}
 .py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px}
 .py-player[data-kind=code][data-blocks] .pc-game-slot .pc-replay{grid-row:2;grid-column:1;margin:0}
@@ -418,17 +420,23 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 @media (max-width:1023px){
   .py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){grid-template-rows:auto minmax(44px,auto)}
   .py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{min-height:auto}
-  .py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{flex-shrink:0}
+  /* The slot does not shrink, so it need not scroll; drawn whole, the replay's focus rings are not clipped (R3.2). */
+  .py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{flex-shrink:0;overflow:visible}
   .py-player[data-kind=code][data-blocks=blockly][data-pane=stage] .py-scene{flex:0 1 auto;min-height:120px}
 }
 @media (max-width:599px){.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{grid-row:3;grid-column:1/-1;text-align:start}}
-/* Blockly's Thai replay buttons leave its line about 60 px beside them in a narrow PC column, so it goes under them. */
-@media (min-width:1024px) and (max-width:1279px){.py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot .py-runner-now{grid-row:3;grid-column:1/-1;text-align:start}}
+/* Blockly's Thai replay buttons leave its line about 60 px beside them in a narrow PC column, so it goes under them; R3.2
+   (Relief R3.1 P3): its row is kept before the first Run too, so a Run does not take room from Wun. */
+@media (min-width:1024px) and (max-width:1279px){
+  .py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(44px,auto) minmax(27px,auto)}
+  .py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot .py-runner-now{grid-row:3;grid-column:1/-1;text-align:start}
+}
 @media (min-width:1024px){
   .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,40vw,574px)}
-  /* The tools card is 12rem (a panel of at least 120 px under its tab bar) to 14rem from about 820 px tall; the art takes the rest. */
-  .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(12rem,100dvh - 37rem,14rem)}
-  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(12rem,100dvh - 37rem,14rem)}
+  /* The tools card is 12.25rem (a panel of at least 120 px under its tab bar, Thai's too: R3.2) to 14rem from about 820 px
+     tall; the art takes the rest. */
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(12.25rem,100dvh - 37rem,14rem)}
+  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(12.25rem,100dvh - 37rem,14rem)}
   .py-player[data-kind=code][data-blocks=blockly] .py-scene,.py-player[data-kind=code][data-blocks=blockly] .py-scene[data-want3d]{height:auto;align-self:stretch}
   .py-player[data-kind=code][data-blocks] .pc-game-slot{margin-top:-12px;min-height:0;align-self:stretch}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game{height:auto}
@@ -447,6 +455,18 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-blocks] .pc-game li{grid-auto-flow:column}
   .py-player[data-kind=code][data-blocks] .pc-game li>span{display:grid;align-content:center}
 }
+/* R3.2 (Relief R3.1 P2-1, P2-2): under 720 px tall (an iPad in landscape, about 1024×690) the stage column is wider and the
+   tools card gives way (8rem to 12rem), so Wun and the sprite keep their room and a Run moves neither; Scratch's boxes put
+   the name over the value, so its three boxes take one row. */
+@media (min-width:1024px) and (max-height:719px){
+  .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(8rem,100dvh - 33rem,12rem)}
+  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(8rem,100dvh - 33rem,12rem)}
+  .py-player[data-kind=code][data-blocks] .pc-game-slot{margin-top:-8px}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:row}
+}
+/* R3.2 (Relief R3.1 P2-3): on a phone or tablet the folded tray's tab is one touch target tall, so it fits under the runner line. */
+.py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:44px;padding-block:4px}
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){
   .py-bar{grid-column:1/-1;grid-row:2}

@@ -1023,8 +1023,17 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
       '.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{grid-row:1}',
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game{height:var(--stage-h);grid-template-rows:minmax(0,1fr) minmax(40px,auto) auto}',
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{grid-row:2}',
-      '.py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(12rem,100dvh - 37rem,14rem)}',
-      '.py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(12rem,100dvh - 37rem,14rem)}',
+      '.py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(12.25rem,100dvh - 37rem,14rem)}',
+      '.py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(12.25rem,100dvh - 37rem,14rem)}',
+      // R3.2 (Relief R3.1 P2-1, P2-2): under 720 px tall the stage column is wider and the tools card gives way.
+      '@media (min-width:1024px) and (max-height:719px){',
+      '.py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(8rem,100dvh - 33rem,12rem)}',
+      '.py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(8rem,100dvh - 33rem,12rem)}',
+      '.py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:row}',
+      // R3.2 (P3): Blockly's Thai runner row is kept before a Run; the Screen pane's slot does not clip the replay's focus.
+      '.py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(44px,auto) minmax(27px,auto)}',
+      '.py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{flex-shrink:0;overflow:visible}',
+      '.py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:44px;',
       '.py-player[data-kind=code][data-pane] .py-step{position:relative}',
       // Under 1024 the game keeps its height and Blockly's Wun gives way to it; Blockly's Thai line goes under its replay.
       '.py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{min-height:auto}',
@@ -1035,13 +1044,23 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     ]) expect(r3).toContain(rule);
     // Nothing is drawn over the art any more, and the :empty rule (display:none) still wins for an empty slot.
     expect(r3).not.toMatch(/position:absolute;inset-inline|flat-cast\{padding-bottom/);
-    expect(r3).not.toMatch(/\.pc-game-slot\{[^}]*display:/);
-    // Python lessons keep their look: every R3 rule, in a @media block or not, names a block lesson or a pane (set on
-    // block lessons only). The count keeps the check from passing on an empty slice.
-    const selectors = r3.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}@]+(?=\{)/g)!.filter(each => each.includes('.py-player'));
+    expect(r3).not.toMatch(/\.pc-game-slot\{[^}]*display:(?!none)/);
+    // Python lessons keep their look: every R3 rule, in a @media block or not, is a player rule that names a block lesson or
+    // a pane (set on block lessons only); R3.2 (Relief R3.1 P3): an unscoped rule fails too. The count keeps the check from
+    // passing on an empty slice.
+    const selectors = r3.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}@]+(?=\{)/g)!.filter(each => !/^\s*media\b/.test(each));
     expect(selectors.length).toBeGreaterThan(40);
     expect(selectors.some(each => each.trim().startsWith('.py-player[data-kind=code][data-blocks] .pc-game li'))).toBe(true); // inside @media
-    for (const each of selectors) for (const one of each.split(',')) expect(one).toMatch(/\[data-(blocks|pane)/);
+    for (const each of selectors) for (const one of each.split(',')) expect(one.trim()).toMatch(/^\.py-player\[[^ ]*\[data-(blocks|pane)/);
+  });
+  it('R3.2 (Relief R3.1 P1-1): off the Screen pane the game slot is hidden by a rule that outranks its grid', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
+    const grid = '.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid';
+    const hide = '.py-player[data-kind=code][data-blocks][data-pane]:not([data-pane=stage]) .pc-game-slot{display:none}';
+    expect(css).toContain(grid); expect(css).toContain(hide);
+    // Classes and attributes (with :not's argument) of each: the hide has one more, so it wins wherever it is in the file.
+    const weight = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:not\(|:empty/g) ?? []).filter(each => each !== ':not(').length;
+    expect(weight(hide.slice(0, hide.indexOf('{')))).toBe(weight(grid.slice(0, grid.indexOf('{'))) + 1);
   });
 });
 
@@ -1075,16 +1094,34 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('156px');
   });
   it('a tall panel rises only until 120px of it end 16px above the screen\'s foot (R3.1), never over the task nav; it is placed again on a resize', async () => {
-    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 640 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
-    expect(top()).toBe('664px'); // 800 - 120 - 16, not 800 - 200 - 16 over the replay
+    expect(top()).toBe('656px'); // under the replay: 120px of it still end 16px above the foot (800)
     expect(watched).toHaveLength(4); // the player, the panel, the tray and (R2.1) the game slot
     tall = 750; await act(async () => { resize(); });
-    expect(top()).toBe('664px'); // the rest scrolls inside the panel
-    shown = { '.py-tasknav': [{ bottom: 700 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; await act(async () => { resize(); });
-    expect(top()).toBe('716px');
+    expect(top()).toBe('656px'); // the rest scrolls inside the panel
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
     expect(top()).toBe('316px');
+  });
+  it('R3.2 (Relief R3.1 P2-3): with no room for 120px under the lowest anchor the verdict is the tab under it; opened, it may rise', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 200;
+    const top = await tray(TRAY_ANCHOR);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    expect(box().attributes['data-folded']).toBe('true');
+    expect(top()).toBe('711px'); // 8px under the replay, not 664 over it
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect(box().attributes['data-folded']).toBeUndefined();
+    expect(top()).toBe('664px'); // the child opened it: 800 - 120 - 16
+    // A low task nav: never over it.
+    shown = { '.py-tasknav': [{ bottom: 700 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; await act(async () => { resize(); });
+    expect(top()).toBe('716px');
+    // Room again (another pane): it stays open, as the child left it.
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
+    expect(box().attributes['data-folded']).toBeUndefined();
+    expect(top()).toBe('316px');
+  });
+  it('R3.2 (Relief R3.1 P2-4): the runner line is an anchor', () => {
+    expect(TRAY_ANCHOR.split(', ')).toEqual(['.py-tasknav', '.py-panes', '.pc-replay', '.pc-ev-line', '.py-runner-now']);
   });
   it('Python (no anchor) keeps the tray 16px under its bar', async () => {
     shown = {}; tall = 750;
@@ -1142,16 +1179,24 @@ describe('HKICO R2.1: a block step\'s side tray is placed again as its stage cha
     expect(mutations.map(each => [each.node, each.options])).toEqual([[slot, { childList: true, subtree: true }]]);
     bottoms = { ...bottoms, 'pc-replay': 400, 'pc-ev-line': 440 }; await act(async () => { mutations.forEach(each => each.fire()); });
     expect(top()).toBe('456px');
+    // R3.2 (Relief R3.1 P2-4): the runner line under the replay (Blockly in Thai at 1024) is cleared too.
+    bottoms = { ...bottoms, 'py-runner-now': 480 }; await act(async () => { mutations.forEach(each => each.fire()); });
+    expect(top()).toBe('496px');
     // The blocks pane hides the stage (zero size): back under the nav.
     bottoms = { 'py-tasknav': 80 }; await resized(slot);
     expect(top()).toBe('96px');
-    // A sentence low on the screen: the open panel (100px) rises to end 16px above the foot; folded (no height here) it does not.
+    // R3.2 (Relief R3.1 P2-3): a sentence low on the screen (a phone's Screen pane) leaves no room for 120px of panel, so the
+    // verdict is the tab 8px under it (no height here); opened by the child, the panel (100px) rises to end 16px above the foot.
     bottoms = { ...bottoms, 'pc-ev-line': 760 }; await resized(slot);
+    expect(tray().attributes['data-folded']).toBe('true');
+    expect(top()).toBe('768px');
+    await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
+    expect(tray().attributes['data-folded']).toBeUndefined();
     expect(top()).toBe('684px');
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBe('true');
     await resized(tray());
-    expect(top()).toBe('776px');
+    expect(top()).toBe('768px');
     // A scroll moves the sentence up.
     bottoms = { ...bottoms, 'pc-ev-line': 300 }; await act(async () => { scrolls.forEach(each => each()); });
     expect(top()).toBe('316px');
