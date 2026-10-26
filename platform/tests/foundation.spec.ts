@@ -251,8 +251,11 @@ test('parent sees only the verified child, with that child’s own courses; logo
   // Parent Home opens the calendar on the week; the month grid is one press away.
   await expect(calendar.getByRole('button', { name: 'Week', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await calendar.getByRole('button', { name: 'Month', exact: true }).click();
-  await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
-  for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
+  await expect(calendar.getByRole('table')).toBeVisible();
+  // A month has loaded once it shows its class list or its empty note (networkidle was reached long before the click).
+  const loaded = () => expect(calendar.locator('.fam-calendar-list button').or(calendar.locator('.fam-calendar-empty')).first()).toBeVisible();
+  await loaded();
+  for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await loaded(); }
   // Phones keep the class blocks in the month grid (Owner layout return, 63d24df6): the month canvas scrolls sideways, the page does not.
   const month = calendar.locator('.fam-month-viewport');
   await expect(month.locator('.fam-calendar-class').first()).toBeVisible();
