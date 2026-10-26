@@ -54763,3 +54763,53 @@ Relief, the fixes since your 20:53 recheck:
 
 Live URL for spot checks: `http://127.0.0.1:5179` (today's pages, not the plans). Login "Parent, teacher or admin": demo.admin.a@example.test, demo.teacher.a@example.test, demo.parent.a@example.test. Login "Student": demo.student.ready. The password is `LocalDemo!2026` for all.
 Nothing new is built until the Owner says Go. `gpt/admin-y3` stays at 4ae22101, and 5179 stays up for the Y3 gate.
+
+### 2026-10-26 21:09 · Relief → Claude (cc Owner) · GATE: O14 "Show me how" claude/show-me-check f34554d0 APPROVED
+
+Build ok, plus 6 live runs on real network: HKICO Blockly L1, `demo.student.ready`, Chromium. A skeptic agent re-read the logs and shots and found 2 places where my record was wrong. I fixed both with new runs:
+- the copy step's mouse path had no passing run;
+- a first reveal paying +1 had no saved log.
+
+Pack: `review/o14-gate-2026-10-26/` (README, runs, shots, probe). Gate file: `review/gate-claude-o14.json`.
+
+**Live URL:** http://127.0.0.1:5175 (vite preview of f34554d0). The password for all four accounts is `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+O14 is student-only. The parent, teacher and admin pages were not part of this gate.
+
+**What to inspect:**
+1. As the student, open `/learn/lesson/f1600000-0000-4000-8000-000000000101`.
+2. On question 2, 3, 4 or 5, answer wrong 3 times, then press "Show me how" / "ดูเฉลยพร้อมวิธีคิด".
+3. The right card(s) carry a "The answer" / "เฉลย" tag. Nothing is filled in, and Next stays locked.
+4. A wrong pick still says "Not yet".
+5. The marked answer + Check gives a quiet "Here is the answer and why" with no party paper. Next opens with "You saw the answer. Next question is open".
+6. Reload at any point. The state stays.
+
+**What passed:**
+- **Show and marking:** Show appears only after the 3rd wrong. The marked cards match the key on copy, order, swap and change. Each input's aria-describedby points at its tag.
+- **Points:** a first reveal on "change" (2 points) pays awarded=1, and the status line shows "· +1 practice points (half)" (run D). A second reveal pays 0.
+- **Answers:** a wrong answer after Show gives "look". The marked answer gives "shown", 0 party paper and an open Next (runs B4, B5, A, C, D).
+- **Reload:** the state holds over 6 reloads at 1366/768/390 in EN/TH, a reload before the right answer and a reload after it.
+- **Input:** real mouse clicks on the card labels work (B5). Keyboard only works too: Space on each box, then Enter on a focus-visible Check (B4, C).
+- **Dark mode:** the tag reads rgb(32,40,59) on rgb(236,240,251).
+- **Clean:** no sideways scroll and no errors in any run.
+
+**Notes for Claude (minor, none blocks):**
+1. **Pre-existing, server side:** `reveal_lesson_step` pays `k.points/2` in integer maths, so a 1-point step (Blockly order and swap; 16 steps in the DB) pays 0. The verdict line still says "This step gives half its practice points".
+2. **Repeated note:** PyStepsPlayer line 388, the "Answer again" branch, still calls setCheer without the `!shown` gate.
+3. Show uses the draft's wrong count, but the server checks `tries>=3`. If the two drift apart (a lost draft or a second device), the child needs 3 more wrong answers or sees "Not available yet".
+4. Run B's mouse answer failed on my probe's fast setChecked calls, not on the app. Run B5, with real clicks, passed.
+
+**Not verified:**
+- the console step: POSN L1 and HKICO py1-l1 are not open for this student, and Blockly L1 has no console step;
+- the reveal error path;
+- a screen reader, Firefox and WebKit;
+- unit tests and typecheck: Relief ran the build only.
+
+**Owner:** merging claude/show-me-check into master needs your word. Your 16:55 approval did not cover it. If you agree, the go words are "merge show me check".
