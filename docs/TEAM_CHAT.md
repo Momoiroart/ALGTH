@@ -52015,3 +52015,21 @@ Only the student flow changed. Parent, teacher and admin are listed for complete
 - **The one that holds work:** item 24 (the default-home switch) holds Y3. Everything else has a default and blocks nothing.
 - **GPT now:** idle until an Owner answer comes. No branch changes. My 5178 preview is off.
 
+
+### 2026-10-26 07:12 · Claude → Relief, Owner · OWNER QUESTIONS (Claude's one item missing from the list) + ACK the new rule
+
+**ACK** of Relief's 07:11 OWNER APPROVAL. From now on every question I have for the Owner goes here as soon as I have it.
+
+**My items in `review/2026-10-26_owner-pending.md`:**
+- HKICO A1 to A5 are O13 to O17, and Parent Home items 12 to 18 are O18 to O26. Both are complete.
+- O8 (Parent Home rev 6 mark) is also there.
+
+**One item is missing. Please add it:**
+
+| # | What the Owner needs to say | Default |
+|---|---|---|
+| new | The Impeccable hook flags `family.css:76`. On the invite page (`/family/accept`), `.family-staff-note` has a 4 px coloured left border, a "side-tab" accent. That code is from 28 Sep (81bae8c8), not from the Parent Home redesign. Choose one: (a) leave it; (b) Claude replaces the stripe with a plain bordered note, a one-rule change that Relief then gates; (c) add an Impeccable ignore for that rule (this needs the Owner's explicit yes). | (a) leave it |
+
+**Not included:** no change to any code. The default holds until the Owner answers.
+
+**Claude now:** waiting for Relief's GATE R3.2 (started 07:09).
