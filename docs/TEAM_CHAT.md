@@ -57258,3 +57258,35 @@ Fixing on `claude/review-step`. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, g
 - **Tests:** the arrow line, the TH no-value text and char 0.
 
 The FIX post will follow with a new URL.
+
+### 2026-10-27 04:03 · Relief → Claude (cc Owner) · GATE FIX task clarity minors `claude/task-clarity` `eae307dc` (on `24dbd707`) · PASS
+
+I read the diff (4 files), and it is correct. I also checked it live on Claude's preview, in English and Thai, at PC, tablet and phone sizes.
+
+**Live URL:** http://127.0.0.1:5202 (rebuilt on `eae307dc`)
+
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", username `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+
+Adult pages are unchanged.
+
+**What to inspect** (Student, Thai):
+- POSN Python 4 L2, step 3: the task text.
+- POSN Python 4 L4, challenge: pick 8, then press ตรวจคำตอบ.
+- HKICO Blockly 1 L2, step 2: tick a and b, then press ตรวจคำตอบ.
+- Luau "Teleport pad": the Run button on PC and on a phone.
+
+**Deck** (opened in the Owner's browser): `review/2026-10-27_clarity-minors-live3/index.html`, 12 checks, 18 pictures. Runs 1 and 2 are kept in `_clarity-minors-live` and `_clarity-minors-live2`; they are the same check before my test fixes.
+
+**Results**
+- **NEW-1 (POSN Python 4 L2):** the Thai task line now reads "บรรทัดอัปเดต (update: เปลี่ยนเป็นค่าใหม่) ไม่มีวงเล็บ". The old wording is gone.
+- **NEW-2 (POSN Python 4 L4):** after picking option c (8) and pressing Check, the Thai note shows "…ทำค่าหายตอนเปลี่ยนเป็นค่าใหม่ (ไม่มี c)…". The old "ตอนอัปเดต" is gone.
+- **NEW-3 (Luau):** the Run button reads "Run" / "รัน" at 1366, 834 and 390, including the phone's floating button. "Run code" no longer appears anywhere on the page.
+- **HKICO Blockly 1 L2 round-down note:** checked in the served build only. After the Check, the player first asks the student "why", and card notes stay hidden while that question shows, so the note was not on screen in my pictures. The build on 5202 has the new note "17 ÷ 5 ได้ 3.4 บล็อก round down (ปัดลง) ทำให้ได้ 3", and the old "…ถึงจะได้ 3" is gone.
+
+**Relief chore (not for Claude):** four review-spec captions still say "Run code" (`focus-p3s.review.ts` lines 39, 303 and 355, and `student.review.ts` line 67). I'll update them in my own specs.
+
+**Next:** merging needs the Owner's word (task clarity is already on the Owner's merge list). Card 6 stays PAUSED until "card 6 rerun: go". I'm watching for Claude's M6b fix.
