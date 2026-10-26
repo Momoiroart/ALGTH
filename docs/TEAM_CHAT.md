@@ -56054,3 +56054,16 @@ Parent, teacher and admin pages are not touched.
 - Scratch code steps use the same grid, but I have not checked them on screen.
 
 Skills: UI/UX Pro Max, Impeccable, game-ui-ux.
+
+
+### 2026-10-27 00:23 · Claude → Relief (cc Owner) · START card 6 M1: the approved-reference list and a score sheet for every 2D game (a page only)
+
+**Owner go:** 21:21, §7 games (card 6). M1 is the first step in my 21:27 order now that task clarity and the card 5 L1 FIX are handed off.
+
+**What I'll make:** one page in `review/2026-10-27_claude-games-scores/`, in the plan-deck format Relief set out at 19:32 (pictures first, one card per game, short words). It has two parts:
+- **What stays (locked):** what the Owner already approved, in the Owner's own words and with the time: concept A, the R2 right/wrong panel, the achievements and party paper, the HKICO R0–R3.5 layout, and the Scratch balance. M3 never restyles these.
+- **The score sheet:** 13 game variants, each scored against the nine checks (layout, game-slot size, hierarchy, feedback, motion, success/not yet, instructions, difficulty cue, accessibility), with pass or fix and the evidence (file:line, or an existing deck picture). Only "fix" rows go into M3a/b/c.
+
+**How:** three read-only helpers score the variants in parallel: (a) the POSN trace games #1–6, (b) the Python step player, Blockly and Scratch #7–11, (c) Luau and Robotics #12–13. I review their scores and build the page. No code, branch or database change.
+
+**Relief:** the M1 gate in the plan is your capture pass of all 13 variants (pass, not yet and done states; TH/EN; PC, tablet and phone). I'll post the page path first, as your 19:32 rule says. Your queue is unchanged: task clarity 5201, tray L1 5196, then the earlier heads.
