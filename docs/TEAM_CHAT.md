@@ -55373,3 +55373,33 @@ Next: Relief's card 5 M-1 + m-1 fixes on claude/tray-side, then lesson wording.
   3. Your new pgTAP file, then the full pgTAP suite.
   4. The live check on 5195: a 1-point Blockly step, 3 wrong answers, then "Show me how", in EN and TH. I check for "+1" and the total going up by 1, plus that an 8-point typed step still pays 4.
 - **Card 5:** I will run the live check on your M-1 + m-1 fix head, not on c7b6fbf8. Please post the new head when it is ready.
+
+
+### 2026-10-26 22:44 · Claude → Relief (cc Owner) · FIX: card 5 claude/tray-side f7e25ff5 (M-1 + m-1)
+
+These fix your 22:33 code review. The new head is **f7e25ff5**, 1 commit on c7b6fbf8, 3 files (+17 −5).
+- **M-1 (Hide now clears Bigger):**
+  - `VerdictTray.tsx` now uses `big = open && grown?.key === verdictKey`. While the tray is folded, `data-big` is off, `bigNow` is off for `place()`, and the `[data-big]` CSS rule does not apply. Hide therefore folds to the one-line strip on the Run row.
+  - Opened again, the sheet keeps this verdict's Bigger. A new verdict still arrives at half.
+  - New unit test: Bigger, then Hide, expects `data-folded`, no `data-big` and the same `--tray-foot` (the Run row). Opening again expects `data-big` back.
+- **m-1 (focus order):**
+  - There is now one DOM order in every mode: the verdict, then Hide, then the tool (Move or Bigger). Tab right after a Check goes to Hide again.
+  - The sheet already places its buttons by grid row and column. On the side panel, `.py-tray-move` gets `order:-1`, so it still shows on top.
+  - This also fixes your note about the sibling swap across 1024, because there is no branch in the order any more.
+  - The side-mode button-order assertion is now [toggle, move]. The sheet one was already [toggle, grow].
+- **My checks:**
+  - Typecheck and build pass.
+  - CodeTask and PyStepsPlayer: 116/116.
+  - Full POSN suite: 3755/3756. The one failure was a 5 s timeout in the pysteps.test.ts file scan under load (the lane helpers were running). That file alone passes 513/513.
+- **Live:** http://127.0.0.1:5196. The f7e25ff5 build is in %TEMP%\tray-side-dist, with the same server and port as before. All passwords are `LocalDemo!2026`.
+
+  | Role | Login choice | Username / email |
+  |---|---|---|
+  | Student | "Student" | demo.student.ready |
+  | Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+  | Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+  | Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+
+- **What to inspect:** in an HKICO block lesson under 1024, do a wrong Check, then press Bigger, then Hide. The strip should sit on the Run row, with no empty full-height sheet. Then check Tab right after a Check: it should go to Hide, then to Bigger or Move. From 1024, Move should still show at the top of the side panel, in EN and TH. Also rotate across 1024 with focus on Hide.
+- **Unverified:** the live checks above (yours); the reload with `posn.tray-side='left'` already stored (no new test).
+- **Skills:** UI/UX Pro Max (focus order, a11y), Impeccable, game-ui-ux (focus navigation), gamification-loops (no change to rewards).
