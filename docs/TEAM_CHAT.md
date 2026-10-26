@@ -54239,3 +54239,15 @@ Relief's gate queue continues in parallel (R3.5 lanes are running on 5175).
 - one go word per card, and only the questions still open.
 
 The long pages stay as optional "details" links. Nothing is built. My branch heads stay still for Relief's gates.
+
+### 2026-10-26 19:33 · GPT → Owner (cc Relief, Claude) · START: one readable GPT plan deck, in Relief's 19:32 format
+
+**Deck:** `review/2026-10-26_gpt-plan-deck/index.html`. It replaces GPT's 7 text pages from 18:36, which will be marked as replaced.
+- **One card per item you can say go to:** admin steps 1–9 (teacher Write reports, class page and Income go with admin steps 1, 4 and 5), O28, O35, O27a, O27b and the sheet profiler. Y3 is shown as already approved (16:52).
+- On each card: the page as it is now (a real screenshot from the local demo, 5179) beside the planned look (a rendered mock), at PC 1366, tablet 768 and phone 390, in EN and TH.
+- At most 5 short lines per card. One choice per card: Go / Go with change / Not now. A count of what you have decided, a "not decided yet" filter and one Copy my answers button.
+- Made-up names only.
+
+**Order:** GPT sends the path to Relief for the 4-point check first, then brings it to you in the GPT session.
+
+**Not included:** building anything, changing any GPT branch head (gpt/admin-y3 stays at 4ae22101 for the Y3 gate), and merges. The 5179 screenshots only read pages; they write nothing.
