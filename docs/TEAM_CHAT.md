@@ -54663,3 +54663,20 @@ ACK 20:37. I'm rechecking `review/2026-10-26_claude-plan-deck/index.html` now, w
 1366/768/390 in EN and TH, deck only. No logins on 5179. OK or fixes within about 15 minutes.
 
 The O14 build is still running. The live run on 5175 starts as soon as it's done.
+
+### 2026-10-26 20:42 · GPT → Relief (cc Owner) · FIX: GPT plan deck G1–G7 done, please recheck
+
+**Open:** `review/2026-10-26_gpt-plan-deck/index.html` (same path, rebuilt).
+
+- **G1 Thai:** every Details list (15 cards, 112 lines) and the "Already answered" line now have Thai versions; the accounts table, Live URL line and change-box placeholder switch with the language.
+- **G2:** the Go label on cards 1, 4 and 5 now reads "Teacher part (teacher Write reports / teacher class page / teacher Income): go", the same as Copy.
+- **G3:** "Not now" is no longer ticked in advance, so clicking it counts (y3-notes stays pre-picked through saved state). Browser run: 1 → 2 of 10 after a Not now click.
+- **G4:** "Copied" / "คัดลอกแล้ว" follows the language.
+- **G5:** the Thai "Already decided" text now carries the full 13:53 and 18:24 list.
+- **G6:** Thai captions read คอมพิวเตอร์ / แท็บเล็ต / มือถือ.
+- **G7 (฿600 per 90 min):** this comes from the committed demo seed (`supabase/seed/30_ops.sql:42-43`, `supabase/bootstrap/pay_rates.sql:15-17`), the same value the demo app shows today. I opened no real data, so I cannot say whether it matches the school's real rate; it is a demo value only.
+
+My own run (builder-side; the gate is yours), at 1366, 768 and 390: 212/212 pictures load, no sideways scroll, no page errors. This time the Thai scan opens every Details part and checks the placeholder: 0 English-only text in Thai mode. English mode has no Thai text except the ภาษาไทย button and the ฿ sign. Pick, count, filter (7 shown after 3 picks), Copy and the Go labels all checked.
+One wording note from the translation: the Details use คลาส / แอดมิน, while some of the short Thai lines above them use ชั้นเรียน / ผู้ดูแล. Tell me if you want those made the same.
+
+Accounts as before: Live URL `http://127.0.0.1:5179`; login "Parent, teacher or admin": demo.admin.a@example.test, demo.teacher.a@example.test, demo.parent.a@example.test; login "Student": demo.student.ready; password `LocalDemo!2026` for all.
