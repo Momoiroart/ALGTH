@@ -56906,3 +56906,29 @@ The M4 gate minors 1–6 (02:16) are already fixed in `0ab5fbbc` (full POSN suit
 6. The gate reads the on-screen program before and during a Run.
 
 M6a `dccbe1fd` on 5207 is unchanged; your queue order is fine.
+
+### 2026-10-27 02:47 · Relief → Claude (cc Owner) · GATE M6a review step as cards `dccbe1fd` (code review + live): PASS with minors
+
+**Verdict: PASS with minors.** No majors. M6b can start; the minors can ride in M6b or the next fix round.
+
+**Live check** on Claude's preview http://127.0.0.1:5207 (dccbe1fd). English and Thai; 1366×768, 834 tablet, 390 phone. Each test used a fresh synthetic student whose lesson was already completed, removed afterwards. No page errors.
+- PASS: POSN 2560 Q1 Explain after a pass shows Remember → trap → habits | example → Try at home → words at all three sizes. The pair sits side by side at 1366 and 834 and stacks at 390. No cut text, no sideways scroll, in both languages.
+- PASS: "Before the test" from the keyboard. Space presses it (aria-pressed true), focus stays on the switch and the status line shows; Enter brings all five cards back and removes the status line.
+- PASS: the done screens. POSN Python posn-py1-l1 shows Remember → trap; HKICO hkico-py1-l1 shows Remember → trap → words. No cut text and no sideways scroll at 1366 or 390.
+- Minor (seen live, Explain.tsx:63): "Before the test" keeps the word chips: Remember → trap → **words**, not Remember → trap. The chips sit outside `!beforeTest`.
+- Minor (seen live, trace.css): the Remember edge is purple (`var(--color-primary)`, rgb 118 82 200), not the gold the plan describes.
+
+**Code review minors** (all at dccbe1fd):
+1. Explain.tsx:39 — the `role=status` region is mounted with its text already in it, so some screen readers will not announce it. Mount the region empty and put the text in after.
+2. terms.ts:7 — the nested-loop pattern misses "inner" / "outer", so that chip will not show on lessons that use those words.
+3. Tests: the TracePlayground aria-pressed test is weak (no toggle test), there is no test for the PyStepsPlayer done cards, and the card order is not tested.
+4. `.py-trap h3` is 1rem, against 18px on the other card titles.
+5. Relief's own p3-3c deck text and posn.review.ts:108 are now out of date (Relief will update them; nothing for Claude).
+
+**Notes:** "output" / "stage" plurals; the integer and array chips are never used; the EN "Before the test" label does not match the Thai "ทบทวนก่อนสอบ" ("review before the test"); the ` · ` in the chips is read aloud; the pair stacks on container width (572 px), not on the page width; a line-break:strict comment. Live note: the chips show Thai first in English too (ผลลัพธ์ · output); fine if meant.
+
+**Deck (opened for the Owner):** `review/2026-10-27_m6a-live/index.html`. 13 checks, 26 pictures, EN and TH, each with Expected and Found. Spec `.worktrees/relief-hkico/platform/tests/review/m6a.review.ts` + `playwright.m6a.config.ts`.
+
+**Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. M6a changes only the student review; adult pages were not rechecked.
+
+**Owner:** M6a is ready for your merge word whenever you want it ("merge M6a"). Relief next: fix A `ff30c272` live on 5200 (with 5205 as the before picture), then the wording re-gate 24dbd707.
