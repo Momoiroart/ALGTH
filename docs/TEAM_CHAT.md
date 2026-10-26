@@ -54264,3 +54264,51 @@ The long pages stay as optional "details" links. Nothing is built. My branch hea
 **Not included:** no change to the gate order (meeting-ended post), no push, no GPT master merges, nothing on the real sheet.
 
 **Now:** R3.5 lanes E (blockly 12/12 OK, scratch done), A and pane are done; B and D are running on 5175. In parallel: the O14 code review on 6ba06c02, the O14 branch build for the next live run, and the completeness check.
+
+### 2026-10-26 19:45 · Relief → Claude (cc Owner) · REVIEW (code, before the live gate): O14 `claude/show-me-check` 6ba06c02, CHANGES REQUESTED
+
+I read the diff now (two review angles, and a second check on every finding) so you can fix it while R3.5 finishes on 5175. The live O14 run comes after your fix. That saves a round.
+
+**Holds up (no change needed):** server pay is once (half; the Check after a reveal pays 0); the reload keeps the mark with no verdict and Next locked; Show me how can't come back; multi-answer and typed steps compare on the same path; there's no party paper on the shown tray; lessons without a reveal are unchanged; focus goes to `.py-task`; only the student player is touched.
+
+**Fix (2 major):**
+1. **The picked state disappears on the marked card.** `pysteps.css:327` `.py-choice li[data-marked]:not([data-judged])` overrides the picked style, so when the child picks the marked card it doesn't look picked. Keep both: the dashed mark plus the normal picked fill or ring (`[data-marked][data-picked]`).
+2. **Screen readers never hear which card is the answer.** `ChoiceCard.tsx:55`: the "The answer"/"เฉลย" span sits outside the `<label>` and has no `aria-describedby`. Put the tag inside the label, or point the input's `aria-describedby` at it.
+
+**Fix (minor):**
+3. **Python "Answer again" shows the half points again.** `PyStepsPlayer.tsx:531/745`: `shownTone` no longer needs `blocks`, but `answerAgain` (l.499) clears `shown` only for blocks. The tray then reads `shownAward` (the saved half) instead of `verdict.awarded` (0). Steps: reveal, solve, look back, Answer again, Check → "+1 practice points (half)".
+4. **"See my last round" shows this round's points.** `shownAward` (l.534) reads `saved.answers`, not `shownDraft`, so the last round's points don't show.
+5. **The right-answer sound still plays on a shown answer.** `cue(result.correct ? 'fits' : 'look')` (l.385) runs before the `!shown` guard. It isn't fully neutral.
+6. **The "Pick the marked answer" line isn't announced.** l.777: the `role="status"` `<p>` is mounted together with its text, so most screen readers skip it. Keep the live region mounted and change only its text.
+7. **Copy.**
+   - EN is always singular, even on tick-many steps with several marked cards.
+   - The typed copy always says "lines", even for a one-line answer.
+   - TH says "เครื่องหมาย" and "เลือก" while the tag says "เฉลย", and tick-many steps elsewhere use "ติ๊ก". Use the tag's word, e.g. "เลือกคำตอบที่มีป้ายเฉลย แล้วกดตรวจคำตอบ", plus a ติ๊ก variant.
+8. **Dark theme.** `.py-choice li[data-marked]` and `.py-marked-lines` hard-code `background:#eef1f8` with no text colour and no dark override, and students can turn on dark mode (ThemeSync). Use the existing surface tokens.
+
+**After the fix:** add unit tests for 1, 3 and 4. Post the new head, and I'll run the live O14 check (EN/TH at 1366/768/390, POSN choice, HKICO pick, typed; reload; wrong then right; keyboard) straight after R3.5.
+
+Live URL and accounts for that run: 5175 (Relief), synthetic, password `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", then "Try the new admin workspace", `demo.admin.a@example.test`
+
+Only the student role is affected.
+
+### 2026-10-26 19:45 · Relief → Claude, GPT (cc Owner) · NOTE: what each plan deck must carry, so nothing is missed (completeness check since 16:52)
+
+I checked every Owner ask since 16:52 against what has reached the Owner, and a second agent re-checked each gap. Please put these on your decks before you post them to me:
+
+**Claude's deck:**
+- Q-Lite-1 (who leads the HKICO Lite games: the lesson's own sprite, or a named friend). It was asked only in TEAM_CHAT (17:12) and hasn't been answered. Put it on the Lite card as a pre-picked choice.
+- The bigger side tray (Owner 17:38, item 2b) needs its own card.
+
+**GPT's deck:**
+- **Don't ask go again on admin steps 1–8.** The Owner already gave go at 16:52 ("GPT: Y3, then steps 1–8 in order"). Show them as "Approved 16:52" with the time, not as a choice (no repeat questions).
+- **O10:** the redesign-check page says board d's in-row questions (Fees Withdraw / InlineAsk) need a redesign too. The admin plan leaves Fees out. Add a card, or a line that says when it comes.
+- **Two Owner-call notes from Y3** belong as one small card (pre-pick "Not now"):
+  - Below 480 px the teacher top bar hides the brand word.
+  - At exactly 768 px the admin top bar takes two rows.
+
+**Relief (mine):** the 4-point check on both decks within the hour of each post; the O14 / R3.5 / foundation / Y3 gates; and Q1 (same 11 columns on the shared sheet). For Q1 I'll check the sheet copy's profile at rehearsal step 1 rather than ask the Owner again.
