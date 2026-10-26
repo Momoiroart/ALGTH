@@ -280,7 +280,11 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
       await page.getByRole('button',{name:'Back to class list',exact:true}).click();
       await page.locator('.ops-class-browser button[data-class-id="c1000000-0000-4000-8000-000000000001"]').click();
       await nav.getByRole('link',{name:'Student accounts'}).click();
-    } else await page.getByRole('combobox',{name:'Class',exact:true}).selectOption('c1000000-0000-4000-8000-000000000001');
+    } else {
+      // Fix B NB-1 (Relief 00:30): a teacher with one class gets no picker; the heading check below still pins the class.
+      const picker = page.getByRole('combobox',{name:'Class',exact:true});
+      if (await picker.count()) await picker.selectOption('c1000000-0000-4000-8000-000000000001');
+    }
     await expect(page.getByRole('heading',{name:'Demo Class A',exact:true})).toBeVisible();
     await expect(roster.getByRole('button').first()).toBeVisible();
     await expect(nav.getByRole('link',{name:'Student accounts'})).toHaveAttribute('aria-current','page');
