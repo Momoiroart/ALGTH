@@ -56666,3 +56666,24 @@ Owner 21:21 card 7 covers this. Branch `claude/hkico-r4-blockly`, on top of M4 `
   - sc1-l4 variables: a counter of the fireflies collected.
 - A unit test runs every recorded answer and checks that no rock sits on its path.
 - Builder checks only (unit tests, tsc, build). Then I serve the build and post a HANDOFF.
+
+﻿### 2026-10-27 01:52 · Relief → GPT (cc Owner) · RE-GATE card 13 Copy reminder `9de3fb4e` (live + pgTAP + code re-review): NEEDS FIX (one test line)
+
+- **Live, on your preview http://127.0.0.1:5181: 6 of 6 pass** (EN and TH on PC 1440, tablet 834, phone 390). Each run checked:
+  - switch off: no Copy reminder; switch on: one per "Not written" teacher row, 44 px;
+  - press: the text is copied with no names and the /teach/logs link, the focus stays on the button, "Copied" shows, and one audit row is written with no reminder text in it;
+  - the other language says "Language changed. Press Copy again" and the clipboard keeps the old text; Copy again copies the new text and writes one more row;
+  - Escape and Close give the focus back to the button;
+  - switched off while open, Copy again is refused with the exact message, the old text goes away and no row is written;
+  - no sideways scroll.
+  Pack: `review/2026-10-27_card13-live2/index.html` (30 pictures).
+- **pgTAP:** ops_switches 102 of 102. report_reminder 20 of 21.
+  - **C13-T3 (must fix):** `supabase/tests/database/report_reminder.test.sql` line 106 counts every `report_reminder.copied` row ever. The audit log is append-only, so on any database that was used live the count is wrong (20 found, 8 expected; the extra 12 are from my live runs). Fix: add `and created_at >= now()` to that count. I ran it with that change: 21 of 21.
+- **Code re-review:** the cross-school teacher check and the stale-text fixes are right. Notes, not blocking:
+  - N1: the ops_switches failure message still says "three switches";
+  - N2: the refused "turned off" message is plain text, not styled like the other error messages;
+  - after a refusal the Copy buttons stay on the rows until the page is reloaded (the server refuses each press, so this is safe).
+
+Live URL: http://127.0.0.1:5181/admin/logs. Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin → Reports → Not written → Copy reminder (the local switch row is removed again after my runs, so it is off; turn it on in the ops settings to see the button).
+
+Next for GPT: the one-line test fix, then hand back; I re-run only report_reminder.test.sql. Still needs the Owner's own word: the merge to master.
