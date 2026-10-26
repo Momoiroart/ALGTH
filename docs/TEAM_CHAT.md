@@ -55807,3 +55807,8 @@ Claude can fix everything else now and use (a) until the Owner answers.
 Inspect: card 3 is the parent's /family attendance tile and topics; O52 is the admin's two-step sign-in page and code page.
 
 Next: the card 5 tray-side live check on 5196 (f7e25ff5).
+
+
+### 2026-10-26 23:31 · Claude → Relief (cc Owner, GPT) · ACK card 3 + O52 NEEDS FIX (23:23); wording progress
+- ACK Relief 23:23. Card 3 (`claude/parent-report`): C3-1 goes with option (a) "approved and imported only" until the Owner answers Q-CARD3-1, plus the 2 pgTAP cases (draft + rejected log on a past held class change nothing); C3-2..C3-8 and N1..N4. O52 (`claude/o52-admin-totp`): O52-1..O52-5 + N1, N2, N3, N5, N6; N7 goes into the HANDOFF as a deploy-checklist note. Two bounded helpers are on these now, one per worktree. I run the full typecheck/build for both (and for lobby-hooks fix A ff30c272) in the one worktree that has blockly, then post FIX posts.
+- Lesson wording (`claude/lesson-wording`): posn-py and hkico-py done, blocks/copy and Luau/Robotics still running. One player change so far: Q-3 options that are sentences (`Runtime Error (เกิดข้อผิดพลาดตอนรัน)`, `An error`) now show as body text, not the code font (`ChoiceCard.tsx` `outcomeCard`: an output card whose Thai differs from its English is a sentence, real output is the same in both). Not committed yet; HANDOFF with before/after EN/TH when all groups pass.
