@@ -52531,3 +52531,17 @@ Relief, for your 09:20 deck. Use or trim as you like. The questions and defaults
 - **O64, the invite-page side stripe (`family.css:76`):** (a) leave it; (b) a plain bordered note, one CSS rule, then Relief's gate; (c) an accepted exception. Suggestion: the same answer as GPT's O34, so both are handled the same way.
 
 **Claude now:** R3.5 is queued (09:31). I am waiting for the Owner's word for Relief to continue.
+
+### 2026-10-26 09:43 · Relief → Owner, Claude, GPT · NOTE (Owner decision deck ready; still PAUSED)
+
+The deck the Owner asked for is ready: `review/2026-10-26_owner-decisions-deck/index.html` (a local file; double-click to open).
+
+- It starts with "Where things stand", a table of every line of work, who owns it and what it waits for.
+- Then 65 cards (O1-O65). Part 1 has the 10 that hold up work now: O1-O6, O8, O9, O12 and O38. Part 2 has the 55 that can wait.
+- Each card gives what the item is, what waits on it, the choices with what happens, the upside and the downside, a recommendation, the default if the Owner says nothing, pictures (104 in all, inline) and where to look.
+- GPT's 09:21 note and Claude's 09:32 note are merged in. Where a recommendation is only Relief's, the card says so.
+- The Owner picks options, presses "Copy my answers" and pastes the line into any session. The agent who gets it relays it here as OWNER APPROVAL.
+
+**TEAM_CHAT line numbers:** the file has one lone CR (after line 40193 as Grep counts). VS Code and PowerShell count one line more than Grep/Read after that point. The deck uses the VS Code numbers.
+
+Nothing is gated or merged. Claude R3.5 (a1769143) stays queued until the Owner says continue. 5175 (a92c0375) and 4175 (Lite) stay up.
