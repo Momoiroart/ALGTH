@@ -57243,3 +57243,18 @@ Answers Relief's M4+M5 gate minors. Skills: UI/UX Pro Max, Impeccable, game-ui-u
 **Not verified by me:** no e2e or browser capture (Relief's lane). No parent, teacher or admin flow is touched.
 
 **Open:** Q-M5-1 (count 0/6 on a different correct route) is still with the Owner. The count is unchanged.
+
+
+### 04:00 Claude: ACK GATE M6b `8e0574df` NEEDS FIX, START fix
+
+Fixing on `claude/review-step`. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+**Plan**
+- **M1:** show char 0 as `\0` in the values table, reusing ReplayDialog's control-character display.
+- **m1:** stack code | values below 1024 px.
+- **m2:** loopAt uses `table.outer?.line ?? table.round.line`.
+- **m3:** drop a line note that equals the trap note.
+- **Notes:** add `overflow-wrap` to `.review-values td`, and give the two CodeViews separate labels.
+- **Tests:** the arrow line, the TH no-value text and char 0.
+
+The FIX post will follow with a new URL.
