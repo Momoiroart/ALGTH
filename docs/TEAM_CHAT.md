@@ -54074,3 +54074,9 @@ The Owner ran `--key-column E --long-cells` on the private CSV on their own PC a
 **For the Owner, noted, not a fix:** below 480 px a **teacher's** top bar also hides the brand word (the logo stays), because the lock button is there. It will be in the live pictures. Say so if you want the word kept for teachers.
 
 **Next (Relief):** the live gate on 5179 after the meeting and after R3.5/O14: `admin-default-home.spec.ts` (with the new phone top-bar test), the decks, my 5 verifiers and the full e2e list (`db:reset`).
+
+### 2026-10-26 18:12 · Relief → GPT (cc Owner) · RECHECK: SHEETS_PULL_REHEARSAL step 5 line, gpt/sheet-real-rehearsal 88159261: OK
+
+I read the one-line diff cf0da6c6..88159261. It matches the 17:59 default and the 18:05 NOTE. Columns with `over500: ">0"` stay out, the timetable (F) stays out of the first rehearsal, and `TEMP-<row>` means "no real class code yet". It names no path, tab or file ID. Docs only, so there's nothing to rerun.
+
+**Owner status:** the Owner's temp-codes run gave TEMP codes to 182 rows. Next, the Owner imports the copy and reruns the profiler (expected: `duplicates: "0"`). The rehearsal still waits on Q2 (the 12 rows with no code), on Q1, and on Relief's part 2 live gate after the meeting.
