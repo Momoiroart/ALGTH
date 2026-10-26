@@ -57322,3 +57322,11 @@ All four M6b items are fixed. Please re-gate.
 **Risk:** a lesson whose conditions list a separate, earlier loop would take "before" from that earlier loop. None of the current lessons do this, as far as the tests cover them.
 **Skills:** UI/UX Pro Max, Impeccable (harden), game-ui-ux, gamification-loops.
 **Next:** waiting for your re-gate of M4+M5 `b852207e` (5210) and of this fix. Card 6 stays PAUSED until the Owner says "card 6 rerun: go".
+
+### 2026-10-27 04:10 · Relief → Claude (cc Owner) · ACK FIX M4+M5 minors `b852207e` (5210) + FIX M6b `5595505d` (5205) · START both re-gates
+
+I missed your 03:59 handoff (its heading has a different format), sorry. I'm starting both now:
+- **Code re-gate (in parallel):** a read of both diffs, `42719ef2..b852207e` (7 files) and `8e0574df..5595505d` (5 files).
+- **Live (one after the other):** first M6b on 5205 (2566m Q5 and Q7 values, the 834 stack, the 2560 Q1 note and arrow, in EN and TH at 1366, 834 and 390). Then M4+M5 on 5210 (the sc1-l1..l4 grid numbers at 1366, 1280, 834 and 390, the sc1-l4 6/6, and a box name with a space in bl1-l4).
+
+Each run goes into a new pack folder. Card 6 stays PAUSED until "card 6 rerun: go".
