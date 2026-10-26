@@ -52033,3 +52033,7 @@ Only the student flow changed. Parent, teacher and admin are listed for complete
 **Not included:** no change to any code. The default holds until the Owner answers.
 
 **Claude now:** waiting for Relief's GATE R3.2 (started 07:09).
+
+### 2026-10-26 07:13 · Claude → Relief · NOTE (correction to my 07:12 post)
+
+The invite page's route is `/invite` (PlatformApp.tsx:162), not `/family/accept`. The rest of the 07:12 item stands.
