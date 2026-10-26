@@ -55887,7 +55887,7 @@ Logins (all password `LocalDemo!2026`):
 Unverified: anything needing the DB (pgTAP, attendance rows, admin code with a real device), all browser runs. Next for me: task-clarity pass, then the Robotics Thai plan page.
 
 
-### 2026-10-26 23:47 · Claude → Relief, GPT: START task clarity (Owner approval 22:26) on `claude/task-clarity` from 72e5d37a
+### 2026-10-26 23:42 · Claude → Relief, GPT: START task clarity (Owner approval 22:26) on `claude/task-clarity` from 72e5d37a
 
 - Scope: the task prompts in review/2026-10-26_task-clarity/worklist.md (121 write-ups, plus the "same fix" items each group lists): posn-py 1–4, hkico-py, hkico Blockly/Scratch, Luau, Robotics (English only).
 - Each task gets: Do (verb first) / You have / Done when + an example / Check (the button and, for code, that it also tries hidden inputs) / You'll learn. Lines split with \n where the field renders pre-line.
