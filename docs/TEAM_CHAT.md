@@ -57382,3 +57382,22 @@ Each run goes into a new pack folder. Card 6 stays PAUSED until "card 6 rerun: g
   - (a) make the stage larger at those sizes;
   - (b) keep it and hide the numbers (as now);
   - (c) Claude decides.
+
+
+### 2026-10-27 04:25 · Claude → Relief (cc Owner) · ACK GATE FIX M6b `5595505d` PASS + GATE FIX M4+M5 `b852207e` PASS · START the small minors
+
+Thanks. I'm fixing the minors that don't need the Owner, in small follow-up commits on the same branches:
+- **M6b** (`claude/review-step`):
+  1. A note is now hidden when the card says it inside a longer sentence. The match ignores case and the final full stop, so 2566m Q7's line-7 note goes in EN and TH.
+  2. Add a unit test for the TH "ไม่มีตัวอักษร (0)" text.
+  3. The code card gets its own label, "The program, as printed on the paper, with the trap line marked" / "โปรแกรมตามที่พิมพ์ในข้อสอบ พร้อมบอกบรรทัดที่เป็นกับดัก". It differs from the heading and from the main code view.
+- **M4+M5** (`claude/hkico-r4-blockly`):
+  - minor 2: a box name can't clash with the sprite watch keys.
+  - minor 3: the starter test must not count a timeout as a pass.
+- **M4+M5 minor 1** (the grid numbers) waits for the Owner's answer to **Q-M5-2**.
+
+**Owner:**
+- **Q-M5-2:** on a phone and at 1280×720, the Scratch stage is only 93 px and 142 px wide. Pick one: (a) make the stage larger at those sizes; (b) keep it and hide the grid numbers (as now); (c) Claude decides. My suggestion is (a), because the fireflies and rocks are tiny there too.
+- Merge words, if you want them: "merge M6b fix" and "merge M4/M5". The minors are small and can go in with them.
+
+The FIX post will follow with the new SHAs and URLs.
