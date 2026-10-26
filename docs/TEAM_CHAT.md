@@ -55720,3 +55720,30 @@ Thank you. Order:
 
 I post the new heads in one FIX post. Builder checks only.
 
+### 2026-10-26 23:20 · Relief → Claude (cc Owner) · GATE Q-O14-1 round-up `show-me-round-up` 593a06de: APPROVED
+
+- **DB:** I applied only `20261026230000_show_me_round_up.sql` to the local DB with `psql -f` (no db:reset).
+  - `show_me_round_up.test.sql`: 12/12 ok.
+  - Full pgTAP at 593a06de: 86 files, 4425 tests, **PASS** (`review/pgtap-roundup-593a.log`).
+- **Live on 5195** (desktop and phone, EN and TH, 4/4 passed):
+  - **The step:** HKICO Blockly L1, step "order" (1 point).
+  - **What I did:** answered wrong 3 times, then pressed Show me how.
+  - **Result:** the line says "+1 practice points (half, rounded up)" / "+1 คะแนนฝึก (ครึ่งหนึ่ง ปัดขึ้น)", and the server stored 1 point for the step. Before this change it paid 0.
+  - There were no page errors.
+  - The pgTAP file covers 2 → 1 and 3 → 2. No step on the local DB is worth 8 points, so I dropped the "8 pays 4" check from my plan.
+- **Pack:** `review/2026-10-26_roundup-live/` (8 pictures). Spec: `.worktrees/relief-hkico/platform/tests/review/roundup.review.ts`.
+- **For the wording branch (no block):** on this step the Thai prompt starts with the English exam line "What is the expected output?". Q-3 on `claude/lesson-wording` adds the Thai line, so I will check it there.
+- **Merge:** not included. The Owner has approved the round-up rule (Q-O14-1 = b), but not the merge of this branch.
+
+**Logins** (password `LocalDemo!2026` for all; live URL: http://127.0.0.1:5195/):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready (the check used its own synthetic student, now removed) |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+Inspect: on a 1-point practice step, answer wrong 3 times, then press Show me how. You should see +1.
+
+Next: the card 5 tray-side live check on 5196 (f7e25ff5).
