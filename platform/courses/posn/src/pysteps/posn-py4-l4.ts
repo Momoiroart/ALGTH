@@ -9,7 +9,7 @@ export const posnPy4L4: PyStepsLesson = {
   title: { en: 'Two-number patterns: the burrow count', th: 'รูปแบบสองตัวแปร: นับโพรงเมียร์แคต' },
   story: {
     en: 'Pong\'s meerkat colony digs new burrows by a pattern: each new count is made from the two counts before it. Nana keeps only the last two numbers on the board, a and b, and slides them along every round. Wun reads the new number aloud before the old one is wiped.',
-    th: 'ฝูงเมียร์แคตของป๋องขุดโพรงใหม่ตามรูปแบบ จำนวนใหม่แต่ละครั้งได้มาจากสองจำนวนก่อนหน้า นานาเก็บไว้บนกระดานแค่สองจำนวนล่าสุด คือ a กับ b และเลื่อนทั้งสองจำนวนไปข้างหน้าทุกรอบ วุ่นอ่านจำนวนใหม่ออกเสียงก่อนที่จำนวนเก่าจะถูกลบ',
+    th: 'ฝูงเมียร์แคตของป๋องขุดโพรงใหม่ตามรูปแบบ จำนวนใหม่แต่ละครั้งได้มาจากสองจำนวนก่อนหน้า นานาเก็บไว้บนกระดานแค่สองจำนวนล่าสุด คือ a กับ b และเลื่อนทั้งสองจำนวนไปข้างหน้าทุกรอบ วุ้นอ่านจำนวนใหม่ออกเสียงก่อนที่จำนวนเก่าจะถูกลบ',
   },
   steps: [
     {

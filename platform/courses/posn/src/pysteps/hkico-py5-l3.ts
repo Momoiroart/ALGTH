@@ -15,7 +15,7 @@ export const hkicoPy5L3: PyStepsLesson = {
   title: { en: 'Class attributes and instance attributes', th: 'แอตทริบิวต์ของคลาสและของออบเจกต์' },
   story: {
     en: 'The shipyard has one big board on the wall that every boat shares: how many boats were built. Each boat also has its own logbook. Wun learns which writing goes on the shared board and which goes in a logbook.',
-    th: 'อู่ต่อเรือมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง วุ่นเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
+    th: 'อู่ต่อเรือมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง วุ้นเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
   },
   steps: [
     {

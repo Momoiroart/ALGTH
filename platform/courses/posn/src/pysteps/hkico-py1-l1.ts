@@ -15,7 +15,7 @@ export const hkicoPy1L1: PyStepsLesson = {
   title: { en: 'Division, remainder and power', th: 'การหาร เศษ และการยกกำลัง' },
   story: {
     en: 'Wun is training for the HKICO paper at the Beacon. Today the keeper\'s lamp counts in three ways: / shares out exactly, // counts whole groups, and % keeps what is left.',
-    th: 'วุ่นฝึกทำข้อสอบ HKICO ที่ประภาคาร วันนี้ตะเกียงของผู้ดูแลนับได้ 3 แบบ: / แบ่งได้ละเอียดเป๊ะ // นับกลุ่มเต็ม และ % เก็บเศษที่เหลือ',
+    th: 'วุ้นฝึกทำข้อสอบ HKICO ที่ประภาคาร วันนี้ตะเกียงของผู้ดูแลนับได้ 3 แบบ: / แบ่งได้ละเอียดเป๊ะ // นับกลุ่มเต็ม และ % เก็บเศษที่เหลือ',
   },
   steps: [
     {

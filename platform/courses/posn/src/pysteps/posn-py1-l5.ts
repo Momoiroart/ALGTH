@@ -9,17 +9,17 @@ export const posnPy1L5: PyStepsLesson = {
   title: { en: 'Workshop: the pocket calculator', th: 'เวิร์กช็อป: เครื่องคิดเลขพกพา' },
   story: {
     en: 'Wun builds a pocket calculator that can estimate pi. Every rule from this module is needed to get it right.',
-    th: 'วุ่นสร้างเครื่องคิดเลขพกพาที่ประมาณค่าพายได้ ต้องใช้ทุกกฎในบทนี้ถึงจะทำได้ถูก',
+    th: 'วุ้นสร้างเครื่องคิดเลขพกพาที่ประมาณค่าพายได้ ต้องใช้ทุกกฎในบทนี้ถึงจะทำได้ถูก',
   },
   steps: [
     {
       id: 'predict', phase: 'predict', program: 'half', points: 0,
-      prompt: { en: 'Read the code the way the computer does, not the way Wun hoped. What will the screen show? Pick one. (3 and 3.0 are not the same answer.) Then press \'Check\'.', th: 'อ่านโค้ดแบบที่คอมพิวเตอร์อ่าน ไม่ใช่แบบที่วุ่นหวังไว้ จอจะขึ้นอะไร เลือก 1 ข้อ (3 กับ 3.0 ไม่ใช่คำตอบเดียวกันนะ) แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Read the code the way the computer does, not the way Wun hoped. What will the screen show? Pick one. (3 and 3.0 are not the same answer.) Then press \'Check\'.', th: 'อ่านโค้ดแบบที่คอมพิวเตอร์อ่าน ไม่ใช่แบบที่วุ้นหวังไว้ จอจะขึ้นอะไร เลือก 1 ข้อ (3 กับ 3.0 ไม่ใช่คำตอบเดียวกันนะ) แล้วกด \'ตรวจคำตอบ\'' },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '3.0', th: '3.0' }, note: { en: 'That would need brackets: 9 ** (1/2).', th: 'แบบนั้นต้องมีวงเล็บ: 9 ** (1/2)' } },
         { id: 'b', text: { en: '4.5', th: '4.5' }, note: { en: '** comes before /: 9 ** 1 = 9, then 9 / 2 = 4.5.', th: '** มาก่อน /: 9 ** 1 = 9 แล้ว 9 / 2 = 4.5' } },
         { id: 'c', text: { en: '3', th: '3' }, note: { en: 'A result with / is a float, and there are no brackets here anyway.', th: 'ผลที่มี / เป็นทศนิยม และข้อนี้ไม่มีวงเล็บด้วย' } },
-        { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'It runs; it just does not do what Wun wanted.', th: 'โปรแกรมทำงานได้ แค่ไม่ได้ทำสิ่งที่วุ่นต้องการ' } },
+        { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'It runs; it just does not do what Wun wanted.', th: 'โปรแกรมทำงานได้ แค่ไม่ได้ทำสิ่งที่วุ้นต้องการ' } },
       ] },
     },
     {
@@ -82,7 +82,7 @@ export const posnPy1L5: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 4,
       source: { en: 'POSN camp 1 selection test 2569, question 48 (the line pi = (6*s)**1/2 as printed, without the loop).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 48 (บรรทัด pi = (6*s)**1/2 ตามที่พิมพ์ในข้อสอบ ไม่มีลูป)' },
-      prompt: { en: 'Wun\'s calculator reads 1 whole number s and should show the square root of 6 × s. In the example we enter 6: 6 × 6 = 36, so the screen should show 6.0. Press \'Run\' to see what it shows now, fix the bug, then press \'Check\'.', th: 'เครื่องคิดเลขของวุ่นรับเลขจำนวนเต็ม 1 ตัวคือ s แล้วควรแสดงรากที่สองของ 6 × s ในตัวอย่าง เราป้อน 6: 6 × 6 = 36 จอจึงควรขึ้น 6.0 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Wun\'s calculator reads 1 whole number s and should show the square root of 6 × s. In the example we enter 6: 6 × 6 = 36, so the screen should show 6.0. Press \'Run\' to see what it shows now, fix the bug, then press \'Check\'.', th: 'เครื่องคิดเลขของวุ้นรับเลขจำนวนเต็ม 1 ตัวคือ s แล้วควรแสดงรากที่สองของ 6 × s ในตัวอย่าง เราป้อน 6: 6 × 6 = 36 จอจึงควรขึ้น 6.0 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก แล้วกด \'ตรวจคำตอบ\'' },
       hint: { en: 'On line 2, which does the computer do first: ** or /? A square root is a power of one half, so the whole 1/2 must be the power.', th: 'ในบรรทัดที่ 2 คอมพิวเตอร์ทำอะไรก่อน ** หรือ / รากที่สองคือการยกกำลังครึ่งหนึ่ง ดังนั้น 1/2 ทั้งก้อนต้องเป็นเลขชี้กำลัง',
         math: [
           { en: 'square root of y = y to the power ½ (one half)', th: 'รากที่สองของ y = y ยกกำลัง ½ (ครึ่งหนึ่ง)' },

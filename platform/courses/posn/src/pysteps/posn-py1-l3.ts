@@ -9,7 +9,7 @@ export const posnPy1L3: PyStepsLesson = {
   title: { en: 'Order of operations and **', th: 'ลำดับการคำนวณและ **' },
   story: {
     en: 'Wun\'s calculator does the jobs in a fixed order. Find the order, and long expressions become easy.',
-    th: 'เครื่องคิดเลขของวุ่นทำงานตามลำดับที่แน่นอน ถ้ารู้ลำดับนี้ นิพจน์ยาว ๆ ก็ง่ายขึ้น',
+    th: 'เครื่องคิดเลขของวุ้นทำงานตามลำดับที่แน่นอน ถ้ารู้ลำดับนี้ นิพจน์ยาว ๆ ก็ง่ายขึ้น',
   },
   steps: [
     {
@@ -111,7 +111,7 @@ export const posnPy1L3: PyStepsLesson = {
       source: { en: 'POSN camp 1 selection test 2569, question 47 (the line ans = ans * 2*i+1 as printed, without the loop; the numbers are read with input()).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัด ans = ans * 2*i+1 ตามที่พิมพ์ในข้อสอบ ไม่มีลูป และรับเลขด้วย input())' },
       prompt: {
         en: 'Wun\'s program reads 2 whole numbers: first ans, then i. It should show ans × (2 × i + 1). In the example we enter 5 and then 3: 2 × 3 + 1 = 7 and 5 × 7 = 35, so the screen should show 35. Press \'Run\' to see what it shows now, fix the bug, then press \'Check\'.',
-        th: 'โปรแกรมของวุ่นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือ ans ตัวที่สองคือ i แล้วควรแสดง ans × (2 × i + 1) ในตัวอย่าง เราป้อน 5 แล้วตามด้วย 3: 2 × 3 + 1 = 7 และ 5 × 7 = 35 จอจึงควรขึ้น 35 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก แล้วกด \'ตรวจคำตอบ\'',
+        th: 'โปรแกรมของวุ้นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือ ans ตัวที่สองคือ i แล้วควรแสดง ans × (2 × i + 1) ในตัวอย่าง เราป้อน 5 แล้วตามด้วย 3: 2 × 3 + 1 = 7 และ 5 × 7 = 35 จอจึงควรขึ้น 35 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'On line 3, which does Python do first: * or +? The whole 2 × i + 1 must be worked out before ans multiplies it.',

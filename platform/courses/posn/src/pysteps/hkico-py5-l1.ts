@@ -15,7 +15,7 @@ export const hkicoPy5L1: PyStepsLesson = {
   title: { en: 'class, __init__ and attributes', th: 'class, __init__ และแอตทริบิวต์' },
   story: {
     en: 'The island shipyard. Wun draws one blueprint for a boat with class; every boat built from it gets its own name plate and cargo hold, written by __init__.',
-    th: 'อู่ต่อเรือบนเกาะ วุ่นวาดพิมพ์เขียวเรือ 1 แบบด้วย class เรือทุกลำที่สร้างจากพิมพ์เขียวนี้ได้ป้ายชื่อและช่องเก็บของเป็นของตัวเอง ซึ่ง __init__ เป็นผู้เขียนให้',
+    th: 'อู่ต่อเรือบนเกาะ วุ้นวาดพิมพ์เขียวเรือ 1 แบบด้วย class เรือทุกลำที่สร้างจากพิมพ์เขียวนี้ได้ป้ายชื่อและช่องเก็บของเป็นของตัวเอง ซึ่ง __init__ เป็นผู้เขียนให้',
   },
   steps: [
     {

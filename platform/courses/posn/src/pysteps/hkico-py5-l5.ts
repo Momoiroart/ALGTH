@@ -15,7 +15,7 @@ export const hkicoPy5L5: PyStepsLesson = {
   title: { en: 'Inheritance and super()', th: 'การสืบทอดคลาสและ super()' },
   story: {
     en: 'A ferry is a boat with seats; a barge is a boat that carries more. Wun writes their blueprints on top of the boat blueprint, keeping what a boat does and changing only what is new.',
-    th: 'เรือข้ามฟากคือเรือที่มีที่นั่ง เรือบรรทุกคือเรือที่บรรทุกได้มากกว่า วุ่นเขียนพิมพ์เขียวของเรือทั้งสองต่อจากพิมพ์เขียวเรือ เก็บสิ่งที่เรือทำได้ไว้ และเปลี่ยนเฉพาะส่วนที่ใหม่',
+    th: 'เรือข้ามฟากคือเรือที่มีที่นั่ง เรือบรรทุกคือเรือที่บรรทุกได้มากกว่า วุ้นเขียนพิมพ์เขียวของเรือทั้งสองต่อจากพิมพ์เขียวเรือ เก็บสิ่งที่เรือทำได้ไว้ และเปลี่ยนเฉพาะส่วนที่ใหม่',
   },
   steps: [
     {

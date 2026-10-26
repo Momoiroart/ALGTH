@@ -15,7 +15,7 @@ export const hkicoPy2L1: PyStepsLesson = {
   title: { en: 'Lists: positions, slices and methods', th: 'ลิสต์: ตำแหน่ง การตัด และเมธอด' },
   story: {
     en: 'Wun loads cargo at the Dock. The crates stand in a row, and every crate has a place number that starts at 0.',
-    th: 'วุ่นขนสินค้าที่ท่าเรือ ลังสินค้าวางเรียงเป็นแถว และลังแต่ละใบมีเลขตำแหน่งที่เริ่มจาก 0',
+    th: 'วุ้นขนสินค้าที่ท่าเรือ ลังสินค้าวางเรียงเป็นแถว และลังแต่ละใบมีเลขตำแหน่งที่เริ่มจาก 0',
   },
   steps: [
     {

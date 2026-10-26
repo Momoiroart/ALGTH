@@ -17,7 +17,7 @@ export const hkicoBl1L1: PyStepsLesson = {
   title: { en: 'Variables: set, change and print', th: 'ตัวแปร: set, change และ print' },
   story: {
     en: 'Wun is training for the HKICO Blockly paper at the Beacon. The keeper\'s signal board is built from blocks: each block runs in turn, from the top down.',
-    th: 'วุ่นฝึกทำข้อสอบ HKICO Blockly ที่ประภาคาร กระดานสัญญาณของผู้ดูแลต่อจากบล็อก แต่ละบล็อกทำงานทีละอัน จากบนลงล่าง',
+    th: 'วุ้นฝึกทำข้อสอบ HKICO Blockly ที่ประภาคาร กระดานสัญญาณของผู้ดูแลต่อจากบล็อก แต่ละบล็อกทำงานทีละอัน จากบนลงล่าง',
   },
   steps: [
     {

@@ -15,7 +15,7 @@ export const hkicoPy3L1: PyStepsLesson = {
   title: { en: 'for loops and range', th: 'ลูป for และ range' },
   story: {
     en: 'Night watch at the Beacon. Wun flashes the lamp in rounds, and range counts the rounds: it starts at 0 and stops before its end.',
-    th: 'เฝ้ายามกลางคืนที่ประภาคาร วุ่นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ โดยเริ่มจาก 0 และหยุดก่อนถึงตัวเลขปลาย',
+    th: 'เฝ้ายามกลางคืนที่ประภาคาร วุ้นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ โดยเริ่มจาก 0 และหยุดก่อนถึงตัวเลขปลาย',
   },
   steps: [
     {

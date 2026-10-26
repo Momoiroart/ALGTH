@@ -15,7 +15,7 @@ export const hkicoPy1L2: PyStepsLesson = {
   title: { en: 'True, False and comparisons', th: 'จริง เท็จ และการเปรียบเทียบ' },
   story: {
     en: 'The Beacon only lights when the keeper\'s checks say True. Wun reads each check aloud: equal or not, between two numbers, and what Python counts as empty.',
-    th: 'ประภาคารจะส่องแสงก็ต่อเมื่อการตรวจของผู้ดูแลได้ True วุ่นอ่านการตรวจแต่ละข้อออกเสียง: เท่ากันหรือไม่ อยู่ระหว่างสองจำนวนไหม และ Python นับอะไรว่าว่างเปล่า',
+    th: 'ประภาคารจะส่องแสงก็ต่อเมื่อการตรวจของผู้ดูแลได้ True วุ้นอ่านการตรวจแต่ละข้อออกเสียง: เท่ากันหรือไม่ อยู่ระหว่างสองจำนวนไหม และ Python นับอะไรว่าว่างเปล่า',
   },
   steps: [
     {

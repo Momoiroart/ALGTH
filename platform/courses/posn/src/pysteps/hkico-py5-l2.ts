@@ -15,7 +15,7 @@ export const hkicoPy5L2: PyStepsLesson = {
   title: { en: 'Methods and objects in a list', th: 'เมธอดและออบเจกต์ในลิสต์' },
   story: {
     en: 'Every boat in the shipyard can do things: sail, take on crew, count its trips. Wun writes these jobs inside the blueprint as methods, and lines the boats up in a list.',
-    th: 'เรือทุกลำในอู่ทำงานได้ เช่น แล่นเรือ รับลูกเรือ นับจำนวนเที่ยว วุ่นเขียนงานเหล่านี้ไว้ในพิมพ์เขียวเป็นเมธอด แล้วเรียงเรือไว้ในลิสต์',
+    th: 'เรือทุกลำในอู่ทำงานได้ เช่น แล่นเรือ รับลูกเรือ นับจำนวนเที่ยว วุ้นเขียนงานเหล่านี้ไว้ในพิมพ์เขียวเป็นเมธอด แล้วเรียงเรือไว้ในลิสต์',
   },
   steps: [
     {
@@ -187,7 +187,7 @@ export const hkicoPy5L2: PyStepsLesson = {
       points: 5,
       prompt: {
         en: 'Wun keeps coins in a purse. Read whole numbers, one per line, until 0: each number is put in the purse (a negative number takes coins out). Use the class Purse and its method put, then print the coins left in the purse. In the example we enter 5, 8, -3 and 0, so the screen should show 10. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'วุ่นเก็บเหรียญไว้ในกระเป๋า รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ทุกตัวถูกใส่ลงกระเป๋า (จำนวนติดลบคือหยิบเหรียญออก) ใช้คลาส Purse และเมธอด put แล้วพิมพ์จำนวนเหรียญที่เหลือในกระเป๋า ในตัวอย่าง ป้อน 5, 8, -3 และ 0 จอจึงควรขึ้น 10 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        th: 'วุ้นเก็บเหรียญไว้ในกระเป๋า รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ทุกตัวถูกใส่ลงกระเป๋า (จำนวนติดลบคือหยิบเหรียญออก) ใช้คลาส Purse และเมธอด put แล้วพิมพ์จำนวนเหรียญที่เหลือในกระเป๋า ในตัวอย่าง ป้อน 5, 8, -3 และ 0 จอจึงควรขึ้น 10 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' and read the error. When a method is called on an object, what does Python pass in first? Then: outside the class, which object holds the coins?',

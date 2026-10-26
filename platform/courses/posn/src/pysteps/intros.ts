@@ -7,7 +7,7 @@ export const pyAnswerIntros: readonly PyIntro[] = [
   {
     id: 'AT-1', kind: 'answer', title: { en: 'Pick what shows on the screen', th: 'เลือกสิ่งที่ขึ้นบนจอ' },
     panels: [
-      { code: 'x = input()\nprint(x)', say: { en: 'input() waits for you to enter something. Wun enters cat and presses Enter.', th: 'input() รอให้เราป้อนข้อมูล วุ่นป้อน cat แล้วกด Enter' } },
+      { code: 'x = input()\nprint(x)', say: { en: 'input() waits for you to enter something. Wun enters cat and presses Enter.', th: 'input() รอให้เราป้อนข้อมูล วุ้นป้อน cat แล้วกด Enter' } },
       { code: 'x = input()\nprint(x)', screen: 'cat', say: { en: 'This is what shows on the screen.', th: 'นี่คือสิ่งที่ขึ้นบนจอ' } },
       { cards: ['cat', 'x', 'print(x)', ''], pick: 'cat', say: { en: "Pick the card that matches the screen, then press 'Check'.", th: "เลือกการ์ดที่ตรงกับจอ แล้วกด 'ตรวจคำตอบ'" } },
     ],
@@ -24,8 +24,8 @@ export const pyAnswerIntros: readonly PyIntro[] = [
     id: 'AT-3', kind: 'answer', title: { en: 'Fill the gap with a card', th: 'เลือกการ์ดเติมช่อง ____' },
     panels: [
       { code: 'print(____("abc"))', cards: ['len', 'str', 'print'], say: { en: 'Goal: the screen shows 3. One word is missing (the gap ____). The cards are the words you can pick.', th: 'เป้าหมาย: ให้จอขึ้น 3 คำหายไป 1 คำ (ตรง ____) การ์ดคือคำที่เลือกได้' } },
-      { code: 'print(str("abc"))', cards: ['len', 'str', 'print'], pick: 'str', screen: 'abc', say: { en: "Wun tries str and presses 'Check'. The screen shows abc, not 3. Try again.", th: "วุ่นลอง str แล้วกด 'ตรวจคำตอบ' จอขึ้น abc ยังไม่ได้ 3 ลองใหม่" } },
-      { code: 'print(len("abc"))', cards: ['len', 'str', 'print'], pick: 'len', screen: '3', say: { en: 'Wun tries len. The screen shows 3. len counts the letters: abc has 3.', th: 'วุ่นลอง len จอขึ้น 3 ได้แล้ว len นับตัวอักษร abc มี 3 ตัว' } },
+      { code: 'print(str("abc"))', cards: ['len', 'str', 'print'], pick: 'str', screen: 'abc', say: { en: "Wun tries str and presses 'Check'. The screen shows abc, not 3. Try again.", th: "วุ้นลอง str แล้วกด 'ตรวจคำตอบ' จอขึ้น abc ยังไม่ได้ 3 ลองใหม่" } },
+      { code: 'print(len("abc"))', cards: ['len', 'str', 'print'], pick: 'len', screen: '3', say: { en: 'Wun tries len. The screen shows 3. len counts the letters: abc has 3.', th: 'วุ้นลอง len จอขึ้น 3 ได้แล้ว len นับตัวอักษร abc มี 3 ตัว' } },
     ],
   },
   {
@@ -48,7 +48,7 @@ export const pyAnswerIntros: readonly PyIntro[] = [
     panels: [
       { code: '# A\nx = 3\nprint(x + 2)\n# B\nx = 3\nprint(x * 2)', say: { en: 'Goal: the screen shows double 3. Look only at the line that is different.', th: 'เป้าหมาย: ให้จอขึ้น 3 สองเท่า ดูแค่บรรทัดที่ต่างกัน' } },
       { cards: ['A', 'B'], screen: 'A: 5\nB: 6', say: { en: 'A shows 5. B shows 6.', th: 'A ขึ้น 5 ส่วน B ขึ้น 6' } },
-      { cards: ['A', 'B'], pick: 'B', screen: '6', say: { en: "Wun picks B. 'Check' runs the program you picked.", th: "วุ่นเลือก B กด 'ตรวจคำตอบ' จะรันโปรแกรมที่เลือกให้ดู" } },
+      { cards: ['A', 'B'], pick: 'B', screen: '6', say: { en: "Wun picks B. 'Check' runs the program you picked.", th: "วุ้นเลือก B กด 'ตรวจคำตอบ' จะรันโปรแกรมที่เลือกให้ดู" } },
     ],
   },
 ];

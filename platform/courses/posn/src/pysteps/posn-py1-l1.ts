@@ -8,7 +8,7 @@ export const posnPy1L1: PyStepsLesson = {
   title: { en: 'Boxes, text and the input surprise', th: 'กล่อง ข้อความ และเรื่องแปลกของ input' },
   story: {
     en: 'Wun wants a program that adds two ages. Let us see what Python really does with what we enter.',
-    th: 'วุ่นอยากได้โปรแกรมบวกอายุสองคน มาดูกันว่า Python ทำอะไรกับสิ่งที่เราป้อนจริง ๆ',
+    th: 'วุ้นอยากได้โปรแกรมบวกอายุสองคน มาดูกันว่า Python ทำอะไรกับสิ่งที่เราป้อนจริง ๆ',
   },
   steps: [
     {
@@ -64,7 +64,7 @@ export const posnPy1L1: PyStepsLesson = {
       id: 'int-boxes', phase: 'learn', program: 'ages-int', runner: 'ages-int', points: 2,
       prompt: {
         en: 'Now Wun puts int( ) around input(). Press \'Next line\' to the end. How do boxes a and b look different from last time? Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: 'คราวนี้วุ่นใส่ int( ) ครอบ input() ไว้ กด \'บรรทัดถัดไป\' จนจบ แล้วดูว่ากล่อง a กับ b ต่างจากเมื่อกี้ตรงไหน ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        th: 'คราวนี้วุ้นใส่ int( ) ครอบ input() ไว้ กด \'บรรทัดถัดไป\' จนจบ แล้วดูว่ากล่อง a กับ b ต่างจากเมื่อกี้ตรงไหน ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Put this run next to the last one: are there quotes around the values in boxes a and b now? Then look at what a + b put on the screen this time.',
@@ -116,7 +116,7 @@ export const posnPy1L1: PyStepsLesson = {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
         en: 'Wun\'s program reads 2 whole numbers: first the coins Wun has, then the coins a friend gives. It should show 2 lines: all the coins together, then the coins left after Wun buys a kite for 5 coins. In the example we enter 12 and then 8. The screen should show 20 on the first line and 15 on the second. Press \'Run\' to see what happens now, fix the bug, then press \'Check\'.',
-        th: 'โปรแกรมของวุ่นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือเหรียญที่วุ่นมี ตัวที่สองคือเหรียญที่เพื่อนให้ จอควรขึ้น 2 บรรทัด: เหรียญทั้งหมดรวมกัน แล้วตามด้วยเหรียญที่เหลือหลังวุ่นซื้อว่าวราคา 5 เหรียญ ในตัวอย่าง เราป้อน 12 แล้วตามด้วย 8 จอควรขึ้น 20 ในบรรทัดแรก และ 15 ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        th: 'โปรแกรมของวุ้นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือเหรียญที่วุ้นมี ตัวที่สองคือเหรียญที่เพื่อนให้ จอควรขึ้น 2 บรรทัด: เหรียญทั้งหมดรวมกัน แล้วตามด้วยเหรียญที่เหลือหลังวุ้นซื้อว่าวราคา 5 เหรียญ ในตัวอย่าง เราป้อน 12 แล้วตามด้วย 8 จอควรขึ้น 20 ในบรรทัดแรก และ 15 ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Read the error first: which line stops? Look at what kind of value each box holds when that line runs.',
@@ -136,7 +136,7 @@ export const posnPy1L1: PyStepsLesson = {
       id: 'write', phase: 'write', points: 5,
       prompt: {
         en: 'Wun plants a rectangle-shaped garden. Write a program in 3 parts. Read: 2 whole numbers, first the length of the garden, then its width (in metres). Work out: the area and the perimeter (the fence all the way round). Print: the area on the first line, then the perimeter on the second line. In the example we enter 4 and then 3. The screen should show 12 on the first line and 14 on the second. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'วุ่นปลูกสวนรูปสี่เหลี่ยมผืนผ้า {learner} ช่วยวุ่นเขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือความยาวของสวน ตัวที่สองคือความกว้าง (หน่วยเป็นเมตร) ส่วนคำนวณ: หาพื้นที่และความยาวรอบรูป (รั้วที่ล้อมรอบสวน) ส่วนแสดงผล: พิมพ์พื้นที่ในบรรทัดแรก แล้วพิมพ์ความยาวรอบรูปในบรรทัดที่สอง ในตัวอย่าง เราป้อน 4 แล้วตามด้วย 3 จอควรขึ้น 12 ในบรรทัดแรก และ 14 ในบรรทัดที่สอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        th: 'วุ้นปลูกสวนรูปสี่เหลี่ยมผืนผ้า {learner} ช่วยวุ้นเขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือความยาวของสวน ตัวที่สองคือความกว้าง (หน่วยเป็นเมตร) ส่วนคำนวณ: หาพื้นที่และความยาวรอบรูป (รั้วที่ล้อมรอบสวน) ส่วนแสดงผล: พิมพ์พื้นที่ในบรรทัดแรก แล้วพิมพ์ความยาวรอบรูปในบรรทัดที่สอง ในตัวอย่าง เราป้อน 4 แล้วตามด้วย 3 จอควรขึ้น 12 ในบรรทัดแรก และ 14 ในบรรทัดที่สอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Read each number into its own box with int(input()). Then use the two formulas, and print each answer with its own print.',

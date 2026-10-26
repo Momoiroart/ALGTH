@@ -8,7 +8,7 @@ export const posnPy1L4: PyStepsLesson = {
   title: { en: 'True and false: comparisons, and, or, not', th: 'จริงและเท็จ: การเปรียบเทียบ and, or, not' },
   story: {
     en: 'Wun\'s gate opens only for the right answer. Python asks yes-or-no questions and answers True or False.',
-    th: 'ประตูของวุ่นจะเปิดเมื่อตอบถูกเท่านั้น Python ถามคำถามแบบใช่หรือไม่ แล้วตอบว่า True หรือ False',
+    th: 'ประตูของวุ้นจะเปิดเมื่อตอบถูกเท่านั้น Python ถามคำถามแบบใช่หรือไม่ แล้วตอบว่า True หรือ False',
   },
   // Clarity list §3: the concept cards, each its own tiny example (never a step's values or answer).
   intros: [
@@ -142,7 +142,7 @@ export const posnPy1L4: PyStepsLesson = {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
         en: 'Wun\'s boat takes children aged 10 to 14. The program reads an age (a whole number) and should show 3 lines: 1) is the age from 10 to 14? 2) is the age exactly 12? 3) is the age NOT from 10 to 14? Each line is True or False. In the example we enter 15, so the screen should show False, False, then True. Press \'Run\' to see what it does now, fix it, then press \'Check\'. Careful: there may be more than one bug.',
-        th: 'เรือของวุ่นรับเด็กอายุ 10 ถึง 14 ปี โปรแกรมรับอายุ (เลขจำนวนเต็ม) แล้วจอควรขึ้น 3 บรรทัด: 1) อายุอยู่ในช่วง 10 ถึง 14 ไหม 2) อายุเท่ากับ 12 พอดีไหม 3) อายุไม่อยู่ในช่วง 10 ถึง 14 ใช่ไหม แต่ละบรรทัดเป็น True หรือ False ในตัวอย่าง เราป้อน 15 จอจึงควรขึ้น False, False แล้วตามด้วย True กด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร แก้ให้ถูก แล้วกด \'ตรวจคำตอบ\' {learner} ระวังนะ บั๊กอาจมีมากกว่า 1 ที่',
+        th: 'เรือของวุ้นรับเด็กอายุ 10 ถึง 14 ปี โปรแกรมรับอายุ (เลขจำนวนเต็ม) แล้วจอควรขึ้น 3 บรรทัด: 1) อายุอยู่ในช่วง 10 ถึง 14 ไหม 2) อายุเท่ากับ 12 พอดีไหม 3) อายุไม่อยู่ในช่วง 10 ถึง 14 ใช่ไหม แต่ละบรรทัดเป็น True หรือ False ในตัวอย่าง เราป้อน 15 จอจึงควรขึ้น False, False แล้วตามด้วย True กด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร แก้ให้ถูก แล้วกด \'ตรวจคำตอบ\' {learner} ระวังนะ บั๊กอาจมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Read the error first: which line stops? After each fix, press \'Run\' again and hold each line up against the three questions.',
@@ -161,7 +161,7 @@ export const posnPy1L4: PyStepsLesson = {
       id: 'write', phase: 'write', points: 5,
       prompt: {
         en: 'Wun rolls two dice. Write a program in 3 parts. Read: 2 whole numbers, the first dice a, then the second dice b. Work out and print 3 lines, each True or False: 1) is it a double (both dice the same)? 2) is the total more than 7? 3) is at least one dice a 6? In the example we enter 3 and then 5. The screen should show False on the first line, True on the second and False on the third. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'วุ่นทอยลูกเต๋า 2 ลูก เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือลูกเต๋าลูกแรก a ตัวที่สองคือลูกเต๋าลูกที่สอง b ส่วนคำนวณและแสดงผล: พิมพ์ 3 บรรทัด แต่ละบรรทัดเป็น True หรือ False 1) ได้แต้มเท่ากันทั้งสองลูกไหม 2) ผลรวมมากกว่า 7 ไหม 3) มีลูกใดลูกหนึ่งได้ 6 ไหม ในตัวอย่าง เราป้อน 3 แล้วตามด้วย 5 จอควรขึ้น False ในบรรทัดแรก True ในบรรทัดที่สอง และ False ในบรรทัดที่สาม {learner} กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        th: 'วุ้นทอยลูกเต๋า 2 ลูก เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือลูกเต๋าลูกแรก a ตัวที่สองคือลูกเต๋าลูกที่สอง b ส่วนคำนวณและแสดงผล: พิมพ์ 3 บรรทัด แต่ละบรรทัดเป็น True หรือ False 1) ได้แต้มเท่ากันทั้งสองลูกไหม 2) ผลรวมมากกว่า 7 ไหม 3) มีลูกใดลูกหนึ่งได้ 6 ไหม ในตัวอย่าง เราป้อน 3 แล้วตามด้วย 5 จอควรขึ้น False ในบรรทัดแรก True ในบรรทัดที่สอง และ False ในบรรทัดที่สาม {learner} กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Read each dice into its own box with int(input()). Each line is one print of one question.',

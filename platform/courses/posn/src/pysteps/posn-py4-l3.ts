@@ -11,7 +11,7 @@ export const posnPy4L3: PyStepsLesson = {
   title: { en: 'Off by one: two programs, one board', th: 'คลาดไปหนึ่ง: สองโปรแกรม กระดานเดียว' },
   story: {
     en: 'Captain Tao and Wun each write a program for the same board total. Same result? Pong checks only two things in each loop: the first value that is added and the last one. Nana writes both totals side by side.',
-    th: 'กัปตันเต่ากับวุ่นต่างเขียนโปรแกรมหาผลรวมบนกระดานเดียวกัน ได้ผลเท่ากันไหม ป๋องตรวจแค่สองอย่างในแต่ละลูป คือค่าแรกที่ถูกบวก และค่าสุดท้ายที่ถูกบวก นานาจดผลรวมของทั้งสองโปรแกรมไว้คู่กัน',
+    th: 'กัปตันเต่ากับวุ้นต่างเขียนโปรแกรมหาผลรวมบนกระดานเดียวกัน ได้ผลเท่ากันไหม ป๋องตรวจแค่สองอย่างในแต่ละลูป คือค่าแรกที่ถูกบวก และค่าสุดท้ายที่ถูกบวก นานาจดผลรวมของทั้งสองโปรแกรมไว้คู่กัน',
   },
   steps: [
     {
@@ -133,7 +133,7 @@ export const posnPy4L3: PyStepsLesson = {
       id: 'write', phase: 'write', points: 5,
       prompt: {
         en: 'Wun\'s square plots: plot k has k × k grass tufts. Write a program. Read a, then b (whole numbers). Print the total tufts on plots a to b. If a is bigger than b, there are no plots. In the example we enter 2 and then 4, so the screen should show 29 (4 + 9 + 16). Press \'Run\' to try it, then press \'Check\'.',
-        th: 'แปลงหญ้าสี่เหลี่ยมของวุ่น: แปลงที่ k มีกอหญ้า k × k กอ {learner} ช่วยเขียนโปรแกรม รับค่า a แล้วตามด้วย b (เลขจำนวนเต็ม) พิมพ์จำนวนกอหญ้ารวมของแปลงที่ a ถึงแปลงที่ b ถ้า a มากกว่า b ก็ไม่มีแปลงเลย ในตัวอย่าง ป้อน 2 แล้วตามด้วย 4 จอควรขึ้น 29 (4 + 9 + 16) กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        th: 'แปลงหญ้าสี่เหลี่ยมของวุ้น: แปลงที่ k มีกอหญ้า k × k กอ {learner} ช่วยเขียนโปรแกรม รับค่า a แล้วตามด้วย b (เลขจำนวนเต็ม) พิมพ์จำนวนกอหญ้ารวมของแปลงที่ a ถึงแปลงที่ b ถ้า a มากกว่า b ก็ไม่มีแปลงเลย ในตัวอย่าง ป้อน 2 แล้วตามด้วย 4 จอควรขึ้น 29 (4 + 9 + 16) กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'One round for each plot from a to b: add a * a, then move to the next plot.',

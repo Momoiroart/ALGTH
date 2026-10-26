@@ -9,7 +9,7 @@ export const posnPy1Final: PyStepsLesson = {
   title: { en: 'Module 1 final challenge', th: 'โจทย์ท้าทายท้ายบทที่ 1' },
   story: {
     en: 'Wun found a real question from the POSN camp 1 test. It mixes +, * and **, the way the exam likes to. Everything in module 1 comes together here.',
-    th: 'วุ่นเจอโจทย์จริงจากข้อสอบค่าย 1 สอวน. ข้อนี้ผสม +, * และ ** แบบที่ข้อสอบชอบออก ทุกอย่างในบทที่ 1 มารวมกันที่นี่',
+    th: 'วุ้นเจอโจทย์จริงจากข้อสอบค่าย 1 สอวน. ข้อนี้ผสม +, * และ ** แบบที่ข้อสอบชอบออก ทุกอย่างในบทที่ 1 มารวมกันที่นี่',
   },
   steps: [
     {

@@ -15,7 +15,7 @@ export const hkicoPy3L5: PyStepsLesson = {
   title: { en: 'Nested loops', th: 'ลูปซ้อนลูป' },
   story: {
     en: 'The Beacon has floors, and every floor has windows. Wun checks floor by floor; on each floor, every window: a loop inside a loop.',
-    th: 'ประภาคารมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง วุ่นตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูปซ้อนอยู่ในลูป',
+    th: 'ประภาคารมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง วุ้นตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูปซ้อนอยู่ในลูป',
   },
   steps: [
     {

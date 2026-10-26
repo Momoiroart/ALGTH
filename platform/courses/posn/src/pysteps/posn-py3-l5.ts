@@ -9,7 +9,7 @@ export const posnPy3L5: PyStepsLesson = {
   title: { en: 'Endless loops: the herd that never stops', th: 'ลูปที่ไม่มีวันจบ: ฝูงที่ไม่ยอมหยุด' },
   story: {
     en: 'Dusk at Migration River. Every round, zebras cross and Pong pops up to check the counter. Nana logs each round. But one counter skips right past zero. The herd keeps coming, and Mok rolls in as a dust storm until the crew finds a question that is sure to turn False. Captain Tao keeps the rover\'s engine running, and Wun reads each loop question aloud.',
-    th: 'ริมแม่น้ำแห่งการอพยพตอนพลบค่ำ ม้าลายข้ามแม่น้ำทีละรอบ ป๋องโผล่ขึ้นมาตรวจตัวนับทุกรอบ นานาจดบันทึกทุกรอบ แต่มีตัวนับหนึ่งที่กระโดดข้ามศูนย์ไป ฝูงจึงไม่ยอมหยุด และหมอกก็ม้วนตัวมาเป็นพายุฝุ่น จนกว่าทีมจะหาคำถามที่แน่ใจว่าจะกลายเป็น False ได้ กัปตันเต่าคอยติดเครื่องรถไว้ วุ่นอ่านคำถามของลูปให้ฟังทีละรอบ',
+    th: 'ริมแม่น้ำแห่งการอพยพตอนพลบค่ำ ม้าลายข้ามแม่น้ำทีละรอบ ป๋องโผล่ขึ้นมาตรวจตัวนับทุกรอบ นานาจดบันทึกทุกรอบ แต่มีตัวนับหนึ่งที่กระโดดข้ามศูนย์ไป ฝูงจึงไม่ยอมหยุด และหมอกก็ม้วนตัวมาเป็นพายุฝุ่น จนกว่าทีมจะหาคำถามที่แน่ใจว่าจะกลายเป็น False ได้ กัปตันเต่าคอยติดเครื่องรถไว้ วุ้นอ่านคำถามของลูปให้ฟังทีละรอบ',
   },
   steps: [
     {

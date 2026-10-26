@@ -17,7 +17,7 @@ export const hkicoSc1L1: PyStepsLesson = {
   title: { en: 'x and y on the stage', th: 'x และ y บนเวที' },
   story: {
     en: 'Wun is training for the HKICO Scratch paper at the Beacon. On the keeper\'s stage a sprite follows blocks from the top down. (0, 0) is the middle of the stage: x goes right and y goes up.',
-    th: 'วุ่นฝึกทำข้อสอบ HKICO Scratch ที่ประภาคาร บนเวทีของผู้ดูแล ตัวละครทำตามบล็อกจากบนลงล่าง (0, 0) คือกลางเวที x ไปทางขวา และ y ขึ้นด้านบน',
+    th: 'วุ้นฝึกทำข้อสอบ HKICO Scratch ที่ประภาคาร บนเวทีของผู้ดูแล ตัวละครทำตามบล็อกจากบนลงล่าง (0, 0) คือกลางเวที x ไปทางขวา และ y ขึ้นด้านบน',
   },
   steps: [
     {

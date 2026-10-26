@@ -15,7 +15,7 @@ export const hkicoPy3L3: PyStepsLesson = {
   title: { en: 'break and continue', th: 'break และ continue' },
   story: {
     en: 'Wun watches the sea. At the first ship the watch ends (break); a foggy minute is skipped and the watch goes on (continue).',
-    th: 'วุ่นเฝ้ามองทะเล พอเห็นเรือลำแรกก็เลิกเฝ้า (break) ส่วนนาทีที่มีหมอกก็ข้ามไปแล้วเฝ้าต่อ (continue)',
+    th: 'วุ้นเฝ้ามองทะเล พอเห็นเรือลำแรกก็เลิกเฝ้า (break) ส่วนนาทีที่มีหมอกก็ข้ามไปแล้วเฝ้าต่อ (continue)',
   },
   steps: [
     {

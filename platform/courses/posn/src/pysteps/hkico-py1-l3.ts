@@ -15,7 +15,7 @@ export const hkicoPy1L3: PyStepsLesson = {
   title: { en: 'Binary, hex and bit operators', th: 'เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต' },
   story: {
     en: 'The Beacon sends its signal as a row of lamps, on or off: a number in base 2. Wun learns to read the lamps, flip them with ^, and why ~ makes a number negative.',
-    th: 'ประภาคารส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด ซึ่งก็คือจำนวนในฐานสอง วุ่นฝึกอ่านแถวตะเกียง สลับด้วย ^ และดูว่าทำไม ~ ทำให้จำนวนติดลบ',
+    th: 'ประภาคารส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด ซึ่งก็คือจำนวนในฐานสอง วุ้นฝึกอ่านแถวตะเกียง สลับด้วย ^ และดูว่าทำไม ~ ทำให้จำนวนติดลบ',
   },
   steps: [
     {

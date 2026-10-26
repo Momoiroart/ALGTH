@@ -9,7 +9,7 @@ export const posnPy1L2: PyStepsLesson = {
   title: { en: 'Numbers: /, //, % and int()', th: 'ตัวเลข: /, //, % และ int()' },
   story: {
     en: 'Wun shares 7 lanterns between 2 friends. Python has three ways to divide; let us see what each one gives.',
-    th: 'วุ่นแบ่งโคม 7 ดวงให้เพื่อน 2 คน Python หารได้สามแบบ มาดูกันว่าแต่ละแบบได้อะไร',
+    th: 'วุ้นแบ่งโคม 7 ดวงให้เพื่อน 2 คน Python หารได้สามแบบ มาดูกันว่าแต่ละแบบได้อะไร',
   },
   steps: [
     {
@@ -91,7 +91,7 @@ export const posnPy1L2: PyStepsLesson = {
     {
       // From the old coding lesson posn-pyc1-fix1 (its starter and cases); no new idea, so Show me how is a plan.
       id: 'fix', phase: 'fix', points: 5,
-      prompt: { en: 'Wun packs lanterns for the festival, and every pack must be full. The program reads 2 whole numbers: first the number of lanterns, then how many fit in 1 pack. It should show 2 lines: the number of full packs, then the lanterns left over. In the example we enter 17 and then 5, so the screen should show 3 on the first line and 2 on the second. Press \'Run\' to see what it does now, fix it, then press \'Check\'. Careful: there may be more than one bug.', th: 'วุ่นกำลังแพ็กโคมไปงานเทศกาล แพ็กหนึ่งต้องใส่ให้เต็ม โปรแกรมรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือจำนวนโคม ตัวที่สองคือจำนวนโคมที่ใส่ได้ใน 1 แพ็ก จอควรขึ้น 2 บรรทัด: จำนวนแพ็กที่เต็ม แล้วตามด้วยจำนวนโคมที่เหลือ ในตัวอย่าง เราป้อน 17 แล้วตามด้วย 5 จอควรขึ้น 3 ในบรรทัดแรก และ 2 ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร แก้ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กอาจมีมากกว่า 1 ที่' },
+      prompt: { en: 'Wun packs lanterns for the festival, and every pack must be full. The program reads 2 whole numbers: first the number of lanterns, then how many fit in 1 pack. It should show 2 lines: the number of full packs, then the lanterns left over. In the example we enter 17 and then 5, so the screen should show 3 on the first line and 2 on the second. Press \'Run\' to see what it does now, fix it, then press \'Check\'. Careful: there may be more than one bug.', th: 'วุ้นกำลังแพ็กโคมไปงานเทศกาล แพ็กหนึ่งต้องใส่ให้เต็ม โปรแกรมรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือจำนวนโคม ตัวที่สองคือจำนวนโคมที่ใส่ได้ใน 1 แพ็ก จอควรขึ้น 2 บรรทัด: จำนวนแพ็กที่เต็ม แล้วตามด้วยจำนวนโคมที่เหลือ ในตัวอย่าง เราป้อน 17 แล้วตามด้วย 5 จอควรขึ้น 3 ในบรรทัดแรก และ 2 ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร แก้ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กอาจมีมากกว่า 1 ที่' },
       hint: { en: 'Read the error first: which line stops, and what kind of value is in each box? After that fix, run again: think about what / gives and what // gives.', th: 'อ่านข้อความแจ้งข้อผิดพลาดก่อน ว่าหยุดที่บรรทัดไหน และกล่องแต่ละกล่องเก็บค่าแบบไหน แก้แล้วกดรันอีกครั้ง แล้วคิดว่า / ให้ผลแบบไหน และ // ให้ผลแบบไหน',
         math: [
           { en: 'input() always gives text; int() turns the text into a whole number', th: 'input() ให้ค่าเป็นข้อความเสมอ int() เปลี่ยนข้อความเป็นจำนวนเต็ม' },

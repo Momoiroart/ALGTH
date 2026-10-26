@@ -15,7 +15,7 @@ export const hkicoPy3L4: PyStepsLesson = {
   title: { en: 'Loops with else', th: 'ลูปที่มี else' },
   story: {
     en: 'At dawn Wun writes the report. If the watch ended early because a ship came, the report says so; if the whole night passed, the else line says: no ship seen.',
-    th: 'ตอนเช้าวุ่นเขียนรายงาน ถ้าเลิกเฝ้าก่อนเพราะมีเรือมา รายงานก็บอกแบบนั้น ถ้าผ่านไปทั้งคืน บรรทัด else จะบอกว่า ไม่พบเรือ',
+    th: 'ตอนเช้าวุ้นเขียนรายงาน ถ้าเลิกเฝ้าก่อนเพราะมีเรือมา รายงานก็บอกแบบนั้น ถ้าผ่านไปทั้งคืน บรรทัด else จะบอกว่า ไม่พบเรือ',
   },
   steps: [
     {

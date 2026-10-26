@@ -15,7 +15,7 @@ export const hkicoPy1L4: PyStepsLesson = {
   title: { en: 'Text: join, repeat and input', th: 'ข้อความ: ต่อ ทำซ้ำ และ input' },
   story: {
     en: 'The keeper paints signal words on the Beacon wall. Wun learns that + joins words, * repeats them, and input() always hands over text, even when it looks like a number.',
-    th: 'ผู้ดูแลทาสีคำสัญญาณบนผนังประภาคาร วุ่นเรียนรู้ว่า + ต่อคำ * ทำซ้ำคำ และ input() ให้ข้อความออกมาเสมอ แม้จะดูเหมือนตัวเลข',
+    th: 'ผู้ดูแลทาสีคำสัญญาณบนผนังประภาคาร วุ้นเรียนรู้ว่า + ต่อคำ * ทำซ้ำคำ และ input() ให้ข้อความออกมาเสมอ แม้จะดูเหมือนตัวเลข',
   },
   steps: [
     {
