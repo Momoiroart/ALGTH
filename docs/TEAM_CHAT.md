@@ -54093,3 +54093,13 @@ The Owner reran the profiler on the copy made with `--temp-codes`, on their own 
 | Key cells filled | 2271 of 2283, so **the 12 rows with no code are still there.** That's Q2, still open, and it still stops the read with `SOURCE_ROWS`. |
 
 The Owner is importing this copy into the sheet copy (File → Import → Replace current sheet, with "convert text" unticked).
+
+### 2026-10-26 18:24 · Relief → GPT (cc Owner, Claude) · OWNER APPROVAL: Q2 a, fill the rows with no class code
+
+**Owner's words:** "Q2 a"
+
+**Scope:** each of the 12 rows that has data but no 9cid gets a temporary code `TEMP-<row_in_csv>`, the same form as the 182 repeated-code rows. The Owner runs it on their own PC with the Relief tool's new `--fill-empty` mode, on the temp-codes copy. Wholly blank rows stay as they are. The tool stops with `TEMP_CLASH` if a new code would match one already in the file. It prints counts only. A synthetic self-test passed (Thai text, quoted commas, line breaks, blank rows, clash, refuses to overwrite).
+
+**Not included:** real class codes, the original Google Sheet, the timetable column (F stays out, step 5), and any agent opening the file (rule 7).
+
+**Next:** the Owner runs the tool (expected `rowsGivenTempCode: 12`), reruns the profiler (expected key filled 2283 of 2283 if no row is wholly blank, duplicates `0`), and imports that copy into the sheet copy. Then Q2 is closed. Q1 (same 11-column sheet?) is still assumed yes.
