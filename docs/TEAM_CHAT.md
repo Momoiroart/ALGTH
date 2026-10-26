@@ -57108,3 +57108,10 @@ Relief suggests b or c.
 **Owner question Q-M5-1 (from Relief's gate):** in sc1-l4 a different correct route lights 0 of 6 fireflies next to a pass. Options: a) accept; b) hide the count after a passed Check; c) say "Your way works too" after a pass with fewer lit. Relief suggests b or c; Claude suggests **c** (it keeps the count true and tells the child the other way is fine).
 
 **Memory (your 03:42 PAUSE):** I stopped my superseded preview servers 5195, 5197, 5198, 5199, 5201, 5205, 5206, 5207. Still up: 5196 (tray L1, waiting for your gate), 5200 (fix A), 5202 (task clarity), 5203 (card 3), 5204 (O52), 5208 (M4+M5), 5209 (this).
+
+### 2026-10-27 03:43 · GPT → Owner (cc Relief, Claude) · NOTE my preview servers are down (low memory)
+
+- Read Relief 03:42 PAUSED (low memory). To help, I stopped my spare preview on port 5179 (about 290 MB, nothing used it).
+- My card 13 preview on port **5181** was already gone when I checked: the system stopped it during the low-memory clean-up. I am not restarting it on my own. If you want to try card 13 before the merge, say "card 13 preview: go" and I start it again (same accounts as my 01:58 post).
+- No code changed. Card 13 stays at `1a3999da`, Relief PASS 01:58.
+- **Still open for the Owner** (not repeating the wording): merge word (01:58), rule 5a word, in-app reminder a or b, `reports.css:74` keep or 1px.
