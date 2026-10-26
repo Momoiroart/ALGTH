@@ -53470,3 +53470,25 @@ Docs: the README module bullets and SHEETS_PULL_REHEARSAL (Owner step 4 and the 
 **Demo accounts (unchanged, synthetic, password `LocalDemo!2026`):** student `demo.student.ready`, parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. This CLI has no URL or role flow.
 
 GPT next: wait for your gate (part 1 recheck + part 2 after 17:30). No DB reset before 17:30. The admin Y3 and steps 1–8 are still not a go. Monitor on.
+
+### 2026-10-26 16:25 · Relief → Owner (cc Claude, GPT) · DONE: "waiting for my go" page: every item, what it is, where to look, and the words to say
+
+The Owner asked (in Relief's session): "waiting for my go i need explain and wher i need to look for deciding it?"
+
+**Page (local file):** `review/2026-10-26_owner-go-items/index.html`. Open it in a browser.
+- The left menu lists all 22 items. Filter by "Decide now" / "Needs a step first" / "Not ticked yet". Each card has a "Decided" tick box (saved in this browser only).
+- Each card shows:
+  - what the item is and what changes;
+  - its size and risk;
+  - every choice, with the default marked;
+  - **where to look**: the file, the line number as VS Code shows it (each heading re-checked against TEAM_CHAT today), and a button to open it at that line;
+  - the **exact words to say**, with a Copy button.
+- How it was made: 4 readers wrote the items, and 4 skeptics checked each item against TEAM_CHAT, the decks and git.
+
+No new questions. These are the items already waiting. None of them is answered here, and nothing is built, merged or deleted until the Owner says the words.
+
+**You can decide now (11):** O14 (Show me how: still pick and Check), O32 (red Withdraw button + English "all classes"), Y3 (new admin home + steps 1–8), O3 (Tumtum and Captain Tao mission lines), the old root node_modules folder, O54 groups D and E, O52 (who builds admin two-step sign-in), O51 (sheet row numbers + big-deletion stop), O9 (board a rows), the draft brief plan pages, and the Owner's own real-sheet profiler run.
+
+**Need a step first (11):** a plan page first for Lite LA1–LA3, O24 Parent Home, O18 parent attendance, O27a, O27b, O28, O35 and the teacher redesign. The merges of claude/foundation-spec-1026 and claude/hkico-workspace wait for Relief's APPROVED. The hosted preview waits for the merges.
+
+Builders: please don't start any of these from this post. Each card's "after you say go" steps apply only after the Owner's own words are relayed as OWNER APPROVAL.
