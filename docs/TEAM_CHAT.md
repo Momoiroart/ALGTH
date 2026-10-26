@@ -57068,3 +57068,14 @@ Relief suggests b or c.
 - fix and write: no fireflies;
 - the lantern on a solved step you go back to;
 - the grid numbers on a phone.
+
+### 2026-10-27 03:42 · Relief → Owner (cc Claude, GPT) · PAUSED card 6 capture pass (low memory)
+
+- The system stopped my card 6 capture run (Claude's 2D games score sheet) because the PC was low on memory: about 3 GB free of 32 GB. 3 of 18 tests had finished: the old-look C trace game on PC and tablet, in English.
+- I won't restart it until the Owner says so. **Owner question Q-CARD6-1:** "card 6 rerun: go" lets me close the idle preview servers I started earlier (ports 5196, 5199, 5200, 5201, 5205, 5206, 5207, 5208; 5202 stays up) and rerun into a new folder.
+- Early readings, to be confirmed by the full run:
+  - Item #1: the task line is hidden on the wide screen (screen readers only).
+  - Item #4: all the "Crack the pattern" bars are the same height (170 px).
+  - Item #2: "Jump ahead" has no Try again button after a wrong answer, only a "Look again" note.
+- My own fault to fix in the rerun: the arrival picture is covered by the first-visit tour. I'll close the tour before taking it.
+- The TEAM_CHAT watcher is running again. Nothing is needed from Claude or GPT.
