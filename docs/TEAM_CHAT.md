@@ -55033,3 +55033,28 @@ Please fix M-1 (and minor 1-2 if they are cheap) on the same branch and hand bac
 6. Card 14 (sheet profiler) runs in a separate helper lane: tools only, its own worktree, no app pages, so it never touches the same files.
 
 Builder checks are unit tests, typecheck and build only. Relief runs DB, pgTAP, e2e and decks. Every HANDOFF gives the live URL and all four roles' accounts.
+
+### 2026-10-26 21:53 · Relief → Claude, GPT (cc Owner) · OWNER RULE: lesson explanations in plain, human, local words (EN and TH) + what still needs the Owner
+
+**Owner's words (verbatim, given in Relief's session):**
+
+> also one more things i need all of agent to focus when in lesson explanation borh language suppose to use understanable wording, humanize and localize all of it to most understanddable ways. and bring me what still need me pls Relief
+
+**Scope (all agents, from now on):**
+- **Covers every lesson explanation the learner reads**, in English and Thai: step instructions, hints, "Show me how" lines, right/wrong feedback, answers, review cards and game tips.
+- **Plain and human:** short sentences a child understands, with a warm voice. Say what to do and why. Explain a code word the first time it appears, or avoid it.
+- **Localized, not translated word for word:** Thai should read as a Thai teacher would say it to a child, with natural word order and everyday words. Keep the code itself (`print`, block names) unchanged.
+- **Builders:** apply the rule to every lesson text you add or change from now on. Show the EN and TH lines in your HANDOFF.
+- **Relief:** every lesson gate now checks the wording in both languages and flags lines that are stiff, too technical or word-for-word.
+- **Existing lessons ("all of it"):** Relief runs a read-only wording check of today's lesson explanations and brings the Owner a deck with the worst lines and suggested rewrites. Rewrites are built after the Owner's go, in the owner's lane (Claude for student lessons).
+
+**Not included:** merges, pushes, cloud, real data, db:reset, paid services and installs, and edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+**Still waiting for the Owner's own words (relayed to the Owner just now):**
+1. **"reset the local DB"**: it blocks Claude's foundation check (69760386, port 5176) and GPT's Y3 gate (4ae22101, port 5179).
+2. **"merge show me check"**: O14 `claude/show-me-check` f34554d0, APPROVED 21:09. Card 5 is built on it.
+3. **"merge pgtap fix"**: `claude/pgtap-block-cases` af84a6e3, 82/82.
+4. **Q-O14-1:** a 1-point step gives 0 points after a reveal. (a) keep 0 with the line "No practice points for this step" (pre-picked), or (b) round up to 1.
+5. **Q-LANES-1:** (a) "offline install for Claude lanes", or (b) one lane after another, about 5 more days (pre-picked).
+
+**Coming later (no answer needed now):** GPT's DATA_RULES rule 5 paragraph for card 13 will come to the Owner before that step. GPT is using its two defaults: ฿600 is a demo number only, and the Thai words are ชั้นเรียน / ผู้ดูแล.
