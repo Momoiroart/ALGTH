@@ -53,7 +53,7 @@ export const posnPy2L3: PyStepsLesson = {
         th: 'ดูเครื่องหมายคำพูดในบรรทัด 1 ให้ดี จอจะขึ้นอะไร อ่านทุกตัวเลือกให้ดี แล้วเลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'A value in quotes is text. Can a text ever be equal to the bool True, which has no quotes?',
+        en: 'A value in quotes is text. True with no quotes is a bool (a True/False value). Can text ever be equal to it?',
         th: 'ค่าที่มีเครื่องหมายคำพูดคือข้อความ ข้อความจะเท่ากับ True ที่ไม่มีเครื่องหมายคำพูดได้ไหม',
         math: [{ en: '"True" (text) and True (a bool) are different kinds of value', th: '"True" (ข้อความ) กับ True (ค่าความจริง) เป็นค่าคนละแบบ' }],
       },
@@ -121,8 +121,8 @@ export const posnPy2L3: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Captain Tao\'s road sign reads the fuel (a whole number), then the season: dry or wet. Line 1: long road if it is the dry season and the fuel is at least 30, otherwise short road. Line 2: dust in the dry season, puddles in the wet season. In the example we enter 40 and then dry, so the screen should show long road on the first line and dust on the second. Press \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ป้ายถนนของกัปตันเต่ารับปริมาณน้ำมัน (เลขจำนวนเต็ม) แล้วตามด้วยฤดู: dry หรือ wet บรรทัดที่ 1: long road ถ้าเป็นหน้าแล้งและน้ำมันมีอย่างน้อย 30 ไม่อย่างนั้นขึ้น short road บรรทัดที่ 2: dust ในหน้าแล้ง และ puddles ในหน้าฝน ในตัวอย่าง เราป้อน 40 แล้วตามด้วย dry จอจึงควรขึ้น long road ในบรรทัดแรก และ dust ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Captain Tao\'s road sign reads the fuel (a whole number), then the season: dry or wet.\nLine 1: long road if it is the dry season and the fuel is at least 30, otherwise short road.\nLine 2: dust in the dry season, puddles in the wet season.\nExample: we enter 40 and then dry, so the screen should show long road on the first line and dust on the second.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ป้ายถนนของกัปตันเต่ารับปริมาณน้ำมัน (เลขจำนวนเต็ม) แล้วตามด้วยฤดู: dry หรือ wet\nบรรทัดที่ 1: long road ถ้าเป็นหน้าแล้งและน้ำมันมีอย่างน้อย 30 ไม่อย่างนั้นขึ้น short road\nบรรทัดที่ 2: dust ในหน้าแล้ง และ puddles ในหน้าฝน\nตัวอย่าง: เราป้อน 40 แล้วตามด้วย dry จอจึงควรขึ้น long road ในบรรทัดแรก และ dust ในบรรทัดที่สอง\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'There is no error message here: the program runs but shows the wrong roads. Look at what dry and full hold, and at what the ifs compare them with.',
@@ -140,8 +140,8 @@ export const posnPy2L3: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Captain Tao drives by a dust rule. Write a program. Read: the speed s (a whole number), then yes or no: is there a dust storm? Print D if there is dust and s is more than 40, C if only one of the two is true, otherwise A. In the example we enter 50 and then no, so the screen should show C. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'กัปตันเต่าขับรถตามกฎฝุ่น {learner} ช่วยเขียนโปรแกรม ส่วนรับค่า: รับความเร็ว s (เลขจำนวนเต็ม) แล้วตามด้วย yes หรือ no ว่ามีพายุฝุ่นไหม พิมพ์ D ถ้ามีฝุ่นและ s มากกว่า 40, C ถ้าจริงแค่อย่างเดียว ไม่อย่างนั้นขึ้น A ในตัวอย่าง เราป้อน 50 แล้วตามด้วย no จอจึงควรขึ้น C กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Captain Tao drives by a dust rule. Write a program.\nRead: the speed s (a whole number), then yes or no: is there a dust storm?\nPrint D if there is dust and s is more than 40. Print C if only one of those two things is true. Otherwise print A.\nExample: we enter 50 and then no, so the screen should show C.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'กัปตันเต่าขับรถตามกฎฝุ่น {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับความเร็ว s (เลขจำนวนเต็ม) แล้วตามด้วย yes หรือ no ว่ามีพายุฝุ่นไหม\nให้จอขึ้น D ถ้ามีฝุ่นและ s มากกว่า 40 ขึ้น C ถ้าจริงแค่ข้อเดียวจากสองข้อนี้ ไม่อย่างนั้นขึ้น A\nตัวอย่าง: เราป้อน 50 แล้วตามด้วย no จอจึงควรขึ้น C\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Turn each fact into a True/False box first, then write one if / elif / else chain: both, then one of them, then neither.',
@@ -161,7 +161,7 @@ export const posnPy2L3: PyStepsLesson = {
       source: { en: 'POSN camp 1 selection test 2569, question 37 (its 11 lines as printed, the tab indents written as 4 spaces; the last print is ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 37 (11 บรรทัดตามที่พิมพ์ในข้อสอบ เขียนย่อหน้าแท็บเป็น 4 ช่อง ส่วน print บรรทัดสุดท้ายเราเพิ่มเอง)' },
       prompt: {
         en: 'Challenge from a real POSN paper! This program has no input. The last line prints three values on one line, with a space between them. Type only what shows on the screen, one line per print, not the code. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล บรรทัดสุดท้ายพิมพ์ 3 ค่าในบรรทัดเดียว คั่นด้วยเว้นวรรค พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องลอกโค้ด ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)',
+        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล บรรทัดสุดท้ายทำให้จอขึ้น 3 ค่าในบรรทัดเดียว คั่นด้วยเว้นวรรค พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องลอกโค้ด ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)',
       },
       ask: { kind: 'console' },
     },

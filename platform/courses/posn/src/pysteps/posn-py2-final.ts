@@ -17,8 +17,8 @@ export const posnPy2Final: PyStepsLesson = {
       prompt: { en: 'Have a guess. Being wrong is OK. These are two separate ifs, not a chain. What shows on the screen? Pick 1 card, then press \'Check\'.', th: 'ลองทายดูก่อน ผิดก็ไม่เป็นไร โค้ดนี้มี if สองตัวแยกกัน ไม่ใช่ชุดป้าย if / elif จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'X\nY', th: 'X\nY' }, note: { en: 'Two separate ifs: each one is checked. 5 > 1 and 5 > 3 are both True.', th: 'if สองตัวแยกกัน จึงตรวจทั้งคู่ 5 > 1 และ 5 > 3 เป็น True ทั้งคู่' } },
-        { id: 'b', text: { en: 'X', th: 'X' }, note: { en: 'X alone is what elif would do. These are two separate ifs, so the second one is checked too.', th: 'ขึ้น X อย่างเดียวคือสิ่งที่ elif จะทำ แต่นี่คือ if สองตัวแยกกัน ตัวที่สองจึงถูกตรวจด้วย' } },
-        { id: 'c', text: { en: 'Y', th: 'Y' }, note: { en: 'Check the first if too: is its question True or False?', th: 'ตรวจ if ตัวแรกด้วย คำถามของมันเป็น True หรือ False' } },
+        { id: 'b', text: { en: 'X', th: 'X' }, note: { en: 'X alone is what elif would do. These are two separate ifs, so Python checks the second one too.', th: 'ขึ้น X อย่างเดียวคือสิ่งที่ elif จะทำ แต่นี่คือ if สองตัวแยกกัน Python จึงตรวจตัวที่สองด้วย' } },
+        { id: 'c', text: { en: 'Y', th: 'Y' }, note: { en: 'Check the first if too: is its question True or False?', th: 'ตรวจ if ตัวแรกด้วย คำถามของ if ตัวนี้เป็น True หรือ False' } },
         { id: 'd', text: { en: 'Nothing is printed', th: 'ไม่มีอะไรขึ้นบนจอ' }, note: { en: 'Work out each question with k = 5, one if at a time.', th: 'ลองคิดทีละคำถามด้วย k = 5 ทีละ if' } },
       ] },
     },
@@ -26,8 +26,8 @@ export const posnPy2Final: PyStepsLesson = {
       id: 'learn', phase: 'learn', points: 2,
       prompt: { en: 'Which sentences are true? Tick 2, then press \'Check\'.', th: 'ข้อไหนจริงบ้าง {learner} เลือก 2 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'Separate ifs are each checked, even after one has printed.', th: 'if ที่แยกกันถูกตรวจทุกตัว แม้จะมีตัวหนึ่งพิมพ์ไปแล้ว' }, note: { en: 'True: each if is a sign of its own.', th: 'จริง: if แต่ละตัวเป็นป้ายของตัวเอง' } },
-        { id: 'b', text: { en: 'With elif, Python stops at the first true branch.', th: 'ถ้าใช้ elif Python จะหยุดที่ทางแรกที่เป็นจริง' }, note: { en: 'True: the rest of the chain is skipped.', th: 'จริง: ป้ายที่เหลือในชุดถูกข้าม' } },
+        { id: 'a', text: { en: 'Python checks every separate if, even after one of them has printed.', th: 'Python ตรวจ if ที่แยกกันทุกตัว ถึงจะมีตัวหนึ่งทำให้จอขึ้นไปแล้วก็ตาม' }, note: { en: 'True: each if is a sign of its own.', th: 'จริง: if แต่ละตัวเป็นป้ายแยกกัน' } },
+        { id: 'b', text: { en: 'With elif, Python stops at the first true branch.', th: 'ถ้าใช้ elif Python จะหยุดที่ทางแรกที่เป็นจริง' }, note: { en: 'True: the rest of the chain is skipped.', th: 'จริง: Python ข้ามป้ายที่เหลือในชุดไป' } },
         { id: 'c', text: { en: '!= means "is equal to".', th: '!= แปลว่า เท่ากับ' }, note: { en: 'Not true: != means "not equal".', th: 'ไม่จริง: != แปลว่า ไม่เท่ากับ' } },
         { id: 'd', text: { en: 'and is True when any part is True.', th: 'and เป็น True เมื่อมีส่วนใดส่วนหนึ่งเป็น True' }, note: { en: 'Not true: with and, every part must be True. Any part is enough only with or.', th: 'ไม่จริง: and ต้องจริงทุกส่วน ส่วนเดียวก็พอเฉพาะ or' } },
       ] },
@@ -59,8 +59,8 @@ export const posnPy2Final: PyStepsLesson = {
       ] },
   ],
   recap: {
-    en: 'Separate ifs are each checked on their own; elif stops at the first true one. and needs every part True, or needs one, and != means "not equal". Extra spaces inside a line, like A =   25, never change what the code does; the indent at the start of a line does.',
-    th: 'if ที่แยกกันถูกตรวจทุกตัว ส่วน elif หยุดที่ตัวแรกที่เป็นจริง and ต้องจริงทุกส่วน or จริงส่วนเดียวก็พอ และ != แปลว่า ไม่เท่ากับ ช่องว่างเกินภายในบรรทัด เช่น A =   25 ไม่เปลี่ยนการทำงานของโค้ด แต่การย่อหน้าต้นบรรทัดเปลี่ยนได้',
+    en: 'Python checks every separate if; elif stops at the first true one. and needs every part True, or needs one, and != means "not equal". Extra spaces inside a line, like A =   25, never change what the code does; the indent at the start of a line does.',
+    th: 'Python ตรวจ if ที่แยกกันทุกตัว ส่วน elif หยุดที่ตัวแรกที่เป็นจริง and ต้องจริงทุกส่วน or จริงส่วนเดียวก็พอ และ != แปลว่า ไม่เท่ากับ ช่องว่างเกินภายในบรรทัด เช่น A =   25 ไม่เปลี่ยนการทำงานของโค้ด แต่การย่อหน้าต้นบรรทัดเปลี่ยนได้',
   },
   notePrompt: { en: 'Which part of the question tried to trick you, and how will you spot it next time?', th: 'ส่วนไหนของโจทย์ที่พยายามหลอก และครั้งหน้าจะสังเกตอย่างไร' },
   trap: {

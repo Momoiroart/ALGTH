@@ -16,7 +16,7 @@ export const posnPy1Final: PyStepsLesson = {
       id: 'predict', phase: 'predict', points: 0,
       prompt: { en: 'Have a guess. Being wrong is OK. What does print(4 ** 3 ** 0) show? Pick 1 card, then press \'Check\'.', th: 'ลองทายดูก่อน ผิดก็ไม่เป็นไร print(4 ** 3 ** 0) จะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '1', th: '1' }, note: { en: 'That is (4 ** 3) ** 0 = 64 ** 0, working from the left. Python works a chain of ** from the right.', th: 'แบบนั้นคือ (4 ** 3) ** 0 = 64 ** 0 ซึ่งคิดจากซ้าย แต่ Python คิด ** ที่ต่อกันจากขวา' } },
+        { id: 'a', text: { en: '1', th: '1' }, note: { en: 'That is (4 ** 3) ** 0 = 64 ** 0, working from the left. Python works a chain of ** from the right.', th: 'แบบนั้นคิดจากซ้าย: (4 ** 3) ** 0 = 64 ** 0 แต่ Python คิด ** ที่ต่อกันจากขวา' } },
         { id: 'b', text: { en: '4', th: '4' }, note: { en: 'Python works ** from the right: 4 ** (3 ** 0) = 4 ** 1 = 4.', th: 'Python คิด ** จากขวา: 4 ** (3 ** 0) = 4 ** 1 = 4' } },
       ] },
     },
@@ -26,7 +26,7 @@ export const posnPy1Final: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'In 1 + 5 * 2, Python works out 5 * 2 first, so it gives 11.', th: 'ใน 1 + 5 * 2 Python คิด 5 * 2 ก่อน จึงได้ 11' }, note: { en: 'True: * comes before +, so 1 + 10 = 11.', th: 'จริง: * มาก่อน + จึงได้ 1 + 10 = 11' } },
         { id: 'b', text: { en: '2 ** 3 ** 2 means (2 ** 3) ** 2.', th: '2 ** 3 ** 2 หมายถึง (2 ** 3) ** 2' }, note: { en: 'Not true. Check which ** Python works out first when two sit in a row.', th: 'ไม่จริง ลองเช็กว่าถ้ามี ** สองตัวต่อกัน Python คิดตัวไหนก่อน' } },
-        { id: 'c', text: { en: '2 ** 3 ** 2 means 2 ** (3 ** 2).', th: '2 ** 3 ** 2 หมายถึง 2 ** (3 ** 2)' }, note: { en: 'True: the right-hand ** goes first, so 3 ** 2 = 9, then 2 ** 9.', th: 'จริง: ** ทางขวาคิดก่อน จึงได้ 3 ** 2 = 9 แล้วค่อย 2 ** 9' } },
+        { id: 'c', text: { en: '2 ** 3 ** 2 means 2 ** (3 ** 2).', th: '2 ** 3 ** 2 หมายถึง 2 ** (3 ** 2)' }, note: { en: 'True: the right-hand ** goes first, so 3 ** 2 = 9, then 2 ** 9.', th: 'จริง: Python คิด ** ทางขวาก่อน จึงได้ 3 ** 2 = 9 แล้วค่อย 2 ** 9' } },
         { id: 'd', text: { en: 'In 3 *2 **2 the missing space joins 3 and 2 first, so it means (3 * 2) ** 2.', th: 'ใน 3 *2 **2 การไม่เว้นวรรคทำให้ 3 กับ 2 ติดกันก่อน จึงหมายถึง (3 * 2) ** 2' }, note: { en: 'Not true: spaces never change the order. ** still goes first: 3 * (2 ** 2) = 12.', th: 'ไม่จริง: การเว้นวรรคไม่เปลี่ยนลำดับการคิด ** ยังคิดก่อน: 3 * (2 ** 2) = 12' } },
       ] },
     },
@@ -69,6 +69,6 @@ export const posnPy1Final: PyStepsLesson = {
   trap: {
     line: 4, code: 'x = a + c *2 **a**b', habit: null,
     trap: { en: 'c *2 is written close together, and ** seems to go left to right like + and *.', th: 'c *2 เขียนติดกัน และดูเหมือน ** จะคิดจากซ้ายไปขวาเหมือน + กับ *' },
-    rule: { en: 'Spaces never change the order. ** goes first, from the right: 2 ** a ** b = 2 ** (a ** b); then *, then +.', th: 'การเว้นวรรคไม่เปลี่ยนลำดับการคิด ** คิดก่อนและคิดจากขวา: 2 ** a ** b = 2 ** (a ** b) จากนั้น * แล้วจึง +' },
+    rule: { en: 'Spaces never change the order. ** goes first, from the right: 2 ** a ** b = 2 ** (a ** b); then *, then +.', th: 'การเว้นวรรคไม่เปลี่ยนลำดับการคิด Python คิด ** ก่อน และคิดจากขวา: 2 ** a ** b = 2 ** (a ** b) จากนั้น * แล้วจึง +' },
   },
 };

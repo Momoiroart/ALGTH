@@ -16,10 +16,10 @@ export const posnPy3L4: PyStepsLesson = {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
         en: 'Have a guess, no points. The if sits inside the loop. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน if อยู่ในลูป จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน if อยู่ในลูป (loop: ส่วนที่ทำซ้ำ) จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'odd', th: 'odd' }, note: { en: 'The if is checked in every round, not once.', th: 'if ถูกตรวจทุกรอบ ไม่ใช่ครั้งเดียว' } },
+        { id: 'a', text: { en: 'odd', th: 'odd' }, note: { en: 'The if is checked in every round, not once.', th: 'Python ตรวจ if ทุกรอบ ไม่ใช่ครั้งเดียว' } },
         { id: 'b', text: { en: 'even\neven', th: 'even\neven' }, note: { en: 'The odd rounds go to the else road.', th: 'รอบที่เป็นเลขคี่ไปทาง else' } },
         { id: 'c', text: { en: 'odd\neven\nodd\neven', th: 'odd\neven\nodd\neven' }, note: { en: 'n is 1, 2, 3, 4, and every round checks the if again: odd, even, odd, even.', th: 'n เป็น 1, 2, 3, 4 ทุกรอบตรวจ if ใหม่ จึงได้ odd, even, odd, even' } },
         { id: 'd', text: { en: 'odd\neven', th: 'odd\neven' }, note: { en: 'The loop goes on longer than that. Write n at every check and count the rounds.', th: 'ลูปทำงานนานกว่านั้น ลองเขียนค่า n ทุกครั้งที่ตรวจ แล้วนับจำนวนรอบ' } },
@@ -37,7 +37,7 @@ export const posnPy3L4: PyStepsLesson = {
         math: [{ en: 'total: 0 → 1 → 11 → 12', th: 'total: 0 → 1 → 11 → 12' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'The if is checked once in every round.', th: 'if ถูกตรวจหนึ่งครั้งในทุกรอบ' }, note: { en: 'Yes: k = 1, 2, 3 each meet the if.', th: 'ใช่ k = 1, 2, 3 ผ่าน if รอบละครั้ง' } },
+        { id: 'a', text: { en: 'The if is checked once in every round.', th: 'Python ตรวจ if รอบละหนึ่งครั้ง' }, note: { en: 'Yes: k = 1, 2, 3 each meet the if.', th: 'ใช่ k = 1, 2, 3 ผ่าน if รอบละครั้ง' } },
         { id: 'b', text: { en: 'total keeps its value from round to round, so each round adds onto it.', th: 'total เก็บค่าไว้ข้ามรอบ แต่ละรอบจึงบวกเพิ่มจากเดิม' }, note: { en: 'Yes: 0 → 1 → 11 → 12.', th: 'ใช่ 0 → 1 → 11 → 12' } },
         { id: 'c', text: { en: 'k = k + 1 belongs to the else.', th: 'k = k + 1 เป็นของ else' }, note: { en: 'It has the same indent as if, so it runs every round.', th: 'บรรทัดนี้ย่อหน้าเท่ากับ if จึงทำงานทุกรอบ' } },
         { id: 'd', text: { en: 'print(total) runs in every round.', th: 'print(total) ทำงานทุกรอบ' }, note: { en: 'It has no indent, so it runs once, after the loop.', th: 'บรรทัดนี้ไม่ได้ย่อหน้า จึงทำงานครั้งเดียวหลังลูป' } },
@@ -69,7 +69,7 @@ export const posnPy3L4: PyStepsLesson = {
       },
       hint: {
         en: 'Check the indent of x = x + 1: it decides whether x moves in every round.',
-        th: 'ดูย่อหน้าของ x = x + 1 ซึ่งบอกว่า x ขยับทุกรอบหรือไม่',
+        th: 'ดูย่อหน้าของ x = x + 1 ย่อหน้านี้บอกว่า x ขยับทุกรอบหรือไม่',
         math: [
           { en: 'x: 1 → 2 → 3 → 4 → 5', th: 'x: 1 → 2 → 3 → 4 → 5' },
           { en: 'c: 0 → 0 → 1 → 1 → 2', th: 'c: 0 → 0 → 1 → 1 → 2' },
@@ -87,7 +87,7 @@ export const posnPy3L4: PyStepsLesson = {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
         en: 'One test is missing on line 4 (the ____). Pick the test that makes the program print 12, then press \'Check\'. If it is not right, you will see what that test really does, and you can try another.',
-        th: 'บรรทัด 4 มีเงื่อนไขหายไป (ตรง ____) เลือกเงื่อนไขที่ทำให้โปรแกรมพิมพ์ 12 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเงื่อนไขนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        th: 'บรรทัด 4 มีเงื่อนไขหายไป (ตรง ____) เลือกเงื่อนไขที่ทำให้จอขึ้น 12 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเงื่อนไขนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
       },
       hint: {
         en: 'Which of the numbers in the loop add up to 12? Find what they have in common.',
@@ -126,27 +126,27 @@ export const posnPy3L4: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana logs the oxpecker birds riding the zebras. Zebras numbered 1 to n cross the river. An even-numbered zebra carries 2 birds, an odd one carries 1. Read n and print the total number of birds, once. In the example we enter 3, so the screen should show 4, on one line. Press \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'นานาจดจำนวนนกบนหลังม้าลาย ม้าลายหมายเลข 1 ถึง n ข้ามแม่น้ำ ม้าลายเลขคู่มีนก 2 ตัว เลขคี่มีนก 1 ตัว รับค่า n แล้วพิมพ์จำนวนนกทั้งหมดครั้งเดียว ในตัวอย่าง ป้อน 3 จอควรขึ้น 4 บรรทัดเดียว {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Nana logs the oxpecker birds riding the zebras. Zebras numbered 1 to n cross the river.\nRead: n.\nWork out: an even-numbered zebra carries 2 birds, an odd one carries 1.\nPrint: the total number of birds, once.\nExample: we enter 3, so the screen should show 4, on one line.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'นานาจดจำนวนนกบนหลังม้าลาย ม้าลายหมายเลข 1 ถึง n ข้ามแม่น้ำ\nส่วนรับค่า: รับค่า n\nส่วนคำนวณ: ม้าลายเลขคู่มีนก 2 ตัว เลขคี่มีนก 1 ตัว\nส่วนแสดงผล: ให้จอขึ้นจำนวนนกทั้งหมดครั้งเดียว\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น 4 บรรทัดเดียว\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโค้ด) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Read the error line first: what must come under else:? Then ask how many times the total should show.',
         th: 'อ่านบรรทัดที่แจ้งข้อผิดพลาดก่อน: ใต้ else: ต้องมีอะไร จากนั้นถามว่ายอดรวมควรขึ้นกี่ครั้ง',
         math: [
-          { en: 'a block under if or else goes one step further in', th: 'ส่วนที่อยู่ใต้ if หรือ else ต้องย่อหน้าเข้าไปอีกขั้น' },
+          { en: 'the lines under if or else go one step further in', th: 'ส่วนที่อยู่ใต้ if หรือ else ต้องย่อหน้าเข้าไปอีกขั้น' },
           { en: 'a line at the if\'s indent runs every round; a line with no indent runs once after the loop', th: 'บรรทัดที่ย่อหน้าเท่ากับ if ทำงานทุกรอบ บรรทัดที่ไม่ได้ย่อหน้าทำงานครั้งเดียวหลังลูป' },
           { en: 'birds = n + (n // 2): each zebra 1, and each even one 1 more', th: 'จำนวนนก = n + (n // 2): ม้าลายทุกตัวมี 1 ตัว และตัวเลขคู่มีเพิ่มอีก 1' },
         ],
       },
       ask: { kind: 'code', mode: 'fix', showHow: 'partial',
         starter: 'n = int(input())\nk = 1\nbirds = 0\nwhile k <= n:\n    if k % 2 == 0:\n        birds = birds + 2\n    else:\n    birds = birds + 1\n    k = k + 1\n    print(birds)\n',
-        visibleCases: [{ id: 'case-1', input: ['3'], expected: ['4'] }], skeleton: 'n = int(input())\nk = 1\nbirds = 0\nwhile k <= n:\n    if k % 2 == 0:\n        birds = birds + 2\n    # check: else lines up with if; its line goes one step further in\n    ___:\n        birds = birds + ___\n    k = ___\n# check: print the total once, after the loop\nprint(___)\n', skeletonTh: 'n = int(input())\nk = 1\nbirds = 0\nwhile k <= n:\n    if k % 2 == 0:\n        birds = birds + 2\n    # ตรวจดู: else ต้องตรงกับ if และบรรทัดของมันต้องย่อหน้าเข้าไปอีกขั้น\n    ___:\n        birds = birds + ___\n    k = ___\n# ตรวจดู: พิมพ์ยอดรวมครั้งเดียว หลังจบลูป\nprint(___)\n' },
+        visibleCases: [{ id: 'case-1', input: ['3'], expected: ['4'] }], skeleton: 'n = int(input())\nk = 1\nbirds = 0\nwhile k <= n:\n    if k % 2 == 0:\n        birds = birds + 2\n    # check: else lines up with if; the line under else goes one step further in\n    ___:\n        birds = birds + ___\n    k = ___\n# check: print the total once, after the loop\nprint(___)\n', skeletonTh: 'n = int(input())\nk = 1\nbirds = 0\nwhile k <= n:\n    if k % 2 == 0:\n        birds = birds + 2\n    # ตรวจดู: else ต้องตรงกับ if และบรรทัดใต้ else ต้องย่อหน้าเข้าไปอีกขั้น\n    ___:\n        birds = birds + ___\n    k = ___\n# ตรวจดู: ให้จอขึ้นยอดรวมครั้งเดียว หลังจบลูป\nprint(___)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Even zebras go to the left bank, odd ones to the right. Write a program. Read: a whole number x. For each number from x up to 7: add it to the even total if it is even, or to the odd total if it is odd. Print the even total on the first line, then the odd total on the second. In the example we enter 1, so the screen should show 12 on the first line and 16 on the second. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'ม้าลายเลขคู่ไปฝั่งซ้าย เลขคี่ไปฝั่งขวา {learner} ช่วยเขียนโปรแกรม รับเลขจำนวนเต็ม x แล้วบวกเลขตั้งแต่ x ถึง 7 เลขคู่รวมไว้ในยอดเลขคู่ เลขคี่รวมไว้ในยอดเลขคี่ บรรทัดที่ 1 พิมพ์ยอดเลขคู่ บรรทัดที่ 2 พิมพ์ยอดเลขคี่ ในตัวอย่าง ป้อน 1 จอควรขึ้น 12 ในบรรทัดแรก และ 16 ในบรรทัดที่สอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Even zebras go to the left bank, odd ones to the right. Write a program.\nRead: a whole number x.\nWork out: for each number from x up to 7, add it to the even total if it is even, or to the odd total if it is odd.\nPrint: the even total on the first line, then the odd total on the second.\nExample: we enter 1, so the screen should show 12 on the first line and 16 on the second.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'ม้าลายเลขคู่ไปฝั่งซ้าย เลขคี่ไปฝั่งขวา {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับเลขจำนวนเต็ม x\nส่วนคำนวณ: ไล่เลขตั้งแต่ x ถึง 7 ถ้าเป็นเลขคู่ให้บวกเข้ายอดเลขคู่ ถ้าเป็นเลขคี่ให้บวกเข้ายอดเลขคี่\nส่วนแสดงผล: บรรทัดที่ 1 ให้จอขึ้นยอดเลขคู่ บรรทัดที่ 2 ขึ้นยอดเลขคี่\nตัวอย่าง: เราป้อน 1 จอจึงควรขึ้น 12 ในบรรทัดแรก และ 16 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Two totals, both start at 0. In every round one if/else picks which total grows, then x moves on.',
@@ -191,13 +191,13 @@ export const posnPy3L4: PyStepsLesson = {
       ] },
   ],
   recap: {
-    en: 'An if inside a loop is checked again in every round, and each round picks one road. A total keeps its value between rounds, so it adds up. The update line sits at the if\'s indent so it runs every round, and the line with no indent runs once after the loop.',
-    th: 'if ที่อยู่ในลูปถูกตรวจใหม่ทุกรอบ และแต่ละรอบเลือกทางเดียว ยอดรวมเก็บค่าไว้ข้ามรอบ จึงบวกสะสมไปเรื่อย ๆ บรรทัดเพิ่มค่าต้องย่อหน้าเท่ากับ if จึงทำงานทุกรอบ ส่วนบรรทัดที่ไม่ได้ย่อหน้าทำงานครั้งเดียวหลังจบลูป',
+    en: 'Python checks an if inside a loop again in every round, and each round picks one road. A total keeps its value between rounds, so it adds up. The line that moves x on sits at the if\'s indent, so it runs every round. The line with no indent runs once after the loop.',
+    th: 'Python ตรวจ if ที่อยู่ในลูปใหม่ทุกรอบ และแต่ละรอบเลือกทางเดียว ยอดรวมเก็บค่าไว้ข้ามรอบ จึงบวกสะสมไปเรื่อย ๆ บรรทัดเพิ่มค่าต้องย่อหน้าเท่ากับ if จึงทำงานทุกรอบ ส่วนบรรทัดที่ไม่ได้ย่อหน้าทำงานครั้งเดียวหลังจบลูป',
   },
   notePrompt: { en: 'How can you tell which lines run every round and which run only in one branch?', th: 'ดูอย่างไรว่าบรรทัดไหนทำงานทุกรอบ และบรรทัดไหนทำงานเฉพาะในทางเดียว' },
   trap: {
     line: 9, code: 'print(x+y)', habit: null,
-    trap: { en: 'x seems to be 7 after the loop, the last number that had a round.', th: 'ดูเหมือนหลังจบลูป x จะเป็น 7 ซึ่งเป็นเลขสุดท้ายที่ได้ทำงาน' },
+    trap: { en: 'x seems to be 7 after the loop, the last number that had a round.', th: 'ดูเหมือนหลังจบลูป x จะเป็น 7 เพราะ 7 เป็นเลขสุดท้ายที่ได้ทำรอบ' },
     rule: { en: 'The loop stops only when its check is False, so x leaves the loop as 8, one past the last round.', th: 'ลูปหยุดเมื่อเงื่อนไขเป็น False เท่านั้น x จึงออกจากลูปเป็น 8 เกินรอบสุดท้ายไปหนึ่ง' },
   },
 };

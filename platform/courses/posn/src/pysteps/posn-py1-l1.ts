@@ -46,7 +46,7 @@ export const posnPy1L1: PyStepsLesson = {
       id: 'repeat', phase: 'practise', program: 'repeat', points: 2,
       prompt: {
         en: '* also works with text: it repeats the text. What shows on the screen? Read every choice carefully, then pick 1 and press \'Check\'.',
-        th: 'เครื่องหมาย * ใช้กับข้อความได้ด้วย จะเป็นการทำข้อความซ้ำ จอจะขึ้นอะไร อ่านทุกตัวเลือกให้ดี แล้วเลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'เครื่องหมาย * ใช้กับข้อความได้ด้วย จะเป็นการทำข้อความซ้ำ จอจะขึ้นอะไร อ่านทุกตัวเลือกให้ดี เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Text * a whole number makes copies of the text. Count how many copies, then compare each choice with the text letter by letter.',
@@ -115,8 +115,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Wun\'s program reads 2 whole numbers: first the coins Wun has, then the coins a friend gives. It should show 2 lines: all the coins together, then the coins left after Wun buys a kite for 5 coins. In the example we enter 12 and then 8. The screen should show 20 on the first line and 15 on the second. Press \'Run\' to see what happens now, fix the bug, then press \'Check\'.',
-        th: 'โปรแกรมของวุ้นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือเหรียญที่วุ้นมี ตัวที่สองคือเหรียญที่เพื่อนให้ จอควรขึ้น 2 บรรทัด: เหรียญทั้งหมดรวมกัน แล้วตามด้วยเหรียญที่เหลือหลังวุ้นซื้อว่าวราคา 5 เหรียญ ในตัวอย่าง เราป้อน 12 แล้วตามด้วย 8 จอควรขึ้น 20 ในบรรทัดแรก และ 15 ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Wun\'s program reads 2 whole numbers: first the coins Wun has, then the coins a friend gives.\nIt should show 2 lines: all the coins together, then the coins left after Wun buys a kite for 5 coins.\nExample: we enter 12, then 8. The screen should show 20 on the first line and 15 on the second.\nPress \'Run\' to see what happens now. Fix the bug, then press \'Check\'.',
+        th: 'โปรแกรมของวุ้นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือเหรียญที่วุ้นมี ตัวที่สองคือเหรียญที่เพื่อนให้\nจอควรขึ้น 2 บรรทัด: เหรียญทั้งหมดรวมกัน แล้วตามด้วยเหรียญที่เหลือหลังวุ้นซื้อว่าวราคา 5 เหรียญ\nตัวอย่าง: เราป้อน 12 แล้วตามด้วย 8 จอควรขึ้น 20 ในบรรทัดแรก และ 15 ในบรรทัดที่สอง\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Read the error first: which line stops? Look at what kind of value each box holds when that line runs.',
@@ -135,12 +135,12 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Wun plants a rectangle-shaped garden. Write a program in 3 parts. Read: 2 whole numbers, first the length of the garden, then its width (in metres). Work out: the area and the perimeter (the fence all the way round). Print: the area on the first line, then the perimeter on the second line. In the example we enter 4 and then 3. The screen should show 12 on the first line and 14 on the second. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'วุ้นปลูกสวนรูปสี่เหลี่ยมผืนผ้า {learner} ช่วยวุ้นเขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือความยาวของสวน ตัวที่สองคือความกว้าง (หน่วยเป็นเมตร) ส่วนคำนวณ: หาพื้นที่และความยาวรอบรูป (รั้วที่ล้อมรอบสวน) ส่วนแสดงผล: พิมพ์พื้นที่ในบรรทัดแรก แล้วพิมพ์ความยาวรอบรูปในบรรทัดที่สอง ในตัวอย่าง เราป้อน 4 แล้วตามด้วย 3 จอควรขึ้น 12 ในบรรทัดแรก และ 14 ในบรรทัดที่สอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Wun plants a rectangle-shaped garden. Write a program in 3 parts.\nRead: 2 whole numbers, first the length of the garden, then its width (in metres).\nWork out: the area and the perimeter (the fence all the way round).\nPrint: the area on the first line, then the perimeter on the second line.\nExample: we enter 4, then 3. The screen should show 12 on the first line and 14 on the second.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'วุ้นปลูกสวนรูปสี่เหลี่ยมผืนผ้า {learner} ช่วยวุ้นเขียนโปรแกรม 3 ส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือความยาวของสวน ตัวที่สองคือความกว้าง (หน่วยเป็นเมตร)\nส่วนคำนวณ: หาพื้นที่และความยาวรอบรูป (รั้วที่ล้อมรอบสวน)\nส่วนแสดงผล: ให้จอขึ้นพื้นที่ในบรรทัดแรก แล้วขึ้นความยาวรอบรูปในบรรทัดที่สอง\nตัวอย่าง: เราป้อน 4 แล้วตามด้วย 3 จอควรขึ้น 12 ในบรรทัดแรก และ 14 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Read each number into its own box with int(input()). Then use the two formulas, and print each answer with its own print.',
-        th: 'รับเลขแต่ละตัวใส่กล่องของมันเองด้วย int(input()) แล้วใช้สูตร 2 สูตรนี้ จากนั้นพิมพ์คำตอบแต่ละตัวด้วย print ของมันเอง',
+        en: 'Read each number into a separate box with int(input()). Then use the two formulas, and print each answer with a separate print.',
+        th: 'รับเลขแต่ละตัวใส่กล่องแยกกันด้วย int(input()) แล้วใช้สูตร 2 สูตรนี้ จากนั้นใช้ print แยกกัน คำตอบละ 1 ครั้ง',
         math: [
           { en: 'area = length × width', th: 'พื้นที่ = ความยาว × ความกว้าง' },
           { en: 'perimeter = 2 × (length + width)', th: 'ความยาวรอบรูป = 2 × (ความยาว + ความกว้าง)' },
@@ -148,11 +148,11 @@ export const posnPy1L1: PyStepsLesson = {
       },
       ask: { kind: 'code', mode: 'write',
         starter: '# 1. Read the length, then the width (whole numbers)\n\n# 2. Work out the area and the perimeter\n\n# 3. Print the area, then the perimeter\n',
-        visibleCases: [{ id: 'case-1', input: ['4', '3'], expected: ['12', '14'] }], skeleton: '# 1. Read: the length, then the width (whole numbers)\nlength = int(input())\nwidth = ___\n# 2. Work out: area = length × width, perimeter = 2 × (length + width)\narea = ___\nperimeter = ___\n# 3. Print: the area, then the perimeter\nprint(___)\nprint(___)\n', skeletonTh: '# 1. รับค่า: ความยาว แล้วตามด้วยความกว้าง (จำนวนเต็ม)\nlength = int(input())\nwidth = ___\n# 2. คำนวณ: พื้นที่ = ความยาว × ความกว้าง, เส้นรอบรูป = 2 × (ความยาว + ความกว้าง)\narea = ___\nperimeter = ___\n# 3. แสดงผล: พื้นที่ แล้วตามด้วยเส้นรอบรูป\nprint(___)\nprint(___)\n' },
+        visibleCases: [{ id: 'case-1', input: ['4', '3'], expected: ['12', '14'] }], skeleton: '# 1. Read: the length, then the width (whole numbers)\nlength = int(input())\nwidth = ___\n# 2. Work out: area = length × width, perimeter = 2 × (length + width)\narea = ___\nperimeter = ___\n# 3. Print: the area, then the perimeter\nprint(___)\nprint(___)\n', skeletonTh: '# 1. รับค่า: ความยาว แล้วตามด้วยความกว้าง (จำนวนเต็ม)\nlength = int(input())\nwidth = ___\n# 2. คำนวณ: พื้นที่ = ความยาว × ความกว้าง, ความยาวรอบรูป = 2 × (ความยาว + ความกว้าง)\narea = ___\nperimeter = ___\n# 3. แสดงผล: พื้นที่ แล้วตามด้วยความยาวรอบรูป\nprint(___)\nprint(___)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
-      source: { en: 'POSN camp 1 selection test 2568, question 36 (the first round of its loop written out, lines as printed; the last two prints are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 36 (เขียนรอบแรกของลูปออกมาทีละบรรทัด บรรทัดตามที่พิมพ์ในข้อสอบ ส่วน print สองบรรทัดสุดท้ายเราเพิ่มเอง)' },
+      source: { en: 'POSN camp 1 selection test 2568, question 36 (the first round of its loop written out, lines as printed; the last two prints are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 36 (เขียนรอบแรกของลูป (loop: ส่วนที่ทำซ้ำ) ออกมาทีละบรรทัด บรรทัดตามที่พิมพ์ในข้อสอบ ส่วน print สองบรรทัดสุดท้ายเราเพิ่มเอง)' },
       prompt: {
         en: 'Challenge from a real POSN paper! This program has no input. print(a, b) shows a, then one space, then b. Type only what shows on the screen, one line per print, not the code. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).',
         th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล print(a, b) จะแสดง a เว้น 1 ช่อง แล้วตามด้วย b พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องลอกโค้ด ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)',

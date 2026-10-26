@@ -45,8 +45,8 @@ export const posnPy1L4: PyStepsLesson = {
         th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูช่อง \'กล่อง\' ว่า same กับ big ได้ค่าอะไร 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Look at the line same = a == b. Which sign puts something into the box same, and which part is worked out first? Then hold each sentence up against what the boxes hold.',
-        th: 'ดูบรรทัด same = a == b ว่าเครื่องหมายไหนใส่ค่าลงกล่อง same และส่วนไหนถูกคิดออกมาก่อน แล้วเทียบแต่ละข้อกับค่าที่อยู่ในกล่อง',
+        en: 'Look at the line same = a == b. Which sign puts something into the box same, and which part does Python work out first? Then check each sentence against what is in the boxes.',
+        th: 'ดูบรรทัด same = a == b ว่าเครื่องหมายไหนใส่ค่าลงกล่อง same และ Python คิดส่วนไหนก่อน แล้วเทียบแต่ละข้อกับค่าในกล่อง',
         math: [
           { en: 'a == b asks: is a equal to b? → True or False', th: 'a == b ถามว่า a เท่ากับ b ไหม → ได้ True หรือ False' },
           { en: 'a > 10 asks: is a bigger than 10? → True or False', th: 'a > 10 ถามว่า a มากกว่า 10 ไหม → ได้ True หรือ False' },
@@ -141,11 +141,11 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Wun\'s boat takes children aged 10 to 14. The program reads an age (a whole number) and should show 3 lines: 1) is the age from 10 to 14? 2) is the age exactly 12? 3) is the age NOT from 10 to 14? Each line is True or False. In the example we enter 15, so the screen should show False, False, then True. Press \'Run\' to see what it does now, fix it, then press \'Check\'. Careful: there may be more than one bug.',
-        th: 'เรือของวุ้นรับเด็กอายุ 10 ถึง 14 ปี โปรแกรมรับอายุ (เลขจำนวนเต็ม) แล้วจอควรขึ้น 3 บรรทัด: 1) อายุอยู่ในช่วง 10 ถึง 14 ไหม 2) อายุเท่ากับ 12 พอดีไหม 3) อายุไม่อยู่ในช่วง 10 ถึง 14 ใช่ไหม แต่ละบรรทัดเป็น True หรือ False ในตัวอย่าง เราป้อน 15 จอจึงควรขึ้น False, False แล้วตามด้วย True กด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร แก้ให้ถูก แล้วกด \'ตรวจคำตอบ\' {learner} ระวังนะ บั๊กอาจมีมากกว่า 1 ที่',
+        en: 'Wun\'s boat takes children aged 10 to 14.\nThe program reads an age (a whole number) and should show 3 lines: 1) is the age from 10 to 14? 2) is the age exactly 12? 3) is the age NOT from 10 to 14? Each line is True or False.\nExample: we enter 15, so the screen should show False, False, then True.\nPress \'Run\' to see what it does now, fix it, then press \'Check\'. Careful: there may be more than one bug.',
+        th: 'เรือของวุ้นรับเด็กอายุ 10 ถึง 14 ปี\nโปรแกรมรับอายุ (เลขจำนวนเต็ม) แล้วจอควรขึ้น 3 บรรทัด: 1) อายุอยู่ในช่วง 10 ถึง 14 ไหม 2) อายุเท่ากับ 12 พอดีไหม 3) อายุไม่อยู่ในช่วง 10 ถึง 14 ใช่ไหม แต่ละบรรทัดเป็น True หรือ False\nตัวอย่าง: เราป้อน 15 จอจึงควรขึ้น False, False แล้วตามด้วย True\nกด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร แก้ให้ถูก แล้วกด \'ตรวจคำตอบ\' {learner} ระวังนะ บั๊ก (bug: จุดที่ผิดในโปรแกรม) อาจมีมากกว่า 1 ที่',
       },
       hint: {
-        en: 'Read the error first: which line stops? After each fix, press \'Run\' again and hold each line up against the three questions.',
+        en: 'Read the error first: which line stops? After each fix, press \'Run\' again and compare each line with the three questions.',
         th: 'อ่านข้อความแจ้งข้อผิดพลาดก่อนว่าหยุดที่บรรทัดไหน แก้แต่ละครั้งแล้วกด \'รัน\' ใหม่ แล้วเทียบแต่ละบรรทัดกับคำถามสามข้อ',
         math: [
           { en: 'From 10 to 14: the age is at least 10 and at most 14 (both must be true)', th: 'ช่วง 10 ถึง 14: อายุอย่างน้อย 10 และไม่เกิน 14 (ต้องจริงทั้งสองข้อ)' },
@@ -160,12 +160,12 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Wun rolls two dice. Write a program in 3 parts. Read: 2 whole numbers, the first dice a, then the second dice b. Work out and print 3 lines, each True or False: 1) is it a double (both dice the same)? 2) is the total more than 7? 3) is at least one dice a 6? In the example we enter 3 and then 5. The screen should show False on the first line, True on the second and False on the third. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'วุ้นทอยลูกเต๋า 2 ลูก เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือลูกเต๋าลูกแรก a ตัวที่สองคือลูกเต๋าลูกที่สอง b ส่วนคำนวณและแสดงผล: พิมพ์ 3 บรรทัด แต่ละบรรทัดเป็น True หรือ False 1) ได้แต้มเท่ากันทั้งสองลูกไหม 2) ผลรวมมากกว่า 7 ไหม 3) มีลูกใดลูกหนึ่งได้ 6 ไหม ในตัวอย่าง เราป้อน 3 แล้วตามด้วย 5 จอควรขึ้น False ในบรรทัดแรก True ในบรรทัดที่สอง และ False ในบรรทัดที่สาม {learner} กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Wun rolls two dice. Write a program in 3 parts.\nRead: 2 whole numbers, the first dice a, then the second dice b.\nWork out and print 3 lines, each True or False: 1) is it a double (both dice the same)? 2) is the total more than 7? 3) is at least one dice a 6?\nExample: we enter 3, then 5. The screen should show False on the first line, True on the second and False on the third.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'วุ้นทอยลูกเต๋า 2 ลูก เขียนโปรแกรม 3 ส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือลูกเต๋าลูกแรก a ตัวที่สองคือลูกเต๋าลูกที่สอง b\nส่วนคำนวณและแสดงผล: ให้จอขึ้น 3 บรรทัด แต่ละบรรทัดเป็น True หรือ False 1) ได้แต้มเท่ากันทั้งสองลูกไหม 2) ผลรวมมากกว่า 7 ไหม 3) มีลูกใดลูกหนึ่งได้ 6 ไหม\nตัวอย่าง: เราป้อน 3 แล้วตามด้วย 5 จอควรขึ้น False ในบรรทัดแรก True ในบรรทัดที่สอง และ False ในบรรทัดที่สาม\n{learner} กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Read each dice into its own box with int(input()). Each line is one print of one question.',
-        th: 'รับลูกเต๋าแต่ละลูกใส่กล่องของมันเองด้วย int(input()) แต่ละบรรทัดคือ print หนึ่งครั้งของคำถามหนึ่งข้อ',
+        th: 'รับลูกเต๋าแต่ละลูกใส่กล่องแยกกันด้วย int(input()) แล้วใช้ print 1 ครั้งต่อคำถาม 1 ข้อ บรรทัดละข้อ',
         math: [
           { en: 'A double: the first dice equals the second', th: 'แต้มเท่ากันทั้งสองลูก: ลูกแรกเท่ากับลูกที่สอง' },
           { en: 'Total more than 7: add first, then compare (3 + 5 = 8, and 8 > 7 is True)', th: 'ผลรวมมากกว่า 7: บวกก่อนแล้วค่อยเปรียบเทียบ (3 + 5 = 8 และ 8 > 7 เป็น True)' },
@@ -173,14 +173,14 @@ export const posnPy1L4: PyStepsLesson = {
         ] },
       ask: { kind: 'code', mode: 'write', showHow: 'partial',
         starter: '# 1. Read the two dice: a, then b (whole numbers)\n\n# 2. Print: is it a double?\n\n# 3. Print: is the total more than 7?\n\n# 4. Print: is at least one dice a 6?\n',
-        visibleCases: [{ id: 'case-1', input: ['3', '5'], expected: ['False', 'True', 'False'] }], skeleton: '# 1. Read: the two dice, a then b\na = int(input())\nb = ___\n# 2. Work out and 3. Print: one question per line, each True or False\n# a double?\nprint(___)\n# total more than 7?\nprint(___)\n# at least one 6?\nprint(___)\n', skeletonTh: '# 1. รับค่า: ลูกเต๋าสองลูก a แล้วตามด้วย b\na = int(input())\nb = ___\n# 2. คำนวณ และ 3. แสดงผล: บรรทัดละ 1 คำถาม แต่ละบรรทัดขึ้น True หรือ False\n# ทอดได้แต้มเท่ากันทั้งสองลูกไหม\nprint(___)\n# ผลรวมมากกว่า 7 ไหม\nprint(___)\n# มีลูกที่ได้ 6 อย่างน้อย 1 ลูกไหม\nprint(___)\n' },
+        visibleCases: [{ id: 'case-1', input: ['3', '5'], expected: ['False', 'True', 'False'] }], skeleton: '# 1. Read: the two dice, a then b\na = int(input())\nb = ___\n# 2. Work out and 3. Print: one question per line, each True or False\n# a double?\nprint(___)\n# total more than 7?\nprint(___)\n# at least one 6?\nprint(___)\n', skeletonTh: '# 1. รับค่า: ลูกเต๋าสองลูก a แล้วตามด้วย b\na = int(input())\nb = ___\n# 2. คำนวณ และ 3. แสดงผล: บรรทัดละ 1 คำถาม แต่ละบรรทัดขึ้น True หรือ False\n# ทอยได้แต้มเท่ากันทั้งสองลูกไหม\nprint(___)\n# ผลรวมมากกว่า 7 ไหม\nprint(___)\n# มีลูกที่ได้ 6 อย่างน้อย 1 ลูกไหม\nprint(___)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2569, question 27 (x = 3, y = 5 and the condition x * 2 < y + 2 as printed; the if is replaced by prints).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 27 (x = 3, y = 5 และเงื่อนไข x * 2 < y + 2 ตามที่พิมพ์ในข้อสอบ แต่เปลี่ยน if เป็น print)' },
       prompt: {
-        en: 'The challenge. Do not copy the code. Work out each print on paper or in your head, then type only what the screen shows, one line per print. Can\'t work it out? Open \'Hint 1\'.',
-        th: 'โจทย์ท้าทาย ไม่ต้องลอกโค้ด ให้คิดทีละ print ในกระดาษหรือในใจ แล้วพิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด คิดไม่ออก เปิด \'คำใบ้ 1\' ได้',
+        en: 'The challenge! Do not copy the code.\nWork out each print on paper or in your head, then type only what the screen shows, one line per print.\nCan\'t work it out? Open \'Hint 1\'.',
+        th: 'โจทย์ท้าทาย! ไม่ต้องลอกโค้ด\nให้คิดทีละ print ในกระดาษหรือในใจ แล้วพิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด\nคิดไม่ออก เปิด \'คำใบ้ 1\' ได้',
       },
       ask: { kind: 'console' },
     },

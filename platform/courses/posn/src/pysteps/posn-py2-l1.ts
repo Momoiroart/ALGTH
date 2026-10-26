@@ -9,7 +9,7 @@ export const posnPy2L1: PyStepsLesson = {
   title: { en: 'if and else: one road or the other', th: 'if กับ else: เลือกทางใดทางหนึ่ง' },
   story: {
     en: 'The first fork: one sign, two roads. Pong checks the fuel gauge, and the code sends the rover left or right.',
-    th: 'ทางแยกแรก ป้ายเดียวสองทาง ป๋องตรวจเกจน้ำมัน แล้วโค้ดพารถไปทางซ้ายหรือขวา',
+    th: 'ทางแยกแรก ป้ายเดียวสองทาง ป๋องตรวจเกจน้ำมัน (มาตรวัดน้ำมัน) แล้วโค้ดพารถไปทางซ้ายหรือขวา',
   },
   steps: [
     {
@@ -20,7 +20,7 @@ export const posnPy2L1: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'long road\ndone', th: 'long road\ndone' }, note: { en: 'n is 7, so n > 5 is True and the indented line runs. print("done") has no indent, so it runs either way.', th: 'n คือ 7 จึงได้ n > 5 เป็น True บรรทัดที่ย่อหน้าจึงทำงาน ส่วน print("done") ไม่ได้ย่อหน้า จึงทำงานเสมอ' } },
-        { id: 'b', text: { en: 'done', th: 'done' }, note: { en: 'Work out n > 5 first: is it True or False? That decides the indented line.', th: 'คิด n > 5 ก่อนว่าเป็น True หรือ False คำตอบนั้นตัดสินบรรทัดที่ย่อหน้า' } },
+        { id: 'b', text: { en: 'done', th: 'done' }, note: { en: 'Work out n > 5 first: is it True or False? That tells you whether the indented line runs.', th: 'คิดก่อนว่า n > 5 เป็น True หรือ False คำตอบนี้บอกว่าบรรทัดที่ย่อหน้าจะทำงานหรือไม่' } },
         { id: 'c', text: { en: 'long road', th: 'long road' }, note: { en: 'Look at the spaces in front of print("done"): is it inside the if?', th: 'ลองดูช่องว่างหน้า print("done") บรรทัดนี้อยู่ในส่วนของ if หรือเปล่า' } },
         { id: 'd', text: { en: 'An error', th: 'เกิดข้อผิดพลาด' }, note: { en: 'The if line ends with a colon and its line is indented, so this runs fine.', th: 'บรรทัด if ลงท้ายด้วยโคลอน และบรรทัดข้างใต้ย่อหน้าแล้ว จึงทำงานได้ปกติ' } },
       ] },
@@ -38,7 +38,7 @@ export const posnPy2L1: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'Only one of the two branches runs.', th: 'มีแค่ทางเดียวจากสองทางที่ทำงาน' }, note: { en: 'Yes: 12 >= 10 is True, so go prints and the else block is skipped.', th: 'ใช่ 12 >= 10 เป็น True จึงขึ้น go และข้ามส่วน else ไป' } },
-        { id: 'b', text: { en: 'Both print("go") and print("wait") run.', th: 'ทั้ง print("go") และ print("wait") ทำงาน' }, note: { en: 'Step through again and watch the arrow: does it ever visit print("wait")?', th: 'กดทีละบรรทัดอีกรอบแล้วดูลูกศร มันไปที่ print("wait") บ้างไหม' } },
+        { id: 'b', text: { en: 'Both print("go") and print("wait") run.', th: 'ทั้ง print("go") และ print("wait") ทำงาน' }, note: { en: 'Step through again and watch the arrow: does it ever visit print("wait")?', th: 'กดทีละบรรทัดอีกรอบ แล้วดูว่าลูกศรไปที่ print("wait") บ้างไหม' } },
         { id: 'c', text: { en: 'else has no question of its own: it runs when the if is False.', th: 'else ไม่มีคำถามของตัวเอง จะทำงานเมื่อ if เป็น False' }, note: { en: 'Yes: else: is just the other road.', th: 'ใช่ else: คืออีกทางหนึ่งเท่านั้น' } },
         { id: 'd', text: { en: 'print("end") runs only after the else branch.', th: 'print("end") ทำงานหลังจากทาง else เท่านั้น' }, note: { en: 'print("end") has no indent, so it runs after either road.', th: 'print("end") ไม่ได้ย่อหน้า จึงทำงานไม่ว่าจะไปทางไหน' } },
       ] },
@@ -103,7 +103,7 @@ export const posnPy2L1: PyStepsLesson = {
       id: 'two-signs', phase: 'practise', program: 'signs', points: 3,
       prompt: {
         en: 'Don\'t copy the code. These are two separate signs, and each if/else prints one line. Work out in your head what shows on the screen, and type only that: one line for each print, no quotes.',
-        th: 'ไม่ต้องลอกโค้ด โค้ดนี้มีป้ายสองป้ายแยกกัน แต่ละ if/else พิมพ์ 1 บรรทัด ลองคิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด',
+        th: 'ไม่ต้องลอกโค้ด โค้ดนี้มีป้ายสองป้ายแยกกัน แต่ละ if/else ทำให้จอขึ้น 1 บรรทัด ลองคิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด',
       },
       hint: {
         en: 'Work out each sign on its own, top to bottom: first the sum on the left of the comparison, then the comparison.',
@@ -118,8 +118,8 @@ export const posnPy2L1: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Pong reads the fuel gauge (a whole number). The program should show 2 lines. Line 1: long if the fuel is at least 20, otherwise short. Line 2: full if the fuel is exactly 40, otherwise not full. In the example we enter 25, so the screen should show long on the first line and not full on the second. Press \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ป๋องอ่านเกจน้ำมัน (เลขจำนวนเต็ม) จอควรขึ้น 2 บรรทัด บรรทัดที่ 1: long ถ้าน้ำมันมีอย่างน้อย 20 ไม่อย่างนั้นขึ้น short บรรทัดที่ 2: full ถ้าน้ำมันเท่ากับ 40 พอดี ไม่อย่างนั้นขึ้น not full ในตัวอย่าง เราป้อน 25 จอจึงควรขึ้น long ในบรรทัดแรก และ not full ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Pong reads the fuel gauge (a whole number). The program should show 2 lines.\nLine 1: long if the fuel is at least 20, otherwise short.\nLine 2: full if the fuel is exactly 40, otherwise not full.\nExample: we enter 25, so the screen should show long on the first line and not full on the second.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ป๋องอ่านเกจน้ำมัน (เลขจำนวนเต็ม) จอควรขึ้น 2 บรรทัด\nบรรทัดที่ 1: long ถ้าน้ำมันมีอย่างน้อย 20 ไม่อย่างนั้นขึ้น short\nบรรทัดที่ 2: full ถ้าน้ำมันเท่ากับ 40 พอดี ไม่อย่างนั้นขึ้น not full\nตัวอย่าง: เราป้อน 25 จอจึงควรขึ้น long ในบรรทัดแรก และ not full ในบรรทัดที่สอง\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Read the error first: which line stops? After each fix, press \'Run\' again. Then think about the edge: what should a fuel of exactly 20 show?',
@@ -137,12 +137,12 @@ export const posnPy2L1: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Two zebra herds meet at the waterhole. Write a program. Read: 2 whole numbers, herd a, then herd b. Print 2 lines. Line 1: pairs if a + b is even, otherwise one left. Line 2: big if a × b is more than 50, otherwise small. In the example we enter 3 and then 5. The screen should show pairs on the first line and small on the second. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'ม้าลายสองฝูงมาเจอกันที่แหล่งน้ำ {learner} ช่วยเขียนโปรแกรม ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ฝูง a แล้วตามด้วยฝูง b พิมพ์ 2 บรรทัด บรรทัดที่ 1: pairs ถ้า a + b เป็นเลขคู่ ไม่อย่างนั้นขึ้น one left บรรทัดที่ 2: big ถ้า a × b มากกว่า 50 ไม่อย่างนั้นขึ้น small ในตัวอย่าง เราป้อน 3 แล้วตามด้วย 5 จอควรขึ้น pairs ในบรรทัดแรก และ small ในบรรทัดที่สอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Two zebra herds meet at the waterhole. Write a program.\nRead: 2 whole numbers, herd a, then herd b.\nPrint 2 lines.\nLine 1: pairs if a + b is even, otherwise one left.\nLine 2: big if a × b is more than 50, otherwise small.\nExample: we enter 3 and then 5. The screen should show pairs on the first line and small on the second.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'ม้าลายสองฝูงมาเจอกันที่แหล่งน้ำ {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ฝูง a แล้วตามด้วยฝูง b\nส่วนแสดงผล: ให้จอขึ้น 2 บรรทัด\nบรรทัดที่ 1: pairs ถ้า a + b เป็นเลขคู่ ไม่อย่างนั้นขึ้น one left\nบรรทัดที่ 2: big ถ้า a × b มากกว่า 50 ไม่อย่างนั้นขึ้น small\nตัวอย่าง: เราป้อน 3 แล้วตามด้วย 5 จอควรขึ้น pairs ในบรรทัดแรก และ small ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Read each number into its own box with int(input()). Then write two separate if/else signs, one for each line.',
-        th: 'รับเลขแต่ละตัวใส่กล่องของมันเองด้วย int(input()) แล้วเขียน if/else สองป้ายแยกกัน ป้ายละบรรทัด',
+        th: 'รับเลขแต่ละตัวด้วย int(input()) ใส่กล่องแยกกัน ตัวละกล่อง แล้วเขียน if/else สองป้ายแยกกัน ป้ายละบรรทัด',
         math: [
           { en: 'even: the remainder after ÷ 2 is 0 (n % 2 == 0)', th: 'เลขคู่: เศษจากการหารด้วย 2 เป็น 0 (n % 2 == 0)' },
           { en: 'brackets first: add a and b, then take % 2', th: 'วงเล็บก่อน: บวก a กับ b แล้วค่อยหา % 2' },
@@ -158,7 +158,7 @@ export const posnPy2L1: PyStepsLesson = {
       source: { en: 'POSN camp 1 selection test 2568, question 34 (its 6 lines as printed; the same if/else twice more with new values is ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 34 (6 บรรทัดแรกตามที่พิมพ์ในข้อสอบ ส่วน if/else อีก 2 รอบที่ใช้ค่าใหม่ เราเพิ่มเอง)' },
       prompt: {
         en: 'Challenge from a real POSN paper! This program has no input. Each if/else prints one line. Type only what shows on the screen, one line per print, not the code. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล แต่ละ if/else พิมพ์ 1 บรรทัด พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องลอกโค้ด ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)',
+        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล แต่ละ if/else ทำให้จอขึ้น 1 บรรทัด พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องลอกโค้ด ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)',
       },
       ask: { kind: 'console' },
     },

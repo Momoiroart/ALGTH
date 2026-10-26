@@ -14,12 +14,12 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'weather', points: 0,
       prompt: {
-        en: 'elif means "else, if": it is checked only when every sign above it was False. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'elif แปลว่า "ไม่อย่างนั้น ถ้า" จะถูกตรวจก็ต่อเมื่อทุกป้ายข้างบนเป็น False จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'elif means "else, if": Python checks it only when every sign above it was False. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
+        th: 'elif แปลว่า "ไม่อย่างนั้น ถ้า" Python จะตรวจ elif ก็ต่อเมื่อทุกป้ายข้างบนเป็น False จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'hot', th: 'hot' }, note: { en: '35 > 30 is True, so hot prints and the rest of the chain is skipped.', th: '35 > 30 เป็น True จึงขึ้น hot แล้วข้ามป้ายที่เหลือทั้งหมด' } },
-        { id: 'b', text: { en: 'hot\nwarm', th: 'hot\nwarm' }, note: { en: 'A chain prints one line at most: an elif is checked only when every sign above it was False.', th: 'ชุดป้ายขึ้นได้อย่างมากบรรทัดเดียว เพราะ elif จะถูกตรวจเมื่อทุกป้ายข้างบนเป็น False เท่านั้น' } },
+        { id: 'b', text: { en: 'hot\nwarm', th: 'hot\nwarm' }, note: { en: 'A chain prints one line at most: Python checks an elif only when every sign above it was False.', th: 'ชุดป้ายขึ้นได้อย่างมากบรรทัดเดียว เพราะ Python จะตรวจ elif ก็ต่อเมื่อทุกป้ายข้างบนเป็น False เท่านั้น' } },
         { id: 'c', text: { en: 'warm', th: 'warm' }, note: { en: 'Start at the top: is the first sign, t > 30, True or False?', th: 'เริ่มจากบนสุด ป้ายแรก t > 30 เป็น True หรือ False' } },
         { id: 'd', text: { en: 'cool', th: 'cool' }, note: { en: 'else runs only when no sign is True.', th: 'else ทำงานเมื่อไม่มีป้ายไหนเป็น True เท่านั้น' } },
       ] },
@@ -33,13 +33,13 @@ export const posnPy2L2: PyStepsLesson = {
       hint: {
         en: 'Read the signs from the top with s = 72. Which is the first one that is True? Did the arrow visit any sign below it?',
         th: 'อ่านป้ายจากบนลงล่างโดยใช้ s = 72 ป้ายไหนเป็น True ป้ายแรก แล้วลูกศรไปที่ป้ายข้างล่างจากนั้นอีกไหม',
-        math: [{ en: 'if / elif / elif / else: the first true sign runs, the rest are skipped', th: 'if / elif / elif / else: ป้ายแรกที่เป็นจริงทำงาน ที่เหลือถูกข้าม' }],
+        math: [{ en: 'if / elif / elif / else: the first true sign runs, the rest are skipped', th: 'if / elif / elif / else: ป้ายแรกที่เป็นจริงทำงาน Python ข้ามป้ายที่เหลือไป' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'Only one branch of the chain runs.', th: 'มีแค่ทางเดียวในชุดป้ายนี้ที่ทำงาน' }, note: { en: 'Yes: s >= 70 is the first true sign, so only B prints.', th: 'ใช่ s >= 70 เป็นป้ายแรกที่เป็นจริง จึงขึ้นแค่ B' } },
-        { id: 'b', text: { en: 's >= 60 is True too, so C also prints.', th: 's >= 60 ก็เป็น True จึงขึ้น C ด้วย' }, note: { en: 'It is True, but watch the arrow: does it ever reach the s >= 60 sign?', th: 'เป็น True จริง แต่ลองดูลูกศร มันไปถึงป้าย s >= 60 บ้างไหม' } },
+        { id: 'b', text: { en: 's >= 60 is True too, so C also prints.', th: 's >= 60 ก็เป็น True จึงขึ้น C ด้วย' }, note: { en: 'It is True, but watch the arrow: does it ever reach the s >= 60 sign?', th: 'เป็น True จริง แต่ลองดูว่าลูกศรไปถึงป้าย s >= 60 บ้างไหม' } },
         { id: 'c', text: { en: 'else runs only when none of the signs is True.', th: 'else ทำงานเมื่อไม่มีป้ายไหนเป็น True เท่านั้น' }, note: { en: 'Yes: else catches whatever the signs missed.', th: 'ใช่ else รับทุกกรณีที่ป้ายข้างบนไม่ได้รับ' } },
-        { id: 'd', text: { en: 'Python checks every sign, then picks the last true one.', th: 'Python ตรวจทุกป้าย แล้วเลือกป้ายสุดท้ายที่เป็นจริง' }, note: { en: 'Watch the arrow again: after a sign is True, does it check the signs below?', th: 'ดูลูกศรอีกครั้ง พอเจอป้ายที่เป็น True แล้ว มันยังตรวจป้ายข้างล่างต่อไหม' } },
+        { id: 'd', text: { en: 'Python checks every sign, then picks the last true one.', th: 'Python ตรวจทุกป้าย แล้วเลือกป้ายสุดท้ายที่เป็นจริง' }, note: { en: 'Watch the arrow again: after a sign is True, does it check the signs below?', th: 'ดูลูกศรอีกครั้ง พอเจอป้ายที่เป็น True แล้ว ลูกศรยังไปตรวจป้ายข้างล่างต่อไหม' } },
       ] },
     },
     {
@@ -54,8 +54,8 @@ export const posnPy2L2: PyStepsLesson = {
         math: [{ en: 'a number that is 90 or more is also 50 or more', th: 'เลขที่มีค่า 90 ขึ้นไป ก็มีค่า 50 ขึ้นไปด้วย' }],
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: 'star', th: 'star' }, note: { en: '95 >= 90 is True, but is it the first true sign? Check the sign above it.', th: '95 >= 90 เป็น True ก็จริง แต่เป็นป้ายแรกที่เป็นจริงไหม ลองดูป้ายข้างบนมัน' } },
-        { id: 'b', text: { en: 'pass', th: 'pass' }, note: { en: 's >= 50 is checked first and is True. Any score of 90 or more is also 50 or more, so the star sign can never run here.', th: 's >= 50 ถูกตรวจก่อนและเป็น True คะแนน 90 ขึ้นไปก็มีค่า 50 ขึ้นไปด้วย ป้าย star จึงไม่มีทางได้ทำงานเลย' } },
+        { id: 'a', text: { en: 'star', th: 'star' }, note: { en: '95 >= 90 is True, but is it the first true sign? Check the sign above it.', th: '95 >= 90 เป็น True ก็จริง แต่เป็นป้ายแรกที่เป็นจริงไหม ลองดูป้ายที่อยู่ข้างบน' } },
+        { id: 'b', text: { en: 'pass', th: 'pass' }, note: { en: 's >= 50 is checked first and is True. Any score of 90 or more is also 50 or more, so the star sign can never run here.', th: 'Python ตรวจ s >= 50 ก่อน และได้ True คะแนน 90 ขึ้นไปก็มีค่า 50 ขึ้นไปด้วย ป้าย star จึงไม่มีทางได้ทำงานเลย' } },
         { id: 'c', text: { en: 'pass\nstar', th: 'pass\nstar' }, note: { en: 'Only one branch of a chain runs.', th: 'ชุดป้าย if / elif ทำงานแค่ทางเดียว' } },
         { id: 'd', text: { en: 'try again', th: 'try again' }, note: { en: 'else runs only when every sign is False.', th: 'else ทำงานเมื่อทุกป้ายเป็น False เท่านั้น' } },
       ] },
@@ -69,12 +69,12 @@ export const posnPy2L2: PyStepsLesson = {
       hint: {
         en: 'An else belongs to the if with exactly the same indent. Follow the arrow: is a > 0? Then is b > 0?',
         th: 'else เป็นของ if ที่ย่อหน้าเท่ากันพอดี ตามลูกศรไป: a > 0 ไหม แล้ว b > 0 ไหม',
-        math: [{ en: 'same indent = same sign: if and its else line up', th: 'ย่อหน้าเท่ากัน = ป้ายเดียวกัน: if กับ else ของมันอยู่ตรงกัน' }],
+        math: [{ en: 'same indent = same sign: if and its else line up', th: 'ย่อหน้าเท่ากัน = ป้ายเดียวกัน: if กับ else ที่คู่กันอยู่ตรงแนวเดียวกัน' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'The inner else belongs to the outer if.', th: 'else ตัวในเป็นของ if ตัวนอก' }, note: { en: 'Count the spaces in front of that else: which if does it line up with?', th: 'ลองนับช่องว่างหน้า else ตัวนั้น ว่าตรงแนวกับ if ตัวไหน' } },
         { id: 'b', text: { en: 'The inner else pairs with the inner if, because they have the same indent.', th: 'else ตัวในคู่กับ if ตัวใน เพราะย่อหน้าเท่ากัน' }, note: { en: 'Yes: b > 0 is False, so the inner else prints only a.', th: 'ใช่ b > 0 เป็น False จึงไปทาง else ตัวในและขึ้น only a' } },
-        { id: 'c', text: { en: 'The inner if is checked only because a > 0 is True.', th: 'if ตัวในถูกตรวจ เพราะ a > 0 เป็น True เท่านั้น' }, note: { en: 'Yes: the inner if lives inside the outer if\'s block.', th: 'ใช่ if ตัวในอยู่ข้างในส่วนของ if ตัวนอก' } },
+        { id: 'c', text: { en: 'The inner if is checked only because a > 0 is True.', th: 'Python ตรวจ if ตัวใน เพราะ a > 0 เป็น True เท่านั้น' }, note: { en: 'Yes: the inner if lives inside the outer if\'s block.', th: 'ใช่ if ตัวในอยู่ข้างในส่วนของ if ตัวนอก' } },
         { id: 'd', text: { en: 'a not positive prints too, because b is negative.', th: 'a not positive ขึ้นด้วย เพราะ b ติดลบ' }, note: { en: 'b does not decide that line. Which if does that else belong to, and did the arrow go there?', th: 'b ไม่ได้ตัดสินบรรทัดนั้น else ตัวนั้นเป็นของ if ตัวไหน แล้วลูกศรไปถึงตรงนั้นไหม' } },
       ] },
     },
@@ -94,7 +94,7 @@ export const posnPy2L2: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'elif', text: { en: 'elif', th: 'elif' }, note: { en: 'elif joins the chain: n > 0 is True, so the rest is skipped and only plus prints.', th: 'elif เชื่อมเข้ากับชุดป้าย n > 0 เป็น True จึงข้ามที่เหลือ และขึ้นแค่ plus' } },
-        { id: 'if', text: { en: 'if', th: 'if' }, note: { en: 'A second if starts a new sign. n == 0 is False, so its else runs too: plus, then minus.', th: 'if ตัวที่สองคือป้ายใหม่ n == 0 เป็น False จึงไปทาง else ของมันด้วย: plus แล้วตามด้วย minus' } },
+        { id: 'if', text: { en: 'if', th: 'if' }, note: { en: 'A second if starts a new sign. n == 0 is False, so its else runs too: plus, then minus.', th: 'if ตัวที่สองคือป้ายใหม่ n == 0 เป็น False จึงไปทาง else ของป้ายใหม่นี้ด้วย: plus แล้วตามด้วย minus' } },
         { id: 'else', text: { en: 'else', th: 'else' }, note: { en: 'else never has a question. Python stops with SyntaxError: expected \':\'.', th: 'else ไม่มีคำถามเลย Python จึงหยุดด้วย SyntaxError: expected \':\'' } },
       ] },
     },
@@ -117,8 +117,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana\'s sign reads the water depth d in cm (a whole number) and should show one word: swim if d is at least 100, wade if it is at least 30, otherwise walk. In the example we enter 120, so the screen should show swim. Press \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ป้ายของนานารับความลึกของน้ำ d หน่วยเป็นเซนติเมตร (เลขจำนวนเต็ม) แล้วจอควรขึ้น 1 คำ: swim ถ้า d มีค่าอย่างน้อย 100, wade ถ้ามีค่าอย่างน้อย 30 ไม่อย่างนั้นขึ้น walk ในตัวอย่าง เราป้อน 120 จอจึงควรขึ้น swim {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Nana\'s sign reads the water depth d in cm (a whole number). The screen should show one word:\nswim if d is at least 100, wade if it is at least 30, otherwise walk.\nExample: we enter 120, so the screen should show swim.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ป้ายของนานารับความลึกของน้ำ d หน่วยเป็นเซนติเมตร (เลขจำนวนเต็ม) แล้วจอควรขึ้น 1 คำ:\nswim ถ้า d มีค่าอย่างน้อย 100, wade ถ้ามีค่าอย่างน้อย 30 ไม่อย่างนั้นขึ้น walk\nตัวอย่าง: เราป้อน 120 จอจึงควรขึ้น swim\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Read the error first: which line stops? When it runs, try 120 again: which sign is True first?',
@@ -135,8 +135,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Which herd is bigger? Write a program. Read: 2 whole numbers, herd a, then herd b. Print first if a is bigger, second if b is bigger, or same. On the next line, print the difference: the bigger number minus the smaller one (0 when they are the same). In the example we enter 7 and then 3. The screen should show first on the first line and 4 on the second. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'ฝูงไหนใหญ่กว่ากัน {learner} ช่วยเขียนโปรแกรม ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ฝูง a แล้วตามด้วยฝูง b พิมพ์ first ถ้า a มากกว่า, second ถ้า b มากกว่า หรือ same ถ้าเท่ากัน แล้วพิมพ์ผลต่างในบรรทัดถัดไป: เลขที่มากกว่าลบเลขที่น้อยกว่า (ถ้าเท่ากันได้ 0) ในตัวอย่าง เราป้อน 7 แล้วตามด้วย 3 จอควรขึ้น first ในบรรทัดแรก และ 4 ในบรรทัดที่สอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Which herd is bigger? Write a program.\nRead: 2 whole numbers, herd a, then herd b.\nPrint: first if a is bigger, second if b is bigger, or same.\nOn the next line, print the difference: the bigger number minus the smaller one (0 when they are the same).\nExample: we enter 7 and then 3. The screen should show first on the first line and 4 on the second.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'ฝูงไหนใหญ่กว่ากัน {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ฝูง a แล้วตามด้วยฝูง b\nส่วนแสดงผล: ให้จอขึ้น first ถ้า a มากกว่า, second ถ้า b มากกว่า หรือ same ถ้าเท่ากัน\nบรรทัดถัดไปให้ขึ้นผลต่าง: เลขที่มากกว่าลบเลขที่น้อยกว่า (ถ้าเท่ากันได้ 0)\nตัวอย่าง: เราป้อน 7 แล้วตามด้วย 3 จอควรขึ้น first ในบรรทัดแรก และ 4 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'One if / elif / else chain with three branches. Each branch has two prints: the word, then the difference.',
@@ -188,6 +188,6 @@ export const posnPy2L2: PyStepsLesson = {
   trap: {
     line: 4, code: 'elif s >= 90:', habit: null,
     trap: { en: '95 >= 90 is True, so the star sign seems to light up.', th: '95 >= 90 เป็น True เลยดูเหมือนป้าย star จะติด' },
-    rule: { en: 'A chain stops at the first true sign: put the strictest check first.', th: 'ชุดป้ายหยุดที่ป้ายแรกที่เป็นจริง: ให้ป้ายที่เข้มงวดที่สุดอยู่ก่อน' },
+    rule: { en: 'A chain stops at the first true sign, so put the sign that is hardest to pass at the top.', th: 'ชุดป้ายหยุดที่ป้ายแรกที่เป็นจริง จึงต้องเอาป้ายที่ผ่านยากที่สุดไว้บนสุด' },
   },
 };

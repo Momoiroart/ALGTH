@@ -8,8 +8,8 @@ export const posnPy4Final: PyStepsLesson = {
   format: 'py-steps', id: 'posn-py4-final', module: 'posn-py-patterns', order: 5, time: 10, language: 'python',
   title: { en: 'Module 4 final challenge', th: 'โจทย์ท้าทายท้ายบทที่ 4' },
   story: {
-    en: 'End of census day. Four rangers each wrote a program for the same board total, and Nana wants to know which ones really match it. Pong checks the first and the last value each program adds. Everything in module 4 comes together here: start values, sums, brackets and the ends of a loop.',
-    th: 'สิ้นสุดวันนับสำมะโน เรนเจอร์ 4 คนต่างเขียนโปรแกรมหาผลรวมบนกระดานเดียวกัน นานาอยากรู้ว่าโปรแกรมไหนได้ผลตรงจริง ป๋องตรวจค่าแรกและค่าสุดท้ายที่แต่ละโปรแกรมบวก ทุกอย่างในบทที่ 4 มารวมกันที่นี่: ค่าเริ่มต้น ผลบวก วงเล็บ และขอบของลูป',
+    en: 'End of counting day. Four rangers each wrote a program for the same board total, and Nana wants to know which ones really match it. Pong checks the first and the last value each program adds. Everything in module 4 comes together here: start values, sums, brackets and the ends of a loop.',
+    th: 'จบวันนับสัตว์ เรนเจอร์ 4 คนต่างเขียนโปรแกรมหาผลรวมบนกระดานเดียวกัน นานาอยากรู้ว่าโปรแกรมไหนได้ผลตรงจริง ป๋องตรวจค่าแรกและค่าสุดท้ายที่แต่ละโปรแกรมบวก ทุกอย่างในบทที่ 4 มารวมกันที่นี่: ค่าเริ่มต้น ผลบวก วงเล็บ และขอบของลูป (loop: ส่วนที่ทำซ้ำ)',
   },
   steps: [
     {
@@ -27,7 +27,7 @@ export const posnPy4Final: PyStepsLesson = {
       prompt: { en: 'Which sentences are true? Tick 2, then press \'Check\'.', th: 'ข้อไหนจริงบ้าง {learner} เลือก 2 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'while n <= 6 and while n < 7 add the same values when n starts at 3 and goes up by 1.', th: 'while n <= 6 กับ while n < 7 บวกค่าชุดเดียวกัน เมื่อ n เริ่มที่ 3 และเพิ่มทีละ 1' }, note: { en: 'Both let in 3, 4, 5, 6.', th: 'ทั้งสองแบบให้ 3, 4, 5, 6 ผ่าน' } },
-        { id: 'b', text: { en: 'Moving the update above the add changes which values are added.', th: 'ย้ายบรรทัดเพิ่มค่าขึ้นไปไว้ก่อนบรรทัดบวก ทำให้ค่าที่ถูกบวกเปลี่ยนไป' }, note: { en: 'Update first shifts every value up by one.', th: 'เพิ่มค่าก่อนทำให้ทุกค่าเลื่อนขึ้น 1' } },
+        { id: 'b', text: { en: 'Moving the line where n goes up above the adding line changes which values are added.', th: 'ย้ายบรรทัดเพิ่มค่าขึ้นไปไว้ก่อนบรรทัดบวก ทำให้ค่าที่บวกเปลี่ยนไป' }, note: { en: 'If n goes up first, every value shifts up by one.', th: 'ถ้าเพิ่มค่าก่อน ทุกค่าจะเลื่อนขึ้น 1' } },
         { id: 'c', text: { en: 'A sum can start at 1 instead of 0 without changing the total.', th: 'ผลบวกเริ่มที่ 1 แทน 0 ได้โดยผลรวมไม่เปลี่ยน' }, note: { en: 'Starting at 1 adds an extra 1 to the total.', th: 'เริ่มที่ 1 ทำให้ผลรวมเกินมา 1' } },
         { id: 'd', text: { en: 'while n < 6 still runs the round with n = 6.', th: 'while n < 6 ยังทำรอบที่ n = 6' }, note: { en: '6 < 6 is False, so the loop stops before n = 6 is used.', th: '6 < 6 เป็น False ลูปจึงหยุดก่อนใช้ n = 6' } },
       ] },
@@ -50,7 +50,7 @@ export const posnPy4Final: PyStepsLesson = {
     },
   ],
   hints: [
-    { en: 'For each program, write the first and the last value of 2n + 1 that it adds.', th: 'ในแต่ละโปรแกรม เขียนค่าแรกและค่าสุดท้ายของ 2n + 1 ที่ถูกบวก',
+    { en: 'For each program, write the first and the last value of 2n + 1 that it adds.', th: 'ในแต่ละโปรแกรม เขียนค่าแรกและค่าสุดท้ายของ 2n + 1 ที่โปรแกรมบวก',
       math: [
         { en: '(2n + 1) for n = 3 to 10 = 7 + 9 + … + 21', th: '(2n + 1) ตั้งแต่ n = 3 ถึง 10 = 7 + 9 + … + 21' },
         { en: 'update first → the n used is one more than the n checked', th: 'เพิ่มค่าก่อน → n ที่ใช้มากกว่า n ที่ตรวจอยู่ 1' },
@@ -58,20 +58,20 @@ export const posnPy4Final: PyStepsLesson = {
     { en: 'Each program, one at a time:', th: 'คิดทีละโปรแกรม:',
       math: [
         { en: 'A: n = 3 … 10 → 7 … 21 ✓', th: 'A: n = 3 … 10 → 7 … 21 ✓' },
-        { en: 'B: n becomes 3 … 10 before it is used → 7 … 21 ✓', th: 'B: n กลายเป็น 3 … 10 ก่อนถูกใช้ → 7 … 21 ✓' },
+        { en: 'B: n becomes 3 … 10 before it is used → 7 … 21 ✓', th: 'B: n กลายเป็น 3 … 10 ก่อนนำไปใช้ → 7 … 21 ✓' },
         { en: 'C: n = 3 … 9 → 7 … 19, 21 is missing ✗', th: 'C: n = 3 … 9 → 7 … 19 ขาด 21 ✗' },
         { en: 'D: n − 1 = 3 … 10 → 7 … 21 ✓', th: 'D: n − 1 = 3 … 10 → 7 … 21 ✓' },
-        { en: 'A, B and D print the same sum, C does not. Answer: A, B and D (the paper\'s choice ข)', th: 'A, B และ D พิมพ์ผลบวกเท่ากัน ส่วน C ไม่เท่า คำตอบ: A, B และ D (ข้อ ข ในข้อสอบ)' },
+        { en: 'A, B and D print the same sum, C does not. Answer: A, B and D (the paper\'s choice ข)', th: 'A, B และ D ให้ผลบวกเท่ากัน ส่วน C ไม่เท่า คำตอบ: A, B และ D (ข้อ ข ในข้อสอบ)' },
       ] },
   ],
   recap: {
-    en: 'Two programs match when they use the same values. For each loop, check where it starts, whether the update comes before or after the use, and whether the sign is < or <=. The printed total only confirms it.',
-    th: 'สองโปรแกรมจะเท่ากันเมื่อใช้ค่าชุดเดียวกัน ในแต่ละลูปให้ตรวจว่าเริ่มที่ไหน เพิ่มค่าก่อนหรือหลังใช้ และใช้ < หรือ <= ผลรวมที่พิมพ์ออกมาเป็นแค่การยืนยัน',
+    en: 'Two programs match when they use the same values. For each loop, check where it starts, whether the value goes up before or after it is used, and whether the sign is < or <=. The total on the screen only confirms it.',
+    th: 'สองโปรแกรมจะเท่ากันเมื่อใช้ค่าชุดเดียวกัน ในแต่ละลูปให้ตรวจว่าเริ่มที่ไหน เพิ่มค่าก่อนหรือหลังใช้ และใช้ < หรือ <= ผลรวมที่ขึ้นบนจอเป็นแค่ตัวยืนยัน',
   },
   notePrompt: { en: 'Which part of the question tried to trick you, and how will you spot it next time?', th: 'ส่วนไหนของโจทย์ที่พยายามหลอก และครั้งหน้าจะสังเกตอย่างไร' },
   trap: {
     line: 3, code: 'while n < 10:', habit: null,
-    trap: { en: 'C starts at the right place and looks like A, so it is ticked; < 10 drops n = 10.', th: 'C เริ่มถูกที่และดูเหมือน A จึงถูกติ๊กไปด้วย แต่ < 10 ตัด n = 10 ทิ้ง' },
+    trap: { en: 'C starts at the right place and looks like A, so it is ticked; < 10 drops n = 10.', th: 'C เริ่มถูกที่และดูเหมือน A จึงเผลอติ๊ก C ไปด้วย แต่ < 10 ตัด n = 10 ทิ้ง' },
     rule: { en: 'Check the last value used: < 10 stops at 9, so 21 is never added. A uses <= 10.', th: 'ตรวจค่าสุดท้ายที่ใช้: < 10 หยุดที่ 9 จึงไม่เคยบวก 21 ส่วน A ใช้ <= 10' },
   },
 };

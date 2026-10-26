@@ -9,7 +9,7 @@ export const posnPy4L4: PyStepsLesson = {
   title: { en: 'Two-number patterns: the burrow count', th: 'รูปแบบสองตัวแปร: นับโพรงเมียร์แคต' },
   story: {
     en: 'Pong\'s meerkat colony digs new burrows by a pattern: each new count is made from the two counts before it. Nana keeps only the last two numbers on the board, a and b, and slides them along every round. Wun reads the new number aloud before the old one is wiped.',
-    th: 'ฝูงเมียร์แคตของป๋องขุดโพรงใหม่ตามรูปแบบ จำนวนใหม่แต่ละครั้งได้มาจากสองจำนวนก่อนหน้า นานาเก็บไว้บนกระดานแค่สองจำนวนล่าสุด คือ a กับ b และเลื่อนทั้งสองจำนวนไปข้างหน้าทุกรอบ วุ้นอ่านจำนวนใหม่ออกเสียงก่อนที่จำนวนเก่าจะถูกลบ',
+    th: 'ฝูงเมียร์แคตของป๋องขุดโพรงใหม่ตามรูปแบบ จำนวนใหม่แต่ละครั้งได้มาจากสองจำนวนก่อนหน้า นานาเก็บไว้บนกระดานแค่สองจำนวนล่าสุด คือ a กับ b และเลื่อนทั้งสองจำนวนไปข้างหน้าทุกรอบ วุ้นอ่านจำนวนใหม่ออกเสียงก่อนที่นานาจะลบจำนวนเก่า',
   },
   steps: [
     {
@@ -39,7 +39,7 @@ export const posnPy4L4: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'After each round, a holds the old b.', th: 'หลังจบแต่ละรอบ a เก็บค่า b เดิม' }, note: { en: 'That is the line a = b.', th: 'นั่นคือบรรทัด a = b' } },
         { id: 'b', text: { en: 'Without c (a = b, then b = a + b), b would double every round.', th: 'ถ้าไม่มี c (a = b แล้ว b = a + b) b จะเพิ่มเป็นสองเท่าทุกรอบ' }, note: { en: 'After a = b, a + b is b + b: that version goes 3 → 6 → 12 → 24.', th: 'หลัง a = b แล้ว a + b ก็คือ b + b: แบบนั้นจะเป็น 3 → 6 → 12 → 24' } },
-        { id: 'c', text: { en: 'The program prints 3 lines.', th: 'โปรแกรมนี้พิมพ์ 3 บรรทัด' }, note: { en: 'print is after the loop, so it runs once.', th: 'print อยู่หลังลูป จึงทำงานครั้งเดียว' } },
+        { id: 'c', text: { en: 'The program prints 3 lines.', th: 'โปรแกรมนี้ทำให้จอขึ้น 3 บรรทัด' }, note: { en: 'print is after the loop, so it runs once.', th: 'print อยู่หลังลูป (loop: ส่วนที่ทำซ้ำ) จึงทำงานครั้งเดียว' } },
         { id: 'd', text: { en: 'b doubles every round.', th: 'b เพิ่มเป็นสองเท่าทุกรอบ' }, note: { en: 'b goes 3, 5, 8, 13: each new b is the sum of the last two.', th: 'b เป็น 3, 5, 8, 13 แต่ละค่าใหม่คือผลบวกของสองค่าก่อนหน้า' } },
       ] },
     },
@@ -73,8 +73,8 @@ export const posnPy4L4: PyStepsLesson = {
         math: [{ en: 'round 1: y = 0 + 1 = ?, then x = 1 + y = ?', th: 'รอบที่ 1: y = 0 + 1 = ? แล้ว x = 1 + y = ?' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'In each round, x is updated with the new y.', th: 'ในแต่ละรอบ x ถูกอัปเดตด้วยค่า y ใหม่' }, note: { en: 'y changes on the line above, so x = x + y uses the new y.', th: 'y เปลี่ยนที่บรรทัดก่อนหน้า x = x + y จึงใช้ y ใหม่' } },
-        { id: 'b', text: { en: 'Swapping the two lines in the body prints the same.', th: 'สลับสองบรรทัดในลูปแล้วพิมพ์ค่าเดิม' }, note: { en: 'Then x uses the old y, so the result is different.', th: 'ถ้าสลับ x จะใช้ y เดิม ผลจึงไม่เท่ากัน' } },
+        { id: 'a', text: { en: 'In each round, x is updated with the new y.', th: 'ในแต่ละรอบ x อัปเดต (update: เปลี่ยนเป็นค่าใหม่) โดยใช้ค่า y ใหม่' }, note: { en: 'y changes on the line above, so x = x + y uses the new y.', th: 'y เปลี่ยนที่บรรทัดก่อนหน้า x = x + y จึงใช้ y ใหม่' } },
+        { id: 'b', text: { en: 'Swapping the two lines inside the loop prints the same.', th: 'สลับสองบรรทัดในลูปแล้ว จอขึ้นค่าเดิม' }, note: { en: 'Then x uses the old y, so the result is different.', th: 'ถ้าสลับ x จะใช้ y เดิม ผลจึงไม่เท่ากัน' } },
         { id: 'c', text: { en: 'The loop runs 4 rounds.', th: 'ลูปนี้ทำงาน 4 รอบ' }, note: { en: 'x is 1, then 2, then 5: 5 <= 4 is False after 2 rounds.', th: 'x เป็น 1 แล้ว 2 แล้ว 5 หลัง 2 รอบ 5 <= 4 เป็น False' } },
         { id: 'd', text: { en: 'After round 1, x is 2 and y is 1.', th: 'หลังรอบที่ 1 x เป็น 2 และ y เป็น 1' }, note: { en: 'y = 0 + 1 = 1, then x = 1 + 1 = 2.', th: 'y = 0 + 1 = 1 แล้ว x = 1 + 1 = 2' } },
       ] },
@@ -83,7 +83,7 @@ export const posnPy4L4: PyStepsLesson = {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
         en: 'One name is missing on line 6. Pick the name that makes the screen show 8, then press \'Check\'. If it is not right, you will see what that name really does, and you can try another.',
-        th: 'บรรทัด 6 มีชื่อตัวแปรหายไป 1 ตัว {learner} เลือกชื่อที่ทำให้จอขึ้น 8 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าชื่อนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        th: 'บรรทัด 6 มีชื่อกล่องหายไป 1 ชื่อ {learner} เลือกชื่อที่ทำให้จอขึ้น 8 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าชื่อนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
       },
       hint: {
         en: 'a and b must always hold the last two numbers. After c = a + b is made, which of the old numbers should a hold now?',
@@ -104,7 +104,7 @@ export const posnPy4L4: PyStepsLesson = {
       },
       hint: {
         en: 'print comes first in each round, so the last b printed is the last one below 20.',
-        th: 'print อยู่ต้นรอบ b ตัวสุดท้ายที่พิมพ์จึงเป็นตัวสุดท้ายที่น้อยกว่า 20',
+        th: 'print อยู่ต้นรอบ b ตัวสุดท้ายที่ขึ้นบนจอจึงเป็นตัวสุดท้ายที่น้อยกว่า 20',
         math: [{ en: 'each new b = a + b', th: 'b ใหม่แต่ละตัว = a + b' }],
       },
       ask: { kind: 'console' },
@@ -112,8 +112,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Pong\'s burrow count: the counts start 1, 2, and each next count is the sum of the two before it. Read n (a whole number, at least 2) and print count number n. In the example we enter 6, so the screen should show 13. Press \'Run\' first, fix the bug, then press \'Check\'.',
-        th: 'นับโพรงของป๋อง: จำนวนโพรงเริ่มที่ 1, 2 และจำนวนถัดไปแต่ละครั้งคือผลบวกของสองจำนวนก่อนหน้า รับค่า n (เลขจำนวนเต็ม อย่างน้อย 2) แล้วพิมพ์จำนวนลำดับที่ n ในตัวอย่าง ป้อน 6 จอจึงควรขึ้น 13 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Pong\'s burrow count: the counts start 1, 2, and each next count is the sum of the two before it.\nRead: n (a whole number, at least 2).\nPrint: count number n.\nExample: we enter 6, so the screen should show 13.\nPress \'Run\' first, fix the bug, then press \'Check\'.',
+        th: 'นับโพรงของป๋อง: จำนวนโพรงเริ่มที่ 1, 2 และจำนวนถัดไปแต่ละครั้งคือผลบวกของสองจำนวนก่อนหน้า\nส่วนรับค่า: รับค่า n (เลขจำนวนเต็ม อย่างน้อย 2)\nส่วนแสดงผล: ให้จอขึ้นจำนวนลำดับที่ n\nตัวอย่าง: เราป้อน 6 จอจึงควรขึ้น 13\n{learner} กด \'รัน\' ดูก่อน แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Press \'Run\' with 6: the screen shows 32, and every new count is double the last one. Which old value is lost when a changes first?',
@@ -127,8 +127,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Write a program. Read n (a whole number, at least 2). Terms 1 and 2 are both 1, and every next term = the last term + 2 × the term before it: 1, 1, 3, 5, 11, … Print term n. In the example we enter 5, so the screen should show 11. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับค่า n (เลขจำนวนเต็ม อย่างน้อย 2) พจน์ที่ 1 และพจน์ที่ 2 เป็น 1 ทั้งคู่ พจน์ถัดไปแต่ละพจน์ = พจน์สุดท้าย + 2 × พจน์ก่อนหน้านั้น: 1, 1, 3, 5, 11, … พิมพ์พจน์ที่ n ในตัวอย่าง ป้อน 5 จอควรขึ้น 11 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program.\nRead: n (a whole number, at least 2).\nWork out: terms 1 and 2 are both 1, and every next term = the last term + 2 × the term before it: 1, 1, 3, 5, 11, …\nPrint: term n.\nExample: we enter 5, so the screen should show 11.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับค่า n (เลขจำนวนเต็ม อย่างน้อย 2)\nส่วนคำนวณ: พจน์ที่ 1 และพจน์ที่ 2 เป็น 1 ทั้งคู่ พจน์ถัดไปแต่ละพจน์ = พจน์สุดท้าย + 2 × พจน์ก่อนหน้านั้น: 1, 1, 3, 5, 11, …\nส่วนแสดงผล: ให้จอขึ้นพจน์ที่ n\nตัวอย่าง: เราป้อน 5 จอจึงควรขึ้น 11\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Keep the last two terms in a and b, as in the burrow count; only the rule for the new term changes.',
@@ -152,7 +152,7 @@ export const posnPy4L4: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '5', th: '5' }, note: { en: '5 is a Fibonacci number (1, 1, 2, 3, 5). Check the starting values here: a = 2 and b = 1, so write c for each round from those start numbers.', th: '5 เป็นจำนวนฟีโบนัชชี (1, 1, 2, 3, 5) แต่ลองตรวจค่าเริ่มต้นตรงนี้: a = 2 และ b = 1 ให้เริ่มเขียนค่า c แต่ละรอบจากสองค่านี้' } },
         { id: 'b', text: { en: '7', th: '7' }, note: { en: 'c = 3, then 4, then 7: three rounds (i = 3, 4, 5), and print(c) shows the last one.', th: 'c = 3 แล้ว 4 แล้ว 7: สามรอบ (i = 3, 4, 5) และ print(c) แสดงค่าสุดท้าย' } },
-        { id: 'c', text: { en: '8', th: '8' }, note: { en: '8 comes from starting with a = 1 and b = 2, or from losing a value in the update (no c). Start from the printed a = 2, b = 1 and keep c first.', th: '8 ได้จากการเริ่มที่ a = 1 และ b = 2 หรือจากการทำค่าหายตอนอัปเดต (ไม่มี c) ให้เริ่มจาก a = 2, b = 1 ตามที่พิมพ์ และเก็บ c ก่อน' } },
+        { id: 'c', text: { en: '8', th: '8' }, note: { en: '8 comes from starting with a = 1 and b = 2, or from losing a value in the update (no c). Start from a = 2, b = 1 as written in the code, and keep c first.', th: '8 ได้จากการเริ่มที่ a = 1 และ b = 2 หรือจากการทำค่าหายตอนอัปเดต (ไม่มี c) ให้เริ่มจาก a = 2, b = 1 ตามที่เขียนไว้ในโค้ด และเก็บ c ก่อน' } },
         { id: 'd', text: { en: '9', th: '9' }, note: { en: '9 is not in this pattern. Trace c, a and b round by round until the loop condition becomes False.', th: '9 ไม่อยู่ในรูปแบบนี้ ลองไล่ค่า c, a และ b ทีละรอบจนกระทั่งเงื่อนไขลูปเป็น False' } },
       ] },
     },
@@ -172,13 +172,13 @@ export const posnPy4L4: PyStepsLesson = {
       ] },
   ],
   recap: {
-    en: 'Two variables can carry a pattern: a and b hold the last two terms. Make the new term first (c = a + b), then slide along: a = b, b = c. If a changes before the new term is made, the old a is lost. A table with one row per round keeps every value in view.',
-    th: 'ตัวแปรสองตัวพารูปแบบไปได้ a กับ b เก็บสองพจน์ล่าสุด ให้สร้างพจน์ใหม่ก่อน (c = a + b) แล้วค่อยเลื่อน: a = b, b = c ถ้า a เปลี่ยนก่อนสร้างพจน์ใหม่ ค่า a เดิมจะหายไป ตารางรอบละหนึ่งแถวช่วยให้เห็นทุกค่า',
+    en: 'Two variables (boxes) can carry a pattern: a and b hold the last two terms. Make the new term first (c = a + b), then slide along: a = b, b = c. If a changes before the new term is made, the old a is lost. A table with one row per round keeps every value in view.',
+    th: 'ใช้กล่องสองกล่องพารูปแบบต่อไปได้: a กับ b เก็บสองพจน์ล่าสุด ให้สร้างพจน์ใหม่ก่อน (c = a + b) แล้วค่อยเลื่อน: a = b, b = c ถ้า a เปลี่ยนก่อนสร้างพจน์ใหม่ ค่า a เดิมจะหายไป ตารางรอบละหนึ่งแถวช่วยให้เห็นทุกค่า',
   },
   notePrompt: { en: 'Why does the new term go into c before a and b change?', th: 'ทำไมต้องเก็บพจน์ใหม่ไว้ใน c ก่อนที่ a และ b จะเปลี่ยน' },
   trap: {
     line: 5, code: '   a = 2', habit: null,
     trap: { en: 'c = a + b looks like Fibonacci, so 1, 1, 2, 3, 5 is counted and 5 is picked.', th: 'c = a + b ดูเหมือนฟีโบนัชชี จึงนับ 1, 1, 2, 3, 5 แล้วเลือก 5' },
-    rule: { en: 'Start from the printed values, a = 2 and b = 1, and count the rounds i = 3, 4, 5: c = 3, 4, 7.', th: 'เริ่มจากค่าที่พิมพ์ไว้ a = 2 และ b = 1 แล้วนับรอบ i = 3, 4, 5: c = 3, 4, 7' },
+    rule: { en: 'Start from the values written in the code, a = 2 and b = 1, and count the rounds i = 3, 4, 5: c = 3, 4, 7.', th: 'เริ่มจากค่าที่เขียนไว้ในโค้ด a = 2 และ b = 1 แล้วนับรอบ i = 3, 4, 5: c = 3, 4, 7' },
   },
 };

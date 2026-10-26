@@ -15,11 +15,11 @@ export const posnPy3L1: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
-        en: 'while asks its question again before every round. The indented line is the body: it runs while the answer is True. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'while ถามคำถามซ้ำก่อนทุกรอบ บรรทัดที่ย่อหน้าคือส่วนที่ทำซ้ำ จะทำงานตราบที่คำตอบเป็น True จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'while asks its question again before every round. The indented line is the body, the part that repeats: it runs again and again while the answer is True. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
+        th: 'while ถามคำถามซ้ำก่อนเริ่มทุกรอบ บรรทัดที่ย่อหน้าคือส่วนที่ทำซ้ำ ถ้าคำตอบยังเป็น True บรรทัดนี้ก็จะทำไปเรื่อย ๆ จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '1\n2\n3', th: '1\n2\n3' }, note: { en: 'print has no indent, so it is not in the loop: it runs once, after the loop. (With print indented, the screen would show 1, 2, 3.)', th: 'print ไม่ได้ย่อหน้า จึงไม่อยู่ในลูป ทำงานครั้งเดียวหลังลูปจบ (ถ้า print ย่อหน้าอยู่ในลูป จอจะขึ้น 1, 2, 3)' } },
+        { id: 'a', text: { en: '1\n2\n3', th: '1\n2\n3' }, note: { en: 'print has no indent, so it is not in the loop: it runs once, after the loop. (With print indented, the screen would show 1, 2, 3.)', th: 'print ไม่ได้ย่อหน้า จึงไม่อยู่ในลูป (loop: ส่วนที่ทำซ้ำ) ทำงานครั้งเดียวหลังลูปจบ (ถ้า print ย่อหน้าอยู่ในลูป จอจะขึ้น 1, 2, 3)' } },
         { id: 'b', text: { en: '3', th: '3' }, note: { en: 'n goes 1, 2, 3. When n is 3, 3 < 3 is False, so the loop stops and print runs once.', th: 'n เป็น 1, 2, 3 พอ n เป็น 3 จะได้ 3 < 3 เป็น False ลูปจึงหยุด แล้ว print ทำงานครั้งเดียว' } },
         { id: 'c', text: { en: '2', th: '2' }, note: { en: 'When n is 2, 2 < 3 is still True, so there is one more round.', th: 'ตอน n เป็น 2 ยังได้ 2 < 3 เป็น True จึงมีอีกหนึ่งรอบ' } },
         { id: 'd', text: { en: '4', th: '4' }, note: { en: 'The loop stops at the first n that makes n < 3 False, and no round runs after that. Check which n that is.', th: 'ลูปหยุดที่ค่า n ตัวแรกที่ทำให้ n < 3 เป็น False และหลังจากนั้นไม่มีรอบไหนทำงานอีก ลองหาดูว่า n ตัวนั้นคือเท่าไร' } },
@@ -34,10 +34,10 @@ export const posnPy3L1: PyStepsLesson = {
       hint: {
         en: 'Count how many times the arrow lands on print("cross"), and how many times it lands on the while line.',
         th: 'นับว่าลูกศรไปที่ print("cross") กี่ครั้ง และไปที่บรรทัด while กี่ครั้ง',
-        math: [{ en: 'start → check → body → update → check again …', th: 'ค่าเริ่มต้น → ตรวจ → ทำส่วนในลูป → อัปเดต → ตรวจอีกครั้ง …' }],
+        math: [{ en: 'start → check → body → update → check again …', th: 'ค่าเริ่มต้น → ตรวจ → ทำส่วนในลูป → อัปเดต (เปลี่ยนค่าให้ใหม่) → ตรวจอีกครั้ง …' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'The condition is checked before every round, and one last time when it is False.', th: 'เงื่อนไขถูกตรวจก่อนทุกรอบ และตรวจอีกครั้งสุดท้ายตอนเป็น False' }, note: { en: 'Yes: crossed is 0, 1, 2 (True) and then 3 (False), so it is checked 4 times and the body runs 3 times.', th: 'ใช่ crossed เป็น 0, 1, 2 (True) แล้วเป็น 3 (False) จึงตรวจ 4 ครั้ง และทำส่วนในลูป 3 ครั้ง' } },
+        { id: 'a', text: { en: 'The condition is checked before every round, and one last time when it is False.', th: 'Python ตรวจเงื่อนไขก่อนทุกรอบ และตรวจอีกครั้งสุดท้ายตอนเป็น False' }, note: { en: 'Yes: crossed is 0, 1, 2 (True) and then 3 (False), so it is checked 4 times and the body runs 3 times.', th: 'ใช่ crossed เป็น 0, 1, 2 (True) แล้วเป็น 3 (False) จึงตรวจ 4 ครั้ง และทำส่วนในลูป 3 ครั้ง' } },
         { id: 'b', text: { en: 'The body runs 4 times.', th: 'ส่วนในลูปทำงาน 4 ครั้ง' }, note: { en: 'Count how many times cross shows on the screen: a check that is False does not start a round.', th: 'นับดูว่าจอขึ้น cross กี่ครั้ง การตรวจที่เป็น False จะไม่เริ่มรอบใหม่' } },
         { id: 'c', text: { en: 'crossed = crossed + 1 is the update: without it, crossed stays 0 and the loop never ends.', th: 'crossed = crossed + 1 คือการอัปเดต ถ้าไม่มี crossed จะเป็น 0 ตลอด และลูปไม่มีวันจบ' }, note: { en: 'Yes: the update moves the counter towards the stop.', th: 'ใช่ การอัปเดตพาตัวนับไปสู่จุดหยุด' } },
         { id: 'd', text: { en: 'print("bank:", crossed) runs once in every round.', th: 'print("bank:", crossed) ทำงานรอบละครั้ง' }, note: { en: 'It has no indent, so it is after the loop and runs once: bank: 3.', th: 'บรรทัดนี้ไม่ได้ย่อหน้า จึงอยู่หลังลูป และทำงานครั้งเดียว: bank: 3' } },
@@ -118,8 +118,8 @@ export const posnPy3L1: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana logs the crossing. Read n, the zebras waiting (a whole number, at least 1). Each zebra takes 3 minutes to cross. Print one line: the number that crossed, then the total minutes. In the example we enter 4, so the screen should show 4 12. Press \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'นานาจดบันทึกการข้ามแม่น้ำ รับค่า n คือจำนวนม้าลายที่รออยู่ (เลขจำนวนเต็ม อย่างน้อย 1) ม้าลายแต่ละตัวใช้เวลาข้าม 3 นาที พิมพ์ 1 บรรทัด: จำนวนที่ข้ามไปแล้ว ตามด้วยเวลารวมเป็นนาที ในตัวอย่าง ป้อน 4 จอจึงควรขึ้น 4 12 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Nana logs the crossing.\nRead: n, the zebras waiting (a whole number, at least 1).\nWork out: each zebra takes 3 minutes to cross.\nPrint one line: the number that crossed, then the total minutes.\nExample: we enter 4, so the screen should show 4 12.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'นานาจดบันทึกการข้ามแม่น้ำ\nส่วนรับค่า: รับค่า n คือจำนวนม้าลายที่รออยู่ (เลขจำนวนเต็ม อย่างน้อย 1)\nส่วนคำนวณ: ม้าลายแต่ละตัวใช้เวลาข้าม 3 นาที\nส่วนแสดงผล: ให้จอขึ้น 1 บรรทัด คือจำนวนที่ข้ามไปแล้ว ตามด้วยเวลารวมเป็นนาที\nตัวอย่าง: เราป้อน 4 จอจึงควรขึ้น 4 12\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโค้ด) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Read the error first: which line stops? After each fix, press \'Run\' again. If the program then never finishes, look at which lines really belong to the loop.',
@@ -137,21 +137,21 @@ export const posnPy3L1: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Pong hops along the stepping stones, 4 at a time. Write a program. Read: the start x (a whole number). Add 4 to x until x is above 30, counting the rounds. Print one line: the count, then x. In the example we enter 19, so the screen should show 3 31. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'ป๋องกระโดดไปตามก้อนหินทีละ 4 ก้อน {learner} ช่วยเขียนโปรแกรม ส่วนรับค่า: รับค่าเริ่มต้น x (เลขจำนวนเต็ม) บวก 4 ให้ x ไปเรื่อย ๆ จนกว่า x จะเกิน 30 และนับจำนวนรอบไว้ พิมพ์ 1 บรรทัด: จำนวนรอบ ตามด้วยค่า x ในตัวอย่าง ป้อน 19 จอควรขึ้น 3 31 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Pong hops along the stepping stones, 4 at a time. Write a program.\nRead: the start x (a whole number).\nWork out: add 4 to x until x is above 30, and count the rounds.\nPrint one line: the count, then x.\nExample: we enter 19, so the screen should show 3 31.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'ป๋องกระโดดไปตามก้อนหินทีละ 4 ก้อน {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับค่าเริ่มต้น x (เลขจำนวนเต็ม)\nส่วนคำนวณ: บวก 4 ให้ x ไปเรื่อย ๆ จนกว่า x จะเกิน 30 และนับจำนวนรอบไว้\nส่วนแสดงผล: ให้จอขึ้น 1 บรรทัด คือจำนวนรอบ ตามด้วยค่า x\nตัวอย่าง: เราป้อน 19 จอจึงควรขึ้น 3 31\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Start a counter at 0 before the loop. The loop keeps going while x is not above 30 yet, and the print goes after it.',
-        th: 'เริ่มตัวนับที่ 0 ก่อนลูป ลูปทำต่อไปตราบที่ x ยังไม่เกิน 30 และ print อยู่หลังลูป',
+        th: 'เริ่มตัวนับที่ 0 ก่อนลูป ถ้า x ยังไม่เกิน 30 ลูปก็ทำต่อไป และ print อยู่หลังลูป',
         math: [
-          { en: 'until above 30 = keep going while x <= 30', th: 'จนกว่าจะเกิน 30 = ทำต่อไปตราบที่ x <= 30' },
+          { en: 'until above 30 = keep going while x <= 30', th: 'จนกว่าจะเกิน 30 = ถ้า x <= 30 ยังจริง ก็ทำต่อไป' },
           { en: 'the count goes up by 1 in every round', th: 'ตัวนับเพิ่มขึ้น 1 ทุกรอบ' },
           { en: 'print after the loop, so it runs once', th: 'print หลังลูป จึงทำงานครั้งเดียว' },
         ],
       },
       ask: { kind: 'code', mode: 'write',
         starter: '# 1. Read the start x (a whole number)\n\n# 2. Add 4 to x until x is above 30, counting the rounds\n\n# 3. Print the count and x on one line\n',
-        visibleCases: [{ id: 'case-1', input: ['19'], expected: ['3 31'] }], skeleton: '# 1. Read the start x\nx = int(input())\ncount = 0\n# 2. Keep going while x is not above 30 yet\nwhile x ___ 30:\n    x = x + ___\n    count = ___\n# 3. After the loop: the count, then x\nprint(count, x)\n', skeletonTh: '# 1. รับค่าเริ่มต้น x\nx = int(input())\ncount = 0\n# 2. ทำต่อไปเรื่อย ๆ ตราบที่ x ยังไม่เกิน 30\nwhile x ___ 30:\n    x = x + ___\n    count = ___\n# 3. หลังลูป: จำนวนรอบ แล้วตามด้วย x\nprint(count, x)\n' },
+        visibleCases: [{ id: 'case-1', input: ['19'], expected: ['3 31'] }], skeleton: '# 1. Read the start x\nx = int(input())\ncount = 0\n# 2. Keep going while x is not above 30 yet\nwhile x ___ 30:\n    x = x + ___\n    count = ___\n# 3. After the loop: the count, then x\nprint(count, x)\n', skeletonTh: '# 1. รับค่าเริ่มต้น x\nx = int(input())\ncount = 0\n# 2. ถ้า x ยังไม่เกิน 30 ก็ทำต่อไปเรื่อย ๆ\nwhile x ___ 30:\n    x = x + ___\n    count = ___\n# 3. หลังลูป: จำนวนรอบ แล้วตามด้วย x\nprint(count, x)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
@@ -183,8 +183,8 @@ export const posnPy3L1: PyStepsLesson = {
       ] },
   ],
   recap: {
-    en: 'A while loop asks its question before every round. The indented body runs while the answer is True. The update inside the body moves the counter towards the stop; outside the body, the loop never ends. After the loop, the variable holds the first value that failed the condition. The checks only look at the screen, so a program with no loop can print the same line, but the loop is the point: it works for any number of zebras.',
-    th: 'while ถามคำถามก่อนทุกรอบ ส่วนที่ย่อหน้าจะทำซ้ำตราบที่คำตอบเป็น True บรรทัดอัปเดตในลูปพาตัวนับไปสู่จุดหยุด ถ้าอยู่นอกลูป ลูปจะไม่มีวันจบ หลังลูปจบ ตัวแปรจะเก็บค่าแรกที่ทำให้เงื่อนไขเป็น False การตรวจคำตอบดูแค่สิ่งที่ขึ้นบนจอ โปรแกรมที่ไม่มีลูปจึงอาจพิมพ์บรรทัดเดียวกันได้ แต่หัวใจของบทนี้คือลูป เพราะลูปใช้ได้กับม้าลายทุกจำนวน',
+    en: 'A while loop asks its question before every round. The indented body runs again while the answer is True. The update line inside the body moves the counter towards the stop; if it sits outside the body, the loop never ends. After the loop, the counter\'s box holds the first value that made the question False. \'Check\' only looks at the screen, so a program with no loop could print the same line. But this lesson is about the loop: it works for any number of zebras.',
+    th: 'while ถามคำถามก่อนเริ่มทุกรอบ ถ้าคำตอบยังเป็น True ส่วนที่ย่อหน้าจะทำซ้ำไปเรื่อย ๆ บรรทัดอัปเดตที่อยู่ในลูปพาตัวนับไปหาจุดหยุด ถ้าบรรทัดนี้อยู่นอกลูป ลูปจะไม่มีวันจบ พอลูปจบ กล่องตัวนับจะเก็บค่าแรกที่ทำให้คำถามเป็น False ปุ่ม \'ตรวจคำตอบ\' ดูแค่สิ่งที่ขึ้นบนจอ โปรแกรมที่ไม่มีลูปก็อาจทำให้จอขึ้นแบบเดียวกันได้ แต่บทนี้ฝึกลูป เพราะลูปใช้ได้กับม้าลายกี่ตัวก็ได้',
   },
   notePrompt: { en: 'How do you find the value of x after a while loop?', th: 'หาค่า x หลังลูป while จบได้อย่างไร' },
   trap: {

@@ -8,7 +8,7 @@ export const posnPy1L5: PyStepsLesson = {
   format: 'py-steps', id: 'posn-py1-l5', module: 'posn-py-values', order: 5, time: 20, language: 'python',
   title: { en: 'Workshop: the pocket calculator', th: 'เวิร์กช็อป: เครื่องคิดเลขพกพา' },
   story: {
-    en: 'Wun builds a pocket calculator that can estimate pi. Every rule from this module is needed to get it right.',
+    en: 'Wun builds a pocket calculator that can estimate pi. Wun needs every rule from this module to get it right.',
     th: 'วุ้นสร้างเครื่องคิดเลขพกพาที่ประมาณค่าพายได้ ต้องใช้ทุกกฎในบทนี้ถึงจะทำได้ถูก',
   },
   steps: [
@@ -24,7 +24,7 @@ export const posnPy1L5: PyStepsLesson = {
     },
     {
       id: 'sum', phase: 'learn', program: 'sum', runner: 'sum', points: 2, intro: 'CC-6',
-      prompt: { en: 'The while loop is new. Press \'Next line\' again and again until the program ends. Watch how box s and box k change. Then tick every true sentence (there may be more than one) and press \'Check\'.', th: 'ลูป while เป็นของใหม่ กด \'บรรทัดถัดไป\' ไปเรื่อย ๆ จนโปรแกรมจบ ดูว่ากล่อง s กับกล่อง k เปลี่ยนเป็นเท่าไร แล้วติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) เสร็จแล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'The while loop is new.\nPress \'Next line\' again and again until the program ends. Watch how box s and box k change.\nThen tick every true sentence (there may be more than one) and press \'Check\'.', th: 'ลูป (loop: ส่วนที่ทำซ้ำ) while เป็นของใหม่\nกด \'บรรทัดถัดไป\' ไปเรื่อย ๆ จนโปรแกรมจบ ดูว่ากล่อง s กับกล่อง k เปลี่ยนเป็นเท่าไร\nแล้วติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) เสร็จแล้วกด \'ตรวจคำตอบ\'' },
       hint: { en: 'Read s = s + 1/k as: take what box s holds now, add 1/k, and put the result back in s. Before every turn the loop asks k <= n; the turn runs only while the answer is True.', th: 'อ่าน s = s + 1/k ว่า เอาค่าที่อยู่ในกล่อง s ตอนนี้ มาบวก 1/k แล้วใส่ผลกลับลงกล่อง s ก่อนทำแต่ละรอบ ลูปจะถามว่า k <= n ถ้าได้ True จึงทำรอบนั้น',
         math: [
           { en: 'a turn runs while k <= n is True; when it is False the loop stops', th: 'ทำรอบต่อเมื่อ k <= n เป็น True พอเป็น False ลูปก็หยุด' },
@@ -54,8 +54,8 @@ export const posnPy1L5: PyStepsLesson = {
     },
     {
       id: 'q32', phase: 'practise', program: 'q32', points: 3,
-      source: { en: 'POSN camp 1 selection test 2568, question 32 (expression as printed).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 32 (นิพจน์ตามที่พิมพ์ในข้อสอบ)' },
-      prompt: { en: 'Pick the x that makes the screen show True. != means \'not equal\', for example True != False gives True. First work out each bracket on its own: True or False? \'Check\' runs the program with your x.', th: 'เลือกค่า x ที่ทำให้จอขึ้น True เครื่องหมาย != แปลว่า ไม่เท่ากัน เช่น True != False ได้ True ให้คิดทีละวงเล็บก่อนว่าได้ True หรือ False กด \'ตรวจคำตอบ\' แล้วโปรแกรมจะรันด้วย x ที่เลือก' },
+      source: { en: 'POSN camp 1 selection test 2568, question 32 (expression as printed).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 32 (นิพจน์ (expression: สูตรคำนวณในโค้ด) ตามที่พิมพ์ในข้อสอบ)' },
+      prompt: { en: 'Pick the x that makes the screen show True.\n!= means \'not equal\', for example True != False gives True.\nFirst work out each bracket on its own: True or False?\n\'Check\' runs the program with your x.', th: 'เลือกค่า x ที่ทำให้จอขึ้น True\nเครื่องหมาย != แปลว่า ไม่เท่ากัน เช่น True != False ได้ True\nให้คิดทีละวงเล็บก่อนว่าได้ True หรือ False\nกด \'ตรวจคำตอบ\' แล้วโปรแกรมจะรันด้วย x ที่เลือก' },
       hint: { en: 'For the x you pick, work out the left bracket (is x % 2 bigger than 0?) and the right bracket (is x bigger than 0?). != gives True only when the two brackets differ.', th: 'แทน x ที่เลือก แล้วคิดวงเล็บซ้าย (x % 2 มากกว่า 0 ไหม) กับวงเล็บขวา (x มากกว่า 0 ไหม) != ได้ True ก็ต่อเมื่อสองวงเล็บไม่เหมือนกัน',
         math: [
           { en: 'x % 2 is what is left after dividing x by 2: 7 % 2 = 1, 6 % 2 = 0', th: 'x % 2 คือเศษจากการหาร x ด้วย 2: 7 % 2 = 1, 6 % 2 = 0' },
@@ -70,7 +70,7 @@ export const posnPy1L5: PyStepsLesson = {
     },
     {
       id: 'roots', phase: 'practise', program: 'roots', points: 3,
-      prompt: { en: 'Do not copy the code. Type what the screen shows: one print = one answer line. This program has 3 print lines, so type 3 lines, exactly. Example: for print(2 + 3) you type 5, not print(2 + 3).', th: 'ไม่ต้องลอกโค้ด ให้พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = คำตอบ 1 บรรทัด โปรแกรมนี้มี print 3 บรรทัด จึงพิมพ์ 3 บรรทัด ให้ตรงทุกตัว ตัวอย่าง: ถ้าโค้ดคือ print(2 + 3) ให้พิมพ์ 5 ไม่ใช่ print(2 + 3)' },
+      prompt: { en: 'Do not copy the code. Type what the screen shows: one print = one answer line.\nThis program has 3 print lines, so type 3 lines, exactly.\nExample: for print(2 + 3) you type 5, not print(2 + 3).', th: 'ไม่ต้องลอกโค้ด ให้พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = คำตอบ 1 บรรทัด\nโปรแกรมนี้มี print 3 บรรทัด จึงพิมพ์ 3 บรรทัด ให้ตรงทุกตัว\nตัวอย่าง: ถ้าโค้ดคือ print(2 + 3) ให้พิมพ์ 5 ไม่ใช่ print(2 + 3)' },
       hint: { en: 'Work out each print on its own. Brackets first, then **, then * and /, then +. A power of (1/2) is a square root, and anything with / gives a decimal.', th: 'คิดทีละ print วงเล็บก่อน แล้ว ** แล้ว * กับ / แล้วค่อย + การยกกำลัง (1/2) คือรากที่สอง และอะไรที่มี / จะได้ทศนิยม',
         math: [
           { en: '25 ** (1/2) = 5.0', th: '25 ** (1/2) = 5.0' },
@@ -82,7 +82,7 @@ export const posnPy1L5: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 4,
       source: { en: 'POSN camp 1 selection test 2569, question 48 (the line pi = (6*s)**1/2 as printed, without the loop).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 48 (บรรทัด pi = (6*s)**1/2 ตามที่พิมพ์ในข้อสอบ ไม่มีลูป)' },
-      prompt: { en: 'Wun\'s calculator reads 1 whole number s and should show the square root of 6 × s. In the example we enter 6: 6 × 6 = 36, so the screen should show 6.0. Press \'Run\' to see what it shows now, fix the bug, then press \'Check\'.', th: 'เครื่องคิดเลขของวุ้นรับเลขจำนวนเต็ม 1 ตัวคือ s แล้วควรแสดงรากที่สองของ 6 × s ในตัวอย่าง เราป้อน 6: 6 × 6 = 36 จอจึงควรขึ้น 6.0 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Wun\'s calculator reads 1 whole number s and should show the square root of 6 × s.\nExample: we enter 6. 6 × 6 = 36, so the screen should show 6.0.\nPress \'Run\' to see what it shows now. Fix the bug, then press \'Check\'.', th: 'เครื่องคิดเลขของวุ้นรับเลขจำนวนเต็ม 1 ตัวคือ s แล้วควรแสดงรากที่สองของ 6 × s\nตัวอย่าง: เราป้อน 6 ได้ 6 × 6 = 36 จอจึงควรขึ้น 6.0\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) แล้วกด \'ตรวจคำตอบ\'' },
       hint: { en: 'On line 2, which does the computer do first: ** or /? A square root is a power of one half, so the whole 1/2 must be the power.', th: 'ในบรรทัดที่ 2 คอมพิวเตอร์ทำอะไรก่อน ** หรือ / รากที่สองคือการยกกำลังครึ่งหนึ่ง ดังนั้น 1/2 ทั้งก้อนต้องเป็นเลขชี้กำลัง',
         math: [
           { en: 'square root of y = y to the power ½ (one half)', th: 'รากที่สองของ y = y ยกกำลัง ½ (ครึ่งหนึ่ง)' },
@@ -92,7 +92,7 @@ export const posnPy1L5: PyStepsLesson = {
     },
     {
       id: 'write', phase: 'write', points: 5,
-      prompt: { en: 'Write a program in 3 parts. Read: 1 whole number n. Work out: the square root of n and half of n. Print: the square root on the first line, then half of n on the second line. In the example we enter 16. The screen should show 4.0 on the first line and 8.0 on the second. Press \'Run\' to try it, then press \'Check\'.', th: 'เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 1 ตัวคือ n ส่วนคำนวณ: หารากที่สองของ n และครึ่งหนึ่งของ n ส่วนแสดงผล: บรรทัดแรกแสดงรากที่สอง บรรทัดที่สองแสดงครึ่งหนึ่งของ n ในตัวอย่าง เราป้อน 16 จอควรขึ้น 4.0 ในบรรทัดแรก และ 8.0 ในบรรทัดที่สอง {learner} กด \'รัน\' ลองดู แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Write a program in 3 parts.\nRead: 1 whole number n.\nWork out: the square root of n and half of n.\nPrint: the square root on the first line, then half of n on the second line.\nExample: we enter 16. The screen should show 4.0 on the first line and 8.0 on the second.\nPress \'Run\' to try it, then press \'Check\'.', th: 'เขียนโปรแกรม 3 ส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 1 ตัวคือ n\nส่วนคำนวณ: หารากที่สองของ n และครึ่งหนึ่งของ n\nส่วนแสดงผล: บรรทัดแรกแสดงรากที่สอง บรรทัดที่สองแสดงครึ่งหนึ่งของ n\nตัวอย่าง: เราป้อน 16 จอควรขึ้น 4.0 ในบรรทัดแรก และ 8.0 ในบรรทัดที่สอง\n{learner} กด \'รัน\' ลองดู แล้วกด \'ตรวจคำตอบ\'' },
       hint: { en: 'The two lines look alike but are not: a root is a power of one half with brackets, half is a plain / 2.', th: 'สองบรรทัดนี้ดูคล้ายกันแต่ไม่เหมือนกัน รากที่สองคือยกกำลังครึ่งหนึ่งแบบมีวงเล็บ ส่วนครึ่งหนึ่งคือ / 2 ธรรมดา',
         math: [
           { en: 'square root of 36 = 36 to the power ½ = 6.0, because 6 × 6 = 36', th: 'รากที่สองของ 36 = 36 ยกกำลัง ½ = 6.0 เพราะ 6 × 6 = 36' },
@@ -104,7 +104,7 @@ export const posnPy1L5: PyStepsLesson = {
     {
       id: 'challenge', phase: 'challenge', points: 5, intro: 'AT-6',
       source: { en: 'POSN camp 1 selection test 2569, question 48 (the four programs as printed, in our own order).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 48 (โปรแกรมทั้งสี่ตามที่พิมพ์ในข้อสอบ เรียงลำดับใหม่)' },
-      prompt: { en: 'Four programs try to estimate pi; only one is right. The formula: pi ≈ square root of (6 × s), where s = 1/1² + 1/2² + … + 1/n². All four start the same, so compare only two lines: the line in the loop that changes s, and the line pi = …. Does s keep adding up? Does the pi line really take a square root? Pick one and press \'Check\'. It runs your pick as if we entered 1000.', th: 'มีสี่โปรแกรมที่พยายามหาค่าพาย ถูกอยู่โปรแกรมเดียว สูตรคือ pi ≈ รากที่สองของ (6 × s) เมื่อ s = 1/1² + 1/2² + … + 1/n² ทุกโปรแกรมเริ่มเหมือนกัน ให้เทียบแค่สองบรรทัด คือบรรทัดในลูปที่เปลี่ยนค่า s และบรรทัด pi = … ถามตัวเองว่า s บวกสะสมจริงไหม และบรรทัด pi ถอดรากที่สองจริงไหม เลือก 1 โปรแกรม แล้วกด \'ตรวจคำตอบ\' ระบบจะรันให้ดูเหมือนเราป้อน 1000' },
+      prompt: { en: 'Four programs try to work out pi. Only one is right. The formula is: pi ≈ the square root of (6 × s), and s = 1/1² + 1/2² + … + 1/n².\nAll four start the same way, so look at just two lines: the line in the loop that changes s, and the line pi = ….\nAsk yourself: does s keep adding up? Does the pi line really take the square root?\nPick one, then press \'Check\'. It runs the program you picked as if we entered 1000.', th: 'มี 4 โปรแกรมที่พยายามหาค่าพาย แต่ถูกแค่โปรแกรมเดียว สูตรคือ pi ≈ รากที่สองของ (6 × s) โดย s = 1/1² + 1/2² + … + 1/n²\nทั้ง 4 โปรแกรมเริ่มเหมือนกัน ดูแค่ 2 บรรทัดก็พอ คือบรรทัดในลูปที่เปลี่ยนค่า s กับบรรทัด pi = …\nถามตัวเองว่า s บวกเพิ่มไปเรื่อย ๆ จริงไหม และบรรทัด pi ถอดรากที่สองจริงไหม\nเลือก 1 โปรแกรม แล้วกด \'ตรวจคำตอบ\' ระบบจะรันโปรแกรมที่เลือกให้ดู เหมือนเราป้อน 1000' },
       ask: { kind: 'choice', mode: 'program', options: [
         { id: 'p1', text: { en: 'Program A', th: 'โปรแกรม ก' }, code: "n=int(input(\"Enter n: \")) \ns =0 \nk =1 \nwhile k <= n: \n     s = s + 1/k**2 \n     k = k+1 \npi  = 6*s**(1/2) \nprint(pi) ", note: { en: "6*s**(1/2) takes the root of s only, then multiplies by 6.", th: "6*s**(1/2) ถอดรากเฉพาะ s แล้วค่อยคูณ 6" } },
         { id: 'p2', text: { en: 'Program B', th: 'โปรแกรม ข' }, code: "n=int(input(\"Enter n: \")) \ns =0 \nk =1 \nwhile k <= n: \n     s = s + 1/k**2 \n     k = k+1 \npi  = (6*s)**1/2 \nprint(pi) ", note: { en: "(6*s)**1/2 is ((6*s)**1) / 2: ** comes before /, so it halves instead of taking the root.", th: "(6*s)**1/2 คือ ((6*s)**1) / 2 เพราะ ** มาก่อน / จึงกลายเป็นหารสองแทนการถอดราก" } },
@@ -116,7 +116,7 @@ export const posnPy1L5: PyStepsLesson = {
   intros: [
     { id: 'CC-6', kind: 'concept', title: { en: 'while and a running total', th: 'while กับผลรวมสะสม' }, panels: [
       { code: 'n = 2\nk = 1\nwhile k <= n:\n    print(k)\n    k = k + 1',
-        say: { en: 'while means: keep running the indented lines as long as the question is still True.', th: 'while แปลว่า ทำบรรทัดที่ย่อหน้าไปเรื่อย ๆ ตราบที่ยังเป็น True' } },
+        say: { en: 'while means: keep running the indented lines again and again, as long as the question is still True.', th: 'while แปลว่า ถ้าคำถามยังเป็น True ก็ทำบรรทัดที่ย่อหน้าซ้ำไปเรื่อย ๆ' } },
       { code: 'n = 2\nk = 1\nwhile k <= n:\n    print(k)\n    k = k + 1', boxes: { n: '2', k: '3' }, screen: '1\n2',
         say: { en: 'Now k is 3. Is 3 <= 2? False, so the loop stops. The screen shows 1, then 2.', th: 'ตอนนี้ k เป็น 3 แล้ว 3 <= 2 ไหม ได้ False ลูปจึงหยุด จอขึ้น 1 แล้ว 2' } },
       { code: 'total = 0\ntotal = total + 2\ntotal = total + 2\ntotal = total + 2', boxes: { total: '6' },
@@ -130,7 +130,7 @@ export const posnPy1L5: PyStepsLesson = {
         { en: '** comes before /, so y ** 1/2 = (y ** 1) / 2 = y / 2', th: '** มาก่อน / ดังนั้น y ** 1/2 = (y ** 1) / 2 = y / 2' },
         { en: 'a running total needs s = s + term, not s = term', th: 'ผลรวมสะสมต้องเป็น s = s + พจน์ ไม่ใช่ s = พจน์' },
       ] },
-    { en: 'The right program adds every 1/k**2 and takes the root of the whole 6*s.', th: 'โปรแกรมที่ถูกบวก 1/k**2 ทุกพจน์ แล้วถอดรากของ 6*s ทั้งหมด',
+    { en: 'The right program adds every 1/k**2 and takes the root of the whole 6*s.', th: 'โปรแกรมที่ถูกต้องจะบวก 1/k**2 ทุกพจน์ แล้วถอดรากของ 6*s ทั้งหมด',
       math: [
         { en: 's = 1/1² + 1/2² + … + 1/1000² ≈ 1.6439', th: 's = 1/1² + 1/2² + … + 1/1000² ≈ 1.6439' },
         { en: '(6*s)**(1/2) ≈ (9.8636)**(1/2) ≈ 3.1406, close to pi', th: '(6*s)**(1/2) ≈ (9.8636)**(1/2) ≈ 3.1406 ใกล้ค่าพาย' },

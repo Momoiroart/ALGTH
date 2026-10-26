@@ -9,7 +9,7 @@ export const posnPy1L3: PyStepsLesson = {
   title: { en: 'Order of operations and **', th: 'ลำดับการคำนวณและ **' },
   story: {
     en: 'Wun\'s calculator does the jobs in a fixed order. Find the order, and long expressions become easy.',
-    th: 'เครื่องคิดเลขของวุ้นทำงานตามลำดับที่แน่นอน ถ้ารู้ลำดับนี้ นิพจน์ยาว ๆ ก็ง่ายขึ้น',
+    th: 'เครื่องคิดเลขของวุ้นทำงานตามลำดับที่แน่นอน ถ้ารู้ลำดับนี้ นิพจน์ (expression: สูตรคำนวณในโค้ด) ยาว ๆ ก็ง่ายขึ้น',
   },
   steps: [
     {
@@ -28,8 +28,8 @@ export const posnPy1L3: PyStepsLesson = {
     {
       id: 'order', phase: 'learn', program: 'steps', runner: 'steps', points: 2,
       prompt: {
-        en: 'Python works out c = 2 * 3 ** 2 + 10 / 2 in its own order. This program does one job per line, in that same order. Press \'Next line\' until the program finishes, and watch the Boxes. Then read the 4 sentences and tick every true one (there may be more than one). Press \'Check\'.',
-        th: 'Python คิด c = 2 * 3 ** 2 + 10 / 2 ตามลำดับของมันเอง โปรแกรมนี้ทำทีละงาน บรรทัดละงาน เรียงตามลำดับนั้น กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดูว่ากล่องเปลี่ยนอย่างไร จากนั้นอ่านทั้ง 4 ข้อ แล้วติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Python works out c = 2 * 3 ** 2 + 10 / 2 in the order Python always uses.\nThis program does the same sum one step per line, in that order.\nPress \'Next line\' until the program ends and watch the Boxes.\nThen read the 4 sentences, tick every true one (there may be more than one) and press \'Check\'.',
+        th: 'Python คิด c = 2 * 3 ** 2 + 10 / 2 ตามลำดับที่ Python ใช้เสมอ\nโปรแกรมนี้แยกคิดทีละขั้น บรรทัดละขั้น ตามลำดับเดียวกัน\nกด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดูว่ากล่องเปลี่ยนอย่างไร\nจากนั้นอ่านทั้ง 4 ข้อ ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Line 1 starting with # is only a note. After it, each line is one job, and the lines run from top to bottom. So line 2 shows the job Python does first. Match each line with its sign in c = 2 * 3 ** 2 + 10 / 2, and look at how the number in box c is written.',
@@ -39,7 +39,7 @@ export const posnPy1L3: PyStepsLesson = {
           { en: '6 / 3 = 2.0 but 6 // 3 = 2', th: '6 / 3 = 2.0 แต่ 6 // 3 = 2' },
         ] },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: '** is done before * and /.', th: '** ทำก่อน * และ /' }, note: { en: 'Yes: the power is worked out first.', th: 'ใช่ ยกกำลังคิดก่อน' } },
+        { id: 'a', text: { en: '** is done before * and /.', th: '** ทำก่อน * และ /' }, note: { en: 'Yes: the power is worked out first.', th: 'ใช่ Python คิดยกกำลังก่อน' } },
         { id: 'b', text: { en: '+ is done before *.', th: '+ ทำก่อน *' }, note: { en: 'It is the other way round: * and / before + and -.', th: 'กลับกัน: * และ / ทำก่อน + และ -' } },
         { id: 'c', text: { en: 'One / anywhere makes the result a float.', th: 'มี / แม้แค่ตัวเดียว ผลลัพธ์ก็เป็นทศนิยม' }, note: { en: 'Yes: 10 / 2 is 5.0, so c is 23.0.', th: 'ใช่ 10 / 2 ได้ 5.0 จึงได้ c เป็น 23.0' } },
         { id: 'd', text: { en: 'Python works out 2 * 3 before anything else.', th: 'Python คิด 2 * 3 ก่อนงานอื่น' }, note: { en: 'Look at line 2 again: it is the first job, and it is not 2 * 3.', th: 'ลองดูบรรทัด 2 อีกครั้ง นั่นคืองานแรก และไม่ใช่ 2 * 3' } },
@@ -49,8 +49,8 @@ export const posnPy1L3: PyStepsLesson = {
       id: 'power', phase: 'practise', program: 'power', points: 2,
       intro: 'CC-3',
       prompt: {
-        en: 'New rule: when two ** sit side by side, Python starts on the right. Example: 3 ** 1 ** 2. First 1 ** 2 = 1. Then 3 ** 1 = 3. Use the same rule here. What will show on the screen? Pick one, then press \'Check\'.',
-        th: 'กฎใหม่: ถ้ามี ** สองตัวติดกัน Python เริ่มคิดจากทางขวา ตัวอย่าง 3 ** 1 ** 2 คิด 1 ** 2 = 1 ก่อน แล้วจึงคิด 3 ** 1 = 3 ใช้กฎเดียวกันกับข้อนี้ จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'New rule: when two ** sit side by side, Python starts on the right.\nExample: 3 ** 1 ** 2. First 1 ** 2 = 1. Then 3 ** 1 = 3.\nUse the same rule here. What will show on the screen? Pick one, then press \'Check\'.',
+        th: 'กฎใหม่: ถ้ามี ** สองตัวติดกัน Python เริ่มคิดจากทางขวา\nตัวอย่าง: 3 ** 1 ** 2 คิด 1 ** 2 = 1 ก่อน แล้วจึงคิด 3 ** 1 = 3\nใช้กฎเดียวกันกับข้อนี้ จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Work out the ** on the right first. Its result becomes the power of the number on the left.',
@@ -82,15 +82,15 @@ export const posnPy1L3: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'plain', text: { en: '2 + 3 * 4', th: '2 + 3 * 4' }, note: { en: 'Without brackets * comes first.', th: 'ถ้าไม่มีวงเล็บ * จะทำก่อน' } },
         { id: 'paren', text: { en: '(2 + 3) * 4', th: '(2 + 3) * 4' }, note: { en: 'Brackets go first: 5 * 4 = 20.', th: 'วงเล็บทำก่อน: 5 * 4 = 20' } },
-        { id: 'pow', text: { en: '2 + 3 ** 2', th: '2 + 3 ** 2' }, note: { en: '** squares 3: 2 + 9.', th: '** ยกกำลังสอง 3: 2 + 9' } },
+        { id: 'pow', text: { en: '2 + 3 ** 2', th: '2 + 3 ** 2' }, note: { en: '** squares 3: 2 + 9.', th: '** ทำให้ 3 ยกกำลังสอง: 2 + 9' } },
       ] },
     },
     {
       id: 'brackets', phase: 'practise', points: 3, intro: 'AT-6',
-      source: { en: 'POSN camp 1 selection test 2569, question 47 (its bracket lines as printed, without the loop; the numbers 5 and 3 are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัดที่มีวงเล็บตามที่พิมพ์ในข้อสอบ ไม่มีลูป ส่วนเลข 5 กับ 3 เราตั้งเอง)' },
+      source: { en: 'POSN camp 1 selection test 2569, question 47 (its bracket lines as printed, without the loop; the numbers 5 and 3 are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัดที่มีวงเล็บตามที่พิมพ์ในข้อสอบ ไม่มีลูป (loop: ส่วนที่ทำซ้ำ) ส่วนเลข 5 กับ 3 เราตั้งเอง)' },
       prompt: {
-        en: 'Goal: ans starts at 5 and i is 3. Then ans must become ans × (2 × i + 1), so the screen shows 5 × 7 = 35. Only one program does that. Compare the line that changes ans. Pick one and press \'Check\'.',
-        th: 'เป้าหมาย: ans เริ่มที่ 5 และ i เป็น 3 จากนั้น ans ต้องกลายเป็น ans × (2 × i + 1) จอจึงขึ้น 5 × 7 = 35 มีโปรแกรมเดียวที่ทำได้ ให้เทียบบรรทัดที่เปลี่ยนค่า ans เลือก 1 โปรแกรม แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Goal: ans starts at 5 and i is 3. Then ans must become ans × (2 × i + 1), so the screen shows 5 × 7 = 35.\nOnly one program does that. Compare the line that changes ans.\nPick one and press \'Check\'.',
+        th: 'เป้าหมาย: ans เริ่มที่ 5 และ i เป็น 3 จากนั้น ans ต้องกลายเป็น ans × (2 × i + 1) จอจึงขึ้น 5 × 7 = 35\nมีโปรแกรมเดียวที่ทำได้ ให้เทียบบรรทัดที่เปลี่ยนค่า ans\nเลือก 1 โปรแกรม แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Without brackets, * goes before +. So only brackets keep 2*i+1 together as one number.',
@@ -110,8 +110,8 @@ export const posnPy1L3: PyStepsLesson = {
       id: 'fix', phase: 'fix', points: 5,
       source: { en: 'POSN camp 1 selection test 2569, question 47 (the line ans = ans * 2*i+1 as printed, without the loop; the numbers are read with input()).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัด ans = ans * 2*i+1 ตามที่พิมพ์ในข้อสอบ ไม่มีลูป และรับเลขด้วย input())' },
       prompt: {
-        en: 'Wun\'s program reads 2 whole numbers: first ans, then i. It should show ans × (2 × i + 1). In the example we enter 5 and then 3: 2 × 3 + 1 = 7 and 5 × 7 = 35, so the screen should show 35. Press \'Run\' to see what it shows now, fix the bug, then press \'Check\'.',
-        th: 'โปรแกรมของวุ้นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือ ans ตัวที่สองคือ i แล้วควรแสดง ans × (2 × i + 1) ในตัวอย่าง เราป้อน 5 แล้วตามด้วย 3: 2 × 3 + 1 = 7 และ 5 × 7 = 35 จอจึงควรขึ้น 35 {learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Wun\'s program reads 2 whole numbers: first ans, then i. It should show ans × (2 × i + 1).\nExample: we enter 5, then 3. 2 × 3 + 1 = 7 and 5 × 7 = 35, so the screen should show 35.\nPress \'Run\' to see what it shows now. Fix the bug, then press \'Check\'.',
+        th: 'โปรแกรมของวุ้นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือ ans ตัวที่สองคือ i แล้วควรแสดง ans × (2 × i + 1)\nตัวอย่าง: เราป้อน 5 แล้วตามด้วย 3 ได้ 2 × 3 + 1 = 7 และ 5 × 7 = 35 จอจึงควรขึ้น 35\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'On line 3, which does Python do first: * or +? The whole 2 × i + 1 must be worked out before ans multiplies it.',
@@ -125,8 +125,8 @@ export const posnPy1L3: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Write a program in 3 parts. Read: 1 whole number s, the side of a cube. Work out: the volume (s × s × s) and the area of all 6 faces (each face is s × s). Print: the volume on the first line, then the area on the second line. Use ** for the powers. In the example we enter 3. The screen should show 27 on the first line and 54 on the second. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'เขียนโปรแกรม 3 ส่วน ส่วนรับค่า: รับเลขจำนวนเต็ม 1 ตัวคือ s ความยาวด้านของลูกบาศก์ ส่วนคำนวณ: หาปริมาตร (s × s × s) และพื้นที่ผิวทั้ง 6 หน้า (แต่ละหน้าคือ s × s) ส่วนแสดงผล: บรรทัดแรกแสดงปริมาตร บรรทัดที่สองแสดงพื้นที่ผิว ใช้ ** สำหรับการยกกำลัง ในตัวอย่าง เราป้อน 3 จอควรขึ้น 27 ในบรรทัดแรก และ 54 ในบรรทัดที่สอง {learner} กด \'รัน\' ลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program in 3 parts.\nRead: 1 whole number s, the side of a cube.\nWork out: the volume (s × s × s) and the area of all 6 faces (each face is s × s). Use ** for the powers.\nPrint: the volume on the first line, then the area on the second line.\nExample: we enter 3. The screen should show 27 on the first line and 54 on the second.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'เขียนโปรแกรม 3 ส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 1 ตัวคือ s ความยาวด้านของลูกบาศก์\nส่วนคำนวณ: หาปริมาตร (s × s × s) และพื้นที่ผิวทั้ง 6 หน้า (แต่ละหน้าคือ s × s) ใช้ ** สำหรับการยกกำลัง\nส่วนแสดงผล: บรรทัดแรกแสดงปริมาตร บรรทัดที่สองแสดงพื้นที่ผิว\nตัวอย่าง: เราป้อน 3 จอควรขึ้น 27 ในบรรทัดแรก และ 54 ในบรรทัดที่สอง\n{learner} กด \'รัน\' ลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'A power counts how many times a number is multiplied by itself. In Python ** is the power sign, and it is done before *, so 6 times s squared needs no brackets.',
@@ -142,8 +142,8 @@ export const posnPy1L3: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 31 (the expression 2*3**3+10/2 as printed; the program around it and its last line are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 31 (นิพจน์ 2*3**3+10/2 ตามที่พิมพ์ในข้อสอบ ส่วนโปรแกรมรอบนิพจน์และบรรทัดสุดท้ายเราเขียนเอง)' },
       prompt: {
-        en: 'The challenge. Line 1 is from a real POSN exam. Do not copy the code. Work out x on paper or in your head, then the last line. Type only what shows on the screen: 2 lines, one under the other. Example: for print(2 + 3), type just 5. Then press \'Check\'.',
-        th: 'โจทย์ท้าทาย บรรทัดที่ 1 มาจากข้อสอบ สอวน. จริง ไม่ต้องลอกโค้ด ให้คิดค่า x ในกระดาษหรือในใจ แล้วคิดบรรทัดสุดท้าย พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ มี 2 บรรทัด บรรทัดหนึ่งอยู่ใต้อีกบรรทัด ตัวอย่าง ถ้าโค้ดคือ print(2 + 3) ให้พิมพ์แค่ 5 จากนั้นกด \'ตรวจคำตอบ\'',
+        en: 'The challenge! Line 1 is from a real POSN exam.\nDo not copy the code. Work out x on paper or in your head, then the last line.\nType only what shows on the screen: 2 lines, one under the other.\nExample: for print(2 + 3), type just 5. Then press \'Check\'.',
+        th: 'โจทย์ท้าทาย! บรรทัดที่ 1 มาจากข้อสอบ สอวน. จริง\nไม่ต้องลอกโค้ด ให้คิดค่า x ในกระดาษหรือในใจ แล้วคิดบรรทัดสุดท้าย\nพิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ มี 2 บรรทัด เรียงลงมาทีละบรรทัด\nตัวอย่าง: ถ้าโค้ดคือ print(2 + 3) ให้พิมพ์แค่ 5 จากนั้นกด \'ตรวจคำตอบ\'',
       },
       ask: { kind: 'console' },
     },

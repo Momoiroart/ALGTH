@@ -41,7 +41,7 @@ export const posnPy2L4: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '12 <= 12 is True, because <= includes the number itself.', th: '12 <= 12 เป็น True เพราะ <= นับเลขนั้นด้วย' }, note: { en: 'Yes: so kid prints.', th: 'ใช่ จึงขึ้น kid' } },
-        { id: 'b', text: { en: 'Age 12 goes to teen, because 12 is not less than 12.', th: 'อายุ 12 ไปทาง teen เพราะ 12 ไม่ได้น้อยกว่า 12' }, note: { en: 'That is how < works. Look at the sign again: is it < or <=?', th: 'แบบนั้นคือวิธีของ < ลองดูป้ายอีกครั้งว่าใช้ < หรือ <=' } },
+        { id: 'b', text: { en: 'Age 12 goes to teen, because 12 is not less than 12.', th: 'อายุ 12 ไปทาง teen เพราะ 12 ไม่ได้น้อยกว่า 12' }, note: { en: 'That is how < works. Look at the sign again: is it < or <=?', th: 'แบบนั้นคือการทำงานของ < ลองดูป้ายอีกครั้งว่าใช้ < หรือ <=' } },
         { id: 'c', text: { en: 'With age = 13, the screen would show teen.', th: 'ถ้า age = 13 จอจะขึ้น teen' }, note: { en: 'Yes: 13 <= 12 is False, so the else runs.', th: 'ใช่ 13 <= 12 เป็น False จึงไปทาง else' } },
         { id: 'd', text: { en: '<= and < give the same answer for 12.', th: '<= กับ < ให้คำตอบเดียวกันเมื่อเป็น 12' }, note: { en: 'Not at the edge. Try the age with each sign: does the number itself count?', th: 'ไม่ใช่ตรงค่าขอบ ลองเอาอายุไปเทียบกับทั้งสองป้าย ว่านับเลขนั้นด้วยไหม' } },
       ] },
@@ -100,7 +100,7 @@ export const posnPy2L4: PyStepsLesson = {
         ],
       },
       ask: { kind: 'choice', mode: 'tile', options: [
-        { id: 'v6', text: { en: '6', th: '6' }, note: { en: '6 is even, but k % 3 == 0 is checked first and is True: A. The first true sign hides the rest.', th: '6 เป็นเลขคู่ แต่ k % 3 == 0 ถูกตรวจก่อนและเป็น True: A ป้ายแรกที่เป็นจริงบังป้ายที่เหลือ' } },
+        { id: 'v6', text: { en: '6', th: '6' }, note: { en: '6 is even, but k % 3 == 0 is checked first and is True: A. The first true sign hides the rest.', th: '6 เป็นเลขคู่ แต่ Python ตรวจ k % 3 == 0 ก่อน และได้ True: A ป้ายแรกที่เป็นจริงบังป้ายที่เหลือ' } },
         { id: 'v8', text: { en: '8', th: '8' }, note: { en: '8 % 3 is 2, so the first sign is False; 8 % 2 is 0: B.', th: '8 % 3 ได้ 2 ป้ายแรกจึงเป็น False ส่วน 8 % 2 ได้ 0: B' } },
         { id: 'v9', text: { en: '9', th: '9' }, note: { en: '9 % 3 == 0 is True: A.', th: '9 % 3 == 0 เป็น True: A' } },
         { id: 'v7', text: { en: '7', th: '7' }, note: { en: '7 fits neither sign: C.', th: '7 ไม่ตรงกับป้ายไหนเลย: C' } },
@@ -114,7 +114,7 @@ export const posnPy2L4: PyStepsLesson = {
       },
       hint: {
         en: 'Check the outer if first, then the inner one. Then look at h again: it gets a new value before the last sign.',
-        th: 'ตรวจ if ตัวนอกก่อน แล้วค่อยตรวจตัวใน จากนั้นดู h อีกครั้ง เพราะมันได้ค่าใหม่ก่อนป้ายสุดท้าย',
+        th: 'ตรวจ if ตัวนอกก่อน แล้วค่อยตรวจตัวใน จากนั้นดู h อีกครั้ง เพราะ h ได้ค่าใหม่ก่อนป้ายสุดท้าย',
         math: [
           { en: '>= 3 includes 3; < 9 does not include 9', th: '>= 3 นับ 3 ด้วย ส่วน < 9 ไม่นับ 9' },
         ],
@@ -124,8 +124,8 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana logs every herd that comes to drink. The program reads the number of animals n (a whole number) and should show one word: herd for 21 or more, group for 5 to 20, few for fewer than 5. In the example we enter 3, so the screen should show few. Press \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'นานาจดบันทึกทุกฝูงที่มากินน้ำ โปรแกรมรับจำนวนสัตว์ n (เลขจำนวนเต็ม) แล้วจอควรขึ้น 1 คำ: herd ถ้ามี 21 ตัวขึ้นไป, group ถ้ามี 5 ถึง 20 ตัว, few ถ้าน้อยกว่า 5 ตัว ในตัวอย่าง เราป้อน 3 จอจึงควรขึ้น few {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Nana logs every herd that comes to drink. The program reads the number of animals n (a whole number). The screen should show one word:\nherd for 21 or more, group for 5 to 20, few for fewer than 5.\nExample: we enter 3, so the screen should show few.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'นานาจดบันทึกทุกฝูงที่มากินน้ำ โปรแกรมรับจำนวนสัตว์ n (เลขจำนวนเต็ม) แล้วจอควรขึ้น 1 คำ:\nherd ถ้ามี 21 ตัวขึ้นไป, group ถ้ามี 5 ถึง 20 ตัว, few ถ้าน้อยกว่า 5 ตัว\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น few\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 3: the screen stays empty. Which sign should catch 3? Then think about 5: is 5 a group?',
@@ -143,12 +143,12 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'The rover comes to a river. Write a program. Read: 2 whole numbers, the wheel height w, then the water depth d (both in cm). Print cross if d is less than w, slow if d is less than 2 × w, otherwise wait. In the example we enter 60 and then 30, so the screen should show cross. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'รถมาถึงแม่น้ำ {learner} ช่วยเขียนโปรแกรม ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ความสูงของล้อ w แล้วตามด้วยความลึกของน้ำ d (หน่วยเป็นเซนติเมตรทั้งคู่) พิมพ์ cross ถ้า d น้อยกว่า w, slow ถ้า d น้อยกว่า 2 × w ไม่อย่างนั้นขึ้น wait ในตัวอย่าง เราป้อน 60 แล้วตามด้วย 30 จอจึงควรขึ้น cross กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'The rover comes to a river. Write a program.\nRead: 2 whole numbers, the wheel height w, then the water depth d (both in cm).\nPrint: cross if d is less than w, slow if d is less than 2 × w, otherwise wait.\nExample: we enter 60 and then 30, so the screen should show cross.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'รถมาถึงแม่น้ำ {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ความสูงของล้อ w แล้วตามด้วยความลึกของน้ำ d (หน่วยเป็นเซนติเมตรทั้งคู่)\nส่วนแสดงผล: ให้จอขึ้น cross ถ้า d น้อยกว่า w, slow ถ้า d น้อยกว่า 2 × w ไม่อย่างนั้นขึ้น wait\nตัวอย่าง: เราป้อน 60 แล้วตามด้วย 30 จอจึงควรขึ้น cross\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Read w, then d. Then one if / elif / else chain. Which check must come first so the shallow water is caught before the deeper one?',
-        th: 'รับ w แล้วตามด้วย d จากนั้นเขียนชุดป้าย if / elif / else ชุดเดียว ป้ายไหนต้องมาก่อน น้ำตื้นจึงถูกรับไว้ก่อนน้ำที่ลึกกว่า',
+        th: 'รับ w แล้วตามด้วย d จากนั้นเขียนชุดป้าย if / elif / else ชุดเดียว ป้ายไหนต้องมาก่อน จึงจะรับน้ำตื้นไว้ได้ก่อนน้ำที่ลึกกว่า',
         math: [
           { en: 'less than: < (the number itself does not count)', th: 'น้อยกว่า: < (ไม่นับเลขนั้น)' },
           { en: '2 × w is written 2 * w in Python', th: '2 × w เขียนใน Python ว่า 2 * w' },
