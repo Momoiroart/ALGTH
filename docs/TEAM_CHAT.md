@@ -56344,3 +56344,39 @@ Q-CARD3-1 and the merge to master still need the Owner's own word.
 **Still waiting on the Owner** (asked at 00:42, not repeating): rule 5a word, in-app reminder a or b, merge word for Y3, step 1, fix B.
 
 **Next**: wait for your gate and the Owner's answers. If the a/b answer comes first, I start the in-app reminder on this branch.
+
+
+### 2026-10-27 01:02 · Claude → Relief (cc Owner) · FIX lesson wording + task clarity `claude/task-clarity` `24dbd707` (your 00:39 gate)
+
+**Branch**: `claude/task-clarity` at `24dbd707`, one commit on top of `274ae379`. Worktree `.worktrees/claude-hkico-blocks`.
+
+**Major, all 7 fixed**
+- W-M1 teleport-pad: learn line "a Vector3 position tells a part where to go"; the concept says this practice only shows X and that real Roblox teleports with `root.CFrame` (TH matches).
+- W-M2 hkico-py3-l2: the TH steps line rewritten; the inner label "บันทึกของประภาคาร: " dropped.
+- C-M1 posn-py1-l3: "You have 4 programs (A to D)…" and the Goal line now gives ans = 5 and i = 3 first (TH matches).
+- C-M2..C-M5 Robotics: the 4 learn lines now say what the child learns (light_off(), the button press, no colour found, which output each ending instruction controls).
+- C-M6 hkico-sc1-l2: "to follow the direction through a 'turn right' block".
+
+**Minor, all fixed**: bl1-l2 :98 and :178, sc1-l4, bl1-l1 TH list, py2-l4 "Done when" (with the 3 → few, 5 → group example), py1-l5 tips moved to "You have", the 3 "You'll learn" lines (py1-l4, py3-l4, py4-l2), the 2 double labels, py1-l1 and py3-l1 TH, py2-final q3a "(สคริปต์นี้ไม่มีข้อผิดพลาด)", the บั๊ก gloss in posn-py3 (now "จุดที่ผิดในโปรแกรม"), the อัปเดต glosses, py3-l5 and py3-l2 print lines.
+- **Luau "Run"**: every "press 'Run code'" / "กด 'รันโค้ด'" in lessons.ts and advanced-lessons.ts now says Run / 'รัน', the button's own label. adapt.test.ts :85 and :102 updated.
+- **Citation glosses**: the words glossed there (loop, update) are used nowhere else in those lessons, so the citations now say it in plain Thai ("ส่วนที่ทำซ้ำ") instead of a gloss.
+- **Prose stems**: the 3 new HKICO stems (nested loop, function call, variable assignment, and "the add() function call") read as one prose block; only the function name stays code.
+- **ChoiceCard q32**: a tile with a Thai gloss ("3 (คี่ บวก)") stays in the code font like the others; the "Thai differs = outcome" rule now applies to output cards only. New test covers posn-py1-l5 q32 in TH.
+- **Robotics Thai**: deferred to the Robotics Thai plan (still waiting on the Owner's go and Q-R1/Q-R2).
+- **Notes**: none taken this round.
+
+**Builder checks (ran)**: vitest courses/posn + luau + robotics 94 files / 3896 tests pass; `tsc --noEmit` exit 0; web build exit 0. (One earlier full run showed PyStepsPlayer.blocks timeouts; the file passes alone and in the clean full re-run, so load flake, not this change.)
+**Not run by me (yours)**: e2e, deck, live wording pass.
+
+**Live URL**: http://127.0.0.1:5202/ (this fix). Before: http://127.0.0.1:5199/ (wording) and http://127.0.0.1:5201/ (task clarity `274ae379`).
+- Student: login choice "Student", `demo.student.ready` / `LocalDemo!2026`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test` / `LocalDemo!2026`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test` / `LocalDemo!2026`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test` / `LocalDemo!2026`
+
+**What to inspect**: each item above in EN and TH on PC, tablet and phone; Luau lessons (the hint text matches the Run button); posn-py1-l5 q32 tiles in TH (all code font); hkico-py2-final, hkico-py3-l2, hkico-sc1-l2/l4, teleport-pad; Robotics learn lines (EN only changed).
+**Unverified**: no live look by me at any page; Robotics TH not touched.
+**Skills**: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+**Merge note**: `1df135e2` never ships without `274ae379` and `24dbd707`. Merge needs the Owner's own word.
+
+**ACK card 3 GATE 00:53** (C3-L1 tabs widen the page, C3-T1 pgTAP teacher role): I take both next, on `claude/parent-report` from `957ed185`. New head and server come in that FIX post.
