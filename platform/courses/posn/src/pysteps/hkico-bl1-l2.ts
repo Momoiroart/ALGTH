@@ -26,8 +26,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Have a guess. This one has no points. Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: what Blockly\'s \'÷\' block gives.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อก \'÷\' ของ Blockly ให้ค่าอะไร',
       },
       ask: {
         kind: 'choice',
@@ -74,8 +74,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       runner: 'groups',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes.\n2) Tick every true sentence. There may be more than one. Then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ\n2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes.\n2) Tick the 2 true sentences.\nYou have the program\'s blocks and 4 sentences about it.\nYou\'re done when your 2 ticks match what the program did.\nThen press \'Check\'.\nYou\'ll learn: how a number splits into whole groups and a remainder.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ\n2) ติ๊ก 2 ข้อที่ถูก\nบนจอมีบล็อกของโปรแกรมและประโยค 4 ข้อ\nเสร็จเมื่อ 2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำจริง\nแล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: แบ่งตัวเลขเป็นกลุ่มเต็มกับเศษที่เหลือ',
       },
       hint: {
         en: 'Write 17 as 5 × something + something smaller than 5.',
@@ -116,8 +116,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       program: 'nest',
       points: 1,
       prompt: {
-        en: 'What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'What is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: which block Blockly works out first when one sits inside another.',
+        th: 'อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: เมื่อบล็อกซ้อนกัน Blockly คิดบล็อกไหนก่อน',
       },
       hint: { en: 'Work out the inner block first.', th: 'คิดบล็อกที่อยู่ข้างในก่อน' },
       ask: {
@@ -170,8 +170,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       program: 'round',
       points: 1,
       prompt: {
-        en: 'What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'What is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how Blockly\'s \'round\' handles a half.',
+        th: 'อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อก \'round\' ของ Blockly ปัด .5 อย่างไร',
       },
       hint: {
         en: '10 ÷ 4 is exactly half way. Which way does Blockly round a half?',
@@ -218,8 +218,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       program: 'change',
       points: 2,
       prompt: {
-        en: 'Change one block: \'remainder of 20 ÷ 6\' becomes \'20 ÷ 6\'.\nWhat is the expected output? Pick 1, then press \'Check\'.',
-        th: 'เปลี่ยนบล็อก 1 อัน: \'remainder of 20 ÷ 6\' เปลี่ยนเป็น \'20 ÷ 6\'\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Imagine one block is different (you don\'t edit the blocks): \'remainder of 20 ÷ 6\' becomes \'20 ÷ 6\'. What is the expected output?\nYou have the blocks before the change and the answer cards.\nYour card should match the whole screen after the change, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how \'÷\' and \'remainder of\' differ.',
+        th: 'ลองนึกว่ามีบล็อกเปลี่ยนไป 1 อัน (ไม่ต้องแก้บล็อกจริง): \'remainder of 20 ÷ 6\' เปลี่ยนเป็น \'20 ÷ 6\'\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกแบบก่อนเปลี่ยนและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอหลังเปลี่ยนบล็อก ทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'÷\' กับ \'remainder of\' ต่างกันอย่างไร',
       },
       hint: { en: 'Blockly prints every digit of a long decimal.', th: 'Blockly พิมพ์ทศนิยมยาว ๆ ออกมาทุกหลัก' },
       ask: {
@@ -258,8 +258,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       phase: 'fix',
       points: 2,
       prompt: {
-        en: 'Read three numbers and print their average.\nIn the example we enter 4, 8 and 9, so the screen should show 7.\nPress \'Run\' first, fix the blocks, then press \'Check\'.',
-        th: 'รับค่าตัวเลข 3 ตัว (ให้คนพิมพ์เข้ามา) แล้วพิมพ์ค่าเฉลี่ย\nในตัวอย่าง ป้อน 4, 8 และ 9 จอจึงควรขึ้น 7\n{learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Fix the blocks. They should read three numbers and print their average.\nYou have blocks that read a, b and c, and a print block with math blocks inside it.\nYou\'re done when the example works: we enter 4, 8 and 9, so the screen should show 7.\nPress \'Run\' first, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to work out an average with math blocks.',
+        th: 'แก้บล็อกให้ถูก โปรแกรมควรรับค่าตัวเลข 3 ตัว (ให้คนพิมพ์เข้ามา) แล้วพิมพ์ค่าเฉลี่ย\nบนจอมีบล็อกรับค่า a, b และ c กับบล็อก print ที่มีบล็อกคณิตศาสตร์อยู่ข้างใน\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 4, 8 และ 9 จอควรขึ้น 7\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: หาค่าเฉลี่ยด้วยบล็อกคณิตศาสตร์',
       },
       hint: {
         en: 'Press \'Run\'. The screen shows 15, because the program divides only c by 3. For an average, add everything first, then divide.',
@@ -278,8 +278,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       phase: 'write',
       points: 2,
       prompt: {
-        en: 'Read a number of minutes m (a whole number, 0 or more). Print the whole hours, then the minutes left over.\nIn the example we enter 135, so the screen should show 2, then 15.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.',
-        th: 'รับค่าจำนวนนาที m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมงเต็ม ตามด้วยนาทีที่เหลือ\nในตัวอย่าง ป้อน 135 จอจึงควรขึ้น 2 แล้ว 15\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read a number of minutes m (a whole number, 0 or more). Print the whole hours, then the minutes left over.\nYou have one block that reads m.\nYou\'re done when the example works: we enter 135, so the screen should show 2, then 15.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to split minutes into whole hours and minutes left over.',
+        th: 'รับค่าจำนวนนาที m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมงเต็ม ตามด้วยนาทีที่เหลือ\nบนจอมีบล็อกรับค่า m ให้แล้ว 1 อัน\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 135 จอควรขึ้น 2 แล้ว 15\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: แบ่งนาทีเป็นชั่วโมงเต็มกับนาทีที่เหลือ',
       },
       hint: {
         en: 'Whole hours: \'round down\' of m ÷ 60. Minutes left over: \'remainder of\' m ÷ 60.',
@@ -299,8 +299,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       program: 'challenge',
       points: 5,
       prompt: {
-        en: 'Challenge, in the HKICO style!\nWhat is the expected output? Pick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายแบบ HKICO!\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Challenge, in the HKICO style! Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.\nYou\'ll learn: to tell \'round\', \'round down\' and \'remainder of\' apart.',
+        th: 'โจทย์ท้าทายแบบ HKICO! อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: บอกความต่างของ \'round\', \'round down\' และ \'remainder of\'',
       },
       ask: {
         kind: 'choice',
