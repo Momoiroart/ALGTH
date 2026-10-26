@@ -16,8 +16,8 @@ export const hkicoBl1L3: PyStepsLesson = {
   language: 'blockly',
   title: { en: 'Text blocks', th: 'บล็อกข้อความ' },
   story: {
-    en: 'The keeper writes messages for passing ships. Text blocks join words, count letters and cut out a piece, and Blockly counts letters from 1.',
-    th: 'ผู้ดูแลเขียนข้อความส่งให้เรือที่แล่นผ่าน บล็อกข้อความต่อคำ นับตัวอักษร และตัดเอาบางส่วนออกมา และ Blockly นับตัวอักษรเริ่มจาก 1',
+    en: 'The keeper writes messages for passing ships. Text blocks can join words, count letters and cut out a piece of a word. Blockly counts letters from 1.',
+    th: 'ผู้ดูแลเขียนข้อความส่งให้เรือที่แล่นผ่าน บล็อกข้อความต่อคำได้ นับตัวอักษรได้ และตัดคำออกมาบางส่วนได้ Blockly เริ่มนับตัวอักษรจาก 1',
   },
   steps: [
     {
@@ -27,7 +27,7 @@ export const hkicoBl1L3: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -45,14 +45,14 @@ export const hkicoBl1L3: PyStepsLesson = {
             id: 'b',
             text: { en: 'abcd', th: 'abcd' },
             note: {
-              en: 'The two pieces are joined in order, with nothing between them.',
-              th: 'สองชิ้นถูกต่อกันตามลำดับ โดยไม่มีอะไรคั่น',
+              en: 'The two pieces join in order, with nothing between them.',
+              th: 'สองชิ้นต่อกันตามลำดับ โดยไม่มีอะไรคั่น',
             },
           },
           {
             id: 'c',
             text: { en: 'cdab', th: 'cdab' },
-            note: { en: 'Pieces are joined from the top slot down.', th: 'ชิ้นต่าง ๆ ถูกต่อจากช่องบนลงล่าง' },
+            note: { en: 'The block joins the pieces from the top slot down.', th: 'บล็อกจะต่อชิ้นจากช่องบนลงไปช่องล่าง' },
           },
           {
             id: 'd',
@@ -77,10 +77,10 @@ export const hkicoBl1L3: PyStepsLesson = {
       runner: 'letters',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes.\n2) Tick every true sentence. There may be more than one. Then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ\n2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
-      hint: { en: 'Number the letters R O B O T from 1.', th: 'ใส่เลขให้ตัวอักษร R O B O T โดยเริ่มจาก 1' },
+      hint: { en: 'Give each letter of R O B O T a number, starting from 1.', th: 'ลองเขียนเลขกำกับตัวอักษร R O B O T ทีละตัว เริ่มจาก 1' },
       ask: {
         kind: 'choice',
         mode: 'true',
@@ -117,11 +117,11 @@ export const hkicoBl1L3: PyStepsLesson = {
       points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Work out the + block, then join its result to the text \'4\'.',
-        th: 'คิดบล็อก + ก่อน แล้วนำผลไปต่อกับข้อความ \'4\'',
+        en: 'Work out the + block first. Then join its answer to the text \'4\'.',
+        th: 'คิดบล็อก + ก่อน แล้วเอาคำตอบไปต่อกับข้อความ \'4\'',
       },
       ask: {
         kind: 'choice',
@@ -141,21 +141,21 @@ export const hkicoBl1L3: PyStepsLesson = {
             id: 'c',
             text: { en: '45', th: '45' },
             note: {
-              en: '2 + 3 = 5, then 4 and 5 are joined as text: 45.',
-              th: '2 + 3 = 5 แล้วนำ 4 กับ 5 มาต่อกันเป็นข้อความ: 45',
+              en: '2 + 3 = 5. Then 4 and 5 join as text: 45.',
+              th: '2 + 3 = 5 แล้วเอา 4 กับ 5 มาต่อกันเป็นข้อความ: 45',
             },
           },
           {
             id: 'd',
             text: { en: '4 5', th: '4 5' },
-            note: { en: 'No space is added between the pieces.', th: 'ไม่มีการเติมช่องว่างระหว่างชิ้น' },
+            note: { en: 'No block adds a space between the pieces.', th: 'ไม่มีบล็อกไหนเติมช่องว่างระหว่างชิ้น' },
           },
           {
             id: 'e',
             text: { en: 'Error', th: 'Error' },
             note: {
-              en: 'A number can be joined to text: it becomes digits.',
-              th: 'ตัวเลขต่อกับข้อความได้ ตัวเลขจะกลายเป็นตัวอักษร',
+              en: 'You can join a number to text. The number turns into text.',
+              th: 'เอาตัวเลขไปต่อกับข้อความได้ ตัวเลขจะกลายเป็นข้อความ',
             },
           },
         ],
@@ -168,11 +168,11 @@ export const hkicoBl1L3: PyStepsLesson = {
       points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Number B L O C K L Y from 1. Both ends are kept.',
-        th: 'ใส่เลข B L O C K L Y โดยเริ่มจาก 1 และเก็บทั้งตัวแรกและตัวสุดท้ายของช่วง',
+        en: 'Give each letter of B L O C K L Y a number, starting from 1. The first and the last letter you ask for are both kept.',
+        th: 'ลองเขียนเลขกำกับ B L O C K L Y ทีละตัว เริ่มจาก 1 แล้วเอาทั้งตัวแรกและตัวสุดท้ายของช่วงมาด้วย',
       },
       ask: {
         kind: 'choice',
@@ -181,7 +181,7 @@ export const hkicoBl1L3: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'LO', th: 'LO' },
-            note: { en: 'letter # 4 is kept too.', th: 'letter # 4 ก็ถูกเก็บด้วย' },
+            note: { en: 'letter # 4 is kept too.', th: 'ต้องเอา letter # 4 มาด้วย' },
           },
           {
             id: 'b',
@@ -215,8 +215,8 @@ export const hkicoBl1L3: PyStepsLesson = {
       program: 'change',
       points: 2,
       prompt: {
-        en: 'Change one block: the second \'to s append text\' becomes \'set s to\'. What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'เปลี่ยนบล็อก 1 จุด: \'to s append text\' อันที่ 2 กลายเป็น \'set s to\' What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Change one block: the second \'to s append text\' becomes \'set s to\'.\nWhat is the expected output? Pick 1, then press \'Check\'.',
+        th: 'เปลี่ยนบล็อก 1 อัน: \'to s append text\' อันที่ 2 เปลี่ยนเป็น \'set s to\'\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: '\'set\' replaces the whole text.', th: '\'set\' แทนที่ข้อความทั้งหมด' },
       ask: {
@@ -231,7 +231,7 @@ export const hkicoBl1L3: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '1', th: '1' },
-            note: { en: 's becomes \'c\', which has 1 letter.', th: 's กลายเป็น \'c\' ซึ่งมี 1 ตัวอักษร' },
+            note: { en: 's becomes \'c\', and \'c\' has 1 letter.', th: 's กลายเป็น \'c\' ที่มีตัวอักษรแค่ 1 ตัว' },
           },
           {
             id: 'c',
@@ -244,12 +244,12 @@ export const hkicoBl1L3: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '2', th: '2' },
-            note: { en: '\'ab\' is thrown away by the set.', th: '\'ab\' ถูกทิ้งไปเพราะ set' },
+            note: { en: 'The set throws \'ab\' away.', th: 'set ทิ้ง \'ab\' ไปแล้ว' },
           },
           {
             id: 'e',
             text: { en: 'abc', th: 'abc' },
-            note: { en: 'The set replaces s, and the print shows a length.', th: 'set แทนที่ s และ print แสดงความยาว' },
+            note: { en: 'The set replaces s, and the print shows a length.', th: 'set แทนที่ค่า s และ print แสดงความยาว' },
           },
         ],
       },
@@ -259,12 +259,12 @@ export const hkicoBl1L3: PyStepsLesson = {
       phase: 'fix',
       points: 2,
       prompt: {
-        en: 'Read a word w and print it three times, with a space between each. In the example we enter HI, so the screen should show HI HI HI. Press \'Run\' first, fix the blocks, then press \'Check\'.',
-        th: 'รับค่าคำ w แล้วพิมพ์ 3 ครั้ง มีช่องว่างคั่นระหว่างแต่ละคำ ในตัวอย่าง ป้อน HI จอจึงควรขึ้น HI HI HI {learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read a word w and print it three times, with a space between each.\nIn the example we enter HI, so the screen should show HI HI HI.\nPress \'Run\' first, fix the blocks, then press \'Check\'.',
+        th: 'รับค่าคำ w (ให้คนพิมพ์เข้ามา) แล้วพิมพ์ 3 ครั้ง มีช่องว่างคั่นระหว่างแต่ละคำ\nในตัวอย่าง ป้อน HI จอจึงควรขึ้น HI HI HI\n{learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Press \'Run\': the screen shows HIHIHI. \'create text with\' adds no spaces: where can a \' \' piece go?',
-        th: 'กด \'รัน\' จอขึ้น HIHIHI \'create text with\' ไม่เติมช่องว่างให้ ชิ้น \' \' (ช่องว่าง) ควรอยู่ตรงไหน',
+        en: 'Press \'Run\'. The screen shows HIHIHI. \'create text with\' adds no spaces. Where can a \' \' piece go?',
+        th: 'กด \'รัน\' จอขึ้น HIHIHI เพราะ \'create text with\' ไม่เติมช่องว่างให้ แล้วชิ้น \' \' (ช่องว่าง) ควรไปอยู่ตรงไหน',
       },
       ask: {
         kind: 'code',
@@ -279,12 +279,12 @@ export const hkicoBl1L3: PyStepsLesson = {
       phase: 'write',
       points: 2,
       prompt: {
-        en: 'Read a word. Print its first letter, then how many letters it has. In the example we enter PLANET, so the screen should show P, then 6. Build it with blocks, press \'Run\' to try it, then press \'Check\'.',
-        th: 'รับค่าคำ 1 คำ พิมพ์ตัวอักษรตัวแรก แล้วพิมพ์จำนวนตัวอักษรของคำนั้น ในตัวอย่าง ป้อน PLANET จอจึงควรขึ้น P แล้ว 6 {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read a word. Print its first letter, then how many letters it has.\nIn the example we enter PLANET, so the screen should show P, then 6.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.',
+        th: 'รับค่าคำ 1 คำ แล้วพิมพ์ตัวอักษรตัวแรก ตามด้วยจำนวนตัวอักษรของคำนั้น\nในตัวอย่าง ป้อน PLANET จอจึงควรขึ้น P แล้ว 6\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: '\'letter # 1\' is the first letter (Blockly counts from 1), and \'length of\' counts the letters.',
-        th: '\'letter # 1\' คือตัวอักษรตัวแรก (Blockly นับจาก 1) และ \'length of\' นับจำนวนตัวอักษร',
+        en: '\'letter # 1\' is the first letter, because Blockly counts from 1. \'length of\' counts the letters.',
+        th: '\'letter # 1\' คือตัวอักษรตัวแรก (Blockly นับจาก 1) ส่วน \'length of\' นับจำนวนตัวอักษร',
       },
       ask: {
         kind: 'code',
@@ -300,8 +300,8 @@ export const hkicoBl1L3: PyStepsLesson = {
       program: 'challenge',
       points: 5,
       prompt: {
-        en: 'Challenge, in the HKICO style! What is the expected output? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายแบบ HKICO! What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Challenge, in the HKICO style!\nWhat is the expected output? Pick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายแบบ HKICO!\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -311,15 +311,15 @@ export const hkicoBl1L3: PyStepsLesson = {
             id: 'a',
             text: { en: 'LA6\nL', th: 'LA6\nL' },
             note: {
-              en: 'The substring keeps both ends: letters 2, 3 and 4.',
-              th: 'substring เก็บทั้งตัวแรกและตัวสุดท้ายของช่วง: ตัวที่ 2, 3 และ 4',
+              en: 'The substring keeps the first and the last letter you ask for: letters 2, 3 and 4.',
+              th: 'substring เอาทั้งตัวแรกและตัวสุดท้ายของช่วงมาด้วย: ตัวที่ 2, 3 และ 4',
             },
           },
           {
             id: 'b',
             text: { en: 'LAN6\nA', th: 'LAN6\nA' },
             note: {
-              en: 's = LAN (letters 2 to 4), length of PLANET is 6, and letter # 3 of PLANET is A.',
+              en: 's = LAN (letters 2 to 4). length of PLANET is 6. letter # 3 of PLANET is A.',
               th: 's = LAN (ตัวที่ 2 ถึง 4) length of PLANET ได้ 6 และ letter # 3 ของ PLANET คือ A',
             },
           },
@@ -338,7 +338,7 @@ export const hkicoBl1L3: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: {
               en: 'One of the cards does match. Write the variables down after every block.',
               th: 'มีตัวเลือกหนึ่งที่ตรง ลองจดค่าตัวแปรหลังแต่ละบล็อก',
@@ -350,33 +350,33 @@ export const hkicoBl1L3: PyStepsLesson = {
   ],
   hints: [
     {
-      en: 'Number P L A N E T from 1. A substring keeps both ends, and length of s is a number you can use as a letter #.',
-      th: 'ใส่เลข P L A N E T โดยเริ่มจาก 1 substring เก็บทั้งสองปลาย และ length of s เป็นตัวเลขที่ใช้เป็น letter # ได้',
+      en: 'Number the letters: P is 1, L is 2, and so on. A substring keeps the first and the last letter you ask for. \'length of s\' gives a number, so you can put it in a letter # slot.',
+      th: 'ลองเขียนเลขกำกับทีละตัว: P เป็น 1, L เป็น 2 ไปเรื่อย ๆ substring (ข้อความช่วงหนึ่งที่ตัดออกมา) จะเอาทั้งตัวแรกและตัวสุดท้ายที่สั่งไว้ด้วย ส่วน length of s ได้ออกมาเป็นตัวเลข จึงเอาไปใส่ในช่อง letter # ได้',
     },
     {
       en: 'Block by block:',
       th: 'ไล่ทีละบล็อก:',
       math: [
-        { en: 's = letters 2 to 4 of PLANET = LAN', th: 's = letters 2 to 4 of PLANET = LAN' },
-        { en: 'join LAN and 6 (length of PLANET): LAN6', th: 'join LAN and 6 (length of PLANET): LAN6' },
-        { en: 'length of s = 3, letter # 3 of PLANET = A', th: 'length of s = 3, letter # 3 of PLANET = A' },
+        { en: 's = letters 2 to 4 of PLANET = LAN', th: 's = ตัวที่ 2 ถึง 4 ของ PLANET = LAN' },
+        { en: 'join LAN and 6 (length of PLANET): LAN6', th: 'เอา LAN มาต่อกับ 6 (length of PLANET ได้ 6): LAN6' },
+        { en: 'length of s = 3, so take letter # 3 of PLANET = A', th: 'length of s ได้ 3 จึงหยิบ letter # 3 ของ PLANET = A' },
         { en: 'It prints LAN6, then A. Answer: B', th: 'พิมพ์ LAN6 แล้ว A ตอบข้อ B' },
       ],
     },
   ],
   recap: {
-    en: '\'create text with\' joins with no spaces, and a number joined to text becomes digits. \'length of\' counts letters; \'letter #\' and \'substring\' count from 1 and keep both ends.',
-    th: '\'create text with\' ต่อข้อความโดยไม่เติมช่องว่าง และตัวเลขที่ต่อกับข้อความกลายเป็นตัวอักษร \'length of\' นับจำนวนตัวอักษร ส่วน \'letter #\' และ \'substring\' นับจาก 1 และเก็บทั้งสองปลาย',
+    en: '\'create text with\' joins with no spaces. A number joined to text turns into text. \'length of\' counts letters. \'letter #\' and \'substring\' count from 1, and a substring keeps the first and the last letter you ask for.',
+    th: '\'create text with\' ต่อข้อความโดยไม่เติมช่องว่าง ตัวเลขที่เอาไปต่อกับข้อความจะกลายเป็นข้อความ \'length of\' นับจำนวนตัวอักษร ส่วน \'letter #\' และ \'substring\' นับจาก 1 และ substring เอาทั้งตัวแรกและตัวสุดท้ายที่สั่งไว้ด้วย',
   },
-  notePrompt: { en: 'How do you work out a substring without mistakes?', th: 'หา substring อย่างไรไม่ให้พลาด' },
+  notePrompt: { en: 'How do you work out a substring without mistakes?', th: 'จะหา substring ยังไงไม่ให้พลาด' },
   trap: {
     line: 2,
     code: 'set s to in text w get substring from letter # 2 to letter # 4',
     habit: null,
     trap: { en: 'Counting from 0, or leaving out the last letter of the range.', th: 'นับจาก 0 หรือไม่นับตัวสุดท้ายของช่วง' },
     rule: {
-      en: 'Blockly counts from 1 and keeps both ends: letters 2 to 4 of PLANET are LAN.',
-      th: 'Blockly นับจาก 1 และเก็บทั้งสองปลาย: ตัวที่ 2 ถึง 4 ของ PLANET คือ LAN',
+      en: 'Blockly counts from 1 and keeps the first and the last letter: letters 2 to 4 of PLANET are LAN.',
+      th: 'Blockly นับจาก 1 และเอาทั้งตัวแรกและตัวสุดท้ายของช่วงมาด้วย: ตัวที่ 2 ถึง 4 ของ PLANET คือ LAN',
     },
   },
 };

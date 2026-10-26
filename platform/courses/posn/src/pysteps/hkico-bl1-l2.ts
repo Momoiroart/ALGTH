@@ -16,8 +16,8 @@ export const hkicoBl1L2: PyStepsLesson = {
   language: 'blockly',
   title: { en: 'Math blocks', th: 'บล็อกคณิตศาสตร์' },
   story: {
-    en: 'Today the keeper shares out lamp oil. Blockly\'s math blocks divide exactly, keep the remainder and round, and the way blocks sit inside each other decides what is worked out first.',
-    th: 'วันนี้ผู้ดูแลแบ่งน้ำมันตะเกียง บล็อกคณิตศาสตร์ของ Blockly หารได้ละเอียด เก็บเศษ และปัดเศษได้ และการวางบล็อกซ้อนกันเป็นตัวกำหนดว่าคิดส่วนไหนก่อน',
+    en: 'Today the keeper shares out lamp oil. Blockly\'s math blocks can divide and give decimals, find the remainder, and round numbers. When one block sits inside another, the inside block is worked out first.',
+    th: 'วันนี้ผู้ดูแลแบ่งน้ำมันตะเกียง บล็อกคณิตศาสตร์ของ Blockly หารได้ละเอียดถึงทศนิยม หาเศษได้ และปัดเศษได้ ถ้าบล็อกหนึ่งซ้อนอยู่ในอีกบล็อก คอมพิวเตอร์จะคิดบล็อกข้างในก่อน',
   },
   steps: [
     {
@@ -27,7 +27,7 @@ export const hkicoBl1L2: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -36,19 +36,19 @@ export const hkicoBl1L2: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '3', th: '3' },
-            note: { en: '÷ in Blockly keeps the decimal part.', th: '÷ ใน Blockly เก็บส่วนทศนิยมไว้' },
+            note: { en: '÷ in Blockly keeps the decimal part.', th: '÷ ใน Blockly ไม่ทิ้งส่วนทศนิยม' },
           },
           {
             id: 'b',
             text: { en: '3.5', th: '3.5' },
-            note: { en: '7 ÷ 2 = 3.5: Blockly divides exactly.', th: '7 ÷ 2 = 3.5: Blockly หารได้ละเอียด' },
+            note: { en: '7 ÷ 2 = 3.5. Blockly keeps the decimal.', th: '7 ÷ 2 = 3.5 Blockly หารได้ละเอียดถึงทศนิยม' },
           },
           {
             id: 'c',
             text: { en: '4', th: '4' },
             note: {
               en: 'Nothing rounds here. Only a round block rounds.',
-              th: 'ไม่มีการปัดเศษ จะปัดก็ต่อเมื่อมีบล็อก round',
+              th: 'ข้อนี้ไม่มีการปัดเศษ จะปัดก็ต่อเมื่อมีบล็อก round',
             },
           },
           {
@@ -74,8 +74,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       runner: 'groups',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes.\n2) Tick every true sentence. There may be more than one. Then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ\n2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Write 17 as 5 × something + something smaller than 5.',
@@ -95,7 +95,7 @@ export const hkicoBl1L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: 'a ÷ b on its own would print 3.', th: 'ถ้าใช้ a ÷ b อย่างเดียวจะพิมพ์ 3' },
-            note: { en: '17 ÷ 5 is 3.4. Round down makes it 3.', th: '17 ÷ 5 ได้ 3.4 ต้องปัดลงจึงได้ 3' },
+            note: { en: '17 ÷ 5 is 3.4. Only round down makes it 3.', th: '17 ÷ 5 ได้ 3.4 ต้องปัดลงก่อนถึงจะได้ 3' },
           },
           {
             id: 'c',
@@ -105,7 +105,7 @@ export const hkicoBl1L2: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'round down 3.4 gives 4.', th: 'round down 3.4 ได้ 4' },
-            note: { en: 'Round down gives 3. Round up would give 4.', th: 'round down ได้ 3 ถ้า round up จึงได้ 4' },
+            note: { en: 'Round down gives 3. Round up would give 4.', th: 'round down (ปัดลง) ได้ 3 ถ้าเป็น round up (ปัดขึ้น) ถึงจะได้ 4' },
           },
         ],
       },
@@ -117,7 +117,7 @@ export const hkicoBl1L2: PyStepsLesson = {
       points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Work out the inner block first.', th: 'คิดบล็อกที่อยู่ข้างในก่อน' },
       ask: {
@@ -149,16 +149,16 @@ export const hkicoBl1L2: PyStepsLesson = {
             id: 'd',
             text: { en: '9', th: '9' },
             note: {
-              en: 'The × block is used too: 9 adds all three numbers.',
-              th: 'ต้องใช้บล็อก × ด้วย 9 คือการบวกทั้ง 3 จำนวน',
+              en: '9 adds all three numbers. But the × block runs too.',
+              th: '9 คือเอาทั้ง 3 จำนวนมาบวกกัน แต่บล็อก × ก็ต้องทำงานด้วย',
             },
           },
           {
             id: 'e',
             text: { en: '45', th: '45' },
             note: {
-              en: 'Blocks do not join digits: the × block multiplies the inner block’s result by 4.',
-              th: 'บล็อกไม่ได้เอาตัวเลขมาต่อกัน บล็อก × เอาผลของบล็อกข้างในไปคูณด้วย 4',
+              en: 'Blocks do not join digits. The × block takes the answer of the inner block and multiplies it by 4.',
+              th: 'บล็อกไม่ได้เอาตัวเลขมาต่อกัน บล็อก × เอาคำตอบของบล็อกข้างในไปคูณด้วย 4',
             },
           },
         ],
@@ -171,11 +171,11 @@ export const hkicoBl1L2: PyStepsLesson = {
       points: 1,
       prompt: {
         en: 'What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: '10 ÷ 4 is exactly half way. Which way does Blockly round a half?',
-        th: '10 ÷ 4 อยู่กึ่งกลางพอดี Blockly ปัดครึ่งไปทางไหน',
+        th: '10 ÷ 4 ได้ .5 พอดี Blockly ปัด .5 ขึ้นหรือลง',
       },
       ask: {
         kind: 'choice',
@@ -185,8 +185,8 @@ export const hkicoBl1L2: PyStepsLesson = {
             id: 'a',
             text: { en: '2', th: '2' },
             note: {
-              en: 'Blockly rounds a half up (Python would give 2 here).',
-              th: 'Blockly ปัดครึ่งขึ้น (ถ้าเป็น Python จะได้ 2)',
+              en: 'Blockly rounds a half up. (Python would give 2 here.)',
+              th: 'Blockly ปัด .5 ขึ้น (ถ้าเป็น Python จะได้ 2)',
             },
           },
           {
@@ -207,7 +207,7 @@ export const hkicoBl1L2: PyStepsLesson = {
           {
             id: 'e',
             text: { en: '3', th: '3' },
-            note: { en: '10 ÷ 4 = 2.5, and round takes a half up to 3.', th: '10 ÷ 4 = 2.5 และ round ปัดครึ่งขึ้นเป็น 3' },
+            note: { en: '10 ÷ 4 = 2.5, and round takes a half up to 3.', th: '10 ÷ 4 = 2.5 แล้ว round ปัด .5 ขึ้นเป็น 3' },
           },
         ],
       },
@@ -218,21 +218,21 @@ export const hkicoBl1L2: PyStepsLesson = {
       program: 'change',
       points: 2,
       prompt: {
-        en: 'Change one block: \'remainder of 20 ÷ 6\' becomes \'20 ÷ 6\'. What is the expected output? Pick 1, then press \'Check\'.',
-        th: 'เปลี่ยนบล็อก 1 จุด: \'remainder of 20 ÷ 6\' กลายเป็น \'20 ÷ 6\' What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Change one block: \'remainder of 20 ÷ 6\' becomes \'20 ÷ 6\'.\nWhat is the expected output? Pick 1, then press \'Check\'.',
+        th: 'เปลี่ยนบล็อก 1 อัน: \'remainder of 20 ÷ 6\' เปลี่ยนเป็น \'20 ÷ 6\'\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Blockly prints every digit of a long decimal.', th: 'Blockly พิมพ์ทศนิยมยาว ๆ ออกมาทุกหลัก' },
       ask: {
         kind: 'choice',
         mode: 'output',
         options: [
-          { id: 'a', text: { en: '3', th: '3' }, note: { en: '÷ keeps the decimal part.', th: '÷ เก็บส่วนทศนิยมไว้' } },
+          { id: 'a', text: { en: '3', th: '3' }, note: { en: '÷ keeps the decimal part.', th: '÷ ไม่ทิ้งส่วนทศนิยม' } },
           {
             id: 'b',
             text: { en: '3.3333333333333335', th: '3.3333333333333335' },
             note: {
-              en: '20 ÷ 6 = 3.333… and Blockly prints all the digits the computer keeps (the last one is a 5).',
-              th: '20 ÷ 6 = 3.333… และ Blockly พิมพ์ทุกหลักที่คอมพิวเตอร์เก็บไว้ (หลักสุดท้ายเป็น 5)',
+              en: '20 ÷ 6 = 3.333… Blockly prints every digit the computer keeps. The last one is a 5.',
+              th: '20 ÷ 6 = 3.333… Blockly พิมพ์ทุกหลักที่คอมพิวเตอร์จำไว้ หลักสุดท้ายเป็น 5',
             },
           },
           {
@@ -258,12 +258,12 @@ export const hkicoBl1L2: PyStepsLesson = {
       phase: 'fix',
       points: 2,
       prompt: {
-        en: 'Read three numbers and print their average. In the example we enter 4, 8 and 9, so the screen should show 7. Press \'Run\' first, fix the blocks, then press \'Check\'.',
-        th: 'รับค่าตัวเลข 3 ตัว แล้วพิมพ์ค่าเฉลี่ย ในตัวอย่าง ป้อน 4, 8 และ 9 จอจึงควรขึ้น 7 {learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read three numbers and print their average.\nIn the example we enter 4, 8 and 9, so the screen should show 7.\nPress \'Run\' first, fix the blocks, then press \'Check\'.',
+        th: 'รับค่าตัวเลข 3 ตัว (ให้คนพิมพ์เข้ามา) แล้วพิมพ์ค่าเฉลี่ย\nในตัวอย่าง ป้อน 4, 8 และ 9 จอจึงควรขึ้น 7\n{learner} กด \'รัน\' ดูก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Press \'Run\': the screen shows 15, because only c was divided by 3. An average adds everything first, then divides.',
-        th: 'กด \'รัน\' จอขึ้น 15 เพราะมีแค่ c ที่ถูกหารด้วย 3 ค่าเฉลี่ยต้องบวกทั้งหมดก่อน แล้วจึงหาร',
+        en: 'Press \'Run\'. The screen shows 15, because the program divides only c by 3. For an average, add everything first, then divide.',
+        th: 'กด \'รัน\' จอขึ้น 15 เพราะโปรแกรมเอาแค่ c ไปหารด้วย 3 ค่าเฉลี่ยต้องบวกทั้งหมดก่อน แล้วค่อยหาร',
       },
       ask: {
         kind: 'code',
@@ -278,8 +278,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       phase: 'write',
       points: 2,
       prompt: {
-        en: 'Read a number of minutes m (a whole number, 0 or more). Print the whole hours, then the minutes left over. In the example we enter 135, so the screen should show 2, then 15. Build it with blocks, press \'Run\' to try it, then press \'Check\'.',
-        th: 'รับค่าจำนวนนาที m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) พิมพ์จำนวนชั่วโมงเต็ม แล้วพิมพ์นาทีที่เหลือ ในตัวอย่าง ป้อน 135 จอจึงควรขึ้น 2 แล้ว 15 {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read a number of minutes m (a whole number, 0 or more). Print the whole hours, then the minutes left over.\nIn the example we enter 135, so the screen should show 2, then 15.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.',
+        th: 'รับค่าจำนวนนาที m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมงเต็ม ตามด้วยนาทีที่เหลือ\nในตัวอย่าง ป้อน 135 จอจึงควรขึ้น 2 แล้ว 15\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Whole hours: \'round down\' of m ÷ 60. Minutes left over: \'remainder of\' m ÷ 60.',
@@ -299,8 +299,8 @@ export const hkicoBl1L2: PyStepsLesson = {
       program: 'challenge',
       points: 5,
       prompt: {
-        en: 'Challenge, in the HKICO style! What is the expected output? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายแบบ HKICO! What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Challenge, in the HKICO style!\nWhat is the expected output? Pick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายแบบ HKICO!\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -311,7 +311,7 @@ export const hkicoBl1L2: PyStepsLesson = {
             text: { en: '8\n5', th: '8\n5' },
             note: {
               en: 'The last block is \'round\', not \'round down\': 5.75 rounds to 6.',
-              th: 'บล็อกสุดท้ายคือ \'round\' ไม่ใช่ \'round down\' 5.75 ปัดเป็น 6',
+              th: 'บล็อกสุดท้ายคือ \'round\' ไม่ใช่ \'round down\' 5.75 จึงปัดเป็น 6',
             },
           },
           {
@@ -333,11 +333,11 @@ export const hkicoBl1L2: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '8.75\n6', th: '8.75\n6' },
-            note: { en: 'q is rounded down to 5 before the + block uses it.', th: 'q ถูกปัดลงเป็น 5 ก่อนที่บล็อก + จะใช้' },
+            note: { en: 'q is already rounded down to 5 when the + block uses it.', th: 'q ปัดลงเป็น 5 ไปแล้ว ก่อนที่บล็อก + จะเอาไปใช้' },
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: {
               en: 'One of the cards does match. Write the variables down after every block.',
               th: 'มีตัวเลือกหนึ่งที่ตรง ลองจดค่าตัวแปรหลังแต่ละบล็อก',
@@ -365,12 +365,12 @@ export const hkicoBl1L2: PyStepsLesson = {
     },
   ],
   recap: {
-    en: '\'÷\' keeps the decimal part, \'remainder of\' gives what is left, and \'round\' / \'round up\' / \'round down\' make a whole number (round takes a half up). The block inside is worked out first.',
-    th: '\'÷\' เก็บส่วนทศนิยม \'remainder of\' ให้เศษที่เหลือ และ \'round\' / \'round up\' / \'round down\' ทำให้เป็นจำนวนเต็ม (round ปัดครึ่งขึ้น) บล็อกที่อยู่ข้างในคิดก่อน',
+    en: '\'÷\' keeps the decimal part. \'remainder of\' gives what is left. \'round\', \'round up\' and \'round down\' make a whole number, and round takes a half up. The block inside is worked out first.',
+    th: '\'÷\' ไม่ทิ้งส่วนทศนิยม \'remainder of\' ให้เศษที่เหลือ ส่วน \'round\' / \'round up\' / \'round down\' ทำให้เป็นจำนวนเต็ม (round ปัด .5 ขึ้น) และบล็อกที่อยู่ข้างในจะคิดก่อนเสมอ',
   },
   notePrompt: {
     en: 'How do you check a round down and remainder answer quickly?',
-    th: 'ตรวจคำตอบของ round down และ remainder อย่างรวดเร็วได้อย่างไร',
+    th: 'จะตรวจคำตอบของ round down กับ remainder แบบเร็ว ๆ ได้ยังไง',
   },
   trap: {
     line: 2,

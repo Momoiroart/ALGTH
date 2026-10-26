@@ -16,8 +16,8 @@ export const hkicoSc1L1: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'x and y on the stage', th: 'x และ y บนเวที' },
   story: {
-    en: 'Wun is training for the HKICO Scratch paper at the Beacon. On the keeper\'s stage a sprite follows blocks from the top down. (0, 0) is the middle of the stage: x goes right and y goes up.',
-    th: 'วุ้นฝึกทำข้อสอบ HKICO Scratch ที่ประภาคาร บนเวทีของผู้ดูแล ตัวละครทำตามบล็อกจากบนลงล่าง (0, 0) คือกลางเวที x ไปทางขวา และ y ขึ้นด้านบน',
+    en: 'Wun is training for the HKICO Scratch paper at the Beacon. On the keeper\'s stage, a sprite (a character on the stage) follows the blocks from the top down. (0, 0) is the middle of the stage. x goes right and y goes up.',
+    th: 'วุ้นฝึกทำข้อสอบ HKICO Scratch ที่ประภาคาร บนเวทีของผู้ดูแล ตัวละคร (sprite) จะทำตามบล็อกจากบนลงล่าง (0, 0) คือกลางเวที x ไปทางขวา และ y ขึ้นไปด้านบน',
   },
   steps: [
     {
@@ -26,8 +26,8 @@ export const hkicoSc1L1: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What does the sprite say? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Have a guess. This one has no points.\nWhat does the sprite say? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -67,7 +67,7 @@ export const hkicoSc1L1: PyStepsLesson = {
             text: { en: '100', th: '100' },
             note: {
               en: 'Only x changes. y\'s 20 is not added to x.',
-              th: 'มีแค่ x ที่เปลี่ยน ค่า 20 ของ y ไม่ได้ถูกบวกเข้า x',
+              th: 'มีแค่ x ที่เปลี่ยน โปรแกรมไม่ได้เอา 20 ของ y มาบวกเข้า x',
             },
           },
         ],
@@ -80,8 +80,8 @@ export const hkicoSc1L1: PyStepsLesson = {
       runner: 'place',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes, and watch x position, y position and direction. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู x position, y position และ direction 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch x position, y position and direction.\n2) Tick every true sentence. There may be more than one. Then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู x position, y position และ direction\n2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'A minus x is left of the middle, and a minus y is below it.',
@@ -106,7 +106,7 @@ export const hkicoSc1L1: PyStepsLesson = {
             },
             note: {
               en: 'A minus x is left of the middle: 100 steps to the left.',
-              th: 'x ติดลบอยู่ทางซ้ายของกลางเวที: ห่างไปทางซ้าย 100 ก้าว',
+              th: 'x ติดลบอยู่ทางซ้ายของกลางเวที ข้อนี้อยู่ห่างไปทางซ้าย 100 ก้าว',
             },
           },
           {
@@ -136,7 +136,7 @@ export const hkicoSc1L1: PyStepsLesson = {
       },
       hint: {
         en: '\'go to\' puts the sprite at a place. What happens to the 50 from before?',
-        th: '\'go to\' วางตัวละครไว้ที่ตำแหน่งหนึ่ง แล้วค่า 50 ก่อนหน้าเป็นอย่างไร',
+        th: '\'go to\' วางตัวละครไว้ที่ตำแหน่งหนึ่ง แล้วค่า 50 ก่อนหน้าจะเป็นยังไงต่อ',
       },
       ask: {
         kind: 'choice',
@@ -242,8 +242,8 @@ export const hkicoSc1L1: PyStepsLesson = {
       program: 'change',
       points: 2,
       prompt: {
-        en: 'Change one block: the second \'change x by 20\' becomes \'go to x: 20 y: 0\'. What does the sprite say? Pick 1, then press \'Check\'.',
-        th: 'เปลี่ยนบล็อก 1 จุด: \'change x by 20\' อันที่ 2 กลายเป็น \'go to x: 20 y: 0\' ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Change one block: the second \'change x by 20\' becomes \'go to x: 20 y: 0\'.\nWhat does the sprite say? Pick 1, then press \'Check\'.',
+        th: 'เปลี่ยนบล็อก 1 อัน: \'change x by 20\' อันที่ 2 เปลี่ยนเป็น \'go to x: 20 y: 0\'\nตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: '\'go to\' does not add. It puts the sprite at that place.',
@@ -285,7 +285,7 @@ export const hkicoSc1L1: PyStepsLesson = {
           {
             id: 'e',
             text: { en: '2020', th: '2020' },
-            note: { en: 'Numbers are added, not joined like text.', th: 'ตัวเลขถูกบวกกัน ไม่ได้ต่อกันแบบข้อความ' },
+            note: { en: 'Numbers add up. They do not join like text.', th: 'ตัวเลขจะบวกกัน ไม่ได้ต่อกันแบบข้อความ' },
           },
         ],
       },
@@ -295,8 +295,8 @@ export const hkicoSc1L1: PyStepsLesson = {
       phase: 'fix',
       points: 2,
       prompt: {
-        en: 'These blocks should make the sprite say 50, but it says 70. Press \'Run\' to watch the stage, fix the blocks, then press \'Check\'. The last line of the screen shows where the sprite stops.',
-        th: 'บล็อกชุดนี้ควรทำให้ตัวละครพูดว่า 50 แต่พูดว่า 70 {learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+        en: 'These blocks should make the sprite say 50, but it says 70.\nPress \'Run\' to watch the stage, fix the blocks, then press \'Check\'.\nThe last line of the screen shows where the sprite stops.',
+        th: 'บล็อกชุดนี้ควรทำให้ตัวละครพูดว่า 50 แต่ตอนนี้พูดว่า 70\n{learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'\nบรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
       },
       hint: {
         en: 'The sprite starts at x = 100. How much must x change to reach 50? Going left is a minus number.',
@@ -315,12 +315,12 @@ export const hkicoSc1L1: PyStepsLesson = {
       phase: 'write',
       points: 2,
       prompt: {
-        en: 'Move the sprite 30 to the right and 40 up, then make it say its x position and then its y position. Build it with blocks, press \'Run\' to try it, then press \'Check\'. The last line of the screen shows where the sprite stops.',
-        th: 'ให้ตัวละครเลื่อนไปทางขวา 30 และขึ้นบน 40 แล้วพูด x position ตามด้วย y position {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+        en: 'Move the sprite 30 to the right and 40 up. Then make it say its x position, and then its y position.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.\nThe last line of the screen shows where the sprite stops.',
+        th: 'ให้ตัวละครเลื่อนไปทางขวา 30 และขึ้นไปด้านบน 40 แล้วพูด x position ตามด้วย y position\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'\nบรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
       },
       hint: {
-        en: '\'change x by 30\' goes right and \'change y by 40\' goes up. Then two \'say\' blocks: x position, then y position.',
-        th: '\'change x by 30\' ไปทางขวา และ \'change y by 40\' ขึ้นบน แล้วใช้บล็อก \'say\' 2 บล็อก: x position แล้ว y position',
+        en: '\'change x by 30\' goes right and \'change y by 40\' goes up. Then use two \'say\' blocks: x position first, then y position.',
+        th: '\'change x by 30\' ไปทางขวา และ \'change y by 40\' ขึ้นไปด้านบน แล้วใช้บล็อก \'say\' 2 บล็อก: x position ก่อน แล้วค่อย y position',
       },
       ask: {
         kind: 'code',
@@ -336,8 +336,8 @@ export const hkicoSc1L1: PyStepsLesson = {
       program: 'challenge',
       points: 5,
       prompt: {
-        en: 'Challenge, in the HKICO style! What does the sprite say? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายแบบ HKICO! ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Challenge, in the HKICO style!\nWhat does the sprite say? Pick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายแบบ HKICO!\nตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -347,8 +347,8 @@ export const hkicoSc1L1: PyStepsLesson = {
             id: 'a',
             text: { en: '-15\n-40', th: '-15\n-40' },
             note: {
-              en: '\'change x by -10\' is the last move: it takes 10 away.',
-              th: '\'change x by -10\' คือการเลื่อนครั้งสุดท้าย ลบออก 10',
+              en: '\'change x by -10\' is the last move. It takes 10 away.',
+              th: '\'change x by -10\' เป็นการเลื่อนครั้งสุดท้าย ต้องลบออกอีก 10',
             },
           },
           {
@@ -377,7 +377,7 @@ export const hkicoSc1L1: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: {
               en: 'One of the cards does match. Write x, y and direction down after every block.',
               th: 'มีตัวเลือกหนึ่งที่ตรง ลองจด x, y และ direction หลังแต่ละบล็อก',
@@ -405,10 +405,10 @@ export const hkicoSc1L1: PyStepsLesson = {
     },
   ],
   recap: {
-    en: '(0, 0) is the middle of the stage: x goes right, y goes up, and a minus number is left or down. \'go to\' puts the sprite at a place; \'change x by\' and \'change y by\' move it on from where it is. Each \'say\' is one line of what the sprite says.',
-    th: '(0, 0) คือกลางเวที x ไปทางขวา y ขึ้นด้านบน และเลขติดลบคือทางซ้ายหรือด้านล่าง \'go to\' วางตัวละครไว้ที่ตำแหน่งหนึ่ง ส่วน \'change x by\' และ \'change y by\' เลื่อนต่อจากที่อยู่เดิม \'say\' แต่ละอันคือคำพูด 1 บรรทัด',
+    en: '(0, 0) is the middle of the stage. x goes right, y goes up, and a minus number means left or down.\n\'go to\' puts the sprite at a place. \'change x by\' and \'change y by\' move it on from where it is.\nEach \'say\' is one line of what the sprite says.',
+    th: '(0, 0) คือกลางเวที x ไปทางขวา y ขึ้นด้านบน และเลขติดลบคือทางซ้ายหรือด้านล่าง\n\'go to\' วางตัวละครไว้ที่ตำแหน่งหนึ่ง ส่วน \'change x by\' และ \'change y by\' เลื่อนต่อจากที่อยู่เดิม\n\'say\' แต่ละอันคือคำพูด 1 บรรทัด',
   },
-  notePrompt: { en: 'How do you keep track of where the sprite is?', th: 'ติดตามตำแหน่งของตัวละครได้อย่างไร' },
+  notePrompt: { en: 'How do you keep track of where the sprite is?', th: 'จะคอยดูว่าตัวละครอยู่ตรงไหนได้ยังไง' },
   trap: {
     line: 3,
     code: 'change y by -100',

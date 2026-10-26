@@ -16,8 +16,8 @@ export const hkicoSc1L2: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'Direction, move and turn', th: 'ทิศทาง การเดิน และการหมุน' },
   story: {
-    en: 'The keeper\'s sprite starts in the middle, pointing right. \'move\' walks it the way it points, and each turn changes where it points.',
-    th: 'ตัวละครของผู้ดูแลเริ่มที่กลางเวที หันไปทางขวา \'move\' พาเดินไปทางที่หันอยู่ และการหมุนแต่ละครั้งเปลี่ยนทิศที่หัน',
+    en: 'The keeper\'s sprite starts in the middle, pointing right. \'move\' walks it the way it points. Each turn changes where it points.',
+    th: 'ตัวละครของผู้ดูแลเริ่มที่กลางเวที หันไปทางขวา \'move\' พาตัวละครเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็จะเปลี่ยน',
   },
   steps: [
     {
@@ -26,8 +26,8 @@ export const hkicoSc1L2: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What does the sprite say? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Have a guess. This one has no points.\nWhat does the sprite say? Pick 1, then press \'Check\'.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -58,16 +58,16 @@ export const hkicoSc1L2: PyStepsLesson = {
             id: 'd',
             text: { en: '-90', th: '-90' },
             note: {
-              en: '-90 points left. A right turn from pointing right does not point left.',
-              th: '-90 คือหันซ้าย การหมุนขวาจากท่าหันขวาไม่ได้ทำให้หันซ้าย',
+              en: '-90 means pointing left. If the sprite points right and turns right again, it does not end up pointing left.',
+              th: '-90 คือหันไปทางซ้าย ถ้าตัวละครหันขวาอยู่แล้วหมุนไปทางขวาอีก จะไม่ได้หันซ้ายนะ',
             },
           },
           {
             id: 'e',
             text: { en: '270', th: '270' },
             note: {
-              en: 'Scratch keeps a direction from -179 to 180, so it never says 270.',
-              th: 'Scratch เก็บทิศทางไว้ในช่วง -179 ถึง 180 จึงไม่มีวันพูด 270',
+              en: 'Scratch keeps a direction between -179 and 180, so it never says 270.',
+              th: 'Scratch เก็บทิศทางไว้แค่ช่วง -179 ถึง 180 จึงไม่มีทางพูดว่า 270',
             },
           },
         ],
@@ -80,12 +80,12 @@ export const hkicoSc1L2: PyStepsLesson = {
       runner: 'walk',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes, and watch x position, y position and direction. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู x position, y position และ direction 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch x position, y position and direction.\n2) Tick every true sentence. There may be more than one. Then press \'Check\'.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู x position, y position และ direction\n2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Look at direction in the table: \'move\' goes the way the sprite points.',
-        th: 'ดู direction ในตาราง: \'move\' เดินไปทางที่ตัวละครหันอยู่',
+        en: 'Look at direction in the table. \'move\' goes the way the sprite points.',
+        th: 'ดู direction ในตาราง \'move\' จะเดินไปทางที่ตัวละครหันอยู่',
       },
       ask: {
         kind: 'choice',
@@ -110,7 +110,7 @@ export const hkicoSc1L2: PyStepsLesson = {
               en: '\'move 50 steps\' changes y position, because the sprite points up.',
               th: '\'move 50 steps\' เปลี่ยน y position เพราะตัวละครหันขึ้น',
             },
-            note: { en: 'Pointing up, it walks up: y goes from 0 to 50.', th: 'หันขึ้นก็เดินขึ้น: y เปลี่ยนจาก 0 เป็น 50' },
+            note: { en: 'It points up, so it walks up. y goes from 0 to 50.', th: 'หันขึ้นก็เดินขึ้น y จึงเปลี่ยนจาก 0 เป็น 50' },
           },
           {
             id: 'c',
@@ -118,12 +118,12 @@ export const hkicoSc1L2: PyStepsLesson = {
               en: 'After \'turn right 90 degrees\' the direction is 0 again.',
               th: 'หลัง \'turn right 90 degrees\' ทิศทางกลับเป็น 0',
             },
-            note: { en: '0 + 90 = 90: the sprite now points right.', th: '0 + 90 = 90: ตอนนี้ตัวละครหันขวา' },
+            note: { en: '0 + 90 = 90, so the sprite now points right.', th: '0 + 90 = 90 ตอนนี้ตัวละครจึงหันขวา' },
           },
           {
             id: 'd',
             text: { en: 'The sprite says 50, then 30.', th: 'ตัวละครพูด 50 แล้ว 30' },
-            note: { en: 'x is 30 and y is 50, and x is said first.', th: 'x เป็น 30 และ y เป็น 50 และพูด x ก่อน' },
+            note: { en: 'x is 30 and y is 50. The sprite says x first.', th: 'x เป็น 30 และ y เป็น 50 แต่ตัวละครพูด x ก่อน' },
           },
         ],
       },
@@ -138,8 +138,8 @@ export const hkicoSc1L2: PyStepsLesson = {
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Scratch keeps a direction from -179 to 180. What happens past 180?',
-        th: 'Scratch เก็บทิศทางไว้ในช่วง -179 ถึง 180 ถ้าเกิน 180 จะเป็นอย่างไร',
+        en: 'Scratch keeps a direction between -179 and 180. What happens when it goes past 180?',
+        th: 'Scratch เก็บทิศทางไว้แค่ช่วง -179 ถึง 180 ถ้าเกิน 180 จะเป็นยังไง',
       },
       ask: {
         kind: 'choice',
@@ -157,8 +157,8 @@ export const hkicoSc1L2: PyStepsLesson = {
             id: 'b',
             text: { en: '210', th: '210' },
             note: {
-              en: 'Scratch never shows a direction above 180: it takes 360 away.',
-              th: 'Scratch ไม่แสดงทิศทางที่เกิน 180 แต่จะลบ 360 ออก',
+              en: 'Scratch never shows a direction above 180. It takes 360 away.',
+              th: 'Scratch ไม่แสดงทิศทางที่เกิน 180 แต่จะเอา 360 ลบออก',
             },
           },
           {
@@ -195,8 +195,8 @@ export const hkicoSc1L2: PyStepsLesson = {
         th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Write x, y and direction down after every block. Turning left from right points up.',
-        th: 'จด x, y และ direction หลังแต่ละบล็อก หมุนซ้ายจากท่าหันขวาจะหันขึ้น',
+        en: 'Write x, y and direction down after every block. If the sprite points right and turns left, it points up.',
+        th: 'จด x, y และ direction หลังแต่ละบล็อก ถ้าหันขวาอยู่แล้วหมุนซ้าย ตัวละครจะหันขึ้น',
       },
       ask: {
         kind: 'choice',
@@ -205,14 +205,14 @@ export const hkicoSc1L2: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '40\n-40\n-90', th: '40\n-40\n-90' },
-            note: { en: '\'turn left\' from right points up, not down.', th: '\'turn left\' จากท่าหันขวาจะหันขึ้น ไม่ใช่ลง' },
+            note: { en: 'Pointing right, a \'turn left\' makes it point up, not down.', th: 'ถ้าหันขวาอยู่แล้ว \'turn left\' ตัวละครจะหันขึ้น ไม่ใช่ลง' },
           },
           {
             id: 'b',
             text: { en: '40\n40\n180', th: '40\n40\n180' },
             note: {
-              en: 'Two left turns from right point the sprite left, not down.',
-              th: 'หมุนซ้าย 2 ครั้งจากท่าหันขวาจะหันซ้าย ไม่ใช่ลง',
+              en: 'Pointing right, two left turns make the sprite point left, not down.',
+              th: 'ถ้าหันขวาอยู่แล้วหมุนซ้าย 2 ครั้ง ตัวละครจะหันซ้าย ไม่ใช่ลง',
             },
           },
           {
@@ -228,14 +228,14 @@ export const hkicoSc1L2: PyStepsLesson = {
             text: { en: '40\n40\n0', th: '40\n40\n0' },
             note: {
               en: 'There are two left turns. The second one turns the sprite again.',
-              th: 'มีการหมุนซ้าย 2 ครั้ง ครั้งที่สองหมุนตัวละครอีกรอบ',
+              th: 'หมุนซ้าย 2 ครั้ง ครั้งที่สองทำให้ตัวละครหมุนอีกรอบ',
             },
           },
           {
             id: 'e',
             text: { en: '40\n40\n-90', th: '40\n40\n-90' },
             note: {
-              en: 'Move right to (40, 0), turn left to point up, move to (40, 40), turn left again to point left (-90).',
+              en: 'Move right to (40, 0). Turn left to point up. Move to (40, 40). Turn left again to point left (-90).',
               th: 'เดินขวาไป (40, 0) หมุนซ้ายให้หันขึ้น เดินไป (40, 40) แล้วหมุนซ้ายอีกครั้งให้หันซ้าย (-90)',
             },
           },
@@ -248,10 +248,10 @@ export const hkicoSc1L2: PyStepsLesson = {
       program: 'change',
       points: 2,
       prompt: {
-        en: 'Change one block: \'point in direction 90\' becomes \'point in direction -90\'. What does the sprite say? Pick 1, then press \'Check\'.',
-        th: 'เปลี่ยนบล็อก 1 จุด: \'point in direction 90\' กลายเป็น \'point in direction -90\' ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Change one block: \'point in direction 90\' becomes \'point in direction -90\'.\nWhat does the sprite say? Pick 1, then press \'Check\'.',
+        th: 'เปลี่ยนบล็อก 1 อัน: \'point in direction 90\' เปลี่ยนเป็น \'point in direction -90\'\nตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
-      hint: { en: '-90 points left.', th: '-90 คือหันซ้าย' },
+      hint: { en: '-90 means pointing left.', th: '-90 คือหันไปทางซ้าย' },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -265,7 +265,7 @@ export const hkicoSc1L2: PyStepsLesson = {
             id: 'b',
             text: { en: '0', th: '0' },
             note: {
-              en: 'Pointing left, the sprite walks along x, so x does change.',
+              en: 'When it points left, the sprite walks along x, so x does change.',
               th: 'ตอนหันซ้าย ตัวละครเดินตามแนว x ค่า x จึงเปลี่ยน',
             },
           },
@@ -298,8 +298,8 @@ export const hkicoSc1L2: PyStepsLesson = {
       phase: 'fix',
       points: 2,
       prompt: {
-        en: 'The sprite should walk down 50 and come back up, so it says 0, but it says -50. Press \'Run\' to watch the stage, fix the blocks, then press \'Check\'. The last line of the screen shows where the sprite stops.',
-        th: 'ตัวละครควรเดินลง 50 แล้วเดินกลับขึ้นมา จึงพูดว่า 0 แต่พูดว่า -50 {learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+        en: 'The sprite should walk down 50 and come back up, so it says 0. But it says -50.\nPress \'Run\' to watch the stage, fix the blocks, then press \'Check\'.\nThe last line of the screen shows where the sprite stops.',
+        th: 'ตัวละครควรเดินลง 50 แล้วเดินกลับขึ้นมา จึงควรพูดว่า 0 แต่ตอนนี้พูดว่า -50\n{learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\'\nบรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
       },
       hint: {
         en: 'After walking down (direction 180), which turn makes it face up (direction 0)?',
@@ -318,8 +318,8 @@ export const hkicoSc1L2: PyStepsLesson = {
       phase: 'write',
       points: 2,
       prompt: {
-        en: 'Point the sprite up, move 60, turn right 90 degrees and move 40. Then make it say its x position and then its y position. Build it with blocks, press \'Run\' to try it, then press \'Check\'. The last line of the screen shows where the sprite stops.',
-        th: 'ให้ตัวละครหันขึ้นบน เดิน 60 หมุนขวา 90 องศา แล้วเดิน 40 จากนั้นพูด x position ตามด้วย y position {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+        en: 'Point the sprite up, move 60, turn right 90 degrees and move 40. Then make it say its x position, and then its y position.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.\nThe last line of the screen shows where the sprite stops.',
+        th: 'ให้ตัวละครหันขึ้นบน เดิน 60 หมุนขวา 90 องศา แล้วเดิน 40 จากนั้นพูด x position ตามด้วย y position\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'\nบรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
       },
       hint: {
         en: '\'point in direction 0\' faces up. After \'turn right 90\' it faces right, so the next move changes x.',
@@ -339,8 +339,8 @@ export const hkicoSc1L2: PyStepsLesson = {
       program: 'challenge',
       points: 5,
       prompt: {
-        en: 'Challenge, in the HKICO style! What does the sprite say? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายแบบ HKICO! ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Challenge, in the HKICO style!\nWhat does the sprite say? Pick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.',
+        th: 'โจทย์ท้าทายแบบ HKICO!\nตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -350,8 +350,8 @@ export const hkicoSc1L2: PyStepsLesson = {
             id: 'a',
             text: { en: '-180\n-70', th: '-180\n-70' },
             note: {
-              en: 'Scratch keeps a direction from -179 to 180, so it never says -180.',
-              th: 'Scratch เก็บทิศทางไว้ในช่วง -179 ถึง 180 จึงไม่มีวันพูด -180',
+              en: 'Scratch keeps a direction between -179 and 180, so it never says -180.',
+              th: 'Scratch เก็บทิศทางไว้แค่ช่วง -179 ถึง 180 จึงไม่มีทางพูดว่า -180',
             },
           },
           {
@@ -366,21 +366,21 @@ export const hkicoSc1L2: PyStepsLesson = {
             id: 'c',
             text: { en: '180\n-70', th: '180\n-70' },
             note: {
-              en: 'Direction 90, 0, -90, then -180, which Scratch shows as 180. x stays 0 going up, then 70 steps left: -70.',
-              th: 'ทิศทาง 90, 0, -90 แล้ว -180 ซึ่ง Scratch แสดงเป็น 180 ส่วน x เป็น 0 ตอนเดินขึ้น แล้วเดินซ้าย 70 ก้าว: -70',
+              en: 'The sprite points 90, then 0, then -90, then -180. Scratch shows -180 as 180. While the sprite walks up, x stays 0. Then it walks 70 steps left, so x is -70.',
+              th: 'ตัวละครหันไปที่ 90 แล้ว 0 แล้ว -90 แล้ว -180 แต่ Scratch จะแสดง -180 เป็น 180 ตอนเดินขึ้น x ยังเป็น 0 อยู่ จากนั้นเดินไปทางซ้าย 70 ก้าว x จึงเป็น -70',
             },
           },
           {
             id: 'd',
             text: { en: '180\n70', th: '180\n70' },
             note: {
-              en: 'Pointing -90 is left, so the 70 steps take x below 0.',
-              th: 'หัน -90 คือหันซ้าย การเดิน 70 ก้าวจึงพา x ต่ำกว่า 0',
+              en: 'Pointing -90 means pointing left, so the 70 steps take x below 0.',
+              th: 'หัน -90 คือหันซ้าย เดิน 70 ก้าวจึงพา x ไปต่ำกว่า 0',
             },
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: {
               en: 'One of the cards does match. Write x, y and direction down after every block.',
               th: 'มีตัวเลือกหนึ่งที่ตรง ลองจด x, y และ direction หลังแต่ละบล็อก',
@@ -392,8 +392,8 @@ export const hkicoSc1L2: PyStepsLesson = {
   ],
   hints: [
     {
-      en: 'Write the direction down after every turn: 0 is up, 90 right, 180 down and -90 left. Scratch keeps it from -179 to 180.',
-      th: 'จดทิศทางหลังการหมุนทุกครั้ง: 0 คือขึ้น 90 ขวา 180 ลง และ -90 ซ้าย Scratch เก็บไว้ในช่วง -179 ถึง 180',
+      en: 'Write the direction down after every turn: 0 is up, 90 right, 180 down and -90 left. Scratch keeps it between -179 and 180.',
+      th: 'จดทิศทางทุกครั้งที่หมุน: 0 คือขึ้น 90 ขวา 180 ลง และ -90 ซ้าย Scratch เก็บไว้แค่ช่วง -179 ถึง 180',
     },
     {
       en: 'Block by block:',
@@ -410,18 +410,18 @@ export const hkicoSc1L2: PyStepsLesson = {
     },
   ],
   recap: {
-    en: 'Direction 90 is right, 0 is up, 180 is down and -90 is left. \'move\' walks the way the sprite points; \'turn right\' adds degrees and \'turn left\' takes them away. Scratch keeps a direction from -179 to 180: 210 becomes -150, and -180 becomes 180.',
-    th: 'direction 90 คือขวา 0 คือขึ้น 180 คือลง และ -90 คือซ้าย \'move\' เดินไปทางที่ตัวละครหัน \'turn right\' บวกองศา และ \'turn left\' ลบองศา Scratch เก็บทิศทางไว้ในช่วง -179 ถึง 180: 210 กลายเป็น -150 และ -180 กลายเป็น 180',
+    en: 'Direction 90 is right, 0 is up, 180 is down and -90 is left.\n\'move\' walks the way the sprite points. \'turn right\' adds degrees and \'turn left\' takes them away.\nScratch keeps a direction between -179 and 180, so 210 becomes -150 and -180 becomes 180.',
+    th: 'direction 90 คือขวา 0 คือขึ้น 180 คือลง และ -90 คือซ้าย\n\'move\' เดินไปทางที่ตัวละครหัน \'turn right\' บวกองศา ส่วน \'turn left\' ลบองศา\nScratch เก็บทิศทางไว้แค่ช่วง -179 ถึง 180 ดังนั้น 210 จะกลายเป็น -150 และ -180 จะกลายเป็น 180',
   },
-  notePrompt: { en: 'How do you keep track of the direction after many turns?', th: 'ติดตามทิศทางหลังการหมุนหลายครั้งได้อย่างไร' },
+  notePrompt: { en: 'How do you keep track of the direction after many turns?', th: 'หมุนหลายครั้งแล้ว จะตามดูทิศทางได้ยังไง' },
   trap: {
     line: 5,
     code: 'turn left 90 degrees',
     habit: null,
     trap: { en: 'Saying -180 for the direction.', th: 'ตอบทิศทางเป็น -180' },
     rule: {
-      en: 'Scratch keeps a direction from -179 to 180: -180 points the same way and is shown as 180.',
-      th: 'Scratch เก็บทิศทางไว้ในช่วง -179 ถึง 180: -180 หันทางเดียวกันและแสดงเป็น 180',
+      en: 'Scratch keeps a direction between -179 and 180. -180 points the same way, so Scratch shows it as 180.',
+      th: 'Scratch เก็บทิศทางไว้แค่ช่วง -179 ถึง 180 -180 หันไปทางเดียวกันกับ 180 Scratch จึงแสดงเป็น 180',
     },
   },
 };

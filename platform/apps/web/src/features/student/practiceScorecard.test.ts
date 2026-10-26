@@ -99,8 +99,8 @@ describe('the Practice papers section, in both languages', () => {
     }
     // Relief's P3s: keyed to the one button that halves the points, as the lesson names it (posn copy.ts showAnswer), with
     // hints said to be free; and each card's scope (the lessons here, every unit), so a stamp never reads as the whole paper.
-    expect(studentEn.practiceNote).toBe('A question passed without “Show one answer” earns its full practice points (hints are fine); one passed after “Show one answer” earns half. Each card counts only that paper’s questions in the lessons here, in every unit. Practice points are for practice only, not an official exam score.');
-    expect(studentTh.practiceNote).toBe('ข้อที่ทำผ่านโดยไม่กด “ดูตัวอย่างคำตอบ” ได้คะแนนฝึกเต็ม (ใช้คำใบ้ได้) ข้อที่ผ่านหลังกด “ดูตัวอย่างคำตอบ” ได้ครึ่งหนึ่ง แต่ละการ์ดนับเฉพาะข้อจากชุดนั้นที่อยู่ในบทเรียนที่นี่ ครบทุกหน่วย คะแนนฝึกมีไว้ฝึกเท่านั้น ไม่ใช่คะแนนสอบจริง');
+    expect(studentEn.practiceNote).toBe('Pass a question without pressing “Show one answer” to get full practice points. Hints are fine. Pass it after “Show one answer” and you get half. Each card counts only the questions from its own paper, from every unit here. Practice points are just for practice. They are not a real exam score.');
+    expect(studentTh.practiceNote).toBe('ข้อไหนทำผ่านโดยไม่กด “ดูตัวอย่างคำตอบ” จะได้คะแนนฝึกเต็ม (ใช้คำใบ้ได้นะ) ถ้าผ่านหลังกด “ดูตัวอย่างคำตอบ” จะได้ครึ่งเดียว การ์ดแต่ละใบนับเฉพาะข้อจากชุดข้อสอบของการ์ดนั้น จากทุกหน่วยในนี้ คะแนนฝึกมีไว้ฝึกเท่านั้น ไม่ใช่คะแนนสอบจริง');
     expect(studentTh.practiceComplete, 'every question here, not the whole official paper').toBe('ฝึกครบทุกข้อที่มีแล้ว');
   });
   it('the stamp is an icon with its words; the bar is decoration at the share of points earned', () => {

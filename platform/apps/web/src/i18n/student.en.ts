@@ -108,7 +108,7 @@ export const studentEn = {
   practiceTitle: 'Practice papers',
   // Keyed to the one button that halves the points (hints are free), and to what each card counts: the paper's questions
   // in the lessons here, in every unit (Relief's P3s on idea 5).
-  practiceNote: 'A question passed without “Show one answer” earns its full practice points (hints are fine); one passed after “Show one answer” earns half. Each card counts only that paper’s questions in the lessons here, in every unit. Practice points are for practice only, not an official exam score.',
+  practiceNote: 'Pass a question without pressing “Show one answer” to get full practice points. Hints are fine. Pass it after “Show one answer” and you get half. Each card counts only the questions from its own paper, from every unit here. Practice points are just for practice. They are not a real exam score.',
   practicePassed: (passed: number, total: number) => `${passed} of ${total} ${total === 1 ? 'question' : 'questions'} passed`,
   practiceScore: (earned: string, possible: string) => `${earned} of ${possible} practice ${possible === '1' ? 'point' : 'points'}`,
   practiceComplete: 'Practice paper complete',
