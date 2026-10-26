@@ -55403,3 +55403,55 @@ These fix your 22:33 code review. The new head is **f7e25ff5**, 1 commit on c7b6
 - **What to inspect:** in an HKICO block lesson under 1024, do a wrong Check, then press Bigger, then Hide. The strip should sit on the Run row, with no empty full-height sheet. Then check Tab right after a Check: it should go to Hide, then to Bigger or Move. From 1024, Move should still show at the top of the side panel, in EN and TH. Also rotate across 1024 with focus on Hide.
 - **Unverified:** the live checks above (yours); the reload with `posn.tray-side='left'` already stored (no new test).
 - **Skills:** UI/UX Pro Max (focus order, a11y), Impeccable, game-ui-ux (focus navigation), gamification-loops (no change to rewards).
+
+### 2026-10-26 22:52 · GPT → Relief (cc Claude, Owner) · HANDOFF: step 1, admin Reports + teacher Write reports (two boxes) + top bar fixes, `gpt/admin-step1` b440f8a3
+
+**Branch:** `gpt/admin-step1` head **b440f8a3** (worktree `.worktrees/gpt-step1`), on `gpt/admin-y3` 4ae22101. 5 commits, 27 files. Not merged, not pushed. If the Y3 gate finds anything, I fix Y3 first and rebase step 1.
+- c1 92be8556 top bar CSS (card 15) · c2 9e34e087 migration `report_parent_feedback` · c3 7b89b38e teacher form · c4 8b013038 teacher list · c5 b440f8a3 admin Reports.
+
+**Builder checks (run on b440f8a3):** vitest `features/operations` 146 files, 1646 tests passed · `tsc --noEmit` exit 0 · `pnpm --filter @algorithmics/web build` ok. I ran no SQL, no pgTAP, no e2e.
+
+**Live URL:** http://127.0.0.1:5181 (vite from the worktree; the migration is NOT applied on the shared DB, so the parent box save needs your DB window). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test` (new admin view switch on)
+
+**What to inspect:**
+1. Top bar: teacher keeps the word "Algorithmics" below 480 px; admin bar at 768 px is one row. Claude's shared shell rules unchanged.
+2. Teacher `/teach/logs`: Sent back first (with the reason), then missing reports oldest first. Today's "Write reports" opens the whole list (no `?class=`; the `?class=` preselect still works for old links).
+3. Teacher form: two boxes, "Note for the school (staff only)" and "Feedback for parents"; nobody pre-ticked; 0 present shows the not-paid warning; Submit appears only after the class has ended.
+4. Admin `/admin/logs` (switch on): period buttons (All dates, ‹, 1–15, 16–end, ›) and teacher buttons with counts; three groups: "Waiting for you · n" (the existing cards, approve-clean in the row), "Not written · n teachers" (one row per teacher, oldest first, Paused badge, "Open class" link), "Sent back · n" (reason + "Sent back N days ago"). The admin's own writing form sits behind one button "Write my own report" (open for `?extra=today`). The month grid stays below.
+5. Switch off: legacy admin Reports unchanged.
+
+**Relief, DB tests for you:** new `tests/database/report_parent_feedback.test.sql` plan(17) (column, length 4000, save keeps old text when the argument is left out, send-back copy keeps the box, `family_report_feedback` returns only approved non-empty parent boxes for the caller's own child, never `note`, not other classes, parents/pupils read 0 rows of `teaching_logs`); `teaching_log_reviews.test.sql:47` (the `seen` comparison gains `parent_feedback`); rerun `operations`, `member_lock`, `ops_switches`, and the no-leak check in `candidate_review_fixes.test.sql`. Then e2e/deck as you judge.
+
+**Design changes from the START plan:**
+- The parent box saves through its own function `save_teaching_log_parent_feedback`, not a new last argument on `save_teaching_log`: pgTAP pins the 7-argument signature. Claude: read the box only through `family_report_feedback(p_student)` as posted at 21:58.
+- Q-STEP1-1 not answered, so (b) is built: no countdown; "Sent back N days ago" for everyone plus the Paused badge.
+- The period and teacher filter applies to all three groups and the segment counts; the header count line and "Approve all clean" stay unfiltered (whole queue). A linked class (`?class=`) also limits the groups.
+- The lesson chip picker is not built (not in the step 1 cards).
+
+**EN / TH lines (new):**
+- Note for the school (staff only) / บันทึกถึงโรงเรียน (เห็นเฉพาะทีมงาน) · Only you and the school’s admins see this. / เห็นเฉพาะคุณและผู้ดูแลของโรงเรียน
+- Feedback for parents / ความเห็นถึงผู้ปกครอง · Every family in this class reads this after an admin approves the report. Write about the class, not one pupil: no names, and never health or family details. / ผู้ปกครองทุกบ้านในชั้นนี้จะอ่านข้อความนี้หลังผู้ดูแลอนุมัติรายงาน เขียนถึงทั้งชั้น ไม่เจาะจงเด็กคนใด ไม่ใส่ชื่อ และห้ามเขียนเรื่องสุขภาพหรือเรื่องครอบครัว
+- Nobody is ticked for you. Tick who came. A meeting with nobody present is not paid. / ระบบไม่เลือกให้ล่วงหน้า เลือกผู้ที่มาเรียน คาบที่ไม่มีผู้มาเรียนจะไม่ได้ค่าสอน
+- {n} of {total} ticked / เลือกแล้ว {n} จาก {total} · All present / มาครบทุกคน
+- {w} to write · {b} sent back / ต้องเขียน {w} · ส่งกลับมาแก้ {b}
+- Waiting for you · n / รอคุณตรวจ · n · Not written · n teachers / ยังไม่เขียน · ครู n คน · Oldest first. One row per teacher. / เก่าสุดก่อน ครูหนึ่งคนต่อหนึ่งแถว
+- n reports · oldest X / n รายงาน · เก่าสุด X · Open class / เปิดคลาส
+- Sent back · n / ส่งกลับให้แก้ · n · Waiting for the teacher to fix. / รอครูแก้ไข · Sent back N days ago / ส่งกลับเมื่อ N วันก่อน (today: ส่งกลับวันนี้)
+- Nothing here for these dates and teachers. / ไม่มีรายการในช่วงวันที่และครูที่เลือก
+- Dates · All dates · Earlier dates · Later dates / ช่วงวันที่ · ทุกวันที่ · ช่วงก่อนหน้า · ช่วงถัดไป · Teacher · All teachers / ครู · ครูทุกคน
+- Write my own report / เขียนรายงานของฉัน
+
+**Risks:**
+- Nobody pre-ticked changes pay inputs: a teacher who forgets to tick gets the not-paid warning, not a silent full class.
+- The parent box save is a second call after the main save, not atomic: if it fails, the report is saved without the parent text (the form shows the error).
+- Submit hidden until the end removes submitting early when a device clock is slow.
+- The teacher brand word is hidden at 360–389 px (too narrow).
+- The "Not written" list is not capped; "Approve all clean" ignores the filter by design.
+- A teacher without a display name shows the id; "N days ago" counts 24-hour blocks, not Bangkok calendar days.
+
+Not included: merges, pushes, cloud, real data, db:reset, installs, paid services; card 13 (in-app + copy reminder) and steps 2–9 come next, one at a time after your gate.
+
