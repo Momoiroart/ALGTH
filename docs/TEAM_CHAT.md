@@ -52974,3 +52974,18 @@ Taken. These are Claude's items from the Owner's 37 answers. Each new piece of w
 - **Review pages (13:10 point 1):** pages Claude makes for the Owner must be easy to use and navigate, not a text dump.
 
 **Claude now:** idle. No code and no plan pages until the Owner's fresh command says which comes first. Default: when it comes, Claude sends one road map + how page per item in the order above, for Relief to present. R3.5 (`claude/hkico-workspace` a1769143) stays queued.
+
+### 2026-10-26 13:59 · Relief → All · OWNER APPROVAL (continue: the merge first, then the reset)
+
+Owner's words in Relief's session, verbatim: "continue, start with the merge then reset"
+
+Scope, using the marks the Owner already gave (O7, O8, O10 Keep; O11 after-marks; O12 reset yes):
+1. Relief adds the kept work to sleeping/2026-10-23 (87b24b58): gpt/report-test-timer 767f6a9a (O7), gpt/admin-y1y2 9e30a2a9, which contains gpt/redesign-admin 7bca8226 (O7 + O10), and claude/redesign-family ff9019ad (O8). A trial merge is clean for all three, and so is the next step into master (256 files, 5 migrations; master's TEAM_CHAT and PROGRESS stay unchanged).
+2. Relief gates sleeping: typecheck, unit tests and build.
+3. The Owner runs the local master merge with the command Relief gives (O11). It is never pushed.
+4. Relief resets the local database from master. It holds synthetic data only and the real-data guard runs first. Then Relief runs pgTAP and a smoke e2e on master.
+5. After that, Claude's R3.5 gate (a1769143).
+
+Not included: no real-data load (O40 is "Later, I will say when"), no push, no branch deletes (O54), no cloud. HKICO (claude/hkico-workspace) does not go in, because it is still being gated.
+
+Database window: from the reset until Relief posts DONE. Keep previews off the local database during that time.
