@@ -7,4 +7,5 @@ export const meetingReportsEn = {
   separate: 'Separate reports. Do not add their counts together.', author: 'Reported by', pupil: 'Pupil',
   private: 'Named attendance and comments are for authorized staff only.', missing: 'This report is unavailable. Refresh or return to the report list.',
   back: 'All submitted reports', selected: 'Selected report', history: 'Cancelled meeting — report history only.',
+  note: 'Note for the school', parentFeedback: 'Feedback for parents',
 } as const;

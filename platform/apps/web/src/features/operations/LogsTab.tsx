@@ -393,6 +393,15 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const commentOf = (studentId: string) => String(data.attendance.find(a => a.log_id === existing?.id && a.student_id === studentId)?.comment ?? '');
   // Sent back (or saved again after a send-back): the teacher may answer the admin's latest reason.
   const sentBack = !!existing?.review_reason && (existing.status === 'rejected' || existing.status === 'draft');
+  // Step 1: nobody is ticked for the teacher; the saved report's boxes are the start. Pay needs someone present (ticked or guest).
+  const savedTicked = existing ? roster.filter(m => data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)).length : 0;
+  const [counts, setCounts] = useState({ ticked: savedTicked, guests: Number(existing?.guests ?? 0) });
+  const recount = (form: HTMLFormElement) => { const f = new FormData(form); setCounts({ ticked: f.getAll('present').length, guests: Number(f.get('guests') || 0) }); };
+  function tickAll(form: HTMLFormElement | null) {
+    if (!form) return;
+    form.querySelectorAll<HTMLInputElement>('input[name="present"]').forEach(box => { box.checked = true; });
+    recount(form);
+  }
 
   async function save(form: HTMLFormElement, submit: boolean) {
     if (submit && reportEndState(session.ends_at).endsAt === null) return;
@@ -400,6 +409,8 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
     const replyField = f.get('reply');
     const storedReply = String(f.get('reply-saved') ?? '');
     const reply = replyField === null || replyField === undefined ? storedReply : String(replyField).trim();
+    const parentFeedback = String(f.get('parent_feedback') ?? '');
+    const storedParentFeedback = String(f.get('parent-feedback-saved') ?? '');
     const attendance = attendanceRows(roster, f);
     const lessons = String(f.get('lessons') || '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
     await action.perform(async () => {
@@ -408,6 +419,11 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         p_note: String(f.get('note') || ''), p_english: f.get('english') === 'on', p_is_ta: f.get('ta') === 'on',
       });
       if (saved.error) return saved;
+      // The parent box has its own save (save_teaching_log's signature is pinned); only when it changed.
+      if (parentFeedback !== storedParentFeedback) {
+        const kept = await rpc('save_teaching_log_parent_feedback', { p_log: (saved.data as Row).id, p_parent_feedback: parentFeedback });
+        if (kept.error) return kept;
+      }
       if (reply !== storedReply) {
         const answered = await rpc('reply_teaching_log', { p_log: (saved.data as Row).id, p_reply: reply });
         if (answered.error) return answered;
@@ -422,14 +438,16 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
       <summary>{copy.writeLog}: {title}{existing ? ` · ${copy.logStatus[existing.status as keyof typeof copy.logStatus]}` : ''}{session.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</summary>
       {classPending && <p className="report-notice report-class-pending"><strong>{reportCopy.classPending}</strong> · {reportCopy.classPendingHelp}</p>}
       {existing?.review_reason && <p className="ops-flag">{copy.reason}: {existing.review_reason}</p>}
-      <form key={existing?.updated_at ?? 'new'} onSubmit={(e) => { e.preventDefault(); void save(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'submit'); }}>
+      <form key={existing?.updated_at ?? 'new'} onChange={(e) => recount(e.currentTarget)} onSubmit={(e) => { e.preventDefault(); void save(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'submit'); }}>
         <label className="ops-field">{copy.lessonsCovered}<input name="lessons" maxLength={400} defaultValue={existing?.lessons?.join(', ')} /></label>
         {roster.length === 0 ? <p className="ops-muted report-no-roster">{reportCopy.noRosterHelp}</p> : <fieldset className="ops-attendance">
-          <legend>{copy.present}</legend>
+          <legend>{copy.present} · {reportCopy.presentCount.replace('{n}', String(counts.ticked)).replace('{total}', String(roster.length))}</legend>
+          <div className="report-present-tools"><button type="button" onClick={(e) => tickAll(e.currentTarget.form)}>{reportCopy.allPresent}</button></div>
           {roster.map((m) => (
-            <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={existing ? data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present) : true} />{name(m.student_id)}</label>
+            <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={!!existing && data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)} />{name(m.student_id)}</label>
           ))}
         </fieldset>}
+        {counts.ticked + counts.guests === 0 && <p className="report-notice report-nobody" role="status">{reportCopy.nobodyPresent}</p>}
         {roster.length > 0 && <details className="ops-panel report-comments" open={roster.some((m) => commentOf(m.student_id) !== '')}>
           <summary>{copy.pupilComments}</summary>
           <p className="ops-muted" id={`${ids}-comment-help`}>{copy.pupilCommentsHelp}</p>
@@ -442,12 +460,17 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         <label className="ops-field">{copy.guests}<input type="number" name="guests" min={0} max={50} defaultValue={existing?.guests ?? 0} /></label>
         <label className="ops-check"><input type="checkbox" name="english" defaultChecked={existing?.english} />{copy.english}</label>
         <label className="ops-check"><input type="checkbox" name="ta" defaultChecked={existing?.is_ta} />{copy.ta}</label>
-        <label className="ops-field">{copy.note}<textarea name="note" rows={3} maxLength={4000} defaultValue={existing?.note} /></label>
+        <label className="ops-field">{copy.note}<textarea name="note" rows={3} maxLength={4000} defaultValue={existing?.note} aria-describedby={`${ids}-note-help`} />
+          <span id={`${ids}-note-help`} className="ops-muted">{reportCopy.noteHelp}</span></label>
+        <label className="ops-field">{reportCopy.parentFeedback}<textarea name="parent_feedback" rows={3} maxLength={4000} defaultValue={existing?.parent_feedback ?? ''} aria-describedby={`${ids}-parent-help`} />
+          <input type="hidden" name="parent-feedback-saved" value={existing?.parent_feedback ?? ''} />
+          <span id={`${ids}-parent-help`} className="ops-muted">{reportCopy.parentFeedbackHelp}</span></label>
         {sentBack && existing && <ReplyField log={existing} helpId={`${ids}-reply-help`} />}
         <div className="ops-toolbar">
           <button name="action" value="draft">{copy.saveDraft}</button>
-          <button name="action" value="submit" className="primary" disabled={end.endsAt === null} aria-describedby={!end.ended ? `${ids}-end-help` : undefined}>{copy.submit}</button>
-          {!end.ended && <p id={`${ids}-end-help`} className="report-notice report-end-wait" role="status">{endHelp}</p>}
+          {/* Step 1: Submit appears once the class has ended; until then the end time says why it is not there. */}
+          {end.ended ? <button name="action" value="submit" className="primary">{copy.submit}</button>
+            : <p id={`${ids}-end-help`} className="report-notice report-end-wait" role="status">{endHelp}</p>}
           {onRemove && <button type="button" className="report-remove" onClick={onRemove}>{removeLabel}</button>}
         </div>
         {action.error && <p ref={action.errorElement} className="ops-flag" role="alert" tabIndex={-1}>{action.error}</p>}
@@ -498,7 +521,8 @@ export function ReviewCard({ log, data, run, preview = false }: { log: Row; data
       {history.isError && <p className="ops-muted">{reportCopy.historyError}</p>}
       {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.confirmOrDeclineClass}</Link></p>}
       <p>{copy.present}: {log.present}/{log.total} · {log.lessons.join(', ')}{log.english ? ` · ${copy.english}` : ''}{log.is_ta ? ` · ${copy.ta}` : ''}</p>
-      {log.note && <p className="ops-muted">{log.note}</p>}
+      {log.note && <p className="ops-muted"><b>{reportCopy.changeFields.note}:</b> {log.note}</p>}
+      {log.parent_feedback && <p className="ops-muted"><b>{reportCopy.changeFields.parent_feedback}:</b> {log.parent_feedback}</p>}
       {reportComments(log, data.attendance, data.profiles).length > 0 && <details className="report-comments-review">
         <summary>{copy.pupilCommentsReview} ({reportComments(log, data.attendance, data.profiles).length})</summary>
         <ul>{reportComments(log, data.attendance, data.profiles).map((row, i) => <li key={i}><strong>{row.name}</strong>: {row.comment}</li>)}</ul>

@@ -177,7 +177,7 @@ export const opsEn = {
   guests: 'Guests without an account',
   english: 'Taught in English',
   ta: 'I was the teaching assistant',
-  note: 'Note for the school',
+  note: 'Note for the school (staff only)',
   pupilComments: 'Comments on pupils (optional; only you and admins)',
   pupilCommentsHelp: "Only you and the school's admins see these. Never write health, disability or family details, surnames, phone numbers, LINE IDs or addresses.",
   commentOn: (name: string) => `Comment on ${name}`,

@@ -70,8 +70,12 @@ export const reportsEn = {
   sendBackTitle: 'Send back to the teacher', sendBackConfirm: 'Send back to teacher', sendBackCancel: 'Cancel', quickReasons: 'Quick reasons',
   quickReasonList: ['Attendance does not match the class list.', 'The lesson is missing.', 'Please add a comment for the pupils.'], reasonRequired: 'Write a reason before sending it back.',
   resentRound: 'Resent · round {n}', previousReason: 'Your earlier reason', teacherReply: 'Teacher reply', noReply: 'No reply', changed: 'What changed', noChange: 'Nothing changed',
-  changeFields: { lessons: 'Lessons', attendance: 'Attendance', guests: 'Guests', note: 'Note' }, historyError: 'The send-back history could not load.',
+  changeFields: { lessons: 'Lessons', attendance: 'Attendance', guests: 'Guests', note: 'Note for the school', parent_feedback: 'Feedback for parents' }, historyError: 'The send-back history could not load.',
   replyLabel: 'Reply to the admin (optional)', replyHelp: 'The admin sees this beside your fixed report.',
+  // Step 1 (Owner deck a1): two boxes, nobody pre-ticked, Submit after the class ends.
+  noteHelp: 'Only you and the school’s admins see this.',
+  parentFeedback: 'Feedback for parents', parentFeedbackHelp: 'Every family in this class reads this after an admin approves the report. Write about the class, not one pupil: no names, and never health or family details.',
+  presentCount: '{n} of {total} ticked', allPresent: 'All present', nobodyPresent: 'Nobody is ticked for you. Tick who came. A meeting with nobody present is not paid.',
   approveClean: 'Approve clean reports ({n})', approveCleanHelp: 'Only reports that match the schedule and class list. Each one is checked again first.', approveCleanDone: '{ok} approved · {skip} left for you to check',
 } as const;
 type Widen<T> = T extends string ? string : { [K in keyof T]: Widen<T[K]> };

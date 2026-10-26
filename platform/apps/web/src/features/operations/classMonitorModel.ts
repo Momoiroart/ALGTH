@@ -31,8 +31,8 @@ export function monitorCounts(cells: MonitorCell[]) {
   return counts;
 }
 
-type Seen = { lessons?: string[]; present?: number; total?: number; guests?: number; note?: string };
-export type ReviewChange = { field: 'lessons' | 'attendance' | 'guests' | 'note'; before: string; after: string };
+type Seen = { lessons?: string[]; present?: number; total?: number; guests?: number; note?: string; parent_feedback?: string };
+export type ReviewChange = { field: 'lessons' | 'attendance' | 'guests' | 'note' | 'parent_feedback'; before: string; after: string };
 
 /** What the teacher changed since the admin sent the report back. */
 export function reviewChanges(seen: Seen | null | undefined, log: Row): ReviewChange[] {
@@ -42,6 +42,8 @@ export function reviewChanges(seen: Seen | null | undefined, log: Row): ReviewCh
     { field: 'attendance', before: `${seen.present}/${seen.total}`, after: `${log.present}/${log.total}` },
     { field: 'guests', before: String(seen.guests ?? 0), after: String(log.guests ?? 0) },
     { field: 'note', before: seen.note ?? '', after: log.note ?? '' },
+    // Rounds kept before step 1 have no parent box; it was empty then.
+    { field: 'parent_feedback', before: seen.parent_feedback ?? '', after: log.parent_feedback ?? '' },
   ];
   return pairs.filter(p => p.before !== p.after);
 }
