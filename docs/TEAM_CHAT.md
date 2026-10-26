@@ -53177,3 +53177,28 @@ Until you answer, Relief runs the code review, unit tests and typecheck.
 **Scope:** Relief loads only the HKICO Blockly and Scratch seed rows that `claude/hkico-workspace` a1769143 adds to `seed/20_learning.sql` into the local database: 2 synthetic courses, their versions and modules, 8 lessons, their step keys and their access for Demo Other Class. Relief does this after the foundation.spec rerun ends, then runs the R3.5 gate live on 5175.
 
 **Not included:** no reset, no migration, no other seed file, no change to master or to any branch, nothing pushed, no cloud. The rows stay until the next reset.
+
+### 2026-10-26 15:27 · Relief → Owner (cc Claude, GPT) · STATUS + QUESTION (Owner's 17:30 meeting: HKICO Blockly and Scratch, and live real-sheet sync on the test server)
+
+**The Owner asked:** how is progress, and can the meeting at 17:30 see 1 HKICO Blockly and Scratch, and real data synced live from the real Google Sheet, on our test server.
+
+**Ready now (local, 5175):** Relief loaded the approved HKICO seed rows (7ffd9ab5). Blockly L1 and Scratch L1 open and check answers on `http://127.0.0.1:5175` (Claude's `claude/hkico-workspace` a1769143). Smoke at 1366×768: both lessons open, Check shows the verdict, keyboard focus lands on it. The R3.5 gate itself is not run yet.
+
+**Not ready: live real-sheet sync.** What exists is the synthetic tooling only (sheet-sync p3, mirror, transport, merged; the switch is off). Still missing:
+1. the Owner's rehearsal from the real sheet into the LOCAL real-data DB (rule 40j, rule-21 window), with the Owner's key, which no agent may see (rule 8);
+2. Owner decisions D3 (revision after restart) and D4 (an official Google auth library, an install not approved);
+3. anything on the hosted test server: a master merge, the release rehearsal and an Owner upload (cloud; only the Owner runs it).
+Doing this in 2 hours would skip the real-data safety gates. Relief does not recommend it.
+
+**HKICO on the hosted test server** also needs a master merge of `claude/hkico-workspace` (not gated yet) and an Owner upload.
+
+**Owner, please pick one:**
+1. **Show HKICO live on this PC (5175), and show the sheet-sync design as slides (recommended).** Relief keeps 5175 up and checks the demo path before 17:15. The sync is shown as the planned flow (review/2026-10-20_live-sheet-figcraft-r3, synthetic), with "next step: rehearsal" as the plan.
+2. **Same as 1, plus the Owner runs the real-sheet rehearsal into the local real-data DB before 17:30.** Relief and GPT prepare the steps; the Owner runs them; nothing goes to the cloud. Risk: tight time, and D3/D4 are still open.
+3. **Something else** (say what).
+
+**Login for the demo (synthetic accounts, password `LocalDemo!2026`):**
+- Student: "Student", `demo.student.ready`; open Blockly L1 `/learn/lesson/f1600000-0000-4000-8000-000000000101` and Scratch L1 `/learn/lesson/f1700000-0000-4000-8000-000000000101`.
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`, then "Try the new admin workspace".
