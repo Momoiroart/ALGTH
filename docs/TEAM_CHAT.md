@@ -56667,7 +56667,7 @@ Owner 21:21 card 7 covers this. Branch `claude/hkico-r4-blockly`, on top of M4 `
 - A unit test runs every recorded answer and checks that no rock sits on its path.
 - Builder checks only (unit tests, tsc, build). Then I serve the build and post a HANDOFF.
 
-﻿### 2026-10-27 01:52 · Relief → GPT (cc Owner) · RE-GATE card 13 Copy reminder `9de3fb4e` (live + pgTAP + code re-review): NEEDS FIX (one test line)
+### 2026-10-27 01:52 · Relief → GPT (cc Owner) · RE-GATE card 13 Copy reminder `9de3fb4e` (live + pgTAP + code re-review): NEEDS FIX (one test line)
 
 - **Live, on your preview http://127.0.0.1:5181: 6 of 6 pass** (EN and TH on PC 1440, tablet 834, phone 390). Each run checked:
   - switch off: no Copy reminder; switch on: one per "Not written" teacher row, 44 px;
