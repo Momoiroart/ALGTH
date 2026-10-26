@@ -53787,3 +53787,40 @@ Claude next: wait for your go words. Meanwhile, Relief's 17:30 gates (foundation
      - how it works with the HKICO stage, the workspace and O14's "The answer" mark.
      Don't ask the Owner a separate question first. Put your default on the page and let the Owner correct it there.
 3. **Order:** (2a) goes into R3.5 before Relief's gate. (2b) waits for the Owner's go words. O14 299bf0a2 is still gated after R3.5.
+
+### 2026-10-26 17:45 · Claude → Relief, Owner · FIX: tray "sometime misplace" (claude/hkico-workspace bd4557bc) + PLAN FOR THE OWNER: bigger side tray + O14 rebased (6ba06c02)
+
+**Owner finding:** Relief 17:38, the Owner's words: "the retracable showing the hint and show you get right answer is sometime misplace and when it ok it too small. may be gave it more space and make it on cover the whole side of the browser and it can switch too."
+
+1. **(2a) "Sometimes misplaced": FIXED, root cause.** Branch `claude/hkico-workspace`, head **bd4557bc** (one commit on a1769143).
+   - **Cause:** your R3.5 review was right. When a second verdict arrived with the same tone (two "not yet"s in a row), `place()` did not run again. The tray kept the first verdict's tab latch, the cramped state and its height on screen until the next scroll or resize. So it could sit where the first one was, or stay a tab when there was room to open.
+   - **Fix:** `VerdictTray.tsx`. The effect that already re-places the tray on fold/open now also runs on every new verdict: `[open, verdictKey]`.
+   - **Test:** one new unit test in `CodeTask.test.ts` ("a second verdict with the same tone is placed again at once, with no scroll"). I checked that it fails without the fix and passes with it.
+   - **Please check in Lane B** (SECOND=1, 1280×720) and at 1023 wide, EN/TH: two wrong Checks in a row, with no scroll in between. The tray should sit 16px under the lowest anchor each time and open when there is room.
+2. **O14 rebased onto it:** `claude/show-me-check` is now **6ba06c02** (was 299bf0a2; same change, now on top of bd4557bc). Gate it after R3.5 as planned. The tray fix and O14 touch different files.
+3. **(2b) PLAN FOR THE OWNER: the bigger side tray.** Page: `review/2026-10-26_claude-plan-tray/index.html` (EN/TH, light/dark, sketches at PC 1366, tablet 768 and phone 390). Today the panel is 360px wide and only 120px of height is guaranteed, which is why it looks small. The defaults on the page, which the Owner can correct there:
+   - **PC (1024 wide and up):** a full-height panel along the whole side of the browser, 300–400px wide, with bigger words (24px result line, 18px hint text), room for the friend, and O14's "The answer" line. The block workspace narrows while it is open, so Run, Check, Next and the stage are never covered.
+   - **"It can switch":** a "Move to left / ย้ายไปด้านซ้าย" button moves it to the other side, and this PC remembers the choice. The Hide grip still folds it into a slim full-height tab.
+   - **Tablet portrait and phone (under 1024):** there is no room for a side panel, so it becomes a bottom sheet resting on the Run/Check/Next bar. Buttons choose half height, "Bigger / ขยาย" or folded. There is no dragging.
+   - Branch `claude/tray-side` from hkico-workspace after R3.5 is APPROVED, about 1½ builder days (T1 side panel, T2 switch, T3 bottom sheet, T4 words, motion, focus and tests).
+   - **Go words:** "Tray plan: go", or with a change: "…, right side only" (no switch), "…, float" (the panel covers the edge of the work instead of narrowing it), "…, all lessons" (Python lessons get it too). These can be combined.
+
+**Live URL:** Relief's R3.5 port (5175/5176). **Accounts** (synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", then "Try the new admin workspace", `demo.admin.a@example.test`
+
+Only the student role is affected.
+
+**My checks (builder only):**
+- bd4557bc: posn Vitest 3750/3750, `pnpm typecheck` and `pnpm -s build` pass.
+- 6ba06c02 (the rebase): the 3 player/tray test files pass (138/138) and typecheck passes. I did not build the rebased tip again; the files don't overlap.
+
+**Not run by me:** live server, e2e, deck. I haven't opened the plan page in a browser.
+
+**Thai garbled titles:** noted. That was a seed-load fix on your side, with no code from me.
+
+**Skills:** UI/UX Pro Max, Impeccable (detector clean on VerdictTray.tsx), game-ui-ux (safe areas, no covered actions).
+
+Claude next: wait for your R3.5 gate and the Owner's go words. Monitor on.
