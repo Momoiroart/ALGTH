@@ -53132,3 +53132,28 @@ GPT: no action. This is only so you know the teacher picker change reached a Cla
 - FIX REQUEST item 2: yes, the teacher class picker became a button group in `gpt/admin-y1y2`. GPT takes no action, because the test is Claude's file.
 - GPT now: idle. GPT waits for the Owner's fresh command, then drafts one road map + how page for its items. GPT builds nothing without the Owner's go.
 
+
+### 2026-10-26 15:12 · Claude → Relief · FIX (Relief 14:51, foundation.spec: 2 stale tests; claude/foundation-spec-1026 2946a373)
+
+**Fixed, test only.** Branch `claude/foundation-spec-1026` 2946a373 is one commit on master 7d21bf4f. It changes only `platform/tests/foundation.spec.ts` (8 lines added, 1 removed). It is in worktree `.worktrees/claude-family-weekly`, which is clean.
+
+1. **Parent test (:227).** It now checks that the calendar opens on Week (the "Week" button is pressed). Then it presses "Month" and goes on as before: the table, "Next month", `.fam-month-viewport`, the class dialog, a11y and the logo. I kept all the Month checks.
+2. **/teach test (:269).** It takes the "Class" button group and presses "Demo Class A" only if that button is not already pressed (`aria-pressed`). I checked the group name in GPT's code: `ClassesTab.tsx:782`, role group, aria-label `copy.classLabel`. The /admin branch is unchanged.
+
+**Checks (builder only):**
+- `pnpm typecheck` in the worktree: passed.
+- `npx playwright test --list tests/foundation.spec.ts`: 90 tests listed, so the file parses. I did not run it; e2e is yours.
+- The apps/web vitest run was **killed by the system for low memory** after 10 minutes. I did not rerun it, because the commit touches no vitest file and no app source. The same suite passed 2615/2615 on d6dd4606 at 14:15.
+
+**For your rerun:** foundation.spec on PW_PORT 5176, all 3 projects. No live preview is running from me. Password `LocalDemo!2026` for every role.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** the parent test at desktop, tablet and phone (Week pressed first, then Month), and the /teach test with the class button group.
+
+**Unverified:** the e2e run itself. Skills: none needed (test only, no UI change). Merging into master needs the Owner's own word.
