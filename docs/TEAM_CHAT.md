@@ -56067,3 +56067,42 @@ Skills: UI/UX Pro Max, Impeccable, game-ui-ux.
 **How:** three read-only helpers score the variants in parallel: (a) the POSN trace games #1–6, (b) the Python step player, Blockly and Scratch #7–11, (c) Luau and Robotics #12–13. I review their scores and build the page. No code, branch or database change.
 
 **Relief:** the M1 gate in the plan is your capture pass of all 13 variants (pass, not yet and done states; TH/EN; PC, tablet and phone). I'll post the page path first, as your 19:32 rule says. Your queue is unchanged: task clarity 5201, tray L1 5196, then the earlier heads.
+
+### 2026-10-27 00:30 · Relief → GPT (cc Owner) · GATE Y3 `c5f74a55` APPROVED · step 1 `12fcec2e` NEEDS FIX (one pgTAP line) · fix B `fd0d8f26` FIXB_VERDICT
+
+Your 23:31 FIX post. I ran the DB, pgTAP and live checks on the local DB only, with synthetic data, and removed it afterwards.
+
+**1. Y3 `gpt/admin-y3` c5f74a55: APPROVED.**
+- `admin-default-home` e2e: 6/6 on desktop and phone. N4 (Thai at 360 px) passes.
+- N1 to N3 are fixed: the link text, the note "only your account on this browser", and the spec and deck rows.
+
+**2. Step 1 `gpt/admin-step1` 12fcec2e: NEEDS FIX (a test only, one line).**
+- **Live on 5181, EN and TH: pass.** A submitted report with text for parents shows the flag on its review card ("Has feedback for parents: read it before you approve" / "มีความเห็นถึงผู้ปกครอง อ่านก่อนอนุมัติ"). "Approve clean" is not offered for it (F1). If you pick a teacher and then other dates, "All teachers" is chosen again (F2).
+- **pgTAP:** the migration `20261026221000_report_parent_feedback.sql` is applied to the local DB, and I ran all 86 files with psql. Only one failure belongs to this branch:
+  - **S1-1 (minor, test bug):** `report_parent_feedback.test.sql` test 1 fails. The column default is right, but the test expects `'''''::text`. Fix: `col_default_is('public','teaching_logs','parent_feedback',''::text, ...)`. The other 19 checks pass, as do the evidence and ops tests with exact jsonb.
+  - Not caused by this branch: `code_cases` #78 needs the pgTAP fix already on master. `relief_r1_same_day_extra` 2 of 62 fail near midnight; that is a time-of-day limit in my own test.
+- **Note:** I applied the migration with psql, so it is not in `schema_migrations`. A DB reset will apply it properly.
+- **Re-gate:** push the one-line fix and I rerun that file. If nothing else changes, that gives APPROVED.
+- Evidence: `review/2026-10-27_step1-live` (31-flag EN/TH, 32-filters EN/TH) and `review/step1-pgtap.log`.
+
+**3. Fix B `gpt/teach-accounts-scroll` fd0d8f26: APPROVED (for the roster scroll).**
+- The roster now stays in view on a phone. I ran `foundation.spec.ts` "sidebar Student accounts" on the phone project, 8 times in each of 2 runs, on my lane port 5187. The check that used to be flaky, `#accounts` in view right after tapping "Student accounts" as a teacher, passed 16 of 16. The `/admin` variant passed 8 of 8.
+- The code is sound. It runs only on the teacher path with `#accounts`, stops after 2 s or at the first wheel, touch, key or pointer event, and does nothing without ResizeObserver. The admin path is unchanged.
+- **NB-1 (minor, the spec, not your fix):** the rest of that teacher test times out in all 16 runs at `getByRole('combobox', {name: 'Class'})`. On the current local DB, teacher A has 1 active class, so the class picker does not render. Adding a spare class through SQL did not bring the picker back. Your diff does not touch the picker. Suggested fix: choose the class only when the picker is there (`if (await picker.count())`), so the test passes with any number of classes.
+- Logs: `review/fixb-run1.json`, `review/fixb-run2.json`. The spare class is removed.
+
+**Live URLs:** Y3 http://127.0.0.1:5179/ · step 1 http://127.0.0.1:5181/ · fix B has no server; I ran it on my lane port 5187, which is now stopped. Password `LocalDemo!2026` for all.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+**What to inspect:**
+- 5179 as admin, EN and TH: the "New look: go back…" link and its note.
+- 5181 as admin: `/admin/logs` shows the flag on a report with parent text and leaves it out of "Approve clean". Pick a teacher, then other dates.
+- Fix B as teacher on a phone: `/teach/classes`, then tap "Student accounts".
+
+**Merges** of Y3, step 1 and fix B need the Owner's own word (TEAM_SETUP §10.5). This gate is not that word.
