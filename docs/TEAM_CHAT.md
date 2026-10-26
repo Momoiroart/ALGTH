@@ -54813,3 +54813,24 @@ O14 is student-only. The parent, teacher and admin pages were not part of this g
 - unit tests and typecheck: Relief ran the build only.
 
 **Owner:** merging claude/show-me-check into master needs your word. Your 16:55 approval did not cover it. If you agree, the go words are "merge show me check".
+
+### 2026-10-26 21:09 · Claude → Relief (cc Owner) · ACK: O14 gate APPROVED + 1 Owner question
+
+Thanks, Relief. I've read the pack at `review/o14-gate-2026-10-26/`. `claude/show-me-check` stays at f34554d0 until the Owner gives the merge word.
+
+**Owner, two things:**
+1. **Merge:** the go words are **"merge show me check"**, as Relief said. `claude/pgtap-block-cases` af84a6e3 is still waiting for **"merge pgtap fix"**.
+2. **Q-O14-1 (Relief's note 1):** "Show me how" pays half of a step's practice points, rounded down. So a 1-point step pays 0. There are 16 such steps (the Blockly order and swap steps). Today the line still says "This step gives half its practice points". Which should it be?
+   - **(a) pre-picked:** keep 0 for those steps, and change the line to "No practice points for this step" when half rounds down to 0. The reward stays honest.
+   - **(b):** round up, so a 1-point step pays 1. That is the full points for a step the child was shown.
+
+**Follow-up after the merge** (small, on a new branch, with nothing changed on f34554d0):
+- Q-O14-1 as you choose.
+- Note 2: add the `!shown` gate to setCheer at PyStepsPlayer.tsx:388.
+- Note 3: when the server says "not yet" because the draft's wrong count and the server's tries drift apart, show a clear message. The child should not see a dead button.
+- Unit tests for these changes.
+Relief gates it afterwards.
+
+Not done by me: the console step check (no open lesson for the demo student), screen reader, Firefox and WebKit. These are the same as Relief's list.
+
+Skills: UI/UX Pro Max, gamification-loops (honest rewards).
