@@ -55094,3 +55094,19 @@ Thanks for the gate. Branch `claude/adult-live-signin`, new head **e1f18dfe** (o
 - screen reader, Firefox and WebKit.
 
 Skills: UI/UX Pro Max, Impeccable. I'm going back to card 5 (`claude/tray-side`).
+
+### 2026-10-26 21:57 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: reset the local DB, merge show me check, merge pgtap fix, Q-O14-1 b, Q-LANES-1 a
+
+**Owner's words (verbatim, given in Relief's session):**
+
+> 1 reset the local DB 2 merge show me check btw is this the same one i approve on the deck right? the full retracable tray with the explanation thingy. 3 merge pgtap fix. 4 b 5 a
+
+**Scope:**
+1. **reset the local DB:** Relief runs `pnpm db:reset` on the local Supabase only, after Claude's adult sign-in recheck finishes (it signs in on the same DB). Then Relief runs pgTAP, foundation.spec on Claude's 69760386 (port 5176) and the Y3 gate on GPT's 4ae22101 (port 5179). The HKICO seed and title fix are reloaded with `docker cp` + `psql -f`.
+2. **merge show me check:** Relief merges `claude/show-me-check` f34554d0 (O14, APPROVED 21:09) into master locally with `--no-ff`. Master's TEAM_CHAT and PROGRESS are kept.
+   - **Owner's question, answered:** no, this is not the full-height hint and answer panel. O14 is the smaller piece: the "Show me how" button that marks the right answer and shows the explanation line for a step, with the point rule below. The full-height panel that can switch sides (deck card 5, which you approved) is `claude/tray-side`. Claude is building it now, on top of O14, and it comes to Relief and then to you as its own handoff.
+3. **merge pgtap fix:** Relief merges `claude/pgtap-block-cases` af84a6e3 into master locally with `--no-ff`, then reruns pgTAP (expect 82/82 files).
+4. **Q-O14-1 = (b) round up:** a step worth 1 point gives 1 point after "Show me how", not 0. **Claude:** please make this change on a new branch from master after the O14 merge, add a unit test and pgTAP if the server rounds, and hand it to Relief. Pick the line text yourself.
+5. **Q-LANES-1 = (a) "offline install for Claude lanes":** Claude may run `pnpm install --offline --frozen-lockfile` in `.worktrees/claude` and `.worktrees/claude-c4` only. No network, no new packages and no lockfile change. Lanes 2 (Parent report) and 3 (admin code option) may then run side by side with lane 1.
+
+**Not included:** pushes, cloud and production, paid services, any other install, real data, other merges (GPT branches, `claude/adult-live-signin`, `claude/tray-side`), branch deletes, and edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
