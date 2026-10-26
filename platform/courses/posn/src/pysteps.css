@@ -605,6 +605,9 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-blocks][data-dock=left]{padding-left:calc(var(--tray-w) + 50px)}
 .py-player[data-blocks][data-dock=right][data-dock-folded]{padding-right:66px}
 .py-player[data-blocks][data-dock=left][data-dock-folded]{padding-left:66px}
+/* Relief card 5 L1: with the panel open, a code step's run column gives way first, so the blocks column keeps 28rem (a
+   workspace of about 380 px) from 1024 px; on a wide screen there is room and both keep their sizes. */
+.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,clamp(340px,40vw,574px))}
 .py-player[data-kind][data-blocks] .py-tray[data-place=side]{top:var(--tray-top);bottom:0;width:var(--tray-w)}
 .py-player[data-kind][data-blocks] .py-tray[data-place=side]:not([data-folded]){display:flex;flex-direction:column}
 .py-player[data-kind][data-blocks] .py-tray[data-place=side]:not([data-folded])>.py-verdict{flex:1 1 auto;align-content:start;min-height:0;max-height:none;border-width:0 0 0 2px;border-radius:0}

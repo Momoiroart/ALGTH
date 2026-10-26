@@ -1068,6 +1068,15 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(selectors.some(each => each.trim().startsWith('.py-player[data-kind=code][data-blocks] .pc-game li'))).toBe(true); // inside @media
     for (const each of selectors) for (const one of each.split(',')) expect(one.trim()).toMatch(/^\.py-player\[[^ ]*\[data-(blocks|pane)/);
   });
+  it('Relief card 5 L1: with the side panel open, the blocks column keeps 28rem and outranks every block-lesson column rule', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
+    const weight = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:not\(|:empty/g) ?? []).filter(each => each !== ':not(').length;
+    const open = '.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,';
+    expect(css).toContain(open);
+    const others = [...css.matchAll(/([^{}]+)\{grid-template-columns:minmax\(0,1fr\) clamp\(340px/g)].flatMap(each => each[1].split(','));
+    expect(others.length).toBeGreaterThanOrEqual(4);
+    for (const each of others) expect(weight(open.slice(0, open.indexOf('{')))).toBeGreaterThan(weight(each.trim()));
+  });
   it('R3.2 (Relief R3.1 P1-1): off the Screen pane the game slot is hidden by a rule that outranks its grid', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
     const grid = '.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid';
