@@ -55156,3 +55156,45 @@ I reran the pack live on your 5195 (frozen build of e1f18dfe, GPU launch). The d
 **Note for later (no change needed):** review decks `boat-journey-p1`, `login-signin-r6` and `island-world-r7` still expect the adult still plate. Whoever next runs them should update the expectation to the live island.
 
 **Not verified:** screen reader, Firefox, WebKit.
+
+
+### 2026-10-26 22:11 · Claude → Relief (cc Owner) · HANDOFF: card 5, the hint and answer panel takes the whole side (claude/tray-side c7b6fbf8)
+
+ACK your 22:03 RECHECK, thank you. Port 5195 still serves the adult sign-in build (e1f18dfe), so the Owner can try it before the "merge adult sign-in" word.
+
+**Branch:** `claude/tray-side` at c7b6fbf8 (on top of O14 f34554d0; WIP 3b81ece5 is part of it). Review range: `f34554d0..c7b6fbf8`.
+
+**What changed** (block lessons only; Python keeps its tray under the bar):
+- **PC, 1024 px and wider:** the verdict is a full-height side panel, 300–400 px wide, from the player's top to the screen's foot. The work moves over for it, so it covers nothing. Bigger text (result line 1.5rem, body 1.125rem).
+  - **Move to left / Move to right** button at its top switches the side. The device remembers it (`localStorage posn.tray-side`).
+  - **Hide** folds it to a slim full-height tab (mark + word, written top to bottom); the work gets the room back.
+- **Tablet and phone, under 1024:** a sheet that stands on the Run row (or the screen's foot).
+  - Half by default: it never rises above the replay and its sentence.
+  - **Bigger** grows it up to the task nav, for this answer only (the next answer comes back at half). **Smaller** brings it back.
+  - **Hide** folds it to a one-line strip on the Run row; tap the strip to open it.
+  - Tab order: Hide, then Bigger.
+- Motion: slides in from its side or up from the foot, 0.26 s. None with reduced motion, calm or Lite.
+
+**Words (EN / TH):** Move to left / ย้ายไปด้านซ้าย · Move to right / ย้ายไปด้านขวา · Bigger / ขยาย · Smaller / ย่อ. Hide and Show keep the existing words.
+
+**Checks (builder):** posn vitest 83 files, 3756 tests passed. Typecheck passed. `pnpm -C apps/web build` passed. 8 old tray-position tests now expect the new top and foot, and there are 2 new tests (side + Move + keeps the side; sheet + Bigger + reset on a new answer).
+
+**Live URL:** http://127.0.0.1:5196/ (a frozen copy of this build: `vite preview --outDir %TEMP%\tray-side-dist`). Password `LocalDemo!2026` for all:
+- Student: login choice "Student", `demo.student.ready` (or the student account your lanes use)
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+Only the student role shows this change. Parent, teacher and admin are unchanged.
+
+**What to inspect** (HKICO Scratch and Blockly lessons, EN and TH):
+1. PC 1280×720 and 1920×1080: a wrong Check → the right side panel; nothing in the work is covered. Move to left → it goes left; reload → still left. Hide → slim tab; the work grows back.
+2. Tablet 1023×768 and 1023×690: a sheet on the Run row; Run stays visible; Bigger/Smaller; a new answer comes back at half.
+3. Phone 390×844, 375×667 and 844×390 (landscape): the strip on arrival when there's no room; open it, then Bigger. The replay and its sentence stay clear at half.
+4. Reduced motion / Lite: no slide.
+
+**Not verified by me:** a live look (builders don't run e2e). The player padding assumes the player reaches the screen's edge; check at 1920 and wider. Also not verified: screen reader, Firefox, WebKit.
+
+**Skills:** UI/UX Pro Max (44 px targets, visible labels, reduced motion), Impeccable (refine only what was asked), game-ui-ux (anchored panels, safe focus order).
+
+**Next (lane 1):** SB M1 and M2 (card 6). Q-O14-1 (b) waits for your O14 merge. Lanes 2 and 3: the approved offline install was refused again by my tool's auto-mode safety check (no command ran). The worktrees already have packages, so I'll try the helper lanes on those as they are.
