@@ -24,6 +24,8 @@ vi.mock('../../lib/backend-client', () => {
       signOut: vi.fn(async () => ({ error: backend.signOutError })),
       signInWithPassword: vi.fn(async () => (backend.signInError ? { data: { session: null }, error: backend.signInError } : { data: { session: backend.session }, error: null })),
       onAuthStateChange: vi.fn((listener: (event: string, session: unknown) => void) => { backend.listener = listener; return { data: { subscription: { unsubscribe: () => {} } } }; }),
+      // O52: an admin with no authenticator app (the code step is covered in totp.test and RoleGate.test).
+      mfa: { getAuthenticatorAssuranceLevel: vi.fn(async () => ({ data: { currentLevel: 'aal1', nextLevel: 'aal1' }, error: null })) },
     },
     from: vi.fn((table: string) => {
       const chain: Record<string, unknown> = {};

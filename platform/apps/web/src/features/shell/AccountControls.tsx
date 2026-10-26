@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
-import { LockKeyhole, LogOut } from 'lucide-react';
+import { LockKeyhole, LogOut, ShieldCheck } from 'lucide-react';
+import { TWO_STEP_PATH } from '../auth/totp';
 import { STAFF_PASSWORD_PATH, heldWhileSaving, canChangeOwnPassword, locationPath, staffPasswordStep, useAuth, useAuthCopy } from '../auth/AuthProvider';
 import { RoleSwitcher } from './RoleSwitcher';
 import '../auth/auth.css';
@@ -16,9 +17,13 @@ export function AccountControls() {
   // While a password change is on its way, Sign out and the link wait for its answer (aria-disabled, so they keep the
   // focus; P3 #9). Before migration 20260930050000 (no flag column) there is no password change to offer. A forced change
   // on its way still counts as the forced step (Relief's 09:18 P3 #4), so the switcher never comes back before its result.
-  const flagged = staffPasswordStep(auth);
+  // O52: until an admin with an authenticator app types its code, only Sign out shows (the code page is the only place).
+  const flagged = staffPasswordStep(auth) || auth.codeNeeded === true;
   const passwordLink = canChangeOwnPassword(auth.roles) && auth.profile?.status === 'active' && !flagged && auth.passwordChangeAvailable !== false;
   const linkState = location.pathname === STAFF_PASSWORD_PATH ? location.state : { from: locationPath(location), back: true };
+  // O52: "Two-step sign-in" for admins only, beside "Change my password" and in its style (icon-only below 768 px).
+  const twoStepLink = auth.roles.includes('admin') && auth.profile?.status === 'active' && !flagged;
+  const twoStepState = location.pathname === TWO_STEP_PATH ? location.state : { from: locationPath(location), back: true };
   const saving = auth.passwordSaving === true;
-  return <div className="account-controls">{!flagged && <RoleSwitcher/>}{passwordLink && <NavLink className="account-password" to={STAFF_PASSWORD_PATH} state={linkState} title={t.changePassword} {...heldWhileSaving(saving)}><LockKeyhole size={18} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>}<button className="account-signout" disabled={busy} aria-disabled={saving || undefined} onClick={async () => { if (saving) return; setBusy(true); setError(false); try { await auth.signOut(); } catch { setError(true); } finally { setBusy(false); } }}><LogOut size={18} aria-hidden="true" />{t.signOut}</button>{error && <p role="alert">{t.signOutRetry}</p>}</div>;
+  return <div className="account-controls">{!flagged && <RoleSwitcher/>}{passwordLink && <NavLink className="account-password" to={STAFF_PASSWORD_PATH} state={linkState} title={t.changePassword} {...heldWhileSaving(saving)}><LockKeyhole size={18} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>}{twoStepLink && <NavLink className="account-password" to={TWO_STEP_PATH} state={twoStepState} title={t.twoStep.link} {...heldWhileSaving(saving)}><ShieldCheck size={18} aria-hidden="true"/><span>{t.twoStep.link}</span></NavLink>}<button className="account-signout" disabled={busy} aria-disabled={saving || undefined} onClick={async () => { if (saving) return; setBusy(true); setError(false); try { await auth.signOut(); } catch { setError(true); } finally { setBusy(false); } }}><LogOut size={18} aria-hidden="true" />{t.signOut}</button>{error && <p role="alert">{t.signOutRetry}</p>}</div>;
 }

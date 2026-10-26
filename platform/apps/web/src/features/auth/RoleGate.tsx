@@ -2,14 +2,18 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { Navigate, useLocation } from 'react-router';
 import { STAFF_PASSWORD_PATH, locationPath, needsStaffPassword, useAuth, useAuthCopy, type Role } from './AuthProvider';
 import { RoleSwitcher } from '../shell/RoleSwitcher';
+import { ADMIN_CODE_PATH } from './totp';
 import './auth.css';
 
-export function RoleGate({ roles, children, allowPasswordChange = false, allowOnboarding = false }: { roles?: Role[]; children: ReactNode; allowPasswordChange?: boolean; allowOnboarding?: boolean }) {
+export function RoleGate({ roles, children, allowPasswordChange = false, allowOnboarding = false, allowCode = false }: { roles?: Role[]; children: ReactNode; allowPasswordChange?: boolean; allowOnboarding?: boolean; allowCode?: boolean }) {
   const auth = useAuth(); const t = useAuthCopy();
   if (auth.status === 'loading' || auth.status === 'error') return <OpeningSpace/>;
   if (!auth.session) return <Navigate to="/login" replace />;
   if (!auth.profile || !auth.roles.length || (auth.roles.includes('student') && !auth.student)) return <Blocked title={t.setupTitle} body={t.setupBody}/>;
   if (auth.profile.status !== 'active') return <Blocked title={t.frozenTitle} body={t.frozenBody}/>;
+  // O52: an admin who added an authenticator app types its code before anything else; the code page is the only one open.
+  // An admin without one (and every other role) never has codeNeeded, so nothing changes for them.
+  if (auth.codeNeeded) return allowCode ? children : <AdminCodeRedirect/>;
   // C4: a teacher or admin with the card password goes to the forced first change from every page except that one.
   const staffRoute = !!roles?.some(role => role === 'teacher' || role === 'admin' || role === 'parent');
   if (needsStaffPassword(auth.profile, auth.roles) && !(allowPasswordChange && staffRoute)) return <StaffPasswordRedirect/>;
@@ -62,6 +66,11 @@ export function staffPasswordRedirect(location: { pathname: string; search?: str
   return { to: STAFF_PASSWORD_PATH, replace: true, state: { from: locationPath(location) } } as const;
 }
 export function StaffPasswordRedirect() { return <Navigate {...staffPasswordRedirect(useLocation())}/>; }
+/** O52: the sign-in code page, remembering the page that was opened so the code leads there. */
+export function adminCodeRedirect(location: { pathname: string; search?: string; hash?: string }) {
+  return { to: ADMIN_CODE_PATH, replace: true, state: { from: locationPath(location) } } as const;
+}
+export function AdminCodeRedirect() { return <Navigate {...adminCodeRedirect(useLocation())}/>; }
 /**
  * A view that replaces the page (setup missing, paused, no access). Its heading takes the focus when it appears, so a
  * screen reader hears what replaced the page: a paused account is sent here straight from the staff password form
