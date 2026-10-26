@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { gateAt, notYetBlock } from './watch.ts';
+import type { PyRunnerStep } from '../pysteps/types.ts';
+
+// Synthetic block lines as programLines writes them; a step's line is the block about to run (0: the Run ended).
+const code = 'score = 1\nif score > 2 do\n  say "win"\nsay "end"';
+const shut: PyRunnerStep[] = [
+  { line: 1, vars: {}, out: '' },
+  { line: 2, vars: { score: '1' }, out: '' },
+  { line: 4, vars: { score: '1' }, out: '' },
+  { line: 0, vars: { score: '1' }, out: 'end\n' },
+];
+const open: PyRunnerStep[] = [
+  { line: 1, vars: {}, out: '' },
+  { line: 2, vars: { score: '5' }, out: '' },
+  { line: 3, vars: { score: '5' }, out: '' },
+  { line: 4, vars: { score: '5' }, out: 'win\n' },
+  { line: 0, vars: { score: '5' }, out: 'win\nend\n' },
+];
+
+describe('gateAt', () => {
+  it('waits before the if runs, then opens or stays shut', () => {
+    expect(gateAt(code, open, 1)).toEqual({ cond: 'score > 2' });
+    expect(gateAt(code, open, 2)).toEqual({ cond: 'score > 2', open: true });
+    expect(gateAt(code, shut, 2)).toEqual({ cond: 'score > 2', open: false });
+    expect(gateAt(code, shut, 3)).toEqual({ cond: 'score > 2', open: false });
+  });
+  it('has no gate without an if', () => {
+    expect(gateAt('say "hi"', [{ line: 1, vars: {}, out: '' }, { line: 0, vars: {}, out: 'hi\n' }], 1)).toBeNull();
+  });
+});
+
+describe('notYetBlock', () => {
+  it('names the false if that skipped the missing line, with the box it reads', () => {
+    expect(notYetBlock(code, shut, 1, 'en')).toEqual({ line: 2, sentence: 'if score > 2 was false: score is 1' });
+    expect(notYetBlock(code, shut, 1, 'th')).toEqual({ line: 2, sentence: 'if score > 2 เป็นเท็จ: score คือ 1' });
+  });
+  it('names the block that showed a wrong line when no if skipped anything', () => {
+    expect(notYetBlock(code, open, 2, 'en')).toEqual({ line: 4, sentence: 'say "end" showed end' });
+    expect(notYetBlock(code, open, 2, 'th')).toEqual({ line: 4, sentence: 'say "end" แสดง end' });
+  });
+  it('names nothing when no block can be blamed', () => {
+    expect(notYetBlock('x = 1', [{ line: 1, vars: {}, out: '' }, { line: 0, vars: { x: '1' }, out: '' }], 1, 'en')).toBeNull();
+  });
+});

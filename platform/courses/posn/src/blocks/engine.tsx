@@ -7,6 +7,8 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import { createPortal } from 'react-dom';
 import * as Blockly from 'blockly/core';
 import { workspaceLines } from './run.ts';
+import { gateAt, notYetBlock } from './watch.ts';
+import type { PyRunnerStep } from '../pysteps/types.ts';
 import { programLines, readProgram, runProgram, spriteGoal, type BlockRunResult } from './program.ts';
 import { BlockView, type BlockLook } from './BlockView.tsx';
 import { SpriteStage } from './SpriteStage.tsx';
@@ -52,7 +54,7 @@ export const toolboxes: Record<BlockLook, Blockly.utils.toolbox.ToolboxInfo> = {
 
 /** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */
 export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { look: BlockLook }>(function BlockEditor(
-  { value, onChange, onRun, describedBy, disabled = false, errorLine = null, debug = null, look }, ref) {
+  { value, onChange, onRun, describedBy, disabled = false, errorLine = null, debug = null, notYetLine = null, look }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const space = useRef<Blockly.WorkspaceSvg | null>(null);
   // The JSON the workspace holds now, so a value we sent out is not loaded back in (that would drop the drag in hand).
@@ -104,6 +106,12 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     if (!workspace) return;
     workspace.highlightBlock(lit ? lineIds.current.get(lit) ?? null : null);
   }, [lit, lines]);
+  useEffect(() => {
+    const id = notYetLine ? lineIds.current.get(notYetLine) : undefined;
+    const named = id ? space.current?.getBlockById(id) as Blockly.BlockSvg | null : null;
+    named?.addClass('block-notyet');
+    return () => { if (named && !named.isDisposed()) named.removeClass('block-notyet'); };
+  }, [notYetLine, lines]);
   useImperativeHandle(ref, () => ({ focusLine(line: number) {
     const id = lineIds.current.get(line);
     if (id) { space.current?.highlightBlock(id); space.current?.centerOnBlock(id, true); }
@@ -128,6 +136,26 @@ export function BlockProgramView({ code, label, look }: { code: string; label: s
 export function ReplayStage({ run, at, label, goal, cheer }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean }) {
   const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
   return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}/>;
+}
+
+const gateCopy: Record<Locale, Record<'open' | 'shut' | 'wait', string>> = {
+  en: { open: 'true: the gate opens', shut: 'false: the gate stays shut', wait: 'waiting for its turn' },
+  th: { open: 'จริง: ประตูเปิด', shut: 'เท็จ: ประตูปิดอยู่', wait: 'ยังไม่ถึงตา' },
+};
+/** M4: Blockly's stage beside the jars: a gate for the latest if the replay passed, open when its blocks ran. */
+export function BlockGate({ run, at, code = '', locale = 'en' }: { run: { steps?: readonly PyRunnerStep[] } | null; at: number; code?: string; locale?: Locale }) {
+  const gate = gateAt(code, run?.steps ?? [], at);
+  if (!gate) return null;
+  const state = gate.open === undefined ? 'wait' : gate.open ? 'open' : 'shut';
+  return (
+    <p className="block-gate" data-state={state}>
+      <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
+        <rect x="3" y="6" width="5" height="24" rx="2"/><rect x="32" y="6" width="5" height="24" rx="2"/>
+        <rect className="block-gate-bar" x="5" y="12" width="30" height="6" rx="3"/>
+      </svg>
+      <span><code translate="no" lang="en" dir="ltr">if {gate.cond}</code> {gateCopy[locale][state]}</span>
+    </p>
+  );
 }
 
 /** The step player's words for blocks, where its Python words would be wrong. */
@@ -260,7 +288,8 @@ function engineFor(look: BlockLook): CodeEngine {
     runCases: async (code, inputs) => inputs.map(input => runProgram(code, input, look)),
     lines: programLines,
     Program: function Program({ code, label }) { return <BlockProgramView code={code} label={label} look={look}/>; },
-    ...(look === 'scratch' ? { Stage: ReplayStage } : {}),
+    Stage: look === 'scratch' ? ReplayStage : BlockGate,
+    notYet: notYetBlock,
     Sandbox: function Sandbox({ code, locale }) { return <BlockSandbox code={code} locale={locale} look={look}/>; },
     copy: blockCopy,
   };
