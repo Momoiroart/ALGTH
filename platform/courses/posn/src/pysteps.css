@@ -610,7 +610,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind][data-blocks] .py-tray[data-place=side]:not([data-folded])>.py-verdict{flex:1 1 auto;align-content:start;min-height:0;max-height:none;border-width:0 0 0 2px;border-radius:0}
 .py-player[data-kind][data-blocks] .py-tray[data-place=side] .py-verdict-line{font-size:1.5rem}
 .py-player[data-kind][data-blocks] .py-tray[data-place=side] .py-tray-body{font-size:1.125rem}
-.py-player[data-kind][data-blocks] .py-tray-move{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;border-radius:0;font-weight:800}
+.py-player[data-kind][data-blocks] .py-tray-move{order:-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;border-radius:0;font-weight:800}
 .py-player[data-kind][data-blocks] .py-tray[data-dock=left]{right:auto;left:0}
 .py-player[data-kind][data-blocks] .py-tray[data-dock=left]:not([data-folded])>.py-verdict{border-width:0 2px 0 0;box-shadow:12px 12px 32px rgb(27 36 64 / .22)}
 .py-player[data-kind][data-blocks] .py-tray[data-dock=left]:not([data-folded]) .py-tray-toggle{right:auto;left:100%;border:2px solid currentColor;border-left:0;border-radius:0 14px 14px 0}

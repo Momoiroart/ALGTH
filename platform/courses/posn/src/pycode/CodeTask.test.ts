@@ -1209,7 +1209,8 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(marks).toEqual({ 'data-dock': 'right' }); // the work moves over for it
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-grow'))).toBe(false);
       const move = () => dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-move'))!;
-      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-move', 'trace-btn py-tray-toggle']);
+      // Relief card 5 m-1: Hide right after the verdict in the DOM (Tab after a Check); CSS shows Move on top.
+      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle', 'trace-btn py-tray-move']);
       await press(move());
       expect(box().attributes['data-dock']).toBe('left');
       expect(marks['data-dock']).toBe('left');
@@ -1234,6 +1235,16 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(box().attributes['data-big']).toBe('true');
     expect(top()).toBe('88px');
     expect(grow().textContent).toContain('Smaller');
+    // Relief card 5 M-1: Hide after Bigger folds to the strip on the Run row, not a full-height empty sheet.
+    const toggle = () => dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!;
+    const foot = () => (reactProps(box()).style as unknown as Record<string, string>)['--tray-foot'];
+    const runRow = foot();
+    await press(toggle());
+    expect(box().attributes['data-folded']).toBe('true');
+    expect(box().attributes['data-big']).toBeUndefined();
+    expect(foot()).toBe(runRow);
+    await press(toggle()); // opened again, it keeps this verdict's Bigger
+    expect(box().attributes['data-big']).toBe('true');
     await render(2); // a new verdict arrives at half
     expect(box().attributes['data-big']).toBeUndefined();
     expect(top()).toBe('308px');

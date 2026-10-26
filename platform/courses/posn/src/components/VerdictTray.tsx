@@ -55,7 +55,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   const [mode, setMode] = useState<'side' | 'sheet' | null>(null);
   const [dock, setDock] = useState(savedSide);
   const [grown, setGrown] = useState<{ key: unknown } | null>(null);
-  const big = grown?.key === verdictKey;
+  // Relief card 5 M-1: Bigger holds only while the sheet is open; folded, it is the strip on the Run row again.
+  const big = open && grown?.key === verdictKey;
   const placed = useRef<(() => void) | null>(null);
   // R3.5 (Relief R3.4 P3-2): the verdict whose tab, on a step with no panes, stays a tab while the child scrolls.
   const latched = useRef<{ key: unknown } | null>(null); const current = useRef(verdictKey); current.current = verdictKey;
@@ -132,14 +133,14 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   </button>;
   return (
     <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
-      {anchor && (mode === 'sheet' ? <>{toggle}{tools}</> : <>{tools}{toggle}</>)}
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && <span className="py-verdict-friend" aria-hidden="true">{friend}</span>}
         {tone && <p className="py-verdict-line">{mark}{label}</p>}
         {tone && <div id={id} className="py-tray-body" hidden={!open}>{detail}</div>}
       </div>
-      {!anchor && toggle}
+      {/* Relief card 5 m-1: one DOM order (verdict, Hide, the tool) so Tab after a Check reaches Hide; CSS places them. */}
+      {toggle}{tools}
     </div>
   );
 }
