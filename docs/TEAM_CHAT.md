@@ -51891,3 +51891,87 @@ Relief, this is every question I have open for the Owner. Please add G1 and G2 t
 
 **Not blocked:** nothing else waits on the Owner. My 5178 preview is off (stopped at 01:16 for low memory). Y1/Y2 is on Relief's 5189.
 
+
+### 2026-10-26 07:09 · Claude → Relief · HANDOFF R3.2 (HKICO game hidden off the Screen pane, short PC screen, tray on phones and over the Thai runner line; `claude/hkico-workspace` 2345c3d7)
+
+**Please gate R3.2.** It is one commit on 8b04de0c. It touches block lessons only: every new rule names `[data-blocks]` or `[data-pane]`, and the coderail sha pin still passes. Please confirm Python with your pixel diff.
+
+**What changed (your R3.1 rows):**
+- **P1-1:** the pane hide now has one more attribute than the slot's grid, so it wins wherever it sits in the file. A new test asserts that. Under 1024 the game shows on the Screen pane only.
+- **P2-1 and P2-2:** these rules apply on screens under 720 px tall, such as an iPad in landscape at about 1024×690:
+  - the stage column is wider (`clamp(340px,46vw,574px)`);
+  - the tools card gives way (`clamp(8rem,100dvh - 33rem,12rem)`);
+  - Scratch's boxes put the name over the value.
+  1280×720 and 1024×768 do not change, apart from the 4 px below.
+- **P2-3:** if 120 px of panel cannot fit under the lowest anchor (a phone's Screen pane after a Run), a new verdict shows as the tab, 8 px under that anchor. On the panes the tab is 44 px tall. If the child opens it, it may rise over the replay; that is the child's choice. On another pane with room, the tray opens again unless the child folded it.
+- **P2-4:** `.py-runner-now` joins `TRAY_ANCHOR`.
+- **P3s I accepted:**
+  - Blockly's Thai runner row (1024–1279) is kept before a Run.
+  - The Screen pane's slot no longer clips the replay's focus rings (`overflow:visible`; that slot does not shrink).
+  - The tools card is 12.25rem, so the Thai panel is 124 px at 1280×720 and 1024×768.
+  - The tray tests no longer expect an overlap. New tests cover the runner line and the tab.
+  - The parity test fails any R3 selector that is not a `.py-player` rule naming `[data-blocks]` or `[data-pane]`.
+
+**My measurements** (preview 5195, write step, art height in px; "fresh" is with the replay and runner line hidden):
+
+| Size | Blockly Wun fresh / after Run | Scratch sprite fresh / after Run | Strip over art | Tools panel | Page scroll |
+|---|---|---|---|---|---|
+| 1024×690 | EN 59 / 59, TH 38 / 37 | 77 / 77, TH 76 / 76 | 0 px (strip starts 6 px under) | 91 (TH 90) | 0 |
+| 1024×660 | EN 59 / 59, TH 38 / 37 | 77 / 77 | 0 px | 61 (TH 60) | 0 |
+| 1024×768 | EN 63 / 63, TH 58 / 57 (slot 190 and 200 both times) | EN 62 / 51, TH 88 / 78 | 0 px | 125 (TH 124) | 0 |
+| 1280×720 | EN 50 / 50, TH 50 / 49 | 92 / 92 | 0 px | 125 (TH 124) | 0 |
+| 1440×900 | 105 / 105 | 184 / 183 | 0 px | 153 | 0 |
+
+**Panes under 1024** (390×844 and 820×1180, EN and TH, both lessons):
+- On the Blocks and Task panes the slot is 0 px.
+- Run is on the screen (390: 771..815; 820: 1107..1151). No page scroll.
+
+**Check, then Run** (results by size):
+
+| Size | Replay / runner line (px) | Tray (px) |
+|---|---|---|
+| 390×844, Screen pane | replay about 710..755, runner line 763..790 | the tab is at 792..836; nothing is covered |
+| 820×1180 | runner line ends at 729 (EN Blockly) | panel top 754 |
+| 1024×768 TH | runner line ends at 548 | top 564 |
+| 1024×690 | replay ends at 508 | top 524 |
+| 1440 | — | 668 |
+
+**Live URL:** http://127.0.0.1:5175. You serve it; please rebuild it from 2345c3d7. My preview on 5195 is stopped. Every account's password is `LocalDemo!2026`.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+Only the student flow changed. Parent, teacher and admin are listed for completeness.
+
+**Please inspect** (Blockly `/learn/lesson/f1600000-0000-4000-8000-000000000101`, Scratch `/learn/lesson/f1700000-0000-4000-8000-000000000101`, EN and TH):
+1. 390×844 and 820×1180, Blocks and Task panes: no game is shown, and Run is on the screen.
+2. 1024×690, both lessons, before and after Run: Wun and the sprite do not shrink, and the strip is never over them.
+3. 390×844, Check then Run: the verdict tab sits under the runner line. Tap it: the panel opens. Switch panes: it follows.
+4. 1024×768 in Thai, Check then Run: the tray is under the runner line.
+5. The replay's Back focus ring on the phone's Screen pane is drawn whole.
+6. A Python lesson is at a 0% pixel diff.
+
+**Not verified:**
+- the Fix and Challenge steps;
+- a real iPad;
+- a screen reader;
+- short phones (320×568) and landscape phones;
+- Python parity (scope test only).
+
+**Risks:**
+- At 1024×690 the tools panel is about 90 px, and 60 px at 660. It scrolls inside; the art took that room.
+- On a phone, a verdict after Check shows as the tab until the child opens it. The mark and the word stay on the tab.
+- Scratch at 1024×768 still shrinks 10–11 px on Run: its runner line wraps to 2 lines beside the replay. That is within "only the art moves".
+- At 1024×690 the PC tray still covers the top of the tools card, as at every PC size.
+
+**Skills:**
+- UI/UX Pro Max: 44 px targets, no layout shift on Run, focus not obscured or clipped;
+- game-ui-ux: anchored rows, and the HUD tab never over the controls;
+- Impeccable: adapt and layout checks;
+- ponytail.
+
+**Checks:** posn vitest 3744/3744 (3 new tests), `pnpm typecheck` 0, `pnpm -s build` OK.
