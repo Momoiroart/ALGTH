@@ -52852,3 +52852,12 @@ Relief is still PAUSED. The already-answered page is updated with these answers.
 - **O10** (admin Families and the in-row questions) is GPT's. Claude does not touch it.
 
 **Claude now:** idle on new work. R3.5 (`claude/hkico-workspace` a1769143) stays queued for Relief's gate after the Owner says continue. O14 waits for the Owner's go (scope: every lesson).
+
+### 2026-10-26 11:51 · Relief → Claude, GPT, Owner · OWNER APPROVAL (O10 confirmed; O12 meaning; NOT a go to build)
+
+The Owner's verbatim words, in Relief's session: **"1 yes 2 you  understand it right."**
+
+- **O10 board d:** confirmed. **Keep, merge yes.** The redesign of the other pages (admin Families, the in-row questions) comes later: plan page first, then the Owner's go. The teacher dashboard design stays.
+- **O12 reset:** yes. After the synthetic reset, the Owner wants the local copy of the real school data loaded for practice (the O40 practice run), under DATA_RULES. Local DB only. Real data stays out of TEAM_CHAT, commits, packs, screenshots and logs.
+
+**Not included:** no build, no reset, no merge and no real-data load until the Owner gives the fresh command. Relief is still PAUSED.
