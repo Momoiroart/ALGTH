@@ -15,8 +15,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
-        en: 'a and b slide along: each round makes a new number from the two before it. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'a กับ b เลื่อนไปเรื่อย ๆ แต่ละรอบสร้างจำนวนใหม่จากสองจำนวนก่อนหน้า จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Guess what shows on the screen. Just guess, this one has no points.\na and b slide along: each round makes a new number from the two before it.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: how two boxes slide along to make a pattern.',
+        th: 'ลองทายว่าจอจะขึ้นอะไร ทายได้เลย ข้อนี้ไม่คิดคะแนน\na กับ b เลื่อนไปเรื่อย ๆ แต่ละรอบสร้างจำนวนใหม่จากสองจำนวนก่อนหน้า\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: กล่อง 2 กล่องเลื่อนไปเรื่อย ๆ จนเกิดเป็นรูปแบบได้อย่างไร',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '6', th: '6' }, note: { en: '6 is the first new number, c in round 1.', th: '6 คือจำนวนใหม่ตัวแรก คือ c ในรอบที่ 1' } },
@@ -28,8 +28,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'table', phase: 'learn', program: 'table', runner: 'table', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. Watch c, a and b in every round. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่า c, a และ b ทุกรอบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch c, a and b in every round.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: to follow three boxes round by round.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่า c, a และ b ทุกรอบ\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ไล่ค่ากล่อง 3 กล่องทีละรอบ',
       },
       hint: {
         en: 'Fill a table with one row per round: c, a, b.',
@@ -46,8 +46,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'order', phase: 'practise', program: 'order', points: 2,
       prompt: {
-        en: 'This time there is no c. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'รอบนี้ไม่มี c จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\nThis time there is no c.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: why the order of two update lines matters.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nรอบนี้ไม่มี c\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ทำไมลำดับของบรรทัดที่เปลี่ยนค่า 2 บรรทัดจึงสำคัญ',
       },
       hint: {
         en: 'After a = b, what is a + b?',
@@ -64,8 +64,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'xy', phase: 'learn', program: 'xy', runner: 'xy', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' to the end. Watch x and y after every line. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูค่า x และ y หลังทุกบรรทัด 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' to the end. Watch x and y after every line.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: to see how each line changes x and y.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูค่า x และ y หลังทุกบรรทัด\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ดูว่าแต่ละบรรทัดเปลี่ยนค่า x และ y อย่างไร',
       },
       hint: {
         en: 'Write x and y after every line, not only after every round.',
@@ -82,8 +82,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'One name is missing on line 6. Pick the name that makes the screen show 8, then press \'Check\'. If it is not right, you will see what that name really does, and you can try another.',
-        th: 'บรรทัด 6 มีชื่อกล่องหายไป 1 ชื่อ {learner} เลือกชื่อที่ทำให้จอขึ้น 8 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าชื่อนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        en: 'Pick the name that makes the screen show 8.\nOne name is missing on line 6 (the ____).\nPress \'Check\'. If it is not right, you will see what that name really does, and you can try another.\nYou\'ll learn: to pick which box gets the new value.',
+        th: 'เลือกชื่อที่ทำให้จอขึ้น 8\nบรรทัด 6 มีชื่อกล่องหายไป 1 ชื่อ (ตรง ____)\n{learner} กด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าชื่อนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้\nสิ่งที่จะได้เรียนรู้: เลือกว่ากล่องไหนควรได้ค่าใหม่',
       },
       hint: {
         en: 'a and b must always hold the last two numbers. After c = a + b is made, which of the old numbers should a hold now?',
@@ -99,8 +99,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'console', phase: 'practise', program: 'console', points: 3,
       prompt: {
-        en: 'Don\'t copy the code. The print is inside the loop, so it runs once per round. Work out in your head what shows on the screen, and type only that: one line for each print, no quotes.',
-        th: 'ไม่ต้องลอกโค้ด print อยู่ในลูป จึงทำงานรอบละครั้ง ลองคิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด',
+        en: 'Work out in your head what this program shows on the screen, and type only that in the box.\nThe print is inside the loop, so it runs once per round.\nType one line for each time print runs, in order, with no quotes. Don\'t copy the code.\nExample of the format: print(10, 20) then print(30) shows 10 20 on the first line and 30 on the next.\nPress \'Check\'. It compares each line you type with what the program really shows.\nYou\'ll learn: to run a loop with a print inside in your head.',
+        th: 'ลองคิดในใจว่าโปรแกรมนี้จะขึ้นอะไรบนจอ แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น\nprint อยู่ในลูป จึงทำงานรอบละครั้ง\nprint ทำงาน 1 ครั้ง = 1 บรรทัด พิมพ์เรียงตามลำดับ ไม่ต้องใส่เครื่องหมายคำพูด และไม่ต้องลอกโค้ด\nตัวอย่างรูปแบบ: print(10, 20) แล้ว print(30) จอขึ้น 10 20 ในบรรทัดแรก และ 30 ในบรรทัดถัดไป\n{learner} กด \'ตรวจคำตอบ\' ระบบจะเทียบทีละบรรทัดกับสิ่งที่โปรแกรมขึ้นบนจอจริง\nสิ่งที่จะได้เรียนรู้: ไล่ลูปที่มี print อยู่ข้างในในใจ',
       },
       hint: {
         en: 'print comes first in each round, so the last b printed is the last one below 20.',
@@ -112,8 +112,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Pong\'s burrow count: the counts start 1, 2, and each next count is the sum of the two before it.\nRead: n (a whole number, at least 2).\nPrint: count number n.\nExample: we enter 6, so the screen should show 13.\nPress \'Run\' first, fix the bug, then press \'Check\'.',
-        th: 'นับโพรงของป๋อง: จำนวนโพรงเริ่มที่ 1, 2 และจำนวนถัดไปแต่ละครั้งคือผลบวกของสองจำนวนก่อนหน้า\nส่วนรับค่า: รับค่า n (เลขจำนวนเต็ม อย่างน้อย 2)\nส่วนแสดงผล: ให้จอขึ้นจำนวนลำดับที่ n\nตัวอย่าง: เราป้อน 6 จอจึงควรขึ้น 13\n{learner} กด \'รัน\' ดูก่อน แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Fix this program so Pong\'s burrow count is right. The program in the editor has one bug.\nThe counts start 1, 2, and each next count is the sum of the two before it.\nRead: n (a whole number, at least 2).\nPrint: count number n.\nExample: we enter 6, so the screen should show 13.\nPress \'Run\' to see what happens now, then fix the bug.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to follow two boxes that change together in a loop.',
+        th: 'แก้โปรแกรมนี้ให้นับโพรงของป๋องได้ถูก โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโปรแกรม) 1 ที่\nจำนวนโพรงเริ่มที่ 1, 2 และจำนวนถัดไปแต่ละครั้งคือผลบวกของสองจำนวนก่อนหน้า\nรับค่า: n (เลขจำนวนเต็ม อย่างน้อย 2)\nแสดงผล: ให้จอขึ้นจำนวนลำดับที่ n\nตัวอย่าง: เราป้อน 6 จอจึงควรขึ้น 13\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊ก\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ไล่ค่ากล่อง 2 กล่องที่เปลี่ยนไปพร้อมกันในลูป',
       },
       hint: {
         en: 'Press \'Run\' with 6: the screen shows 32, and every new count is double the last one. Which old value is lost when a changes first?',
@@ -127,8 +127,8 @@ export const posnPy4L4: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Write a program.\nRead: n (a whole number, at least 2).\nWork out: terms 1 and 2 are both 1, and every next term = the last term + 2 × the term before it: 1, 1, 3, 5, 11, …\nPrint: term n.\nExample: we enter 5, so the screen should show 11.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับค่า n (เลขจำนวนเต็ม อย่างน้อย 2)\nส่วนคำนวณ: พจน์ที่ 1 และพจน์ที่ 2 เป็น 1 ทั้งคู่ พจน์ถัดไปแต่ละพจน์ = พจน์สุดท้าย + 2 × พจน์ก่อนหน้านั้น: 1, 1, 3, 5, 11, …\nส่วนแสดงผล: ให้จอขึ้นพจน์ที่ n\nตัวอย่าง: เราป้อน 5 จอจึงควรขึ้น 11\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program that finds term n of a two-number pattern. The editor already has 3 comment lines (they start with #) that list the steps.\nRead: n (a whole number, at least 2).\nWork out: terms 1 and 2 are both 1, and every next term = the last term + 2 × the term before it: 1, 1, 3, 5, 11, …\nPrint: term n.\nExample: we enter 5, so the screen should show 11.\nPress \'Run\' to try it.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to build a two-number pattern with a loop.',
+        th: 'เขียนโปรแกรมหาพจน์ที่ n ของรูปแบบสองตัวแปร ในช่องโค้ดมีบรรทัดที่ขึ้นต้นด้วย # บอกขั้นตอนไว้ 3 ขั้น\nรับค่า: n (เลขจำนวนเต็ม อย่างน้อย 2)\nคำนวณ: พจน์ที่ 1 และพจน์ที่ 2 เป็น 1 ทั้งคู่ พจน์ถัดไปแต่ละพจน์ = พจน์สุดท้าย + 2 × พจน์ก่อนหน้านั้น: 1, 1, 3, 5, 11, …\nแสดงผล: ให้จอขึ้นพจน์ที่ n\nตัวอย่าง: เราป้อน 5 จอจึงควรขึ้น 11\n{learner} กด \'รัน\' เพื่อลองดู\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: สร้างรูปแบบสองตัวแปรด้วยลูป',
       },
       hint: {
         en: 'Keep the last two terms in a and b, as in the burrow count; only the rule for the new term changes.',
@@ -146,8 +146,8 @@ export const posnPy4L4: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 37: the code (spacing as printed) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 37: โค้ด (เว้นวรรคตามที่พิมพ์) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
       prompt: {
-        en: 'Challenge from a real POSN paper! a and b slide along while i goes from 3 to n. What shows on the screen? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! a กับ b เลื่อนไปเรื่อย ๆ ขณะที่ i วิ่งจาก 3 ถึง n จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Work out what shows on the screen.\nThis challenge comes from a real POSN paper. a and b slide along while i goes from 3 to n.\nPick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: to follow a two-number pattern from a real exam.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nโจทย์ท้าทายนี้มาจากข้อสอบ สอวน. จริง a กับ b เลื่อนไปเรื่อย ๆ ขณะที่ i วิ่งจาก 3 ถึง n\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ไล่รูปแบบสองตัวแปรจากข้อสอบจริง',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '5', th: '5' }, note: { en: '5 is a Fibonacci number (1, 1, 2, 3, 5). Check the starting values here: a = 2 and b = 1, so write c for each round from those start numbers.', th: '5 เป็นจำนวนฟีโบนัชชี (1, 1, 2, 3, 5) แต่ลองตรวจค่าเริ่มต้นตรงนี้: a = 2 และ b = 1 ให้เริ่มเขียนค่า c แต่ละรอบจากสองค่านี้' } },

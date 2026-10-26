@@ -15,8 +15,8 @@ export const posnPy3L4: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
-        en: 'Have a guess, no points. The if sits inside the loop. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน if อยู่ในลูป (loop: ส่วนที่ทำซ้ำ) จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Guess what shows on the screen. Just guess, this one has no points.\nThe if sits inside the loop.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: how an if inside a loop is checked in every round.',
+        th: 'ลองทายว่าจอจะขึ้นอะไร ทายได้เลย ข้อนี้ไม่คิดคะแนน\nif อยู่ในลูป (loop: ส่วนที่ทำซ้ำ)\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: Python ตรวจ if ที่อยู่ในลูปทุกรอบอย่างไร',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'odd', th: 'odd' }, note: { en: 'The if is checked in every round, not once.', th: 'Python ตรวจ if ทุกรอบ ไม่ใช่ครั้งเดียว' } },
@@ -28,8 +28,8 @@ export const posnPy3L4: PyStepsLesson = {
     {
       id: 'branch', phase: 'learn', program: 'branch', runner: 'branch', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' to the end and watch total. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูค่า total ไปด้วย 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' to the end and watch total.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: which road of an if/else runs in each round.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูค่า total ไปด้วย\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ทางไหนของ if/else ทำงานในแต่ละรอบ',
       },
       hint: {
         en: 'Follow total one round at a time: k = 1 adds 1, k = 2 adds 10, k = 3 adds 1.',
@@ -46,8 +46,8 @@ export const posnPy3L4: PyStepsLesson = {
     {
       id: 'odd-sum', phase: 'practise', program: 'odd-sum', points: 2,
       prompt: {
-        en: 'Only some rounds add to s. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'มีแค่บางรอบที่บวกเข้า s จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\nOnly some rounds add to s.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: to add only the values that pass an if.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nมีแค่บางรอบที่บวกเข้า s\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บวกเฉพาะค่าที่ผ่าน if',
       },
       hint: {
         en: 'Only the odd rounds add i to s.',
@@ -64,8 +64,8 @@ export const posnPy3L4: PyStepsLesson = {
     {
       id: 'update', phase: 'learn', program: 'update', runner: 'update', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' to the end. Watch where x = x + 1 sits. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูว่า x = x + 1 อยู่ตรงไหน 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' to the end. Watch where x = x + 1 sits.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: where the line that changes x belongs in a loop.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูว่า x = x + 1 อยู่ตรงไหน\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บรรทัดที่เปลี่ยนค่า x ควรอยู่ตรงไหนในลูป',
       },
       hint: {
         en: 'Check the indent of x = x + 1: it decides whether x moves in every round.',
@@ -86,8 +86,8 @@ export const posnPy3L4: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'One test is missing on line 4 (the ____). Pick the test that makes the program print 12, then press \'Check\'. If it is not right, you will see what that test really does, and you can try another.',
-        th: 'บรรทัด 4 มีเงื่อนไขหายไป (ตรง ____) เลือกเงื่อนไขที่ทำให้จอขึ้น 12 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเงื่อนไขนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        en: 'Pick the test that makes the program print 12.\nOne test is missing on line 4 (the ____).\nPress \'Check\'. If it is not right, you will see what that test really does, and you can try another.\nYou\'ll learn: to pick the if test that adds only the numbers you want.',
+        th: 'เลือกเงื่อนไขที่ทำให้จอขึ้น 12\nบรรทัด 4 มีเงื่อนไขหายไป (ตรง ____)\n{learner} กด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเงื่อนไขนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้\nสิ่งที่จะได้เรียนรู้: เลือกเงื่อนไขของ if ให้บวกเฉพาะเลขที่ต้องการ',
       },
       hint: {
         en: 'Which of the numbers in the loop add up to 12? Find what they have in common.',
@@ -105,8 +105,8 @@ export const posnPy3L4: PyStepsLesson = {
       id: 'q33', phase: 'practise', program: 'q33', points: 3,
       source: { en: 'POSN camp 1 selection test 2569, question 33: the code (spacing as printed) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 33: โค้ด (เว้นวรรคตามที่พิมพ์) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
       prompt: {
-        en: 'A question from a real POSN paper (2569, question 33)! counter grows only in some rounds. What shows on the screen? Pick 1 card, then press \'Check\'.',
-        th: 'โจทย์จากข้อสอบ สอวน. จริง (ปี 2569 ข้อ 33)! counter เพิ่มเฉพาะบางรอบ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\nThis question comes from a real POSN paper (2569, question 33). counter grows only in some rounds.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: to count only the rounds where the if is True.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nโจทย์นี้มาจากข้อสอบ สอวน. จริง (ปี 2569 ข้อ 33) counter เพิ่มเฉพาะบางรอบ\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: นับเฉพาะรอบที่ if เป็น True',
       },
       hint: {
         en: 'Count the rounds, then take away the rounds the if skips.',
@@ -126,8 +126,8 @@ export const posnPy3L4: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana logs the oxpecker birds riding the zebras. Zebras numbered 1 to n cross the river.\nRead: n.\nWork out: an even-numbered zebra carries 2 birds, an odd one carries 1.\nPrint: the total number of birds, once.\nExample: we enter 3, so the screen should show 4, on one line.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'นานาจดจำนวนนกบนหลังม้าลาย ม้าลายหมายเลข 1 ถึง n ข้ามแม่น้ำ\nส่วนรับค่า: รับค่า n\nส่วนคำนวณ: ม้าลายเลขคู่มีนก 2 ตัว เลขคี่มีนก 1 ตัว\nส่วนแสดงผล: ให้จอขึ้นจำนวนนกทั้งหมดครั้งเดียว\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น 4 บรรทัดเดียว\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโค้ด) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix this program so Nana can count the oxpecker birds riding the zebras. The program in the editor has more than one bug.\nZebras numbered 1 to n cross the river.\nRead: n.\nWork out: an even-numbered zebra carries 2 birds, an odd one carries 1.\nPrint: the total number of birds, once.\nExample: we enter 3, so the screen should show 4, on one line.\nPress \'Run\' to see what happens now, then fix the bugs.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to use if and else inside a loop.',
+        th: 'แก้โปรแกรมนี้ให้นานานับนกบนหลังม้าลายได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโค้ด) มากกว่า 1 ที่\nม้าลายหมายเลข 1 ถึง n ข้ามแม่น้ำ\nรับค่า: n\nคำนวณ: ม้าลายเลขคู่มีนก 2 ตัว เลขคี่มีนก 1 ตัว\nแสดงผล: ให้จอขึ้นจำนวนนกทั้งหมดครั้งเดียว\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น 4 บรรทัดเดียว\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ if กับ else ในลูป',
       },
       hint: {
         en: 'Read the error line first: what must come under else:? Then ask how many times the total should show.',
@@ -145,8 +145,8 @@ export const posnPy3L4: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Even zebras go to the left bank, odd ones to the right. Write a program.\nRead: a whole number x.\nWork out: for each number from x up to 7, add it to the even total if it is even, or to the odd total if it is odd.\nPrint: the even total on the first line, then the odd total on the second.\nExample: we enter 1, so the screen should show 12 on the first line and 16 on the second.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: 'ม้าลายเลขคู่ไปฝั่งซ้าย เลขคี่ไปฝั่งขวา {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับเลขจำนวนเต็ม x\nส่วนคำนวณ: ไล่เลขตั้งแต่ x ถึง 7 ถ้าเป็นเลขคู่ให้บวกเข้ายอดเลขคู่ ถ้าเป็นเลขคี่ให้บวกเข้ายอดเลขคี่\nส่วนแสดงผล: บรรทัดที่ 1 ให้จอขึ้นยอดเลขคู่ บรรทัดที่ 2 ขึ้นยอดเลขคี่\nตัวอย่าง: เราป้อน 1 จอจึงควรขึ้น 12 ในบรรทัดแรก และ 16 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program that sends even zebras to the left bank and odd ones to the right. The editor already has 3 comment lines (they start with #) that list the steps.\nRead: a whole number x.\nWork out: for each number from x up to 7, add it to the even total if it is even, or to the odd total if it is odd.\nPrint: the even total on the first line, then the odd total on the second.\nExample: we enter 1, so the screen should show 12 on the first line and 16 on the second.\nPress \'Run\' to try it.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to keep two totals with an if/else in one loop.',
+        th: 'เขียนโปรแกรมแยกม้าลายเลขคู่ไปฝั่งซ้าย เลขคี่ไปฝั่งขวา ในช่องโค้ดมีบรรทัดที่ขึ้นต้นด้วย # บอกขั้นตอนไว้ 3 ขั้น\nรับค่า: เลขจำนวนเต็ม x\nคำนวณ: ไล่เลขตั้งแต่ x ถึง 7 ถ้าเป็นเลขคู่ให้บวกเข้ายอดเลขคู่ ถ้าเป็นเลขคี่ให้บวกเข้ายอดเลขคี่\nแสดงผล: บรรทัดที่ 1 ให้จอขึ้นยอดเลขคู่ บรรทัดที่ 2 ขึ้นยอดเลขคี่\nตัวอย่าง: เราป้อน 1 จอจึงควรขึ้น 12 ในบรรทัดแรก และ 16 ในบรรทัดที่สอง\n{learner} กด \'รัน\' เพื่อลองดู\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: เก็บยอดรวม 2 ยอดด้วย if/else ในลูปเดียว',
       },
       hint: {
         en: 'Two totals, both start at 0. In every round one if/else picks which total grows, then x moves on.',
@@ -165,8 +165,8 @@ export const posnPy3L4: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2569, question 39: the code (the paper\'s tab stops written as 4/8 spaces) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 39: โค้ด (ย่อหน้าแบบแท็บในข้อสอบเขียนเป็นเว้นวรรค 4/8 ช่อง) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
       prompt: {
-        en: 'Challenge from a real POSN paper! Watch both x and y, and what x is after the loop. What shows on the screen? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ดูทั้ง x และ y และดูว่าหลังลูปจบ x เป็นเท่าไร จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Work out what shows on the screen.\nThis challenge comes from a real POSN paper. Watch both x and y, and what x is after the loop.\nPick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: to follow two boxes and an if through a loop from a real exam.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nโจทย์ท้าทายนี้มาจากข้อสอบ สอวน. จริง ดูทั้ง x และ y และดูว่าหลังลูปจบ x เป็นเท่าไร\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ไล่ค่า 2 กล่องกับ if ในลูปจากข้อสอบจริง',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '18', th: '18' }, note: { en: 'That counts only the even rounds into y. The else adds 1 in every odd round too: follow y again round by round.', th: 'แบบนี้นับเข้า y แค่รอบเลขคู่ แต่ else ก็บวก 1 ในทุกรอบเลขคี่ด้วย ลองไล่ค่า y ใหม่ทีละรอบ' } },

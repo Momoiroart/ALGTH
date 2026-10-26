@@ -14,8 +14,8 @@ export const posnPy3L2: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
-        en: 'while asks its question before every round, even the first one. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'while ถามคำถามก่อนทุกรอบ รวมทั้งรอบแรกด้วย จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Guess what shows on the screen. Just guess, this one has no points.\nwhile asks its question before every round, even the first one.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: how while decides, each time, whether to run its body.',
+        th: 'ลองทายว่าจอจะขึ้นอะไร ทายได้เลย ข้อนี้ไม่คิดคะแนน\nwhile ถามคำถามก่อนทุกรอบ รวมทั้งรอบแรกด้วย\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: while ตัดสินอย่างไรว่าจะทำส่วนที่ทำซ้ำอีกหรือไม่',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'cross\ndone', th: 'cross\ndone' }, note: { en: 'That is what a loop that always runs once would do. Python checks first: work out 3 > 5 before any round.', th: 'นั่นคือสิ่งที่ลูป (loop: ส่วนที่ทำซ้ำ) ที่ทำงานอย่างน้อย 1 รอบเสมอจะทำ แต่ Python ตรวจก่อน: ลองคิด 3 > 5 ก่อนเริ่มรอบแรก' } },
@@ -27,8 +27,8 @@ export const posnPy3L2: PyStepsLesson = {
     {
       id: 'check-first', phase: 'learn', program: 'check-first', runner: 'check-first', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. Watch where the arrow goes after the while line. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูว่าลูกศรไปไหนต่อหลังบรรทัด while 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch where the arrow goes after the while line.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: where the program goes when the while question is False.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูว่าลูกศรไปไหนต่อหลังบรรทัด while\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: โปรแกรมไปต่อที่ไหนเมื่อคำถามของ while เป็น False',
       },
       hint: {
         en: 'Check 2 < 2 before anything runs.',
@@ -48,8 +48,8 @@ export const posnPy3L2: PyStepsLesson = {
     {
       id: 'rounds', phase: 'practise', program: 'rounds', points: 2,
       prompt: {
-        en: 'Check the condition before the first round. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'ตรวจเงื่อนไขก่อนรอบแรก จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\nCheck the condition before the first round.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: to test the while question before the first round.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nตรวจเงื่อนไขก่อนรอบแรก\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ตรวจคำถามของ while ก่อนรอบแรก',
       },
       hint: {
         en: 'Check k < 10 with k = 10, before the first round.',
@@ -66,8 +66,8 @@ export const posnPy3L2: PyStepsLesson = {
     {
       id: 'print-in-if', phase: 'learn', program: 'print-in-if', runner: 'print-in-if', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' to the end. Count the rounds, and count the lines on the screen. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ นับจำนวนรอบ และนับบรรทัดที่ขึ้นบนจอ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' to the end. Count the rounds, and count the lines on the screen.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: how a print inside an if changes what shows.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ นับจำนวนรอบ และนับบรรทัดที่ขึ้นบนจอ\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: print ที่อยู่ใน if ทำให้จอขึ้นต่างไปอย่างไร',
       },
       hint: {
         en: 'Each round: the minus first, then the if.',
@@ -84,8 +84,8 @@ export const posnPy3L2: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'One sign is missing on line 2 (the ____). Pick the sign that makes the screen show 3, 2, 1, 0 on four lines, then press \'Check\'. If it is not right, you will see what that sign really does, and you can try another.',
-        th: 'บรรทัด 2 มีเครื่องหมายหายไป 1 ตัว (ตรง ____) เลือกเครื่องหมายที่ทำให้จอขึ้น 3, 2, 1, 0 บรรทัดละตัว แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเครื่องหมายนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        en: 'Pick the sign that makes the screen show 3, 2, 1, 0 on four lines.\nOne sign is missing on line 2 (the ____).\nPress \'Check\'. If it is not right, you will see what that sign really does, and you can try another.\nYou\'ll learn: to pick the sign that lets a loop count down to 0.',
+        th: 'เลือกเครื่องหมายที่ทำให้จอขึ้น 3, 2, 1, 0 บรรทัดละตัว\nบรรทัด 2 มีเครื่องหมายหายไป 1 ตัว (ตรง ____)\n{learner} กด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเครื่องหมายนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้\nสิ่งที่จะได้เรียนรู้: เลือกเครื่องหมายที่ทำให้ลูปนับถอยหลังได้ถึง 0',
       },
       hint: {
         en: 'Look at the last round: with n = 0, should the loop go round again?',
@@ -101,8 +101,8 @@ export const posnPy3L2: PyStepsLesson = {
     {
       id: 'two-loops', phase: 'practise', program: 'two-loops', points: 3,
       prompt: {
-        en: 'Don\'t copy the code. Two loops run one after the other, and the second one prints only when its if is True. Work out in your head what shows on the screen, and type only that: one line for each print, no quotes.',
-        th: 'ไม่ต้องลอกโค้ด มีลูปสองลูปทำงานต่อกัน และลูปที่สองให้จอขึ้นเฉพาะตอนที่ if เป็น True ลองคิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด',
+        en: 'Work out in your head what this program shows on the screen, and type only that in the box.\nTwo loops run one after the other, and the second one prints only when its if is True.\nType one line for each time print runs, in order, with no quotes. Don\'t copy the code.\nExample of the format: print(10, 20) then print(30) shows 10 20 on the first line and 30 on the next.\nPress \'Check\'. It compares each line you type with what the program really shows.\nYou\'ll learn: to follow two loops in a row in your head.',
+        th: 'ลองคิดในใจว่าโปรแกรมนี้จะขึ้นอะไรบนจอ แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น\nมีลูปสองลูปทำงานต่อกัน และลูปที่สองให้จอขึ้นเฉพาะตอนที่ if เป็น True\nprint ทำงาน 1 ครั้ง = 1 บรรทัด พิมพ์เรียงตามลำดับ ไม่ต้องใส่เครื่องหมายคำพูด และไม่ต้องลอกโค้ด\nตัวอย่างรูปแบบ: print(10, 20) แล้ว print(30) จอขึ้น 10 20 ในบรรทัดแรก และ 30 ในบรรทัดถัดไป\n{learner} กด \'ตรวจคำตอบ\' ระบบจะเทียบทีละบรรทัดกับสิ่งที่โปรแกรมขึ้นบนจอจริง\nสิ่งที่จะได้เรียนรู้: ไล่ลูปสองลูปที่ทำงานต่อกันในใจ',
       },
       hint: {
         en: 'Work out each loop on its own, top to bottom.',
@@ -117,8 +117,8 @@ export const posnPy3L2: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Pong counts the zebras crossing.\nRead: n, the zebras waiting.\nPrint: zebras 1 to n cross, one per round, so print each number.\nThen: when the loop ends, Nana closes the log, so print log closed once. Do this even when n is 0 and no zebra crosses.\nExample: we enter 3, so the screen should show 1, 2, 3, then log closed.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ป๋องนับม้าลายที่ข้ามแม่น้ำ\nส่วนรับค่า: รับค่า n คือจำนวนม้าลายที่รออยู่\nส่วนแสดงผล: ม้าลายตัวที่ 1 ถึงตัวที่ n ข้ามรอบละตัว ให้จอขึ้นหมายเลขของแต่ละตัว\nจากนั้น: พอลูปจบ นานาปิดสมุดบันทึก ให้จอขึ้น log closed ครั้งเดียว แม้ n เป็น 0 และไม่มีม้าลายข้ามเลยก็ต้องขึ้น\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น 1, 2, 3 แล้วตามด้วย log closed\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโค้ด) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix this program so Pong can count the zebras crossing. The program in the editor has more than one bug.\nRead: n, the zebras waiting.\nPrint: zebras 1 to n cross, one per round, so print each number.\nThen: when the loop ends, Nana closes the log, so print log closed once. Do this even when n is 0 and no zebra crosses.\nExample: we enter 3, so the screen should show 1, 2, 3, then log closed. We enter 0, so it shows only log closed.\nPress \'Run\' to see what happens now, then fix the bugs.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find bugs in a loop that counts.',
+        th: 'แก้โปรแกรมนี้ให้ป๋องนับม้าลายที่ข้ามแม่น้ำได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโค้ด) มากกว่า 1 ที่\nรับค่า: n คือจำนวนม้าลายที่รออยู่\nแสดงผล: ม้าลายตัวที่ 1 ถึงตัวที่ n ข้ามรอบละตัว ให้จอขึ้นหมายเลขของแต่ละตัว\nจากนั้น: พอลูปจบ นานาปิดสมุดบันทึก ให้จอขึ้น log closed ครั้งเดียว แม้ n เป็น 0 และไม่มีม้าลายข้ามเลยก็ต้องขึ้น\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น 1, 2, 3 แล้วตามด้วย log closed ถ้าป้อน 0 จอขึ้นแค่ log closed\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: หาบั๊กในลูปที่นับเลข',
       },
       hint: {
         en: 'Run with 3. Which zebra is missing? Then count how many times log closed shows.',
@@ -135,8 +135,8 @@ export const posnPy3L2: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Nana counts down from n to 1. Write a program.\nRead: n (a whole number).\nWork out: count down from n to 1.\nPrint: each even number on its own line. After the loop, print done.\nExample: we enter 7, so the screen should show 6, 4, 2, then done.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: 'นานานับถอยหลังจาก n ลงไปถึง 1 {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับเลขจำนวนเต็ม n\nส่วนคำนวณ: นับถอยหลังจาก n ถึง 1\nส่วนแสดงผล: ให้จอขึ้นเฉพาะเลขคู่ บรรทัดละตัว หลังลูปจบให้ขึ้น done\nตัวอย่าง: เราป้อน 7 จอจึงควรขึ้น 6, 4, 2 แล้วตามด้วย done\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program that helps Nana count down from n to 1. The editor already has 3 comment lines (they start with #) that list the steps.\nRead: n (a whole number).\nWork out: count down from n to 1.\nPrint: each even number on its own line. After the loop, print done.\nExample: we enter 7, so the screen should show 6, 4, 2, then done.\nPress \'Run\' to try it.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to use an if inside a loop that counts down.',
+        th: 'เขียนโปรแกรมช่วยนานานับถอยหลังจาก n ลงไปถึง 1 ในช่องโค้ดมีบรรทัดที่ขึ้นต้นด้วย # บอกขั้นตอนไว้ 3 ขั้น\nรับค่า: เลขจำนวนเต็ม n\nคำนวณ: นับถอยหลังจาก n ถึง 1\nแสดงผล: ให้จอขึ้นเฉพาะเลขคู่ บรรทัดละตัว หลังลูปจบให้ขึ้น done\nตัวอย่าง: เราป้อน 7 จอจึงควรขึ้น 6, 4, 2 แล้วตามด้วย done\n{learner} กด \'รัน\' เพื่อลองดู\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ if ในลูปนับถอยหลัง',
       },
       hint: {
         en: 'One loop counts down; an if inside it picks the even numbers. The step down must run in every round, so it sits at the if\'s indent, not under it.',
@@ -154,8 +154,8 @@ export const posnPy3L2: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 35: the code and the choices as printed (choice ง in our own words).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 35: โค้ดและตัวเลือกตามที่พิมพ์ในข้อสอบ (ตัวเลือก ง ใช้คำของเราเอง)' },
       prompt: {
-        en: 'Challenge from a real POSN paper! Watch which values the if lets through. What shows on the screen? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ดูให้ดีว่า if ปล่อยค่าไหนผ่านบ้าง จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Work out what shows on the screen.\nThis challenge comes from a real POSN paper. Watch which values the if lets through.\nPick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: to follow an if inside a loop from a real exam.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nโจทย์ท้าทายนี้มาจากข้อสอบ สอวน. จริง ดูให้ดีว่า if ปล่อยค่าไหนผ่านบ้าง\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ไล่ if ที่อยู่ในลูปจากข้อสอบจริง',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '3', th: '3' }, note: { en: 'The print is under the if, so a value shows only when the if is True for it. Check the if after each minus.', th: 'print อยู่ใต้ if ค่าจะขึ้นบนจอก็ต่อเมื่อ if เป็น True ลองตรวจ if หลังลบแต่ละครั้ง' } },

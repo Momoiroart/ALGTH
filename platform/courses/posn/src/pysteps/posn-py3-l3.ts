@@ -15,8 +15,8 @@ export const posnPy3L3: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
-        en: 'y = y * 2 doubles y in every round. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'y = y * 2 ทำให้ y เพิ่มเป็นสองเท่าทุกรอบ จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Guess what shows on the screen. Just guess, this one has no points.\ny = y * 2 doubles y in every round.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: how fast a box grows when it doubles in every round.',
+        th: 'ลองทายว่าจอจะขึ้นอะไร ทายได้เลย ข้อนี้ไม่คิดคะแนน\ny = y * 2 ทำให้ y เพิ่มเป็นสองเท่าทุกรอบ\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ค่า y โตเร็วแค่ไหนเมื่อคูณสองทุกรอบ',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '8', th: '8' }, note: { en: '8 < 10 is still True, so the loop does not stop yet.', th: '8 < 10 ยังเป็น True ลูป (loop: ส่วนที่ทำซ้ำ) จึงยังไม่หยุด' } },
@@ -28,8 +28,8 @@ export const posnPy3L3: PyStepsLesson = {
     {
       id: 'doubling', phase: 'learn', program: 'doubling', runner: 'doubling', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. Watch y double and x count the rounds. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดู y เพิ่มเป็นสองเท่า และ x นับจำนวนรอบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch y double and x count the rounds.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: to use one box to count rounds while another box grows.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดู y เพิ่มเป็นสองเท่า และ x นับจำนวนรอบ\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ใช้กล่องหนึ่งนับรอบ ขณะที่อีกกล่องหนึ่งโตขึ้น',
       },
       hint: {
         en: 'Write y at every check: does it ever equal 50?',
@@ -47,8 +47,8 @@ export const posnPy3L3: PyStepsLesson = {
       id: 'q26', phase: 'practise', program: 'q26', points: 2,
       source: { en: 'POSN camp 1 selection test 2569, question 26: the code (spacing as printed) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 26: โค้ด (เว้นวรรคตามที่พิมพ์) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
       prompt: {
-        en: 'A question from a real POSN paper! y doubles every round and x counts the rounds. What shows on the screen? Pick 1 card, then press \'Check\'.',
-        th: 'โจทย์จากข้อสอบ สอวน. จริง! y เพิ่มเป็นสองเท่าทุกรอบ และ x นับจำนวนรอบ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\nThis question comes from a real POSN paper. y doubles every round and x counts the rounds.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: to count how many rounds a doubling loop runs.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nโจทย์นี้มาจากข้อสอบ สอวน. จริง y เพิ่มเป็นสองเท่าทุกรอบ และ x นับจำนวนรอบ\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: นับว่าลูปที่คูณสองทำงานกี่รอบ',
       },
       hint: {
         en: 'x counts the doublings, so find the first power of 2 past 100.',
@@ -68,8 +68,8 @@ export const posnPy3L3: PyStepsLesson = {
     {
       id: 'peel', phase: 'learn', program: 'peel', runner: 'peel', points: 2,
       prompt: {
-        en: 'Base 2 (binary) writes numbers with only the digits 0 and 1. Each place is worth twice the place on its right: 6 is 110 in base 2, because 4 + 2 + 0 = 6.\n1) Press \'Next line\' to the end and watch n and the screen. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: 'เลขฐานสองเขียนตัวเลขด้วยเลขโดดแค่ 0 กับ 1 แต่ละหลักมีค่าเป็นสองเท่าของหลักทางขวา เช่น 6 ในฐานสองคือ 110 เพราะ 4 + 2 + 0 = 6\n1) กด \'บรรทัดถัดไป\' จนจบ ดูค่า n และสิ่งที่ขึ้นบนจอ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' to the end and watch n and the screen.\nBase 2 (binary) writes numbers with only the digits 0 and 1. Each place is worth twice the place on its right: 6 is 110 in base 2, because 4 + 2 + 0 = 6.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: to read the binary digits a loop peels off.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูค่า n และสิ่งที่ขึ้นบนจอ\nเลขฐานสองเขียนตัวเลขด้วยเลขโดดแค่ 0 กับ 1 แต่ละหลักมีค่าเป็นสองเท่าของหลักทางขวา เช่น 6 ในฐานสองคือ 110 เพราะ 4 + 2 + 0 = 6\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: อ่านเลขฐานสองที่ลูปแกะออกมาทีละหลัก',
       },
       hint: {
         en: 'n % 2 is what is left over after halving; n // 2 is the half, rounded down.',
@@ -86,8 +86,8 @@ export const posnPy3L3: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'One sign is missing on line 2 (the ____). Pick the sign that halves n and keeps it a whole number, so the screen shows 3, then press \'Check\'. If it is not right, you will see what that sign really does, and you can try another.',
-        th: 'บรรทัด 2 มีเครื่องหมายหายไป 1 ตัว (ตรง ____) เลือกเครื่องหมายที่แบ่งครึ่ง n แล้วยังเป็นจำนวนเต็ม จอจะได้ขึ้น 3 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเครื่องหมายนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        en: 'Pick the sign that halves n and keeps it a whole number, so the screen shows 3.\nOne sign is missing on line 2 (the ____).\nPress \'Check\'. If it is not right, you will see what that sign really does, and you can try another.\nYou\'ll learn: to halve a number and keep it a whole number.',
+        th: 'เลือกเครื่องหมายที่แบ่งครึ่ง n แล้วยังเป็นจำนวนเต็ม จอจะได้ขึ้น 3\nบรรทัด 2 มีเครื่องหมายหายไป 1 ตัว (ตรง ____)\n{learner} กด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเครื่องหมายนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้\nสิ่งที่จะได้เรียนรู้: แบ่งครึ่งตัวเลขโดยยังได้จำนวนเต็ม',
       },
       hint: {
         en: 'Three ways to divide by 2 give three different answers.',
@@ -103,8 +103,8 @@ export const posnPy3L3: PyStepsLesson = {
     {
       id: 'table', phase: 'practise', program: 'table', points: 3,
       prompt: {
-        en: 'Nana\'s log. Don\'t copy the code. Each round prints n and n % 2 on one line, then halves n. Work out in your head what shows on the screen, and type only that: one line for each print, no quotes.',
-        th: 'สมุดบันทึกของนานา ไม่ต้องลอกโค้ด แต่ละรอบจอขึ้น n และ n % 2 ในบรรทัดเดียว แล้วแบ่งครึ่ง n ลองคิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด',
+        en: 'Work out in your head what this program shows on the screen, and type only that in the box.\nThis is Nana\'s log. Each round prints n and n % 2 on one line, then halves n.\nType one line for each time print runs, in order, with no quotes. Don\'t copy the code.\nExample of the format: print(10, 20) then print(30) shows 10 20 on the first line and 30 on the next.\nPress \'Check\'. It compares each line you type with what the program really shows.\nYou\'ll learn: to fill in a loop\'s table in your head.',
+        th: 'ลองคิดในใจว่าโปรแกรมนี้จะขึ้นอะไรบนจอ แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น\nนี่คือสมุดบันทึกของนานา แต่ละรอบจอขึ้น n และ n % 2 ในบรรทัดเดียว แล้วแบ่งครึ่ง n\nprint ทำงาน 1 ครั้ง = 1 บรรทัด พิมพ์เรียงตามลำดับ ไม่ต้องใส่เครื่องหมายคำพูด และไม่ต้องลอกโค้ด\nตัวอย่างรูปแบบ: print(10, 20) แล้ว print(30) จอขึ้น 10 20 ในบรรทัดแรก และ 30 ในบรรทัดถัดไป\n{learner} กด \'ตรวจคำตอบ\' ระบบจะเทียบทีละบรรทัดกับสิ่งที่โปรแกรมขึ้นบนจอจริง\nสิ่งที่จะได้เรียนรู้: ไล่ตารางค่าของลูปในใจ',
       },
       hint: {
         en: 'Each row: n, then n % 2. The next n is n // 2.',
@@ -116,8 +116,8 @@ export const posnPy3L3: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana logs how many zebras still wait after each round at the ford.\nRead: n (a whole number, at least 1).\nWork out: each round, half of them (rounded down) keep waiting, and the rest cross. Stop when only 1 is waiting.\nPrint: how many are still waiting after each round. The last line is the number of rounds.\nExample: we enter 12, so the screen should show 6, 3, 1, then 3.\nPress \'Run\' first and look at the first line, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'นานาจดจำนวนม้าลายที่ยังรออยู่หลังแต่ละรอบที่ท่าข้าม\nส่วนรับค่า: รับค่า n (เลขจำนวนเต็ม อย่างน้อย 1)\nส่วนคำนวณ: แต่ละรอบ ครึ่งหนึ่ง (ปัดลง) ยังรอต่อ ที่เหลือข้ามไป หยุดเมื่อเหลือรออยู่ 1 ตัว\nส่วนแสดงผล: ให้จอขึ้นจำนวนที่ยังรออยู่หลังแต่ละรอบ บรรทัดสุดท้ายคือจำนวนรอบ\nตัวอย่าง: เราป้อน 12 จอจึงควรขึ้น 6, 3, 1 แล้วตามด้วย 3\n{learner} กด \'รัน\' ดูบรรทัดแรกก่อน แก้บั๊ก (bug: จุดที่ผิดในโค้ด) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix this program so Nana can log how many zebras still wait after each round at the ford. The program in the editor has more than one bug.\nRead: n (a whole number, at least 1).\nWork out: each round, half of them (rounded down) keep waiting, and the rest cross. Stop when only 1 is waiting.\nPrint: how many are still waiting after each round, one number per line. The last line is the number of rounds.\nExample: we enter 12, so the screen should show 6, 3, 1, then 3.\nPress \'Run\' first and look at the first line, then fix the bugs.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find bugs in a loop that halves a number.',
+        th: 'แก้โปรแกรมนี้ให้นานาจดจำนวนม้าลายที่ยังรออยู่หลังแต่ละรอบที่ท่าข้ามได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโค้ด) มากกว่า 1 ที่\nรับค่า: n (เลขจำนวนเต็ม อย่างน้อย 1)\nคำนวณ: แต่ละรอบ ครึ่งหนึ่ง (ปัดลง) ยังรอต่อ ที่เหลือข้ามไป หยุดเมื่อเหลือรออยู่ 1 ตัว\nแสดงผล: ให้จอขึ้นจำนวนที่ยังรออยู่หลังแต่ละรอบ บรรทัดละค่า บรรทัดสุดท้ายคือจำนวนรอบ\nตัวอย่าง: เราป้อน 12 จอจึงควรขึ้น 6, 3, 1 แล้วตามด้วย 3\n{learner} กด \'รัน\' ดูบรรทัดแรกก่อน แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: หาบั๊กในลูปที่แบ่งครึ่งตัวเลข',
       },
       hint: {
         en: 'Run the example and look at the first line: is 6.0 a number of zebras? Then count the rounds: once only 1 zebra is left, should another round run?',
@@ -134,8 +134,8 @@ export const posnPy3L3: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Think of n in base 2. Count its 1s, and count all its digits. Write a program.\nRead: n (a whole number, at least 1).\nPrint line 1: how many of n\'s binary digits are 1.\nPrint line 2: how many binary digits n has.\nExample: we enter 13 (1101 in base 2), so the screen should show 3 on the first line and 4 on the second.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: 'นับเลข 1 ในเลขฐานสองของ n และนับจำนวนหลักทั้งหมด {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับเลขจำนวนเต็ม n (อย่างน้อย 1)\nส่วนแสดงผล บรรทัดที่ 1: เลขฐานสองของ n มีเลข 1 กี่ตัว\nส่วนแสดงผล บรรทัดที่ 2: เลขฐานสองของ n มีกี่หลัก\nตัวอย่าง: เราป้อน 13 (ฐานสองคือ 1101) จอจึงควรขึ้น 3 ในบรรทัดแรก และ 4 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program that counts the 1s in n\'s base-2 digits, and all its digits. The editor already has 3 comment lines (they start with #) that list the steps.\nRead: n (a whole number, at least 1).\nPrint line 1: how many of n\'s binary digits are 1.\nPrint line 2: how many binary digits n has.\nExample: we enter 13 (1101 in base 2), so the screen should show 3 on the first line and 4 on the second.\nPress \'Run\' to try it.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to peel binary digits with % and //.',
+        th: 'เขียนโปรแกรมนับเลข 1 ในเลขฐานสองของ n และนับจำนวนหลักทั้งหมด ในช่องโค้ดมีบรรทัดที่ขึ้นต้นด้วย # บอกขั้นตอนไว้ 3 ขั้น\nรับค่า: เลขจำนวนเต็ม n (อย่างน้อย 1)\nแสดงผล บรรทัดที่ 1: เลขฐานสองของ n มีเลข 1 กี่ตัว\nแสดงผล บรรทัดที่ 2: เลขฐานสองของ n มีกี่หลัก\nตัวอย่าง: เราป้อน 13 (ฐานสองคือ 1101) จอจึงควรขึ้น 3 ในบรรทัดแรก และ 4 ในบรรทัดที่สอง\n{learner} กด \'รัน\' เพื่อลองดู\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: แกะเลขฐานสองทีละหลักด้วย % และ //',
       },
       hint: {
         en: 'One round per binary digit. n % 2 is 1 only when the last digit is 1, so adding it counts the 1s.',
@@ -153,8 +153,8 @@ export const posnPy3L3: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2569, question 34: the 5 lines (the tab indent written as 4 spaces) and the 4 choices as printed; the line n = <card> before them is ours.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 34: โค้ด 5 บรรทัด (ย่อหน้าแบบแท็บเขียนเป็นเว้นวรรค 4 ช่อง) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ ส่วนบรรทัด n = <การ์ด> ข้างหน้าเราเพิ่มเอง' },
       prompt: {
-        en: 'Challenge from a real POSN paper! You met the two lines inside this loop in module 1, where they were written out twice. Now they repeat in a loop. Try each card as n. Which one makes the program end with count = 3? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! สองบรรทัดในลูปนี้เคยเจอแล้วในบทที่ 1 ตอนนั้นเขียนซ้ำสองครั้ง ตอนนี้สองบรรทัดนั้นวนเป็นลูป {learner} ลองไล่ทีละการ์ด ใส่เป็นค่า n การ์ดไหนที่ทำให้ count จบที่ 3 เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Try each card as n, and find the one that makes the program end with count = 3.\nThis challenge comes from a real POSN paper. You met the two lines inside this loop in module 1, where they were written out twice. Now they repeat in a loop.\nPick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: to test inputs one by one to find the one that fits.',
+        th: 'ลองใส่แต่ละการ์ดเป็นค่า n แล้วหาการ์ดที่ทำให้ count จบที่ 3\nโจทย์ท้าทายนี้มาจากข้อสอบ สอวน. จริง สองบรรทัดในลูปนี้เคยเจอแล้วในบทที่ 1 ตอนนั้นเขียนซ้ำสองครั้ง ตอนนี้สองบรรทัดนั้นวนเป็นลูป\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ลองป้อนค่าทีละตัวเพื่อหาค่าที่ใช่',
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'v17', text: { en: '17', th: '17' }, note: { en: '17 is 10001 in binary: only two 1s (17 and 1 are the odd rounds).', th: '17 ในฐานสองคือ 10001 มีเลข 1 แค่ 2 ตัว (รอบที่เป็นเลขคี่คือ 17 กับ 1)' } },

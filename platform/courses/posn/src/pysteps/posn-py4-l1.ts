@@ -16,8 +16,8 @@ export const posnPy4L1: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
-        en: 'A counter that moves only sometimes. The loop visits every n, but count goes up only when the if is True. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'ตัวนับที่ขยับเป็นบางรอบ ลูป (loop: ส่วนที่ทำซ้ำ) ไปครบทุกค่าของ n แต่ count จะเพิ่มเฉพาะรอบที่ if เป็น True จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Guess what shows on the screen. Just guess, this one has no points.\nA counter that moves only sometimes. The loop visits every n, but count goes up only when the if is True.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: how a counter grows only when its if is True.',
+        th: 'ลองทายว่าจอจะขึ้นอะไร ทายได้เลย ข้อนี้ไม่คิดคะแนน\nตัวนับที่ขยับเป็นบางรอบ ลูป (loop: ส่วนที่ทำซ้ำ) ไปครบทุกค่าของ n แต่ count จะเพิ่มเฉพาะรอบที่ if เป็น True\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ตัวนับเพิ่มเฉพาะตอนที่ if เป็น True อย่างไร',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '1', th: '1' }, note: { en: 'That is what while n < 6 would give. Look at the sign again: which n gets the last round?', th: 'นั่นคือผลของ while n < 6 ลองดูเครื่องหมายอีกครั้ง: n ค่าไหนได้ทำรอบสุดท้าย' } },
@@ -29,8 +29,8 @@ export const posnPy4L1: PyStepsLesson = {
     {
       id: 'rounds', phase: 'learn', program: 'rounds', runner: 'rounds', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. Watch count after every if. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่า count หลัง if ทุกครั้ง 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch count after every if.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: when count goes up and when it stays the same.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่า count หลัง if ทุกครั้ง\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: count เพิ่มตอนไหน และคงเดิมตอนไหน',
       },
       hint: {
         en: 'Say True or False for the if in every round, and count only the Trues.',
@@ -47,8 +47,8 @@ export const posnPy4L1: PyStepsLesson = {
     {
       id: 'andor', phase: 'practise', program: 'andor', points: 2,
       prompt: {
-        en: 'This time the if uses and. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'รอบนี้ if ใช้ and จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\nThis time the if uses and.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: how and changes which rounds are counted.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nรอบนี้ if ใช้ and\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: and ทำให้รอบที่นับเปลี่ยนไปอย่างไร',
       },
       hint: {
         en: 'and needs both tests True in the same round.',
@@ -65,8 +65,8 @@ export const posnPy4L1: PyStepsLesson = {
     {
       id: 'down', phase: 'learn', program: 'down', runner: 'down', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' to the end. Watch which values of a reach the if. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูว่าค่า a ไหนบ้างที่ไปถึง if 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' to the end. Watch which values of a reach the if.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: which values reach the if in a loop that counts down.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูว่าค่า a ไหนบ้างที่ไปถึง if\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ค่าไหนบ้างที่ไปถึง if ในลูปที่นับถอยหลัง',
       },
       hint: {
         en: 'Watch which values of a reach the if, and which value stops the loop.',
@@ -83,8 +83,8 @@ export const posnPy4L1: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'One sign is missing on line 3 (the ____). Pick the sign that makes the screen show 5, then press \'Check\'. If it is not right, you will see what that sign really does, and you can try another.',
-        th: 'บรรทัด 3 มีเครื่องหมายหายไป 1 ตัว (ตรง ____) {learner} เลือกเครื่องหมายที่ทำให้จอขึ้น 5 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเครื่องหมายนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        en: 'Pick the sign that makes the screen show 5.\nOne sign is missing on line 3 (the ____).\nPress \'Check\'. If it is not right, you will see what that sign really does, and you can try another.\nYou\'ll learn: how the sign in the while question sets the last round.',
+        th: 'เลือกเครื่องหมายที่ทำให้จอขึ้น 5\nบรรทัด 3 มีเครื่องหมายหายไป 1 ตัว (ตรง ____)\n{learner} กด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเครื่องหมายนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้\nสิ่งที่จะได้เรียนรู้: เครื่องหมายในคำถามของ while กำหนดรอบสุดท้ายอย่างไร',
       },
       hint: {
         en: 'Is the last number, 35, one of the matches? Which sign lets n = 35 in?',
@@ -101,8 +101,8 @@ export const posnPy4L1: PyStepsLesson = {
       id: 'q53', phase: 'practise', program: 'q53', points: 2,
       source: { en: 'POSN camp 1 selection test 2569, question 53: the code (spacing as printed, except one stray space before print, removed so that Python can run it) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 53: โค้ด (เว้นวรรคตามที่พิมพ์ ยกเว้นช่องว่าง 1 ช่องหน้า print ที่ตัดออกเพื่อให้ Python รันได้) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
       prompt: {
-        en: 'From a real POSN paper: n goes from 55 to 80, and count goes up when n is even or a multiple of 7. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ สอวน. จริง: n วิ่งจาก 55 ถึง 80 และ count เพิ่มเมื่อ n เป็นเลขคู่ หรือหาร 7 ลงตัว จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\nThis question comes from a real POSN paper. n goes from 55 to 80, and count goes up when n is even or a multiple of 7.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: to count with or in a loop from a real exam.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nโจทย์นี้มาจากข้อสอบ สอวน. จริง n วิ่งจาก 55 ถึง 80 และ count เพิ่มเมื่อ n เป็นเลขคู่ หรือหาร 7 ลงตัว\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: นับด้วย or ในลูปจากข้อสอบจริง',
       },
       hint: {
         en: 'Count the even numbers first, then add the multiples of 7 that are odd.',
@@ -122,8 +122,8 @@ export const posnPy4L1: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Pong reads the tags 1 to n, and Nana counts the tags divisible by 3 or by 4.\nRead: n (a whole number, at least 1).\nPrint: the count.\nExample: we enter 10, so the screen should show 5.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ป๋องอ่านป้ายหมายเลข 1 ถึง n นานานับป้ายที่หาร 3 ลงตัว หรือหาร 4 ลงตัว\nส่วนรับค่า: รับค่า n (เลขจำนวนเต็ม อย่างน้อย 1)\nส่วนแสดงผล: ให้จอขึ้นจำนวนที่นับได้\nตัวอย่าง: เราป้อน 10 จอจึงควรขึ้น 5\n{learner} กด \'รัน\' ดูก่อน แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix this program so Nana can count the right tags. The program in the editor has more than one bug.\nPong reads the tags 1 to n, and Nana counts the tags divisible by 3 or by 4.\nRead: n (a whole number, at least 1).\nPrint: the count.\nExample: we enter 10, so the screen should show 5.\nPress \'Run\' to see what happens now, then fix the bugs.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to fix a counting loop with an if inside.',
+        th: 'แก้โปรแกรมนี้ให้นานานับป้ายได้ถูก โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโปรแกรม) มากกว่า 1 ที่\nป๋องอ่านป้ายหมายเลข 1 ถึง n นานานับป้ายที่หาร 3 ลงตัว หรือหาร 4 ลงตัว\nรับค่า: n (เลขจำนวนเต็ม อย่างน้อย 1)\nแสดงผล: ให้จอขึ้นจำนวนที่นับได้\nตัวอย่าง: เราป้อน 10 จอจึงควรขึ้น 5\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: แก้ลูปนับเลขที่มี if อยู่ข้างใน',
       },
       hint: {
         en: 'Press \'Run\' with 10: the board shows 1, not 5. Ask two questions: what should the board show before any tag is read, and must a tag pass both tests or just one?',
@@ -140,8 +140,8 @@ export const posnPy4L1: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Write a program.\nRead: a, then b (whole numbers).\nWork out: count the numbers from a to b that are divisible by 3 or by 5. If a is bigger than b, there are no numbers to count.\nPrint: the count.\nExample: we enter 1 and then 15, so the screen should show 7.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับค่า a แล้วตามด้วย b (เลขจำนวนเต็ม)\nส่วนคำนวณ: นับจำนวนตั้งแต่ a ถึง b ที่หาร 3 ลงตัว หรือหาร 5 ลงตัว ถ้า a มากกว่า b ก็ไม่มีจำนวนให้นับ\nส่วนแสดงผล: ให้จอขึ้นจำนวนที่นับได้\nตัวอย่าง: เราป้อน 1 แล้วตามด้วย 15 จอจึงควรขึ้น 7\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program that counts the numbers from a to b that are divisible by 3 or by 5. The editor already has 3 comment lines (they start with #) that list the steps.\nRead: a, then b (whole numbers).\nWork out: if a is bigger than b, there are no numbers to count.\nPrint: the count.\nExample: we enter 1 and then 15, so the screen should show 7.\nPress \'Run\' to try it.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to count the numbers in a range that pass an or test.',
+        th: 'เขียนโปรแกรมนับจำนวนตั้งแต่ a ถึง b ที่หาร 3 ลงตัว หรือหาร 5 ลงตัว ในช่องโค้ดมีบรรทัดที่ขึ้นต้นด้วย # บอกขั้นตอนไว้ 3 ขั้น\nรับค่า: a แล้วตามด้วย b (เลขจำนวนเต็ม)\nคำนวณ: ถ้า a มากกว่า b ก็ไม่มีจำนวนให้นับ\nแสดงผล: ให้จอขึ้นจำนวนที่นับได้\nตัวอย่าง: เราป้อน 1 แล้วตามด้วย 15 จอจึงควรขึ้น 7\n{learner} กด \'รัน\' เพื่อลองดู\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: นับจำนวนในช่วงที่ผ่านเงื่อนไขแบบ or',
       },
       hint: {
         en: 'Start the counter at 0 before the loop. Visit every number from a to b, and count it when at least one test is True.',
@@ -160,8 +160,8 @@ export const posnPy4L1: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 39: the code (spacing as printed) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 39: โค้ด (เว้นวรรคตามที่พิมพ์) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
       prompt: {
-        en: 'Challenge from a real POSN paper! A starts at 50 and goes down by 1 each round, and x counts the A that pass the if. What shows on the screen? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! A เริ่มที่ 50 แล้วลดลงทีละ 1 ทุกรอบ ส่วน x นับค่า A ที่ผ่าน if จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Work out what shows on the screen.\nThis challenge comes from a real POSN paper. A starts at 50 and goes down by 1 each round, and x counts the A that pass the if.\nPick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: to follow a counter in a loop that counts down, from a real exam.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nโจทย์ท้าทายนี้มาจากข้อสอบ สอวน. จริง A เริ่มที่ 50 แล้วลดลงทีละ 1 ทุกรอบ ส่วน x นับค่า A ที่ผ่าน if\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ไล่ตัวนับในลูปนับถอยหลังจากข้อสอบจริง',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '8', th: '8' }, note: { en: 'Too few. With or, a number counts when it passes either test, so count both kinds of match.', th: 'น้อยเกินไป เมื่อใช้ or จำนวนไหนผ่านข้อใดข้อหนึ่งก็นับแล้ว จึงต้องนับตัวที่ตรงทั้งสองแบบ' } },

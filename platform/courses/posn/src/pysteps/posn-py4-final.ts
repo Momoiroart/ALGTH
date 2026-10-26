@@ -14,7 +14,7 @@ export const posnPy4Final: PyStepsLesson = {
   steps: [
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
-      prompt: { en: 'Have a guess. Being wrong is OK. What shows on the screen? Pick 1 card, then press \'Check\'.', th: 'ลองทายดูก่อน ผิดก็ไม่เป็นไร จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Guess what shows on the screen. Being wrong is OK.\nRead the program, and follow n and total round by round.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: to check which values a while loop really adds.', th: 'ลองทายว่าจอจะขึ้นอะไร ผิดก็ไม่เป็นไร\nอ่านโปรแกรมแล้วไล่ค่า n และ total ทีละรอบ\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ตรวจว่าลูป while บวกค่าไหนบ้างจริง ๆ' },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '4', th: '4' }, note: { en: '4 is n after the loop. print shows total.', th: '4 คือค่า n หลังลูป แต่ print แสดงค่า total' } },
         { id: 'b', text: { en: '6', th: '6' }, note: { en: '1 + 2 + 3 is the order "add, then go up". Here 1 is never added.', th: '1 + 2 + 3 คือลำดับ "บวกก่อน แล้วค่อยเพิ่ม" แต่โปรแกรมนี้ไม่เคยบวก 1' } },
@@ -24,7 +24,7 @@ export const posnPy4Final: PyStepsLesson = {
     },
     {
       id: 'learn', phase: 'learn', points: 2,
-      prompt: { en: 'Which sentences are true? Tick 2, then press \'Check\'.', th: 'ข้อไหนจริงบ้าง {learner} เลือก 2 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Read the 4 sentences about start values, sums and the ends of a loop.\nTick the 2 that are true, then press \'Check\'.\nYou\'ll learn: to check the loop rules from this module.', th: 'อ่านประโยค 4 ข้อเรื่องค่าเริ่มต้น ผลบวก และขอบของลูป\n{learner} ติ๊กข้อที่จริง 2 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ทบทวนกฎของลูปในบทนี้' },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'while n <= 6 and while n < 7 add the same values when n starts at 3 and goes up by 1.', th: 'while n <= 6 กับ while n < 7 บวกค่าชุดเดียวกัน เมื่อ n เริ่มที่ 3 และเพิ่มทีละ 1' }, note: { en: 'Both let in 3, 4, 5, 6.', th: 'ทั้งสองแบบให้ 3, 4, 5, 6 ผ่าน' } },
         { id: 'b', text: { en: 'Moving the line where n goes up above the adding line changes which values are added.', th: 'ย้ายบรรทัดเพิ่มค่าขึ้นไปไว้ก่อนบรรทัดบวก ทำให้ค่าที่บวกเปลี่ยนไป' }, note: { en: 'If n goes up first, every value shifts up by one.', th: 'ถ้าเพิ่มค่าก่อน ทุกค่าจะเลื่อนขึ้น 1' } },
@@ -36,8 +36,8 @@ export const posnPy4Final: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2569, question 45: the four programs as printed; the paper\'s answer choices are the combinations of programs.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 45: โปรแกรมทั้งสี่ตามที่พิมพ์ในข้อสอบ ตัวเลือกในข้อสอบเป็นชุดของโปรแกรม' },
       prompt: {
-        en: 'Challenge from a real POSN paper! Which programs show the sum of (2n + 1) for n = 3 to 10, that is 7 + 9 + … + 21? Tick all 3 programs that do, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมไหนบ้างที่แสดงผลบวกของ (2n + 1) ตั้งแต่ n = 3 ถึง 10 คือ 7 + 9 + … + 21 {learner} ติ๊กโปรแกรมที่ถูกให้ครบ 3 โปรแกรม แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Find the programs that show the sum of (2n + 1) for n = 3 to 10, that is 7 + 9 + … + 21.\nThis challenge comes from a real POSN paper.\nTick all 3 programs that do, then press \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: to check programs against one sum from a real exam.',
+        th: 'หาโปรแกรมที่แสดงผลบวกของ (2n + 1) ตั้งแต่ n = 3 ถึง 10 คือ 7 + 9 + … + 21\nโจทย์ท้าทายนี้มาจากข้อสอบ สอวน. จริง\n{learner} ติ๊กโปรแกรมที่ถูกให้ครบ 3 โปรแกรม แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ตรวจโปรแกรมกับผลบวกเดียวกันจากข้อสอบจริง',
       },
       // Decision 1: no run is shown after Check for a pick-several step, so the nudge must not promise one.
       nudge: { en: 'Check each program\'s first and last value used, then tick again.', th: 'ตรวจค่าแรกและค่าสุดท้ายที่แต่ละโปรแกรมใช้จริง แล้วติ๊กใหม่อีกครั้ง' },
