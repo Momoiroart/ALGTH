@@ -31,8 +31,9 @@ export const differingLines = (codes: readonly string[]) => {
 /** `notes`: the options whose note shows (the player decides: the judged pick, or the wrongly ticked ones in a rescue). */
 /** `order`: whether a program option shows its Order lines (the player holds them back until a pick-the-program step is answered). */
 /** `judged`: the picked cards the verdict speaks for, right or wrong (round 2: the mark sits on the card, icon + colour + words). */
-export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged }: {
-  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>;
+/** `marked` (O14): the right options "Show me how" marked; the child still picks them and presses Check. */
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged, marked }: {
+  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>; marked?: ReadonlySet<string>;
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
@@ -50,8 +51,9 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
         {ask.options.map((option, index) => {
           const on = picked.has(option.id); const mark = judged?.get(option.id);
           return (
-            <li key={option.id} data-picked={on || undefined} data-judged={mark}>
-              {mark && <span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
+            <li key={option.id} data-picked={on || undefined} data-judged={mark} data-marked={marked?.has(option.id) || undefined}>
+              {!mark && marked?.has(option.id) && <span className="py-marked">{t.shownTab}</span>}
+              {mark &&<span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
               <label>
                 <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}

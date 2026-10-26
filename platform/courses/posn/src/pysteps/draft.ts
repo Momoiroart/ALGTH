@@ -6,7 +6,8 @@
 import type { StepRescue } from '../PyStepsPlayer.tsx';
 
 export type DraftRun = { out: string; error: string | null };
-export type DraftAnswer = { answer: string; correct: boolean; awarded: number; run?: DraftRun; shown?: boolean; rescue?: StepRescue; cases?: { passed: number; total: number } };
+/** marked (O14): a pick or typed step's answer from "Show me how", marked on screen until the child picks it and Checks. */
+export type DraftAnswer = { answer: string; correct: boolean; awarded: number; run?: DraftRun; shown?: boolean; marked?: string; rescue?: StepRescue; cases?: { passed: number; total: number } };
 /** A code step's last Run (first example's input): how it ended, the screen, Python's error and its line; starter: a fix
  * step's starter as given (shown as "wrong first" again on a visit). */
 export type DraftLast = { kind: 'ok' | 'error' | 'stepCap' | 'timeout'; out: string; error: string | null; line: number | null; starter?: boolean };
@@ -45,6 +46,7 @@ const answer = (value: unknown): DraftAnswer | undefined => {
   const kept: DraftAnswer = { answer: value.answer, correct: value.correct, awarded: typeof value.awarded === 'number' && Number.isFinite(value.awarded) ? value.awarded : 0 };
   const ran = run(value.run); if (ran) kept.run = ran;
   if (value.shown === true) kept.shown = true;
+  if (value.shown === true && str(value.marked)) kept.marked = cut(value.marked, OUT_MAX);
   const rescued = rescue(value.rescue); if (rescued) kept.rescue = rescued;
   if (record(value.cases) && count(value.cases.passed) && count(value.cases.total)) kept.cases = { passed: value.cases.passed, total: value.cases.total };
   return kept;

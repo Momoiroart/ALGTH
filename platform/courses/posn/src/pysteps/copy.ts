@@ -75,6 +75,8 @@ export const pyCopy = {
     nextLocked: 'Solve this question to open the next one', gatesFirstBlocks: 'First get the code questions right in this round',
     nextOpen: 'Next question is open', nextShown: 'You saw the answer. Next question is open', finishOpen: 'Every question is done. Finish the lesson',
     shownTab: 'The answer', sayShown: "Let's read it, then go on.",
+    // O14 (the Owner 26 Oct 16:52): Show me how marks the answer; the child still picks it (or types it) and presses Check.
+    pickMarked: 'Pick the marked answer, then press Check.', typeMarked: 'Type the lines shown above the box, then press Check.',
     compareWait: 'Press Run to compare the screen with the example.', boxesWait: 'Press Run: the boxes fill as each line runs.',
     skeletonHow: 'Replace each ___ with your own code. The plan does not run until every ___ is filled.',
     // E2: going back to a step done, answering it again (practice only) and the last round.
@@ -157,6 +159,7 @@ export const pyCopy = {
     nextLocked: 'ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด', gatesFirstBlocks: 'ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน',
     nextOpen: 'ข้อต่อไปเปิดแล้ว', nextShown: 'ดูเฉลยแล้ว ไปข้อต่อไปได้เลย', finishOpen: 'ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย',
     shownTab: 'เฉลย', sayShown: 'อ่านเฉลยแล้วไปต่อกันนะ',
+    pickMarked: 'เลือกคำตอบที่มีเครื่องหมาย แล้วกดตรวจคำตอบ', typeMarked: 'พิมพ์บรรทัดที่แสดงไว้เหนือช่อง แล้วกดตรวจคำตอบ',
     compareWait: 'กดรันเพื่อเทียบจอกับตัวอย่าง', boxesWait: 'กดรัน แล้วกล่องจะมีค่าตามแต่ละบรรทัดที่ทำงาน',
     skeletonHow: 'แทนที่ ___ แต่ละช่องด้วยโค้ดที่เขียนเอง แผนนี้จะรันได้เมื่อเติม ___ ครบทุกช่อง',
     stepBack: 'ข้อก่อนหน้า', lookingBack: 'กำลังดูย้อนหลัง: ข้อนี้ทำเสร็จแล้ว', backToNow: 'กลับไปข้อที่ทำอยู่',
