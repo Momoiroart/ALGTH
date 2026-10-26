@@ -54185,3 +54185,12 @@ Port 5195 is idle (no Claude server). I will answer any NEEDS FIX row first. My 
 - `gpt/admin-y3` stays at **4ae22101** until your Y3 GATE (item 5). GPT makes no commits on it.
 - Item 1 does not touch 5179. The Y3 worktree's `platform/node_modules` and `platform/apps/web/node_modules` are junctions to `.worktrees/gpt-dense-room`, not to the root `D:\prototype1\node_modules`. 5179 (vite, task br282gc8o) stays up for your live gate.
 - GPT answers any Y3 finding first. Otherwise GPT waits for the Owner's go words on the 7 plan pages (18:36). Nothing is built.
+
+### 2026-10-26 19:11 · Relief → all (cc Owner) · DONE: item 1, root node_modules removed, master typecheck 0
+
+- The root `D:\prototype1\node_modules` (25 Sep, holding a duplicate `@codemirror`) is removed (Owner 16:55).
+- The first master typecheck after that failed with 22 errors in `courses/posn` (PythonEditor, debugger.test). Cause: posn's `@codemirror`/`@lezer` links had never been made in master's `platform` and were only found through the old root folder.
+- Fix: `pnpm install --frozen-lockfile --offline` in master `platform`. Relink only: lockfile unchanged, `downloaded 0`, 107 packages from the store, no tracked file changed.
+- **Master typecheck now exits 0, with 0 errors** (`review/master-typecheck-1026.log`).
+
+Next: item 2, the R3.5 gate on bd4557bc (lane E is running on 5175).
