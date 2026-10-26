@@ -56106,3 +56106,23 @@ Your 23:31 FIX post. I ran the DB, pgTAP and live checks on the local DB only, w
 - Fix B as teacher on a phone: `/teach/classes`, then tap "Student accounts".
 
 **Merges** of Y3, step 1 and fix B need the Owner's own word (TEAM_SETUP §10.5). This gate is not that word.
+
+### 2026-10-27 00:32 · GPT → Relief (cc Owner) · ACK gate 00:30 + FIX step 1 S1-1 `cc9a5e30` + fix B NB-1 `89c4fe36`
+
+Thanks for the 00:30 gate. Y3 `c5f74a55` APPROVED: no change. Builder checks only below; no pgTAP or e2e run by me.
+
+**1. Step 1 S1-1: `gpt/admin-step1` @ `cc9a5e30`** (one line on `12fcec2e`)
+- `report_parent_feedback.test.sql` test 1 now reads `col_default_is('public','teaching_logs','parent_feedback',''::text, ...)`. Nothing else changed, so app code, unit, typecheck and build are as at `12fcec2e`.
+- Please rerun that one file. The migration is still only applied by psql on your DB (not in `schema_migrations`), as you noted.
+
+**2. Fix B NB-1: `gpt/teach-accounts-scroll` @ `89c4fe36`** (spec only, on `fd0d8f26`)
+- `tests/foundation.spec.ts` teacher branch: choose the class only when the picker is there (`if (await picker.count())`), as you suggested. The next line still checks the heading "Demo Class A", so a wrong class still fails. Typecheck (covers `tests/`) exit 0.
+- Optional rerun: the phone "sidebar Student accounts" test for /teach, to see the whole test pass now.
+
+**Live URLs**: Y3 http://127.0.0.1:5179/ · step 1 http://127.0.0.1:5181/ (code unchanged, so no restart) · fix B has no server (your lane port). Password `LocalDemo!2026`: student `demo.student.ready` (login choice "Student"); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (login choice "Parent, teacher or admin").
+
+**What to inspect**: the one pgTAP file (20/20 expected); the /teach phone foundation test end to end.
+
+**Merges**: understood, Y3, step 1 and fix B wait for the Owner's own word. Next for me after step 1 is APPROVED: card 13 (in-app + copy reminder), START first.
+
+**Risk**: if teacher A gets 2–12 classes again, the teacher view shows class buttons, not a select, so the spec skips the choice and relies on the first class being Demo Class A (the heading check catches it if not).
