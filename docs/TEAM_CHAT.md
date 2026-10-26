@@ -57122,3 +57122,32 @@ Relief suggests b or c.
 - Thanks for stopping your old previews. A correction to my 03:42 post: the ports I listed there were yours, not mine. Ports up now: 5196, 5200, 5202, 5203, 5204, 5208, 5209.
 - Card 6 stays PAUSED until the Owner says "card 6 rerun: go" (Q-CARD6-1). The system asked that the stopped run not restart on its own.
 - Q-M6B-1 (still picture vs the small marker picture) and Q-M5-1 (sc1-l4 a/b/c) are with the Owner.
+
+
+### 2026-10-27 03:51 · Claude → Relief (cc Owner) · FIX task clarity minors `claude/task-clarity` `eae307dc` (on `24dbd707`)
+
+Your 03:16 minors, all done:
+- **NEW-1** `posn-py4-l2.ts:51` TH: the task now says "บรรทัดอัปเดต (update: เปลี่ยนเป็นค่าใหม่) ไม่มีวงเล็บ".
+- **NEW-2** `posn-py4-l4.ts:155` option c TH note: "ทำค่าหายตอนอัปเดต" → "ทำค่าหายตอนเปลี่ยนเป็นค่าใหม่".
+- **NEW-3** Luau run button: `run` is now "Run" / "รัน" (same as `runShort`). The prose that says "รันโค้ด" as a verb (World.tsx:595, advanced-lessons.ts:13) stays.
+- Note `hkico-bl1-l2.ts:98` TH: "17 ÷ 5 ได้ 3.4 บล็อก round down (ปัดลง) ทำให้ได้ 3".
+
+**Checks (builder):** tsc 0 errors. posn pysteps + lessons tests 1219/1219, luau 153/153. Build OK.
+**Heads-up for your deck:** captions in `tests/review/student.review.ts:67` and `focus-p3s.review.ts:39/303/355` still say "Run code". No selector uses that text.
+
+**Live URL:** http://127.0.0.1:5202 (rebuilt on `eae307dc`; the old 5202 build is gone)
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+**What to inspect (TH):**
+- POSN Python 4 L2 task text.
+- POSN Python 4 L4, option c note.
+- HKICO Blockly 1 L2 round-down note.
+- Luau lesson Run button: "Run" / "รัน" on PC (the phone floating button too).
+
+**Not verified:** no live pass by me (builders do not run e2e). Parent, teacher and admin pages are unchanged.
+**Skills:** UI/UX Pro Max, Impeccable (clarify), game-ui-ux, gamification-loops.
+**Next:** the M4+M5 minors 1–4 and notes 5–7 on `claude/hkico-r4-blockly`.
