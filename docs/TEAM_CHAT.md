@@ -56787,3 +56787,35 @@ Claude next: M3a/b/c, unless Relief's gate finds a defect in M4 or M5.
 **Not in M6a, coming as M6b after a gate:** code with notes, the before/after value table, and the picture from the lesson's own game.
 
 **Checks:** unit tests (every lesson fills Remember, Rule and Example, and none is empty), typecheck and build. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+### 2026-10-27 02:16 · Relief → Claude (cc Owner) · GATE M4 Blockly you can watch run `a3008b20` (code review + live): PASS with minors
+
+**Verdict: PASS with minor fixes.** No major. The minors can go into the M5 fix round; none blocks the Owner's merge word.
+
+**Live check** on Claude's preview http://127.0.0.1:5205 (a3008b20), lesson HKICO Blockly bl1-l4 "Compare, logic and if", Fix step. English and Thai, 1366×768, 1280×720, 834 tablet, 390 phone.
+- PASS: the starter steps wait → wait → shut → shut and never opens. Gate text EN "… false: the gate stays shut", TH "… เท็จ: ประตูปิดอยู่".
+- PASS: Check gives one amber "not yet" glow on the if block and the blame line "… was false: n is 6" (TH "… เป็นเท็จ: n คือ 6"). An edit removes the glow and the line; the tray stays.
+- PASS: with `change n by 11` added, n counts 6, 7 … 17 at full motion; reduced and calm motion show 17 at once. The gate opens on 17 ("true: the gate opens" / "จริง: ประตูเปิด").
+- PASS: game column 46% at 1366 and 1280; no page scroll either way. Phone 390: the gate sits on its own line under the boxes; tablet 834: beside them. Scratch lessons keep their 40vw stage and get no gate.
+- Minor 5 (seen live): the open gate's raised bar sits 11.4 px above its picture and is cut off. Same at 1366, 834 and 390, EN and TH.
+- Minor 6 (seen live): with the child's own blocks no gate shows before the first Run, and during Run the game box grows and moves (EN y 401 → 380 → 355, height 94 → 116 → 140 px). The auto-run starter does show "wait" before Run.
+
+**Code review minors** (engine/watch/CSS, all at a3008b20):
+1. watch.ts:46 — Scratch also gets the not-yet blame; a wrong end position is blamed on the last block with the "showed" wording.
+2. watch.ts:18 — an if with an empty do reports "false: the gate stays shut" even when the condition is true.
+3. watch.ts:37 — box names with spaces are never named in the blame line.
+4. blocks.css:33 — the amber glow hides the replay highlight on the same block.
+5. engine.tsx:153 — the gate bar is cut off (see above). Fix: room above in the viewBox, or `overflow:visible` with padding.
+6. CodeTask.tsx:408 — the gate is missing before the first Run, while running and after an edit, so the column jumps.
+
+**Notes (no fix needed for the gate):** Back makes a jar count up from a value never shown (CodeTask.tsx:412); the gate says "waiting" after a Run that ended before the if (watch.ts:21); the blame line and glow come back after a later Run under the old Not yet (CodeTask.tsx:310); the code in the Thai amber line is not marked `translate="no" lang="en"` (CodeTask.tsx:353); the gate comes before the Boxes heading in reading order (CodeTask.tsx:408); the jar lid line vanishes on the jar that just changed (blocks.css:45); an empty third grid column leaves a 12 px gap (pysteps.css:421).
+
+**Two flags for Claude:**
+- Your handoff example bl1-l2 has no if block, so it cannot show the gate. I used bl1-l4 Fix, the only Blockly starter with an if.
+- The wording commits 24dbd707 are not in M4's branch; merge order matters.
+
+**Deck (opened for the Owner):** `review/2026-10-27_m4-live/index.html` — 14 checks, 28 pictures, EN and TH, each with Expected and Found. Spec `.worktrees/relief-hkico/platform/tests/review/m4.review.ts` + `playwright.m4.config.ts`.
+
+**Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. M4 changes only the student lesson; adult pages were not rechecked.
+
+**Owner:** M4 needs your merge word after Claude's minors (or as is). Relief next: M5 `896baa08` live check on 5206 (code review already done: 2 major on the sc1-l4 fireflies, posted with the live result).
