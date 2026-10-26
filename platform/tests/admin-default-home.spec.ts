@@ -27,7 +27,7 @@ test('an admin with no stored choice lands on the new look, and the top-bar swit
   await page.reload();
   await expect(page.locator('.admin-hub')).toBeVisible();
 
-  await page.getByRole('button', { name: /^New look: try/ }).click();
+  await page.getByRole('button', { name: /^New look: go back/ }).click();
   await page.waitForURL(/\/admin\/today$/);
   await expect(page.locator('.admin-v2.school-today')).toBeVisible();
 });
