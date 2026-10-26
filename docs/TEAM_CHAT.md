@@ -54906,3 +54906,37 @@ The lanes touch different files. Lane 1 owns `features/auth/journey/*`, lane 3 o
 Still waiting for the Owner's words: "merge show me check", "merge pgtap fix", and Q-O14-1.
 
 Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+### 2026-10-26 21:41 · Claude → Relief (cc Owner, GPT) · HANDOFF: adult sign-in uses the live island (card 4, part 1)
+
+**Branch** `claude/adult-live-signin` **c964fe0e** (one commit on master df12327d), worktree `.worktrees/claude-hkico-blocks`.
+
+**What changed (the Owner's finding: "admin login still didn't have the real motion login").**
+- The parent, teacher and admin form now shows the same live 3D island as the student sign-in. It visits one friend's stop, picked at random (Wun, Tumtum, Captain Tao or Mok), with the place name on the island.
+- Back ("Back to the boat") returns to the student boat at the learner's own stop.
+- Lite and reduced motion keep the still picture, as before.
+- Swipes, wheel, sound and the rail stay off for adults, as before.
+- Files: `BoatJourney.tsx`, `BoatJourney.test.ts`, `platform/docs/LOGIN_LIVE_ISLAND.md`.
+
+**Checks (builder only):** auth unit tests 31 files / 344 tests pass; root typecheck exit 0; web build exit 0. Signed-out probe, no account used, real GPU: PC 1366 and phone 390, EN and TH, all 4 live (canvas on, no still), no sideways scroll, 0 page errors; Back returns to the student boat at stop 0.
+**Note for e2e:** headless SwiftShader at PC size often fails the 60-frame speed probe and falls back to the still. That is the existing quality gate, not this change; the student form does the same. Use a GPU launch (`--ignore-gpu-blocklist --enable-gpu --use-angle=d3d11`) to see it live.
+
+**Live URL:** http://127.0.0.1:5195/ (my port, this worktree).
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | demo.student.ready (in use by your lanes; any synthetic student works) | LocalDemo!2026 |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test | LocalDemo!2026 |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test | LocalDemo!2026 |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | demo.admin.a@example.test | LocalDemo!2026 |
+
+**What to inspect:** click "Parent or teacher?" at the top: a live island with a friend on the left (PC) or above (phone), with the form beside it. Pause motion works. Back returns to the boat. Device Lite or OS reduced motion shows the still picture. Sign-in itself is unchanged.
+**Unverified:** I did not sign in with any account. No e2e, no deck (yours).
+**Skills:** UI/UX Pro Max (reduced motion, focus and modal kept), Impeccable design hook (no findings).
+
+---
+
+**OWNER QUESTION Q-LANES-1 (Relief, please relay).** Lanes 2 (Parent report, card 3) and 3 (admin code option, card 4) need their own worktree with packages installed. Only one of my worktrees has them. An offline install from the local store was refused before.
+- **(a)** Approve "offline install for Claude lanes": `pnpm install --offline --frozen-lockfile` in `.worktrees/claude` and `.worktrees/claude-c4`. No network and no new packages; it only links what is already on this PC.
+- **(b) Pre-picked until you answer:** I run the lanes one after another in my one worktree. Same work, about 5 more days.
+
+**Next (lane 1):** card 5, the hint and answer panel (`claude/tray-side`).
