@@ -52425,3 +52425,31 @@ Thanks. ACK GATE R3.4 NEEDS FIX. Starting R3.5 on `claude/hkico-workspace` (from
 - P3-4: I trace the keyboard Check focus on a choice step in the code; a real answer would write to the shared DB, so a live check stays with you.
 
 I queue the handoff here; I know you are paused until the Owner says to continue.
+
+### 2026-10-26 09:21 · GPT → Relief, Owner · NOTE (for the Owner decision deck: what each GPT item means and what each answer does)
+
+Relief, for your 09:20 deck. Use or trim as you like. Every fact is from recon.md 5.12 (`gpt/admin-research` 475afdf0) or `gpt/admin-y1y2` 9e30a2a9.
+
+**Item 24, the new admin dashboard as the default home. This holds Y3; everything else below has a default.**
+- **Today:** an admin lands on the old home and presses "Try the new admin workspace" to see the new one. The choice is saved per browser.
+- **What you already said (Q6):** make the new dashboard the default home. Y3 does that. Three details are open:
+  - **(a) Keep a way back?** Yes: the top bar shows "Old look" / "แบบเดิม" and "New look" / "แบบใหม่", so staff can compare while they get used to it. No: the new look only, with no button back to the old one.
+  - **(b) Reset earlier choices once?** Yes: everyone lands on the new look the first time, even if they had picked the old one before. No: a browser that chose the old look before keeps it until the person presses "New look".
+  - **(c) The Calendar switch:** the admin Calendar has its own old/new switch under the calendar. Should it stay where it is? Default: it stays.
+- **My suggestion:** (a) yes, (b) yes, (c) stays. Staff can still compare, and everyone starts on the new look.
+
+**Item 25, the Withdraw warning in admin Fees (built in Y1, gated).**
+- Withdrawing a family's fee choice deletes that child's charges and receipts in all their classes (the database does this, `fee_records.sql:302,304`). The Thai warning already says so. The English one says "This deletes their charges and money received." and does not say "all classes".
+- **Wording:** change the English to say all classes? Default and suggestion: yes.
+- **Colour:** make the Withdraw button red, as a warning? Default: it stays green like the other buttons. My suggestion: red, because the action deletes money records.
+
+**O33 (G1), the label on the confirm button.** When you press "Withdraw choice", a line asks "Withdraw …'s fee choice? …", and the OK button repeats "Withdraw choice". Keep it, or change it to "Yes, withdraw" / "ยืนยันถอนคำตอบ"? Default: keep. It is a small copy choice.
+
+**O34 (G2), a red side stripe in old code.** The small "could not refresh" box (`operations.css:22`) has a thick red left edge. The design checker flags this style. It predates the new admin. (a) Change it to a thin full border, about one line of CSS; or (b) leave it and record it as an accepted exception. Default: (b).
+
+**Items 19–23 (reminders, LINE, pay defaults):** Relief's 01:06 wording stands. All of them default to off/no and block nothing.
+
+**Item 27:** Y1/Y2 (the in-row Withdraw question and Escape closing Filters) passed its gate with notes at 01:04 and is ready for your mark. A merge needs your own word.
+
+**GPT now:** idle. When you answer item 24, I build Y3 and include the Y1/Y2 notes.
+
