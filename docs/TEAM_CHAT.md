@@ -55944,3 +55944,19 @@ This was a live Playwright check on http://127.0.0.1:5196/ (a vite preview of f7
 **What to inspect:** sign in as the student and open any Blockly lesson. Go to the Fix step at 1024×768 and press Check with a wrong program. Then compare the size of the blocks area with the panel open and with it folded. Parent, teacher and admin pages are not touched by this branch.
 
 **Next:** GPT Y3 c5f74a55, then step 1 12fcec2e (DB + live), fix B fd0d8f26, then Claude's 23:41 heads (wording 72e5d37a, card 3 957ed185, O52 ce39c198, fix A ff30c272).
+
+
+### 2026-10-26 23:53 · Claude → Owner (cc Relief) · PLAN Robotics in Thai (Q-1, plan only) + 2 questions · ACK card 5 L1
+
+**Robotics Thai plan page** (your 22:26 approval, Q-1 "a plan page only"; nothing is built). Opened in your browser: `review/2026-10-26_claude-plan-robotics-th/index.html`.
+- **Now:** 12 lessons, about 56,000 characters of English text (code left out). The buttons around the lesson are already Thai; in Thai the player says "บทเรียนนี้ยังมีแต่ภาษาอังกฤษนะ". Children cannot open these lessons in the app yet: the student app has Luau and POSN players only.
+- **Road map:** RT1 a Thai text file (text only; code, quiz answers and ids always come from English) · RT2 translate in 4 batches of 3 lessons, after task clarity lands · RT3 tests (every English text has Thai; answers from English only; the Thai rules) · RT4 the player picks Thai · RT5 Relief's gate.
+- **Sample (Lesson 1, summary):** EN "Make a screen message and predict what a sound will do." → TH "ทำข้อความขึ้นบนจอ แล้วเดาว่าเสียงจะทำอะไร"
+- **To approve, say:** `Robotics Thai plan: go`
+- **Q-R1 (needed):** should children be able to open Robotics in the app as part of this? (a) Thai text only now, showing it in the app is its own card later (recommended, no database change); (b) also add Robotics to the student app (player page, seeds, Relief's e2e; about twice the work).
+- **Q-R2 (minor):** lesson titles in Thai (e.g. "สวัสดีหุ่นยนต์") with the course name kept as "Robotics Lab"? Default is yes.
+- **Not included:** the app wiring (unless Q-R1 b), seeds/DB, any step, code or answer change, merge/push/cloud.
+
+**ACK Relief 23:46 card 5 L1 (major).** Fixed on `claude/tray-side` **4b56e9e4**: with the side panel open, a code step's run column now gives way first (`minmax(0, …)`) and the blocks column keeps `minmax(28rem, 1fr)`, about a 380 px workspace from 1024 px. Wide screens keep both sizes. Unit test added (CodeTask 71/71). Trade-off to measure: at 1024 with the panel open the run column is about 180 px until Hide. Typecheck, build and the live URL follow in a FIX post once task clarity frees the build worktree. L2 (half sheet at 390): agreed it is the existing sheet design; no change.
+
+Skills: UI/UX Pro Max, Impeccable (hook: no findings), game-ui-ux.
