@@ -53,16 +53,25 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const still = useRef<HTMLDivElement>(null);
   const returnFromHiddenMeet = useRef(false);
   const adult = kind === 'adult', lite = prefs.lite || failed, calm = prefs.reducedMotion || lite;
-  const suppress3d = adult || prefs.reducedMotion;
-  const liveSignIn = panel === 'login' && !adult && !lite && !prefs.reducedMotion;
+  const suppress3d = prefs.reducedMotion;
+  // Adults sign in beside the same live island; Lite and reduced motion keep the still plate.
+  const liveSignIn = panel === 'login' && !lite && !prefs.reducedMotion;
+  const beforeAdult = useRef<number | null>(null);
   const view = useRef<JourneyView>({ calm, paused, sheet: !!panel, focus, held: held || fogClear });
   view.current = { calm, paused: paused || (!boarded && panel !== 'login'), sheet: !!panel || adult, signIn: liveSignIn, focus, held: held || fogClear, demo: demo.current, taps: taps.current, met };
   const arrive = (index: number) => {
     if (!t.friends[index] && typeof document !== 'undefined' && document.activeElement && (document.activeElement === target.current || document.activeElement === captionMeet.current)) returnFromHiddenMeet.current = true;
     setStation(index);
   };
-  // Returning from the adult form starts at the dock, without a replay preference or other storage.
-  useEffect(() => { if (adult) { if (panel !== 'login') setSignInFriend(pickSignInFriend()); rail.current.cancel(); setPanel('login'); setHeld(false); } }, [adult]);
+  // The adult form visits one friend's island live; returning puts the learner back where they were, without storage.
+  useEffect(() => {
+    if (!adult) return;
+    const friend = panel === 'login' ? signInFriend : pickSignInFriend();
+    if (panel !== 'login') setSignInFriend(friend);
+    rail.current.cancel();
+    if (!calm) { beforeAdult.current = station; rail.current.go(friend, true); setStation(friend); }
+    setPanel('login'); setHeld(false);
+  }, [adult]);
   useEffect(() => { if (showSignIn) { if (panel !== 'login') setSignInFriend(pickSignInFriend()); rail.current.go(station, true); setPanel('login'); setHeld(false); setFocus(null); demo.current = null; } }, [showSignIn]);
   useEffect(() => {
     // Place the entry point before its first control, so one Tab reaches Sign in now.
@@ -85,7 +94,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   useEffect(() => {
     if (suppress3d || lite || !host.current || typeof window.requestAnimationFrame !== 'function') return;
     let canceled = false, first = 0, second = 0; setReady(false); setStopLoading({index: rail.current.destination, status: 'loading', arrived: !rail.current.moving});
-    // Two rAF boundaries guarantee a painted, usable DOM shell; skip/adult can cancel before any import.
+    // Two rAF boundaries guarantee a painted, usable DOM shell; skip can cancel before any import.
     first = window.requestAnimationFrame(() => { second = window.requestAnimationFrame(() => {
       if (canceled) return;
       void import('./scene').then(({ mountJourney }) => {
@@ -162,7 +171,9 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     if (which === 'login' && panel !== 'login') setSignInFriend(pickSignInFriend());
     setPanel(which);
   };
-  const close = () => { if (adult) onStudent(); setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
+  const close = () => {
+    if (adult) { onStudent(); const back = beforeAdult.current; beforeAdult.current = null; if (back !== null) { rail.current.go(back, true); setStation(back); } }
+    setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
   const scrollPanel = (node: EventTarget | null | undefined) => (node as HTMLElement | undefined)?.closest?.<HTMLElement>('.journey-still, .journey-map, .journey-sheet');
   const canScroll = (panel: HTMLElement | null | undefined, delta: number) => !!panel && (delta > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0);
   const swipeBlocked = (node: EventTarget) => adult || !!view.current.sheet || !!(node as HTMLElement).closest?.('input, textarea, select, a, [contenteditable="true"], .journey-map, .journey-sheet, .journey-top, .journey-bottom');
@@ -217,8 +228,8 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     onPointerDown={event => { suppressClickUntil.current = 0; if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; } }}
     onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) { suppressClickUntil.current = Date.now() + 800; event.preventDefault?.(); setHeld(false); step(direction, true); } }}
     onPointerCancel={() => { gesture.current = null; }}>
-    <div className="journey-backdrop" aria-hidden="true">{(adult || panel === 'login' && !liveSignIn) && signInArt()}</div>
-    {!adult && <div ref={host} className="journey-canvas" aria-hidden="true"/>}
+    <div className="journey-backdrop" aria-hidden="true">{panel === 'login' && !liveSignIn && signInArt()}</div>
+    <div ref={host} className="journey-canvas" aria-hidden="true"/>
     {liveSignIn && <div className="journey-login-visual" aria-hidden="true">
       {(!ready || stopUnavailable) && <StationStill index={station}/>}
       <div className="journey-login-place"><strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</div>
