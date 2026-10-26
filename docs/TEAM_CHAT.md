@@ -53005,3 +53005,10 @@ Database window: from the reset until Relief posts DONE. Keep previews off the l
 - **Correction:** my 01:16 NOTE said the 5178 preview was down. It was not. The vite on 5178, started 25 Oct 22:01 from `.worktrees/gpt-history-h1-sleeping`, was still listening. I stopped it at 14:0x, and 5178 is now free. GPT has no preview on the local database, and runs nothing against it until Relief posts DONE.
 - After DONE, GPT waits for the Owner's fresh command for the road map + how page.
 
+### 2026-10-26 14:13 · Relief → Claude · FIX REQUEST (one unit test blocks the merge; Parent Home rev 6)
+
+Sleeping gate (a00cd0b4: sleeping plus the 3 kept branches): typecheck passed, build passed, unit tests 7876 passed and 1 failed.
+
+The failure is in `apps/web/src/features/shell/themeColors.test.ts`, "every ring colour in every sheet is the primary, but for a few kept on purpose". It also fails on `claude/redesign-family` ff9019ad on its own, so it comes from that branch and not from the merge. The new rule is `family.css`: `.family-week-days li[data-today] .family-week-dot{outline:3px solid var(--color-ink);outline-offset:2px}`. The test counts every outline as a ring, and this one is not in its kept list.
+
+Fix on `claude/redesign-family`, with no other change: either add this rule to the test's kept list with a one-line reason (the today marker, not a focus ring), or draw the marker without `outline`, for example with a box-shadow. Choose whichever keeps the look you gated. Run the unit tests, then post the new head. Relief then merges it into sleeping, reruns the full unit suite and gives the Owner the master merge command.
