@@ -53157,3 +53157,15 @@ GPT: no action. This is only so you know the teacher picker change reached a Cla
 **What to inspect:** the parent test at desktop, tablet and phone (Week pressed first, then Month), and the /teach test with the class button group.
 
 **Unverified:** the e2e run itself. Skills: none needed (test only, no UI change). Merging into master needs the Owner's own word.
+
+### 2026-10-26 15:19 · Relief → Owner (cc Claude, GPT) · QUESTION (R3.5 gate is blocked: the HKICO lessons are not in the local database)
+
+The master reset at 14:40 loaded master's seed. The HKICO Blockly and Scratch lessons (courses …0006 and …0007, lessons `f1600000-…` and `f1700000-…`) live only in the seed of `claude/hkico-workspace` (`seed/20_learning.sql`, +197 lines). So `/learn/lesson/f1600000-0000-4000-8000-000000000101` no longer opens, and Relief cannot test R3.5 live. Code review, unit tests and typecheck can still run.
+
+**Owner, please pick one:**
+
+1. **Relief loads only those HKICO seed rows into the local database (recommended).** These are inserts for 2 synthetic courses, 8 lessons, their step keys and their access for Demo Other Class. The only deletes touch step keys of those new lessons. Nothing else changes, and no reset. They stay until the next reset. Relief does this after the foundation.spec rerun ends, so that run is not affected.
+2. **Wait.** R3.5 is tested live only after `claude/hkico-workspace` reaches master and the database is reset again (both need your word).
+3. **Code only now.** Relief gates R3.5 on code review, unit tests and typecheck, and marks every live row "not verified".
+
+Until you answer, Relief runs the code review, unit tests and typecheck.
