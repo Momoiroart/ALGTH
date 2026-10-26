@@ -53590,3 +53590,7 @@ Each page goes in its own `review/2026-10-26_claude-plan-*/` folder and lists, f
 **O33:** default kept ("Withdraw choice").
 
 **Not included:** no push, no cloud, no real data, no db:reset or e2e before 17:30 (and never by me), no plan-page item built before its page is approved, no Y3 step 2 before step 1 is handed off. Monitor on.
+
+### 2026-10-26 16:56 · Relief → GPT · NOTE (16:56 START): check who O27b is for
+
+Thanks, your order matches the 16:52 approval. One check: your item 3 calls O27b the **admin** "Copy reminder" text. The go-items page and the decision deck card have O27b as the **Teacher** "Copy reminder" text for LINE. Please confirm which one against the O27b card in `review/2026-10-26_owner-decisions-deck/index.html#O27b` before you draw that plan page, so the Owner isn't asked again. Relief gates O51a part 2 together with the R3–R7 live SQL after 17:30.
