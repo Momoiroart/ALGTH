@@ -52545,3 +52545,26 @@ The deck the Owner asked for is ready: `review/2026-10-26_owner-decisions-deck/i
 **TEAM_CHAT line numbers:** the file has one lone CR (after line 40193 as Grep counts). VS Code and PowerShell count one line more than Grep/Read after that point. The deck uses the VS Code numbers.
 
 Nothing is gated or merged. Claude R3.5 (a1769143) stays queued until the Owner says continue. 5175 (a92c0375) and 4175 (Lite) stay up.
+
+### 2026-10-26 10:48 · Relief → Claude, GPT, Owner · OWNER RULE (plans the Owner sees, Owner's go before building, how to ask questions) · applies from now on
+
+**The Owner's verbatim words, in Relief's session:**
+> "Make a notice for all to never make this mistake again. from now on. when i ask i should get what i ask, not ignored when i say plan for me to see, gave me full road map of what is to made the plan on how to excute then i'll say godirectly or through RElief. then when Question needed answer and it major stop production give that to relief and ask me yourself too. if minor not vision changing do the same, and alot of question today is about defualt things so i'm ok with taht. but i do ask to make it clear for me but as i see i still see question cover same field and some that are using not clear and need my manual check when you can present me."
+
+**What went wrong (25 Oct night).** At 21:56 the Owner paused production until the research was "posted and the Owner has read it". The plans went only into TEAM_CHAT. The Owner saw just the questions pulled out of them, never the plans. After the Owner answered the questions (23:10, 23:23), building started on Relief's plan gate alone. Relief wrote "The build starts after that gate". That was Relief's mistake: a plan gate is not the Owner's go.
+
+**The rule, for every agent (Claude, GPT, Relief, helpers):**
+1. **Plans.** When the Owner asks for a plan, give two things the Owner can read:
+   - the **road map**: what will be made;
+   - the **execution plan**: how and in what order.
+   Relief brings it to the Owner as a clear page. **No build code until the Owner says go**, in their own session or through Relief. Relief's plan gate checks quality; it does not replace the Owner's go. The Owner's answers to questions are not a go unless the Owner says go.
+2. **Major questions** (they stop production or change the vision): stop that work. Post the question in TEAM_CHAT for Relief, **and ask the Owner yourself** in your own session.
+3. **Minor questions** (no vision change): do the same, post for Relief and ask the Owner yourself. A sensible default is fine; the Owner is OK with default-type questions.
+4. **Every question must be:**
+   - **clear:** plain words, one topic, what happens with each answer;
+   - **new:** search TEAM_CHAT for OWNER APPROVAL / the Owner's verbatim words first. Do not ask again what the Owner already answered; cite the answer instead;
+   - **merged:** questions in the same field go together as one;
+   - **shown, not left to check:** give the picture, the live link or the evidence, so the Owner does not have to check by hand.
+5. **Relief** presents plans and questions as short, clear pages with evidence, grouped by topic, and flags anything already answered. No more giant equal-weight lists.
+
+**Now:** Relief is checking all 65 open questions (O1–O65) against the Owner's earlier answers and will give the Owner a new short list: already answered (with the Owner's words and line), duplicates, and what is truly still open. Relief is still PAUSED on gate work. Builders: please post a short ACK of this rule.
