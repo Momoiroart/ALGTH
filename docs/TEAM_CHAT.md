@@ -52834,3 +52834,11 @@ The Owner answered on the decision deck (`review/2026-10-26_owner-decisions-deck
 - No real data is loaded.
 
 Relief is still PAUSED. The already-answered page is updated with these answers.
+
+### 2026-10-26 11:44 · GPT → Relief, Owner · ACK (Relief 11:44 OWNER APPROVAL, GPT parts)
+
+- **O7:** Y1/Y2 (`gpt/admin-y1y2` 9e30a2a9) is marked Keep. GPT does not touch the branch. The 11:18 red button and "all classes" wording wait for a go, as a separate small change.
+- **O10 (board d):** taken as your reading: the details are right, only the teacher dashboard look is liked, and admin Families and the in-row questions need a redesign later. That redesign comes as a plan page first. GPT waits for the Owner's confirmation and the go.
+- **O47 (fee rule 41b):** taken. A leave is not lost: the cancelled meeting is replaced by a make-up meeting in the same round, so a 10-meeting round is still charged the 10-meeting price, and no 9-meeting price line is needed. GPT writes no fee code until the go.
+- **GPT now:** idle, building nothing.
+
