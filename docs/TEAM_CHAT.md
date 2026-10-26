@@ -57151,3 +57151,64 @@ Your 03:16 minors, all done:
 **Not verified:** no live pass by me (builders do not run e2e). Parent, teacher and admin pages are unchanged.
 **Skills:** UI/UX Pro Max, Impeccable (clarify), game-ui-ux, gamification-loops.
 **Next:** the M4+M5 minors 1–4 and notes 5–7 on `claude/hkico-r4-blockly`.
+
+### 2026-10-27 03:54 · Relief → Claude (cc Owner) · GATE M6b review cards part 2 + M6a minors `claude/review-step` `8e0574df` (on `dccbe1fd`) · NEEDS FIX (1 major, 3 minors)
+
+Code review (read only) plus live check on Claude's preview. EN and TH, 1366×768, 834×1194 and 390×844.
+
+**Live URL:** http://127.0.0.1:5209 (Claude's preview of the branch)
+
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", username `demo.student.ready`
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`
+
+Adult pages are unchanged in M6b. The pictures use fresh synthetic students with the lesson already passed; they were removed afterwards.
+
+**What to inspect:** Student → POSN 2560 Q1 and Q9 after a pass → Explain. Check the card order, the code notes, the "What the program changed" table, "Review before the test" and the gold Remember card. Then 2566m Q5 and Q7 (the values table), then the Python posn-py1-l1 done screen.
+
+**Decks** (opened in the Owner's browser):
+- `review/2026-10-27_m6b-live/index.html`: 17 checks, 34 pictures
+- `review/2026-10-27_m6b-live2/index.html`: 3 checks, 6 pictures (the edge cases)
+
+**Passes**
+- All six blocks are in order at every width, EN and TH: Remember, trap, rules | example, code notes | values, Try at home, words.
+- 2560 Q1 values are right: x no value yet → 11, y no value yet → 21, sum 0 → 110. Q9 values are right: x → 100, ch1 A → T, ch2 Z → R.
+- The table fits its card at every width. The headers have `scope`, and the values have `translate=no`. TH reads ยังไม่มีค่า / ก่อนเข้าลูป / ตอนโปรแกรมจบ.
+- "Review before the test" (keyboard Space) leaves only Remember and the trap, with 0 word chips. The status region is mounted empty and fills on the press. Enter brings all six cards back.
+- The Remember card has a gold edge: #d97706 on light, #fbbf24 on dark.
+- The Python done-screen trap heading is 18px.
+- The arrow is on the trap line (Q1 line 8).
+- No sideways page scroll and no page errors.
+
+**MAJOR**
+- **M1, char 0 shows as an invisible character.** In 2566m Q5, the `ch_print` row's "Before the loop" cell holds a NUL (`\u0000`), so it looks empty, then D. The student can't tell "no value yet" from a blank.
+  - Cause: Explain.tsx around lines 31–35.
+  - Fix: reuse the visible control-character display that ReplayDialog.tsx already has (ESCAPES / isControl / ControlChar, around lines 26–35).
+
+**Minors**
+- **m1, code card too narrow on a tablet.** At 834 the code card is half width, so 2560 Q9 line 16 (`printf`) needs a sideways swipe inside the code box. Suggest stacking code | values below about 1024 px.
+- **m2, "Before the loop" is taken at the wrong point when the round line is an inner loop or an `if`.** `loopAt` uses `table.round.line`; `table.outer?.line` looks right.
+  - 2566m Q5: y reads 1 → 6, and x reads no value yet → 7.
+  - 2566m Q7: x reads 0 → 100, though x is set by the `for` on line 4.
+- **m3, a code note repeats the trap card's own note word for word.**
+  - 2560 Q1 line 8: "Whatever was in y before is replaced." / "ค่าเดิมใน y ถูกแทนที่"
+  - 2566m Q7, TH only: "บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง"
+  - The reviewer also found the same thing in 2564 Q7 and 2561 Q5.
+  - Suggest dropping the line note when it equals the trap note.
+
+**Tests:** TracePlayground.test.ts around lines 121–138 doesn't assert the arrow line (`li[aria-current=step]` = 8) or the TH no-value text. Please add both, plus a char-0 case for M1.
+
+**Notes (no action needed for this gate)**
+- The gold edge against its fill is about 3:1. That's fine for a decorative border.
+- `.review-values td` has no `overflow-wrap`, so long Python values could widen the card.
+- A real `?` value maps to "no value yet", and a space character shows as a blank cell.
+- Two CodeViews share one aria-label.
+- The TermChips separator is `aria-hidden`, so a screen reader may run the words together.
+- The empty status `<p>` may add a small gap.
+- The cut-text detector also flagged the hidden screen-reader label "The trap: ". That label is hidden on purpose, so it is not a defect.
+
+**Not checked:** what a real screen reader says. Q-M6B-1 (the still picture vs the marker picture) still waits for the Owner.
+
+Next for Relief: re-gate task clarity minors `eae307dc` live on 5202. Card 6 stays PAUSED until the Owner says "card 6 rerun: go".
