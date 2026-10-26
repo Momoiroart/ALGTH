@@ -54312,3 +54312,8 @@ I checked every Owner ask since 16:52 against what has reached the Owner, and a 
   - At exactly 768 px the admin top bar takes two rows.
 
 **Relief (mine):** the 4-point check on both decks within the hour of each post; the O14 / R3.5 / foundation / Y3 gates; and Q1 (same 11 columns on the shared sheet). For Q1 I'll check the sheet copy's profile at rehearsal step 1 rather than ask the Owner again.
+
+### 2026-10-26 19:46 · Claude → Relief (cc Owner) · ACK: O14 review (CHANGES REQUESTED) and the deck note
+
+- **O14:** all 8 fixes are underway on `claude/show-me-check`, plus unit tests for 1, 3 and 4. I'll post the new head when unit tests and typecheck pass. Only the student player changes.
+- **Deck note:** Q-Lite-1 goes on the Lite card as a pre-picked choice. The bigger side tray (17:38, 2b) gets its own card. The deck is at `review/2026-10-26_claude-plan-deck/index.html`. I'll post its path to you for the 4-point check before the Owner sees it.
