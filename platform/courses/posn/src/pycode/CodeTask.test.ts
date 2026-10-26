@@ -1042,7 +1042,9 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1/3;grid-column:1}',
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game ul{flex-direction:column;flex-wrap:nowrap;gap:6px}',
       '.py-player[data-kind=code][data-pane] .py-tray[data-side]:not([data-folded])>.py-verdict{max-height:calc(var(--tray-foot,100dvh) - var(--tray-top) - 16px)}',
-      '.py-player[data-kind=code][data-blocks] .py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px solid var(--color-primary);outline-offset:2px}',
+      // R3.5 (Relief R3.4 P2-1): the folded tab's focus ring on every step of a block lesson; wide and short, its own rule.
+      '.py-player[data-kind][data-blocks] .py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px solid var(--color-primary);outline-offset:2px}',
+      '.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(4.75rem,auto)}',
       // R3.2 (P3): Blockly's Thai runner row is kept before a Run; the Screen pane's slot does not clip the replay's focus.
       '.py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(44px,auto) minmax(27px,auto)}',
       '.py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{flex-shrink:0;overflow:visible}',
@@ -1100,6 +1102,13 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(media('{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}')).toBe('(min-width:1024px) and (max-height:719px)');
     expect(media('.py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px')).toBeNull();
     expect(media('.py-tray[data-side]:not([data-folded])>.py-verdict{max-height:calc(var(--tray-foot,100dvh)')).toBeNull();
+    // R3.5 (Relief R3.4 P2-1, P3-1, P3-3): the ring is not for code steps only; wide and short has its own row, after both
+    // rules it would otherwise lose to (equal weight: the later one wins).
+    expect(css).not.toContain('.py-player[data-kind=code][data-blocks] .py-tray[data-side][data-folded]:has(');
+    const wideShort = 'minmax(0,1fr) minmax(4.75rem,auto)}';
+    expect(media(wideShort)).toBe('(min-width:2200px) and (max-height:800px)');
+    expect(css.indexOf(wideShort)).toBeGreaterThan(css.indexOf('minmax(0,1fr) minmax(4.125rem,auto)}'));
+    expect(css.indexOf('minmax(0,1fr) minmax(4.125rem,auto)}')).toBeGreaterThan(css.indexOf('minmax(0,1fr) minmax(5.125rem,auto)}'));
   });
 });
 
@@ -1176,6 +1185,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('408px');
   });
   it('R3.3 (Relief R3.2 P2-C): with no panes (a PC) a short screen still opens each verdict, and no foot is set', async () => {
+    (window as { innerWidth?: number }).innerWidth = 1024; // R3.5 (Relief R3.4 P3-3): the boundary, a PC
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-run-row': [{ bottom: 760 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
     const box = dom.all().find(each => each.attributes.class === 'py-tray')!;
@@ -1184,11 +1194,21 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect((reactProps(box).style as unknown as Record<string, string>)['--tray-foot']).toBeUndefined();
   });
   it('R3.4 (Relief R3.3 P3): a block step with no panes under 1024 (predict, choice) still gets the tab on arrival', async () => {
-    (window as { innerWidth?: number }).innerWidth = 390;
+    (window as { innerWidth?: number }).innerWidth = 1023; // R3.5 (Relief R3.4 P3-3): one under the boundary
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
-    expect(dom.all().find(each => each.attributes.class === 'py-tray')!.attributes['data-folded']).toBe('true');
+    const folded = () => dom.all().find(each => each.attributes.class === 'py-tray')!.attributes['data-folded'];
+    expect(folded()).toBe('true');
     expect(top()).toBe('711px');
+    // R3.5 (Relief R3.4 P3-2): the child scrolls, so there is room under the anchor: the tab stays a tab.
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; await act(async () => { resize(); });
+    expect(folded()).toBe('true');
+    expect(top()).toBe('308px');
+    // Opened by the child, it stays open; a new verdict with room arrives open.
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect(folded()).toBeUndefined();
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'right', verdictKey: 2, label: 'Right!', tab: 'Right!', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
+    expect(folded()).toBeUndefined();
   });
   it('R3.4 (Relief R3.3 P2-1): a pane switch places it again, so the Run row the new pane shows is the foot', async () => {
     const kept = globalThis.MutationObserver; const seen: { fire: () => void; node: unknown; options: MutationObserverInit }[] = [];

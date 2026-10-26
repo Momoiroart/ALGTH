@@ -487,12 +487,15 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game .py-box-value{padding-block:0}
 }
+/* R3.5 (Relief R3.4 P3-1): wide and short, two lines of the sentence (74.6 px at 2560x720); after both rules above. */
+@media (min-width:2200px) and (max-height:800px){.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(4.75rem,auto)}}
 /* R3.2 (Relief R3.1 P2-3): on a phone or tablet the folded tray's tab is one touch target tall, so it fits under the runner line. */
 .py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:44px;padding-block:4px}
 /* R3.3 (Relief R3.2 P2-A): on the panes the open panel ends 16 px above the Run row (--tray-foot, set by VerdictTray), so
-   it never covers Run; one attribute more than the side tray's rule (R2). P2-C: a folded verdict given focus rings its tab. */
+   it never covers Run; one attribute more than the side tray's rule (R2). P2-C: a folded verdict given focus rings its tab;
+   R3.5 (Relief R3.4 P2-1): on every step of a block lesson, as choice and predict steps fold too. */
 .py-player[data-kind=code][data-pane] .py-tray[data-side]:not([data-folded])>.py-verdict{max-height:calc(var(--tray-foot,100dvh) - var(--tray-top) - 16px)}
-.py-player[data-kind=code][data-blocks] .py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px solid var(--color-primary);outline-offset:2px}
+.py-player[data-kind][data-blocks] .py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px solid var(--color-primary);outline-offset:2px}
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){
   .py-bar{grid-column:1/-1;grid-row:2}

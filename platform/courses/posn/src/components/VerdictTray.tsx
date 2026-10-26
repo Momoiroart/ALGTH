@@ -43,6 +43,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   const [top, setTop] = useState<number | null>(null);
   const [foot, setFoot] = useState<number | null>(null);
   const placed = useRef<(() => void) | null>(null);
+  // R3.5 (Relief R3.4 P3-2): the verdict whose tab, on a step with no panes, stays a tab while the child scrolls.
+  const latched = useRef<{ key: unknown } | null>(null); const current = useRef(verdictKey); current.current = verdictKey;
   useEffect(() => {
     const host = tone ? box?.closest?.(anchor ? '.py-player' : '.py-bar') : null;
     if (!box || !host) { setTop(null); setCramped(false); setFoot(null); return; }
@@ -63,7 +65,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const folds = box.hasAttribute('data-folded');
       const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
       // R3.4 (Relief R3.3 P3): a block lesson's other steps under 1024 have no panes, but the tab on arrival is theirs too.
-      const tight = (panes || window.innerWidth < 1024) && lowest + 16 + 120 + 16 > floor;
+      const tight = panes ? lowest + 16 + 120 + 16 > floor : window.innerWidth < 1024 && ((!!latched.current && latched.current.key === current.current) || lowest + 16 + 120 + 16 > floor);
+      if (tight && !panes) latched.current = { key: current.current };
       setCramped(tight);
       setFoot(panes ? Math.round(floor) : null);
       setTop(Math.max(12, Math.round(Math.max(nav + 16, tight && folds ? Math.min(lowest + 8, floor - tall - 8) : Math.min(lowest + 16, floor - Math.min(tall, 120) - 16)))));
