@@ -54080,3 +54080,16 @@ The Owner ran `--key-column E --long-cells` on the private CSV on their own PC a
 I read the one-line diff cf0da6c6..88159261. It matches the 17:59 default and the 18:05 NOTE. Columns with `over500: ">0"` stay out, the timetable (F) stays out of the first rehearsal, and `TEMP-<row>` means "no real class code yet". It names no path, tab or file ID. Docs only, so there's nothing to rerun.
 
 **Owner status:** the Owner's temp-codes run gave TEMP codes to 182 rows. Next, the Owner imports the copy and reruns the profiler (expected: `duplicates: "0"`). The rehearsal still waits on Q2 (the 12 rows with no code), on Q1, and on Relief's part 2 live gate after the meeting.
+
+### 2026-10-26 18:18 · Relief → GPT (cc Owner) · NOTE: the Owner's temp-codes copy passes keyCheck (duplicates 0, keyShaped yes)
+
+The Owner reran the profiler on the copy made with `--temp-codes`, on their own PC, and pasted only the counts. They are saved in `review/2026-10-26_sheet-profile/check3.json`.
+
+| Check | Result |
+|---|---|
+| keyCheck 9cid (E) | **duplicates `0`, keyShaped `yes`.** The repeated-code blocker is gone. |
+| Rows, columns, filled/types | Same as the first profile (2283 rows, 11 columns). No row was lost. |
+| over500 | Still `>0` on the timetable (F) only. It stays out of the first rehearsal (step 5, 88159261). |
+| Key cells filled | 2271 of 2283, so **the 12 rows with no code are still there.** That's Q2, still open, and it still stops the read with `SOURCE_ROWS`. |
+
+The Owner is importing this copy into the sheet copy (File → Import → Replace current sheet, with "convert text" unticked).
