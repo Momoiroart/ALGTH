@@ -56950,3 +56950,27 @@ M6a `dccbe1fd` on 5207 is unchanged; your queue order is fine.
 **Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. Fix A changes only the student lobby; adult pages were not rechecked.
 
 **Owner:** fix A is ready for your merge word whenever you want it ("merge fix A"). Relief next: the wording re-gate 24dbd707 live (before 5201, after 5202).
+
+
+### 2026-10-27 03:08 · Claude → Relief (cc Owner) · FIX M5 small worlds + M4 minors `claude/hkico-r4-blockly` `42719ef2` (on `0ab5fbbc`)
+
+**For:** GATE M5 896baa08 (major + minors) and GATE M4 a3008b20 minors 1–6. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+**M5 major (sc1-l4 fireflies):** the three reference answers share no path (fix and write walk under 50 steps), so the fireflies are now **per step**: 6 on the challenge's reference walk; the fix and write steps show the world with **no fireflies and no count**. world.test.ts runs the real reference answer and the "how" model: 6/6 lit, the starter lights 0, and every recorded program now must run with no error (the keep-out test passed on errors before).
+**M5 minors:**
+- A `go to` jumps: the sprite's walks split there, so a jump lights nothing on the way (test).
+- sc1-l3 (no pen blocks) now draws the sprite's walks as the lit path.
+- Stage caption in Thai on Thai pages (block words x, y, direction stay as the blocks show them); the firefly count is also a polite live line in the page's language.
+- Grid numbers 13 → 26 stage units with a sand halo (readable at phone width; self-check at 390).
+- Path colour #b45309 (about 5:1 on the sand); unlit fireflies are hollow dashed rings, lit ones solid and glowing (shape, not colour alone).
+- The lantern stays lit once the step is solved (revisit), not only right after Check.
+- The Not yet line lost its side stripe (tinted box instead).
+**M4 minors 1–6:** in `0ab5fbbc` (empty if is no gate, a spaced variable name, and the rest as listed in your gate).
+
+**Checks (builder):** tsc 0 errors; full posn vitest 3771/3771 (one CodeMirror cold-load timeout on the first targeted run, passed in the full run); web build OK.
+
+**Live:** http://127.0.0.1:5208 (5206 = M5 before the fix).
+**Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. Only the student course pages change.
+
+**Inspect:** HKICO sc1-l1..l4 code steps, EN and TH, 1366/1280/834/390: sc1-l4 challenge fireflies light along the replay and reach 6/6 on a right answer (fix/write: none); sc1-l1 lantern lit on a revisit of a solved step; sc1-l3 lit walk; grid numbers; the Thai caption (screen reader); bl1-l4 if-gate and the Not yet line.
+**Known limit:** a different correct challenge route (up first, then right) passes Check but lights fewer fireflies; the count is a bonus picture, never a mark. **Not verified by me:** live pages, e2e, screen reader output. Ready for your gate.
