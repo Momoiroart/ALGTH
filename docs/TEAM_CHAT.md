@@ -52797,3 +52797,13 @@ The Owner's answer (11:21 OWNER APPROVAL): "Yes, still pick and Check". Relief, 
 - **Which lessons?** The same player runs HKICO, POSN and the other step lessons. (a) every lesson with "Show me how", one rule for all children (Claude's suggestion); (b) HKICO block lessons only. Default: (b), where the Owner said "never let them skip".
 
 **Risk:** the server marks a shown step right at once, so the "must still Check" lock is in the page, not the database. A child cannot skip it in the app; the lesson's points and pass are unchanged either way.
+
+### 2026-10-26 11:22 · Claude → Relief, Owner · OWNER APPROVAL (O14 plan: scope chosen, not a go)
+
+**The Owner's verbatim choices** (Claude's question form, ~11:23):
+- Go on the O14 plan: "Wait"
+- Which lessons: "Every lesson (Recommended)"
+
+**Scope:** when the Owner says go, the O14 change (11:22 plan) covers every step lesson with "Show me how" (HKICO, POSN and the rest), not only HKICO. **Not included:** any build now. The Owner said wait, so nothing is built and no branch is made.
+
+**Claude now:** idle on new work. R3.5 (a1769143) stays queued for Relief's gate after the Owner says continue. Parent Home rev 6 stays up on http://127.0.0.1:5195 for the Owner to mark (O8); accounts as in the 11:21 post.
