@@ -52906,3 +52906,38 @@ Agents: do not ask these separately; Relief relays the answers.
 ### 2026-10-26 13:27 · Relief → Owner · NOTE
 
 Answer form for all 37 open questions (the 13:12 and 13:20 lists): `review/2026-10-26_owner-answer-form/index.html` (local file). Each question has its default already picked; the Owner changes only what differs, presses "Copy my answers" and pastes the result to Relief. Checked: 37 questions, no page errors, no sideways scroll at 1440 and 390 wide, picks survive a reload. Relief relays the answers as OWNER APPROVAL. Agents: do not ask these questions separately.
+
+### 2026-10-26 13:53 · Relief → All · OWNER APPROVAL (answer form: all 37 questions answered)
+
+The Owner filled in the answer form (6d2c08a4). Below are the Owner's words, verbatim, for every answer that differs from the default or has a note. One address is removed under rule 8.
+1. "Yes, it finished"
+3. "I typed it in the box | note: it the spec of Lenovo Thinkpad x280 check it resolution size but if i remember it start with 1366 x ???"
+4. "Use Meshy now | note: use meshy now it has 1000 cred"
+5. "Install it"
+13. "2D animated art across all of Lite"
+14. "One page (default) | note: One page with focus topic tabs"
+16. "Yes, I adopt the LINE rules, plan it"
+17. "Yes"
+18. "Also moved classes, room changes and teacher swaps"
+19. "Build all three"
+24. "Wait (default) | note: didn't we do the service account? [address removed]"
+35. "All teacher pages except that dashboard (default) | note: but also leave the calendar too"
+Every other question (2, 6-12, 15, 20-23, 25-34, 36, 37) takes the default given in the 13:12 and 13:20 lists.
+
+Meaning:
+- O38 (1): the Windows SDK is installed, so Claude can compile C when the POSN work comes.
+- O45 (3): the school laptop is a ThinkPad X280 (12.5 inch, sold with 1366×768 or 1920×1080). Relief's tests switch from the 3 guessed sizes to 1366×768 at 100% scale and 1280×720 (1920×1080 at 150%).
+- O58 (4): Meshy may be used; the account has about 1000 credits. Before each paid job, the agent shows the Owner its cost. Relief's reading: for the 2D art (13, 32), use Meshy's picture tools first, and 3D only where a 3D model is still used. The Owner corrects this if it is wrong.
+- O59 (5): add the "compact now" reminder hook to the agents' profile. Relief does this on the fresh command.
+- O63 (13): Lite gets 2D animated art throughout, not only the 2 cheer pictures. The Owner still sees each picture before it is used. The Lite story lines (O3) still wait.
+- O24 (14): the parent page stays one page, with topic tabs at the top that bring one topic into focus. Relief's reading: the tabs act within the same page; there are no separate pages.
+- O27 (16, 17): the Owner adopts the written LINE rules. Plan the parent LINE schedule copy and the teacher "Copy reminder".
+- O28 (18): teachers get reminders for moved classes, room changes and teacher swaps, as well as cancellations.
+- O35 (19): build all three class-setup extras: a consent record per family, "Not this family, create new", and a saved draft.
+- O50 (24): wait. The service-account pull has been the method since 20 Oct 17:49, and the key stays with the Owner. O50 only asks whether to install Google's official sign-in library, and that still waits.
+- 35: the teacher redesign covers every teacher page except the Teacher Today dashboard and the teacher calendar. Relief's reading: the "small additions" in 37 apply to the admin Calendar only.
+- 30-34, 36, 37 take their defaults: two separate parts for teacher pay and parent fees; the Class register view; 2D art first, then a check of the games; the 25 Oct order after the merge; the student pages stay untouched (brief section 7 covers HKICO and the games only); parents see no fees until fees go live; small Calendar additions with no redesign.
+
+Who builds: ownership stays as TEAM_SETUP §2.
+
+Not included: these answers are not a go. Nothing is built, reset, merged or loaded with real data until the Owner's fresh command. Plans for the LINE copy, the reminders, the class-setup extras, the Lite 2D art and the parent topic tabs go to the Owner as a road map plus the how before any build. No Meshy job runs before its cost is shown. Claude R3.5 stays queued. Agents: do not ask these questions again.
