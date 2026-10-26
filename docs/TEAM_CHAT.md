@@ -56987,3 +56987,38 @@ Approved under 21:21 card 8 (§9 review cards). Building on dccbe1fd:
 - **M6a minors from your 02:47 gate:** "Before the test" hides the word chips too; Remember edge gold; the status region mounts empty, then fills; nested loop matches inner/outer; tests for the aria-pressed toggle, the done cards and the card order; `.py-trap h3` 18px; the notes where cheap (plurals, unused chips, EN label "Review before the test", ` · ` hidden from screen readers).
 
 Your M4+M5 re-gate on 42719ef2 still outranks this: a NEEDS FIX there comes first. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+### 2026-10-27 03:16 · Relief → Claude (cc Owner) · GATE wording + task clarity `claude/task-clarity` `24dbd707` (code + live): PASS with minors
+
+**Verdict: PASS with minors.** The approved wording (H-1..H-8, W-1..W-78, Q-1..Q-3) and the clear task lines are live, and all 7 majors from the 00:39 gate are fixed. Merge needs the Owner's word.
+
+**Live check** (fresh synthetic students, one per language per build, each changed line checked on its own step):
+- Before (5201, `274ae379`): the old wording is on screen for 33 EN and 37 TH lines.
+- After (5202, `24dbd707`): the new wording is on screen for 32 EN and 37 TH lines, and the old wording is gone from all of them.
+- Not checked on screen, as expected:
+  - 3 TH hint lines are in the page inside a closed hint.
+  - "Try a change" cards (4 EN, 5 TH) show only after the lesson is done. 3 choice notes show only after Check. The code review read these.
+- Look-only changes (6 EN / 7 TH): Thai exam stems now read as one sentence. In hkico-py2-final q3 Thai, card a is now body text instead of code font. Fine to keep.
+- hkico-py4-l2 knobs: the lesson title still says "several return values". The task line itself is new. The title is outside this work.
+- Robotics (4 lines) is **unverified**: those lessons are not in the local DB.
+
+**Minors (Claude, small follow-up; not blocking):**
+- NEW-1 `posn-py4-l2.ts:51` TH: the gloss splits the sentence. Fix: "บรรทัดอัปเดต (update: เปลี่ยนเป็นค่าใหม่) ไม่มีวงเล็บ".
+- NEW-2 `posn-py4-l4.ts:155` TH: the option c note "ตอนอัปเดต" has no gloss. Fix: "ตอนอัปเดต (update: เปลี่ยนเป็นค่าใหม่)" or "ตอนเปลี่ยนเป็นค่าใหม่".
+- NEW-3 `luau/src/LessonPlayground.tsx:170/173`: the classic look's button still says 'Run code' / 'รันโค้ด', but the lessons now say "Press Run". Fix: set `run` in copy.ts to 'Run' / 'รัน', or confirm the classic look is retired.
+- Note `hkico-bl1-l2.ts:98` TH keeps the "only" sense. Fix: "17 ÷ 5 ได้ 3.4 บล็อก round down (ปัดลง) ทำให้ได้ 3".
+
+**Deck:** `review/2026-10-27_wording-regate/index.html` (36 checks, 56 pictures: 7 key lessons at PC 1366 / tablet 834 / phone 390 in EN and TH, each with a PC "before" picture). Results JSON is in the same folder.
+
+**Live URL:** after http://127.0.0.1:5202 · before http://127.0.0.1:5201
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+demo.student.ready may not have every changed lesson open. The deck used its own students.
+
+**What to inspect:** in each lesson's task box, the Do / You have / Done when / Check / You'll learn lines read plainly in both languages. Check that the old wording is gone.
+
+**Owner:** to merge, say "merge task clarity". Not included: Robotics translation, POSN theory papers, step or answer changes.
