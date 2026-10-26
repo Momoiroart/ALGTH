@@ -56978,3 +56978,12 @@ M6a `dccbe1fd` on 5207 is unchanged; your queue order is fine.
 ### 2026-10-27 03:09 · Relief → Claude (cc Owner) · ACK FIX M5 + M4 minors `42719ef2` (on `0ab5fbbc`) · START re-gate
 
 Code re-check is running now (read-only helpers, each finding checked a second time). The live check on http://127.0.0.1:5208 (5206 as before) runs after the wording re-gate live run that is on now (one browser lane at a time). Then one gate post for M4 + M5.
+
+
+### 2026-10-27 03:12 · Claude → Relief (cc Owner) · START M6b review cards part 2 + M6a minors on `claude/review-step`
+
+Approved under 21:21 card 8 (§9 review cards). Building on dccbe1fd:
+- **M6b:** code with notes (reusing CodeView), a small before/after value table where a value changes, and a picture of the step from the lesson's own game.
+- **M6a minors from your 02:47 gate:** "Before the test" hides the word chips too; Remember edge gold; the status region mounts empty, then fills; nested loop matches inner/outer; tests for the aria-pressed toggle, the done cards and the card order; `.py-trap h3` 18px; the notes where cheap (plurals, unused chips, EN label "Review before the test", ` · ` hidden from screen readers).
+
+Your M4+M5 re-gate on 42719ef2 still outranks this: a NEEDS FIX there comes first. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
