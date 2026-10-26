@@ -42,6 +42,17 @@ test('bad keys, long or non-text cells and too many rows name the sheet row and 
   assert.throws(() => rowsFromBatch(batch(['SYN-1'], ['x'.repeat(501)]), SOURCE), code('SOURCE_ROWS', 2, 4));
   assert.throws(() => rowsFromBatch(batch(['SYN-1'], [7]), SOURCE), code('SOURCE_ROWS', 2, 4));
   assert.throws(() => rowsFromBatch(batch(['A1', 'A2', 'A3', 'A4'], []), SOURCE), code('SOURCE_ROWS', 5));
+  // Trailing rows of spaces past the limit are blank, not too many rows.
+  assert.deepEqual(rowsFromBatch(batch(['A1', ' ', '', '  '], ['', ' ', ' ', '']), SOURCE).counts, { rows: 1, blank: 2 });
+  // A row whose stored text would pass the mirror's 32 KiB cell limit stops at that row.
+  const columnLetters = n => (n > 26 ? String.fromCharCode(64 + Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + (n - 1) % 26);
+  const big = 'ก'.repeat(500); // 3 bytes each: 40 x 1500 bytes is over 32 KiB
+  const many = Array.from({ length: 40 }, (_, i) => ({ column: columnLetters(i + 1), header: `H${i}`, field: i ? `f${i}` : 'classCode' }));
+  const head = { range: 'h', majorDimension: 'COLUMNS', values: many.map(c => [c.header]) };
+  const cols = many.map((_, i) => column([i ? big : 'SYN-1']));
+  assert.throws(() => rowsFromBatch({ valueRanges: [head, ...cols] }, { ...SOURCE, columns: many }), code('SOURCE_ROWS', 2));
+  const fits = many.map((_, i) => column([i ? 'ก'.repeat(200) : 'SYN-1']));
+  assert.equal(rowsFromBatch({ valueRanges: [head, ...fits] }, { ...SOURCE, columns: many }).counts.rows, 1);
   assert.throws(() => rowsFromBatch({ valueRanges: [HEADER] }, SOURCE), code('SOURCE_RANGE'));
   assert.throws(() => rowsFromBatch({ valueRanges: [HEADER, { range: 'x', majorDimension: 'ROWS', values: [['A']] }, column([])] }, SOURCE), code('SOURCE_RANGE'));
 });
@@ -85,8 +96,9 @@ test('HTTP answers map to codes; 401 drops the token; transport text never leaks
   const args = transport => ({ transport, auth: own, token: 't', fileId: FILE });
   await assert.rejects(readDriveVersion(args(answer(401))), code('ACCESS_REVOKED'));
   assert.equal(own.dropped, true);
-  for (const [status, expected] of [[403, 'ACCESS_REVOKED'], [404, 'SOURCE_MISSING'], [429, 'QUOTA'], [500, 'SOURCE_UNAVAILABLE']])
+  for (const [status, expected] of [[400, 'SOURCE_RANGE'], [403, 'ACCESS_REVOKED'], [404, 'SOURCE_MISSING'], [429, 'QUOTA'], [500, 'SOURCE_UNAVAILABLE']])
     await assert.rejects(readDriveVersion(args(answer(status))), code(expected));
+  await assert.rejects(readDriveVersion(args(answer(400))), error => error.transient === false); // a bad range is not retried
   await assert.rejects(readDriveVersion(args(async () => ({ status: 200, body: '{' }))), code('SOURCE_JSON'));
   const reader = createColumnReader({ sources: [SOURCE], auth, transport: async () => { throw new Error('secret transport text'); } });
   await assert.rejects(reader.readSource('synthetic-real'), code('SOURCE_UNAVAILABLE'));

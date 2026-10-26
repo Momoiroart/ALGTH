@@ -88,7 +88,7 @@ The runnable command is in the next section (R3–R7). It still needs Relief's g
 1. In the service account's Google Cloud project, turn on the **Google Sheets API** and the **Google Drive API**. Both are free. The command asks only for read-only access: `spreadsheets.readonly` and `drive.metadata.readonly`.
 2. If the source is an .xlsx file in Drive, open it and choose **File → Save as Google Sheets**. Use that copy, because an .xlsx stops with `SOURCE_NOT_SHEET`.
 3. Share that Google Sheet with the service-account email as **Viewer**.
-4. Keep the key JSON and the settings file in `D:/algth-secrets`. Never put them in a repository, Downloads, OneDrive, the chat or a review pack.
+4. Keep the key JSON and the settings file in `D:/algth-secrets`. The command refuses any other place, a network path, or a link that leads out of that folder. Never put them in a repository, Downloads, OneDrive, the chat or a review pack.
 5. Choose the columns with the profiler on your own PC. Write each column's letter, its exact header text and a field name.
 
 **Settings file** (`D:/algth-secrets/sheet-settings.json`; the values below are placeholders):
@@ -123,7 +123,7 @@ Rules: up to 5 sources and up to 40 columns each. Field names use letters, digit
 | 2 | `node rehearse-real-sheet.mjs setup --settings <file> --real-data` | Writes the field lists and limits, then turns the school and the sources on. |
 | 3 | `node rehearse-real-sheet.mjs run --settings <file> --real-data` | Reads each source once and records it. It prints rows, blank rows, version, state (`published`, `held` or `failed`), code and changed. |
 | 4 | `node rehearse-real-sheet.mjs status` | Shows each source's switch, last code and position, live rows, held copies and runs. |
-| 5 | `node rehearse-real-sheet.mjs rollback --settings <file> --source classdb --real-data` | Goes back to the previous published copy, turns that source off and writes an audit entry. |
+| 5 | `node rehearse-real-sheet.mjs rollback --settings <file> --source classdb --real-data` | Goes back to the copy that was live before the current one (from the run history, last 30 days), turns that source off and writes an audit entry. A second rollback straight after returns to the copy the first one left. |
 | 6 | `node rehearse-real-sheet.mjs stop` | The kill switch: turns everything off. It needs no settings file, so a broken file never blocks it. |
 
 Before any database step, every command proves its target: only the `algth-realdata` containers, loopback ports only, the `real-data` marker, and exactly one school. If a proof fails, the command stops with `REAL_STACK_*` and changes nothing. The demo stack and the cloud are never reached. A run whose sources are not all published ends with `failed RUN_NOT_PUBLISHED`. Use `status` and the codes to see why. Edit the sheet only when no run is going: an edit during a read gives `SOURCE_CHANGED`, and nothing is published.

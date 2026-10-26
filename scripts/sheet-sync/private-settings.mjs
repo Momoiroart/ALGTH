@@ -11,18 +11,22 @@ const KEY_BYTES = 16_384;
 const SOURCE_ID = /^[a-z0-9][a-z0-9-]{2,39}$/;
 const FIELD = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 const PLAIN = /^[^\p{Cc}\p{Cf}]{1,200}$/u;
-const SYNCED = /[\\/](downloads|onedrive[^\\/]*|dropbox|google drive|icloud[^\\/]*)([\\/]|$)/i;
+// Rule 2 and handbook: the Owner's secrets folder is the only allowed place (an allowlist, so no synced folder can slip in).
+export const SECRETS_ROOT = 'D:\\algth-secrets';
+const UNC = /^[\\/]{2}/;
 const invalid = (at = null) => Object.assign(new Error('SETTINGS_INVALID'), { code: 'SETTINGS_INVALID', at });
+const refused = () => Object.assign(new Error('PRIVATE_PATH'), { code: 'PRIVATE_PATH' });
 
-/** Refuses a path that is relative, inside a git checkout (any folder up to the drive root holding .git), or inside
- * Downloads or a synced folder; returns the real path. */
+/** Refuses a path that is relative, a network (UNC) path, whose real place (after every link and junction) is not inside
+ * SECRETS_ROOT, or that is inside a git checkout (any folder up to the drive root holding .git); returns the real path. */
 export function privatePath(path, { fs = nodeFs } = {}) {
-  if (typeof path !== 'string' || !isAbsolute(path)) throw Object.assign(new Error('PRIVATE_PATH'), { code: 'PRIVATE_PATH' });
+  if (typeof path !== 'string' || !isAbsolute(path) || UNC.test(path)) throw refused();
   let real;
-  try { real = fs.realpathSync(path); } catch { throw Object.assign(new Error('PRIVATE_MISSING'), { code: 'PRIVATE_MISSING' }); }
-  if (SYNCED.test(real)) throw Object.assign(new Error('PRIVATE_PATH'), { code: 'PRIVATE_PATH' });
+  try { real = fs.realpathSync.native(path); } catch { throw Object.assign(new Error('PRIVATE_MISSING'), { code: 'PRIVATE_MISSING' }); }
+  // Whole folder names, any letter case: D:\algth-secrets-old is not inside D:\algth-secrets.
+  if (UNC.test(real) || !real.replaceAll('/', '\\').toLowerCase().startsWith(`${SECRETS_ROOT.toLowerCase()}\\`)) throw refused();
   for (let folder = dirname(real); ; folder = dirname(folder)) {
-    if (fs.existsSync(join(folder, '.git'))) throw Object.assign(new Error('PRIVATE_PATH'), { code: 'PRIVATE_PATH' });
+    if (fs.existsSync(join(folder, '.git'))) throw refused();
     if (folder === parse(folder).root || dirname(folder) === folder) break;
   }
   return real;

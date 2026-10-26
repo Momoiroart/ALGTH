@@ -233,9 +233,9 @@ node --test .\google-auth.test.mjs .\sheets-reader.test.mjs .\pull-worker.test.m
 
 - `drive-version.mjs` (R3): the Drive file `version` is the revision. It is read before and after the values; a difference stops the read with `SOURCE_CHANGED`. A non-Google-Sheets file (an uploaded .xlsx) is `SOURCE_NOT_SHEET`.
 - `official-auth.mjs` (R4): the token from google-auth-library's JWT client, scopes `spreadsheets.readonly` and `drive.metadata.readonly`, codes only.
-- `private-settings.mjs` (R5): the settings and key files must be absolute paths outside any git folder, Downloads and synced folders; errors name the place (`sources[0].fileId`), never the value.
-- `column-reader.mjs` (R6): one `values:batchGet` of the header row plus each approved column. Every header must match exactly, keys must be unique, and cells must be text up to 500 characters; a failure names the sheet row and column.
-- `real-mirror-db.mjs` (R7): psql as postgres inside `supabase_db_algth-realdata`, so no Supabase key is needed. Before anything it proves loopback-only ports, the `real-data` marker and one school. Rows go in on stdin only.
+- `private-settings.mjs` (R5): the settings and key files must be absolute local paths whose real place (after every link and junction) is inside `D:\algth-secrets` (whole folder names, any letter case) and not in a git folder. A network (UNC) path is refused. Errors name the place (`sources[0].fileId`), never the value.
+- `column-reader.mjs` (R6): one `values:batchGet` of the header row plus each approved column. Every header must match exactly, keys must be unique, cells must be text up to 500 characters, and a row must fit the mirror's 32 KiB row limit; a failure names the sheet row (and column for a cell). Trailing rows of spaces only are blank and do not count against `maxRows`. An HTTP 400 (a bad tab or range) is `SOURCE_RANGE` and is not retried.
+- `real-mirror-db.mjs` (R7): psql as postgres inside `supabase_db_algth-realdata`, so no Supabase key is needed. Before anything it proves loopback-only ports, the `real-data` marker and one school. Rows go in on stdin only. Setup, stop and rollback each run as one transaction (`-1 -f -`). Rollback takes its target from the run history: the copy that was live before the current one. A rollback straight after a rollback returns to the copy the first one left.
 
 ```powershell
 pnpm install --frozen-lockfile   # once, in scripts/sheet-sync: google-auth-library 11.2.0 only

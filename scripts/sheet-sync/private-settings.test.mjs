@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPrivateSettings, loadServiceAccount, privatePath } from './private-settings.mjs';
 
-const SETTINGS = 'D:\\synthetic-secrets\\sheet-settings.json';
-const KEY = 'D:\\synthetic-secrets\\reader-key.json';
+// The allowed folder name only; these fake files never exist on disk.
+const SETTINGS = 'D:\\algth-secrets\\synthetic-settings.json';
+const KEY = 'D:\\algth-secrets\\synthetic-key.json';
 const source = (more = {}) => ({ sourceId: 'synthetic-real', fileId: 'SYNTHETIC_FILE_ID_0000000001', tab: 'Synthetic', mappingVersion: 1, maxRows: 100,
   keyField: 'classCode', columns: [{ column: 'B', header: 'Synthetic Code', field: 'classCode' }, { column: 'D', header: 'Synthetic Room', field: 'roomCode' }], ...more });
-/** A fake file system: files by path, and the folders that hold a .git entry. */
-function fakeFs(files, { git = [] } = {}) {
+/** A fake file system: files by path, links (path to real place), and the folders that hold a .git entry. */
+function fakeFs(files, { git = [], links = {} } = {}) {
   return {
-    realpathSync: path => { if (!(path in files)) throw new Error('missing'); return path; },
+    realpathSync: { native: path => { if (path in links) return links[path]; if (!(path in files)) throw new Error('missing'); return path; } },
     existsSync: path => git.some(folder => path === `${folder}\\.git`),
     statSync: path => ({ size: Buffer.byteLength(files[path]) }),
     readFileSync: path => files[path],
@@ -24,14 +25,19 @@ test('a valid file gives the key path and each source with header row 1 by defau
   assert.deepEqual(settings.sources, [{ ...source(), headerRow: 1 }]);
 });
 
-test('relative, missing, checked-in and synced paths are refused before reading', () => {
-  const fs = fakeFs({ [SETTINGS]: '{}', 'D:\\repo\\inside\\s.json': '{}', 'C:\\Users\\x\\Downloads\\s.json': '{}', 'C:\\Users\\x\\OneDrive - School\\s.json': '{}' },
-    { git: ['D:\\repo'] });
+test('only a real place inside D:\\algth-secrets is allowed: relative, network, linked-out, look-alike and checked-in paths are refused', () => {
+  const outside = ['D:\\repo\\inside\\s.json', 'C:\\Users\\x\\Downloads\\s.json', 'C:\\Users\\x\\OneDrive - School\\s.json', 'D:\\algth-secrets-old\\s.json',
+    'D:\\algth-secretsX.json', '\\\\server\\share\\algth-secrets\\s.json', '//server/share/s.json', 'D:\\algth-secrets\\repo\\s.json'];
+  const fs = fakeFs({ [SETTINGS]: '{}', 'd:\\ALGTH-SECRETS\\upper.json': '{}', ...Object.fromEntries(outside.map(path => [path, '{}'])) }, {
+    git: ['D:\\repo', 'D:\\algth-secrets\\repo'],
+    // A junction inside the folder that leads to a synced folder or a network share.
+    links: { 'D:\\algth-secrets\\to-onedrive.json': 'C:\\Users\\x\\OneDrive\\s.json', 'D:\\algth-secrets\\to-share.json': '\\\\server\\share\\s.json' } });
   assert.throws(() => privatePath('sheet-settings.json', { fs }), code('PRIVATE_PATH'));
-  assert.throws(() => privatePath('D:\\nowhere.json', { fs }), code('PRIVATE_MISSING'));
-  for (const path of ['D:\\repo\\inside\\s.json', 'C:\\Users\\x\\Downloads\\s.json', 'C:\\Users\\x\\OneDrive - School\\s.json'])
-    assert.throws(() => privatePath(path, { fs }), code('PRIVATE_PATH'));
+  assert.throws(() => privatePath('D:\\algth-secrets\\nowhere.json', { fs }), code('PRIVATE_MISSING'));
+  for (const path of [...outside, 'D:\\algth-secrets\\to-onedrive.json', 'D:\\algth-secrets\\to-share.json'])
+    assert.throws(() => privatePath(path, { fs }), code('PRIVATE_PATH'), path);
   assert.equal(privatePath(SETTINGS, { fs }), SETTINGS);
+  assert.equal(privatePath('d:\\ALGTH-SECRETS\\upper.json', { fs }), 'd:\\ALGTH-SECRETS\\upper.json');
 });
 
 test('a large or broken file is refused without showing its contents', () => {

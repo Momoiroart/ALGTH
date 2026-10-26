@@ -29,6 +29,7 @@ export async function getJson({ transport, auth, token, url, maxBytes, signal })
   if (signal?.aborted) throw failure('READ_ABORTED');
   const response = await transport({ url, method: 'GET', headers: { Authorization: `Bearer ${token}` }, signal, maxBytes, redirect: 'error' });
   if (signal?.aborted) throw failure('READ_ABORTED');
+  if (response?.status === 400) throw failure('SOURCE_RANGE'); // a bad tab or range name: retrying cannot help
   if (response?.status === 401) { auth.invalidate?.(); throw failure('ACCESS_REVOKED'); }
   if (response?.status === 403) throw failure('ACCESS_REVOKED');
   if (response?.status === 404) throw failure('SOURCE_MISSING');

@@ -43,7 +43,7 @@ export function createRealMirrorDb({ exec = execute } = {}) {
   let school = null;
   async function psql(sql, single = false) {
     const result = await exec('docker', ['exec', '-i', CONTAINER, 'psql', '-U', 'postgres', '-d', 'postgres', '-X', '-qAt',
-      '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate', ...(single ? ['-1'] : [])], { input: sql });
+      '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate', ...(single ? ['-1', '-f', '-'] : [])], { input: sql }); // -1 acts on -f only
     // VERBOSITY=sqlstate: an error line is "ERROR:  <SQLSTATE>" and nothing else.
     if (result.code !== 0) throw failure(/ERROR:\s+([0-9A-Z]{5})/.exec(result.stderr)?.[1] ?? 'DB_UNAVAILABLE');
     return result.stdout.trim();
@@ -101,16 +101,20 @@ insert into sheet_private.settings(org_id, enabled) values (${literal(org)}, tru
 update sheet_private.sources set enabled=false where org_id=${literal(org)};`, true);
   }
 
-  /** Points one source back at the copy that was live before the current one (30-day window), turns the source off and
-   * records the run and an audit entry, in one transaction. Returns the number of rows that left the live copy. */
+  /** Points one source back at the copy that was live before the current one (the run history, 30-day window), turns the
+   * source off and records the run and an audit entry, in one transaction. Returns the number of rows that left the live
+   * copy. A rollback straight after a rollback returns to the copy the first one left. */
   async function rollback(sourceId) {
     const org = proven();
     const id = literal(sourceId);
+    // Every run records from_snapshot (live before) and to_snapshot (live after); held, failed and unchanged runs have both equal.
     const out = await psql(`do $$ declare v_src sheet_private.sources; v_to uuid; v_gone integer; begin
  select * into v_src from sheet_private.sources t where t.id=${id} and t.org_id=${literal(org)} for update;
  if v_src.id is null or v_src.published_id is null then raise exception 'Not found' using errcode='P0002'; end if;
- select t.id into v_to from sheet_private.snapshots t where t.source_id=v_src.id and t.state='published' and t.expires_at>now()
-  and t.created_at<(select c.created_at from sheet_private.snapshots c where c.id=v_src.published_id) order by t.created_at desc limit 1;
+ select r.from_snapshot into v_to from sheet_private.runs r where r.source_id=v_src.id and r.to_snapshot=v_src.published_id
+  and r.from_snapshot is distinct from r.to_snapshot order by r.ended_at desc limit 1;
+ if not exists(select 1 from sheet_private.snapshots t where t.id=v_to and t.source_id=v_src.id and t.state='published'
+  and t.expires_at>now()) then v_to:=null; end if;
  if v_to is null then raise exception 'Snapshot unavailable' using errcode='P0002'; end if;
  v_gone:=sheet_private.repoint(v_src.id, v_to);
  update sheet_private.sources set enabled=false where id=v_src.id;

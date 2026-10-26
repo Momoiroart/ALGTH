@@ -94,27 +94,29 @@ test('setup, stop, rollback and status run in this school only, as single transa
     columns: [{ column: 'B', header: 'Synthetic Code', field: 'classCode' }, { column: 'D', header: 'Synthetic Room', field: 'roomCode' }] };
   assert.equal(await db.setup([source]), 1);
   const setup = calls.at(-1);
-  assert.ok(setup.args.includes('-1'));
+  assert.equal(setup.args.slice(-3).join(' '), '-1 -f -'); // one transaction needs -f
   assert.ok(setup.input.includes("array['classCode','roomCode']::text[]"));
   assert.ok(setup.input.includes(`where sheet_private.sources.org_id=excluded.org_id`));
   assert.ok(!setup.input.includes('Synthetic Code'), 'headers stay in the private settings file');
 
   await db.stop();
-  assert.ok(calls.at(-1).args.includes('-1'));
+  assert.equal(calls.at(-1).args.slice(-3).join(' '), '-1 -f -'); // one transaction needs -f
   assert.ok(calls.at(-1).input.includes(`set enabled=false, updated_at=now() where org_id='${ORG}'`));
 
   assert.equal(await db.rollback("synthetic-real'x"), 7);
   const rollback = calls.at(-1);
-  assert.ok(rollback.args.includes('-1'));
+  assert.equal(rollback.args.slice(-3).join(' '), '-1 -f -'); // one transaction needs -f
   assert.ok(rollback.input.includes("t.id='synthetic-real''x'"));
   assert.ok(rollback.input.includes("'sheet.rolled_back'"));
+  assert.ok(rollback.input.includes('r.to_snapshot=v_src.published_id'), 'the target comes from the run history, not creation time');
+  assert.ok(!rollback.input.includes('created_at'));
 
   assert.deepEqual(await db.status(), [{ source: 'synthetic-real', enabled: false }]);
   assert.ok(calls.at(-1).input.includes(`where s.org_id='${ORG}'`));
 });
 
 test('a database error comes back as its SQLSTATE only', async () => {
-  const { exec } = fakeExec({ sql: [['do $$', { code: 3, stdout: '', stderr: 'ERROR:  P0002\n' }]] });
+  const { exec } = fakeExec({ sql: [['do $$', { code: 3, stdout: '', stderr: 'psql:<stdin>:2: ERROR:  P0002\n' }]] }); // the -f form names the line
   const db = createRealMirrorDb({ exec });
   await db.guard();
   await assert.rejects(db.rollback('synthetic-real'), code('P0002'));

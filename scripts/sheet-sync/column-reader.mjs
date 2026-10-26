@@ -5,6 +5,7 @@ import { asFailure, failure, FILE_ID, getJson, readDriveVersion } from './drive-
 const CELL_CHARS = 500;
 const KEY = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const BODY_BYTES = 8 * 1024 * 1024;
+const ROW_BYTES = 32_768; // snapshot_rows.cells check in the mirror migration
 
 /** Column letters to a one-based number: A = 1, Z = 26, AA = 27. */
 export function columnNumber(letters) {
@@ -45,10 +46,13 @@ export function rowsFromBatch(data, { headerRow, columns, keyField, maxRows }) {
     if (cells.length > 1 || (cells.length === 1 && !Array.isArray(cells[0]))) throw failure('SOURCE_RANGE');
     return cells[0] ?? [];
   });
-  const length = Math.max(0, ...values.map(cells => cells.length));
+  const all = Math.max(0, ...values.map(cells => cells.length));
+  // Trailing rows of spaces only are blank, not data, so they never count against maxRows.
+  let length = all;
+  while (length && values.every(cells => typeof (cells[length - 1] ?? '') === 'string' && (cells[length - 1] ?? '').trim() === '')) length--;
   if (length > maxRows) throw failure('SOURCE_ROWS', headerRow + maxRows + 1);
   const rows = [], keys = new Set();
-  let blank = 0;
+  let blank = Math.min(all, maxRows) - length;
   for (let index = 0; index < length; index++) {
     const row = headerRow + 1 + index;
     const cells = values.map(cells => cells[index] ?? '');
@@ -60,7 +64,10 @@ export function rowsFromBatch(data, { headerRow, columns, keyField, maxRows }) {
     const key = cells[keyAt].trim();
     if (!KEY.test(key) || keys.has(key)) throw failure('SOURCE_ROWS', row, columnNumber(columns[keyAt].column));
     keys.add(key);
-    rows.push(Object.fromEntries(columns.map(({ field }, at) => [field, at === keyAt ? key : cells[at]])));
+    const record = Object.fromEntries(columns.map(({ field }, at) => [field, at === keyAt ? key : cells[at]]));
+    // The mirror stores a row as jsonb text of at most ROW_BYTES; that text adds one space per ':' and per ','.
+    if (Buffer.byteLength(JSON.stringify(record)) + 2 * columns.length > ROW_BYTES) throw failure('SOURCE_ROWS', row);
+    rows.push(record);
   }
   return { rows, counts: { rows: rows.length, blank } };
 }
