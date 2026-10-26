@@ -12,8 +12,8 @@ export function CopyReminder({ teacherId }: { teacherId: string }) {
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [error, setError] = useState(false);
   const text = useRef<HTMLTextAreaElement>(null), trigger = useRef<HTMLButtonElement>(null);
   const address = `${window.location.origin}/teach/logs`;
-  // The text shows selected, so copying by hand works when the clipboard does not.
-  useEffect(() => { text.current?.select(); }, [facts, lang]);
+  // Only when the clipboard fails: the text is focused and selected so copying by hand works.
+  useEffect(() => { if (error && facts) { text.current?.focus(); text.current?.select(); } }, [facts, error]);
   const copy = async () => {
     if (busy) return;
     setBusy(true); setMessage(''); setError(false);
@@ -26,22 +26,25 @@ export function CopyReminder({ teacherId }: { teacherId: string }) {
       catch { setError(true); setMessage(lp.reminderSelect); }
     } catch (reason) {
       const code = (reason as { code?: unknown } | null)?.code;
-      setError(true); setMessage(code === '55000' ? lp.reminderOff : code === '42501' ? lp.reminderDenied : lp.reminderFailed);
+      // A failed Copy again must not leave the old text on show as if it were current.
+      setFacts(null); setError(true); setMessage(code === '55000' ? lp.reminderOff : code === '42501' ? lp.reminderDenied : lp.reminderFailed);
     } finally { setBusy(false); }
   };
+  const close = () => { setFacts(null); setMessage(''); setError(false); trigger.current?.focus(); };
   return <div className="report-reminder">
-    <button ref={trigger} type="button" disabled={busy} aria-expanded={!!facts} onClick={() => void copy()}>
+    <button ref={trigger} type="button" aria-disabled={busy} aria-expanded={!!facts} aria-controls={facts ? `${id}-panel` : undefined}
+      onClick={() => void copy()}>
       <Copy size={16} aria-hidden="true" />{facts ? lp.copyAgain : lp.copyReminder}</button>
     {message && <p role={error ? 'alert' : 'status'}>{message}</p>}
-    {facts && <div className="report-reminder-panel">
+    {facts && <div id={`${id}-panel`} className="report-reminder-panel" onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
       <p className="ops-muted">{lp.reminderHelp}</p>
       <div className="admin-segments" role="group" aria-label={lp.textIn}>
         {(['en', 'th'] as const).map(l => <button key={l} type="button" lang={l} aria-pressed={lang === l}
-          onClick={() => { setLang(l); setMessage(''); }}>{l === 'en' ? 'English' : 'ไทย'}</button>)}
+          onClick={() => { if (l !== lang) { setLang(l); setError(false); setMessage(lp.reminderLanguage); } }}>{l === 'en' ? 'English' : 'ไทย'}</button>)}
       </div>
       <label htmlFor={`${id}-text`}>{lp.reminderLabel}</label>
       <textarea id={`${id}-text`} ref={text} readOnly lang={lang} rows={Math.min(facts.lines.length + 4, 12)} value={reminderText(lang, facts, address)} />
-      <button type="button" onClick={() => { setFacts(null); setMessage(''); trigger.current?.focus(); }}>{lp.close}</button>
+      <button type="button" onClick={close}>{lp.close}</button>
     </div>}
   </div>;
 }

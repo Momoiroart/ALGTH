@@ -8,7 +8,8 @@
 alter table public.ops_settings add column report_reminder_enabled boolean not null default false;
 
 -- Admin: the teacher's started, scheduled meetings with no report beyond a plain draft (the Reports "Not written" rule),
--- oldest first. Refuses anyone but an admin of the school (42501), and everyone while the switch is off (55000).
+-- oldest first. Refuses anyone but an admin of the school (42501), everyone while the switch is off (55000), and a
+-- teacher outside the admin's school (22023).
 create function public.report_reminder(p_teacher uuid) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org uuid:=public.current_org(); n integer; v_lines jsonb;
@@ -16,7 +17,8 @@ begin
  if auth.uid() is null or v_org is null or not public.has_role('admin',v_org) then raise exception 'Admin required' using errcode='42501'; end if;
  if not exists(select 1 from public.ops_settings where org_id=v_org and report_reminder_enabled) then
   raise exception 'Reminder off' using errcode='55000'; end if;
- if p_teacher is null then raise exception 'Invalid teacher' using errcode='22023'; end if;
+ if p_teacher is null or not exists(select 1 from public.profiles where org_id=v_org and id=p_teacher) then
+  raise exception 'Invalid teacher' using errcode='22023'; end if;
  with m as (
   select s.id,s.starts_at,c.code from public.sessions s join public.classes c on c.org_id=s.org_id and c.id=s.class_id
   where s.org_id=v_org and s.teacher_id=p_teacher and s.status='scheduled' and s.starts_at<=now()

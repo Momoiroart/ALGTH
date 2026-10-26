@@ -10,7 +10,7 @@ export const reminderShown = (settings: readonly Row[] | null | undefined) =>
 /** Anything else from the server is refused, so no extra field can reach the text. */
 export function reminderFacts(value: unknown): ReminderFacts {
   const v = value as { total?: unknown; lines?: unknown } | null;
-  if (!v || !Number.isInteger(v.total) || !Array.isArray(v.lines) || v.lines.length > 20 || (v.total as number) < v.lines.length) throw new Error('reminder_failed');
+  if (!v || Object.keys(v).sort().join() !== 'lines,total' || !Number.isInteger(v.total) || !Array.isArray(v.lines) || v.lines.length > 20 || (v.total as number) < v.lines.length) throw new Error('reminder_failed');
   const lines = v.lines.map((line: { code?: unknown; starts_at?: unknown }) => {
     if (!line || Object.keys(line).sort().join() !== 'code,starts_at' || (line.code !== null && typeof line.code !== 'string')
       || typeof line.starts_at !== 'string' || !Number.isFinite(Date.parse(line.starts_at))) throw new Error('reminder_failed');
@@ -26,7 +26,7 @@ export function reminderText(locale: 'en' | 'th', facts: ReminderFacts, address:
   const rows = facts.lines.map((l) => `• ${l.code ?? (locale === 'th' ? '(ไม่มีรหัสคลาส)' : '(no class code)')} · ${when.format(new Date(l.starts_at))}`);
   return (locale === 'th' ? [
     `แจ้งเตือนจากฝ่ายธุรการ: มีรายงานการสอน ${facts.total} รายการที่ยังไม่ได้เขียน`, ...rows, ...(more > 0 ? [`และอีก ${more} รายการ`] : []),
-    `เขียนรายงานได้ที่: ${address}`, 'ขอบคุณ',
+    `รบกวนเขียนรายงานได้ที่: ${address}`, 'ขอบคุณ',
   ] : [
     `Reminder from the school office: ${facts.total === 1 ? '1 class report' : `${facts.total} class reports`} still to write.`, ...rows,
     ...(more > 0 ? [`…and ${more} more.`] : []), `Please write them here: ${address}`, 'Thank you!',

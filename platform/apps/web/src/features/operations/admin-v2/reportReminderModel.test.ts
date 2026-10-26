@@ -14,6 +14,7 @@ describe('card 13 copy reminder', () => {
   it('refuses any extra field, more than 20 lines or a bad date', () => {
     expect(reminderFacts({ total: 21, lines })).toEqual({ total: 21, lines });
     expect(() => reminderFacts({ total: 1, lines: [{ code: 'rmd201', starts_at: '2026-10-01T03:00:00Z', name: 'Planted Pupil' }] })).toThrow();
+    expect(() => reminderFacts({ total: 21, lines, teacher: 'Planted Teacher' })).toThrow();
     expect(() => reminderFacts({ total: 21, lines: [...lines, lines[0]] })).toThrow();
     expect(() => reminderFacts({ total: 1, lines: [{ code: 'rmd201', starts_at: 'soon' }] })).toThrow();
     expect(() => reminderFacts({ total: 0, lines: [lines[0]] })).toThrow();
@@ -31,6 +32,6 @@ describe('card 13 copy reminder', () => {
     expect(th).toContain('มีรายงานการสอน 1 รายการที่ยังไม่ได้เขียน');
     expect(th).toContain('• rmd201 · ');
     expect(th).not.toContain('และอีก');
-    expect(th).toContain('เขียนรายงานได้ที่: https://school.example/teach/logs');
+    expect(th).toContain('รบกวนเขียนรายงานได้ที่: https://school.example/teach/logs');
   });
 });
