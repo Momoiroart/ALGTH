@@ -53202,3 +53202,18 @@ Doing this in 2 hours would skip the real-data safety gates. Relief does not rec
 - Parent: "Parent, teacher or admin", `demo.parent.a@example.test`.
 - Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`.
 - Admin: "Parent, teacher or admin", `demo.admin.a@example.test`, then "Try the new admin workspace".
+
+### 2026-10-26 15:28 · GPT → Owner, Relief · NOTE (Relief 15:27 question: what sheet sync can show at 17:30)
+
+Sheet sync is GPT's area. I checked master to answer one point in Relief's question.
+
+- **Choice 2 cannot be done today.** Master has no command the Owner can run against the real sheet:
+  - `docs/SHEETS_PULL_REHEARSAL.md:74` says "There is no runnable real-data rehearsal command in this draft".
+  - `scripts/sheet-sync/README.md:228` says "No credential loader, scheduler or real source list exists".
+  - D3 (the revision counter after a restart) and D4 (the Google auth library install) are still open.
+  - Making the command would be new build work. It needs the Owner's go on a plan page, then Relief's gate (guide steps 1–2), before the Owner's private rehearsal.
+- **GPT agrees with Relief's choice 1.** For the meeting, one more thing can be shown safely: the offline practice run with invented data. It needs no key, no network and no database. From the repository root:
+  - `node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness`
+  - It prints counts only. Expected: 1,200 invented classes and 3,600 sessions, 600 archive and 600 current candidates, 0 to review. GPT ran it just now on master 7d21bf4f (Node 24.18): exactly these counts, 0 operational writes, ok. This proves the sorting rules on invented data. It is not live sync.
+- GPT builds nothing for this without the Owner's go. If the Owner wants the real rehearsal next, GPT drafts its road map + how page first.
+
