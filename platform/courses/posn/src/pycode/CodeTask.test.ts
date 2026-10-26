@@ -1035,7 +1035,10 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
       // R3.3 (Relief R3.2 P2-B, P2-A, P2-C): Scratch's boxes beside the sprite, the sentence's and the runner line's rows kept;
       // the tray's foot on the panes; a folded verdict's focus on its tab.
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(54px,auto)}',
-      '.py-player[data-kind=code][data-blocks=scratch] .pc-game{grid-template-columns:minmax(0,1fr) fit-content(50%);grid-template-rows:auto minmax(0,1fr) minmax(66px,auto)}',
+      '.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-columns:minmax(0,1fr) fit-content(50%);grid-template-rows:auto minmax(0,1fr) minmax(4.625rem,auto)}',
+      // R3.4 (Relief R3.3 P3): two lines of the sentence are kept, short screens and wide ones too.
+      '.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(4.125rem,auto)}',
+      '.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(5.125rem,auto)}',
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1/3;grid-column:1}',
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game ul{flex-direction:column;flex-wrap:nowrap;gap:6px}',
       '.py-player[data-kind=code][data-pane] .py-tray[data-side]:not([data-folded])>.py-verdict{max-height:calc(var(--tray-foot,100dvh) - var(--tray-top) - 16px)}',
@@ -1071,6 +1074,32 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     // Classes and attributes (with :not's argument) of each: the hide has one more, so it wins wherever it is in the file.
     const weight = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:not\(|:empty/g) ?? []).filter(each => each !== ':not(').length;
     expect(weight(hide.slice(0, hide.indexOf('{')))).toBe(weight(grid.slice(0, grid.indexOf('{'))) + 1);
+  });
+  it('R3.4 (Relief R3.3 P1-1, P3): Scratch\'s columns outrank the shared game rule, and each R3.3 rule is in its own @media block', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
+    const weight = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:not\(|:empty/g) ?? []).filter(each => each !== ':not(').length;
+    const shared = '.py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0;grid-template-columns:auto minmax(0,1fr)';
+    const columns = '.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-columns:minmax(0,1fr) fit-content(50%)';
+    expect(css.indexOf(columns)).toBeGreaterThan(css.indexOf(shared)); expect(css.indexOf(shared)).toBeGreaterThan(0);
+    expect(weight(columns.slice(0, columns.indexOf('{')))).toBe(weight(shared.slice(0, shared.indexOf('{')))); // equal: the later one wins
+    // The innermost @media block a rule sits in (null: none).
+    const media = (rule: string) => {
+      const at = css.indexOf(rule); expect(at).toBeGreaterThan(0);
+      for (let start = css.lastIndexOf('@media', at); start >= 0; start = css.lastIndexOf('@media', start - 1)) {
+        const open = css.indexOf('{', start); let depth = 0;
+        for (let each = open; each < at; each++) depth += css[each] === '{' ? 1 : css[each] === '}' ? -1 : 0;
+        if (depth > 0) return css.slice(start + 7, open).trim();
+      }
+      return null;
+    };
+    expect(media(columns)).toBe('(min-width:1024px)');
+    expect(media('.py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:column}')).toBe('(min-width:1024px)');
+    expect(media('minmax(0,1fr) minmax(5.125rem,auto)}')).toBe('(min-width:2200px)');
+    for (const rule of ['minmax(0,1fr) minmax(4.125rem,auto)}', '.py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{position:absolute;', '.py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}'])
+      expect(media(rule)).toBe('(min-width:1024px) and (max-height:800px)');
+    expect(media('{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}')).toBe('(min-width:1024px) and (max-height:719px)');
+    expect(media('.py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px')).toBeNull();
+    expect(media('.py-tray[data-side]:not([data-folded])>.py-verdict{max-height:calc(var(--tray-foot,100dvh)')).toBeNull();
   });
 });
 
@@ -1154,6 +1183,29 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('664px'); // 800 - 120 - 16, as before R3.2
     expect((reactProps(box).style as unknown as Record<string, string>)['--tray-foot']).toBeUndefined();
   });
+  it('R3.4 (Relief R3.3 P3): a block step with no panes under 1024 (predict, choice) still gets the tab on arrival', async () => {
+    (window as { innerWidth?: number }).innerWidth = 390;
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 200;
+    const top = await tray(TRAY_ANCHOR);
+    expect(dom.all().find(each => each.attributes.class === 'py-tray')!.attributes['data-folded']).toBe('true');
+    expect(top()).toBe('711px');
+  });
+  it('R3.4 (Relief R3.3 P2-1): a pane switch places it again, so the Run row the new pane shows is the foot', async () => {
+    const kept = globalThis.MutationObserver; const seen: { fire: () => void; node: unknown; options: MutationObserverInit }[] = [];
+    vi.stubGlobal('MutationObserver', class { constructor(readonly fire: () => void) {} observe(node: unknown, options: MutationObserverInit) { seen.push({ fire: this.fire, node, options }); } disconnect() {} });
+    try {
+      const foot = () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>)['--tray-foot'];
+      // Check on the Screen pane: no Run row on screen, so the foot is the screen's.
+      shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 150 }] }; tall = 400;
+      await tray(TRAY_ANCHOR);
+      expect(foot()).toBe('800px');
+      const pane = seen.filter(each => each.node === host);
+      expect(pane.map(each => each.options)).toEqual([{ attributes: true, attributeFilter: ['data-pane'] }]);
+      // Task, then Blocks: the host keeps its size (no resize), but the Run row is back.
+      shown = { ...shown, '.pc-run-row': [{ bottom: 815 - 30 }] }; await act(async () => { pane[0].fire(); });
+      expect(foot()).toBe('745px');
+    } finally { vi.stubGlobal('MutationObserver', kept); }
+  });
   it('R3.2 (Relief R3.1 P2-4): the runner line is an anchor', () => {
     expect(TRAY_ANCHOR.split(', ')).toEqual(['.py-tasknav', '.py-panes', '.pc-replay', '.pc-ev-line', '.py-runner-now']);
   });
@@ -1211,7 +1263,7 @@ describe('HKICO R2.1: a block step\'s side tray is placed again as its stage cha
     expect(top()).toBe('96px'); // nothing measured in the slot yet: 16px under the nav
     // R3.1 (Relief R3 P2-4): the replay and the sentence take rows the slot kept, so the slot's size does not change; their
     // nodes arriving place the tray under the sentence, with no resize.
-    expect(mutations.map(each => [each.node, each.options])).toEqual([[slot, { childList: true, subtree: true }]]);
+    expect(mutations.map(each => [each.node, each.options])).toEqual([[slot, { childList: true, subtree: true }], [slot.parentNode, { attributes: true, attributeFilter: ['data-pane'] }]]);
     bottoms = { ...bottoms, 'pc-replay': 400, 'pc-ev-line': 440 }; await act(async () => { mutations.forEach(each => each.fire()); });
     expect(top()).toBe('456px');
     // R3.2 (Relief R3.1 P2-4): the runner line under the replay (Blockly in Thai at 1024) is cleared too.

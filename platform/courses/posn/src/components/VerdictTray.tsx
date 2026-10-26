@@ -62,7 +62,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const floor = panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
       const folds = box.hasAttribute('data-folded');
       const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
-      const tight = panes && lowest + 16 + 120 + 16 > floor;
+      // R3.4 (Relief R3.3 P3): a block lesson's other steps under 1024 have no panes, but the tab on arrival is theirs too.
+      const tight = (panes || window.innerWidth < 1024) && lowest + 16 + 120 + 16 > floor;
       setCramped(tight);
       setFoot(panes ? Math.round(floor) : null);
       setTop(Math.max(12, Math.round(Math.max(nav + 16, tight && folds ? Math.min(lowest + 8, floor - tall - 8) : Math.min(lowest + 16, floor - Math.min(tall, 120) - 16)))));
@@ -75,8 +76,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     // A pane switch or a new verdict body changes what the panel must clear; so does a Run that adds the replay, or a pane
     // switch that shows or hides the stage, in the game slot (R2.1, Relief 03:59 P2 2: the host's own size stays the same).
     // R3.1: the slot keeps the replay's and the sentence's rows before a Run, so their arrival is seen as added nodes.
+    // R3.4 (Relief R3.3 P2-1): a pane switch moves the Run row (the foot) with no size change, so the pane is watched too.
     const added = anchor && typeof MutationObserver !== 'undefined' ? new MutationObserver(place) : null;
-    if (anchor) { watch?.observe(panel); watch?.observe(box); host.querySelectorAll('.pc-game-slot').forEach(slot => { watch?.observe(slot); added?.observe(slot, { childList: true, subtree: true }); }); }
+    if (anchor) { watch?.observe(panel); watch?.observe(box); host.querySelectorAll('.pc-game-slot').forEach(slot => { watch?.observe(slot); added?.observe(slot, { childList: true, subtree: true }); }); added?.observe(host, { attributes: true, attributeFilter: ['data-pane'] }); }
     placed.current = place;
     return () => { placed.current = null; window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); added?.disconnect(); };
   }, [box, tone, anchor]);
