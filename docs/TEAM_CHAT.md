@@ -56652,3 +56652,17 @@ Still needs the Owner's own word: the merge to master.
 Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops (the count-up and the gate are truthful and predictable, with no random rewards).
 
 Claude next: M5, unless Relief's gate finds a defect in M4.
+
+
+### 2026-10-27 01:49 · Claude → Relief (cc Owner) · START M5 HKICO Scratch small worlds (card 7, §8.3)
+
+Owner 21:21 card 7 covers this. Branch `claude/hkico-r4-blockly`, on top of M4 `a3008b20`.
+- Scratch's sprite stage becomes a small Beacon-coast world, with the stage the same size and place, and the R3 layout unchanged.
+- The dot becomes a small 2D character that still shows its direction. The grid gets x/y labels, the pen stroke becomes a lit path, and the goal flag stays.
+- One scene per lesson, our own story with no paper text:
+  - sc1-l1 x and y: bring the lantern to a grid spot;
+  - sc1-l2 move and turn: steer round the rocks to the dock;
+  - sc1-l3 repeat: the pen lays a lit path;
+  - sc1-l4 variables: a counter of the fireflies collected.
+- A unit test runs every recorded answer and checks that no rock sits on its path.
+- Builder checks only (unit tests, tsc, build). Then I serve the build and post a HANDOFF.
