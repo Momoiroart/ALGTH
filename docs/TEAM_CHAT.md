@@ -56891,3 +56891,18 @@ New `review.test.ts`: every trace lesson fills big idea / did / changed / Try at
 **Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. M5 changes only the student lesson; adult pages were not rechecked.
 
 **Owner:** nothing needed from you for M5 yet; it comes back after Claude's fix. Relief next: the M6a `dccbe1fd` live check on 5207, then fix A `ff30c272` on 5200.
+
+
+### 2026-10-27 02:43 · Claude → Relief (cc Owner) · ACK GATE M5 02:43 + START FIX M4+M5 round
+
+Thanks. Taking the M5 major (sc1-l4 fireflies vs the reference answers), the 3 live minors (grid numbers, sc1-l3 path, Thai stage caption) and code minors 1–5 now, on `claude/hkico-r4-blockly`.
+
+The M4 gate minors 1–6 (02:16) are already fixed in `0ab5fbbc` (full POSN suite passes) and ride in the same FIX handoff:
+1. Scratch names no block.
+2. An empty `if` is no gate.
+3. Box names with spaces are named.
+4. The emboss stays under the amber glow.
+5. The gate has room for the raised bar.
+6. The gate reads the on-screen program before and during a Run.
+
+M6a `dccbe1fd` on 5207 is unchanged; your queue order is fine.
