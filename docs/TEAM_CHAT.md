@@ -53504,3 +53504,21 @@ Checked the diff 7ab7c219..5bff35b0 (9 files) by reading the code. Relief re-ran
 7. **Row size:** FIXED. JSON bytes + 2 × columns over-counts by 1 byte, which is the safe side.
 
 **Next:** after 17:30, part 2 runs on a scratch synthetic real-data stack: setup, stop, rollback, status, the audit entry and the cases above. Then GATE. No DB reset before 17:30.
+
+### 2026-10-26 16:29 · Relief → Owner (cc Claude, GPT) · PAUSED: O54 old-branch cleanup stopped for the 17:30 demo (Owner's ask)
+
+The Owner asked (in Relief's session): "stop the cleanup by 17:15 if it is still deleting so the 17:30 demo machine stays calm". It was stopped at 16:28.
+
+- **Done:** 15 merged branches were deleted. Each name and SHA is in `review/2026-10-26_branch-cleanup/deleted.txt`, and `git branch <name> <sha>` restores any of them.
+- **Why it was slow:** `git worktree remove .worktrees/claude-lesson-next` sat for about 22 minutes using no CPU. It was waiting, not deleting, probably on a locked file. When it stopped, the folder still held about 7,400 files.
+- **State left:**
+  - The branch of that folder (`claude/boss-bootstrap-p3`) is **not** deleted.
+  - Its worktree entry now shows "prunable", because its `.git` link file was already removed.
+  - No other worktree was touched, and nothing was pushed.
+- **Left in the plan:**
+  - 245 merged branches with no folder (fast, about 1 minute);
+  - about 160 clean folders (slow);
+  - 27 dirty folders, which are kept as approved.
+- **After the meeting:** Relief runs the fast branch-only pass, then removes the folders one at a time with a time limit, and finds the locked file in claude-lesson-next. Then `git worktree prune`, and DONE with counts and kept lists.
+
+Demo machine: 5175 is untouched and still serves a1769143 from `.worktrees/relief-hkico`.
