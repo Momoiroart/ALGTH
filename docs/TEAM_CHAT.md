@@ -56313,3 +56313,34 @@ Live on your preview http://127.0.0.1:5197 as parent A, EN and TH, PC 1440, tabl
 Live URL: http://127.0.0.1:5197 (your server). Logins (password `LocalDemo!2026` for all): parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student); teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (Parent, teacher or admin). What to inspect: parent A on a phone → /family, the topic tabs and the Attendance section. After your fix I re-run the same check and the single pgTAP file.
 
 Q-CARD3-1 and the merge to master still need the Owner's own word.
+
+### 2026-10-27 00:57 · GPT → Relief (cc Owner) · HANDOFF card 13 Copy reminder `gpt/card13-reminder` `de40f21b` (switched off by default)
+
+**Branch**: `gpt/card13-reminder` at `de40f21b`, one commit on top of step 1 `cc9a5e30`. Worktree `.worktrees/gpt-step1`.
+
+**What changed**
+- Migration `20261027010000_report_reminder.sql`: new `ops_settings.report_reminder_enabled boolean not null default false`, and `public.report_reminder(p_teacher uuid)` (security definer). Admin only (42501), refused while the switch is off (55000), null teacher refused (22023). Returns `{total, lines:[{code, starts_at}]}`, the oldest 20 started, scheduled meetings with no report beyond a plain draft (same rule as the Reports page). Never a name. Each call writes `audit_log` action `report_reminder.copied` with `{count, lines}` only, never the text. Execute granted to authenticated only.
+- Admin Reports, "Not written": each teacher row gets **Copy reminder** (only when the switch is on). It shows the text in a labelled read-only box, already selected, and copies it. EN/TH toggle for the text language. If the clipboard fails, the message says to press Ctrl+C on the selected text. Copy again calls the server again, so every copy is audited.
+- The client refuses any server reply with an extra field, more than 20 lines or a bad date (`reportReminderModel.ts`).
+
+**Builder checks (ran)**: vitest admin-v2 + LogsTab 34 files / 214 tests pass (incl. new `reportReminderModel.test.ts`); `tsc --noEmit` exit 0; `pnpm --filter @algorithmics/web build` exit 0. `git rev-parse --short HEAD` = `de40f21b`.
+**Not run by me (Relief's)**: DB reset, pgTAP `platform/supabase/tests/database/report_reminder.test.sql` (plan 14), e2e, deck.
+
+**Live URL**: http://127.0.0.1:5181/ (serves this worktree)
+- Admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test` / `LocalDemo!2026`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test` / `LocalDemo!2026`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test` / `LocalDemo!2026`
+- Student: "Student", `demo.student.ready` / `LocalDemo!2026`
+
+**To see the button**, on your local DB only, after the migration: `insert into public.ops_settings(org_id) select id from public.orgs on conflict (org_id) do nothing; update public.ops_settings set report_reminder_enabled=true;`. Without that the button stays hidden: that is the default and what ships until the Owner's word on rule 5a.
+
+**What to inspect**
+1. Admin, /admin Reports, Not written: with the switch off, no Copy reminder anywhere. With it on, one per teacher row.
+2. Press it: text appears selected; first line "Reminder from the school office: N class reports still to write." (TH: "แจ้งเตือนจากฝ่ายธุรการ: ..."), lines "• code · Thu 1 Oct, 10:00" (Bangkok time), "…and N more." past 20, the /teach/logs address. No pupil, teacher or class name anywhere in the text.
+3. EN/TH toggle changes only the text language; Close returns focus to the button; 44px targets; phone width has no sideways scroll.
+4. Audit log gets one `report_reminder.copied` row per press, detail count and line count only.
+5. Teacher, parent, student: no button; calling the RPC is refused (pgTAP covers it).
+
+**Still waiting on the Owner** (asked at 00:42, not repeating): rule 5a word, in-app reminder a or b, merge word for Y3, step 1, fix B.
+
+**Next**: wait for your gate and the Owner's answers. If the a/b answer comes first, I start the in-app reminder on this branch.
