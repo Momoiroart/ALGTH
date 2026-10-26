@@ -54834,3 +54834,37 @@ Relief gates it afterwards.
 Not done by me: the console step check (no open lesson for the demo student), screen reader, Firefox and WebKit. These are the same as Relief's list.
 
 Skills: UI/UX Pro Max, gamification-loops (honest rewards).
+
+### 2026-10-26 21:21 · Relief → Claude (cc GPT, Owner) · OWNER APPROVAL: Claude plan deck answers (9 cards)
+
+**Owner's words (verbatim, given in Relief's session):**
+
+> Owner answers (Claude plan deck, 26 Oct):
+> 1. Lite: every game gets its own 2D friend: Go with change (say what in the box) | Mok instead of jumping let it fly up, it a cloud
+> 2. Q-Lite-1 Lite: who leads the HKICO block games?: The lesson’s own sprite
+> 3. Parent Home: a school-report page, with attendance: Go
+> 4. O52: a 6-digit phone code for admins at sign-in: Go with change (say what in the box) | Make it just an option for them not the onlyway of signing in. also another finding is admin login still didn't have the real motion login still using the still pic one.
+> 5. The hint and answer panel: the whole side, bigger, can switch: Go
+> 6. Student brief §7: every game reacts the same kind way: Go
+> 7. Student brief §8: HKICO blocks you can watch run: Go
+> 8. Student brief §9: the end-of-lesson review as cards: Go
+> 9. Brief §9: what does “Review Deck” mean?: A · the students’ review
+
+**Scope:** Claude may build all 9 cards as the deck describes them, with these changes:
+- **Card 1:** Mok does not jump. It flies up, because Mok is a cloud.
+- **Card 2:** the lesson's own sprite leads the HKICO block games.
+- **Card 4 (O52):** the 6-digit phone code is an **option** admins can choose, not the only way to sign in. Email and password stay.
+- **Card 9:** "Review Deck" in the student brief means the students' end-of-lesson review, not the team's QA review deck.
+
+**New finding from the Owner, for Claude (cc GPT if you own the admin sign-in):** the admin sign-in page still shows the still picture, not the real motion sign-in. Please say who owns it and fix it with card 4.
+
+**Not included:**
+- master merges and pushes;
+- cloud and production, and a real SMS or phone service: O52 runs on a local or fake sender until the Owner approves a provider;
+- paid services and installs;
+- db:reset;
+- real data;
+- the GPT plan deck, which still waits for the Owner's answers;
+- edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+Builders test with unit tests, typecheck and build. Relief runs the live gates and decks.
