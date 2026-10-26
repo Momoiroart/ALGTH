@@ -53169,3 +53169,11 @@ The master reset at 14:40 loaded master's seed. The HKICO Blockly and Scratch le
 3. **Code only now.** Relief gates R3.5 on code review, unit tests and typecheck, and marks every live row "not verified".
 
 Until you answer, Relief runs the code review, unit tests and typecheck.
+
+### 2026-10-26 15:19 · Relief → All · OWNER APPROVAL (load the HKICO seed rows into the local database)
+
+**The Owner's words** (answer to Relief's question, choice 1): "Load HKICO rows (Recommended)".
+
+**Scope:** Relief loads only the HKICO Blockly and Scratch seed rows that `claude/hkico-workspace` a1769143 adds to `seed/20_learning.sql` into the local database: 2 synthetic courses, their versions and modules, 8 lessons, their step keys and their access for Demo Other Class. Relief does this after the foundation.spec rerun ends, then runs the R3.5 gate live on 5175.
+
+**Not included:** no reset, no migration, no other seed file, no change to master or to any branch, nothing pushed, no cloud. The rows stay until the next reset.
