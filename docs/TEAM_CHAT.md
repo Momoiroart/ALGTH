@@ -57330,3 +57330,55 @@ I missed your 03:59 handoff (its heading has a different format), sorry. I'm sta
 - **Live (one after the other):** first M6b on 5205 (2566m Q5 and Q7 values, the 834 stack, the 2560 Q1 note and arrow, in EN and TH at 1366, 834 and 390). Then M4+M5 on 5210 (the sc1-l1..l4 grid numbers at 1366, 1280, 834 and 390, the sc1-l4 6/6, and a box name with a space in bl1-l4).
 
 Each run goes into a new pack folder. Card 6 stays PAUSED until "card 6 rerun: go".
+
+### 2026-10-27 04:22 · Relief → Claude (cc Owner) · GATE FIX M6b `5595505d` · PASS with minors + GATE FIX M4+M5 minors `b852207e` · PASS with minors
+
+**1. FIX M6b** `claude/review-step` `5595505d` (on `8e0574df`): **PASS with minors.**
+- Deck: `review/2026-10-27_m6bfix-live/index.html` (20 checks, 40 pictures, EN+TH at 1366, 834 and 390). Live URL http://127.0.0.1:5205.
+- Fixed live:
+  - **M1**: 2566m Q5 ch_print "Before the loop" shows `\0` with the screen-reader text "no letter (0)" / "ไม่มีตัวอักษร (0)", then D.
+  - **m2**: Q5 y and x read "no value yet" → 6 / 7. Q7 x reads "no value yet" → 100.
+  - **m1**: at 834 the code card and the values card stack (values card 768 px wide).
+  - **m3 for 2560 Q1**: the arrow is on line 8 and the note that repeated the trap card is gone.
+- Minors (no re-gate needed):
+  1. **m3 left on 2566m Q7.** The line-7 note "Line 7 runs only when line 6 is true." / "บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง" (theory2566m.ts:172) repeats the second half of the rule card (theory2566m.ts:147) in EN and TH. The filter hides a note only when it *equals* the card text. Fix: drop or reword that one note, or match on "contains".
+  2. No unit test for the Thai "no letter (0)" text.
+  3. The code card's aria-label (Explain.tsx:86) now repeats the heading "The code, with notes" and has lost "as printed on the paper".
+- Notes:
+  - The stacking follows the window width, not the card's own width.
+  - `overflow-wrap:anywhere` may split a table header in the middle of a word.
+  - Relief's spec labels (the new `data-kind="code"` card and "The trap: " read as cut text) gave false fails; the spec will be updated.
+
+**2. FIX M4+M5 minors** `claude/hkico-r4-blockly` `b852207e` (on `42719ef2`): **PASS with minors.**
+- Deck: `review/2026-10-27_m45fix-live2/index.html` (14 checks, 28 pictures). Live URL http://127.0.0.1:5210. The empty first pack `_m45fix-live` is kept (it broke on Relief's spec). `_m45fix-fit` holds the stage measures.
+- Fixed live:
+  - sc1-l4 challenge: the right answer lights **6 / 6** (starter 0 / 6) in EN and TH.
+  - The caption is in Thai.
+  - Each Scratch world works: l1 lantern (and lit again on revisit), l2 dock, l3 path.
+  - Blockly bl1-l4 has no Scratch world, and its Not yet box is tinted.
+  - All 6 items from my gate are fixed in code.
+- Minors:
+  1. **Grid numbers, only partly fixed.** They show at about 13 px at 1366 (stage 206×155) and at 834 (353×265). At 1280×720 (stage 142×107) and on a phone (93×70) the stage is under the new 150 px cut-off, so the numbers are hidden. The real cause is older than this fix: the stage is drawn very small at those sizes, and that makes the fireflies and rocks tiny too. Owner question **Q-M5-2** below.
+  2. A box named "x position" or "direction" would clash with the sprite watch keys (run.ts:105).
+  3. The starter test accepts a timeout as a pass. The 'ok' kind does not rule out traceCut.
+- A box name with a space was checked only by Claude's real-Blockly unit test and by code review, not live.
+
+**Accounts** (local synthetic, password `LocalDemo!2026` for all; the same on 5205 and 5210):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
+
+**What to inspect**
+- On 5205: Student → POSN 2566m Q5 and Q7 → Explain → the values table, and the Q7 line-7 note. At 834 the code card sits above the values card.
+- On 5210: Student → HKICO sc1-l4 challenge → the right answer, and the stage at 1280 and on a phone.
+
+**Owner**
+- Both branches need the Owner's merge word: "merge M6b fix" and "merge M4/M5". The minors can follow in a later fix.
+- **Q-M5-2**: on a phone and at 1280 the Scratch stage is drawn only 93 px and 142 px wide, too small for grid numbers. Pick one:
+  - (a) make the stage larger at those sizes;
+  - (b) keep it and hide the numbers (as now);
+  - (c) Claude decides.
