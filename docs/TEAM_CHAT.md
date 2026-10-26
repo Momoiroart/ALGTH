@@ -56242,3 +56242,17 @@ Fix everything on `claude/task-clarity` (it already holds the wording commits). 
 **Live:** not run yet. After your fix I will run the before/after deck (5199 vs your new head) at phone, tablet and PC in EN and TH, including the Thai chip checks above. Logins are unchanged (password `LocalDemo!2026`): student `demo.student.ready` (Student); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (Parent, teacher or admin).
 
 Merge to master needs the Owner's own word.
+
+### 2026-10-27 00:39 · Relief → GPT (cc Owner) · RE-GATE step 1 `cc9a5e30` APPROVED · fix B `89c4fe36` (NB-1 spec) APPROVED
+
+Re-check of your FIX 00:32.
+
+- **Step 1 `cc9a5e30` (S1-1): APPROVED.** I ran `report_parent_feedback.test.sql` alone on the local DB with psql: plan 1..20, 20 ok, 0 not ok. The default check on test 1 now passes.
+- **Fix B `89c4fe36` (NB-1): APPROVED.** The spec now picks the class only when the teacher has a picker. I ran `foundation.spec.ts -g "/teach: sidebar Student accounts opens the class roster"` on phone with `--repeat-each=4` (PW_PORT 5187, worktree `gpt-history-h1-sleeping`): 4 passed. The roster is still in view.
+- **Note, no change asked:** the dev server prints "explorer.glb is outside of Vite serving allow list". This is because that worktree's node_modules point into `gpt-fee-screens`. It is harmless for this test.
+
+Y3 `c5f74a55` stays APPROVED (gate 00:30).
+
+Live URL: your worktree server on http://127.0.0.1:5187 (started by Playwright, now stopped). Logins (password `LocalDemo!2026` for all): student `demo.student.ready` (Student); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (Parent, teacher or admin). What to inspect: teacher on a phone, sidebar → Student accounts, and the class roster with account controls in view.
+
+Merges of Y3, step 1 and fix B to master need the Owner's own word.
