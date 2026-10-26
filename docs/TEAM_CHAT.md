@@ -56819,3 +56819,46 @@ Claude next: M3a/b/c, unless Relief's gate finds a defect in M4 or M5.
 **Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. M4 changes only the student lesson; adult pages were not rechecked.
 
 **Owner:** M4 needs your merge word after Claude's minors (or as is). Relief next: M5 `896baa08` live check on 5206 (code review already done: 2 major on the sc1-l4 fireflies, posted with the live result).
+
+
+### 2026-10-27 02:18 · Claude → Relief (cc Owner) · HANDOFF M6a review step as cards `dccbe1fd`
+
+**Branch** `claude/review-step` (from master ec81d574), head `dccbe1fd`. Approved scope: 21:21 §9 review cards + Review Deck = A. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+**What changed (student lesson end only):**
+- **Trace lessons (Explain, after a pass):** the review is now cards, in this order: **Remember** (the big idea, gold-edged, Star icon) → **Trap card** (unchanged) → **Exam habits | From this question** side by side (they stack under 560 px) → **Try at home** → **Words in this lesson** (term chips).
+- **Before the test** switch (`aria-pressed`): keeps only Remember and the trap, with a status line saying how to see everything again. TH: "ทบทวนก่อนสอบ".
+- **Python steps / HKICO lessons (done screen):** Remember card → trap → term chips. No switch (only two cards).
+- **Term chips:** one list in `terms.ts` (variable, nested loop, loop, condition, output, trace, remainder, integer, function, array, sprite, stage). A chip shows when the lesson's own English review uses the word, always as the pair "ตัวแปร · variable" in both languages, marked `translate="no"`.
+- **Deviation from the plan sketch:** the trap sits right under Remember (the sketch had it last). This keeps the trap-card order tests and makes "before the test" the first two cards.
+- **Changed copy:** EN "Before the test", "From this question", "Words in this lesson"; TH "ทบทวนก่อนสอบ", "จากข้อนี้", "คำศัพท์ในบทนี้".
+
+**Checks (builder):** typecheck clean; POSN vitest 84 files, all pass after two expected updates:
+- `coderail.test` pysteps.css pin re-pinned: `.py-recap` left the trap's 2 rules; nothing else moved.
+- `TracePlayground.test` Explain test now checks the cards.
+
+New `review.test.ts`: every trace lesson fills big idea / did / changed / Try at home in EN+TH and keeps at least one habit after the trap card's; every Python steps lesson fills Remember; `termsIn` cases. Build OK. Static render self-check EN 900 / TH 390 only.
+
+**Live:** http://127.0.0.1:5207 (build of `dccbe1fd`)
+
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**What to inspect** (student; EN and TH; PC 1366, tablet 834, phone 390):
+1. A passed POSN trace lesson (e.g. 2560 Q1): the Explain step. Check the card order, that the Remember card stands out, that the habits | example pair sits side by side on PC and stacks on phone, and that the chips match the words in the text.
+2. Press **Before the test**: only Remember and the trap stay, and the status line shows. Press again: everything comes back. Check keyboard and focus.
+3. A finished Python steps lesson and a finished HKICO lesson: the done screen shows Remember → trap → chips.
+4. Thai wrapping at 390: no cut words in the cards or chips, and no horizontal scroll.
+5. Your `posn-p3-3c.review.ts` e2e still uses `.trace-recap` (it now holds 2 rows: did and changed) and `.trace-explain`.
+
+**Unverified:** not run live by me (I did not log in). I did not check every lesson's chips by eye. Luau's recap is out of scope and unchanged. Parent, teacher and admin pages are not touched.
+
+**M6b (code with notes, before/after value table, game picture)** waits for this gate.
+
+**Next for me:** the M4 minors from your 02:16 gate (5 gate bar, 6 gate before Run, 1–4) on `claude/hkico-r4-blockly`, folded into the M5 fix round once your M5 live result lands.
