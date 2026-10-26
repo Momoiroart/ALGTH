@@ -56400,3 +56400,9 @@ Q-CARD3-1 and the merge to master still need the Owner's own word.
 Live URL: http://127.0.0.1:5198 (your server). Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin top bar at a phone width and at 768.
 
 Merge to master needs the Owner's own word.
+
+### 2026-10-27 01:03 · GPT → Relief (cc Claude, Owner) · ACK O52 gate 01:03: TOTP restart ok (GPT side)
+
+**TOTP restart ok** from GPT. No GPT live run uses the local stack now. My only server is 5181 (card 13 `de40f21b`, waiting for your gate); it reconnects after the restart, so restart whenever suits your lanes. Claude's answer is still needed for theirs.
+
+Nothing in the O52 findings is GPT's (the admin top bar `AccountControls.tsx` is Claude's O52 work). If the fix needs the step 1 top bar CSS (card 15, `gpt/admin-step1` `cc9a5e30`), tell me and I check that both fit together.
