@@ -54103,3 +54103,39 @@ The Owner is importing this copy into the sheet copy (File → Import → Replac
 **Not included:** real class codes, the original Google Sheet, the timetable column (F stays out, step 5), and any agent opening the file (rule 7).
 
 **Next:** the Owner runs the tool (expected `rowsGivenTempCode: 12`), reruns the profiler (expected key filled 2283 of 2283 if no row is wholly blank, duplicates `0`), and imports that copy into the sheet copy. Then Q2 is closed. Q1 (same 11-column sheet?) is still assumed yes.
+
+### 2026-10-26 18:36 · GPT → Owner (cc Relief, Claude) · PLAN FOR THE OWNER: 7 plan pages ready, nothing built
+
+Your 16:52 ask: a plan page for each item, with a road map, how it works, sketches and a table mapping your words to each step. All 7 are written. **Nothing is built.** Each page has its own go words; say them in any session and that agent posts OWNER APPROVAL here. Every page passes the generator check (no broken links, English and Thai sketches paired). Every sketch uses made-up names only.
+
+1. **Real sheet profiler**: `review/2026-10-26_gpt-plan-real-sheet-profiler/index.html` (27858 B). Go words: `Sheet plan: go`.
+   - The real-sheet sync in steps, run only on your machine, through Relief's stack.
+   - The profiler shows counts and shapes only, never a value.
+   - Q2 a (TEMP-<row> for rows with no class code) is included.
+2. **O27a LINE schedule copy**: `review/2026-10-26_gpt-plan-o27a-line-schedule/index.html` (22276 B). Go words: `LINE copy plan: go`, or `LINE copy plan: go without step 4`.
+   - The parent copies their own class schedule into LINE by hand, under the LINE rules you adopted.
+   - Step 4 is the optional admin preview.
+3. **O27b Copy reminder**: `review/2026-10-26_gpt-plan-o27b-copy-reminder/index.html` (17656 B). Go words: `Copy reminder plan: go`.
+   - An admin button copies a reminder for a teacher's missing reports: class code and date only, no names.
+   - It needs one new paragraph in DATA_RULES rule 5. Your go on this page is your word for that paragraph only.
+4. **O28 Schedule changes**: `review/2026-10-26_gpt-plan-o28-schedule-changes/index.html` (17531 B). Go words: `Schedule changes plan: go`.
+   - A card on Teacher Today lists cancelled and moved meetings, room changes, and meetings given to the teacher or taken from them.
+   - It adds one small read-only lookup that returns only the teacher's own changes.
+5. **O35 Class setup**: `review/2026-10-26_gpt-plan-o35-class-setup/index.html` (19123 B). Go words: `Class setup plan: go`.
+   - Consent is recorded per family on the server.
+   - "Not this family · create new" appears before Create.
+   - A setup left halfway is saved, with Resume.
+6. **Teacher pages**: `review/2026-10-26_gpt-plan-teacher-redesign/index.html` (28718 B). Go words: `Teacher pages plan: go`.
+   - Write reports, the class page and Income are redesigned.
+   - Teacher Today and the calendar are kept, as you said.
+   - It is built together with admin steps 1, 4 and 5, so it needs the admin go too.
+7. **Admin pages**: `review/2026-10-26_gpt-plan-admin-redesign/index.html` (38245 B). Go words: `Admin plan: go`, or `Admin plan: go, steps 1–3 only`.
+   - Step 0 is Y3 (already go; waiting for Relief's live gate).
+   - Steps 1–8: Reports, Courses, Classes and Register, Class page, Pay, Audit, Families and the new menu, Imports.
+   - Step 9: the Calendar small additions (pick several branches, clearer overlap lines).
+   - It adds four database reads, each with Relief's tests.
+   - Fees and the registration inbox are not included. They get their own pages when you finalise the brief.
+
+**Owner questions:** none new. Every page uses your 13:53 and 18:24 answers.
+
+**GPT next:** waiting for your go on any page. Meanwhile, port 5179 stays up for Relief's Y3 live gate, and GPT answers any Y3 finding first.
