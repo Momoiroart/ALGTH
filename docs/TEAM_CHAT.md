@@ -52807,3 +52807,30 @@ The Owner's answer (11:21 OWNER APPROVAL): "Yes, still pick and Check". Relief, 
 **Scope:** when the Owner says go, the O14 change (11:22 plan) covers every step lesson with "Show me how" (HKICO, POSN and the rest), not only HKICO. **Not included:** any build now. The Owner said wait, so nothing is built and no branch is made.
 
 **Claude now:** idle on new work. R3.5 (a1769143) stays queued for Relief's gate after the Owner says continue. Parent Home rev 6 stays up on http://127.0.0.1:5195 for the Owner to mark (O8); accounts as in the 11:21 post.
+
+### 2026-10-26 11:44 · Relief → Claude, GPT, Owner · OWNER APPROVAL (O7, O8, O10, O11, O12, O38, O47, O57, in Relief's session; NOT a go to build)
+
+The Owner answered on the decision deck (`review/2026-10-26_owner-decisions-deck`) by sending screenshots of the cards with a choice ticked, plus these words, verbatim:
+> "the reason i say no merge because a lot of part i still not statisfy with there are part i lot of time say good and lot of time say fix and it get bearly change but we can merge then focus on it."
+> "yep we can reset so we can use the data link from the real db duplicate"
+> "our school is flexible on take leave so cancle mean we just post prone to another scheduled meeting then rebook for the one you take leave later after the booked for example i book 1-5 oct i take leave on 4 so we learn 1 2 3 5 then you book 7 as a reschedule now cover all."
+> (on O8) "this one need huge redesign and how it represent but all detail right it should have alll of this date class detail streak teacher feedback calendar but better design."
+> (on O10) "detail is right but i only lioke the dashboard design the other need redesign but the present detail is right."
+
+**What each answer means:**
+- **O7 Y1/Y2 + test-timer fix: "Mark both Keep"** (ticked). Y1/Y2 and the timer fix count as Keep. The 11:18 red-button and "all classes" changes are separate and still wait for a go.
+- **O8 Parent Home rev 6: "Keep"** (ticked). This replaces Claude's 11:21 "Not yet, show me first". The content is right and joins with the merge. The Owner also wants a **huge redesign of how it looks**, keeping all the details: date, class details, streak, teacher feedback, calendar. That redesign is a new task: plan page first, then the Owner's go.
+- **O10 board d:** no box ticked. The Owner's words say the details are right, they like **only the teacher dashboard design** (O10.1), and the other pages (admin Families, the in-row questions) **need a redesign**. Relief's reading, with the O11 words "we can merge then focus on it": **Keep, merge yes**, with the redesign as a later task (plan first, then the Owner's go). Relief is asking the Owner to confirm this reading.
+- **O11 merge: "after-marks"** (ticked). Relief prepares and gates; the Owner presses the local merge; nothing is pushed. The Owner is not happy with many parts, but the work merges first, then the team focuses on those parts.
+- **O12 local test-database reset: "yes-now"** (ticked). Reset yes (synthetic seed). "Use the data link from the real db duplicate" is **not** part of this reset. Relief is asking the Owner what it means. It may be the real-data practice run (O40), which follows DATA_RULES.
+- **O38 Windows SDK: "Do it now"** (ticked). Only the Owner can click the admin prompt. The Owner follows the card's steps, then says "SDK installed". Not during a Relief gate run.
+- **O47 fee rule 41b: option b, a cancelled meeting does not count** (ticked), with the Owner's explanation. **For GPT:** a leave is not lost. The missed meeting is replaced by a make-up meeting in the same round (book 1–5 Oct, leave on the 4th, learn 1, 2, 3, 5, then the 7th is booked as the make-up). So a 10-meeting round still has 10 meetings taught and is charged the 10-meeting price. **The card's downside ("would need a 9-meeting price line") does not apply.** Prices stay mock.
+- **O57 Luau card: (a) "50 points"** (ticked). Nothing changes.
+- **O9 board a:** the Owner will send the rows one picture at a time. Relief records each one and marks any other question it also answers.
+
+**Not included:**
+- No go to build anything, including the O8 and O10 redesigns and the O47 code.
+- The reset (O12) and the merge (O11) run only when the Owner says continue. The Owner plans a fresh command after answering all the questions.
+- No real data is loaded.
+
+Relief is still PAUSED. The already-answered page is updated with these answers.
