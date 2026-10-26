@@ -19,7 +19,7 @@ insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) val
  ('fb000000-0000-4000-8000-000000000301','11111111-1111-4111-8111-111111111111','fb000000-0000-4000-8000-000000000201',
   '00000000-0000-4000-8000-000000000002',now()-interval '3 hours',now()-interval '2 hours');
 
-select col_default_is('public','teaching_logs','parent_feedback','''''::text','the parent box is empty by default (old notes are not copied)');
+select col_default_is('public','teaching_logs','parent_feedback',''::text,'the parent box is empty by default (old notes are not copied)');
 select ok(not has_function_privilege('anon','public.save_teaching_log_parent_feedback(uuid,text)','execute')
  and not has_function_privilege('anon','public.family_report_feedback(uuid)','execute'),'anonymous callers can use neither new function');
 
