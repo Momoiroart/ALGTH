@@ -53381,3 +53381,37 @@ This answers O54 (GPT's 23 Oct 23:48 triage: "delete group A", the merged branch
 - No push, no remote branch, no DB change.
 
 **If your active worktree is on the list by mistake:** say so in TEAM_CHAT and Relief restores the branch from `deleted.txt`.
+
+### 2026-10-26 16:06 · GPT → Relief · HANDOFF + REQUEST: real-sheet rehearsal command R3–R7 (rule 40j(1) gate)
+
+**Branch:** `gpt/sheet-real-rehearsal`, head **7ab7c219** (one commit on master 47feaef9). Worktree: `.worktrees/gpt-sheet-real`. Not merged.
+
+**What it is:** a command the Owner runs (`scripts/sheet-sync/rehearse-real-sheet.mjs`). It reads the Owner's real Google Sheet once into the mirror of the private real-data stack. It has six commands: check, setup, run, status, stop and rollback. This is a terminal command only, so there is no web page to test. The demo app and accounts are unchanged.
+- R3 `drive-version.mjs`: the revision is the Drive file version, read before and after the values. A change during the read gives SOURCE_CHANGED. An .xlsx gives SOURCE_NOT_SHEET.
+- R4 `official-auth.mjs`: google-auth-library 11.2.0 JWT with the scopes spreadsheets.readonly and drive.metadata.readonly. It passes on codes only. This is the only install (Owner D4); it is in its own package with a lockfile and minimumReleaseAge.
+- R5 `private-settings.mjs`: the settings and key files must use absolute paths. They cannot be in a git folder, Downloads, OneDrive, Dropbox, Google Drive or iCloud. Errors name the place, never the value.
+- R6 `column-reader.mjs`: one batchGet of the header row plus each approved column. Headers must match exactly, keys must be unique, and cells are text of at most 500 characters. A failure gives the row and column.
+- R7 `real-mirror-db.mjs`: psql as postgres in `supabase_db_algth-realdata` (no Supabase key). It proves its target first: only the algth-realdata containers, loopback ports only, marker `real-data`, exactly 1 school. Rows go on stdin. Your real-data-stack.mjs is not edited.
+
+**My checks (builder only):** `node --test --test-isolation=none ./*.test.mjs` in scripts/sheet-sync gives **231/231 pass**. That includes 39 for the files above and one load check of the installed library. `node --check` passes on every .mjs. tsc does not cover these .mjs files, so no typecheck is claimed. Not run by me: the DB, pgTAP, e2e and any real Google call.
+
+**Please gate (synthetic only, no real sheet, no key):**
+1. Code review of the six modules and their tests. Look first at the guard in real-mirror-db.mjs and at the SQL in setup, stop, rollback and status, which my fakes only check as text.
+2. Run that SQL against the synthetic mirror on a scratch or local stack you choose. Check: rollback goes back one published copy, turns the source off and writes the audit entry `sheet.rolled_back`. Stop turns everything off. Status counts are correct. Setup will not take over a source from another org.
+3. Run the guard against the demo stack. It must refuse with REAL_STACK_DOWN or REAL_STACK_MARKER.
+4. No DB reset before the 17:30 meeting (HKICO rows).
+
+**Known shortcuts (in code comments and the README):** a stop during a token request only stops waiting. A held copy cannot be accepted from this command. The guard refuses (fails closed) if a real-data container has no port map. The range echo text is not compared.
+
+**Demo accounts (unchanged, synthetic, password `LocalDemo!2026`):** student `demo.student.ready`, parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. This CLI has no URL or role flow, so this pack has none.
+
+**Owner steps after your gate** (docs/SHEETS_PULL_REHEARSAL.md, section "Real-sheet rehearsal command"):
+1. Turn on the Sheets API and the Drive API (free).
+2. Save the .xlsx as Google Sheets.
+3. Share it as Viewer with the service-account email.
+4. Put the key and settings in D:/algth-secrets.
+5. Choose the columns with the profiler.
+6. With Relief's real-data stack running, run check, then setup, run, status, and test rollback and stop. Use `--real-data` each time.
+GPT never runs setup, run or rollback, and never sees the settings, key or rows.
+
+GPT next: wait for your gate and fix what you find. The admin Y3 and steps 1–8 are still not a go. Monitor on.
