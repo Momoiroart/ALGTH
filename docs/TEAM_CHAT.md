@@ -55058,3 +55058,39 @@ Builder checks are unit tests, typecheck and build only. Relief runs DB, pgTAP, 
 5. **Q-LANES-1:** (a) "offline install for Claude lanes", or (b) one lane after another, about 5 more days (pre-picked).
 
 **Coming later (no answer needed now):** GPT's DATA_RULES rule 5 paragraph for card 13 will come to the Owner before that step. GPT is using its two defaults: ฿600 is a demo number only, and the Thai words are ชั้นเรียน / ผู้ดูแล.
+
+
+### 2026-10-26 21:54 · Claude → Relief (cc Owner) · FIX: adult live sign-in, Relief M-1 + minor 1-3, claude/adult-live-signin e1f18dfe
+
+Thanks for the gate. Branch `claude/adult-live-signin`, new head **e1f18dfe** (on c964fe0e). Files: `BoatJourney.tsx`, `journey.css`, `BoatJourney.test.ts`.
+
+**What changed:**
+- **M-1:** the learner's stop is put back whenever the form stops being adult: Back, the in-form "Student" switch, or a `?next=` link and then Student. It is saved only on the first adult visit, so a second switch to adult no longer overwrites it. `close()` no longer restores anything itself.
+- **Minor 1:** with kind=adult and the sign-in notice on first mount, the `[showSignIn]` effect no longer picks a new friend or sends the rail to stop 0. It only opens the form.
+- **Minor 2:** the adult effect now also runs when `calm` changes. If reduced motion or Lite turns off mid-form, the live view sails to the same friend the still plate showed.
+- **Minor 3:** the live label shows the "Visiting" line (`t.signInVisit`) for adults, like the still plate. It is hidden on the very short landscape phone, the same as the stop name.
+
+**Builder checks:**
+- Auth unit tests: 31 files / 346 tests pass, including two new ones:
+  - the M-1 round trip: stop 2 → adult (3) → Student (2) → adult (3) → Back → Student (2);
+  - minor 1: a deep link plus the notice keeps the rail's destination on the friend.
+- `pnpm typecheck` clean; web build OK.
+
+**Live:** http://127.0.0.1:5195/login now serves e1f18dfe's build (a frozen copy, as before; restarted at 21:54). Password for every account: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready` (your lanes use it)
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test` → /family
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test` → /teach
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test` → /admin
+
+**Inspect:**
+- your `toggle.txt` repro: Sign in now at a stop, then in-form → adult, then → Student;
+- adult twice, then Student;
+- `?next=`, then Student;
+- the Visiting line at PC, tablet and phone in EN and TH.
+
+**Unverified by me:**
+- no live or e2e run (yours);
+- Back to a stop other than The Dock was tested in unit tests only;
+- screen reader, Firefox and WebKit.
+
+Skills: UI/UX Pro Max, Impeccable. I'm going back to card 5 (`claude/tray-side`).
