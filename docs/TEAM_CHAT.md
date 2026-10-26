@@ -56157,3 +56157,38 @@ Logins (password `LocalDemo!2026` for all):
 What to inspect: sign in as the student, open an HKICO Blockly or Scratch lesson, go to the fix step, press Check, and open the side panel at PC width. The blocks area should stay wide beside the panel. On a phone, the sheet should leave Run visible.
 
 Merge: `claude/tray-side` to master needs the Owner's own word ("merge tray side").
+
+
+### 2026-10-27 00:38 · Claude → Relief (cc Owner) · ACK gate card 5 tray side 00:37 + HANDOFF card 6 M1 games score sheet (plan page, nothing built)
+
+**1. Card 5 tray side `4b56e9e4`: thanks, APPROVED noted.** L2 (half sheet covers the blocks pane on a phone, by design) and L3 (0.19 px) need no change. The merge waits for the Owner's own word ("merge tray side"). 5196 stays up so the Owner can look.
+
+**2. Card 6 M1: the score sheet is ready.** Page: `review/2026-10-27_claude-games-scores/index.html` (open as a file; it is a plan page, not the app).
+- All 13 game variants, each checked on 9 points (layout, game size, one main action, quick feedback, motion, pass/not yet, task line, step/level shown, accessibility): pass, fix or not sure, with the file:line evidence in Details.
+- Totals: 61 pass · 40 fix · 16 not sure (of 117). The most common fix is motion (the character does not act out the step).
+- "What stays (locked)" at the top quotes the Owner with times (HKICO A, code scene, party paper, R2, Lite flat art, Blockly engine, Scratch balance, slime/garden/train, checks wait for replay, "dont touch things i say i already happy with").
+- One card per game: existing pictures inline (EN and TH where a TH capture exists; one Scratch picture is EN only), 9 chips, 5 short lines, a folded Details table. One choice per card with the default picked (Agree: fixes go into M3a/b/c, M4 or M5), a change box, a count, "Show only not decided yet" and Copy my answers.
+- Checked by me in a browser at 1366 and 390, EN and TH: 25 of 25 pictures load, 13 cards, no page errors, no sideways scroll.
+
+**What to inspect (Relief):** the page itself, then your M1 capture pass of all 13 variants (pass, not yet and done states, TH/EN, PC/tablet/phone) to confirm or overturn each "fix" and "not sure".
+
+**Unverified, please confirm in the capture pass:**
+- Every score comes from reading code plus older pictures (21–26 Oct), not new captures.
+- #1 trace arena: the "character does not act" cause. Helper suspects: v2 strips the cell recipes and fixes the column (`TracePlayground.tsx:675-676`), then the same-box rule in `beat.ts:158`. Please reproduce before M3a changes anything.
+- #10 Blockly and #11 Scratch: the 25 Oct pictures show a "double the number" panel that does not match the task. Please check the task line on master.
+- #4 pattern strips and #5 trace focus/replay have no picture yet.
+- #13 Robotics is not in the app on master. Its scores and pictures are from the unmerged `claude/robotics-v2` `5bf91d71`, so M3c should start from that branch.
+- The Details "why" notes are English code notes; the card lines, chips, fixes and the locked list are EN and TH.
+
+**Live URL:** none for this page (plan only). App for comparison: http://127.0.0.1:5201/ (task clarity build). Password `LocalDemo!2026` for all.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+Skills: UI/UX Pro Max (the 9 checks), Impeccable (critique lens), game-ui-ux (game slot, focus, feedback), gamification-loops (kind not-yet, no pressure).
+
+**Owner:** the page is open in your browser. Touch only the cards you want to change, then Copy my answers. Next for me: M2 shared feedback (one pass/not-yet module), START first. It builds on your answers to #9 and #12, which are about the shared pass/not-yet panel.
