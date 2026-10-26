@@ -15,7 +15,7 @@ export const hkicoPy2L3: PyStepsLesson = {
   title: { en: 'Tuples and sets', th: 'ทูเพิลและเซต' },
   story: {
     en: 'Some crates are sealed: a tuple cannot be changed once it is packed. The tally board is a set: it lists each kind of crate once.',
-    th: 'ลังบางใบถูกปิดผนึก ทูเพิลเปลี่ยนไม่ได้เมื่อแพ็กแล้ว ส่วนกระดานนับของเป็นเซต ซึ่งเขียนสินค้าแต่ละชนิดไว้แค่ครั้งเดียว',
+    th: 'ลังบางใบปิดผนึกไว้แล้ว เหมือนทูเพิล (tuple: ชุดค่าที่แก้ไม่ได้) ที่แพ็กแล้วเปลี่ยนไม่ได้ ส่วนกระดานนับของเป็นเซต (set: กลุ่มของที่ไม่ซ้ำกัน) กระดานนี้เขียนสินค้าแต่ละชนิดไว้แค่ครั้งเดียว',
   },
   steps: [
     {
@@ -25,7 +25,7 @@ export const hkicoPy2L3: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -105,7 +105,7 @@ export const hkicoPy2L3: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Tuples compare like words in a dictionary: first items first, and only on a tie the next items.',
@@ -144,7 +144,7 @@ export const hkicoPy2L3: PyStepsLesson = {
               th: 'ใช้ == ระหว่างทูเพิลกับลิสต์ได้ มีแค่การเทียบมากน้อย เช่น < ระหว่างทั้งสองที่ใช้ไม่ได้',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -155,7 +155,7 @@ export const hkicoPy2L3: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'The crate is sealed. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลังนี้ถูกปิดผนึกแล้ว What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลังนี้ปิดผนึกไว้แล้ว\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Can a tuple be changed after it is made?', th: 'ทูเพิลเปลี่ยนได้ไหมหลังจากสร้างแล้ว' },
       ask: {
@@ -201,8 +201,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Dock counts kinds of crates. Read one line of crate names. Print how many different names there are, and whether oar is one of them (True or False). In the example we enter oar net oar, so the screen should show 2 True. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ท่าเรือนับชนิดของลัง รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์จำนวนชื่อที่ไม่ซ้ำกัน และ oar เป็นหนึ่งในชื่อเหล่านั้นหรือไม่ (True หรือ False) ในตัวอย่าง ป้อน oar net oar จอจึงควรขึ้น 2 True {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The Dock counts kinds of crates. Read one line of crate names. Print how many different names there are, and whether oar is one of them (True or False).\nIn the example we enter oar net oar, so the screen should show 2 True.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ท่าเรือนับชนิดของลัง รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์จำนวนชื่อที่ไม่ซ้ำกัน และ oar เป็นหนึ่งในชื่อเหล่านั้นหรือไม่ (True หรือ False)\nในตัวอย่าง ป้อน oar net oar จอจึงควรขึ้น 2 True\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with oar net oar and read the error: line 2 tries to put the whole list into a set as one item. Which count leaves out the repeats?',
@@ -223,8 +223,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read one line of crate names. Print the different names as a list in A-Z order, then how many names were repeats (the number of names typed minus the number of different names). In the example we enter net oar net box, so the screen should show [\'box\', \'net\', \'oar\'] 1. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์ชื่อที่ไม่ซ้ำกันเป็นลิสต์เรียงตาม A-Z และจำนวนชื่อที่ซ้ำ (จำนวนชื่อที่ป้อนลบจำนวนชื่อที่ไม่ซ้ำ) ในตัวอย่าง ป้อน net oar net box จอควรขึ้น [\'box\', \'net\', \'oar\'] 1 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read one line of crate names. Print the different names as a list in A-Z order, then how many names were repeats (the number of names typed minus the number of different names).\nIn the example we enter net oar net box, so the screen should show [\'box\', \'net\', \'oar\'] 1.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์ชื่อที่ไม่ซ้ำกันเป็นลิสต์เรียงตาม A-Z และจำนวนชื่อที่ซ้ำ (จำนวนชื่อที่ป้อนลบจำนวนชื่อที่ไม่ซ้ำ)\nในตัวอย่าง ป้อน net oar net box จอควรขึ้น [\'box\', \'net\', \'oar\'] 1\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'set() drops the repeats, and sorted() turns the set into a list in order.',
@@ -251,7 +251,7 @@ export const hkicoPy2L3: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! A set can print its items in any order. Which of the following is the possible output of the program below? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! เซตพิมพ์สมาชิกออกมาในลำดับใดก็ได้ Which of the following is the possible output of the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! เซตพิมพ์สมาชิกออกมาในลำดับใดก็ได้\nWhich of the following is the possible output of the program below?\nข้อใดเป็นผลลัพธ์ที่โปรแกรมนี้พิมพ์ออกมาได้\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -291,10 +291,10 @@ export const hkicoPy2L3: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: {
               en: 'One of the cards above is a possible output: a set prints its items in an order Python chooses, which can change from run to run.',
-              th: 'ข้อข้างบนข้อหนึ่งเป็นผลลัพธ์ที่เป็นไปได้ เซตพิมพ์สมาชิกตามลำดับที่ Python เลือก ซึ่งอาจเปลี่ยนไปในแต่ละครั้งที่รัน',
+              th: 'ข้อข้างบนข้อหนึ่งเป็นผลลัพธ์ที่เป็นไปได้ เซตพิมพ์สมาชิกตามลำดับที่ Python เลือก และลำดับนี้อาจเปลี่ยนไปในแต่ละครั้งที่รัน',
             },
           },
         ],
@@ -319,8 +319,8 @@ export const hkicoPy2L3: PyStepsLesson = {
     },
   ],
   recap: {
-    en: 'A tuple is like a list that cannot change: giving a position a value is a TypeError, and the comma makes it, so (2,) is a tuple while (2) is 2. Tuples compare item by item from the left. A set keeps each item once, in no fixed order: set(text) splits into letters, add(x) adds one item, update adds each item it is given.',
-    th: 'ทูเพิลเหมือนลิสต์ที่เปลี่ยนไม่ได้ การกำหนดค่าให้ตำแหน่งจะเกิด TypeError และเครื่องหมายจุลภาคคือสิ่งที่ทำให้เป็นทูเพิล (2,) จึงเป็นทูเพิล แต่ (2) คือ 2 ทูเพิลเทียบกันทีละตัวจากซ้าย ส่วนเซตเก็บสมาชิกแต่ละตัวครั้งเดียว และไม่มีลำดับตายตัว set(ข้อความ) แยกเป็นตัวอักษร add(x) เพิ่มสมาชิก 1 ตัว และ update เพิ่มสมาชิกทุกตัวที่ได้รับ',
+    en: 'A tuple is like a list that can never change. If you try to put a new value in one place, you get a TypeError. The comma is what makes a tuple, so (2,) is a tuple but (2) is just 2. Tuples are compared one item at a time from the left. A set keeps each item only once, in no fixed order. set(text) splits the text into letters, add(x) adds one item, and update adds every item you give it.',
+    th: 'ทูเพิลเหมือนลิสต์ที่แก้ไม่ได้เลย ถ้าลองใส่ค่าใหม่ลงตำแหน่งไหนจะเจอ TypeError สิ่งที่ทำให้เป็นทูเพิลคือเครื่องหมายจุลภาค (2,) จึงเป็นทูเพิล แต่ (2) เป็นแค่เลข 2 ทูเพิลเทียบกันทีละตัวจากซ้าย ส่วนเซตเก็บสมาชิกแต่ละตัวแค่ครั้งเดียว และไม่มีลำดับที่แน่นอน set(ข้อความ) แยกข้อความออกเป็นตัวอักษร add(x) เพิ่มสมาชิก 1 ตัว และ update เพิ่มสมาชิกทุกตัวที่ใส่ให้',
   },
   notePrompt: { en: 'What is the difference between add and update on a set?', th: 'add กับ update ของเซตต่างกันอย่างไร' },
   trap: {

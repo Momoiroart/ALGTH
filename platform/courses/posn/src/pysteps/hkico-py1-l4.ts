@@ -25,7 +25,7 @@ export const hkicoPy1L4: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -77,7 +77,7 @@ export const hkicoPy1L4: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'word * 3 + "!" repeats the ! three times too.', th: 'word * 3 + "!" ทำซ้ำ ! สามครั้งด้วย' },
-            note: { en: '* is done first, on word only; the ! is added once.', th: '* ทำก่อนกับ word เท่านั้น ส่วน ! ถูกต่อเพียงครั้งเดียว' },
+            note: { en: '* is done first, on word only; the ! is added once.', th: '* ทำก่อนกับ word เท่านั้น ส่วน ! ต่อท้ายแค่ครั้งเดียว' },
           },
           {
             id: 'd',
@@ -94,7 +94,7 @@ export const hkicoPy1L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Work left to right: "ab" * 2 first, then * 2 again. The number may come before the text.',
@@ -121,7 +121,7 @@ export const hkicoPy1L4: PyStepsLesson = {
             text: { en: 'Error', th: 'Error' },
             note: { en: 'Text times a whole number works, and so does a whole number times text.', th: 'ข้อความคูณจำนวนเต็มทำได้ และจำนวนเต็มคูณข้อความก็ทำได้' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -132,7 +132,7 @@ export const hkicoPy1L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'str() turns the number 6 into the text "6". "3" * 2 repeats the text.', th: 'str() เปลี่ยนเลข 6 เป็นข้อความ "6" และ "3" * 2 ทำซ้ำข้อความ' },
       ask: {
@@ -167,8 +167,8 @@ export const hkicoPy1L4: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Read a word w, then a whole number k (0 or more). Print w repeated k times, then the length of that repeated text. In the example we enter ha and 3, so the screen should show hahaha 6. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'รับคำ w แล้วตามด้วยจำนวนเต็ม k (ตั้งแต่ 0 ขึ้นไป) พิมพ์ w ซ้ำ k ครั้ง แล้วตามด้วยความยาวของข้อความที่ซ้ำนั้น ในตัวอย่าง ป้อน ha และ 3 จอจึงควรขึ้น hahaha 6 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Read a word w, then a whole number k (0 or more). Print w repeated k times, then the length of that repeated text.\nIn the example we enter ha and 3, so the screen should show hahaha 6.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'รับคำ w แล้วตามด้วยจำนวนเต็ม k (ตั้งแต่ 0 ขึ้นไป) พิมพ์ w ซ้ำ k ครั้ง แล้วตามด้วยความยาวของข้อความที่ซ้ำนั้น\nในตัวอย่าง ป้อน ha และ 3 จอจึงควรขึ้น hahaha 6\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\': it stops with a TypeError on line 3. What does input() hand over? And whose length should be printed?',
@@ -190,8 +190,8 @@ export const hkicoPy1L4: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a first name, then a last name. Print the last name in capitals, a comma and a space, then the first name with only its first letter in capitals. In the example we enter ada and lovelace, so the screen should show LOVELACE, Ada. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับชื่อ แล้วตามด้วยนามสกุล พิมพ์นามสกุลเป็นตัวพิมพ์ใหญ่ทั้งหมด ตามด้วยจุลภาคและช่องว่าง แล้วตามด้วยชื่อที่มีแค่ตัวอักษรแรกเป็นตัวพิมพ์ใหญ่ ในตัวอย่าง ป้อน ada และ lovelace จอควรขึ้น LOVELACE, Ada กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a first name, then a last name. Print the last name in capitals, a comma and a space, then the first name with only its first letter in capitals.\nIn the example we enter ada and lovelace, so the screen should show LOVELACE, Ada.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับชื่อ แล้วตามด้วยนามสกุล พิมพ์นามสกุลเป็นตัวพิมพ์ใหญ่ทั้งหมด ตามด้วยจุลภาคและช่องว่าง แล้วตามด้วยชื่อที่มีแค่ตัวอักษรแรกเป็นตัวพิมพ์ใหญ่\nในตัวอย่าง ป้อน ada และ lovelace จอควรขึ้น LOVELACE, Ada\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'upper() makes every letter a capital. capitalize() makes the first letter a capital and the rest small.',
@@ -217,7 +217,7 @@ export const hkicoPy1L4: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! A name is repeated, and repeated again. What is the output of the following code? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ชื่อถูกทำซ้ำ แล้วทำซ้ำอีกรอบ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! โค้ดทำชื่อซ้ำ แล้วทำซ้ำอีกรอบ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -243,7 +243,7 @@ export const hkicoPy1L4: PyStepsLesson = {
             text: { en: 'Error: invalid syntax', th: 'Error: invalid syntax' },
             note: { en: 'Two * in a row with text works, and the extra spaces do not matter.', th: 'ใช้ * สองครั้งต่อกันกับข้อความได้ และช่องว่างที่เกินมาไม่มีผล' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

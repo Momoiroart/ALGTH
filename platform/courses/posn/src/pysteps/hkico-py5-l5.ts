@@ -25,7 +25,7 @@ export const hkicoPy5L5: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -41,14 +41,14 @@ export const hkicoPy5L5: PyStepsLesson = {
             text: { en: 'toot', th: 'toot' },
             note: {
               en: 'Ferry(Boat) gets every method of Boat. Ferry has no horn of its own, so f.horn() runs Boat\'s horn: toot.',
-              th: 'Ferry(Boat) ได้ทุกเมธอดของ Boat และ Ferry ไม่มี horn ของตัวเอง f.horn() จึงเรียก horn ของ Boat ได้ toot',
+              th: 'Ferry(Boat) ได้ทุกเมธอด (method: งานที่เขียนไว้ในคลาส) ของ Boat และ Ferry ไม่มี horn ของตัวเอง f.horn() จึงเรียก horn ของ Boat ได้ toot',
             },
           },
           { id: 'c', text: { en: 'Ferry', th: 'Ferry' }, note: { en: 'print shows what horn returns, not the class name.', th: 'print แสดงค่าที่ horn ส่งกลับมา ไม่ใช่ชื่อคลาส' } },
           {
             id: 'd',
             text: { en: 'pass', th: 'pass' },
-            note: { en: 'pass only means "nothing more here"; it is not printed.', th: 'pass แค่หมายถึง "ไม่มีอะไรเพิ่ม" และไม่ได้ถูกพิมพ์' },
+            note: { en: 'pass only means "nothing more here"; it is not printed.', th: 'pass แค่หมายถึง "ไม่มีอะไรเพิ่ม" และไม่ได้พิมพ์อะไรออกมา' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -77,7 +77,7 @@ export const hkicoPy5L5: PyStepsLesson = {
         options: [
           {
             id: 'a',
-            text: { en: 'super().__init__(name) runs Boat\'s __init__, which sets self.name.', th: 'super().__init__(name) เรียก __init__ ของ Boat ซึ่งตั้งค่า self.name' },
+            text: { en: 'super().__init__(name) runs Boat\'s __init__, which sets self.name.', th: 'super().__init__(name) เรียก __init__ ของ Boat และ __init__ นั้นตั้งค่า self.name' },
             note: {
               en: 'Ferry\'s __init__ hands name to the parent, and Boat\'s __init__ stores it on the ferry.',
               th: '__init__ ของ Ferry ส่ง name ให้คลาสแม่ แล้ว __init__ ของ Boat เก็บไว้ในเรือข้ามฟาก',
@@ -96,7 +96,7 @@ export const hkicoPy5L5: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'A Ferry has no name, because Ferry\'s __init__ never writes self.name.', th: 'Ferry ไม่มี name เพราะ __init__ ของ Ferry ไม่เคยเขียน self.name' },
-            note: { en: 'Look at the first line of Ferry\'s __init__ and follow where it goes.', th: 'ลองดูบรรทัดแรกใน __init__ ของ Ferry แล้วไล่ดูว่ามันไปทำงานที่ไหน' },
+            note: { en: 'Look at the first line of Ferry\'s __init__ and follow where it goes.', th: 'ลองดูบรรทัดแรกใน __init__ ของ Ferry แล้วไล่ดูว่าบรรทัดนั้นไปทำงานที่ไหน' },
           },
         ],
       },
@@ -108,7 +108,7 @@ export const hkicoPy5L5: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Careful: leave is written in Boat, but the object is a Ship. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง leave เขียนไว้ใน Boat แต่ออบเจกต์เป็น Ship What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ระวัง leave เขียนไว้ใน Boat แต่ออบเจกต์เป็น Ship\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Inside leave, self is the Ship object. Where does Python look first for self.horn?',
@@ -151,7 +151,7 @@ export const hkicoPy5L5: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Follow Barge(): which __init__ runs first, and what does the next line do to load? Is a Barge also a Boat?',
@@ -189,8 +189,8 @@ export const hkicoPy5L5: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'A Ferry is a Boat that also has seats. Read a name and the number of seats on two lines, make a Ferry, and print f.info(), which must show the name and the seats, like Swan has 40 seats. In the example we enter Swan and 40, so the screen should show Swan has 40 seats. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'Ferry คือ Boat ที่มีที่นั่งด้วย รับชื่อและจำนวนที่นั่ง คนละบรรทัด สร้าง Ferry แล้วพิมพ์ f.info() ซึ่งต้องแสดงชื่อและจำนวนที่นั่ง เช่น Swan has 40 seats ในตัวอย่าง ป้อน Swan และ 40 จอจึงควรขึ้น Swan has 40 seats {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'A Ferry is a Boat that also has seats. Read a name and the number of seats on two lines, make a Ferry, and print f.info(), which must show the name and the seats, like Swan has 40 seats.\nIn the example we enter Swan and 40, so the screen should show Swan has 40 seats.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'Ferry คือ Boat ที่มีที่นั่งด้วย รับชื่อและจำนวนที่นั่ง คนละบรรทัด สร้าง Ferry แล้วพิมพ์ f.info() ให้แสดงชื่อและจำนวนที่นั่ง เช่น Swan has 40 seats\nในตัวอย่าง ป้อน Swan และ 40 จอจึงควรขึ้น Swan has 40 seats\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' and read the error: which __init__ ran, and did anything set self.name? Then compare the two method names letter by letter: Python names are case-sensitive.',
@@ -211,12 +211,12 @@ export const hkicoPy5L5: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'The starter has a class Rect with __init__(self, w, h) and area(). Write a class Square that is a child of Rect: its __init__(self, s) uses super() to set up a Rect that is s by s. Read a whole number s and print the square\'s area. In the example we enter 3, so the screen should show 9. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'โค้ดเริ่มต้นมีคลาส Rect ที่มี __init__(self, w, h) และ area() {learner} ช่วยเขียนคลาส Square ที่เป็นคลาสลูกของ Rect โดย __init__(self, s) ใช้ super() สร้าง Rect ขนาด s คูณ s รับจำนวนเต็ม s แล้วพิมพ์พื้นที่ของสี่เหลี่ยมจัตุรัส ในตัวอย่าง ป้อน 3 จอควรขึ้น 9 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'The starter has a class Rect with __init__(self, w, h) and area(). Write a class Square that is a child of Rect: its __init__(self, s) uses super() to set up a Rect that is s by s. Read a whole number s and print the square\'s area.\nIn the example we enter 3, so the screen should show 9.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: 'โค้ดเริ่มต้นมีคลาส Rect ที่มี __init__(self, w, h) และ area() {learner} ช่วยเขียนคลาส Square ที่เป็นคลาสลูกของ Rect โดย __init__(self, s) ใช้ super() สร้าง Rect ขนาด s คูณ s รับจำนวนเต็ม s แล้วพิมพ์พื้นที่ของสี่เหลี่ยมจัตุรัส\nในตัวอย่าง ป้อน 3 จอควรขึ้น 9\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'A square is a rectangle whose width and height are the same, so Square only needs its own __init__: it hands s twice to Rect\'s __init__, and area comes from Rect.',
-        th: 'สี่เหลี่ยมจัตุรัสคือสี่เหลี่ยมผืนผ้าที่กว้างและสูงเท่ากัน Square จึงต้องมีแค่ __init__ ของตัวเอง ซึ่งส่ง s 2 ครั้งให้ __init__ ของ Rect ส่วน area ได้มาจาก Rect',
+        th: 'สี่เหลี่ยมจัตุรัสคือสี่เหลี่ยมผืนผ้าที่กว้างและสูงเท่ากัน Square จึงต้องมีแค่ __init__ ของตัวเอง ที่ส่ง s 2 ครั้งให้ __init__ ของ Rect ส่วน area ได้มาจาก Rect',
         math: [{ en: 'area of a square = s × s', th: 'พื้นที่สี่เหลี่ยมจัตุรัส = s × s' }],
       },
       ask: {
@@ -240,7 +240,7 @@ export const hkicoPy5L5: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! A.__init__(self, 3) runs the parent\'s __init__, like super().__init__(3). Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! A.__init__(self, 3) เรียก __init__ ของคลาสแม่ เหมือน super().__init__(3) Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! A.__init__(self, 3) เรียก __init__ ของคลาสแม่ เหมือน super().__init__(3)\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -265,7 +265,7 @@ export const hkicoPy5L5: PyStepsLesson = {
             text: { en: '1 0', th: '1 0' },
             note: { en: 'Follow B() again: what are x and y before obj.count(), and which count runs?', th: 'ไล่ B() อีกครั้ง ก่อน obj.count() x และ y เป็นเท่าไร แล้ว count ตัวไหนทำงาน' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

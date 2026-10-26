@@ -15,7 +15,7 @@ export const hkicoPy2L2: PyStepsLesson = {
   title: { en: 'List traps: same list, sort and sorted', th: 'กับดักของลิสต์: ลิสต์เดียวกัน sort และ sorted' },
   story: {
     en: 'Two dock workers share one cargo list. When one of them changes it, the other sees the change too: it is the same list with two names.',
-    th: 'คนงานท่าเรือ 2 คนใช้ลิสต์สินค้าร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย เพราะเป็นลิสต์เดียวกันที่มี 2 ชื่อ',
+    th: 'คนงานท่าเรือ 2 คนใช้ลิสต์สินค้า (list: รายการของหลายค่า) ร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย เพราะเป็นลิสต์เดียวกันที่มี 2 ชื่อ',
   },
   steps: [
     {
@@ -25,7 +25,7 @@ export const hkicoPy2L2: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -105,7 +105,7 @@ export const hkicoPy2L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'On lists, + joins two lists and * repeats a list. * is done before +.', th: 'สำหรับลิสต์ + ต่อลิสต์ 2 ลิสต์ และ * ทำซ้ำลิสต์ โดยทำ * ก่อน +' },
       ask: {
@@ -150,7 +150,7 @@ export const hkicoPy2L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Watch which names share one list. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ดูให้ดีว่าชื่อไหนใช้ลิสต์เดียวกัน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ดูให้ดีว่าชื่อไหนใช้ลิสต์เดียวกัน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'sort() changes its own list; sorted() makes a new one. Which names share one list?',
@@ -183,7 +183,7 @@ export const hkicoPy2L2: PyStepsLesson = {
             text: { en: '[8, 5, 3] [8, 5, 3]', th: '[8, 5, 3] [8, 5, 3]' },
             note: { en: 'sorted() gives a new list and does not change a.', th: 'sorted() ให้ลิสต์ใหม่ และไม่เปลี่ยน a' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -192,8 +192,8 @@ export const hkicoPy2L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Read one line of words. Print the words in A-Z order, then the words as they were typed. In the example we enter oar box net, so the screen should show [\'box\', \'net\', \'oar\'] on the first line and [\'oar\', \'box\', \'net\'] on the second. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'รับข้อความ 1 บรรทัดที่มีหลายคำ พิมพ์คำทั้งหมดเรียงตาม A-Z แล้วพิมพ์คำทั้งหมดตามลำดับที่ป้อน ในตัวอย่าง ป้อน oar box net จอจึงควรขึ้น [\'box\', \'net\', \'oar\'] ในบรรทัดแรก และ [\'oar\', \'box\', \'net\'] ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Read one line of words. Print the words in A-Z order, then the words as they were typed.\nIn the example we enter oar box net, so the screen should show [\'box\', \'net\', \'oar\'] on the first line and [\'oar\', \'box\', \'net\'] on the second.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'รับข้อความ 1 บรรทัดที่มีหลายคำ พิมพ์คำทั้งหมดเรียงตาม A-Z แล้วพิมพ์คำทั้งหมดตามลำดับที่ป้อน\nในตัวอย่าง ป้อน oar box net จอจึงควรขึ้น [\'box\', \'net\', \'oar\'] ในบรรทัดแรก และ [\'oar\', \'box\', \'net\'] ในบรรทัดที่สอง\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with oar box net: the first line shows None and the second line is sorted too. What does sort() give back, and is s a new list or another name for w?',
@@ -214,8 +214,8 @@ export const hkicoPy2L2: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read one line of words. On the first line, print the first and the last word in A-Z order. On the second line, print all the words from Z to A. In the example we enter net oar box, so the screen should show box oar, then [\'oar\', \'net\', \'box\']. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีหลายคำ บรรทัดแรกให้พิมพ์คำแรกและคำสุดท้ายเมื่อเรียงตาม A-Z บรรทัดที่สองให้พิมพ์คำทั้งหมดเรียงจาก Z ไป A ในตัวอย่าง ป้อน net oar box จอควรขึ้น box oar แล้วตามด้วย [\'oar\', \'net\', \'box\'] กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read one line of words. On the first line, print the first and the last word in A-Z order. On the second line, print all the words from Z to A.\nIn the example we enter net oar box, so the screen should show box oar, then [\'oar\', \'net\', \'box\'].\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีหลายคำ บรรทัดแรกให้พิมพ์คำแรกและคำสุดท้ายเมื่อเรียงตาม A-Z บรรทัดที่สองให้พิมพ์คำทั้งหมดเรียงจาก Z ไป A\nในตัวอย่าง ป้อน net oar box จอควรขึ้น box oar แล้วตามด้วย [\'oar\', \'net\', \'box\']\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Sort once with sorted(): the first and last items are the smallest and the largest. sorted(..., reverse=True) goes from Z to A.',
@@ -242,7 +242,7 @@ export const hkicoPy2L2: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! Watch which names share one list. Which of the following is the output of the program below? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่าชื่อไหนใช้ลิสต์เดียวกัน Which of the following is the output of the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่าชื่อไหนใช้ลิสต์เดียวกัน\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -274,7 +274,7 @@ export const hkicoPy2L2: PyStepsLesson = {
               th: 'แบบนั้น list2 ต้องเป็นสำเนา เช่น list2=list1[:] ลองดูว่า list2=list1 ทำอะไร',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

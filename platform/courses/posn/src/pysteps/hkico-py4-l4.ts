@@ -25,7 +25,7 @@ export const hkicoPy4L4: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -34,7 +34,7 @@ export const hkicoPy4L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '15', th: '15' },
-            note: { en: 'f is a function: f(5) puts 5 into n and gives back 5 + 10 = 15.', th: 'f เป็นฟังก์ชัน f(5) ใส่ 5 ลงใน n และคืนค่า 5 + 10 = 15' },
+            note: { en: 'f is a function: f(5) puts 5 into n and gives back 5 + 10 = 15.', th: 'f เป็นฟังก์ชัน (function: ชุดคำสั่งที่เรียกใช้ได้) f(5) ใส่ 5 ลงใน n และคืนค่า 5 + 10 = 15' },
           },
           { id: 'b', text: { en: '10', th: '10' }, note: { en: 'f(5) sends 5 into n. Check what the expression n + 10 works out to.', th: 'f(5) ส่ง 5 เข้าไปใน n ลองคำนวณนิพจน์ n + 10 อีกครั้ง' } },
           {
@@ -67,7 +67,7 @@ export const hkicoPy4L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'filter keeps the items where the lambda gives True, so big is [8, 6].', th: 'filter เก็บสมาชิกที่ lambda ให้ True ดังนั้น big คือ [8, 6]' },
-            note: { en: '8 > 4 and 6 > 4 are True; 3 and 1 are dropped. The order stays.', th: '8 > 4 และ 6 > 4 เป็น True ส่วน 3 และ 1 ถูกตัดออก ลำดับยังคงเดิม' },
+            note: { en: '8 > 4 and 6 > 4 are True; 3 and 1 are dropped. The order stays.', th: '8 > 4 และ 6 > 4 เป็น True ส่วน 3 และ 1 ไม่ผ่าน จึงหลุดออกไป ลำดับยังเหมือนเดิม' },
           },
           {
             id: 'b',
@@ -94,7 +94,7 @@ export const hkicoPy4L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'key=len means: compare the words by len(word). What gets printed, the words or their lengths?',
@@ -107,7 +107,7 @@ export const hkicoPy4L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '[\'banana\', \'fig\', \'kiwi\']', th: '[\'banana\', \'fig\', \'kiwi\']' },
-            note: { en: 'That is sorted(words), alphabetical order. key=len orders by length.', th: 'นั่นคือ sorted(words) ซึ่งเรียงตามตัวอักษร แต่ key=len เรียงตามความยาว' },
+            note: { en: 'That is sorted(words), alphabetical order. key=len orders by length.', th: 'นั่นคือ sorted(words) ที่เรียงตามตัวอักษร แต่ key=len เรียงตามความยาว' },
           },
           {
             id: 'b',
@@ -138,7 +138,7 @@ export const hkicoPy4L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'The lambda gives p[1], the number of each pair. Which pair has the smallest number, and what is p[0] of it?',
@@ -180,8 +180,8 @@ export const hkicoPy4L4: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Read whole numbers on one line, separated by spaces. Print, as a list, the squares of the even ones, in the order they came. In the example we enter 1 2 3 4, so the screen should show [4, 16]. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'รับจำนวนเต็มในบรรทัดเดียว คั่นด้วยช่องว่าง แล้วพิมพ์ลิสต์ของเลขยกกำลังสองของตัวที่เป็นเลขคู่ ตามลำดับที่ป้อน ในตัวอย่าง ป้อน 1 2 3 4 จอจึงควรขึ้น [4, 16] {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Read whole numbers on one line, separated by spaces. Print, as a list, the squares of the even ones, in the order they came.\nIn the example we enter 1 2 3 4, so the screen should show [4, 16].\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'รับจำนวนเต็มในบรรทัดเดียว คั่นด้วยช่องว่าง แล้วพิมพ์ลิสต์ของเลขยกกำลังสองของตัวที่เป็นเลขคู่ ตามลำดับที่ป้อน\nในตัวอย่าง ป้อน 1 2 3 4 จอจึงควรขึ้น [4, 16]\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 1 2 3 4. Which numbers does the filter keep: is an even number\'s remainder after dividing by 2 one or zero? And does the map square or double?',
@@ -202,12 +202,12 @@ export const hkicoPy4L4: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read whole numbers (0 or more each) on one line, separated by spaces, and print them as a list sorted by their last digit, smallest last digit first. In the example we enter 25 31 47, so the screen should show [31, 25, 47]. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม (ตั้งแต่ 0 ขึ้นไป) ในบรรทัดเดียว คั่นด้วยช่องว่าง แล้วพิมพ์เป็นลิสต์ที่เรียงตามหลักหน่วย จากหลักหน่วยน้อยไปมาก ในตัวอย่าง ป้อน 25 31 47 จอควรขึ้น [31, 25, 47] กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read whole numbers (0 or more each) on one line, separated by spaces, and print them as a list sorted by their last digit, smallest last digit first.\nIn the example we enter 25 31 47, so the screen should show [31, 25, 47].\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม (ตั้งแต่ 0 ขึ้นไป) ในบรรทัดเดียว คั่นด้วยช่องว่าง แล้วพิมพ์เป็นลิสต์ที่เรียงตามหลักหน่วย จากหลักหน่วยน้อยไปมาก\nในตัวอย่าง ป้อน 25 31 47 จอควรขึ้น [31, 25, 47]\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'sorted can take key= with a lambda that gives the value to compare. Which operator gives the last digit of a number?',
-        th: 'sorted รับ key= ที่เป็น lambda ซึ่งให้ค่าที่ใช้เปรียบเทียบได้ ตัวดำเนินการไหนให้หลักหน่วยของตัวเลข',
+        th: 'sorted รับ key= ที่เป็น lambda ได้ lambda นี้ให้ค่าที่ใช้เปรียบเทียบ ตัวดำเนินการไหนให้หลักหน่วยของตัวเลข',
         math: [{ en: 'last digit of n = n % 10', th: 'หลักหน่วยของ n = n % 10' }],
       },
       ask: {
@@ -231,7 +231,7 @@ export const hkicoPy4L4: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! Work from the inside out: what does the lambda give for each x, and what does set keep? sum(set(map(lambda x: x % 3 == 0, range(30)))) evaluates to? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ไล่จากข้างในออกมา lambda ให้อะไรสำหรับ x แต่ละตัว และ set เก็บอะไรไว้ sum(set(map(lambda x: x % 3 == 0, range(30)))) evaluates to? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ไล่จากข้างในออกมา lambda ให้อะไรสำหรับ x แต่ละตัว และ set เก็บอะไรไว้\nsum(set(map(lambda x: x % 3 == 0, range(30)))) evaluates to?\nsum(set(map(lambda x: x % 3 == 0, range(30)))) มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -263,7 +263,7 @@ export const hkicoPy4L4: PyStepsLesson = {
             text: { en: '30', th: '30' },
             note: { en: 'map produces 30 results, but check what set does to repeating values.', th: 'map ให้ผลลัพธ์ 30 ค่า แต่ลองดูว่า set ทำอะไรกับค่าที่ซ้ำกัน' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

@@ -15,7 +15,7 @@ export const hkicoPy3L2: PyStepsLesson = {
   title: { en: 'while loops and running totals', th: 'ลูป while และผลรวมสะสม' },
   story: {
     en: 'The Beacon keeps watch while the night lasts. A while loop checks its condition before every round and stops when the condition is False.',
-    th: 'ประภาคารเฝ้ายามตลอดคืน ลูป while ตรวจเงื่อนไขก่อนทุกรอบ และหยุดเมื่อเงื่อนไขเป็น False',
+    th: 'ประภาคารเฝ้ายามตลอดคืน ลูป while (ลูป คือส่วนที่ทำซ้ำเป็นรอบ ๆ) ตรวจเงื่อนไขก่อนทุกรอบ และหยุดเมื่อเงื่อนไขเป็น False',
   },
   steps: [
     {
@@ -25,7 +25,7 @@ export const hkicoPy3L2: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -71,7 +71,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'The loop stops as soon as total passes 10, in the middle of the body.', th: 'ลูปหยุดทันทีที่ total เกิน 10 แม้อยู่กลางส่วนในลูป' },
-            note: { en: 'The condition is checked only at the top of each round, so a round always finishes.', th: 'เงื่อนไขถูกตรวจแค่ตอนต้นรอบ แต่ละรอบจึงทำงานจนจบเสมอ' },
+            note: { en: 'The condition is checked only at the top of each round, so a round always finishes.', th: 'Python ตรวจเงื่อนไขแค่ตอนต้นรอบ แต่ละรอบจึงทำงานจนจบเสมอ' },
           },
           {
             id: 'b',
@@ -85,7 +85,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           },
           {
             id: 'd',
-            text: { en: 'After the loop, total is 16, more than 10.', th: 'หลังลูป total เป็น 16 ซึ่งมากกว่า 10' },
+            text: { en: 'After the loop, total is 16, more than 10.', th: 'หลังลูป total เป็น 16 และ 16 มากกว่า 10' },
             note: { en: 'The last round starts at total = 9 (still below 10) and adds 7.', th: 'รอบสุดท้ายเริ่มตอน total = 9 (ยังน้อยกว่า 10) แล้วบวก 7' },
           },
         ],
@@ -98,7 +98,7 @@ export const hkicoPy3L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Careful: the condition is n != 9. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง เงื่อนไขคือ n != 9 What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ระวัง เงื่อนไขคือ n != 9\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Write down n after each round. Does n ever equal 9 exactly?', th: 'เขียน n ใหม่หลังจบแต่ละรอบ n เท่ากับ 9 พอดีบ้างไหม' },
       ask: {
@@ -125,7 +125,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           },
           {
             id: 'd',
-            text: { en: 'It never stops', th: 'It never stops' },
+            text: { en: 'It never stops', th: 'ไม่มีวันหยุด' },
             note: {
               en: 'Here n lands on 9 exactly, so the loop ends. With n != 10 it would never stop: n jumps from 9 to 11.',
               th: 'ข้อนี้ n ตกที่ 9 พอดี ลูปจึงจบ ถ้าเป็น n != 10 จะไม่มีวันหยุด เพราะ n กระโดดจาก 9 ไป 11',
@@ -142,7 +142,7 @@ export const hkicoPy3L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'enumerate gives pairs (position, item). What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'enumerate ให้คู่ (ตำแหน่ง, สมาชิก) What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'enumerate ให้คู่ (ตำแหน่ง, สมาชิก)\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Write out the pairs enumerate gives. Positions start at 0.',
@@ -181,8 +181,8 @@ export const hkicoPy3L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon log: read whole numbers, one per line, until a 0 (the 0 is not a ship). Print how many numbers came before the 0 and their total. In the example we enter 4, 6 and 0, so the screen should show 2 10. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'บันทึกของประภาคาร: รับจำนวนเต็มทีละบรรทัดจนเจอ 0 (0 ไม่ใช่เรือ) แล้วพิมพ์จำนวนตัวเลขที่มาก่อน 0 และผลรวมของตัวเลขเหล่านั้น ในตัวอย่าง ป้อน 4, 6 และ 0 จอจึงควรขึ้น 2 10 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The Beacon log: read whole numbers, one per line, until a 0 (the 0 is not a ship). Print how many numbers came before the 0 and their total.\nIn the example we enter 4, 6 and 0, so the screen should show 2 10.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'บันทึกของประภาคาร: รับจำนวนเต็มทีละบรรทัดจนเจอ 0 (0 ไม่ใช่เรือ) แล้วพิมพ์จำนวนตัวเลขที่มาก่อน 0 และผลรวมของตัวเลขเหล่านั้น\nในตัวอย่าง ป้อน 4, 6 และ 0 จอจึงควรขึ้น 2 10\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 4, 6 and 0. How many numbers came before the 0? total = x keeps only the newest number.',
@@ -202,12 +202,12 @@ export const hkicoPy3L2: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a whole number n. While n is more than 1, replace n with n // 2 and print the new n. At the end, print steps and how many times n was halved. In the example we enter 20, so the screen should show 10, 5, 2, 1 and steps 4 on five lines. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n ตราบที่ n มากกว่า 1 ให้แทน n ด้วย n // 2 แล้วพิมพ์ n ใหม่ ตอนจบให้พิมพ์ steps และจำนวนครั้งที่ n ถูกแบ่งครึ่ง ในตัวอย่าง ป้อน 20 จอควรขึ้น 10, 5, 2, 1 และ steps 4 รวม 5 บรรทัด กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a whole number n. While n is more than 1, replace n with n // 2 and print the new n. At the end, print steps and how many times n was halved.\nIn the example we enter 20, so the screen should show 10, 5, 2, 1 and steps 4 on five lines.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n ถ้า n ยังมากกว่า 1 ให้แทน n ด้วย n // 2 แล้วพิมพ์ n ใหม่ ทำซ้ำไปจนกว่า n จะไม่มากกว่า 1 ตอนจบให้พิมพ์ steps หรือจำนวนครั้งที่แบ่งครึ่ง n\nในตัวอย่าง ป้อน 20 จอควรขึ้น 10, 5, 2, 1 และ steps 4 รวม 5 บรรทัด\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Keep a counter that starts at 0 and grows by 1 in every round. The loop goes on while n > 1.',
-        th: 'ใช้ตัวนับที่เริ่มจาก 0 และเพิ่มทีละ 1 ทุกรอบ ลูปทำงานต่อตราบที่ n > 1',
+        th: 'ใช้ตัวนับที่เริ่มจาก 0 และเพิ่มทีละ 1 ทุกรอบ ลูปทำงานต่อถ้า n > 1 ยังเป็นจริง',
         math: [{ en: '20 // 2 = 10, 5 // 2 = 2', th: '20 // 2 = 10, 5 // 2 = 2' }],
       },
       ask: {
@@ -231,7 +231,7 @@ export const hkicoPy3L2: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! Look closely at which name gets which part of each pair. What is the output of the following code? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่าชื่อไหนได้ค่าส่วนไหนของแต่ละคู่ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่าชื่อไหนได้ค่าส่วนไหนของแต่ละคู่\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -255,7 +255,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           },
           { id: 'c', text: { en: '16', th: '16' }, note: { en: 'That adds the positions and the items together. a gets only one part of each pair: which one?', th: 'นั่นคือบวกทั้งตำแหน่งและสมาชิกรวมกัน แต่ a ได้แค่ส่วนเดียวของแต่ละคู่ ส่วนไหนล่ะ' } },
           { id: 'd', text: { en: '4', th: '4' }, note: { en: '4 is how many rounds the loop makes, not the total.', th: '4 คือจำนวนรอบของลูป ไม่ใช่ผลรวม' } },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

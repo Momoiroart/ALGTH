@@ -15,7 +15,7 @@ export const hkicoPy3L5: PyStepsLesson = {
   title: { en: 'Nested loops', th: 'ลูปซ้อนลูป' },
   story: {
     en: 'The Beacon has floors, and every floor has windows. Wun checks floor by floor; on each floor, every window: a loop inside a loop.',
-    th: 'ประภาคารมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง วุ้นตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูปซ้อนอยู่ในลูป',
+    th: 'ประภาคารมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง วุ้นตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) ซ้อนอยู่ในลูป',
   },
   steps: [
     {
@@ -25,7 +25,7 @@ export const hkicoPy3L5: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -108,7 +108,7 @@ export const hkicoPy3L5: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Careful: the break is inside the inner loop. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง break อยู่ในลูปใน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ระวัง break อยู่ในลูปใน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'break ends the loop it stands in, and only that one.', th: 'break จบเฉพาะลูปที่ break อยู่ข้างในเท่านั้น' },
       ask: {
@@ -145,7 +145,7 @@ export const hkicoPy3L5: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'The inner range starts at x. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'range ของลูปในเริ่มที่ x What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'range ของลูปในเริ่มที่ x\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Count the inner rounds for each x, then add them up.',
@@ -191,8 +191,8 @@ export const hkicoPy3L5: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon has n floors with n windows each, and window c on floor r has the number r * c. Read n and print one list per floor, floor 1 first, each with windows 1 to n. In the example we enter 3, so the screen should show [1, 2, 3], [2, 4, 6] and [3, 6, 9] on three lines. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ประภาคารมี n ชั้น ชั้นละ n หน้าต่าง หน้าต่าง c ของชั้น r มีหมายเลข r * c รับ n แล้วพิมพ์ลิสต์ชั้นละ 1 ลิสต์ เริ่มจากชั้น 1 แต่ละลิสต์มีหน้าต่าง 1 ถึง n ในตัวอย่าง ป้อน 3 จอจึงควรขึ้น [1, 2, 3], [2, 4, 6] และ [3, 6, 9] รวม 3 บรรทัด {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The Beacon has n floors with n windows each, and window c on floor r has the number r * c. Read n and print one list per floor, floor 1 first, each with windows 1 to n.\nIn the example we enter 3, so the screen should show [1, 2, 3], [2, 4, 6] and [3, 6, 9] on three lines.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ประภาคารมี n ชั้น ชั้นละ n หน้าต่าง หน้าต่าง c ของชั้น r มีหมายเลข r * c รับ n แล้วพิมพ์ลิสต์ชั้นละ 1 ลิสต์ เริ่มจากชั้น 1 แต่ละลิสต์มีหน้าต่าง 1 ถึง n\nในตัวอย่าง ป้อน 3 จอจึงควรขึ้น [1, 2, 3], [2, 4, 6] และ [3, 6, 9] รวม 3 บรรทัด\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 3. Every floor should start with an empty list: where must that empty list be made? And the inner range must reach n.',
@@ -213,8 +213,8 @@ export const hkicoPy3L5: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a whole number n. Print n lines: line r shows the digits 1 to r with no spaces. In the example we enter 3, so the screen should show 1, 12 and 123 on three lines. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n แล้วพิมพ์ n บรรทัด บรรทัดที่ r แสดงเลข 1 ถึง r ติดกันไม่มีช่องว่าง ในตัวอย่าง ป้อน 3 จอควรขึ้น 1, 12 และ 123 รวม 3 บรรทัด กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a whole number n. Print n lines: line r shows the digits 1 to r with no spaces.\nIn the example we enter 3, so the screen should show 1, 12 and 123 on three lines.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n แล้วพิมพ์ n บรรทัด บรรทัดที่ r แสดงเลข 1 ถึง r ติดกันไม่มีช่องว่าง\nในตัวอย่าง ป้อน 3 จอควรขึ้น 1, 12 และ 123 รวม 3 บรรทัด\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'An outer loop for the lines and an inner loop for the digits. str(c) turns a number into text that + can join.',
@@ -240,7 +240,7 @@ export const hkicoPy3L5: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! What is the output of the following nested loop Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! What is the output of the following nested loop {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง!\nWhat is the output of the following nested loop\nลูปซ้อนนี้ (ลูปที่อยู่ในลูปอีกชั้น) ให้ผลลัพธ์อะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',

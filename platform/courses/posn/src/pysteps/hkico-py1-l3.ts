@@ -15,7 +15,7 @@ export const hkicoPy1L3: PyStepsLesson = {
   title: { en: 'Binary, hex and bit operators', th: 'เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต' },
   story: {
     en: 'The Beacon sends its signal as a row of lamps, on or off: a number in base 2. Wun learns to read the lamps, flip them with ^, and why ~ makes a number negative.',
-    th: 'ประภาคารส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด ซึ่งก็คือจำนวนในฐานสอง วุ้นฝึกอ่านแถวตะเกียง สลับด้วย ^ และดูว่าทำไม ~ ทำให้จำนวนติดลบ',
+    th: 'ประภาคารส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด แถวตะเกียงนี้ก็คือจำนวนในฐานสอง วุ้นฝึกอ่านแถวตะเกียง สลับด้วย ^ และดูว่าทำไม ~ ทำให้จำนวนติดลบ',
   },
   steps: [
     {
@@ -25,7 +25,7 @@ export const hkicoPy1L3: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -74,8 +74,8 @@ export const hkicoPy1L3: PyStepsLesson = {
         options: [
           {
             id: 'a',
-            text: { en: '^ keeps the bits where a and b differ.', th: '^ เก็บบิตที่ a กับ b ต่างกัน' },
-            note: { en: '1100 ^ 1010 = 0110, which is 6.', th: '1100 ^ 1010 = 0110 ซึ่งคือ 6' },
+            text: { en: '^ keeps the bits where a and b differ.', th: '^ เก็บบิต (bit: หลักหนึ่งหลักของฐานสอง เป็น 0 หรือ 1) ที่ a กับ b ต่างกัน' },
+            note: { en: '1100 ^ 1010 = 0110, which is 6.', th: '1100 ^ 1010 = 0110 หรือก็คือ 6' },
           },
           {
             id: 'b',
@@ -85,7 +85,7 @@ export const hkicoPy1L3: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'a | b adds them: 12 + 10 = 22.', th: 'a | b คือการบวก: 12 + 10 = 22' },
-            note: { en: '| sets a bit when either number has it: 1100 | 1010 = 1110, which is 14.', th: '| ให้บิตเป็น 1 เมื่อจำนวนใดจำนวนหนึ่งมีบิตนั้น: 1100 | 1010 = 1110 ซึ่งคือ 14' },
+            note: { en: '| sets a bit when either number has it: 1100 | 1010 = 1110, which is 14.', th: '| ให้บิตเป็น 1 เมื่อจำนวนใดจำนวนหนึ่งมีบิตนั้น: 1100 | 1010 = 1110 หรือก็คือ 14' },
           },
           {
             id: 'd',
@@ -102,7 +102,7 @@ export const hkicoPy1L3: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: '~ flips every bit. For whole numbers in Python that always gives -x - 1.',
@@ -136,7 +136,7 @@ export const hkicoPy1L3: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: '5 is 101 and 3 is 011 in base 2. Keep the places that differ.', th: '5 คือ 101 และ 3 คือ 011 ในฐานสอง เก็บหลักที่ต่างกันไว้' },
       ask: {
@@ -146,7 +146,7 @@ export const hkicoPy1L3: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '0b111 False', th: '0b111 False' },
-            note: { en: 'That is 5 | 3, which is 7. ^ drops the place where both have a 1.', th: 'นั่นคือผลของ 5 | 3 ซึ่งได้ 7 แต่ ^ ตัดหลักที่มี 1 ทั้งคู่ออก' },
+            note: { en: 'That is 5 | 3, which is 7. ^ drops the place where both have a 1.', th: 'นั่นคือผลของ 5 | 3 ที่ได้ 7 แต่ ^ ตัดหลักที่มี 1 ทั้งคู่ออก' },
           },
           {
             id: 'b',
@@ -161,12 +161,12 @@ export const hkicoPy1L3: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '0b110 True', th: '0b110 True' },
-            note: { en: '101 ^ 011 = 110, which is 6. bin(6) is 0b110, and 6 == 6 is True.', th: '101 ^ 011 = 110 ซึ่งคือ 6 bin(6) คือ 0b110 และ 6 == 6 เป็น True' },
+            note: { en: '101 ^ 011 = 110, which is 6. bin(6) is 0b110, and 6 == 6 is True.', th: '101 ^ 011 = 110 หรือก็คือ 6 bin(6) คือ 0b110 และ 6 == 6 เป็น True' },
           },
           {
             id: 'e',
             text: { en: '6 True', th: '6 True' },
-            note: { en: 'bin() does not give a plain number. Check what kind of text it gives.', th: 'bin() ไม่ได้ให้ตัวเลขธรรมดา ลองดูว่ามันให้ข้อความแบบไหน' },
+            note: { en: 'bin() does not give a plain number. Check what kind of text it gives.', th: 'bin() ไม่ได้ให้ตัวเลขธรรมดา ลองดูว่า bin() ให้ข้อความแบบไหน' },
           },
         ],
       },
@@ -176,8 +176,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Read a, then b (whole numbers, 0 or more). Print a XOR b, then a AND b, bit by bit. In the example we enter 12 and 10, so the screen should show 6 8. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) พิมพ์ a XOR b แล้วตามด้วย a AND b แบบทีละบิต ในตัวอย่าง ป้อน 12 และ 10 จอจึงควรขึ้น 6 8 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Read a, then b (whole numbers, 0 or more). Print a XOR b, then a AND b, bit by bit.\nIn the example we enter 12 and 10, so the screen should show 6 8.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) พิมพ์ a XOR b แล้วตามด้วย a AND b แบบทีละบิต\nในตัวอย่าง ป้อน 12 และ 10 จอจึงควรขึ้น 6 8\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 12 and 10: the first number is huge. Which sign is XOR, and is the word and the same as the sign &?',
@@ -199,8 +199,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. The Beacon\'s lamps are the bits of a. Read a, then b (whole numbers, 0 or more): b says which lamps to flip. Print the new lamps with bin(). In the example we enter 10 and 6, so the screen should show 0b1100. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม ตะเกียงของประภาคารคือบิตของ a รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) b บอกว่าต้องสลับตะเกียงดวงไหน พิมพ์แถวตะเกียงใหม่ด้วย bin() ในตัวอย่าง ป้อน 10 และ 6 จอควรขึ้น 0b1100 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. The Beacon\'s lamps are the bits of a. Read a, then b (whole numbers, 0 or more): b says which lamps to flip. Print the new lamps with bin().\nIn the example we enter 10 and 6, so the screen should show 0b1100.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม ตะเกียงของประภาคารคือบิตของ a รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) b บอกว่าต้องสลับตะเกียงดวงไหน พิมพ์แถวตะเกียงใหม่ด้วย bin()\nในตัวอย่าง ป้อน 10 และ 6 จอควรขึ้น 0b1100\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Flipping a lamp where b has a 1 is XOR. bin() writes the answer in base 2.',
@@ -228,7 +228,7 @@ export const hkicoPy1L3: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! Count the ~ signs. What does expression ~~~~~~~6 evaluate to? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! นับเครื่องหมาย ~ ให้ดี What does expression ~~~~~~~6 evaluate to? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! นับเครื่องหมาย ~ ให้ดี\nWhat does expression ~~~~~~~6 evaluate to?\n~~~~~~~6 มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -249,7 +249,7 @@ export const hkicoPy1L3: PyStepsLesson = {
               th: '~~ แต่ละคู่ให้จำนวนเดิมกลับมา 7 ตัว = 3 คู่ + 1 ค่าจึงเป็น ~6 = -7',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -271,8 +271,8 @@ export const hkicoPy1L3: PyStepsLesson = {
     },
   ],
   recap: {
-    en: 'In base 2 each place is worth twice the one to its right. 0b and 0x numbers print in base 10; bin() and hex() give text with 0b / 0x. & keeps bits set in both, | in either, ^ in exactly one (^ is not power). ~x = -x - 1, and two ~ cancel.',
-    th: 'ในฐานสอง แต่ละหลักมีค่าเป็นสองเท่าของหลักทางขวา จำนวนที่เขียนแบบ 0b และ 0x พิมพ์ออกมาในฐานสิบ bin() และ hex() ให้ข้อความที่มี 0b / 0x & เก็บบิตที่เป็น 1 ทั้งคู่ | เก็บบิตที่เป็น 1 ตัวใดตัวหนึ่ง ^ เก็บบิตที่เป็น 1 ตัวเดียว (^ ไม่ใช่การยกกำลัง) ~x = -x - 1 และ ~ สองตัวหักล้างกัน',
+    en: 'In base 2, each place is worth twice the place on its right. Numbers written with 0b or 0x still print in base 10. bin() and hex() give text that starts with 0b or 0x. & keeps a bit as 1 when both numbers have 1 there. | keeps it when either one has 1. ^ keeps it when exactly one has 1 (^ is not power). ~x = -x - 1, and two ~ cancel out.',
+    th: 'ในฐานสอง แต่ละหลักมีค่าเป็น 2 เท่าของหลักทางขวา เลขที่เขียนแบบ 0b หรือ 0x พอพิมพ์ออกมาจะเป็นฐานสิบ ส่วน bin() และ hex() ให้ข้อความที่ขึ้นต้นด้วย 0b หรือ 0x เครื่องหมาย & ให้บิตเป็น 1 เมื่อทั้งสองจำนวนมี 1 ที่หลักนั้น ส่วน | ให้เป็น 1 เมื่อตัวใดตัวหนึ่งมี 1 และ ^ ให้เป็น 1 เมื่อมี 1 แค่ตัวเดียว (^ ไม่ใช่การยกกำลัง) ~x = -x - 1 และ ~ สองตัวหักล้างกันพอดี',
   },
   notePrompt: { en: 'How do you tell ^ and ** apart in a question?', th: 'แยก ^ กับ ** ในโจทย์อย่างไร' },
   trap: {

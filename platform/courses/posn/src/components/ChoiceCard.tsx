@@ -15,6 +15,9 @@ export const paperCards = (ask: Choice) => ask.options.length === 5;
 /** A paper card that is an outcome, not printed output ("None of the above", "Runtime Error", "Error: invalid syntax"):
  * body text, not the code font (Relief 20 Oct P1). */
 export const plainCard = (text: string) => /^(?:None of the above|No Output|Runtime Error|Error(?:: [a-z ]+)?)$/.test(text);
+/** An output/tile card whose Thai differs from its English is a sentence about the run ("An error", Q-3's
+ * "Runtime Error (เกิดข้อผิดพลาดตอนรัน)"), never printed output: real output is the same in both languages. */
+export const outcomeCard = (text?: { en: string; th: string }) => !!text && text.th !== text.en;
 
 /** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
@@ -61,8 +64,8 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
                 {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
                   <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
-                  : letters && plainCard(option.text?.en ?? '') ? <span className="py-option-plain">{option.text?.[locale]}</span>
-                  : ask.mode === 'output' || ask.mode === 'tile' ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
+                  : letters && (plainCard(option.text?.en ?? '') || outcomeCard(option.text)) ? <span className="py-option-plain">{option.text?.[locale]}</span>
+                  : (ask.mode === 'output' || ask.mode === 'tile') && !outcomeCard(option.text) ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
               </label>
               {mark && <span className="trace-sr">{mark === 'right' ? t.judgedRight : t.judgedWrong}</span>}

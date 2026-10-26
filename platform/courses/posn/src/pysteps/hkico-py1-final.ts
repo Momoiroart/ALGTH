@@ -30,7 +30,7 @@ export const hkicoPy1Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! What does expression 3 ^ 4 evaluate to? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What does expression 3 ^ 4 evaluate to? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhat does expression 3 ^ 4 evaluate to?\n3 ^ 4 มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: '^ is not a power in Python. Write 3 and 4 in base 2.',
@@ -44,16 +44,16 @@ export const hkicoPy1Final: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '7', th: '7' },
-            note: { en: '011 ^ 100 = 111, which is 7: no place has a 1 in both.', th: '011 ^ 100 = 111 ซึ่งคือ 7 ไม่มีหลักไหนที่เป็น 1 ทั้งคู่' },
+            note: { en: '011 ^ 100 = 111, which is 7: no place has a 1 in both.', th: '011 ^ 100 = 111 คือ 7 เพราะไม่มีหลักไหนที่เป็น 1 ทั้งคู่' },
           },
-          { id: 'b', text: { en: '12', th: '12' }, note: { en: 'That is 3 * 4. ^ is XOR.', th: 'นั่นคือ 3 * 4 แต่ ^ คือ XOR' } },
+          { id: 'b', text: { en: '12', th: '12' }, note: { en: 'That is 3 * 4. ^ is XOR.', th: 'นั่นคือ 3 * 4 แต่ ^ คือ XOR (ได้ 1 ในหลักที่บิตของสองจำนวนต่างกัน)' } },
           { id: 'c', text: { en: '0.75', th: '0.75' }, note: { en: 'That is 3 / 4.', th: 'นั่นคือ 3 / 4' } },
           {
             id: 'd',
             text: { en: '81', th: '81' },
             note: { en: 'That is 3 ** 4. In Python, power is **, and ^ is XOR.', th: 'นั่นคือ 3 ** 4 ใน Python การยกกำลังคือ ** ส่วน ^ คือ XOR' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -68,7 +68,7 @@ export const hkicoPy1Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Work out each bin() as text, then + joins the two texts. The second line prints nothing.',
@@ -102,10 +102,10 @@ export const hkicoPy1Final: PyStepsLesson = {
             text: { en: '0b10000b1000', th: '0b10000b1000' },
             note: {
               en: '10-2 = 8 and 12^4 = 8, so it is "0b1000" + "0b1000". The second line is a value that is never printed.',
-              th: '10-2 = 8 และ 12^4 = 8 จึงเป็น "0b1000" + "0b1000" ส่วนบรรทัดที่สองเป็นค่าที่ไม่ได้ถูกพิมพ์',
+              th: '10-2 = 8 และ 12^4 = 8 จึงเป็น "0b1000" + "0b1000" ส่วนบรรทัดที่สองเป็นค่าที่ไม่ได้พิมพ์ออกมา',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -120,7 +120,7 @@ export const hkicoPy1Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: '[\'f\', \'t\'] is a list: position 0 is \'f\' and position 1 is \'t\'. True works as 1.',
@@ -135,7 +135,7 @@ export const hkicoPy1Final: PyStepsLesson = {
             text: { en: 't', th: 't' },
             note: {
               en: '\'spam\' is not empty, so bool(\'spam\') is True, which is 1: position 1 is \'t\'.',
-              th: '\'spam\' ไม่ว่าง bool(\'spam\') จึงเป็น True ซึ่งคือ 1 ตำแหน่ง 1 คือ \'t\'',
+              th: '\'spam\' ไม่ว่าง bool(\'spam\') จึงเป็น True และ True มีค่าเท่ากับ 1 ตำแหน่ง 1 คือ \'t\'',
             },
           },
           {
@@ -143,13 +143,13 @@ export const hkicoPy1Final: PyStepsLesson = {
             text: { en: 'f', th: 'f' },
             note: { en: 'That would need bool(\'spam\') to be False. Only empty text is False.', th: 'แบบนั้น bool(\'spam\') ต้องเป็น False แต่มีแค่ข้อความว่างที่เป็น False' },
           },
-          { id: 'c', text: { en: 'No Output', th: 'No Output' }, note: { en: 'print shows the picked letter.', th: 'print แสดงตัวอักษรที่ถูกเลือก' } },
+          { id: 'c', text: { en: 'No Output', th: 'No Output (ไม่มีอะไรพิมพ์ออกมา)' }, note: { en: 'print shows the picked letter.', th: 'print แสดงตัวอักษรที่เลือกไว้' } },
           {
             id: 'd',
-            text: { en: 'Runtime Error', th: 'Runtime Error' },
+            text: { en: 'Runtime Error', th: 'Runtime Error (เกิดข้อผิดพลาดตอนรัน)' },
             note: { en: 'A True or False value can be used as a list position, so the line runs.', th: 'ค่า True หรือ False ใช้เป็นตำแหน่งในลิสต์ได้ บรรทัดนี้จึงทำงานได้' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -164,7 +164,7 @@ export const hkicoPy1Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Number the letters from 0. The slice stops before position 3.', th: 'ใส่เลขตำแหน่งตัวอักษรเริ่มจาก 0 การตัดหยุดก่อนตำแหน่ง 3' },
       ask: {
@@ -194,11 +194,11 @@ export const hkicoPy1Final: PyStepsLesson = {
       points: 5,
       source: {
         en: 'HKICO Python sample question paper 0.1, question 12: the code and the 5 choices as printed. The paper prints curly quotes (“Hello”); the code shows straight quotes, which Python needs.',
-        th: 'ข้อสอบตัวอย่าง HKICO Python ชุด 0.1 ข้อ 12: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบพิมพ์เครื่องหมายคำพูดแบบโค้ง (“Hello”) ส่วนโค้ดใช้เครื่องหมายคำพูดแบบตรง ซึ่ง Python ต้องใช้',
+        th: 'ข้อสอบตัวอย่าง HKICO Python ชุด 0.1 ข้อ 12: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบพิมพ์เครื่องหมายคำพูดแบบโค้ง (“Hello”) ส่วนโค้ดใช้เครื่องหมายคำพูดแบบตรง เพราะ Python ต้องใช้แบบตรง',
       },
       prompt: {
         en: 'From a real HKICO paper! What is the value of  “Hello”.lower().capitalize() ? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What is the value of  “Hello”.lower().capitalize() ? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhat is the value of  “Hello”.lower().capitalize() ?\n“Hello”.lower().capitalize() มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -224,10 +224,10 @@ export const hkicoPy1Final: PyStepsLesson = {
           },
           {
             id: 'd',
-            text: { en: 'Runtime Error', th: 'Runtime Error' },
+            text: { en: 'Runtime Error', th: 'Runtime Error (เกิดข้อผิดพลาดตอนรัน)' },
             note: { en: 'Each method gives new text, so the next method can run on it.', th: 'แต่ละเมธอดให้ข้อความใหม่ เมธอดถัดไปจึงทำงานต่อได้' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -250,7 +250,7 @@ export const hkicoPy1Final: PyStepsLesson = {
   ],
   recap: {
     en: 'Exam habits: read every operator as Python reads it (^ is XOR, ** is power), work out each part as its type (bin() gives text, bool() gives True/False, which is 1/0), and count slice ends carefully. In the real paper a wrong answer costs 1 point and a blank costs 0.',
-    th: 'นิสัยในห้องสอบ: อ่านตัวดำเนินการทุกตัวแบบที่ Python อ่าน (^ คือ XOR ** คือการยกกำลัง) คิดแต่ละส่วนตามชนิดข้อมูล (bin() ให้ข้อความ bool() ให้ True/False ซึ่งคือ 1/0) และนับปลายของการตัดให้ดี ในข้อสอบจริง ตอบผิดเสีย 1 คะแนน เว้นว่างได้ 0 คะแนน',
+    th: 'นิสัยในห้องสอบ: อ่านตัวดำเนินการทุกตัวแบบที่ Python อ่าน (^ คือ XOR ** คือการยกกำลัง) คิดแต่ละส่วนตามชนิดข้อมูล (bin() ให้ข้อความ bool() ให้ True/False ที่มีค่าเท่ากับ 1/0) และนับปลายของการตัดให้ดี ในข้อสอบจริง ตอบผิดเสีย 1 คะแนน เว้นว่างได้ 0 คะแนน',
   },
   notePrompt: { en: 'Which trap from module 1 do you most need to watch for?', th: 'กับดักไหนในบทที่ 1 ที่ต้องระวังมากที่สุด' },
   trap: {

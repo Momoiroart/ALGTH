@@ -25,7 +25,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -98,7 +98,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Do ** first, then * and // from left to right, then +.',
@@ -142,7 +142,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Careful with the minus signs. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวังเครื่องหมายลบ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ระวังเครื่องหมายลบ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: '// rounds down, towards the smaller number. ** is done before the minus in front of 2.',
@@ -188,8 +188,8 @@ export const hkicoPy1L1: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon clock counts minutes. Read m (a whole number, 0 or more). Print the hours and the minutes left over, as two whole numbers. In the example we enter 135, so the screen should show 2 15. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'นาฬิกาประภาคารนับเป็นนาที รับค่า m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมง และนาทีที่เหลือ เป็นจำนวนเต็ม 2 ค่า ในตัวอย่าง ป้อน 135 จอจึงควรขึ้น 2 15 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The Beacon clock counts minutes. Read m (a whole number, 0 or more). Print the hours and the minutes left over, as two whole numbers.\nIn the example we enter 135, so the screen should show 2 15.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'นาฬิกาประภาคารนับเป็นนาที รับค่า m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมง และนาทีที่เหลือ เป็นจำนวนเต็ม 2 ค่า\nในตัวอย่าง ป้อน 135 จอจึงควรขึ้น 2 15\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 135: the screen shows 2.25 2. Which sign gives whole hours, and which gives what is left?',
@@ -210,7 +210,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a whole number from 0 to 999. Print the sum of its digits. In the example we enter 472, so the screen should show 13. Press \'Run\' to try it, then press \'Check\'.',
+        en: 'Write a program. Read a whole number from 0 to 999. Print the sum of its digits.\nIn the example we enter 472, so the screen should show 13.\nPress \'Run\' to try it, then press \'Check\'.',
         th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็มตั้งแต่ 0 ถึง 999 แล้วพิมพ์ผลบวกของเลขโดดทุกหลัก ในตัวอย่าง ป้อน 472 จอควรขึ้น 13 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
@@ -238,7 +238,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! Two numbers are printed as a pair in brackets. Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! โปรแกรมพิมพ์ตัวเลข 2 ค่าเป็นคู่ในวงเล็บ Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! โปรแกรมพิมพ์ตัวเลข 2 ค่าเป็นคู่ในวงเล็บ\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -249,7 +249,7 @@ export const hkicoPy1L1: PyStepsLesson = {
             text: { en: '(6.0, 16.0)', th: '(6.0, 16.0)' },
             note: {
               en: 'A float in a sum or as a power makes the result a float, and Python prints 6.0, not 6.00: the zeros typed in 4.00 are not kept.',
-              th: 'ถ้ามีทศนิยมอยู่ในการบวกหรือการยกกำลัง ผลจะเป็นทศนิยม และ Python พิมพ์ 6.0 ไม่ใช่ 6.00 เลขศูนย์ที่พิมพ์ใน 4.00 ไม่ถูกเก็บไว้',
+              th: 'ถ้ามีทศนิยมอยู่ในการบวกหรือการยกกำลัง ผลจะเป็นทศนิยม และ Python พิมพ์ 6.0 ไม่ใช่ 6.00 เลขศูนย์ที่พิมพ์ใน 4.00 Python ไม่ได้เก็บไว้',
             },
           },
           {
@@ -269,7 +269,7 @@ export const hkicoPy1L1: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: { en: 'One of the cards does match. Work out each part: a float in + or ** gives a float.', th: 'มีตัวเลือกหนึ่งที่ตรง ลองคิดทีละส่วน: ถ้ามีทศนิยมใน + หรือ ** ผลจะเป็นทศนิยม' },
           },
         ],
@@ -293,8 +293,8 @@ export const hkicoPy1L1: PyStepsLesson = {
     },
   ],
   recap: {
-    en: '/ always gives a float; // keeps the whole groups and % the remainder, so a == b * (a // b) + a % b. // rounds down, also for negative numbers (and % follows it). ** is done first (and before a minus in front), then * / // %, then + -. A float anywhere makes the answer a float.',
-    th: '/ ให้ผลเป็นทศนิยมเสมอ // เก็บจำนวนกลุ่มเต็ม และ % เก็บเศษ ดังนั้น a == b * (a // b) + a % b // ปัดลงเสมอ แม้เป็นจำนวนลบ (และ % คิดตามนั้น) ** ทำก่อน (และก่อนเครื่องหมายลบด้านหน้า) แล้วจึง * / // % แล้วจึง + - ถ้ามีทศนิยมอยู่ที่ใด ผลจะเป็นทศนิยม',
+    en: '/ always gives a decimal number (a float). // gives how many whole groups, and % gives what is left over, so a == b * (a // b) + a % b. // always rounds down, even for negative numbers, and % goes along with it. Python does ** first (even before a minus sign in front), then * / // %, then + -. If any number is a decimal, the answer is a decimal too.',
+    th: '/ ให้ผลเป็นทศนิยมเสมอ ส่วน // บอกว่าได้กี่กลุ่มเต็ม และ % บอกเศษที่เหลือ ดังนั้น a == b * (a // b) + a % b นอกจากนี้ // ปัดลงเสมอ แม้เป็นเลขติดลบ (และ % ก็คิดตามนั้น) Python ทำ ** ก่อน (ก่อนเครื่องหมายลบด้านหน้าด้วย) แล้วจึงทำ * / // % แล้วค่อยทำ + - ถ้ามีเลขทศนิยมอยู่ตรงไหน คำตอบก็จะเป็นทศนิยม',
   },
   notePrompt: { en: 'How do you check a // and % answer quickly?', th: 'ตรวจคำตอบของ // และ % อย่างรวดเร็วได้อย่างไร' },
   trap: {

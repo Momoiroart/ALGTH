@@ -25,7 +25,7 @@ export const hkicoPy3L3: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -36,7 +36,7 @@ export const hkicoPy3L3: PyStepsLesson = {
             text: { en: '3\n1', th: '3\n1' },
             note: { en: 'That is what continue would give: skip a number and go on. Check what break does instead.', th: 'นั่นคือผลของ continue ที่ข้ามตัวเลขแล้วทำต่อ ลองเช็กว่า break ทำอะไรต่างไป' },
           },
-          { id: 'b', text: { en: '3\n8', th: '3\n8' }, note: { en: 'Check the order inside the loop: does print still run in the round where break happens?', th: 'ลองดูลำดับในลูป ในรอบที่เจอ break คำสั่ง print ยังได้ทำงานไหม' } },
+          { id: 'b', text: { en: '3\n8', th: '3\n8' }, note: { en: 'Check the order inside the loop: does print still run in the round where break happens?', th: 'ลองดูลำดับในลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) ในรอบที่เจอ break คำสั่ง print ยังได้ทำงานไหม' } },
           {
             id: 'c',
             text: { en: '3\n8\n1\n9', th: '3\n8\n1\n9' },
@@ -95,7 +95,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'The program prints 1, 2, 4 and 6.', th: 'โปรแกรมพิมพ์ 1, 2, 4 และ 6' },
-            note: { en: 'Not every k gets printed. Check the two ifs for each k, in order.', th: 'ไม่ใช่ k ทุกค่าที่ถูกพิมพ์ ลองตรวจ if ทั้งสองกับ k แต่ละค่าตามลำดับ' },
+            note: { en: 'Not every k gets printed. Check the two ifs for each k, in order.', th: 'ไม่ใช่ k ทุกค่าที่พิมพ์ออกมา ลองตรวจ if ทั้งสองกับ k แต่ละค่าตามลำดับ' },
           },
         ],
       },
@@ -107,7 +107,7 @@ export const hkicoPy3L3: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Careful: i grows before the continue. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง i เพิ่มขึ้นก่อน continue What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ระวัง i เพิ่มขึ้นก่อน continue\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Go round by round: first i grows, then the if, then print.', th: 'ไล่ทีละรอบ: i เพิ่มก่อน แล้วตรวจ if แล้วจึง print' },
       ask: {
@@ -122,7 +122,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '1\n3\n4\n5', th: '1\n3\n4\n5' },
-            note: { en: 'i grows first, so the prints are 1, 3, 4, 5: only i = 2 is skipped.', th: 'i เพิ่มก่อน จึงพิมพ์ 1, 3, 4, 5 มีแค่ i = 2 ที่ถูกข้าม' },
+            note: { en: 'i grows first, so the prints are 1, 3, 4, 5: only i = 2 is skipped.', th: 'i เพิ่มก่อน จึงพิมพ์ 1, 3, 4, 5 มีแค่ i = 2 ที่ลูปข้ามไป' },
           },
           {
             id: 'c',
@@ -136,7 +136,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'It never stops', th: 'It never stops' },
+            text: { en: 'It never stops', th: 'ไม่มีวันหยุด' },
             note: { en: 'i grows before continue, so i still reaches 5 and the loop ends.', th: 'i เพิ่มก่อน continue i จึงยังไปถึง 5 และลูปจบ' },
           },
         ],
@@ -149,7 +149,7 @@ export const hkicoPy3L3: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'After a for loop, i keeps the value it had when the loop ended.', th: 'หลังลูป for ตัวแปร i ยังเก็บค่าตอนที่ลูปจบไว้' },
       ask: {
@@ -164,7 +164,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '3', th: '3' },
-            note: { en: 'That is the loop without break: it runs to the end, and i is 3.', th: 'นั่นคือลูปที่ไม่มี break ซึ่งทำงานจนจบ และ i เป็น 3' },
+            note: { en: 'That is the loop without break: it runs to the end, and i is 3.', th: 'นั่นคือลูปที่ไม่มี break ลูปแบบนั้นทำงานจนจบ และ i เป็น 3' },
           },
           {
             id: 'c',
@@ -174,7 +174,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '4', th: '4' },
-            note: { en: 'range(len(words)) is range(4), which stops at 3, so i is never 4.', th: 'range(len(words)) คือ range(4) ซึ่งหยุดที่ 3 i จึงไม่มีวันเป็น 4' },
+            note: { en: 'range(len(words)) is range(4), which stops at 3, so i is never 4.', th: 'range(len(words)) คือ range(4) และ range(4) หยุดที่ 3 i จึงไม่มีวันเป็น 4' },
           },
           {
             id: 'e',
@@ -189,8 +189,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon reads ship names, one per line, until the word end. A line that starts with # is a note: skip it. Print a list of the ship names. In the example we enter Gull, #late, Tern and end, so the screen should show [\'Gull\', \'Tern\']. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ประภาคารรับชื่อเรือทีละบรรทัดจนเจอคำว่า end บรรทัดที่ขึ้นต้นด้วย # เป็นบันทึก ให้ข้ามไป แล้วพิมพ์ลิสต์ชื่อเรือ ในตัวอย่าง ป้อน Gull, #late, Tern และ end จอจึงควรขึ้น [\'Gull\', \'Tern\'] {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The Beacon reads ship names, one per line, until the word end. A line that starts with # is a note: skip it. Print a list of the ship names.\nIn the example we enter Gull, #late, Tern and end, so the screen should show [\'Gull\', \'Tern\'].\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ประภาคารรับชื่อเรือทีละบรรทัดจนเจอคำว่า end บรรทัดที่ขึ้นต้นด้วย # เป็นบันทึก ให้ข้ามไป แล้วพิมพ์ลิสต์ชื่อเรือ\nในตัวอย่าง ป้อน Gull, #late, Tern และ end จอจึงควรขึ้น [\'Gull\', \'Tern\']\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with the example. break ends the whole loop; continue skips to the next round. Which one fits end, and which fits a note?',
@@ -211,8 +211,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a whole number n (2 or more). Try d = 2, 3, 4, ... and stop at the first d that divides n (n % d == 0); then print that d. In the example we enter 15, so the screen should show 3. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n (2 ขึ้นไป) ลอง d = 2, 3, 4, ... แล้วหยุดที่ d ตัวแรกที่หาร n ลงตัว (n % d == 0) จากนั้นพิมพ์ d ตัวนั้น ในตัวอย่าง ป้อน 15 จอควรขึ้น 3 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a whole number n (2 or more). Try d = 2, 3, 4, ... and stop at the first d that divides n (n % d == 0); then print that d.\nIn the example we enter 15, so the screen should show 3.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n (2 ขึ้นไป) ลอง d = 2, 3, 4, ... แล้วหยุดที่ d ตัวแรกที่หาร n ลงตัว (n % d == 0) จากนั้นพิมพ์ d ตัวนั้น\nในตัวอย่าง ป้อน 15 จอควรขึ้น 3\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'A for loop over range(2, n + 1) always meets a number that goes into n exactly (n itself at the latest). Use break at that point: after the loop, the loop variable still keeps that number.',
@@ -238,7 +238,7 @@ export const hkicoPy3L3: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! short() runs its loop over the letters of "talking" and gives back out. Which of the following will be printed after the execution of the script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! short() วนลูปทีละตัวอักษรของ "talking" แล้วส่ง out กลับมา Which of the following will be printed after the execution of the script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! short() วนลูปทีละตัวอักษรของ "talking" แล้วส่ง out กลับมา\nWhich of the following will be printed after the execution of the script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -248,8 +248,8 @@ export const hkicoPy3L3: PyStepsLesson = {
             id: 'a',
             text: { en: 'tlk', th: 'tlk' },
             note: {
-              en: 't is added; a is skipped by continue; l and k are added; at i, break ends the loop, so short gives tlk.',
-              th: 't ถูกเพิ่ม a ถูก continue ข้ามไป l และ k ถูกเพิ่ม พอถึง i คำสั่ง break จบลูป short จึงให้ tlk',
+              en: 'The loop adds t, then continue skips a, then the loop adds l and k. At i, break ends the loop, so short gives back tlk.',
+              th: 'ลูปเติม t ก่อน จากนั้น continue ข้าม a ไป แล้วลูปเติม l กับ k พอถึง i คำสั่ง break ก็จบลูป short จึงส่ง tlk กลับมา',
             },
           },
           {
@@ -273,7 +273,7 @@ export const hkicoPy3L3: PyStepsLesson = {
             text: { en: 'tlkng', th: 'tlkng' },
             note: { en: 'That keeps going after the i. Check what break does there.', th: 'นั่นคือทำต่อหลัง i ลองเช็กว่า break ทำอะไรตรงนั้น' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -281,7 +281,7 @@ export const hkicoPy3L3: PyStepsLesson = {
   hints: [
     {
       en: 'Go letter by letter through talking. continue skips the rest of the round (the letter is not added); break ends the loop.',
-      th: 'ไล่ทีละตัวอักษรของ talking: continue ข้ามส่วนที่เหลือของรอบ (ตัวอักษรนั้นไม่ถูกเพิ่ม) ส่วน break จบลูป',
+      th: 'ไล่ทีละตัวอักษรของ talking: continue ข้ามส่วนที่เหลือของรอบ (ไม่ได้เติมตัวอักษรนั้นลงไป) ส่วน break จบลูป',
       math: [{ en: 'talking = t, a, l, k, i, n, g', th: 'talking = t, a, l, k, i, n, g' }],
     },
     {

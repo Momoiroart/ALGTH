@@ -25,7 +25,7 @@ export const hkicoPy1L5: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -47,7 +47,7 @@ export const hkicoPy1L5: PyStepsLesson = {
             note: { en: 'Counting starts at 0, so s[0] is the very first letter. Re-check the first value.', th: 'การนับเริ่มที่ 0 ดังนั้น s[0] คือตัวแรกสุด ลองตรวจค่าแรกอีกที' },
           },
           { id: 'd', text: { en: 'p o yth', th: 'p o yth' }, note: { en: '-1 is the very last letter, not the one before it.', th: '-1 คือตัวสุดท้ายสุด ไม่ใช่ตัวก่อนหน้านั้น' } },
-          { id: 'e', text: { en: 'p n pyt', th: 'p n pyt' }, note: { en: '1:4 starts at position 1, the second letter.', th: '1:4 เริ่มที่ตำแหน่ง 1 ซึ่งเป็นตัวที่สอง' } },
+          { id: 'e', text: { en: 'p n pyt', th: 'p n pyt' }, note: { en: '1:4 starts at position 1, the second letter.', th: '1:4 เริ่มที่ตำแหน่ง 1 คือตัวที่สอง' } },
         ],
       },
     },
@@ -94,7 +94,7 @@ export const hkicoPy1L5: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: '1:7:2 starts at 1, jumps 2 each time, and stops before 7. -3: starts 3 from the end.',
@@ -123,7 +123,7 @@ export const hkicoPy1L5: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'A slice that runs past the end. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'การตัดที่เลยปลายข้อความ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'การตัดที่เลยปลายข้อความ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'A slice that goes past the end just stops at the end. A slice that starts past the end is empty.',
@@ -139,7 +139,7 @@ export const hkicoPy1L5: PyStepsLesson = {
             note: { en: 's[1:10] stops at the end: at. s[5:] is empty. Then the !.', th: 's[1:10] หยุดที่ปลาย: at ส่วน s[5:] ว่างเปล่า แล้วต่อ !' },
           },
           { id: 'b', text: { en: 'cat!', th: 'cat!' }, note: { en: 's[1:10] starts at position 1, so c is left out.', th: 's[1:10] เริ่มที่ตำแหน่ง 1 จึงไม่มี c' } },
-          { id: 'c', text: { en: 'at', th: 'at' }, note: { en: 'The "!" is still joined at the end.', th: '"!" ยังคงถูกต่อท้าย' } },
+          { id: 'c', text: { en: 'at', th: 'at' }, note: { en: 'The "!" is still joined at the end.', th: '"!" ยังต่อท้ายอยู่เหมือนเดิม' } },
           { id: 'd', text: { en: 't!', th: 't!' }, note: { en: 'That starts one letter too late. Re-check which letter sits at position 1.', th: 'แบบนั้นเริ่มช้าไป 1 ตัว ลองตรวจว่าตัวไหนอยู่ที่ตำแหน่ง 1' } },
           {
             id: 'e',
@@ -157,8 +157,8 @@ export const hkicoPy1L5: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Read a word (at least 3 letters). Print its first 3 letters, a space, then its last 3 letters. In the example we enter elephant, so the screen should show ele ant. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'รับคำ (อย่างน้อย 3 ตัวอักษร) พิมพ์ 3 ตัวแรก ช่องว่าง แล้วตามด้วย 3 ตัวสุดท้าย ในตัวอย่าง ป้อน elephant จอจึงควรขึ้น ele ant {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Read a word (at least 3 letters). Print its first 3 letters, a space, then its last 3 letters.\nIn the example we enter elephant, so the screen should show ele ant.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'รับคำ (อย่างน้อย 3 ตัวอักษร) พิมพ์ 3 ตัวแรก ช่องว่าง แล้วตามด้วย 3 ตัวสุดท้าย\nในตัวอย่าง ป้อน elephant จอจึงควรขึ้น ele ant\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with elephant: the screen shows le an. Where does the first letter sit, and does a slice take its end?',
@@ -180,8 +180,8 @@ export const hkicoPy1L5: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a word. Print it backwards, then True if it reads the same both ways, else False. In the example we enter level, so the screen should show level True. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ พิมพ์คำนั้นแบบย้อนกลับ แล้วตามด้วย True ถ้าอ่านจากหน้าไปหลังและหลังไปหน้าได้เหมือนกัน ถ้าไม่ใช่ให้พิมพ์ False ในตัวอย่าง ป้อน level จอควรขึ้น level True กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a word. Print it backwards, then True if it reads the same both ways, else False.\nIn the example we enter level, so the screen should show level True.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ พิมพ์คำนั้นแบบย้อนกลับ แล้วตามด้วย True ถ้าอ่านจากหน้าไปหลังและหลังไปหน้าได้เหมือนกัน ถ้าไม่ใช่ให้พิมพ์ False\nในตัวอย่าง ป้อน level จอควรขึ้น level True\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: '[::-1] reverses a text. Compare the word with its reverse using ==.', th: '[::-1] กลับข้อความ แล้วเทียบคำกับคำที่กลับแล้วด้วย ==' },
       ask: {
@@ -205,7 +205,7 @@ export const hkicoPy1L5: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! A slice with a start and a negative step. What is the output of the following code? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! การตัดที่มีจุดเริ่มและก้าวติดลบ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! การตัดที่มีจุดเริ่มและก้าวติดลบ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',

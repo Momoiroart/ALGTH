@@ -25,7 +25,7 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -49,7 +49,7 @@ export const hkicoPy4L2: PyStepsLesson = {
             text: { en: '3 1\n2 1', th: '3 1\n2 1' },
             note: {
               en: 'That is tea(2). A default is used only when the call leaves that argument out: check the second call again.',
-              th: 'นั่นคือ tea(2) ค่าเริ่มต้นใช้เฉพาะเมื่อการเรียกไม่ได้ส่งอาร์กิวเมนต์นั้นมา ลองดูการเรียกครั้งที่สองอีกที',
+              th: 'นั่นคือ tea(2) ค่าเริ่มต้นใช้เฉพาะเมื่อการเรียกไม่ได้ส่งอาร์กิวเมนต์ (argument: ค่าที่ส่งให้ฟังก์ชันตอนเรียก) นั้นมา ลองดูการเรียกครั้งที่สองอีกที',
             },
           },
           {
@@ -112,7 +112,7 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'return with two values separated by a comma hands back one thing. What kind of thing is it, and how does print show it?',
@@ -159,7 +159,7 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Careful: one call has no arguments at all. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง มีการเรียกครั้งหนึ่งที่ไม่ส่งอาร์กิวเมนต์เลย What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ระวัง มีการเรียกครั้งหนึ่งที่ไม่ส่งอาร์กิวเมนต์เลย\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: '*nums collects every positional argument of a call into one tuple. How many items does it hold in each call?',
@@ -187,7 +187,7 @@ export const hkicoPy4L2: PyStepsLesson = {
             text: { en: '3 15', th: '3 15' },
             note: {
               en: 'total() is called too. Check what nums holds when a call has no arguments.',
-              th: 'total() ก็ถูกเรียกด้วย ลองเช็กว่า nums เก็บอะไรเมื่อการเรียกไม่มีอาร์กิวเมนต์',
+              th: 'โค้ดเรียก total() ด้วย ลองเช็กว่า nums เก็บอะไรเมื่อการเรียกไม่มีอาร์กิวเมนต์',
             },
           },
           {
@@ -204,8 +204,8 @@ export const hkicoPy4L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The workshop shop takes 5 off a price; with the code VIP it takes 20 off instead (not 25). Read a whole-number price and a code on two lines, and print the price to pay, using pay(price, discount=5). In the example we enter 50 and VIP, so the screen should show 30. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ร้านของโรงช่างลดราคา 5 แต่ถ้ารหัสคือ VIP จะลด 20 แทน (ไม่ใช่ 25) รับราคาเป็นจำนวนเต็มและรหัส คนละบรรทัด แล้วพิมพ์ราคาที่ต้องจ่าย โดยใช้ pay(price, discount=5) ในตัวอย่าง ป้อน 50 และ VIP จอจึงควรขึ้น 30 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The workshop shop takes 5 off a price; with the code VIP it takes 20 off instead (not 25). Read a whole-number price and a code on two lines, and print the price to pay, using pay(price, discount=5).\nIn the example we enter 50 and VIP, so the screen should show 30.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ร้านของโรงช่างลดราคา 5 แต่ถ้ารหัสคือ VIP จะลด 20 แทน (ไม่ใช่ 25) รับราคาเป็นจำนวนเต็มและรหัส คนละบรรทัด แล้วพิมพ์ราคาที่ต้องจ่าย โดยใช้ pay(price, discount=5)\nในตัวอย่าง ป้อน 50 และ VIP จอจึงควรขึ้น 30\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 50 and VIP: which argument goes into price? Then try a code that is not VIP: which default does discount have?',
@@ -226,8 +226,8 @@ export const hkicoPy4L2: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a function stats(a, b, c) that returns two values: the total of the three numbers and the largest of them. Read three whole numbers on three lines, then print the total and the largest on one line. In the example we enter 4, 9 and 2, so the screen should show 15 9. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนฟังก์ชัน stats(a, b, c) ที่คืนค่า 2 ค่า คือผลรวมของตัวเลขทั้งสามและตัวที่มากที่สุด รับจำนวนเต็ม 3 ตัว บรรทัดละตัว แล้วพิมพ์ผลรวมและตัวที่มากที่สุดในบรรทัดเดียว ในตัวอย่าง ป้อน 4, 9 และ 2 จอควรขึ้น 15 9 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a function stats(a, b, c) that returns two values: the total of the three numbers and the largest of them. Read three whole numbers on three lines, then print the total and the largest on one line.\nIn the example we enter 4, 9 and 2, so the screen should show 15 9.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนฟังก์ชัน stats(a, b, c) ที่คืนค่า 2 ค่า คือผลรวมของตัวเลขทั้งสามและตัวที่มากที่สุด รับจำนวนเต็ม 3 ตัว บรรทัดละตัว แล้วพิมพ์ผลรวมและตัวที่มากที่สุดในบรรทัดเดียว\nในตัวอย่าง ป้อน 4, 9 และ 2 จอควรขึ้น 15 9\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'return can hand back two values separated by a comma, and two names on the left of = take them apart again.',
@@ -255,7 +255,7 @@ export const hkicoPy4L2: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! Look at what the return line hands back. What is the output of the add() function call Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูว่าบรรทัด return ส่งอะไรกลับมา What is the output of the add() function call {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูว่าบรรทัด return ส่งอะไรกลับมา\nWhat is the output of the add() function call\nเรียก add() แบบนี้แล้วได้ผลลัพธ์อะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -269,7 +269,7 @@ export const hkicoPy4L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '15', th: '15' },
-            note: { en: 'The two values are not added together. Check what the comma between them makes.', th: 'สองค่านี้ไม่ได้ถูกบวกกัน ลองเช็กว่าจุลภาคระหว่างสองค่าสร้างอะไร' },
+            note: { en: 'The two values are not added together. Check what the comma between them makes.', th: 'โค้ดไม่ได้บวกสองค่านี้เข้าด้วยกัน ลองเช็กว่าจุลภาคระหว่างสองค่าสร้างอะไร' },
           },
           {
             id: 'c',
@@ -284,7 +284,7 @@ export const hkicoPy4L2: PyStepsLesson = {
             text: { en: 'Syntax Error', th: 'Syntax Error' },
             note: { en: 'A return with two values separated by a comma is allowed in Python.', th: 'return ที่มี 2 ค่าคั่นด้วยจุลภาคเขียนได้ใน Python' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -306,10 +306,10 @@ export const hkicoPy4L2: PyStepsLesson = {
     },
   ],
   recap: {
-    en: 'A default (b=2 in the def) is used only when the call leaves that argument out. Keyword arguments are matched by name, so their order does not matter; positional ones come first. *nums packs all positional arguments into a tuple. return x, y hands back one tuple; p, q = f() unpacks it.',
-    th: 'ค่าเริ่มต้น (b=2 ใน def) ใช้เฉพาะเมื่อการเรียกไม่ได้ส่งอาร์กิวเมนต์นั้นมา อาร์กิวเมนต์แบบระบุชื่อจับคู่ตามชื่อ ลำดับจึงไม่สำคัญ และอาร์กิวเมนต์ตามตำแหน่งต้องมาก่อน *nums รวบอาร์กิวเมนต์ตามตำแหน่งทั้งหมดไว้ในทูเพิล return x, y ส่งทูเพิลเดียวกลับมา และ p, q = f() แยกค่าออกมา',
+    en: 'A default (b=2 in the def) is used only when the call does not send that value. A keyword argument is a value sent with its name, like b=5. It finds its place by name, so the order does not matter. Values sent without a name (positional arguments) must come first. *nums puts all the values sent without a name into one tuple. return x, y sends back one tuple, and p, q = f() splits it into two names.',
+    th: 'ค่าเริ่มต้น (b=2 ใน def) จะใช้ก็ต่อเมื่อตอนเรียกไม่ได้ส่งค่านั้นมา อาร์กิวเมนต์แบบระบุชื่อคือค่าที่ส่งไปพร้อมชื่อ เช่น b=5 ค่าแบบนี้จะไปลงช่องตามชื่อ จึงสลับลำดับได้ แต่ค่าที่ไม่มีชื่อ (อาร์กิวเมนต์ตามตำแหน่ง) ต้องเขียนไว้ก่อน *nums รวบค่าที่ไม่มีชื่อทั้งหมดไว้ในทูเพิลเดียว return x, y ส่งทูเพิลกลับมา 1 ตัว แล้ว p, q = f() แยกออกเป็น 2 ชื่อ',
   },
-  notePrompt: { en: 'When is a default value used, and when is it not?', th: 'ค่าเริ่มต้นถูกใช้เมื่อไร และไม่ถูกใช้เมื่อไร' },
+  notePrompt: { en: 'When does Python use the default value, and when does it not?', th: 'Python ใช้ค่าเริ่มต้นตอนไหน และตอนไหนที่ไม่ใช้' },
   trap: {
     line: 2,
     code: 'return a+5, b+5',

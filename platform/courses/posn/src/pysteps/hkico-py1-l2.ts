@@ -25,7 +25,7 @@ export const hkicoPy1L2: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -110,9 +110,9 @@ export const hkicoPy1L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
-      hint: { en: '"Empty" values are False: zero, the empty text, None and empty lists.', th: 'ค่าที่ "ว่างเปล่า" เป็น False: ศูนย์ ข้อความว่าง None และลิสต์ว่าง' },
+      hint: { en: '"Empty" values are False: zero, the empty text, None and empty lists.', th: 'ค่าที่ "ว่างเปล่า" เป็น False: ศูนย์ ข้อความว่าง None และลิสต์ว่าง [] (ลิสต์ หรือ list คือรายการที่เก็บได้หลายค่า)' },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -152,7 +152,7 @@ export const hkicoPy1L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Two traps in one line. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'มีกับดัก 2 จุดในบรรทัดเดียว What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'มีกับดัก 2 จุดในบรรทัดเดียว\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'True counts as 1 in sums. Every chain of comparisons means "this and that".',
@@ -202,8 +202,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon lights for ships between two marks. Read lo, then hi, then x (whole numbers, lo <= hi). Print True if x is from lo to hi, both ends included, else False. In the example we enter 13, 18 and 18, so the screen should show True. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ประภาคารส่องแสงให้เรือที่อยู่ระหว่างสองหลัก รับค่า lo แล้วตามด้วย hi และ x (จำนวนเต็ม lo <= hi) พิมพ์ True ถ้า x อยู่ตั้งแต่ lo ถึง hi โดยนับปลายทั้งสองข้างด้วย ถ้าไม่ใช่ให้พิมพ์ False ในตัวอย่าง ป้อน 13, 18 และ 18 จอจึงควรขึ้น True {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The Beacon lights for ships between two marks. Read lo, then hi, then x (whole numbers, lo <= hi). Print True if x is from lo to hi, both ends included, else False.\nIn the example we enter 13, 18 and 18, so the screen should show True.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ประภาคารส่องแสงให้เรือที่อยู่ระหว่างสองหลัก รับค่า lo แล้วตามด้วย hi และ x (จำนวนเต็ม lo <= hi) พิมพ์ True ถ้า x อยู่ตั้งแต่ lo ถึง hi โดยนับปลายทั้งสองข้างด้วย ถ้าไม่ใช่ให้พิมพ์ False\nในตัวอย่าง ป้อน 13, 18 และ 18 จอจึงควรขึ้น True\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\': the program stops with a TypeError. What does input() give, and does < let the end number in?',
@@ -225,8 +225,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a year y. Print True if y is a leap year, else False. A leap year is divisible by 4 but not by 100, or it is divisible by 400. In the example we enter 2024, so the screen should show True. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับค่าปี y แล้วพิมพ์ True ถ้า y เป็นปีอธิกสุรทิน ถ้าไม่ใช่ให้พิมพ์ False ปีอธิกสุรทินคือปีที่หาร 4 ลงตัวแต่หาร 100 ไม่ลงตัว หรือเป็นปีที่หาร 400 ลงตัว ในตัวอย่าง ป้อน 2024 จอควรขึ้น True กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a year y. Print True if y is a leap year, else False. A leap year is divisible by 4 but not by 100, or it is divisible by 400.\nIn the example we enter 2024, so the screen should show True.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับค่าปี y แล้วพิมพ์ True ถ้า y เป็นปีอธิกสุรทิน ถ้าไม่ใช่ให้พิมพ์ False ปีอธิกสุรทินคือปีที่หาร 4 ลงตัวแต่หาร 100 ไม่ลงตัว หรือเป็นปีที่หาร 400 ลงตัว\nในตัวอย่าง ป้อน 2024 จอควรขึ้น True\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Turn each part of the rule into a check with % and join them with and / or. Brackets make the order clear.',
@@ -254,7 +254,7 @@ export const hkicoPy1L2: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! Four values are turned into True or False. What is the output of the following code? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ค่า 4 ค่าถูกแปลงเป็น True หรือ False What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! Python แปลงค่าทั้ง 4 ค่าเป็น True หรือ False\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -285,7 +285,7 @@ export const hkicoPy1L2: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' },
           },
         ],

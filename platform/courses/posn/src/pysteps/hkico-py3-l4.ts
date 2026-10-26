@@ -25,7 +25,7 @@ export const hkicoPy3L4: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -36,7 +36,7 @@ export const hkicoPy3L4: PyStepsLesson = {
             text: { en: '0\n1\n2\ndone', th: '0\n1\n2\ndone' },
             note: {
               en: 'The loop prints 0, 1, 2; it ends without break, so the else block runs once: done.',
-              th: 'ลูปพิมพ์ 0, 1, 2 และจบโดยไม่มี break บล็อก else จึงทำงาน 1 ครั้ง: done',
+              th: 'ลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) พิมพ์ 0, 1, 2 และจบโดยไม่มี break บล็อก else จึงทำงาน 1 ครั้ง: done',
             },
           },
           {
@@ -96,7 +96,7 @@ export const hkicoPy3L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'A while loop with no break always ends by its condition becoming False. Then its else runs.',
@@ -136,7 +136,7 @@ export const hkicoPy3L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'break when found, else when not found. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'เจอแล้ว break ไม่เจอค่อยเข้า else What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'เจอแล้ว break ไม่เจอค่อยเข้า else\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Try d = 2, 3, ... in order. What happens to the else when break runs?', th: 'ลอง d = 2, 3, ... ตามลำดับ ถ้า break ทำงาน else จะเป็นอย่างไร' },
       ask: {
@@ -148,7 +148,7 @@ export const hkicoPy3L4: PyStepsLesson = {
             text: { en: 'found 3\nnone', th: 'found 3\nnone' },
             note: {
               en: 'That is the loop without break, which runs to the end and then its else. Check what break does to the else.',
-              th: 'นั่นคือลูปที่ไม่มี break ซึ่งทำงานจนจบแล้วจึงทำ else ลองเช็กว่า break ทำอะไรกับ else',
+              th: 'นั่นคือลูปที่ไม่มี break ลูปแบบนั้นทำงานจนจบแล้วจึงทำ else ลองเช็กว่า break ทำอะไรกับ else',
             },
           },
           {
@@ -174,8 +174,8 @@ export const hkicoPy3L4: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon checks ship numbers. Read a whole number n (3 or more). If a number from 2 to n - 1 divides n, print divisible by and the first such number; if none does, print prime. In the example we enter 7, so the screen should show prime. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ประภาคารตรวจหมายเลขเรือ รับจำนวนเต็ม n (3 ขึ้นไป) ถ้ามีตัวเลขตั้งแต่ 2 ถึง n - 1 ที่หาร n ลงตัว ให้พิมพ์ divisible by ตามด้วยตัวเลขตัวแรกที่หารลงตัว ถ้าไม่มีเลย ให้พิมพ์ prime ในตัวอย่าง ป้อน 7 จอจึงควรขึ้น prime {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The Beacon checks ship numbers. Read a whole number n (3 or more). If a number from 2 to n - 1 divides n, print divisible by and the first such number; if none does, print prime.\nIn the example we enter 7, so the screen should show prime.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ประภาคารตรวจหมายเลขเรือ รับจำนวนเต็ม n (3 ขึ้นไป) ถ้ามีตัวเลขตั้งแต่ 2 ถึง n - 1 ที่หาร n ลงตัว ให้พิมพ์ divisible by ตามด้วยตัวเลขตัวแรกที่หารลงตัว ถ้าไม่มีเลย ให้พิมพ์ prime\nในตัวอย่าง ป้อน 7 จอจึงควรขึ้น prime\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 7: prime comes out again and again. Where must else stand to run once, after the loop? What stops the loop at the first divisor?',
@@ -196,8 +196,8 @@ export const hkicoPy3L4: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a word. Find the first vowel (a, e, i, o or u): print its position and the letter, like 1 o for the word dock, and stop looking. If the word has no vowel, print no vowel (use the loop\'s else). In the example we enter rhythm, so the screen should show no vowel. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ หาสระตัวแรก (a, e, i, o หรือ u) แล้วพิมพ์ตำแหน่งและตัวอักษรนั้น เช่น 1 o สำหรับคำว่า dock แล้วเลิกหา ถ้าคำนั้นไม่มีสระเลย ให้พิมพ์ no vowel (ใช้ else ของลูป) ในตัวอย่าง ป้อน rhythm จอควรขึ้น no vowel กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a word. Find the first vowel (a, e, i, o or u): print its position and the letter, like 1 o for the word dock, and stop looking. If the word has no vowel, print no vowel (use the loop\'s else).\nIn the example we enter rhythm, so the screen should show no vowel.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ หาสระตัวแรก (a, e, i, o หรือ u) แล้วพิมพ์ตำแหน่งและตัวอักษรนั้น เช่น 1 o สำหรับคำว่า dock แล้วเลิกหา ถ้าคำนั้นไม่มีสระเลย ให้พิมพ์ no vowel (ใช้ else ของลูป)\nในตัวอย่าง ป้อน rhythm จอควรขึ้น no vowel\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Loop over the positions with range(len(w)); w[i] in \'aeiou\' tests for a vowel. break when found; the loop\'s else prints no vowel.',
@@ -224,7 +224,7 @@ export const hkicoPy3L4: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! end=", " prints a comma and a space instead of a new line. Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! end=", " พิมพ์จุลภาคกับช่องว่างแทนการขึ้นบรรทัดใหม่ Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! end=", " พิมพ์จุลภาคกับช่องว่างแทนการขึ้นบรรทัดใหม่\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -251,7 +251,7 @@ export const hkicoPy3L4: PyStepsLesson = {
           { id: 'd', text: { en: '3, 2, 1,', th: '3, 2, 1,' }, note: { en: 'i counts up from 0; nothing here counts down.', th: 'i นับขึ้นจาก 0 ไม่มีอะไรในข้อนี้นับถอยหลัง' } },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: {
               en: 'One of the cards above matches; the paper only leaves out the space Python prints after the last comma.',
               th: 'ข้อข้างบนข้อหนึ่งตรงแล้ว ข้อสอบแค่ไม่ได้แสดงช่องว่างที่ Python พิมพ์ต่อท้ายจุลภาคตัวสุดท้าย',
@@ -281,7 +281,7 @@ export const hkicoPy3L4: PyStepsLesson = {
     en: 'A for or while loop can have an else, lined up with the loop. It runs once, after the loop ends normally: the items run out or the condition becomes False. A break skips it. Search pattern: break when found, and let the else say not found.',
     th: 'ลูป for หรือ while มี else ได้ โดยวางตรงกับลูป else ทำงาน 1 ครั้งหลังลูปจบตามปกติ คือสมาชิกหมดหรือเงื่อนไขเป็น False ถ้าลูปจบด้วย break จะข้าม else รูปแบบการค้นหา: เจอแล้ว break และให้ else บอกว่าไม่เจอ',
   },
-  notePrompt: { en: 'When does a loop\'s else run, and when is it skipped?', th: 'else ของลูปทำงานเมื่อไหร่ และถูกข้ามเมื่อไหร่' },
+  notePrompt: { en: 'When does a loop\'s else run, and when is it skipped?', th: 'else ของลูปทำงานเมื่อไหร่ และ Python ข้าม else เมื่อไหร่' },
   trap: {
     line: 7,
     code: 'else:',

@@ -15,7 +15,7 @@ export const hkicoPy2Final: PyStepsLesson = {
   title: { en: 'Module 2 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 2: ข้อสอบ HKICO จริง' },
   story: {
     en: 'Exam day at the Dock. Five real HKICO questions on lists, tuples, sets and dictionaries, each with five cards A to E.',
-    th: 'วันสอบที่ท่าเรือ ข้อสอบ HKICO จริง 5 ข้อ เรื่องลิสต์ ทูเพิล เซต และดิกชันนารี แต่ละข้อมีตัวเลือก A ถึง E',
+    th: 'วันสอบที่ท่าเรือ ข้อสอบ HKICO จริง 5 ข้อ เรื่องลิสต์ (list) ทูเพิล (tuple) เซต (set) และดิกชันนารี (dictionary) แต่ละข้อมีตัวเลือก A ถึง E',
   },
   steps: [
     {
@@ -29,7 +29,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! What is the output of the program? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What is the output of the program? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhat is the output of the program?\nผลลัพธ์ของโปรแกรมนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'A slice never stops with an error for being past the end. Where is a[6:] in a list of 3 items?',
@@ -61,7 +61,7 @@ export const hkicoPy2Final: PyStepsLesson = {
               th: 'a[6:] เริ่มเลยท้ายลิสต์ จึงเป็นที่ว่างต่อจากตัวสุดท้าย และ [7] ไปอยู่ตรงนั้น',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -76,7 +76,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! The value of (2,) == (2,) != [2,] is ? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! The value of (2,) == (2,) != [2,] is ? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nThe value of (2,) == (2,) != [2,] is ?\n(2,) == (2,) != [2,] มีค่าเป็นอะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Python reads a == b != c as (a == b) and (b != c). Work out each part.', th: 'Python อ่าน a == b != c เป็น (a == b) and (b != c) ลองหาค่าทีละส่วน' },
       ask: {
@@ -106,10 +106,10 @@ export const hkicoPy2Final: PyStepsLesson = {
           },
           {
             id: 'd',
-            text: { en: 'Runtime Error', th: 'Runtime Error' },
+            text: { en: 'Runtime Error', th: 'Runtime Error (เกิดข้อผิดพลาดตอนรัน)' },
             note: { en: '== and != between a tuple and a list are allowed; they do not stop the program.', th: 'ใช้ == และ != ระหว่างทูเพิลกับลิสต์ได้ ไม่ทำให้โปรแกรมหยุด' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -124,7 +124,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! Does the following script have error(s) during execution? If so, what is the error? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Does the following script have error(s) during execution? If so, what is the error? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nDoes the following script have error(s) during execution? If so, what is the error?\nสคริปต์นี้มีข้อผิดพลาดตอนรันไหม ถ้ามี เป็นข้อผิดพลาดอะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Which methods does a tuple have? Think about what update() would do to it.', th: 'ทูเพิลมีเมธอดอะไรบ้าง ลองคิดว่า update() จะทำอะไรกับทูเพิล' },
       ask: {
@@ -143,7 +143,7 @@ export const hkicoPy2Final: PyStepsLesson = {
             id: 'b',
             text: {
               en: 'Yes, There is an error because there is no second argument for update() method.',
-              th: 'Yes, There is an error because there is no second argument for update() method.',
+              th: 'Yes, There is an error because there is no second argument for update() method. (มีข้อผิดพลาด เพราะไม่ได้ส่งค่าที่ 2 ให้เมธอด update())',
             },
             note: {
               en: 'The arguments are not the reason. Check whether a tuple even has an update() method.',
@@ -152,7 +152,7 @@ export const hkicoPy2Final: PyStepsLesson = {
           },
           {
             id: 'c',
-            text: { en: 'Yes, There is an error because the tuples are immutable.', th: 'Yes, There is an error because the tuples are immutable.' },
+            text: { en: 'Yes, There is an error because the tuples are immutable.', th: 'Yes, There is an error because the tuples are immutable. (มีข้อผิดพลาด เพราะทูเพิลแก้ค่าไม่ได้)' },
             note: {
               en: 'A tuple cannot be changed after it is made, so it has no method such as update() that would change it. CPython stops with AttributeError: \'tuple\' object has no attribute \'update\'.',
               th: 'ทูเพิลเปลี่ยนไม่ได้หลังสร้างแล้ว จึงไม่มีเมธอดอย่าง update() ที่จะเปลี่ยนทูเพิล CPython หยุดพร้อม AttributeError: \'tuple\' object has no attribute \'update\'',
@@ -162,7 +162,7 @@ export const hkicoPy2Final: PyStepsLesson = {
             id: 'd',
             text: {
               en: 'Yes, There is an error because the second argument is missing for update() method.',
-              th: 'Yes, There is an error because the second argument is missing for update() method.',
+              th: 'Yes, There is an error because the second argument is missing for update() method. (มีข้อผิดพลาด เพราะเมธอด update() ขาดค่าที่ 2)',
             },
             note: {
               en: 'The arguments are not the reason. Think about what a tuple allows you to change.',
@@ -171,7 +171,7 @@ export const hkicoPy2Final: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: { en: 'One of the cards above gives the real reason. Think about what a tuple can and cannot change.', th: 'ข้อข้างบนข้อหนึ่งให้เหตุผลที่ถูก ลองคิดว่าทูเพิลเปลี่ยนอะไรได้บ้าง' },
           },
         ],
@@ -188,7 +188,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Which numbers does range(6) give? Each one becomes a key with its square as the value.',
@@ -201,7 +201,7 @@ export const hkicoPy2Final: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36, 7:49}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25, 6:36, 7:49}' },
-            note: { en: 'range(6) stops before 6. Does it reach 6 and 7? Re-check where range(6) stops.', th: 'range(6) หยุดก่อน 6 มันไปถึง 6 กับ 7 ไหม ลองตรวจอีกทีว่า range(6) หยุดตรงไหน' },
+            note: { en: 'range(6) stops before 6. Does it reach 6 and 7? Re-check where range(6) stops.', th: 'range(6) หยุดก่อน 6 แล้วจะไปถึง 6 กับ 7 ได้ไหม ลองตรวจอีกทีว่า range(6) หยุดตรงไหน' },
           },
           {
             id: 'b',
@@ -218,7 +218,7 @@ export const hkicoPy2Final: PyStepsLesson = {
             text: { en: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}', th: '{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}' },
             note: { en: 'That is range(5). Re-check whether range(6) stops before 5 or before 6.', th: 'นั่นคือ range(5) ลองตรวจอีกทีว่า range(6) หยุดก่อน 5 หรือก่อน 6' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -233,7 +233,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! Which of the following is the value of variable ‘result’ in the program below? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following is the value of variable ‘result’ in the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following is the value of variable ‘result’ in the program below?\nในโปรแกรมนี้ ตัวแปร result มีค่าเท่าไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -268,7 +268,7 @@ export const hkicoPy2Final: PyStepsLesson = {
               th: '2 และ 4 ปรากฏในหลายลิสต์ และลองตรวจท้าย list3 อีกที มีลิสต์อื่นที่มีเลขตัวสุดท้ายนั้นไหม',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

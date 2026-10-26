@@ -25,7 +25,7 @@ export const hkicoPy2L1: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -54,7 +54,7 @@ export const hkicoPy2L1: PyStepsLesson = {
             text: { en: '20 40 3', th: '20 40 3' },
             note: { en: 'That is the last position, not the count. len counts every item.', th: 'นั่นคือตำแหน่งสุดท้าย ไม่ใช่จำนวนสมาชิก len นับสมาชิกทุกตัว' },
           },
-          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Negative positions are allowed: -1 counts from the end.', th: 'ใช้ตำแหน่งติดลบได้ -1 นับจากท้ายลิสต์' } },
+          { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Negative positions are allowed: -1 counts from the end.', th: 'ใช้ตำแหน่งติดลบได้ -1 นับจากท้ายลิสต์ (list: รายการของหลายค่าที่เรียงกัน)' } },
         ],
       },
     },
@@ -121,7 +121,7 @@ export const hkicoPy2L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Number the items from 0. [a:b] stops before b; [::k] takes every k-th item from the start.',
@@ -145,7 +145,7 @@ export const hkicoPy2L1: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '[3, 6, 9, 12] [3, 9, 15]', th: '[3, 6, 9, 12] [3, 9, 15]' },
-            note: { en: 'That is c[0:4]. [1:4] starts at position 1, the second item.', th: 'นั่นคือ c[0:4] แต่ [1:4] เริ่มที่ตำแหน่ง 1 ซึ่งเป็นตัวที่สอง' },
+            note: { en: 'That is c[0:4]. [1:4] starts at position 1, the second item.', th: 'นั่นคือ c[0:4] แต่ [1:4] เริ่มที่ตำแหน่ง 1 คือตัวที่สอง' },
           },
           {
             id: 'd',
@@ -155,7 +155,7 @@ export const hkicoPy2L1: PyStepsLesson = {
               th: '[1:4] เอาตำแหน่ง 1, 2 และ 3 ส่วน [::2] เอาทุกตัวที่ 2 เริ่มจากตำแหน่ง 0 ได้ 3, 9, 15',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -166,7 +166,7 @@ export const hkicoPy2L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Careful: one method looks for a value, the other uses a position. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง เมธอดหนึ่งหาตามค่า อีกเมธอดใช้ตำแหน่ง What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ระวัง เมธอดหนึ่งหาตามค่า อีกเมธอดใช้ตำแหน่ง\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'remove(x) looks for the value x; pop(i) uses the position i and gives that item back.',
@@ -181,7 +181,7 @@ export const hkicoPy2L1: PyStepsLesson = {
             text: { en: '[1, 5] 2', th: '[1, 5] 2' },
             note: {
               en: 'That is pop() with no position, which takes the last item. pop(0) takes the item at position 0.',
-              th: 'นั่นคือ pop() ที่ไม่ระบุตำแหน่ง ซึ่งเอาตัวสุดท้าย แต่ pop(0) เอาตัวที่ตำแหน่ง 0',
+              th: 'นั่นคือ pop() ที่ไม่ระบุตำแหน่ง แบบนั้นจะเอาตัวสุดท้าย แต่ pop(0) เอาตัวที่ตำแหน่ง 0',
             },
           },
           {
@@ -215,8 +215,8 @@ export const hkicoPy2L1: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Dock keeps a list of crates. Read one line of crate names separated by spaces. Add the crate rope at the end, then print the list, how many crates there are now, and the first crate. In the example we enter box net oar, so the screen should show [\'box\', \'net\', \'oar\', \'rope\'] 4 box. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ท่าเรือมีลิสต์ชื่อลังสินค้า รับข้อความ 1 บรรทัดที่มีชื่อลังคั่นด้วยช่องว่าง เพิ่มลัง rope ต่อท้าย แล้วพิมพ์ลิสต์ จำนวนลังตอนนี้ และลังแรก ในตัวอย่าง ป้อน box net oar จอจึงควรขึ้น [\'box\', \'net\', \'oar\', \'rope\'] 4 box {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The Dock keeps a list of crates. Read one line of crate names separated by spaces. Add the crate rope at the end, then print the list, how many crates there are now, and the first crate.\nIn the example we enter box net oar, so the screen should show [\'box\', \'net\', \'oar\', \'rope\'] 4 box.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'ท่าเรือมีลิสต์ชื่อลังสินค้า รับข้อความ 1 บรรทัดที่มีชื่อลังคั่นด้วยช่องว่าง เพิ่มลัง rope ต่อท้าย แล้วพิมพ์ลิสต์ จำนวนลังตอนนี้ และลังแรก\nในตัวอย่าง ป้อน box net oar จอจึงควรขึ้น [\'box\', \'net\', \'oar\', \'rope\'] 4 box\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with box net oar and read the error. append changes the list itself and gives back None. Positions start at 0.',
@@ -236,8 +236,8 @@ export const hkicoPy2L1: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read one line of words separated by spaces (input().split() gives a list of the words). Print the first word, the last word, and a list of the words in between. In the example we enter Dock Beacon Meadow Lantern, so the screen should show Dock Lantern [\'Beacon\', \'Meadow\']. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีคำคั่นด้วยช่องว่าง (input().split() ให้ลิสต์ของคำ) แล้วพิมพ์คำแรก คำสุดท้าย และลิสต์ของคำที่อยู่ระหว่างกลาง ในตัวอย่าง ป้อน Dock Beacon Meadow Lantern จอควรขึ้น Dock Lantern [\'Beacon\', \'Meadow\'] กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read one line of words separated by spaces (input().split() gives a list of the words). Print the first word, the last word, and a list of the words in between.\nIn the example we enter Dock Beacon Meadow Lantern, so the screen should show Dock Lantern [\'Beacon\', \'Meadow\'].\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีคำคั่นด้วยช่องว่าง (input().split() ให้ลิสต์ของคำ) แล้วพิมพ์คำแรก คำสุดท้าย และลิสต์ของคำที่อยู่ระหว่างกลาง\nในตัวอย่าง ป้อน Dock Beacon Meadow Lantern จอควรขึ้น Dock Lantern [\'Beacon\', \'Meadow\']\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'w[0] is the first word and w[-1] the last. A slice stops before its end position: which end leaves out the last word?',
@@ -264,7 +264,7 @@ export const hkicoPy2L1: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! Look closely at what append is given. Jack executed the code with the python interpreter: What is the output? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่า append ได้รับค่าอะไรบ้าง Jack executed the code with the python interpreter: What is the output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่า append ได้รับค่าอะไรบ้าง\nJack executed the code with the python interpreter: What is the output?\nแจ็กรันโค้ดนี้ด้วย Python ผลลัพธ์คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -283,7 +283,7 @@ export const hkicoPy2L1: PyStepsLesson = {
             text: { en: '[‘Jon’, ‘Kelly’, ‘Scott’, ‘Jessa’]', th: '[‘Jon’, ‘Kelly’, ‘Scott’, ‘Jessa’]' },
             note: {
               en: 'That is insert(2, "Scott"). insert takes a position and a value; append does not.',
-              th: 'นั่นคือผลของ insert(2, "Scott") ซึ่งรับตำแหน่งและค่า แต่ append ไม่ได้รับแบบนั้น',
+              th: 'นั่นคือผลของ insert(2, "Scott") เพราะ insert รับตำแหน่งและค่า แต่ append ไม่ได้รับแบบนั้น',
             },
           },
           {
@@ -298,7 +298,7 @@ export const hkicoPy2L1: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'The program executed with errors', th: 'The program executed with errors' },
+            text: { en: 'The program executed with errors', th: 'The program executed with errors (โปรแกรมทำงานแล้วเกิดข้อผิดพลาด)' },
             note: {
               en: 'append takes exactly one value. With two, Python stops at line 2 with TypeError, so print never runs.',
               th: 'append รับค่าได้แค่ 1 ค่า พอให้ 2 ค่า Python จะหยุดที่บรรทัด 2 พร้อม TypeError บรรทัด print จึงไม่ได้ทำงาน',

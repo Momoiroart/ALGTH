@@ -15,7 +15,7 @@ export const hkicoPy5Final: PyStepsLesson = {
   title: { en: 'Module 5 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 5: ข้อสอบ HKICO จริง' },
   story: {
     en: 'Exam day at the shipyard. Five real HKICO questions on classes and objects, each with five cards A to E.',
-    th: 'วันสอบที่อู่ต่อเรือ ข้อสอบ HKICO จริง 5 ข้อ เรื่องคลาสและออบเจกต์ แต่ละข้อมีตัวเลือก A ถึง E',
+    th: 'วันสอบที่อู่ต่อเรือ ข้อสอบ HKICO จริง 5 ข้อ เรื่องคลาส (class) และออบเจกต์ (object) แต่ละข้อมีตัวเลือก A ถึง E',
   },
   steps: [
     {
@@ -29,7 +29,7 @@ export const hkicoPy5Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'B and C have no __str__ of their own. Where does print find one, and does print show the quotes of a str?',
@@ -62,7 +62,7 @@ export const hkicoPy5Final: PyStepsLesson = {
             text: { en: '‘1’ ‘2’ ‘3’', th: '‘1’ ‘2’ ‘3’' },
             note: { en: 'Re-check two things: does print show the quote marks, and which __str__ do B and C use?', th: 'ลองตรวจ 2 อย่าง print แสดงเครื่องหมายคำพูดไหม และ B กับ C ใช้ __str__ ตัวไหน' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -77,7 +77,7 @@ export const hkicoPy5Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! The output of the following code is? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! The output of the following code is? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nThe output of the following code is?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'A.func = func puts the function on the class, so it works like a method: a.func() passes a in as the first argument. Which x does a have?',
@@ -91,8 +91,8 @@ export const hkicoPy5Final: PyStepsLesson = {
             id: 'a',
             text: { en: '2', th: '2' },
             note: {
-              en: 'a.x = 2 gives a its own x, which hides the class x = 3. a.func() calls func(a), which prints a.x: 2.',
-              th: 'a.x = 2 ให้ a มี x ของตัวเอง ซึ่งบัง x = 3 ของคลาส a.func() เรียก func(a) ซึ่งพิมพ์ a.x ได้ 2',
+              en: 'a.x = 2 gives a its own x, so Python uses 2 and not the class x = 3. a.func() is the same as func(a), and it prints a.x, which is 2.',
+              th: 'a.x = 2 ทำให้ a มี x เป็นของตัวเอง Python จึงใช้ 2 แทน x = 3 ของคลาส a.func() ก็คือการเรียก func(a) แล้ว func พิมพ์ a.x ออกมาเป็น 2',
             },
           },
           {
@@ -113,7 +113,7 @@ export const hkicoPy5Final: PyStepsLesson = {
             text: { en: 'None', th: 'None' },
             note: { en: 'func prints a.x; nothing prints what func returns.', th: 'func พิมพ์ a.x และไม่มีอะไรพิมพ์ค่าที่ func ส่งกลับ' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -128,7 +128,7 @@ export const hkicoPy5Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! What is the output of the following program? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What is the output of the following program? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhat is the output of the following program?\nผลลัพธ์ของโปรแกรมนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Read C().b().c from left to right. Which object does b() return, and what is c on that object?',
@@ -156,7 +156,7 @@ export const hkicoPy5Final: PyStepsLesson = {
             text: { en: 'None', th: 'None' },
             note: {
               en: 'C() builds an object with c = None; .b() sets that object\'s c to 5 but returns a new C(), whose __init__ sets c = None; .c reads it: None.',
-              th: 'C() สร้างออบเจกต์ที่มี c = None แล้ว .b() ตั้ง c ของตัวนั้นเป็น 5 แต่ส่ง C() ตัวใหม่กลับมา ซึ่ง __init__ ตั้ง c = None และ .c อ่านค่านั้นได้ None',
+              th: 'C() สร้างออบเจกต์ที่มี c = None แล้ว .b() ตั้ง c ของตัวนั้นเป็น 5 แต่ส่ง C() ตัวใหม่กลับมา ตัวใหม่นี้ __init__ ตั้ง c = None ไว้ .c จึงอ่านได้ None',
             },
           },
           {
@@ -167,7 +167,7 @@ export const hkicoPy5Final: PyStepsLesson = {
               th: 'print ได้ .c ของออบเจกต์ที่ส่งกลับมา ไม่ใช่ตัวออบเจกต์ (ออบเจกต์ที่ไม่มี __str__ จะพิมพ์พร้อมที่อยู่ที่เปลี่ยนทุกครั้งที่รัน)',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -182,7 +182,7 @@ export const hkicoPy5Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'Truth defines no special method that could make an object count as false. What does bool() give for an ordinary object?',
@@ -211,14 +211,14 @@ export const hkicoPy5Final: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'pass', th: 'pass' },
-            note: { en: 'pass is a statement meaning "nothing here", and it is never printed.', th: 'pass คือคำสั่งที่หมายถึง "ไม่มีอะไร" และไม่ถูกพิมพ์ออกมา' },
+            note: { en: 'pass is a statement meaning "nothing here", and it is never printed.', th: 'pass คือคำสั่งที่หมายถึง "ไม่มีอะไร" และไม่ได้พิมพ์อะไรออกมา' },
           },
           {
             id: 'd',
-            text: { en: 'Runtime Error', th: 'Runtime Error' },
+            text: { en: 'Runtime Error', th: 'Runtime Error (เกิดข้อผิดพลาดตอนรัน)' },
             note: { en: 'A class with only pass is allowed, and bool() works on any object.', th: 'คลาสที่มีแค่ pass เขียนได้ และ bool() ใช้กับออบเจกต์ใดก็ได้' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -233,7 +233,7 @@ export const hkicoPy5Final: PyStepsLesson = {
       },
       prompt: {
         en: 'From a real HKICO paper! Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'จากข้อสอบ HKICO จริง!\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -256,16 +256,16 @@ export const hkicoPy5Final: PyStepsLesson = {
             id: 'c',
             text: { en: '1 7', th: '1 7' },
             note: {
-              en: 'Inside A, self.__i is stored as _A__i = 1; inside B, self.__i is a separate _B__i = 2. display (written in A) reads _A__i = 1. j is one plain attribute, last set to 7.',
-              th: 'ใน A ตัว self.__i ถูกเก็บเป็น _A__i = 1 ส่วนใน B ตัว self.__i เป็น _B__i = 2 แยกกัน display (เขียนใน A) อ่าน _A__i = 1 และ j เป็นแอตทริบิวต์ธรรมดาตัวเดียวที่ถูกตั้งเป็น 7 ล่าสุด',
+              en: 'Inside A, Python saves self.__i under the name _A__i = 1. Inside B, self.__i is a different box, _B__i = 2. display was written in A, so it reads _A__i = 1. j is just one ordinary name, and the last value given to it is 7.',
+              th: 'ในคลาส A Python เก็บ self.__i ไว้ในชื่อ _A__i = 1 ส่วนในคลาส B ตัว self.__i เป็นอีกกล่องหนึ่งชื่อ _B__i = 2 display เขียนไว้ใน A จึงอ่าน _A__i = 1 ส่วน j เป็นชื่อธรรมดาชื่อเดียว และค่าสุดท้ายที่ใส่ให้คือ 7',
             },
           },
           {
             id: 'd',
             text: { en: '2 5', th: '2 5' },
-            note: { en: 'Both parts need another look: whose __i does display read, and what is j set to last?', th: 'ต้องดูใหม่ทั้งสองส่วน display อ่าน __i ของใคร และ j ถูกตั้งเป็นค่าอะไรล่าสุด' },
+            note: { en: 'Both parts need another look: whose __i does display read, and what is j set to last?', th: 'ต้องดูใหม่ทั้งสองส่วน display อ่าน __i ของใคร และค่าสุดท้ายที่ใส่ให้ j คืออะไร' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -273,7 +273,7 @@ export const hkicoPy5Final: PyStepsLesson = {
   hints: [
     {
       en: 'Inside a class, a name that starts with two underscores (self.__i) is renamed with that class name. display is written in class A: whose __i does it read? And j has no underscores.',
-      th: 'ในคลาส ชื่อที่ขึ้นต้นด้วยขีดล่าง 2 ตัว (self.__i) จะถูกเปลี่ยนชื่อโดยเติมชื่อคลาสนั้น display เขียนไว้ในคลาส A จึงอ่าน __i ของใคร และ j ไม่มีขีดล่าง',
+      th: 'ในคลาส Python จะเปลี่ยนชื่อที่ขึ้นต้นด้วยขีดล่าง 2 ตัว (self.__i) โดยเติมชื่อคลาสนั้นไว้ข้างหน้า display เขียนไว้ในคลาส A จึงอ่าน __i ของใคร และ j ไม่มีขีดล่าง',
       math: [{ en: 'in class A, self.__i means self._A__i; in class B, it means self._B__i', th: 'ในคลาส A ตัว self.__i หมายถึง self._A__i และในคลาส B หมายถึง self._B__i' }],
     },
     {
@@ -287,8 +287,8 @@ export const hkicoPy5Final: PyStepsLesson = {
     },
   ],
   recap: {
-    en: 'Exam habits for classes: self.attr is stored on the object, and a plain name in a method is local; obj.x looks on the object first, then on the class, then on the parent classes; a method runs only when called; print(obj) uses __str__, == uses __eq__, + uses __add__; a child method overrides the parent one, and super().__init__ sets the parent part; self.__x is renamed per class. A card showing an address like 0x7ff2... can never be the printed output. In the real paper a wrong answer costs 1 point and a blank costs 0.',
-    th: 'นิสัยในห้องสอบเรื่องคลาส: self.attr เก็บไว้ในออบเจกต์ และชื่อธรรมดาในเมธอดเป็นชื่อภายใน obj.x ดูที่ออบเจกต์ก่อน แล้วจึงคลาส แล้วจึงคลาสแม่ เมธอดทำงานเมื่อถูกเรียกเท่านั้น print(obj) ใช้ __str__ ส่วน == ใช้ __eq__ และ + ใช้ __add__ เมธอดของคลาสลูกใช้แทนของคลาสแม่ และ super().__init__ ตั้งค่าส่วนของคลาสแม่ ชื่อ self.__x ถูกเปลี่ยนชื่อตามคลาส ตัวเลือกที่แสดงที่อยู่อย่าง 0x7ff2... ไม่มีทางเป็นผลลัพธ์ที่พิมพ์ได้ตรงกัน ในข้อสอบจริง ตอบผิดเสีย 1 คะแนน เว้นว่างได้ 0 คะแนน',
+    en: 'Exam checklist for classes. self.attr is kept in the object, and a plain name in a method lives only in that method. obj.x looks in the object, then the class, then the parent class. A method runs only when you call it. print(obj) uses __str__, == uses __eq__, and + uses __add__. If the child class has a method with the same name, Python uses the child\'s one. super().__init__ sets up the parent part. Python gives self.__x a new name in each class. A card showing an address like 0x7ff2... is never the answer. In the real paper a wrong answer costs 1 point and a blank costs nothing.',
+    th: 'เช็กลิสต์ก่อนตอบข้อสอบเรื่องคลาส self.attr เก็บไว้ในออบเจกต์ ส่วนชื่อธรรมดาในเมธอดใช้ได้แค่ในเมธอดนั้น obj.x หาในออบเจกต์ก่อน แล้วไปที่คลาส แล้วไปที่คลาสแม่ เมธอดจะทำงานก็ต่อเมื่อเราเรียก print(obj) ใช้ __str__ ส่วน == ใช้ __eq__ และ + ใช้ __add__ ถ้าคลาสลูกมีเมธอดชื่อเดียวกัน Python จะใช้ของคลาสลูก ส่วน super().__init__ ตั้งค่าส่วนของคลาสแม่ Python เปลี่ยนชื่อ self.__x ตามแต่ละคลาส ตัวเลือกที่มีที่อยู่อย่าง 0x7ff2... ไม่มีทางเป็นคำตอบ ในข้อสอบจริง ตอบผิดเสีย 1 คะแนน เว้นว่างไว้ไม่เสียคะแนน',
   },
   notePrompt: { en: 'Which class trap from module 5 do you most need to watch for?', th: 'กับดักเรื่องคลาสข้อไหนในบทที่ 5 ที่ต้องระวังมากที่สุด' },
   trap: {
@@ -298,7 +298,7 @@ export const hkicoPy5Final: PyStepsLesson = {
     trap: { en: 'Thinking B\'s self.__i = 2 replaces A\'s __i, as it does for j.', th: 'คิดว่า self.__i = 2 ของ B แทนที่ __i ของ A เหมือนที่เกิดกับ j' },
     rule: {
       en: 'A name with two leading underscores is renamed per class (_A__i, _B__i); a plain name like j is shared.',
-      th: 'ชื่อที่ขึ้นต้นด้วยขีดล่าง 2 ตัวถูกเปลี่ยนชื่อตามคลาส (_A__i และ _B__i) ส่วนชื่อธรรมดาอย่าง j เป็นตัวเดียวกัน',
+      th: 'Python เปลี่ยนชื่อที่ขึ้นต้นด้วยขีดล่าง 2 ตัวตามคลาส (_A__i และ _B__i) ส่วนชื่อธรรมดาอย่าง j เป็นตัวเดียวกัน',
     },
   },
 };

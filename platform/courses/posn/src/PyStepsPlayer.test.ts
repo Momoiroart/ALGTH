@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mathPieces, PyStepsPlayer, reachedPhase, type StepVerdict } from './PyStepsPlayer.tsx';
-import { choiceAnswer, differingLines, plainCard } from './components/ChoiceCard.tsx';
+import { choiceAnswer, differingLines, outcomeCard, plainCard } from './components/ChoiceCard.tsx';
 import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import type { PlayerCopy } from './components/shared.ts';
@@ -183,6 +183,8 @@ describe('the clarity pass', () => {
     expect(render()).not.toContain('data-paper');
     expect(['None of the above', 'Runtime Error', 'No Output', 'Error', 'Error: invalid syntax'].every(plainCard)).toBe(true);
     expect(['James', 't', '3.5 3.5 1', '(6.0, 16.0)', 'dnoB semaJ'].some(plainCard)).toBe(false);
+    expect(outcomeCard({ en: 'Runtime Error', th: 'Runtime Error (เกิดข้อผิดพลาดตอนรัน)' })).toBe(true);
+    expect(outcomeCard({ en: 'James', th: 'James' }) || outcomeCard(undefined)).toBe(false);
     const code = (text: string) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text);
     expect(code('จากข้อสอบ HKICO จริง! What is the output of the following code? เลือก 1 ข้อ')).toEqual([]);
     expect(code('ค่า 4 ค่าถูกแปลงเป็น True หรือ False What is the output of the following code? ')).toEqual(['True', 'False']);

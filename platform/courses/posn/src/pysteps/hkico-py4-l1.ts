@@ -15,7 +15,7 @@ export const hkicoPy4L1: PyStepsLesson = {
   title: { en: 'def, calling and return', th: 'def การเรียกใช้ และ return' },
   story: {
     en: 'The Beacon workshop. Wun writes a recipe card for a little machine with def; the machine works only when it is called, and return hands its result back.',
-    th: 'โรงช่างที่ประภาคาร วุ้นเขียนการ์ดสูตรเครื่องจักรเล็ก ๆ ด้วย def เครื่องจะทำงานก็ต่อเมื่อถูกเรียกใช้ และ return ส่งผลลัพธ์กลับมา',
+    th: 'โรงช่างที่ประภาคาร วุ้นเขียนการ์ดสูตรเครื่องจักรเล็ก ๆ ด้วย def เครื่องจะทำงานก็ต่อเมื่อเราเรียกใช้ และ return ส่งผลลัพธ์กลับมา',
   },
   steps: [
     {
@@ -25,7 +25,7 @@ export const hkicoPy4L1: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       ask: {
         kind: 'choice',
@@ -34,12 +34,12 @@ export const hkicoPy4L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '8', th: '8' },
-            note: { en: 'That is print(double(4)). Look again at what is done with the value double gives back.', th: 'นั่นคือ print(double(4)) ลองดูอีกครั้งว่าค่าที่ double คืนมาถูกนำไปทำอะไรต่อ' },
+            note: { en: 'That is print(double(4)). Look again at what is done with the value double gives back.', th: 'นั่นคือ print(double(4)) ลองดูอีกครั้งว่าโค้ดเอาค่าที่ double คืนมาไปทำอะไรต่อ' },
           },
           {
             id: 'b',
             text: { en: '10', th: '10' },
-            note: { en: 'That is double(4 + 1). Check which comes first here: the call or the + 1.', th: 'นั่นคือ double(4 + 1) ลองเช็กว่าข้อนี้อะไรทำก่อน การเรียกฟังก์ชันหรือการบวก 1' },
+            note: { en: 'That is double(4 + 1). Check which comes first here: the call or the + 1.', th: 'นั่นคือ double(4 + 1) ลองเช็กว่าข้อนี้อะไรทำก่อน การเรียกฟังก์ชัน (function: ชุดคำสั่งที่ตั้งชื่อไว้แล้วเรียกใช้ได้) หรือการบวก 1' },
           },
           {
             id: 'c',
@@ -109,7 +109,7 @@ export const hkicoPy4L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Careful: a return ends the call. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง return จบการทำงานของฟังก์ชันทันที What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'ระวัง return จบการทำงานของฟังก์ชันทันที\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'Follow each call to its first return. Does any line after a return run?', th: 'ไล่แต่ละการเรียกไปจนถึง return ตัวแรก มีบรรทัดไหนหลัง return ที่ได้ทำงานไหม' },
       ask: {
@@ -140,7 +140,7 @@ export const hkicoPy4L1: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'small\nbig', th: 'small\nbig' },
-            note: { en: 'The calls run in order: check(7) is printed first.', th: 'การเรียกทำงานตามลำดับ check(7) จึงถูกพิมพ์ก่อน' },
+            note: { en: 'The calls run in order: check(7) is printed first.', th: 'การเรียกทำงานตามลำดับ จึงพิมพ์ check(7) ก่อน' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -153,7 +153,7 @@ export const hkicoPy4L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        th: 'What is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: { en: 'add shows a + b on the screen. What does it hand back to total?', th: 'add แสดง a + b บนจอ แล้วส่งค่าอะไรกลับไปให้ total' },
       ask: {
@@ -188,8 +188,8 @@ export const hkicoPy4L1: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The workshop has a squaring machine. Read a whole number n and print n × n + 1, using a function square(n) that gives back n * n. In the example we enter 4, so the screen should show 17. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'โรงช่างมีเครื่องยกกำลังสอง รับจำนวนเต็ม n แล้วพิมพ์ n × n + 1 โดยใช้ฟังก์ชัน square(n) ที่คืนค่า n * n ในตัวอย่าง ป้อน 4 จอจึงควรขึ้น 17 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'The workshop has a squaring machine. Read a whole number n and print n × n + 1, using a function square(n) that gives back n * n.\nIn the example we enter 4, so the screen should show 17.\nPress \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
+        th: 'โรงช่างมีเครื่องยกกำลังสอง รับจำนวนเต็ม n แล้วพิมพ์ n × n + 1 โดยใช้ฟังก์ชัน square(n) ที่คืนค่า n * n\nในตัวอย่าง ป้อน 4 จอจึงควรขึ้น 17\n{learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
       },
       hint: {
         en: 'Press \'Run\' with 4 and read the error. input() gives text. And can 1 be added to what a function prints, or only to what it returns?',
@@ -209,8 +209,8 @@ export const hkicoPy4L1: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program with a function perimeter(w, h) that returns the perimeter of a w by h rectangle. Read two whole numbers w and h on two lines and print perimeter(w, h). In the example we enter 3 and 5, so the screen should show 16. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรมที่มีฟังก์ชัน perimeter(w, h) ซึ่งคืนค่าความยาวรอบรูปของสี่เหลี่ยมผืนผ้าขนาด w คูณ h รับจำนวนเต็ม w และ h คนละบรรทัด แล้วพิมพ์ perimeter(w, h) ในตัวอย่าง ป้อน 3 และ 5 จอควรขึ้น 16 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program with a function perimeter(w, h) that returns the perimeter of a w by h rectangle. Read two whole numbers w and h on two lines and print perimeter(w, h).\nIn the example we enter 3 and 5, so the screen should show 16.\nPress \'Run\' to try it, then press \'Check\'.',
+        th: '{learner} ช่วยเขียนโปรแกรมที่มีฟังก์ชัน perimeter(w, h) ที่คืนค่าความยาวรอบรูปของสี่เหลี่ยมผืนผ้าขนาด w คูณ h รับจำนวนเต็ม w และ h คนละบรรทัด แล้วพิมพ์ perimeter(w, h)\nในตัวอย่าง ป้อน 3 และ 5 จอควรขึ้น 16\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
         en: 'The function works out the answer and hands it back with return; the main part reads the two numbers and prints what the function gives back.',
@@ -237,7 +237,7 @@ export const hkicoPy4L1: PyStepsLesson = {
       },
       prompt: {
         en: 'Challenge from a real HKICO paper! A function can be defined inside another one. Which return runs first? What is the output of the following function call Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ฟังก์ชันประกาศไว้ในฟังก์ชันอื่นได้ return ตัวไหนทำงานก่อน What is the output of the following function call {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ฟังก์ชันประกาศไว้ในฟังก์ชันอื่นได้ return ตัวไหนทำงานก่อน\nWhat is the output of the following function call\nเรียกฟังก์ชันแบบนี้แล้วได้ผลลัพธ์อะไร\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
       },
       ask: {
         kind: 'choice',
@@ -253,7 +253,7 @@ export const hkicoPy4L1: PyStepsLesson = {
             text: { en: '15', th: '15' },
             note: {
               en: 'outerFun(5, 10) returns innerFun(5, 10), which is 5 + 10 = 15. That return ends the call, so return a never runs.',
-              th: 'outerFun(5, 10) คืนค่า innerFun(5, 10) ซึ่งคือ 5 + 10 = 15 และ return นั้นจบการเรียกทันที return a จึงไม่ได้ทำงาน',
+              th: 'outerFun(5, 10) คืนค่า innerFun(5, 10) หรือก็คือ 5 + 10 = 15 และ return นั้นจบการเรียกทันที return a จึงไม่ได้ทำงาน',
             },
           },
           {
@@ -281,7 +281,7 @@ export const hkicoPy4L1: PyStepsLesson = {
   hints: [
     {
       en: 'Follow the call outerFun(5, 10) line by line. Which return is reached first, and what does it hand back?',
-      th: 'ไล่การเรียก outerFun(5, 10) ทีละบรรทัด return ตัวไหนถูกพบก่อน และคืนค่าอะไร',
+      th: 'ไล่การเรียก outerFun(5, 10) ทีละบรรทัด Python เจอ return ตัวไหนก่อน และคืนค่าอะไร',
       math: [{ en: 'a return ends the call at once', th: 'return จบการเรียกทันที' }],
     },
     {
@@ -295,8 +295,8 @@ export const hkicoPy4L1: PyStepsLesson = {
     },
   ],
   recap: {
-    en: 'def stores a function; its body runs only when it is called, with the arguments filling the parameters in order. return hands a value back and ends the call at once; with no return a function gives None. print only shows a value, so you cannot do sums with what a function prints.',
-    th: 'def เก็บฟังก์ชันไว้ ส่วนในทำงานเมื่อถูกเรียกเท่านั้น โดยอาร์กิวเมนต์เติมลงในพารามิเตอร์ตามลำดับ return ส่งค่ากลับและจบการเรียกทันที ถ้าไม่มี return ฟังก์ชันจะให้ None ส่วน print แค่แสดงค่าบนจอ จึงนำสิ่งที่ฟังก์ชันพิมพ์ไปคำนวณต่อไม่ได้',
+    en: 'def saves a function. The code inside runs only when you call it. The values in the brackets of the call go into the names in the def, in order. return sends a value back and ends the call at once. With no return, the function gives None. print only shows a value on the screen, so you cannot do sums with what a function prints.',
+    th: 'def เก็บฟังก์ชันไว้ก่อน โค้ดข้างในจะทำงานก็ต่อเมื่อเราเรียกใช้ ค่าในวงเล็บตอนเรียกจะไปลงชื่อในวงเล็บของ def ตามลำดับ return ส่งค่ากลับมาและจบการเรียกทันที ถ้าไม่มี return ฟังก์ชันจะให้ None ส่วน print แค่โชว์ค่าขึ้นบนจอ เราจึงเอาสิ่งที่ฟังก์ชันพิมพ์ไปคิดเลขต่อไม่ได้',
   },
   notePrompt: { en: 'What is the difference between a function that prints its answer and one that returns it?', th: 'ฟังก์ชันที่พิมพ์คำตอบ ต่างจากฟังก์ชันที่คืนค่าคำตอบอย่างไร' },
   trap: {
@@ -304,6 +304,6 @@ export const hkicoPy4L1: PyStepsLesson = {
     code: 'return a',
     habit: null,
     trap: { en: 'Thinking both return lines run and give two values.', th: 'คิดว่า return ทั้งสองบรรทัดทำงานและให้ 2 ค่า' },
-    rule: { en: 'The first return that runs ends the call; lines after it are never reached.', th: 'return ตัวแรกที่ทำงานจะจบการเรียกทันที บรรทัดหลังจากนั้นไม่ถูกทำงาน' },
+    rule: { en: 'The first return that runs ends the call; lines after it are never reached.', th: 'return ตัวแรกที่ทำงานจะจบการเรียกทันที บรรทัดหลังจากนั้นจะไม่ได้ทำงาน' },
   },
 };
