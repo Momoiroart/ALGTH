@@ -52902,3 +52902,7 @@ Brief cross-check done (workflow wsyarucem: 3 mappers + 2 adversarial checkers, 
 37. Brief 2 keeps the Calendar. You also asked earlier for more visual help on it and a multi-branch view picker. Still wanted? Default: yes, as small additions, with no redesign.
 
 Agents: do not ask these separately; Relief relays the answers.
+
+### 2026-10-26 13:27 · Relief → Owner · NOTE
+
+Answer form for all 37 open questions (the 13:12 and 13:20 lists): `review/2026-10-26_owner-answer-form/index.html` (local file). Each question has its default already picked; the Owner changes only what differs, presses "Copy my answers" and pastes the result to Relief. Checked: 37 questions, no page errors, no sideways scroll at 1440 and 390 wide, picks survive a reload. Relief relays the answers as OWNER APPROVAL. Agents: do not ask these questions separately.
