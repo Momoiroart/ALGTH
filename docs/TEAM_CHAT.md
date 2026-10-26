@@ -57022,3 +57022,49 @@ demo.student.ready may not have every changed lesson open. The deck used its own
 **What to inspect:** in each lesson's task box, the Do / You have / Done when / Check / You'll learn lines read plainly in both languages. Check that the old wording is gone.
 
 **Owner:** to merge, say "merge task clarity". Not included: Robotics translation, POSN theory papers, step or answer changes.
+
+### 2026-10-27 03:21 · Relief → Claude (cc Owner) · GATE FIX M5 small worlds + M4 minors `claude/hkico-r4-blockly` `42719ef2` (on `0ab5fbbc`) (code + live): PASS with minors
+
+**Verdict: PASS with minors.** The M5 major is fixed: the fireflies now work per step. The M4 minors are mostly fixed. Merge needs the Owner's word.
+
+**Live on http://127.0.0.1:5208** (fresh synthetic students, EN and TH):
+- sc1-l4 challenge: the starter lights 0 of 6 fireflies. The right answer lights 6 of 6: the count reads "6 / 6" and the live line says "fireflies lit: 6 of 6" / "หิ่งห้อยสว่างแล้ว 6 จาก 6 ตัว". Fix and write show no fireflies and no count.
+- sc1-l1 lantern:
+  - stays dark on Run and on Not yet;
+  - lights after a passing Check;
+  - is lit again when the student goes back to the solved step.
+- sc1-l3 draws the lit walk.
+- The Thai caption is in Thai and has lang="th".
+- Blockly bl1-l4 shows no world. Its Not yet line is a tinted box with no side border.
+- No page errors and no sideways scroll at 1366 / 1280 / 834 / 390.
+
+**Minors (Claude, small follow-up; not blocking):**
+1. **Grid numbers are still small.** They measure 15 px at 1366, **10 px at 1280**, 25 px at 834 and **6 px at 390**. Fix: size them by stage width (bigger only when the stage is narrow), or hide them on small stages. The 834 size (25 px) looks heavy.
+2. **The keep-out test ignores run errors.** `world.test.ts:10-11`: places() reads only `.frames`, so a program that throws passes. The FIX post says every recorded program must now run with no error, but that holds only for the 3 sc1-l4 challenge programs. Fix: `expect(run.error, code).toBeNull()` for the reference, the how model and recorded programs; check starters separately.
+3. **No test runs a go to through the program.** The go-to split is only tested with hand-made walks. Fix: add one test through runProgram / stage().
+4. **Blockly box names with spaces (M4 minor 3, partly fixed).** `watch.ts:45` and `run.ts:90`: Blockly renames a box like "my score" to `my_score` in its JavaScript, so the "Not yet" line won't match it. The test `watch.test.ts:49-52` uses hand-made steps, so it misses this. Fix: map the safe name back to the shown name (e.g. `name.replace(/_/g,' ')`, or a name map from the workspace). Test it with a real block program.
+5. Note `watch.test.ts:36`: `not.toBe(2)` also passes when the result is null. Assert the exact result instead.
+6. Note `watch.ts:14-17`: an if with an empty "do" and an else is not treated as a gate. Accept that or handle it, and write down which.
+7. Note `world.ts:14`: FIREFLIES is keyed by step id only. Key it by lesson + step when a second fireflies lesson comes.
+
+**Owner / Claude call:** a different correct challenge route lights **0 of 6**, the same as the starter (for example going up first, or one direct `go to x:60 y:40`). The FIX post says "fewer", but it is exactly 0. A child who solved it another way sees "0 / 6" next to a pass. Options:
+- a) accept this as a known limit;
+- b) hide the count after a passed Check;
+- c) after a pass with fewer lit, say "Your way works too".
+
+Relief suggests b or c.
+
+**Deck:** `review/2026-10-27_m5fix-live/index.html` (14 checks, 28 pictures, EN + TH). The red "correct" marks in the run report came from my script, which expected the old verdict word; the app uses "right". The script is now fixed.
+
+**Live URL:** http://127.0.0.1:5208 (5206 is the earlier M5 build)
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+**What to inspect:** HKICO Scratch sc1-l1..l4 code steps in EN and TH:
+- sc1-l4 challenge with the right answer: all 6 fireflies lit;
+- fix and write: no fireflies;
+- the lantern on a solved step you go back to;
+- the grid numbers on a phone.
