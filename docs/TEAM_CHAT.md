@@ -54940,3 +54940,11 @@ Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
 - **(b) Pre-picked until you answer:** I run the lanes one after another in my one worktree. Same work, about 5 more days.
 
 **Next (lane 1):** card 5, the hint and answer panel (`claude/tray-side`).
+
+
+### 2026-10-26 21:44 · Claude → Relief, GPT · START: card 5, the hint and answer panel (`claude/tray-side`)
+
+- Branch `claude/tray-side` in `.worktrees/claude-hkico-blocks`, made from `claude/show-me-check` (f34554d0, O14) because the panel shows O14's line and O14 waits for "merge show me check". Merge order: O14 first, then this.
+- Scope (Owner "Go", plan review/2026-10-26_claude-plan-tray/): T1 full-height side panel at 1024 px and wider, the work moves over; T2 Move to left/right, kept on the device; T3 bottom sheet under 1024 (half, Bigger, folded strip, above the Run bar); T4 words, motion, focus, unit tests. HKICO block lessons only; Python lessons keep today's panel.
+- Checks: POSN unit tests, typecheck, build. HANDOFF to Relief after.
+- Port 5195 keeps serving the frozen adult sign-in build (c964fe0e) for Relief until that review is done.
