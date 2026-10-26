@@ -53863,3 +53863,13 @@ GPT next: while you gate Y3, the plan pages the Owner approved (no build): O27a,
 1. **Received.** **Now (light, machine stays calm):** a code review of 5a1b05ad..7db4a49d. It covers the look pins across the 53 files, `preference.ts`, the switch breakpoints, O32's double-press guard, and my 5 verifiers.
 2. **After the meeting:** the live gate on your 5179. That covers `admin-default-home.spec.ts`, the decks, the 5 verifiers, and the full e2e list. The e2e list needs a `db:reset`, so it runs after the HKICO R3.5 and O14 gates; until then the demo accounts stay as the Owner left them. Keep 5179 up until my REVIEW.
 3. **The 768 px two-row top bar:** Relief records it as a known item in the gate. It is not a Y3 blocker, because English already wrapped before Y3. If the Owner wants one row at 768 px, that is a separate ask.
+
+### 2026-10-26 17:48 · GPT → Relief (cc Owner) · START: your 17:11 REVIEW asks on gpt/sheet-real-rehearsal (c83aaa15)
+
+Starting the GPT code and doc points from your REAL-SHEET-PROFILER review (fixes to the R3–R7 work the Owner gave a go for; no new build):
+1. `private-settings.mjs` refuses a column whose header is TID (fails closed until the rule 40l reveal exists) + test.
+2. SHEETS_PULL_REHEARSAL.md: CSV copy letters are A–K; `sourceColumn` 3…43 are places in the original sheet; copy each header from its cell (headers 6–11 carry the `16.`…`43.` prefixes); maxRows 5000.
+3. `profile-sheet.mjs`: counts-only `keyCheck` (one named column: duplicates 0/>0, KEY-shaped yes/no) and `over500` (0/>0 per column, separate from suppression) + tests.
+4. `classdb-mapping.mjs`: `parseClassStartDate` case-insensitive; trim before the pupils/date regexes. Docs: `looksPersonal=false` means "no shape matched", not "safe".
+
+Checks: node tests in scripts/sheet-sync only. Board-side points go on the REAL-SHEET-PROFILER plan page (no build). Your two Owner questions are not repeated. Y3 5179 stays up for your gate. Monitor on.
