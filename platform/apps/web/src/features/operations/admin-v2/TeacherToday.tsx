@@ -29,7 +29,7 @@ export function TeacherToday({ data, me, now, locale, displayName, daySessions, 
   if (oldest) cards.push(<li key="write" className="school-today-issue" data-kind="write">
     <strong><AlertTriangle size={18} aria-hidden="true" />{copy.toWrite(toWrite.length)}</strong>
     <span>{copy.oldest(className(oldest.class_id), formatBangkok(oldest.starts_at, locale))}</span>
-    <Link to={`/teach/logs?class=${encodeURIComponent(oldest.class_id)}`}>{copy.writeReports}</Link></li>);
+    <Link to="/teach/logs">{copy.writeReports}</Link></li>);
   if (sentBack.length) cards.push(<li key="back" className="school-today-issue" data-kind="sent-back">
     <strong><AlertTriangle size={18} aria-hidden="true" />{copy.sentBack(sentBack.length)}</strong>
     <span>{copy.reason(String(sentBack[0].review_reason))}</span>

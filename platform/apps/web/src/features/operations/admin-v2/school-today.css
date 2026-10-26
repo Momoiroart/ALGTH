@@ -21,6 +21,7 @@
 .school-today-band[data-state=issues] { background: var(--today-risk-soft); }
 .school-today-band[data-state=issues]::before { background: var(--today-risk); }
 .school-today-band[data-state=issues] > h2 { color: var(--today-risk); display: inline; margin-inline-end: 16px; }
+.school-today-band[data-state=issues] > h3 { margin: 16px 0 0; font-size: 1rem; }
 .school-today-band[data-state=issues] > p { display: inline; color: var(--color-muted); font-size: 14px; }
 .school-today-band[data-state=clear] { background: var(--today-calm-soft); }
 .school-today-band[data-state=clear]::before { background: var(--color-primary); }

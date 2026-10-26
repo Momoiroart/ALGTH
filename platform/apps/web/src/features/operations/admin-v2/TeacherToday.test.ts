@@ -27,7 +27,9 @@ describe('teacher home (school look)', () => {
     ], [{ id: 's2', class_id: 'c2', starts_at: '2026-10-20T03:00:00Z' }, { id: 's1', class_id: 'c1', starts_at: '2026-10-18T03:00:00Z' }]);
     expect(html).toContain(copy.needYou(2));
     expect(html).toContain(copy.toWrite(2));
-    expect(html).toContain('href="/teach/logs?class=c1"');
+    // Step 1: "Write reports" opens the whole list, not one class.
+    expect(html).toContain('href="/teach/logs"');
+    expect(html).not.toContain('/teach/logs?class=');
     expect(html).toContain(copy.sentBack(1));
     expect(html).toContain(copy.reason('Add the attendance'));
     expect(html).not.toContain('Not mine');

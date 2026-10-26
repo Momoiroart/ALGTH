@@ -1,6 +1,6 @@
 import { hasClassTeacherAccess } from './classTeacherAccess';
 import { useEffect, useId, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Plus, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ClipboardList, Plus, RotateCcw, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
@@ -185,6 +185,8 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
   const tt = auth.locale === 'en' ? teacherTodayEn : teacherTodayTh;
   const shownStatus = (l: Row) => reportDisplayStatus(l, sessionOf(l.session_id));
   const sentBack = myLogs.filter(l => !!l.review_reason && (shownStatus(l) === 'rejected' || shownStatus(l) === 'draft'));
+  // Step 1 (Owner deck a1): sent back first, then meetings with no report, oldest first.
+  const missing = toLog.filter(s => !sentBack.some(l => l.session_id === s.id)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const statusCounts: Record<string, number> = {};
   for (const l of myLogs) statusCounts[shownStatus(l)] = (statusCounts[shownStatus(l)] ?? 0) + 1;
   const activeStatus = !admin && !statusCounts[status] ? '' : status;
@@ -223,17 +225,23 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
 
   return (
     <>
-      {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && sentBack.length > 0 && <div className="admin-v2 school-today">
+      {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && (sentBack.length > 0 || missing.length > 0) && <div className="admin-v2 school-today">
         <section className="school-today-band" data-state="issues" aria-labelledby={`${reviewId}-back`}>
-          <h2 id={`${reviewId}-back`}>{tt.sentBack(sentBack.length)}</h2>
-          <ul className="school-today-issues">{sentBack.map(l => {
+          <h2 id={`${reviewId}-back`}>{tt.listLine(missing.length, sentBack.length)}</h2>
+          {sentBack.length > 0 && <h3>{tt.sentBack(sentBack.length)}</h3>}
+          {sentBack.length > 0 && <ul className="school-today-issues">{sentBack.map(l => {
             const s = sessionOf(l.session_id);
             return <li key={l.id} className="school-today-issue" data-kind="sent-back">
               <strong><AlertTriangle size={18} aria-hidden="true" />{s ? title(s) : ''}</strong>
               <span>{tt.reason(String(l.review_reason))}</span>
               {s && toLog.some(x => x.id === s.id) && <button type="button" aria-label={`${tt.fixReports}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.fixReports}</button>}
             </li>;
-          })}</ul>
+          })}</ul>}
+          {missing.length > 0 && <h3>{tt.toWriteKpi}</h3>}
+          {missing.length > 0 && <ul className="school-today-issues">{missing.map(s => <li key={s.id} className="school-today-issue" data-kind="write">
+            <strong><ClipboardList size={18} aria-hidden="true" />{title(s)}</strong>
+            <button type="button" aria-label={`${tt.open}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.open}</button>
+          </li>)}</ul>}
         </section>
       </div>}
       {teacher && (
