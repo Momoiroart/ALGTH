@@ -456,17 +456,39 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-blocks] .pc-game li>span{display:grid;align-content:center}
 }
 /* R3.2 (Relief R3.1 P2-1, P2-2): under 720 px tall (an iPad in landscape, about 1024×690) the stage column is wider and the
-   tools card gives way (8rem to 12rem), so Wun and the sprite keep their room and a Run moves neither; Scratch's boxes put
-   the name over the value, so its three boxes take one row. */
+   tools card gives way (8rem to 12rem), so Wun and the sprite keep their room and a Run moves neither. */
 @media (min-width:1024px) and (max-height:719px){
   .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}
   .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(8rem,100dvh - 33rem,12rem)}
   .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(8rem,100dvh - 33rem,12rem)}
   .py-player[data-kind=code][data-blocks] .pc-game-slot{margin-top:-8px}
-  .py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:row}
+}
+/* R3.3 (Relief R3.2 P2-B): from 1024 Scratch's boxes stand in a column beside the sprite, each name beside its value, and
+   the sentence's row keeps two lines and the replay's row the runner line's two, so a Run's sentence never takes the
+   sprite's room. On a short screen the boxes are compact and their heading is for screen readers only. */
+@media (min-width:1024px){
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(54px,auto)}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game{grid-template-columns:minmax(0,1fr) fit-content(50%);grid-template-rows:auto minmax(0,1fr) minmax(66px,auto)}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1/3;grid-column:1}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{grid-row:1;grid-column:2}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:2;grid-column:2;align-self:start;min-height:0;max-height:100%;overflow-y:auto}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{grid-row:3;align-self:center}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game ul{flex-direction:column;flex-wrap:nowrap;gap:6px}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:column}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{display:grid;align-content:center}
+}
+@media (min-width:1024px) and (max-height:800px){
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:1/3}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game .py-box-value{padding-block:0}
 }
 /* R3.2 (Relief R3.1 P2-3): on a phone or tablet the folded tray's tab is one touch target tall, so it fits under the runner line. */
 .py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:44px;padding-block:4px}
+/* R3.3 (Relief R3.2 P2-A): on the panes the open panel ends 16 px above the Run row (--tray-foot, set by VerdictTray), so
+   it never covers Run; one attribute more than the side tray's rule (R2). P2-C: a folded verdict given focus rings its tab. */
+.py-player[data-kind=code][data-pane] .py-tray[data-side]:not([data-folded])>.py-verdict{max-height:calc(var(--tray-foot,100dvh) - var(--tray-top) - 16px)}
+.py-player[data-kind=code][data-blocks] .py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px solid var(--color-primary);outline-offset:2px}
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){
   .py-bar{grid-column:1/-1;grid-row:2}

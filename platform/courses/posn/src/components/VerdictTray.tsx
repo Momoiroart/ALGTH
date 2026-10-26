@@ -41,10 +41,11 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   // The panel's top: 16px under the bar while the bar is on screen, 12px from the top once it scrolls away.
   const [top, setTop] = useState<number | null>(null);
+  const [foot, setFoot] = useState<number | null>(null);
   const placed = useRef<(() => void) | null>(null);
   useEffect(() => {
     const host = tone ? box?.closest?.(anchor ? '.py-player' : '.py-bar') : null;
-    if (!box || !host) { setTop(null); setCramped(false); return; }
+    if (!box || !host) { setTop(null); setCramped(false); setFoot(null); return; }
     const panel = box.firstChild as HTMLElement;
     const place = () => {
       if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
@@ -52,13 +53,19 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       // height if less; a folded tray: the tab's) end 16px above the screen's foot, but never over the task nav. R3.1
       // (Relief R3 P2-4): it no longer rises over the replay; the rest scrolls inside (pysteps.css, the side tray's max-height).
       // R3.2: where 120px do not fit under the lowest anchor, the tab sits 8px under it (or 8px above the foot).
-      const shown = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0).map(rect => rect.bottom);
+      // R3.3 (Relief R3.2 P2-A, P2-C): on the panes (under 1024) the Run row under the anchors is the floor, so the tray never
+      // covers Run; the tab-on-arrival rule is for the panes only, so a short PC screen still opens each verdict.
+      const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
+      const shown = (selector: string) => rects(selector).map(rect => rect.bottom);
       const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor));
+      const panes = rects('.py-panes').length > 0;
+      const floor = panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
       const folds = box.hasAttribute('data-folded');
       const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
-      const tight = lowest + 16 + 120 + 16 > window.innerHeight;
+      const tight = panes && lowest + 16 + 120 + 16 > floor;
       setCramped(tight);
-      setTop(Math.max(12, Math.round(Math.max(nav + 16, tight && folds ? Math.min(lowest + 8, window.innerHeight - tall - 8) : Math.min(lowest + 16, window.innerHeight - Math.min(tall, 120) - 16)))));
+      setFoot(panes ? Math.round(floor) : null);
+      setTop(Math.max(12, Math.round(Math.max(nav + 16, tight && folds ? Math.min(lowest + 8, floor - tall - 8) : Math.min(lowest + 16, floor - Math.min(tall, 120) - 16)))));
     };
     place();
     window.addEventListener('scroll', place, { capture: true, passive: true });
@@ -78,7 +85,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   const side = top !== null;
   const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
   return (
-    <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} style={side ? { ['--tray-top' as string]: `${top}px` } as CSSProperties : undefined}>
+    <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && <span className="py-verdict-friend" aria-hidden="true">{friend}</span>}
