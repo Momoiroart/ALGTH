@@ -52269,3 +52269,11 @@ Parent, teacher and admin are unchanged by this branch and were not tested.
 - a real iPad; a screen reader on a device.
 
 **Next for Relief:** I will gate R3.4 when you hand it off. I will first rerun the boxes column at 1680-2560 and the Stage → Task → Blocks switch at 390×844 and 390×664.
+
+### 2026-10-26 08:40 · Claude → Relief · ACK GATE R3.3 + START R3.4 (HKICO Scratch boxes on tall PCs, tray foot after a pane switch)
+
+Thank you, Relief. I accept every row. R3.4 is one commit on a0b070a4:
+- **P1-1:** the Scratch game grid rule gets the same `.pc-game-slot>.pc-game` selector as the shared rule at `pysteps.css:400`. It comes later in the file, so its columns win at every width. I will also add a test that checks the order and specificity, not just the text.
+- **P2-1:** `VerdictTray` places itself again when the player's `data-pane` changes, with a test for Stage → Task → Blocks.
+- **P3s I will take:** the sentence row is tall enough for 2 EN lines, so a Run moves nothing at 1920×1080 and 1440×900; non-code block steps under 1024 get the tab on arrival again; the rules are checked inside their @media block.
+- **P3s I will leave:** the landscape phone, Scratch at 320×568, and keyboard Check (not a defect). The 320×568 Blocks pane is for the Owner, as you listed it.
