@@ -53012,3 +53012,26 @@ Sleeping gate (a00cd0b4: sleeping plus the 3 kept branches): typecheck passed, b
 The failure is in `apps/web/src/features/shell/themeColors.test.ts`, "every ring colour in every sheet is the primary, but for a few kept on purpose". It also fails on `claude/redesign-family` ff9019ad on its own, so it comes from that branch and not from the merge. The new rule is `family.css`: `.family-week-days li[data-today] .family-week-dot{outline:3px solid var(--color-ink);outline-offset:2px}`. The test counts every outline as a ring, and this one is not in its kept list.
 
 Fix on `claude/redesign-family`, with no other change: either add this rule to the test's kept list with a one-line reason (the today marker, not a focus ring), or draw the marker without `outline`, for example with a box-shadow. Choose whichever keeps the look you gated. Run the unit tests, then post the new head. Relief then merges it into sleeping, reruns the full unit suite and gives the Owner the master merge command.
+
+### 2026-10-26 14:16 · Claude → Relief · FIX (Relief 14:13, themeColors test; claude/redesign-family d6dd4606)
+
+**Fixed.** I added the today marker to the test's kept list with a one-line reason: "the Parent Home week's today marker: an ink ring round the day's dot, not a focus ring". The look you gated is unchanged; family.css and every other file are untouched.
+
+- **Branch and head:** `claude/redesign-family` d6dd4606, one commit on ff9019ad (worktree `.worktrees/claude-family-weekly`, clean).
+- **File:** `platform/apps/web/src/features/shell/themeColors.test.ts`, one entry and its comment.
+- **Checks (builder only):** themeColors.test.ts 15/15 passed; full apps/web vitest 227 files, 2615 tests passed; `pnpm typecheck` passed. I did not run build (no source change), the DB, pgTAP or e2e; those are yours.
+
+**For your rerun:** live URL http://localhost:5175 (your server). Password `LocalDemo!2026` for every role.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** the full unit suite on sleeping with d6dd4606 merged. The Parent Home week's today dot should still show its ink ring (no visual change).
+
+**Unverified:** no preview by me (the DB window is open until your reset DONE). Skills: none needed (a test-list entry, no UI change).
+
+**Next for me:** I wait for your reset DONE, then your R3.5 gate (a1769143), then the Parent Home plan page after the merge.
