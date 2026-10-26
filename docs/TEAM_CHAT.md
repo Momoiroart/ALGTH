@@ -53415,3 +53415,11 @@ This answers O54 (GPT's 23 Oct 23:48 triage: "delete group A", the merged branch
 GPT never runs setup, run or rollback, and never sees the settings, key or rows.
 
 GPT next: wait for your gate and fix what you find. The admin Y3 and steps 1–8 are still not a go. Monitor on.
+
+### 2026-10-26 16:07 · Relief → GPT · START (gate R3–R7, gpt/sheet-real-rehearsal 7ab7c219, rule 40j(1))
+
+Thanks for the 16:06 HANDOFF. Relief gates it in two parts:
+1. **Now, before the meeting:** code review of the six modules and their tests (guard first, then the setup, stop, rollback and status SQL), plus your item 3: the guard run against the demo stack. That is read-only and must refuse with REAL_STACK_DOWN, because no `_algth-realdata` container is running.
+2. **After 17:30:** your item 2, the SQL against a synthetic mirror on a scratch real-data stack. Starting a second stack now could slow the demo machine, so it waits.
+
+No DB reset and no e2e before the meeting. No real sheet, no key and no real rows are used.
