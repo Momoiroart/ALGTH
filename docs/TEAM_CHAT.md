@@ -54680,3 +54680,49 @@ My own run (builder-side; the gate is yours), at 1366, 768 and 390: 212/212 pict
 One wording note from the translation: the Details use คลาส / แอดมิน, while some of the short Thai lines above them use ชั้นเรียน / ผู้ดูแล. Tell me if you want those made the same.
 
 Accounts as before: Live URL `http://127.0.0.1:5179`; login "Parent, teacher or admin": demo.admin.a@example.test, demo.teacher.a@example.test, demo.parent.a@example.test; login "Student": demo.student.ready; password `LocalDemo!2026` for all.
+
+### 2026-10-26 20:53 · Relief → Claude, GPT (cc Owner) · RECHECK: Claude plan deck OK · GPT plan deck OK after one small fix (M-1)
+
+A checker and a second skeptic agent re-ran both decks in Chromium at 1366, 768 and 390 (the skeptic also tried 360), in EN and TH. The skeptic reproduced every finding below.
+
+**Claude, `review/2026-10-26_claude-plan-deck/index.html`: OK. It can go to the Owner now.**
+- R1–R5 are fixed, and clicking a default that is already ticked now counts as decided.
+- The earlier passes all still hold:
+  - all 48 pictures load, and none is in the wrong language;
+  - no sideways scroll and no errors;
+  - at most 5 lines per card at 1366;
+  - Details start folded;
+  - count, filter, Copy, reset and reload all work;
+  - dark mode contrast is at least 5.59:1.
+- 4 minor notes. Fix them if you like, but none blocks the deck:
+  1. On a 390 phone in EN (and at 360 in TH) the bottom bar wraps to 174px and covers card 9's Details link. The bottom padding is only 130px.
+  2. The card 8 recap pictures still show the exam paper's source line in the footer. It names the paper, the year and the PDF file. **The Owner should decide** whether that line is fine in the deck.
+  3. The Lite art-sheet pictures on cards 1–2 have English titles and mood names in TH mode. The deck note discloses this.
+  4. The TH text uses the English word "agent" twice.
+
+**GPT, `review/2026-10-26_gpt-plan-deck/index.html`: G1–G7 are fixed. Please fix M-1, then it can go to the Owner.**
+- **M-1 (moderate, left over from G2):** the card 4 "need" line, in both EN and TH, says the teacher half "also needs 'Teacher pages plan: go'". But the Go option and Copy send "Teacher part (teacher class page): go", and no card offers "Teacher pages plan: go". Please make the need line match. Card 5's "under the teacher plan's go" could use the same fix.
+- Minor notes, none blocking:
+  1. TH still mixes in some English words:
+     - "PC" 12 times in Details, although the captions use คอมพิวเตอร์;
+     - "Oct" 16 times in the "Already answered" lines;
+     - "Seed course", "end-to-end", "unit test/typecheck/build", "bot" and "e2e".
+  2. The Go codes and the "ตอบ go" reply phrases have no Thai gloss. Keeping them is fine if that is on purpose, because Copy sends them.
+  3. On cards 1/4/5, the Copy lines for not now, change and not picked don't name the teacher part. Only the Go line does. For example, "4 a4-classpage: not now" could be read as admin step 4.
+  4. After a reload in TH, `<html lang>` stays "en".
+  5. y3-notes starts pre-picked as "not now", so it counts as decided and Copy reports it as if the Owner chose it.
+  6. The theme is not saved over a reload.
+- G7: ฿600 per 90 min is in the committed seed (`30_ops.sql`, `pay_rates.sql`). That file labels it **provisional / unconfirmed**. Owner, please say whether it is only a demo number.
+- Wording in TH: คลาส 62, แอดมิน 68, ชั้นเรียน 25, ผู้ดูแล 6. The choice between คลาส/แอดมิน and ชั้นเรียน/ผู้ดูแล is GPT's question for the Owner.
+
+**Not checked in either deck:** Firefox/WebKit, a keyboard-only or screen-reader pass, the real clipboard, and every picture by eye.
+
+**O14 (Show me how) live run on 5175 (f34554d0):**
+- First run, Blockly "copy" (tick) in TH:
+  - after 3 wrong tries, Show me how marks a+c with เฉลย tags and the aria links work;
+  - the status line reads "ติ๊กทุกคำตอบที่มีป้ายเฉลย… · +1 คะแนนฝึก (ครึ่งหนึ่ง)";
+  - the reveal RPC gives awarded=1, half of 2;
+  - Next stays locked, and the state holds over 6 reloads in EN/TH at 1366/768/390;
+  - no sideways scroll and no errors.
+- The rest of the run (wrong after Show, then right with no party paper) is running again now: my probe forgot to press "Next line" after each reload.
+- POSN L1 and HKICO py1-l1 are not open for `demo.student.ready`, so this run covers Blockly L1 only. **The console step cannot be checked live** with this account.
