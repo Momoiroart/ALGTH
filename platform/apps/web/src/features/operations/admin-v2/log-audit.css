@@ -6,6 +6,14 @@
 .admin-v2 .admin-log-review .school-today-band { margin: 0; }
 .admin-v2 .admin-log-review .school-today-band[data-state=clear] h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.125rem; color: var(--color-primary); }
 .admin-v2 .admin-log-review .admin-segments { justify-self: start; }
+/* Step 1: period and teacher buttons, then three titled groups; the admin's own form folds behind one button. */
+.admin-v2 .admin-report-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.admin-v2 .admin-log-review > .admin-log-group { margin: 8px 0 -8px; font-size: 1.0625rem; }
+.admin-v2 .admin-log-review .admin-log-rows { margin: 0; }
+.admin-v2 .admin-log-rows .ops-badge { margin-inline-start: 6px; }
+.admin-v2 .admin-log-own { margin: 24px 0; }
+.admin-v2 .admin-log-own > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--color-border); border-radius: 8px; font-weight: 600; color: var(--color-primary); cursor: pointer; }
+.admin-v2 .admin-log-own[open] > summary { margin-bottom: 16px; }
 
 /* Review cards: who and when on top, the evidence as a state line, decisions last. */
 .admin-v2 .admin-log-cards { display: grid; gap: 12px; }

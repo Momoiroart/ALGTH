@@ -9,8 +9,8 @@ import { reportsEn } from '../../i18n/reports.en';
 import { logPageEn } from './admin-v2/log-audit.i18n';
 import type { OpsData } from './useOps';
 
-const mock = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session: { user: { id: 'admin' } }, roles: ['admin'] }) }));
+const mock = vi.hoisted(() => ({ rpc: vi.fn(), roles: ['admin'] }));
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session: { user: { id: 'admin' } }, roles: mock.roles }) }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ from: () => ({ select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) }) }) }) }));
 vi.mock('./useOps', async importOriginal => ({ ...await importOriginal<typeof import('./useOps')>(), rpc: mock.rpc }));
 import { LogsTab } from './LogsTab';
@@ -33,7 +33,7 @@ const mount = async (logs: string[], preview: boolean) => {
 const byClass = (name: string) => find(e => (e.getAttribute('class') ?? '').split(' ').includes(name));
 const cards = () => elementsIn(dom.document.body).filter(e => e.tagName === 'ARTICLE');
 const button = (text: string) => find(e => e.tagName === 'BUTTON' && e.textContent.startsWith(text));
-afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); mock.rpc.mockReset(); resetDom(); });
+afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); mock.rpc.mockReset(); mock.roles = ['admin']; resetDom(); });
 afterAll(removeDom);
 
 describe('new admin view class log review', () => {
@@ -57,7 +57,28 @@ describe('new admin view class log review', () => {
   it('shows a clear band when nothing waits', async () => {
     await mount([], true);
     expect(byClass('school-today-band')!.textContent).toContain(opsEn.noReview);
-    expect(byClass('admin-segments')).toBeNull();
+    expect(find(e => e.getAttribute('aria-label') === logPageEn.filter)).toBeFalsy();
+  });
+
+  it('adds not written per teacher and sent back, filtered by teacher, with the own form behind one button (step 1)', async () => {
+    const value = data(['clean']);
+    value.profiles.push({ id: 'paused', display_name: 'Demo Paused Teacher', status: 'frozen' });
+    value.sessions.push({ ...meeting('none'), teacher_id: 'paused' }, { ...meeting('back'), starts_at: '2000-01-02T09:00:00+07:00' });
+    value.teaching_logs.push({ ...log('back'), status: 'rejected', review_reason: 'Synthetic fix the attendance', reviewed_at: new Date(Date.now() - 2 * 86_400_000).toISOString() });
+    mock.roles = ['admin', 'teacher']; mock.rpc.mockImplementation(async () => ({ data: { matches: true, flags: [] }, error: null }));
+    const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/admin/logs'] }, createElement(LogsTab, { data: value, run: async () => true, admin: true, preview: true })))); await settle(); });
+    const review = byClass('admin-log-review')!;
+    const headings = () => elementsIn(review).filter(e => e.tagName === 'H3' && e.getAttribute('class') === 'admin-log-group').map(e => e.textContent);
+    expect(headings()).toEqual([logPageEn.waiting(1), logPageEn.notWritten(1), logPageEn.sentBack(1)]);
+    const write = find(e => e.getAttribute('data-kind') === 'write')!;
+    expect(write.textContent).toContain('Demo Paused Teacher'); expect(write.textContent).toContain(opsEn.frozen);
+    expect(elementsIn(write).find(e => e.tagName === 'A')!.getAttribute('href')).toBe('/admin/classes?class=class');
+    expect(find(e => e.getAttribute('data-kind') === 'sent-back')!.textContent).toContain(logPageEn.sentAgo(2));
+    await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === 'Demo Teacher2')!).onClick(); await settle(); });
+    expect(headings()).toEqual([logPageEn.waiting(1), logPageEn.notWritten(0), logPageEn.sentBack(1)]);
+    expect(find(e => e.tagName === 'SUMMARY')!.textContent).toBe(logPageEn.ownReport);
   });
 
   it('leaves the legacy admin view unchanged with the switch off', async () => {

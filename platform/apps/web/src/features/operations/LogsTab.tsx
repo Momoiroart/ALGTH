@@ -1,5 +1,5 @@
 import { hasClassTeacherAccess } from './classTeacherAccess';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, ClipboardList, Plus, RotateCcw, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,6 +30,9 @@ import { logPageEn, logPageTh } from './admin-v2/log-audit.i18n';
 import './admin-v2/school-today.css';
 import './admin-v2/log-audit.css';
 import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
+import { ReportFilterButtons } from './admin-v2/ReportFilterButtons';
+import { adminReportGroups, daysSince, inReportFilter, missingByTeacher, type ReportFilter } from './admin-v2/reportGroupsModel';
+import { MeetingTeacher } from './CalendarTab';
 import './admin-v2/catalog-pages.css';
 import './admin-v2/class-page.css';
 import './admin-v2/teacher-today.css';
@@ -173,7 +176,26 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
   const [reviewGroup, setReviewGroup] = useState<keyof typeof lp.groups>('all');
   const reviewId = useId();
   const cleanIds = new Set(clean.map(l => l.id));
-  const reviewShown = queue.filter(l => l.id !== searchParams.get('report') && (reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id)));
+  // Step 1 (Owner deck a1): one period and teacher filter over the three admin groups.
+  const [reportFilter, setReportFilter] = useState<ReportFilter>({});
+  const now = Date.now();
+  const inClass = (s: Row | undefined) => !linkedReviewClass || s?.class_id === linkedReviewClass;
+  const groups = adminReportGroups(data, now);
+  const backAll = groups.back.filter(l => inClass(sessionOf(l.session_id)));
+  const missingAll = groups.missing.filter(inClass);
+  const logIn = (filter: ReportFilter) => (l: Row) => inReportFilter(filter, l.author_id, sessionOf(l.session_id)?.starts_at);
+  const sessionIn = (filter: ReportFilter) => (s: Row) => inReportFilter(filter, s.teacher_id, s.starts_at);
+  const queueShown = queue.filter(logIn(reportFilter));
+  const backShown = backAll.filter(logIn(reportFilter));
+  const missingRows = missingByTeacher(missingAll.filter(sessionIn(reportFilter)));
+  const teacherCounts = new Map<string, number>();
+  const periodOnly = { period: reportFilter.period };
+  for (const id of [...queue.filter(logIn(periodOnly)), ...backAll.filter(logIn(periodOnly))].map(l => l.author_id)
+    .concat(missingAll.filter(sessionIn(periodOnly)).map(s => s.teacher_id))) teacherCounts.set(id, (teacherCounts.get(id) ?? 0) + 1);
+  const teacherName = (id: string) => String(data.profiles.find(p => p.id === id)?.display_name || id);
+  const filterTeachers = [...teacherCounts].map(([id, count]) => ({ id, name: teacherName(id), count })).sort((a, b) => a.name.localeCompare(b.name));
+  const shortDay = (at: string) => new Intl.DateTimeFormat(auth.locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(at));
+  const reviewShown = queueShown.filter(l => l.id !== searchParams.get('report') && (reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id)));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
   const pickFromMonitor = (s: Row) => {
@@ -211,15 +233,39 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
     {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
     {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
       <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
+    <ReportFilterButtons filter={reportFilter} onChange={setReportFilter} teachers={filterTeachers} today={bangkokDay(now)} locale={auth.locale} />
+    <h3 className="admin-log-group">{lp.waiting(queueShown.length)}</h3>
     {queue.length === 0 ? <section className="school-today-band" data-state="clear" aria-label={copy.noReview}>
       <h3><CheckCircle2 size={22} aria-hidden="true" />{copy.noReview}</h3><p>{lp.clearHint}</p>
     </section> : <>
       <div className="admin-segments" role="group" aria-label={lp.filter}>
         {(['all', 'clean', 'check'] as const).map(group => <button key={group} type="button" aria-pressed={reviewGroup === group} onClick={() => setReviewGroup(group)}>
-          {lp.groups[group]}<span>{group === 'all' ? queue.length : group === 'clean' ? clean.length : queue.length - clean.length}</span></button>)}
+          {lp.groups[group]}<span>{queueShown.filter(l => group === 'all' || (group === 'clean') === cleanIds.has(l.id)).length}</span></button>)}
       </div>
       {reviewShown.length === 0 ? <p className="ops-muted">{lp.noneInGroup}</p>
         : <div className="admin-log-cards">{reviewShown.map(l => <ReviewCard key={l.id} log={l} data={data} run={run} preview />)}</div>}
+    </>}
+    <h3 className="admin-log-group">{lp.notWritten(missingRows.length)}</h3>
+    {missingRows.length === 0 ? <p className="ops-muted">{lp.noneHere}</p> : <>
+      <p className="ops-muted">{lp.notWrittenHint}</p>
+      <ul className="school-today-issues admin-log-rows">{missingRows.map(({ teacherId, sessions }) => <li key={teacherId} className="school-today-issue" data-kind="write">
+        <strong><ClipboardList size={18} aria-hidden="true" /><span><MeetingTeacher profiles={data.profiles} teacherId={teacherId} paused={copy.frozen} /></span></strong>
+        <span>{lp.missingLine(sessions.length, shortDay(sessions[0].starts_at))}</span>
+        <Link to={`/admin/classes?class=${encodeURIComponent(sessions[0].class_id)}`}>{lp.openClass}</Link>
+      </li>)}</ul>
+    </>}
+    <h3 className="admin-log-group">{lp.sentBack(backShown.length)}</h3>
+    {backShown.length === 0 ? <p className="ops-muted">{lp.noneHere}</p> : <>
+      <p className="ops-muted">{lp.sentBackHint}</p>
+      <ul className="school-today-issues admin-log-rows">{backShown.map(l => {
+        const s = sessionOf(l.session_id), days = daysSince(l.reviewed_at, now);
+        return <li key={l.id} className="school-today-issue" data-kind="sent-back">
+          <strong><AlertTriangle size={18} aria-hidden="true" /><span><MeetingTeacher profiles={data.profiles} teacherId={l.author_id} paused={copy.frozen} /></span></strong>
+          <span>{s ? title(s) : ''}</span>
+          <span>{copy.reason}: {String(l.review_reason)}</span>
+          {days !== null && <span>{lp.sentAgo(days)}</span>}
+        </li>;
+      })}</ul>
     </>}
   </section>;
 
@@ -245,7 +291,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
         </section>
       </div>}
       {teacher && (
-        <>
+        <OwnReports behindButton={admin && preview} label={lp.ownReport} startOpen={searchParams.get('extra') === 'today'}>
           <p className="ops-muted">{reportCopy.pastHelp}</p>
           <div className="report-toolbar">
             <label className="ops-field report-picker">{reportCopy.selectClass}
@@ -347,7 +393,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
               );
             })}
           </ul>
-        </>
+        </OwnReports>
       )}
       {!admin && teacher && <div className="admin-v2"><ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} /></div>}
       {admin && !preview && (
@@ -367,6 +413,13 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
       )}
     </>
   );
+}
+
+/** Step 1 (Owner deck a1): the admin's own report form waits behind one button; a teacher sees it as before. */
+function OwnReports({ behindButton, label, startOpen, children }: { behindButton: boolean; label: string; startOpen: boolean; children: ReactNode }) {
+  // Read once: closing a dialog must not fold the form away again.
+  const [open] = useState(startOpen);
+  return behindButton ? <details className="admin-log-own" open={open || undefined}><summary>{label}</summary>{children}</details> : <>{children}</>;
 }
 
 /** The teacher's answer to the latest send-back; the hidden copy lets save() skip an unchanged reply. */

@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import type { OpsData } from '../useOps';
+import { adminReportGroups, daysSince, inReportFilter, missingByTeacher, shiftPeriod } from './reportGroupsModel';
+
+const now = Date.parse('2026-10-26T12:00:00Z');
+const meeting = (id: string, teacher: string, day: string, status = 'scheduled') => ({ id, class_id: `class-${id}`, teacher_id: teacher, status, starts_at: `${day}T09:00:00+07:00` });
+const report = (session: string, author: string, status: string, review_reason: string | null = null) => ({ id: `log-${session}`, session_id: session, author_id: author, status, review_reason });
+const data = {
+  sessions: [
+    meeting('none', 't1', '2026-10-21'), meeting('draft', 't1', '2026-10-20'), meeting('sent', 't1', '2026-10-19'), meeting('later', 't1', '2026-10-30'),
+    meeting('gone', 't1', '2026-10-18', 'cancelled'), meeting('back', 't2', '2026-10-17'), meeting('back-draft', 't2', '2026-10-16'), meeting('other', 't2', '2026-10-22'),
+  ],
+  teaching_logs: [
+    report('draft', 't1', 'draft'), report('sent', 't1', 'submitted'), report('gone', 't1', 'rejected', 'Synthetic old reason'),
+    report('back', 't2', 'rejected', 'Synthetic fix'), report('back-draft', 't2', 'draft', 'Synthetic fix'), report('other', 'someone-else', 'submitted'),
+  ],
+} as unknown as OpsData;
+
+describe('admin Reports groups (step 1)', () => {
+  it('counts a started meeting with no report beyond a plain draft as not written, and a returned report as sent back', () => {
+    const { back, missing } = adminReportGroups(data, now);
+    expect(missing.map(s => s.id).sort()).toEqual(['draft', 'none', 'other']);
+    expect(back.map(l => l.session_id)).toEqual(['back', 'back-draft']);
+  });
+
+  it('keeps one row per teacher, oldest meeting first, oldest gap first', () => {
+    const rows = missingByTeacher(adminReportGroups(data, now).missing);
+    expect(rows.map(r => [r.teacherId, r.sessions.map(s => s.id)])).toEqual([['t1', ['draft', 'none']], ['t2', ['other']]]);
+  });
+
+  it('moves between pay periods across month ends', () => {
+    expect(shiftPeriod({ start: '2026-10-16', end: '2026-10-31' }, -1)).toEqual({ start: '2026-10-01', end: '2026-10-15' });
+    expect(shiftPeriod({ start: '2026-10-01', end: '2026-10-15' }, -1)).toEqual({ start: '2026-09-16', end: '2026-09-30' });
+    expect(shiftPeriod({ start: '2026-10-16', end: '2026-10-31' }, 1)).toEqual({ start: '2026-11-01', end: '2026-11-15' });
+  });
+
+  it('filters by the Bangkok day and the teacher', () => {
+    const first = { period: { start: '2026-10-01', end: '2026-10-15' } };
+    expect(inReportFilter(first, 't1', '2026-10-15T16:00:00Z')).toBe(true);
+    expect(inReportFilter(first, 't1', '2026-10-15T17:00:00Z')).toBe(false);
+    expect(inReportFilter({ teacherId: 't2' }, 't1', '2026-10-10T03:00:00Z')).toBe(false);
+    expect(inReportFilter({}, 't1', undefined)).toBe(true);
+  });
+
+  it('says how long ago a report was sent back', () => {
+    expect(daysSince('2026-10-26T01:00:00Z', now)).toBe(0);
+    expect(daysSince('2026-10-23T11:00:00Z', now)).toBe(3);
+    expect(daysSince(null, now)).toBeNull();
+  });
+});
