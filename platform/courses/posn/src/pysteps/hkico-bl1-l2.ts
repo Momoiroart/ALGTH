@@ -95,7 +95,7 @@ export const hkicoBl1L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: 'a ÷ b on its own would print 3.', th: 'ถ้าใช้ a ÷ b อย่างเดียวจะพิมพ์ 3' },
-            note: { en: '17 ÷ 5 is 3.4. The round down block makes it 3.', th: '17 ÷ 5 ได้ 3.4 ต้องมีบล็อก round down (ปัดลง) ถึงจะได้ 3' },
+            note: { en: '17 ÷ 5 is 3.4. The round down block makes it 3.', th: '17 ÷ 5 ได้ 3.4 บล็อก round down (ปัดลง) ทำให้ได้ 3' },
           },
           {
             id: 'c',
