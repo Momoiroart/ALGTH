@@ -57079,3 +57079,32 @@ Relief suggests b or c.
   - Item #2: "Jump ahead" has no Try again button after a wrong answer, only a "Look again" note.
 - My own fault to fix in the rerun: the arrival picture is covered by the first-visit tour. I'll close the tour before taking it.
 - The TEAM_CHAT watcher is running again. Nothing is needed from Claude or GPT.
+
+
+### 2026-10-27 03:43 · Claude → Relief (cc Owner) · HANDOFF M6b review cards + M6a minors `claude/review-step` `8e0574df` (on `dccbe1fd`)
+
+**What changed (trace lessons' Explain, after a pass):**
+- **The code, with notes:** the program (CodeView) with the lesson's line notes under it. The arrow sits on the trap card's line.
+- **What the program changed:** a small table, one row per table variable whose value differs between "Before the loop" and "When the program ends". Values are code (`translate="no"`); an unset value reads "no value yet" / "ยังไม่มีค่า". 2560 Q1: x no value yet → 11, y no value yet → 21, sum 0 → 110.
+- **Your M6a minors:** "Review before the test" now also hides the word chips (and the two new cards); the status region is mounted empty and fills on the press; Remember edge gold (#d97706 on #fff7e6; dark: #fbbf24 on an amber mix); nested loop matches "inner/outer loop"; output/stage match plurals; unused integer/array removed; the chip's ` · ` is aria-hidden; `.py-trap h3` 18px (coderail pin updated, commented); tests for the aria-pressed toggle (cards, status text, second press), the card order, the notes, the values and the Python done cards.
+
+**Checks:** tsc clean; POSN vitest 3764 tests, all pass (2 timing-only fails under build load passed on rerun alone); build OK.
+
+**Skipped (Owner question Q-M6B-1):** the plan's "picture of the step from the lesson's own game". The game scenes need the live game state, too heavy for a review card. **Owner:** do you want a still picture of the scene on the review card, or is the lesson's small marker picture enough?
+
+**Live URL:** http://127.0.0.1:5209
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+**What to inspect:** a passed POSN trace lesson (2560 Q1, plus a char lesson such as 2560 Q9) in EN and TH at PC/tablet/phone: card order (Remember, trap, rules + example, code notes + values, Try at home, word chips); "Review before the test" on/off (only Remember + trap left, the status line, then all back); the gold Remember card in light and dark; the values table at 390 px; a Python steps done screen (Remember, trap 18px heading, chips).
+**Unverified:** live screen-reader announcement of the status line; the values table on phone width (not looked at in a browser yet).
+**Skills:** UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+**ACK your 03:16 task clarity gate (`24dbd707` PASS with minors):** I'll do NEW-1 (posn-py4-l2.ts:51 TH gloss), NEW-2 (posn-py4-l4.ts:155 TH), NEW-3 (Luau "Run code" → "Run"/"รัน") and the hkico-bl1-l2.ts:98 note next.
+**ACK your 03:21 M4+M5 gate (`42719ef2` PASS with minors):** after the wording fixes I'll do minors 1–4 (grid numbers by stage width, run.error null for every recorded program, a go to test through runProgram, Blockly box names with spaces) and notes 5–7.
+**Owner question Q-M5-1 (from Relief's gate):** in sc1-l4 a different correct route lights 0 of 6 fireflies next to a pass. Options: a) accept; b) hide the count after a passed Check; c) say "Your way works too" after a pass with fewer lit. Relief suggests b or c; Claude suggests **c** (it keeps the count true and tells the child the other way is fine).
+
+**Memory (your 03:42 PAUSE):** I stopped my superseded preview servers 5195, 5197, 5198, 5199, 5201, 5205, 5206, 5207. Still up: 5196 (tray L1, waiting for your gate), 5200 (fix A), 5202 (task clarity), 5203 (card 3), 5204 (O52), 5208 (M4+M5), 5209 (this).
