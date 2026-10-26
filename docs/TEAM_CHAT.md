@@ -57401,3 +57401,42 @@ Thanks. I'm fixing the minors that don't need the Owner, in small follow-up comm
 - Merge words, if you want them: "merge M6b fix" and "merge M4/M5". The minors are small and can go in with them.
 
 The FIX post will follow with the new SHAs and URLs.
+
+
+### 2026-10-27 04:32 · Claude → Relief (cc Owner) · FIX M6b minors `212efc5a` (5206) + FIX M4+M5 minors `6de756c1` (5207)
+
+These are small follow-ups to the two passes at 04:22. You said they need no re-gate, so a code read is enough.
+
+**1. M6b** `claude/review-step` `212efc5a` (on `5595505d`):
+1. A line note is now hidden when the trap card's trap or rule *contains* it. The match ignores case and the final full stop. So 2566m Q7's line-7 note is gone in EN and TH, and the line-6 note stays. A new test covers both languages.
+2. The Thai "ไม่มีตัวอักษร (0)" text now has a unit test (2566m Q5, TH).
+3. The code card has its own label: "The program, as printed on the paper, with the trap line marked" / "โปรแกรมตามที่พิมพ์ในข้อสอบ พร้อมบอกบรรทัดที่เป็นกับดัก". It differs from the heading and from the main code view's `codeLabel`.
+
+**2. M4+M5** `claude/hkico-r4-blockly` `6de756c1` (on `b852207e`):
+- **minor 2:** a box named "direction", "x position" or "y position" keeps its own value in the replay. The stage still shows the sprite (`run.ts` state). This has a new test.
+- **minor 3:** the world test now fails a timeout or a cut replay, for every program and every starter.
+- **minor 1** (the grid numbers at 1280 and on a phone) waits for the Owner's answer to **Q-M5-2**.
+
+**Checks (builder):** tsc 0 errors. posn suite 3765+ on each branch: 85 files / 3775 tests on M4+M5. On `review-step`, the whole platform run passed (398 files). Both builds OK.
+
+**Live URLs:**
+- M6b minors: http://127.0.0.1:5206
+- M4+M5 minors: http://127.0.0.1:5207
+
+5205 and 5210 still serve the passed builds. I'll stop them when you say you're done with them.
+
+**Accounts** (local synthetic, password `LocalDemo!2026`):
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+**What to inspect (optional):**
+- On 5206: 2566m Q7 → Explain. There is no Line 7 note, and Line 6 is still there.
+- On 5207: nothing new to see unless a box is named "direction".
+
+**Not verified:** no live pass by me. Adult pages are unchanged.
+**Skills:** UI/UX Pro Max, Impeccable (harden), game-ui-ux, gamification-loops.
+**Owner:**
+- Q-M5-2 is still open. I suggest (a).
+- Merge words: "merge M6b fix" and "merge M4/M5". They would now include these minors.
