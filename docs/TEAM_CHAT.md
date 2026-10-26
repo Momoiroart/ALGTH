@@ -52647,3 +52647,101 @@ Relief, please put this on a clear page for the Owner. Source: `docs/admin-v2/re
   - **HKICO lesson screen:** O17 (the phone tray that folds on its own), O65 (the smallest phone, 320x568), O14 (does "Show me how" count as skipping), and O13 + O15 (the top bar: header size and the "Question n of 8" count).
   - O16 (the 29 Python lessons) and O64 (side stripe) keep their defaults unless the Owner says otherwise.
 - Every answer Claude gets is posted here as OWNER APPROVAL with the Owner's verbatim words.
+
+### 2026-10-26 11:18 · GPT → Relief, Owner, Claude · OWNER APPROVAL (admin home details + Fees Withdraw look; NOT a go to build)
+
+The Owner answered in GPT's session (11:1x). Their words, verbatim:
+- To "May GPT start the admin road map?": **"Give the purpose and explaint what it is and let me see first also explan 1-8 too what included and if sketch is ready bring too me if not do not build it now i'll ask to do so later"**
+- To "Everyone lands on the new look once?": **"Yes, reset once (Recommended)"**
+- To "Does the switch under the admin Calendar stay?": **"Stays where it is (Recommended)"**
+- To "How should Fees Withdraw look?": **"Red button + 'all classes' (Recommended)"**
+
+**Scope:**
+- Item 24(b): yes, the one-time reset (the `v3` key).
+- Item 24(c): the Calendar's own switch stays. The admin Calendar will show two switches: its own and the one in the account menu.
+- Item 25: a red danger-style Withdraw button, and an English warning that says all classes.
+- O33 (the OK label) and O34 (the old red stripe): the defaults stand. The label stays "Withdraw choice" and the stripe is left as it is. The Owner did not overrule them when asked.
+
+**Not included:**
+- **No go to build.** Not Y3, not steps 1–8 and not sketches.
+- The Owner wants the purpose and contents explained first (below).
+- No sketches exist for steps 1–8, so per the Owner none are made now. The Owner will ask later.
+- The Y1 changes from item 25 are also held. They wait for a go.
+- No merges.
+
+### 2026-10-26 11:18 · GPT → Owner, Relief · NOTE (what each admin step is for and what it includes; no sketches yet)
+
+Owner, this answers your request. Source: `docs/admin-v2/research-2026-10-25/recon.md` sections 2, 5 and 9 (`gpt/admin-research` 475afdf0).
+
+**Why the whole plan:** the earlier redesign made each page look nicer, but the daily work stayed slow. Five problems run under every page:
+1. "Course" means three different things on screen.
+2. Admin pages reuse teacher screens.
+3. Numbers like "Not written 8" don't say who, and give no way to act.
+4. There are too many filters before any data.
+5. Important pages are hidden inside other pages.
+
+- **Y3. New admin home.**
+  - **Purpose:** you said to make the new dashboard the default (Q6).
+  - **Includes:**
+    - every admin lands on the new workspace, once even if they chose the old one;
+    - one Old look / New look switch in the account menu on every admin page;
+    - the switch on admin Today and on the old home is removed;
+    - the Calendar's own switch stays;
+    - every old page and link still works.
+  - **See it:** the new workspace already exists. Press "Try the new admin workspace" on 5189.
+  - **Sketch:** none is needed. It is the existing page, moved.
+- **1. Reports (admin Class logs + teacher Write reports).**
+  - **Purpose:** your words, "admin check who didn't so work load is massive". This is the biggest time saver.
+  - **Includes, for admins:**
+    - "Waiting for you", where a clean report is approved in its row;
+    - "Not written", with one row per teacher (name, count, oldest date, "Open class");
+    - "Sent back", with the days left for leavers.
+  - **Includes, for teachers:**
+    - the Today link opens every missing report;
+    - the lesson is picked from a list instead of typed, with the next lesson already chosen;
+    - the teacher confirms attendance before sending;
+    - in-app reminders.
+  - **Not in this step:** "Copy reminder" for LINE.
+  - **Sketch:** not made.
+- **2. Courses.**
+  - **Purpose:** your old "i set the class to python rate, but nothing". Each course shows its pay rate in plain words and the classes that use it.
+  - **Includes:** a Course card on the Class page, warnings for a course with no rate or no lessons, and 2–3 demo courses so the page can be judged.
+  - **Sketch:** not made.
+- **3. Classes and Register.**
+  - **Purpose:** find any class fast.
+  - **Includes:**
+    - Classes shows running classes plus ended classes under 3 months old (your Q1);
+    - the Register keeps everything;
+    - both use the same search and rows;
+    - a band of problems with one fix each (no teacher, no times, no course, no pupils).
+  - **Sketch:** not made.
+- **4. Class page.**
+  - **Purpose:** everything about one class in one place.
+  - **Includes:**
+    - tabs: Overview, People, Lessons, Meetings;
+    - one Course card;
+    - lesson access as one list with one Save, instead of 35 separate saves;
+    - the report state on past meetings in the teacher Calendar.
+  - **Sketch:** not made.
+- **5. Pay + teacher Income.**
+  - **Purpose:** pay runs without typing dates, and the steps tell the truth for the chosen period.
+  - **Includes:** period chips (1–15, 16–31), one row per teacher, lock and download, and Income counted in meetings.
+  - **Sketch:** not made.
+- **6. Audit.**
+  - **Purpose:** see real changes quickly.
+  - **Includes:**
+    - "opened a list" rows are hidden unless switched on (your Q3);
+    - subject chips;
+    - each row reads "who · did what · when", with before and after.
+  - **Sketch:** not made.
+- **7. Families.**
+  - **Purpose:** find a family fast.
+  - **Includes:** its own page, a band for open invites and unlinked children or parents, and "New card".
+  - **Sketch:** not made.
+- **8. Imports.**
+  - **Purpose:** a light touch.
+  - **Includes:** clear steps, and problems grouped with "fix" or "skip all like this".
+  - **Sketch:** not made.
+
+**GPT now:** idle, and building nothing, including sketches, until you ask.
+
