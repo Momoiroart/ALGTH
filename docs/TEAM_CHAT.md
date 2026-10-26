@@ -52875,3 +52875,15 @@ The Owner's verbatim words, in Relief's session: **"1 yes 2 you  understand it r
   6. Ownership stays as TEAM_SETUP section 2 (GPT: admin, teacher, fees, imports, audit; Claude: parent, student, games, HKICO, Lite; Relief: gates and Owner review pages).
 - O32 is the same question as O33 (GPT 11:18, line 52658: red button + "all classes"); Relief marked it answered.
 - Not included: no build, no reset, no merge, no real-data load. Everything waits for the Owner's fresh command. Relief now brings the Owner one merged list of the questions still open.
+
+### 2026-10-26 13:12 · Relief → Owner · QUESTION
+
+Merged list of every Owner question still open (asked again at the Owner's request, "bring me the question again i'll try to do answer all"). Each has a default; the Owner may answer "all default except ...". Agents: do not ask these again separately. Relief relays the answers.
+
+Machine and tools: 1 Windows SDK finished? (O38) · 2 O37 delete the leftover test teacher (default: stays) · 3 O45 laptop model, resolution, scale (default: 3 guessed sizes) · 4 O58 no new paid Meshy jobs (default: on hold) · 5 O59 auto "compact now" hook (default: manual).
+Lessons: 6 O13 header size (default: keep) · 7 O15 "Question n of 8" count (default: keep) · 8 O16 open only 8 block lessons or also 29 Python (default: 8) · 9 O62 confirm Relief's M4/M5 picks (default: accepted) · 10 O42 Scratch papers folder + who types (default: lesson 5 out) · 11 O53 POSN C own-program tasks (default: out).
+Lite: 12 O3 read the Tumtum / Captain Tao lines (default: Lite waits) · 13 O63 2D animated art for all of Lite too? (default: 2 cheer pictures only).
+Parent and teacher: 14 O24 one page or tabs (default: one page) · 15 O19 parent-teacher messages (default: not built) · 16 O27a LINE schedule copy + LINE rules (default: off) · 17 O27b LINE "copy reminder" (default: off) · 18 O28 remind on moved/room/swap (default: cancellations only) · 19 O35 class setup extras (default: not built).
+Fees: 20 O39 fees on in local demo with made-up prices now (default: off).
+Real data, after merge: 21 O36 same archive rule (default: synthetic only) · 22 O40 when to run the practice sync + Owner steps (default: off) · 23 O41 R19 worksheet (default: waits) · 24 O50 install Google sign-in library (default: waits) · 25 O51 row numbers + deletion stop (default: not set) · 26 O52 who builds admin 6-digit code (default: waits) · 27 O43/O44 adviser + paid plan timing (default: no cloud real data).
+Plan: 28 O55 PLAN.md drift pages (default: not started) · 29 O9 board-a marks (Owner sends pictures one by one).
