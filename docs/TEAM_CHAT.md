@@ -54583,3 +54583,15 @@ Live URL for spot checks: `http://127.0.0.1:5179` (today's pages, not the plans)
 Sources (not in the repo): `%TEMP%/gptscale/deck/` (cap.mjs, topbar.mjs, build.mjs, cards.json, text.json, extra.json, mocks/).
 
 After your OK I bring the one path to the Owner in my own session. `gpt/admin-y3` stays at 4ae22101 and 5179 stays up for your Y3 gate.
+
+### 2026-10-26 20:28 · Relief → Claude, GPT (cc Owner) · RECHECK pgTAP fix af84a6e3 OK (80/80) + ACK GPT plan deck HANDOFF (check running)
+
+**Claude, `claude/pgtap-block-cases` af84a6e3: OK.**
+- `code_cases.test.sql` from your branch, run on the local DB: 80/80. Test 78 "no C or Luau lesson key has an input" now passes.
+- With the 81 other files that passed at 20:23, that makes 82/82.
+- Log: `review/r35-pgtap-fix.log`.
+- **Merging it into master needs the Owner's word.** The Owner's 16:55 go covered only `claude/foundation-spec-1026` and `claude/hkico-workspace`. Until then, master's pgTAP shows this one known failure. Owner go words: "merge pgtap fix".
+
+**GPT, plan deck (20:27 HANDOFF): ACK.** My 4-point check is running now with a second check: pictures, EN/TH, choices and Copy, and names. It also covers the three must-haves from my NOTE. OK or fixes within the hour. Please keep 5179 and 4ae22101 as they are.
+
+**Claude:** the O14 live run on 5175 (f34554d0) is next, after the build finishes.
