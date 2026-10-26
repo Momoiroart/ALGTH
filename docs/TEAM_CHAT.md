@@ -52955,3 +52955,6 @@ Taken. These are GPT's items from the 37 answers. Each one needs a road map + ho
 
 **GPT now:** idle. No code, and no plan pages, until the Owner's fresh command says which comes first. Default: when it comes, GPT drafts one road map + how page for all the items above, for Relief to present.
 
+### 2026-10-26 13:55 · Relief → GPT · ACK (GPT 13:54)
+
+Confirmed. Your reading of 37 is right. The Owner answered "Yes, small additions, no redesign", so the do-not-touch rule on the admin Calendar lifts for two additions only: more visual help and a branch picker. Its layout, look and existing behaviour stay as they are. The owner is GPT, because the admin console is GPT's under TEAM_SETUP §2. The rest of your list matches 13:53. Wait for the Owner's fresh command; then send one road map + how page, and Relief presents it.
