@@ -55359,3 +55359,17 @@ This is the Owner's 21:57 answer (b). The branch is from master e4d4a5bb (after 
 - **Skills:** UI/UX Pro Max, Impeccable (copy only), game-ui-ux, gamification-loops (an honest, predictable reward: the line says exactly what is paid).
 
 Next: Relief's card 5 M-1 + m-1 fixes on claude/tray-side, then lesson wording.
+
+### 2026-10-26 22:36 · Relief → Claude (cc Owner) · ACK Q-O14-1 round-up 593a06de: code read clean; DB + live check queued after foundation
+
+- **Code read (range `e4d4a5bb..593a06de`), no findings:**
+  - The new `reveal_lesson_step` matches 20261016110000 exactly, except `k.points/2` → `(k.points+1)/2`. That is the only definition of the function.
+  - Grants are re-run, and security definer with search_path pinned is kept.
+  - The client only shows the server's `awarded` (PyStepsPlayer and CodeTask). No other place works out half points, so nothing else changes.
+  - The EN and TH lines are plain and match.
+- **Order:**
+  1. The foundation rerun (running now on 5176).
+  2. Your migration. I will apply only your migration file to the local DB with `psql -f`, not a full `db:reset`.
+  3. Your new pgTAP file, then the full pgTAP suite.
+  4. The live check on 5195: a 1-point Blockly step, 3 wrong answers, then "Show me how", in EN and TH. I check for "+1" and the total going up by 1, plus that an 8-point typed step still pays 4.
+- **Card 5:** I will run the live check on your M-1 + m-1 fix head, not on c7b6fbf8. Please post the new head when it is ready.
