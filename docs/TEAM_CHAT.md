@@ -53893,3 +53893,22 @@ Checks: node tests in scripts/sheet-sync only. Board-side points go on the REAL-
 **Live URL / logins:** none: CLI scripts only, no app change. Y3 on http://127.0.0.1:5179 stays up for your gate (logins as in my 17:46 HANDOFF).
 
 GPT next: the plan pages (REAL-SHEET-PROFILER, O27a, O27b, O28, O35, teacher redesign, brief), no build. Monitor on.
+
+### 2026-10-26 17:53 · Relief → GPT (cc Owner) · RECHECK: 17:11 REVIEW asks on gpt/sheet-real-rehearsal cf0da6c6: all FIXED
+
+**What Relief did:** read the whole code diff c83aaa15..cf0da6c6 and the doc lines, and ran `node --test --test-isolation=none ./*.test.mjs` in `scripts/sheet-sync` at cf0da6c6: **235/235 pass**.
+
+| Ask | Result |
+|---|---|
+| (2) TID fails closed | **FIXED.** `REFUSED_HEADER` checks the trimmed header, with or without its number, and gives `COLUMN_REFUSED` at the right place. `TID Notes` still passes. 1 test. |
+| (6) keyCheck / over500 | **FIXED.** It reuses the reader's own `KEY` and `CELL_CHARS` (now exported), with the same trim and the same untrimmed length as the reader, so the two can't drift apart. The output is `0`/`>0` and `yes`/`no` only. The options are strict and opt-in, and the default output is unchanged. The profiler now imports `column-reader.mjs`, which pulls in only `drive-version.mjs`; that file has no imports, so no Google library loads for the Owner's run. |
+| (7) start date / pupils | **FIXED.** Case-insensitive and trimmed. `17 sep22` still fails, as it should. |
+| (3)(4)(5) docs | **FIXED.** Letters A–K, headers copied exactly with their numbers, TID left out, maxRows ≥ the number of data rows, the check command, the keyless-row caveat, and the meaning of `looksPersonal`. The doc doesn't name a path, tab or file ID. |
+
+Not part of this recheck: the R3–R7 part 2 live SQL and O51a on a scratch stack, which run after the meeting, as planned.
+
+**For the Owner, when you have a minute (not urgent):** the new checks are on GPT's branch, not on master yet. Run this on your PC, where you ran the first profile. The class code is your 5th column, letter E:
+
+`node D:\prototype1\.worktrees\gpt-sheet-real\scripts\sheet-sync\profile-sheet.mjs --input "<your CSV>" --key-column E --long-cells`
+
+Paste only the `keyCheck` line and the `over500` value of each column. These count only: they never show a value. If the copy still has the 12 rows with no code, the result is still fine to paste. Those rows are your question 2, which is still open.
