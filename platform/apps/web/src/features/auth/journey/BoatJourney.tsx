@@ -63,16 +63,22 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     if (!t.friends[index] && typeof document !== 'undefined' && document.activeElement && (document.activeElement === target.current || document.activeElement === captionMeet.current)) returnFromHiddenMeet.current = true;
     setStation(index);
   };
-  // The adult form visits one friend's island live; returning puts the learner back where they were, without storage.
+  // The adult form visits one friend's island live; leaving it any way (Back, the in-form Student switch) puts the learner
+  // back where they were, without storage. Calm turning off mid-form sails to the same friend the still plate showed.
   useEffect(() => {
-    if (!adult) return;
+    if (!adult) {
+      const back = beforeAdult.current; beforeAdult.current = null;
+      if (back !== null) { rail.current.go(back, true); setStation(back); }
+      return;
+    }
     const friend = panel === 'login' ? signInFriend : pickSignInFriend();
     if (panel !== 'login') setSignInFriend(friend);
     rail.current.cancel();
-    if (!calm) { beforeAdult.current = station; rail.current.go(friend, true); setStation(friend); }
+    if (!calm) { if (beforeAdult.current === null) beforeAdult.current = station; rail.current.go(friend, true); setStation(friend); }
     setPanel('login'); setHeld(false);
-  }, [adult]);
-  useEffect(() => { if (showSignIn) { if (panel !== 'login') setSignInFriend(pickSignInFriend()); rail.current.go(station, true); setPanel('login'); setHeld(false); setFocus(null); demo.current = null; } }, [showSignIn]);
+  }, [adult, calm]);
+  // The adult effect has already picked and sailed to the friend; this one only opens the form for them.
+  useEffect(() => { if (showSignIn) { if (!adult) { if (panel !== 'login') setSignInFriend(pickSignInFriend()); rail.current.go(station, true); } setPanel('login'); setHeld(false); setFocus(null); demo.current = null; } }, [showSignIn]);
   useEffect(() => {
     // Place the entry point before its first control, so one Tab reaches Sign in now.
     if (typeof document !== 'undefined' && document.activeElement === document.body) root.current?.focus({ preventScroll: true });
@@ -172,7 +178,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     setPanel(which);
   };
   const close = () => {
-    if (adult) { onStudent(); const back = beforeAdult.current; beforeAdult.current = null; if (back !== null) { rail.current.go(back, true); setStation(back); } }
+    if (adult) onStudent();
     setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
   const scrollPanel = (node: EventTarget | null | undefined) => (node as HTMLElement | undefined)?.closest?.<HTMLElement>('.journey-still, .journey-map, .journey-sheet');
   const canScroll = (panel: HTMLElement | null | undefined, delta: number) => !!panel && (delta > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0);
@@ -232,7 +238,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     <div ref={host} className="journey-canvas" aria-hidden="true"/>
     {liveSignIn && <div className="journey-login-visual" aria-hidden="true">
       {(!ready || stopUnavailable) && <StationStill index={station}/>}
-      <div className="journey-login-place"><strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</div>
+      <div className="journey-login-place">{adult && t.friends[station] && <small>{t.signInVisit}</small>}<strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</div>
     </div>}
     <header className="journey-top" inert={panel ? true : undefined}>
       <div><Anchor aria-hidden="true" size={22}/><strong>{t.name}</strong><small>{t.graybox}</small></div>
