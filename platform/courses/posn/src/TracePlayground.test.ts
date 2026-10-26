@@ -118,6 +118,24 @@ describe('restoring a saved lesson', () => {
     expect(html).toContain('aria-pressed="false"');
     expect(html).toContain(`>${traceCopy.en.termsTitle}</h3>`);
   });
+  it('M6b: the review adds the code with its line notes and what the program changed, before Try at home', () => {
+    const html = render({ initialCompleted: true, initialAttempts: 2 });
+    const notes = html.match(/<ul class="review-notes">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+    expect(notes).toContain('<b>Line 8</b>');
+    expect(notes).toContain('<b>Line 10</b>');
+    expect(notes).toContain('so this +1 does not reach');
+    // x and y have no value before the loop starts; sum starts at 0. At the end: x 11, y 21 (the last y+1), sum 110.
+    const table = html.match(/<table class="review-values"[\s\S]*?<\/table>/)?.[0] ?? '';
+    const rows = [...table.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map(row => row.slice(1).map(cell => cell.replace(/<[^>]+>/g, '')));
+    expect(rows).toEqual([['x', 'no value yet', '11'], ['y', 'no value yet', '21'], ['sum', '0', '110']]);
+    expect(table).toContain('<td><code translate="no" lang="en">110</code></td>');
+    const at = (mark: string) => html.indexOf(mark);
+    const order = ['data-kind="remember"', 'class="trace-trap"', 'data-kind="rule"', 'data-kind="code"', 'data-kind="values"', 'data-kind="home"', 'data-kind="terms"'].map(at);
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    // The status region is there before the switch, empty, so a screen reader announces it when it fills.
+    expect(html).toMatch(/<p id="[^"]*-before-test" role="status"><\/p>/);
+  });
   it('an old Luau draft (the superseded coin-run lesson) opens the starter sheet', () => {
     const html = render({ initialCode: 'local basket = 0\nfor stop = 0, 3 do\nend\nprint(basket)' });
     expect(html.match(/<th[^>]*scope="row"/g)?.length).toBe(lesson.table.startRows);

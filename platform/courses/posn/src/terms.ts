@@ -4,17 +4,15 @@ export interface Term { en: string; th: string; match: RegExp }
 
 export const TERMS: readonly Term[] = [
   { en: 'variable', th: 'ตัวแปร', match: /\bvariables?\b/i },
-  { en: 'nested loop', th: 'ลูปซ้อน', match: /\bloops? (?:inside|in) (?:a|an|the|another) loop|\bnested loops?\b|\bloops nest\b/i },
+  { en: 'nested loop', th: 'ลูปซ้อน', match: /\bloops? (?:inside|in) (?:a|an|the|another) loop|\bnested loops?\b|\bloops nest\b|\b(?:inner|outer) loops?\b/i },
   { en: 'loop', th: 'ลูป', match: /\bloops?\b/i },
   { en: 'condition', th: 'เงื่อนไข', match: /\bconditions?\b/i },
-  { en: 'output', th: 'ผลลัพธ์', match: /\boutput\b/i },
+  { en: 'output', th: 'ผลลัพธ์', match: /\boutputs?\b/i },
   { en: 'trace', th: 'ไล่โค้ด', match: /\btrac(?:e|es|ed|ing)\b/i },
   { en: 'remainder', th: 'เศษจากการหาร', match: /\bremainders?\b/i },
-  { en: 'integer', th: 'จำนวนเต็ม', match: /\bintegers?\b/i },
   { en: 'function', th: 'ฟังก์ชัน', match: /\bfunctions?\b/i },
-  { en: 'array', th: 'อาร์เรย์', match: /\barrays?\b/i },
   { en: 'sprite', th: 'ตัวละคร', match: /\bsprites?\b/i },
-  { en: 'stage', th: 'เวที', match: /\bstage\b/i },
+  { en: 'stage', th: 'เวที', match: /\bstages?\b/i },
 ];
 
 /** The terms these English texts use, in list order. A nested loop is not also listed as a loop. */

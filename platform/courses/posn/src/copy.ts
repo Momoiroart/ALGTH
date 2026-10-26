@@ -219,8 +219,11 @@ export const traceCopy = {
     paperVsComputerPart: 'Your paper vs the computer’s first {rows} rounds: {same} of {rows} match. The loop ran {total} rounds in all.',
     recapTitle: 'Keep this idea', did: 'What you did', changed: 'What you found', bigIdea: 'Big idea', tryAtHome: 'Try at home',
     // The review cards (M6): the example card, the "before a test" switch and the term chips (terms.ts).
-    exampleTitle: 'From this question', beforeTest: 'Before the test', beforeTestOn: 'Showing only the cards to remember. Press “Before the test” again to see everything.',
+    exampleTitle: 'From this question', beforeTest: 'Review before the test', beforeTestOn: 'Showing only the cards to remember. Press “Review before the test” again to see everything.',
     termsTitle: 'Words in this lesson',
+    // M6b: the code with its line notes, and the values the program changed (before the loop, after the program).
+    codeNotesTitle: 'The code, with notes', valuesTitle: 'What the program changed', valueName: 'Variable',
+    valueBefore: 'Before the loop', valueAfter: 'When the program ends',
     noteTitle: 'A thought worth keeping', practiseAgain: 'Practise again', confirmPractise: 'Clear your working space, scratch paper and answer to practise again? Your XP and progress stay.',
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
@@ -557,6 +560,8 @@ export const traceCopy = {
     recapTitle: 'เก็บแนวคิดนี้ไว้', did: 'สิ่งที่ทำ', changed: 'สิ่งที่ค้นพบ', bigIdea: 'แนวคิดสำคัญ', tryAtHome: 'ลองทำที่บ้าน',
     exampleTitle: 'จากข้อนี้', beforeTest: 'ทบทวนก่อนสอบ', beforeTestOn: 'ตอนนี้แสดงเฉพาะการ์ดที่ต้องจำ กด “ทบทวนก่อนสอบ” อีกครั้งเพื่อดูทั้งหมด',
     termsTitle: 'คำศัพท์ในบทนี้',
+    codeNotesTitle: 'โค้ดพร้อมคำอธิบาย', valuesTitle: 'ค่าที่โปรแกรมเปลี่ยน', valueName: 'ตัวแปร',
+    valueBefore: 'ก่อนเข้าลูป', valueAfter: 'ตอนโปรแกรมจบ',
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทด กระดาษทด และคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',
     mathSteps: 'คณิตศาสตร์ของคำใบ้ที่ {n} ทีละขั้น',

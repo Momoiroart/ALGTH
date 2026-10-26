@@ -23,6 +23,10 @@ describe('review cards', () => {
 describe('termsIn', () => {
   it('lists a nested loop once, not also as a loop', () => {
     expect(termsIn(['A loop inside a loop runs many times.']).map(term => term.en)).toEqual(['nested loop']);
+    expect(termsIn(['The inner loop restarts each time the outer loop moves on.']).map(term => term.en)).toEqual(['nested loop']);
+  });
+  it('matches plurals: outputs and stages', () => {
+    expect(termsIn(['Compare the outputs on both stages.']).map(term => term.en)).toEqual(['output', 'stage']);
   });
   it('finds each term once, in list order, with its Thai', () => {
     const terms = termsIn(['Trace the variables.', 'The loop stops when the condition is false.']);

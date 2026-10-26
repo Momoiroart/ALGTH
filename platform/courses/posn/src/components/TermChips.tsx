@@ -14,7 +14,7 @@ export function TermChips({ texts, id }: { texts: readonly string[]; id: string 
       <h3 id={`${id}-terms`}>{traceCopy[locale].termsTitle}</h3>
       <ul aria-labelledby={`${id}-terms`}>
         {/* The pair is the point, so neither half is machine-translated (and the language checks skip it, as they skip code). */}
-        {terms.map(term => <li key={term.en}><span lang="th" translate="no">{term.th}</span> · <span lang="en" translate="no">{term.en}</span></li>)}
+        {terms.map(term => <li key={term.en}><span lang="th" translate="no">{term.th}</span><span aria-hidden="true"> · </span><span lang="en" translate="no">{term.en}</span></li>)}
       </ul>
     </div>
   );

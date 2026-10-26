@@ -417,3 +417,22 @@ describe('a clean retry (the Owner, 5 Oct 14:24)', () => {
     for (const text of [traceCopy.th.confirmAnswerRetry, traceCopy.th.cleanRetry]) expect(text).not.toMatch(/คุณ|หนู|เธอ|นักเรียน/);
   });
 });
+
+// M6 (§9) with Relief's M6a minors: "Review before the test" keeps only Remember and the trap, says so in a status
+// region that was there (empty) before the press, and a second press brings every card back.
+describe('Review before the test (M6)', () => {
+  const kinds = () => (page.all().find(node => node.attributes.class === 'review-cards')?.all() ?? [])
+    .flatMap(node => (/^review-card\b/.test(node.attributes.class ?? '') ? [node.attributes['data-kind']] : node.attributes.class === 'trace-trap' ? ['trap'] : []));
+  const status = () => page.all().find(node => node.attributes.id === `${lesson.id}-before-test`);
+  it('hides the rules, the example, the code notes, the values, Try at home and the word chips, then shows them again', async () => {
+    await open({ initialCompleted: true });
+    const all = ['remember', 'trap', 'rule', 'example', 'code', 'values', 'home', 'terms'];
+    expect(kinds()).toEqual(all);
+    expect([button(t.beforeTest).attributes['aria-pressed'], status()?.attributes.role, status()?.textContent]).toEqual(['false', 'status', '']);
+    await press(button(t.beforeTest));
+    expect(kinds()).toEqual(['remember', 'trap']);
+    expect([button(t.beforeTest).attributes['aria-pressed'], status()?.textContent]).toEqual(['true', t.beforeTestOn]);
+    await press(button(t.beforeTest));
+    expect([kinds(), status()?.textContent]).toEqual([all, '']);
+  });
+});

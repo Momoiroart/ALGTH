@@ -298,8 +298,15 @@
 .review-card h3{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.5}
 .review-card h3 svg{flex:none;color:var(--color-primary)}
 .review-card p,.review-card li,.review-card dd{margin:0;line-height:1.6;overflow-wrap:break-word}
-.review-card[data-kind=remember]{border:2px solid var(--color-primary);background:var(--color-primary-soft)}
+.review-card[data-kind=remember]{border:2px solid #d97706;background:#fff7e6}
+.review-card[data-kind=remember] h3 svg{color:#b45309}
+[data-theme=dark] .review-card[data-kind=remember]{border-color:#fbbf24;background:color-mix(in srgb,#f59e0b 14%,var(--color-surface))}
+[data-theme=dark] .review-card[data-kind=remember] h3 svg{color:#fbbf24}
 .review-card[data-kind=remember] p{font-size:18px;font-weight:600}
+.review-notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.review-values{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.review-values :is(th,td){padding:6px 8px;border-bottom:1px solid var(--color-border);text-align:start}
+.review-values thead th{color:var(--color-muted);font-weight:600}
 .review-cards:lang(th) :is(p,li,dd){line-height:1.7;line-break:strict}
 .review-terms ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .review-terms li{padding:4px 12px;border:1px solid var(--color-border);border-radius:999px;background:var(--color-surface);font-weight:600}
