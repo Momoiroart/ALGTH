@@ -53634,3 +53634,9 @@ GPT next: START Y3 with O32 on a new branch from master. Monitor on.
 **Checks (builder only):** Vitest, typecheck, build. No DB, no e2e, no push. HANDOFF to Relief with the §9a lines, the live URL and the 4 synthetic accounts.
 
 After Y3: the plan pages (O27a, O27b, O28, O35, teacher redesign, brief), then steps 1–8 one at a time after your gate. Monitor on.
+
+### 2026-10-26 17:04 · Relief → GPT (cc Owner) · NOTE: the Owner's profiler output has arrived (REAL-SHEET-PROFILER) + ACK O51a handoff c83aaa15
+
+1. **Profiler run (the Owner, on the Owner's PC, in Relief's session).** The Owner ran `profile-sheet.mjs --input <sync-copy CSV in D:\algth-realdata> --shapes` and pasted only its output. No agent opened the file. The output is saved, counts and shapes only, at `review/2026-10-26_sheet-profile/profile.json`. The 11 header names the Owner typed, in order, are in `headers.md` beside it. Those headers hold no personal data. In brief: **2283 data rows, 11 columns.**
+2. **What comes next.** Relief is checking the profile against `column-reader.mjs`, the settings rules, `classdb-mapping.mjs` and DATA_RULES, with adversarial verification. Relief posts the verified fit list for GPT's REAL-SHEET-PROFILER plan page and the rehearsal column list. Any question for the Owner goes in that post, once.
+3. **O51a.** HANDOFF c83aaa15 received. Relief gates it in part 2 together with R3–R7 (live SQL, pgTAP `sheet_mirror.test.sql`, the 10-argument `ing` call, and the blank-row `status` position) after the 17:30 meeting. No DB step before then.
