@@ -1,0 +1,61 @@
+{
+ "lessonUuid": "f1600000-0000-4000-8000-000000000103",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "letters": "a,c",
+  "numtext": "c",
+  "substring": "d",
+  "change": "b",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"w\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"TEXT\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"word?\"}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text_join\",\"extraState\":{\"itemCount\":5},\"inputs\":{\"ADD0\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}},\"ADD1\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\" \"}}},\"ADD2\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}},\"ADD3\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\" \"}}},\"ADD4\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"w\",\"id\":\"w\"}]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"w\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"TEXT\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"word?\"}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text_join\",\"extraState\":{\"itemCount\":5},\"inputs\":{\"ADD0\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}},\"ADD1\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\" \"}}},\"ADD2\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}},\"ADD3\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\" \"}}},\"ADD4\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"w\",\"id\":\"w\"}]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "HI"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "go"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"w\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"TEXT\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"word?\"}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text_charAt\",\"fields\":{\"WHERE\":\"FROM_START\"},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}},\"AT\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":1}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text_length\",\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"w\",\"id\":\"w\"}]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"w\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"TEXT\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"word?\"}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text_charAt\",\"fields\":{\"WHERE\":\"FROM_START\"},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}},\"AT\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":1}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text_length\",\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"w\"}}}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"w\",\"id\":\"w\"}]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "PLANET"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "Beacon"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

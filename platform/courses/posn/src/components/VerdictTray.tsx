@@ -4,14 +4,18 @@
 // R2 (the Owner 23 Oct, "retracable from side"): in the action bar it is a panel at the screen's right edge just under the
 // bar, with a Hide grip on its edge; pulled back it is a slim tab (mark and word) that opens it again. Back, Next and Try
 // again stay in the bar. Outside a bar (no `.py-bar` above it) it stays the inline tray.
-import { useEffect, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, X } from 'lucide-react';
 
-export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show }: {
+/** HKICO R2: a block lesson's tray hangs under the lowest of these on screen (the task nav, the pane tabs, the replay and,
+ *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
+export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line, .py-runner-now';
+
+export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor }: {
   /** The detail box's id (aria-controls). */
   id: string;
   /** Undefined while there is no verdict (the live region stays on the page, empty). */
-  tone?: 'right' | 'look';
+  tone?: 'right' | 'look' | 'shown';
   /** The verdict itself: a new one opens a folded tray. */
   verdictKey: unknown;
   statusRef?: Ref<HTMLDivElement>;
@@ -25,34 +29,77 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   detail?: ReactNode;
   hide: string;
   show: string;
+  /** HKICO R2 (block lessons, TRAY_ANCHOR): the side panel is placed under these, wherever the tray sits in the player. */
+  anchor?: string;
 }) {
   const [folded, setFolded] = useState<{ key: unknown } | null>(null);
-  const open = folded?.key !== verdictKey;
+  // R3.2 (Relief R3.1 P2-3): with no room for 120px of panel under the lowest anchor (a phone's Screen pane after a Run), a
+  // new verdict shows as the tab under it, so it never covers the replay; opened by the child, it may.
+  const [opened, setOpened] = useState<{ key: unknown } | null>(null);
+  const [cramped, setCramped] = useState(false);
+  const open = cramped ? opened?.key === verdictKey : folded?.key !== verdictKey;
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   // The panel's top: 16px under the bar while the bar is on screen, 12px from the top once it scrolls away.
   const [top, setTop] = useState<number | null>(null);
+  const [foot, setFoot] = useState<number | null>(null);
+  const placed = useRef<(() => void) | null>(null);
+  // R3.5 (Relief R3.4 P3-2): the verdict whose tab, on a step with no panes, stays a tab while the child scrolls.
+  const latched = useRef<{ key: unknown } | null>(null); const current = useRef(verdictKey); current.current = verdictKey;
   useEffect(() => {
-    const bar = tone ? box?.closest?.('.py-bar') : null;
-    if (!bar) { setTop(null); return; }
-    const place = () => setTop(Math.max(12, Math.round(bar.getBoundingClientRect().bottom + 16)));
+    const host = tone ? box?.closest?.(anchor ? '.py-player' : '.py-bar') : null;
+    if (!box || !host) { setTop(null); setCramped(false); setFoot(null); return; }
+    const panel = box.firstChild as HTMLElement;
+    const place = () => {
+      if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
+      // With an anchor: 16px under the lowest anchor on screen; a tall panel rises until 120px of it (its full border-box
+      // height if less; a folded tray: the tab's) end 16px above the screen's foot, but never over the task nav. R3.1
+      // (Relief R3 P2-4): it no longer rises over the replay; the rest scrolls inside (pysteps.css, the side tray's max-height).
+      // R3.2: where 120px do not fit under the lowest anchor, the tab sits 8px under it (or 8px above the foot).
+      // R3.3 (Relief R3.2 P2-A, P2-C): on the panes (under 1024) the Run row under the anchors is the floor, so the tray never
+      // covers Run; the tab-on-arrival rule is for the panes only, so a short PC screen still opens each verdict.
+      const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
+      const shown = (selector: string) => rects(selector).map(rect => rect.bottom);
+      const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor));
+      const panes = rects('.py-panes').length > 0;
+      const floor = panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
+      const folds = box.hasAttribute('data-folded');
+      const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
+      // R3.4 (Relief R3.3 P3): a block lesson's other steps under 1024 have no panes, but the tab on arrival is theirs too.
+      const tight = panes ? lowest + 16 + 120 + 16 > floor : window.innerWidth < 1024 && ((!!latched.current && latched.current.key === current.current) || lowest + 16 + 120 + 16 > floor);
+      if (tight && !panes) latched.current = { key: current.current };
+      setCramped(tight);
+      setFoot(panes ? Math.round(floor) : null);
+      setTop(Math.max(12, Math.round(Math.max(nav + 16, tight && folds ? Math.min(lowest + 8, floor - tall - 8) : Math.min(lowest + 16, floor - Math.min(tall, 120) - 16)))));
+    };
     place();
     window.addEventListener('scroll', place, { capture: true, passive: true });
     window.addEventListener('resize', place);
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-    watch?.observe(bar);
-    return () => { window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); };
-  }, [box, tone]);
+    watch?.observe(host);
+    // A pane switch or a new verdict body changes what the panel must clear; so does a Run that adds the replay, or a pane
+    // switch that shows or hides the stage, in the game slot (R2.1, Relief 03:59 P2 2: the host's own size stays the same).
+    // R3.1: the slot keeps the replay's and the sentence's rows before a Run, so their arrival is seen as added nodes.
+    // R3.4 (Relief R3.3 P2-1): a pane switch moves the Run row (the foot) with no size change, so the pane is watched too.
+    const added = anchor && typeof MutationObserver !== 'undefined' ? new MutationObserver(place) : null;
+    if (anchor) { watch?.observe(panel); watch?.observe(box); host.querySelectorAll('.pc-game-slot').forEach(slot => { watch?.observe(slot); added?.observe(slot, { childList: true, subtree: true }); }); added?.observe(host, { attributes: true, attributeFilter: ['data-pane'] }); }
+    placed.current = place;
+    return () => { placed.current = null; window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); added?.disconnect(); };
+  }, [box, tone, anchor]);
+  // Folding or opening changes what is measured (the tab or the panel), so the tray is placed again at once. So does a new
+  // verdict (the Owner 26 Oct 17:38, "sometime misplace"): a second one with the same tone kept the first one's tab latch
+  // and top until the next scroll or resize.
+  useEffect(() => { placed.current?.(); }, [open, verdictKey]);
   const side = top !== null;
-  const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
+  const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
   return (
-    <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} style={side ? { ['--tray-top' as string]: `${top}px` } as CSSProperties : undefined}>
+    <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && <span className="py-verdict-friend" aria-hidden="true">{friend}</span>}
         {tone && <p className="py-verdict-line">{mark}{label}</p>}
         {tone && <div id={id} className="py-tray-body" hidden={!open}>{detail}</div>}
       </div>
-      {tone && <button type="button" className="trace-btn py-tray-toggle" aria-expanded={open} aria-controls={id} onClick={() => setFolded(open ? { key: verdictKey } : null)}>
+      {tone && <button type="button" className="trace-btn py-tray-toggle" aria-expanded={open} aria-controls={id} onClick={() => { setFolded(open ? { key: verdictKey } : null); setOpened(open ? null : { key: verdictKey }); }}>
         {!side ? <><ChevronDown size={18} aria-hidden="true"/>{open ? hide : show}</>
           : open ? <><ChevronRight size={20} aria-hidden="true"/>{hide}</>
           : <><ChevronLeft size={20} aria-hidden="true"/>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}

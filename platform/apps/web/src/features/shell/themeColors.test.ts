@@ -100,6 +100,8 @@ describe('the focus ring in the theme’s primary', () => {
       'courses/posn/src/trace.css: .trace-game-scene .scene-stone:focus-visible,.trace-game .scene-plot:focus-visible,.trace-game .garden-plot:focus-visible,.trace-game .garden-packet:focus-visible → #1b2440',
       // The garden's and the train's tags stand on their pastel scenes: the dark ring, as the slimes' (10 Oct).
       'courses/posn/src/trace.css: .trace-game .trace-garden-tag:focus-visible → #1b2440',
+      // "Try it freely" (HKICO M3): the sandbox dialog, focused when it opens (tabindex -1), not a control.
+      'courses/posn/src/blocks/blocks.css: .block-sandbox:focus → none',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a

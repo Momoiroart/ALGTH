@@ -86,7 +86,8 @@ export function codeLessonProblems(task: CodeTaskShape, keys: CodeKeys, outputs:
   if (task.skeleton !== undefined) plans.push(['skeleton', task.skeleton]);
   if (task.skeletonTh !== undefined) plans.push(['Thai skeleton', task.skeletonTh]);
   for (const [name, plan] of plans) {
-    if (!plan.includes('___')) problems.push(`the ${name} needs at least one ___ blank`);
+    // A block plan's gap is a blank block (blocks/run.ts), which shows ___.
+    if (!plan.includes('___') && !plan.includes('"type":"blank"')) problems.push(`the ${name} needs at least one ___ blank`);
     if ([keys.how, keys.reference].some(program => normalize(program) === normalize(plan))) problems.push(`the ${name} must not be the model program or the reference`);
   }
   // shortcut: a # inside a string literal would be cut as a comment; no plan has one. Upgrade with a tokenizer if one does.

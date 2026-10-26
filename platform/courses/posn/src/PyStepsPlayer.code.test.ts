@@ -189,7 +189,11 @@ describe('code steps, used', () => {
     const evidence: unknown[] = [];
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum', 'write-sum')), onRun: async value => { evidence.push(value); }, onComplete: async () => ({ cleanRetry: false }) });
     expect(text()).toContain('task final [starter final] wrong 0 passed false show false');
-    await click('wrong'); await click('right');
+    // M4: a code challenge has CodeTask's hint and plan, not the choice challenge's Hint 1 / Hint 2 ladder.
+    expect(text()).not.toContain(t.needHint);
+    await click('wrong');
+    expect(text()).not.toContain(t.needHint);
+    await click('right');
     expect(evidence).toHaveLength(1);
     expect(evidence[0]).toMatchObject({ passed: true, attempts: 2, checks: [{ id: 'code-steps-test:challenge', passed: true }] });
     await click(t.next);

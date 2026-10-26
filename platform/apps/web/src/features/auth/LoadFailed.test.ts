@@ -379,6 +379,8 @@ describe('Try again’s colours', () => {
       'courses/luau/src/playground.css: .luau-frame :focus-visible',
       // The POSN game view's dark panel: a light teal 3px ring (themeColors.test keeps its colour on purpose).
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
+      // "Try it freely" (HKICO M3): app.css's 3px primary ring, 2px out, scoped to the sandbox.
+      'courses/posn/src/blocks/blocks.css: .block-sandbox :where(button,textarea):focus-visible',
     ].sort());
   });
   it('every rule that can paint Try again where it stands is pinned: its fill, label, border, fade, filter or animation (Relief 3 Oct 16:54 P3 #8)', () => {

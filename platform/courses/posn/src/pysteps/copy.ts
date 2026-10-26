@@ -22,7 +22,7 @@ export const pyCopy = {
     stepDone: 'done', task: 'Question {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
     // A card's finished run that printed nothing (the Owner 19 Oct, M3 decision 17): no "yet".
     noOutputDone: '(nothing on the screen)',
-    boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', runAll: 'Run to the end', seeItRun: 'See it run', round: 'Round {n}', line: 'Line {n} runs next', stoppedAt: 'Stopped on line {n}', end: 'The program has finished',
+    boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', runAll: 'Run to the end', seeItRun: 'See it run', stage: 'The stage at the end', round: 'Round {n}', line: 'Line {n} runs next', stoppedAt: 'Stopped on line {n}', end: 'The program has finished',
     check: 'Check', checking: 'Checking…', pickOne: 'Pick one answer', pickMany: 'Tick every true sentence (there may be more than one)', pickCount: 'Tick the {n} true sentences', pickCountProgram: 'Tick the {n} right programs',
     typeLines: 'Type only what shows on the screen, not the code (one line per print). Example: print("hi" * 2) shows hihi, so you type hihi.', answerPlaceholder: 'line 1\nline 2',
     nudgeTitle: 'Stuck? Try this', nudge: { output: 'Run the program in your head, one line at a time, and write down what each box holds.', true: "Exactly {n} sentences are true. Press 'Next line' through the program again and check each sentence against the boxes.", tile: "Your card is run when you press 'Check': compare what shows on the screen with what the step asks for, then try another card.", program: "Your pick is run when you press 'Check': compare what shows on the screen with what the step asks for.", console: 'Type only what shows on the screen, not the code. Work line by line: what does each print show?' },
@@ -68,6 +68,13 @@ export const pyCopy = {
     // H1: a code step's console tabs under the editor and its side tabs beside the game (short labels: tabs share one row).
     console: 'Console', tabScreen: 'Screen', tabError: 'Error', tabSteps: 'Steps', railTabs: 'Task, hints and compare',
     tabTask: 'Task', tabHint1: 'Hint 1', tabHint2: 'Hint 2', tabCompare: 'Compare', hintsFree: 'Free: hints never change the points.',
+    // HKICO M5: under 1024 px a block code step shows one view at a time (Task, the blocks, the stage), so it fits one screen.
+    panes: 'What to show', paneBlocks: 'Blocks', paneStage: 'Stage',
+    // HKICO R1: block lessons move by question (nav.py-tasknav); Next stays locked, with its reason, until this question is solved.
+    tasks: 'Questions', prevTask: 'Previous question', nextTask: 'Next question', finishTask: 'Finish',
+    nextLocked: 'Solve this question to open the next one', gatesFirstBlocks: 'First get the code questions right in this round',
+    nextOpen: 'Next question is open', nextShown: 'You saw the answer. Next question is open', finishOpen: 'Every question is done. Finish the lesson',
+    shownTab: 'The answer', sayShown: "Let's read it, then go on.",
     compareWait: 'Press Run to compare the screen with the example.', boxesWait: 'Press Run: the boxes fill as each line runs.',
     skeletonHow: 'Replace each ___ with your own code. The plan does not run until every ___ is filled.',
     // E2: going back to a step done, answering it again (practice only) and the last round.
@@ -104,7 +111,7 @@ export const pyCopy = {
     sayPick: 'เลือกข้อที่คิดว่าใช่ได้เลย', sayType: 'พิมพ์สิ่งที่คิดว่าจะขึ้นบนจอได้เลย', sayPicked: 'ได้คำตอบแล้ว กดตรวจได้เลย',
     sayRight: 'เก่งมาก ไปต่อกันเลย', sayWrong: 'ไม่เป็นไร มาดูด้วยกันอีกทีนะ',
     stepDone: 'เสร็จแล้ว', task: 'ข้อ {n} จาก {total}', code: 'โปรแกรม', input: 'สิ่งที่เราป้อน', output: 'สิ่งที่ขึ้นบนจอ', noOutput: '(จอยังว่างอยู่)', noOutputDone: '(ไม่มีอะไรขึ้นบนจอ)',
-    boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', runAll: 'รันจนจบ', seeItRun: 'ดูโปรแกรมทำงาน', round: 'รอบที่ {n}', line: 'บรรทัด {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บรรทัด {n}', end: 'โปรแกรมทำงานจบแล้ว',
+    boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', runAll: 'รันจนจบ', seeItRun: 'ดูโปรแกรมทำงาน', stage: 'เวทีตอนจบ', round: 'รอบที่ {n}', line: 'บรรทัด {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บรรทัด {n}', end: 'โปรแกรมทำงานจบแล้ว',
     check: 'ตรวจคำตอบ', checking: 'กำลังตรวจ…', pickOne: 'เลือก 1 ข้อ', pickMany: 'ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ)', pickCount: 'ติ๊ก {n} ข้อที่ถูก', pickCountProgram: 'ติ๊ก {n} โปรแกรมที่ถูก',
     typeLines: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด (print 1 ครั้ง = 1 บรรทัด) ตัวอย่าง: print("hi" * 2) จอขึ้น hihi จึงพิมพ์ลงช่องว่า hihi', answerPlaceholder: 'บรรทัดที่ 1\nบรรทัดที่ 2',
     nudgeTitle: 'ติดอยู่ใช่ไหม ลองแบบนี้', nudge: { output: 'ลองรันโปรแกรมในใจทีละบรรทัด แล้วจดว่าแต่ละกล่องเก็บค่าอะไร', true: "มีข้อที่ถูก {n} ข้อพอดี กด 'บรรทัดถัดไป' ดูโปรแกรมอีกครั้ง แล้วเทียบแต่ละข้อกับค่าในกล่อง", tile: "เมื่อกด 'ตรวจคำตอบ' การ์ดที่เลือกจะถูกรันให้ดู ให้เทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการ แล้วลองการ์ดอื่น", program: "เมื่อกด 'ตรวจคำตอบ' โปรแกรมที่เลือกจะถูกรันให้ดู ให้เทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการ", console: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด ทำทีละบรรทัด: print แต่ละครั้งทำให้จอขึ้นอะไร' },
@@ -145,6 +152,11 @@ export const pyCopy = {
     replayTitle: 'โปรแกรมทีละบรรทัด',
     console: 'คอนโซล', tabScreen: 'จอ', tabError: 'ข้อผิดพลาด', tabSteps: 'ทีละบรรทัด', railTabs: 'โจทย์ คำใบ้ และการเทียบผล',
     tabTask: 'โจทย์', tabHint1: 'คำใบ้ 1', tabHint2: 'คำใบ้ 2', tabCompare: 'เทียบผล', hintsFree: 'ใช้คำใบ้ได้ฟรี ไม่ลดคะแนน',
+    panes: 'เลือกสิ่งที่จะดู', paneBlocks: 'บล็อก', paneStage: 'เวที',
+    tasks: 'ข้อ', prevTask: 'ข้อก่อนหน้า', nextTask: 'ข้อต่อไป', finishTask: 'จบบทเรียน',
+    nextLocked: 'ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด', gatesFirstBlocks: 'ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน',
+    nextOpen: 'ข้อต่อไปเปิดแล้ว', nextShown: 'ดูเฉลยแล้ว ไปข้อต่อไปได้เลย', finishOpen: 'ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย',
+    shownTab: 'เฉลย', sayShown: 'อ่านเฉลยแล้วไปต่อกันนะ',
     compareWait: 'กดรันเพื่อเทียบจอกับตัวอย่าง', boxesWait: 'กดรัน แล้วกล่องจะมีค่าตามแต่ละบรรทัดที่ทำงาน',
     skeletonHow: 'แทนที่ ___ แต่ละช่องด้วยโค้ดที่เขียนเอง แผนนี้จะรันได้เมื่อเติม ___ ครบทุกช่อง',
     stepBack: 'ข้อก่อนหน้า', lookingBack: 'กำลังดูย้อนหลัง: ข้อนี้ทำเสร็จแล้ว', backToNow: 'กลับไปข้อที่ทำอยู่',

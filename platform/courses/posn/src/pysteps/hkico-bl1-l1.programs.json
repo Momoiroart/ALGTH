@@ -1,0 +1,826 @@
+{
+ "predict": {
+  "code": "set a to 5\nchange a by 3\nprint a\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "a"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 5
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "math_change",
+        "fields": {
+         "VAR": {
+          "id": "a"
+         }
+        },
+        "inputs": {
+         "DELTA": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 3
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "text_print",
+          "inputs": {
+           "TEXT": {
+            "block": {
+             "type": "variables_get",
+             "fields": {
+              "VAR": {
+               "id": "a"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "a",
+     "id": "a"
+    }
+   ]
+  }
+ },
+ "copy": {
+  "code": "set x to 4\nset y to x\nchange x by 2\nprint x\nprint y\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "x"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 4
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "y"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "x"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "math_change",
+          "fields": {
+           "VAR": {
+            "id": "x"
+           }
+          },
+          "inputs": {
+           "DELTA": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 2
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "text_print",
+            "inputs": {
+             "TEXT": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "x"
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "text_print",
+              "inputs": {
+               "TEXT": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "y"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "x",
+     "id": "x"
+    },
+    {
+     "name": "y",
+     "id": "y"
+    }
+   ]
+  },
+  "trace": true
+ },
+ "order": {
+  "code": "set n to 10\nchange n by -4\nprint n\nset n to n × 2\nprint n\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 10
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "math_change",
+        "fields": {
+         "VAR": {
+          "id": "n"
+         }
+        },
+        "inputs": {
+         "DELTA": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": -4
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "text_print",
+          "inputs": {
+           "TEXT": {
+            "block": {
+             "type": "variables_get",
+             "fields": {
+              "VAR": {
+               "id": "n"
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "variables_set",
+            "fields": {
+             "VAR": {
+              "id": "n"
+             }
+            },
+            "inputs": {
+             "VALUE": {
+              "block": {
+               "type": "math_arithmetic",
+               "fields": {
+                "OP": "MULTIPLY"
+               },
+               "inputs": {
+                "A": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "n"
+                   }
+                  }
+                 }
+                },
+                "B": {
+                 "block": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 2
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "text_print",
+              "inputs": {
+               "TEXT": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "n"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    }
+   ]
+  }
+ },
+ "swap": {
+  "code": "set a to 1\nset b to 2\nset a to b\nset b to a\nprint a\nprint b\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "a"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 1
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "b"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 2
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "a"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "variables_get",
+             "fields": {
+              "VAR": {
+               "id": "b"
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "variables_set",
+            "fields": {
+             "VAR": {
+              "id": "b"
+             }
+            },
+            "inputs": {
+             "VALUE": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "a"
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "text_print",
+              "inputs": {
+               "TEXT": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "a"
+                  }
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "text_print",
+                "inputs": {
+                 "TEXT": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "b"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "a",
+     "id": "a"
+    },
+    {
+     "name": "b",
+     "id": "b"
+    }
+   ]
+  }
+ },
+ "change": {
+  "code": "set total to 0\nchange total by 7\nchange total by 7\nprint total\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "total"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 0
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "math_change",
+        "fields": {
+         "VAR": {
+          "id": "total"
+         }
+        },
+        "inputs": {
+         "DELTA": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 7
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "math_change",
+          "fields": {
+           "VAR": {
+            "id": "total"
+           }
+          },
+          "inputs": {
+           "DELTA": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 7
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "text_print",
+            "inputs": {
+             "TEXT": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "total"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "total",
+     "id": "total"
+    }
+   ]
+  }
+ },
+ "change-changed": {
+  "code": "set total to 0\nchange total by 7\nset total to 7\nprint total\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "total"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 0
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "math_change",
+        "fields": {
+         "VAR": {
+          "id": "total"
+         }
+        },
+        "inputs": {
+         "DELTA": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 7
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "total"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 7
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "text_print",
+            "inputs": {
+             "TEXT": {
+              "block": {
+               "type": "variables_get",
+               "fields": {
+                "VAR": {
+                 "id": "total"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "total",
+     "id": "total"
+    }
+   ]
+  }
+ },
+ "challenge": {
+  "code": "set a to 3\nset b to a\nchange a by b\nset b to a + b\nchange b by -1\nprint a\nprint b\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "a"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 3
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "b"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "variables_get",
+           "fields": {
+            "VAR": {
+             "id": "a"
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "math_change",
+          "fields": {
+           "VAR": {
+            "id": "a"
+           }
+          },
+          "inputs": {
+           "DELTA": {
+            "block": {
+             "type": "variables_get",
+             "fields": {
+              "VAR": {
+               "id": "b"
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "variables_set",
+            "fields": {
+             "VAR": {
+              "id": "b"
+             }
+            },
+            "inputs": {
+             "VALUE": {
+              "block": {
+               "type": "math_arithmetic",
+               "fields": {
+                "OP": "ADD"
+               },
+               "inputs": {
+                "A": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "a"
+                   }
+                  }
+                 }
+                },
+                "B": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "b"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "math_change",
+              "fields": {
+               "VAR": {
+                "id": "b"
+               }
+              },
+              "inputs": {
+               "DELTA": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": -1
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "text_print",
+                "inputs": {
+                 "TEXT": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "a"
+                    }
+                   }
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "text_print",
+                  "inputs": {
+                   "TEXT": {
+                    "block": {
+                     "type": "variables_get",
+                     "fields": {
+                      "VAR": {
+                       "id": "b"
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "a",
+     "id": "a"
+    },
+    {
+     "name": "b",
+     "id": "b"
+    }
+   ]
+  }
+ }
+}

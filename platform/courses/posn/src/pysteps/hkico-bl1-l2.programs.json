@@ -1,0 +1,711 @@
+{
+ "predict": {
+  "code": "print 7 ÷ 2\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "text_print",
+      "inputs": {
+       "TEXT": {
+        "block": {
+         "type": "math_arithmetic",
+         "fields": {
+          "OP": "DIVIDE"
+         },
+         "inputs": {
+          "A": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 7
+            }
+           }
+          },
+          "B": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 2
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "groups": {
+  "code": "set a to 17\nset b to 5\nset q to round down (a ÷ b)\nset r to remainder of a ÷ b\nprint q\nprint r\nprint (q × b) + r\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "a"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 17
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "b"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 5
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "q"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_round",
+             "fields": {
+              "OP": "ROUNDDOWN"
+             },
+             "inputs": {
+              "NUM": {
+               "block": {
+                "type": "math_arithmetic",
+                "fields": {
+                 "OP": "DIVIDE"
+                },
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "a"
+                    }
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "b"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "variables_set",
+            "fields": {
+             "VAR": {
+              "id": "r"
+             }
+            },
+            "inputs": {
+             "VALUE": {
+              "block": {
+               "type": "math_modulo",
+               "inputs": {
+                "DIVIDEND": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "a"
+                   }
+                  }
+                 }
+                },
+                "DIVISOR": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "b"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "text_print",
+              "inputs": {
+               "TEXT": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "q"
+                  }
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "text_print",
+                "inputs": {
+                 "TEXT": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "r"
+                    }
+                   }
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "text_print",
+                  "inputs": {
+                   "TEXT": {
+                    "block": {
+                     "type": "math_arithmetic",
+                     "fields": {
+                      "OP": "ADD"
+                     },
+                     "inputs": {
+                      "A": {
+                       "block": {
+                        "type": "math_arithmetic",
+                        "fields": {
+                         "OP": "MULTIPLY"
+                        },
+                        "inputs": {
+                         "A": {
+                          "block": {
+                           "type": "variables_get",
+                           "fields": {
+                            "VAR": {
+                             "id": "q"
+                            }
+                           }
+                          }
+                         },
+                         "B": {
+                          "block": {
+                           "type": "variables_get",
+                           "fields": {
+                            "VAR": {
+                             "id": "b"
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      },
+                      "B": {
+                       "block": {
+                        "type": "variables_get",
+                        "fields": {
+                         "VAR": {
+                          "id": "r"
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "a",
+     "id": "a"
+    },
+    {
+     "name": "b",
+     "id": "b"
+    },
+    {
+     "name": "q",
+     "id": "q"
+    },
+    {
+     "name": "r",
+     "id": "r"
+    }
+   ]
+  },
+  "trace": true
+ },
+ "nest": {
+  "code": "print (2 + 3) × 4\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "text_print",
+      "inputs": {
+       "TEXT": {
+        "block": {
+         "type": "math_arithmetic",
+         "fields": {
+          "OP": "MULTIPLY"
+         },
+         "inputs": {
+          "A": {
+           "block": {
+            "type": "math_arithmetic",
+            "fields": {
+             "OP": "ADD"
+            },
+            "inputs": {
+             "A": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 2
+               }
+              }
+             },
+             "B": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 3
+               }
+              }
+             }
+            }
+           }
+          },
+          "B": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 4
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "round": {
+  "code": "print round (10 ÷ 4)\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "text_print",
+      "inputs": {
+       "TEXT": {
+        "block": {
+         "type": "math_round",
+         "fields": {
+          "OP": "ROUND"
+         },
+         "inputs": {
+          "NUM": {
+           "block": {
+            "type": "math_arithmetic",
+            "fields": {
+             "OP": "DIVIDE"
+            },
+            "inputs": {
+             "A": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 10
+               }
+              }
+             },
+             "B": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 4
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "change": {
+  "code": "print remainder of 20 ÷ 6\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "text_print",
+      "inputs": {
+       "TEXT": {
+        "block": {
+         "type": "math_modulo",
+         "inputs": {
+          "DIVIDEND": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 20
+            }
+           }
+          },
+          "DIVISOR": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 6
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "change-changed": {
+  "code": "print 20 ÷ 6\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "text_print",
+      "inputs": {
+       "TEXT": {
+        "block": {
+         "type": "math_arithmetic",
+         "fields": {
+          "OP": "DIVIDE"
+         },
+         "inputs": {
+          "A": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 20
+            }
+           }
+          },
+          "B": {
+           "block": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 6
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "challenge": {
+  "code": "set n to 23\nset q to round down (n ÷ 4)\nset r to remainder of n ÷ 4\nprint q + r\nprint round (n ÷ 4)\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "variables_set",
+      "fields": {
+       "VAR": {
+        "id": "n"
+       }
+      },
+      "inputs": {
+       "VALUE": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 23
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "q"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_round",
+           "fields": {
+            "OP": "ROUNDDOWN"
+           },
+           "inputs": {
+            "NUM": {
+             "block": {
+              "type": "math_arithmetic",
+              "fields": {
+               "OP": "DIVIDE"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "id": "n"
+                  }
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 4
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "r"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_modulo",
+             "inputs": {
+              "DIVIDEND": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "id": "n"
+                 }
+                }
+               }
+              },
+              "DIVISOR": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 4
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "text_print",
+            "inputs": {
+             "TEXT": {
+              "block": {
+               "type": "math_arithmetic",
+               "fields": {
+                "OP": "ADD"
+               },
+               "inputs": {
+                "A": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "q"
+                   }
+                  }
+                 }
+                },
+                "B": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "r"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "text_print",
+              "inputs": {
+               "TEXT": {
+                "block": {
+                 "type": "math_round",
+                 "fields": {
+                  "OP": "ROUND"
+                 },
+                 "inputs": {
+                  "NUM": {
+                   "block": {
+                    "type": "math_arithmetic",
+                    "fields": {
+                     "OP": "DIVIDE"
+                    },
+                    "inputs": {
+                     "A": {
+                      "block": {
+                       "type": "variables_get",
+                       "fields": {
+                        "VAR": {
+                         "id": "n"
+                        }
+                       }
+                      }
+                     },
+                     "B": {
+                      "block": {
+                       "type": "math_number",
+                       "fields": {
+                        "NUM": 4
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": [
+    {
+     "name": "n",
+     "id": "n"
+    },
+    {
+     "name": "q",
+     "id": "q"
+    },
+    {
+     "name": "r",
+     "id": "r"
+    }
+   ]
+  }
+ }
+}

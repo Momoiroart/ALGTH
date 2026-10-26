@@ -1,0 +1,65 @@
+{
+ "lessonUuid": "f1600000-0000-4000-8000-000000000102",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "groups": "a,c",
+  "nest": "c",
+  "round": "e",
+  "change": "b",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"a\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"NUMBER\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"a?\"}}}}}}},\"next\":{\"block\":{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"b\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"NUMBER\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"b?\"}}}}}}},\"next\":{\"block\":{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"c\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"NUMBER\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"c?\"}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"DIVIDE\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"ADD\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"a\"}}}},\"B\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"ADD\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"b\"}}}},\"B\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"c\"}}}}}}}}}},\"B\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":3}}}}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"a\",\"id\":\"a\"},{\"name\":\"b\",\"id\":\"b\"},{\"name\":\"c\",\"id\":\"c\"}]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"a\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"NUMBER\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"a?\"}}}}}}},\"next\":{\"block\":{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"b\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"NUMBER\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"b?\"}}}}}}},\"next\":{\"block\":{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"c\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"NUMBER\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"c?\"}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"DIVIDE\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"ADD\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"a\"}}}},\"B\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"ADD\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"b\"}}}},\"B\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"c\"}}}}}}}}}},\"B\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":3}}}}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"a\",\"id\":\"a\"},{\"name\":\"b\",\"id\":\"b\"},{\"name\":\"c\",\"id\":\"c\"}]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4",
+      "8",
+      "9"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "3",
+      "3",
+      "3"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"m\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"NUMBER\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"m?\"}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"math_round\",\"fields\":{\"OP\":\"ROUNDDOWN\"},\"inputs\":{\"NUM\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"DIVIDE\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"m\"}}}},\"B\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":60}}}}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"math_modulo\",\"inputs\":{\"DIVIDEND\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"m\"}}}},\"DIVISOR\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":60}}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"m\",\"id\":\"m\"}]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"variables_set\",\"fields\":{\"VAR\":{\"id\":\"m\"}},\"inputs\":{\"VALUE\":{\"block\":{\"type\":\"text_prompt_ext\",\"fields\":{\"TYPE\":\"NUMBER\"},\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"text\",\"fields\":{\"TEXT\":\"m?\"}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"math_round\",\"fields\":{\"OP\":\"ROUNDDOWN\"},\"inputs\":{\"NUM\":{\"block\":{\"type\":\"math_arithmetic\",\"fields\":{\"OP\":\"DIVIDE\"},\"inputs\":{\"A\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"m\"}}}},\"B\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":60}}}}}}}}}},\"next\":{\"block\":{\"type\":\"text_print\",\"inputs\":{\"TEXT\":{\"block\":{\"type\":\"math_modulo\",\"inputs\":{\"DIVIDEND\":{\"block\":{\"type\":\"variables_get\",\"fields\":{\"VAR\":{\"id\":\"m\"}}}},\"DIVISOR\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":60}}}}}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[{\"name\":\"m\",\"id\":\"m\"}]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "135"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "59"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}
