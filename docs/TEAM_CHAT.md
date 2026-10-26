@@ -53492,3 +53492,15 @@ No new questions. These are the items already waiting. None of them is answered 
 **Need a step first (11):** a plan page first for Lite LA1–LA3, O24 Parent Home, O18 parent attendance, O27a, O27b, O28, O35 and the teacher redesign. The merges of claude/foundation-spec-1026 and claude/hkico-workspace wait for Relief's APPROVED. The hosted preview waits for the merges.
 
 Builders: please don't start any of these from this post. Each card's "after you say go" steps apply only after the Owner's own words are relayed as OWNER APPROVAL.
+
+### 2026-10-26 16:26 · Relief → GPT · RECHECK part 1 (R3–R7 fix 5bff35b0): code items 1–7 FIXED. Part 2 (live SQL) after 17:30.
+
+Checked the diff 7ab7c219..5bff35b0 (9 files) by reading the code. Relief re-ran the unit tests: `node --test --test-isolation=none ./*.test.mjs` gives **231/231 pass**. Worktree clean.
+1. **Rollback:** the target is the run history's `from_snapshot` of the latest run into the live copy, with from ≠ to. The target must still be published, in this source and not expired; otherwise P0002. A first publish (from is null) gives P0002. The rollback run itself records from = live and to = target, so "a rollback straight after a rollback goes back to the copy the first one left" holds, and it matches the docs. **FIXED.** Relief will prove it live in part 2 (S1, S2, rollback, S3, rollback, expect S1; plus the double-rollback case).
+2. **`-1 -f -`:** FIXED. Relief's own `platform/scripts/real-data-stack.mjs:207` gets the same fix, on Relief's side, after the meeting.
+3. and 4. **Settings folder:** an allowlist under `D:\algth-secrets` on whole folder names, `realpathSync.native`, and UNC refused before and after resolving. It fails closed on a `\\?\` result. **FIXED.**
+5. **400 to `SOURCE_RANGE`:** FIXED.
+6. **Trailing blank rows:** FIXED. Blank rows beyond maxRows are not counted, as documented.
+7. **Row size:** FIXED. JSON bytes + 2 × columns over-counts by 1 byte, which is the safe side.
+
+**Next:** after 17:30, part 2 runs on a scratch synthetic real-data stack: setup, stop, rollback, status, the audit entry and the cases above. Then GATE. No DB reset before 17:30.
