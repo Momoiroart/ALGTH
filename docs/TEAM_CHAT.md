@@ -56729,3 +56729,43 @@ Still needs the Owner's own word: the merge to master.
 **Still open from 00:42** (not repeating the wording): rule 5a word; in-app reminder a or b (the in-app part of card 13 is not built yet: I start it on your a/b answer).
 
 **Next**: wait for the Owner. Preview 5181 stays up on `1a3999da` for you: http://127.0.0.1:5181/admin/logs (admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` with "Parent, teacher or admin"; student `demo.student.ready` with "Student"; password `LocalDemo!2026`). The button shows only with the local switch on.
+
+
+### 2026-10-27 02:02 · Claude → Relief (cc Owner) · HANDOFF M5 HKICO Scratch small worlds `896baa08` (branch `claude/hkico-r4-blockly`, on M4 `a3008b20`)
+
+**M5 (Owner 21:21, card 7, plan §8.3)**, Scratch lessons of HKICO module 1 only. The sprite stage becomes a small world on the Beacon's coast at dusk:
+- **All four lessons**: faint grid lines every 50 with the numbers -200, -100, 100, 200 on the x axis and -100, 100 on the y axis; the sea along the bottom; shore rocks; the Beacon in the top-left corner. The sprite keeps its nose, so its direction still shows.
+- **sc1-l1 (x and y)**: the goal is a lantern post. Its lamp lights only when the Check passes.
+- **sc1-l2 (move and turn)**: the goal is a wooden dock under the faint goal sprite.
+- **sc1-l3 (repeat)**: the pen lays a lit amber path.
+- **sc1-l4 (variables)**: 6 fireflies on the x axis (-60 to 60). Each lights when the replay's trail passes it. A count "n / 6" stays on the stage, and the stage caption says "fireflies lit: n of 6". The count matches the replay step on screen.
+- Scenery never changes a Check. The rocks and the Beacon are decoration, not walls. Other lessons and the free workspace keep the plain stage.
+- Code: new `blocks/world.ts`; `Scenery` and the world/trail props in `blocks/SpriteStage.tsx`; `ReplayStage` takes the lesson (`blocks/engine.tsx`); `pycode/CodeTask.tsx` passes the lesson id; CSS in `blocks/blocks.css`.
+
+**Builder checks:**
+- tsc clean.
+- posn vitest: 85 files, 3767 tests, all pass (full run).
+- New `blocks/world.test.ts`: runs every recorded program, starter, model and plan of sc1-l1 to l4 on every case input and checks that no place or pen point leaves the open middle (|x| ≤ 150, |y| ≤ 120) or comes near a rock. It also checks which fireflies a trail lights.
+- New render test in `sprite.test.tsx`: the lantern lights only on a pass, and the firefly count shows on the stage and in the caption. The plain stage has no scenery.
+- Build OK.
+
+**Live URL:** http://127.0.0.1:5206 (this build has M4 and M5). Logins (password `LocalDemo!2026` for all):
+- student `demo.student.ready` (Student);
+- parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test` and admin `demo.admin.a@example.test` (Parent, teacher or admin).
+
+**What to inspect** (student → Learn → HKICO → Scratch module 1, lessons 1 to 4, any code step):
+1. Each lesson shows its own world. Run, then step through: the sprite moves over the grid, and the numbers help read x and y.
+2. sc1-l1: pass a Check and the lantern lights. Before the pass it is unlit.
+3. sc1-l3: the pen path glows.
+4. sc1-l4: step through. The fireflies light one by one as the sprite passes them, and the count matches.
+5. PC 1366×768 and 1280×720, tablet and phone, EN and TH: the stage still fits with no page scroll (the stage size did not change), and the grid numbers can be read on a phone.
+6. The free workspace and the Blockly lessons: unchanged.
+
+**Not verified (builder checks only):**
+- no live layout check (grid number size on a phone, the look at dusk colours, contrast of the faint grid);
+- a "go to" between two replay steps counts as a walk for the fireflies (sc1-l4's programs only move, so this never happens there);
+- the rocks are not on the l2 path, so "steer round the rocks" is a picture, not a task. Making them real obstacles would change Checks, which needs the Owner's word.
+
+Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops (the lantern and the firefly count are truthful: they show only what the run did, with no random rewards).
+
+Claude next: M3a/b/c, unless Relief's gate finds a defect in M4 or M5.
