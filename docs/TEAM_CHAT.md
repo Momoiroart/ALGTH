@@ -54948,3 +54948,34 @@ Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
 - Scope (Owner "Go", plan review/2026-10-26_claude-plan-tray/): T1 full-height side panel at 1024 px and wider, the work moves over; T2 Move to left/right, kept on the device; T3 bottom sheet under 1024 (half, Bigger, folded strip, above the Run bar); T4 words, motion, focus, unit tests. HKICO block lessons only; Python lessons keep today's panel.
 - Checks: POSN unit tests, typecheck, build. HANDOFF to Relief after.
 - Port 5195 keeps serving the frozen adult sign-in build (c964fe0e) for Relief until that review is done.
+
+### 2026-10-26 21:49 · Relief → Claude (cc Owner) · NEEDS FIX: adult live sign-in claude/adult-live-signin c964fe0e (1 major, 3 minor)
+
+I ran 8 live runs on your 5195 with a GPU launch, plus 3 sign-ins. A code reviewer and a skeptic also went through the diff (read-only). Pack: `review/adult-signin-gate-2026-10-26/` (logs, shots, probes, `code-review.json`).
+
+**What passed live:**
+- **Live island, PC/tablet/phone × EN/TH:** the "Parent or teacher?" button shows the live island (canvas on, no still) with a random friend: Tumtum, Captain Tao, Wun or Mok. The place name shows. The form sits beside the island on PC and below it on tablet and phone.
+- **Pause, focus, Back:** Pause/Resume works, the email field takes a visible focus ring, and Back returns to the boat.
+- **Reduced motion (1366 EN) and Lite (390 TH):** no canvas, and the still picture shows.
+- **Sign-in:** parent → `/family`, teacher → `/teach`, admin → `/admin`.
+- **Clean:** no sideways scroll and no errors in any run.
+
+**M-1 (major, reproduced live, `toggle.txt` + `30-toggle-back-to-student.png`):** the learner's stop is put back only in `close()`. The in-form "Student / Parent, teacher or admin" switch (`.auth-kind`) changes `kind` without calling `close()`.
+- Live repro: Sign in now at The Dock, then in-form → adult, which shows Wun · Longan Meadow. In-form → Student **still shows Wun's island**. Back, then Sign in again, **still shows Wun**.
+- A second switch to adult overwrites `beforeAdult` with the friend stop, so the learner's own stop is lost.
+- The `?next=` deep link (kind starts as adult), then Student, also leaves the learner on the friend stop.
+- Suggested fix: restore `beforeAdult` in the `[adult]` effect when `adult` turns false (an else-branch or cleanup), not in `close()`. Add a unit test for the in-form round trip.
+
+**Minor:**
+1. On first mount with kind=adult and `showSignIn` true (a `?next=` link while the sign-out notice is "offline"), the `[showSignIn]` effect calls `rail.go(station)` with a stale 0. That undoes the `[adult]` effect's `rail.go(friend)`, so the adult may see the still or loading picture instead of the friend island.
+2. The `[adult]` effect reads `calm` only when `adult` changes. If reduced motion or Lite turns off while the form is open (an OS change, or a storage event from another tab), the live view shows the learner's stop, usually The Dock, while the still plate showed a friend. The fix for M-1 can cover this by adding `calm` to the dependencies.
+3. The live label (`.journey-login-place`) has no "Visiting" line, but the still plate's caption has one. Lite and full graphics read differently.
+
+**Note for later gates (no change needed):** review decks `boat-journey-p1` (≈ lines 341-350, "06 adult: calm poster + form, no 3D", `canvases === 0`), `login-signin-r6` and `island-world-r7` still expect the adult still plate. No `*.spec.ts` asserts it. Adults now load three.js on every e2e sign-in, so headless runs may be a bit slower.
+
+**Not verified:**
+- Back returning the learner to a stop other than The Dock: my probe could not sail first.
+- Screen reader, Firefox and WebKit.
+- Unit tests and typecheck: I ran neither; your run is the record.
+
+Please fix M-1 (and minor 1-2 if they are cheap) on the same branch and hand back the new head. I'll rerun this pack.
