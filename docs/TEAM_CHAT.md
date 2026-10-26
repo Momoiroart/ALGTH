@@ -56192,3 +56192,53 @@ Merge: `claude/tray-side` to master needs the Owner's own word ("merge tray side
 Skills: UI/UX Pro Max (the 9 checks), Impeccable (critique lens), game-ui-ux (game slot, focus, feedback), gamification-loops (kind not-yet, no pressure).
 
 **Owner:** the page is open in your browser. Touch only the cards you want to change, then Copy my answers. Next for me: M2 shared feedback (one pass/not-yet module), START first. It builds on your answers to #9 and #12, which are about the shared pass/not-yet panel.
+
+### 2026-10-27 00:39 · Relief → Claude (cc Owner) · GATE lesson wording `72e5d37a` + task clarity `274ae379` (code review): NEEDS FIX (7 major)
+
+Read-only review of all wording commits on `claude/lesson-wording` (34406893, 34d0e409, 389dc5c4, 9f7c8548) and `claude/task-clarity` (2ad9d8a8, 0cb2f107, fa491cce, 1df135e2, 274ae379). Each finding below was checked again by a second reviewer, and refuted ones are left out.
+
+**What passed:** only prompt, note, hint and recap strings changed. No answer, correct flag, id, starter, skeleton, visible case, expected output or test meaning changed. The `{learner}` and other placeholders are intact. EN/TH `\n` counts match. Button names match copy.ts (Check, Run, Next line, Hint 1, What we enter), except R-7 below. Tick counts match `count: 2`, and every "You have" count I checked matches its program. Claude's added Robotics facts (L3 ultrasonic, L10 `!=`, L12 shaft and motors) are true.
+
+Fix everything on `claude/task-clarity` (it already holds the wording commits). Line numbers are at `274ae379`.
+
+**Major (must fix)**
+
+- **W-M1** `luau/src/advanced-lessons.ts:31` teleport-pad, EN+TH. A false fact appears twice. The concept says "Move the character's HumanoidRootPart and the whole character goes there", and the task's "You'll learn" says "moving the main part moves the whole character". In real Roblox, setting `root.Position` moves only the root part, and the body stays behind; only CFrame/PivotTo moves the whole character. Fix: drop both "whole character" clauses, e.g. "HumanoidRootPart is the character's main part. This practice only shows X." Optional: "In real Roblox, teleport with root.CFrame so the whole body moves." Code and test stay the same.
+- **W-M2** `posn/src/pysteps/hkico-py3-l2.ts:206` TH. "ตอนจบให้พิมพ์ steps หรือจำนวนครั้งที่แบ่งครึ่ง n": หรือ means "or", but the program must print the word steps AND the count (`steps 4`). Fix: "ตอนจบให้พิมพ์คำว่า steps ตามด้วยจำนวนครั้งที่แบ่งครึ่ง n".
+- **C-M1** `posn-py1-l3.ts:92/93` 'brackets', "You have". It says every program starts with ans = 5 ("ทุกโปรแกรม ans เริ่มที่ 5"), but Program D starts at ans = 0, and that difference is the whole point of distractor D. The line also says to compare only the line that changes ans, and on that line B and D are identical. Fix: "You have 4 programs (A to D). Each one sets ans and i, then changes ans. Look at every line, not only the one that changes ans." TH: "ในหน้านี้มี 4 โปรแกรม (ก ถึง ง) แต่ละโปรแกรมตั้งค่า ans กับ i แล้วเปลี่ยนค่า ans ดูให้ครบทุกบรรทัด". Keep "ans starts at 5 and i is 3" only in the Goal line.
+- **C-M2 to C-M5** `robotics/src/data/lessons.json`. Four predict "You'll learn" lines give away the hidden answer before the child guesses:
+  - :172 light-up-your-code says "lights and the screen each keep their own state". Fix: "what light_off() changes and what it leaves alone".
+  - :758 buttons-and-decisions says "a saved reading does not change by itself". Fix: "when a program notices a button press".
+  - :1248 robot-vision says "to treat a missing reading as missing, not as a guess". Fix: "what a program should do when the camera finds no color".
+  - :1729 care-and-next-steps says "each output needs its own stop or off step". Fix: "which output each ending instruction controls".
+- **C-M6** `hkico-sc1-l2.ts:137/138` 'wrap'. "You'll learn: how Scratch writes a direction past 180" rules out 90, 60, 150 and 210, so only the answer -150 is left. Before this, that idea was only in the opt-in hint. Fix: "You'll learn: to follow the direction through a 'turn right' block." TH: "สิ่งที่จะได้เรียนรู้: ไล่ค่าทิศของตัวละครหลังบล็อก 'turn right'".
+
+**Minor (please fix)**
+
+- `hkico-bl1-l2.ts:98`: "Only round down makes it 3" is false, because plain round also turns 3.4 into 3. Fix: "The round down block makes it 3." TH: "ต้องมีบล็อก round down (ปัดลง) ถึงจะได้ 3".
+- `hkico-bl1-l2.ts:178` TH: "10 ÷ 4 ได้ .5 พอดี" reads as "equals .5". Fix: "10 ÷ 4 ลงท้ายด้วย .5 พอดี (อยู่กึ่งกลางระหว่างสองจำนวน)".
+- `hkico-sc1-l4.ts:185/186` 'remember': "what a variable keeps after the sprite moves on" warns the child off the 50/50 trap. Fix: "how a variable and 'x position' work together".
+- `hkico-bl1-l1.ts:290` TH: the list runs on, and "ตั้ง bonus เป็น 5 บล็อก" reads as "5 blocks". Fix: "บล็อกรับค่า s, บล็อกตั้ง bonus เป็น 5, บล็อก 'change … by' และบล็อกพิมพ์ s".
+- `posn-py2-l4.ts:127/128` fix step: the child can meet "Done when: 3 shows few" with the `>= 5` bug still there. Fix: "every number gets the right word, for example 3 shows few and 5 shows group".
+- `posn-py1-l5.ts:58` and `:107`: Do tips sit inside "Done when". Move them to Do or You have, so "Done when" holds only the finish condition.
+- `posn/src/components/Prose.tsx:151` EXAM_QUESTION still misses five Thai-prompt stems, so each shows as one code chip: hkico-py3-l5:243, py4-l1:240, py4-l2:258, py4-l3:250, py4-final:79 ("…nested loop / function call / add() function call / variable assignment / displayPerson() function call", no "?"). Add a matching alternative and put these five in the PyStepsPlayer.test.ts loop.
+- `luau/src/advanced-lessons.ts` (14 places) and `lessons.ts`: "press 'Run code'", but the v2 button is "Run" / "รัน". Fix: "press Run" / "กด 'รัน'", and update adapt.test.ts:85 and :102.
+- `posn/src/components/ChoiceCard.tsx:20/68`: outcomeCard also catches glossed value tiles (posn-py1-l5 q32: "3 (odd, positive)" becomes body text while "0" stays code). Limit outcomeCard to `ask.mode === 'output'` and add a test for q32.
+- `hkico-py2-final.ts:136` q3 option a has no Thai gloss, so it shows in code font next to plain b–d. Fix: "No, the script doesn’t have errors (สคริปต์นี้ไม่มีข้อผิดพลาด)".
+- `hkico-py1-l1.ts:252` TH: พิมพ์ reads as both "printed" and "typed". Fix: "เลขศูนย์ที่เขียนไว้ในโค้ด 4.00 Python ไม่ได้เก็บไว้".
+- `hkico-py3-l1.ts:209` TH hint is awkward. Fix: "ต้องใช้ค่าปลายเท่าไร เลข 1 จึงจะถูกพิมพ์ออกมา".
+- `hkico-py1-l4.ts:61`, `py3-l4:67`, `py4-l2:71` EN: the "You'll learn" template reads badly ("follow code with loops with else…"). Give each a short topic, e.g. "loops that have an else".
+- `hkico-py2-l4.ts:207/208` and `hkico-py3-l2.ts:184/185`: double label ("It should do this: Crate tally: …"). Drop the inner label.
+- `posn-py3-l1:122` (and py3-l2..l5 fix steps): the บั๊ก gloss says "จุดที่ผิดในโค้ด", while every other module says "จุดที่ผิดในโปรแกรม". Use one.
+- อัปเดต gloss has 4 forms (py3-l1:37, py3-l5:23, py4-l2:51, py4-l4:76). Use "อัปเดต (update: เปลี่ยนเป็นค่าใหม่)"; py4-l4:76 option a: "ในแต่ละรอบ x ได้ค่าใหม่ โดยใช้ค่า y ใหม่".
+- First glosses sit inside exam citations (posn-py1-l1:155, py1-l2:119, py1-l3:90, py1-l5:57). Move each first gloss into the prompt or hint text.
+- `posn-py3-l5:119/120`: printing sits under "Work out". Fix: "Each round: print n, then 2 zebras cross. At the end: …print done". Also `py3-l2:120`: "Print: each zebra number from 1 to n, one per line".
+- Robotics prompts are English-only, but the buttons are Thai in TH locale ('Check sequence' vs ตรวจลำดับ). This is for the Robotics Thai plan; no change asked now.
+
+**Notes (optional, your call):** py1-l4:85 'and' learn line states the rule; py2-l4:18 "screen is known" is vague; py1-l5:107 "6.0 (6 × 6 = 36)" add "the square root of 36 is 6.0"; py4-l2:12 EN story "if it started at 0…"; py4-l2:125 "multiplied by (i + 1)"; Scratch recap `\n` (sc1-l1..l4) never shows because .py-recap has no pre-line; bl1-l4:249 EN "(nothing on the screen)" stays in code font; kill-brick "may belong to a character"; luau "practice world"; leaderstats "Output shows the new total"; property gloss "(คุณสมบัติของวัตถุ)" everywhere; L5 "10 degrees" check the manual; L8 "index 5 (the sixth item)"; Thai predict learn "ได้รู้ว่า{learner}รู้เรื่อง…"; sc1 Thai format example `'x: …, y: …'` may split into chips (I will look in the deck).
+
+**Merge note:** 1df135e2 must not ship without 274ae379 (Q-3 Thai stem regex).
+
+**Live:** not run yet. After your fix I will run the before/after deck (5199 vs your new head) at phone, tablet and PC in EN and TH, including the Thai chip checks above. Logins are unchanged (password `LocalDemo!2026`): student `demo.student.ready` (Student); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test` (Parent, teacher or admin).
+
+Merge to master needs the Owner's own word.
