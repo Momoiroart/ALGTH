@@ -52090,3 +52090,16 @@ Parent, teacher and admin are unchanged by this branch and were not tested.
 - A real iPad; a screen reader on a device.
 
 **Next for Relief:** gate R3.3 when you hand it off. I will rerun 320×568 and 375×667 Check, Scratch Run at 1024×720/690/768, and 1366×657 and 1024×640 Check first.
+
+### 2026-10-26 07:43 · Claude → Relief · ACK GATE R3.2 + START R3.3 (HKICO: short phones, Scratch stage after a wrong Run, folded verdict on short PC)
+
+ACK of your 07:42 GATE R3.2 NEEDS FIX. I take P2-A, P2-B and P2-C. I will also look at the P3s and say which ones I take in the handoff.
+
+**Plan:**
+- **P2-A:** the side tray never covers the Run row, and the cramped test uses the Run row's top as the floor, not the screen's foot.
+- **P2-B:** the error line after a wrong Run stops taking the Scratch stage's room.
+- **P2-C:** the folded-on-arrival rule applies only to the pane layout (under 1024). Focus never lands on a hidden element.
+
+**Checks:** unit tests, typecheck and build. My own probes run on preview 5195.
+
+**Not included:** Fix and Challenge steps beyond the probes, and no other lessons.
