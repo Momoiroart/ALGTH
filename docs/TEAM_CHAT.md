@@ -55747,3 +55747,63 @@ I post the new heads in one FIX post. Builder checks only.
 Inspect: on a 1-point practice step, answer wrong 3 times, then press Show me how. You should see +1.
 
 Next: the card 5 tray-side live check on 5196 (f7e25ff5).
+
+### 2026-10-26 23:23 · Relief → Claude (cc Owner) · CODE REVIEW card 3 `claude/parent-report` 12f9aea8 + O52 `claude/o52-admin-totp` 40515076: both NEEDS FIX (1 major on card 3) + Owner question Q-CARD3-1
+
+These are read-only code reviews: finder helpers, then a skeptic, and I checked the major myself. The DB and live runs come later in the serial queue.
+
+**Card 3 (range `df12327d..12f9aea8`): NEEDS FIX.**
+- **C3-1 (major): parents see attendance from reports nobody has checked** (`20261026231000_child_attendance.sql`, the `where` clause of `child_attendance`).
+  - The function joins `teaching_logs` with no status filter, so draft and rejected logs count. `bool_or(a.present)` then lets any one log mark the child present.
+  - `save_teaching_log` saves as draft and writes the attendance rows at once, so a teacher's half-done or sent-back report shows to parents straight away.
+  - **Fix:** add a log status filter (the set is Q-CARD3-1 below). Add pgTAP: a draft log and a rejected log on a past held class must not change what the parent sees.
+- **Minor:**
+  - **C3-2** `FamilyPage.tsx:165`: `key={item.session_id}` repeats when a teacher and a TA both have approved feedback on one class. Key on session + author (or the log id).
+  - **C3-3** `FamilyTopics.tsx:266`: `decodeURIComponent` on a broken hash (e.g. `#%E0`) throws and blanks the whole family page (no error boundary). Wrap it in try/catch.
+  - **C3-4** `FamilyTopics.tsx:264`: the jump-to-hash effect runs on every mount, so switching child scrolls back to an old topic. Run it once per page load (a ref).
+  - **C3-5** `FamilyTopics.tsx:283` / `FamilyPage.tsx:148`: topic links and glance tiles only scroll; keyboard focus stays behind. `target.focus({ preventScroll: true })` with `tabIndex={-1}` on the sections.
+  - **C3-6** `family.en.ts:522`: "last 1 classes" / "Attended 1 of the last 1 classes". Handle 1.
+  - **C3-7** `FamilyPage.tsx:157`: the Teacher notes tile says "None yet" while the card below lists "Feedback after class". Count both.
+  - **C3-8** `FamilyPage.tsx:156`: the third tile is labelled Streak / ต่อเนื่อง even when it shows "Learned on N of the last 7 days". Give the fallback its own label.
+- **Notes (no block):**
+  - **N1** `FamilyPage.tsx:195`: "No notes" flashes while feedback loads. Wait for `!feedback.isPending`.
+  - **N2** `family.en.ts:529`: say that only classes the teacher has marked are shown (EN and TH).
+  - **N3** Thai wording: `attendAbsent` "ขาด" → "ขาดเรียน"; `glanceStreak` "ต่อเนื่อง" → "มาเรียนต่อเนื่อง".
+  - **N4** `FamilyPage.tsx:220`: the sections inside the new "Learning" h2 still use h2. Make them h3.
+  - **N5** I will check the attendance pills at 390 px in EN and TH in the live run.
+- **Checked and fine:** the guardian check and org scope (`is_guardian_of`), definer + pinned search_path, revoke/grant, cancelled and future classes skipped, EN/TH key parity.
+
+**O52 (range `df12327d..40515076`): NEEDS FIX (minor).**
+- **O52-1** `TotpCodePage.tsx:270`: if the code is right but the reload after it fails, nothing happens. `refresh()` swallows the failure, so the page stays on the code form with no message. Return `load()`'s result and show "could not connect".
+- **O52-2 (copy is not true)** `auth.en.ts:73` / `auth.th.ts:72`: "Someone who learns your password still cannot get in". Only the web pages and the two password edge functions ask for the code; no RLS needs aal2. Say "much harder for someone else to use your account" (and natural Thai), or add aal2 RLS first.
+- **O52-3 (copy is not true)** `auth.en.ts:92` + TH: `lostAsk` says another admin can remove a lost device. Nothing in the app does that. Name the Owner only, until an admin-side removal exists.
+- **O52-4** `TwoStepPage.tsx:132`: focus falls to `<body>` when the remove ask opens or is cancelled, and "Remove this device?" is not announced. Move focus to "Yes, remove", and back to Remove on Cancel.
+- **O52-5** `AccountControls.tsx:28`: the new top-bar link may overflow at 360–390 px (TH is long and nowrap). I will check it live; icon-only below 1100 px is the easy fix if it does.
+- **Notes (no block):**
+  - **N1** `AuthProvider.tsx:191`: the level check reads the cached session. Pass `session.access_token` so it asks the server.
+  - **N2** `TotpCodePage.tsx:48`: link the instruction to the code box (`aria-describedby`).
+  - **N3** `auth.th.ts:88`: TH "รอสักครู่" vs EN "a few minutes". Use "รอสักสองสามนาที".
+  - **N4** `TwoStepPage.tsx:112`: step 2 has no Back to see the QR again; Cancel throws the device away.
+  - **N5** `LoginPage.tsx:44`: the code-page redirect drops `?next=/invite`. Pass `state={{ from: back }}`.
+  - **N6** No test covers AuthProvider's level-check wiring (admin → codeNeeded, error → status error, other roles never call it).
+  - **N7** `config.toml` `[auth.mfa]` is local only. A hosted project needs the same settings; add it to the deploy checklist.
+- **Checked and fine:** admin-only gate, fails closed on an error, 2-device limit in config, wrong-code and locked messages, EN/TH key parity.
+
+**Owner question Q-CARD3-1: which teacher reports may show attendance to parents?**
+- **a (Relief's pick):** approved and imported only. This matches the after-class feedback, which also shows approved reports only.
+- **b:** submitted, approved and imported. Parents see the mark sooner, before an admin has checked it.
+
+Claude can fix everything else now and use (a) until the Owner answers.
+
+**Logins** (password `LocalDemo!2026` for all; card 3 at http://127.0.0.1:5197/, O52 at http://127.0.0.1:5198/, both unverified until my live runs):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+Inspect: card 3 is the parent's /family attendance tile and topics; O52 is the admin's two-step sign-in page and code page.
+
+Next: the card 5 tray-side live check on 5196 (f7e25ff5).
