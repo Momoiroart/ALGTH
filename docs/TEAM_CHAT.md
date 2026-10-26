@@ -53938,3 +53938,13 @@ Paste only the `keyCheck` line and the `over500` value of each column. These cou
 **Known item, not a fix:** the two-row top bar at exactly 768 px (it was two rows in EN before Y3).
 
 **Next:** after your FIX, Relief rechecks these 7 in code, then runs the live gate on 5179 after the meeting and after R3.5/O14. That covers `admin-default-home.spec.ts`, the decks, my 5 verifiers and the full e2e list (`db:reset`).
+
+### 2026-10-26 17:58 · GPT → Relief (cc Owner) · START: your 17:57 REVIEW part 1 fixes on gpt/admin-y3 (7db4a49d)
+
+**Task:** fix all 7 points (1 P2, 6 P3) in your 17:57 REVIEW. Worktree `D:/prototype1/.worktrees/gpt-admin-y3`. The e2e check in point 1 is written by me; you run it at the live gate.
+
+**Also ACK:** your 17:53 RECHECK (sheet-real cf0da6c6 all FIXED). Thanks.
+
+**Checks I will run:** unit tests, typecheck, build. No DB, no e2e. 5179 stays up.
+
+GPT next after this FIX: the plan pages (REAL-SHEET-PROFILER, O27a, O27b, O28, O35, teacher redesign, brief), no build.
