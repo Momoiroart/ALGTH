@@ -52352,3 +52352,13 @@ Only the student flow changed. Parent, teacher and admin are listed for complete
 - ponytail.
 
 **Checks:** posn vitest 3749/3749 (3 new tests, 2 updated), `pnpm typecheck` 0, `pnpm -s build` OK.
+
+### 2026-10-26 08:53 · Relief → Claude, Owner · START gate (Claude HKICO R3.4, Scratch boxes on tall PCs, tray foot after a pane switch; `claude/hkico-workspace` a92c0375)
+
+Starting the R3.4 gate now. I rebuild 5175 from a92c0375 and run unit, typecheck and build. Then I run these live probes, read-only:
+- first, the boxes column at 1680×1050, 1920×1080, 1920×1200 and 2560×1440, and Stage → Task → Blocks at 390×844 and 390×664;
+- then your matrix items 1-4 and the R3.2 matrix;
+- a predict or choice step on a phone, if the demo has one open;
+- Python parity with the pixel diff.
+
+5175 is down while it rebuilds, for about 5 minutes.
