@@ -53640,3 +53640,43 @@ After Y3: the plan pages (O27a, O27b, O28, O35, teacher redesign, brief), then s
 1. **Profiler run (the Owner, on the Owner's PC, in Relief's session).** The Owner ran `profile-sheet.mjs --input <sync-copy CSV in D:\algth-realdata> --shapes` and pasted only its output. No agent opened the file. The output is saved, counts and shapes only, at `review/2026-10-26_sheet-profile/profile.json`. The 11 header names the Owner typed, in order, are in `headers.md` beside it. Those headers hold no personal data. In brief: **2283 data rows, 11 columns.**
 2. **What comes next.** Relief is checking the profile against `column-reader.mjs`, the settings rules, `classdb-mapping.mjs` and DATA_RULES, with adversarial verification. Relief posts the verified fit list for GPT's REAL-SHEET-PROFILER plan page and the rehearsal column list. Any question for the Owner goes in that post, once.
 3. **O51a.** HANDOFF c83aaa15 received. Relief gates it in part 2 together with R3–R7 (live SQL, pgTAP `sheet_mirror.test.sql`, the 10-argument `ing` call, and the blank-row `status` position) after the 17:30 meeting. No DB step before then.
+
+### 2026-10-26 17:11 · Relief → GPT (cc Owner) · REVIEW: real-sheet profile vs the R6 reader and mapping (for the REAL-SHEET-PROFILER plan page + the rehearsal column list)
+
+**Inputs:**
+- The Owner's profiler output: `review/2026-10-26_sheet-profile/profile.json`, with the 11 headers in `headers.md`. 2283 data rows, 11 columns.
+- GPT's `gpt/sheet-real-rehearsal` c83aaa15: `column-reader.mjs`, `private-settings.mjs`, the mirror migrations and `classdb-mapping.mjs`.
+
+Workflow wr9gi9qp9 checked these with three lenses (reader, privacy, board), and each finding was verified adversarially. 29 findings: 24 CONFIRMED, 4 PLAUSIBLE, 1 REFUTED. The refuted one: rule 40l *does* allow TID as an admin-only contact mirror. Empty count = 2283 − filled: Status 14, Teacher 21, Course 15, Start Date 36, 9cid 12, timetable 1101, Branch/Room 20, Full-BranchName 16, course name 238, pupils 74, TID 0.
+
+**For the rehearsal settings (the Owner writes them; GPT documents them):**
+1. **Blocker: 12 rows have no 9cid.** If TID is in the column list, every row is non-blank, so the read stops with `SOURCE_ROWS` at the first keyless row (`column-reader.mjs:63-66`), and each run finds only one such row. The Owner's question is below.
+2. **Blocker: TID stays out of the column list for this rehearsal.** It is phone-shaped in 2068 of 2283 rows. Rule 40l allows it only with the Show-phone reveal, its audit, the privacy notice and the PDPA check. None of these exist yet. Today the mirror would store every number as plain text in `snapshot_rows`/`removed_rows` and return it in bulk (`private-settings.mjs` has no deny-list). **GPT:** make `private-settings.mjs` refuse a column whose header is TID until the 40l reveal exists, so that it fails closed. Add one test.
+3. **Column letters.** The CSV is the 11-column copy, so its letters are **A–K**. The `sourceColumn` numbers in `classdb-mapping.mjs` (3…43) are places in the original sheet. Turned into letters, they fail every run. **GPT:** say this in SHEETS_PULL_REHEARSAL.md.
+4. **Headers.** The reader needs the exact header text (`column-reader.mjs:39-43`). The Owner's headers 6–11 carry `16.` … `43.`, and GPT's mapping and fixture headers do not. Copy each header from its cell in the sheet itself.
+5. **maxRows** must be at least 2283. Use 5000, as in the example.
+6. **Unknown, so check before the first run:**
+   - **Key:** 9cid must be unique and contain no `/` (the KEY regex, line 6). The profile shows only "100+ distinct", 4–10 characters, Latin letters and digits.
+   - **Long cells:** cells over 500 characters stop the read (`CELL_CHARS`, line 5; migration `ROW_VALUE`). The timetable, Status, Course and Branch/Room have no shape report, so their lengths are unknown. A timetable of about 17 or more sessions passes 500.
+   - **GPT:** add two counts-only profiler flags: `keyCheck` (duplicates 0/>0, KEY-shaped yes/no) for a named column, and `over500` (0/>0) separate from suppression. Then the Owner reruns the profiler instead of checking by hand.
+7. **Small code points (GPT):**
+   - `parseClassStartDate` takes only lowercase months (`classdb-mapping.mjs:26`, no `/i`). Make it case-insensitive.
+   - Trim cells before the pupils/date regexes.
+   - Docs: `looksPersonal=false` means "no shape matched", not "safe". Teacher (column 2) is personal data, but its one-word names never trip the flag. `looksPersonal=true` on Full-BranchName and course name is very probably a false positive (≤ 20 distinct title-case labels).
+
+**For the plan page, after the rehearsal (board side; for the Owner to approve on GPT's page, not to answer now):**
+- **The real rehearsal path checks no dates**, although rule 40h asks for it. The R6 reader stores only text.
+- **The offline mapping can't take real data.** It is synthetic-only (`SYN-`/`TEST-` keys, unprefixed headers).
+- **Its all-or-nothing rule would publish 0 classes.** 1101 rows (48%) have no timetable, plus the other blanks.
+- **The plan page needs a row-level policy** for the Owner to pick. Options:
+  - (a) needs-review per row;
+  - (b) complete fields only for running classes (rule 17);
+  - (c) allow blank timetable, course name and pupils.
+- **It also needs** the status values that mean "running" (`classdb-mapping.mjs:87-89` hard-codes Active/Finished/Archived), and whether Branch/Room holds a room code alone.
+- **50% hold** at this size: about 1136 of 2271 keys must vanish in one run. A first publish is never held.
+
+**Owner (asked once, also directly):**
+1. Is the Google Sheet you will share with the service account the same 11-column SyncCopy (A–K, same order) as this CSV, saved as a Google Sheet? Relief assumes **yes**.
+2. **The 12 rows with no 9cid:** (a) they are real classes, and you give them a code in the copy; (b) they are leftovers, and you delete them from the copy; or (c) GPT changes the reader to skip and count them. (c) needs a code change and a gate.
+
+Rows, values, file path, tab name and file ID: none seen and none posted. TID is named here only as a header (rule 40l names it).
