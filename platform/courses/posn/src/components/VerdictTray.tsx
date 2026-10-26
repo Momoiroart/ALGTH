@@ -132,7 +132,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   </button>;
   return (
     <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
-      {anchor && <>{tools}{toggle}</>}
+      {anchor && (mode === 'sheet' ? <>{toggle}{tools}</> : <>{tools}{toggle}</>)}
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && <span className="py-verdict-friend" aria-hidden="true">{friend}</span>}

@@ -1117,12 +1117,14 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
   type Seen = { bottom: number; width?: number };
   let shown: Record<string, Seen[]> = {}; let tall = 0; let asked: string[] = []; let watched: unknown[] = []; let resize = () => {};
   const proto = Node.prototype as unknown as Record<string, unknown>;
+  let marks: Record<string, string> = {};
   const host = {
-    getBoundingClientRect: () => ({ bottom: 80 }),
+    getBoundingClientRect: () => ({ top: 40, bottom: 80 }),
+    setAttribute: (name: string, value: string) => { marks[name] = value; }, removeAttribute: (name: string) => { delete marks[name]; },
     querySelectorAll: (selector: string) => (shown[selector] ?? []).map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - 40, bottom: each.bottom, width: each.width ?? 100, height: 40 }) })),
   };
   beforeEach(() => {
-    asked = []; watched = [];
+    asked = []; watched = []; marks = {};
     proto.closest = (selector: string) => { asked.push(selector); return host; };
     proto.hasAttribute = function (this: Node, name: string) { return name in this.attributes; };
     Object.defineProperty(Node.prototype, 'scrollHeight', { configurable: true, get: () => tall });
@@ -1135,63 +1137,106 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     return () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string> | undefined)?.['--tray-top'];
   };
 
-  it('a short panel sits 16px under the lowest anchor on screen (a hidden one does not count)', async () => {
+  // Card 5: under 1024 the tray is a sheet standing on the foot; --tray-top is how high it may grow (8px under the lowest
+  // anchor, or 8px under the task nav when folded to its strip or made bigger).
+  it('a short panel may grow to 8px under the lowest anchor on screen (a hidden one does not count)', async () => {
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 80 }, { bottom: 140 }, { bottom: 600, width: 0 }] }; tall = 100;
     const top = await tray(TRAY_ANCHOR);
     expect(asked).toEqual(['.py-player']);
-    expect(top()).toBe('156px');
+    expect(top()).toBe('148px');
+    const box = dom.all().find(each => each.attributes.class === 'py-tray')!;
+    expect(box.attributes['data-place']).toBe('sheet');
+    expect(box.attributes['data-dock']).toBeUndefined();
+    expect(marks).toEqual({}); // the player gives no side room to a sheet
   });
-  it('a tall panel rises only until 120px of it end 16px above the screen\'s foot (R3.1), never over the task nav; it is placed again on a resize', async () => {
+  it('a tall panel rises only until 120px of it end 8px above the screen\'s foot (R3.1), never over the task nav; it is placed again on a resize', async () => {
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 640 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
-    expect(top()).toBe('656px'); // under the replay: 120px of it still end 16px above the foot (800)
+    expect(top()).toBe('648px'); // under the replay: 120px of it still end 8px above the foot (800)
     expect(watched).toHaveLength(4); // the player, the panel, the tray and (R2.1) the game slot
     tall = 750; await act(async () => { resize(); });
-    expect(top()).toBe('656px'); // the rest scrolls inside the panel
+    expect(top()).toBe('648px'); // the rest scrolls inside the panel
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
-    expect(top()).toBe('316px');
+    expect(top()).toBe('308px');
   });
   it('R3.2 (Relief R3.1 P2-3): with no room for 120px under the lowest anchor the verdict is the tab under it; opened, it may rise', async () => {
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 130 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
     const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
     expect(box().attributes['data-folded']).toBe('true');
-    expect(top()).toBe('711px'); // 8px under the replay, not 664 over it
+    expect(top()).toBe('88px'); // the one-line strip on the foot, under the replay, not a panel over it
     await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
     expect(box().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('664px'); // the child opened it: 800 - 120 - 16
+    expect(top()).toBe('672px'); // the child opened it: 800 - 120 - 8
     // A low task nav: never over it.
     shown = { '.py-tasknav': [{ bottom: 700 }], '.py-panes': [{ bottom: 750 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; await act(async () => { resize(); });
-    expect(top()).toBe('716px');
+    expect(top()).toBe('708px');
     // Room again (another pane): it stays open, as the child left it.
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 130 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
     expect(box().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('316px');
+    expect(top()).toBe('308px');
   });
-  it('R3.3 (Relief R3.2 P2-A): on the panes the Run row under the anchors is the foot; the open panel ends 16px above it', async () => {
+  it('R3.3 (Relief R3.2 P2-A): on the panes the Run row under the anchors is the foot; the open sheet stands on it', async () => {
     const foot = () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>)['--tray-foot'];
     // A short phone's Blocks pane: Run's row starts at 523 (bottom 563); the panes end at 150.
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 150 }], '.pc-run-row': [{ bottom: 563 }] }; tall = 400;
     const top = await tray(TRAY_ANCHOR);
-    expect(top()).toBe('166px');
-    expect(foot()).toBe('523px'); // pysteps.css: max-height = foot - top - 16, so the panel ends at 507
+    expect(top()).toBe('158px');
+    expect(foot()).toBe('523px'); // pysteps.css: the sheet's bottom is the foot and its max-height foot - top
     // A Run row above the lowest anchor (not under it) or off the screen is no foot.
     shown = { ...shown, '.pc-run-row': [{ bottom: 120 }] }; await act(async () => { resize(); });
     expect(foot()).toBe('800px');
-    // Under the replay with less than 152px to the Run row: the tab, 8px under the replay.
+    // Under the replay with less than 152px to the Run row: the strip on the Run row.
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 400 }], '.pc-run-row': [{ bottom: 563 }] }; tall = 200;
     await act(async () => { resize(); });
     expect(dom.all().find(each => each.attributes.class === 'py-tray')!.attributes['data-folded']).toBe('true');
-    expect(top()).toBe('408px');
+    expect(top()).toBe('88px');
+    expect(foot()).toBe('523px');
   });
-  it('R3.3 (Relief R3.2 P2-C): with no panes (a PC) a short screen still opens each verdict, and no foot is set', async () => {
+  it('Card 5: from 1024 (a PC) each verdict opens as the whole right side from the player\'s top, no foot; Move switches the side and keeps it', async () => {
     (window as { innerWidth?: number }).innerWidth = 1024; // R3.5 (Relief R3.4 P3-3): the boundary, a PC
-    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-run-row': [{ bottom: 760 }] }; tall = 200;
-    const top = await tray(TRAY_ANCHOR);
-    const box = dom.all().find(each => each.attributes.class === 'py-tray')!;
-    expect(box.attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('664px'); // 800 - 120 - 16, as before R3.2
-    expect((reactProps(box).style as unknown as Record<string, string>)['--tray-foot']).toBeUndefined();
+    const store: Record<string, string> = {};
+    (window as { localStorage?: unknown }).localStorage = { getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } };
+    try {
+      shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-run-row': [{ bottom: 760 }] }; tall = 200;
+      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { left: 'Move to left', right: 'Move to right', bigger: 'Bigger', smaller: 'Smaller' } })); });
+      const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+      const style = () => reactProps(box()).style as unknown as Record<string, string>;
+      expect(box().attributes['data-folded']).toBeUndefined();
+      expect(style()['--tray-top']).toBe('40px'); // the player's top
+      expect(style()['--tray-foot']).toBeUndefined();
+      expect([box().attributes['data-place'], box().attributes['data-dock']]).toEqual(['side', 'right']);
+      expect(marks).toEqual({ 'data-dock': 'right' }); // the work moves over for it
+      expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-grow'))).toBe(false);
+      const move = () => dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-move'))!;
+      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-move', 'trace-btn py-tray-toggle']);
+      await press(move());
+      expect(box().attributes['data-dock']).toBe('left');
+      expect(marks['data-dock']).toBe('left');
+      expect(store['posn.tray-side']).toBe('left');
+      await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+      expect(marks).toEqual({ 'data-dock': 'left', 'data-dock-folded': '' }); // its full-height tab keeps a slim room
+      expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-move'))).toBe(false);
+    } finally { delete (window as { localStorage?: unknown }).localStorage; }
+  });
+  it('Card 5: under 1024 Bigger lets the sheet grow to the task nav for this verdict only', async () => {
+    (window as { innerWidth?: number }).innerWidth = 1023;
+    shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 200;
+    const render = (verdictKey: number) => act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { left: 'Move to left', right: 'Move to right', bigger: 'Bigger', smaller: 'Smaller' } })); });
+    await render(1);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    const top = () => (reactProps(box()).style as unknown as Record<string, string>)['--tray-top'];
+    const grow = () => dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-grow'))!;
+    expect(top()).toBe('308px');
+    expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle', 'trace-btn py-tray-grow']);
+    expect(grow().textContent).toContain('Bigger');
+    await press(grow());
+    expect(box().attributes['data-big']).toBe('true');
+    expect(top()).toBe('88px');
+    expect(grow().textContent).toContain('Smaller');
+    await render(2); // a new verdict arrives at half
+    expect(box().attributes['data-big']).toBeUndefined();
+    expect(top()).toBe('308px');
   });
   it('R3.4 (Relief R3.3 P3): a block step with no panes under 1024 (predict, choice) still gets the tab on arrival', async () => {
     (window as { innerWidth?: number }).innerWidth = 1023; // R3.5 (Relief R3.4 P3-3): one under the boundary
@@ -1199,14 +1244,15 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     const top = await tray(TRAY_ANCHOR);
     const folded = () => dom.all().find(each => each.attributes.class === 'py-tray')!.attributes['data-folded'];
     expect(folded()).toBe('true');
-    expect(top()).toBe('711px');
+    expect(top()).toBe('88px');
     // R3.5 (Relief R3.4 P3-2): the child scrolls, so there is room under the anchor: the tab stays a tab.
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; await act(async () => { resize(); });
     expect(folded()).toBe('true');
-    expect(top()).toBe('308px');
+    expect(top()).toBe('88px');
     // Opened by the child, it stays open; a new verdict with room arrives open.
     await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
     expect(folded()).toBeUndefined();
+    expect(top()).toBe('308px');
     await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'right', verdictKey: 2, label: 'Right!', tab: 'Right!', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
     expect(folded()).toBeUndefined();
   });
@@ -1215,12 +1261,12 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 100;
     const top = await tray(TRAY_ANCHOR);
     const folded = () => dom.all().find(each => each.attributes.class === 'py-tray')!.attributes['data-folded'];
-    expect(folded()).toBe('true'); expect(top()).toBe('711px'); // the first verdict's latched tab
+    expect(folded()).toBe('true'); expect(top()).toBe('88px'); // the first verdict's latched strip
     // The page moves with no scroll or resize event (the game slot settles), then a second "not yet" arrives.
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] };
     await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 2, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
     expect(folded()).toBeUndefined(); // room now: the new verdict opens, not the old latched tab
-    expect(top()).toBe('316px'); // and sits 16px under the anchor, not at the first verdict's 711
+    expect(top()).toBe('308px'); // and may grow to 8px under the anchor, not only to the first verdict's strip
   });
   it('R3.4 (Relief R3.3 P2-1): a pane switch places it again, so the Run row the new pane shows is the foot', async () => {
     const kept = globalThis.MutationObserver; const seen: { fire: () => void; node: unknown; options: MutationObserverInit }[] = [];
@@ -1292,32 +1338,33 @@ describe('HKICO R2.1: a block step\'s side tray is placed again as its stage cha
     await press(button(t.runCode));
     expect(slot.all().some(each => names(each).includes('pc-replay'))).toBe(true);
     expect(slot.all().some(each => names(each).includes('pc-ev-line'))).toBe(true);
-    expect(top()).toBe('96px'); // nothing measured in the slot yet: 16px under the nav
+    expect(top()).toBe('88px'); // nothing measured in the slot yet: 8px under the nav
     // R3.1 (Relief R3 P2-4): the replay and the sentence take rows the slot kept, so the slot's size does not change; their
     // nodes arriving place the tray under the sentence, with no resize.
     expect(mutations.map(each => [each.node, each.options])).toEqual([[slot, { childList: true, subtree: true }], [slot.parentNode, { attributes: true, attributeFilter: ['data-pane'] }]]);
     bottoms = { ...bottoms, 'pc-replay': 400, 'pc-ev-line': 440 }; await act(async () => { mutations.forEach(each => each.fire()); });
-    expect(top()).toBe('456px');
+    expect(top()).toBe('448px');
     // R3.2 (Relief R3.1 P2-4): the runner line under the replay (Blockly in Thai at 1024) is cleared too.
     bottoms = { ...bottoms, 'py-runner-now': 480 }; await act(async () => { mutations.forEach(each => each.fire()); });
-    expect(top()).toBe('496px');
+    expect(top()).toBe('488px');
     // The blocks pane hides the stage (zero size): back under the nav.
     bottoms = { 'py-tasknav': 80 }; await resized(slot);
-    expect(top()).toBe('96px');
+    expect(top()).toBe('88px');
     // R3.2 (Relief R3.1 P2-3): a sentence low on the screen (a phone's Screen pane) leaves no room for 120px of panel, so the
-    // verdict is the tab 8px under it (no height here); opened by the child, the panel (100px) rises to end 16px above the foot.
+    // verdict is the strip on the foot; opened by the child, the sheet (100px) may grow until it ends 8px above the foot.
     bottoms = { ...bottoms, 'py-panes': 120, 'pc-ev-line': 760 }; await resized(slot);
     expect(tray().attributes['data-folded']).toBe('true');
-    expect(top()).toBe('768px');
+    expect(top()).toBe('88px');
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('684px');
+    expect(top()).toBe('692px');
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBe('true');
     await resized(tray());
-    expect(top()).toBe('768px');
-    // A scroll moves the sentence up.
+    expect(top()).toBe('88px');
+    // A scroll moves the sentence up; the strip the child folded stays a strip.
     bottoms = { ...bottoms, 'pc-ev-line': 300 }; await act(async () => { scrolls.forEach(each => each()); });
-    expect(top()).toBe('316px');
+    expect(tray().attributes['data-folded']).toBe('true');
+    expect(top()).toBe('88px');
   });
 });
