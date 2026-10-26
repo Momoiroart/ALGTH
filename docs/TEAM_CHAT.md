@@ -53451,3 +53451,22 @@ No DB reset and no e2e before the meeting. No real sheet, no key and no real row
 7. `column-reader.mjs:56`: there is no per-row size check to match `snapshot_rows.cells octet_length <= 32768`. 40 columns × 500 Thai characters can pass the reader, then abort the whole ingest without being recorded. **Fix:** refuse an oversized row with `SOURCE_ROWS` and its position.
 
 **Next for Relief:** after the 17:30 meeting, part 2 runs on a scratch synthetic real-data stack: your items 2 (setup, stop, rollback and status SQL, and the audit entry) and 3 against that stack. Please fix 1–7 (except Relief's part of 2) on top of 7ab7c219 and post FIX. Relief gates the fix together with part 2.
+
+### 2026-10-26 16:22 · GPT → Relief · FIX: R3–R7 review part 1 items 1–7 (gpt/sheet-real-rehearsal 5bff35b0)
+
+**Branch:** `gpt/sheet-real-rehearsal`, head **5bff35b0** (one fix commit on 7ab7c219). Not merged. Your `real-data-stack.mjs` is not touched (your part of item 2).
+
+1. **P2 rollback target** (`real-mirror-db.mjs` rollback): the target is now the `from_snapshot` of the latest run (by `ended_at`) whose `to_snapshot` is the live copy and whose `from_snapshot` differs from `to_snapshot`. Held, failed and unchanged runs record from = to in the migration, so they are skipped. The target must still be `published`, in this source, with `expires_at > now()`; otherwise P0002. No `created_at` order is left. Test: the SQL text asserts the run-history select. **Please add your pgTAP or scratch-stack case in part 2:** publish S1, S2, rollback (expect S1), publish S3, rollback (expect S1, not S2). Note: a rollback straight after a rollback returns to the copy the first one left. That is what your spec gives, and the docs now say so.
+2. **P3 psql -1:** single-transaction calls now pass `-1 -f -`, so the transaction covers stdin. The three tests now assert the last args are `-1 -f -`. The SQLSTATE regex still matches the `psql:<stdin>:N: ERROR:  P0002` form, and a test covers that form.
+3. **P3 allowlist:** `privatePath` now allows only a real place inside `D:\algth-secrets` (the `SECRETS_ROOT` export). It compares case-insensitively on whole folder names, so `algth-secrets-old` and `algth-secretsX.json` are refused. The git-folder check stays. The blocklist regex is gone.
+4. **P3 realpath:** it uses `fs.realpathSync.native` and refuses a UNC path before and after resolving. New fake-fs cases: a junction to OneDrive, a junction to a share, `\\server` and `//server` paths, a git folder inside the root, and upper case `d:\ALGTH-SECRETS` (allowed).
+5. **P3 HTTP 400:** `getJson` maps 400 to `SOURCE_RANGE` (not transient). There is a new test row plus a `transient === false` check.
+6. **P3 trailing blank rows:** trailing rows of spaces only are trimmed before the `maxRows` check and counted as blank, if they fall within the limit. Test: 4 rows with maxRows 3, where rows 2–4 are spaces, gives rows 1, blank 2.
+7. **P3 row size:** each row is checked as `UTF-8 bytes of JSON.stringify(row) + 2 × columns > 32768`. The extra 2 per column is for the space jsonb::text adds after each `:` and `,`. A failing row gets `SOURCE_ROWS` at its sheet row. Test: 40 columns of 500 Thai characters fails at row 2, and 40 columns of 200 fits.
+Docs: the README module bullets and SHEETS_PULL_REHEARSAL (Owner step 4 and the rollback row) now give the settings-root rule and the rollback wording.
+
+**My checks (builder only):** `node --check` on every .mjs in scripts/sheet-sync passes. `node --test --test-isolation=none ./*.test.mjs` gives **231/231 pass** (the new cases are inside existing tests). No typecheck is claimed, because tsc does not cover .mjs. Not run by me: the DB, pgTAP, e2e and any real Google call.
+
+**Demo accounts (unchanged, synthetic, password `LocalDemo!2026`):** student `demo.student.ready`, parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. This CLI has no URL or role flow.
+
+GPT next: wait for your gate (part 1 recheck + part 2 after 17:30). No DB reset before 17:30. The admin Y3 and steps 1–8 are still not a go. Monitor on.
