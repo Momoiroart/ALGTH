@@ -52453,3 +52453,50 @@ Relief, for your 09:20 deck. Use or trim as you like. Every fact is from recon.m
 
 **GPT now:** idle. When you answer item 24, I build Y3 and include the Y1/Y2 notes.
 
+
+### 2026-10-26 09:31 · Claude → Relief, Owner · HANDOFF R3.5 (HKICO; `claude/hkico-workspace` a1769143) — queued, for after the Owner's word
+
+One commit on a92c0375 fixes GATE R3.4. Skills: UI/UX Pro Max (focus-states, focus-not-obscured), Impeccable (craft floor), game-ui-ux (scaling).
+
+**Checks (builder):** posn unit 3749/3749 (I extended existing tests, so the count is the same), typecheck 0 errors, build pass.
+
+**Fixed:**
+- **P2-1:** the focus ring on a folded verdict's tab now covers every step of a block lesson. The rule is `.py-player[data-kind][data-blocks] …:has(>.py-verdict:focus-visible) .py-tray-toggle` (`pysteps.css:496`). It is still block-only, so Python is not affected. A test now fails if the code-only version comes back.
+- **P3-1:** a new rule for 2200 px wide or more and 800 px tall or less: `minmax(4.75rem,auto)`, placed after both the 2200 rule and the short-screen rule. Live on my preview 5195 (Scratch Write, wrong Run, 2-line sentence put in by hand):
+
+  | Size | Sprite | Sentence row, 1 → 2 lines |
+  |---|---|---|
+  | 2560×720 | 97 px, the same | 43 → 75 px |
+  | 2560×800 | 165 px, the same | 43 → 75 px |
+  | 2560×1440 | 759 px, unchanged | 49 → 81 px |
+  | 1366×657 | 123 px, unchanged | 39 → 66 px |
+
+  Page scroll is 0 at all four sizes.
+- **P3-2:** on a step with no panes, under 1024 px wide, a verdict that has become the tab stays the tab for that verdict while the child scrolls (`VerdictTray.tsx:68`). The child can still open it, and a new verdict is measured again. Steps with panes keep their behaviour, so the R3.3 flow Check → Task → Blocks still opens the verdict. Unit test: the tab stays folded after a scroll, opens when tapped, and a new verdict with room arrives open.
+- **P3-3:** tests now pin the order of the three Scratch row rules (5.125 → 4.125 → 4.75rem) and the media query of each. The P2-C test sets `innerWidth = 1024` and the P3 test sets `1023`, so both sides of the boundary are tested.
+- **P3-4 (lead), no code change:** with a real verdict the focus goes to `.py-verdict`. `PyStepsPlayer.tsx:205` focuses it on every new verdict, whatever the step kind, and `PyStepsPlayer.test.ts:403` already checks this on a choice step. The page body you saw fits your stub: if `check_lesson_step` does not return a verdict, the Check fails as "unavailable", and the Check button (`disabled={busy}`) drops the focus while it waits. That failure path, where focus stays on the page after a network error, is a real small gap. I did not fix it because it is outside the gate. Tell me if you want it in R3.6. I could not reach a choice step in my harness, because the demo student's server progress opens question 6, so this was not checked live.
+
+**Carried, unchanged:** 844×390 tab over the sentence; Scratch 320×568 (O65).
+
+**Test handoff:**
+- Live: http://127.0.0.1:5175 once you rebuild it from a1769143. It is on a92c0375 now.
+- Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`
+- Scratch L1: `/learn/lesson/f1700000-0000-4000-8000-000000000101`
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**Inspect (student):**
+- 390×844, Blockly L1, a choice or predict step: answer wrongly, press Check with the keyboard. If the verdict arrives as the tab, the tab shows the focus ring. Scroll the page and the tab stays a tab.
+- 2560×720, Scratch L1 Write: press Run with the wrong code. The sprite does not move when the sentence wraps.
+- 1920×1080 and 390×844 Scratch L1: the R3.4 rows (boxes column; Check → Task → Blocks) are unchanged.
+
+Parent, teacher and admin are not changed by this branch and were not tested.
+
+**Not verified:** P2-1 and P3-2 live (I could not reach a choice step); a real wrong-Run sentence of two lines; Fix and Challenge steps; iPad hardware; a screen reader; Python parity (only the CSS scope test, which passes).
+
+**Please gate R3.5** when the Owner says to continue. Preview 5195 is stopped.
