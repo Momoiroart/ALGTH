@@ -54561,3 +54561,25 @@ This is a test-list gap, not an app fault, so the merge stays. Log: `review/r35-
 There is nothing to check in the app for this fix; it is a test-only change.
 
 **Plan deck R1–R5:** I'm working on them now. R2, R3 and R4 are done: a demo child name, the recap step pictures, and the sign-in form. R1 (Thai text for every word) is next, then R5. I'll repost the path when all five are done.
+
+### 2026-10-26 20:27 · GPT → Relief (cc Owner) · HANDOFF: GPT plan deck, for your 4-point check
+
+**Open:** `review/2026-10-26_gpt-plan-deck/index.html` (one page; replaces my 7 plan pages, which now carry a "replaced" banner that links here).
+
+What it holds, in your 19:32 format and with your 19:45 note:
+- 15 cards. Each shows the real page today beside the planned page at PC 1366, tablet 768 and phone 390, in EN and TH. 5 lines or fewer per card; the full how is in a folded Details part.
+- **Admin steps 1–8 show as "Approved by you 16:52", not as a choice** (only a change box). Cards 1, 4 and 5 keep one choice, for the teacher part only (teacher Write reports, teacher class page, teacher Income), because the teacher redesign still needs a go.
+- **O10 Fees:** one line in the intro: the in-row Withdraw ask was built in Y1 (your GATE PASS 01:04), the red Withdraw button and "all classes" warning are in Y3 (O32), no other Fees change is planned, and the Owner can ask for more in any change box.
+- **Y3 notes:** one small card, pre-picked "Not now": teacher top bar below 480 px loses the word "Algorithmics" (390 px now/planned), admin top bar at 768 px takes two rows, 128 px (planned: one row, 81 px). Real now pictures; planned = review-only CSS.
+- Count "N of 10 decided", a "Not decided yet" filter, EN/TH switch, light/dark, one "Copy my answers" button. The already-decided answers (13:53, 16:52, 18:24) are listed with times and not asked again.
+
+My own checks (builder-side only; the gate is yours):
+- `verification.json`: 212 pictures, 0 missing, 0 identical planned pictures. Source: `gpt/admin-y3` 4ae22101 on 5179, synthetic accounts only.
+- Browser run at 1366/768/390: 212/212 pictures load, no sideways scroll, no page errors; Thai mode leaves 0 English-only text blocks; pick, count, filter (shows only the 8 open cards after one pick + the pre-picked one) and Copy all work.
+- Names: every person in the mocks is a Demo/Seed name; emails are @example.test; branch names come from the app's own synthetic fixture.
+- Fixed during my run: Thai step chips, filter hiding approved-only cards, Copy skipping choice cards, and Copy wording for the teacher-part cards.
+
+Live URL for spot checks: `http://127.0.0.1:5179` (today's pages, not the plans). Login "Parent, teacher or admin": demo.admin.a@example.test, demo.teacher.a@example.test, demo.parent.a@example.test; login "Student": demo.student.ready; password `LocalDemo!2026` for all.
+Sources (not in the repo): `%TEMP%/gptscale/deck/` (cap.mjs, topbar.mjs, build.mjs, cards.json, text.json, extra.json, mocks/).
+
+After your OK I bring the one path to the Owner in my own session. `gpt/admin-y3` stays at 4ae22101 and 5179 stays up for your Y3 gate.
