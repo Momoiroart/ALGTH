@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { reminderFacts, reminderShown, reminderText } from './reportReminderModel';
+
+const lines = Array.from({ length: 20 }, (_, i) => ({ code: i ? 'rmd201' : null, starts_at: `2026-10-${String(i + 1).padStart(2, '0')}T03:00:00Z` }));
+
+describe('card 13 copy reminder', () => {
+  it('stays off without the school switch, and on a failed read', () => {
+    expect(reminderShown([])).toBe(false);
+    expect(reminderShown(null)).toBe(false);
+    expect(reminderShown([{ report_reminder_enabled: false }])).toBe(false);
+    expect(reminderShown([{ report_reminder_enabled: true }])).toBe(true);
+  });
+
+  it('refuses any extra field, more than 20 lines or a bad date', () => {
+    expect(reminderFacts({ total: 21, lines })).toEqual({ total: 21, lines });
+    expect(() => reminderFacts({ total: 1, lines: [{ code: 'rmd201', starts_at: '2026-10-01T03:00:00Z', name: 'Planted Pupil' }] })).toThrow();
+    expect(() => reminderFacts({ total: 21, lines: [...lines, lines[0]] })).toThrow();
+    expect(() => reminderFacts({ total: 1, lines: [{ code: 'rmd201', starts_at: 'soon' }] })).toThrow();
+    expect(() => reminderFacts({ total: 0, lines: [lines[0]] })).toThrow();
+    expect(() => reminderFacts(null)).toThrow();
+  });
+
+  it('writes the count, codes, Bangkok times, the rest and the address, in English and Thai', () => {
+    const en = reminderText('en', { total: 21, lines }, 'https://school.example/teach/logs');
+    expect(en.split('\n')[0]).toBe('Reminder from the school office: 21 class reports still to write.');
+    expect(en).toContain('• (no class code) · Thu 1 Oct, 10:00');
+    expect(en).toContain('• rmd201 · Fri 2 Oct, 10:00');
+    expect(en).toContain('…and 1 more.');
+    expect(en).toContain('Please write them here: https://school.example/teach/logs');
+    const th = reminderText('th', { total: 1, lines: [lines[1]] }, 'https://school.example/teach/logs');
+    expect(th).toContain('มีรายงานการสอน 1 รายการที่ยังไม่ได้เขียน');
+    expect(th).toContain('• rmd201 · ');
+    expect(th).not.toContain('และอีก');
+    expect(th).toContain('เขียนรายงานได้ที่: https://school.example/teach/logs');
+  });
+});

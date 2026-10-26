@@ -18,6 +18,14 @@ export const logPageEn = {
   dates: 'Dates', allDates: 'All dates', earlier: 'Earlier dates', later: 'Later dates',
   teachers: 'Teacher', allTeachers: 'All teachers',
   ownReport: 'Write my own report',
+  // Card 13: Copy reminder, pasted by the admin into their own chat; the app sends nothing.
+  copyReminder: 'Copy reminder', copyAgain: 'Copy again', close: 'Close', textIn: 'Text language', reminderLabel: 'Reminder text',
+  reminderHelp: 'Paste it into your own chat with this teacher. The app sends nothing.',
+  reminderCopied: 'Copied. Paste it into your chat with this teacher.',
+  reminderSelect: 'Copying did not work. The text is selected: press Ctrl+C, or hold it and choose Copy.',
+  reminderOff: 'Copy reminder is switched off.',
+  reminderDenied: 'Only admins can copy a reminder.',
+  reminderFailed: 'The reminder could not be made. Try again.',
 };
 export const logPageTh: typeof logPageEn = {
   line: (waiting, ready) => waiting ? `${waiting} รายงานรอตรวจ · พร้อมอนุมัติ ${ready}` : 'ไม่มีรายงานรอตรวจ',
@@ -37,6 +45,13 @@ export const logPageTh: typeof logPageEn = {
   dates: 'ช่วงวันที่', allDates: 'ทุกวันที่', earlier: 'ช่วงก่อนหน้า', later: 'ช่วงถัดไป',
   teachers: 'ครู', allTeachers: 'ครูทุกคน',
   ownReport: 'เขียนรายงานของฉัน',
+  copyReminder: 'คัดลอกข้อความเตือน', copyAgain: 'คัดลอกอีกครั้ง', close: 'ปิด', textIn: 'ภาษาของข้อความ', reminderLabel: 'ข้อความเตือน',
+  reminderHelp: 'วางในแชตของคุณกับครูท่านนี้เอง แอปไม่ส่งอะไร',
+  reminderCopied: 'คัดลอกแล้ว วางในแชตกับครูท่านนี้ได้เลย',
+  reminderSelect: 'คัดลอกไม่สำเร็จ ข้อความถูกเลือกไว้แล้ว กด Ctrl+C หรือกดค้างแล้วเลือกคัดลอก',
+  reminderOff: 'ปุ่มคัดลอกข้อความเตือนปิดอยู่',
+  reminderDenied: 'เฉพาะแอดมินเท่านั้นที่คัดลอกข้อความเตือนได้',
+  reminderFailed: 'สร้างข้อความเตือนไม่สำเร็จ ลองอีกครั้ง',
 };
 
 export const auditPageEn = {

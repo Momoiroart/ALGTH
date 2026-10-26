@@ -33,6 +33,8 @@ import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
 import { ReportFilterButtons } from './admin-v2/ReportFilterButtons';
 import { adminReportGroups, daysSince, inReportFilter, missingByTeacher, type ReportFilter } from './admin-v2/reportGroupsModel';
 import { MeetingTeacher } from './CalendarTab';
+import { CopyReminder } from './admin-v2/CopyReminder';
+import { reminderShown } from './admin-v2/reportReminderModel';
 import './admin-v2/catalog-pages.css';
 import './admin-v2/class-page.css';
 import './admin-v2/teacher-today.css';
@@ -254,6 +256,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
         <strong><ClipboardList size={18} aria-hidden="true" /><span><MeetingTeacher profiles={data.profiles} teacherId={teacherId} paused={copy.frozen} /></span></strong>
         <span>{lp.missingLine(sessions.length, shortDay(sessions[0].starts_at))}</span>
         <Link to={`/admin/classes?class=${encodeURIComponent(sessions[0].class_id)}`}>{lp.openClass}</Link>
+        {reminderShown(data.ops_settings) && <CopyReminder teacherId={teacherId} />}
       </li>)}</ul>
     </>}
     <h3 className="admin-log-group">{lp.sentBack(backShown.length)}</h3>

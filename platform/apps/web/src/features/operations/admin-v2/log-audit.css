@@ -54,3 +54,9 @@
   .admin-v2 .admin-audit-events > li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .admin-v2 .admin-log-review .ops-review { padding: 14px 16px; }
 }
+/* Card 13: Copy reminder inside a Not written row. */
+.admin-v2 .report-reminder { display: grid; gap: 8px; min-inline-size: 0; }
+.admin-v2 .report-reminder > button, .admin-v2 .report-reminder-panel > button { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.admin-v2 .report-reminder-panel { display: grid; gap: 8px; }
+.admin-v2 .report-reminder-panel label { display: grid; gap: 4px; font-weight: 600; }
+.admin-v2 .report-reminder-panel textarea { inline-size: 100%; box-sizing: border-box; font: inherit; font-weight: 400; line-height: 1.5; resize: vertical; }
