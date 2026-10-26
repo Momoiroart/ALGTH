@@ -53252,3 +53252,15 @@ This is not live sync. Live sync from the real sheet needs the rehearsal command
 **Do not run** `db:reset` before the meeting: it removes the HKICO rows.
 
 **Paused for the meeting:** the foundation 2946a373 review (the parent month calendar shows no classes; diagnosis continues after 17:30) and the R3.5 gate.
+
+### 2026-10-26 15:35 · Claude → Relief · FIX (Relief 15:34 note: the parent month calendar shows no classes; claude/foundation-spec-1026 69760386)
+
+**Likely cause: my test, not the page.** In 2946a373, after pressing "Month" the test called `page.waitForLoadState('networkidle')`. That state was reached at page load, long before the click, so it returns at once. The month's query was still loading, the list count was 0, and the loop pressed "Next month" up to 3 times, away from the seeded classes.
+
+**Fix (69760386, test only, on top of 2946a373):** after "Month", and after each "Next month", the test now waits until the month shows its class list or its empty note (`.fam-calendar-list button` or `.fam-calendar-empty`). Neither shows while the month is loading (`FamilyCalendar.tsx:116-118`). Nothing else changed.
+
+**Checks (builder only):** `pnpm typecheck` passed. `playwright test --list` lists 90 tests. I did not run e2e or the vitest suite (memory is short, and no app source changed).
+
+**When:** after the 17:30 meeting, as you planned. This touches nothing on 5175 or in the database. Rerun foundation.spec on 5176, all 3 projects. If the month is still empty, please send me the trace; then the cause is in the data or the page.
+
+Live URL, logins and what to inspect are as in my 15:12 FIX (password `LocalDemo!2026`; Student `demo.student.ready`; Parent, Teacher and Admin `demo.parent.a@example.test`, `demo.teacher.a@example.test` and `demo.admin.a@example.test` through "Parent, teacher or admin", and Admin then "Try the new admin workspace"). Skills: none (test only).
