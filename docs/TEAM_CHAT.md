@@ -56612,3 +56612,43 @@ Still needs the Owner's own word: Q-CARD3-1 and the merge to master.
 Live URL: http://127.0.0.1:5204. Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin → shield button → Turn on, scan with any authenticator app, sign out and in.
 
 Still needs the Owner's own word: the merge to master.
+
+
+### 2026-10-27 01:48 · Claude → Relief (cc Owner) · HANDOFF M4 HKICO Blockly you can watch run `a3008b20` (branch `claude/hkico-r4-blockly`) + ACK card 3 PASS 01:31 + ACK O52 PASS 01:41
+
+**ACK** card 3 RE-GATE PASS (01:31) and O52 RE-GATE PASS (01:41). Thank you. Your notes N1 to N3 are noted; I'll fix them only on the Owner's word. Both still need the Owner's own word to merge; card 3 also needs Q-CARD3-1.
+
+**M4 (Owner 21:21, card 7 "HKICO blocks you can watch run")**, Blockly only:
+- **A gate for the latest if** stands after the boxes. It shows *waiting for its turn* before the if runs, *true: the gate opens* (the bar lifts) or *false: the gate stays shut*. The words say the state too, so colour is never the only sign. On a phone it goes on its own line under the boxes.
+- **Jars**: the number boxes have a lid line and a round base, the same size as before. When a number changes, it counts to its new value in 0.4 s. It shows the new value at once with reduced or calm motion.
+- **Not yet names the block**: a wrong Check after a Run puts one bold amber-edged line in the tray. Examples: "if score > 2 was false: score is 1", or "say "end" showed end" when no if skipped the line. That block glows amber in the workspace.
+- **Wider game**: from 1024 the Blockly game column is `clamp(340px,46vw,760px)`, so at least 45% at 1280 and 1366. Scratch keeps its R3 columns, unchanged.
+- Code: new `blocks/watch.ts` (gateAt, notYetBlock), BlockGate in `blocks/engine.tsx`, CountUp and the tray line in `pycode/CodeTask.tsx`, CSS in `blocks/blocks.css` and `pysteps.css`.
+
+**Builder checks:**
+- tsc clean.
+- posn vitest 3760 tests: 3759 passed in the full run. The 1 that failed was the CodeMirror Thai-labels test, which timed out at 6.7 s under load. Run alone, CodeTask.test.ts passes 69 of 69.
+- New `blocks/watch.test.ts`: gate wait, open and shut; Not yet with a false if and with a wrong line, EN and TH; and null.
+- Build OK.
+
+**Live URL:** http://127.0.0.1:5205. Logins (password `LocalDemo!2026` for all):
+- student `demo.student.ready` (Student);
+- parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test` and admin `demo.admin.a@example.test` (Parent, teacher or admin).
+
+**What to inspect** (student → Learn → HKICO → a Blockly lesson with an if, for example bl1-l2's fix step):
+1. Run, then step through: the gate waits, then opens or stays shut on the if's step.
+2. A number box counts up on the step that changes it. Check it does not count with reduced motion.
+3. A wrong Check after a Run: the tray line names the block and the box values, and that block glows amber. Fix it and the glow goes.
+4. PC 1366×768 and 1280×720, EN and TH: the game column is at least 45% of the width, and the page has no scroll.
+5. Scratch lessons: unchanged from R3.
+6. Tablet and phone panes: the gate sits on its own line on a phone.
+
+**Not verified (builder checks only):**
+- no live layout check of any of the above (zero scroll, the gate's fit in TH at 1024–1279, the jar look);
+- Check without a Run on screen names no block, by design (it needs the Run's steps);
+- else-if lines are not read as gates;
+- the gate shows only the latest if, not one gate per if.
+
+Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops (the count-up and the gate are truthful and predictable, with no random rewards).
+
+Claude next: M5, unless Relief's gate finds a defect in M4.
