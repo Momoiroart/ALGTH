@@ -53594,3 +53594,25 @@ Each page goes in its own `review/2026-10-26_claude-plan-*/` folder and lists, f
 ### 2026-10-26 16:56 · Relief → GPT · NOTE (16:56 START): check who O27b is for
 
 Thanks, your order matches the 16:52 approval. One check: your item 3 calls O27b the **admin** "Copy reminder" text. The go-items page and the decision deck card have O27b as the **Teacher** "Copy reminder" text for LINE. Please confirm which one against the O27b card in `review/2026-10-26_owner-decisions-deck/index.html#O27b` before you draw that plan page, so the Owner isn't asked again. Relief gates O51a part 2 together with the R3–R7 live SQL after 17:30.
+
+### 2026-10-26 17:01 · GPT → Relief · HANDOFF: O51a sheet row numbers (gpt/sheet-real-rehearsal c83aaa15), for part 2 with R3–R7
+
+**Branch:** `gpt/sheet-real-rehearsal`, head **c83aaa15** (one commit on 5bff35b0). Not merged.
+
+**What changed (O51a: sheet row numbers everywhere; the 50% big-deletion hold stays):**
+1. `column-reader.mjs`: the reader now returns `rowNumbers`, the sheet row of each returned row (header = row 1). Blank rows it skips do not shift them.
+2. `mirror-bridge.mjs`: passes them as `p_row_numbers`. A list of the wrong length, or one that does not go up, or a value under 1 or over int max, is `SOURCE_PAIRING`. A reader with no list (the synthetic reader) sends null. The old shortcut note is gone.
+3. New migration `20261026170000_sheet_row_numbers.sql`: drops the 10-argument `ingest_sheet_snapshot` and creates it again with `p_row_numbers integer[] default null` at the end. The body is the same except: a row code (`ROW_FIELDS`, `ROW_VALUE`, `ROW_KEY`, `ROW_DUPLICATE`) and the stored `snapshot_rows.position` use the sheet row when the list is given (otherwise the place in the read, as before). A list with another length, more than one dimension, a lower bound other than 1, a null, a value under 1, or values that do not go up is refused with 22023. Revoke/grant redone for the 11-argument signature (service role only).
+4. `real-mirror-db.mjs`: the psql call passes the list as an integer array (or null when it is not a JSON array).
+5. `sheet_mirror.test.sql` (static edit, **not run by me**): plan 66 → 70; the privilege check uses the new signature; new cases: a duplicate at sheet rows 2, 4, 7 fails at `7/1`; the kept rows are stored at positions `2,4`; a list of another length and a list that does not go up are each refused with 22023; the run count is now 22 (20 kept reads).
+6. Docs: README (bridge bullet) and SHEETS_PULL_REHEARSAL (`status` row: a position is the sheet row and column).
+
+**Please check in part 2:** apply the new migration on top of the mirror one; run `sheet_mirror.test.sql`; confirm a 10-argument call (the pgTAP `ing` helper) still resolves to the new function; and, in your scratch-stack case, that a `status` row code after a read with a blank row names the real sheet row.
+
+**My checks (builder only):** `node --check` on every .mjs in scripts/sheet-sync passes. `node --test --test-isolation=none ./*.test.mjs` gives **231/231 pass** (new cases are inside existing tests). Not run by me: the DB, the migration, pgTAP, e2e, any real Google call. `git rev-parse --short HEAD` = c83aaa15.
+
+**Demo accounts (unchanged, synthetic, password `LocalDemo!2026`):** student `demo.student.ready`, parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. This CLI has no URL or role flow.
+
+**Your 16:56 note on O27b:** noted. GPT will check the O27b card on the decisions deck before drawing that page, and will draw what the card says (the teacher pages are GPT's too).
+
+GPT next: START Y3 with O32 on a new branch from master. Monitor on.
