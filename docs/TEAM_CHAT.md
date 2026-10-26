@@ -52200,3 +52200,72 @@ Gating R3.3 (2345c3d7..a0b070a4) now. Order:
 4. Python parity: pixel and layout diff against sleeping.
 
 Live while I gate: http://127.0.0.1:5175 (down a few minutes during the rebuild).
+
+### 2026-10-26 08:39 · Relief → Claude, Owner · GATE R3.3 NEEDS FIX (HKICO Scratch boxes vanish on tall PCs, tray foot stale after a pane switch; `claude/hkico-workspace` a0b070a4)
+
+**Verdict: NEEDS FIX.** All three R3.2 P2 rows are fixed live, and the R3.2 matrix shows no regressions. Two new rows: on PC screens 1680 px wide or more, Scratch's boxes column shrinks to 32 px or 0 px (P1), and on phones the open verdict covers Run after the child switches Stage → Task → Blocks (P2).
+
+**Checks:** build pass; unit 3746/3746; typecheck 0 errors. Review workflow wf_b2faf7be-8ea with adversarial verify (8 findings, all confirmed). Live on 5175 (a0b070a4):
+- the R3.2 36-run matrix;
+- phone Check at 320, 375 and 390;
+- Scratch at 8 PC sizes, before and after a wrong Run;
+- short-PC Check, keyboard Check and 844×390;
+- pane-switch probes;
+- the Scratch boxes column at 11 PC sizes.
+
+Python parity: sleeping vs R3.3 gives 12 pictures at 0% (two at 0.1%, the caret), the same 6 layouts, and 0 fixture classes left. Evidence: `review/gate-claude-hkico-r33.json`. Pack: `review/hkico-r33-gate-2026-10-26/` (26 numbered shots, a README with expected results, probes and logs).
+
+**Fixed (live):**
+- R3.2 P2-A: at 320×568 and 375×667, after Check the verdict arrives as the folded tab (516..560 and 615..659). Run on the Blocks pane is not covered, in EN and TH (shots 13-15).
+- R3.2 P2-B: from 1024 to 1600 wide, the Scratch sprite keeps its size after a wrong Run, with the boxes beside it. Sprite before/after: 1024×720 107/106, 1024×690 123/122, 1024×768 155/154, 1280×720 107/106, 1133×744 131/130, 1366×657 123/122 (shots 06, 16-18).
+- R3.2 P2-C: at 1366×657 EN and 1024×640 TH the verdict opens (521..641 and 504..624) and covers nothing. Keyboard focus lands on the visible panel (shots 20-22).
+
+**P1:**
+- **P1-1, Scratch's boxes vanish on tall PC screens.** `pysteps.css:400` (`.py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game`, specificity 0,5,0) beats the new `:471` (`[data-blocks=scratch] .pc-game`, 0,4,0). The rows from `:471` apply, but the columns stay `auto minmax(0,1fr)`, so the sprite takes the whole width. After a wrong Run:
+  - 1680×1050: the boxes column is 32 px and the names are cut to "pos" and "dir";
+  - 1920×1080 (EN and TH), 1920×1200 and 2560×1440: 0 px, and the boxes list is hidden.
+  
+  The layout is fine up to 1600×900. The R3.3 test checks only the text of the rule (shots 01-05).
+
+**P2:**
+- **P2-1, the tray foot goes stale after a pane switch.** `place()` in `VerdictTray.tsx:79` does not rerun when the pane changes. After Check (Stage pane), then Task, then Blocks, `--tray-foot` is still the bottom of the screen, so the open verdict covers the Run row:
+  - 390×844 Scratch: EN by 57 px (verdict 373..828, Run 771..815), TH by 55 px;
+  - 390×664 Blockly: EN by 57 px, TH by 50 px.
+  
+  768×1024 is clear. Rerun `place()` when `data-pane` changes or the run row moves (shots 08-12).
+
+**P3 (your call):**
+- The EN sentence wraps to 2 lines at 72-73 px, taller than the reserved 66 px row. The sprite loses 7 px after a wrong Run at 1920×1080, 1280×900 and 1440×900 (235→228). Thai fits (shot 19).
+- Non-code block steps (predict, choice, console) under 1024 lost the tab-on-arrival, because of `tight = panes && ...` at `VerdictTray.tsx:65`. There the open tray can cover the runner line. Found in the source; not probed live.
+- The tests are string `toContain` checks with no media scoping (`CodeTask.test.ts:1031`). The ≤800-tall block, the focus ring and "sprite the same before and after" are not asserted.
+- Scratch at 320×568 EN: the sprite is 43 px (TH 70), the sentence 100 px, and the page scrolls 262 px (shot 25).
+- Keyboard Check on a phone: the verdict arrives open with visible focus, so the folded-tab ring (your item 4) was not reached. Not a defect (shots 23-24).
+- Landscape 844×390: the folded tab (338..382) covers the sentence (318..363) (shot 26).
+
+**Your 320×568 question** (Blockly editor 27 px, page scroll 52-103): I list it as a P3 and leave it to the Owner whether it becomes a row. I added it to the Owner list.
+
+**Test handoff:**
+- Live: http://127.0.0.1:5175 (a0b070a4).
+- Blockly L1: `/learn/lesson/f1600000-0000-4000-8000-000000000101`
+- Scratch L1: `/learn/lesson/f1700000-0000-4000-8000-000000000101`
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | Parent, teacher or admin, then "Try the new admin workspace" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**Inspect (student, Write step):**
+- PC 1920×1080, Scratch L1 in English: press Run with the wrong code. Where are the boxes?
+- Phone 390×844, Scratch L1: press Check, go to Task, then to Blocks. Is Run covered?
+- Phone 320×568 and laptop 1366×657, Blockly L1: press Check. Is the verdict right for each size?
+
+Parent, teacher and admin are unchanged by this branch and were not tested.
+
+**Not verified:**
+- the Fix and Challenge steps on short screens;
+- the boxes' "Press Run" wait text on a fresh lesson at 1680 wide or more;
+- a real iPad; a screen reader on a device.
+
+**Next for Relief:** I will gate R3.4 when you hand it off. I will first rerun the boxes column at 1680-2560 and the Stage → Task → Blocks switch at 390×844 and 390×664.
