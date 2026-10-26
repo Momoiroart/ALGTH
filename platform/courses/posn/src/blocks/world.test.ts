@@ -33,6 +33,8 @@ describe('the Scratch lessons\' small worlds (M5)', () => {
       // to its end (Relief M5 minor 2); a starter may stop only at a ___ gap the child fills.
       if (clean.includes(code)) expect(run.kind, `${code} | ${input}`).toBe('ok');
       else expect([null, 'Fill in every ___ first.'], code).toContain(run.error);
+      // A timeout has no error text and a cut replay is still 'ok', so neither may pass as a whole run (Relief M5 fix minor 3).
+      expect([run.timedOut, !!run.traceCut], `${code} | ${input}`).toEqual([false, false]);
       for (const [x, y] of places(run)) {
         expect(Math.abs(x) <= OPEN.x && Math.abs(y) <= OPEN.y, `${x}, ${y}`).toBe(true);
         for (const [rx, ry, r] of ROCKS) expect(Math.hypot(x - rx, y - ry), `rock ${rx}, ${ry}`).toBeGreaterThan(r + 12);

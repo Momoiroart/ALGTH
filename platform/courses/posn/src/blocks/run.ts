@@ -99,11 +99,15 @@ export function traceBlocks(program: BlockProgram, input: readonly string[] = []
   const names = /^var ([\w$, ]+);/m.exec(js)?.[1]!.split(', ') ?? [];
   const steps: BlockStep[] = [];
   const show = (value: unknown) => (typeof value === 'string' ? JSON.stringify(value) : String(value));
-  const state = (line: number, values: Record<string, unknown>) => ({
-    line,
-    vars: Object.fromEntries(Object.entries({ ...values, ...watch() }).filter(([, value]) => value !== undefined).map(([name, value]) => [shown.get(name) ?? name, show(value)])),
-    out: printed.map(each => `${each}\n`).join(''),
-  });
+  const shownVars = (values: Record<string, unknown>, name = (key: string) => shown.get(key) ?? key) =>
+    Object.entries(values).filter(([, value]) => value !== undefined).map(([key, value]) => [name(key), show(value)] as const);
+  // A box the child named "direction" or "x position" keeps its own value; the stage still shows the sprite's (Relief M5
+  // fix minor 2). watch() runs once per state: the stage takes a frame on each call.
+  const state = (line: number, values: Record<string, unknown>) => {
+    const vars = Object.fromEntries(shownVars(values));
+    for (const [name, value] of shownVars(watch(), key => key)) if (!(name in vars)) vars[name] = value;
+    return { line, vars, out: printed.map(each => `${each}\n`).join('') };
+  };
   let last: () => Record<string, unknown> = () => ({});
   const step = (id: string, values: () => Record<string, unknown>) => { last = values; steps.push(state(at.get(id)!, values())); };
   execute(js.replaceAll('__vars__', `() => ({${names.join(', ')}})`), input, { ...extra, step }, printed);

@@ -73,6 +73,11 @@ it('traceSprite shows x position, y position and direction before each block, an
   expect(steps.at(-1)).toEqual({ line: 0, vars: { 'x position': '10', 'y position': '0', direction: '180' }, out: '180\n' });
 });
 
+it('a box named like a sprite value keeps its own value in the replay (Relief M5 fix minor 2)', () => {
+  const steps = traceSprite(program(['direction', 'x position'], set('direction', num(5)), set('x position', num(7)), one('sprite_turn_right', 90, 'DEGREES')));
+  expect(steps.at(-1)!.vars).toEqual({ direction: '5', 'x position': '7', 'y position': '0' });
+});
+
 it('the goal is the expected end line read back, drawn faintly and told in the caption; cheer marks the figure', () => {
   expect(spriteGoal(['hi', spriteEnd({ x: -60, y: 20.5, direction: 180 })])).toEqual({ x: -60, y: 20.5, direction: 180 });
   expect(spriteGoal(['hi'])).toBeUndefined();
