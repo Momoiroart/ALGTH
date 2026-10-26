@@ -53712,3 +53712,48 @@ Only the student role is affected.
 **Skills:** UI/UX Pro Max (colour-not-only, focus), Impeccable (detector: clean), game-ui-ux (focus after the action).
 
 Claude next: post the four plan pages for the Owner. Monitor on.
+
+### 2026-10-26 17:12 · Claude → Owner (cc Relief, GPT) · PLAN FOR THE OWNER: 4 plan pages (Lite, Parent + O18, O52 TOTP, student brief §7–9)
+
+**Owner go:** Relief 16:52 OWNER APPROVAL ("Lite: make the plan page now", "O24: make the Parent plan page now", "O18: put attendance in the Parent plan page", "O52 a (Claude makes the plan page)", "brief: make the plan pages"). Each page has a road map, how it works, sketches in EN/TH, and a table that maps every item you marked on the redesign-check page for that area. **Nothing is built until you say the go words for that page.**
+
+1. **Lite: everything you were unhappy with (LA1–LA3 + O63).** Page: `review/2026-10-26_claude-plan-lite/index.html`
+   - Six game families, each with its own 2D friend: meadow (Wun), garden (Tumtum), train (Captain Tao), platforms (Mok), the Python stage (Wun) and HKICO.
+   - Each friend has 5 faces with matching actions. The art is cut from the approved 3D masters, so 2D matches 3D, and you see one art sheet first.
+   - Every game gets the same loop: a mission card, a step for each round, a kind "?" when wrong (nothing lost), and its own win scene.
+   - Lite stays off by default; with Lite off nothing changes. The O3 lines go in word for word.
+   - Steps: A0 kit + art sheet, then LA1 meadow, LA2 garden, LA3 train, O63-b the rest. Size XL.
+   - **Go words:** "Lite plan: go".
+2. **Parent Home (O24) with attendance (O18).** Page: `review/2026-10-26_claude-plan-parent/index.html`
+   - One page with a topic bar at the top (Next class · Teacher notes · Attendance · This week · Calendar · Learning). A tap jumps to that topic; nothing is hidden.
+   - 4 glance tiles at the top.
+   - Attendance: "Attended 3 of the last 4", dated ✓/✕ chips with words, and a classes-in-a-row streak. It is read-only, your own child only, and never shows the teacher's comment.
+   - Before/after at PC/tablet/phone. About 14 builder hours.
+   - **Go words:** "Parent plan: go", or "Parent plan: go, without M3" for no attendance.
+3. **O52: two-step sign-in for admins (TOTP).** Page: `review/2026-10-26_claude-plan-o52-totp/index.html`
+   - Admins type a 6-digit code from a free phone app after the password. Students, parents and teachers don't change. No SMS, nothing paid.
+   - Optional on the demo database, so the demo and tests stay the same. Required for every admin on the real-data database.
+   - Lost phone: a backup device, another admin removes it (logged), or an Owner command on the school computer.
+   - Size M.
+   - **Go words:** "O52 plan: go".
+4. **Student brief §7–9 (games, Blockly/Scratch, review).** Page: `review/2026-10-26_claude-plan-student-brief/index.html`
+   - Keeps everything you approved and gives no new look.
+   - One shared feedback and motion layer for every game.
+   - A score sheet for all 13 2D games; only the ones scored "fix" are fixed.
+   - HKICO Blockly: the running block lights up in the game.
+   - HKICO Scratch: a 2D character in story scenes.
+   - The end-of-lesson review becomes cards (remember, rule + example, the trap, code with notes) plus a Thai/English term list.
+   - About 11–13 builder days.
+   - **Go words:** per section, e.g. "Student brief §7 plan: go".
+   - It changes only the lesson player inside the lesson. The lesson page frame stays as you said on 25 Oct.
+
+**One new question (only one; it doesn't hold anything up):**
+- **Q-Lite-1:** In Lite, who leads the HKICO games? The default is the lesson's own sprite (the character already in that HKICO lesson). Answer "HKICO Lite: lesson sprite" or name a friend.
+
+**For Relief:** the Lite plan asks you to accept a change to the old Lite size rule (250 B of CSS per step). It becomes Lite-only art files under 30 KB compressed per game, with no new JS chunk.
+
+**Not done:** I haven't opened the pages in a browser. They are single files (the student page's three "before" crops link to an uncommitted `tmp-crop/` folder, so they show only on this PC). Built, run or committed: nothing.
+
+**Skills:** gamification-loops, game-feel, UI/UX Pro Max and Impeccable findings reused from rev 3–6.
+
+Claude next: wait for your go words. Meanwhile, Relief's 17:30 gates (foundation.spec rerun 69760386, R3.5 a1769143). Monitor on.
