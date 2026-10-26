@@ -382,7 +382,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     setBusy(true); setProblem('');
     try {
       const answer = answerOf(); const result = await props.onCheckStep(step.id, answer);
-      cue(result.correct ? 'fits' : 'look');
+      // A shown answer picked and checked is neutral: no right-answer sound (Relief O14 review).
+      if (!(result.correct && shown)) cue(result.correct ? 'fits' : 'look');
       // Answering again is practice: nothing is saved, no points are shown (the first award stands), no pass is sent again.
       if (past) { setVerdict({ ...result, awarded: 0 }); if (result.correct) setCheer(count => count + 1); else setWrong(count => count + 1); return; }
       setVerdict(result);
@@ -531,8 +532,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const shownTone = shown && !!verdict?.correct && (step?.ask.kind === 'choice' || step?.ask.kind === 'console');
   const markedText = !past && shown && !verdict?.correct && step ? saved.answers[step.id]?.marked : undefined;
   const marked = markedText !== undefined && step?.ask.kind === 'choice' ? new Set(markedText.split(',').filter(Boolean)) : undefined;
-  const shownAward = step ? saved.answers[step.id]?.awarded ?? 0 : 0;
-  const markedLine = step?.ask.kind === 'console' ? t.typeMarked : t.pickMarked;
+  // Relief O14 review: the points of the round on screen (the last round's in See my last round); none on Answer again.
+  const shownAward = !step || again ? 0 : shownDraft.answers[step.id]?.awarded ?? 0;
+  const markedLine = step?.ask.kind === 'console' ? (markedText?.includes('\n') ? t.typeMarked : t.typeMarkedOne) : step?.ask.kind === 'choice' && step.ask.many ? t.tickMarked : t.pickMarked;
   const mood = shownTone ? 'idle' : verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
   // Owner 19 Oct: the scene acts out each stepped line (SceneBeat over the scene); in a loop the focus moves to the next
   // slime each round, which pops (the scene's focus beat), and the flat scene's Wun hops.
@@ -774,7 +776,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   {!ready && <span id={`${id}-why`} className="py-check-why">{step.ask.kind === 'console' ? t.checkWhyType : t.checkWhyPick}</span>}
                 </>}
                 {!verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
-                {markedText !== undefined && <p className="py-shown" role="status">{markedLine}{shownAward > 0 && <> · {fill(t.shownPoints, { n: shownAward })}</>}</p>}
+                {/* Relief O14 review: the live region stays mounted on a step that can be shown; only its text changes. */}
+                {!isCode && !past && <p className={markedText !== undefined ? 'py-shown' : 'py-live'} role="status">{markedText !== undefined && <>{markedLine}{shownAward > 0 && <> · {fill(t.shownPoints, { n: shownAward })}</>}</>}</p>}
                 {shown && !shownTone && markedText === undefined && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
                 {!blocks && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
                 {!blocks && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}

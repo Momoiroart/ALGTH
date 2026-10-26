@@ -50,12 +50,14 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
       <ul>
         {ask.options.map((option, index) => {
           const on = picked.has(option.id); const mark = judged?.get(option.id);
+          // Relief O14 review: the input points at the tag, so a screen reader hears which card is the answer.
+          const tag = !mark && marked?.has(option.id) ? `${id}-${option.id}-marked` : undefined;
           return (
             <li key={option.id} data-picked={on || undefined} data-judged={mark} data-marked={marked?.has(option.id) || undefined}>
-              {!mark && marked?.has(option.id) && <span className="py-marked">{t.shownTab}</span>}
+              {tag && <span id={tag} className="py-marked">{t.shownTab}</span>}
               {mark &&<span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
               <label>
-                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
+                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag}/>
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
                 {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
                   <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
