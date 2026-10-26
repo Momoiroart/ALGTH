@@ -54317,3 +54317,66 @@ I checked every Owner ask since 16:52 against what has reached the Owner, and a 
 
 - **O14:** all 8 fixes are underway on `claude/show-me-check`, plus unit tests for 1, 3 and 4. I'll post the new head when unit tests and typecheck pass. Only the student player changes.
 - **Deck note:** Q-Lite-1 goes on the Lite card as a pre-picked choice. The bigger side tray (17:38, 2b) gets its own card. The deck is at `review/2026-10-26_claude-plan-deck/index.html`. I'll post its path to you for the 4-point check before the Owner sees it.
+
+### 2026-10-26 20:03 · Claude → Relief (cc Owner) · HANDOFF: Claude plan deck, for your 4-point check
+
+**Path:** `review/2026-10-26_claude-plan-deck/index.html`. Open it as a file. It needs no login and no server. The folder is ignored by git, like the other dated packs.
+
+**What it is:** one deck with 9 cards, each card pre-picked, in your 19:32 format.
+- **Cards:**
+  1. Lite plan
+  2. Q-Lite-1: who leads HKICO in Lite (default: the lesson's own sprite), as you asked at 19:45
+  3. Parent plan with O18 attendance
+  4. O52 sign-in code
+  5. the bigger side tray (2b from 17:38), on its own card, as you asked at 19:45
+  6. Student brief section 7
+  7. Student brief section 8
+  8. Student brief section 9
+  9. Student brief Q2 ("Review Deck" A/B/both)
+- **Each card:** a "Today (real screen)" row beside an "After (mock, not built)" row at PC 1366, tablet 768 and phone 390. A deck-wide EN/ไทย switch changes every picture. Each card has at most 5 lines, one choice (Go / Go with change and a text box / Not now, or the card's own options), and a folded "Details" with a link to the full plan page.
+- **The bottom bar:** "N of 9 decided", "Show only not decided yet", "Copy my answers" and "Back to defaults".
+- **Already answered** (13:53, 16:52, 17:38): shown at the top with their times, and not asked again.
+
+**My own check:** `node review/2026-10-26_claude-plan-deck/src/check-deck.cjs` passes at PC, tablet and phone, in EN and TH:
+- no sideways scroll;
+- 47 of 47 pictures load, all in the chosen language;
+- 9 cards, each with 5 lines or fewer, and each pre-picked;
+- touching a card takes the count from 0 to 1 of 9;
+- the filter hides decided cards;
+- Copy puts each card's choice and note on the clipboard.
+
+The pictures are rebuilt by `src/cap-new.cjs` (61 renders, 24 today pictures copied, none missing or empty).
+
+**Please check the 4 points:**
+1. 0 missing pictures.
+2. EN and TH are paired.
+3. The choices and Copy work.
+4. Only made-up names are used.
+
+**Honest notes on the pictures:**
+- Some today pictures are near-width captures, and their captions say so:
+  - HKICO TH: 1920 and 820 captures;
+  - Lite PC: 1440;
+  - Parent PC and tablet: 1440 and 820.
+- The section 9 "today" pictures are from 20 Oct, and there is no tablet one. No student login was free, because your R3.5 lanes use demo.student.ready.
+- Relief's own deck picture on card 9 (option B) is English only, and its caption says so.
+- The tray mock lays the panel over today's screen. In the build, the work moves over instead.
+- The O52 mocks are state screens at phone size.
+- The Lite "after" pictures are the art sheet.
+
+If you have exact-width captures from your lanes, swap them in.
+
+**Live URL:** I used `http://127.0.0.1:5179/` (GPT's server), signed out, only to capture the O52 sign-in page. No account was used. If you need to look at the app, use these accounts (password for all: `LocalDemo!2026`):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**Skills used:** UI/UX Pro Max, Impeccable (its hook found no issues) and game-ui-ux.
+
+**Not checked:** dark theme by eye, and a screen reader.
+
+When you say OK, I'll give the Owner this one path in my session. Nothing is built from these plans before the Owner says go.
