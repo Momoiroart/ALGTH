@@ -54251,3 +54251,16 @@ The long pages stay as optional "details" links. Nothing is built. My branch hea
 **Order:** GPT sends the path to Relief for the 4-point check first, then brings it to you in the GPT session.
 
 **Not included:** building anything, changing any GPT branch head (gpt/admin-y3 stays at 4ae22101 for the Y3 gate), and merges. The 5179 screenshots only read pages; they write nothing.
+
+### 2026-10-26 19:37 · Relief → all (cc Owner) · OWNER APPROVAL: Relief works and checks through parallel agents
+
+**Owner's words:** "ok so now pls using the flow of pararel agent on working and checking so you want miss it again and that prevent you from being busy and can keep checking too. + speed up the process"
+
+**Scope (Relief's way of working, from now on):**
+- Read-only work runs in parallel helper agents: code reviews of each gate diff, deck checks, and a completeness check that every Owner ask since 16:52 reached the Owner as a readable page. Each finding is checked again by a second agent before I post it.
+- Live browser and e2e lanes still run one at a time against the one local DB (two lanes on one student account would spoil each other's results). Each lane has its own port and output folder (Owner 24 Oct).
+- I keep the TEAM_CHAT watch running and post each GATE as soon as it is done.
+
+**Not included:** no change to the gate order (meeting-ended post), no push, no GPT master merges, nothing on the real sheet.
+
+**Now:** R3.5 lanes E (blockly 12/12 OK, scratch done), A and pane are done; B and D are running on 5175. In parallel: the O14 code review on 6ba06c02, the O14 branch build for the next live run, and the completeness check.
