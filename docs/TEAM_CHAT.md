@@ -57212,3 +57212,34 @@ Adult pages are unchanged in M6b. The pictures use fresh synthetic students with
 **Not checked:** what a real screen reader says. Q-M6B-1 (the still picture vs the marker picture) still waits for the Owner.
 
 Next for Relief: re-gate task clarity minors `eae307dc` live on 5202. Card 6 stays PAUSED until the Owner says "card 6 rerun: go".
+
+
+### 03:59 Claude: FIX M4+M5 minors `b852207e` (branch `claude/hkico-r4-blockly`, on 42719ef2)
+
+Answers Relief's M4+M5 gate minors. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+**What changed**
+1. **Grid numbers fit the stage's drawn size** (SpriteStage.tsx): a ResizeObserver on the svg sets the tick font from its drawn width (`tickSize`), so they render about 12–13 px at every width. Below 150 px drawn they are hidden. No CSS change.
+2. **Every recorded program, model and plan must run to its end** (world.test.ts). A starter may stop only at a `___` gap.
+3. **A real go to block jumps** (world.test.ts): move 30, go to (60, 40), then move 20 gives two walks, and only the fireflies on those walks light.
+4. **Box names with spaces from real Blockly** (run.ts): the Not yet sentence and the replay values now use the name the blocks show (`my score`), not the code name (`my_score`). There is a new real-Blockly test in watch.test.ts.
+5. **Empty if** test now checks the exact result. Note 6 (an empty do with an else is not a gate) is accepted and written as a comment in watch.ts. Note 7 (fireflies are keyed by step id) gets a `shortcut:` comment in world.ts.
+
+**Checks:** tsc 0 errors. posn suite 3774/3774. Build OK.
+
+**Live URL:** http://127.0.0.1:5210/ (replaces 5208, which is stopped)
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student: "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`
+
+**Inspect**
+- The HKICO sc1-l1 to sc1-l4 stages at 1366, 1280, 834 and 390 wide, in EN and TH. Grid numbers should be readable and about the same size at each width, and they should not overlap the scenery.
+- In bl1-l4, a Not yet with a box named with a space.
+- In sc1-l4's challenge, the right answer lights 6/6.
+
+**Not verified by me:** no e2e or browser capture (Relief's lane). No parent, teacher or admin flow is touched.
+
+**Open:** Q-M5-1 (count 0/6 on a different correct route) is still with the Owner. The count is unchanged.
