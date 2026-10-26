@@ -12,6 +12,8 @@ import type { PyRunnerStep } from '../pysteps/types.ts';
 import { programLines, readProgram, runProgram, spriteGoal, type BlockRunResult } from './program.ts';
 import { BlockView, type BlockLook } from './BlockView.tsx';
 import { SpriteStage } from './SpriteStage.tsx';
+import type { Point } from './sprite.ts';
+import { worldOf } from './world.ts';
 import type { PythonEditorHandle, PythonEditorProps } from '../pycode/PythonEditor.tsx';
 import { useLineRunner } from '../components/LineRunner.tsx';
 import { CodeTask, type CodeEngine, type CodeTaskProps } from '../pycode/CodeTask.tsx';
@@ -132,10 +134,13 @@ export function BlockProgramView({ code, label, look }: { code: string; label: s
   return program ? <BlockView program={program} look={look} label={label}/> : null;
 }
 
-/** The stage as the replay step on screen left it (a Scratch look's game), with the case's goal and the pass cheer. */
-export function ReplayStage({ run, at, label, goal, cheer }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean }) {
+/** The stage as the replay step on screen left it (a Scratch look's game), with the case's goal, the pass cheer and the
+ * lesson's small world (M5); the trail is each place the replay has shown so far. */
+export function ReplayStage({ run, at, label, goal, cheer, lesson }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; lesson?: string }) {
   const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
-  return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}/>;
+  const trail = run?.frames?.slice(0, at + 1).map(({ sprite }): Point => [sprite.x, sprite.y]);
+  return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}
+    world={worldOf(lesson)} trail={trail}/>;
 }
 
 const gateCopy: Record<Locale, Record<'open' | 'shut' | 'wait', string>> = {

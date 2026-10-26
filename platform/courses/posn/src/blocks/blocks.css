@@ -19,6 +19,24 @@
   html:not([data-motion=calm]) .sprite-stage[data-cheer] .sprite-stage-ring{animation:sprite-ring .8s ease-out}
 }
 @keyframes sprite-hop{50%{transform:scale(1.35)}}
+/* M5 (card 7): a Scratch lesson's small world on the Beacon's coast at dusk (SpriteStage Scenery, world.ts). Every state
+   also shows in words or a count, never by colour alone. */
+.sprite-stage[data-world] .sprite-stage-floor{fill:#fff6e6}
+.sprite-stage-grid{stroke:#efe1c6;stroke-width:1;fill:none}
+.sprite-stage-tick{font:600 13px system-ui,sans-serif;fill:#6b5b45}
+.sprite-stage-sea{fill:#8fcfe0;stroke:#3b8fa8;stroke-width:2}
+.sprite-stage-rock{fill:#8a8f99;stroke:#5c6475;stroke-width:2}
+.sprite-stage-beacon path{fill:#fff;stroke:#5c6475;stroke-width:2;stroke-linejoin:round}
+.sprite-stage-beacon .sprite-stage-beacon-band{fill:none;stroke:#c2410c;stroke-width:6}
+.sprite-stage-beacon-lamp{fill:#ffbf00;stroke:#a86a00;stroke-width:2;filter:drop-shadow(0 0 6px #ffbf00)}
+.sprite-stage-lantern path{fill:none;stroke:#7a4a1f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sprite-stage-lantern rect{fill:#fff;stroke:#7a4a1f;stroke-width:2}
+.sprite-stage-lantern[data-lit] rect{fill:#ffbf00;filter:drop-shadow(0 0 8px #ffbf00)}
+.sprite-stage-dock{fill:#d9a46a;stroke:#7a4a1f;stroke-width:2;stroke-linejoin:round}
+.sprite-stage[data-world=path] .sprite-stage-pen{stroke:#d97706;stroke-width:5;filter:drop-shadow(0 0 4px #fbbf24)}
+.sprite-stage-fly{fill:#e8e2d4;stroke:#a89f8c;stroke-width:1.5}
+.sprite-stage-fly[data-lit]{fill:#ffd23f;stroke:#a86a00;filter:drop-shadow(0 0 5px #ffd23f)}
+.sprite-stage-count text{font:700 20px system-ui,sans-serif;fill:#1d2230}
 @keyframes sprite-ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
 /* The block workspace in a code step (blocks/engine.tsx): the palette on the left, the canvas the rest; the same height as the
    Python editor on a wide screen, so the action row, the console and the comparison still fit one screen. */

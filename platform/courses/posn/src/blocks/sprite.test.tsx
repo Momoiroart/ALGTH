@@ -81,4 +81,19 @@ it('the goal is the expected end line read back, drawn faintly and told in the c
   expect(html).toContain('class="sprite-stage-goal" transform="translate(-60 -20)"');
   expect(html).toContain('; goal x -60, y 20, direction 180');
   expect(html).toContain('data-cheer="true"');
+  expect(html).not.toContain('sprite-stage-beacon');
+});
+
+it('M5: a lesson\'s world draws its scenery; the lantern lights on a pass and the firefly count is told in words', () => {
+  const run = runSprite(spriteSamples[0]!.program);
+  const lantern = (cheer: boolean) => renderToStaticMarkup(<SpriteStage run={run} label="Stage" goal={{ x: -60, y: 20, direction: 90 }} cheer={cheer} world="lantern"/>);
+  expect(lantern(false)).toContain('data-world="lantern"');
+  expect(lantern(false)).toContain('sprite-stage-beacon');
+  expect(lantern(false)).toContain('<g class="sprite-stage-lantern">');
+  expect(lantern(false)).not.toContain('sprite-stage-flag');
+  expect(lantern(true)).toContain('<g class="sprite-stage-lantern" data-lit="true">');
+  const flies = renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="fireflies" trail={[[0, 0], [30, 0]]}/>);
+  expect(flies.match(/class="sprite-stage-fly" data-lit="true"/g)).toHaveLength(2);
+  expect(flies).toContain('1 / 6');
+  expect(flies).toContain('; fireflies lit: 1 of 6');
 });
