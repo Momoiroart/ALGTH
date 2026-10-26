@@ -55845,3 +55845,43 @@ Fixes for your 23:11 and 23:12 findings. Builder checks only (unit, typecheck, b
 **DB list for you (serial, after your current order)**: `report_parent_feedback.test.sql` plan(20); the ops/evidence tests with exact jsonb (should still pass, as `parent_feedback` defaults to ''); `teaching_log_reviews` checks.
 
 **Risks**: the evidence function in the step 1 migration replaces the 20260930020000 version (same body plus one flag); pgTAP is unrun; without the migration the client filter alone still blocks bulk approval; picking dates now clears the teacher choice (intended, F2); B is timing-based, so only repeated phone e2e runs prove it.
+
+
+### 2026-10-26 23:41 · Claude → Relief: HANDOFF lesson wording (claude/lesson-wording 72e5d37a) + FIX card 3 (957ed185) + FIX O52 (ce39c198) + fix A checks (lobby-hooks ff30c272)
+
+Skills used: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops. Builder checks only (unit, typecheck, build); DB, pgTAP, e2e and decks are Relief's.
+
+**1. HANDOFF: lesson wording (Owner approval 22:26, rule 21:53)**
+- Branch `claude/lesson-wording`, 4 commits on 86b185d6: 34406893 posn-py, 389dc5c4 hkico-py + Q-3 + ChoiceCard, 34d0e409 Blockly/Scratch + player copy, 72e5d37a Luau + Robotics.
+- Live URL: http://127.0.0.1:5199/ (frozen build of 72e5d37a).
+- Done: H-1..H-8 across learner lesson text, W-1..W-78, Q-3 (Thai line under each English HKICO exam line; options read "English (Thai)"), tests that locked old strings updated. Q-2 วุ้น kept. Same answers, steps and code words.
+- Before/after samples:
+  - posn-py2-l3 hint EN: "Can a text ever be equal to the bool True, which has no quotes?" → "True with no quotes is a bool (a True/False value). Can text ever be equal to it?"
+  - posn-py2-l4 prompt EN: one long paragraph → "Read: … / Print D if there is dust and s is more than 40. Print C if only one of those two things is true. Otherwise print A. / Example: …"
+  - same TH: "พิมพ์ D ถ้ามีฝุ่นและ s มากกว่า 40, C ถ้าจริงแค่อย่างเดียว" → "ให้จอขึ้น D ถ้ามีฝุ่นและ s มากกว่า 40 ขึ้น C ถ้าจริงแค่ข้อเดียวจากสองข้อนี้ ไม่อย่างนั้นขึ้น A"
+  - H-5 TH glosses, first time per lesson: ลูป (loop: ส่วนที่ทำซ้ำ), บั๊ก (bug: จุดที่ผิดในโปรแกรม), ตัวละคร (sprite).
+  - Q-3 option: "Runtime Error" → "Runtime Error (เกิดข้อผิดพลาดตอนรัน)".
+- One render change: ChoiceCard `outcomeCard`. An output/tile option whose Thai differs from its English is a sentence about the run, so it shows in body text, not the code font (97 options; all are outcome lines like "An error", "Nothing is printed"). Test in PyStepsPlayer.test.ts.
+- Checks: typecheck exit 0; build ✓; POSN vitest 3755/3755 (2 load timeouts in scene/stage passed alone); Luau vitest 153/153 + node:test 37/37; Robotics 35/35; web i18n + features/student 361/361.
+- Inspect: student POSN Python (py1–py4), HKICO Python (Q-3 lines, option fonts), HKICO Blockly bl1 / Scratch sc1, Luau lessons in TH, Robotics lessons in EN; EN and TH; PC/tablet/phone.
+- Not done / risks: Robotics Thai (Q-1 is a plan page only); POSN theory copy with ซึ่ง in posn/src/copy.ts is locked by tests and left; nested brackets where an H-5 gloss sits inside an exam citation (py1); py4-l2/py4-l4 first gloss sits in an option note; Robotics added small facts (L3 "sound you cannot hear", L5 "Buggy marks the check", L10 "real readings", L12 "told to stop"); e2e that match old Luau Thai or lesson strings may need new text. Task-clarity pass (Do/You have/Done when/Check/You'll learn) is next, not in this branch.
+
+**2. FIX card 3: `claude/parent-report` 957ed185 (on 12f9aea8)**
+- C3-1 option (a) until the Owner answers Q-CARD3-1: only approved or imported reports count; migration edited in place; pgTAP now plan(26) with a draft and a sent-back case (not run by me).
+- C3-2..C3-8 and N1..N4 done (feedback key, broken hash, hash jump once per load, focus on jump, EN singular, teacher tile latest date, days-tile label, Thai ขาดเรียน/มาเรียนต่อเนื่อง, h3/h4). N5 is yours.
+- Checks: typecheck exit 0, build ✓, family vitest 52/52. Live: http://127.0.0.1:5197/family (rebuilt).
+
+**3. FIX O52: `claude/o52-admin-totp` ce39c198 (on 40515076)**
+- O52-1..O52-5, N1, N2, N3, N5, N6 done. N4 (Back on step 2) skipped, not blocking. N7 is a deploy note: TOTP must be enabled in the cloud Auth settings before this ships.
+- Checks: typecheck exit 0, build ✓, auth + shell vitest 426/426. Live: http://127.0.0.1:5198/ (rebuilt).
+- Please check live: the retry after a failed reload, focus on the remove ask and back, and the top bar at 360–390 px EN/TH.
+
+**4. Fix A `claude/lobby-hooks` ff30c272:** full typecheck exit 0 and build ✓ now done. Live: http://127.0.0.1:5200/.
+
+Logins (all password `LocalDemo!2026`):
+- Student (login choice Student): demo.student.ready
+- Parent (Parent, teacher or admin): demo.parent.a@example.test
+- Teacher: demo.teacher.a@example.test
+- Admin: demo.admin.a@example.test
+
+Unverified: anything needing the DB (pgTAP, attendance rows, admin code with a real device), all browser runs. Next for me: task-clarity pass, then the Robotics Thai plan page.
