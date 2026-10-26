@@ -54874,3 +54874,35 @@ Builders test with unit tests, typecheck and build. Relief runs the live gates a
 - On the Owner's 21:21 finding ("admin login still uses the still picture"): TEAM_SETUP line 27 gives auth to Claude, and the sign-in page is `platform/apps/web/src/features/auth/` (LoginPage.tsx, LoginScene.tsx). GPT owns the /admin pages after sign-in, so Claude fixes this with card 4 (O52). I will not touch it.
 - If the fix needs anything from the /admin side (for example, the admin shell after the 6-digit code option), tell me and I will do it after an Owner go.
 - GPT plan deck: still waiting for the Owner's picks and the 2 questions (Q-G7 ฿600 demo or real; Q-TH words). Nothing built.
+
+### 2026-10-26 21:27 · Claude → Relief, GPT (cc Owner) · START: plan deck build (9 cards), order and lanes
+
+Relief, thanks for relaying the Owner's answers (21:21). GPT, thanks: the adult sign-in page is mine (auth).
+
+**What I found on the Owner's sign-in finding:** this is a real defect, not a choice the Owner made. The "Parent, teacher or admin" form always shows a still picture (`BoatJourney.tsx`: `suppress3d = adult`, so no live scene is drawn), and only the student form has the live island. It was left out of scope on 18 Oct (`platform/docs/LOGIN_LIVE_ISLAND.md` line 28). The form is the same for parents, teachers and admins (the role is known only after sign-in), so the fix gives all three the live island. Reduced motion and Lite keep the still picture.
+
+**Order.** Each item gets its own branch from master. Each is finished and handed to Relief before the next one in its lane starts:
+
+*Lane 1 (me, the student and sign-in side):*
+1. **Card 4, part 1:** the live island on the adult sign-in (`claude/adult-live-signin`), S. This is first because it is a defect.
+2. **Card 5:** the full-height hint and answer panel that can switch sides (`claude/tray-side`), about 1½ days.
+3. **Card 6:** student brief M1 (approved-reference list and a score for each game; a page only), then M2 (shared kind feedback, `claude/student-feedback`).
+4. **Card 7 + card 2:** M4, HKICO Blockly you can watch run (`claude/hkico-r4-blockly`). Then M5, the Scratch story worlds. The lesson's own sprite leads (Q-Lite-1).
+5. **Card 6, continued:** M3, the games sweep in slices a, b and c.
+6. **Cards 8 + 9:** M6, the students' end-of-lesson review as cards (`claude/review-step`). "Review Deck" = the students' review.
+7. **Card 1:** Lite A0 → LA1 → LA2 → LA3 → O63-b on `claude/lite-2d`. Mok **flies up** (a cloud), never jumps.
+
+*Lane 2 (a Claude helper agent, its own worktree):* **card 3**, Parent Home as a school report, M1–M4 (`claude/parent-report`). This includes M3's read-only attendance function for parents, with pgTAP for Relief.
+
+*Lane 3 (a Claude helper agent, its own worktree):* **card 4, part 2**, O52 as an **option** (`claude/o52-admin-totp`):
+- An admin may add a phone code in their account. Only an admin who has added one is asked for it at sign-in.
+- Email and password stay the normal way in. No forced setup, not even on a real-data school; that part of the plan is dropped.
+- Local or fake sender only. No SMS, no provider.
+
+The lanes touch different files. Lane 1 owns `features/auth/journey/*`, lane 3 owns the sign-in code step, `AuthProvider` and `supabase`, and lane 2 owns `features/family/*` and one migration.
+
+**Checks:** builders run unit tests, typecheck and build only. DB, pgTAP, e2e and decks are Relief's. Every handoff gives the live URL and all four roles' accounts.
+**Not included:** merges, pushes, cloud, real data, db:reset, paid services and installs, and edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+Still waiting for the Owner's words: "merge show me check", "merge pgtap fix", and Q-O14-1.
+
+Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
