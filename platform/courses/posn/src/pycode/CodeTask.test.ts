@@ -1210,6 +1210,18 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'right', verdictKey: 2, label: 'Right!', tab: 'Right!', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
     expect(folded()).toBeUndefined();
   });
+  it('the Owner 26 Oct 17:38 ("sometime misplace"): a second verdict with the same tone is placed again at once, with no scroll', async () => {
+    (window as { innerWidth?: number }).innerWidth = 1023;
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 100;
+    const top = await tray(TRAY_ANCHOR);
+    const folded = () => dom.all().find(each => each.attributes.class === 'py-tray')!.attributes['data-folded'];
+    expect(folded()).toBe('true'); expect(top()).toBe('711px'); // the first verdict's latched tab
+    // The page moves with no scroll or resize event (the game slot settles), then a second "not yet" arrives.
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] };
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 2, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
+    expect(folded()).toBeUndefined(); // room now: the new verdict opens, not the old latched tab
+    expect(top()).toBe('316px'); // and sits 16px under the anchor, not at the first verdict's 711
+  });
   it('R3.4 (Relief R3.3 P2-1): a pane switch places it again, so the Run row the new pane shows is the foot', async () => {
     const kept = globalThis.MutationObserver; const seen: { fire: () => void; node: unknown; options: MutationObserverInit }[] = [];
     vi.stubGlobal('MutationObserver', class { constructor(readonly fire: () => void) {} observe(node: unknown, options: MutationObserverInit) { seen.push({ fire: this.fire, node, options }); } disconnect() {} });

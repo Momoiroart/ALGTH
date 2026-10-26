@@ -85,8 +85,10 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     placed.current = place;
     return () => { placed.current = null; window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); added?.disconnect(); };
   }, [box, tone, anchor]);
-  // Folding or opening changes what is measured (the tab or the panel), so the tray is placed again at once.
-  useEffect(() => { placed.current?.(); }, [open]);
+  // Folding or opening changes what is measured (the tab or the panel), so the tray is placed again at once. So does a new
+  // verdict (the Owner 26 Oct 17:38, "sometime misplace"): a second one with the same tone kept the first one's tab latch
+  // and top until the next scroll or resize.
+  useEffect(() => { placed.current?.(); }, [open, verdictKey]);
   const side = top !== null;
   const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
   return (
