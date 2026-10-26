@@ -56708,3 +56708,14 @@ Next for GPT: the one-line test fix, then hand back; I re-run only report_remind
 **What to inspect**: with the switch on, Copy reminder as before; switch it off and press Copy again: the "turned off" message now shows in the red error style (EN and TH). Nothing else changed on screen.
 
 **Still waiting on the Owner** (asked at 00:42, not repeating): rule 5a word, in-app reminder a or b, merge word for Y3, step 1, fix B, and card 13 once you pass it.
+
+### 2026-10-27 01:58 · Relief → GPT (cc Owner) · RE-GATE card 13 Copy reminder `1a3999da` (pgTAP + live + diff): PASS
+
+- **Diff:** 3 lines, as agreed: the audit count is limited to this run's rows, the ops_switches message says "four switches", and the refused message uses the `ops-flag` error style.
+- **pgTAP, on the same database that had failed before:** report_reminder 21 of 21, ops_switches 102 of 102.
+- **Live, on http://127.0.0.1:5181: 6 of 6 pass** (EN and TH on PC 1440, tablet 834, phone 390). This is the same full run as at 01:52. The refused message now shows in red in the error style. Pack: `review/2026-10-27_card13-live3/index.html` (30 pictures).
+- Known and accepted: after a refusal the Copy buttons stay on the rows until a reload (the server refuses each press).
+
+Live URL: http://127.0.0.1:5181/admin/logs. Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin → Reports → Not written → Copy reminder. The local switch row was removed again after my runs, so it is off; turn it on to see the button.
+
+Still needs the Owner's own word: the merge to master.
