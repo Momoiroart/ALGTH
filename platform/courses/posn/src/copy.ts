@@ -223,6 +223,8 @@ export const traceCopy = {
     termsTitle: 'Words in this lesson',
     // M6b: the code with its line notes, and the values the program changed (before the loop, after the program).
     codeNotesTitle: 'The code, with notes', valuesTitle: 'What the program changed', valueName: 'Variable',
+    // Not the heading's words, and not codeLabel, which the main code view already uses (Relief M6b fix minor 3).
+    codeNotesLabel: 'The program, as printed on the paper, with the trap line marked',
     valueBefore: 'Before the loop', valueAfter: 'When the program ends',
     noteTitle: 'A thought worth keeping', practiseAgain: 'Practise again', confirmPractise: 'Clear your working space, scratch paper and answer to practise again? Your XP and progress stay.',
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
@@ -561,6 +563,7 @@ export const traceCopy = {
     exampleTitle: 'จากข้อนี้', beforeTest: 'ทบทวนก่อนสอบ', beforeTestOn: 'ตอนนี้แสดงเฉพาะการ์ดที่ต้องจำ กด “ทบทวนก่อนสอบ” อีกครั้งเพื่อดูทั้งหมด',
     termsTitle: 'คำศัพท์ในบทนี้',
     codeNotesTitle: 'โค้ดพร้อมคำอธิบาย', valuesTitle: 'ค่าที่โปรแกรมเปลี่ยน', valueName: 'ตัวแปร',
+    codeNotesLabel: 'โปรแกรมตามที่พิมพ์ในข้อสอบ พร้อมบอกบรรทัดที่เป็นกับดัก',
     valueBefore: 'ก่อนเข้าลูป', valueAfter: 'ตอนโปรแกรมจบ',
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทด กระดาษทด และคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',

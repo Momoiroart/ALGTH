@@ -27,10 +27,12 @@ export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractis
   const rows = Math.min(rounds.rows.length, lesson.table.maxRows);
   const [beforeTest, setBeforeTest] = useState(false);
   const recap = (key: keyof typeof lesson.recap) => fill(lesson.recap[key][locale], facts);
-  // A note that says what the trap card already says is not shown twice (Relief M6b minor 3).
-  const onCard = new Set(card ? [card.trap[locale].trim(), card.rule[locale].trim()] : []);
+  // A note that says what the trap card already says is not shown twice (Relief M6b minor 3), even when the card
+  // says it inside a longer sentence (2566m Q7: "...: line 7 runs only when line 6 is true.").
+  const plain = (text: string) => text.trim().replace(/[.。]$/u, '').toLocaleLowerCase();
+  const onCard = card ? [card.trap[locale], card.rule[locale]].map(plain) : [];
   const notes = Object.entries(lesson.lineNotes).flatMap(([line, note]) => (note ? [{ line: Number(line), text: fill(note[locale], facts) }] : []));
-  const newNotes = notes.filter(note => !onCard.has(note.text.trim()));
+  const newNotes = notes.filter(note => !onCard.some(text => text.includes(plain(note.text))));
   // M6b: each table variable before the table's loop is first checked and when the program ends, where the two differ.
   // The first of the table's loops to run: its round line may be an inner loop (2566m Q5) or an if inside a loop
   // (2566m Q7), so the outer loop and the lesson's loop checks count too (Relief M6b minor 2).
@@ -83,7 +85,7 @@ export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractis
             {notes.length > 0 && <div className="review-card" data-kind="code">
               <h3>{t.codeNotesTitle}</h3>
               {/* The trap's line carries the arrow, so the code and the trap card point at the same place. */}
-              <CodeView lines={code} firstLine={lesson.firstLine} active={card?.line ?? 0} label={t.codeNotesTitle} currentLabel={t.trapLabel} labelLang={locale}/>
+              <CodeView lines={code} firstLine={lesson.firstLine} active={card?.line ?? 0} label={t.codeNotesLabel} currentLabel={t.trapLabel} labelLang={locale}/>
               {newNotes.length > 0 && <ul className="review-notes">{newNotes.map(note => <li key={note.line}><b>{fill(t.trapLine, { n: note.line })}</b> <Prose text={note.text}/></li>)}</ul>}
             </div>}
             {changes.length > 0 && <div className="review-card" data-kind="values">

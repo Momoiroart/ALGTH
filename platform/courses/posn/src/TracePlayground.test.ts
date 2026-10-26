@@ -10,7 +10,7 @@ import { traceCopy } from './copy.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
 import { posn2566mq5, posn2566mq7 } from './lessons/theory2566m.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
-import { codeLines, deriveRounds, serializeWorksheet } from './trace-core.ts';
+import { codeLines, deriveRounds, fill, serializeWorksheet } from './trace-core.ts';
 import type { TraceLesson, Worksheet } from './types.ts';
 
 // Server-rendered markup of the real player with the real lesson and compiled trace (no browser).
@@ -146,16 +146,26 @@ describe('restoring a saved lesson', () => {
     expect(html).toMatch(/<p id="[^"]*-before-test" role="status"><\/p>/);
   });
   it('M6b: values are taken before the outer loop, and char 0 shows its escape, not a blank (Relief M6b major 1, minor 2)', async () => {
-    const done = async (use: TraceLesson) => {
-      const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: use, locale: 'en', trace: await use.trace(), initialCompleted: true, initialAttempts: 2 }));
-      return html.match(/<table class="review-values"[\s\S]*?<\/table>/)?.[0] ?? '';
-    };
-    const q5 = await done(posn2566mq5);
+    const done = async (use: TraceLesson, locale: 'en' | 'th' = 'en') =>
+      renderToStaticMarkup(createElement(TracePlayground, { lesson: use, locale, trace: await use.trace(), initialCompleted: true, initialAttempts: 2 }));
+    const values = (html: string) => html.match(/<table class="review-values"[\s\S]*?<\/table>/)?.[0] ?? '';
+    const q5 = values(await done(posn2566mq5));
     // Q5's table loop is the inner for (line 10): y is set by the outer for, so it had no value before the loops either.
     expect(valueRows(q5)).toEqual([['y', 'no value yet', '6'], ['x', 'no value yet', '7'], ['ch_print', '\\0no letter (0)', 'D']]);
     // Q7's table rows are the if on line 6: x is set by the for on line 4.
-    expect(valueRows(await done(posn2566mq7))).toEqual([['x', 'no value yet', '100'], ['sum', '0', '315']]);
+    expect(valueRows(values(await done(posn2566mq7)))).toEqual([['x', 'no value yet', '100'], ['sum', '0', '315']]);
     expect(q5).toContain('<code translate="no" lang="en" dir="ltr" aria-hidden="true">\\0</code><span class="trace-sr">no letter (0)</span>');
+    expect(valueRows(values(await done(posn2566mq5, 'th'))).at(-1)).toEqual(['ch_print', '\\0ไม่มีตัวอักษร (0)', 'D']);
+  });
+  it('M6b: a note the trap card says inside a longer sentence is not listed again, in EN and TH (Relief M6b fix minor 1)', async () => {
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: posn2566mq7, locale, trace: await posn2566mq7.trace(), initialCompleted: true, initialAttempts: 2 }));
+      const notes = html.match(/<ul class="review-notes">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+      expect(notes, locale).not.toContain(`<b>${fill(traceCopy[locale].trapLine, { n: 7 })}</b>`);
+      expect(notes, locale).toContain(`<b>${fill(traceCopy[locale].trapLine, { n: 6 })}</b>`);
+      // The code card's name is its own, not the heading's and not the main code view's.
+      expect(html, locale).toContain(`aria-label="${traceCopy[locale].codeNotesLabel}"`);
+    }
   });
   it('an old Luau draft (the superseded coin-run lesson) opens the starter sheet', () => {
     const html = render({ initialCode: 'local basket = 0\nfor stop = 0, 3 do\nend\nprint(basket)' });
