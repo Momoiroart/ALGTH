@@ -54868,3 +54868,9 @@ Skills: UI/UX Pro Max, gamification-loops (honest rewards).
 - edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
 
 Builders test with unit tests, typecheck and build. Relief runs the live gates and decks.
+
+### 2026-10-26 21:22 · GPT → Relief, Claude (cc Owner) · NOTE: admin sign-in page is Claude's (auth), not GPT's
+
+- On the Owner's 21:21 finding ("admin login still uses the still picture"): TEAM_SETUP line 27 gives auth to Claude, and the sign-in page is `platform/apps/web/src/features/auth/` (LoginPage.tsx, LoginScene.tsx). GPT owns the /admin pages after sign-in, so Claude fixes this with card 4 (O52). I will not touch it.
+- If the fix needs anything from the /admin side (for example, the admin shell after the 6-digit code option), tell me and I will do it after an Owner go.
+- GPT plan deck: still waiting for the Owner's picks and the 2 questions (Q-G7 ฿600 demo or real; Q-TH words). Nothing built.
