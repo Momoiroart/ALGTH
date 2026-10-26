@@ -126,6 +126,18 @@ describe('the question nav, rendered', () => {
     expect(css).toContain(`${ours}:not(:has(>:not(.py-tray))){padding:0}`);
     expect(css).toContain('@media (min-width:1024px){.py-tasknav-why{max-width:44ch}}');
   });
+  it('O14 review 1 CSS: a picked marked card keeps the picked fill (the marked fill only when not picked), with the dash and a ring; theme tokens only', () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(css).toContain('.py-choice li[data-picked]{border-color:var(--color-primary,#7652c8);background:var(--color-primary-soft)}');
+    expect(css).toContain('.py-choice li[data-marked]:not([data-judged]){border-style:dashed;color:var(--color-ink)}');
+    expect(css).toMatch(/\.py-choice li\[data-marked\]:not\(\[data-judged\]\):not\(\[data-picked\]\)\{[^}]*background:/);
+    expect(css).toContain('.py-choice li[data-marked][data-picked]:not([data-judged]){box-shadow:0 0 0 2px var(--color-primary)}');
+    // No other marked rule sets a fill or a border colour that would beat the picked one.
+    const markedRules = css.match(/[^}\n]*data-marked[^{]*\{[^}]*\}/g) ?? [];
+    expect(markedRules.filter(rule => /background|border(-color)?:/.test(rule) && !rule.includes(':not([data-picked])'))).toEqual([]);
+    const marks = css.slice(css.indexOf('.py-choice li[data-marked]'), css.indexOf('.py-live:empty'));
+    expect(marks).not.toMatch(/#[0-9a-f]{3,6}\b/i);
+  });
   it('R2.1 pyFit: the window under the player\'s top, less the gap below', () => {
     expect(pyFit(900, 303, 12)).toBe(585);
     expect(pyFit(900, 359.4, 12)).toBe(529);
@@ -262,15 +274,37 @@ describe('the question nav, used', () => {
     await click(t.tryAgain); await pick('alpha'); await click(t.check);
     expect(tray()).toBe('right');
   });
-  it('R1.1 Show me how: three wrong tries, then the shown answer is neutral and Next opens with its own reason', async () => {
-    await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }), onRevealStep: async () => ({ awarded: 1, answer: ['alpha'] }) });
+  it('O14 Show me how: three wrong tries, then the answer is marked, not picked; Next waits for the child to pick it and Check', async () => {
+    const checks: string[] = []; let code = '';
+    await mount({ initialCode: draft(['guess']), onRevealStep: async () => ({ awarded: 1, answer: ['alpha'] }), onProgress: value => { code = value.code; },
+      onCheckStep: async (_step, answer) => { checks.push(answer); return { correct: answer === 'alpha', awarded: 0, tries: checks.length }; } });
     for (let round = 0; round < 3; round++) { if (round) await click(t.tryAgain); await pick('beta'); await click(t.check); }
     expect(next()?.getAttribute('aria-disabled')).toBe('true');
     await click(t.showMe);
+    // Marked with words, nothing picked, no verdict; Show me how is gone and Next waits with the line why.
+    const marked = find(element => element.tagName === 'LI' && element.getAttribute('data-marked') === 'true');
+    expect(marked?.textContent).toContain(t.shownTab); expect(marked?.textContent).toContain('alpha');
+    const described = find(element => element.tagName === 'INPUT' && !!element.getAttribute('aria-describedby'));
+    expect(find(element => element.getAttribute('id') === described?.getAttribute('aria-describedby'))?.textContent).toBe(t.shownTab);
+    expect(find(element => element.tagName === 'INPUT' && reactProps(element).checked === true)).toBeNull();
+    expect(tray()).toBeFalsy(); expect(button(t.showMe)).toBeNull();
+    expect(find(element => element.getAttribute('class') === 'py-shown')?.textContent).toBe(`${t.pickMarked} · ${t.shownPoints.replace('{n}', '1')}`);
+    expect(why()).toBe(t.pickMarked);
+    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    // A reload keeps the step waiting: the mark, the line, no verdict, Next locked.
+    const reload = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: code }));
+    expect(reload).toContain('data-marked="true"'); expect(reload).toContain(t.pickMarked); expect(reload).not.toContain('data-verdict=');
+    // A wrong pick after the mark is Not yet, and Next still waits.
+    await pick('beta'); await click(t.check);
+    expect(tray()).toBe('look'); expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    // The marked answer, picked and checked: the neutral shown tray, Next opens, and the half points are not paid again.
+    await click(t.tryAgain); await pick('alpha'); await click(t.check);
+    expect(checks).toEqual(['beta', 'beta', 'beta', 'beta', 'alpha']);
     expect(tray()).toBe('shown');
     expect(find(element => element.getAttribute('class') === 'py-shown')).toBeNull();
     expect(why()).toBe(t.nextShown);
     expect(next()?.hasAttribute('aria-disabled')).toBe(false);
+    expect(JSON.parse(code).answers.learn1).toMatchObject({ answer: 'alpha', correct: true, awarded: 1, shown: true });
   });
   it('R1.1 the challenge lock: a right challenge whose save did not finish waits on its save, then Finish opens', async () => {
     await mount({ initialCode: draft(lesson.steps.map(each => each.id), { at: 'final' }), onComplete: async () => ({ cleanRetry: false }) });
@@ -393,8 +427,24 @@ describe('the question nav, used', () => {
     const steps = [choice('guess', 'predict'), choice('learn1', 'learn'), choice('learn2', 'learn')];
     await mount({ lesson: { ...lesson, language: 'python', steps }, initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }) });
     await click(t.stepBack);
-    expect(find(element => element.getAttribute('class') === 'py-shown')).not.toBeNull();
+    expect(tray()).toBe('shown'); // O14: Python's checked shown answer uses the neutral shown tray too
     await click(t.answerAgain);
     expect(find(element => element.getAttribute('class') === 'py-shown')).not.toBeNull();
+  });
+  const pyShown = (learn1: object, extra: object = {}) => ({ lesson: { ...lesson, language: 'python' as const, steps: [choice('guess', 'predict'), choice('learn1', 'learn'), choice('learn2', 'learn')] },
+    initialCode: JSON.stringify({ v: 1, at: 'learn2', answers: { guess: yes, learn1 }, ...extra }) });
+  const trayText = () => find(element => element.getAttribute('class') === 'py-tray')?.textContent ?? '';
+  const half = t.shownPoints.replace('{n}', '1');
+  it('O14 review 3: Python Answer again on a shown question, then a right Check, shows no half points again', async () => {
+    await mount({ ...pyShown({ ...yes, awarded: 1, shown: true }), onCheckStep: async () => ({ correct: true, awarded: 0, tries: 1 }) });
+    await click(t.stepBack);
+    expect(tray()).toBe('shown'); expect(trayText()).toContain(half);
+    await click(t.answerAgain); await pick('alpha'); await click(t.check);
+    expect(tray()).toBe('shown'); expect(trayText()).toContain(t.shownLine); expect(trayText()).not.toContain(half);
+  });
+  it('O14 review 4: See my last round shows the last round\'s half points on its shown question, not this round\'s', async () => {
+    await mount(pyShown({ ...yes, awarded: 0 }, { prev: { finishedAt: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true }, learn2: yes }, code: {} } }));
+    await click(t.seePrev); await click(t.stepBack);
+    expect(tray()).toBe('shown'); expect(trayText()).toContain(half);
   });
 });

@@ -91,7 +91,8 @@ const stepView = (step: PyStep | undefined, saved: Saved, past = false) => {
   const was = step ? saved.answers[step.id] : undefined; const wrong = step && !past ? saved.wrong[step.id] ?? 0 : 0;
   const picked = new Set(was && step?.ask.kind === 'choice' ? was.answer.split(',').filter(Boolean) : []);
   const typed = was && step?.ask.kind === 'console' ? was.answer : '';
-  const keep = !!was && !!step && (past || (!(was.correct && step.phase === 'challenge') && (step.ask.kind !== 'code' || was.correct)));
+  // O14: an answer shown and not yet picked (answer '') has no verdict: the step waits for the child's Check.
+  const keep = !!was && !!step && !(was.marked !== undefined && !was.correct && !was.answer) && (past || (!(was.correct && step.phase === 'challenge') && (step.ask.kind !== 'code' || was.correct)));
   const verdict: StepVerdict | null = keep ? { correct: was.correct, awarded: was.correct ? was.awarded : 0, tries: wrong, run: was.run ?? null, rescue: past ? undefined : was.rescue } : null;
   return { picked, typed, verdict, wrong, shown: !!was?.shown, runnerAt: 0 };
 };
@@ -381,7 +382,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     setBusy(true); setProblem('');
     try {
       const answer = answerOf(); const result = await props.onCheckStep(step.id, answer);
-      cue(result.correct ? 'fits' : 'look');
+      // A shown answer picked and checked is neutral: no right-answer sound (Relief O14 review).
+      if (!(result.correct && shown)) cue(result.correct ? 'fits' : 'look');
       // Answering again is practice: nothing is saved, no points are shown (the first award stands), no pass is sent again.
       if (past) { setVerdict({ ...result, awarded: 0 }); if (result.correct) setCheer(count => count + 1); else setWrong(count => count + 1); return; }
       setVerdict(result);
@@ -390,22 +392,26 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       // The draft keeps the run of the child's own pick, the rescue and the wrong tries, so a reload shows the step as it was.
       const latest = savedRef.current; const was = latest.answers[step.id];
       const next: Saved = { ...latest, wrong: result.correct ? latest.wrong : { ...latest.wrong, [step.id]: (latest.wrong[step.id] ?? 0) + 1 },
-        answers: { ...latest.answers, [step.id]: { answer, correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded, run: result.run ?? undefined, rescue: result.rescue } } };
+        answers: { ...latest.answers, [step.id]: { answer, correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded, run: result.run ?? undefined, rescue: result.rescue, ...(was?.shown ? { shown: true, marked: was.marked } : {}) } } };
       persist(next, nextAttempts);
       if (!result.correct) setWrong(count => count + 1);
-      if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
+      // A shown answer picked and checked is neutral, not a win (no party paper).
+      if (result.correct) { if (!shown) setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
     } catch { setProblem(t.unavailable); } finally { setBusy(false); }
   };
 
-  // "Show me how": the server gives the right answer and half points; the step then counts as done.
+  // "Show me how": the server gives the right answer and half points (paid now; the Check after it pays 0). O14 (the Owner
+  // 26 Oct 16:52): the answer is marked, not filled in; the step waits for the child to pick it (or type it) and Check.
+  // shortcut: Next waits on the client only (the server already counts the step right), fine for practice steps.
   const showMe = async () => {
     if (!step || !props.onRevealStep || busy || past) return;
     setBusy(true); setProblem('');
     try {
       const result = await props.onRevealStep(step.id); const answer = [...result.answer];
-      if (step.ask.kind === 'console') setTyped(answer.join('\n')); else setPicked(new Set(answer));
-      setShown(true); setVerdict({ correct: true, awarded: result.awarded, tries: wrong, run: null });
-      persist(latest => ({ ...latest, answers: { ...latest.answers, [step.id]: { answer: step.ask.kind === 'console' ? answer.join('\n') : answer.join(','), correct: true, awarded: (latest.answers[step.id]?.awarded ?? 0) + result.awarded, shown: true } } }));
+      const marked = step.ask.kind === 'console' ? answer.join('\n') : answer.join(',');
+      setTyped(''); setPicked(new Set()); setShown(true); setVerdict(null);
+      persist(latest => ({ ...latest, answers: { ...latest.answers, [step.id]: { answer: '', correct: false, awarded: (latest.answers[step.id]?.awarded ?? 0) + result.awarded, shown: true, marked } } }));
+      taskRef.current?.focus();
     } catch { setProblem(t.unavailable); } finally { setBusy(false); }
   };
   // A code step: CodeTask runs the cases and the server judges; the draft keeps the program and the wrong Checks by step.
@@ -521,8 +527,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // I1 review P3: measured again on each move off a code step (the rail's scene is narrow), so a visit that opens on a code
   // step still gives the later choice steps their 3D when the column is wide enough.
   useEffect(() => { if (want3d && !isCode) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d, isCode]);
-  // HKICO R1: a block lesson's shown answer is neutral, not a win: no Right, no cheer pose.
-  const shownTone = !!blocks && shown && step?.ask.kind === 'choice';
+  // HKICO R1: a shown answer is neutral, not a win: no Right, no cheer pose. O14: every pick or typed step, once the child
+  // has picked (or typed) the marked answer and Checked; until then the marks wait (`marked`).
+  const shownTone = shown && !!verdict?.correct && (step?.ask.kind === 'choice' || step?.ask.kind === 'console');
+  const markedText = !past && shown && !verdict?.correct && step ? saved.answers[step.id]?.marked : undefined;
+  const marked = markedText !== undefined && step?.ask.kind === 'choice' ? new Set(markedText.split(',').filter(Boolean)) : undefined;
+  // Relief O14 review: the points of the round on screen (the last round's in See my last round); none on Answer again.
+  const shownAward = !step || again ? 0 : shownDraft.answers[step.id]?.awarded ?? 0;
+  const markedLine = step?.ask.kind === 'console' ? (markedText?.includes('\n') ? t.typeMarked : t.typeMarkedOne) : step?.ask.kind === 'choice' && step.ask.many ? t.tickMarked : t.pickMarked;
   const mood = shownTone ? 'idle' : verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
   // Owner 19 Oct: the scene acts out each stepped line (SceneBeat over the scene); in a loop the focus moves to the next
   // slime each round, which pops (the scene's focus beat), and the flat scene's Wun hops.
@@ -600,7 +612,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const navOpen = front ? solved && !saving && !saveError : navNext && (frontier === -1 || view + 1 <= frontier);
   const navWhy = !front ? (navNext && !navOpen ? t.nextLocked : undefined)
     : saving ? t.saving : saveError ? t.saveError : pendingPass ? t.savePending : blocked ? t.gatesFirstBlocks
-    : solved ? (lastStep ? t.finishOpen : shown ? t.nextShown : t.nextOpen) : t.nextLocked;
+    : solved ? (lastStep ? t.finishOpen : shown ? t.nextShown : t.nextOpen) : markedText !== undefined ? markedLine : t.nextLocked;
 
   // The rescue (§4), from the 2nd wrong try on this step. Notes: the judged pick; on a tick-many step only the wrongly
   // ticked sentences the server names in its rescue (before that a wrong tick-many check shows no notes).
@@ -632,7 +644,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Round 2: on a one-pick step the judged card's note is the verdict's reason, in the strip, not under the card.
   const why = verdict && step?.ask.kind === 'choice' && !many ? step.ask.options.find(option => picked.has(option.id))?.note : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
-  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : verdict ?(verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard : step.ask.kind === 'console' ? t.sayType : t.sayPick;
+  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard : step.ask.kind === 'console' ? t.sayType : t.sayPick;
   // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
   // Check, and on a wrong one only those the server names in its rescue are marked (it never says which tick is wrong before).
   const judged = !verdict || !step || step.ask.kind !== 'choice' ? undefined
@@ -719,8 +731,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
-                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged}/>
-                : <OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/>}
+                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
+                : <>{markedText !== undefined && <div className="py-marked-lines"><h4>{t.shownTab}</h4><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
               {/* R2 (the Owner 23 Oct): after a Not yet, Need a hint? moves into the side panel with the reason. */}
               {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
@@ -732,7 +744,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} anchor={blocks ? TRAY_ANCHOR : undefined} hide={t.trayHide} show={t.trayShow} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
                   problem={problem && <p role="alert">{problem}</p>}
                   friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
-                  label={verdict && (shownTone ? <>{t.shownLine}{verdict.awarded > 0 && <span> · {fill(t.shownPoints, { n: verdict.awarded })}</span>}</>
+                  label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
                     : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
                     {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>)}
                   detail={(why || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
@@ -763,8 +775,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   <button type="button" className="trace-btn primary" disabled={!ready || busy} aria-describedby={!ready ? `${id}-why` : undefined} onClick={() => void check()}>{busy ? t.checking : t.check}</button>
                   {!ready && <span id={`${id}-why`} className="py-check-why">{step.ask.kind === 'console' ? t.checkWhyType : t.checkWhyPick}</span>}
                 </>}
-                {!verdict?.correct && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
-                {shown && !shownTone && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
+                {!verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
+                {/* Relief O14 review: the live region stays mounted on a step that can be shown; only its text changes. */}
+                {!isCode && !past && <p className={markedText !== undefined ? 'py-shown' : 'py-live'} role="status">{markedText !== undefined && <>{markedLine}{shownAward > 0 && <> · {fill(t.shownPoints, { n: shownAward })}</>}</>}</p>}
+                {shown && !shownTone && markedText === undefined && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
                 {!blocks && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
                 {!blocks && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
                 {saveError && <>{!blocks && <p role="alert">{t.saveError}</p>}<button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}

@@ -323,6 +323,17 @@
 .py-verdict[data-verdict=look] .py-verdict-line strong{color:#a8490c}
 @media (prefers-reduced-motion:no-preference){.py-judged,.py-verdict-mark{animation:py-mark-pop .28s cubic-bezier(.2,.9,.3,1.3)}}
 @keyframes py-mark-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+/* O14: Show me how marks the answer in the neutral shown colours (a word tag, not colour alone); the child picks it. */
+/* Relief O14 review: theme tokens (dark mode); a picked marked card keeps the picked fill, with the dash and a ring. */
+.py-choice li[data-marked]:not([data-judged]){border-style:dashed;color:var(--color-ink)}
+.py-choice li[data-marked]:not([data-judged]):not([data-picked]){border-color:var(--color-ink);background:color-mix(in srgb,var(--color-muted) 10%,var(--color-surface))}
+.py-choice li[data-marked][data-picked]:not([data-judged]){box-shadow:0 0 0 2px var(--color-primary)}
+.py-marked{position:absolute;top:-11px;inset-inline-end:10px;padding:1px 8px;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-size:.8125rem;font-weight:700;line-height:1.5;z-index:1}
+.py-marked-lines{margin:0 0 8px;padding:8px 12px;border:2px dashed var(--color-ink);border-radius:10px;background:color-mix(in srgb,var(--color-muted) 10%,var(--color-surface));color:var(--color-ink)}
+.py-marked-lines h4{margin:0 0 4px;font-size:.875rem;color:var(--color-muted)}
+/* The "pick the marked answer" live region stays mounted (announced when its text comes); empty, it takes no room. */
+.py-live:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.py-marked-lines pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* One focus card on a choice or console step from 1024: the card (about 65%) and the scene column (sticky) beside it. */
 @media (min-width:1024px){
