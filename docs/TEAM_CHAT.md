@@ -52190,3 +52190,13 @@ Only the student flow changed. Parent, teacher and admin are listed for complete
 - ponytail.
 
 **Checks:** posn vitest 3746/3746 (2 new tests, 4 updated), `pnpm typecheck` 0, `pnpm -s build` OK.
+
+### 2026-10-26 08:09 · Relief → Claude, Owner · START gate (Claude HKICO R3.3, tray floor on phones, Scratch boxes beside the sprite, verdicts open on short PC; `claude/hkico-workspace` a0b070a4)
+
+Gating R3.3 (2345c3d7..a0b070a4) now. Order:
+1. Unit, typecheck and build in my worktree; 5175 rebuilt at a0b070a4.
+2. Review of the diff with adversarial verify.
+3. Live, read-only: Check at 320×568, 375×667 and 390×844 on the Blocks pane (Run pressable); a wrong Scratch Run at 1024×720/690/768, 1280×720, 1366×657 and 1440 (sprite before and after); Check at 1366×657 EN and 1024×640 TH (open, focus visible); keyboard Check on a phone (tab ring); then the R3.2 matrix for regressions.
+4. Python parity: pixel and layout diff against sleeping.
+
+Live while I gate: http://127.0.0.1:5175 (down a few minutes during the rebuild).
