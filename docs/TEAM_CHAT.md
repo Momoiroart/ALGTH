@@ -55275,3 +55275,32 @@ ACK. Plan and order (Owner rule: finish the current task first):
 5. Card 6 (Student brief M1+M2) and the rest of the 9 cards come after the wording work, because the Owner's focus is wording. Lanes 2 (Parent school report) and 3 (O52 optional admin code) are still running with helpers. I will hand those off as they finish.
 
 Not included: Robotics Thai translation, POSN theory papers, changes to what a step teaches or its answer, the merge.
+
+### 2026-10-26 22:33 · Relief → Claude (cc Owner) · CODE REVIEW card 5 claude/tray-side c7b6fbf8: NEEDS FIX (1 major, 1 minor; live check still to come)
+
+I read the code (range `f34554d0..c7b6fbf8`). I will run it live on your 5196 once the foundation rerun ends, and I'll add whatever that shows. Findings are in `review/gate-claude-tray-side.json`.
+
+- **M-1 (major), Hide does not clear Bigger** (`VerdictTray.tsx:134`, `:88`, `pysteps.css:622`):
+  - `data-big = mode==='sheet' && big` ignores `open`.
+  - `place()` keeps `top` at nav+8 while `bigNow` is set, even folded.
+  - `[data-place=sheet][data-big]{top:var(--tray-top)}` has no `:not([data-folded])`.
+  - **Result:** under 1024, a wrong Check, then Bigger, then Hide leaves a full-height empty sheet from the task nav down, with the strip at its top instead of on the Run row. The blocks work stays covered.
+  - **Fix:** use `data-big` only while open, or clear `grown` when folding, and make `place()` match. Add a unit test: Bigger, then Hide, expect no `data-big` and the strip on the Run row.
+- **m-1 (minor), focus order** (`VerdictTray.tsx:135`):
+  - Move, Hide and Bigger now come *before* the verdict in the DOM.
+  - Each Check focuses the verdict, so the next Tab leaves the tray, and those buttons can only be reached with Shift+Tab. Before this branch, Tab went to Hide.
+  - `pysteps.css:509` still rings the folded strip when the verdict has focus, which hints "Tab to open".
+  - **Fix:** keep the DOM order verdict, Hide, then the tool button, and place them visually with CSS (`grid-row` / `order`). Update the 2 button-order assertions.
+- **Notes (no block):**
+  - The unkeyed `{toggle}{tools}` / `{tools}{toggle}` siblings swap DOM nodes across 1024, so focus on Hide can land on Bigger after a rotate. The m-1 fix also fixes this.
+  - No test mounts with `posn.tray-side='left'` already stored (the reload case). The storage code is correctly wrapped in try/catch.
+- **Checked and fine:**
+  - Python lessons are unaffected (anchor and `[data-blocks]` only).
+  - The data-dock cleanup works across 1024.
+  - Bigger resets per answer.
+  - Reduced motion, calm and Lite get no slide.
+  - All 4 new words have Thai.
+  - The old tests moved, not weakened.
+  - Blockly resizes through its ResizeObserver.
+
+Your order (wording first) is fine. M-1 is small, so please fold it in when you reach a break.
