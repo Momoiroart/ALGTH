@@ -90,6 +90,12 @@ The runnable command is in the next section (R3–R7). It still needs Relief's g
 3. Share that Google Sheet with the service-account email as **Viewer**.
 4. Keep the key JSON and the settings file in `D:/algth-secrets`. The command refuses any other place, a network path, or a link that leads out of that folder. Never put them in a repository, Downloads, OneDrive, the chat or a review pack.
 5. Choose the columns with the profiler on your own PC. Write each column's letter, its exact header text and a field name.
+   - **Letters are the letters of the sheet you share.** The 11-column copy runs **A–K**. The `sourceColumn` numbers in `classdb-mapping.mjs` (3 … 43) are places in the original wide sheet; turned into letters, they fail every run.
+   - **Copy each header from its cell** in the shared sheet. Some headers start with their old number (for example `16.`); the match is exact, so keep that number.
+   - **Leave TID out.** The command refuses a TID column, with or without its number (`COLUMN_REFUSED`), until the Show-phone reveal of rule 40l exists.
+   - **maxRows** must be at least the number of data rows. Use 5000, as below.
+   - **Check before the first run**, counts only: `node .\profile-sheet.mjs --input "<private CSV path>" --key-column <key letter> --long-cells`. `keyCheck.duplicates` must be `0` and `keyCheck.keyShaped` must be `yes` (letters, digits, `.`, `_`, `-`; no `/`). Every chosen column must show `over500: "0"`, because a cell over 500 characters stops the read. keyCheck looks at filled key cells only: a row with other chosen cells filled but no key stops the read with `SOURCE_ROWS`. The CSV is close to, not the same as, what Google returns, so treat these as a check, not a promise.
+   - **`looksPersonal: false` means no shape matched; it does not mean safe.** Teacher names are personal data even when the flag is false, and a short list of title-case labels (a branch or course name) can show true without being personal. You decide each column.
 
 **Settings file** (`D:/algth-secrets/sheet-settings.json`; the values below are placeholders):
 
@@ -113,7 +119,7 @@ The runnable command is in the next section (R3–R7). It still needs Relief's g
 }
 ```
 
-Rules: up to 5 sources and up to 40 columns each. Field names use letters, digits and `_`, and the key field must be one of them. A key cell may contain letters, digits, `.`, `_` and `-`. If a setting is wrong, the command says where (for example `failed SETTINGS_INVALID at sources[0].fileId`).
+Rules: up to 5 sources and up to 40 columns each. Field names use letters, digits and `_`, and the key field must be one of them. A key cell may contain letters, digits, `.`, `_` and `-`. A column whose header is TID is refused with `COLUMN_REFUSED`. If a setting is wrong, the command says where (for example `failed SETTINGS_INVALID at sources[0].fileId`).
 
 **Commands** (run in `scripts/sheet-sync` while Relief's real-data stack is running; `--real-data` is your own word for that run):
 

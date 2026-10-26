@@ -2,8 +2,8 @@ import { asFailure, failure, FILE_ID, getJson, readDriveVersion } from './drive-
 
 // R6: reads only the approved columns of a real sheet (rule 40d), checked against the approved headers, as rows the
 // mirror's ingest_sheet_snapshot accepts. Codes and counts only leave here; no cell text, header, tab name or file id.
-const CELL_CHARS = 500;
-const KEY = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+export const CELL_CHARS = 500;
+export const KEY = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const BODY_BYTES = 8 * 1024 * 1024;
 const ROW_BYTES = 32_768; // snapshot_rows.cells check in the mirror migration
 

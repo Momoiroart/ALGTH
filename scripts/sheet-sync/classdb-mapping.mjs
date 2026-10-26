@@ -23,7 +23,7 @@ function dateParts(day, month, year) {
 
 export function parseClassStartDate(value) {
   if (typeof value !== 'string') return null;
-  const m = /^(\d{2})([a-z]{3})(\d{2})$/.exec(value);
+  const m = /^(\d{2})([a-z]{3})(\d{2})$/i.exec(value.trim());
   return m ? dateParts(m[1], m[2], m[3])?.date ?? null : null;
 }
 
@@ -171,7 +171,7 @@ export function mapSyntheticClassDb(json, { cutoffDate = null } = {}) {
     }
     // A branch label swapped into the room column fails here instead of mapping as a room.
     if (roomCode.trim() && !/^(?:SY|PK|EK|Z)[1-9]\d?$/.test(roomCode)) issue('ROOM_CODE', row, 7);
-    if (!/^(0|[1-9]\d{0,3})$/.test(pupils)) issue('PUPIL_COUNT', row, 10);
+    if (!/^(0|[1-9]\d{0,3})$/.test(pupils.trim())) issue('PUPIL_COUNT', row, 10);
     const startDate = parseClassStartDate(rawStart);
     if (!startDate) issue('START_DATE', row, 4);
     const schedule = parseClassTimetable(timetable, startDate);

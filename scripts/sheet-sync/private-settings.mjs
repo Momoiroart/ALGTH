@@ -14,6 +14,8 @@ const PLAIN = /^[^\p{Cc}\p{Cf}]{1,200}$/u;
 // Rule 2 and handbook: the Owner's secrets folder is the only allowed place (an allowlist, so no synced folder can slip in).
 export const SECRETS_ROOT = 'D:\\algth-secrets';
 const UNC = /^[\\/]{2}/;
+// Rule 40l: TID (phone numbers) only with the Show-phone reveal, its audit and the PDPA check; none exist yet, so refuse it.
+const REFUSED_HEADER = /^(?:\d+\s*\.\s*)?TID$/i;
 const invalid = (at = null) => Object.assign(new Error('SETTINGS_INVALID'), { code: 'SETTINGS_INVALID', at });
 const refused = () => Object.assign(new Error('PRIVATE_PATH'), { code: 'PRIVATE_PATH' });
 
@@ -60,6 +62,8 @@ function checkSource(source, at) {
     if (!column || !has(column.column, v => columnNumber(v) !== null) || letters.has(column.column)) throw invalid(`${here}.column`);
     if (!has(column.header, v => typeof v === 'string' && PLAIN.test(v.trim()) && v.length <= 200) || headers.has(column.header.trim()))
       throw invalid(`${here}.header`);
+    if (REFUSED_HEADER.test(column.header.trim()))
+      throw Object.assign(new Error('COLUMN_REFUSED'), { code: 'COLUMN_REFUSED', at: `${here}.header` });
     if (!has(column.field, v => FIELD.test(v)) || fields.has(column.field)) throw invalid(`${here}.field`);
     letters.add(column.column); headers.add(column.header.trim()); fields.add(column.field);
     return { column: column.column, header: column.header, field: column.field };

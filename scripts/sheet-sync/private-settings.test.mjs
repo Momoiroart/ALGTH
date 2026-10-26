@@ -67,6 +67,15 @@ test('each wrong setting names its place, never its value', () => {
   for (const [data, at] of cases) assert.throws(() => load(data), code('SETTINGS_INVALID', at), at);
 });
 
+test('a TID column is refused, with or without its number, until the rule 40l reveal exists', () => {
+  for (const header of ['TID', ' tid ', '43. TID', '43.TID']) {
+    const columns = [...source().columns, { column: 'K', header, field: 'contact' }];
+    assert.throws(() => load({ schemaVersion: 1, keyFile: KEY, sources: [source({ columns })] }), code('COLUMN_REFUSED', 'sources[0].columns[2].header'), header);
+  }
+  const columns = [...source().columns, { column: 'K', header: 'TID Notes', field: 'notes' }];
+  assert.equal(load({ schemaVersion: 1, keyFile: KEY, sources: [source({ columns })] }).sources[0].columns.length, 3);
+});
+
 test('the key file keeps only the service account email and private key', () => {
   const key = { type: 'service_account', client_email: 'reader@synthetic-project.iam.gserviceaccount.com', private_key: '-----BEGIN PRIVATE KEY-----\nsynthetic', private_key_id: 'drop' };
   assert.deepEqual(loadServiceAccount(KEY, { fs: fakeFs({ [KEY]: JSON.stringify(key) }) }), { client_email: key.client_email, private_key: key.private_key });
